@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: iam
 module: iam
-status: planned
+status: implemented
 row: INCIDENCE-ANGLE-MODIFIERS
 functions: [ashrae_iam, martin_ruiz_iam, physical_iam]
 signatures: |
