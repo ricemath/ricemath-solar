@@ -14,13 +14,7 @@ citations:
     locator: missing
     read: none
 validation:
-  - route: O
-    what: "70-digit mpmath; scale 1; power-of-two k from independent float mirror; field/error replay"
-    test: tests/sun_times.rs
-  - route: X
-    what: "fluids values when available; unavailable here, x column is -"
-    test: tests/sun_times.rs
-  - route: P
-    what: "Midlatitude event order; polar day/night NoValue; direct topocentric altitude discrepancy needs owner decision"
-    test: tests/sun_times.rs
+  - {route: O, what: "70-digit mpmath, mirror C8 bounds, field/error replay", test: tests/sun_times.rs}
+  - {route: X, what: "fluids unavailable; x column is -", test: tests/sun_times.rs}
+  - {route: P, what: "Midlatitude order; polar NoValue", test: tests/sun_times.rs}
 types: [f64]
