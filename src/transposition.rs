@@ -102,7 +102,7 @@ pub fn ground_diffuse<T: Float>(surface_tilt: T, ghi: T, albedo: T) -> Result<T,
 ///
 /// Use it for the direct irradiance on a plane; add a sky part ([`hay_davies_sky_diffuse`])
 /// and [`ground_diffuse`] for the total. For the angle alone use
-/// [`cos_angle_of_incidence`](crate::cos_angle_of_incidence).
+/// [`cos_angle_of_incidence`].
 /// Tilt and zenith are in `[0, 180]` degrees, azimuths in `[-360, 360]` degrees, `dni` at
 /// least 0 W/m². Generic over `f32` and `f64`.
 /// Common mistakes: passing a horizontal irradiance as `dni`, or azimuths measured from
@@ -128,7 +128,7 @@ pub fn ground_diffuse<T: Float>(surface_tilt: T, ghi: T, albedo: T) -> Result<T,
 ///
 /// # See also
 ///
-/// - [`cos_angle_of_incidence`](crate::cos_angle_of_incidence): the geometric factor without `dni`.
+/// - [`cos_angle_of_incidence`]: the geometric factor without `dni`.
 /// - [`hay_davies_sky_diffuse`]: the sky diffuse part on the same plane.
 /// - [`ground_diffuse`]: the ground-reflected part.
 pub fn beam_component<T: Float>(
