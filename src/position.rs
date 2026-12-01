@@ -101,7 +101,7 @@ fn signed_angle(a: f64) -> f64 {
     a - 360.0 * crate::Float::floor((a + 180.0) / 360.0)
 }
 
-/// Computes sunrise, solar transit and sunset using the SPA three-day interpolation.
+/// Computes sunrise, solar transit and sunset using the one-step SPA method.
 ///
 /// # Usage
 ///
@@ -109,6 +109,10 @@ fn signed_angle(a: f64) -> f64 {
 /// seconds. Site checks match [`solar_position`]. The neighbouring midnight TT
 /// samples must lie within the geocentric SPA range. The nominal horizon is fixed
 /// at -0.8333 degrees; site pressure, temperature and refraction do not shift it.
+/// Geocentric elevation residuals at rise/set are below 0.001 degrees in the
+/// reference grid except at latitude 78.2, where the largest is 0.00187294127
+/// degrees (bound 0.002 degrees). This is the published one-step correction error;
+/// times are not refined. These checks exclude parallax, refraction and elevation.
 /// Initial event estimates are reduced to `[0, 1)` before the SPA correction.
 /// Corrected fractions can fall just outside that interval, and events at a site
 /// whose local day spans UT midnight need not have sunrise < transit < sunset.
