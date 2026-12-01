@@ -13,9 +13,7 @@
 //! models). The solar position functions take and give `f64` only (design point C2 of
 //! `PLAN.md`); the other functions are generic over the sealed trait [`Float`].
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`time`] and [`geometry`] are written. Each other function module holds
-//! the description of the functions that a row writes.
+//! Each function is in a public module and is also re-exported at the crate root.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
@@ -27,6 +25,32 @@
 //! assert!((am - 1.5).abs() < 2e-3);
 //! let c = cos_angle_of_incidence(0.0_f64, 180.0, 60.0, 90.0).unwrap();
 //! assert!((c - 0.5).abs() < 1e-15);
+//! ```
+//!
+//! The solar position of a site, with every function and struct importable from the root:
+//!
+//! ```
+//! use ricemath_solar::{
+//!     Components, Geocentric, Site, Topocentric, absolute_air_mass, ashrae_iam, beam_component,
+//!     clearness_index, cos_angle_of_incidence, erbs, erbs_diffuse_fraction,
+//!     extraterrestrial_irradiance, faiman_temperature, ground_diffuse, haurwitz_ghi,
+//!     hay_davies_sky_diffuse, ineichen_perez, isotropic_sky_diffuse, julian_day,
+//!     martin_ruiz_iam, physical_iam, pvsyst_temperature, relative_air_mass,
+//!     sandia_cell_temperature, sandia_module_temperature, solar_position, spa_geocentric,
+//!     spa_topocentric, unix_to_julian_day,
+//! };
+//! let site = Site {
+//!     latitude: 39.742_476,
+//!     longitude: -105.1786,
+//!     elevation: 1830.14,
+//!     pressure: 820.0,
+//!     temperature: 11.0,
+//!     atmospheric_refraction: 0.5667,
+//! };
+//! let jd = julian_day(2003, 10, 17.0 + 70_230.0 / 86_400.0).unwrap();
+//! let sun = solar_position(jd, 67.0, &site).unwrap();
+//! assert!((sun.zenith - 50.111_62).abs() <= 1e-5);
+//! assert!((sun.azimuth - 194.340_24).abs() <= 1e-5);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
@@ -50,12 +74,23 @@ pub use error::Error;
 pub use float::Float;
 pub use types::{Components, Geocentric, Site, Topocentric};
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of the functions (design point C5).
+pub use cell_temperature::{
+    faiman_temperature, pvsyst_temperature, sandia_cell_temperature, sandia_module_temperature,
+};
+pub use clearsky::{haurwitz_ghi, ineichen_perez};
+pub use decomposition::{clearness_index, erbs, erbs_diffuse_fraction};
 pub use geometry::{
     absolute_air_mass, cos_angle_of_incidence, extraterrestrial_irradiance, relative_air_mass,
 };
+pub use iam::{ashrae_iam, martin_ruiz_iam, physical_iam};
+pub use position::solar_position;
+pub use spa_geocentric::spa_geocentric;
+pub use spa_topocentric::spa_topocentric;
 pub use time::{julian_day, unix_to_julian_day};
+pub use transposition::{
+    beam_component, ground_diffuse, hay_davies_sky_diffuse, isotropic_sky_diffuse,
+};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
