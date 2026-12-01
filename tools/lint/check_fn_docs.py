@@ -13,7 +13,7 @@ PUB_FN = re.compile(r"^\s*pub\s+(?:const\s+)?(?:unsafe\s+)?fn\s+(\w+)")
 HEADING = re.compile(r"^\s*///\s*#\s+(.+?)\s*$")
 
 
-def check_text(text):
+def check_text(text: str) -> list:
     """Return a list of (line number, name, missing sections) for one source text."""
     lines = text.splitlines()
     out = []
@@ -23,7 +23,7 @@ def check_text(text):
             continue
         j = i - 1
         doc = []
-        while j >= 0 and (lines[j].lstrip().startswith("///") or lines[j].lstrip().startswith("#[")):
+        while j >= 0 and lines[j].lstrip().startswith(("///", "#[")):
             if lines[j].lstrip().startswith("///"):
                 doc.append(lines[j])
             j -= 1
@@ -43,15 +43,19 @@ def check_text(text):
     return out
 
 
-def self_test():
+def self_test() -> int:
+    """Check the checker on one bad and one good text."""
     bad = "/// text\npub fn f() -> Result<(), E> {\n}\n"
-    good = "/// # Usage\n/// # Errors\n/// # Examples\n/// # See also\npub fn f() -> Result<(), E> {\n}\n"
-    ok = check_text(bad) == [(2, "f", ["Usage", "Errors", "Examples", "See also"])] and not check_text(good)
+    good = "".join(f"/// # {h}\n" for h in ("Usage", "Errors", "Examples", "See also"))
+    good += "pub fn f() -> Result<(), E> {\n}\n"
+    want = [(2, "f", ["Usage", "Errors", "Examples", "See also"])]
+    ok = check_text(bad) == want and not check_text(good)
     print("self-test " + ("ok" if ok else "FAILED"))
     return 0 if ok else 1
 
 
-def main():
+def main() -> int:
+    """Check every source file under src."""
     if "--self-test" in sys.argv:
         return self_test()
     failed = False
