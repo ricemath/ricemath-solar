@@ -26,8 +26,8 @@ use crate::{Error, Site, Topocentric};
 ///
 /// # Usage
 ///
-/// Use for one site's apparent solar position; use [`crate::spa_geocentric`]
-/// then [`crate::spa_topocentric`] to reuse one instant across sites. Uses `f64` only:
+/// Use for one site's apparent solar position; use [`crate::spa_geocentric()`]
+/// then [`crate::spa_topocentric()`] to reuse one instant across sites. Uses `f64` only:
 /// `f32` Julian days lose time resolution. All inputs are finite: UT `jd` in
 /// `[990557.5, 3912880.5]`, TT minus UT `delta_t` in `[-8000, 8000]` seconds;
 /// site latitude in `[-90, 90]`, longitude in `[-180, 180]` degrees, elevation
@@ -63,8 +63,8 @@ use crate::{Error, Site, Topocentric};
 ///
 /// # See also
 ///
-/// [`crate::spa_geocentric`] computes site-independent quantities;
-/// [`crate::spa_topocentric`] applies a site to those quantities;
+/// [`crate::spa_geocentric()`] computes site-independent quantities;
+/// [`crate::spa_topocentric()`] applies a site to those quantities;
 /// [`crate::julian_day`] converts a calendar date to Julian day.
 pub fn solar_position(jd: f64, delta_t: f64, site: &Site) -> Result<Topocentric, Error> {
     let topocentric = crate::spa_topocentric::spa_topocentric(
