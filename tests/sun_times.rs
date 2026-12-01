@@ -36,3 +36,60 @@ fn polar_no_value() -> Result<(), Error> {
     }
     Ok(())
 }
+
+/// Given generated rows, when replayed, then every field and error meets its bound.
+#[test]
+fn replay_fields_and_errors() -> Result<(), Box<dyn core::error::Error>> {
+    let mut values = 0;
+    let mut errors = 0;
+    for line in include_str!("data/sun_times.tsv")
+        .lines()
+        .filter(|line| !line.starts_with('#') && !line.starts_with("function"))
+    {
+        let columns: Vec<_> = line.split('\t').collect();
+        let c = |i| columns.get(i).copied().ok_or("missing column");
+        let number = |i| -> Result<f64, Box<dyn core::error::Error>> { Ok(c(i)?.parse()?) };
+        let observer = Site {
+            latitude: number(4)?,
+            longitude: number(5)?,
+            elevation: number(6)?,
+            pressure: number(7)?,
+            temperature: number(8)?,
+            atmospheric_refraction: number(9)?,
+        };
+        let got = sun_rise_transit_set(number(2)?, number(3)?, &observer);
+        match c(12)? {
+            "-" => {
+                let t = got?;
+                let y = match c(1)? {
+                    "transit" => t.transit,
+                    "sunrise" => t.sunrise,
+                    "sunset" => t.sunset,
+                    _ => return Err("unknown field".into()),
+                };
+                let o = number(13)?;
+                let bound = number(16)? * f64::EPSILON * number(15)?;
+                assert!((y - o).abs() <= bound, "{line}: got {y}");
+                if c(17)? != "-" {
+                    let x = number(17)?;
+                    assert!((y - x).abs() <= bound + (x - o).abs());
+                }
+                values += 1;
+            }
+            "NoValue" => {
+                assert!(matches!(got, Err(Error::NoValue { .. })));
+                errors += 1;
+            }
+            error => {
+                let name = error.strip_prefix("InvalidInput:").ok_or("unknown error")?;
+                assert!(
+                    matches!(got, Err(Error::InvalidInput { name: actual, .. }) if actual == name),
+                    "{line}: {got:?}"
+                );
+                errors += 1;
+            }
+        }
+    }
+    assert!(values > 100 && errors >= 12);
+    Ok(())
+}

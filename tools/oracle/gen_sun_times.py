@@ -90,7 +90,8 @@ def write(date: str) -> None:
                 largest = max(largest, abs(float(y) - float(o)) / np.finfo(float).eps)
                 rows.append((args, field, "-", o))
     k = 2 ** math.ceil(math.log2(max(16, 4 * largest)))
-    lines = [(f"# generator: tools/oracle/gen_sun_times.py 1.0; python {platform.python_version()}; "
+    version = platform.python_version()
+    lines = [(f"# generator: tools/oracle/gen_sun_times.py 1.0; python {version}; "
              f"mpmath {mp.__version__}; numpy {np.__version__}; fluids unavailable; date {date}"),
              "# route O: mpmath at 70 digits; C8: |y-o| <= k eps scale; eps=2^-52; scale=1",
              f"# k={k}: power of two >= max(16, 4 * mirror error); error={largest:.6g}",
