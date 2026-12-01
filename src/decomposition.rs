@@ -174,6 +174,10 @@ fn components<T: Float>(ghi: T, zenith: T, df: T) -> Result<Components<T>, Error
 /// The finite fit parameters are inputs. As an example only, Boland, Ridley and Brown
 /// (2008; source not read) give `a = 6.63`, `b = 5.38 / 6.63`.
 ///
+/// # Usage
+/// Use it when you have a clearness index and fit parameters `a` and `b` and need only the
+/// diffuse fraction. Common mistake: `kt` outside `[0, 1]` is an error, not a clamp.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for the first invalid argument: `clearness_index`,
 /// `a`, then `b`. Returns [`Error::NoValue`] for a nonfinite result.
@@ -183,6 +187,10 @@ fn components<T: Float>(ghi: T, zenith: T, df: T) -> Result<Components<T>, Error
 /// use ricemath_solar::decomposition::boland_diffuse_fraction;
 /// assert_eq!(boland_diffuse_fraction(0.5_f64, 6.63, 0.5).unwrap(), 0.5);
 /// ```
+///
+/// # See also
+/// - [`boland`]: the full decomposition that uses this fraction.
+/// - [`erbs_diffuse_fraction`]: the Erbs fraction.
 pub fn boland_diffuse_fraction<T: Float>(clearness_index: T, a: T, b: T) -> Result<T, Error> {
     check_range("clearness_index", clearness_index, T::ZERO, T::ONE)?;
     check_finite("a", a)?;
@@ -195,6 +203,10 @@ pub fn boland_diffuse_fraction<T: Float>(clearness_index: T, a: T, b: T) -> Resu
 /// Uses [`clearness_index`] and [`boland_diffuse_fraction`]; `a` and `b` must be finite.
 /// Components use the Erbs arithmetic and return all GHI as DHI at zenith >= 87 degrees.
 ///
+/// # Usage
+/// Use it to split GHI into DNI and DHI with caller-chosen Boland parameters.
+/// Common mistake: `zenith` is in degrees, not radians.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for the first invalid argument, in signature order,
 /// or [`Error::NoValue`] for a nonfinite component.
@@ -204,6 +216,10 @@ pub fn boland_diffuse_fraction<T: Float>(clearness_index: T, a: T, b: T) -> Resu
 /// use ricemath_solar::decomposition::boland;
 /// assert_eq!(boland(500.0_f32, 89.0, 1361.0, 6.63, 0.8).unwrap().dhi, 500.0);
 /// ```
+///
+/// # See also
+/// - [`boland_diffuse_fraction`]: only the diffuse fraction.
+/// - [`erbs`]: decomposition with fixed Erbs coefficients.
 pub fn boland<T: Float>(
     ghi: T,
     zenith: T,
@@ -221,6 +237,10 @@ pub fn boland<T: Float>(
 /// Returns `1 - 0.249 kt` below 0.35, `1.557 - 1.84 kt` through 0.75,
 /// and `0.177` above 0.75. Breakpoints are compared in the input type.
 ///
+/// # Usage
+/// Use it when you have a clearness index and need only the diffuse fraction.
+/// Common mistake: `kt` outside `[0, 1]` is an error, not a clamp.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for a nonfinite or out-of-range `clearness_index`,
 /// or [`Error::NoValue`] for a nonfinite result.
@@ -230,6 +250,10 @@ pub fn boland<T: Float>(
 /// use ricemath_solar::decomposition::orgill_hollands_diffuse_fraction;
 /// assert_eq!(orgill_hollands_diffuse_fraction(0.0_f64).unwrap(), 1.0);
 /// ```
+///
+/// # See also
+/// - [`orgill_hollands`]: the full decomposition that uses this fraction.
+/// - [`erbs_diffuse_fraction`]: the Erbs fraction.
 pub fn orgill_hollands_diffuse_fraction<T: Float>(clearness_index: T) -> Result<T, Error> {
     check_range("clearness_index", clearness_index, T::ZERO, T::ONE)?;
     let df = if clearness_index < T::from_f64(0.35) {
@@ -247,6 +271,10 @@ pub fn orgill_hollands_diffuse_fraction<T: Float>(clearness_index: T) -> Result<
 /// Uses [`clearness_index`] and [`orgill_hollands_diffuse_fraction`]. Components use
 /// the Erbs arithmetic and return all GHI as DHI at zenith >= 87 degrees.
 ///
+/// # Usage
+/// Use it to split GHI into DNI and DHI with the Orgill–Hollands fraction.
+/// Common mistake: `zenith` is in degrees, not radians.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for the first invalid argument, in signature order,
 /// or [`Error::NoValue`] for a nonfinite component.
@@ -256,6 +284,10 @@ pub fn orgill_hollands_diffuse_fraction<T: Float>(clearness_index: T) -> Result<
 /// use ricemath_solar::decomposition::orgill_hollands;
 /// assert_eq!(orgill_hollands(500.0_f64, 89.0, 1361.0).unwrap().dni, 0.0);
 /// ```
+///
+/// # See also
+/// - [`orgill_hollands_diffuse_fraction`]: only the diffuse fraction.
+/// - [`erbs`]: decomposition with the Erbs fraction.
 pub fn orgill_hollands<T: Float>(ghi: T, zenith: T, dni_extra: T) -> Result<Components<T>, Error> {
     let kt = clearness_index(ghi, zenith, dni_extra)?;
     let df = orgill_hollands_diffuse_fraction(kt)?;
