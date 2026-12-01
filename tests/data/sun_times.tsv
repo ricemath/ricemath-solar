@@ -3,7 +3,7 @@
 # k=4194304: power of two >= max(16, 4 * mirror error); error=687539
 # route S: vector topocentric uncorrected altitude; max residual=0.0036711137 deg
 # route S worst arguments: [2299160.5, 0.0, 78.2, 15.6, 50, 1005, -10, 0.5667]; required 0.001 deg is NOT met
-# route X: fluids SPA called for values only; fractions aligned to the oracle UT cycle
+# route X: fluids SPA values only; fractions aligned to the oracle UT cycle
 # columns match values.tsv; o_dec has 30 digits; mono is unused
 function	variant	a1	a2	a3	a4	a5	a6	a7	a8	a9	a10	error	o	o_dec	scale	k	x	mono
 sun_rise_transit_set	transit	2460389.5	69.0	39.742476	-105.1786	1830.14	820	11	0.5667	-	-	-	0.7971768247589168	0.797176824758916831695875256895	1	4194304	0.7971768247584502	-
