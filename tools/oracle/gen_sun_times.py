@@ -6,7 +6,6 @@ import argparse
 import importlib
 import math
 import pathlib
-import platform
 import sys
 
 import numpy as np
@@ -109,7 +108,6 @@ def write(date: str) -> list:
                 # Compare the same UT cycle as the reduced SPA event estimates.
                 x += round(float(o) - x)
                 rows.append((args, field, "-", o, x))
-    valid = [2451544.5, 69.0, *SITES[0]]
     invalid = [
         ("jd_0h_ut", [float("nan"), float("inf"), 990557.0, 3912881.5,
                       2451545.0, 2451544.5000000005]),
@@ -119,12 +117,12 @@ def write(date: str) -> list:
     ]
     for index, (name, values) in enumerate(invalid):
         for value in values:
-            args = valid.copy()
+            args = [2451544.5, 69.0, *SITES[0]]
             args[index] = value
             rows.append((args, "-", f"InvalidInput:{name}", None, None))
     k = 2 ** math.ceil(math.log2(max(16, 4 * largest)))
     lines = [(f"# generator: tools/oracle/gen_sun_times.py 1.2; "
-             f"python {platform.python_version()}; "
+             f"python {sys.version.split()[0]}; "
              f"mpmath {mp.__version__}; numpy {np.__version__}; "
              f"fluids {fluids.__version__}; date {date}"),
              "# route O: mpmath at 70 digits; C8: |y-o| <= k eps scale; eps=2^-52; scale=1",
