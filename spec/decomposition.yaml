@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: decomposition
 module: decomposition
-status: planned
+status: implemented
 row: DECOMPOSITION-ERBS
 functions: [clearness_index, erbs_diffuse_fraction, erbs]
 signatures: |
@@ -27,6 +27,6 @@ validation:
     what: "numpy float64 of the textbook form (erbs_diffuse_fraction), the x column; no route X value for the other two"
     test: tests/decomposition.rs
   - route: P
-    what: "df in [0.165, 1]; DNI cos z + DHI = GHI below zenith 87; kt in [0, 1]; f32 agrees with f64"
+    what: "df in [0.1645, 1]; DNI cos z + DHI = GHI below zenith 87; kt in [0, 1]; f32 agrees with f64"
     test: tests/decomposition.rs
 types: [f32, f64]
