@@ -58,7 +58,7 @@ fn readme_indexes_every_root_function() {
     }
 }
 
-/// Given the four guide pages, when checked, then each has a runnable block and task guidance.
+/// Given the guide pages, when checked, then each has a runnable block and task guidance.
 #[test]
 fn guide_pages_have_sections_and_matching_tests() {
     let tests = include_str!("doc_examples.rs");
@@ -67,6 +67,10 @@ fn guide_pages_have_sections_and_matching_tests() {
         "solar-position-spa",
         "air-mass-and-extraterrestrial-irradiance",
         "clear-sky-irradiance",
+        "erbs-irradiance-decomposition",
+        "irradiance-on-a-tilted-plane",
+        "incidence-angle-modifiers",
+        "photovoltaic-cell-temperature",
     ] {
         let path = format!("{}/docs/guide/{page}.md", env!("CARGO_MANIFEST_DIR"));
         let guide = std::fs::read_to_string(path).unwrap();
@@ -180,4 +184,44 @@ fn solar_position_spa_block_1() -> Result<(), ricemath_solar::Error> {
     assert!((0.0..360.0).contains(&sun.azimuth));
     assert_eq!(sun, ricemath_solar::solar_position(jd, 67.0, &site)?);
     Ok::<(), Error>(())
+}
+
+/// Given README task links, when opening the guide index, then every task has a mapped page.
+#[test]
+fn guide_index_covers_readme_tasks() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let readme = std::fs::read_to_string(root.join("README.md")).unwrap();
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
+    let (_, questions) = index.split_once("## Which function do I need?").unwrap();
+    for link in readme.split("](docs/guide/").skip(1) {
+        let target = link.split(')').next().unwrap();
+        if target != "index.md" {
+            assert!(index.contains(&format!("]({target})")), "unlisted {target}");
+            assert!(questions.contains(&format!("]({target})")), "unmapped {target}");
+        }
+    }
+}
+
+/// Given README and all guide pages, when resolving their links, then every target exists locally.
+#[test]
+fn readme_and_guide_links_resolve() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|extension| extension == "md") {
+            pages.push(path);
+        }
+    }
+    for page in pages {
+        let text = std::fs::read_to_string(&page).unwrap();
+        for link in text.split("](").skip(1) {
+            let target = link.split(')').next().unwrap();
+            let file = target.split('#').next().unwrap();
+            assert!(!file.contains("://"), "nonlocal link in {}", page.display());
+            let resolved = page.parent().unwrap().join(file);
+            assert!(resolved.exists(), "{} links to {target}", page.display());
+            assert!(resolved.canonicalize().unwrap().starts_with(root));
+        }
+    }
 }
