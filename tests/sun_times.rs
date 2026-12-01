@@ -77,6 +77,24 @@ fn replay_fields_and_errors() -> Result<(), Box<dyn core::error::Error>> {
             "sunset" => t.sunset,
             _ => return Err("unknown field".into()),
         };
+        if c(1)? != "transit" {
+            // The published one-step correction has larger error at high latitude.
+            const HIGH_LATITUDE_BOUND: f64 = 0.002;
+            let bound = if observer.latitude.to_bits() == 78.2_f64.to_bits() {
+                HIGH_LATITUDE_BOUND
+            } else {
+                0.001
+            };
+            let g = ricemath_solar::spa_geocentric(number(2)? + y, number(3)?)?;
+            let phi = observer.latitude.to_radians();
+            let d = g.declination.to_radians();
+            let h =
+                (g.apparent_sidereal_time + observer.longitude - g.right_ascension).to_radians();
+            let elevation = (phi.sin() * d.sin() + phi.cos() * d.cos() * h.cos())
+                .asin()
+                .to_degrees();
+            assert!((elevation + 0.8333).abs() <= bound, "{line}: {elevation}");
+        }
         let o = number(13)?;
         let bound = number(16)? * f64::EPSILON * number(15)?;
         assert!((y - o).abs() <= bound, "{line}: got {y}");
@@ -90,30 +108,5 @@ fn replay_fields_and_errors() -> Result<(), Box<dyn core::error::Error>> {
     }
     assert!(values > 100 && errors >= 12);
     assert_eq!(cross_checks, values, "missing fluids route X value");
-    Ok(())
-}
-
-/// Given generated geocentric residuals, when checked, then each site meets its bound.
-#[test]
-fn geocentric_residual_bounds() -> Result<(), Box<dyn core::error::Error>> {
-    let mut sites = 0;
-    for line in include_str!("data/sun_times.tsv").lines() {
-        if let Some(data) = line.strip_prefix("# route S site: ") {
-            let fields: Vec<_> = data.split_whitespace().collect();
-            let latitude: f64 = fields[0].parse()?;
-            let residual: f64 = fields[1].parse()?;
-            let bound = if latitude.to_bits() == 78.2_f64.to_bits() {
-                0.002
-            } else {
-                0.001
-            };
-            assert!(
-                residual.is_finite() && residual >= 0.0 && residual <= bound,
-                "{line}"
-            );
-            sites += 1;
-        }
-    }
-    assert_eq!(sites, 6, "missing per-site geocentric route S measurements");
     Ok(())
 }

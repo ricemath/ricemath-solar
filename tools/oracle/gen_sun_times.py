@@ -80,7 +80,7 @@ def altitude_residual(args: list, fractions: list) -> list:
     return residuals
 
 
-def write(date: str) -> list:
+def write(date: str) -> None:
     """Write per-field rows and C8 bounds set solely by the float mirror."""
     rows, largest, failures = [], 0.0, []
     residuals = dict.fromkeys((site[0] for site in SITES), 0.0)
@@ -147,17 +147,11 @@ def write(date: str) -> list:
                                 "-" if x is None else repr(float(x)), "-"]))
     path = pathlib.Path(__file__).resolve().parents[2] / "tests/data/sun_times.tsv"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return failures
-
-
-def main() -> None:
-    """Accept the explicit generation date required by the fixture header."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True)
-    failures = write(parser.parse_args().date)
     if failures:
         raise SystemExit("Route S bound exceeded:\n" + "\n".join(failures))
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    write(parser.parse_args().date)
