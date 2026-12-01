@@ -21,6 +21,6 @@ validation:
     what: "fluids SPA rise/set values, aligned to the same UT cycle; source not read"
     test: tests/sun_times.rs
   - route: P
-    what: "Midlatitude order; polar NoValue; route S residual needs owner decision"
+    what: "Midlatitude order; polar NoValue; geocentric route S exceeds 0.001 deg for five events (owner decision pending)"
     test: tests/sun_times.rs
 types: [f64]
