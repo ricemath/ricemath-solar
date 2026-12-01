@@ -8,12 +8,20 @@ import math
 import pathlib
 import platform
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Protocol
 
 import numpy as np
 
 if TYPE_CHECKING:
-    from formulas import Backend
+    from collections.abc import Callable
+
+
+class Backend(Protocol):
+    """Callable numeric operations dispatched to mpmath or numpy at runtime."""
+
+    def __getattr__(self, name: str) -> Callable[..., Any]:
+        """Describe the oracle's dynamically selected arithmetic operations."""
+        ...
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 fm = importlib.import_module("formulas")
