@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: spa_geocentric
+module: spa_geocentric
+status: planned
+row: SPA-GEOCENTRIC
+functions: [spa_geocentric]
+signatures: |
+  pub fn spa_geocentric(jd: f64, delta_t: f64) -> Result<Geocentric, Error>
+summary: "the geocentric quantities of the solar position algorithm (heliocentric coordinates, nutation, obliquity, apparent longitude, sidereal time, right ascension, declination, equation of time)"
+fixture: values.tsv spa_geocentric
+formula: "the steps of the module doc of src/spa_geocentric.rs: the periodic term series of L, B, R; the nutation series; the obliquity polynomial; aberration; apparent sidereal time; the ecliptic to equatorial transform; the equation of time"
+range_note: "jd in [990557.5, 3912880.5] (years -2000 to 6000), delta_t in [-8000, 8000] s (else InvalidInput jd, delta_t); f64 only"
+citations:
+  - source: "Reda, I. and Andreas, A., Solar position algorithm for solar radiation applications, Solar Energy 76 (2004) (the paper that the plan row BUILD-4 names; not on this machine, not read)"
+    locator: "missing"
+    note: "the algorithm and its periodic term tables; not read: the tables in tools/oracle/spa_terms.py were written from memory and checked by values against route X"
+    read: none
+  - source: "fluids (MIT), fluids 1.3.1, module fluids.optional.spa"
+    locator: "route X values only (functions called); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (route S: the term sums in reverse order and the equatorial coordinates by a rotation of the ecliptic unit vector), values.tsv, one row per field; scale max(|o|, floor) + |jd d o / d jd| (the rounding of jd); the error rows"
+    test: tests/spa_geocentric.rs
+  - route: X
+    what: "the values of the functions of fluids.optional.spa (MIT; called, source not read), the x column, all within 1e-6 of o; check as in the fixture header"
+    test: tests/spa_geocentric.rs
+  - route: P
+    what: "the right ascension and the longitudes in [0, 360]; |declination| at most the obliquity; the radius vector between 0.98 and 1.02; the equation of time in [-17, 17] minutes over a year"
+    test: tests/spa_geocentric.rs
+types: [f64]

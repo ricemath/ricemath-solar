@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: clearsky
+module: clearsky
+status: planned
+row: CLEAR-SKY
+functions: [haurwitz_ghi, ineichen_perez]
+signatures: |
+  pub fn haurwitz_ghi<T: Float>(zenith: T) -> Result<T, Error>
+  pub fn ineichen_perez<T: Float>(zenith: T, air_mass: T, linke_turbidity: T, altitude: T, dni_extra: T) -> Result<Components<T>, Error>
+summary: "clear-sky irradiance: Haurwitz global horizontal, and Ineichen-Perez global, direct normal and diffuse"
+fixture: values.tsv haurwitz_ghi
+formula: "Haurwitz: 1098 cos z exp(-0.059 / cos z); Ineichen-Perez: the steps of the module doc of src/clearsky.rs"
+range_note: "zenith in [0, 180] (0 at 90 and above), air_mass > 0, linke_turbidity >= 1, altitude in [-1000, 10000] m, dni_extra > 0"
+citations:
+  - source: "Haurwitz, B., Insolation in relation to cloudiness and cloud density, Journal of Meteorology 2 (1945) (not on this machine, not read)"
+    locator: "missing"
+    read: none
+  - source: "Ineichen, P. and Perez, R., A new airmass independent formulation for the Linke turbidity coefficient, Solar Energy 73 (2002) (not on this machine, not read)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "route X values only (numpy float64 of the textbook form); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (route S: the textbook form at 100 digits, with DHI = GHI - DNI cos z), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows"
+    test: tests/clearsky.rs
+  - route: X
+    what: "numpy float64 of the textbook form (haurwitz_ghi), the x column; no route X value for ineichen_perez (no independent package installed)"
+    test: tests/clearsky.rs
+  - route: P
+    what: "haurwitz_ghi falls with the zenith (the mono column); GHI = DNI cos z + DHI; all three 0 at 90 degrees and above; GHI falls with the Linke turbidity; f32 agrees with f64"
+    test: tests/clearsky.rs
+types: [f32, f64]

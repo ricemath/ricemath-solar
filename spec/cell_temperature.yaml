@@ -1,0 +1,39 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: cell_temperature
+module: cell_temperature
+status: planned
+row: CELL-TEMPERATURE
+functions: [sandia_module_temperature, sandia_cell_temperature, faiman_temperature, pvsyst_temperature]
+signatures: |
+  pub fn sandia_module_temperature<T: Float>(poa_global: T, temp_air: T, wind_speed: T, a: T, b: T) -> Result<T, Error>
+  pub fn sandia_cell_temperature<T: Float>(poa_global: T, temp_air: T, wind_speed: T, a: T, b: T, delta_t: T) -> Result<T, Error>
+  pub fn faiman_temperature<T: Float>(poa_global: T, temp_air: T, wind_speed: T, u0: T, u1: T) -> Result<T, Error>
+  pub fn pvsyst_temperature<T: Float>(poa_global: T, temp_air: T, wind_speed: T, u_c: T, u_v: T, module_efficiency: T, alpha_absorption: T) -> Result<T, Error>
+summary: "module and cell temperature: Sandia (module and cell), Faiman and PVsyst"
+fixture: values.tsv sandia_module_temperature
+formula: "E exp(a + b WS) + Ta (+ E / 1000 dT); Ta + E / (u0 + u1 WS); Ta + E alpha (1 - eta) / (Uc + Uv WS)"
+range_note: "poa_global >= 0, temp_air finite, wind_speed >= 0, a, b, delta_t finite, u0 > 0, u1 >= 0, u_c > 0, u_v >= 0, module_efficiency in [0, 1), alpha_absorption in [0, 1]"
+citations:
+  - source: "King, D. L., Boyson, W. E. and Kratochvil, J. A., Photovoltaic array performance model, Sandia report SAND2004-3535 (2004) (not on this machine, not read)"
+    locator: "missing"
+    read: none
+  - source: "Faiman, D., Assessing the outdoor operating temperature of photovoltaic modules, Progress in Photovoltaics 16 (2008) (not on this machine, not read)"
+    locator: "missing"
+    read: none
+  - source: "PVsyst user documentation of the thermal model (not read)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "route X values only (numpy float64 of the textbook form); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (route S: the same relation at 100 digits: no independent derivation), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows"
+    test: tests/cell_temperature.rs
+  - route: X
+    what: "numpy float64 of the textbook form (faiman_temperature), the x column; no route X value for the other three"
+    test: tests/cell_temperature.rs
+  - route: P
+    what: "at poa_global = 0 every model gives temp_air; the temperature rises with poa_global and falls with the wind speed; the cell is warmer than the module by E / 1000 delta_t; f32 agrees with f64"
+    test: tests/cell_temperature.rs
+types: [f32, f64]

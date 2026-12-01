@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: transposition
+module: transposition
+status: planned
+row: TRANSPOSITION-HAY-DAVIES
+functions: [isotropic_sky_diffuse, ground_diffuse, beam_component, hay_davies_sky_diffuse]
+signatures: |
+  pub fn isotropic_sky_diffuse<T: Float>(surface_tilt: T, dhi: T) -> Result<T, Error>
+  pub fn ground_diffuse<T: Float>(surface_tilt: T, ghi: T, albedo: T) -> Result<T, Error>
+  pub fn beam_component<T: Float>(surface_tilt: T, surface_azimuth: T, solar_zenith: T, solar_azimuth: T, dni: T) -> Result<T, Error>
+  pub fn hay_davies_sky_diffuse<T: Float>(surface_tilt: T, surface_azimuth: T, solar_zenith: T, solar_azimuth: T, dni: T, dhi: T, dni_extra: T) -> Result<T, Error>
+summary: "irradiance on a tilted plane: isotropic and Hay-Davies sky diffuse, ground-reflected and beam"
+fixture: values.tsv isotropic_sky_diffuse
+formula: "dhi cos^2(b / 2); ghi albedo sin^2(b / 2); dni max(cos aoi, 0); dhi (Ai Rb + (1 - Ai) cos^2(b / 2)), Ai = dni / dni_extra, Rb = max(cos aoi, 0) / max(cos z, 0.01745)"
+range_note: "tilt and zenith in [0, 180], azimuths in [-360, 360], irradiances >= 0, albedo in [0, 1], dni_extra > 0"
+citations:
+  - source: "Hay, J. E. and Davies, J. A., Calculation of the solar radiation incident on an inclined surface (1980) (not on this machine, not read)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "route X values only (numpy float64 of the textbook form); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (route S: the textbook forms (1 +- cos b) / 2 at 100 digits and the vector form of cos aoi), values.tsv and its _f32 twin; the bound and the scale of the fixture header (with an absolute part eps * dhi or eps * ghi * albedo for the two half-angle forms); the error rows"
+    test: tests/transposition.rs
+  - route: X
+    what: "numpy float64 of the textbook form (isotropic_sky_diffuse, ground_diffuse), the x column; no route X value for the other two"
+    test: tests/transposition.rs
+  - route: P
+    what: "a horizontal plane gets dhi and no ground part; a vertical plane gets half of each; Hay-Davies with dni = 0 is isotropic; the beam is 0 behind the plane; f32 agrees with f64"
+    test: tests/transposition.rs
+types: [f32, f64]

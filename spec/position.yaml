@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: position
+module: position
+status: planned
+row: SOLAR-POSITION
+functions: [solar_position]
+signatures: |
+  pub fn solar_position(jd: f64, delta_t: f64, site: &Site) -> Result<Topocentric, Error>
+summary: "the topocentric position of the Sun for a site at an instant (the two parts of the solar position algorithm in one call)"
+fixture: values.tsv solar_position
+formula: "spa_topocentric(&spa_geocentric(jd, delta_t)?, site)"
+range_note: "the input rules of spa_geocentric, then of spa_topocentric; f64 only"
+citations:
+  - source: "Reda, I. and Andreas, A., Solar position algorithm for solar radiation applications, Solar Energy 76 (2004) (the paper that the plan row BUILD-4 names; not on this machine, not read)"
+    locator: "missing"
+    note: "not read"
+    read: none
+  - source: "fluids (MIT), fluids 1.3.1, module fluids.optional.spa"
+    locator: "route X values only (functions called); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (route S as for the two parts), values.tsv, one row per field; scale max(|o|, floor) + |jd d o / d jd|; the error rows"
+    test: tests/position.rs
+  - route: X
+    what: "the values of the functions of fluids.optional.spa (MIT; called, source not read) in sequence, the x column; check as in the fixture header"
+    test: tests/position.rs
+  - route: P
+    what: "equal to the two parts called in sequence; zenith + elevation = 90; the sun is highest near the local transit (the hour angle near 0)"
+    test: tests/position.rs
+types: [f64]
