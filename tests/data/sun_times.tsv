@@ -11,7 +11,6 @@
 # route S site: -16.5 0.00012027676498
 # route S site: 89.99 0
 # route X: fluids SPA values only; fractions aligned to the oracle UT cycle
-# columns match values.tsv; o_dec has 30 digits; mono is unused
 function	variant	a1	a2	a3	a4	a5	a6	a7	a8	a9	a10	error	o	o_dec	scale	k	x	mono
 sun_rise_transit_set	transit	2460389.5	69.0	39.742476	-105.1786	1830.14	820	11	0.5667	-	-	-	0.7971768247589168	0.797176824758916831695875256895	1	4194304	0.7971768247584502	-
 sun_rise_transit_set	sunrise	2460389.5	69.0	39.742476	-105.1786	1830.14	820	11	0.5667	-	-	-	0.5438396371095753	0.543839637109575237005963366933	1	4194304	0.5438396371100788	-
