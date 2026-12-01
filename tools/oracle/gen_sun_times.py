@@ -1,18 +1,24 @@
 """Generate independent SPA sun-time references; no crate code is called."""
 
+from __future__ import annotations
+
 import argparse
 import importlib
 import math
 import pathlib
 import platform
 import sys
+from typing import TYPE_CHECKING, Protocol
 
-import fluids
 import numpy as np
-from fluids.optional import spa
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 fm = importlib.import_module("formulas")
+fluids = importlib.import_module("fluids")
+spa = importlib.import_module("fluids.optional.spa")
 mp = fm.mp
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SITES = [(39.742476, -105.1786, 1830.14, 820, 11, 0.5667),
@@ -24,12 +30,20 @@ DATES = [(2024, 3, 20), (2024, 6, 21), (2024, 9, 22), (2024, 12, 21),
          (-2000, 12, 21), (6000, 3, 20), (6000, 6, 21), (6000, 12, 31)]
 
 
-def signed(m: fm.Backend, angle: float) -> float:
+class Backend(Protocol):
+    """Numeric operations whose scalar type is selected at runtime by the oracle."""
+
+    def __getattr__(self, name: str) -> Callable:
+        """Return a backend operation on its native scalar type."""
+        ...
+
+
+def signed(m: Backend, angle: float) -> float:
     """Reduce a difference to [-180, 180)."""
     return angle - m.c(360) * m.floor((angle + m.c(180)) / m.c(360))
 
 
-def events(m: fm.Backend, args: list) -> list:
+def events(m: Backend, args: list) -> list:
     """Route O or float mirror of the three-day SPA rise/set procedure."""
     jd, dt, lat, lon, *_ = [m.c(x) for x in args]
     nu = fm.spa_geocentric(m, jd, dt)["apparent_sidereal_time"]
