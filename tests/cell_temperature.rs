@@ -86,8 +86,7 @@ fn cell_module_difference() {
     for poa in [200.0, 600.0, 1000.0] {
         for delta_t in [-3.0, 0.0, 3.0] {
             let module = sandia_module_temperature(poa, 25.0, 2.0, -3.56, -0.075).unwrap();
-            let cell = sandia_cell_temperature(poa, 25.0, 2.0, -3.56, -0.075, delta_t)
-                .unwrap();
+            let cell = sandia_cell_temperature(poa, 25.0, 2.0, -3.56, -0.075, delta_t).unwrap();
             let expected = poa / 1000.0 * delta_t;
             assert!((cell - module - expected).abs() <= 1e-12 * expected.abs());
         }
@@ -103,11 +102,20 @@ fn error_names() {
         faiman_temperature(600.0, 25.0, -1.0, 25.0, 6.84),
         pvsyst_temperature(600.0, 25.0, -1.0, 29.0, 0.0, 0.1, 0.9),
     ] {
-        assert!(matches!(result, Err(Error::InvalidInput { name: "wind_speed", .. })));
+        assert!(matches!(
+            result,
+            Err(Error::InvalidInput {
+                name: "wind_speed",
+                ..
+            })
+        ));
     }
     assert!(matches!(
         pvsyst_temperature(600.0, 25.0, 2.0, 29.0, 0.0, 1.0, 0.9),
-        Err(Error::InvalidInput { name: "module_efficiency", .. })
+        Err(Error::InvalidInput {
+            name: "module_efficiency",
+            ..
+        })
     ));
     assert!(matches!(
         faiman_temperature(600.0, 25.0, 2.0, 0.0, 6.84),
