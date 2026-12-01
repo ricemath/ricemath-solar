@@ -44,6 +44,14 @@ macro_rules! both {
     };
 }
 
+/// The arguments of a row as an array of the length of the signature.
+fn take<T: Float, const N: usize>(a: &[T]) -> Result<[T; N], Error> {
+    a.try_into().map_err(|_| Error::InvalidInput {
+        name: "args",
+        reason: "wrong number of arguments",
+    })
+}
+
 /// The year and the month of the column `variant` of a `julian_day` row (`year/month`).
 fn year_month(variant: &str) -> Result<(i32, u32), Error> {
     let parts = variant
@@ -95,100 +103,154 @@ fn pick<T: Float>(variant: &str, c: Components<T>) -> T {
     }
 }
 
-/// The site of six arguments, in the order of the fields of [`Site`].
-fn site(a: &[f64]) -> Site {
-    Site {
-        latitude: a[0],
-        longitude: a[1],
-        elevation: a[2],
-        pressure: a[3],
-        temperature: a[4],
-        atmospheric_refraction: a[5],
-    }
+fn topocentric_row(variant: &str, a: &[f64]) -> Result<f64, Error> {
+    let [
+        ra,
+        dec,
+        radius,
+        sidereal,
+        lat,
+        lon,
+        height,
+        p,
+        t,
+        refraction,
+    ] = take(a)?;
+    let g = Geocentric {
+        right_ascension: ra,
+        declination: dec,
+        radius_vector: radius,
+        apparent_sidereal_time: sidereal,
+        ..Geocentric::default()
+    };
+    let s = Site {
+        latitude: lat,
+        longitude: lon,
+        elevation: height,
+        pressure: p,
+        temperature: t,
+        atmospheric_refraction: refraction,
+    };
+    spa_topocentric(&g, &s).map(|r| topocentric_field(variant, &r))
+}
+
+fn position_row(variant: &str, a: &[f64]) -> Result<f64, Error> {
+    let [jd, delta_t, lat, lon, height, p, t, refraction] = take(a)?;
+    let s = Site {
+        latitude: lat,
+        longitude: lon,
+        elevation: height,
+        pressure: p,
+        temperature: t,
+        atmospheric_refraction: refraction,
+    };
+    solar_position(jd, delta_t, &s).map(|r| topocentric_field(variant, &r))
 }
 
 /// Time, geometry and the solar position.
 fn sun(lines: &mut Vec<String>) {
     entry::<f64, _>(lines, "julian_day", |v, a| {
         let (y, m) = year_month(v)?;
-        julian_day(y, m, a[0])
+        let [day] = take(a)?;
+        julian_day(y, m, day)
     });
-    entry::<f64, _>(lines, "unix_to_julian_day", |_, a| unix_to_julian_day(a[0]));
+    entry::<f64, _>(lines, "unix_to_julian_day", |_, a| {
+        let [x] = take(a)?;
+        unix_to_julian_day(x)
+    });
     both!(lines, "cos_angle_of_incidence", |_, a| {
-        cos_angle_of_incidence(a[0], a[1], a[2], a[3])
+        let [x, y, z, w] = take(a)?;
+        cos_angle_of_incidence(x, y, z, w)
     });
-    both!(lines, "relative_air_mass", |_, a| relative_air_mass(a[0]));
-    both!(lines, "absolute_air_mass", |_, a| absolute_air_mass(
-        a[0], a[1]
-    ));
+    both!(lines, "relative_air_mass", |_, a| {
+        let [x] = take(a)?;
+        relative_air_mass(x)
+    });
+    both!(lines, "absolute_air_mass", |_, a| {
+        let [x, y] = take(a)?;
+        absolute_air_mass(x, y)
+    });
     both!(lines, "extraterrestrial_irradiance", |_, a| {
-        extraterrestrial_irradiance(a[0], a[1])
+        let [x, y] = take(a)?;
+        extraterrestrial_irradiance(x, y)
     });
     entry::<f64, _>(lines, "spa_geocentric", |v, a| {
-        spa_geocentric(a[0], a[1]).map(|g| geocentric_field(v, &g))
+        let [jd, delta_t] = take(a)?;
+        spa_geocentric(jd, delta_t).map(|g| geocentric_field(v, &g))
     });
-    entry::<f64, _>(lines, "spa_topocentric", |v, a| {
-        let g = Geocentric {
-            right_ascension: a[0],
-            declination: a[1],
-            radius_vector: a[2],
-            apparent_sidereal_time: a[3],
-            ..Geocentric::default()
-        };
-        spa_topocentric(&g, &site(&a[4..])).map(|t| topocentric_field(v, &t))
-    });
-    entry::<f64, _>(lines, "solar_position", |v, a| {
-        solar_position(a[0], a[1], &site(&a[2..])).map(|t| topocentric_field(v, &t))
-    });
+    entry::<f64, _>(lines, "spa_topocentric", topocentric_row);
+    entry::<f64, _>(lines, "solar_position", position_row);
 }
 
 /// Clear sky, decomposition and transposition.
 fn irradiance(lines: &mut Vec<String>) {
-    both!(lines, "haurwitz_ghi", |_, a| haurwitz_ghi(a[0]));
-    both!(lines, "ineichen_perez", |v, a| {
-        ineichen_perez(a[0], a[1], a[2], a[3], a[4]).map(|c| pick(v, c))
+    both!(lines, "haurwitz_ghi", |_, a| {
+        let [x] = take(a)?;
+        haurwitz_ghi(x)
     });
-    both!(lines, "clearness_index", |_, a| clearness_index(
-        a[0], a[1], a[2]
-    ));
+    both!(lines, "ineichen_perez", |v, a| {
+        let [x, y, z, w, u] = take(a)?;
+        ineichen_perez(x, y, z, w, u).map(|c| pick(v, c))
+    });
+    both!(lines, "clearness_index", |_, a| {
+        let [x, y, z] = take(a)?;
+        clearness_index(x, y, z)
+    });
     both!(lines, "erbs_diffuse_fraction", |_, a| {
-        erbs_diffuse_fraction(a[0])
+        let [x] = take(a)?;
+        erbs_diffuse_fraction(x)
     });
     both!(lines, "erbs", |v, a| {
-        erbs(a[0], a[1], a[2]).map(|c| pick(v, c))
+        let [x, y, z] = take(a)?;
+        erbs(x, y, z).map(|c| pick(v, c))
     });
     both!(lines, "isotropic_sky_diffuse", |_, a| {
-        isotropic_sky_diffuse(a[0], a[1])
+        let [x, y] = take(a)?;
+        isotropic_sky_diffuse(x, y)
     });
-    both!(lines, "ground_diffuse", |_, a| ground_diffuse(
-        a[0], a[1], a[2]
-    ));
+    both!(lines, "ground_diffuse", |_, a| {
+        let [x, y, z] = take(a)?;
+        ground_diffuse(x, y, z)
+    });
     both!(lines, "beam_component", |_, a| {
-        beam_component(a[0], a[1], a[2], a[3], a[4])
+        let [x, y, z, w, u] = take(a)?;
+        beam_component(x, y, z, w, u)
     });
     both!(lines, "hay_davies_sky_diffuse", |_, a| {
-        hay_davies_sky_diffuse(a[0], a[1], a[2], a[3], a[4], a[5], a[6])
+        let [b, c, d, e, f, g, h] = take(a)?;
+        hay_davies_sky_diffuse(b, c, d, e, f, g, h)
     });
 }
 
 /// Incidence angle modifiers and cell temperature.
 fn module(lines: &mut Vec<String>) {
-    both!(lines, "ashrae_iam", |_, a| ashrae_iam(a[0], a[1]));
-    both!(lines, "martin_ruiz_iam", |_, a| martin_ruiz_iam(a[0], a[1]));
+    both!(lines, "ashrae_iam", |_, a| {
+        let [x, y] = take(a)?;
+        ashrae_iam(x, y)
+    });
+    both!(lines, "martin_ruiz_iam", |_, a| {
+        let [x, y] = take(a)?;
+        martin_ruiz_iam(x, y)
+    });
     both!(lines, "physical_iam", |_, a| {
-        physical_iam(a[0], a[1], a[2], a[3])
+        let [x, y, z, w] = take(a)?;
+        physical_iam(x, y, z, w)
     });
     both!(lines, "sandia_module_temperature", |_, a| {
-        sandia_module_temperature(a[0], a[1], a[2], a[3], a[4])
+        let [x, y, z, w, u] = take(a)?;
+        sandia_module_temperature(x, y, z, w, u)
     });
     both!(lines, "sandia_cell_temperature", |_, a| {
-        sandia_cell_temperature(a[0], a[1], a[2], a[3], a[4], a[5])
+        let [b, c, d, e, f, g] = take(a)?;
+        sandia_cell_temperature(b, c, d, e, f, g)
     });
     both!(lines, "faiman_temperature", |_, a| {
-        faiman_temperature(a[0], a[1], a[2], a[3], a[4])
+        let [x, y, z, w, u] = take(a)?;
+        faiman_temperature(x, y, z, w, u)
     });
     both!(lines, "pvsyst_temperature", |_, a| {
-        pvsyst_temperature(a[0], a[1], a[2], a[3], a[4], a[5], a[6])
+        let [b, c, d, e, f, g, h] = take(a)?;
+        pvsyst_temperature(b, c, d, e, f, g, h)
     });
 }
 
