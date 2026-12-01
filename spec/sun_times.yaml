@@ -18,7 +18,7 @@ validation:
     what: "70-digit mpmath, mirror C8 bounds, field/error replay"
     test: tests/sun_times.rs
   - route: X
-    what: "fluids unavailable; x column is -"
+    what: "fluids SPA rise/set values, aligned to the same UT cycle; source not read"
     test: tests/sun_times.rs
   - route: P
     what: "Midlatitude order; polar NoValue; route S residual needs owner decision"

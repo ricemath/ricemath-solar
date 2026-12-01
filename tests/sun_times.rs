@@ -89,6 +89,9 @@ fn replay_fields_and_errors() -> Result<(), Box<dyn core::error::Error>> {
         values += 1;
     }
     assert!(values > 100 && errors >= 12);
-    assert_eq!(cross_checks, values, "every field needs a fluids route X value");
+    assert_eq!(
+        cross_checks, values,
+        "every field needs a fluids route X value"
+    );
     Ok(())
 }
