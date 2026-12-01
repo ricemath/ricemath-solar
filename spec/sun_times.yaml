@@ -1,0 +1,26 @@
+name: sun_times
+module: position
+status: implemented
+row: SOLAR-SUNRISE-TRANSIT-SUNSET
+functions: [sun_rise_transit_set]
+signatures: |
+  pub fn sun_rise_transit_set(jd_0h_ut: f64, delta_t: f64, site: &Site) -> Result<SunTimes, Error>
+summary: "Sunrise, transit and sunset as UT day fractions by SPA three-day interpolation"
+fixture: ../data/sun_times.tsv sun_rise_transit_set
+formula: "Three midnight TT samples, wrapped right ascension differences, one SPA event correction"
+range_note: "Midnight UT, SPA input checks and neighbouring-day range; fixed -0.8333 degree horizon; polar NoValue"
+citations:
+  - source: "Reda and Andreas, Solar position algorithm for solar radiation applications (2004)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "70-digit mpmath; scale 1; power-of-two k from independent float mirror; field/error replay"
+    test: tests/sun_times.rs
+  - route: X
+    what: "fluids values when available; unavailable here, x column is -"
+    test: tests/sun_times.rs
+  - route: P
+    what: "Midlatitude event order; polar day/night NoValue; direct topocentric altitude discrepancy needs owner decision"
+    test: tests/sun_times.rs
+types: [f64]

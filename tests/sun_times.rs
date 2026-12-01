@@ -4,8 +4,14 @@ use ricemath_solar::time::julian_day;
 use ricemath_solar::{Error, Site};
 
 fn site(latitude: f64, longitude: f64) -> Site {
-    Site { latitude, longitude, elevation: 0.0, pressure: 1013.25,
-        temperature: 15.0, atmospheric_refraction: 0.5667 }
+    Site {
+        latitude,
+        longitude,
+        elevation: 0.0,
+        pressure: 1013.25,
+        temperature: 15.0,
+        atmospheric_refraction: 0.5667,
+    }
 }
 
 /// Given a mid-latitude day, when events are computed, then they follow local-day order.
@@ -23,8 +29,10 @@ fn midlatitude_order() -> Result<(), Error> {
 #[test]
 fn polar_no_value() -> Result<(), Error> {
     for month in [6, 12] {
-        assert!(matches!(sun_rise_transit_set(julian_day(2024, month, 21.0)?, 69.0,
-            &site(89.99, 0.0)), Err(Error::NoValue { .. })));
+        assert!(matches!(
+            sun_rise_transit_set(julian_day(2024, month, 21.0)?, 69.0, &site(89.99, 0.0)),
+            Err(Error::NoValue { .. })
+        ));
     }
     Ok(())
 }

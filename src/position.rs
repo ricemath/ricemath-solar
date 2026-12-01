@@ -138,9 +138,10 @@ pub fn sun_rise_transit_set(jd_0h_ut: f64, delta_t: f64, site: &Site) -> Result<
     use crate::spa_geocentric::spa_geocentric;
 
     crate::error::check_range("jd_0h_ut", jd_0h_ut, 990_557.5, 3_912_880.5)?;
-    if jd_0h_ut - Float::floor(jd_0h_ut) != 0.5 {
+    if (jd_0h_ut - Float::floor(jd_0h_ut)).to_bits() != 0.5_f64.to_bits() {
         return Err(Error::InvalidInput {
-            name: "jd_0h_ut", reason: "must be midnight UT (Julian day ending in .5)",
+            name: "jd_0h_ut",
+            reason: "must be midnight UT (Julian day ending in .5)",
         });
     }
     let midnight = spa_geocentric(jd_0h_ut, delta_t)?;
@@ -154,25 +155,50 @@ pub fn sun_rise_transit_set(jd_0h_ut: f64, delta_t: f64, site: &Site) -> Result<
     let argument = (Float::sin(horizon.radians()) - Float::sin(phi) * Float::sin(delta))
         / (Float::cos(phi) * Float::cos(delta));
     if Float::abs(argument) >= 1.0 {
-        return Err(Error::NoValue { reason: "no sunrise and sunset crossing on this day" });
+        return Err(Error::NoValue {
+            reason: "no sunrise and sunset crossing on this day",
+        });
     }
     let h0 = Float::acos(argument).degrees();
     let m0 = (current.right_ascension - site.longitude - midnight.apparent_sidereal_time) / 360.0;
-    let mut events = [wrap_day(m0), wrap_day(m0 - h0 / 360.0), wrap_day(m0 + h0 / 360.0)];
+    let mut events = [
+        wrap_day(m0),
+        wrap_day(m0 - h0 / 360.0),
+        wrap_day(m0 + h0 / 360.0),
+    ];
     for (index, m) in events.iter_mut().enumerate() {
         let nu = midnight.apparent_sidereal_time + 360.985_647 * *m;
         let n = *m + delta_t / 86_400.0;
-        let alpha = interpolate(previous.right_ascension, current.right_ascension,
-            next.right_ascension, n);
-        let d = interpolate(previous.declination, current.declination, next.declination, n).radians();
+        let alpha = interpolate(
+            previous.right_ascension,
+            current.right_ascension,
+            next.right_ascension,
+            n,
+        );
+        let d = interpolate(
+            previous.declination,
+            current.declination,
+            next.declination,
+            n,
+        )
+        .radians();
         let h = signed_angle(nu + site.longitude - alpha);
-        *m += if index == 0 { -h / 360.0 } else {
-            let altitude = Float::asin(Float::sin(phi) * Float::sin(d)
-                + Float::cos(phi) * Float::cos(d) * Float::cos(h.radians())).degrees();
-            (altitude - horizon) / (360.0 * Float::cos(d) * Float::cos(phi) * Float::sin(h.radians()))
+        *m += if index == 0 {
+            -h / 360.0
+        } else {
+            let altitude = Float::asin(
+                Float::sin(phi) * Float::sin(d)
+                    + Float::cos(phi) * Float::cos(d) * Float::cos(h.radians()),
+            )
+            .degrees();
+            (altitude - horizon)
+                / (360.0 * Float::cos(d) * Float::cos(phi) * Float::sin(h.radians()))
         };
     }
     let [transit, sunrise, sunset] = events;
-    Ok(SunTimes { transit: crate::error::value(transit)?, sunrise: crate::error::value(sunrise)?,
-        sunset: crate::error::value(sunset)? })
+    Ok(SunTimes {
+        transit: crate::error::value(transit)?,
+        sunrise: crate::error::value(sunrise)?,
+        sunset: crate::error::value(sunset)?,
+    })
 }
