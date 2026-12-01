@@ -1,0 +1,31 @@
+name: iam_more
+module: iam
+status: implemented
+row: IAM-MORE
+functions: [schlick_iam, sapm_iam, table_iam]
+signatures: |
+  pub fn schlick_iam<T: Float>(aoi: T) -> Result<T, Error>
+  pub fn sapm_iam<T: Float>(aoi: T, b: &[T; 6]) -> Result<T, Error>
+  pub fn table_iam<T: Float>(aoi: T, angles: &[T], values: &[T]) -> Result<T, Error>
+summary: Schlick and SAPM polynomial incidence angle modifiers and a linear IAM from a caller table
+fixture: ../data/iam_more.tsv schlick_iam
+formula: "Schlick 1 - (1 - cos t)^5; SAPM Horner sum b_i aoi^i, at least 0; table linear interpolation with end values outside; all models 0 at aoi >= 90 except table"
+range_note: "aoi in [0,180] degrees; SAPM coefficients finite; table angles strictly rising in [0,90], values finite and at least 0"
+citations:
+  - source: Schlick (1994)
+    locator: missing
+    read: none
+  - source: King, Boyson and Kratochvil (2004), SAPM incidence angle polynomial
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: mpmath 70 digits on rounded inputs; both data files; error rows by name
+    test: tests/iam_more.rs
+  - route: X
+    what: numpy float64 textbook forms; x column with C8 plus oracle difference
+    test: tests/iam_more.rs
+  - route: P
+    what: each model is 1 at aoi 0 (SAPM b0), 0 at 90; table equals values at knots and ends
+    test: tests/iam_more.rs
+types: [f32, f64]
