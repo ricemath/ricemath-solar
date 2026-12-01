@@ -16,7 +16,6 @@ fm = importlib.import_module("formulas")
 fluids = importlib.import_module("fluids")
 spa = importlib.import_module("fluids.optional.spa")
 mp = fm.mp
-ROOT = pathlib.Path(__file__).resolve().parents[2]
 SITES = [(39.742476, -105.1786, 1830.14, 820, 11, 0.5667),
          (0, 0, 0, 1013.25, 15, 0.5667), (-33.9, 18.4, 100, 1000, 20, 0.5667),
          (78.2, 15.6, 50, 1005, -10, 0.5667), (-16.5, -68.15, 3640, 650, 5, 0),
@@ -124,7 +123,8 @@ def write(date: str) -> list:
             args[index] = value
             rows.append((args, "-", f"InvalidInput:{name}", None, None))
     k = 2 ** math.ceil(math.log2(max(16, 4 * largest)))
-    lines = [(f"# generator: tools/oracle/gen_sun_times.py 1.2; python {platform.python_version()}; "
+    lines = [(f"# generator: tools/oracle/gen_sun_times.py 1.2; "
+             f"python {platform.python_version()}; "
              f"mpmath {mp.__version__}; numpy {np.__version__}; "
              f"fluids {fluids.__version__}; date {date}"),
              "# route O: mpmath at 70 digits; C8: |y-o| <= k eps scale; eps=2^-52; scale=1",
@@ -141,8 +141,7 @@ def write(date: str) -> list:
                                 "-" if o is None else repr(float(o)),
                                 "-" if o is None else mp.nstr(o, 30), "1", str(k),
                                 "-" if x is None else repr(float(x)), "-"]))
-    path = ROOT / "tests" / "data" / "sun_times.tsv"
-    path.parent.mkdir(parents=True, exist_ok=True)
+    path = pathlib.Path(__file__).resolve().parents[2] / "tests/data/sun_times.tsv"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return failures
 
