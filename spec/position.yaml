@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: position
 module: position
-status: planned
+status: implemented
 row: SOLAR-POSITION
 functions: [solar_position]
 signatures: |
