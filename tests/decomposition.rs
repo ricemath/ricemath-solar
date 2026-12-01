@@ -19,9 +19,8 @@ fn replay_all<T: Float>() {
     let (rows, errors, _) =
         common::replay::<T, _>("erbs_diffuse_fraction", |_, a| erbs_diffuse_fraction(a[0]));
     assert_eq!((rows, errors), (15, 4));
-    let (rows, errors, _) = common::replay::<T, _>("erbs", |v, a| {
-        erbs(a[0], a[1], a[2]).map(|c| pick(v, c))
-    });
+    let (rows, errors, _) =
+        common::replay::<T, _>("erbs", |v, a| erbs(a[0], a[1], a[2]).map(|c| pick(v, c)));
     assert_eq!((rows, errors), (92, 12));
 }
 
@@ -109,20 +108,32 @@ fn inputs_are_checked_in_order() {
         clearness_index(-1.0_f64, f64::NAN, 0.0),
         erbs(-1.0_f64, f64::NAN, 0.0).map(|c| c.ghi),
     ] {
-        assert!(matches!(result, Err(Error::InvalidInput { name: "ghi", .. })));
+        assert!(matches!(
+            result,
+            Err(Error::InvalidInput { name: "ghi", .. })
+        ));
     }
     for result in [
         clearness_index(0.0_f64, 181.0, 0.0),
         erbs(0.0_f64, 181.0, 0.0).map(|c| c.ghi),
     ] {
-        assert!(matches!(result, Err(Error::InvalidInput { name: "zenith", .. })));
+        assert!(matches!(
+            result,
+            Err(Error::InvalidInput { name: "zenith", .. })
+        ));
     }
     assert!(matches!(
         erbs(500.0_f64, 90.0, 0.0),
-        Err(Error::InvalidInput { name: "dni_extra", .. })
+        Err(Error::InvalidInput {
+            name: "dni_extra",
+            ..
+        })
     ));
     assert!(matches!(
         erbs_diffuse_fraction(1.5_f64),
-        Err(Error::InvalidInput { name: "clearness_index", .. })
+        Err(Error::InvalidInput {
+            name: "clearness_index",
+            ..
+        })
     ));
 }
