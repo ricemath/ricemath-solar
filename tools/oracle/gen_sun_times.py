@@ -41,8 +41,8 @@ def events(m: object, args: list) -> list:
     h0 = m.deg(m.acos(arg))
     m0 = (current["right_ascension"] - lon - nu) / m.c(360)
     result = []
-    for index, fraction in enumerate((m0, m0 - h0 / m.c(360), m0 + h0 / m.c(360))):
-        fraction -= m.floor(fraction)
+    for index, estimate in enumerate((m0, m0 - h0 / m.c(360), m0 + h0 / m.c(360))):
+        fraction = estimate - m.floor(estimate)
         n = fraction + dt / m.c(86400)
         interpolated = []
         for field in ("right_ascension", "declination"):
@@ -90,11 +90,11 @@ def write(date: str) -> None:
                 largest = max(largest, abs(float(y) - float(o)) / np.finfo(float).eps)
                 rows.append((args, field, "-", o))
     k = 2 ** math.ceil(math.log2(max(16, 4 * largest)))
-    lines = [f"# generator: tools/oracle/gen_sun_times.py 1.0; python {platform.python_version()}; "
-             f"mpmath {mp.__version__}; numpy {np.__version__}; fluids unavailable; date {date}",
+    lines = [(f"# generator: tools/oracle/gen_sun_times.py 1.0; python {platform.python_version()}; "
+             f"mpmath {mp.__version__}; numpy {np.__version__}; fluids unavailable; date {date}"),
              "# route O: mpmath at 70 digits; C8: |y-o| <= k eps scale; eps=2^-52; scale=1",
-             f"# k={k}: power of two >= max(16, 4 * largest float-mirror error); error={largest:.6g}",
-             f"# route S: direct vector topocentric uncorrected elevation; max residual={residual:.9g} deg",
+             f"# k={k}: power of two >= max(16, 4 * mirror error); error={largest:.6g}",
+             f"# route S: vector topocentric uncorrected altitude; max residual={residual:.9g} deg",
              "# route X unavailable: fluids not installed; no source read",
              "# columns match values.tsv; o_dec has 30 digits; mono is unused",
              "\t".join(["function", "variant", *[f"a{i}" for i in range(1, 11)],
