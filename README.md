@@ -6,7 +6,7 @@ Hay-Davies, ASHRAE, Martin and Ruiz, Sandia, Faiman and PVsyst models.
 
 ## What you can compute
 
-These links name planned guide pages; the guides are not present in this checkout yet.
+The [guide index](docs/guide/index.md) maps common questions to functions and runnable examples.
 
 - [Convert calendar dates and Unix time to Julian day](docs/guide/julian-day-from-calendar-date.md).
 - [Compute solar zenith, azimuth and equation of time with SPA](docs/guide/solar-position-spa.md).

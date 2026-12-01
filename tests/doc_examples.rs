@@ -197,7 +197,10 @@ fn guide_index_covers_readme_tasks() {
         let target = link.split(')').next().unwrap();
         if target != "index.md" {
             assert!(index.contains(&format!("]({target})")), "unlisted {target}");
-            assert!(questions.contains(&format!("]({target})")), "unmapped {target}");
+            assert!(
+                questions.contains(&format!("]({target})")),
+                "unmapped {target}"
+            );
         }
     }
 }
@@ -243,7 +246,10 @@ fn erbs_irradiance_decomposition_block_1() -> Result<(), ricemath_solar::Error> 
     let horizon = erbs(ghi, 87.0, extra)?;
     assert_eq!(horizon.dni, 0.0);
     assert_eq!(horizon.dhi, ghi);
-    assert!(matches!(erbs(-1.0_f64, zenith, extra), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        erbs(-1.0_f64, zenith, extra),
+        Err(Error::InvalidInput { .. })
+    ));
     Ok::<(), Error>(())
 }
 
@@ -259,7 +265,11 @@ fn irradiance_on_a_tilted_plane_block_1() -> Result<(), ricemath_solar::Error> {
     let ground = ground_diffuse(tilt, 500.0, 0.2)?; // GHI W/m²; albedo fraction.
     let isotropic = isotropic_sky_diffuse(tilt, 200.0)?; // DHI W/m².
     let hay = hay_davies_sky_diffuse(tilt, azimuth, 60.0, 180.0, 600.0, 200.0, 1361.0)?;
-    println!("Isotropic POA: {}; Hay-Davies POA: {} W/m²", beam + isotropic + ground, beam + hay + ground);
+    println!(
+        "Isotropic POA: {}; Hay-Davies POA: {} W/m²",
+        beam + isotropic + ground,
+        beam + hay + ground
+    );
     assert!(beam + hay + ground > 0.0);
     assert_eq!(ground_diffuse(0.0_f64, 500.0, 0.2)?, 0.0);
     assert_eq!(isotropic_sky_diffuse(0.0_f64, 200.0)?, 200.0);
@@ -280,7 +290,10 @@ fn incidence_angle_modifiers_block_1() -> Result<(), ricemath_solar::Error> {
     assert_eq!(ashrae_iam(0.0_f64, 0.05)?, 1.0);
     assert_eq!(martin_ruiz_iam(90.0_f64, 0.16)?, 0.0);
     assert_eq!(physical_iam(180.0_f64, 1.526, 4.0, 0.002)?, 0.0);
-    assert!(matches!(martin_ruiz_iam(aoi, 0.0), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        martin_ruiz_iam(aoi, 0.0),
+        Err(Error::InvalidInput { .. })
+    ));
     Ok::<(), Error>(())
 }
 
@@ -298,9 +311,14 @@ fn photovoltaic_cell_temperature_block_1() -> Result<(), ricemath_solar::Error> 
     let cell = sandia_cell_temperature(poa, air, wind, -3.56, -0.075, 3.0)?;
     let faiman = faiman_temperature(poa, air, wind, 25.0, 6.84)?;
     let pvsyst = pvsyst_temperature(poa, air, wind, 29.0, 0.0, 0.2, 0.9)?;
-    println!("Sandia module: {module}; cell: {cell}; Faiman module: {faiman}; PVsyst cell: {pvsyst} °C");
+    println!(
+        "Sandia module: {module}; cell: {cell}; Faiman module: {faiman}; PVsyst cell: {pvsyst} °C"
+    );
     assert!(cell > module);
     assert_eq!(faiman_temperature(0.0_f64, air, wind, 25.0, 6.84)?, air);
-    assert!(matches!(faiman_temperature(poa, air, wind, 0.0, 6.84), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        faiman_temperature(poa, air, wind, 0.0, 6.84),
+        Err(Error::InvalidInput { .. })
+    ));
     Ok::<(), Error>(())
 }
