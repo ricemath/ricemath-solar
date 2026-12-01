@@ -19,8 +19,7 @@ SITES = [(39.742476, -105.1786, 1830.14, 820, 11, 0.5667),
          (0, 0, 0, 1013.25, 15, 0.5667), (-33.9, 18.4, 100, 1000, 20, 0.5667),
          (78.2, 15.6, 50, 1005, -10, 0.5667), (-16.5, -68.15, 3640, 650, 5, 0),
          (89.99, 179.5, -400, 1060, -40, 1)]
-# The published one-step correction loses accuracy at latitude 78.2; 0.002
-# degrees is the smallest authorized bound that covers all reference events.
+# At latitude 78.2, 0.002 degrees is the smallest bound for the published one-step error.
 HIGH_LATITUDE_BOUND = mp.mpf("0.002")
 DATES = [(2024, 3, 20), (2024, 6, 21), (2024, 9, 22), (2024, 12, 21),
          (1582, 10, 4), (1582, 10, 15), (-2000, 1, 2), (-2000, 6, 21),
@@ -80,7 +79,7 @@ def altitude_residual(args: list, fractions: list) -> list:
     return residuals
 
 
-def write(date: str) -> None:
+def write(date: str) -> list:
     """Write per-field rows and C8 bounds set solely by the float mirror."""
     rows, largest, failures = [], 0.0, []
     residuals = dict.fromkeys((site[0] for site in SITES), 0.0)
@@ -136,7 +135,6 @@ def write(date: str) -> None:
              "# route S columns: latitude maximum_absolute_residual_deg (0 if no crossings)",
              *[f"# route S site: {lat} {residuals[lat]:.12g}" for lat in residuals],
              "# route X: fluids SPA values only; fractions aligned to the oracle UT cycle",
-             "# columns match values.tsv; o_dec has 30 digits; mono is unused",
              "\t".join(["function", "variant", *[f"a{i}" for i in range(1, 11)],
                          "error", "o", "o_dec", "scale", "k", "x", "mono"])]
     for args, field, error, o, x in rows:
@@ -146,11 +144,12 @@ def write(date: str) -> None:
                                 "-" if x is None else repr(float(x)), "-"]))
     path = pathlib.Path(__file__).resolve().parents[2] / "tests/data/sun_times.tsv"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    if failures:
-        raise SystemExit("Route S bound exceeded:\n" + "\n".join(failures))
+    return failures
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
-    write(parser.parse_args().date)
+    failures = write(parser.parse_args().date)
+    if failures:
+        raise SystemExit("Route S bound exceeded:\n" + "\n".join(failures))

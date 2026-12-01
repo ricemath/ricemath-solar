@@ -3,8 +3,7 @@ module: position
 status: implemented
 row: SOLAR-SUNRISE-TRANSIT-SUNSET
 functions: [sun_rise_transit_set]
-signatures: |
-  pub fn sun_rise_transit_set(jd_0h_ut: f64, delta_t: f64, site: &Site) -> Result<SunTimes, Error>
+signatures: "pub fn sun_rise_transit_set(jd_0h_ut: f64, delta_t: f64, site: &Site) -> Result<SunTimes, Error>"
 summary: "Sunrise, transit and sunset as UT day fractions by SPA three-day interpolation"
 fixture: ../data/sun_times.tsv sun_rise_transit_set
 formula: "Three midnight TT samples, wrapped right ascension differences, one SPA event correction"
