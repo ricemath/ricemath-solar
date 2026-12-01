@@ -1,9 +1,7 @@
 //! The topocentric part of the solar position algorithm (SPA) of Reda and Andreas (2004):
 //! parallax, refraction, zenith and azimuth for a site.
 //!
-//! Status: planned. Row `SPA-TOPOCENTRIC` writes this module and its test file
-//! `tests/spa_topocentric.rs`, and sets `status: implemented` in `spec/spa_topocentric.yaml`.
-//! Nothing else is in this file yet.
+//! Row `SPA-TOPOCENTRIC`; replay and property tests are in `tests/spa_topocentric.rs`.
 //!
 //! Function to write (keep the signature exactly; `f64` only, design point C2 of `PLAN.md`):
 //!
@@ -49,3 +47,110 @@
 //! The result fields: `hour_angle` `H_t`, `right_ascension` alpha + da, `declination`
 //! `degrees(d_t)`, `elevation_uncorrected` e0, `elevation` e, `zenith` 90 - e, `azimuth` az
 //! (eastward from north). Each field must be finite (else `Error::NoValue`).
+
+use crate::error::{check_finite, check_positive, check_range, value};
+use crate::{Error, Float, Geocentric, Site, Topocentric};
+
+/// Computes the topocentric solar position using SPA parallax and atmospheric refraction.
+///
+/// Parallax uses `atan2(-x sin(xi) sin(H), cos(delta) - x sin(xi) cos(H))`.
+/// Refraction adds `(P / 1010) * (283 / (273 + T)) *
+/// (1.02 / (60 tan(radians(e0 + 10.3 / (e0 + 5.11)))))` above the horizon cutoff
+/// `-(0.26667 + atmospheric_refraction)`. Zenith is `90 - elevation`;
+/// azimuth is eastward from north in `[0, 360)`. All result angles are degrees.
+///
+/// Only four geocentric fields are read: finite right ascension and apparent sidereal
+/// time, declination in `[-90, 90]` degrees, and positive finite radius vector in AU.
+/// Site latitude is in `[-90, 90]`, longitude in `[-180, 180]` degrees, elevation is
+/// finite and at least `-6_500_000` metres, pressure is in `(0, 5000]` mbar, temperature
+/// in `[-273, 6000]` Celsius, and atmospheric refraction in `[-5, 5]` degrees.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for the first invalid field, checking the four
+/// geocentric fields above before the site fields in declaration order.
+/// Returns [`Error::NoValue`] if any result field is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_solar::{Geocentric, Site};
+/// use ricemath_solar::spa_topocentric::spa_topocentric;
+/// let g = Geocentric { radius_vector: 1.0, ..Geocentric::default() };
+/// let s = Site { pressure: 1010.0, temperature: 10.0, ..Site::default() };
+/// let t = spa_topocentric(&g, &s)?;
+/// assert!((t.zenith + t.elevation - 90.0).abs() <= 1e-12);
+/// # Ok::<(), ricemath_solar::Error>(())
+/// ```
+pub fn spa_topocentric(geocentric: &Geocentric, site: &Site) -> Result<Topocentric, Error> {
+    check_finite("right_ascension", geocentric.right_ascension)?;
+    check_range("declination", geocentric.declination, -90.0, 90.0)?;
+    check_positive("radius_vector", geocentric.radius_vector)?;
+    check_finite("apparent_sidereal_time", geocentric.apparent_sidereal_time)?;
+    check_range("latitude", site.latitude, -90.0, 90.0)?;
+    check_range("longitude", site.longitude, -180.0, 180.0)?;
+    check_range("elevation", site.elevation, -6_500_000.0, f64::MAX)?;
+    check_positive("pressure", site.pressure)?;
+    check_range("pressure", site.pressure, 0.0, 5000.0)?;
+    check_range("temperature", site.temperature, -273.0, 6000.0)?;
+    check_range(
+        "atmospheric_refraction",
+        site.atmospheric_refraction,
+        -5.0,
+        5.0,
+    )?;
+
+    let hour_angle =
+        limit(geocentric.apparent_sidereal_time + site.longitude - geocentric.right_ascension);
+    let xi = (8.794 / (3600.0 * geocentric.radius_vector)).radians();
+    let phi = site.latitude.radians();
+    let u = Float::atan(0.996_647_19 * Float::tan(phi));
+    let he = site.elevation / 6_378_140.0;
+    let x = Float::cos(u) + he * Float::cos(phi);
+    let y = 0.996_647_19 * Float::sin(u) + he * Float::sin(phi);
+    let h = hour_angle.radians();
+    let d = geocentric.declination.radians();
+    let sx = x * Float::sin(xi);
+    let den = Float::cos(d) - sx * Float::cos(h);
+    let dalpha = Float::atan2(-sx * Float::sin(h), den);
+    let d_t = Float::atan2(
+        (Float::sin(d) - y * Float::sin(xi)) * Float::cos(dalpha),
+        den,
+    );
+    let da = dalpha.degrees();
+    let topocentric_hour_angle = hour_angle - da;
+    let h_t = topocentric_hour_angle.radians();
+    let e0 = Float::asin(
+        Float::sin(phi) * Float::sin(d_t) + Float::cos(phi) * Float::cos(d_t) * Float::cos(h_t),
+    )
+    .degrees();
+    let de = if e0 < -(0.266_67 + site.atmospheric_refraction) {
+        0.0
+    } else {
+        (site.pressure / 1010.0)
+            * (283.0 / (273.0 + site.temperature))
+            * (1.02 / (60.0 * Float::tan((e0 + 10.3 / (e0 + 5.11)).radians())))
+    };
+    let elevation = e0 + de;
+    let azimuth = limit(
+        Float::atan2(
+            Float::sin(h_t),
+            Float::cos(h_t) * Float::sin(phi) - Float::tan(d_t) * Float::cos(phi),
+        )
+        .degrees()
+            + 180.0,
+    );
+    Ok(Topocentric {
+        hour_angle: value(topocentric_hour_angle)?,
+        right_ascension: value(geocentric.right_ascension + da)?,
+        declination: value(d_t.degrees())?,
+        elevation_uncorrected: value(e0)?,
+        elevation: value(elevation)?,
+        zenith: value(90.0 - elevation)?,
+        azimuth: value(azimuth)?,
+    })
+}
+
+fn limit(angle: f64) -> f64 {
+    angle - 360.0 * Float::floor(angle / 360.0)
+}

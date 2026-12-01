@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: spa_topocentric
 module: spa_topocentric
-status: planned
+status: implemented
 row: SPA-TOPOCENTRIC
 functions: [spa_topocentric]
 signatures: |
