@@ -2,4 +2,3 @@
 # exceptions (expect attributes, NOLINT, cppcheck-suppress, nolint markers) of each file.
 # This list only shrinks. A new exception adds its line in the same change.
 src/float.rs 1
-src/spa_geocentric.rs 1
