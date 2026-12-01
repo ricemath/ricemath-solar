@@ -6,6 +6,11 @@
 //! so a written report means that every row passed. The order and the number form are fixed:
 //! two runs give the same bytes.
 
+#[expect(
+    clippy::panic,
+    clippy::indexing_slicing,
+    reason = "test fixture helper: lints relaxed for tests in tools/lint/clippy.toml"
+)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 
