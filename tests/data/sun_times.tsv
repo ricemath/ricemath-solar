@@ -1,7 +1,8 @@
 # generator: tools/oracle/gen_sun_times.py 1.0; python 3.13.16; mpmath 1.4.1; numpy 2.5.5; fluids unavailable; date 2026-12-01
 # route O: mpmath at 70 digits; C8: |y-o| <= k eps scale; eps=2^-52; scale=1
-# k=4194304: power of two >= max(16, 4 * largest float-mirror error); error=687539
-# route S: direct vector topocentric uncorrected elevation; max residual=0.0036711137 deg
+# k=4194304: power of two >= max(16, 4 * mirror error); error=687539
+# route S: vector topocentric uncorrected altitude; max residual=0.0036711137 deg
+# route S worst arguments: [2299160.5, 0.0, 78.2, 15.6, 50, 1005, -10, 0.5667]; required 0.001 deg is NOT met
 # route X unavailable: fluids not installed; no source read
 # columns match values.tsv; o_dec has 30 digits; mono is unused
 function	variant	a1	a2	a3	a4	a5	a6	a7	a8	a9	a10	error	o	o_dec	scale	k	x	mono
@@ -183,3 +184,19 @@ sun_rise_transit_set	transit	3912879.5	0.0	-16.5	-68.15	3640	650	5	0	-	-	-	0.686
 sun_rise_transit_set	sunrise	3912879.5	0.0	-16.5	-68.15	3640	650	5	0	-	-	-	0.4144881181586956	0.414488118158695566685170854325	1	4194304	-	-
 sun_rise_transit_set	sunset	3912879.5	0.0	-16.5	-68.15	3640	650	5	0	-	-	-	0.9591394952178441	0.959139495217844157158197073263	1	4194304	-	-
 sun_rise_transit_set	-	3912879.5	0.0	89.99	179.5	-400	1060	-40	1	-	-	NoValue	-	-	1	4194304	-	-
+sun_rise_transit_set	-	nan	69.0	39.742476	-105.1786	1830.14	820	11	0.5667	-	-	InvalidInput:jd_0h_ut	-	-	1	4194304	-	-
+sun_rise_transit_set	-	inf	69.0	39.742476	-105.1786	1830.14	820	11	0.5667	-	-	InvalidInput:jd_0h_ut	-	-	1	4194304	-	-
+sun_rise_transit_set	-	990557.0	69.0	39.742476	-105.1786	1830.14	820	11	0.5667	-	-	InvalidInput:jd_0h_ut	-	-	1	4194304	-	-
+sun_rise_transit_set	-	3912881.5	69.0	39.742476	-105.1786	1830.14	820	11	0.5667	-	-	InvalidInput:jd_0h_ut	-	-	1	4194304	-	-
+sun_rise_transit_set	-	2451545.0	69.0	39.742476	-105.1786	1830.14	820	11	0.5667	-	-	InvalidInput:jd_0h_ut	-	-	1	4194304	-	-
+sun_rise_transit_set	-	2451544.5000000005	69.0	39.742476	-105.1786	1830.14	820	11	0.5667	-	-	InvalidInput:jd_0h_ut	-	-	1	4194304	-	-
+sun_rise_transit_set	-	2451544.5	nan	39.742476	-105.1786	1830.14	820	11	0.5667	-	-	InvalidInput:delta_t	-	-	1	4194304	-	-
+sun_rise_transit_set	-	2451544.5	-8001	39.742476	-105.1786	1830.14	820	11	0.5667	-	-	InvalidInput:delta_t	-	-	1	4194304	-	-
+sun_rise_transit_set	-	2451544.5	8001	39.742476	-105.1786	1830.14	820	11	0.5667	-	-	InvalidInput:delta_t	-	-	1	4194304	-	-
+sun_rise_transit_set	-	2451544.5	69.0	91	-105.1786	1830.14	820	11	0.5667	-	-	InvalidInput:latitude	-	-	1	4194304	-	-
+sun_rise_transit_set	-	2451544.5	69.0	39.742476	181	1830.14	820	11	0.5667	-	-	InvalidInput:longitude	-	-	1	4194304	-	-
+sun_rise_transit_set	-	2451544.5	69.0	39.742476	-105.1786	-6500001	820	11	0.5667	-	-	InvalidInput:elevation	-	-	1	4194304	-	-
+sun_rise_transit_set	-	2451544.5	69.0	39.742476	-105.1786	1830.14	0	11	0.5667	-	-	InvalidInput:pressure	-	-	1	4194304	-	-
+sun_rise_transit_set	-	2451544.5	69.0	39.742476	-105.1786	1830.14	5001	11	0.5667	-	-	InvalidInput:pressure	-	-	1	4194304	-	-
+sun_rise_transit_set	-	2451544.5	69.0	39.742476	-105.1786	1830.14	820	-274	0.5667	-	-	InvalidInput:temperature	-	-	1	4194304	-	-
+sun_rise_transit_set	-	2451544.5	69.0	39.742476	-105.1786	1830.14	820	11	6	-	-	InvalidInput:atmospheric_refraction	-	-	1	4194304	-	-

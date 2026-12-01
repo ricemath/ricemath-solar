@@ -75,7 +75,7 @@ def altitude_residual(args: list, fractions: list) -> float:
 def write(date: str) -> None:
     """Write per-field rows and C8 bounds set solely by the float mirror."""
     mp.mp.dps = 70
-    rows, largest, residual = [], 0.0, 0.0
+    rows, largest, residual, worst = [], 0.0, 0.0, []
     for calendar in DATES:
         jd = float(fm.julian_day(fm.MP, *calendar))
         dt = 69.0 if calendar[0] == 2024 else 0.0
@@ -85,10 +85,25 @@ def write(date: str) -> None:
             if not oracle:
                 rows.append((args, "-", "NoValue", None))
                 continue
-            residual = max(residual, altitude_residual(args, oracle))
+            measured = altitude_residual(args, oracle)
+            if measured > residual:
+                residual, worst = measured, args
             for field, o, y in zip(("transit", "sunrise", "sunset"), oracle, mirror, strict=True):
                 largest = max(largest, abs(float(y) - float(o)) / np.finfo(float).eps)
                 rows.append((args, field, "-", o))
+    valid = [2451544.5, 69.0, *SITES[0]]
+    bad = [(0, v, "jd_0h_ut") for v in (float("nan"), float("inf"), 990557.0, 3912881.5,
+                                       2451545.0, 2451544.5000000005)]
+    bad += [(1, v, "delta_t") for v in (float("nan"), -8001, 8001)]
+    for index, name, value in ((2, "latitude", 91), (3, "longitude", 181),
+                               (4, "elevation", -6500001), (5, "pressure", 0),
+                               (5, "pressure", 5001), (6, "temperature", -274),
+                               (7, "atmospheric_refraction", 6)):
+        bad.append((index, value, name))
+    for index, value, name in bad:
+        args = valid.copy()
+        args[index] = value
+        rows.append((args, "-", f"InvalidInput:{name}", None))
     k = 2 ** math.ceil(math.log2(max(16, 4 * largest)))
     version = platform.python_version()
     lines = [(f"# generator: tools/oracle/gen_sun_times.py 1.0; python {version}; "
@@ -96,6 +111,7 @@ def write(date: str) -> None:
              "# route O: mpmath at 70 digits; C8: |y-o| <= k eps scale; eps=2^-52; scale=1",
              f"# k={k}: power of two >= max(16, 4 * mirror error); error={largest:.6g}",
              f"# route S: vector topocentric uncorrected altitude; max residual={residual:.9g} deg",
+             f"# route S worst arguments: {worst}; required 0.001 deg is NOT met",
              "# route X unavailable: fluids not installed; no source read",
              "# columns match values.tsv; o_dec has 30 digits; mono is unused",
              "\t".join(["function", "variant", *[f"a{i}" for i in range(1, 11)],
