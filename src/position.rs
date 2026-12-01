@@ -101,12 +101,6 @@ fn signed_angle(a: f64) -> f64 {
     a - 360.0 * crate::Float::floor((a + 180.0) / 360.0)
 }
 
-fn interpolate(previous: f64, current: f64, next: f64, n: f64) -> f64 {
-    let a = signed_angle(current - previous);
-    let b = signed_angle(next - current);
-    current + n * (a + b + n * (b - a)) / 2.0
-}
-
 /// Computes sunrise, solar transit and sunset using the SPA three-day interpolation.
 ///
 /// `jd_0h_ut` is a UT Julian day ending in `.5`; `delta_t` is TT minus UT in
@@ -169,19 +163,13 @@ pub fn sun_rise_transit_set(jd_0h_ut: f64, delta_t: f64, site: &Site) -> Result<
     for (index, m) in events.iter_mut().enumerate() {
         let nu = midnight.apparent_sidereal_time + 360.985_647 * *m;
         let n = *m + delta_t / 86_400.0;
-        let alpha = interpolate(
-            previous.right_ascension,
-            current.right_ascension,
-            next.right_ascension,
-            n,
-        );
-        let d = interpolate(
-            previous.declination,
-            current.declination,
-            next.declination,
-            n,
-        )
-        .radians();
+        let interpolate = |field: fn(&crate::Geocentric) -> f64| {
+            let a = signed_angle(field(&current) - field(&previous));
+            let b = signed_angle(field(&next) - field(&current));
+            field(&current) + n * (a + b + n * (b - a)) / 2.0
+        };
+        let alpha = interpolate(|g| g.right_ascension);
+        let d = interpolate(|g| g.declination).radians();
         let h = signed_angle(nu + site.longitude - alpha);
         *m += if index == 0 {
             -h / 360.0
