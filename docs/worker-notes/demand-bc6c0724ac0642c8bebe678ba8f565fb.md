@@ -8,3 +8,4 @@ Replaced the broad static Backend annotation with a local numeric-operation prot
 Pyright now reports zero errors and Ruff passes. Regenerating the references with the original date to verify runtime behavior and byte identity; checking the 400-line row budget.
 Reference regeneration succeeded and tests/data/sun_times.tsv stayed byte-identical. Kept the numeric protocol type-only and removed a comment repeated by the data header to retain the 400-line implementation budget.
 Final Pyright/Ruff checks pass; the full gate ended GATE GREEN. The row implementation totals 400 lines excluding generated data; protected files and existing tools remain unchanged against the supplied base.
+Completed: final generator rerun passed with byte-identical data; both reported type findings are fixed, all validation passes, and no further work remains.
