@@ -185,6 +185,11 @@ pub fn physical_iam<T: Float>(aoi: T, n: T, extinction: T, thickness: T) -> Resu
 /// `aoi` is the angle of incidence in degrees, finite and in `[0, 180]`. Angles at least
 /// 90 degrees return 0. `1 - cos(t)` is computed as `2 sin²(t / 2)` to avoid cancellation.
 ///
+/// # Usage
+///
+/// Use it for a quick modifier with no fit parameters. Common mistake: `aoi` is in
+/// degrees, not radians.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for an `aoi` outside `[0, 180]` or not finite,
@@ -197,6 +202,11 @@ pub fn physical_iam<T: Float>(aoi: T, n: T, extinction: T, thickness: T) -> Resu
 /// assert_eq!(modifier, 1.0);
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`sapm_iam`]: polynomial modifier with fit coefficients.
+/// - [`table_iam`]: interpolation of a caller table.
 pub fn schlick_iam<T: Float>(aoi: T) -> Result<T, Error> {
     check_range("aoi", aoi, T::ZERO, T::from_f64(180.0))?;
     if aoi >= T::from_f64(90.0) {
@@ -214,6 +224,11 @@ pub fn schlick_iam<T: Float>(aoi: T) -> Result<T, Error> {
 /// `aoi` is finite and in `[0, 180]`; every coefficient in `b` is finite. Angles at least
 /// 90 degrees return 0. The sum is evaluated by Horner's rule.
 ///
+/// # Usage
+///
+/// Use it when you have the six SAPM coefficients `b0` to `b5` of a module. Common
+/// mistake: `aoi` is in degrees, not radians.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for invalid inputs, checked in argument order (`aoi`,
@@ -227,6 +242,11 @@ pub fn schlick_iam<T: Float>(aoi: T) -> Result<T, Error> {
 /// assert_eq!(modifier, 1.0);
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`schlick_iam`]: modifier with no parameters.
+/// - [`table_iam`]: interpolation of a caller table.
 pub fn sapm_iam<T: Float>(aoi: T, b: &[T; 6]) -> Result<T, Error> {
     check_range("aoi", aoi, T::ZERO, T::from_f64(180.0))?;
     for &c in b {
@@ -252,6 +272,11 @@ pub fn sapm_iam<T: Float>(aoi: T, b: &[T; 6]) -> Result<T, Error> {
 /// interpolation between the knots, and the end value outside the table (below
 /// `angles[0]` or above the last knot). Knots return their values exactly.
 ///
+/// # Usage
+///
+/// Use it when you have measured modifier values at a set of angles. Common mistake:
+/// the knots must rise strictly; a repeated angle is an error.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for invalid inputs, checked in argument order (`aoi`,
@@ -267,6 +292,11 @@ pub fn sapm_iam<T: Float>(aoi: T, b: &[T; 6]) -> Result<T, Error> {
 /// assert!((modifier - 0.75).abs() < 1e-12);
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`schlick_iam`]: modifier with no parameters.
+/// - [`sapm_iam`]: polynomial modifier with fit coefficients.
 pub fn table_iam<T: Float>(aoi: T, angles: &[T], values: &[T]) -> Result<T, Error> {
     check_range("aoi", aoi, T::ZERO, T::from_f64(180.0))?;
     if angles.len() < 2 {
