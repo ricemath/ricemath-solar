@@ -6,9 +6,11 @@ import math
 import pathlib
 import platform
 import sys
+from types import ModuleType
 
-import mpmath as mp
 import numpy as np
+
+mp = importlib.import_module("mpmath")
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 fm = importlib.import_module("formulas")
@@ -22,12 +24,12 @@ DATES = [(2024, 3, 20), (2024, 6, 21), (2024, 9, 22), (2024, 12, 21),
          (-2000, 12, 21), (6000, 3, 20), (6000, 6, 21), (6000, 12, 31)]
 
 
-def signed(m: object, angle: object) -> object:
+def signed(m: ModuleType, angle: float) -> float:
     """Reduce a difference to [-180, 180)."""
     return angle - m.c(360) * m.floor((angle + m.c(180)) / m.c(360))
 
 
-def events(m: object, args: list) -> list:
+def events(m: ModuleType, args: list) -> list:
     """Route O or float mirror of the three-day SPA rise/set procedure."""
     jd, dt, lat, lon, *_ = [m.c(x) for x in args]
     nu = fm.spa_geocentric(m, jd, dt)["apparent_sidereal_time"]
@@ -74,7 +76,6 @@ def altitude_residual(args: list, fractions: list) -> float:
 
 def write(date: str) -> None:
     """Write per-field rows and C8 bounds set solely by the float mirror."""
-    mp.mp.dps = 70
     rows, largest, residual, worst = [], 0.0, 0.0, []
     for calendar in DATES:
         jd = float(fm.julian_day(fm.MP, *calendar))
