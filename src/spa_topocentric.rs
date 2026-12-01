@@ -62,7 +62,7 @@ use crate::{Error, Float, Geocentric, Site, Topocentric};
 /// Only four geocentric fields are read: finite right ascension and apparent sidereal
 /// time, declination in `[-90, 90]` degrees, and positive finite radius vector in AU.
 /// Site latitude is in `[-90, 90]`, longitude in `[-180, 180]` degrees, elevation is
-/// finite and at least -6_500_000 metres, pressure is in `(0, 5000]` mbar, temperature
+/// finite and at least `-6_500_000` metres, pressure is in `(0, 5000]` mbar, temperature
 /// in `[-273, 6000]` Celsius, and atmospheric refraction in `[-5, 5]` degrees.
 ///
 /// # Errors
