@@ -150,7 +150,7 @@ fn equation_of_time(jme: f64, alpha: f64, dpsi: f64, e: f64) -> f64 {
 /// # Usage
 ///
 /// Use for site-independent solar quantities, or to share one instant across
-/// calls to [`crate::spa_topocentric`]; use [`crate::solar_position`] for one site.
+/// calls to [`crate::spa_topocentric()`]; use [`crate::solar_position`] for one site.
 /// `jd` is finite UT Julian day in `[990557.5, 3912880.5]` (years -2000 to 6000);
 /// `delta_t` is finite TT minus UT in `[-8000, 8000]` seconds, not hours.
 /// Uses `f64` only: `f32` Julian days lose time resolution.
@@ -175,7 +175,7 @@ fn equation_of_time(jme: f64, alpha: f64, dpsi: f64, e: f64) -> f64 {
 ///
 /// # See also
 ///
-/// [`crate::spa_topocentric`] converts these quantities to a site's position;
+/// [`crate::spa_topocentric()`] converts these quantities to a site's position;
 /// [`crate::solar_position`] runs both parts in one call;
 /// [`crate::julian_day`] constructs UT Julian day from a calendar date.
 pub fn spa_geocentric(jd: f64, delta_t: f64) -> Result<Geocentric, Error> {
