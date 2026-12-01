@@ -26,17 +26,35 @@ use crate::error::{Error, check_finite, check_half_open, value};
 /// JD = (n0 + day) - 0.5                                                 (f64)
 /// ```
 ///
+/// # Usage
+///
+/// Use it for a calendar date; for a Unix time use [`unix_to_julian_day`].
+/// `year` is in `[-2000, 6000]`, `month` in `[1, 12]`, `day` in `[1, 32)` days. `f64` only.
+/// Give the date in UT when the result goes to the solar position algorithm.
+/// Common mistakes: hours are a fraction of `day` (18 h on the 17th is `17.75`), and a day
+/// past the end of its month is not an error: it counts into the next month.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"year"`, `"month"` or `"day"` for an input outside its domain.
+/// [`Error::InvalidInput`] `"year"`, `"month"` or `"day"` for an input outside its domain
+/// (also a `day` that is not finite).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_solar::time::julian_day;
+/// use ricemath_solar::julian_day;
+/// # fn main() -> Result<(), ricemath_solar::Error> {
 /// // J2000.0: 2000 January 1, 12 h.
-/// assert_eq!(julian_day(2000, 1, 1.5).unwrap(), 2_451_545.0);
+/// assert_eq!(julian_day(2000, 1, 1.5)?, 2_451_545.0);
+/// # Ok(())
+/// # }
 /// ```
+///
+/// # See also
+///
+/// - [`unix_to_julian_day`]: the same quantity from seconds since 1970.
+/// - [`spa_geocentric`](crate::spa_geocentric::spa_geocentric): takes the Julian day and `delta_t`.
+/// - [`solar_position`](crate::solar_position): the Sun at a site for a Julian day.
 pub fn julian_day(year: i32, month: u32, day: f64) -> Result<f64, Error> {
     if !(-2000..=6000).contains(&year) {
         return Err(Error::InvalidInput {
@@ -74,16 +92,31 @@ pub fn julian_day(year: i32, month: u32, day: f64) -> Result<f64, Error> {
 /// is in the UTC time scale; the solar position algorithm takes it as UT (the difference is
 /// below 0.9 s).
 ///
+/// # Usage
+///
+/// Use it for a timestamp; for a calendar date use [`julian_day`].
+/// `seconds` is any finite number of seconds since 1970-01-01T00:00:00 UTC. `f64` only.
+/// Common mistakes: passing milliseconds instead of seconds, or a local time instead of UTC.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"seconds"` for a value that is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_solar::time::unix_to_julian_day;
-/// assert_eq!(unix_to_julian_day(0.0).unwrap(), 2_440_587.5);
+/// use ricemath_solar::unix_to_julian_day;
+/// # fn main() -> Result<(), ricemath_solar::Error> {
+/// // 2000-01-01T12:00:00 UTC is J2000.0.
+/// assert_eq!(unix_to_julian_day(946_728_000.0)?, 2_451_545.0);
+/// # Ok(())
+/// # }
 /// ```
+///
+/// # See also
+///
+/// - [`julian_day`]: the same quantity from a calendar date.
+/// - [`solar_position`](crate::solar_position): takes the Julian day, `delta_t` and a site.
 pub fn unix_to_julian_day(seconds: f64) -> Result<f64, Error> {
     check_finite("seconds", seconds)?;
     value(seconds / 86400.0 + 2_440_587.5)
