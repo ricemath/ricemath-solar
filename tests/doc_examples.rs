@@ -57,3 +57,34 @@ fn readme_indexes_every_root_function() {
         }
     }
 }
+
+/// Given the four guide pages, when checked, then each has a runnable block and task guidance.
+#[test]
+fn guide_pages_have_sections_and_matching_tests() {
+    let tests = include_str!("doc_examples.rs");
+    let normalized_tests = tests.split_whitespace().collect::<String>();
+    for page in [
+        "julian-day-from-calendar-date",
+        "solar-position-spa",
+        "air-mass-and-extraterrestrial-irradiance",
+        "clear-sky-irradiance",
+    ] {
+        let path = format!("{}/docs/guide/{page}.md", env!("CARGO_MANIFEST_DIR"));
+        let guide = std::fs::read_to_string(path).unwrap();
+        assert!(guide.lines().count() <= 70, "{page} exceeds 70 lines");
+        for section in ["## Inputs", "## Handle errors", "## Accuracy", "## Pitfalls", "## Related"] {
+            assert!(guide.contains(section), "{page} lacks {section}");
+        }
+        let blocks: Vec<_> = guide.split("```rust\n").skip(1).collect();
+        assert_eq!(blocks.len(), 1, "{page} needs one complete example");
+        for (index, block) in blocks.iter().enumerate() {
+            let body = block.split("```").next().unwrap();
+            let name = format!("{}_block_{}", page.replace('-', "_"), index + 1);
+            let function = tests.split(&format!("fn {name}()")).nth(1).unwrap();
+            let function = function.split("\n}\n").next().unwrap();
+            let normalized_body = body.split_whitespace().collect::<String>();
+            assert!(function.split_whitespace().collect::<String>().contains(&normalized_body));
+            assert!(normalized_tests.contains(&normalized_body));
+        }
+    }
+}
