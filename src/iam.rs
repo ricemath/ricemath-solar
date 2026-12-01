@@ -1,5 +1,6 @@
 //! Incidence angle modifiers (IAM): the ASHRAE model, the Martin and Ruiz model and the
-//! physical (Fresnel and absorption) model.
+//! physical (Fresnel and absorption) model, the Schlick and SAPM polynomial models and a
+//! linear table model (row `IAM-MORE`; `tests/iam_more.rs`, `spec/iam_more.yaml`).
 //!
 //! Row `INCIDENCE-ANGLE-MODIFIERS`; validated by `tests/iam.rs` and specified in
 //! `spec/iam.yaml`.
@@ -41,7 +42,7 @@
 //! transmission `1 - ((n - 1) / (n + 1))^2 = 4 n / (n + 1)^2` are written in their stable
 //! forms. Each value goes through `crate::error::value`.
 
-use crate::error::{check_positive, check_range, value};
+use crate::error::{check_finite, check_positive, check_range, value};
 use crate::{Error, Float};
 
 /// ASHRAE incidence angle modifier, `max(1 - b0 (1 / cos(t) - 1), 0)`.
@@ -149,4 +150,150 @@ pub fn physical_iam<T: Float>(aoi: T, n: T, extinction: T, thickness: T) -> Resu
     let absorb = (-(extinction * thickness) * (T::TWO * (sh * sh)) / tr.cos()).exp();
     let n1 = n + T::ONE;
     value(absorb * (T::ONE - (rs + rp) / T::TWO) * ((n1 * n1) / (T::from_f64(4.0) * n)))
+}
+
+/// Schlick incidence angle modifier, `1 - (1 - cos(t))^5`.
+///
+/// `aoi` is the angle of incidence in degrees, finite and in `[0, 180]`. Angles at least
+/// 90 degrees return 0. `1 - cos(t)` is computed as `2 sin²(t / 2)` to avoid cancellation.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for an `aoi` outside `[0, 180]` or not finite,
+/// or [`Error::NoValue`] if the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// let modifier = ricemath_solar::iam::schlick_iam(0.0_f64)?;
+/// assert_eq!(modifier, 1.0);
+/// # Ok::<(), ricemath_solar::Error>(())
+/// ```
+pub fn schlick_iam<T: Float>(aoi: T) -> Result<T, Error> {
+    check_range("aoi", aoi, T::ZERO, T::from_f64(180.0))?;
+    if aoi >= T::from_f64(90.0) {
+        return value(T::ZERO);
+    }
+    let s = ((aoi * T::DEG_TO_RAD) / T::TWO).sin();
+    let r = T::TWO * (s * s);
+    let r2 = r * r;
+    value(T::ONE - r2 * r2 * r)
+}
+
+/// Polynomial incidence angle modifier of the Sandia model (SAPM):
+/// `max(b0 + b1 aoi + ... + b5 aoi^5, 0)` with `aoi` in degrees.
+///
+/// `aoi` is finite and in `[0, 180]`; every coefficient in `b` is finite. Angles at least
+/// 90 degrees return 0. The sum is evaluated by Horner's rule.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid inputs, checked in argument order (`aoi`,
+/// then `b`), or [`Error::NoValue`] if the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// let b = [1.0_f64, -0.002, 0.0003, -0.00001, 0.0000002, -0.000000001];
+/// let modifier = ricemath_solar::iam::sapm_iam(0.0_f64, &b)?;
+/// assert_eq!(modifier, 1.0);
+/// # Ok::<(), ricemath_solar::Error>(())
+/// ```
+pub fn sapm_iam<T: Float>(aoi: T, b: &[T; 6]) -> Result<T, Error> {
+    check_range("aoi", aoi, T::ZERO, T::from_f64(180.0))?;
+    for &c in b {
+        check_finite("b", c)?;
+    }
+    if aoi >= T::from_f64(90.0) {
+        return value(T::ZERO);
+    }
+    let [b0, b1, b2, b3, b4, b5] = *b;
+    let v = b5;
+    let v = v * aoi + b4;
+    let v = v * aoi + b3;
+    let v = v * aoi + b2;
+    let v = v * aoi + b1;
+    let v = v * aoi + b0;
+    value(v.max(T::ZERO))
+}
+
+/// Linear incidence angle modifier from a caller table of `(angle, value)` knots.
+///
+/// `angles` (degrees) must be finite, in `[0, 90]` and strictly rising; `values` must be
+/// finite and at least 0, with the same length, at least 2. The result is the linear
+/// interpolation between the knots, and the end value outside the table (below
+/// `angles[0]` or above the last knot). Knots return their values exactly.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid inputs, checked in argument order (`aoi`,
+/// then the length of `angles` and `values`, then `angles`, then `values`), or
+/// [`Error::NoValue`] if the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// let angles = [0.0_f64, 30.0, 60.0, 90.0];
+/// let values = [1.0_f64, 0.9, 0.6, 0.0];
+/// let modifier = ricemath_solar::iam::table_iam(45.0_f64, &angles, &values)?;
+/// assert!((modifier - 0.75).abs() < 1e-12);
+/// # Ok::<(), ricemath_solar::Error>(())
+/// ```
+pub fn table_iam<T: Float>(aoi: T, angles: &[T], values: &[T]) -> Result<T, Error> {
+    check_range("aoi", aoi, T::ZERO, T::from_f64(180.0))?;
+    if angles.len() < 2 {
+        return Err(Error::InvalidInput {
+            name: "angles",
+            reason: "needs at least 2 knots",
+        });
+    }
+    if values.len() != angles.len() {
+        return Err(Error::InvalidInput {
+            name: "values",
+            reason: "must have the same length as angles",
+        });
+    }
+    for &a in angles {
+        check_range("angles", a, T::ZERO, T::from_f64(90.0))?;
+    }
+    for pair in angles.windows(2) {
+        if let [lo, hi] = *pair {
+            if hi <= lo {
+                return Err(Error::InvalidInput {
+                    name: "angles",
+                    reason: "must be strictly rising",
+                });
+            }
+        }
+    }
+    for &v in values {
+        check_range("values", v, T::ZERO, T::MAX)?;
+    }
+    let (Some(&first), Some(&last)) = (values.first(), values.last()) else {
+        return Err(Error::InvalidInput {
+            name: "values",
+            reason: "needs at least 2 values",
+        });
+    };
+    let (Some(&a_first), Some(&a_last)) = (angles.first(), angles.last()) else {
+        return Err(Error::InvalidInput {
+            name: "angles",
+            reason: "needs at least 2 knots",
+        });
+    };
+    if aoi <= a_first {
+        return value(first);
+    }
+    if aoi >= a_last {
+        return value(last);
+    }
+    for (a_pair, v_pair) in angles.windows(2).zip(values.windows(2)) {
+        if let ([a0, a1], [v0, v1]) = (a_pair, v_pair) {
+            if aoi < *a1 {
+                let t = (aoi - *a0) / (*a1 - *a0);
+                return value(*v0 + (*v1 - *v0) * t);
+            }
+        }
+    }
+    value(last)
 }
