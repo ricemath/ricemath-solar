@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: decomposition
 module: decomposition
-status: planned
+status: implemented
 row: DECOMPOSITION-ERBS
 functions: [clearness_index, erbs_diffuse_fraction, erbs]
 signatures: |
