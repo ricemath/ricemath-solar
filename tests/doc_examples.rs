@@ -26,7 +26,12 @@ fn readme_rust_blocks_match_tests() {
     for block in blocks {
         let body = block.split("```").next().unwrap();
         let normalized = body.split_whitespace().collect::<String>();
-        assert!(tests.split_whitespace().collect::<String>().contains(&normalized));
+        assert!(
+            tests
+                .split_whitespace()
+                .collect::<String>()
+                .contains(&normalized)
+        );
     }
 }
 
