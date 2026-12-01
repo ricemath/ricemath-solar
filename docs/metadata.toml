@@ -1,0 +1,22 @@
+description = "Compute solar position with Reda and Andreas SPA, clear-sky irradiance, Erbs decomposition, Hay-Davies transposition, incidence angle modifiers and photovoltaic cell temperature in Rust. Supports f32 and f64 models and no_std; time and SPA use f64."
+topics = ["solar", "solar-position", "solar-energy", "irradiance", "photovoltaics", "spa", "clear-sky", "haurwitz", "ineichen-perez", "erbs", "hay-davies", "air-mass", "incidence-angle", "cell-temperature", "sandia", "faiman", "pvsyst", "rust", "no-std", "scientific-computing"]
+search_phrases = [
+    "solar position algorithm Rust",
+    "Reda Andreas SPA solar zenith azimuth",
+    "Julian day from calendar date Rust",
+    "Unix time to Julian day",
+    "Kasten Young relative air mass",
+    "Spencer extraterrestrial solar irradiance",
+    "Haurwitz clear sky irradiance",
+    "Ineichen Perez clear sky model",
+    "Erbs global horizontal irradiance decomposition",
+    "Hay Davies tilted plane irradiance",
+    "isotropic sky diffuse ground reflected irradiance",
+    "ASHRAE incidence angle modifier",
+    "Martin Ruiz photovoltaic angular losses",
+    "Fresnel physical incidence angle modifier",
+    "Sandia module cell temperature Rust",
+    "Faiman photovoltaic module temperature",
+    "PVsyst cell temperature model",
+    "no_std solar irradiance Rust",
+]
