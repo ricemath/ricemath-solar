@@ -42,6 +42,7 @@ fn polar_no_value() -> Result<(), Error> {
 fn replay_fields_and_errors() -> Result<(), Box<dyn core::error::Error>> {
     let mut values = 0;
     let mut errors = 0;
+    let mut cross_checks = 0;
     for line in include_str!("data/sun_times.tsv")
         .lines()
         .filter(|line| !line.starts_with('#') && !line.starts_with("function"))
@@ -81,10 +82,13 @@ fn replay_fields_and_errors() -> Result<(), Box<dyn core::error::Error>> {
         assert!((y - o).abs() <= bound, "{line}: got {y}");
         if c(17)? != "-" {
             let x = number(17)?;
+            assert!(x.is_finite());
             assert!((y - x).abs() <= bound + (x - o).abs());
+            cross_checks += 1;
         }
         values += 1;
     }
     assert!(values > 100 && errors >= 12);
+    assert_eq!(cross_checks, values, "every field needs a fluids route X value");
     Ok(())
 }
