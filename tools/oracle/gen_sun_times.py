@@ -80,7 +80,7 @@ def altitude_residual(args: list, fractions: list) -> list:
     return residuals
 
 
-def write(date: str) -> None:
+def write(date: str) -> list:
     """Write per-field rows and C8 bounds set solely by the float mirror."""
     rows, largest, residual, failures = [], 0.0, 0.0, []
     for calendar in DATES:
@@ -96,12 +96,14 @@ def write(date: str) -> None:
                 continue
             start = (jd - 2440587.5) * 86400
             external = spa.transit_sunrise_sunset(start, site[0], site[1], dt)
-            for field, measured, sine in zip(("sunrise", "sunset"),
-                                             altitude_residual(args, oracle), hour_sines[1:], strict=True):
+            for field, measured, sine in zip(
+                    ("sunrise", "sunset"), altitude_residual(args, oracle),
+                    hour_sines[1:], strict=True):
                 residual = max(residual, float(abs(measured)))
                 if abs(measured) > mp.mpf("0.001"):
                     failures.append(f"site={site}; date={calendar}; {field}; "
-                                    f"residual={mp.nstr(measured, 12)} deg; sin(H')={mp.nstr(sine, 12)}")
+                                    f"residual={mp.nstr(measured, 12)} deg; "
+                                    f"sin(H')={mp.nstr(sine, 12)}")
             for field, o, y, timestamp in zip(
                     ("transit", "sunrise", "sunset"), oracle, mirror, external, strict=True):
                 largest = max(largest, abs(float(y) - float(o)) / np.finfo(float).eps)
@@ -129,7 +131,8 @@ def write(date: str) -> None:
              f"fluids {fluids.__version__}; date {date}"),
              "# route O: mpmath at 70 digits; C8: |y-o| <= k eps scale; eps=2^-52; scale=1",
              f"# k={k}: power of two >= max(16, 4 * mirror error); error={largest:.6g}",
-             f"# route S: exact geocentric elevation; bound=0.001 deg; max residual={residual:.9g} deg",
+             ("# route S: exact geocentric elevation; bound=0.001 deg; "
+              f"max residual={residual:.9g} deg"),
              f"# route S: {len(failures)} events exceed the bound; no parallax or refraction",
              "# route X: fluids SPA values only; fractions aligned to the oracle UT cycle",
              "# columns match values.tsv; o_dec has 30 digits; mono is unused",
@@ -143,15 +146,16 @@ def write(date: str) -> None:
     path = ROOT / "tests" / "data" / "sun_times.tsv"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    if failures:
-        raise SystemExit("Route S bound exceeded:\n" + "\n".join(failures))
+    return failures
 
 
 def main() -> None:
     """Accept the explicit generation date required by the fixture header."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
-    write(parser.parse_args().date)
+    failures = write(parser.parse_args().date)
+    if failures:
+        raise SystemExit("Route S bound exceeded:\n" + "\n".join(failures))
 
 
 if __name__ == "__main__":
