@@ -82,6 +82,8 @@ fn properties<T: Float>() {
         previous = b;
     }
     for point in [0.35, 0.75] {
+        let at = orgill_hollands_diffuse_fraction(t(point)).unwrap();
+        assert_eq!(at, t(1.557) - t(1.84) * t(point));
         let left = orgill_hollands_diffuse_fraction(t(point - 1e-5)).unwrap();
         let right = orgill_hollands_diffuse_fraction(t(point + 1e-5)).unwrap();
         assert!((left - right).abs() < t(0.01));
