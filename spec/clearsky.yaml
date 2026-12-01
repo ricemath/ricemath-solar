@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: clearsky
 module: clearsky
-status: planned
+status: implemented
 row: CLEAR-SKY
 functions: [haurwitz_ghi, ineichen_perez]
 signatures: |

@@ -1,8 +1,6 @@
 //! The geocentric part of the solar position algorithm (SPA) of Reda and Andreas (2004).
 //!
-//! Status: planned. Row `SPA-GEOCENTRIC` writes this module and its test file
-//! `tests/spa_geocentric.rs`, and sets `status: implemented` in `spec/spa_geocentric.yaml`.
-//! Nothing else is in this file yet.
+//! Implements row `SPA-GEOCENTRIC`; validation is in `tests/spa_geocentric.rs`.
 //!
 //! Function to write (keep the signature exactly; `f64` only, design point C2 of `PLAN.md`):
 //!
@@ -68,9 +66,163 @@
 //! `declination` delta, `equation_of_time` E (minutes). Each field must be finite (else
 //! `Error::NoValue` through `crate::error::value`).
 
-#[expect(
-    dead_code,
-    reason = "row SPA-GEOCENTRIC reads these tables and removes this attribute"
-)]
+use crate::error::{check_range, value};
+use crate::{Error, Float, Geocentric};
+
+fn limit(x: f64) -> f64 {
+    x - 360.0 * Float::floor(x / 360.0)
+}
+
+fn poly(x: f64, coefficients: &[f64]) -> f64 {
+    coefficients.iter().rev().fold(0.0, |t, c| t * x + c)
+}
+
+fn series(jme: f64, tables: &[&[[f64; 3]]]) -> f64 {
+    tables.iter().rev().fold(0.0, |t, table| {
+        let sum = table
+            .iter()
+            .fold(0.0, |sum, &[a, b, c]| sum + a * Float::cos(b + c * jme));
+        t * jme + sum
+    }) / 1e8
+}
+
+fn nutation(jce: f64) -> (f64, f64) {
+    let arguments = [
+        poly(
+            jce,
+            &[297.850_36, 445_267.111_480, -0.001_914_2, 1.0 / 189_474.0],
+        ),
+        poly(
+            jce,
+            &[357.527_72, 35_999.050_340, -0.000_160_3, -(1.0 / 300_000.0)],
+        ),
+        poly(
+            jce,
+            &[134.962_98, 477_198.867_398, 0.008_697_2, 1.0 / 56_250.0],
+        ),
+        poly(
+            jce,
+            &[93.271_91, 483_202.017_538, -0.003_682_5, 1.0 / 327_270.0],
+        ),
+        poly(
+            jce,
+            &[125.044_52, -1_934.136_261, 0.002_070_8, 1.0 / 450_000.0],
+        ),
+    ];
+    let mut dpsi = 0.0;
+    let mut deps = 0.0;
+    for &[y0, y1, y2, y3, y4, a, b, c, d] in &spa_terms::NUTATION {
+        let arg = [y0, y1, y2, y3, y4]
+            .iter()
+            .zip(arguments)
+            .fold(0.0, |arg, (y, x)| arg + y * x);
+        let r = arg.radians();
+        dpsi += (a + b * jce) * Float::sin(r);
+        deps += (c + d * jce) * Float::cos(r);
+    }
+    (dpsi / 36_000_000.0, deps / 36_000_000.0)
+}
+
+fn equation_of_time(jme: f64, alpha: f64, dpsi: f64, e: f64) -> f64 {
+    let mean_longitude = limit(poly(
+        jme,
+        &[
+            280.466_456_7,
+            360_007.698_277_9,
+            0.030_320_28,
+            1.0 / 49_931.0,
+            -(1.0 / 15_300.0),
+            -(1.0 / 2_000_000.0),
+        ],
+    ));
+    let minutes = 4.0 * (mean_longitude - 0.005_718_3 - alpha + dpsi * Float::cos(e));
+    if minutes > 20.0 {
+        minutes - 1440.0
+    } else if minutes < -20.0 {
+        minutes + 1440.0
+    } else {
+        minutes
+    }
+}
+
+/// Computes geocentric solar quantities from the SPA periodic series and nutation terms.
+///
+/// Uses Horner series for heliocentric coordinates, nutation and obliquity corrections,
+/// then the ecliptic-to-equatorial transform. The equation of time is
+/// `4 * (M - 0.0057183 - alpha + dpsi * cos(eps))`, adjusted by a day if needed.
+/// Angles are in degrees, the radius vector in AU, and the equation of time in minutes.
+/// `jd` is the UT Julian day in `[990557.5, 3912880.5]`; `delta_t` is TT minus UT in
+/// seconds, in `[-8000, 8000]`. Inputs are checked in that order.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for nonfinite inputs or inputs outside those ranges,
+/// naming the first invalid argument. Returns [`Error::NoValue`] for a nonfinite field.
+///
+/// # Examples
+///
+/// ```
+/// let g = ricemath_solar::spa_geocentric::spa_geocentric(2_451_545.0, 64.0)?;
+/// assert!((-23.1..-22.9).contains(&g.declination)); // degrees
+/// assert!((-3.5..-2.9).contains(&g.equation_of_time)); // minutes
+/// # Ok::<(), ricemath_solar::Error>(())
+/// ```
+pub fn spa_geocentric(jd: f64, delta_t: f64) -> Result<Geocentric, Error> {
+    check_range("jd", jd, 990_557.5, 3_912_880.5)?;
+    check_range("delta_t", delta_t, -8000.0, 8000.0)?;
+    let jde = jd + delta_t / 86_400.0;
+    let jc = (jd - 2_451_545.0) / 36_525.0;
+    let jce = (jde - 2_451_545.0) / 36_525.0;
+    let jme = jce / 10.0;
+    let longitude = limit(series(jme, &spa_terms::L_TERMS).degrees());
+    let latitude = series(jme, &spa_terms::B_TERMS).degrees();
+    let radius = series(jme, &spa_terms::R_TERMS);
+    let theta = limit(longitude + 180.0);
+    let beta = -latitude;
+    let (dpsi, deps) = nutation(jce);
+    let eps = poly(
+        jme / 10.0,
+        &[
+            84_381.448, -4680.93, -1.55, 1999.25, -51.38, -249.67, -39.05, 7.12, 27.87, 5.79, 2.45,
+        ],
+    ) / 3600.0
+        + deps;
+    let dtau = -20.4898 / (3600.0 * radius);
+    let lambda = theta + dpsi + dtau;
+    let nu0 = limit(
+        280.460_618_37
+            + 360.985_647_366_29 * (jd - 2_451_545.0)
+            + jc * jc * (0.000_387_933 - jc / 38_710_000.0),
+    );
+    let e = eps.radians();
+    let nu = nu0 + dpsi * Float::cos(e);
+    let l = lambda.radians();
+    let b = beta.radians();
+    let alpha = limit(
+        Float::atan2(
+            Float::sin(l) * Float::cos(e) - Float::tan(b) * Float::sin(e),
+            Float::cos(l),
+        )
+        .degrees(),
+    );
+    let delta =
+        Float::asin(Float::sin(b) * Float::cos(e) + Float::cos(b) * Float::sin(e) * Float::sin(l))
+            .degrees();
+    let minutes = equation_of_time(jme, alpha, dpsi, e);
+    Ok(Geocentric {
+        heliocentric_longitude: value(longitude)?,
+        heliocentric_latitude: value(latitude)?,
+        radius_vector: value(radius)?,
+        nutation_longitude: value(dpsi)?,
+        nutation_obliquity: value(deps)?,
+        true_obliquity: value(eps)?,
+        apparent_longitude: value(lambda)?,
+        apparent_sidereal_time: value(nu)?,
+        right_ascension: value(alpha)?,
+        declination: value(delta)?,
+        equation_of_time: value(minutes)?,
+    })
+}
+
 #[path = "generated/spa_terms.rs"]
 mod spa_terms;
