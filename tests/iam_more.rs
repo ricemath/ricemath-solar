@@ -35,12 +35,7 @@ fn replay<T: Float>(data: &str, eps: f64) -> usize {
             .map(|s| T::from_f64(s.parse().unwrap_or(0.0)))
             .collect();
         let result = eval(c[0], &args);
-        if c[12] != "-" {
-            assert!(
-                matches!(result, Err(Error::InvalidInput { name, .. }) if c[12] == format!("InvalidInput:{name}")),
-                "{line}: {result:?}"
-            );
-        } else {
+        if c[12] == "-" {
             let y = result.unwrap_or_else(|e| panic!("{line}: {e}")).to_f64();
             let o: f64 = c[13].parse().unwrap();
             let scale: f64 = c[14].parse().unwrap();
@@ -50,6 +45,11 @@ fn replay<T: Float>(data: &str, eps: f64) -> usize {
             assert!(
                 (y - x).abs() <= k * eps * scale + (x - o).abs(),
                 "{line}: route X y {y}"
+            );
+        } else {
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name, .. }) if c[12] == format!("InvalidInput:{name}")),
+                "{line}: {result:?}"
             );
         }
         rows += 1;
@@ -82,12 +82,20 @@ fn route_p<T: Float>() {
     ];
     assert_eq!(sapm_iam(T::ZERO, &b).unwrap(), b[0]);
     assert_eq!(sapm_iam(T::from_f64(90.0), &b).unwrap(), T::ZERO);
-    let angles = [T::ZERO, T::from_f64(30.0), T::from_f64(60.0), T::from_f64(90.0)];
+    let angles = [
+        T::ZERO,
+        T::from_f64(30.0),
+        T::from_f64(60.0),
+        T::from_f64(90.0),
+    ];
     let values = [one, T::from_f64(0.9), T::from_f64(0.6), T::ZERO];
     for (a, v) in angles.iter().zip(values.iter()) {
         assert_eq!(table_iam(*a, &angles, &values).unwrap(), *v);
     }
-    assert_eq!(table_iam(T::from_f64(180.0), &angles, &values).unwrap(), T::ZERO);
+    assert_eq!(
+        table_iam(T::from_f64(180.0), &angles, &values).unwrap(),
+        T::ZERO
+    );
     assert_eq!(table_iam(T::from_f64(-0.0), &angles, &values).unwrap(), one);
 }
 
