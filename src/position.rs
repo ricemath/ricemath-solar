@@ -105,10 +105,10 @@ fn signed_angle(a: f64) -> f64 {
 ///
 /// # Usage
 ///
-/// `jd_0h_ut` is a UT Julian day ending in `.5`; `delta_t` is TT minus UT in
-/// seconds. Site checks match [`solar_position`]. The neighbouring midnight TT
-/// samples must lie within the geocentric SPA range. The nominal horizon is fixed
-/// at -0.8333 degrees; site pressure, temperature and refraction do not shift it.
+/// `jd_0h_ut` is a UT Julian day ending in `.5`; `delta_t` is TT minus UT in seconds.
+/// Site checks match [`solar_position`]; neighbouring midnight TT samples must lie within
+/// the geocentric SPA range. The fixed -0.8333 degree horizon ignores pressure, temperature
+/// and refraction.
 /// Initial event estimates are reduced to `[0, 1)` before the SPA correction.
 /// Corrected fractions can fall just outside that interval, and events at a site
 /// whose local day spans UT midnight need not have sunrise < transit < sunset.
