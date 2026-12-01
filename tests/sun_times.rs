@@ -47,8 +47,7 @@ fn replay_fields_and_errors() -> Result<(), Box<dyn core::error::Error>> {
         .filter(|line| !line.starts_with('#') && !line.starts_with("function"))
     {
         let columns: Vec<_> = line.split('\t').collect();
-        let c =
-            |i: usize| -> Result<&str, &str> { columns.get(i).copied().ok_or("missing column") };
+        let c = |i: usize| columns.get(i).copied().ok_or("missing column");
         let number = |i| -> Result<f64, Box<dyn core::error::Error>> { Ok(c(i)?.parse()?) };
         let observer = Site {
             latitude: number(4)?,
