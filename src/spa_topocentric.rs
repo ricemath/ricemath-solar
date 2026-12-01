@@ -65,23 +65,49 @@ use crate::{Error, Float, Geocentric, Site, Topocentric};
 /// finite and at least `-6_500_000` metres, pressure is in `(0, 5000]` mbar, temperature
 /// in `[-273, 6000]` Celsius, and atmospheric refraction in `[-5, 5]` degrees.
 ///
+/// # Usage
+///
+/// Use it to place one [`Geocentric`] instant at many sites; for one site from a Julian day,
+/// call [`solar_position`](crate::solar_position) instead.
+/// Angles are degrees (longitude east positive), `radius_vector` AU, `elevation` metres,
+/// `temperature` Celsius, with the ranges above. `f64` only.
+/// Common mistakes: `pressure` is in millibar, not pascal (101325 is rejected), and a
+/// default [`Site`] is rejected because its `pressure` is 0.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for the first invalid field, checking the four
-/// geocentric fields above before the site fields in declaration order.
-/// Returns [`Error::NoValue`] if any result field is not finite.
+/// [`Error::InvalidInput`] names the first invalid field: the four geocentric fields
+/// `right_ascension`, `declination`, `radius_vector`, `apparent_sidereal_time`, then the
+/// [`Site`] fields in declaration order, for a value that is not finite or outside its range.
+/// [`Error::NoValue`] if a result field is not finite.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_solar::{Geocentric, Site};
-/// use ricemath_solar::spa_topocentric::spa_topocentric;
-/// let g = Geocentric { radius_vector: 1.0, ..Geocentric::default() };
-/// let s = Site { pressure: 1010.0, temperature: 10.0, ..Site::default() };
-/// let t = spa_topocentric(&g, &s)?;
-/// assert!((t.zenith + t.elevation - 90.0).abs() <= 1e-12);
-/// # Ok::<(), ricemath_solar::Error>(())
+/// use ricemath_solar::{Site, julian_day, spa_geocentric, spa_topocentric};
+/// # fn main() -> Result<(), ricemath_solar::Error> {
+/// let site = Site {
+///     latitude: 39.742_476,
+///     longitude: -105.1786,
+///     elevation: 1830.14,
+///     pressure: 820.0,
+///     temperature: 11.0,
+///     atmospheric_refraction: 0.5667,
+/// };
+/// // 2003-10-17 19:30:30 UT, delta_t = 67 s.
+/// let jd = julian_day(2003, 10, 17.0 + 70_230.0 / 86_400.0)?;
+/// let t = spa_topocentric(&spa_geocentric(jd, 67.0)?, &site)?;
+/// assert!((t.zenith - 50.111_62).abs() <= 1e-5);
+/// assert!((t.azimuth - 194.340_24).abs() <= 1e-5);
+/// # Ok(())
+/// # }
 /// ```
+///
+/// # See also
+///
+/// - [`spa_geocentric`](crate::spa_geocentric::spa_geocentric): the first half; makes the input.
+/// - [`solar_position`](crate::solar_position): both halves in one call.
+/// - [`cos_angle_of_incidence`](crate::cos_angle_of_incidence): uses the zenith and azimuth on a tilted plane.
 pub fn spa_topocentric(geocentric: &Geocentric, site: &Site) -> Result<Topocentric, Error> {
     check_finite("right_ascension", geocentric.right_ascension)?;
     check_range("declination", geocentric.declination, -90.0, 90.0)?;
