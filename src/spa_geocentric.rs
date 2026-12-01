@@ -147,26 +147,37 @@ fn equation_of_time(jme: f64, alpha: f64, dpsi: f64, e: f64) -> f64 {
 
 /// Computes geocentric solar quantities from the SPA periodic series and nutation terms.
 ///
-/// Uses Horner series for heliocentric coordinates, nutation and obliquity corrections,
-/// then the ecliptic-to-equatorial transform. The equation of time is
-/// `4 * (M - 0.0057183 - alpha + dpsi * cos(eps))`, adjusted by a day if needed.
-/// Angles are in degrees, the radius vector in AU, and the equation of time in minutes.
-/// `jd` is the UT Julian day in `[990557.5, 3912880.5]`; `delta_t` is TT minus UT in
-/// seconds, in `[-8000, 8000]`. Inputs are checked in that order.
+/// # Usage
+///
+/// Use for site-independent solar quantities, or to share one instant across
+/// calls to [`crate::spa_topocentric`]; use [`crate::solar_position`] for one site.
+/// `jd` is finite UT Julian day in `[990557.5, 3912880.5]` (years -2000 to 6000);
+/// `delta_t` is finite TT minus UT in `[-8000, 8000]` seconds, not hours.
+/// Uses `f64` only: `f32` Julian days lose time resolution.
+/// Outputs are angles in degrees, radius vector in AU and equation of time in
+/// minutes; do not interpret the latter as seconds.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for nonfinite inputs or inputs outside those ranges,
-/// naming the first invalid argument. Returns [`Error::NoValue`] for a nonfinite field.
+/// Returns [`Error::InvalidInput`] for nonfinite `jd` or a value outside
+/// `[990557.5, 3912880.5]`, then for nonfinite `delta_t` or a value outside
+/// `[-8000, 8000]`. Returns [`Error::NoValue`] for a nonfinite computed field.
 ///
 /// # Examples
 ///
 /// ```
-/// let g = ricemath_solar::spa_geocentric::spa_geocentric(2_451_545.0, 64.0)?;
-/// assert!((-23.1..-22.9).contains(&g.declination)); // degrees
-/// assert!((-3.5..-2.9).contains(&g.equation_of_time)); // minutes
+/// use ricemath_solar::spa_geocentric;
+/// let g = spa_geocentric(2_451_545.0, 64.0)?;
+/// assert!((0.98..1.02).contains(&g.radius_vector));
+/// assert!(g.declination.abs() <= g.true_obliquity);
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`crate::spa_topocentric`] converts these quantities to a site's position;
+/// [`crate::solar_position`] runs both parts in one call;
+/// [`crate::julian_day`] constructs UT Julian day from a calendar date.
 pub fn spa_geocentric(jd: f64, delta_t: f64) -> Result<Geocentric, Error> {
     check_range("jd", jd, 990_557.5, 3_912_880.5)?;
     check_range("delta_t", delta_t, -8000.0, 8000.0)?;

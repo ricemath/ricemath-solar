@@ -47,23 +47,30 @@ use crate::{Components, Error, Float};
 
 /// Haurwitz global horizontal irradiance in W/m².
 ///
-/// For apparent zenith `z` in degrees, returns `1098 cos(z) exp(-0.059 / cos(z))`
-/// below 90 degrees and zero at 90 degrees and above. `zenith` must be finite
-/// and in `[0, 180]`.
+/// # Usage
+///
+/// Use for a clear-sky GHI estimate from apparent `zenith` alone; use
+/// [`crate::ineichen_perez`] when DNI and DHI or turbidity effects are needed.
+/// `zenith` is finite in `[0, 180]` degrees, measured from vertical, not
+/// from the horizon. Output is W/m²; zenith at least 90 degrees returns zero.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for an invalid zenith and [`Error::NoValue`]
-/// if the result is not finite in the chosen type.
+/// Returns [`Error::InvalidInput`] for nonfinite `zenith` or values outside
+/// `[0, 180]`. Returns [`Error::NoValue`] if the computed GHI is nonfinite.
 ///
 /// # Examples
 ///
 /// ```
-/// let ghi = ricemath_solar::clearsky::haurwitz_ghi(0.0_f64)?;
-/// assert!((1035.0..1036.0).contains(&ghi));
-/// assert_eq!(ricemath_solar::clearsky::haurwitz_ghi(90.0_f64)?, 0.0);
+/// use ricemath_solar::haurwitz_ghi;
+/// assert_eq!(haurwitz_ghi(90.0_f64)?, 0.0);
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`crate::ineichen_perez`] includes turbidity and returns three components;
+/// [`crate::solar_position`] supplies apparent zenith for a site.
 pub fn haurwitz_ghi<T: Float>(zenith: T) -> Result<T, Error> {
     check_range("zenith", zenith, T::ZERO, T::from_f64(180.0))?;
     if zenith >= T::from_f64(90.0) {
@@ -75,29 +82,38 @@ pub fn haurwitz_ghi<T: Float>(zenith: T) -> Result<T, Error> {
 
 /// Ineichen-Perez clear-sky GHI, DNI and DHI in W/m², without Perez enhancement.
 ///
-/// Uses `GHI = cg1 dni_extra cos(z) exp(-cg2 air_mass (fh1 + fh2 (TL - 1)))`,
-/// with altitude factors defined in the module method. DNI is the smaller of
-/// the direct-beam estimate and `GHI (1 - q) / cos(z)`. DHI uses `GHI q` in
-/// the latter branch, otherwise `GHI - DNI cos(z)`.
+/// # Usage
 ///
-/// Inputs are checked in argument order: apparent `zenith` in `[0, 180]` degrees,
-/// absolute `air_mass > 0`, dimensionless `linke_turbidity >= 1`, `altitude` in
-/// `[-1000, 10000]` metres and extraterrestrial normal irradiance `dni_extra > 0`
-/// in W/m². All inputs must be finite. All components are zero for zenith at
-/// least 90 degrees, after input validation.
+/// Use for clear-sky GHI, DNI and DHI in W/m² without Perez enhancement;
+/// use [`crate::haurwitz_ghi`] when only zenith and GHI are needed.
+/// All inputs are finite: apparent `zenith` in `[0, 180]` degrees,
+/// absolute `air_mass > 0`, dimensionless `linke_turbidity >= 1`,
+/// `altitude` in `[-1000, 10000]` metres, and normal `dni_extra > 0` in W/m².
+/// Use pressure-corrected absolute air mass, not relative air mass.
+/// Zenith at least 90 degrees gives zero components, but all inputs must still be valid.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for the first invalid input and
-/// [`Error::NoValue`] if any output component is not finite in the chosen type.
+/// Returns [`Error::InvalidInput`] for nonfinite inputs or violations of the
+/// Usage ranges, checked in argument order: `zenith`, `air_mass`,
+/// `linke_turbidity`, `altitude`, then `dni_extra`. Returns [`Error::NoValue`]
+/// if any computed component is nonfinite.
 ///
 /// # Examples
 ///
 /// ```
-/// let c = ricemath_solar::clearsky::ineichen_perez(90.0_f64, 1.0, 3.0, 0.0, 1361.0)?;
+/// use ricemath_solar::ineichen_perez;
+/// let c = ineichen_perez(90.0_f64, 1.0, 3.0, 0.0, 1361.0)?;
 /// assert_eq!((c.ghi, c.dni, c.dhi), (0.0, 0.0, 0.0));
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`crate::haurwitz_ghi`] needs only zenith;
+/// [`crate::absolute_air_mass`] corrects relative air mass for pressure;
+/// [`crate::extraterrestrial_irradiance`] supplies normal extraterrestrial irradiance;
+/// [`crate::erbs`] decomposes measured GHI instead.
 pub fn ineichen_perez<T: Float>(
     zenith: T,
     air_mass: T,

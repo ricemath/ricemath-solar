@@ -41,20 +41,33 @@ use crate::{Error, Float};
 
 /// Sandia module temperature: `poa_global * exp(a + b * wind_speed) + temp_air`.
 ///
-/// Irradiance is in W/m², air and module temperatures in °C, and wind speed in m/s.
-/// Irradiance and wind speed must be finite and nonnegative; `temp_air`, `a` and
-/// `b` must be finite. The caller supplies the empirical coefficients.
+/// # Usage
+///
+/// Use with caller-supplied Sandia coefficients to estimate module temperature;
+/// use [`crate::sandia_cell_temperature`] for the cell temperature instead.
+/// `poa_global` is finite and nonnegative in W/m²; `temp_air` is finite in °C.
+/// `wind_speed` is finite and nonnegative in m/s; empirical `a` and `b` are finite
+/// (`a` is dimensionless, `b` multiplies wind speed to give a dimensionless exponent).
+/// Supply plane-of-array irradiance, rather than horizontal irradiance.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for the first invalid argument, in argument
-/// order, or [`Error::NoValue`] if the result is not finite.
+///
+/// Returns [`Error::InvalidInput`] for nonfinite inputs, negative `poa_global` or
+/// negative `wind_speed`, checked in argument order. Returns [`Error::NoValue`]
+/// if the computed temperature is nonfinite (for example, exponential overflow).
 ///
 /// # Examples
+///
 /// ```
-/// use ricemath_solar::cell_temperature::sandia_module_temperature;
+/// use ricemath_solar::sandia_module_temperature;
 /// assert_eq!(sandia_module_temperature(0.0_f64, 25.0, 2.0, -3.56, -0.075)?, 25.0);
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`crate::sandia_cell_temperature`] adds cell heating;
+/// [`crate::faiman_temperature`] uses heat-loss coefficients instead.
 pub fn sandia_module_temperature<T: Float>(
     poa_global: T,
     temp_air: T,
@@ -72,20 +85,34 @@ pub fn sandia_module_temperature<T: Float>(
 
 /// Sandia cell temperature: module temperature plus `poa_global / 1000 * delta_t`.
 ///
-/// Irradiance is in W/m², temperatures and the reference cell-module difference
-/// `delta_t` in °C, and wind speed in m/s. Irradiance and wind speed must be finite
-/// and nonnegative; `temp_air`, `a`, `b` and `delta_t` must be finite.
+/// # Usage
+///
+/// Use with caller-supplied Sandia coefficients to estimate cell temperature;
+/// use [`crate::sandia_module_temperature`] for the module surface instead.
+/// `poa_global` (W/m²) and `wind_speed` (m/s) are finite and nonnegative;
+/// `temp_air` (°C), `a`, `b` and `delta_t` are finite. `a` is dimensionless;
+/// `b` multiplies wind speed to give a dimensionless exponent.
+/// `delta_t` is the cell-minus-module difference in °C at 1000 W/m²,
+/// not the time correction used by the solar position functions.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for the first invalid argument, in argument
-/// order, or [`Error::NoValue`] if the module or cell temperature is not finite.
+///
+/// Returns [`Error::InvalidInput`] for nonfinite inputs, negative `poa_global` or
+/// negative `wind_speed`, checked in argument order. Returns [`Error::NoValue`]
+/// if either the module or cell temperature is nonfinite.
 ///
 /// # Examples
+///
 /// ```
-/// use ricemath_solar::cell_temperature::sandia_cell_temperature;
+/// use ricemath_solar::sandia_cell_temperature;
 /// assert_eq!(sandia_cell_temperature(0.0_f64, 25.0, 2.0, -3.56, -0.075, 3.0)?, 25.0);
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`crate::sandia_module_temperature`] omits the cell correction;
+/// [`crate::pvsyst_temperature`] uses absorption and efficiency inputs.
 pub fn sandia_cell_temperature<T: Float>(
     poa_global: T,
     temp_air: T,
@@ -106,20 +133,33 @@ pub fn sandia_cell_temperature<T: Float>(
 
 /// Faiman temperature: `temp_air + poa_global / (u0 + u1 * wind_speed)`.
 ///
-/// Irradiance is in W/m², temperatures in °C, wind speed in m/s, `u0` in
-/// W/(m²·K), and `u1` in W/(m²·K) per m/s. All inputs must be finite;
-/// irradiance, wind speed and `u1` must be nonnegative, and `u0` positive.
+/// # Usage
+///
+/// Use when heat-loss coefficients are available; use
+/// [`crate::sandia_module_temperature`] for Sandia exponential coefficients.
+/// All inputs are finite: `poa_global >= 0` in W/m², `temp_air` in °C,
+/// `wind_speed >= 0` in m/s, `u0 > 0` in W/(m²·K), and `u1 >= 0` in
+/// W/(m²·K) per m/s. Supply plane-of-array irradiance.
+/// Zero wind is valid, but a zero still-air coefficient `u0` is not.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for the first invalid argument, in argument
-/// order, or [`Error::NoValue`] if the result is not finite.
+///
+/// Returns [`Error::InvalidInput`] for nonfinite inputs, negative `poa_global`,
+/// `wind_speed` or `u1`, or nonpositive `u0`, checked in argument order.
+/// Returns [`Error::NoValue`] if the computed temperature is nonfinite.
 ///
 /// # Examples
+///
 /// ```
-/// use ricemath_solar::cell_temperature::faiman_temperature;
+/// use ricemath_solar::faiman_temperature;
 /// assert_eq!(faiman_temperature(1000.0_f64, 25.0, 0.0, 25.0, 6.84)?, 65.0);
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`crate::pvsyst_temperature`] accounts for absorption and module efficiency;
+/// [`crate::sandia_module_temperature`] uses an exponential wind model.
 pub fn faiman_temperature<T: Float>(
     poa_global: T,
     temp_air: T,
@@ -138,21 +178,35 @@ pub fn faiman_temperature<T: Float>(
 /// `PVsyst` temperature: `temp_air + poa_global * alpha_absorption *
 /// (1 - module_efficiency) / (u_c + u_v * wind_speed)`.
 ///
-/// Irradiance is in W/m², temperatures in °C, wind speed in m/s, `u_c` in
-/// W/(m²·K), and `u_v` in W/(m²·K) per m/s. All inputs must be finite;
-/// irradiance, wind speed and `u_v` must be nonnegative, and `u_c` positive.
-/// The dimensionless efficiency must be in `[0, 1)` and absorption in `[0, 1]`.
+/// # Usage
+///
+/// Use for a thermal balance with absorption and electrical efficiency;
+/// use [`crate::faiman_temperature`] for a simpler heat-loss model.
+/// All inputs are finite: `poa_global >= 0` in W/m², `temp_air` in °C,
+/// `wind_speed >= 0` in m/s, `u_c > 0` in W/(m²·K), and `u_v >= 0` in
+/// W/(m²·K) per m/s. Dimensionless `module_efficiency` is in `[0, 1)`
+/// and `alpha_absorption` in `[0, 1]`. Supply fractions, not percentages;
+/// efficiency equal to 1 is invalid.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for the first invalid argument, in argument
-/// order, or [`Error::NoValue`] if the result is not finite.
+///
+/// Returns [`Error::InvalidInput`] for nonfinite inputs, negative irradiance,
+/// wind speed or `u_v`, nonpositive `u_c`, efficiency outside `[0, 1)`, or
+/// absorption outside `[0, 1]`, checked in argument order. Returns
+/// [`Error::NoValue`] if the computed temperature is nonfinite.
 ///
 /// # Examples
+///
 /// ```
-/// use ricemath_solar::cell_temperature::pvsyst_temperature;
+/// use ricemath_solar::pvsyst_temperature;
 /// assert_eq!(pvsyst_temperature(0.0_f64, 25.0, 2.0, 29.0, 0.0, 0.1, 0.9)?, 25.0);
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`crate::faiman_temperature`] omits explicit absorption and efficiency;
+/// [`crate::sandia_cell_temperature`] uses a Sandia cell correction.
 pub fn pvsyst_temperature<T: Float>(
     poa_global: T,
     temp_air: T,

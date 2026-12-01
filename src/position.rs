@@ -24,34 +24,28 @@ use crate::{Error, Site, Topocentric};
 
 /// Topocentric solar position of one site at one instant.
 ///
-/// `solar_position(jd, delta_t, site)` is
-/// `spa_topocentric(&spa_geocentric(jd, delta_t)?, site)`: heliocentric coordinates through
-/// declination, then parallax, hour angle, elevation, refraction, zenith and azimuth.
-/// Result angles are degrees (zenith from the vertical; azimuth eastward from north, in
-/// `[0, 360)`). `jd` is the Julian day in UT. `delta_t` is `TT - UT` in seconds. Site
-/// fields are latitude and longitude in degrees, elevation in metres, pressure in millibar,
-/// temperature in degrees Celsius and atmospheric refraction in degrees.
+/// # Usage
 ///
-/// The two parts check the inputs, geocentric first. `jd` is in `[990557.5, 3912880.5]` and
-/// `delta_t` is in `[-8000, 8000]`. Site latitude is in `[-90, 90]`, longitude in
-/// `[-180, 180]`, elevation is finite and at least `-6500000` metres, pressure is in
-/// `(0, 5000]` millibar, temperature is in `[-273, 6000]` degrees Celsius, and atmospheric
-/// refraction is in `[-5, 5]` degrees.
+/// Use for one site's apparent solar position; use [`crate::spa_geocentric`]
+/// then [`crate::spa_topocentric`] to reuse one instant across sites. Uses `f64` only:
+/// `f32` Julian days lose time resolution. All inputs are finite: UT `jd` in
+/// `[990557.5, 3912880.5]`, TT minus UT `delta_t` in `[-8000, 8000]` seconds;
+/// site latitude in `[-90, 90]`, longitude in `[-180, 180]` degrees, elevation
+/// at least `-6500000` metres, pressure in `(0, 5000]` millibar, temperature in
+/// `[-273, 6000]` °C, refraction in `[-5, 5]` degrees. Do not supply pressure in Pa.
+/// Results are degrees: zenith from vertical, azimuth eastward from north in `[0, 360)`.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for the first failing check, so an out-of-range `jd` is
-/// named `"jd"` even when the site is also invalid. Returns [`Error::NoValue`] when a result
-/// field is not finite.
+/// Returns [`Error::InvalidInput`] for nonfinite inputs or violations of the
+/// Usage ranges, checking `jd`, `delta_t`, then site latitude, longitude,
+/// elevation, pressure, temperature and atmospheric refraction.
+/// Returns [`Error::NoValue`] if a computed geocentric or topocentric field is nonfinite.
 ///
 /// # Examples
 ///
-/// The printed example of Reda and Andreas (2003-10-17 19:30:30 UT, `delta_t` = 67 s).
-/// Zenith and azimuth are within `1e-5` degrees of 50.11162 and 194.34024.
-///
 /// ```
-/// use ricemath_solar::time::julian_day;
-/// use ricemath_solar::Site;
+/// use ricemath_solar::{julian_day, solar_position, Site};
 /// let jd = julian_day(2003, 10, 17.0 + 70_230.0 / 86_400.0)?;
 /// let site = Site {
 ///     latitude: 39.742476,
@@ -61,11 +55,17 @@ use crate::{Error, Site, Topocentric};
 ///     temperature: 11.0,
 ///     atmospheric_refraction: 0.5667,
 /// };
-/// let t = ricemath_solar::position::solar_position(jd, 67.0, &site)?;
-/// assert!((t.zenith - 50.11162).abs() < 1e-5);
-/// assert!((t.azimuth - 194.34024).abs() < 1e-5);
+/// let sun = solar_position(jd, 67.0, &site)?;
+/// assert!((sun.zenith - 50.11162).abs() < 1e-5);
+/// assert!((sun.azimuth - 194.34024).abs() < 1e-5);
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`crate::spa_geocentric`] computes site-independent quantities;
+/// [`crate::spa_topocentric`] applies a site to those quantities;
+/// [`crate::julian_day`] converts a calendar date to Julian day.
 pub fn solar_position(jd: f64, delta_t: f64, site: &Site) -> Result<Topocentric, Error> {
     let topocentric = crate::spa_topocentric::spa_topocentric(
         &crate::spa_geocentric::spa_geocentric(jd, delta_t)?,
