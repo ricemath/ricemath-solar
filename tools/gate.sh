@@ -17,6 +17,9 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "every public function has Usage, Examples and See also (and Errors) sections"
+python3 -I tools/lint/check_fn_docs.py && python3 -I tools/lint/check_fn_docs.py --self-test
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
