@@ -1,6 +1,23 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not yet published)
+
+Functions of release 0.1 (25), each in its module and re-exported at the crate root:
+
+- Time and geometry: `julian_day`, `unix_to_julian_day`, `cos_angle_of_incidence`, `relative_air_mass`,
+  `absolute_air_mass`, `extraterrestrial_irradiance`.
+- Solar position (`f64`): `spa_geocentric`, `spa_topocentric`, `solar_position`.
+- Clear sky and decomposition: `haurwitz_ghi`, `ineichen_perez`, `clearness_index`,
+  `erbs_diffuse_fraction`, `erbs`.
+- Transposition: `isotropic_sky_diffuse`, `ground_diffuse`, `beam_component`, `hay_davies_sky_diffuse`.
+- Incidence angle modifiers: `ashrae_iam`, `martin_ruiz_iam`, `physical_iam`.
+- Temperature: `sandia_module_temperature`, `sandia_cell_temperature`, `faiman_temperature`,
+  `pvsyst_temperature`.
+
+Validation report: `examples/validation_report.rs` writes the rows, error rows and largest route O error
+of each function and type to `docs/validation-report.json`; the gate compares the committed file.
+
+History:
 
 - Repository seeded from the ricemath-ht-hx seed (gate, rules, licences) with lint standard v1.
 - Shared API: the sealed `Float` trait (f32, f64, libm), `Error` with the input checks, `Site`,
