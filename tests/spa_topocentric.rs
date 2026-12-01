@@ -74,7 +74,7 @@ fn horizon_and_refraction_properties() {
         assert!((0.0..360.0).contains(&t.azimuth));
         let correction = t.elevation - t.elevation_uncorrected;
         if t.elevation_uncorrected < -(0.26667 + s.atmospheric_refraction) {
-            assert!(correction.abs() <= f64::EPSILON);
+            assert_eq!(correction.to_bits(), 0.0_f64.to_bits());
             below += 1;
         } else {
             assert!(correction >= 0.0);
