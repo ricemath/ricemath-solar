@@ -38,8 +38,18 @@ fn replay_f32() {
 #[test]
 fn diffuse_fraction_bounds_and_limits() {
     for i in 0..=100 {
-        let df = erbs_diffuse_fraction(f64::from(i) / 100.0).unwrap();
-        assert!((0.165..=1.0).contains(&df), "i={i} df={df}");
+        let kt = f64::from(i) / 100.0;
+        let df = erbs_diffuse_fraction(kt).unwrap();
+        assert!((0.1645..=1.0).contains(&df), "f64 i={i} df={df}");
+        let df = erbs_diffuse_fraction(f32::from_f64(kt)).unwrap();
+        assert!((0.1645..=1.0).contains(&df), "f32 i={i} df={df}");
+    }
+    // The quartic's minimum lies below the constant high-clearness branch.
+    for df in [
+        erbs_diffuse_fraction(0.79223_f64).unwrap(),
+        f64::from(erbs_diffuse_fraction(0.79223_f32).unwrap()),
+    ] {
+        assert!((0.1645..0.165).contains(&df), "minimum df={df}");
     }
     assert_eq!(erbs_diffuse_fraction(0.0_f64).unwrap(), 1.0);
     assert_eq!(erbs_diffuse_fraction(1.0_f64).unwrap(), 0.165);
