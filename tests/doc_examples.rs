@@ -225,3 +225,82 @@ fn readme_and_guide_links_resolve() {
         }
     }
 }
+
+/// Given erbs-irradiance-decomposition.md, when its example runs, then its results and edge checks succeed.
+#[test]
+fn erbs_irradiance_decomposition_block_1() -> Result<(), ricemath_solar::Error> {
+    use ricemath_solar::{Error, clearness_index, erbs, erbs_diffuse_fraction};
+    let ghi = 500.0_f64; // W/m², measured global horizontal irradiance.
+    let zenith = 60.0_f64; // Degrees from vertical.
+    let extra = 1361.0_f64; // Extraterrestrial DNI, W/m², supplied for this example.
+    let kt = clearness_index(ghi, zenith, extra)?;
+    let fraction = erbs_diffuse_fraction(kt)?;
+    let c = erbs(ghi, zenith, extra)?;
+    println!("Clearness index: {kt}; diffuse fraction: {fraction}");
+    println!("GHI: {}; DNI: {}; DHI: {} W/m²", c.ghi, c.dni, c.dhi);
+    assert_eq!(c.ghi, ghi);
+    assert!((c.dni * 0.5 + c.dhi - ghi).abs() < 1e-10);
+    let horizon = erbs(ghi, 87.0, extra)?;
+    assert_eq!(horizon.dni, 0.0);
+    assert_eq!(horizon.dhi, ghi);
+    assert!(matches!(erbs(-1.0_f64, zenith, extra), Err(Error::InvalidInput { .. })));
+    Ok::<(), Error>(())
+}
+
+/// Given irradiance-on-a-tilted-plane.md, when its example runs, then its results and edge checks succeed.
+#[test]
+fn irradiance_on_a_tilted_plane_block_1() -> Result<(), ricemath_solar::Error> {
+    use ricemath_solar::{
+        Error, beam_component, ground_diffuse, hay_davies_sky_diffuse, isotropic_sky_diffuse,
+    };
+    let tilt = 30.0_f64; // Degrees from horizontal.
+    let azimuth = 180.0_f64; // Degrees eastward from north.
+    let beam = beam_component(tilt, azimuth, 60.0, 180.0, 600.0)?;
+    let ground = ground_diffuse(tilt, 500.0, 0.2)?; // GHI W/m²; albedo fraction.
+    let isotropic = isotropic_sky_diffuse(tilt, 200.0)?; // DHI W/m².
+    let hay = hay_davies_sky_diffuse(tilt, azimuth, 60.0, 180.0, 600.0, 200.0, 1361.0)?;
+    println!("Isotropic POA: {}; Hay-Davies POA: {} W/m²", beam + isotropic + ground, beam + hay + ground);
+    assert!(beam + hay + ground > 0.0);
+    assert_eq!(ground_diffuse(0.0_f64, 500.0, 0.2)?, 0.0);
+    assert_eq!(isotropic_sky_diffuse(0.0_f64, 200.0)?, 200.0);
+    assert_eq!(beam_component(180.0_f64, 0.0, 0.0, 0.0, 600.0)?, 0.0);
+    Ok::<(), Error>(())
+}
+
+/// Given incidence-angle-modifiers.md, when its example runs, then its results and edge checks succeed.
+#[test]
+fn incidence_angle_modifiers_block_1() -> Result<(), ricemath_solar::Error> {
+    use ricemath_solar::{Error, ashrae_iam, martin_ruiz_iam, physical_iam};
+    let aoi = 60.0_f64; // Angle of incidence in degrees, not its cosine.
+    let ashrae = ashrae_iam(aoi, 0.05)?;
+    let martin_ruiz = martin_ruiz_iam(aoi, 0.16)?;
+    let physical = physical_iam(aoi, 1.526, 4.0, 0.002)?; // n; extinction 1/m; thickness m.
+    println!("IAM: ASHRAE {ashrae}; Martin-Ruiz {martin_ruiz}; physical {physical}");
+    assert!((0.0..=1.0).contains(&physical));
+    assert_eq!(ashrae_iam(0.0_f64, 0.05)?, 1.0);
+    assert_eq!(martin_ruiz_iam(90.0_f64, 0.16)?, 0.0);
+    assert_eq!(physical_iam(180.0_f64, 1.526, 4.0, 0.002)?, 0.0);
+    assert!(matches!(martin_ruiz_iam(aoi, 0.0), Err(Error::InvalidInput { .. })));
+    Ok::<(), Error>(())
+}
+
+/// Given photovoltaic-cell-temperature.md, when its example runs, then its results and edge checks succeed.
+#[test]
+fn photovoltaic_cell_temperature_block_1() -> Result<(), ricemath_solar::Error> {
+    use ricemath_solar::{
+        Error, faiman_temperature, pvsyst_temperature, sandia_cell_temperature,
+        sandia_module_temperature,
+    };
+    let poa = 800.0_f64; // W/m² on the module plane.
+    let air = 25.0_f64; // Ambient air temperature, °C.
+    let wind = 2.0_f64; // m/s.
+    let module = sandia_module_temperature(poa, air, wind, -3.56, -0.075)?;
+    let cell = sandia_cell_temperature(poa, air, wind, -3.56, -0.075, 3.0)?;
+    let faiman = faiman_temperature(poa, air, wind, 25.0, 6.84)?;
+    let pvsyst = pvsyst_temperature(poa, air, wind, 29.0, 0.0, 0.2, 0.9)?;
+    println!("Sandia module: {module}; cell: {cell}; Faiman module: {faiman}; PVsyst cell: {pvsyst} °C");
+    assert!(cell > module);
+    assert_eq!(faiman_temperature(0.0_f64, air, wind, 25.0, 6.84)?, air);
+    assert!(matches!(faiman_temperature(poa, air, wind, 0.0, 6.84), Err(Error::InvalidInput { .. })));
+    Ok::<(), Error>(())
+}
