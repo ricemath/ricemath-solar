@@ -1,0 +1,32 @@
+name: decomposition_more
+module: decomposition
+status: implemented
+row: DECOMPOSITION-BOLAND-ORGILL
+functions: [boland_diffuse_fraction, boland, orgill_hollands_diffuse_fraction, orgill_hollands]
+signatures: |
+  pub fn boland_diffuse_fraction<T: Float>(clearness_index: T, a: T, b: T) -> Result<T, Error>
+  pub fn boland<T: Float>(ghi: T, zenith: T, dni_extra: T, a: T, b: T) -> Result<Components<T>, Error>
+  pub fn orgill_hollands_diffuse_fraction<T: Float>(clearness_index: T) -> Result<T, Error>
+  pub fn orgill_hollands<T: Float>(ghi: T, zenith: T, dni_extra: T) -> Result<Components<T>, Error>
+summary: Boland logistic and Orgill-Hollands irradiance decomposition
+fixture: ../data/decomposition_more.tsv boland
+formula: "Boland df=1/(1+exp(a(kt-b))); Orgill-Hollands df=1-0.249kt for kt<0.35, 1.557-1.84kt for kt<=0.75, else 0.177; Erbs component arithmetic and horizon cutoff"
+range_note: "kt in [0,1]; ghi >=0; zenith in [0,180] degrees; dni_extra >0; all inputs finite; a,b arbitrary finite fits"
+citations:
+  - source: Boland, Ridley and Brown (2008); example fit a=6.63, b=5.38/6.63
+    locator: missing
+    read: none
+  - source: Orgill and Hollands (1977)
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: mpmath 70 digits at rounded inputs; both data files; C8 row bounds and named errors
+    test: tests/decomposition_more.rs
+  - route: X
+    what: numpy float64 printed forms; both data files; x column with C8 plus oracle difference
+    test: tests/decomposition_more.rs
+  - route: P
+    what: fractions in [0,1]; Boland decreasing for positive a; Orgill-Hollands breakpoint jumps below 0.01; energy conservation and horizon cutoff; both types
+    test: tests/decomposition_more.rs
+types: [f32, f64]
