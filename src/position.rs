@@ -93,10 +93,6 @@ pub struct SunTimes {
     pub sunset: f64,
 }
 
-fn wrap_day(m: f64) -> f64 {
-    m - crate::Float::floor(m)
-}
-
 fn signed_angle(a: f64) -> f64 {
     a - 360.0 * crate::Float::floor((a + 180.0) / 360.0)
 }
@@ -164,11 +160,7 @@ pub fn sun_rise_transit_set(jd_0h_ut: f64, delta_t: f64, site: &Site) -> Result<
     }
     let h0 = Float::acos(argument).degrees();
     let m0 = (current.right_ascension - site.longitude - midnight.apparent_sidereal_time) / 360.0;
-    let mut events = [
-        wrap_day(m0),
-        wrap_day(m0 - h0 / 360.0),
-        wrap_day(m0 + h0 / 360.0),
-    ];
+    let mut events = [m0, m0 - h0 / 360.0, m0 + h0 / 360.0].map(|m| m - Float::floor(m));
     for (index, m) in events.iter_mut().enumerate() {
         let nu = midnight.apparent_sidereal_time + 360.985_647 * *m;
         let n = *m + delta_t / 86_400.0;
