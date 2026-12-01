@@ -11,9 +11,8 @@ fn replay_all<T: Float>() -> [(usize, usize); 4] {
         isotropic_sky_diffuse(a[0], a[1])
     });
     let isotropic = (rows, errors);
-    let (rows, errors, _) = common::replay::<T, _>("ground_diffuse", |_, a| {
-        ground_diffuse(a[0], a[1], a[2])
-    });
+    let (rows, errors, _) =
+        common::replay::<T, _>("ground_diffuse", |_, a| ground_diffuse(a[0], a[1], a[2]));
     let ground = (rows, errors);
     let (rows, errors, _) = common::replay::<T, _>("beam_component", |_, a| {
         beam_component(a[0], a[1], a[2], a[3], a[4])
@@ -27,12 +26,18 @@ fn replay_all<T: Float>() -> [(usize, usize); 4] {
 
 #[test]
 fn replay_f64() {
-    assert_eq!(replay_all::<f64>(), [(32, 8), (44, 12), (110, 20), (124, 28)]);
+    assert_eq!(
+        replay_all::<f64>(),
+        [(32, 8), (44, 12), (110, 20), (124, 28)]
+    );
 }
 
 #[test]
 fn replay_f32() {
-    assert_eq!(replay_all::<f32>(), [(30, 8), (44, 12), (110, 20), (124, 28)]);
+    assert_eq!(
+        replay_all::<f32>(),
+        [(30, 8), (44, 12), (110, 20), (124, 28)]
+    );
 }
 
 fn properties<T: Float>() -> Result<(), Error> {
@@ -43,8 +48,7 @@ fn properties<T: Float>() -> Result<(), Error> {
     let sky_half = dhi / T::TWO;
     let ground_half = ghi * albedo / T::TWO;
     assert!(
-        (isotropic_sky_diffuse(f(90.0), dhi)? - sky_half).abs()
-            <= f(4.0) * T::EPSILON * sky_half
+        (isotropic_sky_diffuse(f(90.0), dhi)? - sky_half).abs() <= f(4.0) * T::EPSILON * sky_half
     );
     assert!(
         (ground_diffuse(f(90.0), ghi, albedo)? - ground_half).abs()
@@ -60,23 +64,54 @@ fn properties<T: Float>() -> Result<(), Error> {
         beam_component(f(90.0), f(180.0), f(60.0), T::ZERO, f(900.0))?,
         T::ZERO
     );
-    assert!(matches!(ground_diffuse(T::ZERO, ghi, f(1.5)),
-        Err(Error::InvalidInput { name: "albedo", .. })));
+    assert!(matches!(
+        ground_diffuse(T::ZERO, ghi, f(1.5)),
+        Err(Error::InvalidInput { name: "albedo", .. })
+    ));
     assert!(matches!(
         hay_davies_sky_diffuse(T::ZERO, T::ZERO, T::ZERO, T::ZERO, T::ZERO, dhi, T::ZERO),
-        Err(Error::InvalidInput { name: "dni_extra", .. })
+        Err(Error::InvalidInput {
+            name: "dni_extra",
+            ..
+        })
     ));
-    assert!(matches!(isotropic_sky_diffuse(f(181.0), dhi),
-        Err(Error::InvalidInput { name: "surface_tilt", .. })));
-    // Multiple invalid inputs must report the first argument in signature order.
-    assert!(matches!(ground_diffuse(f(181.0), -T::ONE, f(1.5)),
-        Err(Error::InvalidInput { name: "surface_tilt", .. })));
     assert!(matches!(
-        hay_davies_sky_diffuse(T::ZERO, T::ZERO, T::ZERO, T::ZERO, -T::ONE, -T::ONE, T::ZERO),
+        isotropic_sky_diffuse(f(181.0), dhi),
+        Err(Error::InvalidInput {
+            name: "surface_tilt",
+            ..
+        })
+    ));
+    // Multiple invalid inputs must report the first argument in signature order.
+    assert!(matches!(
+        ground_diffuse(f(181.0), -T::ONE, f(1.5)),
+        Err(Error::InvalidInput {
+            name: "surface_tilt",
+            ..
+        })
+    ));
+    assert!(matches!(
+        hay_davies_sky_diffuse(
+            T::ZERO,
+            T::ZERO,
+            T::ZERO,
+            T::ZERO,
+            -T::ONE,
+            -T::ONE,
+            T::ZERO
+        ),
         Err(Error::InvalidInput { name: "dni", .. })
     ));
     assert!(matches!(
-        hay_davies_sky_diffuse(T::ZERO, T::ZERO, T::ZERO, T::ZERO, T::MAX, T::MAX, T::MIN_POSITIVE),
+        hay_davies_sky_diffuse(
+            T::ZERO,
+            T::ZERO,
+            T::ZERO,
+            T::ZERO,
+            T::MAX,
+            T::MAX,
+            T::MIN_POSITIVE
+        ),
         Err(Error::NoValue { .. })
     ));
     Ok(())
@@ -97,16 +132,31 @@ fn f32_agrees_with_f64() -> Result<(), Error> {
     for tilt in [0.0_f32, 0.000_001, 30.0, 90.0, 179.9999, 180.0] {
         let t = f64::from(tilt);
         let pairs = [
-            (isotropic_sky_diffuse(tilt, 120.0)?, isotropic_sky_diffuse(t, 120.0)?),
-            (ground_diffuse(tilt, 800.0, 0.25)?, ground_diffuse(t, 800.0, 0.25)?),
-            (beam_component(tilt, 180.0, 60.0, 150.0)?, beam_component(t, 180.0, 60.0, 150.0)?),
+            (
+                isotropic_sky_diffuse(tilt, 120.0)?,
+                isotropic_sky_diffuse(t, 120.0)?,
+            ),
+            (
+                ground_diffuse(tilt, 800.0, 0.25)?,
+                ground_diffuse(t, 800.0, 0.25)?,
+            ),
+            (
+                beam_component(tilt, 180.0, 60.0, 150.0, 800.0)?,
+                beam_component(t, 180.0, 60.0, 150.0, 800.0)?,
+            ),
         ];
         for (single, double) in pairs {
-            assert!((f64::from(single) - double).abs() <= 32.0 * f64::from(f32::EPSILON) * (1.0 + double.abs()));
+            assert!(
+                (f64::from(single) - double).abs()
+                    <= 32.0 * f64::from(f32::EPSILON) * (1.0 + double.abs())
+            );
         }
         let single = hay_davies_sky_diffuse(tilt, 180.0, 60.0, 150.0, 800.0, 120.0, 1361.0)?;
         let double = hay_davies_sky_diffuse(t, 180.0, 60.0, 150.0, 800.0, 120.0, 1361.0)?;
-        assert!((f64::from(single) - double).abs() <= 32.0 * f64::from(f32::EPSILON) * (1.0 + double.abs()));
+        assert!(
+            (f64::from(single) - double).abs()
+                <= 32.0 * f64::from(f32::EPSILON) * (1.0 + double.abs())
+        );
     }
     Ok(())
 }

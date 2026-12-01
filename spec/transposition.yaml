@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: transposition
 module: transposition
-status: planned
+status: implemented
 row: TRANSPOSITION-HAY-DAVIES
 functions: [isotropic_sky_diffuse, ground_diffuse, beam_component, hay_davies_sky_diffuse]
 signatures: |
