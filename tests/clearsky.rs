@@ -60,7 +60,14 @@ fn ghi_falls_with_turbidity() {
 fn horizon_and_night_are_zero() {
     for z in [90.0, 100.0, 180.0] {
         let c = ineichen_perez(z, 1.0, 3.0, 0.0, 1361.0).unwrap();
-        assert_eq!(c, Components { ghi: 0.0, dni: 0.0, dhi: 0.0 });
+        assert_eq!(
+            c,
+            Components {
+                ghi: 0.0,
+                dni: 0.0,
+                dhi: 0.0
+            }
+        );
         assert_eq!(haurwitz_ghi(z).unwrap(), 0.0);
     }
 }
@@ -80,8 +87,15 @@ fn f32_agrees_with_f64() {
     let am32 = relative_air_mass(30.0_f32).unwrap();
     let c32 = ineichen_perez(30.0_f32, am32, 3.0, 0.0, 1361.0).unwrap();
     let c64 = ineichen_perez(30.0_f64, f64::from(am32), 3.0, 0.0, 1361.0).unwrap();
-    for (a, b) in [(c32.ghi, c64.ghi), (c32.dni, c64.dni), (c32.dhi, c64.dhi),
-        (haurwitz_ghi(30.0_f32).unwrap(), haurwitz_ghi(30.0_f64).unwrap())] {
+    for (a, b) in [
+        (c32.ghi, c64.ghi),
+        (c32.dni, c64.dni),
+        (c32.dhi, c64.dhi),
+        (
+            haurwitz_ghi(30.0_f32).unwrap(),
+            haurwitz_ghi(30.0_f64).unwrap(),
+        ),
+    ] {
         assert!((f64::from(a) - b).abs() <= 1e-5 * b);
     }
 }
@@ -89,15 +103,37 @@ fn f32_agrees_with_f64() {
 #[test]
 fn inputs_are_checked_in_order_even_at_night() {
     for z in [30.0_f64, 100.0] {
-        assert!(matches!(ineichen_perez(z, 0.0, 0.5, 0.0, 1361.0),
-            Err(Error::InvalidInput { name: "air_mass", .. })));
-        assert!(matches!(ineichen_perez(z, 1.0, 0.5, 0.0, 1361.0),
-            Err(Error::InvalidInput { name: "linke_turbidity", .. })));
-        assert!(matches!(ineichen_perez(z, 1.0, 3.0, -1001.0, 0.0),
-            Err(Error::InvalidInput { name: "altitude", .. })));
-        assert!(matches!(ineichen_perez(z, 1.0, 3.0, 0.0, 0.0),
-            Err(Error::InvalidInput { name: "dni_extra", .. })));
+        assert!(matches!(
+            ineichen_perez(z, 0.0, 0.5, 0.0, 1361.0),
+            Err(Error::InvalidInput {
+                name: "air_mass",
+                ..
+            })
+        ));
+        assert!(matches!(
+            ineichen_perez(z, 1.0, 0.5, 0.0, 1361.0),
+            Err(Error::InvalidInput {
+                name: "linke_turbidity",
+                ..
+            })
+        ));
+        assert!(matches!(
+            ineichen_perez(z, 1.0, 3.0, -1001.0, 0.0),
+            Err(Error::InvalidInput {
+                name: "altitude",
+                ..
+            })
+        ));
+        assert!(matches!(
+            ineichen_perez(z, 1.0, 3.0, 0.0, 0.0),
+            Err(Error::InvalidInput {
+                name: "dni_extra",
+                ..
+            })
+        ));
     }
-    assert!(matches!(ineichen_perez(f64::NAN, 0.0, 0.5, 0.0, 0.0),
-        Err(Error::InvalidInput { name: "zenith", .. })));
+    assert!(matches!(
+        ineichen_perez(f64::NAN, 0.0, 0.5, 0.0, 0.0),
+        Err(Error::InvalidInput { name: "zenith", .. })
+    ));
 }
