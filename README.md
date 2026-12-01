@@ -107,8 +107,8 @@ transcendental functions go through `libm`. The default `std` feature is enabled
 
 ## Understand accuracy and validation
 
-The [validation report](docs/validation-report.json) covers 25 root functions: 2914 successful `f64` rows
-and 1994 successful `f32` rows, plus 450 and 382 error rows respectively (struct fields count separately).
+The [validation report](docs/validation-report.json) covers 25 root functions: 2941 `f64` rows (including 350 error rows)
+and 1994 `f32` rows (including 264 error rows); struct fields count separately.
 Route O compares with mpmath at 70 digits; route S cross-checks with independent forms or higher precision.
 Route X uses fluids SPA values or NumPy textbook forms where available; route P checks properties and limits.
 The report's `worst` is error divided by `eps × scale`, not degrees or a universal relative-error bound;
