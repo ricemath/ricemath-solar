@@ -11,9 +11,8 @@ fn replay_all<T: Float>() {
     let (rows, errors, _) =
         common::replay::<T, _>("martin_ruiz_iam", |_, a| martin_ruiz_iam(a[0], a[1]));
     assert_eq!((rows, errors), (53, 8));
-    let (rows, errors, _) = common::replay::<T, _>("physical_iam", |_, a| {
-        physical_iam(a[0], a[1], a[2], a[3])
-    });
+    let (rows, errors, _) =
+        common::replay::<T, _>("physical_iam", |_, a| physical_iam(a[0], a[1], a[2], a[3]));
     assert_eq!((rows, errors), (75, 16));
 }
 
@@ -31,7 +30,13 @@ fn modifiers<T: Float>(aoi: T) -> [T; 3] {
     [
         ashrae_iam(aoi, T::from_f64(0.05)).unwrap(),
         martin_ruiz_iam(aoi, T::from_f64(0.16)).unwrap(),
-        physical_iam(aoi, T::from_f64(1.526), T::from_f64(4.0), T::from_f64(0.002)).unwrap(),
+        physical_iam(
+            aoi,
+            T::from_f64(1.526),
+            T::from_f64(4.0),
+            T::from_f64(0.002),
+        )
+        .unwrap(),
     ]
 }
 
@@ -43,7 +48,10 @@ fn limits_and_monotonicity<T: Float>() {
         let current = modifiers(T::from_f64(f64::from(degrees)));
         for (value, before) in current.into_iter().zip(previous) {
             assert!(value >= T::ZERO && value <= T::ONE + tolerance);
-            assert!(value <= before + tolerance, "aoi={degrees}: {value} > {before}");
+            assert!(
+                value <= before + tolerance,
+                "aoi={degrees}: {value} > {before}"
+            );
         }
         previous = current;
     }
@@ -70,7 +78,10 @@ fn input_checks<T: Float>() {
     let angle = T::from_f64(120.0);
     let negative = -T::ONE;
     invalid_name(martin_ruiz_iam(T::ZERO, T::ZERO), "a_r");
-    invalid_name(physical_iam(T::ZERO, T::from_f64(0.9), T::ZERO, T::ZERO), "n");
+    invalid_name(
+        physical_iam(T::ZERO, T::from_f64(0.9), T::ZERO, T::ZERO),
+        "n",
+    );
     invalid_name(ashrae_iam(negative, negative), "aoi");
     invalid_name(martin_ruiz_iam(negative, T::ZERO), "aoi");
     invalid_name(physical_iam(negative, T::ZERO, negative, negative), "aoi");
@@ -101,7 +112,10 @@ fn f32_agrees_with_f64() {
         let single = modifiers(f32::from_f64(aoi));
         let double = modifiers(aoi);
         for (a, b) in single.into_iter().zip(double) {
-            assert!((f64::from(a) - b).abs() <= 16.0 * f64::from(f32::EPSILON), "aoi={aoi}");
+            assert!(
+                (f64::from(a) - b).abs() <= 16.0 * f64::from(f32::EPSILON),
+                "aoi={aoi}"
+            );
         }
     }
 }

@@ -105,8 +105,9 @@ pub fn martin_ruiz_iam<T: Float>(aoi: T, a_r: T) -> Result<T, Error> {
 /// Physical incidence angle modifier from Fresnel reflection and absorption.
 ///
 /// For `t = radians(aoi)` and `tr = asin(sin(t) / n)`, the modifier is
-/// `exp(-extinction * thickness * (1 / cos(tr) - 1)) * (1 - (rs + rp) / 2)
-/// * (n + 1)² / (4 n)`, with `rs = sin²(tr - t) / sin²(tr + t)` and
+/// `exp(-extinction * thickness * (1 / cos(tr) - 1))` times
+/// `(1 - (rs + rp) / 2) * (n + 1)² / (4 n)`, with
+/// `rs = sin²(tr - t) / sin²(tr + t)` and
 /// `rp = tan²(tr - t) / tan²(tr + t)`. The absorption uses a stable half-angle form.
 ///
 /// `aoi` is finite and in `[0, 180]` degrees; the dimensionless refractive index
