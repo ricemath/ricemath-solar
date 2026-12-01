@@ -35,8 +35,12 @@ fn yearly_physical_bounds() -> Result<(), Error> {
     let start = julian_day(2000, 1, 1.0)?;
     for day in (0..=365).step_by(5) {
         let g = spa_geocentric(start + f64::from(day), 64.0)?;
-        for angle in [g.heliocentric_longitude, g.apparent_longitude,
-            g.apparent_sidereal_time, g.right_ascension] {
+        for angle in [
+            g.heliocentric_longitude,
+            g.apparent_longitude,
+            g.apparent_sidereal_time,
+            g.right_ascension,
+        ] {
             assert!((0.0..360.0).contains(&angle), "day={day}, angle={angle}");
         }
         assert!(g.declination.abs() <= g.true_obliquity);
@@ -49,9 +53,12 @@ fn yearly_physical_bounds() -> Result<(), Error> {
 #[test]
 fn invalid_inputs_and_check_order() {
     for (jd, delta_t, expected) in [
-        (990_557.0, 0.0, "jd"), (3_912_881.0, 0.0, "jd"),
-        (2_451_545.0, 8001.0, "delta_t"), (2_451_545.0, -8001.0, "delta_t"),
-        (f64::NAN, 0.0, "jd"), (f64::INFINITY, 0.0, "jd"),
+        (990_557.0, 0.0, "jd"),
+        (3_912_881.0, 0.0, "jd"),
+        (2_451_545.0, 8001.0, "delta_t"),
+        (2_451_545.0, -8001.0, "delta_t"),
+        (f64::NAN, 0.0, "jd"),
+        (f64::INFINITY, 0.0, "jd"),
         (2_451_545.0, f64::NAN, "delta_t"),
         (2_451_545.0, f64::NEG_INFINITY, "delta_t"),
         (f64::NAN, f64::NAN, "jd"),
