@@ -19,6 +19,7 @@ if TYPE_CHECKING:
 
         def __getattr__(self, name: str) -> Callable:
             """Return a numeric operation preserving the backend's scalar type."""
+            ...
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 fm = importlib.import_module("formulas")
@@ -29,8 +30,7 @@ SITES = [(39.742476, -105.1786, 1830.14, 820, 11, 0.5667),
          (0, 0, 0, 1013.25, 15, 0.5667), (-33.9, 18.4, 100, 1000, 20, 0.5667),
          (78.2, 15.6, 50, 1005, -10, 0.5667), (-16.5, -68.15, 3640, 650, 5, 0),
          (89.99, 179.5, -400, 1060, -40, 1)]
-# At latitude 78.2, 0.002 degrees is the smallest bound for the published one-step error.
-HIGH_LATITUDE_BOUND = mp.mpf("0.002")
+HIGH_LATITUDE_BOUND = mp.mpf("0.002")  # Smallest bound for the published one-step error at 78.2.
 DATES = [(2024, 3, 20), (2024, 6, 21), (2024, 9, 22), (2024, 12, 21),
          (1582, 10, 4), (1582, 10, 15), (-2000, 1, 2), (-2000, 6, 21),
          (-2000, 12, 21), (6000, 3, 20), (6000, 6, 21), (6000, 12, 31)]
