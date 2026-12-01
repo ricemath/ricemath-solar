@@ -126,8 +126,7 @@ def write(date: str) -> None:
             args[index] = value
             rows.append((args, "-", f"InvalidInput:{name}", None, None))
     k = 2 ** math.ceil(math.log2(max(16, 4 * largest)))
-    lines = [(f"# generator: tools/oracle/gen_sun_times.py 1.3; "
-             f"python {sys.version.split()[0]}; "
+    lines = [(f"# generator: tools/oracle/gen_sun_times.py 1.3; python {sys.version.split()[0]}; "
              f"mpmath {mp.__version__}; numpy {np.__version__}; "
              f"fluids {fluids.__version__}; date {date}"),
              "# route O: mpmath at 70 digits; C8: |y-o| <= k eps scale; eps=2^-52; scale=1",

@@ -101,23 +101,19 @@ fn signed_angle(a: f64) -> f64 {
 ///
 /// # Usage
 ///
-/// `jd_0h_ut` is a UT Julian day ending in `.5`; `delta_t` is TT minus UT in
-/// seconds. Site checks match [`solar_position`]. The neighbouring midnight TT
-/// samples must lie within the geocentric SPA range. The nominal horizon is fixed
-/// at -0.8333 degrees; site pressure, temperature and refraction do not shift it.
-/// Reference geocentric rise/set residuals stay below 0.001 degrees, except at
-/// latitude 78.2: maximum 0.00187294127 degrees, bound 0.002 degrees. This is the
-/// one-step correction error; times are not refined. Checks exclude parallax,
-/// refraction and site elevation.
-/// Initial event estimates are reduced to `[0, 1)` before the SPA correction.
-/// Corrected fractions can fall just outside that interval, and events at a site
-/// whose local day spans UT midnight need not have sunrise < transit < sunset.
+/// `jd_0h_ut` ends in `.5` (midnight UT); `delta_t` is TT minus UT, seconds.
+/// Site checks match [`solar_position`]; neighbouring TT midnights must be in range.
+/// The fixed -0.8333 degree horizon ignores pressure, temperature and refraction.
+/// Reference geocentric rise/set residuals stay below 0.001 degrees except at
+/// latitude 78.2: maximum 0.00187294127 degrees, bound 0.002 degrees, from the
+/// one-step correction. No refinement, parallax, refraction or site elevation.
+/// Estimates wrap to `[0, 1)` before correction; results can leave that interval.
+/// Events spanning UT midnight need not have sunrise < transit < sunset.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid inputs (including a non-midnight
-/// Julian day or a neighbouring day outside the SPA range), and [`Error::NoValue`]
-/// for polar day/night, a tangential crossing or a nonfinite result.
+/// Returns [`Error::InvalidInput`] for invalid inputs or neighbouring days out of
+/// range; [`Error::NoValue`] for polar day/night, tangency or nonfinite results.
 ///
 /// # Examples
 ///
