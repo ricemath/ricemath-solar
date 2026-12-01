@@ -59,37 +59,31 @@ fn replay_fields_and_errors() -> Result<(), Box<dyn core::error::Error>> {
             atmospheric_refraction: number(9)?,
         };
         let got = sun_rise_transit_set(number(2)?, number(3)?, &observer);
-        match c(12)? {
-            "-" => {
-                let t = got?;
-                let y = match c(1)? {
-                    "transit" => t.transit,
-                    "sunrise" => t.sunrise,
-                    "sunset" => t.sunset,
-                    _ => return Err("unknown field".into()),
-                };
-                let o = number(13)?;
-                let bound = number(16)? * f64::EPSILON * number(15)?;
-                assert!((y - o).abs() <= bound, "{line}: got {y}");
-                if c(17)? != "-" {
-                    let x = number(17)?;
-                    assert!((y - x).abs() <= bound + (x - o).abs());
-                }
-                values += 1;
-            }
-            "NoValue" => {
-                assert!(matches!(got, Err(Error::NoValue { .. })));
-                errors += 1;
-            }
-            error => {
-                let name = error.strip_prefix("InvalidInput:").ok_or("unknown error")?;
-                assert!(
-                    matches!(got, Err(Error::InvalidInput { name: actual, .. }) if actual == name),
-                    "{line}: {got:?}"
-                );
-                errors += 1;
-            }
+        if c(12)? != "-" {
+            let error = match got {
+                Err(Error::NoValue { .. }) => "NoValue".to_owned(),
+                Err(Error::InvalidInput { name, .. }) => format!("InvalidInput:{name}"),
+                other => return Err(format!("{line}: unexpected {other:?}").into()),
+            };
+            assert_eq!(error, c(12)?, "{line}");
+            errors += 1;
+            continue;
         }
+        let t = got?;
+        let y = match c(1)? {
+            "transit" => t.transit,
+            "sunrise" => t.sunrise,
+            "sunset" => t.sunset,
+            _ => return Err("unknown field".into()),
+        };
+        let o = number(13)?;
+        let bound = number(16)? * f64::EPSILON * number(15)?;
+        assert!((y - o).abs() <= bound, "{line}: got {y}");
+        if c(17)? != "-" {
+            let x = number(17)?;
+            assert!((y - x).abs() <= bound + (x - o).abs());
+        }
+        values += 1;
     }
     assert!(values > 100 && errors >= 12);
     Ok(())

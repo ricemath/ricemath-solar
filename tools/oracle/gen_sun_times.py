@@ -11,10 +11,10 @@ from typing import Protocol
 
 import numpy as np
 
-mp = importlib.import_module("mpmath")
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 fm = importlib.import_module("formulas")
+mp = fm.mp
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SITES = [(39.742476, -105.1786, 1830.14, 820, 11, 0.5667),
          (0, 0, 0, 1013.25, 15, 0.5667), (-33.9, 18.4, 100, 1000, 20, 0.5667),
@@ -102,18 +102,18 @@ def write(date: str) -> None:
                 largest = max(largest, abs(float(y) - float(o)) / np.finfo(float).eps)
                 rows.append((args, field, "-", o))
     valid = [2451544.5, 69.0, *SITES[0]]
-    bad = [(0, v, "jd_0h_ut") for v in (float("nan"), float("inf"), 990557.0, 3912881.5,
-                                       2451545.0, 2451544.5000000005)]
-    bad += [(1, v, "delta_t") for v in (float("nan"), -8001, 8001)]
-    for index, name, value in ((2, "latitude", 91), (3, "longitude", 181),
-                               (4, "elevation", -6500001), (5, "pressure", 0),
-                               (5, "pressure", 5001), (6, "temperature", -274),
-                               (7, "atmospheric_refraction", 6)):
-        bad.append((index, value, name))
-    for index, value, name in bad:
-        args = valid.copy()
-        args[index] = value
-        rows.append((args, "-", f"InvalidInput:{name}", None))
+    invalid = [
+        ("jd_0h_ut", [float("nan"), float("inf"), 990557.0, 3912881.5,
+                      2451545.0, 2451544.5000000005]),
+        ("delta_t", [float("nan"), -8001, 8001]), ("latitude", [91]), ("longitude", [181]),
+        ("elevation", [-6500001]), ("pressure", [0, 5001]), ("temperature", [-274]),
+        ("atmospheric_refraction", [6]),
+    ]
+    for index, (name, values) in enumerate(invalid):
+        for value in values:
+            args = valid.copy()
+            args[index] = value
+            rows.append((args, "-", f"InvalidInput:{name}", None))
     k = 2 ** math.ceil(math.log2(max(16, 4 * largest)))
     version = platform.python_version()
     lines = [(f"# generator: tools/oracle/gen_sun_times.py 1.0; python {version}; "
