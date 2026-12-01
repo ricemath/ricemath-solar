@@ -102,8 +102,15 @@ fn geocentric_residual_bounds() -> Result<(), Box<dyn core::error::Error>> {
             let fields: Vec<_> = data.split_whitespace().collect();
             let latitude: f64 = fields[0].parse()?;
             let residual: f64 = fields[1].parse()?;
-            let bound = if latitude.to_bits() == 78.2_f64.to_bits() { 0.002 } else { 0.001 };
-            assert!(residual.is_finite() && residual >= 0.0 && residual <= bound, "{line}");
+            let bound = if latitude.to_bits() == 78.2_f64.to_bits() {
+                0.002
+            } else {
+                0.001
+            };
+            assert!(
+                residual.is_finite() && residual >= 0.0 && residual <= bound,
+                "{line}"
+            );
             sites += 1;
         }
     }
