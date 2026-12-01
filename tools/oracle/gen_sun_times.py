@@ -6,8 +6,6 @@ import math
 import pathlib
 import platform
 import sys
-from collections.abc import Callable
-from typing import Protocol
 
 import numpy as np
 
@@ -24,20 +22,12 @@ DATES = [(2024, 3, 20), (2024, 6, 21), (2024, 9, 22), (2024, 12, 21),
          (-2000, 12, 21), (6000, 3, 20), (6000, 6, 21), (6000, 12, 31)]
 
 
-class Arithmetic(Protocol):
-    """Dynamic elementary operations supplied by the shared oracle Backend."""
-
-    def __getattr__(self, name: str) -> Callable:
-        """Resolve an operation in the selected numeric backend."""
-        ...
-
-
-def signed(m: Arithmetic, angle: float) -> float:
+def signed(m: fm.Backend, angle: float) -> float:
     """Reduce a difference to [-180, 180)."""
     return angle - m.c(360) * m.floor((angle + m.c(180)) / m.c(360))
 
 
-def events(m: Arithmetic, args: list) -> list:
+def events(m: fm.Backend, args: list) -> list:
     """Route O or float mirror of the three-day SPA rise/set procedure."""
     jd, dt, lat, lon, *_ = [m.c(x) for x in args]
     nu = fm.spa_geocentric(m, jd, dt)["apparent_sidereal_time"]
