@@ -7,7 +7,9 @@ import pathlib
 import platform
 import sys
 
+import fluids
 import numpy as np
+from fluids.optional import spa
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 fm = importlib.import_module("formulas")
@@ -82,14 +84,20 @@ def write(date: str) -> None:
             args = [jd, dt, *site]
             oracle, mirror = events(fm.MP, args), events(fm.F64, args)
             if not oracle:
-                rows.append((args, "-", "NoValue", None))
+                rows.append((args, "-", "NoValue", None, None))
                 continue
+            start = (jd - 2440587.5) * 86400
+            external = spa.transit_sunrise_sunset(start, site[0], site[1], dt)
             measured = altitude_residual(args, oracle)
             if measured > residual:
                 residual, worst = measured, args
-            for field, o, y in zip(("transit", "sunrise", "sunset"), oracle, mirror, strict=True):
+            for field, o, y, timestamp in zip(
+                    ("transit", "sunrise", "sunset"), oracle, mirror, external, strict=True):
                 largest = max(largest, abs(float(y) - float(o)) / np.finfo(float).eps)
-                rows.append((args, field, "-", o))
+                x = (timestamp - start) / 86400
+                # Compare the same UT cycle as the reduced SPA event estimates.
+                x += round(float(o) - x)
+                rows.append((args, field, "-", o, x))
     valid = [2451544.5, 69.0, *SITES[0]]
     invalid = [
         ("jd_0h_ut", [float("nan"), float("inf"), 990557.0, 3912881.5,
@@ -102,23 +110,25 @@ def write(date: str) -> None:
         for value in values:
             args = valid.copy()
             args[index] = value
-            rows.append((args, "-", f"InvalidInput:{name}", None))
+            rows.append((args, "-", f"InvalidInput:{name}", None, None))
     k = 2 ** math.ceil(math.log2(max(16, 4 * largest)))
     version = platform.python_version()
-    lines = [(f"# generator: tools/oracle/gen_sun_times.py 1.0; python {version}; "
-             f"mpmath {mp.__version__}; numpy {np.__version__}; fluids unavailable; date {date}"),
+    lines = [(f"# generator: tools/oracle/gen_sun_times.py 1.1; python {version}; "
+             f"mpmath {mp.__version__}; numpy {np.__version__}; "
+             f"fluids {fluids.__version__}; date {date}"),
              "# route O: mpmath at 70 digits; C8: |y-o| <= k eps scale; eps=2^-52; scale=1",
              f"# k={k}: power of two >= max(16, 4 * mirror error); error={largest:.6g}",
              f"# route S: vector topocentric uncorrected altitude; max residual={residual:.9g} deg",
              f"# route S worst arguments: {worst}; required 0.001 deg is NOT met",
-             "# route X unavailable: fluids not installed; no source read",
+             "# route X: fluids SPA values only; fractions aligned to the oracle UT cycle",
              "# columns match values.tsv; o_dec has 30 digits; mono is unused",
              "\t".join(["function", "variant", *[f"a{i}" for i in range(1, 11)],
                          "error", "o", "o_dec", "scale", "k", "x", "mono"])]
-    for args, field, error, o in rows:
+    for args, field, error, o, x in rows:
         lines.append("\t".join(["sun_rise_transit_set", field, *map(str, args), "-", "-", error,
                                 "-" if o is None else repr(float(o)),
-                                "-" if o is None else mp.nstr(o, 30), "1", str(k), "-", "-"]))
+                                "-" if o is None else mp.nstr(o, 30), "1", str(k),
+                                "-" if x is None else repr(float(x)), "-"]))
     path = ROOT / "tests" / "data" / "sun_times.tsv"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
