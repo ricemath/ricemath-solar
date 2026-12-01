@@ -3,9 +3,6 @@ module: position
 status: implemented
 row: SOLAR-SUNRISE-TRANSIT-SUNSET
 functions: [sun_rise_transit_set]
-signatures: |
-  pub fn sun_rise_transit_set(jd_0h_ut: f64, delta_t: f64, site: &Site) -> Result<SunTimes, Error>
-summary: "Sunrise, transit and sunset as UT day fractions by SPA three-day interpolation"
 fixture: ../data/sun_times.tsv sun_rise_transit_set
 formula: "Three midnight TT samples, wrapped right ascension differences, one SPA event correction"
 range_note: "Midnight UT, SPA input checks and neighbouring-day range; fixed -0.8333 degree horizon; polar NoValue"
@@ -23,4 +20,3 @@ validation:
   - route: P
     what: "Midlatitude order; polar NoValue; geocentric route S <= 0.001 deg, or 0.002 deg at latitude 78.2 (one-step error)"
     test: tests/sun_times.rs
-types: [f64]
