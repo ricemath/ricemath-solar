@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: decomposition
+module: decomposition
+status: planned
+row: DECOMPOSITION-ERBS
+functions: [clearness_index, erbs_diffuse_fraction, erbs]
+signatures: |
+  pub fn clearness_index<T: Float>(ghi: T, zenith: T, dni_extra: T) -> Result<T, Error>
+  pub fn erbs_diffuse_fraction<T: Float>(clearness_index: T) -> Result<T, Error>
+  pub fn erbs<T: Float>(ghi: T, zenith: T, dni_extra: T) -> Result<Components<T>, Error>
+summary: "the clearness index, the Erbs diffuse fraction, and the Erbs decomposition of GHI into DNI and DHI"
+fixture: values.tsv clearness_index
+formula: "kt = min(ghi / (dni_extra max(cos z, 0.065)), 1); df = 1 - 0.09 kt (kt <= 0.22), 0.9511 - 0.1604 kt + 4.388 kt^2 - 16.638 kt^3 + 12.336 kt^4 (kt <= 0.8), 0.165; dhi = df ghi, dni = (ghi - dhi) / cos z (0 at zenith >= 87)"
+range_note: "ghi >= 0, zenith in [0, 180], dni_extra > 0, clearness_index in [0, 1]"
+citations:
+  - source: "Erbs, D. G., Klein, S. A. and Duffie, J. A., Estimation of the diffuse radiation fraction for hourly, daily and monthly-average global radiation, Solar Energy 28 (1982) (not on this machine, not read)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "route X values only (numpy float64 of the textbook form); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (route S: the expanded polynomial and DHI = GHI - DNI cos z at 100 digits), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows"
+    test: tests/decomposition.rs
+  - route: X
+    what: "numpy float64 of the textbook form (erbs_diffuse_fraction), the x column; no route X value for the other two"
+    test: tests/decomposition.rs
+  - route: P
+    what: "df in [0.165, 1]; DNI cos z + DHI = GHI below zenith 87; kt in [0, 1]; f32 agrees with f64"
+    test: tests/decomposition.rs
+types: [f32, f64]

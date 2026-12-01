@@ -1,0 +1,29 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: time
+module: time
+status: implemented
+row: seed
+functions: [julian_day, unix_to_julian_day]
+signatures: |
+  pub fn julian_day(year: i32, month: u32, day: f64) -> Result<f64, Error>
+  pub fn unix_to_julian_day(seconds: f64) -> Result<f64, Error>
+summary: "the Julian day of a calendar date (Julian calendar before 1582-10-15) and of a Unix time"
+fixture: values.tsv julian_day
+formula: "(y, m) = (year - 1, month + 12) if month < 3; n0 = INT(365.25 (y + 4716)) + INT(30.6001 (m + 1)) - 1524 (+ 2 - A + INT(A / 4), A = INT(y / 100), Gregorian); JD = (n0 + day) - 0.5; Unix: seconds / 86400 + 2440587.5"
+range_note: "year in [-2000, 6000], month in [1, 12], day in [1, 32) (else InvalidInput year, month, day); seconds finite; f64 only"
+citations:
+  - source: "Reda, I. and Andreas, A., Solar position algorithm for solar radiation applications, Solar Energy 76 (2004) (the paper that the plan row BUILD-4 names; not on this machine, not read)"
+    locator: "missing"
+    note: "the Julian day equation of the paper; not read (the integer-part form is the usual calendar algorithm)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (route S: the proleptic Gregorian ordinal of the Python standard library, and an independent Julian-calendar day count), values.tsv; the bound and the scale of the fixture header; the error rows"
+    test: tests/time.rs
+  - route: X
+    what: "no route X value (the x column is '-'): route S takes its place; the test checks the x column where it has a value"
+    test: tests/time.rs
+  - route: P
+    what: "consecutive days differ by 1 (also over February and the calendar reform); 1700-02-29 is 1700-03-01 (Gregorian); the Unix epoch and J2000.0 agree in both functions"
+    test: tests/time.rs
+types: [f64]

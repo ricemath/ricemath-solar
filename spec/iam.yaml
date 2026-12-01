@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: iam
+module: iam
+status: planned
+row: INCIDENCE-ANGLE-MODIFIERS
+functions: [ashrae_iam, martin_ruiz_iam, physical_iam]
+signatures: |
+  pub fn ashrae_iam<T: Float>(aoi: T, b0: T) -> Result<T, Error>
+  pub fn martin_ruiz_iam<T: Float>(aoi: T, a_r: T) -> Result<T, Error>
+  pub fn physical_iam<T: Float>(aoi: T, n: T, extinction: T, thickness: T) -> Result<T, Error>
+summary: "incidence angle modifiers: ASHRAE, Martin-Ruiz and the physical Fresnel-absorption model"
+fixture: values.tsv ashrae_iam
+formula: "1 - b0 (1 / cos t - 1) (at least 0); (1 - exp(-cos t / a_r)) / (1 - exp(-1 / a_r)); tau(t) / tau(0), tau = exp(-K L / cos tr) (1 - (sin^2(tr - t) / sin^2(tr + t) + tan^2(tr - t) / tan^2(tr + t)) / 2), sin tr = sin t / n; each 0 at 90 degrees and above"
+range_note: "aoi in [0, 180], b0 >= 0, a_r > 0, n >= 1, extinction >= 0, thickness >= 0"
+citations:
+  - source: "Martin, N. and Ruiz, J. M., Calculation of the PV modules angular losses under field conditions by means of an analytical model, Solar Energy Materials and Solar Cells 70 (2001) (not on this machine, not read)"
+    locator: "missing"
+    read: none
+  - source: "The Fresnel equations of the reflection at a dielectric surface and the Beer-Lambert absorption law, as the optics textbooks give them; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "route X values only (numpy float64 of the textbook form); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (route S: the textbook forms at 100 digits; the physical model as the ratio of the two transmissions), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows"
+    test: tests/iam.rs
+  - route: X
+    what: "numpy float64 of the textbook form (ashrae_iam, martin_ruiz_iam), the x column; no route X value for physical_iam"
+    test: tests/iam.rs
+  - route: P
+    what: "each modifier is 1 at aoi = 0, in [0, 1], falls with aoi (the mono column) and is 0 at 90 degrees; f32 agrees with f64"
+    test: tests/iam.rs
+types: [f32, f64]

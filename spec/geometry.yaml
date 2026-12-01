@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: geometry
+module: geometry
+status: implemented
+row: seed
+functions: [cos_angle_of_incidence, relative_air_mass, absolute_air_mass, extraterrestrial_irradiance]
+signatures: |
+  pub fn cos_angle_of_incidence<T: Float>(surface_tilt: T, surface_azimuth: T, solar_zenith: T, solar_azimuth: T) -> Result<T, Error>
+  pub fn relative_air_mass<T: Float>(zenith: T) -> Result<T, Error>
+  pub fn absolute_air_mass<T: Float>(relative_air_mass: T, pressure: T) -> Result<T, Error>
+  pub fn extraterrestrial_irradiance<T: Float>(day_of_year: T, solar_constant: T) -> Result<T, Error>
+summary: "the cosine of the angle of incidence on a tilted plane, the Kasten-Young relative air mass, the absolute air mass and Spencer's extraterrestrial irradiance"
+fixture: values.tsv cos_angle_of_incidence
+formula: "cos b cos z + sin b sin z cos(az - saz), clamped to [-1, 1]; 1 / (cos z + 0.50572 (96.07995 - z)^-1.6364); am p / 101325; S (1.00011 + 0.034221 cos g + 0.00128 sin g + 0.000719 cos 2g + 0.000077 sin 2g), g = 2 pi (doy - 1) / 365"
+range_note: "angles in degrees; tilt and zenith in [0, 180], azimuths in [-360, 360]; zenith above 90: NoValue (air mass); relative air mass and pressure > 0; day_of_year in [1, 367); solar_constant > 0"
+citations:
+  - source: "Kasten, F. and Young, A. T., Revised optical air mass tables and approximation formula, Applied Optics 28 (1989) (not on this machine, not read)"
+    locator: "missing"
+    read: none
+  - source: "Spencer, J. W., Fourier series representation of the position of the sun, Search 2 (1971) (not on this machine, not read)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "route X values only (numpy float64 of the textbook form); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (route S: the dot product of the unit vectors of the sun and the plane normal; the same relation at 100 digits for the air mass and Spencer's series, which have no independent derivation), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows"
+    test: tests/geometry.rs
+  - route: X
+    what: "numpy float64 of the textbook form (cos_angle_of_incidence, relative_air_mass), the x column; check as in the fixture header"
+    test: tests/geometry.rs
+  - route: P
+    what: "a horizontal plane gives cos z; symmetry of (tilt, surface azimuth) and (zenith, azimuth); air mass near 1 at the zenith and near 2 at 60 degrees; the absolute air mass scales with the pressure; the extraterrestrial irradiance within 3.6 % of the solar constant, larger in January than in July; f32 agrees with f64"
+    test: tests/geometry.rs
+types: [f32, f64]
