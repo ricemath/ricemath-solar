@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-solar"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Solar position (SPA), clear-sky irradiance, decomposition, transposition, incidence angle modifiers and cell temperature for f32 and f64; no_std, no allocation, bit-identical on every platform through libm."
