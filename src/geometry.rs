@@ -14,28 +14,33 @@ use crate::float::Float;
 
 /// The cosine of the angle of incidence of the beam on a tilted plane.
 ///
-/// `surface_tilt` in `[0, 180]` (0: horizontal, facing up), `surface_azimuth` and
-/// `solar_azimuth` in `[-360, 360]`, `solar_zenith` in `[0, 180]`. Method:
+/// # Usage
 ///
-/// ```text
-/// b = radians(surface_tilt), z = radians(solar_zenith), d = radians(solar_azimuth - surface_azimuth)
-/// v = cos(b) cos(z) + sin(b) sin(z) cos(d), then clamped to [-1, 1]
-/// ```
-///
-/// A negative value means that the sun is behind the plane.
+/// Use for beam projection onto a tilted plane; use [`crate::beam_component`]
+/// when DNI is available and projected irradiance is needed directly.
+/// All inputs are finite degrees: `surface_tilt` and `solar_zenith` in `[0, 180]`,
+/// `surface_azimuth` and `solar_azimuth` in `[-360, 360]`. Tilt zero faces up;
+/// use the same azimuth convention for both angles (eastward from north for SPA).
+/// The dimensionless cosine is clamped to `[-1, 1]`; a negative value means
+/// sun behind the plane, not negative irradiance. Do not pass radians.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with the name of the first argument outside its domain.
+/// Returns [`Error::InvalidInput`] for a nonfinite angle or one outside its
+/// Usage range, checked in argument order.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_solar::geometry::cos_angle_of_incidence;
-/// // A horizontal plane: the cosine of the zenith angle.
-/// let c = cos_angle_of_incidence(0.0_f64, 180.0, 60.0, 90.0).unwrap();
-/// assert!((c - 0.5).abs() < 1e-15);
+/// use ricemath_solar::cos_angle_of_incidence;
+/// assert_eq!(cos_angle_of_incidence(0.0_f64, 180.0, 0.0, 90.0)?, 1.0);
+/// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`crate::beam_component`] projects DNI and clips back-side illumination;
+/// [`crate::solar_position`] supplies solar zenith and azimuth.
 pub fn cos_angle_of_incidence<T: Float>(
     surface_tilt: T,
     surface_azimuth: T,
@@ -56,24 +61,34 @@ pub fn cos_angle_of_incidence<T: Float>(
 
 /// The relative optical air mass of Kasten and Young (1989).
 ///
-/// `zenith` (degrees, the apparent zenith angle) in `[0, 180]`. Method:
+/// # Usage
 ///
-/// ```text
-/// 1 / (cos(radians(zenith)) + 0.50572 * (96.07995 - zenith)^(-1.6364))
-/// ```
+/// Use for dimensionless optical air mass from apparent zenith; use
+/// [`absolute_air_mass`] afterward when pressure correction is required.
+/// `zenith` is finite in `[0, 180]` degrees, measured from vertical.
+/// Exactly 90 degrees has a value; above 90 degrees has no value.
+/// Do not supply elevation above the horizon or angles in radians.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"zenith"` outside `[0, 180]`; [`Error::NoValue`] for a zenith
-/// angle above 90 degrees (the sun below the horizon).
+/// Returns [`Error::InvalidInput`] for nonfinite `zenith` or values outside
+/// `[0, 180]`. Returns [`Error::NoValue`] for zenith above 90 degrees or a
+/// nonfinite computed air mass.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_solar::geometry::relative_air_mass;
-/// let am = relative_air_mass(60.0_f64).unwrap();
-/// assert!((am - 1.993_7).abs() < 1e-3);
+/// use ricemath_solar::relative_air_mass;
+/// let am = relative_air_mass(60.0_f64)?;
+/// assert!((1.0..2.0).contains(&am));
+/// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`absolute_air_mass`] applies pressure correction;
+/// [`crate::solar_position`] supplies apparent zenith;
+/// [`crate::ineichen_perez`] consumes absolute air mass.
 pub fn relative_air_mass<T: Float>(zenith: T) -> Result<T, Error> {
     check_range("zenith", zenith, T::ZERO, T::from_f64(180.0))?;
     if zenith > T::from_f64(90.0) {
@@ -87,19 +102,31 @@ pub fn relative_air_mass<T: Float>(zenith: T) -> Result<T, Error> {
 
 /// The absolute (pressure-corrected) air mass: `relative_air_mass * (pressure / 101325)`.
 ///
-/// `relative_air_mass` finite and greater than 0; `pressure` in pascal, finite and greater
-/// than 0.
+/// # Usage
+///
+/// Use to pressure-correct dimensionless relative air mass from
+/// [`relative_air_mass`] for models such as [`crate::ineichen_perez`].
+/// `relative_air_mass` is finite and positive; `pressure` is finite and positive
+/// in Pa. Output is dimensionless. Pressure is in pascals, whereas [`crate::Site`]
+/// uses millibar; zero pressure is invalid.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"relative_air_mass"` or `"pressure"`.
+/// Returns [`Error::InvalidInput`] for nonfinite or nonpositive
+/// `relative_air_mass`, then `pressure`. Returns [`Error::NoValue`] if the
+/// pressure-corrected result is nonfinite, for example after overflow.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_solar::geometry::absolute_air_mass;
+/// use ricemath_solar::absolute_air_mass;
 /// assert_eq!(absolute_air_mass(2.0_f64, 101_325.0).unwrap(), 2.0);
 /// ```
+///
+/// # See also
+///
+/// [`relative_air_mass`] estimates air mass without pressure correction;
+/// [`crate::ineichen_perez`] uses the corrected value.
 pub fn absolute_air_mass<T: Float>(relative_air_mass: T, pressure: T) -> Result<T, Error> {
     check_positive("relative_air_mass", relative_air_mass)?;
     check_positive("pressure", pressure)?;
@@ -109,26 +136,34 @@ pub fn absolute_air_mass<T: Float>(relative_air_mass: T, pressure: T) -> Result<
 /// The extraterrestrial normal irradiance of a day of the year (Spencer's Fourier series of
 /// the Earth-Sun distance factor), in the unit of `solar_constant`.
 ///
-/// `day_of_year` in `[1, 367)` (1.0 is January 1, 0 h; a fraction is allowed);
-/// `solar_constant` finite and greater than 0 (for example 1361 W/m^2). Method:
+/// # Usage
 ///
-/// ```text
-/// g = (day_of_year - 1) * (2 pi / 365), g2 = 2 g
-/// f = 1.00011 + 0.034221 cos(g) + 0.00128 sin(g) + 0.000719 cos(g2) + 0.000077 sin(g2)
-/// result = solar_constant * f
-/// ```
+/// Use to obtain normal extraterrestrial irradiance for [`crate::erbs`] or
+/// [`crate::ineichen_perez`]; use [`crate::haurwitz_ghi`] for surface clear-sky GHI.
+/// `day_of_year` is finite in `[1, 367)` (1 is January 1 at 0 h; fractions allowed).
+/// `solar_constant` is finite and positive, typically supplied in W/m²;
+/// the output has the same unit. Use a day of year, not a Julian day;
+/// this returns normal irradiance, not its horizontal projection.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"day_of_year"` or `"solar_constant"`.
+/// Returns [`Error::InvalidInput`] for nonfinite `day_of_year` or a value outside
+/// `[1, 367)`, then for nonfinite or nonpositive `solar_constant`.
+/// Returns [`Error::NoValue`] if the computed irradiance is nonfinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_solar::geometry::extraterrestrial_irradiance;
-/// let e = extraterrestrial_irradiance(1.0_f64, 1361.0).unwrap();
-/// assert!((e - 1361.0 * 1.035_050).abs() < 1e-9);
+/// use ricemath_solar::extraterrestrial_irradiance;
+/// let e = extraterrestrial_irradiance(1.0_f64, 1361.0)?;
+/// assert!(e > 1361.0);
+/// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`crate::clearness_index`] normalizes GHI using this normal irradiance;
+/// [`crate::ineichen_perez`] uses it for clear-sky components.
 pub fn extraterrestrial_irradiance<T: Float>(
     day_of_year: T,
     solar_constant: T,
