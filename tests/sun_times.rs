@@ -7,10 +7,10 @@ fn site(latitude: f64, longitude: f64) -> Site {
     Site {
         latitude,
         longitude,
-        elevation: 0.0,
         pressure: 1013.25,
         temperature: 15.0,
         atmospheric_refraction: 0.5667,
+        ..Site::default()
     }
 }
 
@@ -89,9 +89,6 @@ fn replay_fields_and_errors() -> Result<(), Box<dyn core::error::Error>> {
         values += 1;
     }
     assert!(values > 100 && errors >= 12);
-    assert_eq!(
-        cross_checks, values,
-        "every field needs a fluids route X value"
-    );
+    assert_eq!(cross_checks, values, "missing fluids route X value");
     Ok(())
 }
