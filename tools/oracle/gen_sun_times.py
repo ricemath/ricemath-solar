@@ -14,13 +14,11 @@ import numpy as np
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    class NumericBackend(Protocol):
+        """Numeric operations shared by the arbitrary-precision and float backends."""
 
-class NumericBackend(Protocol):
-    """Numeric operations shared by the arbitrary-precision and float backends."""
-
-    def __getattr__(self, name: str) -> Callable:
-        """Return a numeric operation preserving the backend's scalar type."""
-        ...
+        def __getattr__(self, name: str) -> Callable:
+            """Return a numeric operation preserving the backend's scalar type."""
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 fm = importlib.import_module("formulas")
@@ -121,7 +119,6 @@ def write(date: str) -> list:
                     ("transit", "sunrise", "sunset"), oracle, mirror, external, strict=True):
                 largest = max(largest, abs(float(y) - float(o)) / np.finfo(float).eps)
                 x = (timestamp - start) / 86400
-                # Compare the same UT cycle as the reduced SPA event estimates.
                 x += round(float(o) - x)
                 rows.append((args, field, "-", o, x))
     invalid = [

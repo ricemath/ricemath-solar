@@ -6,3 +6,4 @@ Confirmed both findings use a dynamically imported module as a type; replaced th
 Focused Rust tests passed (3/3) and the gate ended GATE GREEN; static Backend typing exposed 13 arithmetic errors in its broad Num annotations. Checking the existing oracle typing pattern before completing the fix.
 Replaced the broad static Backend annotation with a local numeric-operation protocol; Ruff passes and generator arithmetic remains unchanged.
 Pyright now reports zero errors and Ruff passes. Regenerating the references with the original date to verify runtime behavior and byte identity; checking the 400-line row budget.
+Reference regeneration succeeded and tests/data/sun_times.tsv stayed byte-identical. Kept the numeric protocol type-only and removed a comment repeated by the data header to retain the 400-line implementation budget.
