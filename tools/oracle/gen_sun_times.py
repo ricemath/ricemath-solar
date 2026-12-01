@@ -8,20 +8,8 @@ import math
 import pathlib
 import platform
 import sys
-from typing import TYPE_CHECKING, Any, Protocol
 
 import numpy as np
-
-if TYPE_CHECKING:
-    from collections.abc import Callable
-
-
-class Backend(Protocol):
-    """Callable numeric operations dispatched to mpmath or numpy at runtime."""
-
-    def __getattr__(self, name: str) -> Callable[..., Any]:
-        """Describe the oracle's dynamically selected arithmetic operations."""
-        ...
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 fm = importlib.import_module("formulas")
@@ -38,17 +26,16 @@ DATES = [(2024, 3, 20), (2024, 6, 21), (2024, 9, 22), (2024, 12, 21),
          (-2000, 12, 21), (6000, 3, 20), (6000, 6, 21), (6000, 12, 31)]
 
 
-def signed(m: Backend, angle: float) -> float:
+def signed(m: fm.Backend, angle: float) -> float:
     """Reduce a difference to [-180, 180)."""
     return angle - m.c(360) * m.floor((angle + m.c(180)) / m.c(360))
 
 
-def events(m: Backend, args: list, hour_sines: list | None = None) -> list:
+def events(m: fm.Backend, args: list, hour_sines: list | None = None) -> list:
     """Route O or float mirror of the three-day SPA rise/set procedure."""
     jd, dt, lat, lon, *_ = [m.c(x) for x in args]
     nu = fm.spa_geocentric(m, jd, dt)["apparent_sidereal_time"]
-    samples = [fm.spa_geocentric(m, jd + m.c(i), m.c(0)) for i in (-1, 0, 1)]
-    previous, current, following = samples
+    previous, current, following = [fm.spa_geocentric(m, jd + m.c(i), m.c(0)) for i in (-1, 0, 1)]
     phi, dec = m.rad(lat), m.rad(current["declination"])
     horizon = m.c("-0.8333")
     arg = (m.sin(m.rad(horizon)) - m.sin(phi) * m.sin(dec)) / (m.cos(phi) * m.cos(dec))
@@ -137,8 +124,7 @@ def write(date: str) -> list:
             args[index] = value
             rows.append((args, "-", f"InvalidInput:{name}", None, None))
     k = 2 ** math.ceil(math.log2(max(16, 4 * largest)))
-    version = platform.python_version()
-    lines = [(f"# generator: tools/oracle/gen_sun_times.py 1.2; python {version}; "
+    lines = [(f"# generator: tools/oracle/gen_sun_times.py 1.2; python {platform.python_version()}; "
              f"mpmath {mp.__version__}; numpy {np.__version__}; "
              f"fluids {fluids.__version__}; date {date}"),
              "# route O: mpmath at 70 digits; C8: |y-o| <= k eps scale; eps=2^-52; scale=1",
