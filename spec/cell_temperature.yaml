@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: cell_temperature
 module: cell_temperature
-status: planned
+status: implemented
 row: CELL-TEMPERATURE
 functions: [sandia_module_temperature, sandia_cell_temperature, faiman_temperature, pvsyst_temperature]
 signatures: |
