@@ -11,7 +11,6 @@ from typing import Protocol
 
 import numpy as np
 
-
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 fm = importlib.import_module("formulas")
 mp = fm.mp
