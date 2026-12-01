@@ -80,7 +80,7 @@ fn monotonic_temperature() {
     }
 }
 
-/// Route P: the Sandia cell correction is E / 1000 times delta_t.
+/// Route P: the Sandia cell correction is E / 1000 times `delta_t`.
 #[test]
 fn cell_module_difference() {
     for poa in [200.0, 600.0, 1000.0] {
@@ -121,4 +121,40 @@ fn error_names() {
         faiman_temperature(600.0, 25.0, 2.0, 0.0, 6.84),
         Err(Error::InvalidInput { name: "u0", .. })
     ));
+}
+
+/// All inputs are validated before an overflowing calculation is attempted.
+#[test]
+fn validation_before_calculation() {
+    assert!(matches!(
+        sandia_cell_temperature(f64::MAX, 25.0, 0.0, 1000.0, 0.0, f64::NAN),
+        Err(Error::InvalidInput {
+            name: "delta_t",
+            ..
+        })
+    ));
+    assert!(matches!(
+        pvsyst_temperature(-1.0, f64::NAN, -1.0, 0.0, -1.0, 1.0, 2.0),
+        Err(Error::InvalidInput {
+            name: "poa_global",
+            ..
+        })
+    ));
+    assert!(matches!(
+        sandia_cell_temperature(600.0, 25.0, 2.0, f64::NAN, 0.0, f64::NAN),
+        Err(Error::InvalidInput { name: "a", .. })
+    ));
+}
+
+/// Valid inputs whose temperature overflows return no value.
+#[test]
+fn overflowing_results() {
+    for result in [
+        sandia_module_temperature(f64::MAX, 25.0, 0.0, 1.0, 0.0),
+        sandia_cell_temperature(f64::MAX, 0.0, 0.0, 0.0, 0.0, 1000.0),
+        faiman_temperature(f64::MAX, f64::MAX, 0.0, 1.0, 0.0),
+        pvsyst_temperature(f64::MAX, f64::MAX, 0.0, 1.0, 0.0, 0.0, 1.0),
+    ] {
+        assert!(matches!(result, Err(Error::NoValue { .. })));
+    }
 }
