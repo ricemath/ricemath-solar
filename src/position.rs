@@ -81,3 +81,98 @@ pub fn solar_position(jd: f64, delta_t: f64, site: &Site) -> Result<Topocentric,
         azimuth: crate::error::value(topocentric.azimuth)?,
     })
 }
+
+/// Solar events as UT day fractions relative to the supplied midnight.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct SunTimes {
+    /// Solar transit (meridian crossing).
+    pub transit: f64,
+    /// Sunrise at a geocentric centre altitude of -0.8333 degrees.
+    pub sunrise: f64,
+    /// Sunset at a geocentric centre altitude of -0.8333 degrees.
+    pub sunset: f64,
+}
+
+fn wrap_day(m: f64) -> f64 {
+    m - crate::Float::floor(m)
+}
+
+fn signed_angle(a: f64) -> f64 {
+    a - 360.0 * crate::Float::floor((a + 180.0) / 360.0)
+}
+
+fn interpolate(previous: f64, current: f64, next: f64, n: f64) -> f64 {
+    let a = signed_angle(current - previous);
+    let b = signed_angle(next - current);
+    current + n * (a + b + n * (b - a)) / 2.0
+}
+
+/// Computes sunrise, solar transit and sunset using the SPA three-day interpolation.
+///
+/// `jd_0h_ut` is a UT Julian day ending in `.5`; `delta_t` is TT minus UT in
+/// seconds. Site checks match [`solar_position`]. The neighbouring midnight TT
+/// samples must lie within the geocentric SPA range. The nominal horizon is fixed
+/// at -0.8333 degrees; site pressure, temperature and refraction do not shift it.
+/// Initial event estimates are reduced to `[0, 1)` before the SPA correction.
+/// Corrected fractions can fall just outside that interval, and events at a site
+/// whose local day spans UT midnight need not have sunrise < transit < sunset.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid inputs (including a non-midnight
+/// Julian day or a neighbouring day outside the SPA range), and [`Error::NoValue`]
+/// for polar day/night, a tangential crossing or a nonfinite result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_solar::{Site, time::julian_day, position::sun_rise_transit_set};
+/// let site = Site { latitude: 40.0, longitude: 0.0, pressure: 1013.25,
+///     temperature: 15.0, atmospheric_refraction: 0.5667, ..Site::default() };
+/// let t = sun_rise_transit_set(julian_day(2024, 6, 21.0)?, 69.0, &site)?;
+/// assert!(t.sunrise < t.transit && t.transit < t.sunset);
+/// # Ok::<(), ricemath_solar::Error>(())
+/// ```
+pub fn sun_rise_transit_set(jd_0h_ut: f64, delta_t: f64, site: &Site) -> Result<SunTimes, Error> {
+    use crate::Float;
+    use crate::spa_geocentric::spa_geocentric;
+
+    crate::error::check_range("jd_0h_ut", jd_0h_ut, 990_557.5, 3_912_880.5)?;
+    if jd_0h_ut - Float::floor(jd_0h_ut) != 0.5 {
+        return Err(Error::InvalidInput {
+            name: "jd_0h_ut", reason: "must be midnight UT (Julian day ending in .5)",
+        });
+    }
+    let midnight = spa_geocentric(jd_0h_ut, delta_t)?;
+    crate::spa_topocentric::spa_topocentric(&midnight, site)?;
+    let previous = spa_geocentric(jd_0h_ut - 1.0, 0.0)?;
+    let current = spa_geocentric(jd_0h_ut, 0.0)?;
+    let next = spa_geocentric(jd_0h_ut + 1.0, 0.0)?;
+    let phi = site.latitude.radians();
+    let delta = current.declination.radians();
+    let horizon = -0.8333_f64;
+    let argument = (Float::sin(horizon.radians()) - Float::sin(phi) * Float::sin(delta))
+        / (Float::cos(phi) * Float::cos(delta));
+    if Float::abs(argument) >= 1.0 {
+        return Err(Error::NoValue { reason: "no sunrise and sunset crossing on this day" });
+    }
+    let h0 = Float::acos(argument).degrees();
+    let m0 = (current.right_ascension - site.longitude - midnight.apparent_sidereal_time) / 360.0;
+    let mut events = [wrap_day(m0), wrap_day(m0 - h0 / 360.0), wrap_day(m0 + h0 / 360.0)];
+    for (index, m) in events.iter_mut().enumerate() {
+        let nu = midnight.apparent_sidereal_time + 360.985_647 * *m;
+        let n = *m + delta_t / 86_400.0;
+        let alpha = interpolate(previous.right_ascension, current.right_ascension,
+            next.right_ascension, n);
+        let d = interpolate(previous.declination, current.declination, next.declination, n).radians();
+        let h = signed_angle(nu + site.longitude - alpha);
+        *m += if index == 0 { -h / 360.0 } else {
+            let altitude = Float::asin(Float::sin(phi) * Float::sin(d)
+                + Float::cos(phi) * Float::cos(d) * Float::cos(h.radians())).degrees();
+            (altitude - horizon) / (360.0 * Float::cos(d) * Float::cos(phi) * Float::sin(h.radians()))
+        };
+    }
+    let [transit, sunrise, sunset] = events;
+    Ok(SunTimes { transit: crate::error::value(transit)?, sunrise: crate::error::value(sunrise)?,
+        sunset: crate::error::value(sunset)? })
+}
