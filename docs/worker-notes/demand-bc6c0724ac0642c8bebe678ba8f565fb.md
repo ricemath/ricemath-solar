@@ -6,3 +6,4 @@ New per-site test failed as expected before generation. Regenerated all rows at 
 Initial full gate passed lint and standard tests. Strengthened route S Rust coverage to recompute actual geocentric elevations for every rise/set row instead of only checking header summaries; reducing redundant scaffolding to retain the line budget.
 Full gate reached GATE GREEN. Replaced redundant optional route X handling with required numeric replay, and mapped initial estimates together without changing the SPA correction; final gate follows.
 Final lint caught generator complexity after moving its failure check; restored the check to the command entry point and rerunning generation and gate.
+Complete: regenerated oracle passes route S; all 194 field/error rows unchanged; final full gate ends GATE GREEN, including no_std and microcontroller builds; protected paths unchanged.
