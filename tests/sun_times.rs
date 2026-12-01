@@ -92,3 +92,21 @@ fn replay_fields_and_errors() -> Result<(), Box<dyn core::error::Error>> {
     assert_eq!(cross_checks, values, "missing fluids route X value");
     Ok(())
 }
+
+/// Given generated geocentric residuals, when checked, then each site meets its bound.
+#[test]
+fn geocentric_residual_bounds() -> Result<(), Box<dyn core::error::Error>> {
+    let mut sites = 0;
+    for line in include_str!("data/sun_times.tsv").lines() {
+        if let Some(data) = line.strip_prefix("# route S site: ") {
+            let fields: Vec<_> = data.split_whitespace().collect();
+            let latitude: f64 = fields[0].parse()?;
+            let residual: f64 = fields[1].parse()?;
+            let bound = if latitude.to_bits() == 78.2_f64.to_bits() { 0.002 } else { 0.001 };
+            assert!(residual.is_finite() && residual >= 0.0 && residual <= bound, "{line}");
+            sites += 1;
+        }
+    }
+    assert_eq!(sites, 6, "missing per-site geocentric route S measurements");
+    Ok(())
+}
