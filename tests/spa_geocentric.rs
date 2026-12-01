@@ -44,7 +44,7 @@ fn yearly_physical_bounds() -> Result<(), Error> {
             assert!((0.0..360.0).contains(&angle), "day={day}, angle={angle}");
         }
         assert!(g.declination.abs() <= g.true_obliquity);
-        assert!((0.98..1.02).contains(&g.radius_vector));
+        assert!(g.radius_vector > 0.98 && g.radius_vector < 1.02);
         assert!((-17.0..=17.0).contains(&g.equation_of_time));
     }
     Ok(())
