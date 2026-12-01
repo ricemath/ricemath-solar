@@ -46,22 +46,34 @@ use crate::{Error, Float};
 
 /// ASHRAE incidence angle modifier, `max(1 - b0 (1 / cos(t) - 1), 0)`.
 ///
-/// `aoi` is the angle of incidence in degrees, finite and in `[0, 180]`;
-/// `b0` is dimensionless, finite and nonnegative. Angles at least 90 degrees return 0.
-/// The cosine difference uses `2 sin²(t / 2) / cos(t)` to avoid cancellation.
+/// # Usage
+///
+/// Use with an empirical ASHRAE coefficient; use [`physical_iam`] when optical
+/// material properties are known instead.
+/// `aoi` is finite in `[0, 180]` degrees; dimensionless `b0` is finite and
+/// nonnegative. The dimensionless modifier is zero at angles at least 90 degrees.
+/// Supply incidence angle, not zenith, unless the surface is horizontal;
+/// do not pass the incidence cosine or an angle in radians.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid inputs, checked in argument order,
-/// or [`Error::NoValue`] if the result is not finite.
+/// Returns [`Error::InvalidInput`] for nonfinite inputs, `aoi` outside `[0, 180]`,
+/// or negative `b0`, checked in argument order. Returns [`Error::NoValue`]
+/// if the computed modifier is nonfinite.
 ///
 /// # Examples
 ///
 /// ```
-/// let modifier = ricemath_solar::iam::ashrae_iam(0.0_f64, 0.05)?;
-/// assert_eq!(modifier, 1.0);
+/// use ricemath_solar::ashrae_iam;
+/// assert_eq!(ashrae_iam(0.0_f64, 0.05)?, 1.0);
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`martin_ruiz_iam`] uses an exponential angular fit;
+/// [`physical_iam`] uses refraction and absorption;
+/// [`crate::cos_angle_of_incidence`] supplies the incidence cosine, not the angle.
 pub fn ashrae_iam<T: Float>(aoi: T, b0: T) -> Result<T, Error> {
     check_range("aoi", aoi, T::ZERO, T::from_f64(180.0))?;
     check_range("b0", b0, T::ZERO, T::MAX)?;
@@ -76,22 +88,32 @@ pub fn ashrae_iam<T: Float>(aoi: T, b0: T) -> Result<T, Error> {
 /// Martin and Ruiz incidence angle modifier,
 /// `(1 - exp(-cos(t) / a_r)) / (1 - exp(-1 / a_r))`.
 ///
-/// `aoi` is the angle of incidence in degrees, finite and in `[0, 180]`;
-/// `a_r` is dimensionless, finite and strictly positive. Angles at least 90 degrees
-/// return 0. The exponential differences use `exp_m1` to avoid cancellation.
+/// # Usage
+///
+/// Use with a fitted Martin-Ruiz coefficient; use [`ashrae_iam`] for an ASHRAE fit.
+/// `aoi` is finite in `[0, 180]` degrees and dimensionless `a_r` is finite and
+/// strictly positive. The dimensionless modifier is zero at angles at least
+/// 90 degrees. Zero `a_r` is invalid; supply incidence angle, not its cosine.
+/// The exponential differences use `exp_m1` to avoid cancellation.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid inputs, checked in argument order,
-/// or [`Error::NoValue`] if the result is not finite.
+/// Returns [`Error::InvalidInput`] for nonfinite inputs, `aoi` outside `[0, 180]`,
+/// or nonpositive `a_r`, checked in argument order. Returns [`Error::NoValue`]
+/// if the computed modifier is nonfinite.
 ///
 /// # Examples
 ///
 /// ```
-/// let modifier = ricemath_solar::iam::martin_ruiz_iam(0.0_f64, 0.16)?;
-/// assert_eq!(modifier, 1.0);
+/// use ricemath_solar::martin_ruiz_iam;
+/// assert_eq!(martin_ruiz_iam(0.0_f64, 0.16)?, 1.0);
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`ashrae_iam`] uses a different empirical fit;
+/// [`physical_iam`] takes optical material properties.
 pub fn martin_ruiz_iam<T: Float>(aoi: T, a_r: T) -> Result<T, Error> {
     check_range("aoi", aoi, T::ZERO, T::from_f64(180.0))?;
     check_positive("a_r", a_r)?;
@@ -104,28 +126,34 @@ pub fn martin_ruiz_iam<T: Float>(aoi: T, a_r: T) -> Result<T, Error> {
 
 /// Physical incidence angle modifier from Fresnel reflection and absorption.
 ///
-/// For `t = radians(aoi)` and `tr = asin(sin(t) / n)`, the modifier is
-/// `exp(-extinction * thickness * (1 / cos(tr) - 1))` times
-/// `(1 - (rs + rp) / 2) * (n + 1)² / (4 n)`, with
-/// `rs = sin²(tr - t) / sin²(tr + t)` and
-/// `rp = tan²(tr - t) / tan²(tr + t)`. The absorption uses a stable half-angle form.
+/// # Usage
 ///
-/// `aoi` is finite and in `[0, 180]` degrees; the dimensionless refractive index
-/// `n` is finite and at least 1. `extinction` (1/m) and `thickness` (m) are finite
-/// and nonnegative. Normal incidence returns 1; angles at least 90 degrees return 0.
+/// Use for Fresnel reflection and absorption with known material properties;
+/// use [`ashrae_iam`] or [`martin_ruiz_iam`] for empirical coefficients instead.
+/// All inputs are finite: `aoi` in `[0, 180]` degrees, dimensionless refractive
+/// index `n >= 1`, `extinction >= 0` in 1/m and `thickness >= 0` in metres.
+/// The dimensionless modifier is 1 at normal incidence and zero at angles at
+/// least 90 degrees. Convert thickness to metres; supply incidence angle,
+/// not its cosine. Extreme valid parameters can still give nonfinite arithmetic.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid inputs, checked in argument order,
-/// or [`Error::NoValue`] if the result is not finite.
+/// Returns [`Error::InvalidInput`] for nonfinite inputs, `aoi` outside `[0, 180]`,
+/// `n < 1`, negative `extinction` or negative `thickness`, checked in argument order.
+/// Returns [`Error::NoValue`] if the computed modifier is nonfinite.
 ///
 /// # Examples
 ///
 /// ```
-/// let modifier = ricemath_solar::iam::physical_iam(0.0_f64, 1.526, 4.0, 0.002)?;
-/// assert_eq!(modifier, 1.0);
+/// use ricemath_solar::physical_iam;
+/// assert_eq!(physical_iam(0.0_f64, 1.526, 4.0, 0.002)?, 1.0);
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`ashrae_iam`] uses a single empirical coefficient;
+/// [`martin_ruiz_iam`] uses an exponential angular fit.
 pub fn physical_iam<T: Float>(aoi: T, n: T, extinction: T, thickness: T) -> Result<T, Error> {
     check_range("aoi", aoi, T::ZERO, T::from_f64(180.0))?;
     check_range("n", n, T::ONE, T::MAX)?;
