@@ -8,12 +8,8 @@ import math
 import pathlib
 import platform
 import sys
-from typing import TYPE_CHECKING, Protocol
 
 import numpy as np
-
-if TYPE_CHECKING:
-    from collections.abc import Callable
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 fm = importlib.import_module("formulas")
@@ -30,20 +26,12 @@ DATES = [(2024, 3, 20), (2024, 6, 21), (2024, 9, 22), (2024, 12, 21),
          (-2000, 12, 21), (6000, 3, 20), (6000, 6, 21), (6000, 12, 31)]
 
 
-class Backend(Protocol):
-    """Numeric operations whose scalar type is selected at runtime by the oracle."""
-
-    def __getattr__(self, name: str) -> Callable:
-        """Return a backend operation on its native scalar type."""
-        ...
-
-
-def signed(m: Backend, angle: float) -> float:
+def signed(m: fm.Backend, angle: float) -> float:
     """Reduce a difference to [-180, 180)."""
     return angle - m.c(360) * m.floor((angle + m.c(180)) / m.c(360))
 
 
-def events(m: Backend, args: list) -> list:
+def events(m: fm.Backend, args: list, hour_sines: list | None = None) -> list:
     """Route O or float mirror of the three-day SPA rise/set procedure."""
     jd, dt, lat, lon, *_ = [m.c(x) for x in args]
     nu = fm.spa_geocentric(m, jd, dt)["apparent_sidereal_time"]
@@ -72,39 +60,48 @@ def events(m: Backend, args: list) -> list:
         correction = (-h / m.c(360) if index == 0 else
                       (altitude - horizon) / (m.c(360) * m.cos(d) * m.cos(phi) * m.sin(m.rad(h))))
         result.append(fraction + correction)
+        if hour_sines is not None:
+            hour_sines.append(m.sin(m.rad(h)))
     return result
 
 
-def altitude_residual(args: list, fractions: list) -> float:
-    """Route S: direct vector topocentric elevation at the two interpolated events."""
-    jd, dt, *site = map(mp.mpf, args)
+def altitude_residual(args: list, fractions: list) -> list:
+    """Route S: exact geocentric elevation, without parallax or refraction."""
+    jd, dt, lat, lon, *_ = map(mp.mpf, args)
     residuals = []
+    phi = fm.MP.rad(lat)
     for fraction in fractions[1:]:
         geo = fm.spa_geocentric(fm.MP, jd + fraction, dt, reverse=True)
-        coordinates = [geo[k] for k in ("right_ascension", "declination", "radius_vector",
-                                        "apparent_sidereal_time")]
-        top = fm.spa_topocentric_s(coordinates, site)
-        residuals.append(abs(top["elevation_uncorrected"] + mp.mpf("0.8333")))
-    return float(max(residuals))
+        d = fm.MP.rad(geo["declination"])
+        h = fm.MP.rad(geo["apparent_sidereal_time"] + lon - geo["right_ascension"])
+        elevation = fm.MP.deg(mp.asin(mp.sin(phi) * mp.sin(d)
+                                   + mp.cos(phi) * mp.cos(d) * mp.cos(h)))
+        residuals.append(elevation + mp.mpf("0.8333"))
+    return residuals
 
 
 def write(date: str) -> None:
     """Write per-field rows and C8 bounds set solely by the float mirror."""
-    rows, largest, residual, worst = [], 0.0, 0.0, []
+    rows, largest, residual, failures = [], 0.0, 0.0, []
     for calendar in DATES:
         jd = float(fm.julian_day(fm.MP, *calendar))
         dt = 69.0 if calendar[0] == 2024 else 0.0
         for site in SITES:
             args = [jd, dt, *site]
-            oracle, mirror = events(fm.MP, args), events(fm.F64, args)
+            hour_sines = []
+            oracle = events(fm.MP, args, hour_sines)
+            mirror = events(fm.F64, args)
             if not oracle:
                 rows.append((args, "-", "NoValue", None, None))
                 continue
             start = (jd - 2440587.5) * 86400
             external = spa.transit_sunrise_sunset(start, site[0], site[1], dt)
-            measured = altitude_residual(args, oracle)
-            if measured > residual:
-                residual, worst = measured, args
+            for field, measured, sine in zip(("sunrise", "sunset"),
+                                             altitude_residual(args, oracle), hour_sines[1:], strict=True):
+                residual = max(residual, float(abs(measured)))
+                if abs(measured) > mp.mpf("0.001"):
+                    failures.append(f"site={site}; date={calendar}; {field}; "
+                                    f"residual={mp.nstr(measured, 12)} deg; sin(H')={mp.nstr(sine, 12)}")
             for field, o, y, timestamp in zip(
                     ("transit", "sunrise", "sunset"), oracle, mirror, external, strict=True):
                 largest = max(largest, abs(float(y) - float(o)) / np.finfo(float).eps)
@@ -127,13 +124,13 @@ def write(date: str) -> None:
             rows.append((args, "-", f"InvalidInput:{name}", None, None))
     k = 2 ** math.ceil(math.log2(max(16, 4 * largest)))
     version = platform.python_version()
-    lines = [(f"# generator: tools/oracle/gen_sun_times.py 1.1; python {version}; "
+    lines = [(f"# generator: tools/oracle/gen_sun_times.py 1.2; python {version}; "
              f"mpmath {mp.__version__}; numpy {np.__version__}; "
              f"fluids {fluids.__version__}; date {date}"),
              "# route O: mpmath at 70 digits; C8: |y-o| <= k eps scale; eps=2^-52; scale=1",
              f"# k={k}: power of two >= max(16, 4 * mirror error); error={largest:.6g}",
-             f"# route S: vector topocentric uncorrected altitude; max residual={residual:.9g} deg",
-             f"# route S worst arguments: {worst}; required 0.001 deg is NOT met",
+             f"# route S: exact geocentric elevation; bound=0.001 deg; max residual={residual:.9g} deg",
+             f"# route S: {len(failures)} events exceed the bound; no parallax or refraction",
              "# route X: fluids SPA values only; fractions aligned to the oracle UT cycle",
              "# columns match values.tsv; o_dec has 30 digits; mono is unused",
              "\t".join(["function", "variant", *[f"a{i}" for i in range(1, 11)],
@@ -146,6 +143,8 @@ def write(date: str) -> None:
     path = ROOT / "tests" / "data" / "sun_times.tsv"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    if failures:
+        raise SystemExit("Route S bound exceeded:\n" + "\n".join(failures))
 
 
 def main() -> None:

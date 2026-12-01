@@ -103,6 +103,8 @@ fn signed_angle(a: f64) -> f64 {
 
 /// Computes sunrise, solar transit and sunset using the SPA three-day interpolation.
 ///
+/// # Usage
+///
 /// `jd_0h_ut` is a UT Julian day ending in `.5`; `delta_t` is TT minus UT in
 /// seconds. Site checks match [`solar_position`]. The neighbouring midnight TT
 /// samples must lie within the geocentric SPA range. The nominal horizon is fixed
@@ -127,6 +129,10 @@ fn signed_angle(a: f64) -> f64 {
 /// assert!(t.sunrise < t.transit && t.transit < t.sunset);
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`solar_position`] computes the apparent position at one instant.
 pub fn sun_rise_transit_set(jd_0h_ut: f64, delta_t: f64, site: &Site) -> Result<SunTimes, Error> {
     use crate::Float;
     use crate::spa_geocentric::spa_geocentric;
