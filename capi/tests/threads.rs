@@ -58,37 +58,32 @@ mod tests {
             (@bits $out:ident;) => { vec![u64::from($out.to_bits())] };
             (@bits $out:ident; $($field:ident),+) => { vec![$(u64::from($out.$field.to_bits())),+] };
         }
-        match (row.function, row.narrow) {
-            ("solar_position", false) => {
-                let site = c::RmSolarSite {
-                    latitude: a[2],
-                    longitude: a[3],
-                    elevation: a[4],
-                    pressure: a[5],
-                    temperature: a[6],
-                    atmospheric_refraction: a[7],
-                };
-                capture!(c::RmSolarTopocentric::default(), out, d,
-                    c::rm_solar_solar_position(a[0], a[1], &raw const site, &raw mut out, &raw mut d);
-                    hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth)
-            }
-            ("ineichen_perez", false) => capture!(c::RmSolarComponents::<f64>::default(), out, d,
-                c::rm_solar_ineichen_perez(a[0], a[1], a[2], a[3], a[4], &raw mut out, &raw mut d); ghi, dni, dhi),
-            ("hay_davies_sky_diffuse", false) => capture!(0.0_f64, out, d,
-                c::rm_solar_hay_davies_sky_diffuse(a[0], a[1], a[2], a[3], a[4], a[5], a[6], &raw mut out, &raw mut d);),
-            ("relative_air_mass", false) => capture!(0.0_f64, out, d,
-                c::rm_solar_relative_air_mass(a[0], &raw mut out, &raw mut d);),
-            ("ineichen_perez", true) => {
-                let a: Vec<_> = a.iter().copied().map(f32::from_f64).collect();
-                capture!(c::RmSolarComponents::<f32>::default(), out, d,
-                    c::rm_solar_ineichen_perez_f32(a[0], a[1], a[2], a[3], a[4], &raw mut out, &raw mut d); ghi, dni, dhi)
-            }
-            ("pvsyst_temperature", true) => {
-                let a: Vec<_> = a.iter().copied().map(f32::from_f64).collect();
-                capture!(0.0_f32, out, d,
-                    c::rm_solar_pvsyst_temperature_f32(a[0], a[1], a[2], a[3], a[4], a[5], a[6], &raw mut out, &raw mut d);)
-            }
-            _ => panic!("unknown fixture function"),
+        // This table specifies output fields and C arguments once for each fixture family.
+        macro_rules! dispatch {
+            ($($function:literal, $narrow:literal => $initial:expr;
+                $($field:ident),*; $c:ident($($arg:expr),*);)*) => {
+                match (row.function, row.narrow) {
+                    $(($function, $narrow) => capture!($initial, out, d,
+                        c::$c($($arg,)* &raw mut out, &raw mut d); $($field),*),)*
+                    _ => panic!("unknown fixture function"),
+                }
+            };
+        }
+        let b: Vec<_> = a.iter().copied().map(f32::from_f64).collect();
+        dispatch! {
+            "solar_position", false => c::RmSolarTopocentric::default();
+                hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth;
+                rm_solar_solar_position(a[0], a[1], &c::RmSolarSite { latitude: a[2], longitude: a[3],
+                    elevation: a[4], pressure: a[5], temperature: a[6], atmospheric_refraction: a[7] });
+            "ineichen_perez", false => c::RmSolarComponents::<f64>::default(); ghi, dni, dhi;
+                rm_solar_ineichen_perez(a[0], a[1], a[2], a[3], a[4]);
+            "hay_davies_sky_diffuse", false => 0.0_f64;;
+                rm_solar_hay_davies_sky_diffuse(a[0], a[1], a[2], a[3], a[4], a[5], a[6]);
+            "relative_air_mass", false => 0.0_f64;; rm_solar_relative_air_mass(a[0]);
+            "ineichen_perez", true => c::RmSolarComponents::<f32>::default(); ghi, dni, dhi;
+                rm_solar_ineichen_perez_f32(b[0], b[1], b[2], b[3], b[4]);
+            "pvsyst_temperature", true => 0.0_f32;;
+                rm_solar_pvsyst_temperature_f32(b[0], b[1], b[2], b[3], b[4], b[5], b[6]);
         }
     }
     #[test]
