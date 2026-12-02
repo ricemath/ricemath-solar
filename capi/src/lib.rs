@@ -96,27 +96,142 @@ fn indexed_code(kind: i32, k: usize) -> i32 {
         .and_then(|v| v.checked_add(kind))
         .unwrap_or(kind)
 }
+/// Number of the `expected` field is valid.
+pub const RM_SOLAR_DETAIL_EXPECTED: u32 = 1;
+/// The `found` field is valid.
+pub const RM_SOLAR_DETAIL_FOUND: u32 = 2;
+/// The `index` field is valid.
+pub const RM_SOLAR_DETAIL_INDEX: u32 = 4;
+/// The `expected_value` field is valid.
+pub const RM_SOLAR_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// The `found_value` field is valid.
+pub const RM_SOLAR_DETAIL_FOUND_VALUE: u32 = 16;
+/// Caller-owned details of a failed call. The library stores nothing between calls.
+/// A number is valid only if its bit in `set` is set; else it is 0.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmSolarErrorDetail {
+    /// The encoded status code, as the function returns it.
+    pub code: i32,
+    /// Bits `RM_SOLAR_DETAIL_*`: which numbers are valid.
+    pub set: u32,
+    /// The expected count or size.
+    pub expected: u64,
+    /// The found count or size.
+    pub found: u64,
+    /// The index of the item at fault.
+    pub index: u64,
+    /// The expected value.
+    pub expected_value: f64,
+    /// The found value.
+    pub found_value: f64,
+    /// NUL-terminated UTF-8 name of the core field at fault, or empty.
+    pub field: [c_char; 32],
+    /// NUL-terminated UTF-8 reason, or empty.
+    pub reason: [c_char; 128],
+}
+/// The code, field and reason of a failure. Small, so it fits a `Result` error type.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+/// Build the [`Fault`] of a core error; `inputs` are the C argument names in order.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+// Copy text as UTF-8 cut at a character boundary; the last byte of `dst` stays 0.
+fn copy_text(text: &str, dst: &mut [c_char]) {
+    let mut n = text.len().min(dst.len().saturating_sub(1));
+    while !text.is_char_boundary(n) {
+        n = n.saturating_sub(1);
+    }
+    let bytes = text.as_bytes().get(..n).unwrap_or_default();
+    for (d, b) in dst.iter_mut().zip(bytes) {
+        *d = c_char::from_ne_bytes([*b]);
+    }
+}
+impl Fault {
+    /// The detail struct of this fault.
+    #[must_use]
+    pub fn detail(&self) -> RmSolarErrorDetail {
+        let mut d = zero_detail();
+        d.code = self.code;
+        copy_text(self.field, &mut d.field);
+        copy_text(self.reason, &mut d.reason);
+        d
+    }
+}
+fn zero_detail() -> RmSolarErrorDetail {
+    RmSolarErrorDetail {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
+}
+// Private boundary helper: write the detail once (never read it), then return the code.
+fn finish(result: Result<(), Fault>, detail: *mut RmSolarErrorDetail) -> i32 {
+    let (code, value) = match result {
+        Ok(()) => (RM_SOLAR_OK, zero_detail()),
+        Err(f) => (f.code, f.detail()),
+    };
+    if !detail.is_null() {
+        // SAFETY: the export's caller gives null or aligned storage valid for one write.
+        unsafe { detail.write(value) };
+    }
+    code
+}
 // Private boundary helper: callers guarantee out is writable if nonnull. The closure reads
 // input pointers only after their null checks, and returns a value without writing the output.
 fn run<R: Into<O>, O>(
     call: impl FnOnce() -> Result<R, Error>,
-    names: &[&str],
+    names: &[&'static str],
     out: *mut O,
     nulls: &[(usize, bool)],
-) -> i32 {
+) -> Result<(), Fault> {
+    let null_fault = |k: usize| Fault {
+        code: indexed_code(RM_SOLAR_NULL_POINTER, k),
+        field: if k == names.len() {
+            "out"
+        } else {
+            names.get(k).copied().unwrap_or_default()
+        },
+        reason: "the pointer is null",
+    };
     for &(k, is_null) in nulls {
         if is_null {
-            return indexed_code(RM_SOLAR_NULL_POINTER, k);
+            return Err(null_fault(k));
         }
     }
     if out.is_null() {
-        return indexed_code(RM_SOLAR_NULL_POINTER, names.len());
+        return Err(null_fault(names.len()));
     }
     #[cfg(feature = "std")]
     let Ok(result) =
         std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| call().map(Into::into)))
     else {
-        return RM_SOLAR_PANIC;
+        return Err(Fault {
+            code: RM_SOLAR_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        });
     };
     #[cfg(not(feature = "std"))]
     let result = call().map(Into::into);
@@ -126,13 +241,15 @@ fn run<R: Into<O>, O>(
             unsafe {
                 *out = value;
             }
-            RM_SOLAR_OK
+            Ok(())
         }
-        Err(e) => error_code(&e, names),
+        Err(e) => Err(fault_of(&e, names)),
     }
 }
 /// Julian day from a calendar year, month and fractional day (days).
 /// # Safety
+/// `detail` is null, or aligned and valid for a write of one struct, and it does not overlap
+/// another argument (not checked). A thread or task uses its own struct for each call.
 /// A nonnull `out` must be aligned and writable for one f64.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_solar_julian_day(
@@ -140,44 +257,56 @@ pub unsafe extern "C" fn rm_solar_julian_day(
     month: u32,
     day: f64,
     out: *mut f64,
+    detail: *mut RmSolarErrorDetail,
 ) -> i32 {
-    run(
+    finish(run(
         || solar::julian_day(year, month, day),
         &["year", "month", "day"],
         out,
         &[],
-    )
+    ), detail)
 }
 /// Julian day (days) from Unix seconds.
 /// # Safety
+/// `detail` is null, or aligned and valid for a write of one struct, and it does not overlap
+/// another argument (not checked). A thread or task uses its own struct for each call.
 /// A nonnull `out` must be aligned and writable for one f64.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_solar_unix_to_julian_day(seconds: f64, out: *mut f64) -> i32 {
-    run(
+pub unsafe extern "C" fn rm_solar_unix_to_julian_day(
+    seconds: f64,
+    out: *mut f64,
+    detail: *mut RmSolarErrorDetail,
+) -> i32 {
+    finish(run(
         || solar::unix_to_julian_day(seconds),
         &["seconds"],
         out,
         &[],
-    )
+    ), detail)
 }
 /// Geocentric SPA from Julian day (days) and TT minus UT (seconds).
 /// # Safety
+/// `detail` is null, or aligned and valid for a write of one struct, and it does not overlap
+/// another argument (not checked). A thread or task uses its own struct for each call.
 /// A nonnull `out` must be aligned and writable for one result.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_solar_spa_geocentric(
     jd: f64,
     delta_t: f64,
     out: *mut RmSolarGeocentric,
+    detail: *mut RmSolarErrorDetail,
 ) -> i32 {
-    run(
+    finish(run(
         || solar::spa_geocentric(jd, delta_t),
         &["jd", "delta_t"],
         out,
         &[],
-    )
+    ), detail)
 }
 /// Topocentric SPA angles (degrees) from geocentric quantities and a site.
 /// # Safety
+/// `detail` is null, or aligned and valid for a write of one struct, and it does not overlap
+/// another argument (not checked). A thread or task uses its own struct for each call.
 /// Nonnull inputs must be aligned and readable for one initialized struct each;
 /// nonnull `out` must be aligned and writable for one result. Inputs may overlap output.
 #[unsafe(no_mangle)]
@@ -185,8 +314,9 @@ pub unsafe extern "C" fn rm_solar_spa_topocentric(
     geocentric: *const RmSolarGeocentric,
     site: *const RmSolarSite,
     out: *mut RmSolarTopocentric,
+    detail: *mut RmSolarErrorDetail,
 ) -> i32 {
-    run(
+    finish(run(
         || {
             // SAFETY: caller guarantees readable storage, and run checked for null.
             let g = unsafe { *geocentric };
@@ -197,10 +327,12 @@ pub unsafe extern "C" fn rm_solar_spa_topocentric(
         &["geocentric", "site"],
         out,
         &[(0, geocentric.is_null()), (1, site.is_null())],
-    )
+    ), detail)
 }
 /// Solar position angles (degrees) from Julian day (days), TT minus UT (seconds) and site.
 /// # Safety
+/// `detail` is null, or aligned and valid for a write of one struct, and it does not overlap
+/// another argument (not checked). A thread or task uses its own struct for each call.
 /// A nonnull site must be aligned and readable for one initialized struct;
 /// nonnull `out` must be aligned and writable for one result. Inputs may overlap output.
 #[unsafe(no_mangle)]
@@ -209,8 +341,9 @@ pub unsafe extern "C" fn rm_solar_solar_position(
     delta_t: f64,
     site: *const RmSolarSite,
     out: *mut RmSolarTopocentric,
+    detail: *mut RmSolarErrorDetail,
 ) -> i32 {
-    run(
+    finish(run(
         || {
             // SAFETY: caller guarantees readable storage, and run checked for null.
             let s = unsafe { *site };
@@ -219,7 +352,7 @@ pub unsafe extern "C" fn rm_solar_solar_position(
         &["jd", "delta_t", "site"],
         out,
         &[(2, site.is_null())],
-    )
+    ), detail)
 }
 /// Extract the kind from an encoded status code (unitless).
 #[unsafe(no_mangle)]
