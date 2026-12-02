@@ -3,15 +3,14 @@
 mod tests {
     use core::{fmt::Debug, ptr};
     use ricemath_solar::{self as solar, Error, Float};
-    use ricemath_solar_capi::{self as c, RmSolarErrorDetail};
+    use ricemath_solar_capi::{self as c, RmSolarErrorDetail as Detail};
 
     const VALUES: &str = include_str!("../../tests/fixtures/values.tsv");
     fn rows(function: &str) -> Vec<Vec<&str>> {
-        VALUES
+        let lines = VALUES
             .lines()
-            .filter(|l| l.split('\t').next() == Some(function))
-            .map(|l| l.split('\t').collect())
-            .collect()
+            .filter(|l| l.split('\t').next() == Some(function));
+        lines.map(|l| l.split('\t').collect()).collect()
     }
     fn valid(function: &str) -> Vec<f64> {
         let rows = rows(function);
@@ -23,8 +22,8 @@ mod tests {
             .collect()
     }
     #[rustfmt::skip]
-    fn detail(fill: u8) -> RmSolarErrorDetail {
-        RmSolarErrorDetail { code: i32::from(fill), set: u32::from(fill),
+    fn detail(fill: u8) -> Detail {
+        Detail { code: i32::from(fill), set: u32::from(fill),
             expected: u64::from(fill), found: u64::from(fill), index: u64::from(fill),
             expected_value: f64::from(fill), found_value: f64::from(fill),
             field: [core::ffi::c_char::from_ne_bytes([fill]); 32],
@@ -60,7 +59,7 @@ mod tests {
         result: Result<R, Error>,
         names: &[&str],
         target: (&str, usize, bool),
-        mut run: impl FnMut(*mut O, *mut RmSolarErrorDetail) -> i32,
+        mut run: impl FnMut(*mut O, *mut Detail) -> i32,
     ) {
         let (field, k, required) = target;
         let (code, expected, value) = match result {
@@ -99,7 +98,7 @@ mod tests {
         assert_eq!(run(&raw mut out, ptr::null_mut()), code);
         assert_eq!(out, value);
     }
-    fn null_check(names: &[&str], k: usize, mut run: impl FnMut(*mut RmSolarErrorDetail) -> i32) {
+    fn null_check(names: &[&str], k: usize, mut run: impl FnMut(*mut Detail) -> i32) {
         let mut d = detail(73);
         assert_eq!(run(&raw mut d), indexed(3, k));
         let text = |s: &[core::ffi::c_char]| {
@@ -147,6 +146,8 @@ mod tests {
             }
             let mut values = base.into_iter().map(<$t as Float>::from_f64);
             $(let $arg = values.next().unwrap();)+
+            check(solar::$module::$core($($arg),+), names, ("", 0, false),
+                |out, d| call!(c::$c($($arg,)+ out, d))); $calls += 2;
             let all_names = vec![$(stringify!($arg),)+ "out"];
             null_check(&all_names, names.len(), |d| call!(c::$c($($arg,)+ ptr::null_mut(), d)));
             $calls += 2;
@@ -273,11 +274,8 @@ mod tests {
             .collect();
         assert_eq!(table.len(), declarations.len() - 3);
         for (name, _) in &table {
-            assert!(
-                declarations
-                    .iter()
-                    .any(|l| l.contains(&format!(" {name}(")))
-            );
+            let declaration = format!(" {name}(");
+            assert!(declarations.iter().any(|l| l.contains(&declaration)));
         }
         println!("checks: {calls} C calls, {} exports", table.len());
     }
