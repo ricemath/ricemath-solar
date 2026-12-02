@@ -23,8 +23,7 @@ func SpaTopocentric(geocentric *Geocentric, site *Site) (Topocentric, error) {
 	phi := radians(s.Latitude)
 	u := atan(0.99664719 * tan(phi))
 	he := s.Elevation / 6378140
-	x := cos(u) + float64(he*cos(phi))
-	y := float64(0.99664719*sin(u)) + float64(he*sin(phi))
+	x, y := cos(u)+float64(he*cos(phi)), float64(0.99664719*sin(u))+float64(he*sin(phi))
 	h, d := radians(hourAngle), radians(g.Declination)
 	sx := x * sin(xi)
 	den := cos(d) - float64(sx*cos(h))
@@ -33,8 +32,7 @@ func SpaTopocentric(geocentric *Geocentric, site *Site) (Topocentric, error) {
 	da := degrees(dalpha)
 	ht := hourAngle - da
 	hr := radians(ht)
-	e0 := degrees(asin(float64(sin(phi)*sin(dt)) + float64(cos(phi)*cos(dt)*cos(hr))))
-	de := 0.0
+	e0, de := degrees(asin(float64(sin(phi)*sin(dt))+float64(cos(phi)*cos(dt)*cos(hr)))), 0.0
 	if e0 >= -(0.26667 + s.AtmosphericRefraction) {
 		de = (s.Pressure / 1010) * (283 / (273 + s.Temperature)) * (1.02 / (60 * tan(radians(e0+10.3/(e0+5.11)))))
 	}

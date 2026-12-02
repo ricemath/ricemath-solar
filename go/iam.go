@@ -1,6 +1,9 @@
 package solar
 
-import "math"
+import (
+	"math"
+	"sort"
+)
 
 func iamValue[T Float](aoi T, err error, f func() T) (T, error) {
 	if err = temperatureChecks(checkRange("aoi", aoi, 0, 180), err); err != nil {
@@ -17,15 +20,13 @@ func AshraeIam[T Float](aoi, b0 T) (T, error) {
 	return iamValue(aoi, checkRange("b0", b0, 0, T(math.Inf(1))), func() T {
 		t := radians(aoi)
 		s := sin(t / 2)
-		return (fmax(1-b0*(2*(s*s))/cos(t), 0))
+		return fmax(1-b0*(2*(s*s))/cos(t), 0)
 	})
 }
 
 // MartinRuizIam returns expm1(-cos(aoi)/ar)/expm1(-1/ar), dimensionless. Angles are degrees in [0,180]; ar is finite and positive. Errors identify invalid aoi then a_r, or a nonfinite result.
 func MartinRuizIam[T Float](aoi, ar T) (T, error) {
-	return iamValue(aoi, checkPositive("a_r", ar), func() T {
-		return (expM1(-(cos(radians(aoi)) / ar)) / expM1(-(1 / ar)))
-	})
+	return iamValue(aoi, checkPositive("a_r", ar), func() T { return expM1(-(cos(radians(aoi)) / ar)) / expM1(-(1 / ar)) })
 }
 
 // PhysicalIam returns the Fresnel transmission and absorption ratio, dimensionless. Angles are degrees in [0,180], n>=1, extinction>=0 in 1/m, thickness>=0 in m. Errors identify invalid inputs in argument order or a nonfinite result.
@@ -41,7 +42,7 @@ func PhysicalIam[T Float](aoi, n, extinction, thickness T) (T, error) {
 		sh := sin(tr / 2)
 		absorb := exp(-(extinction * thickness) * (2 * (sh * sh)) / cos(tr))
 		n1 := n + 1
-		return (absorb * (1 - (rs+rp)/2) * ((n1 * n1) / (4 * n)))
+		return absorb * (1 - (rs+rp)/2) * ((n1 * n1) / (4 * n))
 	})
 }
 
@@ -51,7 +52,7 @@ func SchlickIam[T Float](aoi T) (T, error) {
 		s := sin(radians(aoi) / 2)
 		r := 2 * (s * s)
 		r2 := r * r
-		return (1 - T(r2*r2*r))
+		return 1 - T(r2*r2*r)
 	})
 }
 
@@ -112,11 +113,7 @@ func TableIam[T Float](aoi T, angles, values []T) (T, error) {
 	if aoi >= angles[last] {
 		return value(values[last])
 	}
-	for i := 1; i < len(angles); i++ {
-		if aoi < angles[i] {
-			t := (aoi - angles[i-1]) / (angles[i] - angles[i-1])
-			return value(values[i-1] + T((values[i]-values[i-1])*t))
-		}
-	}
-	return value(values[last])
+	i := sort.Search(len(angles), func(i int) bool { return aoi < angles[i] })
+	t := (aoi - angles[i-1]) / (angles[i] - angles[i-1])
+	return value(values[i-1] + T((values[i]-values[i-1])*t))
 }

@@ -1,8 +1,6 @@
 package solar
 
-import (
-	"testing"
-)
+import "testing"
 
 func geoField(v string, g Geocentric) float64 {
 	return map[string]float64{"heliocentric_longitude": g.HeliocentricLongitude, "heliocentric_latitude": g.HeliocentricLatitude, "radius_vector": g.RadiusVector, "nutation_longitude": g.NutationLongitude, "nutation_obliquity": g.NutationObliquity, "true_obliquity": g.TrueObliquity, "apparent_longitude": g.ApparentLongitude, "apparent_sidereal_time": g.ApparentSiderealTime, "right_ascension": g.RightAscension, "declination": g.Declination, "equation_of_time": g.EquationOfTime}[v]
