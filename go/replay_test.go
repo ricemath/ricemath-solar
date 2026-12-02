@@ -9,20 +9,20 @@ import (
 	"github.com/ricemath/ricemath-solar-rust/go/internal/fixture"
 )
 
-// num accepts round-trip decimals, nan, inf and -inf; opt treats '-' as absent.
+// num parses decimals and nan/inf; opt treats '-' as absent.
 func num(s string) float64 {
-	v, ok, err := fixture.Float(s)
-	if err != nil || !ok {
-		panic("bad number: " + s)
+	v, ok := opt(s)
+	if !ok {
+		panic("missing number")
 	}
 	return v
 }
-
 func opt(s string) (float64, bool) {
-	if s == "-" {
-		return 0, false
+	v, ok, err := fixture.Float(s)
+	if err != nil {
+		panic(err)
 	}
-	return num(s), true
+	return v, ok
 }
 
 // args rounds present a1..a10 to T, in signature order.
@@ -44,12 +44,10 @@ type (
 	replayPrevious struct{ y, bound float64 }
 )
 
-// replay returns rows, error rows and worst route O error in eps*scale units.
-// O: |y-o| <= k*eps*scale (zero scale requires equality).
-// X: |y-x| <= k*eps*scale + |x-o|. P groups variant and a2..a10
-// in file order; a backward step may not exceed twice the larger row bound.
-// Error rows match the error kind and, for InvalidInput, the input name.
-// All failures, including absence of rows, are reported in one Errorf.
+// replay checks O: |y-o|<=k*eps*scale, X: |y-x|<=bound+|x-o|,
+// and P: no backward step exceeding twice the larger bound for variant/a2..a10.
+// Errors match kind/name; one Errorf collects all failures, including no rows.
+// Returns row count, error count and worst O error in eps*scale units.
 func replay[T Float](t replayReporter, path, function string, f func(string, []T) (T, error)) (rows, errorRows int, worst float64) {
 	table, err := fixture.Read(path)
 	if err != nil {
@@ -57,6 +55,11 @@ func replay[T Float](t replayReporter, path, function string, f func(string, []T
 		return
 	}
 	failures := []string{}
+	check := func(ok bool, message string) {
+		if !ok {
+			failures = append(failures, message)
+		}
+	}
 	last := map[string]replayPrevious{}
 	for _, row := range table.Rows {
 		field := func(name string) string {
@@ -77,9 +80,7 @@ func replay[T Float](t replayReporter, path, function string, f func(string, []T
 		if want := field("error"); want != "-" {
 			errorRows++
 
-			if !replayError(want, err) {
-				failures = append(failures, fmt.Sprintf("%s: expected %s, got %v", at, want, err))
-			}
+			check(replayError(want, err), fmt.Sprintf("%s: expected %s, got %v", at, want, err))
 			continue
 		}
 		o := num(field("o"))
@@ -93,21 +94,14 @@ func replay[T Float](t replayReporter, path, function string, f func(string, []T
 		if unit > 0 {
 			worst = math.Max(worst, math.Abs(y-o)/unit)
 		}
-		if math.Abs(y-o) > bound || math.IsNaN(y) {
-			failures = append(failures, fmt.Sprintf("%s: route O got %g oracle %g bound %g", at, y, o, bound))
-		}
+		check(math.Abs(y-o) <= bound, fmt.Sprintf("%s: route O got %g oracle %g bound %g", at, y, o, bound))
 		if x, ok := opt(field("x")); ok {
-			if math.Abs(y-x) > bound+math.Abs(x-o) || math.IsNaN(y) {
-				failures = append(failures, at+": route X")
-			}
+			check(math.Abs(y-x) <= bound+math.Abs(x-o), at+": route X")
 		}
-		if failure := replayMono(at, variant, field, y, bound, last); failure != "" {
-			failures = append(failures, failure)
-		}
+		failure := replayMono(at, variant, field, y, bound, last)
+		check(failure == "", failure)
 	}
-	if rows == 0 {
-		failures = append(failures, path+": no rows of "+function)
-	}
+	check(rows > 0, path+": no rows of "+function)
 	if len(failures) > 0 {
 		t.Errorf("failed rows: %d\n%s", len(failures), strings.Join(failures, "\n"))
 	}
