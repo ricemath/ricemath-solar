@@ -1,7 +1,6 @@
 """Generate closure references independently of Rust, with mpmath and numpy."""
 
 import argparse
-import math
 import pathlib
 import platform
 
