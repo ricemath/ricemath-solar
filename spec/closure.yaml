@@ -1,0 +1,29 @@
+name: closure
+module: decomposition
+status: implemented
+row: CLOSURE-AND-CLEARSKY-INDEX
+functions: [closure_dni, closure_ghi, closure_dhi, clearsky_index]
+signatures: |
+  pub fn closure_dni<T: Float>(ghi: T, dhi: T, zenith: T) -> Result<T, Error>
+  pub fn closure_ghi<T: Float>(dni: T, dhi: T, zenith: T) -> Result<T, Error>
+  pub fn closure_dhi<T: Float>(ghi: T, dni: T, zenith: T) -> Result<T, Error>
+  pub fn clearsky_index<T: Float>(ghi: T, clearsky_ghi: T, max_index: T) -> Result<T, Error>
+summary: Irradiance closure and capped clear-sky index
+fixture: ../data/closure.tsv closure_dni
+formula: "DNI=(GHI-DHI)/cos(z); GHI=DHI+DNI max(cos(z),0); DHI=GHI-DNI max(cos(z),0); index=min(GHI/GHI_clear,max_index), zero if GHI_clear=0"
+range_note: "Irradiances finite >=0; zenith in [0,180] degrees; max_index finite >0; argument-order checks. DNI requires DHI<=GHI and z<90; negative DHI result gives NoValue. No 87-degree cutoff."
+citations:
+  - source: Duffie and Beckman, closure equation
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: 70-digit mpmath at rounded inputs; both data files; C8 bounds and errors (closure_both_types)
+    test: tests/closure.rs
+  - route: X
+    what: numpy float64 sun-vector vertical component; C8 plus oracle difference (closure_both_types)
+    test: tests/closure.rs
+  - route: P
+    what: 8-epsilon round trips, Erbs closure above 87 degrees, bounded index and validation order (closure_both_types)
+    test: tests/closure.rs
+types: [f32, f64]
