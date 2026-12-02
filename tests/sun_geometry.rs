@@ -77,15 +77,8 @@ fn route_p() {
             }
             let ws = sunset_hour_angle(phi, d).unwrap();
             if ws > 0.0 && ws < 180.0 {
-                assert!(
-                    analytic_sun_position(phi, d, ws)
-                        .unwrap()
-                        .0
-                        .to_radians()
-                        .cos()
-                        .abs()
-                        < 1e-14
-                );
+                let z = analytic_sun_position(phi, d, ws).unwrap().0;
+                assert!(z.to_radians().cos().abs() < 1e-14);
             }
             let q = daily_extraterrestrial_horizontal(phi, d, 1361.0).unwrap();
             let other = daily_extraterrestrial_horizontal(-phi, -d, 1361.0).unwrap();
