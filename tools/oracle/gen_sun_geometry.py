@@ -10,8 +10,9 @@ import numpy as np
 mp = import_module("mpmath")
 
 
-def oracle(name: str, *a: mp.mpf) -> mp.mpf:
+def oracle(name: str, *args: object) -> object:
     """Route O: closed forms at 70 digits on rounded inputs."""
+    a = [mp.mpf(v) for v in args]
     if name == "hour_angle":
         return (15 * (a[0] - 12) + a[1] + a[2] / 4 + 180) % 360 - 180
     p, d = [v * mp.pi / 180 for v in a[:2]]
@@ -87,7 +88,7 @@ def main() -> None:
             a = [mp.mpf(float(kind(v))) for v in args]
             fields = [name, *[repr(float(v)) for v in a], error]
             if error == "-":
-                o = oracle(name, *a)
+                o = mp.mpf(oracle(name, *a))
                 scale = max(abs(o), 1)
                 for i, v in enumerate(a):
                     orders = tuple(int(j == i) for j in range(len(a)))
