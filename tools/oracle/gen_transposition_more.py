@@ -72,8 +72,8 @@ def mirror(name: str, a: list, dt: type, *, stable: bool = True) -> float:
     return float(max(y, f.c(0)))
 
 
-def inputs() -> list:
-    """Forty normal cases per model plus domain, nonfinite and clamp cases."""
+def main() -> None:
+    """Generate forty cases per model plus error rows, then write both data files."""
     cases = []
     tilts = [0., 1e-6, 30., 60., 90., 120., 179.9999, 180.]
     for name, base, params in zip(NAMES, ARGS, PARAMS, strict=True):
@@ -103,11 +103,6 @@ def inputs() -> list:
     cases.extend([(NAMES[0], [180., 180., 0., 180., 2722., 900., 120., 1361.], "-"),
                  (NAMES[1], [90., 180., 0., 180., 120., 240.], "-"),
                  (NAMES[2], [180., 0., 900., 0.], "-")])
-    return cases
-
-
-def main() -> None:
-    """Write both data files with a supplied date."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
@@ -123,7 +118,7 @@ def main() -> None:
                       (NAMES[1], [30., 180., 40., 180., tiny, huge]),
                       (NAMES[2], [90., 180., huge, huge])]
             rows = []
-            for name, args, error in (*inputs(), *((n, a, "NoValue") for n, a in errors)):
+            for name, args, error in (*cases, *((n, a, "NoValue") for n, a in errors)):
                 fields = [name, *[repr(v) for v in args], *(["-"] * (11 - len(args)))]
                 if error != "-":
                     rows.append([*fields, error, "-", "-", "-", "-"])
