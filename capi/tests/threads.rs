@@ -2,7 +2,7 @@
 #[cfg(test)]
 mod tests {
     use ricemath_solar::Float;
-    use ricemath_solar_capi::{self as c, RmSolarErrorDetail};
+    use ricemath_solar_capi::{self as c, RmSolarErrorDetail as Detail};
 
     struct Row<'a> {
         function: &'a str,
@@ -18,16 +18,9 @@ mod tests {
             .filter_map(|l| {
                 let f: Vec<_> = l.split('\t').collect();
                 let function = f[col("function")];
-                let selected = if narrow {
-                    &["ineichen_perez", "pvsyst_temperature"][..]
-                } else {
-                    &[
-                        "solar_position",
-                        "ineichen_perez",
-                        "hay_davies_sky_diffuse",
-                        "relative_air_mass",
-                    ][..]
-                };
+                #[rustfmt::skip]
+                let selected = if narrow { &["ineichen_perez", "pvsyst_temperature"][..] }
+                    else { &["solar_position", "ineichen_perez", "hay_davies_sky_diffuse", "relative_air_mass"][..] };
                 selected.contains(&function).then(|| Row {
                     function,
                     narrow,
@@ -42,12 +35,12 @@ mod tests {
             })
             .collect()
     }
-    fn run(row: &Row<'_>) -> (i32, Vec<u64>, RmSolarErrorDetail) {
+    fn run(row: &Row<'_>) -> (i32, Vec<u64>, Detail) {
         let a = &row.args;
         macro_rules! capture {
             ($initial:expr, $out:ident, $d:ident, $call:expr; $($field:ident),*) => {{
                 let mut $out = $initial;
-                let mut $d = RmSolarErrorDetail { code: 73, set: 73, expected: 73, found: 73,
+                let mut $d = Detail { code: 73, set: 73, expected: 73, found: 73,
                     index: 73, expected_value: 73.0, found_value: 73.0, field: [73; 32], reason: [73; 128] };
                 // SAFETY: each call receives its own aligned, initialized, disjoint locals.
                 let code = unsafe { $call };

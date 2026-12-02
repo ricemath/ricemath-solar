@@ -78,7 +78,6 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
             .iter()
             .position(|input| {
                 input == name
-                    || (*input == "site" && SITE_FIELDS.contains(name))
                     || (*input == "geocentric" && GEOCENTRIC_FIELDS.contains(name))
             })
             .map_or(RM_SOLAR_INVALID_INPUT, |k| {
