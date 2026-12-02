@@ -277,9 +277,18 @@ pub fn noct_simple_temperature<T: Float>(
     check_positive("noct", noct - T::from_f64(20.0))?;
     check_half_open("module_efficiency", module_efficiency, T::ZERO, T::ONE)?;
     check_positive("transmittance_absorptance", transmittance_absorptance)?;
-    check_range("transmittance_absorptance", transmittance_absorptance, T::MIN_POSITIVE, T::ONE)?;
-    value(temp_air + poa_global / T::from_f64(800.0) * (noct - T::from_f64(20.0))
-        * (T::ONE - module_efficiency / transmittance_absorptance))
+    check_range(
+        "transmittance_absorptance",
+        transmittance_absorptance,
+        T::MIN_POSITIVE,
+        T::ONE,
+    )?;
+    value(
+        temp_air
+            + poa_global / T::from_f64(800.0)
+                * (noct - T::from_f64(20.0))
+                * (T::ONE - module_efficiency / transmittance_absorptance),
+    )
 }
 
 /// Generic linear cell temperature: `temp_air + poa_global * (absorptance - efficiency) / loss`.
@@ -313,6 +322,8 @@ pub fn generic_linear_temperature<T: Float>(
     check_half_open("module_efficiency", module_efficiency, T::ZERO, T::ONE)?;
     check_positive("absorptance", absorptance)?;
     check_range("absorptance", absorptance, T::MIN_POSITIVE, T::ONE)?;
-    value(temp_air + poa_global * (absorptance - module_efficiency)
-        / (u_const + du_wind * wind_speed))
+    value(
+        temp_air
+            + poa_global * (absorptance - module_efficiency) / (u_const + du_wind * wind_speed),
+    )
 }
