@@ -20,7 +20,7 @@
 //! the site). Route X of the fixture rows is the Python package fluids (its functions of the
 //! same algorithm, called for values; its source was not read).
 
-use crate::{Error, Float, Site, Topocentric};
+use crate::{Error, Site, Topocentric};
 
 /// Topocentric solar position of one site at one instant.
 ///
@@ -188,7 +188,7 @@ pub fn sun_rise_transit_set(jd_0h_ut: f64, delta_t: f64, site: &Site) -> Result<
     })
 }
 
-use crate::error::{check_range, value};
+use crate::error::{check_range as input_range, value as finite_value};
 
 /// Solar hour angle in degrees, wrapped to `[-180, 180)`.
 /// # Usage
@@ -201,19 +201,23 @@ use crate::error::{check_range, value};
 /// ```
 /// # See also
 /// [`analytic_sun_position`] converts hour angle to horizon coordinates.
-pub fn hour_angle<T: Float>(hours_ut: T, longitude: T, equation_of_time: T) -> Result<T, Error> {
+pub fn hour_angle<T: crate::Float>(
+    hours_ut: T,
+    longitude: T,
+    equation_of_time: T,
+) -> Result<T, Error> {
     let c = T::from_f64;
-    check_range("hours_ut", hours_ut, T::ZERO, c(24.0))?;
-    check_range("longitude", longitude, c(-180.0), c(180.0))?;
-    check_range("equation_of_time", equation_of_time, c(-30.0), c(30.0))?;
+    input_range("hours_ut", hours_ut, T::ZERO, c(24.0))?;
+    input_range("longitude", longitude, c(-180.0), c(180.0))?;
+    input_range("equation_of_time", equation_of_time, c(-30.0), c(30.0))?;
     let a = c(15.0) * (hours_ut - c(12.0)) + longitude + equation_of_time / c(4.0);
     Ok(a - c(360.0) * ((a + c(180.0)) / c(360.0)).floor())
 }
 
-fn analytic_angles<T: Float>(latitude: T, declination: T) -> Result<(T, T), Error> {
+fn analytic_angles<T: crate::Float>(latitude: T, declination: T) -> Result<(T, T), Error> {
     let c = T::from_f64;
-    check_range("latitude", latitude, c(-90.0), c(90.0))?;
-    check_range("declination", declination, c(-24.0), c(24.0))?;
+    input_range("latitude", latitude, c(-90.0), c(90.0))?;
+    input_range("declination", declination, c(-24.0), c(24.0))?;
     Ok((latitude.radians(), declination.radians()))
 }
 
@@ -232,14 +236,14 @@ fn analytic_angles<T: Float>(latitude: T, declination: T) -> Result<(T, T), Erro
 /// ```
 /// # See also
 /// [`hour_angle`] supplies the hour angle; [`solar_position`] includes SPA corrections.
-pub fn analytic_sun_position<T: Float>(
+pub fn analytic_sun_position<T: crate::Float>(
     latitude: T,
     declination: T,
     hour_angle: T,
 ) -> Result<(T, T), Error> {
     let c = T::from_f64;
     let (p, d) = analytic_angles(latitude, declination)?;
-    check_range("hour_angle", hour_angle, c(-180.0), c(180.0))?;
+    input_range("hour_angle", hour_angle, c(-180.0), c(180.0))?;
     let h = hour_angle.radians();
     let z = (p.sin() * d.sin() + p.cos() * d.cos() * h.cos())
         .max(-T::ONE)
@@ -265,7 +269,7 @@ pub fn analytic_sun_position<T: Float>(
 /// ```
 /// # See also
 /// [`daily_extraterrestrial_horizontal`] integrates between sunrise and sunset.
-pub fn sunset_hour_angle<T: Float>(latitude: T, declination: T) -> Result<T, Error> {
+pub fn sunset_hour_angle<T: crate::Float>(latitude: T, declination: T) -> Result<T, Error> {
     let c = T::from_f64;
     let (p, d) = analytic_angles(latitude, declination)?;
     let a = p.sin() * d.sin();
@@ -292,15 +296,15 @@ pub fn sunset_hour_angle<T: Float>(latitude: T, declination: T) -> Result<T, Err
 /// ```
 /// # See also
 /// [`sunset_hour_angle`] sets the integration limits.
-pub fn daily_extraterrestrial_horizontal<T: Float>(
+pub fn daily_extraterrestrial_horizontal<T: crate::Float>(
     latitude: T,
     declination: T,
     dni_extra: T,
 ) -> Result<T, Error> {
     let c = T::from_f64;
     let (p, d) = analytic_angles(latitude, declination)?;
-    check_range("dni_extra", dni_extra, T::ZERO, T::MAX)?;
+    input_range("dni_extra", dni_extra, T::ZERO, T::MAX)?;
     let ws = sunset_hour_angle(latitude, declination)?.radians();
     let integral = (p.cos() * d.cos() * ws.sin() + ws * p.sin() * d.sin()).max(T::ZERO);
-    value(dni_extra * (c(24.0) / T::PI * integral))
+    finite_value(dni_extra * (c(24.0) / T::PI * integral))
 }
