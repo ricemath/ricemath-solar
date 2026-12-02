@@ -1,7 +1,7 @@
 # generator: tools/oracle/gen_transposition_more.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; date 2026-12-01
-# f32; O: mpmath 70 digits, rounded inputs; P: tests/transposition_more.rs.
-# C8: |y-o| <= k eps scale; eps=2^-52 or 2^-23; scale=|o|+sum |a do/da| (1 for exact zero); k>=16, power of two covering 4 times numpy mirror error.
-# X: numpy float64 textbook forms; |y-x| <= k eps scale + |x-o|. No Rust called.
+# f32; O: mpmath 70 digits, rounded; P: tests/transposition_more.rs.
+# C8: |y-o| <= k eps scale; eps=2^-52 or 2^-23; scale=|o|+sum |a do/da| (1 for exact zero); k>=16, power of two covering 4x numpy mirror error.
+# X: numpy float64 textbook forms; |y-x| <= k eps scale + |x-o|. No Rust.
 function	a1	a2	a3	a4	a5	a6	a7	a8	a9	a10	a11	error	o	scale	k	x
 reindl_sky_diffuse	0.0	-360.0	0.0	0.0	800.0	0.0	120.0	1361.0	-	-	-	-	120.0	240.0	16	120.0
 reindl_sky_diffuse	0.0	-90.0	30.0	0.0	0.0	900.0	900.0	1361.0	-	-	-	-	900.0	1800.0	16	900.0

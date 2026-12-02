@@ -6,7 +6,6 @@ use ricemath_solar::{Error, Float};
 
 const DATA_F64: &str = include_str!("data/transposition_more.tsv");
 const DATA_F32: &str = include_str!("data/transposition_more_f32.tsv");
-
 fn eval<T: Float>(function: &str, a: &[T]) -> Result<T, Error> {
     match function {
         "reindl_sky_diffuse" => reindl_sky_diffuse(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]),
@@ -54,7 +53,6 @@ fn replay_both_types() {
     assert!(replay::<f64>(DATA_F64, 2.0_f64.powi(-52)) >= 120);
     assert!(replay::<f32>(DATA_F32, 2.0_f64.powi(-23)) >= 120);
 }
-
 fn route_p<T: Float>() {
     for tilt in [0.0, 30.0, 90.0, 180.0] {
         for name in ["reindl_sky_diffuse", "klucher_sky_diffuse"] {
@@ -73,7 +71,6 @@ fn route_p<T: Float>() {
     // Horizontal rows in the generated replay cover King and Reindl with nonzero DNI.
     // Klucher retains its final angular factor on a horizontal plane unless F is zero.
 }
-
 #[test]
 fn route_p_both_types() {
     route_p::<f64>();

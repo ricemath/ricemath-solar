@@ -212,8 +212,7 @@ pub fn hay_davies_sky_diffuse<T: Float>(
 /// Reindl sky diffuse in W/m², including circumsolar and horizon brightening.
 /// Uses the Reindl equation with a 0.01745 denominator floor and zero horizon
 /// factor at GHI=0. Negative results are clamped to zero.
-/// Tilt and zenith are in `[0,180]` degrees, azimuths in `[-360,360]` degrees;
-/// irradiances are finite and nonnegative, and `dni_extra` is positive.
+/// Tilt and zenith: `[0,180]` degrees; azimuths: `[-360,360]`; irradiances: finite nonnegative W/m² (`dni_extra` positive).
 /// # Usage
 /// Use with known DNI, GHI and DHI; anisotropy is not clamped.
 /// # Errors
@@ -254,8 +253,7 @@ pub fn reindl_sky_diffuse<T: Float>(
 }
 
 /// Klucher sky diffuse in W/m², clamped to zero.
-/// `dhi*cos²(b/2)*(1+F*sin³(b/2))*(1+F*cos²(aoi)*sin³(z))`;
-/// `F=1-(dhi/ghi)²` (zero when GHI is zero).
+/// `dhi*cos²(b/2)*(1+F*sin³(b/2))*(1+F*cos²(aoi)*sin³(z))`, with `F=1-(dhi/ghi)²` (zero at GHI=0).
 /// Ranges match [`reindl_sky_diffuse`]; GHI and DHI are nonnegative. F is not clamped.
 /// # Usage
 /// Use with GHI and DHI. Horizontal tilt retains the final factor unless F=0.
@@ -291,8 +289,7 @@ pub fn klucher_sky_diffuse<T: Float>(
 }
 
 /// King sky diffuse in W/m²: `dhi*cos²(b/2)+ghi*(0.012*z_deg-0.04)*sin²(b/2)`.
-/// Negative results are clamped to zero. Tilt and zenith are finite `[0,180]`
-/// degrees; GHI and DHI are finite nonnegative W/m².
+/// Negative results are clamped to zero. Tilt and zenith: finite `[0,180]` degrees; GHI and DHI: finite nonnegative W/m².
 /// # Usage
 /// Use for an empirical horizon correction without azimuth or DNI inputs.
 /// # Errors
