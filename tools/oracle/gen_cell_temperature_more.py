@@ -2,7 +2,6 @@
 import argparse
 import datetime
 import importlib
-import math
 import pathlib
 import platform
 import sys
