@@ -1,0 +1,4 @@
+Implement the assigned C header generator, C99 smoke program, and additive gate steps.
+Read the repository rules and C ABI before writing the generator; use no external sources.
+Validate generated header freshness, C layouts and all exports, then run the project gate.
+The launcher owns commits; record check counts, mutation trials, and timings here.
