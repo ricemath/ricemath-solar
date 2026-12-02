@@ -210,16 +210,14 @@ pub fn hay_davies_sky_diffuse<T: Float>(
 }
 
 /// Reindl sky diffuse in W/m², including circumsolar and horizon brightening.
-/// Returns `dhi*[A*Rb+(1-A)*cos²(b/2)*(1+f*sin³(b/2))]`, clamped to zero.
-/// `A=dni/dni_extra`, `Rb=max(cos(aoi),0)/max(cos(z),0.01745)`,
-/// `f=sqrt(dni*cos(z)/ghi)` (zero when GHI is zero).
+/// Uses the Reindl equation with a 0.01745 denominator floor and zero horizon
+/// factor at GHI=0. Negative results are clamped to zero.
 /// Tilt and zenith are in `[0,180]` degrees, azimuths in `[-360,360]` degrees;
 /// irradiances are finite and nonnegative, and `dni_extra` is positive.
 /// # Usage
 /// Use with known DNI, GHI and DHI; anisotropy is not clamped.
 /// # Errors
-/// Invalid arguments return [`Error::InvalidInput`] in signature order.
-/// Nonfinite arithmetic (including negative radicands) returns [`Error::NoValue`].
+/// Returns [`Error::InvalidInput`] in argument order, or [`Error::NoValue`] for nonfinite arithmetic.
 /// # Examples
 /// ```
 /// let y = ricemath_solar::transposition::reindl_sky_diffuse(30.0_f64, 180.0, 40.0, 180.0, 0.0, 120.0, 120.0, 1361.0).unwrap();
@@ -262,8 +260,7 @@ pub fn reindl_sky_diffuse<T: Float>(
 /// # Usage
 /// Use with GHI and DHI. Horizontal tilt retains the final factor unless F=0.
 /// # Errors
-/// Returns [`Error::InvalidInput`] for the first invalid argument in signature order,
-/// or [`Error::NoValue`] for nonfinite arithmetic.
+/// Returns [`Error::InvalidInput`] in argument order, or [`Error::NoValue`] for nonfinite arithmetic.
 /// # Examples
 /// ```
 /// let y = ricemath_solar::transposition::klucher_sky_diffuse(0.0_f64, 180.0, 40.0, 180.0, 120.0, 120.0).unwrap();
@@ -299,8 +296,7 @@ pub fn klucher_sky_diffuse<T: Float>(
 /// # Usage
 /// Use for an empirical horizon correction without azimuth or DNI inputs.
 /// # Errors
-/// Returns [`Error::InvalidInput`] for the first invalid argument in signature order,
-/// or [`Error::NoValue`] for nonfinite arithmetic.
+/// Returns [`Error::InvalidInput`] in argument order, or [`Error::NoValue`] for nonfinite arithmetic.
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_solar::transposition::king_sky_diffuse(0.0_f64, 40.0, 900.0, 120.0).unwrap(), 120.0);

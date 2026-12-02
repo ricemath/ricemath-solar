@@ -31,10 +31,7 @@ fn replay<T: Float>(data: &str, eps: f64) -> usize {
         let result = eval(c[0], &args);
         if c[12] == "-" {
             let y = result.unwrap_or_else(|e| panic!("{line}: {e}")).to_f64();
-            let o: f64 = c[13].parse().unwrap();
-            let scale: f64 = c[14].parse().unwrap();
-            let k: f64 = c[15].parse().unwrap();
-            let x: f64 = c[16].parse().unwrap();
+            let [o, scale, k, x]: [f64; 4] = core::array::from_fn(|i| c[13 + i].parse().unwrap());
             assert!((y - o).abs() <= k * eps * scale, "{line}: y {y}");
             assert!(
                 (y - x).abs() <= k * eps * scale + (x - o).abs(),
