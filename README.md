@@ -114,6 +114,10 @@ Route X uses fluids SPA values or NumPy textbook forms where available; route P 
 The report's `worst` is error divided by `eps × scale`, not degrees or a universal relative-error bound;
 row-specific bounds and route limitations are in [PLAN.md](PLAN.md) and [spec/](spec/).
 
+## C library
+
+The C library `capi/` gives every function to C with the bits of the Rust result. It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code. It is not published. See [docs/c-api.md](docs/c-api.md).
+
 ## Citations and licence
 
 The [specs](spec/) record these sources. Every citation has `read: none`: source text was not read.
