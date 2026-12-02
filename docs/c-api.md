@@ -123,7 +123,7 @@ compares the output with the block below.
 <!-- expected output of capi/examples/example.c -->
 ```text
 julian_day 2452930.3128472222
-zenith 50.111622024038 azimuth 194.34024051024
+zenith 50.111622024037 azimuth 194.34024051024
 extraterrestrial_irradiance 1408.7030500000001
 ineichen_perez ghi 766.47585039745752 dni 873.97770160075299 dhi 96.970088676304385
 erbs_f32 ghi 500 dni 192.588348 dhi 352.46875

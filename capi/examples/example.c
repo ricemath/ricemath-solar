@@ -11,7 +11,9 @@ int main(void) {
     rm_solar_components c = {0};
     rm_solar_components_f32 e = {0};
     rm_solar_error_detail detail = {0};
-    double jd = 0, et = 0, am = 0;
+    double jd = 0;
+    double et = 0;
+    double am = 0;
     int32_t code = rm_solar_julian_day(2003, 10, 17 + 70230 / 86400.0, &jd, NULL);
     if (code != 0) { return fail("julian_day", code); }
     printf("julian_day %.17g\n", jd);
