@@ -208,7 +208,8 @@ func rowInputProperties[T Float](t *testing.T) {
 func rowProperties[T Float](t *testing.T) {
 	tol := T(64) * epsilon[T]()
 	rowInputProperties[T](t)
-	geometryCheck(t, !(_, err := RowShadedFraction(T(0), T(0), T(1)); !errors.Is(err, ErrNoValue)), err)
+	_, err := RowShadedFraction(T(0), T(0), T(1))
+	geometryCheck(t, !(!errors.Is(err, ErrNoValue)), err)
 	for _, b := range []T{0, 10, 45, 90} {
 		for _, g := range []T{0.3, 0.5, 1} {
 			top, e := MaskingAngle(b, g, 1)
@@ -271,20 +272,26 @@ func TestTrackerBacktrackingLeavesNoShade(t *testing.T) {
 func TestTrackerSurfaceAndErrors(t *testing.T) {
 	tilt, az, e := TrackerSurface(0.0, 10, 180)
 	geometryCheck(t, !(e != nil || math.Abs(tilt-10) >= 1e-12 || math.Min(az, 360-az) >= 1e-9), tilt, az, e)
-	geometryCheck(t, !(_, e := TrackerRotation(90.0, 100, 0, 180, 60, 0.5, true); !errors.Is(e, ErrNoValue)), e)
-	geometryCheck(t, !(_, _, e := TrackerSurface(float32(0), 90, 180); e == nil), "axis tilt accepted")
+	_, e := TrackerRotation(90.0, 100, 0, 180, 60, 0.5, true)
+	geometryCheck(t, !(!errors.Is(e, ErrNoValue)), e)
+	_, _, e := TrackerSurface(float32(0), 90, 180)
+	geometryCheck(t, !(e == nil), "axis tilt accepted")
 }
 
 func TestCosAngleOfIncidenceLimitsAndErrors(t *testing.T) {
 	up, e := CosAngleOfIncidence(0.0, 0, 0, 0)
 	down, f := CosAngleOfIncidence(float32(180), 0, 0, 0)
 	geometryCheck(t, !(e != nil || f != nil || up != 1 || down != -1), up, down, e, f)
-	geometryCheck(t, !(_, e := CosAngleOfIncidence(181.0, 0, 0, 0); !replayError("InvalidInput:surface_tilt", e)), e)
-	geometryCheck(t, !(_, e := RelativeAirMass(90.5); !errors.Is(e, ErrNoValue)), e)
+	_, e := CosAngleOfIncidence(181.0, 0, 0, 0)
+	geometryCheck(t, !(!replayError("InvalidInput:surface_tilt", e)), e)
+	_, e := RelativeAirMass(90.5)
+	geometryCheck(t, !(!errors.Is(e, ErrNoValue)), e)
 	am, e := RelativeAirMass(float32(0))
 	geometryCheck(t, !(e != nil || abs(am-1) >= 1e-3), am, e)
-	geometryCheck(t, !(_, e := AbsoluteAirMass(1.0, 0); e == nil), "zero pressure accepted")
-	geometryCheck(t, !(_, e := ExtraterrestrialIrradiance(367.0, 1361); e == nil), "day 367 accepted")
+	_, e := AbsoluteAirMass(1.0, 0)
+	geometryCheck(t, !(e == nil), "zero pressure accepted")
+	_, e := ExtraterrestrialIrradiance(367.0, 1361)
+	geometryCheck(t, !(e == nil), "day 367 accepted")
 }
 
 func geometryCheck(t *testing.T, ok bool, details ...any) {
