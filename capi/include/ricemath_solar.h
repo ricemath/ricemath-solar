@@ -96,3 +96,4 @@ const char *rm_solar_version(void);
 }
 #endif
 #endif
+/* stale check */
