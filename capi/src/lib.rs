@@ -671,4 +671,116 @@ mod tests {
             assert_eq!(h.join().unwrap(), (true, true));
         }
     }
+
+    // Given fixture inputs and a second point, every C result must match the core bits.
+    macro_rules! generic_tests {
+        ($bits:ident, $edges:ident, $t:ty, ($air:ident, $absolute:ident, $hay:ident, $pvsyst:ident, $erbs:ident, $ineichen:ident, $haurwitz:ident); $( $kind:ident, $c:ident, $core:path, ($($arg:ident),+), [$($first:expr),+], [$($second:expr),+]; )+) => {
+            #[test]
+            fn $bits() {
+                $(
+                    let inputs: [[$t; [$(stringify!($arg)),+].len()]; 2] = [[$($first),+], [$($second),+]];
+                    for [$($arg),+] in inputs {
+                        let mut out = generic_tests!(@default $kind, $t);
+                        let expected = $core($($arg),+).unwrap();
+                        check! {
+                            call!($c($($arg),+, &raw mut out, ptr::null_mut())) => 0;
+                            generic_tests!(@bits $kind, out) => generic_tests!(@bits $kind, expected);
+                        }
+                    }
+                )+
+            }
+            #[test]
+            fn $edges() {
+                generic_tests!(@edges $t, ($air, $absolute, $hay, $pvsyst, $erbs, $ineichen, $haurwitz));
+            }
+        };
+        (@default scalar, $t:ty) => { <$t>::default() };
+        (@default components, $t:ty) => { RmSolarComponents::<$t>::default() };
+        (@bits scalar, $v:ident) => { $v.to_bits() };
+        (@bits components, $v:ident) => { [$v.ghi.to_bits(), $v.dni.to_bits(), $v.dhi.to_bits()] };
+        (@edges $t:ty, ($air:ident, $absolute:ident, $hay:ident, $pvsyst:ident, $erbs:ident, $ineichen:ident, $haurwitz:ident)) => {
+            // Local aliases let the same edge cases cover both C precisions.
+            let mut out: $t = 42.0;
+            let mut components = RmSolarComponents { ghi: <$t>::from(42_u8), dni: <$t>::from(43_u8), dhi: <$t>::from(44_u8) };
+            let marker = components;
+            check! {
+                call!($air(<$t>::NAN, &raw mut out, ptr::null_mut())) => 257;
+                call!($air(90.5, &raw mut out, ptr::null_mut())) => 2;
+                call!($absolute(2.0, <$t>::NAN, &raw mut out, ptr::null_mut())) => 513;
+                call!($hay(30.0, 180.0, 40.0, 180.0, 800.0, 120.0, <$t>::NAN, &raw mut out, ptr::null_mut())) => 1793;
+                call!($pvsyst(800.0, 25.0, 1.0, 29.0, 0.0, 0.2, <$t>::NAN, &raw mut out, ptr::null_mut())) => 1793;
+                call!($erbs(<$t>::NAN, 40.0, 1361.0, &raw mut components, ptr::null_mut())) => 257;
+                out.to_bits() => (<$t>::from(42_u8)).to_bits();
+                components => marker;
+                call!($air(40.0, ptr::null_mut(), ptr::null_mut())) => 515;
+                call!($hay(30.0, 180.0, 40.0, 180.0, 800.0, 120.0, 1361.0, ptr::null_mut(), ptr::null_mut())) => 2051;
+                call!($ineichen(40.0, 1.5, 3.0, 0.0, 1361.0, ptr::null_mut(), ptr::null_mut())) => 1539;
+            }
+            let mut d = dirty();
+            check! { call!($air(90.5, &raw mut out, &raw mut d)) => 2; }
+            expect(&d, 2, "", "the zenith angle is above 90 degrees");
+            d = dirty();
+            check! { call!($hay(30.0, 180.0, 40.0, 180.0, 800.0, 120.0, <$t>::NAN, &raw mut out, &raw mut d)) => 1793; }
+            expect(&d, 1793, "dni_extra", "must be finite and greater than 0");
+            d = dirty();
+            check! { call!($ineichen(40.0, 1.5, 3.0, 0.0, 1361.0, ptr::null_mut(), &raw mut d)) => 1539; }
+            expect(&d, 1539, "out", "the pointer is null");
+            check! { out.to_bits() => (<$t>::from(42_u8)).to_bits(); components => marker; }
+            check! {
+                call!($haurwitz(90.0, &raw mut out, ptr::null_mut())) => 0;
+                out.to_bits() => (<$t>::from(0_u8)).to_bits();
+                call!($absolute(2.0, 101_325.0, &raw mut out, ptr::null_mut())) => 0;
+                out.to_bits() => (<$t>::from(2_u8)).to_bits();
+                call!($ineichen(90.0, 1.0, 3.0, 0.0, 1361.0, &raw mut components, ptr::null_mut())) => 0;
+                generic_tests!(@bits components, components) => [(<$t>::from(0_u8)).to_bits(); 3];
+            }
+            d = dirty();
+            check! { call!($air(40.0, &raw mut out, &raw mut d)) => 0; d => zero_detail(); }
+        };
+    }
+    generic_tests! { generic_bits_f64, generic_edges_f64, f64, (rm_solar_relative_air_mass, rm_solar_absolute_air_mass, rm_solar_hay_davies_sky_diffuse, rm_solar_pvsyst_temperature, rm_solar_erbs, rm_solar_ineichen_perez, rm_solar_haurwitz_ghi);
+        scalar, rm_solar_cos_angle_of_incidence, solar::geometry::cos_angle_of_incidence, (surface_tilt, surface_azimuth, solar_zenith, solar_azimuth), [0.0, 180.0, 0.0, 0.0], [25.0, 170.0, 45.0, 190.0];
+        scalar, rm_solar_relative_air_mass, solar::geometry::relative_air_mass, (zenith), [0.0], [60.0];
+        scalar, rm_solar_absolute_air_mass, solar::geometry::absolute_air_mass, (relative_air_mass, pressure), [1.0, 101325.0], [2.0, 90000.0];
+        scalar, rm_solar_extraterrestrial_irradiance, solar::geometry::extraterrestrial_irradiance, (day_of_year, solar_constant), [1.0, 1361.0], [180.0, 1361.0];
+        scalar, rm_solar_haurwitz_ghi, solar::clearsky::haurwitz_ghi, (zenith), [0.0], [45.0];
+        components, rm_solar_ineichen_perez, solar::clearsky::ineichen_perez, (zenith, air_mass, linke_turbidity, altitude, dni_extra), [0.0, 0.9997119918558381, 1.0, 0.0, 1367.0], [40.0, 1.5, 3.0, 500.0, 1361.0];
+        scalar, rm_solar_clearness_index, solar::decomposition::clearness_index, (ghi, zenith, dni_extra), [0.0, 0.0, 1367.0], [700.0, 40.0, 1361.0];
+        scalar, rm_solar_erbs_diffuse_fraction, solar::decomposition::erbs_diffuse_fraction, (clearness_index), [0.0], [0.65];
+        components, rm_solar_erbs, solar::decomposition::erbs, (ghi, zenith, dni_extra), [10.0, 0.0, 1367.0], [700.0, 40.0, 1361.0];
+        scalar, rm_solar_isotropic_sky_diffuse, solar::transposition::isotropic_sky_diffuse, (surface_tilt, dhi), [0.0, 0.0], [40.0, 150.0];
+        scalar, rm_solar_ground_diffuse, solar::transposition::ground_diffuse, (surface_tilt, ghi, albedo), [0.0, 0.0, 0.2], [40.0, 850.0, 0.25];
+        scalar, rm_solar_beam_component, solar::transposition::beam_component, (surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni), [0.0, 180.0, 0.0, 90.0, 0.0], [25.0, 170.0, 45.0, 190.0, 800.0];
+        scalar, rm_solar_hay_davies_sky_diffuse, solar::transposition::hay_davies_sky_diffuse, (surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra), [0.0, 180.0, 10.0, 120.0, 0.0, 100.0, 1367.0], [25.0, 170.0, 45.0, 190.0, 800.0, 150.0, 1361.0];
+        scalar, rm_solar_ashrae_iam, solar::iam::ashrae_iam, (aoi, b0), [0.0, 0.05], [55.0, 0.05];
+        scalar, rm_solar_martin_ruiz_iam, solar::iam::martin_ruiz_iam, (aoi, a_r), [0.0, 0.16], [55.0, 0.16];
+        scalar, rm_solar_physical_iam, solar::iam::physical_iam, (aoi, n, extinction, thickness), [0.0, 1.526, 4.0, 0.002], [55.0, 1.526, 4.0, 0.002];
+        scalar, rm_solar_sandia_module_temperature, solar::cell_temperature::sandia_module_temperature, (poa_global, temp_air, wind_speed, a, b), [0.0, -20.0, 0.0, -3.47, -0.0594], [850.0, 25.0, 2.0, -3.47, -0.0594];
+        scalar, rm_solar_sandia_cell_temperature, solar::cell_temperature::sandia_cell_temperature, (poa_global, temp_air, wind_speed, a, b, delta_t), [0.0, -20.0, 0.0, -3.56, -0.075, 3.0], [850.0, 25.0, 2.0, -3.47, -0.0594, 3.0];
+        scalar, rm_solar_faiman_temperature, solar::cell_temperature::faiman_temperature, (poa_global, temp_air, wind_speed, u0, u1), [0.0, -20.0, 0.0, 25.0, 6.84], [850.0, 25.0, 2.0, 25.0, 6.84];
+        scalar, rm_solar_pvsyst_temperature, solar::cell_temperature::pvsyst_temperature, (poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption), [0.0, -20.0, 0.0, 29.0, 0.0, 0.1, 0.9], [850.0, 25.0, 2.0, 29.0, 1.0, 0.2, 0.9];
+    }
+    generic_tests! { generic_bits_f32, generic_edges_f32, f32, (rm_solar_relative_air_mass_f32, rm_solar_absolute_air_mass_f32, rm_solar_hay_davies_sky_diffuse_f32, rm_solar_pvsyst_temperature_f32, rm_solar_erbs_f32, rm_solar_ineichen_perez_f32, rm_solar_haurwitz_ghi_f32);
+        scalar, rm_solar_cos_angle_of_incidence_f32, solar::geometry::cos_angle_of_incidence, (surface_tilt, surface_azimuth, solar_zenith, solar_azimuth), [0.0, 180.0, 0.0, 0.0], [25.0, 170.0, 45.0, 190.0];
+        scalar, rm_solar_relative_air_mass_f32, solar::geometry::relative_air_mass, (zenith), [0.0], [60.0];
+        scalar, rm_solar_absolute_air_mass_f32, solar::geometry::absolute_air_mass, (relative_air_mass, pressure), [1.0, 101325.0], [2.0, 90000.0];
+        scalar, rm_solar_extraterrestrial_irradiance_f32, solar::geometry::extraterrestrial_irradiance, (day_of_year, solar_constant), [1.0, 1361.0], [180.0, 1361.0];
+        scalar, rm_solar_haurwitz_ghi_f32, solar::clearsky::haurwitz_ghi, (zenith), [0.0], [45.0];
+        components, rm_solar_ineichen_perez_f32, solar::clearsky::ineichen_perez, (zenith, air_mass, linke_turbidity, altitude, dni_extra), [0.0, 0.9997119918558381, 1.0, 0.0, 1367.0], [40.0, 1.5, 3.0, 500.0, 1361.0];
+        scalar, rm_solar_clearness_index_f32, solar::decomposition::clearness_index, (ghi, zenith, dni_extra), [0.0, 0.0, 1367.0], [700.0, 40.0, 1361.0];
+        scalar, rm_solar_erbs_diffuse_fraction_f32, solar::decomposition::erbs_diffuse_fraction, (clearness_index), [0.0], [0.65];
+        components, rm_solar_erbs_f32, solar::decomposition::erbs, (ghi, zenith, dni_extra), [10.0, 0.0, 1367.0], [700.0, 40.0, 1361.0];
+        scalar, rm_solar_isotropic_sky_diffuse_f32, solar::transposition::isotropic_sky_diffuse, (surface_tilt, dhi), [0.0, 0.0], [40.0, 150.0];
+        scalar, rm_solar_ground_diffuse_f32, solar::transposition::ground_diffuse, (surface_tilt, ghi, albedo), [0.0, 0.0, 0.2], [40.0, 850.0, 0.25];
+        scalar, rm_solar_beam_component_f32, solar::transposition::beam_component, (surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni), [0.0, 180.0, 0.0, 90.0, 0.0], [25.0, 170.0, 45.0, 190.0, 800.0];
+        scalar, rm_solar_hay_davies_sky_diffuse_f32, solar::transposition::hay_davies_sky_diffuse, (surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra), [0.0, 180.0, 10.0, 120.0, 0.0, 100.0, 1367.0], [25.0, 170.0, 45.0, 190.0, 800.0, 150.0, 1361.0];
+        scalar, rm_solar_ashrae_iam_f32, solar::iam::ashrae_iam, (aoi, b0), [0.0, 0.05], [55.0, 0.05];
+        scalar, rm_solar_martin_ruiz_iam_f32, solar::iam::martin_ruiz_iam, (aoi, a_r), [0.0, 0.16], [55.0, 0.16];
+        scalar, rm_solar_physical_iam_f32, solar::iam::physical_iam, (aoi, n, extinction, thickness), [0.0, 1.526, 4.0, 0.002], [55.0, 1.526, 4.0, 0.002];
+        scalar, rm_solar_sandia_module_temperature_f32, solar::cell_temperature::sandia_module_temperature, (poa_global, temp_air, wind_speed, a, b), [0.0, -20.0, 0.0, -3.47, -0.0594], [850.0, 25.0, 2.0, -3.47, -0.0594];
+        scalar, rm_solar_sandia_cell_temperature_f32, solar::cell_temperature::sandia_cell_temperature, (poa_global, temp_air, wind_speed, a, b, delta_t), [0.0, -20.0, 0.0, -3.56, -0.075, 3.0], [850.0, 25.0, 2.0, -3.47, -0.0594, 3.0];
+        scalar, rm_solar_faiman_temperature_f32, solar::cell_temperature::faiman_temperature, (poa_global, temp_air, wind_speed, u0, u1), [0.0, -20.0, 0.0, 25.0, 6.84], [850.0, 25.0, 2.0, 25.0, 6.84];
+        scalar, rm_solar_pvsyst_temperature_f32, solar::cell_temperature::pvsyst_temperature, (poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption), [0.0, -20.0, 0.0, 29.0, 0.0, 0.1, 0.9], [850.0, 25.0, 2.0, 29.0, 1.0, 0.2, 0.9];
+    }
+
 }
