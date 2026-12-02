@@ -232,6 +232,10 @@ pub fn pvsyst_temperature<T: Float>(
 
 /// Ross cell temperature: `temp_air + (noct - 20) / 800 * poa_global`.
 ///
+/// # Usage
+///
+/// Use nominal operating cell temperature and plane-of-array irradiance to estimate cell temperature.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for nonfinite values, negative irradiance, or `noct <= 20`.
@@ -244,6 +248,10 @@ pub fn pvsyst_temperature<T: Float>(
 /// assert_eq!(ross_temperature(800.0_f64, 25.0, 45.0)?, 50.0);
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`noct_simple_temperature`] includes optical and electrical efficiency corrections.
 pub fn ross_temperature<T: Float>(poa_global: T, temp_air: T, noct: T) -> Result<T, Error> {
     check_range("poa_global", poa_global, T::ZERO, T::MAX)?;
     check_finite("temp_air", temp_air)?;
@@ -252,6 +260,10 @@ pub fn ross_temperature<T: Float>(poa_global: T, temp_air: T, noct: T) -> Result
 }
 
 /// Simple NOCT cell temperature with efficiency and transmittance-absorptance correction.
+///
+/// # Usage
+///
+/// Use nominal operating cell temperature with module efficiency and optical transmittance.
 ///
 /// # Errors
 ///
@@ -265,6 +277,10 @@ pub fn ross_temperature<T: Float>(poa_global: T, temp_air: T, noct: T) -> Result
 /// assert_eq!(noct_simple_temperature(800.0_f64, 25.0, 45.0, 0.0, 1.0)?, 50.0);
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`ross_temperature`] omits the optical and electrical corrections.
 pub fn noct_simple_temperature<T: Float>(
     poa_global: T,
     temp_air: T,
@@ -293,6 +309,10 @@ pub fn noct_simple_temperature<T: Float>(
 
 /// Generic linear cell temperature: `temp_air + poa_global * (absorptance - efficiency) / loss`.
 ///
+/// # Usage
+///
+/// Use caller-supplied heat-loss coefficients, wind speed, absorptance, and efficiency.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for inputs outside their stated ranges. Returns
@@ -305,6 +325,10 @@ pub fn noct_simple_temperature<T: Float>(
 /// assert_eq!(generic_linear_temperature(800.0_f64, 25.0, 0.0, 20.0, 0.0, 0.1, 0.6)?, 45.0);
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`pvsyst_temperature`] uses a related heat-loss balance with optical absorption.
 pub fn generic_linear_temperature<T: Float>(
     poa_global: T,
     temp_air: T,
