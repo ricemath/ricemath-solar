@@ -1,16 +1,16 @@
 """Generate analytic solar geometry data; no Rust calls or library solar code."""
 import argparse
 import pathlib
+from functools import partial
+from importlib import import_module, metadata
 import platform
 
-import fluids
-import mpmath as mp
 import numpy as np
 
-mp.mp.dps = 70
+mp = import_module("mpmath")
 
 
-def oracle(name: str, a: list) -> mp.mpf:
+def oracle(name: str, *a):
     """Route O: closed forms at 70 digits on rounded inputs."""
     if name == "hour_angle":
         return (15 * (a[0] - 12) + a[1] + a[2] / 4 + 180) % 360 - 180
@@ -49,16 +49,16 @@ def textbook(name: str, a: list) -> float:
     return float(np.degrees(angle))
 
 
-def inputs() -> list:
-    """Cover ordinary geometry, wrap endpoints, polar limits, and invalid inputs."""
+def main() -> None:
+    """Write both data files, covering ordinary geometry, polar limits and invalid inputs."""
     hours = [(0, 0, 0), (24, 180, 30), (0, -180, -30)]
     rows = [("hour_angle", list(a), "-") for a in hours]
-    for a in [(40, 20, -60), (-40, -20, 60)]:
-        rows.extend((name, list(a), "-") for name in ["analytic_sun_position", "azimuth"])
-    for p, d in [(40, 20), (80, 24), (80, -24), (-90, -24), (90, -24)]:
+    for a in ((40, 20, -60), (-40, -20, 60)):
+        rows.extend((name, list(a), "-") for name in ("analytic_sun_position", "azimuth"))
+    for p, d in ((40, 20), (80, 24), (80, -24), (-90, -24), (90, -24)):
         rows.extend([( "sunset_hour_angle", [p, d, 0], "-"),
                      ("daily_extraterrestrial_horizontal", [p, d, 1361], "-")])
-    return [*rows,
+    rows = [*rows,
             ("hour_angle", [25, 0, 0], "hours_ut"),
             ("hour_angle", [12, 181, 0], "longitude"),
             ("hour_angle", [12, 0, 31], "equation_of_time"),
@@ -68,16 +68,13 @@ def inputs() -> list:
             ("sunset_hour_angle", [float("nan"), 0, 0], "latitude"),
             ("daily_extraterrestrial_horizontal", [0, 0, -1], "dni_extra")]
 
-
-def main() -> None:
-    """Write the two data files, recording versions and the supplied date."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    for kind, suffix in [(np.float64, ""), (np.float32, "_f32")]:
+    for kind, suffix in ((np.float64, ""), (np.float32, "_f32")):
         header = (f"# generator: tools/oracle/gen_sun_geometry.py 1.0; date {date}; "
                   f"{kind.__name__}; python {platform.python_version()}; "
-                  f"mpmath {mp.__version__}; numpy {np.__version__}; fluids {fluids.__version__}; "
+                  f"mpmath {mp.__version__}; numpy {np.__version__}; fluids {metadata.version('fluids')}; "
                   "O: mpmath 70 digits rounded inputs; X: numpy vector / 20000-step trapezoid; "
                   "P: tests/sun_geometry.rs; "
                   "# C8: |y-o| <= k eps scale; eps=2^-52 or 2^-23; "
@@ -85,16 +82,15 @@ def main() -> None:
                   "# X bound: k eps scale + |x-o|; azimuth modulo 360; errors name invalid input.\n"
                   "function\ta1\ta2\ta3\terror\to\tscale\tk\tx\n")
         lines = []
-        for name, args, error in inputs():
+        for name, args, error in rows:
             a = [mp.mpf(float(kind(v))) for v in args]
             fields = [name, *[repr(float(v)) for v in a], error]
             if error == "-":
-                o = oracle(name, a)
+                o = oracle(name, *a)
                 scale = max(abs(o), 1)
                 for i, v in enumerate(a):
-                    def partial(t: mp.mpf, i: int = i, a: list = a, name: str = name) -> mp.mpf:
-                        return oracle(name, [t if j == i else w for j, w in enumerate(a)])
-                    scale += abs(v * mp.diff(partial, v))
+                    orders = tuple(int(j == i) for j in range(len(a)))
+                    scale += abs(v * mp.diff(partial(oracle, name), tuple(a), orders))
                 x = textbook(name, [float(v) for v in a])
                 fields += [repr(float(o)), repr(float(scale)), "16", repr(x)]
             else:
@@ -106,4 +102,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(70):
+        main()

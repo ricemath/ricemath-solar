@@ -4,23 +4,6 @@ use ricemath_solar::position::{
 };
 use ricemath_solar::{Error, Float};
 
-fn eval<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
-    match name {
-        "hour_angle" => hour_angle(a[0], a[1], a[2]),
-        "analytic_sun_position" => analytic_sun_position(a[0], a[1], a[2]).map(|v| v.0),
-        "azimuth" => analytic_sun_position(a[0], a[1], a[2]).map(|v| v.1),
-        "sunset_hour_angle" => sunset_hour_angle(a[0], a[1]),
-        "daily_extraterrestrial_horizontal" => daily_extraterrestrial_horizontal(a[0], a[1], a[2]),
-        _ => panic!("unknown function {name}"),
-    }
-}
-fn gap(name: &str, a: f64, b: f64) -> f64 {
-    let d = (a - b).abs();
-    match name {
-        "azimuth" => d.min((360.0 - d).abs()),
-        _ => d,
-    }
-}
 fn replay<T: Float>(data: &str) {
     let mut rows = 0;
     for line in data
@@ -29,7 +12,24 @@ fn replay<T: Float>(data: &str) {
     {
         let c: Vec<_> = line.split('\t').collect();
         let a = [1, 2, 3].map(|i| T::from_f64(c[i].parse().unwrap()));
-        let result = eval(c[0], &a);
+        let result = match c[0] {
+            "hour_angle" => hour_angle(a[0], a[1], a[2]),
+            "analytic_sun_position" => analytic_sun_position(a[0], a[1], a[2]).map(|v| v.0),
+            "azimuth" => analytic_sun_position(a[0], a[1], a[2]).map(|v| v.1),
+            "sunset_hour_angle" => sunset_hour_angle(a[0], a[1]),
+            "daily_extraterrestrial_horizontal" => {
+                daily_extraterrestrial_horizontal(a[0], a[1], a[2])
+            }
+            name => panic!("unknown function {name}"),
+        };
+        let gap = |a: f64, b: f64| {
+            let d = (a - b).abs();
+            if c[0] == "azimuth" {
+                d.min((360.0 - d).abs())
+            } else {
+                d
+            }
+        };
         if c[4] == "-" {
             let y = result.unwrap().to_f64();
             let o: f64 = c[5].parse().unwrap();
@@ -37,11 +37,8 @@ fn replay<T: Float>(data: &str) {
             let k: f64 = c[7].parse().unwrap();
             let x: f64 = c[8].parse().unwrap();
             let bound = k * T::EPSILON.to_f64() * scale;
-            assert!(gap(c[0], y, o) <= bound, "{line}: {y}");
-            assert!(
-                gap(c[0], y, x) <= bound + gap(c[0], x, o),
-                "route X: {line}: {y}"
-            );
+            assert!(gap(y, o) <= bound, "{line}: {y}");
+            assert!(gap(y, x) <= bound + gap(x, o), "route X: {line}: {y}");
         } else {
             assert!(
                 matches!(result, Err(Error::InvalidInput { name, .. }) if c[4] == name),
@@ -69,7 +66,8 @@ fn route_p() {
             for h in [20.0, 80.0, 150.0] {
                 let a = analytic_sun_position(phi, d, h).unwrap().1;
                 let b = analytic_sun_position(phi, d, -h).unwrap().1;
-                assert!(gap("azimuth", a, (360.0 - b) % 360.0) < 1e-10);
+                let difference = (a - (360.0 - b) % 360.0).abs();
+                assert!(difference.min((360.0 - difference).abs()) < 1e-10);
             }
             let ws = sunset_hour_angle(phi, d).unwrap();
             if ws > 0.0 && ws < 180.0 {
