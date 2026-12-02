@@ -69,21 +69,25 @@ func TestAshraeIamMartinRuizIamPhysicalIamSapmIamSchlickIamTableIamReplay(t *tes
 	t.Run("f32", func(t *testing.T) { iamReplay[float32](t, "_f32") })
 }
 
-func iamModifiers[T Float](a T) [3]T {
-	x, _ := AshraeIam(a, T(0.05))
-	y, _ := MartinRuizIam(a, T(0.16))
-	z, _ := PhysicalIam(a, T(1.526), T(4), T(0.002))
+func iamModifiers[T Float](t *testing.T, a T) [3]T {
+	t.Helper()
+	x, ex := AshraeIam(a, T(0.05))
+	y, ey := MartinRuizIam(a, T(0.16))
+	z, ez := PhysicalIam(a, T(1.526), T(4), T(0.002))
+	if err := temperatureChecks(ex, ey, ez); err != nil {
+		t.Fatal(err)
+	}
 	return [3]T{x, y, z}
 }
 
 func iamProperties[T Float](t *testing.T) {
 	t.Helper()
 	previous := [3]T{1, 1, 1}
-	if iamModifiers(T(0)) != previous {
+	if iamModifiers(t, T(0)) != previous {
 		t.Fatal("normal incidence")
 	}
 	for a := 0; a < 90; a++ {
-		current := iamModifiers(T(a))
+		current := iamModifiers(t, T(a))
 		for i, v := range current {
 			if v < 0 || v > 1+4*epsilon[T]() || v > previous[i]+4*epsilon[T]() {
 				t.Fatalf("angle %d: %v", a, current)
@@ -92,7 +96,7 @@ func iamProperties[T Float](t *testing.T) {
 		previous = current
 	}
 	for _, a := range []T{90, 120, 180} {
-		if iamModifiers(a) != [3]T{} {
+		if iamModifiers(t, a) != [3]T{} {
 			t.Fatal("backside")
 		}
 	}
@@ -138,7 +142,7 @@ func TestAshraeIamPhysicalIamSchlickIamSapmIamTableIamProperties(t *testing.T) {
 	iamMoreProperties[float64](t)
 	iamMoreProperties[float32](t)
 	for a := 0; a < 90; a++ {
-		single, double := iamModifiers(float32(a)), iamModifiers(float64(a))
+		single, double := iamModifiers(t, float32(a)), iamModifiers(t, float64(a))
 		for i, v := range single {
 			if math.Abs(float64(v)-double[i]) > 16*0x1p-23 {
 				t.Fatal("precision agreement", a)
