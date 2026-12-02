@@ -44,21 +44,19 @@ type (
 
 // replay checks O: |y-o|<=k*eps*scale, X: |y-x|<=bound+|x-o|,
 // and P: no backward step exceeding twice the larger bound for variant/a2..a10.
-// Errors match kind/name; one Errorf collects all failures, including no rows.
-// Returns row count, error count and worst O error in eps*scale units.
+// Matches error kind/name; reports all failures once, including absent rows; returns counts and worst O error/(eps*scale).
 func replay[T Float](t replayReporter, path, function string, f func(string, []T) (T, error)) (rows, errorRows int, worst float64) {
 	table, err := fixture.Read(path)
 	if err != nil {
 		t.Errorf("failed rows: %v", err)
 		return
 	}
-	failures := []string{}
+	failures, last := []string{}, map[string]replayPrevious{}
 	check := func(ok bool, message string) {
 		if !ok {
 			failures = append(failures, message)
 		}
 	}
-	last := map[string]replayPrevious{}
 	for _, row := range table.Rows {
 		field := rowField(table, row)
 		if field("function") != function {
