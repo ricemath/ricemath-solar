@@ -396,7 +396,6 @@ pub fn profile_angle<T: Float>(
     let across = z.sin() * (solar_azimuth - surface_azimuth).radians().cos();
     value(z.cos().max(T::ZERO).atan2(across).degrees())
 }
-
 /// The angle to the adjacent row top from a fractional slant height, in degrees.
 ///
 /// # Usage
@@ -420,7 +419,6 @@ pub fn masking_angle<T: Float>(surface_tilt: T, gcr: T, slant_height: T) -> Resu
     let span = gcr * (T::ONE - slant_height);
     value((span * b.sin()).atan2(T::ONE - span * b.cos()).degrees())
 }
-
 /// The beam-shaded fraction of a fixed row, clamped to `[0, 1]`.
 ///
 /// # Usage
@@ -457,7 +455,6 @@ pub fn row_shaded_fraction<T: Float>(
             .min(T::ONE),
     )
 }
-
 /// The isotropic sky view factor with a masking angle, dimensionless in `[0, 1]`.
 ///
 /// # Usage
@@ -478,7 +475,6 @@ pub fn masked_sky_view_factor<T: Float>(surface_tilt: T, masking_angle: T) -> Re
     let c = ((surface_tilt + masking_angle).radians() * T::HALF).cos();
     Ok(c * c)
 }
-
 #[cfg(test)]
 mod tests {
     use super::{

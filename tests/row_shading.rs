@@ -60,15 +60,9 @@ fn properties<T: Float>() {
         let mut fields = signature.split_whitespace();
         let name = fields.next().unwrap();
         for (i, field) in fields.enumerate() {
-            for bad in [
-                T::NAN,
-                f(f64::INFINITY),
-                f(f64::NEG_INFINITY),
-                f(-361.0),
-                f(361.0),
-            ] {
+            for bad in [f64::NAN, f64::INFINITY, -f64::INFINITY, -361.0, 361.0] {
                 let mut a = [f(30.0), f(0.5), f(0.5)];
-                a[i] = bad;
+                a[i] = f(bad);
                 assert!(
                     matches!(eval(name, &a), Err(Error::InvalidInput { name: n, .. }) if n == field)
                 );

@@ -24,8 +24,8 @@ CASES = [
 ]
 
 
-def oracle(kind, a):
-    """Closed forms over exact rounded inputs, independent of Rust."""
+def oracle(kind: int, a: list[float]) -> mp.mpf:
+    """Evaluate closed forms over exact rounded inputs, independent of Rust."""
     p, q, r = map(mp.mpf, a)
     d = mp.pi / 180
     if kind == 0:
@@ -37,8 +37,8 @@ def oracle(kind, a):
     return mp.cos((p+q)*d/2)**2
 
 
-def route_x(kind, a):
-    """Projected sun, obstacle vector, shadow-ray intersection, sky solid-angle integral."""
+def route_x(kind: int, a: list[float]) -> float:
+    """Project sun and obstacle vectors, intersect shadow rays, integrate sky solid angle."""
     p, q, r = a
     if kind == 0:
         z, az, surface = np.deg2rad(a)
@@ -53,7 +53,7 @@ def route_x(kind, a):
         angle, tilt = np.deg2rad([p, q])
         panel = np.array([-np.cos(tilt), np.sin(tilt)])
         sun = np.array([np.cos(angle), np.sin(angle)])
-        intersection = np.linalg.solve(np.column_stack((panel, sun)), panel + [1/r, 0])
+        intersection = np.linalg.solve(np.column_stack((panel, sun)), panel + np.array([1/r, 0]))
         return np.clip(intersection[0], 0, 1)
     lower = np.deg2rad(p+q)
     nodes, weights = np.polynomial.legendre.leggauss(32)
@@ -61,15 +61,16 @@ def route_x(kind, a):
     return (weights @ np.sin(theta))*(np.pi-lower)/4
 
 
-def main():
+def main() -> None:
     """Write both generated files; no hand-entered expected outputs."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
     root = pathlib.Path(__file__).resolve().parents[2] / "tests/data"
     for dtype, suffix in [(np.float64, ""), (np.float32, "_f32")]:
-        lines = [f"# gen_row_shading.py v1; date {args.date}; Python {platform.python_version()}; "
-                 f"mpmath {mp.__version__}; numpy {np.__version__}; fluids {fluids.__version__}; 70 digits",
+        lines = [(f"# gen_row_shading.py v1; date {args.date}; Python {platform.python_version()}; "
+                 f"mpmath {mp.__version__}; numpy {np.__version__}; "
+                 f"fluids {fluids.__version__}; 70 digits"),
                  "# function a1 a2 a3 error o scale k x; bound k*eps*scale; X adds abs(x-o)"]
         for kind, inputs, *error in CASES:
             a = [float(dtype(v)) for v in inputs]
