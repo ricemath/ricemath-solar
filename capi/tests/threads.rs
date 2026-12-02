@@ -88,7 +88,7 @@ mod tests {
                 capture!(0.0_f32, out, d,
                     c::rm_solar_pvsyst_temperature_f32(a[0], a[1], a[2], a[3], a[4], a[5], a[6], &raw mut out, &raw mut d);)
             }
-            _ => unreachable!(),
+            _ => panic!("unknown fixture function"),
         }
     }
     #[test]

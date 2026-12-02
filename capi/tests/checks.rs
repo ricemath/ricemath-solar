@@ -216,7 +216,7 @@ mod tests {
                         check($core, &[$($name),+], target,
                             |out, d| call!(c::$c($($arg,)* out, d)));
                     },)*
-                    _ => unreachable!(),
+                    _ => panic!("unknown fixture function"),
                 }
             }
         };
@@ -295,7 +295,7 @@ mod tests {
         let header = include_str!("../include/ricemath_solar.h");
         let declarations: Vec<_> = header
             .lines()
-            .filter(|l| l.contains("rm_solar_") && l.contains('(') && l.ends_with(";"))
+            .filter(|l| l.contains("rm_solar_") && l.contains('(') && l.ends_with(';'))
             .collect();
         assert_eq!(table.len(), declarations.len() - 3);
         for (name, args) in &table {
