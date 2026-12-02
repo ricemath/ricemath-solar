@@ -12,8 +12,8 @@ static void check(int good, const char *name) {
     if (!good) { printf("FAIL: %s\n", name); failed = 1; }
 }
 #define CHECK(expr) check((expr), #expr)
-#define OFFSET(type, field, n, width) CHECK(offsetof(type, field) == (n) * (width))
-#define LAYOUT(type, width, count) CHECK(sizeof(type) == (width) * (count))
+#define OFFSET(type, field, n, width) CHECK(offsetof(type, field) == (size_t)(n) * (width))
+#define LAYOUT(type, width, count) CHECK(sizeof(type) == (size_t)(width) * (count))
 #define CALL(name, ...) (CHECK(rm_solar_##name(__VA_ARGS__, &out, NULL) == 0), CHECK(isfinite(out)))
 #define BOTH(T, suffix, C, eps) do { \
     T out = (T)0; C c = {(T)0, (T)0, (T)0}; \
@@ -69,7 +69,8 @@ static void layouts(void) {
 static void position(void) {
     rm_solar_site site = {39.742476, -105.1786, 1830.14, 820, 11, 0.5667};
     rm_solar_geocentric g = {0};
-    rm_solar_topocentric p = {0}, t = {0};
+    rm_solar_topocentric p = {0};
+    rm_solar_topocentric t = {0};
     double jd = 0;
     CHECK(rm_solar_julian_day(2000, 1, 1.5, &jd, NULL) == 0); CHECK(jd == 2451545.0);
     CHECK(rm_solar_unix_to_julian_day(0, &jd, NULL) == 0); CHECK(jd == 2440587.5);
@@ -77,7 +78,7 @@ static void position(void) {
     CHECK(rm_solar_solar_position(jd, 67, &site, &p, NULL) == 0);
     CHECK(fabs(p.zenith - 50.11162) <= 1e-5); CHECK(fabs(p.azimuth - 194.34024) <= 1e-5);
     CHECK(rm_solar_spa_geocentric(jd, 67, &g, NULL) == 0);
-    CHECK(rm_solar_spa_topocentric(&g, &site, &t, NULL) == 0); CHECK(memcmp(&p, &t, sizeof(p)) == 0);
+    CHECK(rm_solar_spa_topocentric(&g, &site, &t, NULL) == 0); CHECK(memcmp((const unsigned char *)&p, (const unsigned char *)&t, sizeof(p)) == 0);
     site.latitude = NAN; CHECK(rm_solar_solar_position(jd, 67, &site, &p, NULL) == 769);
 }
 
