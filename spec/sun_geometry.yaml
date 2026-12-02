@@ -1,0 +1,29 @@
+name: sun_geometry
+module: position
+status: implemented
+row: SOLAR-ANALYTIC-SUN-GEOMETRY-DAILY-INSOLATION
+functions: [hour_angle, analytic_sun_position, sunset_hour_angle, daily_extraterrestrial_horizontal]
+signatures: |
+  pub fn hour_angle<T: Float>(hours_ut: T, longitude: T, equation_of_time: T) -> Result<T, Error>
+  pub fn analytic_sun_position<T: Float>(latitude: T, declination: T, hour_angle: T) -> Result<(T, T), Error>
+  pub fn sunset_hour_angle<T: Float>(latitude: T, declination: T) -> Result<T, Error>
+  pub fn daily_extraterrestrial_horizontal<T: Float>(latitude: T, declination: T, dni_extra: T) -> Result<T, Error>
+summary: "analytic solar horizon coordinates and daily extraterrestrial horizontal irradiation"
+fixture: ../data/sun_geometry.tsv analytic_sun_position
+formula: "h = 15(hours_ut-12)+longitude+equation_of_time/4, wrapped [-180,180); cos z = sin phi sin d + cos phi cos d cos h; SPA atan2 azimuth; ws = acos(-tan phi tan d) with polar limits; daily = (24/pi) G (cos phi cos d sin ws + ws sin phi sin d)"
+range_note: "all inputs finite; hours_ut [0,24], longitude and hour_angle [-180,180], equation_of_time [-30,30] minutes, latitude [-90,90], declination [-24,24] degrees, dni_extra >=0 W/m2; daily Wh/m2; azimuth [0,360); singular azimuth follows SPA atan2"
+citations:
+  - source: Duffie and Beckman, Solar Engineering of Thermal Processes
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: mpmath 70 digits on rounded inputs, C8 bounds and error names in both data files
+    test: tests/sun_geometry.rs
+  - route: X
+    what: numpy float64 rotated sun vector and 20000-step trapezoid, C8 plus oracle difference
+    test: tests/sun_geometry.rs
+  - route: P
+    what: noon zenith, mirrored azimuth, sunset horizon and hemisphere daily sum symmetry
+    test: tests/sun_geometry.rs
+types: [f32, f64]
