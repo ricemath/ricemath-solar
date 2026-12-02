@@ -1,0 +1,31 @@
+name: tracker
+module: geometry
+status: implemented
+row: SOLAR-SINGLE-AXIS-TRACKER-BACKTRACK
+functions: [tracker_ideal_rotation, tracker_rotation, tracker_surface]
+signatures: |
+  pub fn tracker_ideal_rotation<T: Float>(solar_zenith: T, solar_azimuth: T, axis_tilt: T, axis_azimuth: T) -> Result<T, Error>
+  pub fn tracker_rotation<T: Float>(solar_zenith: T, solar_azimuth: T, axis_tilt: T, axis_azimuth: T, max_angle: T, gcr: T, backtrack: bool) -> Result<T, Error>
+  pub fn tracker_surface<T: Float>(rotation: T, axis_tilt: T, axis_azimuth: T) -> Result<(T, T), Error>
+summary: "single-axis tracker rotation with backtracking and the tilt and azimuth of the rotated panel"
+fixture: ../data/tracker.tsv tracker_rotation
+formula: "theta = atan2(x, z) of the sun vector in the tracker frame; backtrack theta - sign(theta) acos(|cos theta| / gcr) when |cos theta| / gcr < 1; clamp to max_angle; surface normal = z cos(theta) + x sin(theta)"
+range_note: "angles in degrees; axis_tilt in [0,90); max_angle in (0,90]; gcr in (0,1]; solar zenith 90 or more has no value in tracker_rotation"
+citations:
+  - source: Marion and Dobos (2013), rotation angle for single-axis trackers
+    locator: missing
+    read: none
+  - source: Anderson and Mikofski (2020), slope-aware backtracking
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: mpmath 70 digits on rounded inputs; both data files; error rows by name
+    test: tests/tracker.rs
+  - route: X
+    what: numpy float64 vector form; x column with C8 plus oracle difference
+    test: tests/tracker.rs
+  - route: P
+    what: noon on a horizontal north-south axis gives 0; the ideal rotation maximizes cos aoi; backtracking leaves no row shade
+    test: tests/tracker.rs
+types: [f32, f64]
