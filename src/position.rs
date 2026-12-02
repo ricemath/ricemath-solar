@@ -187,3 +187,96 @@ pub fn sun_rise_transit_set(jd_0h_ut: f64, delta_t: f64, site: &Site) -> Result<
         sunset: crate::error::value(sunset)?,
     })
 }
+
+/// Solar hour angle in degrees, wrapped to `[-180, 180)`.
+/// # Usage
+/// UT hours in `[0,24]`, east longitude in `[-180,180]`, equation of time in
+/// `[-30,30]` minutes; all inputs finite.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for inputs outside these ranges.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_solar::position::hour_angle(12.0_f64, 0.0, 0.0)?, 0.0);
+/// # Ok::<(), ricemath_solar::Error>(())
+/// ```
+/// # See also
+/// [`analytic_sun_position`] converts hour angle to horizon coordinates.
+pub fn hour_angle<T: crate::Float>(hours_ut: T, longitude: T, equation_of_time: T) -> Result<T, Error> {
+    use crate::error::check_range;
+    check_range("hours_ut", hours_ut, T::ZERO, T::from_f64(24.0))?;
+    check_range("longitude", longitude, T::from_f64(-180.0), T::from_f64(180.0))?;
+    check_range("equation_of_time", equation_of_time, T::from_f64(-30.0), T::from_f64(30.0))?;
+    let a = T::from_f64(15.0) * (hours_ut - T::from_f64(12.0)) + longitude + equation_of_time / T::from_f64(4.0);
+    Ok(a - T::from_f64(360.0) * ((a + T::from_f64(180.0)) / T::from_f64(360.0)).floor())
+}
+
+fn analytic_angles<T: crate::Float>(latitude: T, declination: T) -> Result<(T, T), Error> {
+    crate::error::check_range("latitude", latitude, T::from_f64(-90.0), T::from_f64(90.0))?;
+    crate::error::check_range("declination", declination, T::from_f64(-24.0), T::from_f64(24.0))?;
+    Ok((latitude.radians(), declination.radians()))
+}
+
+/// Geometric (zenith, azimuth) in degrees, without refraction or parallax.
+/// # Usage
+/// Finite latitude in `[-90,90]`, declination in `[-24,24]`, hour angle in
+/// `[-180,180]` degrees. Azimuth is eastward from north in `[0,360)`;
+/// at the zenith/nadir its value follows the SPA atan2 convention.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for inputs outside these ranges.
+/// # Examples
+/// ```
+/// let (z, _) = ricemath_solar::position::analytic_sun_position(40.0_f64, 0.0, 0.0)?;
+/// assert!((z - 40.0).abs() < 1e-12);
+/// # Ok::<(), ricemath_solar::Error>(())
+/// ```
+/// # See also
+/// [`hour_angle`] supplies the hour angle; [`solar_position`] includes SPA corrections.
+pub fn analytic_sun_position<T: crate::Float>(latitude: T, declination: T, hour_angle: T) -> Result<(T, T), Error> {
+    let (p, d) = analytic_angles(latitude, declination)?;
+    crate::error::check_range("hour_angle", hour_angle, T::from_f64(-180.0), T::from_f64(180.0))?;
+    let h = hour_angle.radians();
+    let z = (p.sin() * d.sin() + p.cos() * d.cos() * h.cos()).max(-T::ONE).min(T::ONE).acos().degrees();
+    let a = h.sin().atan2(h.cos() * p.sin() - d.tan() * p.cos()).degrees() + T::from_f64(180.0);
+    Ok((z, a - T::from_f64(360.0) * (a / T::from_f64(360.0)).floor()))
+}
+
+/// Sunset hour angle in degrees: 180 for polar day, 0 for polar night.
+/// # Usage
+/// Finite latitude in `[-90,90]` and declination in `[-24,24]` degrees.
+/// The horizon is geometric, without refraction.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for inputs outside these ranges.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_solar::position::sunset_hour_angle(0.0_f64, 0.0)?, 90.0);
+/// # Ok::<(), ricemath_solar::Error>(())
+/// ```
+/// # See also
+/// [`daily_extraterrestrial_horizontal`] integrates between sunrise and sunset.
+pub fn sunset_hour_angle<T: crate::Float>(latitude: T, declination: T) -> Result<T, Error> {
+    let (p, d) = analytic_angles(latitude, declination)?;
+    let a = p.sin() * d.sin();
+    let b = p.cos() * d.cos();
+    Ok(if a >= b { T::from_f64(180.0) } else if -a >= b { T::ZERO } else { (-a / b).acos().degrees() })
+}
+
+/// Daily extraterrestrial horizontal irradiation in Wh/m² per day.
+/// # Usage
+/// Finite latitude in `[-90,90]`, declination in `[-24,24]` degrees, and
+/// nonnegative finite `dni_extra` in W/m², held constant over the day.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid inputs, [`Error::NoValue`] on overflow.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_solar::position::daily_extraterrestrial_horizontal(80.0_f64, -24.0, 1361.0)?, 0.0);
+/// # Ok::<(), ricemath_solar::Error>(())
+/// ```
+/// # See also
+/// [`sunset_hour_angle`] sets the integration limits.
+pub fn daily_extraterrestrial_horizontal<T: crate::Float>(latitude: T, declination: T, dni_extra: T) -> Result<T, Error> {
+    let (p, d) = analytic_angles(latitude, declination)?;
+    crate::error::check_range("dni_extra", dni_extra, T::ZERO, T::MAX)?;
+    let ws = sunset_hour_angle(latitude, declination)?.radians();
+    let integral = (p.cos() * d.cos() * ws.sin() + ws * p.sin() * d.sin()).max(T::ZERO);
+    crate::error::value(dni_extra * (T::from_f64(24.0) / T::PI * integral))
+}
