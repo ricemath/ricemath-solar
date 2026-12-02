@@ -109,7 +109,7 @@ func iamProperties[T Float](t *testing.T) {
 	for angle := 0; angle < 90; angle++ {
 		current := iamModifiers(t, T(angle))
 		for i, y := range current {
-			if !(y >= 0 && y <= 1+4*epsilon[T]() && y <= previous[i]+4*epsilon[T]()) {
+			if y < 0 || y > 1+4*epsilon[T]() || y > previous[i]+4*epsilon[T]() {
 				t.Fatalf("angle=%d modifier=%d: %g", angle, i, y)
 			}
 		}
@@ -120,6 +120,11 @@ func iamProperties[T Float](t *testing.T) {
 			t.Fatal("backside modifier")
 		}
 	}
+	iamMoreProperties[T](t)
+}
+
+func iamMoreProperties[T Float](t *testing.T) {
+	t.Helper()
 	for _, a := range []T{0, 90, 120} {
 		y, err := SchlickIam(a)
 		want := T(0)
