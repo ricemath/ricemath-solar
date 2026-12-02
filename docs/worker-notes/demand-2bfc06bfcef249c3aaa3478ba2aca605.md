@@ -7,3 +7,5 @@ Generator and smoke implementation written; running focused generation, lint, re
 Focused release smoke passes: 161 checks. Header generator lint passes; full gate and ABI drift trials next.
 Full gate exposed clang-tidy complexity from the check macro; moved check reporting into a static helper and made call checks expressions.
 Adjusted smoke macros for clang-tidy widening checks; byte comparison explicitly uses unsigned-char views, preserving the required memcmp check.
+Mutation trials pass: hand-edited header rejected (exit 1, stale path); generator pressure=float makes smoke fail (exit 1, position tolerance). Both restored. All 48 linked exports have one declaration; missing detail and unsupported types reject with line context.
+C lint fixes pass clang-tidy without suppressions. Re-running the complete gate with restored files; added gate steps remain append-only.
