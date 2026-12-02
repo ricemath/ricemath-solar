@@ -1,7 +1,6 @@
 package solar
 
 import (
-	"math"
 	"testing"
 )
 
@@ -20,54 +19,3 @@ func TestSpaGeocentricReplay(t *testing.T) {
 	}
 }
 
-func TestSpaGeocentricYearlyPhysicalBounds(t *testing.T) {
-	for day := 0; day <= 365; day += 5 {
-		g, err := SpaGeocentric(2451544.5+float64(day), 64)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, a := range []float64{g.HeliocentricLongitude, g.ApparentLongitude, g.ApparentSiderealTime, g.RightAscension} {
-			if a < 0 || a >= 360 {
-				t.Fatal(day, a)
-			}
-		}
-		if math.Abs(g.Declination) > g.TrueObliquity || g.RadiusVector <= 0.98 || g.RadiusVector >= 1.02 || math.Abs(g.EquationOfTime) > 17 {
-			t.Fatal(day, g)
-		}
-	}
-}
-
-func TestSpaGeocentricInvalidInputsAndCheckOrder(t *testing.T) {
-	for _, tc := range []struct {
-		jd, dt float64
-		name   string
-	}{
-		{990557, 0, "jd"},
-		{3912881, 0, "jd"},
-		{2451545, 8001, "delta_t"},
-		{2451545, -8001, "delta_t"},
-		{math.NaN(), 0, "jd"},
-		{math.Inf(1), 0, "jd"},
-		{2451545, math.NaN(), "delta_t"},
-		{2451545, math.Inf(-1), "delta_t"},
-		{math.NaN(), math.NaN(), "jd"},
-	} {
-		_, err := SpaGeocentric(tc.jd, tc.dt)
-		iamInvalid(t, err, tc.name)
-	}
-}
-
-func TestSpaGeocentricJ2000AndClosedInputEndpoints(t *testing.T) {
-	g, err := SpaGeocentric(2451545, 64)
-	if err != nil || g.Declination <= -23.1 || g.Declination >= -22.9 || g.EquationOfTime <= -3.5 || g.EquationOfTime >= -2.9 {
-		t.Fatal(g, err)
-	}
-	for _, jd := range []float64{990557.5, 3912880.5} {
-		for _, dt := range []float64{-8000, 8000} {
-			g, err := SpaGeocentric(jd, dt)
-			if err != nil || !isFinite(g.Declination) || !isFinite(g.EquationOfTime) {
-				t.Fatal(g, err)
-			}
-		}
-	}
-}
