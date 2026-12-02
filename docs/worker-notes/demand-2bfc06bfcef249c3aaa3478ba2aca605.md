@@ -11,3 +11,5 @@ Mutation trials pass: hand-edited header rejected (exit 1, stale path); generato
 C lint fixes pass clang-tidy without suppressions. Re-running the complete gate with restored files; added gate steps remain append-only.
 Repeated pressure mutation isolated strictly to rm_solar_site.pressure (all function arguments unchanged): smoke fails the zenith tolerance, exit 1; generator and header restored.
 The complete gate passed C lint (gcc, C11/C++11 header parsing, ASan/UBSan, clang-tidy and cppcheck) and Python lint; Rust workspace tests are running.
+Commit-message evidence: 161 C checks; four appended gate steps add 15.97 seconds with a warm release build, excluding the newly activated existing C-lint checks. Core ABI needed no changes.
+Line-budget explanation for commit message: 403 lines across the four task files (187 generator, 99 header, 96 smoke, 21 gate additions); the extra 3 lines support fail-closed ABI parsing and optional detail documentation. Required worker notes are additional.
