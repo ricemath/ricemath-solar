@@ -49,7 +49,7 @@ func iamReplay[T Float](t *testing.T, suffix string) {
 		}
 		o, scale, k, x := num(row[13]), num(row[14]), num(row[15]), num(row[16])
 		bound := k * float64(epsilon[T]()) * scale
-		if err != nil || math.Abs(float64(y)-o) > bound || math.Abs(float64(y)-x) > bound+math.Abs(x-o) {
+		if err != nil || !(math.Abs(float64(y)-o) <= bound && math.Abs(float64(y)-x) <= bound+math.Abs(x-o)) {
 			t.Errorf("%v: got %g %v", row, y, err)
 		}
 	}
@@ -83,14 +83,15 @@ func iamInvalid(t *testing.T, err error, name string) {
 func iamModifiers[T Float](t *testing.T, angle T) [3]T {
 	t.Helper()
 	var out [3]T
-	for i, name := range []string{"ashrae_iam", "martin_ruiz_iam", "physical_iam"} {
-		y, err := iamEval(name, []T{angle, T(0.05), 4, T(0.002)})
-		if i == 1 {
-			y, err = MartinRuizIam(angle, T(0.16))
-		}
-		if i == 2 {
-			y, err = PhysicalIam(angle, T(1.526), 4, T(0.002))
-		}
+	for i, c := range []struct {
+		name string
+		args []T
+	}{
+		{"ashrae_iam", []T{angle, T(0.05)}},
+		{"martin_ruiz_iam", []T{angle, T(0.16)}},
+		{"physical_iam", []T{angle, T(1.526), 4, T(0.002)}},
+	} {
+		y, err := iamEval(c.name, c.args)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -177,9 +178,12 @@ func iamInputChecks[T Float](t *testing.T) {
 		args  []T
 		field string
 	}{
-		{"martin_ruiz_iam", []T{0, 0}, "a_r"}, {"physical_iam", []T{0, T(0.9), 0, 0}, "n"},
-		{"ashrae_iam", []T{-1, -1}, "aoi"}, {"martin_ruiz_iam", []T{-1, 0}, "aoi"},
-		{"physical_iam", []T{-1, 0, -1, -1}, "aoi"}, {"ashrae_iam", []T{120, -1}, "b0"},
+		{"martin_ruiz_iam", []T{0, 0}, "a_r"},
+		{"physical_iam", []T{0, T(0.9), 0, 0}, "n"},
+		{"ashrae_iam", []T{-1, -1}, "aoi"},
+		{"martin_ruiz_iam", []T{-1, 0}, "aoi"},
+		{"physical_iam", []T{-1, 0, -1, -1}, "aoi"},
+		{"ashrae_iam", []T{120, -1}, "b0"},
 		{"martin_ruiz_iam", []T{120, 0}, "a_r"},
 	}
 	for _, a := range []T{0, 120} {
@@ -214,10 +218,14 @@ func iamInputChecks[T Float](t *testing.T) {
 		angles, values []T
 		field          string
 	}{
-		{10, []T{0}, []T{1}, "angles"}, {10, []T{0, 90}, []T{1}, "values"},
-		{10, []T{0, 30, 30, 90}, []T{1, 1, 1, 0}, "angles"}, {10, []T{0, 95}, []T{1, 0}, "angles"},
-		{10, []T{0, 90}, []T{1, -1}, "values"}, {T(math.NaN()), nil, nil, "aoi"},
-		{10, []T{0, T(math.NaN())}, []T{1, 0}, "angles"}, {10, []T{0, 90}, []T{1, T(math.Inf(1))}, "values"},
+		{10, []T{0}, []T{1}, "angles"},
+		{10, []T{0, 90}, []T{1}, "values"},
+		{10, []T{0, 30, 30, 90}, []T{1, 1, 1, 0}, "angles"},
+		{10, []T{0, 95}, []T{1, 0}, "angles"},
+		{10, []T{0, 90}, []T{1, -1}, "values"},
+		{T(math.NaN()), nil, nil, "aoi"},
+		{10, []T{0, T(math.NaN())}, []T{1, 0}, "angles"},
+		{10, []T{0, 90}, []T{1, T(math.Inf(1))}, "values"},
 	} {
 		_, err := TableIam(c.a, c.angles, c.values)
 		iamInvalid(t, err, c.field)
