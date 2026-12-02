@@ -53,7 +53,7 @@ func replayBolandOrgill[T Float](t *testing.T) {
 	}{
 		{"boland_diffuse_fraction", shape3(BolandDiffuseFraction[T]), 115},
 		{"orgill_hollands_diffuse_fraction", func(_ string, a []T) (T, error) { return OrgillHollandsDiffuseFraction(a[0]) }, 104},
-		{"boland", pickComponent(func(g, z, e, a, b T) (Components[T], error) { return Boland(g, z, e, a, b) }), 186},
+		{"boland", pickComponent(Boland[T]), 186},
 		{"orgill_hollands", pickC(OrgillHollands[T]), 168},
 	} {
 		rows, bad, worst := replay(t, path, c.name, c.f)
@@ -108,23 +108,23 @@ func must(t *testing.T, err error) {
 }
 
 func closureProperties[T Float](t *testing.T) {
-	close := func(a, b T) bool { return abs(a-b) <= 8*epsilon[T]()*fmax(abs(b), 1) }
+	near := func(a, b T) bool { return abs(a-b) <= 8*epsilon[T]()*fmax(abs(b), 1) }
 	for _, z := range []T{0, 30, 60, 85, 87, 89.9, 90, 120, 180} {
 		for _, g := range []T{0, 1, 500, 1200} {
 			d := g / 2
 			if z < 90 {
 				dni, _ := ClosureDni(g, d, z)
-				if back, _ := ClosureGhi(dni, d, z); !close(back, g) {
+				if back, _ := ClosureGhi(dni, d, z); !near(back, g) {
 					t.Errorf("ghi round trip %v %v", g, z)
 				}
 			}
 			ghi, _ := ClosureGhi(g, d, z)
-			if back, _ := ClosureDhi(ghi, g, z); !close(back, d) {
+			if back, _ := ClosureDhi(ghi, g, z); !near(back, d) {
 				t.Errorf("dhi round trip %v %v", g, z)
 			}
 			if z >= 87 {
 				e, _ := Erbs(g, z, 1361)
-				if back, _ := ClosureGhi(e.Dni, e.Dhi, z); !close(back, e.Ghi) {
+				if back, _ := ClosureGhi(e.Dni, e.Dhi, z); !near(back, e.Ghi) {
 					t.Errorf("erbs closure %v %v", g, z)
 				}
 			}
