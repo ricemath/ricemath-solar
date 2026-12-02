@@ -28,13 +28,13 @@ func replayTemperatures[T Float](t *testing.T) {
 	total := 0
 	for name, f := range temperatureFunctions[T]() {
 		path := "../tests/fixtures/values" + suffix + ".tsv"
-		want, errors := map[string]int{"sandia_module_temperature": 142, "sandia_cell_temperature": 80, "faiman_temperature": 82, "pvsyst_temperature": 154}[name], map[string]int{"sandia_module_temperature": 14, "sandia_cell_temperature": 16, "faiman_temperature": 18, "pvsyst_temperature": 26}[name]
+		want, errorCount := map[string]int{"sandia_module_temperature": 142, "sandia_cell_temperature": 80, "faiman_temperature": 82, "pvsyst_temperature": 154}[name], map[string]int{"sandia_module_temperature": 14, "sandia_cell_temperature": 16, "faiman_temperature": 18, "pvsyst_temperature": 26}[name]
 		if want == 0 {
 			path = "../tests/data/cell_temperature_more" + suffix + ".tsv"
 		}
 		rows, bad, worst := replay[T](t, path, name, f)
 		t.Logf("%s %s: rows=%d error rows=%d worst=%g", path, name, rows, bad, worst)
-		if want != 0 && (rows != want || bad != errors) {
+		if want != 0 && (rows != want || bad != errorCount) {
 			t.Errorf("%s: counts %d %d", name, rows, bad)
 		}
 		total += rows
@@ -49,10 +49,11 @@ func TestReplayTemperatureF32(t *testing.T) { replayTemperatures[float32](t) }
 func temperatureProperties[T Float](t *testing.T) {
 	for name, f := range temperatureFunctions[T]() {
 		base := map[string][]T{"sandia_module_temperature": {0, 25, 0, -3.56, -0.075}, "sandia_cell_temperature": {0, 25, 0, -3.56, -0.075, 3}, "faiman_temperature": {0, 25, 0, 25, 6.84}, "pvsyst_temperature": {0, 25, 0, 29, 0, 0.1, 0.9}, "ross_temperature": {0, 25, 45}, "noct_simple_temperature": {0, 25, 45, 0.1, 0.9}, "generic_linear_temperature": {0, 25, 0, 20, 5, 0.1, 0.6}}[name]
+		windModel := name != "ross_temperature" && name != "noct_simple_temperature"
 		for _, air := range []T{-40, 0, 25, 50, 65} {
 			for _, wind := range []T{0, 2, 5, 10} {
 				base[1] = air
-				if name != "ross_temperature" && name != "noct_simple_temperature" {
+				if windModel {
 					base[2] = wind
 				}
 				y, err := f("-", base)
@@ -62,10 +63,6 @@ func temperatureProperties[T Float](t *testing.T) {
 			}
 		}
 		base[1] = 25
-		if name != "ross_temperature" && name != "noct_simple_temperature" {
-			base[2] = 0
-		}
-
 		old := T(25)
 		for _, poa := range []T{200, 400, 600, 800, 1000, 1400} {
 			base[0] = poa
@@ -75,7 +72,7 @@ func temperatureProperties[T Float](t *testing.T) {
 			}
 			old = y
 		}
-		if name == "ross_temperature" || name == "noct_simple_temperature" {
+		if !windModel {
 			continue
 		}
 		for _, poa := range []T{0, 200, 600, 1000} {
@@ -163,19 +160,17 @@ func (c *replayCapture) Errorf(format string, a ...any) {
 }
 
 func TestReplayRejectsWrongValues(t *testing.T) {
-	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
+	for _, tc := range []struct {
+		name   string
+		factor float64
+	}{{"sandia_module_temperature", 1 + 1e-6}, {"sandia_module_temperature", 1 + 0x1p-40}, {"missing", 1}} {
 		c := &replayCapture{}
-		replay[float64](c, "../tests/fixtures/values.tsv", "sandia_module_temperature", shape5(func(a, b, c, d, e float64) (float64, error) {
+		replay[float64](c, "../tests/fixtures/values.tsv", tc.name, shape5(func(a, b, c, d, e float64) (float64, error) {
 			y, err := SandiaModuleTemperature(a, b, c, d, e)
-			return y * factor, err
+			return y * tc.factor, err
 		}))
 		if len(c.messages) != 1 || !strings.HasPrefix(c.messages[0], "failed rows") {
 			t.Fatal(c.messages)
 		}
-	}
-	c := &replayCapture{}
-	replay[float64](c, "../tests/fixtures/values.tsv", "missing", shape3(RossTemperature[float64]))
-	if len(c.messages) != 1 {
-		t.Fatal("missing rows accepted")
 	}
 }

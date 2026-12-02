@@ -17,6 +17,7 @@ func num(s string) float64 {
 	}
 	return v
 }
+
 func opt(s string) (float64, bool) {
 	v, ok, err := fixture.Float(s)
 	if err != nil {
@@ -62,24 +63,16 @@ func replay[T Float](t replayReporter, path, function string, f func(string, []T
 	}
 	last := map[string]replayPrevious{}
 	for _, row := range table.Rows {
-		field := func(name string) string {
-			col := table.Col(name)
-			if col < 0 {
-				return "-"
-			}
-			return row[col]
-		}
+		field := rowField(table, row)
 		if field("function") != function {
 			continue
 		}
 		rows++
-		variant := field("variant")
-		a := args[T](table, row)
+		variant, a := field("variant"), args[T](table, row)
 		at := fmt.Sprintf("%s %s %s %v", path, function, variant, a)
 		got, err := f(variant, a)
 		if want := field("error"); want != "-" {
 			errorRows++
-
 			check(replayError(want, err), fmt.Sprintf("%s: expected %s, got %v", at, want, err))
 			continue
 		}
@@ -88,8 +81,7 @@ func replay[T Float](t replayReporter, path, function string, f func(string, []T
 			failures = append(failures, fmt.Sprintf("%s: expected %g, got %v", at, o, err))
 			continue
 		}
-		y := float64(got)
-		unit := float64(epsilon[T]()) * num(field("scale"))
+		y, unit := float64(got), float64(epsilon[T]())*num(field("scale"))
 		bound := num(field("k")) * unit
 		if unit > 0 {
 			worst = math.Max(worst, math.Abs(y-o)/unit)
@@ -98,14 +90,22 @@ func replay[T Float](t replayReporter, path, function string, f func(string, []T
 		if x, ok := opt(field("x")); ok {
 			check(math.Abs(y-x) <= bound+math.Abs(x-o), at+": route X")
 		}
-		failure := replayMono(at, variant, field, y, bound, last)
-		check(failure == "", failure)
+		check(replayMono(variant, field, y, bound, last), at+": route P not "+field("mono"))
 	}
 	check(rows > 0, path+": no rows of "+function)
 	if len(failures) > 0 {
 		t.Errorf("failed rows: %d\n%s", len(failures), strings.Join(failures, "\n"))
 	}
 	return
+}
+
+func rowField(table *fixture.Table, row []string) func(string) string {
+	return func(name string) string {
+		if col := table.Col(name); col >= 0 {
+			return row[col]
+		}
+		return "-"
+	}
 }
 
 func replayError(want string, err error) bool {
@@ -116,10 +116,10 @@ func replayError(want string, err error) bool {
 	return errors.Is(err, ErrNoValue)
 }
 
-func replayMono(at, variant string, field func(string) string, y, bound float64, last map[string]replayPrevious) string {
+func replayMono(variant string, field func(string) string, y, bound float64, last map[string]replayPrevious) bool {
 	way := field("mono")
 	if way == "-" {
-		return ""
+		return true
 	}
 	key := variant
 	for i := 2; i <= 10; i++ {
@@ -131,10 +131,7 @@ func replayMono(at, variant string, field func(string) string, y, bound float64,
 	if way == "up" {
 		step = prev.y - y
 	}
-	if ok && step > 2*math.Max(bound, prev.bound) {
-		return at + ": route P not " + way
-	}
-	return ""
+	return !ok || step <= 2*math.Max(bound, prev.bound)
 }
 
 func shape3[T Float](f func(T, T, T) (T, error)) func(string, []T) (T, error) {
