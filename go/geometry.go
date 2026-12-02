@@ -4,8 +4,7 @@ import "math"
 
 // CosAngleOfIncidence returns cos(tilt) cos(zenith) + sin(tilt) sin(zenith)
 // cos(solarAzimuth-surfaceAzimuth), clamped to [-1,1]. All angles are degrees.
-// InvalidInputError checks finite tilt/zenith in [0,180] and azimuths in
-// [-360,360], in argument order.
+// InvalidInputError checks finite tilt/zenith in [0,180], azimuths in [-360,360], in argument order.
 func CosAngleOfIncidence[T Float](surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth T) (T, error) {
 	if err := geometryInputs(checkRange("surface_tilt", surfaceTilt, 0, 180), checkRange("surface_azimuth", surfaceAzimuth, -360, 360), checkRange("solar_zenith", solarZenith, 0, 180), checkRange("solar_azimuth", solarAzimuth, -360, 360)); err != nil {
 		return 0, err
@@ -31,8 +30,7 @@ func RelativeAirMass[T Float](zenith T) (T, error) {
 }
 
 // AbsoluteAirMass returns relativeAirMass * (pressure/101325), dimensionless,
-// with pressure in Pa. InvalidInputError rejects nonpositive or nonfinite
-// inputs in argument order; NoValueError reports a nonfinite result.
+// with pressure in Pa. InvalidInputError rejects nonpositive/nonfinite inputs in order; NoValueError reports overflow.
 func AbsoluteAirMass[T Float](relativeAirMass, pressure T) (T, error) {
 	if err := geometryInputs(checkPositive("relative_air_mass", relativeAirMass), checkPositive("pressure", pressure)); err != nil {
 		return 0, err
@@ -43,8 +41,7 @@ func AbsoluteAirMass[T Float](relativeAirMass, pressure T) (T, error) {
 // ExtraterrestrialIrradiance returns Spencer normal irradiance in the unit of
 // solarConstant: solarConstant*(1.00011+0.034221 cos(g)+0.00128 sin(g)
 // +0.000719 cos(2g)+0.000077 sin(2g)), g=(dayOfYear-1)*2*pi/365.
-// InvalidInputError checks finite dayOfYear in [1,367), then finite positive
-// solarConstant. NoValueError reports a nonfinite result.
+// InvalidInputError checks finite dayOfYear in [1,367), then positive finite solarConstant; NoValueError reports overflow.
 func ExtraterrestrialIrradiance[T Float](dayOfYear, solarConstant T) (T, error) {
 	if err := geometryInputs(checkHalfOpen("day_of_year", dayOfYear, 1, 367), checkPositive("solar_constant", solarConstant)); err != nil {
 		return 0, err
