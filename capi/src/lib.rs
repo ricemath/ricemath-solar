@@ -259,12 +259,15 @@ pub unsafe extern "C" fn rm_solar_julian_day(
     out: *mut f64,
     detail: *mut RmSolarErrorDetail,
 ) -> i32 {
-    finish(run(
-        || solar::julian_day(year, month, day),
-        &["year", "month", "day"],
-        out,
-        &[],
-    ), detail)
+    finish(
+        run(
+            || solar::julian_day(year, month, day),
+            &["year", "month", "day"],
+            out,
+            &[],
+        ),
+        detail,
+    )
 }
 /// Julian day (days) from Unix seconds.
 /// # Safety
@@ -277,12 +280,15 @@ pub unsafe extern "C" fn rm_solar_unix_to_julian_day(
     out: *mut f64,
     detail: *mut RmSolarErrorDetail,
 ) -> i32 {
-    finish(run(
-        || solar::unix_to_julian_day(seconds),
-        &["seconds"],
-        out,
-        &[],
-    ), detail)
+    finish(
+        run(
+            || solar::unix_to_julian_day(seconds),
+            &["seconds"],
+            out,
+            &[],
+        ),
+        detail,
+    )
 }
 /// Geocentric SPA from Julian day (days) and TT minus UT (seconds).
 /// # Safety
@@ -296,12 +302,15 @@ pub unsafe extern "C" fn rm_solar_spa_geocentric(
     out: *mut RmSolarGeocentric,
     detail: *mut RmSolarErrorDetail,
 ) -> i32 {
-    finish(run(
-        || solar::spa_geocentric(jd, delta_t),
-        &["jd", "delta_t"],
-        out,
-        &[],
-    ), detail)
+    finish(
+        run(
+            || solar::spa_geocentric(jd, delta_t),
+            &["jd", "delta_t"],
+            out,
+            &[],
+        ),
+        detail,
+    )
 }
 /// Topocentric SPA angles (degrees) from geocentric quantities and a site.
 /// # Safety
@@ -316,18 +325,21 @@ pub unsafe extern "C" fn rm_solar_spa_topocentric(
     out: *mut RmSolarTopocentric,
     detail: *mut RmSolarErrorDetail,
 ) -> i32 {
-    finish(run(
-        || {
-            // SAFETY: caller guarantees readable storage, and run checked for null.
-            let g = unsafe { *geocentric };
-            // SAFETY: caller guarantees readable storage, and run checked for null.
-            let s = unsafe { *site };
-            solar::spa_topocentric(&g.into(), &s.into())
-        },
-        &["geocentric", "site"],
-        out,
-        &[(0, geocentric.is_null()), (1, site.is_null())],
-    ), detail)
+    finish(
+        run(
+            || {
+                // SAFETY: caller guarantees readable storage, and run checked for null.
+                let g = unsafe { *geocentric };
+                // SAFETY: caller guarantees readable storage, and run checked for null.
+                let s = unsafe { *site };
+                solar::spa_topocentric(&g.into(), &s.into())
+            },
+            &["geocentric", "site"],
+            out,
+            &[(0, geocentric.is_null()), (1, site.is_null())],
+        ),
+        detail,
+    )
 }
 /// Solar position angles (degrees) from Julian day (days), TT minus UT (seconds) and site.
 /// # Safety
@@ -343,16 +355,19 @@ pub unsafe extern "C" fn rm_solar_solar_position(
     out: *mut RmSolarTopocentric,
     detail: *mut RmSolarErrorDetail,
 ) -> i32 {
-    finish(run(
-        || {
-            // SAFETY: caller guarantees readable storage, and run checked for null.
-            let s = unsafe { *site };
-            solar::solar_position(jd, delta_t, &s.into())
-        },
-        &["jd", "delta_t", "site"],
-        out,
-        &[(2, site.is_null())],
-    ), detail)
+    finish(
+        run(
+            || {
+                // SAFETY: caller guarantees readable storage, and run checked for null.
+                let s = unsafe { *site };
+                solar::solar_position(jd, delta_t, &s.into())
+            },
+            &["jd", "delta_t", "site"],
+            out,
+            &[(2, site.is_null())],
+        ),
+        detail,
+    )
 }
 /// Extract the kind from an encoded status code (unitless).
 #[unsafe(no_mangle)]
@@ -422,11 +437,11 @@ mod tests {
         let mut jd = 0.0;
         let day = 17.0 + 70_230.0 / 86_400.0;
         check! {
-            call!(rm_solar_julian_day(2000, 1, 1.5, &raw mut jd)) => 0;
+            call!(rm_solar_julian_day(2000, 1, 1.5, &raw mut jd, ptr::null_mut())) => 0;
             jd.to_bits() => 2_451_545.0_f64.to_bits();
-            call!(rm_solar_unix_to_julian_day(0.0, &raw mut jd)) => 0;
+            call!(rm_solar_unix_to_julian_day(0.0, &raw mut jd, ptr::null_mut())) => 0;
             jd.to_bits() => 2_440_587.5_f64.to_bits();
-            call!(rm_solar_julian_day(2003, 10, day, &raw mut jd)) => 0;
+            call!(rm_solar_julian_day(2003, 10, day, &raw mut jd, ptr::null_mut())) => 0;
             jd.to_bits() => solar::julian_day(2003, 10, day).unwrap().to_bits();
         }
         let s = cases!(@site);
@@ -435,9 +450,9 @@ mod tests {
         let mut p = t;
         let core_g = solar::spa_geocentric(jd, 67.0).unwrap();
         check! {
-            call!(rm_solar_spa_geocentric(jd, 67.0, &raw mut g)) => 0;
-            call!(rm_solar_spa_topocentric(&raw const g, &raw const s, &raw mut t)) => 0;
-            call!(rm_solar_solar_position(jd, 67.0, &raw const s, &raw mut p)) => 0;
+            call!(rm_solar_spa_geocentric(jd, 67.0, &raw mut g, ptr::null_mut())) => 0;
+            call!(rm_solar_spa_topocentric(&raw const g, &raw const s, &raw mut t, ptr::null_mut())) => 0;
+            call!(rm_solar_solar_position(jd, 67.0, &raw const s, &raw mut p, ptr::null_mut())) => 0;
             g.bits() => RmSolarGeocentric::from(core_g).bits();
             t.bits() => RmSolarTopocentric::from(solar::spa_topocentric(&core_g, &s.into()).unwrap()).bits();
             p.bits() => RmSolarTopocentric::from(solar::solar_position(jd, 67.0, &s.into()).unwrap()).bits();
@@ -448,7 +463,7 @@ mod tests {
         let mut jd = 42.0;
         cases! { (y, m, d, code) in [ (-2001, 1, 1.0, 257), (2000, 0, 1.0, 513), (2000, 1, f64::NAN, 769), ]; {
             check! {
-                call!(rm_solar_julian_day(y, m, d, &raw mut jd)) => code;
+                call!(rm_solar_julian_day(y, m, d, &raw mut jd, ptr::null_mut())) => code;
                 jd.to_bits() => 42.0_f64.to_bits();
             }
         }}
@@ -461,7 +476,7 @@ mod tests {
         cases! { (jd, latitude, refraction, code) in [ (f64::NAN, s.latitude, s.atmospheric_refraction, 257), (2_451_545.0, f64::NAN, s.atmospheric_refraction, 769), (2_451_545.0, s.latitude, f64::NAN, 769), ]; {
             let bad = RmSolarSite { latitude, atmospheric_refraction: refraction, ..s };
             check! {
-                call!(rm_solar_solar_position(jd, 67.0, &raw const bad, &raw mut out)) => code;
+                call!(rm_solar_solar_position(jd, 67.0, &raw const bad, &raw mut out, ptr::null_mut())) => code;
                 out => marker;
             }
         }}
@@ -470,15 +485,15 @@ mod tests {
             g.right_ascension = if code == 257 { f64::NAN } else { 0.0 };
             let bad = RmSolarSite { pressure: if code == 513 { f64::NAN } else { 820.0 }, ..s };
             check! {
-                call!(rm_solar_spa_topocentric(&raw const g, &raw const bad, &raw mut out)) => code;
+                call!(rm_solar_spa_topocentric(&raw const g, &raw const bad, &raw mut out, ptr::null_mut())) => code;
                 out => marker;
             }
         }}
         check! {
-            call!(rm_solar_solar_position(0.0, 0.0, ptr::null(), &raw mut out)) => 771;
-            call!(rm_solar_solar_position(0.0, 0.0, &raw const s, ptr::null_mut())) => 1027;
-            call!(rm_solar_spa_topocentric(ptr::null(), &raw const s, &raw mut out)) => 259;
-            call!(rm_solar_spa_topocentric(ptr::null(), ptr::null(), ptr::null_mut())) => 259;
+            call!(rm_solar_solar_position(0.0, 0.0, ptr::null(), &raw mut out, ptr::null_mut())) => 771;
+            call!(rm_solar_solar_position(0.0, 0.0, &raw const s, ptr::null_mut(), ptr::null_mut())) => 1027;
+            call!(rm_solar_spa_topocentric(ptr::null(), &raw const s, &raw mut out, ptr::null_mut())) => 259;
+            call!(rm_solar_spa_topocentric(ptr::null(), ptr::null(), ptr::null_mut(), ptr::null_mut())) => 259;
             out => marker;
             error_code(&Error::NoValue { reason: "test" }, &[]) => 2;
             error_code(&Error::InvalidInput { name: "other", reason: "test" }, &["jd"]) => 1;
@@ -497,6 +512,163 @@ mod tests {
             (size_of::<RmSolarTopocentric>(), mem::offset_of!(RmSolarTopocentric, zenith), mem::offset_of!(RmSolarTopocentric, azimuth)) => (56, 40, 48);
             (size_of::<RmSolarComponents<f64>>(), mem::offset_of!(RmSolarComponents<f64>, dhi)) => (24, 16);
             (size_of::<RmSolarComponents<f32>>(), mem::offset_of!(RmSolarComponents<f32>, dhi)) => (12, 8);
+        }
+    }
+
+    fn dirty() -> RmSolarErrorDetail {
+        RmSolarErrorDetail {
+            code: -1,
+            set: 99,
+            field: [0x7f; 32],
+            reason: [0x7f; 128],
+            ..zero_detail()
+        }
+    }
+    fn text(buf: &[c_char]) -> &str {
+        // SAFETY: every buffer in these tests holds a NUL within its length.
+        unsafe { CStr::from_ptr(buf.as_ptr()) }.to_str().unwrap()
+    }
+    fn zero_after(buf: &[c_char]) -> bool {
+        let n = text(buf).len();
+        buf.iter().skip(n).all(|&c| c == 0)
+    }
+    fn expect(d: &RmSolarErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(
+            (d.code, d.set, text(&d.field), text(&d.reason)),
+            (code, 0, field, reason)
+        );
+        assert!(zero_after(&d.field) && zero_after(&d.reason));
+        assert_eq!((d.expected, d.found, d.index), (0, 0, 0));
+    }
+    #[test]
+    fn detail_layout() {
+        check! {
+            size_of::<RmSolarErrorDetail>() => 208;
+            (mem::offset_of!(RmSolarErrorDetail, code), mem::offset_of!(RmSolarErrorDetail, set), mem::offset_of!(RmSolarErrorDetail, expected), mem::offset_of!(RmSolarErrorDetail, found), mem::offset_of!(RmSolarErrorDetail, index)) => (0, 4, 8, 16, 24);
+            (mem::offset_of!(RmSolarErrorDetail, expected_value), mem::offset_of!(RmSolarErrorDetail, found_value), mem::offset_of!(RmSolarErrorDetail, field), mem::offset_of!(RmSolarErrorDetail, reason)) => (32, 40, 48, 80);
+        }
+    }
+    #[test]
+    fn details_of_failed_calls_and_null_detail() {
+        let s = cases!(@site);
+        let g = RmSolarGeocentric::from(solar::spa_geocentric(2_451_545.0, 67.0).unwrap());
+        let mut jd = 42.0;
+        let mut out = RmSolarTopocentric {
+            zenith: 42.0,
+            ..RmSolarTopocentric::default()
+        };
+        let marker = out;
+        let nan_lat = RmSolarSite {
+            latitude: f64::NAN,
+            ..s
+        };
+        let nan_p = RmSolarSite {
+            pressure: f64::NAN,
+            ..s
+        };
+        let mut d = dirty();
+        check! { call!(rm_solar_julian_day(-2001, 1, 1.0, &raw mut jd, &raw mut d)) => 257; }
+        expect(&d, 257, "year", "must be in [-2000, 6000]");
+        d = dirty();
+        check! { call!(rm_solar_julian_day(2000, 0, 1.0, &raw mut jd, &raw mut d)) => 513; }
+        expect(&d, 513, "month", "must be in [1, 12]");
+        d = dirty();
+        check! { call!(rm_solar_solar_position(2_451_545.0, 67.0, &raw const nan_lat, &raw mut out, &raw mut d)) => 769; }
+        expect(
+            &d,
+            769,
+            "latitude",
+            "must be finite and in its stated interval",
+        );
+        d = dirty();
+        check! { call!(rm_solar_spa_topocentric(&raw const g, &raw const nan_p, &raw mut out, &raw mut d)) => 513; }
+        expect(&d, 513, "pressure", "must be finite and greater than 0");
+        d = dirty();
+        check! { call!(rm_solar_solar_position(0.0, 0.0, ptr::null(), &raw mut out, &raw mut d)) => 771; }
+        expect(&d, 771, "site", "the pointer is null");
+        d = dirty();
+        check! { call!(rm_solar_julian_day(2000, 1, 1.0, ptr::null_mut(), &raw mut d)) => 1027; }
+        expect(&d, 1027, "out", "the pointer is null");
+        check! {
+            call!(rm_solar_julian_day(-2001, 1, 1.0, &raw mut jd, ptr::null_mut())) => 257;
+            call!(rm_solar_solar_position(2_451_545.0, 67.0, &raw const nan_lat, &raw mut out, ptr::null_mut())) => 769;
+            call!(rm_solar_solar_position(0.0, 0.0, ptr::null(), &raw mut out, ptr::null_mut())) => 771;
+            call!(rm_solar_julian_day(2000, 1, 1.0, ptr::null_mut(), ptr::null_mut())) => 1027;
+            jd.to_bits() => 42.0_f64.to_bits();
+            out => marker;
+        }
+        // A success clears an earlier error.
+        d = dirty();
+        check! { call!(rm_solar_solar_position(2_451_545.0, 67.0, &raw const s, &raw mut out, &raw mut d)) => 0; }
+        assert_eq!(d, zero_detail());
+    }
+    #[test]
+    fn fault_of_core_errors() {
+        let f = fault_of(
+            &Error::NoValue {
+                reason: "the result is not a finite value of the type",
+            },
+            &[],
+        );
+        let d = f.detail();
+        expect(&d, 2, "", "the result is not a finite value of the type");
+        let f = fault_of(
+            &Error::InvalidInput {
+                name: "latitude",
+                reason: "r",
+            },
+            &["jd", "delta_t", "site", "out"],
+        );
+        expect(&f.detail(), 769, "latitude", "r");
+    }
+    #[test]
+    fn text_copy_cuts_at_boundaries() {
+        let two = format!("{}é{}", "a".repeat(30), "b".repeat(8));
+        cases! { (t, len) in [ ("a".repeat(31), 31), ("a".repeat(32), 31), ("a".repeat(40), 31), (two, 30), ]; {
+            let mut buf = [0; 32];
+            copy_text(&t, &mut buf);
+            assert_eq!(text(&buf).len(), len);
+            assert!(zero_after(&buf));
+        }}
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_fills_detail() {
+        let mut out = 0.0_f64;
+        let r = run(
+            || -> Result<f64, Error> { panic!("test") },
+            &["a"],
+            &raw mut out,
+            &[],
+        );
+        let mut d = dirty();
+        check! { finish(r, &raw mut d) => 4; }
+        expect(&d, 4, "", "the library had an internal error");
+    }
+    #[test]
+    fn threads_use_own_structs() {
+        let handles: Vec<_> = (0..4)
+            .map(|i| {
+                std::thread::spawn(move || {
+                    let mut jd = 0.0;
+                    let mut d = dirty();
+                    let (code, field) = if i % 2 == 0 {
+                        (
+                            call!(rm_solar_julian_day(-2001, 1, 1.0, &raw mut jd, &raw mut d)),
+                            "year",
+                        )
+                    } else {
+                        (
+                            call!(rm_solar_julian_day(2000, 0, 1.0, &raw mut jd, &raw mut d)),
+                            "month",
+                        )
+                    };
+                    (code == d.code, text(&d.field) == field)
+                })
+            })
+            .collect();
+        for h in handles {
+            assert_eq!(h.join().unwrap(), (true, true));
         }
     }
 }
