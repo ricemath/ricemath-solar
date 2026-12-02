@@ -73,7 +73,7 @@ func geometryGap(name string, a, b float64) float64 {
 
 // These two generated formats differ from the main fixture header and column order.
 func replayGeometryExtra[T Float](t *testing.T, tracker bool) {
-	file, want, e := "row_shading", 27, 4
+	file, want, e := "row_shading", 28, 4
 	if tracker {
 		file, want, e = "tracker", 1680, 8
 	}
