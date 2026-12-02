@@ -96,6 +96,10 @@ func iamProperties[T Float](t *testing.T) {
 			t.Fatal("backside")
 		}
 	}
+}
+
+func iamMoreProperties[T Float](t *testing.T) {
+	t.Helper()
 	for _, tc := range []struct{ a, w T }{{0, 1}, {90, 0}, {120, 0}} {
 		if y, e := SchlickIam(tc.a); e != nil || y != tc.w {
 			t.Fatal("Schlick limit", y, e)
@@ -131,6 +135,8 @@ func iamProperties[T Float](t *testing.T) {
 func TestAshraeIamPhysicalIamSchlickIamSapmIamTableIamProperties(t *testing.T) {
 	iamProperties[float64](t)
 	iamProperties[float32](t)
+	iamMoreProperties[float64](t)
+	iamMoreProperties[float32](t)
 	for a := 0; a < 90; a++ {
 		single, double := iamModifiers(float32(a)), iamModifiers(float64(a))
 		for i, v := range single {
