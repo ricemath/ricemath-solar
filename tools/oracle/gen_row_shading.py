@@ -27,30 +27,6 @@ CASES = [
 ]
 
 
-def route_x(kind: int, a: list[float]) -> float:
-    """Project sun and obstacle vectors, intersect shadow rays, integrate sky solid angle."""
-    p, q, r = a
-    if kind == 0:
-        z, az, surface = np.deg2rad(a)
-        sun = np.array([np.sin(z)*np.cos(az), np.sin(z)*np.sin(az), np.cos(z)])
-        across = np.array([np.cos(surface), np.sin(surface), 0])
-        return float(np.rad2deg(np.arctan2(sun[2], sun @ across)))
-    if kind == 1:
-        b = np.deg2rad(p)
-        obstacle = np.array([1/q, 0]) + (1-r)*np.array([-np.cos(b), np.sin(b)])
-        return float(np.rad2deg(np.arctan2(obstacle[1], obstacle[0])))
-    if kind == 2:
-        angle, tilt = np.deg2rad([p, q])
-        panel = np.array([-np.cos(tilt), np.sin(tilt)])
-        sun = np.array([np.cos(angle), np.sin(angle)])
-        intersection = np.linalg.solve(np.column_stack((panel, sun)), panel + np.array([1/r, 0]))
-        return float(np.clip(intersection[0], 0, 1))
-    lower = np.deg2rad(p+q)
-    nodes, weights = np.polynomial.legendre.leggauss(32)
-    theta = lower + (nodes+1)*(np.pi-lower)/2
-    return float((weights @ np.sin(theta))*(np.pi-lower)/4)
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
@@ -76,7 +52,30 @@ if __name__ == "__main__":
                     exact = max(mp.mpf(0), min(mp.mpf(1), 1-mp.sin(p*d)/(r*mp.sin((p+q)*d))))
                 else:
                     exact = fm.isotropic_sky_diffuse(fm.MP, p+q, mp.mpf(1))
-                o, x = float(exact), route_x(kind, a)
+                o = float(exact)
+                # Route X uses independent vectors, shadow rays and sky integration.
+                p, q, r = a
+                if kind == 0:
+                    z, az, surface = np.deg2rad(a)
+                    sun = np.array([np.sin(z)*np.cos(az), np.sin(z)*np.sin(az), np.cos(z)])
+                    across = np.array([np.cos(surface), np.sin(surface), 0])
+                    x = float(np.rad2deg(np.arctan2(sun[2], sun @ across)))
+                elif kind == 1:
+                    b = np.deg2rad(p)
+                    obstacle = np.array([1/q, 0]) + (1-r)*np.array([-np.cos(b), np.sin(b)])
+                    x = float(np.rad2deg(np.arctan2(obstacle[1], obstacle[0])))
+                elif kind == 2:
+                    angle, tilt = np.deg2rad([p, q])
+                    panel = np.array([-np.cos(tilt), np.sin(tilt)])
+                    sun = np.array([np.cos(angle), np.sin(angle)])
+                    intersection = np.linalg.solve(
+                        np.column_stack((panel, sun)), panel + np.array([1/r, 0]))
+                    x = float(np.clip(intersection[0], 0, 1))
+                else:
+                    lower = np.deg2rad(p+q)
+                    nodes, weights = np.polynomial.legendre.leggauss(32)
+                    theta = lower + (nodes+1)*(np.pi-lower)/2
+                    x = float((weights @ np.sin(theta))*(np.pi-lower)/4)
                 assert abs(o-x) <= 1e-12 * max(1, abs(o)), (kind, a, o, x)
             scale = 180 if kind < 2 else 1
             fields = [NAMES[kind], *map(repr, a), expected, repr(o), str(scale), "16", repr(x)]
