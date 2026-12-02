@@ -1,6 +1,7 @@
 """Generate closure references independently of Rust, with mpmath and numpy."""
 
 import argparse
+import functools
 import importlib
 import pathlib
 import platform
@@ -16,9 +17,8 @@ fluids = importlib.import_module("fluids")
 NAMES = ("closure_dni", "closure_ghi", "closure_dhi", "clearsky_index")
 
 
-def evaluate(function: str, args: list, *, vector: bool = False) -> object:
+def evaluate(function: str, a: object, b: object, c: object, *, vector: bool = False) -> object:
     """Evaluate with high precision, or the vertical part of a numpy sun vector."""
-    a, b, c = args
     if function == "clearsky_index":
         return min(a / b, c) if b else a * 0
     cosine = np.sin(np.deg2rad(90.0 - c)) if vector else mp.cos(c * mp.pi / 180)
@@ -61,13 +61,14 @@ if __name__ == "__main__":
                 fields = [function, *map(repr, args), error]
                 if error == "-":
                     exact = [fm.MP.c(v) for v in args]
-                    oracle = evaluate(function, exact)
+                    oracle = evaluate(function, *exact)
                     scale = mp.fabs(oracle)
                     for i, v in enumerate(exact):
                         if v and not (function == "clearsky_index" and not exact[1]):
-                            scale += abs(v * mp.diff(lambda t, j=i, a=exact, f=function:
-                                evaluate(f, [t if n == j else w for n, w in enumerate(a)]), v))
-                    cross = evaluate(function, [np.float64(v) for v in args], vector=True)
+                            order = tuple(int(n == i) for n in range(3))
+                            scale += abs(v * mp.diff(functools.partial(evaluate, function),
+                                                     exact, order))
+                    cross = evaluate(function, *(np.float64(v) for v in args), vector=True)
                     fields += [repr(float(mp.mpf(oracle))), repr(float(scale) or 1.0), "8",
                                repr(float(mp.mpf(cross)))]
                 else:
