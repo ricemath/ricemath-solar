@@ -46,7 +46,11 @@ def ctype(ty: str) -> str:
         return "const " + ctype(ty[7:]) + " *"
     if ty.startswith("*mut "):
         return ctype(ty[5:]) + " *"
-    return TYPES[ty]
+    try:
+        return TYPES[ty]
+    except KeyError as e:
+        msg = f"unsupported type {ty}"
+        raise ValueError(msg) from e
 
 
 def declaration(arg: str) -> str:
@@ -86,8 +90,12 @@ def structures(source: str) -> list[str]:
         for ty in (["f64", "f32"] if "<T>" in (m[2] or "") else ["f64"]):
             c = snake(name) + ("_f32" if ty == "f32" else "")
             TYPES[name + (f"<{ty}>" if "<T>" in (m[2] or "") else "")] = c
-            members = "; ".join(declaration(f"{n}: {ty if t.strip() == 'T' else t}")
-                                for n, t in fields)
+            try:
+                members = "; ".join(declaration(f"{n}: {ty if t.strip() == 'T' else t}")
+                                    for n, t in fields)
+            except ValueError as e:
+                msg = f"line {source.count(chr(10), 0, m.start()) + 1}: {m[0]}: {e}"
+                raise ValueError(msg) from e
             out.append(f"typedef struct {c} {{ {members}; }} {c};")
     return out
 
