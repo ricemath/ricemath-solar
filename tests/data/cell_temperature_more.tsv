@@ -1,5 +1,5 @@
 # generator: tools/oracle/gen_cell_temperature_more.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; date 2026-12-01
-# f64; route O: mpmath 70 digits on rounded inputs; route P in tests/cell_temperature_more.rs.
+# f64; route O: mpmath 70 digits; route P in tests/cell_temperature_more.rs.
 # C8: |y-o| <= k eps scale; eps=2.220446049250313e-16; scale=max(|o|,1)+sum |a|; k >= 16.
 # Route X: numpy float64 same algebraic forms; no Rust is called.
 function	a1	a2	a3	a4	a5	a6	a7	error	o	scale	k	x
