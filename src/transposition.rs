@@ -210,20 +210,19 @@ pub fn hay_davies_sky_diffuse<T: Float>(
 }
 
 /// Reindl sky diffuse in W/m², including circumsolar and horizon brightening.
-/// `A = dni/dni_extra`, `Rb = max(cos(aoi),0)/max(cos(z),0.01745)` and
-/// `f = sqrt(dni*cos(z)/ghi)` (zero when GHI is zero). Returns
-/// `dhi * [A*Rb + (1-A)*cos²(b/2)*(1+f*sin³(b/2))]`, clamped to zero.
+/// Returns `dhi*[A*Rb+(1-A)*cos²(b/2)*(1+f*sin³(b/2))]`, clamped to zero.
+/// `A=dni/dni_extra`, `Rb=max(cos(aoi),0)/max(cos(z),0.01745)`,
+/// `f=sqrt(dni*cos(z)/ghi)` (zero when GHI is zero).
 /// Tilt and zenith are in `[0,180]` degrees, azimuths in `[-360,360]` degrees;
 /// irradiances are finite and nonnegative, and `dni_extra` is positive.
 /// # Usage
-/// Use when DNI, GHI and DHI are known. Anisotropy is not clamped.
+/// Use with known DNI, GHI and DHI; anisotropy is not clamped.
 /// # Errors
-/// Returns [`Error::InvalidInput`] for the first invalid argument in signature order.
-/// Returns [`Error::NoValue`] for nonfinite arithmetic, including a negative radicand.
+/// Invalid arguments return [`Error::InvalidInput`] in signature order.
+/// Nonfinite arithmetic (including negative radicands) returns [`Error::NoValue`].
 /// # Examples
 /// ```
-/// let y = ricemath_solar::transposition::reindl_sky_diffuse(
-///     30.0_f64, 180.0, 40.0, 180.0, 0.0, 120.0, 120.0, 1361.0).unwrap();
+/// let y = ricemath_solar::transposition::reindl_sky_diffuse(30.0_f64, 180.0, 40.0, 180.0, 0.0, 120.0, 120.0, 1361.0).unwrap();
 /// assert!(y > 0.0);
 /// ```
 /// # See also
@@ -257,19 +256,17 @@ pub fn reindl_sky_diffuse<T: Float>(
 }
 
 /// Klucher sky diffuse in W/m², clamped to zero.
-/// `F = 1-(dhi/ghi)²` (zero when GHI is zero); returns
-/// `dhi*cos²(b/2)*(1+F*sin³(b/2))*(1+F*cos²(aoi)*sin³(z))`.
+/// `dhi*cos²(b/2)*(1+F*sin³(b/2))*(1+F*cos²(aoi)*sin³(z))`;
+/// `F=1-(dhi/ghi)²` (zero when GHI is zero).
 /// Ranges match [`reindl_sky_diffuse`]; GHI and DHI are nonnegative. F is not clamped.
 /// # Usage
-/// Use with GHI and DHI when DNI is unavailable. At horizontal tilt the final
-/// angular factor remains unless F is zero.
+/// Use with GHI and DHI. Horizontal tilt retains the final factor unless F=0.
 /// # Errors
 /// Returns [`Error::InvalidInput`] for the first invalid argument in signature order,
 /// or [`Error::NoValue`] for nonfinite arithmetic.
 /// # Examples
 /// ```
-/// let y = ricemath_solar::transposition::klucher_sky_diffuse(
-///     0.0_f64, 180.0, 40.0, 180.0, 120.0, 120.0).unwrap();
+/// let y = ricemath_solar::transposition::klucher_sky_diffuse(0.0_f64, 180.0, 40.0, 180.0, 120.0, 120.0).unwrap();
 /// assert_eq!(y, 120.0);
 /// ```
 /// # See also
@@ -306,8 +303,7 @@ pub fn klucher_sky_diffuse<T: Float>(
 /// or [`Error::NoValue`] for nonfinite arithmetic.
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_solar::transposition::king_sky_diffuse(
-///     0.0_f64, 40.0, 900.0, 120.0).unwrap(), 120.0);
+/// assert_eq!(ricemath_solar::transposition::king_sky_diffuse(0.0_f64, 40.0, 900.0, 120.0).unwrap(), 120.0);
 /// ```
 /// # See also
 /// [`isotropic_sky_diffuse`], [`klucher_sky_diffuse`].

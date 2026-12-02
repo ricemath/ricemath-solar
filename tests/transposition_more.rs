@@ -53,12 +53,8 @@ fn replay<T: Float>(data: &str, eps: f64) -> usize {
 }
 
 #[test]
-fn replay_f64() {
+fn replay_both_types() {
     assert!(replay::<f64>(DATA_F64, 2.0_f64.powi(-52)) >= 120);
-}
-
-#[test]
-fn replay_f32() {
     assert!(replay::<f32>(DATA_F32, 2.0_f64.powi(-23)) >= 120);
 }
 
