@@ -8,20 +8,15 @@ import (
 )
 
 func iamEval[T Float](name string, a []T) (T, error) {
-	switch name {
-	case "ashrae_iam":
-		return AshraeIam(a[0], a[1])
-	case "martin_ruiz_iam":
-		return MartinRuizIam(a[0], a[1])
-	case "physical_iam":
-		return PhysicalIam(a[0], a[1], a[2], a[3])
-	case "schlick_iam":
-		return SchlickIam(a[0])
-	case "sapm_iam":
-		return SapmIam(a[0], [6]T{a[1], a[2], a[3], a[4], a[5], a[6]})
-	default:
-		return TableIam(a[0], a[1:6], a[6:11])
+	f := map[string]func() (T, error){
+		"ashrae_iam":      func() (T, error) { return AshraeIam(a[0], a[1]) },
+		"martin_ruiz_iam": func() (T, error) { return MartinRuizIam(a[0], a[1]) },
+		"physical_iam":    func() (T, error) { return PhysicalIam(a[0], a[1], a[2], a[3]) },
+		"schlick_iam":     func() (T, error) { return SchlickIam(a[0]) },
+		"sapm_iam":        func() (T, error) { return SapmIam(a[0], [6]T{a[1], a[2], a[3], a[4], a[5], a[6]}) },
+		"table_iam":       func() (T, error) { return TableIam(a[0], a[1:6], a[6:11]) },
 	}
+	return f[name]()
 }
 
 func iamReplay[T Float](t *testing.T, suffix string) {

@@ -1,8 +1,6 @@
 package solar
 
-import (
-	"testing"
-)
+import "testing"
 
 func TestSpaTopocentricReplay(t *testing.T) {
 	rows, errs, worst := replay(t, "../tests/fixtures/values.tsv", "spa_topocentric", func(v string, a []float64) (float64, error) {
