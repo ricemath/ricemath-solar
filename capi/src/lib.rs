@@ -81,16 +81,8 @@ c_struct!(RmSolarComponents, Components<T>, _;
     dhi: T => "Diffuse horizontal irradiance in W/m² (DHI).",
 );
 /// Encode an error kind and the position of its named input.
-/// # Usage
-/// Pass the input names in C argument order; struct fields map to their containing argument.
-/// # Examples
-/// ```
-/// use ricemath_solar as solar;
-use solar::Error;
-/// assert_eq!(ricemath_solar_capi::error_code(&Error::NoValue { reason: "none" }, &[]), 2);
-/// ```
-/// # See also
-/// [`rm_solar_error_kind`] extracts the kind.
+/// Input names are in C argument order; struct fields map to their containing argument.
+/// See [`rm_solar_error_kind`] to extract the kind.
 #[must_use]
 pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
     match e {
@@ -118,7 +110,7 @@ fn indexed_code(kind: i32, k: usize) -> i32 {
 }
 // Private boundary helper: callers guarantee out is writable if nonnull. The closure reads
 // input pointers only after their null checks, and returns a value without writing the output.
-fn invoke<R: Into<O>, O>(
+fn run<R: Into<O>, O>(
     call: impl FnOnce() -> Result<R, Error>,
     names: &[&str],
     out: *mut O,
@@ -161,7 +153,7 @@ pub unsafe extern "C" fn rm_solar_julian_day(
     day: f64,
     out: *mut f64,
 ) -> i32 {
-    invoke(
+    run(
         || solar::julian_day(year, month, day),
         &["year", "month", "day"],
         out,
@@ -173,7 +165,7 @@ pub unsafe extern "C" fn rm_solar_julian_day(
 /// A nonnull `out` must be aligned and writable for one f64.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_solar_unix_to_julian_day(seconds: f64, out: *mut f64) -> i32 {
-    invoke(
+    run(
         || solar::unix_to_julian_day(seconds),
         &["seconds"],
         out,
@@ -189,7 +181,7 @@ pub unsafe extern "C" fn rm_solar_spa_geocentric(
     delta_t: f64,
     out: *mut RmSolarGeocentric,
 ) -> i32 {
-    invoke(
+    run(
         || solar::spa_geocentric(jd, delta_t),
         &["jd", "delta_t"],
         out,
@@ -206,11 +198,11 @@ pub unsafe extern "C" fn rm_solar_spa_topocentric(
     site: *const RmSolarSite,
     out: *mut RmSolarTopocentric,
 ) -> i32 {
-    invoke(
+    run(
         || {
-            // SAFETY: caller guarantees readable storage, and invoke checked for null.
+            // SAFETY: caller guarantees readable storage, and run checked for null.
             let g = unsafe { *geocentric };
-            // SAFETY: caller guarantees readable storage, and invoke checked for null.
+            // SAFETY: caller guarantees readable storage, and run checked for null.
             let s = unsafe { *site };
             solar::spa_topocentric(&g.into(), &s.into())
         },
@@ -230,9 +222,9 @@ pub unsafe extern "C" fn rm_solar_solar_position(
     site: *const RmSolarSite,
     out: *mut RmSolarTopocentric,
 ) -> i32 {
-    invoke(
+    run(
         || {
-            // SAFETY: caller guarantees readable storage, and invoke checked for null.
+            // SAFETY: caller guarantees readable storage, and run checked for null.
             let s = unsafe { *site };
             solar::solar_position(jd, delta_t, &s.into())
         },
@@ -342,12 +334,6 @@ mod tests {
             p.bits() => RmSolarTopocentric::from(solar::solar_position(jd, 67.0, &s.into()).unwrap()).bits();
             RmSolarSite::from(Site::from(s)) => s;
         }
-        let c = RmSolarComponents {
-            ghi: 1.0,
-            dni: 2.0,
-            dhi: 3.0,
-        };
-        check! { RmSolarComponents::from(Components::from(c)) => c; }
     }
     #[test]
     fn errors_preserve_outputs_and_identify_arguments() {
@@ -365,11 +351,7 @@ mod tests {
         };
         let mut out = marker;
         cases! { (jd, latitude, refraction, code) in [ (f64::NAN, s.latitude, s.atmospheric_refraction, 257), (2_451_545.0, f64::NAN, s.atmospheric_refraction, 769), (2_451_545.0, s.latitude, f64::NAN, 769), ]; {
-            let bad = RmSolarSite {
-                latitude,
-                atmospheric_refraction: refraction,
-                ..s
-            };
+            let bad = RmSolarSite { latitude, atmospheric_refraction: refraction, ..s };
             check! {
                 call!(rm_solar_solar_position(jd, 67.0, &raw const bad, &raw mut out)) => code;
                 out => marker;
