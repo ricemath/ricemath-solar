@@ -199,7 +199,7 @@ def make_rows(dt: type) -> list:
         exact = [mp.mpf(v) for v in rounded]
         o = oracle(name, exact, check=dt is np.float64)
         if name.startswith("tracker_surface") and dt is np.float64:
-            route_s(*exact, None)
+            route_s(exact[0], exact[1], exact[2], None)
         scale = abs(o)
         for i, v in enumerate(exact):
             if name == "tracker_rotation" and i == 6:
