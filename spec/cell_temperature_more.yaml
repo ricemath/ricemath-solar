@@ -1,0 +1,31 @@
+name: cell_temperature_more
+module: cell_temperature
+status: implemented
+row: SOLAR-ROSS-NOCT-LINEAR-TEMPERATURE
+functions: [ross_temperature, noct_simple_temperature, generic_linear_temperature]
+signatures: |
+  pub fn ross_temperature<T: Float>(poa_global: T, temp_air: T, noct: T) -> Result<T, Error>
+  pub fn noct_simple_temperature<T: Float>(poa_global: T, temp_air: T, noct: T, module_efficiency: T, transmittance_absorptance: T) -> Result<T, Error>
+  pub fn generic_linear_temperature<T: Float>(poa_global: T, temp_air: T, wind_speed: T, u_const: T, du_wind: T, module_efficiency: T, absorptance: T) -> Result<T, Error>
+summary: "Ross, simple NOCT, and generic linear cell temperature models"
+fixture: ../data/cell_temperature_more.tsv ross_temperature
+formula: "Ta + (NOCT - 20) / 800 * E; Ta + E / 800 * (NOCT - 20) * (1 - eta / tau_alpha); Ta + E * (alpha - eta) / (U0 + U1 WS)"
+range_note: "poa_global >= 0; temp_air finite; wind_speed >= 0; noct > 20; module_efficiency in [0, 1); transmittance_absorptance and absorptance in (0, 1]; u_const > 0; du_wind >= 0"
+citations:
+  - source: "pvlib documented model equations (not read)"
+    locator: missing
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy float64"
+    locator: "route X values only"
+    read: none
+validation:
+  - route: O
+    what: "independent reference data in f64 and f32 files, including invalid inputs"
+    test: tests/cell_temperature_more.rs
+  - route: X
+    what: "numpy float64 algebraic forms"
+    test: tests/cell_temperature_more.rs
+  - route: P
+    what: "zero irradiance, Ross and simple NOCT equality at 800 W/m2 for zero efficiency, and monotonicity"
+    test: tests/cell_temperature_more.rs
+types: [f32, f64]

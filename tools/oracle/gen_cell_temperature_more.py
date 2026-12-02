@@ -23,7 +23,7 @@ def calc(name, a):
         return air + (a[2] - 20) / 800 * poa
     if name == "noct_simple_temperature":
         return air + poa / 800 * (a[2] - 20) * (1 - a[3] / a[4])
-        return air + poa * (a[6] - a[5]) / (a[3] + a[4] * a[2])
+    return air + poa * (a[6] - a[5]) / (a[3] + a[4] * a[2])
 
 
 def args_for(name, poa, air, wind):
