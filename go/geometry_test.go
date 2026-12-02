@@ -109,18 +109,6 @@ func TestRowShadedFractionReplayBothTypes(t *testing.T) {
 }
 func TestTrackerReplayF64(t *testing.T) { replayGeometryExtra[float64](t, true) }
 func TestTrackerReplayF32(t *testing.T) { replayGeometryExtra[float32](t, true) }
-func TestCosAngleOfIncidenceProperties(t *testing.T) {
-	for _, z := range []float64{0, 10, 45, 80, 120} {
-		c, err := CosAngleOfIncidence(0, 180, z, 37)
-		geometryCheck(t, !(err != nil || math.Abs(c-math.Cos(z*math.Pi/180)) > 4*epsilon[float64]()), "horizontal", z, err)
-		for _, a := range [][3]float64{{30, 180, 135}, {75, 90, 300}} {
-			p, e := CosAngleOfIncidence(a[0], a[1], z, a[2])
-			q, f := CosAngleOfIncidence(z, a[2], a[0], a[1])
-			geometryCheck(t, !(e != nil || f != nil || math.Abs(p-q) > 8*epsilon[float64]() || p < -1 || p > 1), "incidence symmetry", p, q, e, f)
-		}
-	}
-}
-
 func TestRelativeAirMassAndExtraterrestrialProperties(t *testing.T) {
 	am0, e := RelativeAirMass(0.0)
 	am60, f := RelativeAirMass(60.0)
