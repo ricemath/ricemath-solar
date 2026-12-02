@@ -1,0 +1,24 @@
+name: row_shading
+module: geometry
+status: implemented
+row: SOLAR-FIXED-ROW-SHADING-MASKING
+functions: [profile_angle, masking_angle, row_shaded_fraction, masked_sky_view_factor]
+summary: Fixed-tilt long-row beam shading and sky obstruction on flat ground
+fixture: ../data/row_shading.tsv row_shaded_fraction
+formula: "a = atan2(cos z, sin z cos(az - surface_az)); psi = atan2((1-h) sin b, 1/gcr-(1-h) cos b); shade = clamp(1-sin a/(gcr sin(a+b)),0,1); sky = cos((b+psi)/2)^2"
+range_note: "degrees; zenith/profile [0,180]; azimuths [-360,360]; tilt/mask [0,90]; gcr (0,1]; height [0,1]; zenith >90 or profile+tilt >=180 or zero has no value"
+citations:
+  - source: Passias and Kallback (1984), fixed-row shading geometry
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: mpmath at 70 digits on type-rounded inputs; C8 bound and named errors
+    test: tests/row_shading.rs replay_both_types
+  - route: X
+    what: numpy projected sun vector, obstacle vector, shadow-ray intersection, numeric sky integral
+    test: tests/row_shading.rs replay_both_types
+  - route: P
+    what: top masking zero; shading threshold and monotonicity; open-sky identity for both types
+    test: tests/row_shading.rs route_p_both_types
+types: [f32, f64]
