@@ -16,11 +16,10 @@ fn eval<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
 }
 fn gap(name: &str, a: f64, b: f64) -> f64 {
     let d = (a - b).abs();
-    d.min(if name == "azimuth" {
-        (360.0 - d).abs()
-    } else {
-        d
-    })
+    match name {
+        "azimuth" => d.min((360.0 - d).abs()),
+        _ => d,
+    }
 }
 fn replay<T: Float>(data: &str) {
     let mut rows = 0;

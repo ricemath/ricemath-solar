@@ -69,7 +69,6 @@ def inputs() -> list:
             ("daily_extraterrestrial_horizontal", [0, 0, -1], "dni_extra")]
 
 
-
 def main() -> None:
     """Write the two data files, recording versions and the supplied date."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -77,10 +76,10 @@ def main() -> None:
     date = parser.parse_args().date
     for kind, suffix in [(np.float64, ""), (np.float32, "_f32")]:
         header = (f"# generator: tools/oracle/gen_sun_geometry.py 1.0; date {date}; "
-                  f"python {platform.python_version()}; "
+                  f"{kind.__name__}; python {platform.python_version()}; "
                   f"mpmath {mp.__version__}; numpy {np.__version__}; fluids {fluids.__version__}; "
-                  "# O: mpmath 70 digits, rounded inputs; X: numpy rotated vector / "
-                  "20000-step trapezoid; P: tests/sun_geometry.rs; "
+                  "O: mpmath 70 digits rounded inputs; X: numpy vector / 20000-step trapezoid; "
+                  "P: tests/sun_geometry.rs; "
                   "# C8: |y-o| <= k eps scale; eps=2^-52 or 2^-23; "
                   "scale=max(|o|,1)+sum|a do/da|; k=16.\n"
                   "# X bound: k eps scale + |x-o|; azimuth modulo 360; errors name invalid input.\n"
