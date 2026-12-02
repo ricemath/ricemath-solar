@@ -33,8 +33,9 @@ fn validate<T: Float>(data: &str) {
         count += 1;
     }
     assert!(count >= 25);
+}
 
-    // Route P uses the same float type as the fixture replay above.
+fn properties<T: Float>() {
     let call = |f: &str, a: T, b: T, c: T| -> Result<T, Error> {
         match f {
             "closure_dni" => closure_dni(a, b, c),
@@ -93,4 +94,6 @@ fn validate<T: Float>(data: &str) {
 fn closure_both_types() {
     validate::<f64>(include_str!("data/closure.tsv"));
     validate::<f32>(include_str!("data/closure_f32.tsv"));
+    properties::<f64>();
+    properties::<f32>();
 }
