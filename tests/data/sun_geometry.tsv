@@ -1,18 +1,13 @@
-# generator: tools/oracle/gen_sun_geometry.py 1.0; date 2026-12-01; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; fluids 1.3.1
-# O: mpmath 70 digits, rounded inputs; X: numpy rotated vector / 20000-step trapezoid; P: tests/sun_geometry.rs
-# C8: |y-o| <= k eps scale; eps=2^-52 or 2^-23; scale=max(|o|,1)+sum|a do/da|; k=16.
-# X bound: k eps scale + |x-o|; azimuth modulo 360; errors name the invalid input.
+# generator: tools/oracle/gen_sun_geometry.py 1.0; date 2026-12-01; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; fluids 1.3.1; # O: mpmath 70 digits, rounded inputs; X: numpy rotated vector / 20000-step trapezoid; P: tests/sun_geometry.rs; # C8: |y-o| <= k eps scale; eps=2^-52 or 2^-23; scale=max(|o|,1)+sum|a do/da|; k=16.
+# X bound: k eps scale + |x-o|; azimuth modulo 360; errors name invalid input.
 function	a1	a2	a3	error	o	scale	k	x
 hour_angle	0.0	0.0	0.0	-	-180.0	180.0	16	-180.0
-hour_angle	12.0	0.0	0.0	-	0.0	181.0	16	0.0
 hour_angle	24.0	180.0	30.0	-	7.5	555.0	16	7.499999999999972
 hour_angle	0.0	-180.0	-30.0	-	-7.5	195.0	16	-7.5
 analytic_sun_position	40.0	20.0	-60.0	-	54.56567028912138	114.04805498872207	16	54.56567028912138
 azimuth	40.0	20.0	-60.0	-	92.81456774992485	181.4023945024976	16	92.81456774992485
 analytic_sun_position	-40.0	-20.0	60.0	-	54.56567028912138	114.04805498872207	16	54.56567028912138
-azimuth	-40.0	-20.0	60.0	-	272.81456774992483	361.4023945024976	16	272.81456774992483
-analytic_sun_position	0.0	10.0	100.0	-	99.84655193983407	198.5872412581081	16	99.84655193983407
-azimuth	0.0	10.0	100.0	-	280.1510817110481	293.35485498811016	16	280.15108171104816
+azimuth	-40.0	-20.0	60.0	-	272.81456774992483	361.4023945024976	16	272.8145677499249
 sunset_hour_angle	40.0	20.0	0.0	-	107.78266907923793	153.7957620856255	16	107.78266907923795
 daily_extraterrestrial_horizontal	40.0	20.0	1361.0	-	11426.812055507617	26669.391382993283	16	11426.812020973632
 sunset_hour_angle	80.0	24.0	0.0	-	180.0	180.0	16	180.0

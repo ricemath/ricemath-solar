@@ -20,7 +20,7 @@
 //! the site). Route X of the fixture rows is the Python package fluids (its functions of the
 //! same algorithm, called for values; its source was not read).
 
-use crate::{Error, Site, Topocentric};
+use crate::{Error, Float, Site, Topocentric};
 
 /// Topocentric solar position of one site at one instant.
 ///
@@ -188,19 +188,16 @@ pub fn sun_rise_transit_set(jd_0h_ut: f64, delta_t: f64, site: &Site) -> Result<
     })
 }
 
-use crate::Float;
 use crate::error::{check_range, value};
 
 /// Solar hour angle in degrees, wrapped to `[-180, 180)`.
 /// # Usage
-/// UT hours in `[0,24]`, east longitude in `[-180,180]`, equation of time in
-/// `[-30,30]` minutes; all inputs finite.
+/// Finite UT hours `[0,24]`, east longitude `[-180,180]`, equation of time `[-30,30]` minutes.
 /// # Errors
 /// Returns [`Error::InvalidInput`] for inputs outside these ranges.
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_solar::position::hour_angle(12.0_f64, 0.0, 0.0)?, 0.0);
-/// # Ok::<(), ricemath_solar::Error>(())
+/// assert_eq!(ricemath_solar::position::hour_angle(12.0_f64, 0.0, 0.0), Ok(0.0));
 /// ```
 /// # See also
 /// [`analytic_sun_position`] converts hour angle to horizon coordinates.
@@ -259,14 +256,12 @@ pub fn analytic_sun_position<T: Float>(
 
 /// Sunset hour angle in degrees: 180 for polar day, 0 for polar night.
 /// # Usage
-/// Finite latitude in `[-90,90]` and declination in `[-24,24]` degrees.
-/// The horizon is geometric, without refraction.
+/// Finite latitude `[-90,90]`, declination `[-24,24]` degrees; no refraction.
 /// # Errors
 /// Returns [`Error::InvalidInput`] for inputs outside these ranges.
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_solar::position::sunset_hour_angle(0.0_f64, 0.0)?, 90.0);
-/// # Ok::<(), ricemath_solar::Error>(())
+/// assert_eq!(ricemath_solar::position::sunset_hour_angle(0.0_f64, 0.0), Ok(90.0));
 /// ```
 /// # See also
 /// [`daily_extraterrestrial_horizontal`] integrates between sunrise and sunset.
@@ -292,8 +287,8 @@ pub fn sunset_hour_angle<T: Float>(latitude: T, declination: T) -> Result<T, Err
 /// Returns [`Error::InvalidInput`] for invalid inputs, [`Error::NoValue`] on overflow.
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_solar::position::daily_extraterrestrial_horizontal(80.0_f64, -24.0, 1361.0)?, 0.0);
-/// # Ok::<(), ricemath_solar::Error>(())
+/// use ricemath_solar::position::daily_extraterrestrial_horizontal;
+/// assert_eq!(daily_extraterrestrial_horizontal(80.0_f64, -24.0, 1361.0), Ok(0.0));
 /// ```
 /// # See also
 /// [`sunset_hour_angle`] sets the integration limits.

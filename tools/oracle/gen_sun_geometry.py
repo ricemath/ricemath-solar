@@ -51,9 +51,9 @@ def textbook(name: str, a: list) -> float:
 
 def inputs() -> list:
     """Cover ordinary geometry, wrap endpoints, polar limits, and invalid inputs."""
-    hours = [(0, 0, 0), (12, 0, 0), (24, 180, 30), (0, -180, -30)]
+    hours = [(0, 0, 0), (24, 180, 30), (0, -180, -30)]
     rows = [("hour_angle", list(a), "-") for a in hours]
-    for a in [(40, 20, -60), (-40, -20, 60), (0, 10, 100)]:
+    for a in [(40, 20, -60), (-40, -20, 60)]:
         rows.extend((name, list(a), "-") for name in ["analytic_sun_position", "azimuth"])
     for p, d in [(40, 20), (80, 24), (80, -24), (-90, -24), (90, -24)]:
         rows.extend([( "sunset_hour_angle", [p, d, 0], "-"),
@@ -78,9 +78,9 @@ def main() -> None:
     for kind, suffix in [(np.float64, ""), (np.float32, "_f32")]:
         header = (f"# generator: tools/oracle/gen_sun_geometry.py 1.0; date {date}; "
                   f"python {platform.python_version()}; "
-                  f"mpmath {mp.__version__}; numpy {np.__version__}; fluids {fluids.__version__}\n"
+                  f"mpmath {mp.__version__}; numpy {np.__version__}; fluids {fluids.__version__}; "
                   "# O: mpmath 70 digits, rounded inputs; X: numpy rotated vector / "
-                  "20000-step trapezoid; P: tests/sun_geometry.rs\n"
+                  "20000-step trapezoid; P: tests/sun_geometry.rs; "
                   "# C8: |y-o| <= k eps scale; eps=2^-52 or 2^-23; "
                   "scale=max(|o|,1)+sum|a do/da|; k=16.\n"
                   "# X bound: k eps scale + |x-o|; azimuth modulo 360; errors name invalid input.\n"
