@@ -1,3 +1,4 @@
+// Package solar uses standard-library math wrappers for the Go port.
 // Abs and floor are exact for finite inputs; sqrt is correctly rounded in
 // float64, as in libm. For float32, abs and floor stay exact; sqrt is evaluated
 // in float64 then rounded to float32 (double rounding is possible). The other
