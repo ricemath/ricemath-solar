@@ -86,14 +86,13 @@ mod tests {
             include_str!("../../tests/fixtures/values_f32.tsv"),
             true,
         ));
-        assert!(
-            rows.iter()
-                .any(|r| r.function == "relative_air_mass" && r.error == "NoValue")
-        );
-        assert!(
-            rows.iter()
-                .any(|r| r.function == "solar_position" && r.error.starts_with("InvalidInput:"))
-        );
+        let no_value = rows
+            .iter()
+            .any(|r| r.function == "relative_air_mass" && r.error == "NoValue");
+        let invalid = rows
+            .iter()
+            .any(|r| r.function == "solar_position" && r.error.starts_with("InvalidInput:"));
+        assert!(no_value && invalid);
         let baseline: Vec<_> = rows.iter().map(run).collect();
         for (row, (code, _, _)) in rows.iter().zip(&baseline) {
             assert_eq!(*code == 0, row.error == "-");
@@ -105,9 +104,9 @@ mod tests {
                     for round in 0..3 {
                         for offset in 0..rows.len() {
                             let i = (thread * rows.len() / 4 + offset) % rows.len();
+                            let actual = run(&rows[i]);
                             assert_eq!(
-                                run(&rows[i]),
-                                baseline[i],
+                                actual, baseline[i],
                                 "thread {thread}, round {round}, row {i}"
                             );
                         }
@@ -115,10 +114,6 @@ mod tests {
                 });
             }
         });
-        println!(
-            "threads: {} rows, {} C calls (baseline plus four threads, three rounds)",
-            rows.len(),
-            rows.len() * 13
-        );
+        println!("threads: {} rows, {} C calls", rows.len(), rows.len() * 13);
     }
 }
