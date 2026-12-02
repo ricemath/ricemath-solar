@@ -31,7 +31,7 @@ extern "C" {
  * Calls store no state and may run concurrently on any thread.
  * Returned strings are static and must not be freed.
  */"""
-END = '\n#ifdef __cplusplus\n}\n#endif\n#endif\n'
+END = "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
 
 
 def snake(name: str) -> str:
@@ -62,7 +62,8 @@ def function(name: str, args: str, result: str) -> str:
     """Render a function and require the optional detail as the last argument."""
     parts = [p.strip() for p in args.strip().rstrip(",").split(",") if p.strip()]
     if name not in FIXED and (not parts or parts[-1] != "detail: *mut RmSolarErrorDetail"):
-        raise ValueError(f"{name}: missing last argument detail")
+        msg = f"{name}: missing last argument detail"
+        raise ValueError(msg)
     params = ", ".join(declaration(p) for p in parts) or "void"
     return f"{ctype(result)} {name}({params});".replace("* ", "*")
 
@@ -75,11 +76,13 @@ def structures(source: str) -> list[str]:
         name = m[1] or m[4]
         if m[4] and not re.search(r"#\[repr\(C\)\][^{}]*\Z", source[:m.start()]):
             continue
-        body = re.sub(r'"(?:[^"\\]|\\.)*"|///[^\n]*', '"doc"', m[3] or m[5])
+        body = re.sub(r"///[^\n]*", "", m[3] or m[5])
+        body = re.sub(r'"(?:[^"\\]|\\.)*"', '"doc"', body)
         fields = re.findall(r"(?:pub )?(\w+):\s*([^,=>]+)(?:=>\s*\"doc\")?\s*,", body)
         residue = re.sub(r"(?:pub )?\w+:\s*[^,=>]+(?:=>\s*\"doc\")?\s*,", "", body)
         if residue.strip() or not fields:
-            raise ValueError(f"line {source.count(chr(10), 0, m.start()) + 1}: {m[0]}")
+            msg = f"line {source.count(chr(10), 0, m.start()) + 1}: {m[0]}"
+            raise ValueError(msg)
         for ty in (["f64", "f32"] if "<T>" in (m[2] or "") else ["f64"]):
             c = snake(name) + ("_f32" if ty == "f32" else "")
             TYPES[name + (f"<{ty}>" if "<T>" in (m[2] or "") else "")] = c
@@ -89,10 +92,19 @@ def structures(source: str) -> list[str]:
     return out
 
 
+def required_match(pattern: str, text: str) -> re.Match[str]:
+    """Require a complete match of the supported declaration grammar."""
+    match = re.fullmatch(pattern, text)
+    if match is None:
+        raise ValueError(text)
+    return match
+
+
 def exports(source: str) -> list[str]:
     """Translate explicit exports and macro invocations, preserving their source order."""
     out, group = [], ""
-    pattern = r'^pub (?:unsafe )?extern "C" fn ([^(]+)\((.*?)\) -> ([^{]+)\{|^(scalar|components)!\((.*?)\);'
+    pattern = (r'^pub (?:unsafe )?extern "C" fn ([^(]+)\((.*?)\) -> ([^{]+)\{'
+               r'|^(scalar|components)!\((.*?)\);')
     for m in re.finditer(pattern, source, re.MULTILINE | re.DOTALL):
         try:
             if m[1]:
@@ -104,15 +116,15 @@ def exports(source: str) -> list[str]:
                     module = "position"
                 lines = [function(name, m[2], m[3].strip())]
             else:
-                parts = re.fullmatch(r'"[^"\n]*", (\w+), (\w+), solar::(\w+)::\w+, ([\w, ]+)', m[5])
-                if parts is None:
-                    raise ValueError(m[0])
-                module = {"clearsky": "clear sky", "cell_temperature": "cell temperature"}.get(parts[3], parts[3])
+                parts = required_match(r'"[^"\n]*", (\w+), (\w+), solar::(\w+)::\w+, ([\w, ]+)', m[5])
+                groups = {"clearsky": "clear sky", "cell_temperature": "cell temperature"}
+                module = groups.get(parts[3], parts[3])
                 lines = []
                 for name, ty in zip(parts.group(1, 2), ("f64", "f32"), strict=True):
                     args = ", ".join(f"{a.strip()}: {ty}" for a in parts[4].split(","))
                     result = ty if m[4] == "scalar" else f"RmSolarComponents<{ty}>"
-                    lines.append(function(name, args + f", out: *mut {result}, detail: *mut RmSolarErrorDetail", "i32"))
+                    args += f", out: *mut {result}, detail: *mut RmSolarErrorDetail"
+                    lines.append(function(name, args, "i32"))
         except (KeyError, ValueError) as e:
             msg = f"line {source.count(chr(10), 0, m.start()) + 1}: {m[0]}: {e}"
             raise ValueError(msg) from e
@@ -129,13 +141,15 @@ def generate(source: str) -> str:
     expected = "$($arg: $t,)+ out: *mut $out, detail: *mut RmSolarErrorDetail"
     if template is None or template[1] != expected:
         line = source.count("\n", 0, template.start()) + 1 if template else 1
-        raise ValueError(f"line {line}: unsupported scalar! signature (last argument must be detail)")
+        msg = f"line {line}: unsupported scalar! signature (last argument must be detail)"
+        raise ValueError(msg)
     constants = []
     for line, text in enumerate(source.splitlines(), 1):
         if text.startswith("pub const RM_SOLAR_"):
             m = re.fullmatch(r"pub const (RM_SOLAR_\w+): (i32|u32) = (\d+);", text)
             if m is None:
-                raise ValueError(f"line {line}: {text}")
+                msg = f"line {line}: {text}"
+                raise ValueError(msg)
             constants.append(f"#define {m[1]} {m[3]}" + ("U" if m[2] == "u32" else ""))
     return "\n".join([INTRO, *constants, *structures(source), *exports(source)]) + END
 
