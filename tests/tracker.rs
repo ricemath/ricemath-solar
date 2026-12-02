@@ -9,7 +9,7 @@ fn arity(function: &str) -> usize {
     match function {
         "tracker_ideal_rotation" => 4,
         "tracker_rotation" => 7,
-        "tracker_surface_tilt" | "tracker_surface_azimuth" => 3,
+        "tracker_surface" | "tracker_surface_azimuth" => 3,
         other => panic!("unknown function {other}"),
     }
 }
@@ -18,7 +18,7 @@ fn eval<T: Float>(function: &str, a: &[T]) -> Result<T, Error> {
     match function {
         "tracker_ideal_rotation" => tracker_ideal_rotation(a[0], a[1], a[2], a[3]),
         "tracker_rotation" => tracker_rotation(a[0], a[1], a[2], a[3], a[4], a[5], a[6] != T::ZERO),
-        "tracker_surface_tilt" => tracker_surface(a[0], a[1], a[2]).map(|s| s.0),
+        "tracker_surface" => tracker_surface(a[0], a[1], a[2]).map(|s| s.0),
         _ => tracker_surface(a[0], a[1], a[2]).map(|s| s.1),
     }
 }
