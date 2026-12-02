@@ -3,3 +3,4 @@ Start with Rust replay and property tests that fail before implementation.
 Generate independent mpmath and numpy data; preserve all existing fixtures and tools.
 Run the focused tests and project gate, then record the outcome.
 Read the repository rules and existing replay/generator conventions; CodeGraph has zero indexed nodes. Writing tests first.
+Initial focused test fails on missing APIs. Oracle differentiation at zero DNI crossed the square-root domain; skip zero-weight derivatives. Horizontal-limit tests follow the equations: Klucher requires F=0 and Reindl requires an inactive horizon floor.
