@@ -35,17 +35,17 @@ fn validate<T: Float>(data: &str) {
     assert!(count >= 25);
 }
 
-fn properties<T: Float>() {
-    let call = |f: &str, a: T, b: T, c: T| -> Result<T, Error> {
-        match f {
-            "closure_dni" => closure_dni(a, b, c),
-            "closure_ghi" => closure_ghi(a, b, c),
-            "closure_dhi" => closure_dhi(a, b, c),
-            "clearsky_index" => clearsky_index(a, b, c),
-            _ => panic!("unknown function {f}"),
-        }
-    };
+fn call<T: Float>(f: &str, a: T, b: T, c: T) -> Result<T, Error> {
+    match f {
+        "closure_dni" => closure_dni(a, b, c),
+        "closure_ghi" => closure_ghi(a, b, c),
+        "closure_dhi" => closure_dhi(a, b, c),
+        "clearsky_index" => clearsky_index(a, b, c),
+        _ => panic!("unknown function {f}"),
+    }
+}
 
+fn round_trips<T: Float>() {
     let t = T::from_f64;
     let close = |a: T, b: T| assert!((a - b).abs() <= t(8.0) * T::EPSILON * b.abs().max(T::ONE));
     for z in [0.0, 30.0, 60.0, 85.0, 87.0, 89.9, 90.0, 120.0, 180.0] {
@@ -65,6 +65,9 @@ fn properties<T: Float>() {
             }
         }
     }
+}
+
+fn bad_inputs<T: Float>() {
     for (f, names) in [
         ("closure_dni", ["ghi", "dhi", "zenith"]),
         ("closure_ghi", ["dni", "dhi", "zenith"]),
@@ -80,6 +83,11 @@ fn properties<T: Float>() {
             }
         }
     }
+    edge_cases::<T>();
+}
+
+fn edge_cases<T: Float>() {
+    let t = T::from_f64;
     assert!(matches!(
         closure_dni(T::MAX, T::ZERO, t(89.9)),
         Err(Error::NoValue { .. })
@@ -106,6 +114,8 @@ fn properties<T: Float>() {
 fn closure_both_types() {
     validate::<f64>(include_str!("data/closure.tsv"));
     validate::<f32>(include_str!("data/closure_f32.tsv"));
-    properties::<f64>();
-    properties::<f32>();
+    round_trips::<f64>();
+    round_trips::<f32>();
+    bad_inputs::<f64>();
+    bad_inputs::<f32>();
 }
