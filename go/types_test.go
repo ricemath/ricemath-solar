@@ -16,7 +16,7 @@ func TestSiteFloatHelpers(t *testing.T) {
 		t.Fatal("precision detection")
 	}
 	v := 0.1
-	if fromF64[float32](v) != float32(v) || fromF64[float64](v) != v {
+	if fromF64[float32](v) != float32(v) || fromF64[float64](v) != v || toF64(float32(0.5)) != 0.5 {
 		t.Fatal("variable conversion")
 	}
 	for _, tc := range []struct{ got, want float64 }{
@@ -163,7 +163,9 @@ func TestSiteFieldsAndZeroValues(t *testing.T) {
 	if s.Latitude != 90 || s.Longitude != -180 || s.Elevation != -6500000 || s.Pressure != 5000 || s.Temperature != -273 || s.AtmosphericRefraction != -5 {
 		t.Fatal("site fields")
 	}
-	if (Site{}) != (Site{}) || (Geocentric{}) != (Geocentric{}) || (Topocentric{}) != (Topocentric{}) || (Components[float32]{}) != (Components[float32]{}) {
-		t.Fatal("zero-value equality")
+	for _, zero := range []any{Site{}, Geocentric{}, Topocentric{}, Components[float32]{}, Components[float64]{}} {
+		if !reflect.ValueOf(zero).IsZero() {
+			t.Fatal("nonzero default fields")
+		}
 	}
 }
