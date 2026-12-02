@@ -58,22 +58,7 @@ func SchlickIam[T Float](aoi T) (T, error) {
 
 // SapmIam returns max(sum(b[i]*aoi^i),0), dimensionless, or zero for aoi>=90. aoi is degrees in [0,180]; b contains finite polynomial coefficients. Errors identify invalid aoi then b, or a nonfinite result.
 func SapmIam[T Float](aoi T, b [6]T) (T, error) {
-	if err := checkRange("aoi", aoi, 0, 180); err != nil {
-		return 0, err
-	}
-	for _, c := range b {
-		if err := checkFinite("b", c); err != nil {
-			return 0, err
-		}
-	}
-	if aoi >= 90 {
-		return 0, nil
-	}
-	v := b[5]
-	for i := 4; i >= 0; i-- {
-		v = T(v*aoi) + b[i]
-	}
-	return value(fmax(v, 0))
+	return iamValue(aoi, temperatureChecks(checkFinite("b", b[0]), checkFinite("b", b[1]), checkFinite("b", b[2]), checkFinite("b", b[3]), checkFinite("b", b[4]), checkFinite("b", b[5])), func() T { return fmax(spaPoly(aoi, b[:]), 0) })
 }
 
 func iamTableChecks[T Float](angles, values []T) error {
