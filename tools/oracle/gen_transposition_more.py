@@ -114,19 +114,23 @@ def inputs() -> list:
 
 
 def partial(name: str, exact: list, i: int) -> Callable[[mp.mpf], mp.mpf]:
-    """Return the function of argument i alone, the others fixed (for the derivative)."""
     def g(u: mp.mpf) -> mp.mpf:
         return oracle(name, [u if j == i else w for j, w in enumerate(exact)])
     return g
 
 
 def make_rows(dt: type) -> list:
-    """Measure each row: C8 bound k against the numpy mirror of the same float type."""
     mp.mp.dps = 70
     eps = 2.0 ** (-23 if dt is np.float32 else -52)
     f = fm.Backend("f32" if dt is np.float32 else "f64")
+    huge = float(np.finfo(dt).max)
+    tiny = float(np.finfo(dt).tiny)
+    errors = [(NAMES[0], [30., 180., 40., 180., huge, 900., 120., tiny]),
+              (NAMES[0], [30., 180., 120., 180., 800., 900., 120., 1361.]),
+              (NAMES[1], [30., 180., 40., 180., tiny, huge]),
+              (NAMES[2], [90., 180., huge, huge])]
     rows = []
-    for name, args, error in inputs():
+    for name, args, error in [*inputs(), *((n, a, "NoValue") for n, a in errors)]:
         fields = [name, *[repr(v) for v in args], *(["-"] * (11 - len(args)))]
         if error != "-":
             rows.append([*fields, error, "-", "-", "-", "-"])
@@ -143,20 +147,10 @@ def make_rows(dt: type) -> list:
         k = 2 ** math.ceil(math.log2(max(16, 4 * gap / (eps * scale))))
         x = mirror(name, rounded, np.float64, stable=False)
         rows.append([*fields, "-", repr(float(o)), repr(scale), str(k), repr(x)])
-    huge = float(np.finfo(dt).max)
-    tiny = float(np.finfo(dt).tiny)
-    errors = [(NAMES[0], [30., 180., 40., 180., huge, 900., 120., tiny]),
-              (NAMES[0], [30., 180., 120., 180., 800., 900., 120., 1361.]),
-              (NAMES[1], [30., 180., 40., 180., tiny, huge]),
-              (NAMES[2], [90., 180., huge, huge])]
-    for name, args in errors:
-        rows.append([name, *[repr(v) for v in args], *(["-"]*(11-len(args))),
-                     "NoValue", "-", "-", "-", "-"])
     return rows
 
 
 def main() -> None:
-    """Write this row's two data files with a caller-supplied date."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
@@ -167,12 +161,10 @@ def main() -> None:
             header = (f"# generator: tools/oracle/gen_transposition_more.py 1.0; "
                       f"python {platform.python_version()}; mpmath {mp.__version__}; "
                       f"numpy {np.__version__}; date {date}\n"
-                      f"# {kind}; route O: mpmath 70 digits on rounded inputs; "
-                      "route P: tests/transposition_more.rs.\n"
-                      "# C8: |y-o| <= k eps scale; eps=2^-52 or 2^-23; "
-                      "scale=|o|+sum |a do/da| (1 for exact zero).\n"
-                      "# k >=16, power of two covering 4 times numpy mirror error. "
-                      "Route X: numpy float64; |y-x| <= k eps scale + |x-o|. No Rust called.\n")
+                      f"# {kind}; O: mpmath 70 digits, rounded inputs; P: tests/transposition_more.rs.\n"
+                      "# C8: |y-o| <= k eps scale; eps=2^-52 or 2^-23; scale=|o|+sum |a do/da| "
+                      "(1 for exact zero); k>=16, power of two covering 4 times numpy mirror error.\n"
+                      "# X: numpy float64 textbook forms; |y-x| <= k eps scale + |x-o|. No Rust called.\n")
             text = header + "\t".join(COLUMNS) + "\n"
             text += "".join("\t".join(row) + "\n" for row in rows)
             (target / f"transposition_more{suffix}.tsv").write_text(text, encoding="utf-8")

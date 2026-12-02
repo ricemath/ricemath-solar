@@ -1,7 +1,7 @@
 # generator: tools/oracle/gen_transposition_more.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; date 2026-12-01
-# f64; route O: mpmath 70 digits on rounded inputs; route P: tests/transposition_more.rs.
-# C8: |y-o| <= k eps scale; eps=2^-52 or 2^-23; scale=|o|+sum |a do/da| (1 for exact zero).
-# k >=16, power of two covering 4 times numpy mirror error. Route X: numpy float64; |y-x| <= k eps scale + |x-o|. No Rust called.
+# f64; O: mpmath 70 digits, rounded inputs; P: tests/transposition_more.rs.
+# C8: |y-o| <= k eps scale; eps=2^-52 or 2^-23; scale=|o|+sum |a do/da| (1 for exact zero); k>=16, power of two covering 4 times numpy mirror error.
+# X: numpy float64 textbook forms; |y-x| <= k eps scale + |x-o|. No Rust called.
 function	a1	a2	a3	a4	a5	a6	a7	a8	a9	a10	a11	error	o	scale	k	x
 reindl_sky_diffuse	0.0	-360.0	0.0	0.0	800.0	0.0	120.0	1361.0	-	-	-	-	120.0	240.0	16	120.0
 reindl_sky_diffuse	0.0	-90.0	30.0	0.0	0.0	900.0	900.0	1361.0	-	-	-	-	900.0	1800.0	16	900.0
@@ -117,9 +117,9 @@ klucher_sky_diffuse	179.9999	180.0	89.0	270.0	900.0	120.0	-	-	-	-	-	-	1.81199994
 klucher_sky_diffuse	179.9999	360.0	89.9	270.0	900.0	120.0	-	-	-	-	-	-	1.811463676339456e-10	0.0006521269244345237	16	1.811496821313938e-10
 klucher_sky_diffuse	180.0	-360.0	0.0	315.0	0.0	120.0	-	-	-	-	-	-	0.0	1.0	16	0.0
 klucher_sky_diffuse	180.0	-90.0	30.0	315.0	900.0	900.0	-	-	-	-	-	-	0.0	1.0	16	0.0
-klucher_sky_diffuse	180.0	0.0	60.0	315.0	900.0	120.0	-	-	-	-	-	-	0.0	1.7419390332188025e-150	11629419588729710248789180926208072549658261770997088964503843186890228609814366773219056811420217048972200345700258846936553626057834496	0.0
-klucher_sky_diffuse	180.0	180.0	89.0	315.0	900.0	120.0	-	-	-	-	-	-	0.0	1.0802670695910538e-151	186070713419675363980626894819329160794532188335953423432061490990243657757029868371504908982723472783555205531204141550984858016925351936	0.0
-klucher_sky_diffuse	180.0	360.0	89.9	315.0	900.0	120.0	-	-	-	-	-	-	0.0	1.0809731854551936e-152	1488565707357402911845015158554633286356257506687627387456491927921949262056238946972039271861787782268441644249633132407878864135402815488	0.0
+klucher_sky_diffuse	180.0	0.0	60.0	315.0	900.0	120.0	-	-	-	-	-	-	0.0	1.0	16	0.0
+klucher_sky_diffuse	180.0	180.0	89.0	315.0	900.0	120.0	-	-	-	-	-	-	0.0	1.0	16	0.0
+klucher_sky_diffuse	180.0	360.0	89.9	315.0	900.0	120.0	-	-	-	-	-	-	0.0	1.0	16	0.0
 klucher_sky_diffuse	nan	180.0	40.0	180.0	900.0	120.0	-	-	-	-	-	InvalidInput:surface_tilt	-	-	-	-
 klucher_sky_diffuse	inf	180.0	40.0	180.0	900.0	120.0	-	-	-	-	-	InvalidInput:surface_tilt	-	-	-	-
 klucher_sky_diffuse	-inf	180.0	40.0	180.0	900.0	120.0	-	-	-	-	-	InvalidInput:surface_tilt	-	-	-	-
