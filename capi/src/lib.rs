@@ -387,202 +387,53 @@ macro_rules! scalar {
         }
     };
 }
+// Export invocations stay on one line for the C declaration generator.
 macro_rules! components {
     ($doc:literal, $f64:ident, $f32:ident, $core:path, $($arg:ident),+) => {
         scalar!(@one $doc, $f64, $core, f64, RmSolarComponents<f64>, $($arg),+);
         scalar!(@one $doc, $f32, $core, f32, RmSolarComponents<f32>, $($arg),+);
     };
 }
-scalar!(
-    "Cosine of incidence (a ratio).",
-    rm_solar_cos_angle_of_incidence,
-    rm_solar_cos_angle_of_incidence_f32,
-    solar::geometry::cos_angle_of_incidence,
-    surface_tilt,
-    surface_azimuth,
-    solar_zenith,
-    solar_azimuth
-);
-scalar!(
-    "Relative optical air mass (a ratio).",
-    rm_solar_relative_air_mass,
-    rm_solar_relative_air_mass_f32,
-    solar::geometry::relative_air_mass,
-    zenith
-);
-scalar!(
-    "Pressure-corrected air mass (a ratio).",
-    rm_solar_absolute_air_mass,
-    rm_solar_absolute_air_mass_f32,
-    solar::geometry::absolute_air_mass,
-    relative_air_mass,
-    pressure
-);
-scalar!(
-    "Extraterrestrial irradiance in W/m^2.",
-    rm_solar_extraterrestrial_irradiance,
-    rm_solar_extraterrestrial_irradiance_f32,
-    solar::geometry::extraterrestrial_irradiance,
-    day_of_year,
-    solar_constant
-);
-scalar!(
-    "Haurwitz global horizontal irradiance in W/m^2.",
-    rm_solar_haurwitz_ghi,
-    rm_solar_haurwitz_ghi_f32,
-    solar::clearsky::haurwitz_ghi,
-    zenith
-);
-components!(
-    "Ineichen-Perez irradiance components in W/m^2.",
-    rm_solar_ineichen_perez,
-    rm_solar_ineichen_perez_f32,
-    solar::clearsky::ineichen_perez,
-    zenith,
-    air_mass,
-    linke_turbidity,
-    altitude,
-    dni_extra
-);
-scalar!(
-    "Clearness index (a ratio).",
-    rm_solar_clearness_index,
-    rm_solar_clearness_index_f32,
-    solar::decomposition::clearness_index,
-    ghi,
-    zenith,
-    dni_extra
-);
-scalar!(
-    "Erbs diffuse fraction (a ratio).",
-    rm_solar_erbs_diffuse_fraction,
-    rm_solar_erbs_diffuse_fraction_f32,
-    solar::decomposition::erbs_diffuse_fraction,
-    clearness_index
-);
-components!(
-    "Erbs irradiance components in W/m^2.",
-    rm_solar_erbs,
-    rm_solar_erbs_f32,
-    solar::decomposition::erbs,
-    ghi,
-    zenith,
-    dni_extra
-);
-scalar!(
-    "Isotropic sky diffuse irradiance in W/m^2.",
-    rm_solar_isotropic_sky_diffuse,
-    rm_solar_isotropic_sky_diffuse_f32,
-    solar::transposition::isotropic_sky_diffuse,
-    surface_tilt,
-    dhi
-);
-scalar!(
-    "Ground-reflected irradiance in W/m^2.",
-    rm_solar_ground_diffuse,
-    rm_solar_ground_diffuse_f32,
-    solar::transposition::ground_diffuse,
-    surface_tilt,
-    ghi,
-    albedo
-);
-scalar!(
-    "Beam irradiance on a plane in W/m^2.",
-    rm_solar_beam_component,
-    rm_solar_beam_component_f32,
-    solar::transposition::beam_component,
-    surface_tilt,
-    surface_azimuth,
-    solar_zenith,
-    solar_azimuth,
-    dni
-);
-scalar!(
-    "Hay-Davies sky diffuse irradiance in W/m^2.",
-    rm_solar_hay_davies_sky_diffuse,
-    rm_solar_hay_davies_sky_diffuse_f32,
-    solar::transposition::hay_davies_sky_diffuse,
-    surface_tilt,
-    surface_azimuth,
-    solar_zenith,
-    solar_azimuth,
-    dni,
-    dhi,
-    dni_extra
-);
-scalar!(
-    "ASHRAE incidence modifier (a ratio).",
-    rm_solar_ashrae_iam,
-    rm_solar_ashrae_iam_f32,
-    solar::iam::ashrae_iam,
-    aoi,
-    b0
-);
-scalar!(
-    "Martin-Ruiz incidence modifier (a ratio).",
-    rm_solar_martin_ruiz_iam,
-    rm_solar_martin_ruiz_iam_f32,
-    solar::iam::martin_ruiz_iam,
-    aoi,
-    a_r
-);
-scalar!(
-    "Physical incidence modifier (a ratio).",
-    rm_solar_physical_iam,
-    rm_solar_physical_iam_f32,
-    solar::iam::physical_iam,
-    aoi,
-    n,
-    extinction,
-    thickness
-);
-scalar!(
-    "Sandia module temperature in degrees Celsius.",
-    rm_solar_sandia_module_temperature,
-    rm_solar_sandia_module_temperature_f32,
-    solar::cell_temperature::sandia_module_temperature,
-    poa_global,
-    temp_air,
-    wind_speed,
-    a,
-    b
-);
-scalar!(
-    "Sandia cell temperature in degrees Celsius.",
-    rm_solar_sandia_cell_temperature,
-    rm_solar_sandia_cell_temperature_f32,
-    solar::cell_temperature::sandia_cell_temperature,
-    poa_global,
-    temp_air,
-    wind_speed,
-    a,
-    b,
-    delta_t
-);
-scalar!(
-    "Faiman temperature in degrees Celsius.",
-    rm_solar_faiman_temperature,
-    rm_solar_faiman_temperature_f32,
-    solar::cell_temperature::faiman_temperature,
-    poa_global,
-    temp_air,
-    wind_speed,
-    u0,
-    u1
-);
-scalar!(
-    "PVsyst temperature in degrees Celsius.",
-    rm_solar_pvsyst_temperature,
-    rm_solar_pvsyst_temperature_f32,
-    solar::cell_temperature::pvsyst_temperature,
-    poa_global,
-    temp_air,
-    wind_speed,
-    u_c,
-    u_v,
-    module_efficiency,
-    alpha_absorption
-);
+#[rustfmt::skip]
+scalar!("Cosine of incidence (a ratio).", rm_solar_cos_angle_of_incidence, rm_solar_cos_angle_of_incidence_f32, solar::geometry::cos_angle_of_incidence, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth);
+#[rustfmt::skip]
+scalar!("Relative optical air mass (a ratio).", rm_solar_relative_air_mass, rm_solar_relative_air_mass_f32, solar::geometry::relative_air_mass, zenith);
+#[rustfmt::skip]
+scalar!("Pressure-corrected air mass (a ratio).", rm_solar_absolute_air_mass, rm_solar_absolute_air_mass_f32, solar::geometry::absolute_air_mass, relative_air_mass, pressure);
+#[rustfmt::skip]
+scalar!("Extraterrestrial irradiance in W/m^2.", rm_solar_extraterrestrial_irradiance, rm_solar_extraterrestrial_irradiance_f32, solar::geometry::extraterrestrial_irradiance, day_of_year, solar_constant);
+#[rustfmt::skip]
+scalar!("Haurwitz global horizontal irradiance in W/m^2.", rm_solar_haurwitz_ghi, rm_solar_haurwitz_ghi_f32, solar::clearsky::haurwitz_ghi, zenith);
+#[rustfmt::skip]
+components!("Ineichen-Perez irradiance components in W/m^2.", rm_solar_ineichen_perez, rm_solar_ineichen_perez_f32, solar::clearsky::ineichen_perez, zenith, air_mass, linke_turbidity, altitude, dni_extra);
+#[rustfmt::skip]
+scalar!("Clearness index (a ratio).", rm_solar_clearness_index, rm_solar_clearness_index_f32, solar::decomposition::clearness_index, ghi, zenith, dni_extra);
+#[rustfmt::skip]
+scalar!("Erbs diffuse fraction (a ratio).", rm_solar_erbs_diffuse_fraction, rm_solar_erbs_diffuse_fraction_f32, solar::decomposition::erbs_diffuse_fraction, clearness_index);
+#[rustfmt::skip]
+components!("Erbs irradiance components in W/m^2.", rm_solar_erbs, rm_solar_erbs_f32, solar::decomposition::erbs, ghi, zenith, dni_extra);
+#[rustfmt::skip]
+scalar!("Isotropic sky diffuse irradiance in W/m^2.", rm_solar_isotropic_sky_diffuse, rm_solar_isotropic_sky_diffuse_f32, solar::transposition::isotropic_sky_diffuse, surface_tilt, dhi);
+#[rustfmt::skip]
+scalar!("Ground-reflected irradiance in W/m^2.", rm_solar_ground_diffuse, rm_solar_ground_diffuse_f32, solar::transposition::ground_diffuse, surface_tilt, ghi, albedo);
+#[rustfmt::skip]
+scalar!("Beam irradiance on a plane in W/m^2.", rm_solar_beam_component, rm_solar_beam_component_f32, solar::transposition::beam_component, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni);
+#[rustfmt::skip]
+scalar!("Hay-Davies sky diffuse irradiance in W/m^2.", rm_solar_hay_davies_sky_diffuse, rm_solar_hay_davies_sky_diffuse_f32, solar::transposition::hay_davies_sky_diffuse, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra);
+#[rustfmt::skip]
+scalar!("ASHRAE incidence modifier (a ratio).", rm_solar_ashrae_iam, rm_solar_ashrae_iam_f32, solar::iam::ashrae_iam, aoi, b0);
+#[rustfmt::skip]
+scalar!("Martin-Ruiz incidence modifier (a ratio).", rm_solar_martin_ruiz_iam, rm_solar_martin_ruiz_iam_f32, solar::iam::martin_ruiz_iam, aoi, a_r);
+#[rustfmt::skip]
+scalar!("Physical incidence modifier (a ratio).", rm_solar_physical_iam, rm_solar_physical_iam_f32, solar::iam::physical_iam, aoi, n, extinction, thickness);
+#[rustfmt::skip]
+scalar!("Sandia module temperature in degrees Celsius.", rm_solar_sandia_module_temperature, rm_solar_sandia_module_temperature_f32, solar::cell_temperature::sandia_module_temperature, poa_global, temp_air, wind_speed, a, b);
+#[rustfmt::skip]
+scalar!("Sandia cell temperature in degrees Celsius.", rm_solar_sandia_cell_temperature, rm_solar_sandia_cell_temperature_f32, solar::cell_temperature::sandia_cell_temperature, poa_global, temp_air, wind_speed, a, b, delta_t);
+#[rustfmt::skip]
+scalar!("Faiman temperature in degrees Celsius.", rm_solar_faiman_temperature, rm_solar_faiman_temperature_f32, solar::cell_temperature::faiman_temperature, poa_global, temp_air, wind_speed, u0, u1);
+#[rustfmt::skip]
+scalar!("`PVsyst` temperature in degrees Celsius.", rm_solar_pvsyst_temperature, rm_solar_pvsyst_temperature_f32, solar::cell_temperature::pvsyst_temperature, poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption);
 /// Extract the kind from an encoded status code (unitless).
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_solar_error_kind(code: i32) -> i32 {
@@ -912,6 +763,10 @@ mod tests {
         (@default components, $t:ty) => { RmSolarComponents::<$t>::default() };
         (@bits scalar, $v:ident) => { $v.to_bits() };
         (@bits components, $v:ident) => { [$v.ghi.to_bits(), $v.dni.to_bits(), $v.dhi.to_bits()] };
+        (@dirty) => {
+            RmSolarErrorDetail { expected: 7, found: 8, index: 9,
+                expected_value: 10.0, found_value: 11.0, ..dirty() }
+        };
         (@edges $t:ty, ($air:ident, $absolute:ident, $hay:ident, $pvsyst:ident, $erbs:ident, $ineichen:ident, $haurwitz:ident)) => {
             // The same edge cases cover both C precisions.
             let mut out: $t = 42.0;
@@ -930,15 +785,16 @@ mod tests {
                 call!($hay(30.0, 180.0, 40.0, 180.0, 800.0, 120.0, 1361.0, ptr::null_mut(), ptr::null_mut())) => 2051;
                 call!($ineichen(40.0, 1.5, 3.0, 0.0, 1361.0, ptr::null_mut(), ptr::null_mut())) => 1539;
             }
-            let mut d = dirty();
+            let mut d = generic_tests!(@dirty);
             check! { call!($air(90.5, &raw mut out, &raw mut d)) => 2; }
             expect(&d, 2, "", "the zenith angle is above 90 degrees");
-            d = dirty();
+            d = generic_tests!(@dirty);
             check! { call!($hay(30.0, 180.0, 40.0, 180.0, 800.0, 120.0, <$t>::NAN, &raw mut out, &raw mut d)) => 1793; }
             expect(&d, 1793, "dni_extra", "must be finite and greater than 0");
-            d = dirty();
+            d = generic_tests!(@dirty);
             check! { call!($ineichen(40.0, 1.5, 3.0, 0.0, 1361.0, ptr::null_mut(), &raw mut d)) => 1539; }
             expect(&d, 1539, "out", "the pointer is null");
+            assert_eq!((d.expected_value, d.found_value), (0.0, 0.0));
             check! { out.to_bits() => (<$t>::from(42_u8)).to_bits(); components => marker; }
             check! {
                 call!($haurwitz(90.0, &raw mut out, ptr::null_mut())) => 0;
@@ -948,17 +804,17 @@ mod tests {
                 call!($ineichen(90.0, 1.0, 3.0, 0.0, 1361.0, &raw mut components, ptr::null_mut())) => 0;
                 generic_tests!(@bits components, components) => [(<$t>::from(0_u8)).to_bits(); 3];
             }
-            d = dirty();
+            d = generic_tests!(@dirty);
             check! { call!($air(40.0, &raw mut out, &raw mut d)) => 0; d => zero_detail(); }
         };
     }
     generic_tests! { generic_bits_f64, generic_edges_f64, f64, (rm_solar_relative_air_mass, rm_solar_absolute_air_mass, rm_solar_hay_davies_sky_diffuse, rm_solar_pvsyst_temperature, rm_solar_erbs, rm_solar_ineichen_perez, rm_solar_haurwitz_ghi);
         scalar, rm_solar_cos_angle_of_incidence, solar::geometry::cos_angle_of_incidence, (surface_tilt, surface_azimuth, solar_zenith, solar_azimuth), [0.0, 180.0, 0.0, 0.0], [25.0, 170.0, 45.0, 190.0];
         scalar, rm_solar_relative_air_mass, solar::geometry::relative_air_mass, (zenith), [0.0], [60.0];
-        scalar, rm_solar_absolute_air_mass, solar::geometry::absolute_air_mass, (relative_air_mass, pressure), [1.0, 101325.0], [2.0, 90000.0];
+        scalar, rm_solar_absolute_air_mass, solar::geometry::absolute_air_mass, (relative_air_mass, pressure), [1.0, 101_325.0], [2.0, 90_000.0];
         scalar, rm_solar_extraterrestrial_irradiance, solar::geometry::extraterrestrial_irradiance, (day_of_year, solar_constant), [1.0, 1361.0], [180.0, 1361.0];
         scalar, rm_solar_haurwitz_ghi, solar::clearsky::haurwitz_ghi, (zenith), [0.0], [45.0];
-        components, rm_solar_ineichen_perez, solar::clearsky::ineichen_perez, (zenith, air_mass, linke_turbidity, altitude, dni_extra), [0.0, 0.9997119918558381, 1.0, 0.0, 1367.0], [40.0, 1.5, 3.0, 500.0, 1361.0];
+        components, rm_solar_ineichen_perez, solar::clearsky::ineichen_perez, (zenith, air_mass, linke_turbidity, altitude, dni_extra), [0.0, 0.999_711_991_855_838_1, 1.0, 0.0, 1367.0], [40.0, 1.5, 3.0, 500.0, 1361.0];
         scalar, rm_solar_clearness_index, solar::decomposition::clearness_index, (ghi, zenith, dni_extra), [0.0, 0.0, 1367.0], [700.0, 40.0, 1361.0];
         scalar, rm_solar_erbs_diffuse_fraction, solar::decomposition::erbs_diffuse_fraction, (clearness_index), [0.0], [0.65];
         components, rm_solar_erbs, solar::decomposition::erbs, (ghi, zenith, dni_extra), [10.0, 0.0, 1367.0], [700.0, 40.0, 1361.0];
@@ -977,10 +833,10 @@ mod tests {
     generic_tests! { generic_bits_f32, generic_edges_f32, f32, (rm_solar_relative_air_mass_f32, rm_solar_absolute_air_mass_f32, rm_solar_hay_davies_sky_diffuse_f32, rm_solar_pvsyst_temperature_f32, rm_solar_erbs_f32, rm_solar_ineichen_perez_f32, rm_solar_haurwitz_ghi_f32);
         scalar, rm_solar_cos_angle_of_incidence_f32, solar::geometry::cos_angle_of_incidence, (surface_tilt, surface_azimuth, solar_zenith, solar_azimuth), [0.0, 180.0, 0.0, 0.0], [25.0, 170.0, 45.0, 190.0];
         scalar, rm_solar_relative_air_mass_f32, solar::geometry::relative_air_mass, (zenith), [0.0], [60.0];
-        scalar, rm_solar_absolute_air_mass_f32, solar::geometry::absolute_air_mass, (relative_air_mass, pressure), [1.0, 101325.0], [2.0, 90000.0];
+        scalar, rm_solar_absolute_air_mass_f32, solar::geometry::absolute_air_mass, (relative_air_mass, pressure), [1.0, 101_325.0], [2.0, 90_000.0];
         scalar, rm_solar_extraterrestrial_irradiance_f32, solar::geometry::extraterrestrial_irradiance, (day_of_year, solar_constant), [1.0, 1361.0], [180.0, 1361.0];
         scalar, rm_solar_haurwitz_ghi_f32, solar::clearsky::haurwitz_ghi, (zenith), [0.0], [45.0];
-        components, rm_solar_ineichen_perez_f32, solar::clearsky::ineichen_perez, (zenith, air_mass, linke_turbidity, altitude, dni_extra), [0.0, 0.9997119918558381, 1.0, 0.0, 1367.0], [40.0, 1.5, 3.0, 500.0, 1361.0];
+        components, rm_solar_ineichen_perez_f32, solar::clearsky::ineichen_perez, (zenith, air_mass, linke_turbidity, altitude, dni_extra), [0.0, 0.999_711_991_855_838_1, 1.0, 0.0, 1367.0], [40.0, 1.5, 3.0, 500.0, 1361.0];
         scalar, rm_solar_clearness_index_f32, solar::decomposition::clearness_index, (ghi, zenith, dni_extra), [0.0, 0.0, 1367.0], [700.0, 40.0, 1361.0];
         scalar, rm_solar_erbs_diffuse_fraction_f32, solar::decomposition::erbs_diffuse_fraction, (clearness_index), [0.0], [0.65];
         components, rm_solar_erbs_f32, solar::decomposition::erbs, (ghi, zenith, dni_extra), [10.0, 0.0, 1367.0], [700.0, 40.0, 1361.0];
