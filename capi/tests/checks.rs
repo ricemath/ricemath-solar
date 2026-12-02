@@ -77,11 +77,8 @@ mod tests {
                 if matches!(e, Error::InvalidInput { name, .. } if name == field) {
                     assert_eq!(c::error_code(&e, names), indexed(1, k), "{field}");
                 }
-                (
-                    c::error_code(&e, names),
-                    c::fault_of(&e, names).detail(),
-                    O::marker(),
-                )
+                let d = c::fault_of(&e, names).detail();
+                (c::error_code(&e, names), d, O::marker())
             }
         };
         let mut out = O::marker();
@@ -89,11 +86,8 @@ mod tests {
         assert_eq!(run(&raw mut out, &raw mut d), code);
         assert_eq!(out, value);
         assert_eq!(d, expected);
-        assert_eq!(
-            d.expected_value.to_bits(),
-            expected.expected_value.to_bits()
-        );
-        assert_eq!(d.found_value.to_bits(), expected.found_value.to_bits());
+        let bits = |d: Detail| [d.expected_value.to_bits(), d.found_value.to_bits()];
+        assert_eq!(bits(d), bits(expected));
         out = O::marker();
         assert_eq!(run(&raw mut out, ptr::null_mut()), code);
         assert_eq!(out, value);
