@@ -13,7 +13,7 @@ mod tests {
     fn rows(text: &str, narrow: bool) -> Vec<Row<'_>> {
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
         let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
-        let col = |name| columns.iter().position(|c| *c == name).unwrap();
+        let col = |name: &str| columns.iter().position(|c| *c == name).unwrap();
         lines
             .filter_map(|l| {
                 let f: Vec<_> = l.split('\t').collect();
