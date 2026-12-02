@@ -65,7 +65,7 @@ func SchlickIam[T Float](aoi T) (T, error) {
 	s := sin(radians(aoi) / 2)
 	r := 2 * (s * s)
 	r2 := r * r
-	return value(1 - r2*r2*r)
+	return value(1 - T(r2*r2*r))
 }
 
 // SapmIam returns max(sum(b[i]*aoi^i),0), dimensionless, or zero for aoi>=90.

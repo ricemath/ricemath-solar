@@ -30,9 +30,9 @@ func SpaTopocentric(geocentric *Geocentric, site *Site) (Topocentric, error) {
 	y := float64(0.99664719*sin(u)) + float64(he*sin(phi))
 	h, d := radians(hourAngle), radians(g.Declination)
 	sx := x * sin(xi)
-	den := cos(d) - sx*cos(h)
+	den := cos(d) - float64(sx*cos(h))
 	dalpha := atan2(-sx*sin(h), den)
-	dt := atan2((sin(d)-y*sin(xi))*cos(dalpha), den)
+	dt := atan2((sin(d)-float64(y*sin(xi)))*cos(dalpha), den)
 	da := degrees(dalpha)
 	ht := hourAngle - da
 	hr := radians(ht)
@@ -42,7 +42,7 @@ func SpaTopocentric(geocentric *Geocentric, site *Site) (Topocentric, error) {
 		de = (s.Pressure / 1010) * (283 / (273 + s.Temperature)) * (1.02 / (60 * tan(radians(e0+10.3/(e0+5.11)))))
 	}
 	elevation := e0 + de
-	azimuth := spaLimit(degrees(atan2(sin(hr), cos(hr)*sin(phi)-tan(dt)*cos(phi))) + 180)
+	azimuth := spaLimit(degrees(atan2(sin(hr), float64(cos(hr)*sin(phi))-float64(tan(dt)*cos(phi)))) + 180)
 	t := Topocentric{HourAngle: ht, RightAscension: g.RightAscension + da, Declination: degrees(dt), ElevationUncorrected: e0, Elevation: elevation, Zenith: 90 - elevation, Azimuth: azimuth}
 	for _, v := range []float64{t.HourAngle, t.RightAscension, t.Declination, t.ElevationUncorrected, t.Elevation, t.Zenith, t.Azimuth} {
 		if _, err := value(v); err != nil {
