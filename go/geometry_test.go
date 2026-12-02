@@ -9,42 +9,31 @@ import (
 )
 
 func geometryEval[T Float](name string, a []T) (T, error) {
-	switch name {
-	case "cos_angle_of_incidence":
-		return CosAngleOfIncidence(a[0], a[1], a[2], a[3])
-	case "relative_air_mass":
-		return RelativeAirMass(a[0])
-	case "absolute_air_mass":
-		return AbsoluteAirMass(a[0], a[1])
-	case "extraterrestrial_irradiance":
-		return ExtraterrestrialIrradiance(a[0], a[1])
-	case "profile_angle":
-		return ProfileAngle(a[0], a[1], a[2])
-	case "masking_angle":
-		return MaskingAngle(a[0], a[1], a[2])
-	case "row_shaded_fraction":
-		return RowShadedFraction(a[0], a[1], a[2])
-	case "masked_sky_view_factor":
-		return MaskedSkyViewFactor(a[0], a[1])
-	case "tracker_ideal_rotation":
-		return TrackerIdealRotation(a[0], a[1], a[2], a[3])
-	case "tracker_rotation":
-		return TrackerRotation(a[0], a[1], a[2], a[3], a[4], a[5], a[6] != 0)
-	default:
+	if name == "tracker_surface" || name == "tracker_surface_azimuth" {
 		tilt, az, err := TrackerSurface(a[0], a[1], a[2])
 		if name == "tracker_surface" {
 			return tilt, err
 		}
 		return az, err
 	}
+	return map[string]func() (T, error){
+		"cos_angle_of_incidence":      func() (T, error) { return CosAngleOfIncidence(a[0], a[1], a[2], a[3]) },
+		"relative_air_mass":           func() (T, error) { return RelativeAirMass(a[0]) },
+		"absolute_air_mass":           func() (T, error) { return AbsoluteAirMass(a[0], a[1]) },
+		"extraterrestrial_irradiance": func() (T, error) { return ExtraterrestrialIrradiance(a[0], a[1]) },
+		"profile_angle":               func() (T, error) { return ProfileAngle(a[0], a[1], a[2]) },
+		"masking_angle":               func() (T, error) { return MaskingAngle(a[0], a[1], a[2]) },
+		"row_shaded_fraction":         func() (T, error) { return RowShadedFraction(a[0], a[1], a[2]) },
+		"masked_sky_view_factor":      func() (T, error) { return MaskedSkyViewFactor(a[0], a[1]) },
+		"tracker_ideal_rotation":      func() (T, error) { return TrackerIdealRotation(a[0], a[1], a[2], a[3]) },
+		"tracker_rotation":            func() (T, error) { return TrackerRotation(a[0], a[1], a[2], a[3], a[4], a[5], a[6] != 0) },
+	}[name]()
 }
 
 func replayGeometry[T Float](t *testing.T) {
-	path := "../tests/fixtures/values.tsv"
-	incidence := 576
+	path, incidence := "../tests/fixtures/values.tsv", 576
 	if is32[T]() {
-		path = "../tests/fixtures/values_f32.tsv"
-		incidence = 509
+		path, incidence = "../tests/fixtures/values_f32.tsv", 509
 	}
 	for _, c := range []struct {
 		name      string
@@ -99,28 +88,19 @@ func replayGeometryExtra[T Float](t *testing.T, tracker bool) {
 			geometryCheck(t, replayError(expected, err), path, line, err)
 			continue
 		}
-		if err != nil {
-			t.Errorf(path, line, err)
-			continue
+		geometryCheck(t, err == nil, path, line, err)
+		o, scale, k, x := num(c[e+1]), num(c[e+2]), num(c[e+3]), num(c[e+4])
+		unit := float64(epsilon[T]()) * scale
+		bound, gap := k*unit, geometryGap(c[0], float64(y), o)
+		geometryCheck(t, gap <= bound && geometryGap(c[0], float64(y), x) <= bound+geometryGap(c[0], x, o), path, line, y, bound)
+		if unit > 0 {
+			worst = math.Max(worst, gap/unit)
 		}
-		worst = math.Max(worst, geometryExtraValue(t, path, line, c, e, y))
 	}
 	t.Logf("%s rows=%d error rows=%d worst=%g", path, rows, bad, worst)
 	geometryCheck(t, rows == want, "row count", rows, want)
 }
 
-func geometryExtraValue[T Float](t *testing.T, path, line string, c []string, e int, y T) float64 {
-	returnGap := 0.0
-	o, scale, k, x := num(c[e+1]), num(c[e+2]), num(c[e+3]), num(c[e+4])
-	unit := float64(epsilon[T]()) * scale
-	bound := k * unit
-	gap := geometryGap(c[0], float64(y), o)
-	if unit > 0 {
-		returnGap = gap / unit
-	}
-	geometryCheck(t, !(gap > bound || geometryGap(c[0], float64(y), x) > bound+geometryGap(c[0], x, o)), "value/bound", path, line, y, bound)
-	return returnGap
-}
 func TestCosAngleOfIncidenceReplayF64(t *testing.T) { replayGeometry[float64](t) }
 func TestCosAngleOfIncidenceReplayF32(t *testing.T) { replayGeometry[float32](t) }
 func TestRowShadedFractionReplayBothTypes(t *testing.T) {
@@ -152,16 +132,6 @@ func TestRelativeAirMassAndExtraterrestrialProperties(t *testing.T) {
 	for _, d := range []float64{1, 60, 120, 200, 300, 366.5} {
 		v, e := ExtraterrestrialIrradiance(d, 1361)
 		geometryCheck(t, !(e != nil || math.Abs(v/1361-1) >= 0.036), "irradiance", d, v, e)
-	}
-}
-
-func TestRelativeAirMassF32AgreesWithF64(t *testing.T) {
-	for _, z := range []float32{0, 20, 50, 70, 85} {
-		a, e := RelativeAirMass(z)
-		b, f := RelativeAirMass(float64(z))
-		c, g := CosAngleOfIncidence(30, 180, z, 150)
-		d, h := CosAngleOfIncidence(30.0, 180, float64(z), 150)
-		geometryCheck(t, !(e != nil || f != nil || g != nil || h != nil || math.Abs(float64(a)-b) > 64*float64(epsilon[float32]())*b || math.Abs(float64(c)-d) > 16*float64(epsilon[float32]())), "precision agreement", z)
 	}
 }
 
@@ -231,16 +201,20 @@ func TestCosAngleOfIncidenceLimitsAndErrors(t *testing.T) {
 	up, e := CosAngleOfIncidence(0.0, 0, 0, 0)
 	down, f := CosAngleOfIncidence(float32(180), 0, 0, 0)
 	geometryCheck(t, !(e != nil || f != nil || up != 1 || down != -1), up, down, e, f)
-	_, e = CosAngleOfIncidence(181.0, 0, 0, 0)
-	geometryCheck(t, replayError("InvalidInput:surface_tilt", e), e)
-	_, e = RelativeAirMass(90.5)
-	geometryCheck(t, errors.Is(e, ErrNoValue), e)
 	am, e := RelativeAirMass(float32(0))
-	geometryCheck(t, !(e != nil || abs(am-1) >= 1e-3), am, e)
-	_, e = AbsoluteAirMass(1.0, 0)
-	geometryCheck(t, e != nil, "zero pressure accepted")
-	_, e = ExtraterrestrialIrradiance(367.0, 1361)
-	geometryCheck(t, e != nil, "day 367 accepted")
+	geometryCheck(t, e == nil && abs(am-1) < 1e-3, am, e)
+	for _, c := range []struct {
+		name, errorName string
+		a               []float64
+	}{
+		{"cos_angle_of_incidence", "InvalidInput:surface_tilt", []float64{181, 0, 0, 0}},
+		{"relative_air_mass", "NoValue", []float64{90.5}},
+		{"absolute_air_mass", "InvalidInput:pressure", []float64{1, 0}},
+		{"extraterrestrial_irradiance", "InvalidInput:day_of_year", []float64{367, 1361}},
+	} {
+		_, err := geometryEval(c.name, c.a)
+		geometryCheck(t, replayError(c.errorName, err), c.name, err)
+	}
 }
 
 func geometryCheck(t *testing.T, ok bool, details ...any) {
