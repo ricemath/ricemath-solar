@@ -1,16 +1,16 @@
 """Generate analytic solar geometry data; no Rust calls or library solar code."""
 import argparse
 import pathlib
+import platform
 from functools import partial
 from importlib import import_module, metadata
-import platform
 
 import numpy as np
 
 mp = import_module("mpmath")
 
 
-def oracle(name: str, *a):
+def oracle(name: str, *a: mp.mpf) -> mp.mpf:
     """Route O: closed forms at 70 digits on rounded inputs."""
     if name == "hour_angle":
         return (15 * (a[0] - 12) + a[1] + a[2] / 4 + 180) % 360 - 180
@@ -74,7 +74,8 @@ def main() -> None:
     for kind, suffix in ((np.float64, ""), (np.float32, "_f32")):
         header = (f"# generator: tools/oracle/gen_sun_geometry.py 1.0; date {date}; "
                   f"{kind.__name__}; python {platform.python_version()}; "
-                  f"mpmath {mp.__version__}; numpy {np.__version__}; fluids {metadata.version('fluids')}; "
+                  f"mpmath {mp.__version__}; numpy {np.__version__}; "
+                  f"fluids {metadata.version('fluids')}; "
                   "O: mpmath 70 digits rounded inputs; X: numpy vector / 20000-step trapezoid; "
                   "P: tests/sun_geometry.rs; "
                   "# C8: |y-o| <= k eps scale; eps=2^-52 or 2^-23; "
