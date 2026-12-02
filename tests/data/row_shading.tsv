@@ -1,0 +1,30 @@
+# gen_row_shading.py v1; date 2026-12-01; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; fluids 1.3.1; 70 digits
+# function a1 a2 a3 error o scale k x; bound k*eps*scale; X adds abs(x-o)
+profile_angle	0.0	180.0	180.0	-	90.0	180	16	90.0
+profile_angle	60.0	180.0	180.0	-	30.0	180	16	30.00000000000001
+profile_angle	60.0	0.0	180.0	-	150.0	180	16	149.99999999999997
+profile_angle	80.0	100.0	180.0	-	45.43854858674231	180	16	45.43854858674231
+profile_angle	90.0	180.0	180.0	-	-8.038322515067628e-70	180	16	3.508354649267438e-15
+profile_angle	91.0	0.0	0.0	NoValue	0.0	180	16	0.0
+profile_angle	-1.0	0.0	0.0	solar_zenith	0.0	180	16	0.0
+profile_angle	30.0	361.0	0.0	solar_azimuth	0.0	180	16	0.0
+masking_angle	0.0	1.0	0.0	-	0.0	180	16	0.0
+masking_angle	30.0	0.3	0.0	-	11.45585292158768	180	16	11.455852921587677
+masking_angle	45.0	0.5	0.5	-	12.11948918988963	180	16	12.11948918988963
+masking_angle	90.0	1.0	0.0	-	45.0	180	16	45.00000000000001
+masking_angle	45.0	1.0	1.0	-	0.0	180	16	0.0
+masking_angle	30.0	0.0	0.0	gcr	0.0	180	16	0.0
+masking_angle	91.0	0.5	0.0	surface_tilt	0.0	180	16	0.0
+masking_angle	30.0	0.5	2.0	slant_height	0.0	180	16	0.0
+row_shaded_fraction	5.0	45.0	0.5	-	0.7724525162200763	1	16	0.7724525162200765
+row_shaded_fraction	60.0	30.0	0.3	-	0.0	1	16	0.0
+row_shaded_fraction	0.0	90.0	1.0	-	1.0	1	16	1.0
+row_shaded_fraction	90.0	0.0	1.0	-	0.0	1	16	-0.0
+row_shaded_fraction	120.0	20.0	0.5	-	0.0	1	16	0.0
+row_shaded_fraction	90.0	90.0	1.0	NoValue	0.0	1	16	0.0
+row_shaded_fraction	181.0	30.0	0.5	profile_angle	0.0	1	16	0.0
+row_shaded_fraction	20.0	30.0	2.0	gcr	0.0	1	16	0.0
+masked_sky_view_factor	0.0	0.0	0.0	-	1.0	1	16	0.9999999999999991
+masked_sky_view_factor	30.0	20.0	0.0	-	0.8213938048432696	1	16	0.8213938048432693
+masked_sky_view_factor	90.0	90.0	0.0	-	1.9682741522664598e-142	1	16	0.0
+masked_sky_view_factor	30.0	91.0	0.0	masking_angle	0.0	1	16	0.0
