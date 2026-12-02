@@ -116,7 +116,8 @@ def exports(source: str) -> list[str]:
                     module = "position"
                 lines = [function(name, m[2], m[3].strip())]
             else:
-                parts = required_match(r'"[^"\n]*", (\w+), (\w+), solar::(\w+)::\w+, ([\w, ]+)', m[5])
+                parts = required_match(
+                    r'"[^"\n]*", (\w+), (\w+), solar::(\w+)::\w+, ([\w, ]+)', m[5])
                 groups = {"clearsky": "clear sky", "cell_temperature": "cell temperature"}
                 module = groups.get(parts[3], parts[3])
                 lines = []
@@ -142,6 +143,11 @@ def generate(source: str) -> str:
     if template is None or template[1] != expected:
         line = source.count("\n", 0, template.start()) + 1 if template else 1
         msg = f"line {line}: unsupported scalar! signature (last argument must be detail)"
+        raise ValueError(msg)
+    explicit = re.findall(r'^pub (?:unsafe )?extern "C" fn [^(]+\(.*?\) -> [^{]+\{',
+                          source, re.MULTILINE | re.DOTALL)
+    if source.count("#[unsafe(no_mangle)]") != len(explicit) + 1:
+        msg = "line 1: unsupported no_mangle export; expected explicit C function or scalar!"
         raise ValueError(msg)
     constants = []
     for line, text in enumerate(source.splitlines(), 1):
