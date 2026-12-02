@@ -6,14 +6,14 @@ import math
 import pathlib
 import platform
 import sys
-from collections.abc import Callable
+from functools import partial
 
-import mpmath as mp
 import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 fm = importlib.import_module("formulas")
+mp = fm.mp
 COLUMNS = ["function", *(f"a{i}" for i in range(1, 12)), "error", "o", "scale", "k", "x"]
 NAMES = ["reindl_sky_diffuse", "klucher_sky_diffuse", "king_sky_diffuse"]
 ARGS = [[30., 180., 40., 180., 800., 900., 120., 1361.],
@@ -24,7 +24,7 @@ PARAMS = [["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth",
           ["surface_tilt", "solar_zenith", "ghi", "dhi"]]
 
 
-def oracle(name: str, a: list) -> mp.mpf:
+def oracle(name: str, *a: object) -> object:
     """Route O uses textbook forms at 70 digits."""
     b, z = a[0] * mp.pi / 180, a[1 if name == NAMES[2] else 2] * mp.pi / 180
     sky = (1 + mp.cos(b)) / 2
@@ -72,19 +72,13 @@ def mirror(name: str, a: list, dt: type, *, stable: bool = True) -> float:
     return float(max(y, f.c(0)))
 
 
-def bad_values(param: str) -> list:
-    """Nonfinite values plus both bounds of each input domain."""
-    bounds = [-361., 361.] if "azimuth" in param else [-1.]
-    if param in ("surface_tilt", "solar_zenith"):
-        bounds.append(181.)
-    if param == "dni_extra":
-        bounds.append(0.)
-    return [math.nan, math.inf, -math.inf, *bounds]
-
-
-def inputs() -> list:
-    """Forty normal cases per model plus each input's domain and nonfinite errors."""
-    rows = []
+def main() -> None:
+    """Write both data files with a supplied date."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    date = parser.parse_args().date
+    target = HERE.parent.parent / "tests" / "data"
+    cases = []
     tilts = [0., 1e-6, 30., 60., 90., 120., 179.9999, 180.]
     for name, base, params in zip(NAMES, ARGS, PARAMS, strict=True):
         for i, tilt in enumerate(tilts):
@@ -99,66 +93,49 @@ def inputs() -> list:
                     a[params.index("dhi")] = a[params.index("ghi")]
                     if name == NAMES[0]:
                         a[4] = 0.
-                rows.append((name, a, "-"))
+                cases.append((name, a, "-"))
         for i, param in enumerate(params):
-            for bad in bad_values(param):
+            bounds = [-361., 361.] if "azimuth" in param else [-1.]
+            if param in ("surface_tilt", "solar_zenith"):
+                bounds.append(181.)
+            if param == "dni_extra":
+                bounds.append(0.)
+            for bad in (math.nan, math.inf, -math.inf, *bounds):
                 a = base.copy()
                 a[i] = bad
-                rows.append((name, a, "InvalidInput:"+param))
-    rows.extend([(NAMES[0], [180., 180., 0., 180., 2722., 900., 120., 1361.], "-"),
+                cases.append((name, a, "InvalidInput:"+param))
+    cases.extend([(NAMES[0], [180., 180., 0., 180., 2722., 900., 120., 1361.], "-"),
                  (NAMES[1], [90., 180., 0., 180., 120., 240.], "-"),
                  (NAMES[2], [180., 0., 900., 0.], "-")])
-    return rows
-
-
-def partial(name: str, exact: list, i: int) -> Callable[[mp.mpf], mp.mpf]:
-    """Vary one argument for a C8 derivative."""
-    def g(u: mp.mpf) -> mp.mpf:
-        return oracle(name, [u if j == i else w for j, w in enumerate(exact)])
-    return g
-
-
-def make_rows(dt: type) -> list:
-    """Measure C8 scales and bounds on rounded inputs."""
-    mp.mp.dps = 70
-    eps = 2.0 ** (-23 if dt is np.float32 else -52)
-    f = fm.Backend("f32" if dt is np.float32 else "f64")
-    huge = float(np.finfo(dt).max)
-    tiny = float(np.finfo(dt).tiny)
-    errors = [(NAMES[0], [30., 180., 40., 180., huge, 900., 120., tiny]),
-              (NAMES[0], [30., 180., 120., 180., 800., 900., 120., 1361.]),
-              (NAMES[1], [30., 180., 40., 180., tiny, huge]),
-              (NAMES[2], [90., 180., huge, huge])]
-    rows = []
-    for name, args, error in [*inputs(), *((n, a, "NoValue") for n, a in errors)]:
-        fields = [name, *[repr(v) for v in args], *(["-"] * (11 - len(args)))]
-        if error != "-":
-            rows.append([*fields, error, "-", "-", "-", "-"])
-            continue
-        rounded = [float(f.c(v)) for v in args]
-        exact = [mp.mpf(v) for v in rounded]
-        o = oracle(name, exact)
-        scale = abs(o)
-        for i, v in enumerate(exact):
-            if v:
-                scale += abs(v * mp.diff(partial(name, exact, i), v))
-        scale = float(scale) if o else 1.0
-        gap = abs(mirror(name, rounded, dt) - float(o))
-        k = 2 ** math.ceil(math.log2(max(16, 4 * gap / (eps * scale))))
-        x = mirror(name, rounded, np.float64, stable=False)
-        rows.append([*fields, "-", repr(float(o)), repr(scale), str(k), repr(x)])
-    return rows
-
-
-def main() -> None:
-    """Write both data files with a supplied date."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True)
-    date = parser.parse_args().date
-    target = HERE.parent.parent / "tests" / "data"
     with np.errstate(over="ignore", under="ignore", invalid="ignore"):
         for dt, suffix, kind in ((np.float64, "", "f64"), (np.float32, "_f32", "f32")):
-            rows = make_rows(dt)
+            eps = 2.0 ** (-23 if dt is np.float32 else -52)
+            f = fm.Backend("f32" if dt is np.float32 else "f64")
+            huge = float(np.finfo(dt).max)
+            tiny = float(np.finfo(dt).tiny)
+            errors = [(NAMES[0], [30., 180., 40., 180., huge, 900., 120., tiny]),
+                      (NAMES[0], [30., 180., 120., 180., 800., 900., 120., 1361.]),
+                      (NAMES[1], [30., 180., 40., 180., tiny, huge]),
+                      (NAMES[2], [90., 180., huge, huge])]
+            rows = []
+            for name, args, error in (*cases, *((n, a, "NoValue") for n, a in errors)):
+                fields = [name, *[repr(v) for v in args], *(["-"] * (11 - len(args)))]
+                if error != "-":
+                    rows.append([*fields, error, "-", "-", "-", "-"])
+                    continue
+                rounded = [float(f.c(v)) for v in args]
+                exact = [mp.mpf(v) for v in rounded]
+                o = oracle(name, *exact)
+                scale = abs(o)
+                for i, v in enumerate(exact):
+                    if v:
+                        scale += abs(v * mp.diff(partial(oracle, name), tuple(exact),
+                                             tuple(int(j == i) for j in range(len(exact)))))
+                scale = float(scale) if o else 1.0
+                gap = abs(mirror(name, rounded, dt) - float(o))
+                k = 2 ** math.ceil(math.log2(max(16, 4 * gap / (eps * scale))))
+                x = mirror(name, rounded, np.float64, stable=False)
+                rows.append([*fields, "-", repr(float(o)), repr(scale), str(k), repr(x)])
             header = (f"# generator: tools/oracle/gen_transposition_more.py 1.0; "
                       f"python {platform.python_version()}; mpmath {mp.__version__}; "
                       f"numpy {np.__version__}; date {date}\n"
