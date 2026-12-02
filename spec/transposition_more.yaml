@@ -1,0 +1,28 @@
+name: transposition_more
+module: transposition
+status: implemented
+row: TRANSPOSITION-REINDL-KLUCHER-KING
+functions: [reindl_sky_diffuse, klucher_sky_diffuse, king_sky_diffuse]
+signatures: |
+  pub fn reindl_sky_diffuse<T: Float>(surface_tilt: T, surface_azimuth: T, solar_zenith: T, solar_azimuth: T, dni: T, ghi: T, dhi: T, dni_extra: T) -> Result<T, Error>
+  pub fn klucher_sky_diffuse<T: Float>(surface_tilt: T, surface_azimuth: T, solar_zenith: T, solar_azimuth: T, ghi: T, dhi: T) -> Result<T, Error>
+  pub fn king_sky_diffuse<T: Float>(surface_tilt: T, solar_zenith: T, ghi: T, dhi: T) -> Result<T, Error>
+summary: Reindl, Klucher and King sky diffuse transposition, negative results clamped to zero
+fixture: ../data/transposition_more.tsv reindl_sky_diffuse
+formula: "Reindl dhi*[A*Rb+(1-A)*cos²(b/2)*(1+sqrt(dni*cos(z)/ghi)*sin³(b/2))]; Klucher dhi*cos²(b/2)*(1+F*sin³(b/2))*(1+F*cos²(aoi)*sin³(z)); King dhi*cos²(b/2)+ghi*(0.012*z_deg-0.04)*sin²(b/2). Reindl f and Klucher F are zero at ghi=0."
+range_note: "Tilt and zenith [0,180] degrees; azimuths [-360,360]; irradiances finite nonnegative, dni_extra positive. Nonfinite arithmetic returns NoValue before clamping."
+citations:
+  - source: Reindl, Klucher and King equations as documented by pvlib
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: mpmath 70 digits, C8 bounds and named error rows, both data files
+    test: tests/transposition_more.rs
+  - route: X
+    what: numpy float64 textbook forms, C8 plus oracle difference
+    test: tests/transposition_more.rs
+  - route: P
+    what: Overcast Reindl and Klucher equal isotropic; horizontal King and Reindl away from the horizon floor equal DHI; horizontal Klucher equals DHI when F=0
+    test: tests/transposition_more.rs
+types: [f32, f64]

@@ -1,5 +1,7 @@
 //! Independent reference replay and route P checks for the Reindl, Klucher and King transposition models.
-use ricemath_solar::transposition::{reindl_sky_diffuse, klucher_sky_diffuse, king_sky_diffuse, isotropic_sky_diffuse};
+use ricemath_solar::transposition::{
+    isotropic_sky_diffuse, king_sky_diffuse, klucher_sky_diffuse, reindl_sky_diffuse,
+};
 use ricemath_solar::{Error, Float};
 
 const DATA_F64: &str = include_str!("data/transposition_more.tsv");
@@ -73,14 +75,38 @@ fn route_p<T: Float>() {
     let t = T::from_f64;
     for tilt in [0.0, 30.0, 90.0, 180.0] {
         let iso = isotropic_sky_diffuse(t(tilt), t(120.0)).unwrap();
-        for y in [reindl_sky_diffuse(t(tilt), t(180.0), t(40.0), t(180.0), t(0.0), t(120.0), t(120.0), t(1361.0)),
-                  klucher_sky_diffuse(t(tilt), t(180.0), t(40.0), t(180.0), t(120.0), t(120.0))] {
+        for y in [
+            reindl_sky_diffuse(
+                t(tilt),
+                t(180.0),
+                t(40.0),
+                t(180.0),
+                t(0.0),
+                t(120.0),
+                t(120.0),
+                t(1361.0),
+            ),
+            klucher_sky_diffuse(t(tilt), t(180.0), t(40.0), t(180.0), t(120.0), t(120.0)),
+        ] {
             assert!((y.unwrap() - iso).abs() <= t(16.0) * T::EPSILON * t(120.0));
         }
     }
-    for name in ["reindl_sky_diffuse", "klucher_sky_diffuse", "king_sky_diffuse"] {
+    for name in [
+        "reindl_sky_diffuse",
+        "klucher_sky_diffuse",
+        "king_sky_diffuse",
+    ] {
         let args = match name {
-            "reindl_sky_diffuse" => vec![t(0.0), t(180.0), t(40.0), t(180.0), t(800.0), t(900.0), t(120.0), t(1361.0)],
+            "reindl_sky_diffuse" => vec![
+                t(0.0),
+                t(180.0),
+                t(40.0),
+                t(180.0),
+                t(800.0),
+                t(900.0),
+                t(120.0),
+                t(1361.0),
+            ],
             "klucher_sky_diffuse" => vec![t(0.0), t(180.0), t(40.0), t(180.0), t(120.0), t(120.0)],
             _ => vec![t(0.0), t(40.0), t(900.0), t(120.0)],
         };
