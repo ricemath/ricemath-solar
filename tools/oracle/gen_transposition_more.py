@@ -24,7 +24,7 @@ PARAMS = [["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth",
           ["surface_tilt", "solar_zenith", "ghi", "dhi"]]
 
 
-def oracle(name: str, *a: object) -> object:
+def oracle(name: str, *a: mp.mpf) -> mp.mpf:
     """Route O uses textbook forms at 70 digits."""
     b, z = a[0] * mp.pi / 180, a[1 if name == NAMES[2] else 2] * mp.pi / 180
     sky = (1 + mp.cos(b)) / 2
@@ -72,12 +72,8 @@ def mirror(name: str, a: list, dt: type, *, stable: bool = True) -> float:
     return float(max(y, f.c(0)))
 
 
-def main() -> None:
-    """Write both data files with a supplied date."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True)
-    date = parser.parse_args().date
-    target = HERE.parent.parent / "tests" / "data"
+def inputs() -> list:
+    """Forty normal cases per model plus domain, nonfinite and clamp cases."""
     cases = []
     tilts = [0., 1e-6, 30., 60., 90., 120., 179.9999, 180.]
     for name, base, params in zip(NAMES, ARGS, PARAMS, strict=True):
@@ -95,11 +91,11 @@ def main() -> None:
                         a[4] = 0.
                 cases.append((name, a, "-"))
         for i, param in enumerate(params):
-            bounds = [-361., 361.] if "azimuth" in param else [-1.]
-            if param in ("surface_tilt", "solar_zenith"):
-                bounds.append(181.)
-            if param == "dni_extra":
-                bounds.append(0.)
+            bounds = {
+                "surface_tilt": (-1., 181.), "solar_zenith": (-1., 181.),
+                "surface_azimuth": (-361., 361.), "solar_azimuth": (-361., 361.),
+                "dni_extra": (-1., 0.),
+            }.get(param, (-1.,))
             for bad in (math.nan, math.inf, -math.inf, *bounds):
                 a = base.copy()
                 a[i] = bad
@@ -107,6 +103,15 @@ def main() -> None:
     cases.extend([(NAMES[0], [180., 180., 0., 180., 2722., 900., 120., 1361.], "-"),
                  (NAMES[1], [90., 180., 0., 180., 120., 240.], "-"),
                  (NAMES[2], [180., 0., 900., 0.], "-")])
+    return cases
+
+
+def main() -> None:
+    """Write both data files with a supplied date."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    date = parser.parse_args().date
+    target = HERE.parent.parent / "tests" / "data"
     with np.errstate(over="ignore", under="ignore", invalid="ignore"):
         for dt, suffix, kind in ((np.float64, "", "f64"), (np.float32, "_f32", "f32")):
             eps = 2.0 ** (-23 if dt is np.float32 else -52)
@@ -118,7 +123,7 @@ def main() -> None:
                       (NAMES[1], [30., 180., 40., 180., tiny, huge]),
                       (NAMES[2], [90., 180., huge, huge])]
             rows = []
-            for name, args, error in (*cases, *((n, a, "NoValue") for n, a in errors)):
+            for name, args, error in (*inputs(), *((n, a, "NoValue") for n, a in errors)):
                 fields = [name, *[repr(v) for v in args], *(["-"] * (11 - len(args)))]
                 if error != "-":
                     rows.append([*fields, error, "-", "-", "-", "-"])

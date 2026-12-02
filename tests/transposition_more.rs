@@ -20,7 +20,9 @@ fn replay<T: Float>(data: &str, eps: f64) -> usize {
             .collect();
         let a = &args;
         let result = match c[0] {
-            "reindl_sky_diffuse" => reindl_sky_diffuse(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]),
+            "reindl_sky_diffuse" => {
+                reindl_sky_diffuse(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7])
+            }
             "klucher_sky_diffuse" => klucher_sky_diffuse(a[0], a[1], a[2], a[3], a[4], a[5]),
             "king_sky_diffuse" => king_sky_diffuse(a[0], a[1], a[2], a[3]),
             other => panic!("unknown function {other}"),
@@ -57,7 +59,16 @@ fn replay<T: Float>(data: &str, eps: f64) -> usize {
         }
         // Horizontal Reindl is away from the horizon floor; Klucher has F=0.
         for sky in [
-            reindl_sky_diffuse(T::ZERO, south, z, south, T::from_f64(800.0), dhi, dhi, extra),
+            reindl_sky_diffuse(
+                T::ZERO,
+                south,
+                z,
+                south,
+                T::from_f64(800.0),
+                dhi,
+                dhi,
+                extra,
+            ),
             klucher_sky_diffuse(T::ZERO, south, z, south, dhi, dhi),
             king_sky_diffuse(T::ZERO, z, dhi, dhi),
         ] {
