@@ -47,7 +47,7 @@ Adjustments to the plan row BUILD-4 (2026-12-01, owner may change):
 
 Later, not in 0.1: Perez transposition and DISC decomposition (with their tables), the single-diode model
 and the parameter models, sunrise, sunset and transit times, a delta-T model, a Linke turbidity climatology,
-spectral and soiling models, the Python package (its own repository), calculator pages, a C ABI and other
+spectral and soiling models, the Python package (its own repository), calculator pages, other
 languages, a comparison with pvlib or printed tables, the platform matrix of the owner decision of
 2026-11-28 (a row of its own after 0.1).
 
@@ -111,6 +111,7 @@ the fixture bound, and the method used. The owner then decides on a new generato
 | SOLAR-POSITION | `position`: 1 function | the two SPA rows |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 25 functions (20 also in f32), error details, generated header, C test, fixture replay through C, input checks, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the seven
 rows without a dependency run in parallel without conflicts. Every row text says: this crate follows lint

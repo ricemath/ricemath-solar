@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared library, generated header `capi/include/ricemath_solar.h`, every function in f64 and the 20 generic ones also in f32, not published).
+
 ## 0.1.0 (not yet published)
 
 Functions of release 0.1 (25), each in its module and re-exported at the crate root:
