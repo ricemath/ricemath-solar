@@ -133,7 +133,7 @@ func TestCosAngleOfIncidenceInputsAreCheckedInOrder(t *testing.T) {
 			}
 			_, err := geometryEval("cos_angle_of_incidence", a)
 			var invalid *InvalidInputError
-			geometryCheck(t, !(!errors.As(err, &invalid) || invalid.Name != name), "input", name, err)
+			geometryCheck(t, errors.As(err, &invalid) && invalid.Name == name, "input", name, err)
 		}
 	}
 	_, err := AbsoluteAirMass(float32(-1), 0)
