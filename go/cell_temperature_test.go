@@ -30,11 +30,11 @@ func replayTemperatures[T Float](t *testing.T) {
 		path := "../tests/fixtures/values" + suffix + ".tsv"
 		want, errorCount := map[string]int{"sandia_module_temperature": 142, "sandia_cell_temperature": 80, "faiman_temperature": 82, "pvsyst_temperature": 154}[name], map[string]int{"sandia_module_temperature": 14, "sandia_cell_temperature": 16, "faiman_temperature": 18, "pvsyst_temperature": 26}[name]
 		if want == 0 {
-			path = "../tests/data/cell_temperature_more" + suffix + ".tsv"
+			path, want, errorCount = "../tests/data/cell_temperature_more"+suffix+".tsv", 126, 1
 		}
 		rows, bad, worst := replay[T](t, path, name, f)
 		t.Logf("%s %s: rows=%d error rows=%d worst=%g", path, name, rows, bad, worst)
-		if want != 0 && (rows != want || bad != errorCount) {
+		if rows != want || bad != errorCount {
 			t.Errorf("%s: counts %d %d", name, rows, bad)
 		}
 		total += rows
