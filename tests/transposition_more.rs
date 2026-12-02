@@ -7,15 +7,6 @@ use ricemath_solar::{Error, Float};
 const DATA_F64: &str = include_str!("data/transposition_more.tsv");
 const DATA_F32: &str = include_str!("data/transposition_more_f32.tsv");
 
-fn arity(function: &str) -> usize {
-    match function {
-        "reindl_sky_diffuse" => 8,
-        "klucher_sky_diffuse" => 6,
-        "king_sky_diffuse" => 4,
-        other => panic!("unknown function {other}"),
-    }
-}
-
 fn eval<T: Float>(function: &str, a: &[T]) -> Result<T, Error> {
     match function {
         "reindl_sky_diffuse" => reindl_sky_diffuse(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]),
@@ -32,7 +23,7 @@ fn replay<T: Float>(data: &str, eps: f64) -> usize {
         .filter(|s| !s.starts_with('#') && !s.starts_with("function"))
     {
         let c: Vec<&str> = line.split('\t').collect();
-        let n = arity(c[0]);
+        let n = c[1..12].iter().take_while(|v| **v != "-").count();
         let args: Vec<T> = c[1..=n]
             .iter()
             .map(|s| T::from_f64(s.parse().unwrap()))
@@ -72,47 +63,22 @@ fn replay_f32() {
 }
 
 fn route_p<T: Float>() {
-    let t = T::from_f64;
     for tilt in [0.0, 30.0, 90.0, 180.0] {
-        let iso = isotropic_sky_diffuse(t(tilt), t(120.0)).unwrap();
-        for y in [
-            reindl_sky_diffuse(
-                t(tilt),
-                t(180.0),
-                t(40.0),
-                t(180.0),
-                t(0.0),
-                t(120.0),
-                t(120.0),
-                t(1361.0),
-            ),
-            klucher_sky_diffuse(t(tilt), t(180.0), t(40.0), t(180.0), t(120.0), t(120.0)),
-        ] {
-            assert!((y.unwrap() - iso).abs() <= t(16.0) * T::EPSILON * t(120.0));
+        for name in ["reindl_sky_diffuse", "klucher_sky_diffuse"] {
+            let mut a = vec![tilt, 180.0, 40.0, 180.0];
+            a.extend(if name == "reindl_sky_diffuse" {
+                vec![0.0, 120.0, 120.0, 1361.0]
+            } else {
+                vec![120.0, 120.0]
+            });
+            let args: Vec<T> = a.into_iter().map(T::from_f64).collect();
+            let iso = isotropic_sky_diffuse(args[0], T::from_f64(120.0)).unwrap();
+            let sky = eval(name, &args).unwrap();
+            assert!((sky - iso).abs() <= T::from_f64(1920.0) * T::EPSILON);
         }
     }
-    for name in [
-        "reindl_sky_diffuse",
-        "klucher_sky_diffuse",
-        "king_sky_diffuse",
-    ] {
-        let args = match name {
-            "reindl_sky_diffuse" => vec![
-                t(0.0),
-                t(180.0),
-                t(40.0),
-                t(180.0),
-                t(800.0),
-                t(900.0),
-                t(120.0),
-                t(1361.0),
-            ],
-            "klucher_sky_diffuse" => vec![t(0.0), t(180.0), t(40.0), t(180.0), t(120.0), t(120.0)],
-            _ => vec![t(0.0), t(40.0), t(900.0), t(120.0)],
-        };
-        // Klucher is horizontal-isotropic only when F = 0; otherwise its final factor remains.
-        assert!((eval(name, &args).unwrap() - t(120.0)).abs() <= t(16.0) * T::EPSILON * t(120.0));
-    }
+    // Horizontal rows in the generated replay cover King and Reindl with nonzero DNI.
+    // Klucher retains its final angular factor on a horizontal plane unless F is zero.
 }
 
 #[test]

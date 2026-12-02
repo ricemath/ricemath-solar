@@ -1,7 +1,7 @@
 # generator: tools/oracle/gen_transposition_more.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; date 2026-12-01
-# f64; route O: mpmath 70 digits on the rounded inputs; route P in tests/transposition_more.rs.
-# C8: |y-o| <= k eps scale; eps=2^-52 or 2^-23; scale=|o|+sum |a do/da| (1 for exact zero); k >=16, power of two covering 4 times the numpy mirror error.
-# Route X: numpy float64 textbook forms; |y-x| <= k eps scale + |x-o|. No Rust is called.
+# f64; route O: mpmath 70 digits on rounded inputs; route P: tests/transposition_more.rs.
+# C8: |y-o| <= k eps scale; eps=2^-52 or 2^-23; scale=|o|+sum |a do/da| (1 for exact zero).
+# k >=16, power of two covering 4 times numpy mirror error. Route X: numpy float64; |y-x| <= k eps scale + |x-o|. No Rust called.
 function	a1	a2	a3	a4	a5	a6	a7	a8	a9	a10	a11	error	o	scale	k	x
 reindl_sky_diffuse	0.0	-360.0	0.0	0.0	800.0	0.0	120.0	1361.0	-	-	-	-	120.0	240.0	16	120.0
 reindl_sky_diffuse	0.0	-90.0	30.0	0.0	0.0	900.0	900.0	1361.0	-	-	-	-	900.0	1800.0	16	900.0
@@ -206,6 +206,9 @@ king_sky_diffuse	30.0	40.0	900.0	nan	-	-	-	-	-	-	-	InvalidInput:dhi	-	-	-	-
 king_sky_diffuse	30.0	40.0	900.0	inf	-	-	-	-	-	-	-	InvalidInput:dhi	-	-	-	-
 king_sky_diffuse	30.0	40.0	900.0	-inf	-	-	-	-	-	-	-	InvalidInput:dhi	-	-	-	-
 king_sky_diffuse	30.0	40.0	900.0	-1.0	-	-	-	-	-	-	-	InvalidInput:dhi	-	-	-	-
+reindl_sky_diffuse	180.0	180.0	0.0	180.0	2722.0	900.0	120.0	1361.0	-	-	-	-	0.0	1.0	16	0.0
+klucher_sky_diffuse	90.0	180.0	0.0	180.0	120.0	240.0	-	-	-	-	-	-	0.0	1.0	16	0.0
+king_sky_diffuse	180.0	0.0	900.0	0.0	-	-	-	-	-	-	-	-	0.0	1.0	16	0.0
 reindl_sky_diffuse	30.0	180.0	40.0	180.0	1.7976931348623157e+308	900.0	120.0	2.2250738585072014e-308	-	-	-	NoValue	-	-	-	-
 reindl_sky_diffuse	30.0	180.0	120.0	180.0	800.0	900.0	120.0	1361.0	-	-	-	NoValue	-	-	-	-
 klucher_sky_diffuse	30.0	180.0	40.0	180.0	2.2250738585072014e-308	1.7976931348623157e+308	-	-	-	-	-	NoValue	-	-	-	-
