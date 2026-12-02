@@ -16,4 +16,3 @@ func TestSpaTopocentricReplay(t *testing.T) {
 		t.Fatal("coverage")
 	}
 }
-
