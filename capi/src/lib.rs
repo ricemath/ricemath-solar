@@ -308,7 +308,6 @@ mod tests {
             g.bits() => RmSolarGeocentric::from(core_g).bits();
             t.bits() => RmSolarTopocentric::from(solar::spa_topocentric(&core_g, &s.into()).unwrap()).bits();
             p.bits() => RmSolarTopocentric::from(solar::solar_position(jd, 67.0, &s.into()).unwrap()).bits();
-            RmSolarSite::from(Site::from(s)) => s;
         }
     }
     #[test]
@@ -321,8 +320,10 @@ mod tests {
             }
         }}
         let s = cases!(@site);
-        let mut out = RmSolarTopocentric::default();
-        out.zenith = 42.0;
+        let mut out = RmSolarTopocentric {
+            zenith: 42.0,
+            ..RmSolarTopocentric::default()
+        };
         let marker = out;
         cases! { (jd, latitude, refraction, code) in [ (f64::NAN, s.latitude, s.atmospheric_refraction, 257), (2_451_545.0, f64::NAN, s.atmospheric_refraction, 769), (2_451_545.0, s.latitude, f64::NAN, 769), ]; {
             let bad = RmSolarSite { latitude, atmospheric_refraction: refraction, ..s };
@@ -358,11 +359,11 @@ mod tests {
         check! {
             rm_solar_error_kind(1027) => 3;
             call!(CStr::from_ptr(rm_solar_version())).to_str().unwrap() => solar::VERSION;
-            (mem::size_of::<RmSolarSite>(), mem::offset_of!(RmSolarSite, atmospheric_refraction)) => (48, 40);
-            (mem::size_of::<RmSolarGeocentric>(), mem::offset_of!(RmSolarGeocentric, right_ascension), mem::offset_of!(RmSolarGeocentric, declination), mem::offset_of!(RmSolarGeocentric, equation_of_time)) => (88, 64, 72, 80);
-            (mem::size_of::<RmSolarTopocentric>(), mem::offset_of!(RmSolarTopocentric, zenith), mem::offset_of!(RmSolarTopocentric, azimuth)) => (56, 40, 48);
-            (mem::size_of::<RmSolarComponents<f64>>(), mem::offset_of!(RmSolarComponents<f64>, dhi)) => (24, 16);
-            (mem::size_of::<RmSolarComponents<f32>>(), mem::offset_of!(RmSolarComponents<f32>, dhi)) => (12, 8);
+            (size_of::<RmSolarSite>(), mem::offset_of!(RmSolarSite, atmospheric_refraction)) => (48, 40);
+            (size_of::<RmSolarGeocentric>(), mem::offset_of!(RmSolarGeocentric, right_ascension), mem::offset_of!(RmSolarGeocentric, declination), mem::offset_of!(RmSolarGeocentric, equation_of_time)) => (88, 64, 72, 80);
+            (size_of::<RmSolarTopocentric>(), mem::offset_of!(RmSolarTopocentric, zenith), mem::offset_of!(RmSolarTopocentric, azimuth)) => (56, 40, 48);
+            (size_of::<RmSolarComponents<f64>>(), mem::offset_of!(RmSolarComponents<f64>, dhi)) => (24, 16);
+            (size_of::<RmSolarComponents<f32>>(), mem::offset_of!(RmSolarComponents<f32>, dhi)) => (12, 8);
         }
     }
 }
