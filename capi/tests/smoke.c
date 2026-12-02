@@ -7,10 +7,14 @@
 
 static unsigned checks;
 static int failed;
-#define CHECK(expr) do { ++checks; if (!(expr)) { puts("FAIL: " #expr); failed = 1; } } while (0)
+static void check(int good, const char *name) {
+    ++checks;
+    if (!good) { printf("FAIL: %s\n", name); failed = 1; }
+}
+#define CHECK(expr) check((expr), #expr)
 #define OFFSET(type, field, n, width) CHECK(offsetof(type, field) == (n) * (width))
 #define LAYOUT(type, width, count) CHECK(sizeof(type) == (width) * (count))
-#define CALL(name, ...) do { CHECK(rm_solar_##name(__VA_ARGS__, &out, NULL) == 0); CHECK(isfinite(out)); } while (0)
+#define CALL(name, ...) (CHECK(rm_solar_##name(__VA_ARGS__, &out, NULL) == 0), CHECK(isfinite(out)))
 #define BOTH(T, suffix, C, eps) do { \
     T out = (T)0; C c = {(T)0, (T)0, (T)0}; \
     LAYOUT(C, sizeof(T), 3); OFFSET(C, ghi, 0, sizeof(T)); \
