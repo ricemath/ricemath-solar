@@ -2,16 +2,17 @@
 use ricemath_solar::decomposition::{clearsky_index, closure_dhi, closure_dni, closure_ghi, erbs};
 use ricemath_solar::{Error, Float};
 
-fn call<T: Float>(f: &str, a: T, b: T, c: T) -> Result<T, Error> {
-    match f {
-        "closure_dni" => closure_dni(a, b, c),
-        "closure_ghi" => closure_ghi(a, b, c),
-        "closure_dhi" => closure_dhi(a, b, c),
-        "clearsky_index" => clearsky_index(a, b, c),
-        _ => panic!("unknown function {f}"),
-    }
-}
-fn replay<T: Float>(data: &str) {
+fn validate<T: Float>(data: &str) {
+    let call = |f: &str, a: T, b: T, c: T| -> Result<T, Error> {
+        match f {
+            "closure_dni" => closure_dni(a, b, c),
+            "closure_ghi" => closure_ghi(a, b, c),
+            "closure_dhi" => closure_dhi(a, b, c),
+            "clearsky_index" => clearsky_index(a, b, c),
+            _ => panic!("unknown function {f}"),
+        }
+    };
+
     let mut count = 0;
     for line in data.lines().filter(|s| !s.starts_with('#')) {
         let c: Vec<_> = line.split('\t').collect();
@@ -40,17 +41,6 @@ fn replay<T: Float>(data: &str) {
         count += 1;
     }
     assert!(count >= 25);
-}
-#[test]
-fn replay_f64() {
-    replay::<f64>(include_str!("data/closure.tsv"));
-}
-#[test]
-fn replay_f32() {
-    replay::<f32>(include_str!("data/closure_f32.tsv"));
-}
-
-fn properties<T: Float>() {
     let t = T::from_f64;
     let close = |a: T, b: T| assert!((a - b).abs() <= t(8.0) * T::EPSILON * b.abs().max(T::ONE));
     for z in [0.0, 30.0, 60.0, 85.0, 87.0, 89.9, 90.0, 120.0, 180.0] {
@@ -96,7 +86,7 @@ fn properties<T: Float>() {
     assert_eq!(clearsky_index(T::MAX, T::MIN_POSITIVE, T::ONE), Ok(T::ONE));
 }
 #[test]
-fn route_p_both_types() {
-    properties::<f64>();
-    properties::<f32>();
+fn closure_both_types() {
+    validate::<f64>(include_str!("data/closure.tsv"));
+    validate::<f32>(include_str!("data/closure_f32.tsv"));
 }

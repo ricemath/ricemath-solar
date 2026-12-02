@@ -18,12 +18,12 @@ citations:
     read: none
 validation:
   - route: O
-    what: 70-digit mpmath at rounded inputs; both data files; C8 bounds and errors (replay_f64, replay_f32)
+    what: 70-digit mpmath at rounded inputs; both data files; C8 bounds and errors (closure_both_types)
     test: tests/closure.rs
   - route: X
-    what: numpy float64 sun-vector vertical component; C8 plus oracle difference (replay_f64, replay_f32)
+    what: numpy float64 sun-vector vertical component; C8 plus oracle difference (closure_both_types)
     test: tests/closure.rs
   - route: P
-    what: 8-epsilon round trips, Erbs closure above 87 degrees, bounded index and validation order (route_p_both_types)
+    what: 8-epsilon round trips, Erbs closure above 87 degrees, bounded index and validation order (closure_both_types)
     test: tests/closure.rs
 types: [f32, f64]

@@ -1,17 +1,22 @@
 """Generate closure references independently of Rust, with mpmath and numpy."""
 
 import argparse
+import importlib
 import pathlib
 import platform
+import sys
 
-import fluids
-import mpmath as mp
 import numpy as np
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+fm = importlib.import_module("formulas")
+mp = importlib.import_module("mpmath")
+fluids = importlib.import_module("fluids")
 
 NAMES = ("closure_dni", "closure_ghi", "closure_dhi", "clearsky_index")
 
 
-def evaluate(function: str, args: list, *, vector: bool = False) -> object:
+def evaluate(function: str, args: list, *, vector: bool = False):
     """Evaluate with high precision, or the vertical part of a numpy sun vector."""
     a, b, c = args
     if function == "clearsky_index":
@@ -23,29 +28,26 @@ def evaluate(function: str, args: list, *, vector: bool = False) -> object:
     return b + beam if function == "closure_ghi" else a - beam
 
 
-def cases() -> list:
-    """Include the horizon, clipping, invalid arguments, and absent values."""
-    rows = [(f, [500, 100, z], "NoValue" if f == "closure_dni" and z >= 90 else "-")
-            for f in NAMES[:3] for z in (0, 30, 60, 85, 89.9, 90, 120)]
-    rows += [("clearsky_index", a, "-") for a in
-             ([500, 1000, 2], [500, 100, 2], [0, 500, 2], [500, 0, 2])]
-    rows += [("closure_dni", [100, 500, 30], "InvalidInput:dhi"),
-             ("closure_dhi", [100, 500, 0], "NoValue"),
-             ("closure_ghi", [-1, 100, 30], "InvalidInput:dni"),
-             ("closure_ghi", [500, 100, 181], "InvalidInput:zenith"),
-             ("clearsky_index", [500, 100, 0], "InvalidInput:max_index")]
-    return rows
-
+# Include the horizon, clipping, invalid arguments, and absent values.
+CASES = [(f, [500, 100, z], "NoValue" if f == "closure_dni" and z >= 90 else "-")
+        for f in NAMES[:3] for z in (0, 30, 60, 85, 89.9, 90, 120)]
+CASES += [("clearsky_index", a, "-") for a in
+         ([500, 1000, 2], [500, 100, 2], [0, 500, 2], [500, 0, 2])]
+CASES += [("closure_dni", [100, 500, 30], "InvalidInput:dhi"),
+         ("closure_dhi", [100, 500, 0], "NoValue"),
+         ("closure_ghi", [-1, 100, 30], "InvalidInput:dni"),
+         ("closure_ghi", [500, 100, 181], "InvalidInput:zenith"),
+         ("clearsky_index", [500, 100, 0], "InvalidInput:max_index")]
 
 def generate(kind: str) -> list[str]:
     """Round inputs first; use a C8 sensitivity scale and a fixed factor of eight."""
-    dtype = np.float32 if kind == "f32" else np.float64
+    backend = fm.Backend(kind)
     rows = []
-    for function, original, error in cases():
-        args = [float(dtype(v)) for v in original]
+    for function, original, error in CASES:
+        args = [float(backend.c(v)) for v in original]
         fields = [function, *map(repr, args), error]
         if error == "-":
-            exact = [mp.mpf(v) for v in args]
+            exact = [fm.MP.c(v) for v in args]
             oracle = evaluate(function, exact)
             scale = abs(oracle)
             for i, v in enumerate(exact):
@@ -60,12 +62,10 @@ def generate(kind: str) -> list[str]:
     return rows
 
 
-def main() -> None:
-    """Write this row's pair of data files with explicit provenance and column rules."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    mp.mp.dps = 70
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     for kind, suffix in (("f64", ""), ("f32", "_f32")):
         header = (f"# generator: tools/oracle/gen_closure.py 1.0; date {date}; "
@@ -76,9 +76,7 @@ def main() -> None:
                   "# C8: |y-o| <= 8 eps scale; eps=2^-52 or 2^-23; "
                   "scale=|o|+sum |a do/da|, or 1 at zero. X bound adds |x-o|.\n"
                   "# function a b c error o scale k x (tab-separated); no Rust calls.\n")
-        (target / f"closure{suffix}.tsv").write_text(
-            header + "\n".join(generate(kind)) + "\n", encoding="utf-8")
+        with mp.workdps(70):
+            (target / f"closure{suffix}.tsv").write_text(
+                header + "\n".join(generate(kind)) + "\n", encoding="utf-8")
 
-
-if __name__ == "__main__":
-    main()
