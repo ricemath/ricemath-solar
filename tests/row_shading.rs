@@ -55,6 +55,44 @@ fn replay_both_types() {
 fn properties<T: Float>() {
     let f = T::from_f64;
     let tol = f(64.0) * T::EPSILON;
+    for (name, fields) in [
+        (
+            "profile_angle",
+            &["solar_zenith", "solar_azimuth", "surface_azimuth"][..],
+        ),
+        (
+            "masking_angle",
+            &["surface_tilt", "gcr", "slant_height"][..],
+        ),
+        (
+            "row_shaded_fraction",
+            &["profile_angle", "surface_tilt", "gcr"][..],
+        ),
+        (
+            "masked_sky_view_factor",
+            &["surface_tilt", "masking_angle"][..],
+        ),
+    ] {
+        for (i, field) in fields.iter().enumerate() {
+            for bad in [
+                T::NAN,
+                f(f64::INFINITY),
+                f(f64::NEG_INFINITY),
+                f(-361.0),
+                f(361.0),
+            ] {
+                let mut a = [f(30.0), f(0.5), f(0.5)];
+                a[i] = bad;
+                assert!(
+                    matches!(eval(name, &a), Err(Error::InvalidInput { name: n, .. }) if n == *field)
+                );
+            }
+        }
+    }
+    assert!(matches!(
+        row_shaded_fraction(T::ZERO, T::ZERO, T::ONE),
+        Err(Error::NoValue { .. })
+    ));
     for b in [0.0, 10.0, 45.0, 90.0] {
         for g in [0.3, 0.5, 1.0] {
             assert!(masking_angle(f(b), f(g), T::ONE).unwrap().abs() <= tol);
