@@ -9,3 +9,5 @@ Full gate exposed clang-tidy complexity from the check macro; moved check report
 Adjusted smoke macros for clang-tidy widening checks; byte comparison explicitly uses unsigned-char views, preserving the required memcmp check.
 Mutation trials pass: hand-edited header rejected (exit 1, stale path); generator pressure=float makes smoke fail (exit 1, position tolerance). Both restored. All 48 linked exports have one declaration; missing detail and unsupported types reject with line context.
 C lint fixes pass clang-tidy without suppressions. Re-running the complete gate with restored files; added gate steps remain append-only.
+Repeated pressure mutation isolated strictly to rm_solar_site.pressure (all function arguments unchanged): smoke fails the zenith tolerance, exit 1; generator and header restored.
+The complete gate passed C lint (gcc, C11/C++11 header parsing, ASan/UBSan, clang-tidy and cppcheck) and Python lint; Rust workspace tests are running.

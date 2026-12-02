@@ -13,11 +13,10 @@ extern "C" {
  * Units: angles in degrees, irradiance in W/m^2, temperature in degrees Celsius.
  * Pressure: Pa for absolute_air_mass; millibar for rm_solar_site.
  * Outputs are written only on code 0. Required null pointers give kind 3.
- * A null detail is allowed and never gives code 3. Nonnull detail must be aligned,
- * writable for one struct, and must not overlap other arguments; use one per call.
+ * A null detail is allowed and never gives code 3. Otherwise it must be aligned, writable
+ * for one struct, and must not overlap other arguments; use one per call.
  * Detail numbers are valid only when their RM_SOLAR_DETAIL_* bit in set is set.
- * Calls store no state and may run concurrently on any thread.
- * Returned strings are static and must not be freed.
+ * No state: calls may run concurrently on any thread. Returned strings are static; do not free.
  */
 #define RM_SOLAR_OK 0
 #define RM_SOLAR_INVALID_INPUT 1

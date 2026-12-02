@@ -25,11 +25,10 @@ extern "C" {
  * Units: angles in degrees, irradiance in W/m^2, temperature in degrees Celsius.
  * Pressure: Pa for absolute_air_mass; millibar for rm_solar_site.
  * Outputs are written only on code 0. Required null pointers give kind 3.
- * A null detail is allowed and never gives code 3. Nonnull detail must be aligned,
- * writable for one struct, and must not overlap other arguments; use one per call.
+ * A null detail is allowed and never gives code 3. Otherwise it must be aligned, writable
+ * for one struct, and must not overlap other arguments; use one per call.
  * Detail numbers are valid only when their RM_SOLAR_DETAIL_* bit in set is set.
- * Calls store no state and may run concurrently on any thread.
- * Returned strings are static and must not be freed.
+ * No state: calls may run concurrently on any thread. Returned strings are static; do not free.
  */"""
 END = "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
 
@@ -46,11 +45,7 @@ def ctype(ty: str) -> str:
         return "const " + ctype(ty[7:]) + " *"
     if ty.startswith("*mut "):
         return ctype(ty[5:]) + " *"
-    try:
-        return TYPES[ty]
-    except KeyError as e:
-        msg = f"unsupported type {ty}"
-        raise ValueError(msg) from e
+    return TYPES[ty]
 
 
 def declaration(arg: str) -> str:
@@ -93,7 +88,7 @@ def structures(source: str) -> list[str]:
             try:
                 members = "; ".join(declaration(f"{n}: {ty if t.strip() == 'T' else t}")
                                     for n, t in fields)
-            except ValueError as e:
+            except (KeyError, ValueError) as e:
                 msg = f"line {source.count(chr(10), 0, m.start()) + 1}: {m[0]}: {e}"
                 raise ValueError(msg) from e
             out.append(f"typedef struct {c} {{ {members}; }} {c};")
