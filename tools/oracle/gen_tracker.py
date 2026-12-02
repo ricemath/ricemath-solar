@@ -171,8 +171,7 @@ def error_rows() -> list:
         rows.append(("tracker_rotation", a, f"InvalidInput:{nm}"))
         if i < 4:
             rows.append(("tracker_ideal_rotation", a[:4], f"InvalidInput:{nm}"))
-    for zen in (90.0, 120.0):
-        rows.append(("tracker_rotation", [zen, *base[1:]], "NoValue"))
+    rows.extend(("tracker_rotation", [zen, *base[1:]], "NoValue") for zen in (90.0, 120.0))
     for nm, a in (("rotation", [181.0, 10.0, 180.0]), ("axis_tilt", [10.0, 90.0, 180.0]),
                   ("axis_azimuth", [10.0, 10.0, nan])):
         rows.append(("tracker_surface", a, f"InvalidInput:{nm}"))
