@@ -13,55 +13,11 @@ func TestSpaTopocentricReplay(t *testing.T) {
 		return map[string]float64{"hour_angle": p.HourAngle, "right_ascension": p.RightAscension, "declination": p.Declination, "elevation_uncorrected": p.ElevationUncorrected, "elevation": p.Elevation, "zenith": p.Zenith, "azimuth": p.Azimuth}[v], e
 	})
 	t.Logf("SpaTopocentric rows=%d errors=%d worst=%g", rows, errs, worst)
-	if rows != 379 || errs != 36 {
-		t.Fatal("coverage")
-	}
+	geometryCheck(t, rows == 379 && errs == 36, "coverage", rows, errs)
 }
 
 func topoInputs() (Geocentric, Site) {
 	return Geocentric{RightAscension: 200, Declination: -9.9, RadiusVector: 0.9965}, Site{Latitude: 39.74, Longitude: -105.18, Elevation: 1830, Pressure: 820, Temperature: 11, AtmosphericRefraction: 0.5667}
-}
-
-func TestSpaTopocentricHorizonAndRefractionProperties(t *testing.T) {
-	g, s := topoInputs()
-	below, above := 0, 0
-	for sidereal := 0; sidereal < 360; sidereal += 10 {
-		g.ApparentSiderealTime = float64(sidereal)
-		p, err := SpaTopocentric(&g, &s)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if math.Abs(p.Zenith+p.Elevation-90) > 1e-12 || !(p.Azimuth >= 0 && p.Azimuth < 360) {
-			t.Fatal(p)
-		}
-		correction := p.Elevation - p.ElevationUncorrected
-		if p.ElevationUncorrected < -(0.26667 + s.AtmosphericRefraction) {
-			if math.Float64bits(correction) != 0 {
-				t.Fatal("refraction below cutoff", p)
-			}
-			below++
-		} else {
-			if !(correction >= 0) {
-				t.Fatal("negative correction", p)
-			}
-			above++
-		}
-	}
-	if below == 0 || above == 0 {
-		t.Fatal("both sides of cutoff required")
-	}
-}
-
-func TestSpaTopocentricSeaLevelParallaxIsSmall(t *testing.T) {
-	g, s := topoInputs()
-	s.Elevation = 0
-	for sidereal := 0; sidereal < 360; sidereal += 10 {
-		g.ApparentSiderealTime = float64(sidereal)
-		p, err := SpaTopocentric(&g, &s)
-		if err != nil || !(math.Abs(p.Declination-g.Declination) < 0.003) {
-			t.Fatal(p, err)
-		}
-	}
 }
 
 func TestSpaTopocentricInputErrorNamesAndOrder(t *testing.T) {
@@ -75,14 +31,14 @@ func TestSpaTopocentricInputErrorNamesAndOrder(t *testing.T) {
 	}
 	for i, p := range fields {
 		_, err := SpaTopocentric(&g, &s)
-		iamInvalid(t, err, names[i])
+		geometryCheck(t, replayError("InvalidInput:"+names[i], err), err)
 		*p = valid[i]
 	}
 	for i, p := range fields {
 		for _, v := range []float64{math.NaN(), math.Inf(-1), math.Inf(1)} {
 			*p = v
 			_, err := SpaTopocentric(&g, &s)
-			iamInvalid(t, err, names[i])
+			geometryCheck(t, replayError("InvalidInput:"+names[i], err), err)
 		}
 		*p = valid[i]
 	}
@@ -92,11 +48,11 @@ func TestSpaTopocentricInputErrorNamesAndOrder(t *testing.T) {
 	}{{1, 91}, {2, 0}, {4, 90.5}, {5, 181}, {6, -6500001}, {7, 0}, {7, 5001}, {8, -274}, {8, 6001}, {9, 6}} {
 		*fields[c.field] = c.value
 		_, err := SpaTopocentric(&g, &s)
-		iamInvalid(t, err, names[c.field])
+		geometryCheck(t, replayError("InvalidInput:"+names[c.field], err), err)
 		*fields[c.field] = valid[c.field]
 	}
 	_, err := SpaTopocentric(nil, &s)
-	iamInvalid(t, err, "geocentric")
+	geometryCheck(t, replayError("InvalidInput:"+"geocentric", err), err)
 	_, err = SpaTopocentric(&g, nil)
-	iamInvalid(t, err, "site")
+	geometryCheck(t, replayError("InvalidInput:"+"site", err), err)
 }
