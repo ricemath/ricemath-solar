@@ -208,3 +208,112 @@ pub fn hay_davies_sky_diffuse<T: Float>(
     let c = (surface_tilt.radians() / T::TWO).cos();
     value(dhi * (ai * rb + (T::ONE - ai) * (c * c)))
 }
+
+/// Reindl sky diffuse in W/m², including circumsolar and horizon brightening.
+/// Uses the Reindl equation with a 0.01745 denominator floor and zero horizon
+/// factor at GHI=0. Negative results are clamped to zero.
+/// Tilt and zenith: `[0,180]` degrees; azimuths: `[-360,360]`; irradiances: finite nonnegative W/m² (`dni_extra` positive).
+/// # Usage
+/// Use with known DNI, GHI and DHI; anisotropy is not clamped.
+/// # Errors
+/// Returns [`Error::InvalidInput`] in argument order, or [`Error::NoValue`] for nonfinite arithmetic.
+/// # Examples
+/// ```
+/// let y = ricemath_solar::transposition::reindl_sky_diffuse(30.0_f64, 180.0, 40.0, 180.0, 0.0, 120.0, 120.0, 1361.0).unwrap();
+/// assert!(y > 0.0);
+/// ```
+/// # See also
+/// [`hay_davies_sky_diffuse`], [`isotropic_sky_diffuse`].
+pub fn reindl_sky_diffuse<T: Float>(
+    surface_tilt: T,
+    surface_azimuth: T,
+    solar_zenith: T,
+    solar_azimuth: T,
+    dni: T,
+    ghi: T,
+    dhi: T,
+    dni_extra: T,
+) -> Result<T, Error> {
+    let ca = cos_angle_of_incidence(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth)?;
+    check_range("dni", dni, T::ZERO, T::MAX)?;
+    check_range("ghi", ghi, T::ZERO, T::MAX)?;
+    check_range("dhi", dhi, T::ZERO, T::MAX)?;
+    check_positive("dni_extra", dni_extra)?;
+    let ai = value(dni / dni_extra)?;
+    let cz = solar_zenith.radians().cos();
+    let rb = ca.max(T::ZERO) / cz.max(T::from_f64(0.01745));
+    let f = if ghi == T::ZERO {
+        T::ZERO
+    } else {
+        value((dni * cz / ghi).sqrt())?
+    };
+    let s = (surface_tilt.radians() / T::TWO).sin();
+    let sky = isotropic_sky_diffuse(surface_tilt, T::ONE)?;
+    Ok(value(dhi * (ai * rb + (T::ONE - ai) * sky * (T::ONE + f * (s * s * s))))?.max(T::ZERO))
+}
+
+/// Klucher sky diffuse in W/m², clamped to zero.
+/// `dhi*cos²(b/2)*(1+F*sin³(b/2))*(1+F*cos²(aoi)*sin³(z))`, with `F=1-(dhi/ghi)²` (zero at GHI=0).
+/// Ranges match [`reindl_sky_diffuse`]; GHI and DHI are nonnegative. F is not clamped.
+/// # Usage
+/// Use with GHI and DHI. Horizontal tilt retains the final factor unless F=0.
+/// # Errors
+/// Returns [`Error::InvalidInput`] in argument order, or [`Error::NoValue`] for nonfinite arithmetic.
+/// # Examples
+/// ```
+/// let y = ricemath_solar::transposition::klucher_sky_diffuse(0.0_f64, 180.0, 40.0, 180.0, 120.0, 120.0).unwrap();
+/// assert_eq!(y, 120.0);
+/// ```
+/// # See also
+/// [`reindl_sky_diffuse`], [`isotropic_sky_diffuse`].
+pub fn klucher_sky_diffuse<T: Float>(
+    surface_tilt: T,
+    surface_azimuth: T,
+    solar_zenith: T,
+    solar_azimuth: T,
+    ghi: T,
+    dhi: T,
+) -> Result<T, Error> {
+    let ca = cos_angle_of_incidence(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth)?;
+    check_range("ghi", ghi, T::ZERO, T::MAX)?;
+    check_range("dhi", dhi, T::ZERO, T::MAX)?;
+    let ratio = if ghi == T::ZERO { T::ONE } else { dhi / ghi };
+    let f = value(T::ONE - ratio * ratio)?;
+    let s = (surface_tilt.radians() / T::TWO).sin();
+    let sz = solar_zenith.radians().sin();
+    let sky = isotropic_sky_diffuse(surface_tilt, T::ONE)?;
+    Ok(
+        value(dhi * sky * (T::ONE + f * (s * s * s)) * (T::ONE + f * (ca * ca) * (sz * sz * sz)))?
+            .max(T::ZERO),
+    )
+}
+
+/// King sky diffuse in W/m²: `dhi*cos²(b/2)+ghi*(0.012*z_deg-0.04)*sin²(b/2)`.
+/// Negative results are clamped to zero. Tilt and zenith: finite `[0,180]` degrees; GHI and DHI: finite nonnegative W/m².
+/// # Usage
+/// Use for an empirical horizon correction without azimuth or DNI inputs.
+/// # Errors
+/// Returns [`Error::InvalidInput`] in argument order, or [`Error::NoValue`] for nonfinite arithmetic.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_solar::transposition::king_sky_diffuse(0.0_f64, 40.0, 900.0, 120.0).unwrap(), 120.0);
+/// ```
+/// # See also
+/// [`isotropic_sky_diffuse`], [`klucher_sky_diffuse`].
+pub fn king_sky_diffuse<T: Float>(
+    surface_tilt: T,
+    solar_zenith: T,
+    ghi: T,
+    dhi: T,
+) -> Result<T, Error> {
+    check_range("surface_tilt", surface_tilt, T::ZERO, T::from_f64(180.0))?;
+    check_range("solar_zenith", solar_zenith, T::ZERO, T::from_f64(180.0))?;
+    check_range("ghi", ghi, T::ZERO, T::MAX)?;
+    check_range("dhi", dhi, T::ZERO, T::MAX)?;
+    let s = (surface_tilt.radians() / T::TWO).sin();
+    Ok(value(
+        isotropic_sky_diffuse(surface_tilt, dhi)?
+            + ghi * (T::from_f64(0.012) * solar_zenith - T::from_f64(0.04)) * (s * s),
+    )?
+    .max(T::ZERO))
+}
