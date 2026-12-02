@@ -240,7 +240,12 @@ pub fn tracker_ideal_rotation<T: Float>(
     axis_azimuth: T,
 ) -> Result<T, Error> {
     check_tracker_frame(solar_zenith, solar_azimuth, axis_tilt, axis_azimuth)?;
-    value(ideal_angle(solar_zenith, solar_azimuth, axis_tilt, axis_azimuth))
+    value(ideal_angle(
+        solar_zenith,
+        solar_azimuth,
+        axis_tilt,
+        axis_azimuth,
+    ))
 }
 
 /// The single-axis tracker rotation with optional backtracking and a travel limit, in degrees.
@@ -337,7 +342,12 @@ pub fn tracker_surface<T: Float>(
     axis_azimuth: T,
 ) -> Result<(T, T), Error> {
     let d360 = T::from_f64(360.0);
-    check_range("rotation", rotation, T::from_f64(-180.0), T::from_f64(180.0))?;
+    check_range(
+        "rotation",
+        rotation,
+        T::from_f64(-180.0),
+        T::from_f64(180.0),
+    )?;
     check_half_open("axis_tilt", axis_tilt, T::ZERO, T::from_f64(90.0))?;
     check_range("axis_azimuth", axis_azimuth, -d360, d360)?;
     let (sb, cb) = (axis_tilt.radians().sin(), axis_tilt.radians().cos());
