@@ -8,15 +8,14 @@ import (
 )
 
 func iamEval[T Float](name string, a []T) (T, error) {
-	f := map[string]func() (T, error){
+	return map[string]func() (T, error){
 		"ashrae_iam":      func() (T, error) { return AshraeIam(a[0], a[1]) },
 		"martin_ruiz_iam": func() (T, error) { return MartinRuizIam(a[0], a[1]) },
 		"physical_iam":    func() (T, error) { return PhysicalIam(a[0], a[1], a[2], a[3]) },
 		"schlick_iam":     func() (T, error) { return SchlickIam(a[0]) },
 		"sapm_iam":        func() (T, error) { return SapmIam(a[0], [6]T{a[1], a[2], a[3], a[4], a[5], a[6]}) },
 		"table_iam":       func() (T, error) { return TableIam(a[0], a[1:6], a[6:11]) },
-	}
-	return f[name]()
+	}[name]()
 }
 
 func iamReplay[T Float](t *testing.T, suffix string) {
@@ -31,9 +30,8 @@ func iamReplay[T Float](t *testing.T, suffix string) {
 	for _, row := range table.Rows {
 		a := make([]T, 11)
 		for i := range a {
-			if row[i+1] != "-" {
-				a[i] = T(num(row[i+1]))
-			}
+			v, _ := opt(row[i+1])
+			a[i] = T(v)
 		}
 		y, err := iamEval(row[0], a)
 		if row[12] != "-" {

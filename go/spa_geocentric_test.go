@@ -12,9 +12,6 @@ func TestSpaGeocentricReplay(t *testing.T) {
 	})
 	t.Logf("SpaGeocentric rows=%d errors=%d worst=%g", rows, errs, worst)
 	geometryCheck(t, rows == 162 && errs == 8, "coverage", rows, errs)
-}
-
-func TestSpaGeocentricInvalidInputsAndCheckOrder(t *testing.T) {
 	_, err := SpaGeocentric(math.NaN(), math.NaN())
 	geometryCheck(t, replayError("InvalidInput:jd", err), err)
 }
