@@ -39,20 +39,12 @@ mod tests {
         fn marker() -> Self;
     }
     macro_rules! marker {
+        ($($t:ty),+) => { $(impl Marker for $t { fn marker() -> Self { -1234.5 } })+ };
         ($t:ty; $($f:ident),+) => {
             impl Marker for $t { fn marker() -> Self { Self { $($f: -1234.5),+ } } }
         };
     }
-    impl Marker for f64 {
-        fn marker() -> Self {
-            -1234.5
-        }
-    }
-    impl Marker for f32 {
-        fn marker() -> Self {
-            -1234.5
-        }
-    }
+    marker!(f64, f32);
     marker!(c::RmSolarComponents<f64>; ghi, dni, dhi);
     marker!(c::RmSolarComponents<f32>; ghi, dni, dhi);
     marker!(c::RmSolarTopocentric; hour_angle, right_ascension, declination,
@@ -98,30 +90,19 @@ mod tests {
                 )
             }
         };
-        for with_detail in [true, false] {
-            let mut out = O::marker();
-            let mut d = detail(73);
-            assert_eq!(
-                run(
-                    &raw mut out,
-                    if with_detail {
-                        &raw mut d
-                    } else {
-                        ptr::null_mut()
-                    }
-                ),
-                code
-            );
-            assert_eq!(out, value);
-            if with_detail {
-                assert_eq!(d, expected);
-                assert_eq!(
-                    d.expected_value.to_bits(),
-                    expected.expected_value.to_bits()
-                );
-                assert_eq!(d.found_value.to_bits(), expected.found_value.to_bits());
-            }
-        }
+        let mut out = O::marker();
+        let mut d = detail(73);
+        assert_eq!(run(&raw mut out, &raw mut d), code);
+        assert_eq!(out, value);
+        assert_eq!(d, expected);
+        assert_eq!(
+            d.expected_value.to_bits(),
+            expected.expected_value.to_bits()
+        );
+        assert_eq!(d.found_value.to_bits(), expected.found_value.to_bits());
+        out = O::marker();
+        assert_eq!(run(&raw mut out, ptr::null_mut()), code);
+        assert_eq!(out, value);
     }
     fn null_check(names: &[&str], k: usize, mut run: impl FnMut(*mut RmSolarErrorDetail) -> i32) {
         let mut d = detail(73);
@@ -223,76 +204,38 @@ mod tests {
         "radius_vector",
         "apparent_sidereal_time",
     ];
-    fn special(function: &str, a: &[f64], target: (&str, usize, bool)) {
-        match function {
-            "julian_day" => {
-                let r = rows(function);
-                let r = r.iter().find(|r| r[12] == "-").unwrap();
-                let (y, m) = r[1].split_once('/').unwrap();
-                let (y, m) = (y.parse().unwrap(), m.parse().unwrap());
-                check(
-                    solar::julian_day(y, m, a[0]),
-                    &["year", "month", "day"],
-                    target,
-                    |out, d| call!(c::rm_solar_julian_day(y, m, a[0], out, d)),
-                );
+    // Each entry pairs the core and C calls, with one local setup and argument-name list.
+    macro_rules! special_cases {
+        ($($function:literal => |$a:ident| {$($setup:tt)*}
+            $core:expr, [$($name:literal),+], $c:ident($($arg:expr),*);)*) => {
+            fn special(function: &str, a: &[f64], target: (&str, usize, bool)) {
+                match function {
+                    $($function => {
+                        let $a = a;
+                        $($setup)*
+                        check($core, &[$($name),+], target,
+                            |out, d| call!(c::$c($($arg,)* out, d)));
+                    },)*
+                    _ => unreachable!(),
+                }
             }
-            "unix_to_julian_day" => check(
-                solar::unix_to_julian_day(a[0]),
-                &["seconds"],
-                target,
-                |out, d| call!(c::rm_solar_unix_to_julian_day(a[0], out, d)),
-            ),
-            "spa_geocentric" => check(
-                solar::spa_geocentric(a[0], a[1]),
-                &["jd", "delta_t"],
-                target,
-                |out, d| call!(c::rm_solar_spa_geocentric(a[0], a[1], out, d)),
-            ),
-            "solar_position" => {
-                let s = site(&a[2..]);
-                let cs = c::RmSolarSite::from(s);
-                check(
-                    solar::solar_position(a[0], a[1], &s),
-                    &["jd", "delta_t", "site"],
-                    target,
-                    |out, d| {
-                        call!(c::rm_solar_solar_position(
-                            a[0],
-                            a[1],
-                            &raw const cs,
-                            out,
-                            d
-                        ))
-                    },
-                );
-            }
-            "spa_topocentric" => {
-                let g = solar::Geocentric {
-                    right_ascension: a[0],
-                    declination: a[1],
-                    radius_vector: a[2],
-                    apparent_sidereal_time: a[3],
-                    ..solar::Geocentric::default()
-                };
-                let s = site(&a[4..]);
-                let (cg, cs) = (c::RmSolarGeocentric::from(g), c::RmSolarSite::from(s));
-                check(
-                    solar::spa_topocentric(&g, &s),
-                    &["geocentric", "site"],
-                    target,
-                    |out, d| {
-                        call!(c::rm_solar_spa_topocentric(
-                            &raw const cg,
-                            &raw const cs,
-                            out,
-                            d
-                        ))
-                    },
-                );
-            }
-            _ => unreachable!(),
-        }
+        };
+    }
+    special_cases! {
+        "julian_day" => |a| {
+            let r = rows("julian_day"); let r = r.iter().find(|r| r[12] == "-").unwrap();
+            let (y, m) = r[1].split_once('/').unwrap();
+            let (y, m) = (y.parse().unwrap(), m.parse().unwrap());
+        } solar::julian_day(y, m, a[0]), ["year", "month", "day"], rm_solar_julian_day(y, m, a[0]);
+        "unix_to_julian_day" => |a| {} solar::unix_to_julian_day(a[0]), ["seconds"], rm_solar_unix_to_julian_day(a[0]);
+        "spa_geocentric" => |a| {} solar::spa_geocentric(a[0], a[1]), ["jd", "delta_t"], rm_solar_spa_geocentric(a[0], a[1]);
+        "solar_position" => |a| { let s = site(&a[2..]); let cs = c::RmSolarSite::from(s); }
+            solar::solar_position(a[0], a[1], &s), ["jd", "delta_t", "site"], rm_solar_solar_position(a[0], a[1], &raw const cs);
+        "spa_topocentric" => |a| {
+            let g = solar::Geocentric { right_ascension: a[0], declination: a[1],
+                radius_vector: a[2], apparent_sidereal_time: a[3], ..solar::Geocentric::default() };
+            let s = site(&a[4..]); let (cg, cs) = (c::RmSolarGeocentric::from(g), c::RmSolarSite::from(s));
+        } solar::spa_topocentric(&g, &s), ["geocentric", "site"], rm_solar_spa_topocentric(&raw const cg, &raw const cs);
     }
     #[test]
     fn invalid_values_and_null_pointers() {
