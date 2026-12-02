@@ -114,21 +114,27 @@ func replayGeometryExtra[T Float](t *testing.T, tracker bool) {
 			t.Errorf("%s: %s: %v", path, line, err)
 			continue
 		}
-		o, scale, k, x := num(c[e+1]), num(c[e+2]), num(c[e+3]), num(c[e+4])
-		unit := float64(epsilon[T]()) * scale
-		bound := k * unit
-		gap := geometryGap(c[0], float64(y), o)
-		if unit > 0 {
-			worst = math.Max(worst, gap/unit)
-		}
-		if gap > bound || geometryGap(c[0], float64(y), x) > bound+geometryGap(c[0], x, o) {
-			t.Errorf("%s: %s: got %g bound %g", path, line, y, bound)
-		}
+		worst = math.Max(worst, geometryExtraValue(t, path, line, c, e, y))
 	}
 	t.Logf("%s rows=%d error rows=%d worst=%g", path, rows, bad, worst)
 	if rows != want {
 		t.Errorf("got %d rows, want %d", rows, want)
 	}
+}
+
+func geometryExtraValue[T Float](t *testing.T, path, line string, c []string, e int, y T) float64 {
+	returnGap := 0.0
+	o, scale, k, x := num(c[e+1]), num(c[e+2]), num(c[e+3]), num(c[e+4])
+	unit := float64(epsilon[T]()) * scale
+	bound := k * unit
+	gap := geometryGap(c[0], float64(y), o)
+	if unit > 0 {
+		returnGap = gap / unit
+	}
+	if gap > bound || geometryGap(c[0], float64(y), x) > bound+geometryGap(c[0], x, o) {
+		t.Errorf("%s: %s: got %g bound %g", path, line, y, bound)
+	}
+	return returnGap
 }
 
 func TestCosAngleOfIncidenceReplayF64(t *testing.T) { replayGeometry[float64](t) }
@@ -211,8 +217,7 @@ func TestCosAngleOfIncidenceInputsAreCheckedInOrder(t *testing.T) {
 	}
 }
 
-func rowProperties[T Float](t *testing.T) {
-	tol := T(64) * epsilon[T]()
+func rowInputProperties[T Float](t *testing.T) {
 	for _, signature := range []string{"profile_angle solar_zenith solar_azimuth surface_azimuth", "masking_angle surface_tilt gcr slant_height", "row_shaded_fraction profile_angle surface_tilt gcr", "masked_sky_view_factor surface_tilt masking_angle"} {
 		fields := strings.Fields(signature)
 		for i, field := range fields[1:] {
@@ -226,6 +231,11 @@ func rowProperties[T Float](t *testing.T) {
 			}
 		}
 	}
+}
+
+func rowProperties[T Float](t *testing.T) {
+	tol := T(64) * epsilon[T]()
+	rowInputProperties[T](t)
 	if _, err := RowShadedFraction(T(0), T(0), T(1)); !errors.Is(err, ErrNoValue) {
 		t.Fatal(err)
 	}

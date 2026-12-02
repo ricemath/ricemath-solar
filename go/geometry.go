@@ -68,9 +68,9 @@ func ExtraterrestrialIrradiance[T Float](dayOfYear, solarConstant T) (T, error) 
 	g := (dayOfYear - 1) * (T(2) * T(math.Pi) / T(365))
 	g2 := T(2) * g
 	f := T(1.00011) + T(T(0.034221)*cos(g))
-	f = f + T(T(0.00128)*sin(g))
-	f = f + T(T(0.000719)*cos(g2))
-	f = f + T(T(0.000077)*sin(g2))
+	f += T(T(0.00128) * sin(g))
+	f += T(T(0.000719) * cos(g2))
+	f += T(T(0.000077) * sin(g2))
 	return value(solarConstant * f)
 }
 
