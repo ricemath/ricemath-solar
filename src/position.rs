@@ -20,7 +20,7 @@
 //! the site). Route X of the fixture rows is the Python package fluids (its functions of the
 //! same algorithm, called for values; its source was not read).
 
-use crate::{Error, Site, Topocentric};
+use crate::{Error, Float, Site, Topocentric};
 
 /// Topocentric solar position of one site at one instant.
 ///
@@ -94,7 +94,7 @@ pub struct SunTimes {
 }
 
 fn signed_angle(a: f64) -> f64 {
-    a - 360.0 * crate::Float::floor((a + 180.0) / 360.0)
+    a - 360.0 * Float::floor((a + 180.0) / 360.0)
 }
 
 /// Computes sunrise, solar transit and sunset using the one-step SPA method.
@@ -201,11 +201,7 @@ use crate::error::{check_range as input_range, value as finite_value};
 /// ```
 /// # See also
 /// [`analytic_sun_position`] converts hour angle to horizon coordinates.
-pub fn hour_angle<T: crate::Float>(
-    hours_ut: T,
-    longitude: T,
-    equation_of_time: T,
-) -> Result<T, Error> {
+pub fn hour_angle<T: Float>(hours_ut: T, longitude: T, equation_of_time: T) -> Result<T, Error> {
     let c = T::from_f64;
     input_range("hours_ut", hours_ut, T::ZERO, c(24.0))?;
     input_range("longitude", longitude, c(-180.0), c(180.0))?;
@@ -214,7 +210,7 @@ pub fn hour_angle<T: crate::Float>(
     Ok(a - c(360.0) * ((a + c(180.0)) / c(360.0)).floor())
 }
 
-fn analytic_angles<T: crate::Float>(latitude: T, declination: T) -> Result<(T, T), Error> {
+fn analytic_angles<T: Float>(latitude: T, declination: T) -> Result<(T, T), Error> {
     let c = T::from_f64;
     input_range("latitude", latitude, c(-90.0), c(90.0))?;
     input_range("declination", declination, c(-24.0), c(24.0))?;
@@ -236,7 +232,7 @@ fn analytic_angles<T: crate::Float>(latitude: T, declination: T) -> Result<(T, T
 /// ```
 /// # See also
 /// [`hour_angle`] supplies the hour angle; [`solar_position`] includes SPA corrections.
-pub fn analytic_sun_position<T: crate::Float>(
+pub fn analytic_sun_position<T: Float>(
     latitude: T,
     declination: T,
     hour_angle: T,
@@ -245,16 +241,10 @@ pub fn analytic_sun_position<T: crate::Float>(
     let (p, d) = analytic_angles(latitude, declination)?;
     input_range("hour_angle", hour_angle, c(-180.0), c(180.0))?;
     let h = hour_angle.radians();
-    let z = (p.sin() * d.sin() + p.cos() * d.cos() * h.cos())
-        .max(-T::ONE)
-        .min(T::ONE)
-        .acos()
-        .degrees();
-    let a = h
-        .sin()
-        .atan2(h.cos() * p.sin() - d.tan() * p.cos())
-        .degrees()
-        + c(180.0);
+    let cosine = p.sin() * d.sin() + p.cos() * d.cos() * h.cos();
+    let z = cosine.max(-T::ONE).min(T::ONE).acos().degrees();
+    let south = h.cos() * p.sin() - d.tan() * p.cos();
+    let a = h.sin().atan2(south).degrees() + c(180.0);
     Ok((z, a - c(360.0) * (a / c(360.0)).floor()))
 }
 
@@ -269,7 +259,7 @@ pub fn analytic_sun_position<T: crate::Float>(
 /// ```
 /// # See also
 /// [`daily_extraterrestrial_horizontal`] integrates between sunrise and sunset.
-pub fn sunset_hour_angle<T: crate::Float>(latitude: T, declination: T) -> Result<T, Error> {
+pub fn sunset_hour_angle<T: Float>(latitude: T, declination: T) -> Result<T, Error> {
     let c = T::from_f64;
     let (p, d) = analytic_angles(latitude, declination)?;
     let a = p.sin() * d.sin();
@@ -296,7 +286,7 @@ pub fn sunset_hour_angle<T: crate::Float>(latitude: T, declination: T) -> Result
 /// ```
 /// # See also
 /// [`sunset_hour_angle`] sets the integration limits.
-pub fn daily_extraterrestrial_horizontal<T: crate::Float>(
+pub fn daily_extraterrestrial_horizontal<T: Float>(
     latitude: T,
     declination: T,
     dni_extra: T,
