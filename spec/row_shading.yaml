@@ -25,5 +25,5 @@ validation:
     test: tests/row_shading.rs replay_both_types
   - route: P
     what: top masking zero; shading threshold and monotonicity; open-sky identity for both types
-    test: tests/row_shading.rs route_p_both_types
+    test: tests/row_shading.rs replay_both_types
 types: [f32, f64]
