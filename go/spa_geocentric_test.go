@@ -43,9 +43,15 @@ func TestSpaGeocentricInvalidInputsAndCheckOrder(t *testing.T) {
 		jd, dt float64
 		field  string
 	}{
-		{990557, 0, "jd"}, {3912881, 0, "jd"}, {2451545, 8001, "delta_t"}, {2451545, -8001, "delta_t"},
-		{math.NaN(), 0, "jd"}, {math.Inf(1), 0, "jd"}, {2451545, math.NaN(), "delta_t"},
-		{2451545, math.Inf(-1), "delta_t"}, {math.NaN(), math.NaN(), "jd"},
+		{990557, 0, "jd"},
+		{3912881, 0, "jd"},
+		{2451545, 8001, "delta_t"},
+		{2451545, -8001, "delta_t"},
+		{math.NaN(), 0, "jd"},
+		{math.Inf(1), 0, "jd"},
+		{2451545, math.NaN(), "delta_t"},
+		{2451545, math.Inf(-1), "delta_t"},
+		{math.NaN(), math.NaN(), "jd"},
 	} {
 		_, err := SpaGeocentric(c.jd, c.dt)
 		iamInvalid(t, err, c.field)
