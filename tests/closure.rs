@@ -96,7 +96,10 @@ fn properties<T: Float>() {
     ));
     assert!(matches!(
         clearsky_index(T::ONE, T::ZERO, T::ZERO),
-        Err(Error::InvalidInput { name: "max_index", .. })
+        Err(Error::InvalidInput {
+            name: "max_index",
+            ..
+        })
     ));
 }
 #[test]
