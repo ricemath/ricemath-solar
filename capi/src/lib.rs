@@ -1,3 +1,123 @@
+//! Stateless C interface. Outputs are written only on success; returned strings are static.
+#![cfg_attr(not(feature = "std"), no_std)]
+
+use core::ffi::c_char;
+use ricemath_solar::{Components, Error, Geocentric, Site, Topocentric};
+
+#[cfg(all(not(feature = "std"), target_os = "none"))]
+#[panic_handler]
+fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
+    // The core functions return errors and do not panic. A static library is the last Rust
+    // artifact of a firmware image, so it must hold the handler; firmware links one Rust
+    // static library only.
+    loop { core::hint::spin_loop(); }
+}
+
+/// Success.
+pub const RM_SOLAR_OK: i32 = 0;
+/// Invalid input.
+pub const RM_SOLAR_INVALID_INPUT: i32 = 1;
+/// No finite value exists.
+pub const RM_SOLAR_NO_VALUE: i32 = 2;
+/// A required pointer is null.
+pub const RM_SOLAR_NULL_POINTER: i32 = 3;
+/// The core call panicked.
+pub const RM_SOLAR_PANIC: i32 = 4;
+/// An unrecognized core error variant.
+pub const RM_SOLAR_UNKNOWN_ERROR: i32 = 5;
+
+/// C representation of [`Site`].
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmSolarSite {
+    /// Geographic latitude in degrees, north positive, in `[-90, 90]`.
+    pub latitude: f64,
+    /// Geographic longitude in degrees, east positive, in `[-180, 180]`.
+    pub longitude: f64,
+    /// Elevation above sea level in metres, at least `-6_500_000`.
+    pub elevation: f64,
+    /// Mean local air pressure in millibar (hPa), greater than 0 and at most 5000.
+    pub pressure: f64,
+    /// Mean local air temperature in degrees Celsius, in `[-273, 6000]`.
+    pub temperature: f64,
+    /// The atmospheric refraction at sunrise and sunset in degrees (0.5667 is the usual value),
+    /// in `[-5, 5]`.
+    pub atmospheric_refraction: f64,
+}
+/// C representation of [`Geocentric`].
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmSolarGeocentric {
+    /// Heliocentric longitude of the Earth, in `[0, 360]`. Angles in degrees.
+    pub heliocentric_longitude: f64,
+    /// Heliocentric latitude of the Earth. Angles in degrees.
+    pub heliocentric_latitude: f64,
+    /// Earth-Sun distance in astronomical units.
+    pub radius_vector: f64,
+    /// Nutation in longitude. Angles in degrees.
+    pub nutation_longitude: f64,
+    /// Nutation in obliquity. Angles in degrees.
+    pub nutation_obliquity: f64,
+    /// True obliquity of the ecliptic. Angles in degrees.
+    pub true_obliquity: f64,
+    /// Apparent geocentric longitude of the Sun. Angles in degrees.
+    pub apparent_longitude: f64,
+    /// Apparent sidereal time at Greenwich. Angles in degrees.
+    pub apparent_sidereal_time: f64,
+    /// Geocentric right ascension of the Sun, in `[0, 360]`. Angles in degrees.
+    pub right_ascension: f64,
+    /// Geocentric declination of the Sun. Angles in degrees.
+    pub declination: f64,
+    /// The equation of time in minutes, in `[-20, 20]`.
+    pub equation_of_time: f64,
+}
+/// C representation of [`Topocentric`].
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmSolarTopocentric {
+    /// Topocentric local hour angle. Angles in degrees.
+    pub hour_angle: f64,
+    /// Topocentric right ascension. Angles in degrees.
+    pub right_ascension: f64,
+    /// Topocentric declination. Angles in degrees.
+    pub declination: f64,
+    /// Topocentric elevation angle without the refraction correction. Angles in degrees.
+    pub elevation_uncorrected: f64,
+    /// Topocentric elevation angle with the refraction correction. Angles in degrees.
+    pub elevation: f64,
+    /// Topocentric zenith angle (`90 - elevation`). Angles in degrees.
+    pub zenith: f64,
+    /// Topocentric azimuth angle, eastward from north, in `[0, 360]`. Angles in degrees.
+    pub azimuth: f64,
+}
+/// C representation of [`Components`].
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmSolarComponents<T> {
+    /// Global horizontal irradiance in W/m² (GHI).
+    pub ghi: T,
+    /// Direct normal irradiance in W/m² (DNI).
+    pub dni: T,
+    /// Diffuse horizontal irradiance in W/m² (DHI).
+    pub dhi: T,
+}
+macro_rules! conversions {
+    ($c:ident, $r:ident $(<$t:ident>)?; $($field:ident),+) => {
+        impl$(<$t>)? From<$r$(<$t>)?> for $c$(<$t>)? {
+            fn from(v: $r$(<$t>)?) -> Self { Self { $($field: v.$field),+ } }
+        }
+        impl$(<$t>)? From<$c$(<$t>)?> for $r$(<$t>)? {
+            fn from(v: $c$(<$t>)?) -> Self { Self { $($field: v.$field),+ } }
+        }
+    };
+}
+conversions!(RmSolarSite, Site; latitude, longitude, elevation, pressure, temperature, atmospheric_refraction);
+conversions!(RmSolarGeocentric, Geocentric; heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time);
+conversions!(RmSolarTopocentric, Topocentric; hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth);
+conversions!(RmSolarComponents, Components<T>; ghi, dni, dhi);
+const SITE_FIELDS: [&str; 6] = ["latitude", "longitude", "elevation", "pressure", "temperature", "atmospheric_refraction"];
+const GEOCENTRIC_FIELDS: [&str; 11] = ["heliocentric_longitude", "heliocentric_latitude", "radius_vector", "nutation_longitude", "nutation_obliquity", "true_obliquity", "apparent_longitude", "apparent_sidereal_time", "right_ascension", "declination", "equation_of_time"];
+
 #[cfg(test)]
 mod tests {
     use super::*;
