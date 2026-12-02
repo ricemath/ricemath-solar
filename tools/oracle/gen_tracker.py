@@ -76,7 +76,7 @@ def route_s(rot: mp.mpf, tilt: mp.mpf, az: mp.mpf, sun: list | None) -> None:
         assert abs(best - mp.sqrt(1 - along * along)) < TINY
 
 
-def oracle(name: str, a: list, check: bool = False) -> mp.mpf:
+def oracle(name: str, a: list, *, check: bool = False) -> mp.mpf:
     """Evaluate the closed forms at 70 digits."""
     if name == "tracker_ideal_rotation":
         return ideal_mp(a)
@@ -150,13 +150,17 @@ def inputs() -> list:
         for zen, sun_az in suns():
             rows.append(("tracker_ideal_rotation", [zen, sun_az, tilt, az], "-"))
             for gcr in GCRS:
-                for mx in MAX_ANGLES:
-                    for bt in (0.0, 1.0):
-                        rows.append(("tracker_rotation",
-                                     [zen, sun_az, tilt, az, mx, gcr, bt], "-"))
+                rows.extend(("tracker_rotation", [zen, sun_az, tilt, az, mx, gcr, bt], "-")
+                            for mx in MAX_ANGLES for bt in (0.0, 1.0))
         for rot in ROTATIONS:
             rows.append(("tracker_surface", [rot, tilt, az], "-"))
             rows.append(("tracker_surface_azimuth", [rot, tilt, az], "-"))
+    return rows + error_rows()
+
+
+def error_rows() -> list:
+    """Return the rows that must give an error."""
+    rows = []
     base = [50.0, 120.0, 10.0, 180.0, 60.0, 0.5, 1.0]
     nan = math.nan
     bad = [(0, nan, "solar_zenith"), (0, 181.0, "solar_zenith"), (1, 400.0, "solar_azimuth"),
