@@ -3,26 +3,18 @@ use ricemath_solar::decomposition::{clearsky_index, closure_dhi, closure_dni, cl
 use ricemath_solar::{Error, Float};
 
 fn validate<T: Float>(data: &str) {
-    let call = |f: &str, a: T, b: T, c: T| -> Result<T, Error> {
-        match f {
-            "closure_dni" => closure_dni(a, b, c),
-            "closure_ghi" => closure_ghi(a, b, c),
-            "closure_dhi" => closure_dhi(a, b, c),
-            "clearsky_index" => clearsky_index(a, b, c),
-            _ => panic!("unknown function {f}"),
-        }
-    };
-
     let mut count = 0;
     for line in data.lines().filter(|s| !s.starts_with('#')) {
         let c: Vec<_> = line.split('\t').collect();
         let n = |i: usize| c[i].parse::<f64>().unwrap();
-        let result = call(
-            c[0],
-            T::from_f64(n(1)),
-            T::from_f64(n(2)),
-            T::from_f64(n(3)),
-        );
+        let (a, b, z) = (T::from_f64(n(1)), T::from_f64(n(2)), T::from_f64(n(3)));
+        let result = match c[0] {
+            "closure_dni" => closure_dni(a, b, z),
+            "closure_ghi" => closure_ghi(a, b, z),
+            "closure_dhi" => closure_dhi(a, b, z),
+            "clearsky_index" => clearsky_index(a, b, z),
+            f => panic!("unknown function {f}"),
+        };
         match c[4] {
             "-" => {
                 let y = result.unwrap().to_f64();
@@ -41,6 +33,19 @@ fn validate<T: Float>(data: &str) {
         count += 1;
     }
     assert!(count >= 25);
+}
+
+fn properties<T: Float>() {
+    let call = |f: &str, a: T, b: T, c: T| -> Result<T, Error> {
+        match f {
+            "closure_dni" => closure_dni(a, b, c),
+            "closure_ghi" => closure_ghi(a, b, c),
+            "closure_dhi" => closure_dhi(a, b, c),
+            "clearsky_index" => clearsky_index(a, b, c),
+            _ => panic!("unknown function {f}"),
+        }
+    };
+
     let t = T::from_f64;
     let close = |a: T, b: T| assert!((a - b).abs() <= t(8.0) * T::EPSILON * b.abs().max(T::ONE));
     for z in [0.0, 30.0, 60.0, 85.0, 87.0, 89.9, 90.0, 120.0, 180.0] {
@@ -89,4 +94,6 @@ fn validate<T: Float>(data: &str) {
 fn closure_both_types() {
     validate::<f64>(include_str!("data/closure.tsv"));
     validate::<f32>(include_str!("data/closure_f32.tsv"));
+    properties::<f64>();
+    properties::<f32>();
 }

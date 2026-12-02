@@ -39,30 +39,6 @@ CASES += [("closure_dni", [100, 500, 30], "InvalidInput:dhi"),
          ("closure_ghi", [500, 100, 181], "InvalidInput:zenith"),
          ("clearsky_index", [500, 100, 0], "InvalidInput:max_index")]
 
-def generate(kind: str) -> list[str]:
-    """Round inputs first; use a C8 sensitivity scale and a fixed factor of eight."""
-    backend = fm.Backend(kind)
-    rows = []
-    for function, original, error in CASES:
-        args = [float(backend.c(v)) for v in original]
-        fields = [function, *map(repr, args), error]
-        if error == "-":
-            exact = [fm.MP.c(v) for v in args]
-            oracle = evaluate(function, exact)
-            scale = mp.fabs(oracle)
-            for i, v in enumerate(exact):
-                if v and not (function == "clearsky_index" and not exact[1]):
-                    scale += abs(v * mp.diff(lambda t, j=i, a=exact, f=function:
-                        evaluate(f, [t if n == j else w for n, w in enumerate(a)]), v))
-            cross = evaluate(function, [np.float64(v) for v in args], vector=True)
-            fields += [repr(float(mp.mpf(oracle))), repr(float(scale) or 1.0), "8",
-                       repr(float(mp.mpf(cross)))]
-        else:
-            fields += ["-"] * 4
-        rows.append("\t".join(fields))
-    return rows
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
@@ -78,6 +54,25 @@ if __name__ == "__main__":
                   "scale=|o|+sum |a do/da|, or 1 at zero. X bound adds |x-o|.\n"
                   "# function a b c error o scale k x (tab-separated); no Rust calls.\n")
         with mp.workdps(70):
+            backend = fm.Backend(kind)
+            rows = []
+            for function, original, error in CASES:
+                args = [float(backend.c(v)) for v in original]
+                fields = [function, *map(repr, args), error]
+                if error == "-":
+                    exact = [fm.MP.c(v) for v in args]
+                    oracle = evaluate(function, exact)
+                    scale = mp.fabs(oracle)
+                    for i, v in enumerate(exact):
+                        if v and not (function == "clearsky_index" and not exact[1]):
+                            scale += abs(v * mp.diff(lambda t, j=i, a=exact, f=function:
+                                evaluate(f, [t if n == j else w for n, w in enumerate(a)]), v))
+                    cross = evaluate(function, [np.float64(v) for v in args], vector=True)
+                    fields += [repr(float(mp.mpf(oracle))), repr(float(scale) or 1.0), "8",
+                               repr(float(mp.mpf(cross)))]
+                else:
+                    fields += ["-"] * 4
+                rows.append("\t".join(fields))
             (target / f"closure{suffix}.tsv").write_text(
-                header + "\n".join(generate(kind)) + "\n", encoding="utf-8")
+                header + "\n".join(rows) + "\n", encoding="utf-8")
 
