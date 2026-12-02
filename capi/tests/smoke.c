@@ -76,9 +76,27 @@ static void position(void) {
     CHECK(rm_solar_spa_topocentric(&g, &site, &t, NULL) == 0); CHECK(memcmp((const unsigned char *)&p, (const unsigned char *)&t, sizeof(p)) == 0);
     site.latitude = NAN; CHECK(rm_solar_solar_position(jd, 67, &site, &p, NULL) == 769);
 }
+static void details(void) {
+    rm_solar_error_detail d;
+    rm_solar_site site = {39.742476, -105.1786, 1830.14, 820, 11, 0.5667};
+    rm_solar_topocentric t = {0};
+    double out = 0;
+    memset(&d, 0, sizeof(d));
+    CHECK(sizeof(d) == 208); CHECK(offsetof(rm_solar_error_detail, code) == 0); CHECK(offsetof(rm_solar_error_detail, set) == 4);
+    CHECK(offsetof(rm_solar_error_detail, expected) == 8); CHECK(offsetof(rm_solar_error_detail, found) == 16);
+    CHECK(offsetof(rm_solar_error_detail, index) == 24); CHECK(offsetof(rm_solar_error_detail, expected_value) == 32);
+    CHECK(offsetof(rm_solar_error_detail, found_value) == 40); CHECK(offsetof(rm_solar_error_detail, field) == 48);
+    CHECK(offsetof(rm_solar_error_detail, reason) == 80);
+    CHECK(rm_solar_relative_air_mass(NAN, &out, &d) == 257);
+    CHECK(strcmp(d.field, "zenith") == 0); CHECK(d.reason[0] != '\0'); CHECK(d.set == 0);
+    site.latitude = NAN;
+    CHECK(rm_solar_solar_position(2452930.3128472222, 67, &site, &t, &d) == 769); CHECK(strcmp(d.field, "latitude") == 0);
+    CHECK(rm_solar_relative_air_mass(1, &out, &d) == 0);
+    CHECK(d.code == 0 && d.set == 0 && d.field[0] == '\0' && d.reason[0] == '\0' && d.expected == 0 && d.found == 0 && d.index == 0);
+}
 int main(void) {
     static const char *const names[] = {"ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"};
-    layouts(); position();
+    layouts(); position(); details();
     BOTH(double, , rm_solar_components, 1e-15);
     BOTH(float, _f32, rm_solar_components_f32, 1e-6);
     CHECK(rm_solar_error_kind(257) == 1);
