@@ -180,6 +180,190 @@ pub fn extraterrestrial_irradiance<T: Float>(
     value(solar_constant * f)
 }
 
+/// Checks the four angles shared by the tracker functions, in argument order.
+fn check_tracker_frame<T: Float>(
+    solar_zenith: T,
+    solar_azimuth: T,
+    axis_tilt: T,
+    axis_azimuth: T,
+) -> Result<(), Error> {
+    let d360 = T::from_f64(360.0);
+    check_range("solar_zenith", solar_zenith, T::ZERO, T::from_f64(180.0))?;
+    check_range("solar_azimuth", solar_azimuth, -d360, d360)?;
+    check_half_open("axis_tilt", axis_tilt, T::ZERO, T::from_f64(90.0))?;
+    check_range("axis_azimuth", axis_azimuth, -d360, d360)
+}
+
+/// The sun angle in the tracker frame, in degrees, for checked inputs.
+fn ideal_angle<T: Float>(solar_zenith: T, solar_azimuth: T, axis_tilt: T, axis_azimuth: T) -> T {
+    let z = solar_zenith.radians();
+    let d = (solar_azimuth - axis_azimuth).radians();
+    let b = axis_tilt.radians();
+    let across = z.sin() * d.sin();
+    let normal = b.cos() * z.cos() - b.sin() * z.sin() * d.cos();
+    across.atan2(normal).degrees()
+}
+
+/// The single-axis tracker rotation that points the panel normal at the sun, in degrees.
+///
+/// # Usage
+///
+/// Use for the rotation without row shading or travel limit; use [`tracker_rotation`] for a
+/// real plant. The sun vector is written in the tracker frame (the axis, the normal
+/// to the axis in the vertical plane, and their cross product); the angle is `atan2(x, z)`.
+/// Angles are finite degrees: `solar_zenith` in `[0, 180]`, `solar_azimuth` and `axis_azimuth`
+/// in `[-360, 360]`, `axis_tilt` in `[0, 90)`. The axis rises toward `axis_azimuth`. A positive
+/// rotation is clockwise when you look along the axis azimuth.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for a nonfinite angle or one outside its range, checked in
+/// argument order. Returns [`Error::NoValue`] if the result is nonfinite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_solar::geometry::tracker_ideal_rotation;
+/// let noon = tracker_ideal_rotation(40.0_f64, 180.0, 0.0, 180.0)?;
+/// assert!(noon.abs() < 1e-12);
+/// # Ok::<(), ricemath_solar::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`tracker_rotation`] adds backtracking and the travel limit;
+/// [`tracker_surface`] gives the tilt and azimuth of the panel.
+pub fn tracker_ideal_rotation<T: Float>(
+    solar_zenith: T,
+    solar_azimuth: T,
+    axis_tilt: T,
+    axis_azimuth: T,
+) -> Result<T, Error> {
+    check_tracker_frame(solar_zenith, solar_azimuth, axis_tilt, axis_azimuth)?;
+    value(ideal_angle(
+        solar_zenith,
+        solar_azimuth,
+        axis_tilt,
+        axis_azimuth,
+    ))
+}
+
+/// The single-axis tracker rotation with optional backtracking and a travel limit, in degrees.
+///
+/// # Usage
+///
+/// Use for the rotation of a real plant. Start from [`tracker_ideal_rotation`]. When
+/// `backtrack` is true and `|cos(theta)| / gcr < 1`, the result is
+/// `theta - sign(theta) * acos(|cos(theta)| / gcr)`, so rows do not shade each other.
+/// Then the result is clamped to `[-max_angle, max_angle]`. `max_angle` is in `(0, 90]` degrees
+/// and `gcr` (ground coverage ratio) is in `(0, 1]`. Other inputs follow
+/// [`tracker_ideal_rotation`].
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for a nonfinite or out-of-range input, checked in argument
+/// order. Returns [`Error::NoValue`] if `solar_zenith` is 90 degrees or more, or the result
+/// is nonfinite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_solar::geometry::tracker_rotation;
+/// let r = tracker_rotation(80.0_f64, 100.0, 0.0, 180.0, 60.0, 0.4, true)?;
+/// assert!(r.abs() <= 60.0);
+/// # Ok::<(), ricemath_solar::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`tracker_ideal_rotation`] is the rotation without limits;
+/// [`tracker_surface`] converts the rotation to a surface tilt and azimuth.
+pub fn tracker_rotation<T: Float>(
+    solar_zenith: T,
+    solar_azimuth: T,
+    axis_tilt: T,
+    axis_azimuth: T,
+    max_angle: T,
+    gcr: T,
+    backtrack: bool,
+) -> Result<T, Error> {
+    check_tracker_frame(solar_zenith, solar_azimuth, axis_tilt, axis_azimuth)?;
+    check_positive("max_angle", max_angle)?;
+    check_range("max_angle", max_angle, T::ZERO, T::from_f64(90.0))?;
+    check_positive("gcr", gcr)?;
+    check_range("gcr", gcr, T::ZERO, T::ONE)?;
+    if solar_zenith >= T::from_f64(90.0) {
+        return Err(Error::NoValue {
+            reason: "the solar zenith angle is 90 degrees or more",
+        });
+    }
+    let mut theta = ideal_angle(solar_zenith, solar_azimuth, axis_tilt, axis_azimuth);
+    let ratio = theta.radians().cos().abs() / gcr;
+    if backtrack && ratio < T::ONE {
+        let turn = ratio.acos().degrees();
+        theta = if theta < T::ZERO {
+            theta + turn
+        } else {
+            theta - turn
+        };
+    }
+    value(theta.max(-max_angle).min(max_angle))
+}
+
+/// The tilt and azimuth of the panel normal of a single-axis tracker, in degrees.
+///
+/// # Usage
+///
+/// Use to feed [`cos_angle_of_incidence`] with the rotation from [`tracker_rotation`].
+/// `rotation` is in `[-180, 180]` degrees; the axis angles follow [`tracker_ideal_rotation`].
+/// The result is `(surface_tilt, surface_azimuth)`, tilt in `[0, 180]` and azimuth in `[0, 360)`
+/// eastward from north. A flat panel has no defined azimuth and gives 0.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for a nonfinite or out-of-range input, checked in argument
+/// order. Returns [`Error::NoValue`] if a result is nonfinite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_solar::geometry::tracker_surface;
+/// let (tilt, azimuth) = tracker_surface(30.0_f64, 0.0, 180.0)?;
+/// assert!((tilt - 30.0).abs() < 1e-9 && (azimuth - 270.0).abs() < 1e-9);
+/// # Ok::<(), ricemath_solar::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`tracker_rotation`] supplies the rotation; [`cos_angle_of_incidence`] uses the result.
+pub fn tracker_surface<T: Float>(
+    rotation: T,
+    axis_tilt: T,
+    axis_azimuth: T,
+) -> Result<(T, T), Error> {
+    let d360 = T::from_f64(360.0);
+    check_range(
+        "rotation",
+        rotation,
+        T::from_f64(-180.0),
+        T::from_f64(180.0),
+    )?;
+    check_half_open("axis_tilt", axis_tilt, T::ZERO, T::from_f64(90.0))?;
+    check_range("axis_azimuth", axis_azimuth, -d360, d360)?;
+    let (sb, cb) = (axis_tilt.radians().sin(), axis_tilt.radians().cos());
+    let (sg, cg) = (axis_azimuth.radians().sin(), axis_azimuth.radians().cos());
+    let (st, ct) = (rotation.radians().sin(), rotation.radians().cos());
+    let east = cg * st - sb * sg * ct;
+    let north = -(sb * cg * ct) - sg * st;
+    let up = cb * ct;
+    let tilt = (east * east + north * north).sqrt().atan2(up).degrees();
+    let mut azimuth = east.atan2(north).degrees();
+    if azimuth < T::ZERO {
+        azimuth = azimuth + d360;
+    }
+    Ok((value(tilt)?, value(azimuth)?))
+}
+
 #[cfg(test)]
 mod tests {
     use super::{
