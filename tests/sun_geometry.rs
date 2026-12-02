@@ -50,15 +50,9 @@ fn replay<T: Float>(data: &str) {
     assert!(rows >= 25);
 }
 #[test]
-fn replay_f64() {
+fn replay_and_route_p() {
     replay::<f64>(include_str!("data/sun_geometry.tsv"));
-}
-#[test]
-fn replay_f32() {
     replay::<f32>(include_str!("data/sun_geometry_f32.tsv"));
-}
-#[test]
-fn route_p() {
     for phi in [-90.0_f64, -70.0, -40.0, 0.0, 40.0, 70.0, 90.0] {
         for d in [-24.0_f64, -10.0, 0.0, 10.0, 24.0] {
             let (z, _) = analytic_sun_position(phi, d, 0.0).unwrap();
