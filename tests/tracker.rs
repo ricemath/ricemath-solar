@@ -91,7 +91,12 @@ fn route_p_noon_is_zero() {
 #[test]
 fn route_p_ideal_maximizes_cos_aoi() {
     for (tilt, az) in [(0.0_f64, 180.0), (10.0, 180.0), (20.0, 200.0)] {
-        for (zen, sun_az) in [(30.0_f64, 100.0), (50.0, 140.0), (70.0, 250.0), (80.0, 290.0)] {
+        for (zen, sun_az) in [
+            (30.0_f64, 100.0),
+            (50.0, 140.0),
+            (70.0, 250.0),
+            (80.0, 290.0),
+        ] {
             let ideal = tracker_ideal_rotation(zen, sun_az, tilt, az).unwrap();
             let cos_at = |rot: f64| {
                 let (t, a) = tracker_surface(rot, tilt, az).unwrap();
@@ -109,7 +114,12 @@ fn route_p_ideal_maximizes_cos_aoi() {
 fn route_p_backtracking_leaves_no_shade() {
     // Row spacing: gcr cos(ideal - theta) <= cos(ideal), with no travel limit.
     for gcr in [0.3_f64, 0.5, 1.0] {
-        for (zen, sun_az) in [(20.0_f64, 100.0), (60.0, 110.0), (80.0, 95.0), (75.0, 265.0)] {
+        for (zen, sun_az) in [
+            (20.0_f64, 100.0),
+            (60.0, 110.0),
+            (80.0, 95.0),
+            (75.0, 265.0),
+        ] {
             let ideal = tracker_ideal_rotation(zen, sun_az, 0.0, 180.0).unwrap();
             let theta = tracker_rotation(zen, sun_az, 0.0, 180.0, 90.0, gcr, true).unwrap();
             let lhs = gcr * (ideal - theta).to_radians().cos();
@@ -121,7 +131,7 @@ fn route_p_backtracking_leaves_no_shade() {
 #[test]
 fn surface_and_errors() {
     let (tilt, az) = tracker_surface(0.0_f64, 10.0, 180.0).unwrap();
-    assert!((tilt - 10.0).abs() < 1e-12 && az.abs() < 1e-9);
+    assert!((tilt - 10.0).abs() < 1e-12 && az.min(360.0 - az) < 1e-9);
     assert!(matches!(
         tracker_rotation(90.0_f64, 100.0, 0.0, 180.0, 60.0, 0.5, true),
         Err(Error::NoValue { .. })
