@@ -50,8 +50,9 @@ def textbook(name: str, a: list) -> float:
     return float(np.degrees(angle))
 
 
-def main() -> None:
-    """Write both data files, covering ordinary geometry, polar limits and invalid inputs."""
+if __name__ == "__main__":
+    # Write both data files with the same precision for values and sensitivity bounds.
+    mp.mp.dps = 70
     hours = [(0, 0, 0), (24, 180, 30), (0, -180, -30)]
     rows = [("hour_angle", list(a), "-") for a in hours]
     for a in ((40, 20, -60), (-40, -20, 60)):
@@ -102,7 +103,3 @@ def main() -> None:
         target /= f"sun_geometry{suffix}.tsv"
         target.write_text(header + "\n".join(lines) + "\n", encoding="utf-8")
 
-
-if __name__ == "__main__":
-    with mp.workdps(70):
-        main()
