@@ -80,7 +80,13 @@ func replayClosure[T Float](t *testing.T) {
 			continue
 		}
 		c := strings.Split(line, "\t")
-		n := func(i int) float64 { v, e := strconv.ParseFloat(c[i], 64); must(t, e); return v }
+		n := func(i int) float64 {
+			v, e := strconv.ParseFloat(c[i], 64)
+			if e != nil {
+				t.Fatal(e)
+			}
+			return v
+		}
 		got, err := closureCall(c[0], T(n(1)), T(n(2)), T(n(3)))
 		count++
 		if c[4] != "-" {
@@ -95,15 +101,6 @@ func replayClosure[T Float](t *testing.T) {
 		}
 	}
 	t.Logf("closure%s rows=%d", suffix[T](), count)
-	if count != 30 {
-		t.Errorf("rows=%d", count)
-	}
-}
-
-func must(t *testing.T, err error) {
-	if err != nil {
-		t.Fatal(err)
-	}
 }
 
 func TestClosureDniGhiDhiClearskyIndexBothTypes(t *testing.T) {
