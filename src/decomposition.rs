@@ -293,3 +293,99 @@ pub fn orgill_hollands<T: Float>(ghi: T, zenith: T, dni_extra: T) -> Result<Comp
     let df = orgill_hollands_diffuse_fraction(kt)?;
     components(ghi, zenith, df)
 }
+
+/// Direct normal irradiance `(ghi - dhi) / cos(zenith)`, in W/m².
+///
+/// # Usage
+/// Supply finite nonnegative irradiances and zenith in `[0, 180]` degrees.
+/// This closure has no Erbs cutoff at 87 degrees.
+/// # Errors
+/// Checks arguments in order; invalid inputs or `dhi > ghi` give [`Error::InvalidInput`].
+/// Zenith at least 90 degrees or a nonfinite result gives [`Error::NoValue`].
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_solar::decomposition::closure_dni(500.0, 100.0, 0.0), Ok(400.0));
+/// ```
+/// # See also
+/// [`closure_ghi`] reconstructs GHI.
+pub fn closure_dni<T: Float>(ghi: T, dhi: T, zenith: T) -> Result<T, Error> {
+    check_range("ghi", ghi, T::ZERO, T::MAX)?;
+    check_range("dhi", dhi, T::ZERO, ghi)?;
+    check_range("zenith", zenith, T::ZERO, T::from_f64(180.0))?;
+    if zenith >= T::from_f64(90.0) {
+        return Err(Error::NoValue {
+            reason: "DNI closure requires zenith below 90 degrees",
+        });
+    }
+    value((ghi - dhi) / zenith.radians().cos())
+}
+
+/// Global horizontal irradiance `dhi + dni * max(cos(zenith), 0)`, in W/m².
+///
+/// # Usage
+/// Supply finite nonnegative irradiances and zenith in `[0, 180]` degrees.
+/// # Errors
+/// Invalid arguments, checked in order, give [`Error::InvalidInput`];
+/// a nonfinite result gives [`Error::NoValue`].
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_solar::decomposition::closure_ghi(400.0, 100.0, 0.0), Ok(500.0));
+/// ```
+/// # See also
+/// [`closure_dni`] and [`closure_dhi`] solve for the other components.
+pub fn closure_ghi<T: Float>(dni: T, dhi: T, zenith: T) -> Result<T, Error> {
+    check_range("dni", dni, T::ZERO, T::MAX)?;
+    check_range("dhi", dhi, T::ZERO, T::MAX)?;
+    check_range("zenith", zenith, T::ZERO, T::from_f64(180.0))?;
+    value(dhi + dni * zenith.radians().cos().max(T::ZERO))
+}
+
+/// Diffuse horizontal irradiance `ghi - dni * max(cos(zenith), 0)`, in W/m².
+///
+/// # Usage
+/// Supply finite nonnegative irradiances and zenith in `[0, 180]` degrees.
+/// # Errors
+/// Invalid arguments, checked in order, give [`Error::InvalidInput`];
+/// a negative or nonfinite result gives [`Error::NoValue`].
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_solar::decomposition::closure_dhi(500.0, 400.0, 0.0), Ok(100.0));
+/// ```
+/// # See also
+/// [`closure_ghi`] reconstructs GHI.
+pub fn closure_dhi<T: Float>(ghi: T, dni: T, zenith: T) -> Result<T, Error> {
+    check_range("ghi", ghi, T::ZERO, T::MAX)?;
+    check_range("dni", dni, T::ZERO, T::MAX)?;
+    check_range("zenith", zenith, T::ZERO, T::from_f64(180.0))?;
+    let dhi = ghi - dni * zenith.radians().cos().max(T::ZERO);
+    if dhi < T::ZERO {
+        return Err(Error::NoValue {
+            reason: "closure gives negative diffuse irradiance",
+        });
+    }
+    value(dhi)
+}
+
+/// Dimensionless `min(ghi / clearsky_ghi, max_index)`, or zero for zero clear-sky GHI.
+///
+/// # Usage
+/// Supply finite nonnegative irradiances in W/m² and a finite positive cap.
+/// # Errors
+/// Invalid arguments, checked in order, give [`Error::InvalidInput`];
+/// a nonfinite result gives [`Error::NoValue`].
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_solar::decomposition::clearsky_index(500.0, 1000.0, 2.0), Ok(0.5));
+/// ```
+/// # See also
+/// [`clearness_index`] instead normalizes by extraterrestrial irradiance.
+pub fn clearsky_index<T: Float>(ghi: T, clearsky_ghi: T, max_index: T) -> Result<T, Error> {
+    check_range("ghi", ghi, T::ZERO, T::MAX)?;
+    check_range("clearsky_ghi", clearsky_ghi, T::ZERO, T::MAX)?;
+    check_positive("max_index", max_index)?;
+    value(if clearsky_ghi == T::ZERO {
+        T::ZERO
+    } else {
+        (ghi / clearsky_ghi).min(max_index)
+    })
+}

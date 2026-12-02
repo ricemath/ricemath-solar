@@ -16,7 +16,12 @@ fn replay<T: Float>(data: &str) {
     for line in data.lines().filter(|s| !s.starts_with('#')) {
         let c: Vec<_> = line.split('\t').collect();
         let n = |i: usize| c[i].parse::<f64>().unwrap();
-        let result = call(c[0], T::from_f64(n(1)), T::from_f64(n(2)), T::from_f64(n(3)));
+        let result = call(
+            c[0],
+            T::from_f64(n(1)),
+            T::from_f64(n(2)),
+            T::from_f64(n(3)),
+        );
         match c[4] {
             "-" => {
                 let y = result.unwrap().to_f64();
@@ -26,17 +31,24 @@ fn replay<T: Float>(data: &str) {
                 assert!((y - x).abs() <= bound + (x - o).abs(), "X: {line}");
             }
             "NoValue" => assert!(matches!(result, Err(Error::NoValue { .. })), "{line}"),
-            error => assert!(matches!(result, Err(Error::InvalidInput { name, .. })
-                if error == format!("InvalidInput:{name}")), "{line}: {result:?}"),
+            error => assert!(
+                matches!(result, Err(Error::InvalidInput { name, .. })
+                if error == format!("InvalidInput:{name}")),
+                "{line}: {result:?}"
+            ),
         }
         count += 1;
     }
     assert!(count >= 25);
 }
 #[test]
-fn replay_f64() { replay::<f64>(include_str!("data/closure.tsv")); }
+fn replay_f64() {
+    replay::<f64>(include_str!("data/closure.tsv"));
+}
 #[test]
-fn replay_f32() { replay::<f32>(include_str!("data/closure_f32.tsv")); }
+fn replay_f32() {
+    replay::<f32>(include_str!("data/closure_f32.tsv"));
+}
 
 fn properties<T: Float>() {
     let t = T::from_f64;
@@ -58,9 +70,12 @@ fn properties<T: Float>() {
             }
         }
     }
-    for (f, names) in [("closure_dni", ["ghi", "dhi", "zenith"]),
-        ("closure_ghi", ["dni", "dhi", "zenith"]), ("closure_dhi", ["ghi", "dni", "zenith"]),
-        ("clearsky_index", ["ghi", "clearsky_ghi", "max_index"])] {
+    for (f, names) in [
+        ("closure_dni", ["ghi", "dhi", "zenith"]),
+        ("closure_ghi", ["dni", "dhi", "zenith"]),
+        ("closure_dhi", ["ghi", "dni", "zenith"]),
+        ("clearsky_index", ["ghi", "clearsky_ghi", "max_index"]),
+    ] {
         for (i, name) in names.into_iter().enumerate() {
             for bad in [T::NAN, T::MAX + T::MAX, -T::ONE] {
                 let mut args = [T::ONE; 3];
@@ -70,9 +85,18 @@ fn properties<T: Float>() {
             }
         }
     }
-    assert!(matches!(closure_dni(T::MAX, T::ZERO, t(89.9)), Err(Error::NoValue { .. })));
-    assert!(matches!(closure_ghi(T::MAX, T::MAX, T::ZERO), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        closure_dni(T::MAX, T::ZERO, t(89.9)),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        closure_ghi(T::MAX, T::MAX, T::ZERO),
+        Err(Error::NoValue { .. })
+    ));
     assert_eq!(clearsky_index(T::MAX, T::MIN_POSITIVE, T::ONE), Ok(T::ONE));
 }
 #[test]
-fn route_p_both_types() { properties::<f64>(); properties::<f32>(); }
+fn route_p_both_types() {
+    properties::<f64>();
+    properties::<f32>();
+}
