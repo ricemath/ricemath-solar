@@ -299,6 +299,7 @@ pub fn orgill_hollands<T: Float>(ghi: T, zenith: T, dni_extra: T) -> Result<Comp
 /// # Usage
 /// Supply finite nonnegative irradiances and zenith in `[0, 180]` degrees.
 /// This closure has no Erbs cutoff at 87 degrees.
+/// DHI must not exceed GHI; equal inputs give zero DNI below 90 degrees.
 /// # Errors
 /// Checks arguments in order; invalid inputs or `dhi > ghi` give [`Error::InvalidInput`].
 /// Zenith at least 90 degrees or a nonfinite result gives [`Error::NoValue`].
@@ -370,6 +371,7 @@ pub fn closure_dhi<T: Float>(ghi: T, dni: T, zenith: T) -> Result<T, Error> {
 ///
 /// # Usage
 /// Supply finite nonnegative irradiances in W/m² and a finite positive cap.
+/// The cap is checked even when clear-sky GHI is zero.
 /// # Errors
 /// Invalid arguments, checked in order, give [`Error::InvalidInput`];
 /// a nonfinite result gives [`Error::NoValue`].

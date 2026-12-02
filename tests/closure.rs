@@ -89,6 +89,15 @@ fn properties<T: Float>() {
         Err(Error::NoValue { .. })
     ));
     assert_eq!(clearsky_index(T::MAX, T::MIN_POSITIVE, T::ONE), Ok(T::ONE));
+    assert_eq!(closure_dni(T::ONE, T::ONE, t(89.9)), Ok(T::ZERO));
+    assert!(matches!(
+        closure_dni(T::ZERO, T::ONE, T::NAN),
+        Err(Error::InvalidInput { name: "dhi", .. })
+    ));
+    assert!(matches!(
+        clearsky_index(T::ONE, T::ZERO, T::ZERO),
+        Err(Error::InvalidInput { name: "max_index", .. })
+    ));
 }
 #[test]
 fn closure_both_types() {
