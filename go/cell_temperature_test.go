@@ -92,6 +92,9 @@ func temperatureProperties[T Float](t *testing.T) {
 			}
 		}
 	}
+}
+
+func cellModuleDifference[T Float](t *testing.T) {
 	for _, poa := range []T{200, 600, 1000} {
 		for _, delta := range []T{-3, 0, 3} {
 			m, _ := SandiaModuleTemperature(poa, T(25), T(2), T(-3.56), T(-0.075))
@@ -112,6 +115,8 @@ func temperatureProperties[T Float](t *testing.T) {
 func TestSandiaCellTemperatureProperties(t *testing.T) {
 	temperatureProperties[float64](t)
 	temperatureProperties[float32](t)
+	cellModuleDifference[float64](t)
+	cellModuleDifference[float32](t)
 }
 
 func TestTemperatureInputChecks(t *testing.T) {
@@ -119,6 +124,10 @@ func TestTemperatureInputChecks(t *testing.T) {
 		function, name string
 		a              []float64
 	}{
+		{"sandia_module_temperature", "wind_speed", []float64{600, 25, -1, -3.56, -0.075}},
+		{"sandia_cell_temperature", "wind_speed", []float64{600, 25, -1, -3.56, -0.075, 3}},
+		{"faiman_temperature", "wind_speed", []float64{600, 25, -1, 25, 6.84}},
+		{"pvsyst_temperature", "wind_speed", []float64{600, 25, -1, 29, 0, 0.1, 0.9}},
 		{"sandia_cell_temperature", "delta_t", []float64{math.MaxFloat64, 25, 0, 1000, 0, math.NaN()}},
 		{"pvsyst_temperature", "poa_global", []float64{-1, math.NaN(), -1, 0, -1, 1, 2}},
 		{"sandia_cell_temperature", "a", []float64{600, 25, 2, math.NaN(), 0, math.NaN()}},
@@ -134,17 +143,6 @@ func TestTemperatureInputChecks(t *testing.T) {
 		var invalid *InvalidInputError
 		if !errors.As(err, &invalid) || invalid.Name != tc.name {
 			t.Errorf("want %s got %v", tc.name, err)
-		}
-	}
-	for name, f := range temperatureFunctions[float64]() {
-		if name == "ross_temperature" || name == "noct_simple_temperature" {
-			continue
-		}
-		a := []float64{600, 25, -1, 29, 0, 0.1, 0.9}
-		_, err := f("-", a)
-		var invalid *InvalidInputError
-		if !errors.As(err, &invalid) || invalid.Name != "wind_speed" {
-			t.Error(name, err)
 		}
 	}
 }
