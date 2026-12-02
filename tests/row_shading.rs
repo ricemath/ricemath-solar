@@ -3,7 +3,6 @@ use ricemath_solar::geometry::{
     masked_sky_view_factor, masking_angle, profile_angle, row_shaded_fraction,
 };
 use ricemath_solar::{Error, Float, isotropic_sky_diffuse};
-
 fn eval<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
     match name {
         "profile_angle" => profile_angle(a[0], a[1], a[2]),
@@ -13,7 +12,6 @@ fn eval<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
         _ => panic!("unknown function {name}"),
     }
 }
-
 fn replay<T: Float>(data: &str) {
     let mut count = 0;
     for line in data.lines().filter(|s| !s.starts_with('#')) {
@@ -45,35 +43,23 @@ fn replay<T: Float>(data: &str) {
     }
     assert!(count >= 25);
 }
-
 #[test]
 fn replay_both_types() {
     replay::<f64>(include_str!("data/row_shading.tsv"));
     replay::<f32>(include_str!("data/row_shading_f32.tsv"));
 }
-
 fn properties<T: Float>() {
     let f = T::from_f64;
     let tol = f(64.0) * T::EPSILON;
-    for (name, fields) in [
-        (
-            "profile_angle",
-            &["solar_zenith", "solar_azimuth", "surface_azimuth"][..],
-        ),
-        (
-            "masking_angle",
-            &["surface_tilt", "gcr", "slant_height"][..],
-        ),
-        (
-            "row_shaded_fraction",
-            &["profile_angle", "surface_tilt", "gcr"][..],
-        ),
-        (
-            "masked_sky_view_factor",
-            &["surface_tilt", "masking_angle"][..],
-        ),
+    for signature in [
+        "profile_angle solar_zenith solar_azimuth surface_azimuth",
+        "masking_angle surface_tilt gcr slant_height",
+        "row_shaded_fraction profile_angle surface_tilt gcr",
+        "masked_sky_view_factor surface_tilt masking_angle",
     ] {
-        for (i, field) in fields.iter().enumerate() {
+        let mut fields = signature.split_whitespace();
+        let name = fields.next().unwrap();
+        for (i, field) in fields.enumerate() {
             for bad in [
                 T::NAN,
                 f(f64::INFINITY),
@@ -84,7 +70,7 @@ fn properties<T: Float>() {
                 let mut a = [f(30.0), f(0.5), f(0.5)];
                 a[i] = bad;
                 assert!(
-                    matches!(eval(name, &a), Err(Error::InvalidInput { name: n, .. }) if n == *field)
+                    matches!(eval(name, &a), Err(Error::InvalidInput { name: n, .. }) if n == field)
                 );
             }
         }
@@ -115,7 +101,6 @@ fn properties<T: Float>() {
         assert!((sky - isotropic_sky_diffuse(f(b), T::ONE).unwrap()).abs() <= tol);
     }
 }
-
 #[test]
 fn route_p_both_types() {
     properties::<f32>();

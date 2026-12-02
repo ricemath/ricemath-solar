@@ -364,36 +364,6 @@ pub fn tracker_surface<T: Float>(
     Ok((value(tilt)?, value(azimuth)?))
 }
 
-#[cfg(test)]
-mod tests {
-    use super::{
-        absolute_air_mass, cos_angle_of_incidence, extraterrestrial_irradiance, relative_air_mass,
-    };
-    use crate::error::Error;
-    use crate::float::Float;
-
-    #[test]
-    fn limits_and_errors() {
-        assert_eq!(cos_angle_of_incidence(0.0_f64, 0.0, 0.0, 0.0), Ok(1.0));
-        assert_eq!(cos_angle_of_incidence(180.0_f32, 0.0, 0.0, 0.0), Ok(-1.0));
-        assert!(matches!(
-            cos_angle_of_incidence(181.0_f64, 0.0, 0.0, 0.0),
-            Err(Error::InvalidInput {
-                name: "surface_tilt",
-                ..
-            })
-        ));
-        assert!(matches!(
-            relative_air_mass(90.5_f64),
-            Err(Error::NoValue { .. })
-        ));
-        let am = relative_air_mass(0.0_f32).unwrap();
-        assert!(Float::abs(am - 1.0) < 1e-3);
-        assert!(absolute_air_mass(1.0_f64, 0.0).is_err());
-        assert!(extraterrestrial_irradiance(367.0_f64, 1361.0).is_err());
-    }
-}
-
 /// The sun elevation in the vertical plane perpendicular to fixed rows, in degrees.
 ///
 /// # Usage
@@ -507,4 +477,34 @@ pub fn masked_sky_view_factor<T: Float>(surface_tilt: T, masking_angle: T) -> Re
     check_range("masking_angle", masking_angle, T::ZERO, T::from_f64(90.0))?;
     let c = ((surface_tilt + masking_angle).radians() * T::HALF).cos();
     Ok(c * c)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{
+        absolute_air_mass, cos_angle_of_incidence, extraterrestrial_irradiance, relative_air_mass,
+    };
+    use crate::error::Error;
+    use crate::float::Float;
+
+    #[test]
+    fn limits_and_errors() {
+        assert_eq!(cos_angle_of_incidence(0.0_f64, 0.0, 0.0, 0.0), Ok(1.0));
+        assert_eq!(cos_angle_of_incidence(180.0_f32, 0.0, 0.0, 0.0), Ok(-1.0));
+        assert!(matches!(
+            cos_angle_of_incidence(181.0_f64, 0.0, 0.0, 0.0),
+            Err(Error::InvalidInput {
+                name: "surface_tilt",
+                ..
+            })
+        ));
+        assert!(matches!(
+            relative_air_mass(90.5_f64),
+            Err(Error::NoValue { .. })
+        ));
+        let am = relative_air_mass(0.0_f32).unwrap();
+        assert!(Float::abs(am - 1.0) < 1e-3);
+        assert!(absolute_air_mass(1.0_f64, 0.0).is_err());
+        assert!(extraterrestrial_irradiance(367.0_f64, 1361.0).is_err());
+    }
 }
