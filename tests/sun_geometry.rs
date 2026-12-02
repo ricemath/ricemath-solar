@@ -16,11 +16,11 @@ fn eval<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
 }
 fn gap(name: &str, a: f64, b: f64) -> f64 {
     let d = (a - b).abs();
-    if name == "azimuth" {
-        d.min((360.0 - d).abs())
+    d.min(if name == "azimuth" {
+        (360.0 - d).abs()
     } else {
         d
-    }
+    })
 }
 fn replay<T: Float>(data: &str) {
     let mut rows = 0;
@@ -29,10 +29,7 @@ fn replay<T: Float>(data: &str) {
         .filter(|s| !s.starts_with('#') && !s.starts_with("function"))
     {
         let c: Vec<_> = line.split('\t').collect();
-        let a: Vec<T> = c[1..4]
-            .iter()
-            .map(|s| T::from_f64(s.parse().unwrap()))
-            .collect();
+        let a = [1, 2, 3].map(|i| T::from_f64(c[i].parse().unwrap()));
         let result = eval(c[0], &a);
         if c[4] == "-" {
             let y = result.unwrap().to_f64();
