@@ -1,7 +1,6 @@
 package solar
 
 func spaLimit(x float64) float64 { return x - float64(360*floor(x/360)) }
-
 func spaPoly[T Float](x T, c []T) T {
 	t := T(0)
 	for i := len(c) - 1; i >= 0; i-- {
