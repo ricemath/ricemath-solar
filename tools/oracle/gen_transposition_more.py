@@ -1,8 +1,4 @@
-"""Generate reference rows for the Reindl, Klucher and King transposition models; never calls Rust.
-
-Route O: mpmath at 70 digits on the rounded inputs. Route X: numpy float64 textbook forms.
-The numpy mirror uses the operation order of the Rust code, in float64 and float32.
-"""
+"""Independent mpmath 70-digit oracle and numpy mirrors for diffuse transposition."""
 
 import argparse
 import importlib
@@ -10,7 +6,6 @@ import math
 import pathlib
 import platform
 import sys
-from collections.abc import Callable
 
 import mpmath as mp
 import numpy as np
@@ -78,9 +73,14 @@ def mirror(name: str, a: list, dt: type, *, stable: bool = True) -> float:
     return float(max(y, f.c(0)))
 
 
-def textbook(name: str, a: list) -> float:
-    """Route X uses numpy float64 of the textbook forms."""
-    return mirror(name, a, np.float64, stable=False)
+def bad_values(param: str) -> list:
+    """Nonfinite values plus both bounds of each input domain."""
+    bounds = [-361., 361.] if "azimuth" in param else [-1.]
+    if param in ("surface_tilt", "solar_zenith"):
+        bounds.append(181.)
+    if param == "dni_extra":
+        bounds.append(0.)
+    return [math.nan, math.inf, -math.inf, *bounds]
 
 
 def inputs() -> list:
@@ -102,21 +102,17 @@ def inputs() -> list:
                         a[4] = 0.
                 rows.append((name, a, "-"))
         for i, param in enumerate(params):
-            bads = [math.nan, math.inf, -math.inf, -1.]
-            if "azimuth" in param:
-                bads[-1:] = [-361., 361.]
-            elif param in ("surface_tilt", "solar_zenith"):
-                bads.append(181.)
-            elif param == "dni_extra":
-                bads.append(0.)
-            for bad in bads:
+            for bad in bad_values(param):
                 a = base.copy()
                 a[i] = bad
                 rows.append((name, a, "InvalidInput:"+param))
+    rows.extend([(NAMES[0], [180., 180., 0., 180., 2722., 900., 120., 1361.], "-"),
+                 (NAMES[1], [90., 180., 0., 180., 120., 240.], "-"),
+                 (NAMES[2], [180., 0., 900., 0.], "-")])
     return rows
 
 
-def partial(name: str, exact: list, i: int) -> Callable[[mp.mpf], mp.mpf]:
+def partial(name: str, exact: list, i: int):
     """Return the function of argument i alone, the others fixed (for the derivative)."""
     def g(u: mp.mpf) -> mp.mpf:
         return oracle(name, [u if j == i else w for j, w in enumerate(exact)])
@@ -144,7 +140,7 @@ def make_rows(dt: type) -> list:
         scale = float(scale) or 1.0
         gap = abs(mirror(name, rounded, dt) - float(o))
         k = 2 ** math.ceil(math.log2(max(16, 4 * gap / (eps * scale))))
-        x = textbook(name, rounded)
+        x = mirror(name, rounded, np.float64, stable=False)
         rows.append([*fields, "-", repr(float(o)), repr(scale), str(k), repr(x)])
     huge = float(np.finfo(dt).max)
     tiny = float(np.finfo(dt).tiny)
@@ -170,13 +166,12 @@ def main() -> None:
             header = (f"# generator: tools/oracle/gen_transposition_more.py 1.0; "
                       f"python {platform.python_version()}; mpmath {mp.__version__}; "
                       f"numpy {np.__version__}; date {date}\n"
-                      f"# {kind}; route O: mpmath 70 digits on the rounded inputs; "
-                      "route P in tests/transposition_more.rs.\n"
+                      f"# {kind}; route O: mpmath 70 digits on rounded inputs; "
+                      "route P: tests/transposition_more.rs.\n"
                       "# C8: |y-o| <= k eps scale; eps=2^-52 or 2^-23; "
-                      "scale=|o|+sum |a do/da| (1 for exact zero); k >=16, "
-                      "power of two covering 4 times the numpy mirror error.\n"
-                      "# Route X: numpy float64 textbook forms; "
-                      "|y-x| <= k eps scale + |x-o|. No Rust is called.\n")
+                      "scale=|o|+sum |a do/da| (1 for exact zero).\n"
+                      "# k >=16, power of two covering 4 times numpy mirror error. "
+                      "Route X: numpy float64; |y-x| <= k eps scale + |x-o|. No Rust called.\n")
             text = header + "\t".join(COLUMNS) + "\n"
             text += "".join("\t".join(row) + "\n" for row in rows)
             (target / f"transposition_more{suffix}.tsv").write_text(text, encoding="utf-8")
