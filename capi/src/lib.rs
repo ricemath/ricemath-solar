@@ -46,38 +46,26 @@ macro_rules! c_struct {
     };
 }
 c_struct!(RmSolarSite, Site, SITE_FIELDS;
-    latitude: f64 => "Geographic latitude in degrees, north positive, in `[-90, 90]`.",
-    longitude: f64 => "Geographic longitude in degrees, east positive, in `[-180, 180]`.",
-    elevation: f64 => "Elevation above sea level in metres, at least `-6_500_000`.",
-    pressure: f64 => "Mean local air pressure in millibar (hPa), greater than 0 and at most 5000.",
-    temperature: f64 => "Mean local air temperature in degrees Celsius, in `[-273, 6000]`.",
-    atmospheric_refraction: f64 => "The atmospheric refraction at sunrise and sunset in degrees (0.5667 is the usual value), in `[-5, 5]`.",
+    latitude: f64 => "Geographic latitude in degrees, north positive, in `[-90, 90]`.", longitude: f64 => "Geographic longitude in degrees, east positive, in `[-180, 180]`.",
+    elevation: f64 => "Elevation above sea level in metres, at least `-6_500_000`.", pressure: f64 => "Mean local air pressure in millibar (hPa), greater than 0 and at most 5000.",
+    temperature: f64 => "Mean local air temperature in degrees Celsius, in `[-273, 6000]`.", atmospheric_refraction: f64 => "The atmospheric refraction at sunrise and sunset in degrees (0.5667 is the usual value), in `[-5, 5]`.",
 );
 c_struct!(RmSolarGeocentric, Geocentric, GEOCENTRIC_FIELDS;
-    heliocentric_longitude: f64 => "Heliocentric longitude of the Earth, in `[0, 360]`. Angles in degrees.",
-    heliocentric_latitude: f64 => "Heliocentric latitude of the Earth. Angles in degrees.",
-    radius_vector: f64 => "Earth-Sun distance in astronomical units.",
-    nutation_longitude: f64 => "Nutation in longitude. Angles in degrees.",
-    nutation_obliquity: f64 => "Nutation in obliquity. Angles in degrees.",
-    true_obliquity: f64 => "True obliquity of the ecliptic. Angles in degrees.",
-    apparent_longitude: f64 => "Apparent geocentric longitude of the Sun. Angles in degrees.",
-    apparent_sidereal_time: f64 => "Apparent sidereal time at Greenwich. Angles in degrees.",
-    right_ascension: f64 => "Geocentric right ascension of the Sun, in `[0, 360]`. Angles in degrees.",
-    declination: f64 => "Geocentric declination of the Sun. Angles in degrees.",
+    heliocentric_longitude: f64 => "Heliocentric longitude of the Earth, in `[0, 360]`. Angles in degrees.", heliocentric_latitude: f64 => "Heliocentric latitude of the Earth. Angles in degrees.",
+    radius_vector: f64 => "Earth-Sun distance in astronomical units.", nutation_longitude: f64 => "Nutation in longitude. Angles in degrees.",
+    nutation_obliquity: f64 => "Nutation in obliquity. Angles in degrees.", true_obliquity: f64 => "True obliquity of the ecliptic. Angles in degrees.",
+    apparent_longitude: f64 => "Apparent geocentric longitude of the Sun. Angles in degrees.", apparent_sidereal_time: f64 => "Apparent sidereal time at Greenwich. Angles in degrees.",
+    right_ascension: f64 => "Geocentric right ascension of the Sun, in `[0, 360]`. Angles in degrees.", declination: f64 => "Geocentric declination of the Sun. Angles in degrees.",
     equation_of_time: f64 => "The equation of time in minutes, in `[-20, 20]`.",
 );
 c_struct!(RmSolarTopocentric, Topocentric, _;
-    hour_angle: f64 => "Topocentric local hour angle. Angles in degrees.",
-    right_ascension: f64 => "Topocentric right ascension. Angles in degrees.",
-    declination: f64 => "Topocentric declination. Angles in degrees.",
-    elevation_uncorrected: f64 => "Topocentric elevation angle without the refraction correction. Angles in degrees.",
-    elevation: f64 => "Topocentric elevation angle with the refraction correction. Angles in degrees.",
-    zenith: f64 => "Topocentric zenith angle (`90 - elevation`). Angles in degrees.",
+    hour_angle: f64 => "Topocentric local hour angle. Angles in degrees.", right_ascension: f64 => "Topocentric right ascension. Angles in degrees.",
+    declination: f64 => "Topocentric declination. Angles in degrees.", elevation_uncorrected: f64 => "Topocentric elevation angle without the refraction correction. Angles in degrees.",
+    elevation: f64 => "Topocentric elevation angle with the refraction correction. Angles in degrees.", zenith: f64 => "Topocentric zenith angle (`90 - elevation`). Angles in degrees.",
     azimuth: f64 => "Topocentric azimuth angle, eastward from north, in `[0, 360]`. Angles in degrees.",
 );
 c_struct!(RmSolarComponents, Components<T>, _;
-    ghi: T => "Global horizontal irradiance in W/m² (GHI).",
-    dni: T => "Direct normal irradiance in W/m² (DNI).",
+    ghi: T => "Global horizontal irradiance in W/m² (GHI).", dni: T => "Direct normal irradiance in W/m² (DNI).",
     dhi: T => "Diffuse horizontal irradiance in W/m² (DHI).",
 );
 /// Encode an error kind and the position of its named input.
@@ -273,11 +261,7 @@ pub extern "C" fn rm_solar_version() -> *const c_char {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use core::{
-        ffi::CStr,
-        mem::{offset_of, size_of},
-        ptr,
-    };
+    use core::{ffi::CStr, mem, ptr};
     // Each call has one unsafe operation; arguments are null or point to initialized locals.
     macro_rules! call {
         ($f:expr) => {{
@@ -290,6 +274,8 @@ mod tests {
     }
     macro_rules! cases {
         ($pattern:pat in $cases:expr; $body:block) => { for $pattern in $cases $body };
+        (@site) => { RmSolarSite { latitude: 39.742_476, longitude: -105.1786, elevation: 1830.14,
+            pressure: 820.0, temperature: 11.0, atmospheric_refraction: 0.5667 } };
     }
     macro_rules! bits {
         ($c:ident; $($field:ident),+) => {
@@ -298,18 +284,6 @@ mod tests {
     }
     bits!(RmSolarGeocentric; heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time);
     bits!(RmSolarTopocentric; hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth);
-    macro_rules! site {
-        () => {
-            RmSolarSite {
-                latitude: 39.742_476,
-                longitude: -105.1786,
-                elevation: 1830.14,
-                pressure: 820.0,
-                temperature: 11.0,
-                atmospheric_refraction: 0.5667,
-            }
-        };
-    }
     #[test]
     fn time_and_spa_match_core_bits() {
         let mut jd = 0.0;
@@ -322,7 +296,7 @@ mod tests {
             call!(rm_solar_julian_day(2003, 10, day, &raw mut jd)) => 0;
             jd.to_bits() => solar::julian_day(2003, 10, day).unwrap().to_bits();
         }
-        let s = site!();
+        let s = cases!(@site);
         let mut g = RmSolarGeocentric::default();
         let mut t = RmSolarTopocentric::default();
         let mut p = t;
@@ -346,7 +320,7 @@ mod tests {
                 jd.to_bits() => 42.0_f64.to_bits();
             }
         }}
-        let s = site!();
+        let s = cases!(@site);
         let mut out = RmSolarTopocentric::default();
         out.zenith = 42.0;
         let marker = out;
@@ -384,11 +358,11 @@ mod tests {
         check! {
             rm_solar_error_kind(1027) => 3;
             call!(CStr::from_ptr(rm_solar_version())).to_str().unwrap() => solar::VERSION;
-            (size_of::<RmSolarSite>(), offset_of!(RmSolarSite, atmospheric_refraction)) => (48, 40);
-            (size_of::<RmSolarGeocentric>(), offset_of!(RmSolarGeocentric, right_ascension), offset_of!(RmSolarGeocentric, declination), offset_of!(RmSolarGeocentric, equation_of_time)) => (88, 64, 72, 80);
-            (size_of::<RmSolarTopocentric>(), offset_of!(RmSolarTopocentric, zenith), offset_of!(RmSolarTopocentric, azimuth)) => (56, 40, 48);
-            (size_of::<RmSolarComponents<f64>>(), offset_of!(RmSolarComponents<f64>, dhi)) => (24, 16);
-            (size_of::<RmSolarComponents<f32>>(), offset_of!(RmSolarComponents<f32>, dhi)) => (12, 8);
+            (mem::size_of::<RmSolarSite>(), mem::offset_of!(RmSolarSite, atmospheric_refraction)) => (48, 40);
+            (mem::size_of::<RmSolarGeocentric>(), mem::offset_of!(RmSolarGeocentric, right_ascension), mem::offset_of!(RmSolarGeocentric, declination), mem::offset_of!(RmSolarGeocentric, equation_of_time)) => (88, 64, 72, 80);
+            (mem::size_of::<RmSolarTopocentric>(), mem::offset_of!(RmSolarTopocentric, zenith), mem::offset_of!(RmSolarTopocentric, azimuth)) => (56, 40, 48);
+            (mem::size_of::<RmSolarComponents<f64>>(), mem::offset_of!(RmSolarComponents<f64>, dhi)) => (24, 16);
+            (mem::size_of::<RmSolarComponents<f32>>(), mem::offset_of!(RmSolarComponents<f32>, dhi)) => (12, 8);
         }
     }
 }
