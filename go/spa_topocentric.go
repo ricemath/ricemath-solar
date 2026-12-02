@@ -15,8 +15,8 @@ func spaTopoChecks(g *Geocentric, s *Site) error {
 // SpaTopocentric applies SPA parallax and atmospheric refraction; zenith=90-elevation.
 // Parallax is atan2(-x*sin(xi)*sin(H), cos(delta)-x*sin(xi)*cos(H)).
 // Inputs and outputs use degrees, radius AU, elevation metres, pressure millibars,
-// temperature Celsius. Errors identify nil inputs, invalid geocentric then site
-// inputs (right ascension, declination, radius, sidereal time), then site fields
+// temperature Celsius. Errors identify nil inputs, then invalid geocentric inputs
+// (right ascension, declination, radius, sidereal time), then site fields
 // in declaration order, or a nonfinite computed field.
 func SpaTopocentric(geocentric *Geocentric, site *Site) (Topocentric, error) {
 	if err := spaTopoChecks(geocentric, site); err != nil {
