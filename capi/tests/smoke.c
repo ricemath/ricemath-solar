@@ -2,8 +2,6 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-#include <stddef.h>
-#include <stdint.h>
 static unsigned checks;
 static int failed;
 static void check(int good, const char *name) {
