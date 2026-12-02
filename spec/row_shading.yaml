@@ -3,6 +3,11 @@ module: geometry
 status: implemented
 row: SOLAR-FIXED-ROW-SHADING-MASKING
 functions: [profile_angle, masking_angle, row_shaded_fraction, masked_sky_view_factor]
+signatures: |
+  pub fn profile_angle<T: Float>(solar_zenith: T, solar_azimuth: T, surface_azimuth: T) -> Result<T, Error>
+  pub fn masking_angle<T: Float>(surface_tilt: T, gcr: T, slant_height: T) -> Result<T, Error>
+  pub fn row_shaded_fraction<T: Float>(profile_angle: T, surface_tilt: T, gcr: T) -> Result<T, Error>
+  pub fn masked_sky_view_factor<T: Float>(surface_tilt: T, masking_angle: T) -> Result<T, Error>
 summary: Fixed-tilt long-row beam shading and sky obstruction on flat ground
 fixture: ../data/row_shading.tsv row_shaded_fraction
 formula: "a = atan2(cos z, sin z cos(az - surface_az)); psi = atan2((1-h) sin b, 1/gcr-(1-h) cos b); shade = clamp(1-sin a/(gcr sin(a+b)),0,1); sky = cos((b+psi)/2)^2"
