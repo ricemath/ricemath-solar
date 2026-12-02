@@ -393,3 +393,118 @@ mod tests {
         assert!(extraterrestrial_irradiance(367.0_f64, 1361.0).is_err());
     }
 }
+
+/// The sun elevation in the vertical plane perpendicular to fixed rows, in degrees.
+///
+/// # Usage
+/// All angles are finite degrees; zenith is in `[0, 180]`, azimuths in `[-360, 360]`.
+/// Azimuths use the convention of [`cos_angle_of_incidence`]. Output is in `[0, 180]`.
+/// # Errors
+/// Invalid inputs are checked in argument order; zenith above 90 gives [`Error::NoValue`].
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_solar::geometry::profile_angle(0.0_f64, 0.0, 0.0)?, 90.0);
+/// # Ok::<(), ricemath_solar::Error>(())
+/// ```
+/// # See also
+/// [`row_shaded_fraction`] uses this angle for beam shading.
+pub fn profile_angle<T: Float>(
+    solar_zenith: T,
+    solar_azimuth: T,
+    surface_azimuth: T,
+) -> Result<T, Error> {
+    let d360 = T::from_f64(360.0);
+    check_range("solar_zenith", solar_zenith, T::ZERO, T::from_f64(180.0))?;
+    check_range("solar_azimuth", solar_azimuth, -d360, d360)?;
+    check_range("surface_azimuth", surface_azimuth, -d360, d360)?;
+    if solar_zenith > T::from_f64(90.0) {
+        return Err(Error::NoValue {
+            reason: "the sun is below the horizon",
+        });
+    }
+    let z = solar_zenith.radians();
+    let across = z.sin() * (solar_azimuth - surface_azimuth).radians().cos();
+    value(z.cos().max(T::ZERO).atan2(across).degrees())
+}
+
+/// The angle to the adjacent row top from a fractional slant height, in degrees.
+///
+/// # Usage
+/// Finite tilt is in `[0, 90]` degrees, ground coverage ratio in `(0, 1]`, height in `[0, 1]`.
+/// Height zero is the row bottom; one is the top. Rows are long on flat ground.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for inputs outside these ranges, in argument order.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_solar::geometry::masking_angle(30.0_f64, 0.5, 1.0)?, 0.0);
+/// # Ok::<(), ricemath_solar::Error>(())
+/// ```
+/// # See also
+/// [`masked_sky_view_factor`] applies this sky obstruction angle.
+pub fn masking_angle<T: Float>(surface_tilt: T, gcr: T, slant_height: T) -> Result<T, Error> {
+    check_range("surface_tilt", surface_tilt, T::ZERO, T::from_f64(90.0))?;
+    check_positive("gcr", gcr)?;
+    check_range("gcr", gcr, T::ZERO, T::ONE)?;
+    check_range("slant_height", slant_height, T::ZERO, T::ONE)?;
+    let b = surface_tilt.radians();
+    let span = gcr * (T::ONE - slant_height);
+    value((span * b.sin()).atan2(T::ONE - span * b.cos()).degrees())
+}
+
+/// The beam-shaded fraction of a fixed row, clamped to `[0, 1]`.
+///
+/// # Usage
+/// Finite profile angle is in `[0, 180]` degrees, tilt in `[0, 90]`, gcr in `(0, 1]`.
+/// Uses `1 - sin(a) / (gcr sin(a + b))` for long rows on flat ground.
+/// # Errors
+/// Invalid inputs are checked in argument order. A sum at least 180 degrees or
+/// a zero sum gives [`Error::NoValue`] (backside sun or a degenerate horizontal ray).
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_solar::geometry::row_shaded_fraction(60.0_f64, 30.0, 0.3)?, 0.0);
+/// # Ok::<(), ricemath_solar::Error>(())
+/// ```
+/// # See also
+/// [`profile_angle`] projects the sun; [`masking_angle`] gives the shading threshold.
+pub fn row_shaded_fraction<T: Float>(
+    profile_angle: T,
+    surface_tilt: T,
+    gcr: T,
+) -> Result<T, Error> {
+    check_range("profile_angle", profile_angle, T::ZERO, T::from_f64(180.0))?;
+    check_range("surface_tilt", surface_tilt, T::ZERO, T::from_f64(90.0))?;
+    check_positive("gcr", gcr)?;
+    check_range("gcr", gcr, T::ZERO, T::ONE)?;
+    let sum = profile_angle + surface_tilt;
+    if sum >= T::from_f64(180.0) || sum == T::ZERO {
+        return Err(Error::NoValue {
+            reason: "the sun is behind or parallel to the module plane",
+        });
+    }
+    Ok(
+        (T::ONE - profile_angle.radians().sin() / (gcr * sum.radians().sin()))
+            .max(T::ZERO)
+            .min(T::ONE),
+    )
+}
+
+/// The isotropic sky view factor with a masking angle, dimensionless in `[0, 1]`.
+///
+/// # Usage
+/// Finite tilt and masking angle are in `[0, 90]` degrees. Evaluates
+/// `(1 + cos(tilt + mask)) / 2` through its stable half-angle form.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for inputs outside these ranges, in argument order.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_solar::geometry::masked_sky_view_factor(0.0_f64, 0.0)?, 1.0);
+/// # Ok::<(), ricemath_solar::Error>(())
+/// ```
+/// # See also
+/// [`masking_angle`] supplies the obstruction; [`crate::isotropic_sky_diffuse`] assumes open sky.
+pub fn masked_sky_view_factor<T: Float>(surface_tilt: T, masking_angle: T) -> Result<T, Error> {
+    check_range("surface_tilt", surface_tilt, T::ZERO, T::from_f64(90.0))?;
+    check_range("masking_angle", masking_angle, T::ZERO, T::from_f64(90.0))?;
+    let c = ((surface_tilt + masking_angle).radians() * T::HALF).cos();
+    Ok(c * c)
+}

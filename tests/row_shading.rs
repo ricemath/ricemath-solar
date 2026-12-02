@@ -18,8 +18,10 @@ fn replay<T: Float>(data: &str) {
     let mut count = 0;
     for line in data.lines().filter(|s| !s.starts_with('#')) {
         let c: Vec<_> = line.split('\t').collect();
-        let args: Vec<_> = c[1..4].iter()
-            .map(|s| T::from_f64(s.parse().unwrap())).collect();
+        let args: Vec<_> = c[1..4]
+            .iter()
+            .map(|s| T::from_f64(s.parse().unwrap()))
+            .collect();
         let result = eval(c[0], &args);
         match c[4] {
             "-" => {
@@ -33,8 +35,11 @@ fn replay<T: Float>(data: &str) {
                 assert!((y - x).abs() <= bound + (x - o).abs(), "X: {line}");
             }
             "NoValue" => assert!(matches!(result, Err(Error::NoValue { .. })), "{line}"),
-            name => assert!(matches!(result, Err(Error::InvalidInput { name: n, .. })
-                if name == n), "{line}: {result:?}"),
+            name => assert!(
+                matches!(result, Err(Error::InvalidInput { name: n, .. })
+                if name == n),
+                "{line}: {result:?}"
+            ),
         }
         count += 1;
     }
@@ -62,7 +67,9 @@ fn properties<T: Float>() {
             for a in 1..90 {
                 let shade = row_shaded_fraction(f(f64::from(a)), f(b), f(g)).unwrap();
                 assert!(shade <= previous + tol);
-                if f(f64::from(a)) >= cutoff { assert!(shade <= tol); }
+                if f(f64::from(a)) >= cutoff {
+                    assert!(shade <= tol);
+                }
                 previous = shade;
             }
         }
