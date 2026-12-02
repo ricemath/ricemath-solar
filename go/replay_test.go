@@ -17,6 +17,7 @@ func num(s string) float64 {
 	}
 	return v
 }
+
 func opt(s string) (float64, bool) {
 	if s == "-" {
 		return 0, false
@@ -38,8 +39,10 @@ func args[T Float](table *fixture.Table, row []string) []T {
 	return out
 }
 
-type replayReporter interface{ Errorf(string, ...any) }
-type replayPrevious struct{ y, bound float64 }
+type (
+	replayReporter interface{ Errorf(string, ...any) }
+	replayPrevious struct{ y, bound float64 }
+)
 
 // replay returns rows, error rows and worst route O error in eps*scale units.
 // O: |y-o| <= k*eps*scale (zero scale requires equality).
@@ -102,21 +105,8 @@ func replay[T Float](t replayReporter, path, function string, f func(string, []T
 				failures = append(failures, at+": route X")
 			}
 		}
-		if way := field("mono"); way != "-" {
-			key := variant
-			for i := 2; i <= 10; i++ {
-				key += "\t" + field(fmt.Sprintf("a%d", i))
-			}
-			if prev, ok := last[key]; ok {
-				step := y - prev.y
-				if way == "up" {
-					step = prev.y - y
-				}
-				if step > 2*math.Max(bound, prev.bound) {
-					failures = append(failures, at+": route P not "+way)
-				}
-			}
-			last[key] = replayPrevious{y, bound}
+		if failure := replayMono(at, variant, field, y, bound, last); failure != "" {
+			failures = append(failures, failure)
 		}
 	}
 	if rows == 0 {
@@ -127,15 +117,40 @@ func replay[T Float](t replayReporter, path, function string, f func(string, []T
 	}
 	return
 }
+
+func replayMono(at, variant string, field func(string) string, y, bound float64, last map[string]replayPrevious) string {
+	way := field("mono")
+	if way == "-" {
+		return ""
+	}
+	key := variant
+	for i := 2; i <= 10; i++ {
+		key += "\t" + field(fmt.Sprintf("a%d", i))
+	}
+	prev, ok := last[key]
+	last[key] = replayPrevious{y, bound}
+	step := y - prev.y
+	if way == "up" {
+		step = prev.y - y
+	}
+	if ok && step > 2*math.Max(bound, prev.bound) {
+		return at + ": route P not " + way
+	}
+	return ""
+}
+
 func shape3[T Float](f func(T, T, T) (T, error)) func(string, []T) (T, error) {
 	return func(_ string, a []T) (T, error) { return f(a[0], a[1], a[2]) }
 }
+
 func shape5[T Float](f func(T, T, T, T, T) (T, error)) func(string, []T) (T, error) {
 	return func(_ string, a []T) (T, error) { return f(a[0], a[1], a[2], a[3], a[4]) }
 }
+
 func shape6[T Float](f func(T, T, T, T, T, T) (T, error)) func(string, []T) (T, error) {
 	return func(_ string, a []T) (T, error) { return f(a[0], a[1], a[2], a[3], a[4], a[5]) }
 }
+
 func shape7[T Float](f func(T, T, T, T, T, T, T) (T, error)) func(string, []T) (T, error) {
 	return func(_ string, a []T) (T, error) { return f(a[0], a[1], a[2], a[3], a[4], a[5], a[6]) }
 }

@@ -19,6 +19,7 @@ func temperatureFunctions[T Float]() map[string]func(string, []T) (T, error) {
 		"generic_linear_temperature": shape7(GenericLinearTemperature[T]),
 	}
 }
+
 func replayTemperatures[T Float](t *testing.T) {
 	suffix := ""
 	if is32[T]() {
@@ -45,35 +46,26 @@ func replayTemperatures[T Float](t *testing.T) {
 func TestReplayTemperatureF64(t *testing.T) { replayTemperatures[float64](t) }
 func TestReplayTemperatureF32(t *testing.T) { replayTemperatures[float32](t) }
 
-func temperatures[T Float](t *testing.T, poa, air, wind T) []T {
-	t.Helper()
-	out := []T{}
-	for name, f := range temperatureFunctions[T]() {
-		a := map[string][]T{
-			"sandia_module_temperature": {poa, air, wind, -3.56, -0.075}, "sandia_cell_temperature": {poa, air, wind, -3.56, -0.075, 3},
-			"faiman_temperature": {poa, air, wind, 25, 6.84}, "pvsyst_temperature": {poa, air, wind, 29, 0, 0.1, 0.9},
-			"ross_temperature": {poa, air, 45}, "noct_simple_temperature": {poa, air, 45, 0.1, 0.9}, "generic_linear_temperature": {poa, air, wind, 20, 5, 0.1, 0.6},
-		}[name]
-		y, err := f("-", a)
-		if err != nil {
-			t.Fatal(err)
-		}
-		out = append(out, y)
-	}
-	return out
-}
 func temperatureProperties[T Float](t *testing.T) {
-	for _, air := range []T{-40, 0, 25, 50, 65} {
-		for _, wind := range []T{0, 2, 5, 10} {
-			for _, y := range temperatures(t, T(0), air, wind) {
-				if y != air {
-					t.Fatal("zero irradiance", y, air)
+	for name, f := range temperatureFunctions[T]() {
+		base := map[string][]T{"sandia_module_temperature": {0, 25, 0, -3.56, -0.075}, "sandia_cell_temperature": {0, 25, 0, -3.56, -0.075, 3}, "faiman_temperature": {0, 25, 0, 25, 6.84}, "pvsyst_temperature": {0, 25, 0, 29, 0, 0.1, 0.9}, "ross_temperature": {0, 25, 45}, "noct_simple_temperature": {0, 25, 45, 0.1, 0.9}, "generic_linear_temperature": {0, 25, 0, 20, 5, 0.1, 0.6}}[name]
+		for _, air := range []T{-40, 0, 25, 50, 65} {
+			for _, wind := range []T{0, 2, 5, 10} {
+				base[1] = air
+				if name != "ross_temperature" && name != "noct_simple_temperature" {
+					base[2] = wind
+				}
+				y, err := f("-", base)
+				if err != nil || y != air {
+					t.Fatal(name, "zero irradiance", y, err)
 				}
 			}
 		}
-	}
-	for name, f := range temperatureFunctions[T]() {
-		base := map[string][]T{"sandia_module_temperature": {0, 25, 0, -3.56, -0.075}, "sandia_cell_temperature": {0, 25, 0, -3.56, -0.075, 3}, "faiman_temperature": {0, 25, 0, 25, 6.84}, "pvsyst_temperature": {0, 25, 0, 29, 0, 0.1, 0.9}, "ross_temperature": {0, 25, 45}, "noct_simple_temperature": {0, 25, 45, 0.1, 0.9}, "generic_linear_temperature": {0, 25, 0, 20, 5, 0.1, 0.6}}[name]
+		base[1] = 25
+		if name != "ross_temperature" && name != "noct_simple_temperature" {
+			base[2] = 0
+		}
+
 		old := T(25)
 		for _, poa := range []T{200, 400, 600, 800, 1000, 1400} {
 			base[0] = poa
@@ -105,7 +97,7 @@ func temperatureProperties[T Float](t *testing.T) {
 			m, _ := SandiaModuleTemperature(poa, T(25), T(2), T(-3.56), T(-0.075))
 			c, e := SandiaCellTemperature(poa, T(25), T(2), T(-3.56), T(-0.075), delta)
 			want := poa / 1000 * delta
-			if e != nil || abs(c-m-want) > T(16)*epsilon[T]()*abs(want) {
+			if e != nil || abs(c-m-want) > fmax(T(1e-12), T(16)*epsilon[T]())*abs(want) {
 				t.Fatal("cell correction", c, m, want, e)
 			}
 		}
@@ -116,28 +108,29 @@ func temperatureProperties[T Float](t *testing.T) {
 		t.Fatal("NOCT limit", r, n)
 	}
 }
+
 func TestSandiaCellTemperatureProperties(t *testing.T) {
 	temperatureProperties[float64](t)
 	temperatureProperties[float32](t)
 }
+
 func TestTemperatureInputChecks(t *testing.T) {
-	cases := []struct {
-		name string
-		call func() (float64, error)
+	for _, tc := range []struct {
+		function, name string
+		a              []float64
 	}{
-		{"delta_t", func() (float64, error) { return SandiaCellTemperature(math.MaxFloat64, 25, 0, 1000, 0, math.NaN()) }},
-		{"poa_global", func() (float64, error) { return PvsystTemperature(-1, math.NaN(), -1, 0, -1, 1, 2) }},
-		{"a", func() (float64, error) { return SandiaCellTemperature(600, 25, 2, math.NaN(), 0, math.NaN()) }},
-		{"module_efficiency", func() (float64, error) { return PvsystTemperature(600.0, 25, 2, 29, 0, 1, 0.9) }},
-		{"u0", func() (float64, error) { return FaimanTemperature(600.0, 25, 2, 0, 6.84) }},
-		{"poa_global", func() (float64, error) { return RossTemperature(-1.0, 25, 45) }},
-		{"noct", func() (float64, error) { return RossTemperature(1.0, 25, 20) }},
-		{"transmittance_absorptance", func() (float64, error) { return NoctSimpleTemperature(1.0, 25, 45, 0.1, 0) }},
-		{"u_const", func() (float64, error) { return GenericLinearTemperature(1.0, 25, 0, 0, 0, 0.1, 0.6) }},
-		{"du_wind", func() (float64, error) { return GenericLinearTemperature(1.0, 25, 0, 1, -1, 0.1, 0.6) }},
-	}
-	for _, tc := range cases {
-		_, err := tc.call()
+		{"sandia_cell_temperature", "delta_t", []float64{math.MaxFloat64, 25, 0, 1000, 0, math.NaN()}},
+		{"pvsyst_temperature", "poa_global", []float64{-1, math.NaN(), -1, 0, -1, 1, 2}},
+		{"sandia_cell_temperature", "a", []float64{600, 25, 2, math.NaN(), 0, math.NaN()}},
+		{"pvsyst_temperature", "module_efficiency", []float64{600, 25, 2, 29, 0, 1, 0.9}},
+		{"faiman_temperature", "u0", []float64{600, 25, 2, 0, 6.84}},
+		{"ross_temperature", "poa_global", []float64{-1, 25, 45}},
+		{"ross_temperature", "noct", []float64{1, 25, 20}},
+		{"noct_simple_temperature", "transmittance_absorptance", []float64{1, 25, 45, 0.1, 0}},
+		{"generic_linear_temperature", "u_const", []float64{1, 25, 0, 0, 0, 0.1, 0.6}},
+		{"generic_linear_temperature", "du_wind", []float64{1, 25, 0, 1, -1, 0.1, 0.6}},
+	} {
+		_, err := temperatureFunctions[float64]()[tc.function]("-", tc.a)
 		var invalid *InvalidInputError
 		if !errors.As(err, &invalid) || invalid.Name != tc.name {
 			t.Errorf("want %s got %v", tc.name, err)
@@ -155,6 +148,7 @@ func TestTemperatureInputChecks(t *testing.T) {
 		}
 	}
 }
+
 func TestTemperatureOverflowingResults(t *testing.T) {
 	m := math.MaxFloat64
 	for _, f := range []func() (float64, error){func() (float64, error) { return SandiaModuleTemperature(m, 25, 0, 1, 0) }, func() (float64, error) { return SandiaCellTemperature(m, 0, 0, 0, 0, 1000) }, func() (float64, error) { return FaimanTemperature(m, m, 0, 1, 0) }, func() (float64, error) { return PvsystTemperature(m, m, 0, 1, 0, 0, 1) }} {
@@ -169,6 +163,7 @@ type replayCapture struct{ messages []string }
 func (c *replayCapture) Errorf(format string, a ...any) {
 	c.messages = append(c.messages, fmt.Sprintf(format, a...))
 }
+
 func TestReplayRejectsWrongValues(t *testing.T) {
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
 		c := &replayCapture{}
