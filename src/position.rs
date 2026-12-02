@@ -210,13 +210,6 @@ pub fn hour_angle<T: Float>(hours_ut: T, longitude: T, equation_of_time: T) -> R
     Ok(a - c(360.0) * ((a + c(180.0)) / c(360.0)).floor())
 }
 
-fn analytic_angles<T: Float>(latitude: T, declination: T) -> Result<(T, T), Error> {
-    let c = T::from_f64;
-    input_range("latitude", latitude, c(-90.0), c(90.0))?;
-    input_range("declination", declination, c(-24.0), c(24.0))?;
-    Ok((latitude.radians(), declination.radians()))
-}
-
 /// Geometric (zenith, azimuth) in degrees, without refraction or parallax.
 /// # Usage
 /// Finite latitude in `[-90,90]`, declination in `[-24,24]`, hour angle in
@@ -238,7 +231,9 @@ pub fn analytic_sun_position<T: Float>(
     hour_angle: T,
 ) -> Result<(T, T), Error> {
     let c = T::from_f64;
-    let (p, d) = analytic_angles(latitude, declination)?;
+    input_range("latitude", latitude, c(-90.0), c(90.0))?;
+    input_range("declination", declination, c(-24.0), c(24.0))?;
+    let (p, d) = (latitude.radians(), declination.radians());
     input_range("hour_angle", hour_angle, c(-180.0), c(180.0))?;
     let h = hour_angle.radians();
     let cosine = p.sin() * d.sin() + p.cos() * d.cos() * h.cos();
@@ -261,7 +256,9 @@ pub fn analytic_sun_position<T: Float>(
 /// [`daily_extraterrestrial_horizontal`] integrates between sunrise and sunset.
 pub fn sunset_hour_angle<T: Float>(latitude: T, declination: T) -> Result<T, Error> {
     let c = T::from_f64;
-    let (p, d) = analytic_angles(latitude, declination)?;
+    input_range("latitude", latitude, c(-90.0), c(90.0))?;
+    input_range("declination", declination, c(-24.0), c(24.0))?;
+    let (p, d) = (latitude.radians(), declination.radians());
     let a = p.sin() * d.sin();
     let b = p.cos() * d.cos();
     Ok(if a >= b {
@@ -292,7 +289,9 @@ pub fn daily_extraterrestrial_horizontal<T: Float>(
     dni_extra: T,
 ) -> Result<T, Error> {
     let c = T::from_f64;
-    let (p, d) = analytic_angles(latitude, declination)?;
+    input_range("latitude", latitude, c(-90.0), c(90.0))?;
+    input_range("declination", declination, c(-24.0), c(24.0))?;
+    let (p, d) = (latitude.radians(), declination.radians());
     input_range("dni_extra", dni_extra, T::ZERO, T::MAX)?;
     let ws = sunset_hour_angle(latitude, declination)?.radians();
     let integral = (p.cos() * d.cos() * ws.sin() + ws * p.sin() * d.sin()).max(T::ZERO);
