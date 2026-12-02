@@ -6,6 +6,7 @@ import math
 import pathlib
 import platform
 import sys
+from collections.abc import Callable
 
 import mpmath as mp
 import numpy as np
@@ -112,7 +113,7 @@ def inputs() -> list:
     return rows
 
 
-def partial(name: str, exact: list, i: int):
+def partial(name: str, exact: list, i: int) -> Callable[[mp.mpf], mp.mpf]:
     """Return the function of argument i alone, the others fixed (for the derivative)."""
     def g(u: mp.mpf) -> mp.mpf:
         return oracle(name, [u if j == i else w for j, w in enumerate(exact)])
@@ -137,7 +138,7 @@ def make_rows(dt: type) -> list:
         for i, v in enumerate(exact):
             if v:
                 scale += abs(v * mp.diff(partial(name, exact, i), v))
-        scale = float(scale) or 1.0
+        scale = float(scale) if o else 1.0
         gap = abs(mirror(name, rounded, dt) - float(o))
         k = 2 ** math.ceil(math.log2(max(16, 4 * gap / (eps * scale))))
         x = mirror(name, rounded, np.float64, stable=False)
