@@ -100,3 +100,12 @@
 | `tools/lint/` | Lint standard v1 (configuration, `check_lints.py`, baselines) |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+
+- Each C function that can fail takes `detail: *mut RmSolarErrorDetail` as its last argument. Null is allowed and means no details.
+- `rm_solar_error_kind`, `rm_solar_error_kind_name` and `rm_solar_version` cannot fail and do not take it.
+- The helper `run` returns `Result<(), Fault>`; `Fault` is small, not the detail struct. `finish` writes the struct and returns the code.
+- Write order: null checks, conversions, core call, outputs on success, `detail`, return. `finish` writes the whole struct once and never reads it.
+- The code gives the C argument; `field` gives the core name (for example `latitude`). Numbers are valid only if their bit in `set` is set.
+- The library stores no error state between calls: no `thread_local`, no `static mut`, no lock.

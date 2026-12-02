@@ -96,27 +96,142 @@ fn indexed_code(kind: i32, k: usize) -> i32 {
         .and_then(|v| v.checked_add(kind))
         .unwrap_or(kind)
 }
+/// Number of the `expected` field is valid.
+pub const RM_SOLAR_DETAIL_EXPECTED: u32 = 1;
+/// The `found` field is valid.
+pub const RM_SOLAR_DETAIL_FOUND: u32 = 2;
+/// The `index` field is valid.
+pub const RM_SOLAR_DETAIL_INDEX: u32 = 4;
+/// The `expected_value` field is valid.
+pub const RM_SOLAR_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// The `found_value` field is valid.
+pub const RM_SOLAR_DETAIL_FOUND_VALUE: u32 = 16;
+/// Caller-owned details of a failed call. The library stores nothing between calls.
+/// A number is valid only if its bit in `set` is set; else it is 0.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmSolarErrorDetail {
+    /// The encoded status code, as the function returns it.
+    pub code: i32,
+    /// Bits `RM_SOLAR_DETAIL_*`: which numbers are valid.
+    pub set: u32,
+    /// The expected count or size.
+    pub expected: u64,
+    /// The found count or size.
+    pub found: u64,
+    /// The index of the item at fault.
+    pub index: u64,
+    /// The expected value.
+    pub expected_value: f64,
+    /// The found value.
+    pub found_value: f64,
+    /// NUL-terminated UTF-8 name of the core field at fault, or empty.
+    pub field: [c_char; 32],
+    /// NUL-terminated UTF-8 reason, or empty.
+    pub reason: [c_char; 128],
+}
+/// The code, field and reason of a failure. Small, so it fits a `Result` error type.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+/// Build the [`Fault`] of a core error; `inputs` are the C argument names in order.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+// Copy text as UTF-8 cut at a character boundary; the last byte of `dst` stays 0.
+fn copy_text(text: &str, dst: &mut [c_char]) {
+    let mut n = text.len().min(dst.len().saturating_sub(1));
+    while !text.is_char_boundary(n) {
+        n = n.saturating_sub(1);
+    }
+    let bytes = text.as_bytes().get(..n).unwrap_or_default();
+    for (d, b) in dst.iter_mut().zip(bytes) {
+        *d = c_char::from_ne_bytes([*b]);
+    }
+}
+impl Fault {
+    /// The detail struct of this fault.
+    #[must_use]
+    pub fn detail(&self) -> RmSolarErrorDetail {
+        let mut d = zero_detail();
+        d.code = self.code;
+        copy_text(self.field, &mut d.field);
+        copy_text(self.reason, &mut d.reason);
+        d
+    }
+}
+fn zero_detail() -> RmSolarErrorDetail {
+    RmSolarErrorDetail {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
+}
+// Private boundary helper: write the detail once (never read it), then return the code.
+fn finish(result: Result<(), Fault>, detail: *mut RmSolarErrorDetail) -> i32 {
+    let (code, value) = match result {
+        Ok(()) => (RM_SOLAR_OK, zero_detail()),
+        Err(f) => (f.code, f.detail()),
+    };
+    if !detail.is_null() {
+        // SAFETY: the export's caller gives null or aligned storage valid for one write.
+        unsafe { detail.write(value) };
+    }
+    code
+}
 // Private boundary helper: callers guarantee out is writable if nonnull. The closure reads
 // input pointers only after their null checks, and returns a value without writing the output.
 fn run<R: Into<O>, O>(
     call: impl FnOnce() -> Result<R, Error>,
-    names: &[&str],
+    names: &[&'static str],
     out: *mut O,
     nulls: &[(usize, bool)],
-) -> i32 {
+) -> Result<(), Fault> {
+    let null_fault = |k: usize| Fault {
+        code: indexed_code(RM_SOLAR_NULL_POINTER, k),
+        field: if k == names.len() {
+            "out"
+        } else {
+            names.get(k).copied().unwrap_or_default()
+        },
+        reason: "the pointer is null",
+    };
     for &(k, is_null) in nulls {
         if is_null {
-            return indexed_code(RM_SOLAR_NULL_POINTER, k);
+            return Err(null_fault(k));
         }
     }
     if out.is_null() {
-        return indexed_code(RM_SOLAR_NULL_POINTER, names.len());
+        return Err(null_fault(names.len()));
     }
     #[cfg(feature = "std")]
     let Ok(result) =
         std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| call().map(Into::into)))
     else {
-        return RM_SOLAR_PANIC;
+        return Err(Fault {
+            code: RM_SOLAR_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        });
     };
     #[cfg(not(feature = "std"))]
     let result = call().map(Into::into);
@@ -126,13 +241,15 @@ fn run<R: Into<O>, O>(
             unsafe {
                 *out = value;
             }
-            RM_SOLAR_OK
+            Ok(())
         }
-        Err(e) => error_code(&e, names),
+        Err(e) => Err(fault_of(&e, names)),
     }
 }
 /// Julian day from a calendar year, month and fractional day (days).
 /// # Safety
+/// `detail` is null, or aligned and valid for a write of one struct, and it does not overlap
+/// another argument (not checked). A thread or task uses its own struct for each call.
 /// A nonnull `out` must be aligned and writable for one f64.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_solar_julian_day(
@@ -140,44 +257,65 @@ pub unsafe extern "C" fn rm_solar_julian_day(
     month: u32,
     day: f64,
     out: *mut f64,
+    detail: *mut RmSolarErrorDetail,
 ) -> i32 {
-    run(
-        || solar::julian_day(year, month, day),
-        &["year", "month", "day"],
-        out,
-        &[],
+    finish(
+        run(
+            || solar::julian_day(year, month, day),
+            &["year", "month", "day"],
+            out,
+            &[],
+        ),
+        detail,
     )
 }
 /// Julian day (days) from Unix seconds.
 /// # Safety
+/// `detail` is null, or aligned and valid for a write of one struct, and it does not overlap
+/// another argument (not checked). A thread or task uses its own struct for each call.
 /// A nonnull `out` must be aligned and writable for one f64.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_solar_unix_to_julian_day(seconds: f64, out: *mut f64) -> i32 {
-    run(
-        || solar::unix_to_julian_day(seconds),
-        &["seconds"],
-        out,
-        &[],
+pub unsafe extern "C" fn rm_solar_unix_to_julian_day(
+    seconds: f64,
+    out: *mut f64,
+    detail: *mut RmSolarErrorDetail,
+) -> i32 {
+    finish(
+        run(
+            || solar::unix_to_julian_day(seconds),
+            &["seconds"],
+            out,
+            &[],
+        ),
+        detail,
     )
 }
 /// Geocentric SPA from Julian day (days) and TT minus UT (seconds).
 /// # Safety
+/// `detail` is null, or aligned and valid for a write of one struct, and it does not overlap
+/// another argument (not checked). A thread or task uses its own struct for each call.
 /// A nonnull `out` must be aligned and writable for one result.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_solar_spa_geocentric(
     jd: f64,
     delta_t: f64,
     out: *mut RmSolarGeocentric,
+    detail: *mut RmSolarErrorDetail,
 ) -> i32 {
-    run(
-        || solar::spa_geocentric(jd, delta_t),
-        &["jd", "delta_t"],
-        out,
-        &[],
+    finish(
+        run(
+            || solar::spa_geocentric(jd, delta_t),
+            &["jd", "delta_t"],
+            out,
+            &[],
+        ),
+        detail,
     )
 }
 /// Topocentric SPA angles (degrees) from geocentric quantities and a site.
 /// # Safety
+/// `detail` is null, or aligned and valid for a write of one struct, and it does not overlap
+/// another argument (not checked). A thread or task uses its own struct for each call.
 /// Nonnull inputs must be aligned and readable for one initialized struct each;
 /// nonnull `out` must be aligned and writable for one result. Inputs may overlap output.
 #[unsafe(no_mangle)]
@@ -185,22 +323,28 @@ pub unsafe extern "C" fn rm_solar_spa_topocentric(
     geocentric: *const RmSolarGeocentric,
     site: *const RmSolarSite,
     out: *mut RmSolarTopocentric,
+    detail: *mut RmSolarErrorDetail,
 ) -> i32 {
-    run(
-        || {
-            // SAFETY: caller guarantees readable storage, and run checked for null.
-            let g = unsafe { *geocentric };
-            // SAFETY: caller guarantees readable storage, and run checked for null.
-            let s = unsafe { *site };
-            solar::spa_topocentric(&g.into(), &s.into())
-        },
-        &["geocentric", "site"],
-        out,
-        &[(0, geocentric.is_null()), (1, site.is_null())],
+    finish(
+        run(
+            || {
+                // SAFETY: caller guarantees readable storage, and run checked for null.
+                let g = unsafe { *geocentric };
+                // SAFETY: caller guarantees readable storage, and run checked for null.
+                let s = unsafe { *site };
+                solar::spa_topocentric(&g.into(), &s.into())
+            },
+            &["geocentric", "site"],
+            out,
+            &[(0, geocentric.is_null()), (1, site.is_null())],
+        ),
+        detail,
     )
 }
 /// Solar position angles (degrees) from Julian day (days), TT minus UT (seconds) and site.
 /// # Safety
+/// `detail` is null, or aligned and valid for a write of one struct, and it does not overlap
+/// another argument (not checked). A thread or task uses its own struct for each call.
 /// A nonnull site must be aligned and readable for one initialized struct;
 /// nonnull `out` must be aligned and writable for one result. Inputs may overlap output.
 #[unsafe(no_mangle)]
@@ -209,16 +353,20 @@ pub unsafe extern "C" fn rm_solar_solar_position(
     delta_t: f64,
     site: *const RmSolarSite,
     out: *mut RmSolarTopocentric,
+    detail: *mut RmSolarErrorDetail,
 ) -> i32 {
-    run(
-        || {
-            // SAFETY: caller guarantees readable storage, and run checked for null.
-            let s = unsafe { *site };
-            solar::solar_position(jd, delta_t, &s.into())
-        },
-        &["jd", "delta_t", "site"],
-        out,
-        &[(2, site.is_null())],
+    finish(
+        run(
+            || {
+                // SAFETY: caller guarantees readable storage, and run checked for null.
+                let s = unsafe { *site };
+                solar::solar_position(jd, delta_t, &s.into())
+            },
+            &["jd", "delta_t", "site"],
+            out,
+            &[(2, site.is_null())],
+        ),
+        detail,
     )
 }
 /// Extract the kind from an encoded status code (unitless).
@@ -289,11 +437,11 @@ mod tests {
         let mut jd = 0.0;
         let day = 17.0 + 70_230.0 / 86_400.0;
         check! {
-            call!(rm_solar_julian_day(2000, 1, 1.5, &raw mut jd)) => 0;
+            call!(rm_solar_julian_day(2000, 1, 1.5, &raw mut jd, ptr::null_mut())) => 0;
             jd.to_bits() => 2_451_545.0_f64.to_bits();
-            call!(rm_solar_unix_to_julian_day(0.0, &raw mut jd)) => 0;
+            call!(rm_solar_unix_to_julian_day(0.0, &raw mut jd, ptr::null_mut())) => 0;
             jd.to_bits() => 2_440_587.5_f64.to_bits();
-            call!(rm_solar_julian_day(2003, 10, day, &raw mut jd)) => 0;
+            call!(rm_solar_julian_day(2003, 10, day, &raw mut jd, ptr::null_mut())) => 0;
             jd.to_bits() => solar::julian_day(2003, 10, day).unwrap().to_bits();
         }
         let s = cases!(@site);
@@ -302,9 +450,9 @@ mod tests {
         let mut p = t;
         let core_g = solar::spa_geocentric(jd, 67.0).unwrap();
         check! {
-            call!(rm_solar_spa_geocentric(jd, 67.0, &raw mut g)) => 0;
-            call!(rm_solar_spa_topocentric(&raw const g, &raw const s, &raw mut t)) => 0;
-            call!(rm_solar_solar_position(jd, 67.0, &raw const s, &raw mut p)) => 0;
+            call!(rm_solar_spa_geocentric(jd, 67.0, &raw mut g, ptr::null_mut())) => 0;
+            call!(rm_solar_spa_topocentric(&raw const g, &raw const s, &raw mut t, ptr::null_mut())) => 0;
+            call!(rm_solar_solar_position(jd, 67.0, &raw const s, &raw mut p, ptr::null_mut())) => 0;
             g.bits() => RmSolarGeocentric::from(core_g).bits();
             t.bits() => RmSolarTopocentric::from(solar::spa_topocentric(&core_g, &s.into()).unwrap()).bits();
             p.bits() => RmSolarTopocentric::from(solar::solar_position(jd, 67.0, &s.into()).unwrap()).bits();
@@ -315,7 +463,7 @@ mod tests {
         let mut jd = 42.0;
         cases! { (y, m, d, code) in [ (-2001, 1, 1.0, 257), (2000, 0, 1.0, 513), (2000, 1, f64::NAN, 769), ]; {
             check! {
-                call!(rm_solar_julian_day(y, m, d, &raw mut jd)) => code;
+                call!(rm_solar_julian_day(y, m, d, &raw mut jd, ptr::null_mut())) => code;
                 jd.to_bits() => 42.0_f64.to_bits();
             }
         }}
@@ -328,7 +476,7 @@ mod tests {
         cases! { (jd, latitude, refraction, code) in [ (f64::NAN, s.latitude, s.atmospheric_refraction, 257), (2_451_545.0, f64::NAN, s.atmospheric_refraction, 769), (2_451_545.0, s.latitude, f64::NAN, 769), ]; {
             let bad = RmSolarSite { latitude, atmospheric_refraction: refraction, ..s };
             check! {
-                call!(rm_solar_solar_position(jd, 67.0, &raw const bad, &raw mut out)) => code;
+                call!(rm_solar_solar_position(jd, 67.0, &raw const bad, &raw mut out, ptr::null_mut())) => code;
                 out => marker;
             }
         }}
@@ -337,15 +485,15 @@ mod tests {
             g.right_ascension = if code == 257 { f64::NAN } else { 0.0 };
             let bad = RmSolarSite { pressure: if code == 513 { f64::NAN } else { 820.0 }, ..s };
             check! {
-                call!(rm_solar_spa_topocentric(&raw const g, &raw const bad, &raw mut out)) => code;
+                call!(rm_solar_spa_topocentric(&raw const g, &raw const bad, &raw mut out, ptr::null_mut())) => code;
                 out => marker;
             }
         }}
         check! {
-            call!(rm_solar_solar_position(0.0, 0.0, ptr::null(), &raw mut out)) => 771;
-            call!(rm_solar_solar_position(0.0, 0.0, &raw const s, ptr::null_mut())) => 1027;
-            call!(rm_solar_spa_topocentric(ptr::null(), &raw const s, &raw mut out)) => 259;
-            call!(rm_solar_spa_topocentric(ptr::null(), ptr::null(), ptr::null_mut())) => 259;
+            call!(rm_solar_solar_position(0.0, 0.0, ptr::null(), &raw mut out, ptr::null_mut())) => 771;
+            call!(rm_solar_solar_position(0.0, 0.0, &raw const s, ptr::null_mut(), ptr::null_mut())) => 1027;
+            call!(rm_solar_spa_topocentric(ptr::null(), &raw const s, &raw mut out, ptr::null_mut())) => 259;
+            call!(rm_solar_spa_topocentric(ptr::null(), ptr::null(), ptr::null_mut(), ptr::null_mut())) => 259;
             out => marker;
             error_code(&Error::NoValue { reason: "test" }, &[]) => 2;
             error_code(&Error::InvalidInput { name: "other", reason: "test" }, &["jd"]) => 1;
@@ -364,6 +512,163 @@ mod tests {
             (size_of::<RmSolarTopocentric>(), mem::offset_of!(RmSolarTopocentric, zenith), mem::offset_of!(RmSolarTopocentric, azimuth)) => (56, 40, 48);
             (size_of::<RmSolarComponents<f64>>(), mem::offset_of!(RmSolarComponents<f64>, dhi)) => (24, 16);
             (size_of::<RmSolarComponents<f32>>(), mem::offset_of!(RmSolarComponents<f32>, dhi)) => (12, 8);
+        }
+    }
+
+    fn dirty() -> RmSolarErrorDetail {
+        RmSolarErrorDetail {
+            code: -1,
+            set: 99,
+            field: [0x7f; 32],
+            reason: [0x7f; 128],
+            ..zero_detail()
+        }
+    }
+    fn text(buf: &[c_char]) -> &str {
+        // SAFETY: every buffer in these tests holds a NUL within its length.
+        unsafe { CStr::from_ptr(buf.as_ptr()) }.to_str().unwrap()
+    }
+    fn zero_after(buf: &[c_char]) -> bool {
+        let n = text(buf).len();
+        buf.iter().skip(n).all(|&c| c == 0)
+    }
+    fn expect(d: &RmSolarErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(
+            (d.code, d.set, text(&d.field), text(&d.reason)),
+            (code, 0, field, reason)
+        );
+        assert!(zero_after(&d.field) && zero_after(&d.reason));
+        assert_eq!((d.expected, d.found, d.index), (0, 0, 0));
+    }
+    #[test]
+    fn detail_layout() {
+        check! {
+            size_of::<RmSolarErrorDetail>() => 208;
+            (mem::offset_of!(RmSolarErrorDetail, code), mem::offset_of!(RmSolarErrorDetail, set), mem::offset_of!(RmSolarErrorDetail, expected), mem::offset_of!(RmSolarErrorDetail, found), mem::offset_of!(RmSolarErrorDetail, index)) => (0, 4, 8, 16, 24);
+            (mem::offset_of!(RmSolarErrorDetail, expected_value), mem::offset_of!(RmSolarErrorDetail, found_value), mem::offset_of!(RmSolarErrorDetail, field), mem::offset_of!(RmSolarErrorDetail, reason)) => (32, 40, 48, 80);
+        }
+    }
+    #[test]
+    fn details_of_failed_calls_and_null_detail() {
+        let s = cases!(@site);
+        let g = RmSolarGeocentric::from(solar::spa_geocentric(2_451_545.0, 67.0).unwrap());
+        let mut jd = 42.0;
+        let mut out = RmSolarTopocentric {
+            zenith: 42.0,
+            ..RmSolarTopocentric::default()
+        };
+        let marker = out;
+        let nan_lat = RmSolarSite {
+            latitude: f64::NAN,
+            ..s
+        };
+        let nan_p = RmSolarSite {
+            pressure: f64::NAN,
+            ..s
+        };
+        let mut d = dirty();
+        check! { call!(rm_solar_julian_day(-2001, 1, 1.0, &raw mut jd, &raw mut d)) => 257; }
+        expect(&d, 257, "year", "must be in [-2000, 6000]");
+        d = dirty();
+        check! { call!(rm_solar_julian_day(2000, 0, 1.0, &raw mut jd, &raw mut d)) => 513; }
+        expect(&d, 513, "month", "must be in [1, 12]");
+        d = dirty();
+        check! { call!(rm_solar_solar_position(2_451_545.0, 67.0, &raw const nan_lat, &raw mut out, &raw mut d)) => 769; }
+        expect(
+            &d,
+            769,
+            "latitude",
+            "must be finite and in its stated interval",
+        );
+        d = dirty();
+        check! { call!(rm_solar_spa_topocentric(&raw const g, &raw const nan_p, &raw mut out, &raw mut d)) => 513; }
+        expect(&d, 513, "pressure", "must be finite and greater than 0");
+        d = dirty();
+        check! { call!(rm_solar_solar_position(0.0, 0.0, ptr::null(), &raw mut out, &raw mut d)) => 771; }
+        expect(&d, 771, "site", "the pointer is null");
+        d = dirty();
+        check! { call!(rm_solar_julian_day(2000, 1, 1.0, ptr::null_mut(), &raw mut d)) => 1027; }
+        expect(&d, 1027, "out", "the pointer is null");
+        check! {
+            call!(rm_solar_julian_day(-2001, 1, 1.0, &raw mut jd, ptr::null_mut())) => 257;
+            call!(rm_solar_solar_position(2_451_545.0, 67.0, &raw const nan_lat, &raw mut out, ptr::null_mut())) => 769;
+            call!(rm_solar_solar_position(0.0, 0.0, ptr::null(), &raw mut out, ptr::null_mut())) => 771;
+            call!(rm_solar_julian_day(2000, 1, 1.0, ptr::null_mut(), ptr::null_mut())) => 1027;
+            jd.to_bits() => 42.0_f64.to_bits();
+            out => marker;
+        }
+        // A success clears an earlier error.
+        d = dirty();
+        check! { call!(rm_solar_solar_position(2_451_545.0, 67.0, &raw const s, &raw mut out, &raw mut d)) => 0; }
+        assert_eq!(d, zero_detail());
+    }
+    #[test]
+    fn fault_of_core_errors() {
+        let f = fault_of(
+            &Error::NoValue {
+                reason: "the result is not a finite value of the type",
+            },
+            &[],
+        );
+        let d = f.detail();
+        expect(&d, 2, "", "the result is not a finite value of the type");
+        let f = fault_of(
+            &Error::InvalidInput {
+                name: "latitude",
+                reason: "r",
+            },
+            &["jd", "delta_t", "site", "out"],
+        );
+        expect(&f.detail(), 769, "latitude", "r");
+    }
+    #[test]
+    fn text_copy_cuts_at_boundaries() {
+        let two = format!("{}é{}", "a".repeat(30), "b".repeat(8));
+        cases! { (t, len) in [ ("a".repeat(31), 31), ("a".repeat(32), 31), ("a".repeat(40), 31), (two, 30), ]; {
+            let mut buf = [0; 32];
+            copy_text(&t, &mut buf);
+            assert_eq!(text(&buf).len(), len);
+            assert!(zero_after(&buf));
+        }}
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_fills_detail() {
+        let mut out = 0.0_f64;
+        let r = run(
+            || -> Result<f64, Error> { panic!("test") },
+            &["a"],
+            &raw mut out,
+            &[],
+        );
+        let mut d = dirty();
+        check! { finish(r, &raw mut d) => 4; }
+        expect(&d, 4, "", "the library had an internal error");
+    }
+    #[test]
+    fn threads_use_own_structs() {
+        let handles: Vec<_> = (0..4)
+            .map(|i| {
+                std::thread::spawn(move || {
+                    let mut jd = 0.0;
+                    let mut d = dirty();
+                    let (code, field) = if i % 2 == 0 {
+                        (
+                            call!(rm_solar_julian_day(-2001, 1, 1.0, &raw mut jd, &raw mut d)),
+                            "year",
+                        )
+                    } else {
+                        (
+                            call!(rm_solar_julian_day(2000, 0, 1.0, &raw mut jd, &raw mut d)),
+                            "month",
+                        )
+                    };
+                    (code == d.code, text(&d.field) == field)
+                })
+            })
+            .collect();
+        for h in handles {
+            assert_eq!(h.join().unwrap(), (true, true));
         }
     }
 }
