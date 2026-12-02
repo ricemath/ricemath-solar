@@ -15,8 +15,7 @@ func iamValue[T Float](aoi T, err error, f func() T) (T, error) {
 	return value(f())
 }
 
-// AshraeIam returns max(1-b0*(1/cos(aoi)-1),0), dimensionless.
-// aoi is degrees in [0,180]; b0 is finite and nonnegative.
+// AshraeIam returns max(1-b0*(1/cos(aoi)-1),0); aoi in [0,180] degrees, b0>=0.
 // InvalidInputError identifies aoi then b0; NoValueError reports nonfinite output.
 func AshraeIam[T Float](aoi, b0 T) (T, error) {
 	return iamValue(aoi, checkRange("b0", b0, 0, T(math.Inf(1))), func() T {
@@ -26,15 +25,13 @@ func AshraeIam[T Float](aoi, b0 T) (T, error) {
 	})
 }
 
-// MartinRuizIam returns expm1(-cos(aoi)/ar)/expm1(-1/ar), dimensionless.
-// aoi is degrees in [0,180]; ar is finite and positive.
+// MartinRuizIam returns expm1(-cos(aoi)/ar)/expm1(-1/ar); aoi in [0,180] degrees, ar>0.
 // InvalidInputError identifies aoi then a_r; NoValueError reports nonfinite output.
 func MartinRuizIam[T Float](aoi, ar T) (T, error) {
 	return iamValue(aoi, checkPositive("a_r", ar), func() T { return expM1(-(cos(radians(aoi)) / ar)) / expM1(-(1 / ar)) })
 }
 
-// PhysicalIam returns the Fresnel transmission and absorption ratio, dimensionless.
-// Uses exp(-extinction*thickness*(1/cos(tr)-1)), tr=asin(sin(aoi)/n).
+// PhysicalIam returns normalized Fresnel transmission times exp(-extinction*thickness*(1/cos(tr)-1)).
 // aoi is degrees in [0,180], n>=1, extinction>=0 in 1/m, thickness>=0 in m.
 // InvalidInputError names the first invalid argument; NoValueError means nonfinite output.
 func PhysicalIam[T Float](aoi, n, extinction, thickness T) (T, error) {
@@ -53,9 +50,8 @@ func PhysicalIam[T Float](aoi, n, extinction, thickness T) (T, error) {
 	})
 }
 
-// SchlickIam returns 1-(1-cos(aoi))^5, dimensionless, or zero for aoi>=90.
-// aoi is degrees in [0,180]. InvalidInputError identifies invalid aoi;
-// NoValueError reports nonfinite output.
+// SchlickIam returns 1-(1-cos(aoi))^5 for aoi in [0,180] degrees, zero for aoi>=90.
+// InvalidInputError identifies aoi; NoValueError reports nonfinite output.
 func SchlickIam[T Float](aoi T) (T, error) {
 	return iamValue(aoi, nil, func() T {
 		s := sin(radians(aoi) / 2)
@@ -65,8 +61,7 @@ func SchlickIam[T Float](aoi T) (T, error) {
 	})
 }
 
-// SapmIam returns max(sum(b[i]*aoi^i),0), dimensionless, or zero for aoi>=90.
-// aoi is degrees in [0,180]; b contains six finite polynomial coefficients.
+// SapmIam returns max(sum(b[i]*aoi^i),0); aoi in [0,180] degrees, zero for aoi>=90.
 // InvalidInputError identifies aoi then b; NoValueError means nonfinite output.
 func SapmIam[T Float](aoi T, b [6]T) (T, error) {
 	return iamValue(aoi, temperatureChecks(checkFinite("b", b[0]), checkFinite("b", b[1]), checkFinite("b", b[2]), checkFinite("b", b[3]), checkFinite("b", b[4]), checkFinite("b", b[5])), func() T { return fmax(spaPoly(aoi, b[:]), 0) })
@@ -97,9 +92,8 @@ func iamTableChecks[T Float](angles, values []T) error {
 	return nil
 }
 
-// TableIam linearly interpolates dimensionless values at angle knots in degrees,
-// clamping to endpoint values. aoi is in [0,180]; at least two strictly rising
-// angles in [0,90] and equally many nonnegative finite values are required.
+// TableIam linearly interpolates dimensionless values, clamping at endpoint knots.
+// aoi in [0,180] degrees; >=2 rising knots in [0,90], matching finite nonnegative values.
 // InvalidInputError identifies aoi, lengths, angles, then values; NoValueError means nonfinite output.
 func TableIam[T Float](aoi T, angles, values []T) (T, error) {
 	if err := temperatureChecks(checkRange("aoi", aoi, 0, 180), iamTableChecks(angles, values)); err != nil {

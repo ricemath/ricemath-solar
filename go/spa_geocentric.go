@@ -54,12 +54,9 @@ func spaEquationOfTime(jme, alpha, dpsi, e float64) float64 {
 	return minutes
 }
 
-// SpaGeocentric evaluates SPA periodic sums a*cos(b+c*JME), nutation,
-// obliquity, aberration and equatorial coordinates, with Horner evaluation.
-// jd is UT Julian day in [990557.5,3912880.5]; deltaT is TT-UT in
-// [-8000,8000] seconds. Results are degrees, AU and equation of time in minutes.
-// InvalidInputError identifies jd then delta_t; NoValueError reports
-// nonfinite output.
+// SpaGeocentric evaluates SPA periodic sums a*cos(b+c*JME) and equatorial coordinates.
+// jd is UT Julian day in [990557.5,3912880.5]; deltaT is TT-UT in [-8000,8000] seconds.
+// Results use degrees, AU and minutes. InvalidInputError names jd then delta_t; NoValueError means nonfinite output.
 func SpaGeocentric(jd, deltaT float64) (Geocentric, error) {
 	if err := temperatureChecks(checkRange("jd", jd, 990557.5, 3912880.5), checkRange("delta_t", deltaT, -8000, 8000)); err != nil {
 		return Geocentric{}, err

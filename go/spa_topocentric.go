@@ -12,14 +12,10 @@ func spaTopoChecks(g *Geocentric, s *Site) error {
 	return temperatureChecks(checkFinite("right_ascension", g.RightAscension), checkRange("declination", g.Declination, -90, 90), checkPositive("radius_vector", g.RadiusVector), checkFinite("apparent_sidereal_time", g.ApparentSiderealTime), checkRange("latitude", s.Latitude, -90, 90), checkRange("longitude", s.Longitude, -180, 180), checkRange("elevation", s.Elevation, -6500000, math.MaxFloat64), checkPositive("pressure", s.Pressure), checkRange("pressure", s.Pressure, 0, 5000), checkRange("temperature", s.Temperature, -273, 6000), checkRange("atmospheric_refraction", s.AtmosphericRefraction, -5, 5))
 }
 
-// SpaTopocentric applies SPA parallax and atmospheric refraction;
-// zenith=90-elevation and azimuth is eastward from north in [0,360).
-// Refraction is (P/1010)*(283/(273+T))*1.02/(60*tan(e0+10.3/(e0+5.11)))
-// with the tangent argument converted from degrees, above -(0.26667+refr).
-// Inputs and outputs use degrees, radius uses AU, elevation uses metres,
-// pressure uses millibars and temperature uses Celsius.
-// InvalidInputError identifies nil pointers, then the four geocentric inputs
-// and site fields in declaration order. NoValueError reports nonfinite output.
+// SpaTopocentric applies SPA parallax and refraction; zenith=90-elevation.
+// Refraction=(P/1010)*(283/(273+T))*1.02/(60*tan(e0+10.3/(e0+5.11))) in degrees.
+// Units: degrees, AU, metres, millibars, Celsius; azimuth eastward from north.
+// InvalidInputError names nil pointers, geocentric then site inputs; NoValueError means nonfinite output.
 func SpaTopocentric(geocentric *Geocentric, site *Site) (Topocentric, error) {
 	if err := spaTopoChecks(geocentric, site); err != nil {
 		return Topocentric{}, err
