@@ -2,8 +2,7 @@ package solar
 
 import "math"
 
-// CosAngleOfIncidence returns cos(tilt) cos(zenith) + sin(tilt) sin(zenith)
-// cos(solarAzimuth-surfaceAzimuth), clamped to [-1,1]. All angles are degrees.
+// CosAngleOfIncidence returns cos(tilt) cos(zenith) + sin(tilt) sin(zenith) cos(solarAzimuth-surfaceAzimuth), clamped to [-1,1]. All angles are degrees.
 // InvalidInputError checks finite tilt/zenith in [0,180], azimuths in [-360,360], in argument order.
 func CosAngleOfIncidence[T Float](surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth T) (T, error) {
 	if err := geometryInputs(checkRange("surface_tilt", surfaceTilt, 0, 180), checkRange("surface_azimuth", surfaceAzimuth, -360, 360), checkRange("solar_zenith", solarZenith, 0, 180), checkRange("solar_azimuth", solarAzimuth, -360, 360)); err != nil {
@@ -14,10 +13,8 @@ func CosAngleOfIncidence[T Float](surfaceTilt, surfaceAzimuth, solarZenith, sola
 	return fmax(fmin(v, 1), -1), nil
 }
 
-// RelativeAirMass returns dimensionless Kasten-Young air mass:
-// 1/(cos(zenith) + 0.50572 (96.07995-zenith)^(-1.6364)), with degrees.
-// InvalidInputError rejects nonfinite zenith or values outside [0,180].
-// NoValueError reports zenith above 90 degrees or a nonfinite result.
+// RelativeAirMass returns dimensionless Kasten-Young air mass: 1/(cos(zenith) + 0.50572 (96.07995-zenith)^(-1.6364)), with degrees.
+// InvalidInputError rejects nonfinite zenith or values outside [0,180]. NoValueError reports zenith above 90 degrees or a nonfinite result.
 func RelativeAirMass[T Float](zenith T) (T, error) {
 	if err := checkRange("zenith", zenith, 0, 180); err != nil {
 		return 0, err
@@ -29,8 +26,8 @@ func RelativeAirMass[T Float](zenith T) (T, error) {
 	return value(1 / (cos(radians(zenith)) + T(T(0.50572)*tail)))
 }
 
-// AbsoluteAirMass returns relativeAirMass * (pressure/101325), dimensionless,
-// with pressure in Pa. InvalidInputError rejects nonpositive/nonfinite inputs in order; NoValueError reports overflow.
+// AbsoluteAirMass returns relativeAirMass * (pressure/101325), dimensionless, with pressure in Pa.
+// InvalidInputError rejects nonpositive/nonfinite inputs in order; NoValueError reports overflow.
 func AbsoluteAirMass[T Float](relativeAirMass, pressure T) (T, error) {
 	if err := geometryInputs(checkPositive("relative_air_mass", relativeAirMass), checkPositive("pressure", pressure)); err != nil {
 		return 0, err
@@ -38,9 +35,7 @@ func AbsoluteAirMass[T Float](relativeAirMass, pressure T) (T, error) {
 	return value(relativeAirMass * (pressure / T(101325)))
 }
 
-// ExtraterrestrialIrradiance returns Spencer normal irradiance in the unit of
-// solarConstant: solarConstant*(1.00011+0.034221 cos(g)+0.00128 sin(g)
-// +0.000719 cos(2g)+0.000077 sin(2g)), g=(dayOfYear-1)*2*pi/365.
+// ExtraterrestrialIrradiance returns Spencer normal irradiance in the unit of solarConstant: solarConstant*(1.00011+0.034221 cos(g)+0.00128 sin(g) +0.000719 cos(2g)+0.000077 sin(2g)), g=(dayOfYear-1)*2*pi/365.
 // InvalidInputError checks finite dayOfYear in [1,367), then positive finite solarConstant; NoValueError reports overflow.
 func ExtraterrestrialIrradiance[T Float](dayOfYear, solarConstant T) (T, error) {
 	if err := geometryInputs(checkHalfOpen("day_of_year", dayOfYear, 1, 367), checkPositive("solar_constant", solarConstant)); err != nil {
@@ -56,10 +51,7 @@ func ExtraterrestrialIrradiance[T Float](dayOfYear, solarConstant T) (T, error) 
 }
 
 func checkTrackerFrame[T Float](solarZenith, solarAzimuth, axisTilt, axisAzimuth T) error {
-	if err := geometryInputs(checkRange("solar_zenith", solarZenith, 0, 180), checkRange("solar_azimuth", solarAzimuth, -360, 360), checkHalfOpen("axis_tilt", axisTilt, 0, 90)); err != nil {
-		return err
-	}
-	return checkRange("axis_azimuth", axisAzimuth, -360, 360)
+	return geometryInputs(checkRange("solar_zenith", solarZenith, 0, 180), checkRange("solar_azimuth", solarAzimuth, -360, 360), checkHalfOpen("axis_tilt", axisTilt, 0, 90), checkRange("axis_azimuth", axisAzimuth, -360, 360))
 }
 
 func idealAngle[T Float](solarZenith, solarAzimuth, axisTilt, axisAzimuth T) T {
@@ -69,11 +61,8 @@ func idealAngle[T Float](solarZenith, solarAzimuth, axisTilt, axisAzimuth T) T {
 	return degrees(atan2(across, normal))
 }
 
-// TrackerIdealRotation returns atan2(across,normal) of the sun in the tracker
-// frame, in degrees. Axis rises toward axisAzimuth; positive rotation is
-// clockwise looking along that azimuth. InvalidInputError checks finite
-// solarZenith in [0,180], solarAzimuth in [-360,360], axisTilt in [0,90),
-// axisAzimuth in [-360,360], in order. NoValueError reports a nonfinite result.
+// TrackerIdealRotation returns atan2(across,normal) of the sun in the tracker frame, in degrees. Axis rises toward axisAzimuth; positive rotation is clockwise looking along that azimuth.
+// InvalidInputError checks finite solarZenith in [0,180], solarAzimuth in [-360,360], axisTilt in [0,90), axisAzimuth in [-360,360], in order. NoValueError reports a nonfinite result.
 func TrackerIdealRotation[T Float](solarZenith, solarAzimuth, axisTilt, axisAzimuth T) (T, error) {
 	if err := checkTrackerFrame(solarZenith, solarAzimuth, axisTilt, axisAzimuth); err != nil {
 		return 0, err
@@ -81,11 +70,8 @@ func TrackerIdealRotation[T Float](solarZenith, solarAzimuth, axisTilt, axisAzim
 	return value(idealAngle(solarZenith, solarAzimuth, axisTilt, axisAzimuth))
 }
 
-// TrackerRotation optionally backtracks theta from TrackerIdealRotation by
-// theta-sign(theta)*acos(abs(cos(theta))/gcr), then clamps to +/-maxAngle.
-// Angles are degrees; gcr is dimensionless. InvalidInputError checks the
-// tracker frame, maxAngle in (0,90], then gcr in (0,1], all finite.
-// NoValueError reports solarZenith >=90 degrees or a nonfinite result.
+// TrackerRotation optionally backtracks theta from TrackerIdealRotation by theta-sign(theta)*acos(abs(cos(theta))/gcr), then clamps to +/-maxAngle. Angles are degrees; gcr is dimensionless.
+// InvalidInputError checks the tracker frame, maxAngle in (0,90], then gcr in (0,1], all finite. NoValueError reports solarZenith >=90 degrees or a nonfinite result.
 func TrackerRotation[T Float](solarZenith, solarAzimuth, axisTilt, axisAzimuth, maxAngle, gcr T, backtrack bool) (T, error) {
 	if err := geometryInputs(checkTrackerFrame(solarZenith, solarAzimuth, axisTilt, axisAzimuth), checkPositive("max_angle", maxAngle), checkRange("max_angle", maxAngle, 0, 90), checkPositive("gcr", gcr), checkRange("gcr", gcr, 0, 1)); err != nil {
 		return 0, err
@@ -106,11 +92,8 @@ func TrackerRotation[T Float](solarZenith, solarAzimuth, axisTilt, axisAzimuth, 
 	return value(fmin(fmax(theta, -maxAngle), maxAngle))
 }
 
-// TrackerSurface rotates the panel normal about the tracker axis, returning
-// tilt=atan2(hypot(east,north),up) and azimuth=atan2(east,north) in degrees.
-// Azimuth is normalized to [0,360). InvalidInputError checks finite rotation
-// in [-180,180], axisTilt in [0,90), axisAzimuth in [-360,360], in order.
-// NoValueError reports a nonfinite tilt or azimuth.
+// TrackerSurface rotates the panel normal about the tracker axis, returning tilt=atan2(hypot(east,north),up) and azimuth=atan2(east,north) in degrees. Azimuth is normalized to [0,360).
+// InvalidInputError checks finite rotation in [-180,180], axisTilt in [0,90), axisAzimuth in [-360,360], in order. NoValueError reports a nonfinite tilt or azimuth.
 func TrackerSurface[T Float](rotation, axisTilt, axisAzimuth T) (T, T, error) {
 	if err := geometryInputs(checkRange("rotation", rotation, -180, 180), checkHalfOpen("axis_tilt", axisTilt, 0, 90), checkRange("axis_azimuth", axisAzimuth, -360, 360)); err != nil {
 		return 0, 0, err
@@ -133,10 +116,8 @@ func TrackerSurface[T Float](rotation, axisTilt, axisAzimuth T) (T, T, error) {
 	return tilt, azimuth, err
 }
 
-// ProfileAngle returns atan2(max(cos(z),0),sin(z)*cos(azimuth difference)),
-// in degrees in [0,180]. InvalidInputError checks finite solarZenith in
-// [0,180], then both azimuths in [-360,360], in argument order.
-// NoValueError reports solarZenith above 90 degrees or a nonfinite result.
+// ProfileAngle returns atan2(max(cos(z),0),sin(z)*cos(azimuth difference)), in degrees in [0,180].
+// InvalidInputError checks finite solarZenith in [0,180], then both azimuths in [-360,360], in argument order. NoValueError reports solarZenith above 90 degrees or a nonfinite result.
 func ProfileAngle[T Float](solarZenith, solarAzimuth, surfaceAzimuth T) (T, error) {
 	if err := geometryInputs(checkRange("solar_zenith", solarZenith, 0, 180), checkRange("solar_azimuth", solarAzimuth, -360, 360), checkRange("surface_azimuth", surfaceAzimuth, -360, 360)); err != nil {
 		return 0, err
@@ -149,10 +130,8 @@ func ProfileAngle[T Float](solarZenith, solarAzimuth, surfaceAzimuth T) (T, erro
 	return value(degrees(atan2(fmax(cos(z), 0), across)))
 }
 
-// MaskingAngle returns atan2(span*sin(tilt),1-span*cos(tilt)), in degrees,
-// where span=gcr*(1-slantHeight). InvalidInputError checks finite surfaceTilt
-// in [0,90] degrees, dimensionless gcr in (0,1], then slantHeight in [0,1].
-// NoValueError reports a nonfinite result.
+// MaskingAngle returns atan2(span*sin(tilt),1-span*cos(tilt)), in degrees, where span=gcr*(1-slantHeight).
+// InvalidInputError checks finite surfaceTilt in [0,90] degrees, dimensionless gcr in (0,1], then slantHeight in [0,1]. NoValueError reports a nonfinite result.
 func MaskingAngle[T Float](surfaceTilt, gcr, slantHeight T) (T, error) {
 	if err := geometryInputs(checkRange("surface_tilt", surfaceTilt, 0, 90), checkPositive("gcr", gcr), checkRange("gcr", gcr, 0, 1), checkRange("slant_height", slantHeight, 0, 1)); err != nil {
 		return 0, err
@@ -161,10 +140,8 @@ func MaskingAngle[T Float](surfaceTilt, gcr, slantHeight T) (T, error) {
 	return value(degrees(atan2(span*sin(b), 1-T(span*cos(b)))))
 }
 
-// RowShadedFraction returns 1-sin(profileAngle)/(gcr*sin(profileAngle+tilt)),
-// clamped to [0,1]. InvalidInputError checks finite profileAngle in [0,180]
-// degrees, surfaceTilt in [0,90] degrees, then dimensionless gcr in (0,1].
-// NoValueError reports a zero angle sum or a sum >=180 degrees.
+// RowShadedFraction returns 1-sin(profileAngle)/(gcr*sin(profileAngle+tilt)), clamped to [0,1].
+// InvalidInputError checks finite profileAngle in [0,180] degrees, surfaceTilt in [0,90] degrees, then dimensionless gcr in (0,1]. NoValueError reports a zero angle sum or a sum >=180 degrees.
 func RowShadedFraction[T Float](profileAngle, surfaceTilt, gcr T) (T, error) {
 	if err := geometryInputs(checkRange("profile_angle", profileAngle, 0, 180), checkRange("surface_tilt", surfaceTilt, 0, 90), checkPositive("gcr", gcr), checkRange("gcr", gcr, 0, 1)); err != nil {
 		return 0, err
@@ -176,8 +153,7 @@ func RowShadedFraction[T Float](profileAngle, surfaceTilt, gcr T) (T, error) {
 	return fmin(fmax(1-sin(radians(profileAngle))/(gcr*sin(radians(sum))), 0), 1), nil
 }
 
-// MaskedSkyViewFactor returns the dimensionless isotropic view factor
-// cos((surfaceTilt+maskingAngle)/2)^2. Both angles are degrees.
+// MaskedSkyViewFactor returns the dimensionless isotropic view factor cos((surfaceTilt+maskingAngle)/2)^2. Both angles are degrees.
 // InvalidInputError checks finite angles in [0,90], in argument order.
 func MaskedSkyViewFactor[T Float](surfaceTilt, maskingAngle T) (T, error) {
 	if err := geometryInputs(checkRange("surface_tilt", surfaceTilt, 0, 90), checkRange("masking_angle", maskingAngle, 0, 90)); err != nil {

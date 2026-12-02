@@ -118,10 +118,9 @@ func geometryExtraValue[T Float](t *testing.T, path, line string, c []string, e 
 	if unit > 0 {
 		returnGap = gap / unit
 	}
-	geometryCheck(t, !(gap > bound || geometryGap(c[0], float64(y), x) > bound+geometryGap(c[0], x, o)), "%s: %s: got %g bound %g", path, line, y, bound)
+	geometryCheck(t, !(gap > bound || geometryGap(c[0], float64(y), x) > bound+geometryGap(c[0], x, o)), "value/bound", path, line, y, bound)
 	return returnGap
 }
-
 func TestCosAngleOfIncidenceReplayF64(t *testing.T) { replayGeometry[float64](t) }
 func TestCosAngleOfIncidenceReplayF32(t *testing.T) { replayGeometry[float32](t) }
 func TestRowShadedFractionReplayBothTypes(t *testing.T) {
@@ -130,7 +129,6 @@ func TestRowShadedFractionReplayBothTypes(t *testing.T) {
 }
 func TestTrackerReplayF64(t *testing.T) { replayGeometryExtra[float64](t, true) }
 func TestTrackerReplayF32(t *testing.T) { replayGeometryExtra[float32](t, true) }
-
 func TestCosAngleOfIncidenceProperties(t *testing.T) {
 	for _, z := range []float64{0, 10, 45, 80, 120} {
 		c, err := CosAngleOfIncidence(0, 180, z, 37)
