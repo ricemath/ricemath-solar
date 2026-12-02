@@ -4,7 +4,6 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-
 static unsigned checks;
 static int failed;
 static void check(int good, const char *name) {
@@ -46,7 +45,6 @@ static void check(int good, const char *name) {
     CHECK(rm_solar_relative_air_mass##suffix((T)90.5, &out, NULL) == 2); \
     CHECK(rm_solar_hay_davies_sky_diffuse##suffix((T)30, (T)180, (T)40, (T)180, (T)800, (T)120, (T)1361, NULL, NULL) == 2051); \
 } while (0)
-
 static void layouts(void) {
     LAYOUT(rm_solar_site, 8, 6);
     OFFSET(rm_solar_site, latitude, 0, 8); OFFSET(rm_solar_site, longitude, 1, 8);
@@ -65,7 +63,6 @@ static void layouts(void) {
     OFFSET(rm_solar_topocentric, elevation, 4, 8); OFFSET(rm_solar_topocentric, zenith, 5, 8);
     OFFSET(rm_solar_topocentric, azimuth, 6, 8);
 }
-
 static void position(void) {
     rm_solar_site site = {39.742476, -105.1786, 1830.14, 820, 11, 0.5667};
     rm_solar_geocentric g = {0};
@@ -81,7 +78,6 @@ static void position(void) {
     CHECK(rm_solar_spa_topocentric(&g, &site, &t, NULL) == 0); CHECK(memcmp((const unsigned char *)&p, (const unsigned char *)&t, sizeof(p)) == 0);
     site.latitude = NAN; CHECK(rm_solar_solar_position(jd, 67, &site, &p, NULL) == 769);
 }
-
 int main(void) {
     static const char *const names[] = {"ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"};
     layouts(); position();
