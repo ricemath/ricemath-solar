@@ -90,7 +90,7 @@ def oracle(name: str, a: list, check: bool = False) -> mp.mpf:
             th = th + turn if th < 0 else th - turn
         return max(-a[4], min(a[4], th))
     tl, ac = surface_mp(*a)
-    return tl if name == "tracker_surface_tilt" else ac
+    return tl if name == "tracker_surface" else ac
 
 
 def mirror(name: str, a: list, dt: type) -> float:
@@ -112,7 +112,7 @@ def mirror(name: str, a: list, dt: type) -> float:
     sb, cb, sg, cg, st, ct = np.sin(b), np.cos(b), np.sin(g), np.cos(g), np.sin(t), np.cos(t)
     east = cg * st - sb * sg * ct
     north = -(sb * cg * ct) - sg * st
-    if name == "tracker_surface_tilt":
+    if name == "tracker_surface":
         return float(f.deg(np.arctan2(np.sqrt(east * east + north * north), cb * ct)))
     az = float(f.deg(np.arctan2(east, north)))
     return az + 360 if az < 0 else az
@@ -138,7 +138,7 @@ def textbook(name: str, a: list) -> float:
     axis = np.array([np.cos(b) * np.sin(g), np.cos(b) * np.cos(g), np.sin(b)])
     zp = np.array([-np.sin(b) * np.sin(g), -np.sin(b) * np.cos(g), np.cos(b)])
     n = zp * np.cos(t) + np.cross(axis, zp) * np.sin(t)
-    if name == "tracker_surface_tilt":
+    if name == "tracker_surface":
         return float(np.degrees(np.arccos(np.clip(n[2], -1, 1))))
     return float(np.degrees(np.arctan2(n[0], n[1])) % 360)
 
@@ -155,7 +155,7 @@ def inputs() -> list:
                         rows.append(("tracker_rotation",
                                      [zen, sun_az, tilt, az, mx, gcr, bt], "-"))
         for rot in ROTATIONS:
-            rows.append(("tracker_surface_tilt", [rot, tilt, az], "-"))
+            rows.append(("tracker_surface", [rot, tilt, az], "-"))
             rows.append(("tracker_surface_azimuth", [rot, tilt, az], "-"))
     base = [50.0, 120.0, 10.0, 180.0, 60.0, 0.5, 1.0]
     nan = math.nan
@@ -171,7 +171,7 @@ def inputs() -> list:
         rows.append(("tracker_rotation", [zen, *base[1:]], "NoValue"))
     for nm, a in (("rotation", [181.0, 10.0, 180.0]), ("axis_tilt", [10.0, 90.0, 180.0]),
                   ("axis_azimuth", [10.0, 10.0, nan])):
-        rows.append(("tracker_surface_tilt", a, f"InvalidInput:{nm}"))
+        rows.append(("tracker_surface", a, f"InvalidInput:{nm}"))
         rows.append(("tracker_surface_azimuth", a, f"InvalidInput:{nm}"))
     return rows
 
