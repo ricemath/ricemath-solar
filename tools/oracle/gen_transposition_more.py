@@ -14,9 +14,7 @@ import numpy as np
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 fm = importlib.import_module("formulas")
-COLUMNS = ["function"] + [f"a{i}" for i in range(1, 12)] + [
-    "error", "o", "scale", "k", "x",
-]
+COLUMNS = ["function", *(f"a{i}" for i in range(1, 12)), "error", "o", "scale", "k", "x"]
 NAMES = ["reindl_sky_diffuse", "klucher_sky_diffuse", "king_sky_diffuse"]
 ARGS = [[30., 180., 40., 180., 800., 900., 120., 1361.],
         [30., 180., 40., 180., 900., 120.], [30., 40., 900., 120.]]
