@@ -298,15 +298,17 @@ mod tests {
     }
     bits!(RmSolarGeocentric; heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time);
     bits!(RmSolarTopocentric; hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth);
-    fn site() -> RmSolarSite {
-        RmSolarSite {
-            latitude: 39.742_476,
-            longitude: -105.1786,
-            elevation: 1830.14,
-            pressure: 820.0,
-            temperature: 11.0,
-            atmospheric_refraction: 0.5667,
-        }
+    macro_rules! site {
+        () => {
+            RmSolarSite {
+                latitude: 39.742_476,
+                longitude: -105.1786,
+                elevation: 1830.14,
+                pressure: 820.0,
+                temperature: 11.0,
+                atmospheric_refraction: 0.5667,
+            }
+        };
     }
     #[test]
     fn time_and_spa_match_core_bits() {
@@ -320,7 +322,7 @@ mod tests {
             call!(rm_solar_julian_day(2003, 10, day, &raw mut jd)) => 0;
             jd.to_bits() => solar::julian_day(2003, 10, day).unwrap().to_bits();
         }
-        let s = site();
+        let s = site!();
         let mut g = RmSolarGeocentric::default();
         let mut t = RmSolarTopocentric::default();
         let mut p = t;
@@ -344,12 +346,10 @@ mod tests {
                 jd.to_bits() => 42.0_f64.to_bits();
             }
         }}
-        let s = site();
-        let marker = RmSolarTopocentric {
-            zenith: 42.0,
-            ..RmSolarTopocentric::default()
-        };
-        let mut out = marker;
+        let s = site!();
+        let mut out = RmSolarTopocentric::default();
+        out.zenith = 42.0;
+        let marker = out;
         cases! { (jd, latitude, refraction, code) in [ (f64::NAN, s.latitude, s.atmospheric_refraction, 257), (2_451_545.0, f64::NAN, s.atmospheric_refraction, 769), (2_451_545.0, s.latitude, f64::NAN, 769), ]; {
             let bad = RmSolarSite { latitude, atmospheric_refraction: refraction, ..s };
             check! {
@@ -358,17 +358,14 @@ mod tests {
             }
         }}
         let mut g = RmSolarGeocentric::from(solar::spa_geocentric(2_451_545.0, 67.0).unwrap());
-        for code in [257, 513] {
+        cases! { code in [257, 513]; {
             g.right_ascension = if code == 257 { f64::NAN } else { 0.0 };
-            let bad = RmSolarSite {
-                pressure: if code == 513 { f64::NAN } else { 820.0 },
-                ..s
-            };
+            let bad = RmSolarSite { pressure: if code == 513 { f64::NAN } else { 820.0 }, ..s };
             check! {
                 call!(rm_solar_spa_topocentric(&raw const g, &raw const bad, &raw mut out)) => code;
                 out => marker;
             }
-        }
+        }}
         check! {
             call!(rm_solar_solar_position(0.0, 0.0, ptr::null(), &raw mut out)) => 771;
             call!(rm_solar_solar_position(0.0, 0.0, &raw const s, ptr::null_mut())) => 1027;
