@@ -11,15 +11,18 @@ func temperatureChecks(checks ...error) error {
 	}
 	return nil
 }
+
 func temperatureInputs[T Float](poa, air, wind T) error {
 	return temperatureChecks(checkRange("poa_global", poa, 0, T(maxFloat[T]())), checkFinite("temp_air", air), checkRange("wind_speed", wind, 0, T(maxFloat[T]())))
 }
+
 func maxFloat[T Float]() float64 {
 	if is32[T]() {
 		return math.MaxFloat32
 	}
 	return math.MaxFloat64
 }
+
 func minNormal[T Float]() T {
 	if is32[T]() {
 		return T(0x1p-126)
