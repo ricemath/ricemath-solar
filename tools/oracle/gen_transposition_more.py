@@ -114,12 +114,14 @@ def inputs() -> list:
 
 
 def partial(name: str, exact: list, i: int) -> Callable[[mp.mpf], mp.mpf]:
+    """Vary one argument for a C8 derivative."""
     def g(u: mp.mpf) -> mp.mpf:
         return oracle(name, [u if j == i else w for j, w in enumerate(exact)])
     return g
 
 
 def make_rows(dt: type) -> list:
+    """Measure C8 scales and bounds on rounded inputs."""
     mp.mp.dps = 70
     eps = 2.0 ** (-23 if dt is np.float32 else -52)
     f = fm.Backend("f32" if dt is np.float32 else "f64")
@@ -151,6 +153,7 @@ def make_rows(dt: type) -> list:
 
 
 def main() -> None:
+    """Write both data files with a supplied date."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
@@ -161,10 +164,10 @@ def main() -> None:
             header = (f"# generator: tools/oracle/gen_transposition_more.py 1.0; "
                       f"python {platform.python_version()}; mpmath {mp.__version__}; "
                       f"numpy {np.__version__}; date {date}\n"
-                      f"# {kind}; O: mpmath 70 digits, rounded inputs; P: tests/transposition_more.rs.\n"
+                      f"# {kind}; O: mpmath 70 digits, rounded; P: tests/transposition_more.rs.\n"
                       "# C8: |y-o| <= k eps scale; eps=2^-52 or 2^-23; scale=|o|+sum |a do/da| "
-                      "(1 for exact zero); k>=16, power of two covering 4 times numpy mirror error.\n"
-                      "# X: numpy float64 textbook forms; |y-x| <= k eps scale + |x-o|. No Rust called.\n")
+                      "(1 for exact zero); k>=16, power of two covering 4x numpy mirror error.\n"
+                      "# X: numpy float64 textbook forms; |y-x| <= k eps scale + |x-o|. No Rust.\n")
             text = header + "\t".join(COLUMNS) + "\n"
             text += "".join("\t".join(row) + "\n" for row in rows)
             (target / f"transposition_more{suffix}.tsv").write_text(text, encoding="utf-8")
