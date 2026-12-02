@@ -76,12 +76,8 @@ func replay[T Float](t replayReporter, path, function string, f func(string, []T
 		got, err := f(variant, a)
 		if want := field("error"); want != "-" {
 			errorRows++
-			var invalid *InvalidInputError
-			ok := errors.Is(err, ErrNoValue)
-			if strings.HasPrefix(want, "InvalidInput:") {
-				ok = errors.As(err, &invalid) && invalid.Name == strings.TrimPrefix(want, "InvalidInput:")
-			}
-			if !ok {
+
+			if !replayError(want, err) {
 				failures = append(failures, fmt.Sprintf("%s: expected %s, got %v", at, want, err))
 			}
 			continue
@@ -116,6 +112,14 @@ func replay[T Float](t replayReporter, path, function string, f func(string, []T
 		t.Errorf("failed rows: %d\n%s", len(failures), strings.Join(failures, "\n"))
 	}
 	return
+}
+
+func replayError(want string, err error) bool {
+	var invalid *InvalidInputError
+	if strings.HasPrefix(want, "InvalidInput:") {
+		return errors.As(err, &invalid) && invalid.Name == strings.TrimPrefix(want, "InvalidInput:")
+	}
+	return errors.Is(err, ErrNoValue)
 }
 
 func replayMono(at, variant string, field func(string) string, y, bound float64, last map[string]replayPrevious) string {
