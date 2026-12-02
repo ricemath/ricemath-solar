@@ -96,7 +96,7 @@ func replayClosure[T Float](t *testing.T) {
 		}
 	}
 	t.Logf("closure%s rows=%d", suffix[T](), count)
-	if count != 29 {
+	if count != 30 {
 		t.Errorf("rows=%d", count)
 	}
 }
