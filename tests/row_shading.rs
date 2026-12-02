@@ -3,16 +3,14 @@ use ricemath_solar::geometry::{
     masked_sky_view_factor, masking_angle, profile_angle, row_shaded_fraction,
 };
 use ricemath_solar::{Error, Float, isotropic_sky_diffuse};
-fn eval<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
-    match name {
+fn replay<T: Float>(data: &str) {
+    let eval = |name: &str, a: &[T]| match name {
         "profile_angle" => profile_angle(a[0], a[1], a[2]),
         "masking_angle" => masking_angle(a[0], a[1], a[2]),
         "row_shaded_fraction" => row_shaded_fraction(a[0], a[1], a[2]),
         "masked_sky_view_factor" => masked_sky_view_factor(a[0], a[1]),
         _ => panic!("unknown function {name}"),
-    }
-}
-fn replay<T: Float>(data: &str) {
+    };
     let mut count = 0;
     for line in data.lines().filter(|s| !s.starts_with('#')) {
         let c: Vec<_> = line.split('\t').collect();
@@ -42,13 +40,6 @@ fn replay<T: Float>(data: &str) {
         count += 1;
     }
     assert!(count >= 25);
-}
-#[test]
-fn replay_both_types() {
-    replay::<f64>(include_str!("data/row_shading.tsv"));
-    replay::<f32>(include_str!("data/row_shading_f32.tsv"));
-}
-fn properties<T: Float>() {
     let f = T::from_f64;
     let tol = f(64.0) * T::EPSILON;
     for signature in [
@@ -96,7 +87,7 @@ fn properties<T: Float>() {
     }
 }
 #[test]
-fn route_p_both_types() {
-    properties::<f32>();
-    properties::<f64>();
+fn replay_both_types() {
+    replay::<f64>(include_str!("data/row_shading.tsv"));
+    replay::<f32>(include_str!("data/row_shading_f32.tsv"));
 }
