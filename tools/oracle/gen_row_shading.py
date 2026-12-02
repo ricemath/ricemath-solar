@@ -27,19 +27,6 @@ CASES = [
 ]
 
 
-def oracle(kind: int, a: list[float]) -> mp.mpf:
-    """Evaluate closed forms over exact rounded inputs, independent of Rust."""
-    p, q, r = map(mp.mpf, a)
-    d = mp.pi / 180
-    if kind == 0:
-        return mp.atan2(mp.cos(p*d), mp.sin(p*d)*mp.cos((q-r)*d)) / d
-    if kind == 1:
-        return mp.atan2((1-r)*mp.sin(p*d), 1/q-(1-r)*mp.cos(p*d)) / d
-    if kind == 2:
-        return max(mp.mpf(0), min(mp.mpf(1), 1-mp.sin(p*d)/(r*mp.sin((p+q)*d))))
-    return fm.isotropic_sky_diffuse(fm.MP, p+q, mp.mpf(1))
-
-
 def route_x(kind: int, a: list[float]) -> float:
     """Project sun and obstacle vectors, intersect shadow rays, integrate sky solid angle."""
     p, q, r = a
@@ -79,7 +66,17 @@ if __name__ == "__main__":
             expected = error[0] if error else "-"
             o = x = 0.0
             if not error:
-                o, x = float(oracle(kind, a)), route_x(kind, a)
+                p, q, r = map(mp.mpf, a)
+                d = mp.pi / 180
+                if kind == 0:
+                    exact = mp.atan2(mp.cos(p*d), mp.sin(p*d)*mp.cos((q-r)*d)) / d
+                elif kind == 1:
+                    exact = mp.atan2((1-r)*mp.sin(p*d), 1/q-(1-r)*mp.cos(p*d)) / d
+                elif kind == 2:
+                    exact = max(mp.mpf(0), min(mp.mpf(1), 1-mp.sin(p*d)/(r*mp.sin((p+q)*d))))
+                else:
+                    exact = fm.isotropic_sky_diffuse(fm.MP, p+q, mp.mpf(1))
+                o, x = float(exact), route_x(kind, a)
                 assert abs(o-x) <= 1e-12 * max(1, abs(o)), (kind, a, o, x)
             scale = 180 if kind < 2 else 1
             fields = [NAMES[kind], *map(repr, a), expected, repr(o), str(scale), "16", repr(x)]

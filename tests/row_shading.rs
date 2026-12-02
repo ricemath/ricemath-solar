@@ -40,6 +40,9 @@ fn replay<T: Float>(data: &str) {
         count += 1;
     }
     assert!(count >= 25);
+    properties::<T>(eval);
+}
+fn properties<T: Float>(eval: impl Fn(&str, &[T]) -> Result<T, Error>) {
     let f = T::from_f64;
     let tol = f(64.0) * T::EPSILON;
     for signature in [
