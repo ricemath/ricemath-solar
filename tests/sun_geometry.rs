@@ -1,5 +1,7 @@
 //! Independent oracle replay and analytic solar geometry properties.
-use ricemath_solar::position::{analytic_sun_position, daily_extraterrestrial_horizontal, hour_angle, sunset_hour_angle};
+use ricemath_solar::position::{
+    analytic_sun_position, daily_extraterrestrial_horizontal, hour_angle, sunset_hour_angle,
+};
 use ricemath_solar::{Error, Float};
 
 fn eval<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
@@ -14,13 +16,23 @@ fn eval<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
 }
 fn gap(name: &str, a: f64, b: f64) -> f64 {
     let d = (a - b).abs();
-    if name == "azimuth" { d.min((360.0 - d).abs()) } else { d }
+    if name == "azimuth" {
+        d.min((360.0 - d).abs())
+    } else {
+        d
+    }
 }
 fn replay<T: Float>(data: &str) {
     let mut rows = 0;
-    for line in data.lines().filter(|s| !s.starts_with('#') && !s.starts_with("function")) {
+    for line in data
+        .lines()
+        .filter(|s| !s.starts_with('#') && !s.starts_with("function"))
+    {
         let c: Vec<_> = line.split('\t').collect();
-        let a: Vec<T> = c[1..4].iter().map(|s| T::from_f64(s.parse().unwrap())).collect();
+        let a: Vec<T> = c[1..4]
+            .iter()
+            .map(|s| T::from_f64(s.parse().unwrap()))
+            .collect();
         let result = eval(c[0], &a);
         if c[4] == "-" {
             let y = result.unwrap().to_f64();
@@ -30,18 +42,28 @@ fn replay<T: Float>(data: &str) {
             let x: f64 = c[8].parse().unwrap();
             let bound = k * T::EPSILON.to_f64() * scale;
             assert!(gap(c[0], y, o) <= bound, "{line}: {y}");
-            assert!(gap(c[0], y, x) <= bound + gap(c[0], x, o), "route X: {line}: {y}");
+            assert!(
+                gap(c[0], y, x) <= bound + gap(c[0], x, o),
+                "route X: {line}: {y}"
+            );
         } else {
-            assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if c[4] == name), "{line}: {result:?}");
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name, .. }) if c[4] == name),
+                "{line}: {result:?}"
+            );
         }
         rows += 1;
     }
     assert!(rows >= 25);
 }
 #[test]
-fn replay_f64() { replay::<f64>(include_str!("data/sun_geometry.tsv")); }
+fn replay_f64() {
+    replay::<f64>(include_str!("data/sun_geometry.tsv"));
+}
 #[test]
-fn replay_f32() { replay::<f32>(include_str!("data/sun_geometry_f32.tsv")); }
+fn replay_f32() {
+    replay::<f32>(include_str!("data/sun_geometry_f32.tsv"));
+}
 #[test]
 fn route_p() {
     for phi in [-90.0_f64, -70.0, -40.0, 0.0, 40.0, 70.0, 90.0] {
@@ -55,7 +77,15 @@ fn route_p() {
             }
             let ws = sunset_hour_angle(phi, d).unwrap();
             if ws > 0.0 && ws < 180.0 {
-                assert!(analytic_sun_position(phi, d, ws).unwrap().0.to_radians().cos().abs() < 1e-14);
+                assert!(
+                    analytic_sun_position(phi, d, ws)
+                        .unwrap()
+                        .0
+                        .to_radians()
+                        .cos()
+                        .abs()
+                        < 1e-14
+                );
             }
             let q = daily_extraterrestrial_horizontal(phi, d, 1361.0).unwrap();
             let other = daily_extraterrestrial_horizontal(-phi, -d, 1361.0).unwrap();
