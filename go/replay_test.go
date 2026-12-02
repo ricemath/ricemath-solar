@@ -30,11 +30,8 @@ func opt(s string) (float64, bool) {
 func args[T Float](table *fixture.Table, row []string) []T {
 	out := []T{}
 	for i := 1; i <= 10; i++ {
-		col := table.Col(fmt.Sprintf("a%d", i))
-		if col >= 0 {
-			if v, ok := opt(row[col]); ok {
-				out = append(out, T(v))
-			}
+		if v, ok := opt(rowField(table, row)(fmt.Sprintf("a%d", i))); ok {
+			out = append(out, T(v))
 		}
 	}
 	return out
