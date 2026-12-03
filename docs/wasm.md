@@ -10,7 +10,7 @@ argument to `f32` and widens each result.
 | Part | Content | State |
 | --- | --- | --- |
 | 1 | Crate, call exports, calls of 31 functions (cell temperature, clear sky, decomposition, geometry) | done |
-| 2 | The other calls | open |
+| 2 | The other calls | done |
 | 3 | JavaScript wrapper | open |
 | 4 | Gate step with the types check and the fixture replay | open |
 | 5 | This document in full and the example | open |
@@ -40,18 +40,20 @@ Record layout: the C `RmSolarErrorDetail` of `docs/c-api.md` (`code`, `set`, `ex
 
 Status: 0 is success. A core error gives its C code (kind in the low 8 bits: 1 `invalid_input`,
 2 `no_value`; the position of the named input plus 1, times 256, above). 100 (`bad_call`) is a
-wrong argument count, an unknown function number, a number that a later part adds, or more
-than 16777216 values; the result list is then empty.
+wrong argument count, an unknown function number, or more than 16777216 values; the result list is then empty.
 
 ### Function numbers
 
 Numbers 0 to 24 are the C exports in the order of `capi/src/lib.rs`; 25 to 53 are the core
-functions with no C export (owner decision 2026-12-03). In part 1 the numbers marked "call" work;
-the others give status 100 until part 2.
+functions with no C export (owner decision 2026-12-03). All numbers below are callable.
 
 | No. | Function | Call | Arguments (in order) | Results |
 | --- | --- | --- | --- | --- |
-| 0-4 | `julian_day`, `unix_to_julian_day`, `spa_geocentric`, `spa_topocentric`, `solar_position` | part 2 | | |
+| 0 | `julian_day` | yes | year, month, day | 1 |
+| 1 | `unix_to_julian_day` | yes | seconds | 1 |
+| 2 | `spa_geocentric` | yes | jd, delta_t | Geocentric (11 fields) |
+| 3 | `spa_topocentric` | yes | Geocentric (11 fields), Site (6 fields) | Topocentric (7 fields) |
+| 4 | `solar_position` | yes | jd, delta_t, Site (6 fields) | Topocentric (7 fields) |
 | 5 | `cos_angle_of_incidence` | yes | surface_tilt, surface_azimuth, solar_zenith, solar_azimuth | 1 |
 | 6 | `relative_air_mass` | yes | zenith | 1 |
 | 7 | `absolute_air_mass` | yes | relative_air_mass, pressure | 1 |
@@ -61,7 +63,13 @@ the others give status 100 until part 2.
 | 11 | `clearness_index` | yes | ghi, zenith, dni_extra | 1 |
 | 12 | `erbs_diffuse_fraction` | yes | clearness_index | 1 |
 | 13 | `erbs` | yes | ghi, zenith, dni_extra | ghi, dni, dhi |
-| 14-20 | `isotropic_sky_diffuse`, `ground_diffuse`, `beam_component`, `hay_davies_sky_diffuse`, `ashrae_iam`, `martin_ruiz_iam`, `physical_iam` | part 2 | | |
+| 14 | `isotropic_sky_diffuse` | yes | surface_tilt, dhi | 1 |
+| 15 | `ground_diffuse` | yes | surface_tilt, ghi, albedo | 1 |
+| 16 | `beam_component` | yes | surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni | 1 |
+| 17 | `hay_davies_sky_diffuse` | yes | surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra | 1 |
+| 18 | `ashrae_iam` | yes | aoi, b0 | 1 |
+| 19 | `martin_ruiz_iam` | yes | aoi, a_r | 1 |
+| 20 | `physical_iam` | yes | aoi, n, extinction, thickness | 1 |
 | 21 | `sandia_module_temperature` | yes | poa_global, temp_air, wind_speed, a, b | 1 |
 | 22 | `sandia_cell_temperature` | yes | poa_global, temp_air, wind_speed, a, b, delta_t | 1 |
 | 23 | `faiman_temperature` | yes | poa_global, temp_air, wind_speed, u0, u1 | 1 |
@@ -84,4 +92,21 @@ the others give status 100 until part 2.
 | 40 | `masking_angle` | yes | surface_tilt, gcr, slant_height | 1 |
 | 41 | `row_shaded_fraction` | yes | profile_angle, surface_tilt, gcr | 1 |
 | 42 | `masked_sky_view_factor` | yes | surface_tilt, masking_angle | 1 |
-| 43-53 | `schlick_iam`, `sapm_iam`, `table_iam`, `sun_rise_transit_set`, `hour_angle`, `analytic_sun_position`, `sunset_hour_angle`, `daily_extraterrestrial_horizontal`, `reindl_sky_diffuse`, `klucher_sky_diffuse`, `king_sky_diffuse` | part 2 | | |
+| 43 | `schlick_iam` | yes | aoi | 1 |
+| 44 | `sapm_iam` | yes | aoi, b (6 coefficients) | 1 |
+| 45 | `table_iam` | yes | aoi, angles (N), values (N) | 1 |
+| 46 | `sun_rise_transit_set` | yes | jd_0h_ut, delta_t, Site (6 fields) | transit, sunrise, sunset |
+| 47 | `hour_angle` | yes | hours_ut, longitude, equation_of_time | 1 |
+| 48 | `analytic_sun_position` | yes | latitude, declination, hour_angle | zenith, azimuth |
+| 49 | `sunset_hour_angle` | yes | latitude, declination | 1 |
+| 50 | `daily_extraterrestrial_horizontal` | yes | latitude, declination, dni_extra | 1 |
+| 51 | `reindl_sky_diffuse` | yes | surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra | 1 |
+| 52 | `klucher_sky_diffuse` | yes | surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi | 1 |
+| 53 | `king_sky_diffuse` | yes | surface_tilt, solar_zenith, ghi, dhi | 1 |
+
+Struct arguments follow core field order. `Site`: latitude, longitude, elevation, pressure, temperature, atmospheric_refraction.
+`Geocentric`: heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time.
+`Topocentric`: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth.
+Time and SPA use the f64 core through `call_f32`: inputs round to f32 and widen; outputs retain f64 core bits.
+Calendar year and month must be integers representable as i32 and u32; conversion errors name that input.
+For `table_iam`, N is half the remaining count: an odd remainder gives 100; fewer than two knots gives a core error.
