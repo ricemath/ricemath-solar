@@ -15,3 +15,4 @@ Full gate remains active; no failures reported. Changes stay within the five tas
 Full gate passed no_std tests, the validation report comparison, docs, microcontroller build and C checks (179 smoke checks). Go steps are active; the final wasm step follows.
 First full gate stopped at staticcheck: its default cache is read-only (187.19 s). Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE inside target; no source change needed.
 Rerun uses only writable tool-cache paths under target. All task scripts have already passed; final gate rerun is active.
+Gate rerun reached Go analysis using the workspace cache; waiting for race tests, cross builds and the final wasm step.
