@@ -163,9 +163,10 @@ def _arguments(row: tuple, arguments: dict) -> list:
         value = arguments[name]
         if name in {"site", "geocentric"}:
             value = kind._type_(*astuple(value))
-        elif name in {"b", "angles", "values"} and hasattr(kind, "_type_"):
+        elif name in {"angles", "values"} or (name == "b" and "sapm_iam" in row[0]):
             if name == "b" and len(value) != 6:
-                raise ValueError("b must contain exactly six coefficients")
+                message = "b must contain exactly six coefficients"
+                raise ValueError(message)
             value = (kind._type_ * len(value))(*value)
         converted.append(value)
     return converted
