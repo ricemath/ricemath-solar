@@ -53,5 +53,5 @@ func Example_errors() {
 	// docs:end
 	// Output:
 	// true false
-	// name day: must be finite
+	// name day: must be finite and in its stated half-open interval
 }
