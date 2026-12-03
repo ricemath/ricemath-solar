@@ -11,3 +11,4 @@ README diff against the authorized checkout base is one added line. Documentatio
 The full gate has passed fixture/spec/lint checks and is building the Rust tests. No dist products appear in git status; only the intended README adjustment is pending the next launcher snapshot.
 The gate passed the Rust workspace tests and doctests and is now checking no_std. README validation by git diff confirms exactly one added line; no whitespace errors or distribution artifacts were found.
 Gate Rust/no_std checks, generated-report comparison, docs build, and C smoke test passed. A before/after path comparison independently confirmed the dist test leaves perl/ unchanged.
+Full gate stopped at Go staticcheck because its default cache directory is read-only. Rerunning unchanged gate with XDG_CACHE_HOME in a temporary writable directory and nice priority.
