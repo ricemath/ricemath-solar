@@ -110,5 +110,4 @@ true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, dec
 `Topocentric`: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth.
 Time and SPA use the f64 core through `call_f32`: inputs round to f32 and widen; outputs retain f64 core bits.
 Calendar year and month must be integers representable as i32 and u32; conversion errors name that input.
-For `table_iam`, N is half the remaining argument count; an odd remainder gives status 100.
-An even remainder with fewer than two knots reaches core validation and gives a core error.
+For `table_iam`, N is half the remaining count: an odd remainder gives 100; fewer than two knots gives a core error.
