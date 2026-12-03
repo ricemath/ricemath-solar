@@ -124,6 +124,10 @@ A pure Go port of every function is in `go/` (package `solar`, standard library 
 
 The WebAssembly module in `wasm/` has a JavaScript wrapper for Node and browsers, with f64 and f32 calls. The package is private and is not published; see [docs/wasm.md](docs/wasm.md) for build instructions and the runnable example.
 
+## Python
+
+The Python package `ricemath_solar` in `python/` uses standard-library ctypes over the C library. It is not published; see [docs/python.md](docs/python.md) for setup and the checked example.
+
 ## Citations and licence
 
 The [specs](spec/) record these sources. Every citation has `read: none`: source text was not read.
