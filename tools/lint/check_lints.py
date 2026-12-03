@@ -262,22 +262,22 @@ def self_test() -> list[str]:
     """Return the faults of rule R6 (a copy passes, and fails after each of three faults)."""
     faults = [
         ("src/lib.rs", lambda t: t + "\n#[" + "al" + "low(dead_code)]\nfn probe() {}\n"),
-        ("src/lib.rs", lambda t: t + '\n#[cfg_attr(test, derive(Debug), al'
-         + 'low(dead_code))]\nstruct Probe;\n'),
-        ("src/lib.rs", lambda t: t + '\n#[cfg_attr(test, ex'
-         + 'pect(dead_code))]\nfn probe() {}\n'),
+        ("src/lib.rs", lambda t: t + "\n#[cfg_attr(test, derive(Debug), al"
+         + "low(dead_code))]\nstruct Probe;\n"),
+        ("src/lib.rs", lambda t: t + "\n#[cfg_attr(test, ex"
+         + "pect(dead_code))]\nfn probe() {}\n"),
         ("Cargo.toml", lambda t: t.replace('pedantic = { level = "deny"',
                                            'pedantic = { level = "warn"')),
         ("src/lib.rs", lambda t: t + "\n#[ex" + 'pect(clippy::unwrap_used, reason = "x")]\n'
          "fn probe() {}\n"),
     ]
     errors = []
-    nested = ('#[cfg_attr(test, ex' + 'pect(dead_code, reason = "first"), '
+    nested = ("#[cfg_attr(test, ex" + 'pect(dead_code, reason = "first"), '
               'ex' + 'pect(unused_imports, reason = "second"))]')
     if attributes(nested) != ['dead_code, reason = "first"',
                               'unused_imports, reason = "second"']:
         errors.append("self-test: nested lint exceptions are not counted separately")
-    quoted = '#[doc = "ex' + 'pect(dead_code) and al' + 'low(dead_code)"]'
+    quoted = '#[doc = "ex' + "pect(dead_code) and al" + 'low(dead_code)"]'
     if attributes(quoted) or attributes(quoted, "allow"):
         errors.append("self-test: documentation text is counted as a lint attribute")
     with tempfile.TemporaryDirectory() as tmp:
