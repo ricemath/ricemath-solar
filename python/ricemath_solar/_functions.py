@@ -85,6 +85,10 @@ def _factory(row: tuple) -> Callable:
         f"Call {name} in C argument order.",
         signature,
     )
+    call.__annotations__ = {
+        **{n: p.annotation for n, p in signature.parameters.items()},
+        "return": result_type,
+    }
     return call
 
 
