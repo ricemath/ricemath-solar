@@ -5,7 +5,9 @@
 use core::cell::RefCell;
 use core::ffi::CStr;
 use ricemath_solar::{self as solar, Components, Error, Float};
-use ricemath_solar_capi::{RmSolarErrorDetail, fault_of, rm_solar_error_kind_name, rm_solar_version};
+use ricemath_solar_capi::{
+    RmSolarErrorDetail, fault_of, rm_solar_error_kind_name, rm_solar_version,
+};
 
 /// The status of a call that the module refuses before it calls the core.
 pub const RM_SOLAR_WASM_BAD_CALL: i32 = 100;
@@ -16,20 +18,59 @@ const BAD_COUNT: &str = "wrong argument count";
 /// The names of the functions; the index is the function number. Numbers 0 to 24 are the C
 /// exports in the order of `capi/src/lib.rs`; the rest are the core functions without a C export.
 pub const FUNCTION_NAMES: [&CStr; 54] = [
-    c"julian_day", c"unix_to_julian_day", c"spa_geocentric", c"spa_topocentric", c"solar_position",
-    c"cos_angle_of_incidence", c"relative_air_mass", c"absolute_air_mass",
-    c"extraterrestrial_irradiance", c"haurwitz_ghi", c"ineichen_perez", c"clearness_index",
-    c"erbs_diffuse_fraction", c"erbs", c"isotropic_sky_diffuse", c"ground_diffuse",
-    c"beam_component", c"hay_davies_sky_diffuse", c"ashrae_iam", c"martin_ruiz_iam",
-    c"physical_iam", c"sandia_module_temperature", c"sandia_cell_temperature",
-    c"faiman_temperature", c"pvsyst_temperature", c"ross_temperature",
-    c"noct_simple_temperature", c"generic_linear_temperature", c"boland_diffuse_fraction",
-    c"boland", c"orgill_hollands_diffuse_fraction", c"orgill_hollands", c"closure_dni",
-    c"closure_ghi", c"closure_dhi", c"clearsky_index", c"tracker_ideal_rotation",
-    c"tracker_rotation", c"tracker_surface", c"profile_angle", c"masking_angle",
-    c"row_shaded_fraction", c"masked_sky_view_factor", c"schlick_iam", c"sapm_iam", c"table_iam",
-    c"sun_rise_transit_set", c"hour_angle", c"analytic_sun_position", c"sunset_hour_angle",
-    c"daily_extraterrestrial_horizontal", c"reindl_sky_diffuse", c"klucher_sky_diffuse",
+    c"julian_day",
+    c"unix_to_julian_day",
+    c"spa_geocentric",
+    c"spa_topocentric",
+    c"solar_position",
+    c"cos_angle_of_incidence",
+    c"relative_air_mass",
+    c"absolute_air_mass",
+    c"extraterrestrial_irradiance",
+    c"haurwitz_ghi",
+    c"ineichen_perez",
+    c"clearness_index",
+    c"erbs_diffuse_fraction",
+    c"erbs",
+    c"isotropic_sky_diffuse",
+    c"ground_diffuse",
+    c"beam_component",
+    c"hay_davies_sky_diffuse",
+    c"ashrae_iam",
+    c"martin_ruiz_iam",
+    c"physical_iam",
+    c"sandia_module_temperature",
+    c"sandia_cell_temperature",
+    c"faiman_temperature",
+    c"pvsyst_temperature",
+    c"ross_temperature",
+    c"noct_simple_temperature",
+    c"generic_linear_temperature",
+    c"boland_diffuse_fraction",
+    c"boland",
+    c"orgill_hollands_diffuse_fraction",
+    c"orgill_hollands",
+    c"closure_dni",
+    c"closure_ghi",
+    c"closure_dhi",
+    c"clearsky_index",
+    c"tracker_ideal_rotation",
+    c"tracker_rotation",
+    c"tracker_surface",
+    c"profile_angle",
+    c"masking_angle",
+    c"row_shaded_fraction",
+    c"masked_sky_view_factor",
+    c"schlick_iam",
+    c"sapm_iam",
+    c"table_iam",
+    c"sun_rise_transit_set",
+    c"hour_angle",
+    c"analytic_sun_position",
+    c"sunset_hour_angle",
+    c"daily_extraterrestrial_horizontal",
+    c"reindl_sky_diffuse",
+    c"klucher_sky_diffuse",
     c"king_sky_diffuse",
 ];
 
@@ -60,7 +101,8 @@ fn core_fault(e: &Error, names: &[&str]) -> Fault {
     Fault::Core(fault_of(e, names))
 }
 fn put<T: Float>(r: Result<T, Error>, names: &[&str], out: &mut Vec<f64>) -> Result<(), Fault> {
-    r.map(|v| out.push(v.to_f64())).map_err(|e| core_fault(&e, names))
+    r.map(|v| out.push(v.to_f64()))
+        .map_err(|e| core_fault(&e, names))
 }
 fn put_c<T: Float>(
     r: Result<Components<T>, Error>,
@@ -75,7 +117,8 @@ fn put_p<T: Float>(
     names: &[&str],
     out: &mut Vec<f64>,
 ) -> Result<(), Fault> {
-    r.map(|(a, b)| out.extend([a.to_f64(), b.to_f64()])).map_err(|e| core_fault(&e, names))
+    r.map(|(a, b)| out.extend([a.to_f64(), b.to_f64()]))
+        .map_err(|e| core_fault(&e, names))
 }
 
 // Check the count, round each argument to `T`, call the core, push the result.
@@ -94,13 +137,78 @@ macro_rules! run {
 fn cell_temperature<T: Float>(f: u32, a: &[f64], o: &mut Vec<f64>) -> Result<(), Fault> {
     use solar::cell_temperature as m;
     match f {
-        21 => run!(put, a, o, m::sandia_module_temperature, poa_global, temp_air, wind_speed, a, b),
-        22 => run!(put, a, o, m::sandia_cell_temperature, poa_global, temp_air, wind_speed, a, b, delta_t),
-        23 => run!(put, a, o, m::faiman_temperature, poa_global, temp_air, wind_speed, u0, u1),
-        24 => run!(put, a, o, m::pvsyst_temperature, poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption),
+        21 => run!(
+            put,
+            a,
+            o,
+            m::sandia_module_temperature,
+            poa_global,
+            temp_air,
+            wind_speed,
+            a,
+            b
+        ),
+        22 => run!(
+            put,
+            a,
+            o,
+            m::sandia_cell_temperature,
+            poa_global,
+            temp_air,
+            wind_speed,
+            a,
+            b,
+            delta_t
+        ),
+        23 => run!(
+            put,
+            a,
+            o,
+            m::faiman_temperature,
+            poa_global,
+            temp_air,
+            wind_speed,
+            u0,
+            u1
+        ),
+        24 => run!(
+            put,
+            a,
+            o,
+            m::pvsyst_temperature,
+            poa_global,
+            temp_air,
+            wind_speed,
+            u_c,
+            u_v,
+            module_efficiency,
+            alpha_absorption
+        ),
         25 => run!(put, a, o, m::ross_temperature, poa_global, temp_air, noct),
-        26 => run!(put, a, o, m::noct_simple_temperature, poa_global, temp_air, noct, module_efficiency, transmittance_absorptance),
-        _ => run!(put, a, o, m::generic_linear_temperature, poa_global, temp_air, wind_speed, u_const, du_wind, module_efficiency, absorptance),
+        26 => run!(
+            put,
+            a,
+            o,
+            m::noct_simple_temperature,
+            poa_global,
+            temp_air,
+            noct,
+            module_efficiency,
+            transmittance_absorptance
+        ),
+        _ => run!(
+            put,
+            a,
+            o,
+            m::generic_linear_temperature,
+            poa_global,
+            temp_air,
+            wind_speed,
+            u_const,
+            du_wind,
+            module_efficiency,
+            absorptance
+        ),
     }
 }
 
@@ -108,7 +216,17 @@ fn clearsky<T: Float>(f: u32, a: &[f64], o: &mut Vec<f64>) -> Result<(), Fault> 
     use solar::clearsky as m;
     match f {
         9 => run!(put, a, o, m::haurwitz_ghi, zenith),
-        _ => run!(put_c, a, o, m::ineichen_perez, zenith, air_mass, linke_turbidity, altitude, dni_extra),
+        _ => run!(
+            put_c,
+            a,
+            o,
+            m::ineichen_perez,
+            zenith,
+            air_mass,
+            linke_turbidity,
+            altitude,
+            dni_extra
+        ),
     }
 }
 
@@ -120,7 +238,13 @@ fn decomposition<T: Float>(f: u32, a: &[f64], o: &mut Vec<f64>) -> Result<(), Fa
         13 => run!(put_c, a, o, m::erbs, ghi, zenith, dni_extra),
         28 => run!(put, a, o, m::boland_diffuse_fraction, clearness_index, a, b),
         29 => run!(put_c, a, o, m::boland, ghi, zenith, dni_extra, a, b),
-        30 => run!(put, a, o, m::orgill_hollands_diffuse_fraction, clearness_index),
+        30 => run!(
+            put,
+            a,
+            o,
+            m::orgill_hollands_diffuse_fraction,
+            clearness_index
+        ),
         31 => run!(put_c, a, o, m::orgill_hollands, ghi, zenith, dni_extra),
         32 => run!(put, a, o, m::closure_dni, ghi, dhi, zenith),
         33 => run!(put, a, o, m::closure_ghi, dni, dhi, zenith),
@@ -132,31 +256,108 @@ fn decomposition<T: Float>(f: u32, a: &[f64], o: &mut Vec<f64>) -> Result<(), Fa
 fn geometry<T: Float>(f: u32, a: &[f64], o: &mut Vec<f64>) -> Result<(), Fault> {
     use solar::geometry as m;
     match f {
-        5 => run!(put, a, o, m::cos_angle_of_incidence, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth),
+        5 => run!(
+            put,
+            a,
+            o,
+            m::cos_angle_of_incidence,
+            surface_tilt,
+            surface_azimuth,
+            solar_zenith,
+            solar_azimuth
+        ),
         6 => run!(put, a, o, m::relative_air_mass, zenith),
         7 => run!(put, a, o, m::absolute_air_mass, relative_air_mass, pressure),
-        8 => run!(put, a, o, m::extraterrestrial_irradiance, day_of_year, solar_constant),
-        36 => run!(put, a, o, m::tracker_ideal_rotation, solar_zenith, solar_azimuth, axis_tilt, axis_azimuth),
+        8 => run!(
+            put,
+            a,
+            o,
+            m::extraterrestrial_irradiance,
+            day_of_year,
+            solar_constant
+        ),
+        36 => run!(
+            put,
+            a,
+            o,
+            m::tracker_ideal_rotation,
+            solar_zenith,
+            solar_azimuth,
+            axis_tilt,
+            axis_azimuth
+        ),
         37 => tracker_rotation::<T>(a, o),
-        38 => run!(put_p, a, o, m::tracker_surface, rotation, axis_tilt, axis_azimuth),
-        39 => run!(put, a, o, m::profile_angle, solar_zenith, solar_azimuth, surface_azimuth),
+        38 => run!(
+            put_p,
+            a,
+            o,
+            m::tracker_surface,
+            rotation,
+            axis_tilt,
+            axis_azimuth
+        ),
+        39 => run!(
+            put,
+            a,
+            o,
+            m::profile_angle,
+            solar_zenith,
+            solar_azimuth,
+            surface_azimuth
+        ),
         40 => run!(put, a, o, m::masking_angle, surface_tilt, gcr, slant_height),
-        41 => run!(put, a, o, m::row_shaded_fraction, profile_angle, surface_tilt, gcr),
-        _ => run!(put, a, o, m::masked_sky_view_factor, surface_tilt, masking_angle),
+        41 => run!(
+            put,
+            a,
+            o,
+            m::row_shaded_fraction,
+            profile_angle,
+            surface_tilt,
+            gcr
+        ),
+        _ => run!(
+            put,
+            a,
+            o,
+            m::masked_sky_view_factor,
+            surface_tilt,
+            masking_angle
+        ),
     }
 }
 
 // The last argument is the flag `backtrack`: any value but 0 is true.
 fn tracker_rotation<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     let names = [
-        "solar_zenith", "solar_azimuth", "axis_tilt", "axis_azimuth", "max_angle", "gcr", "backtrack",
+        "solar_zenith",
+        "solar_azimuth",
+        "axis_tilt",
+        "axis_azimuth",
+        "max_angle",
+        "gcr",
+        "backtrack",
     ];
-    let [zenith, azimuth, tilt, axis_azimuth, max_angle, gcr, backtrack] = *args else {
+    let [
+        zenith,
+        azimuth,
+        tilt,
+        axis_azimuth,
+        max_angle,
+        gcr,
+        backtrack,
+    ] = *args
+    else {
         return Err(bad());
     };
     let f = T::from_f64;
     let r = solar::geometry::tracker_rotation(
-        f(zenith), f(azimuth), f(tilt), f(axis_azimuth), f(max_angle), f(gcr), backtrack != 0.0,
+        f(zenith),
+        f(azimuth),
+        f(tilt),
+        f(axis_azimuth),
+        f(max_angle),
+        f(gcr),
+        backtrack != 0.0,
     );
     put(r, &names, out)
 }
@@ -328,7 +529,9 @@ mod tests {
         flat(&[c.ghi, c.dni, c.dhi])
     }
     fn index(name: &str) -> u32 {
-        let i = FUNCTION_NAMES.iter().position(|n| n.to_bytes() == name.as_bytes());
+        let i = FUNCTION_NAMES
+            .iter()
+            .position(|n| n.to_bytes() == name.as_bytes());
         u32::try_from(i.unwrap_or(usize::MAX)).unwrap_or(u32::MAX)
     }
     fn got<T: Float>(name: &str, args: &[f64]) -> Vec<u64> {
@@ -352,24 +555,60 @@ mod tests {
 
     #[test]
     fn cell_temperature_bits() {
-        case!(one, cell_temperature::sandia_module_temperature, [800.0, 20.0, 2.0, -3.47, -0.0594]);
-        case!(one, cell_temperature::sandia_cell_temperature, [800.0, 20.0, 2.0, -3.47, -0.0594, 3.0]);
-        case!(one, cell_temperature::faiman_temperature, [800.0, 20.0, 2.0, 25.0, 6.84]);
-        case!(one, cell_temperature::pvsyst_temperature, [800.0, 20.0, 2.0, 29.0, 0.0, 0.1, 0.9]);
+        case!(
+            one,
+            cell_temperature::sandia_module_temperature,
+            [800.0, 20.0, 2.0, -3.47, -0.0594]
+        );
+        case!(
+            one,
+            cell_temperature::sandia_cell_temperature,
+            [800.0, 20.0, 2.0, -3.47, -0.0594, 3.0]
+        );
+        case!(
+            one,
+            cell_temperature::faiman_temperature,
+            [800.0, 20.0, 2.0, 25.0, 6.84]
+        );
+        case!(
+            one,
+            cell_temperature::pvsyst_temperature,
+            [800.0, 20.0, 2.0, 29.0, 0.0, 0.1, 0.9]
+        );
         case!(one, cell_temperature::ross_temperature, [800.0, 20.0, 45.0]);
-        case!(one, cell_temperature::noct_simple_temperature, [800.0, 20.0, 45.0, 0.15, 0.9]);
-        case!(one, cell_temperature::generic_linear_temperature, [800.0, 20.0, 2.0, 25.0, 6.84, 0.15, 0.9]);
+        case!(
+            one,
+            cell_temperature::noct_simple_temperature,
+            [800.0, 20.0, 45.0, 0.15, 0.9]
+        );
+        case!(
+            one,
+            cell_temperature::generic_linear_temperature,
+            [800.0, 20.0, 2.0, 25.0, 6.84, 0.15, 0.9]
+        );
     }
 
     #[test]
     fn clearsky_and_decomposition_bits() {
         case!(one, clearsky::haurwitz_ghi, [40.0]);
-        case!(comps, clearsky::ineichen_perez, [40.0, 1.3, 3.0, 100.0, 1360.0]);
+        case!(
+            comps,
+            clearsky::ineichen_perez,
+            [40.0, 1.3, 3.0, 100.0, 1360.0]
+        );
         case!(one, decomposition::clearness_index, [500.0, 40.0, 1360.0]);
         case!(one, decomposition::erbs_diffuse_fraction, [0.5]);
         case!(comps, decomposition::erbs, [500.0, 40.0, 1360.0]);
-        case!(one, decomposition::boland_diffuse_fraction, [0.5, 8.645, 0.613]);
-        case!(comps, decomposition::boland, [500.0, 40.0, 1360.0, 8.645, 0.613]);
+        case!(
+            one,
+            decomposition::boland_diffuse_fraction,
+            [0.5, 8.645, 0.613]
+        );
+        case!(
+            comps,
+            decomposition::boland,
+            [500.0, 40.0, 1360.0, 8.645, 0.613]
+        );
         case!(one, decomposition::orgill_hollands_diffuse_fraction, [0.5]);
         case!(comps, decomposition::orgill_hollands, [500.0, 40.0, 1360.0]);
         case!(one, decomposition::closure_dni, [500.0, 100.0, 40.0]);
@@ -380,11 +619,19 @@ mod tests {
 
     #[test]
     fn geometry_bits() {
-        case!(one, geometry::cos_angle_of_incidence, [20.0, 180.0, 40.0, 170.0]);
+        case!(
+            one,
+            geometry::cos_angle_of_incidence,
+            [20.0, 180.0, 40.0, 170.0]
+        );
         case!(one, geometry::relative_air_mass, [40.0]);
         case!(one, geometry::absolute_air_mass, [1.5, 95000.0]);
         case!(one, geometry::extraterrestrial_irradiance, [100.0, 1366.1]);
-        case!(one, geometry::tracker_ideal_rotation, [40.0, 170.0, 0.0, 180.0]);
+        case!(
+            one,
+            geometry::tracker_ideal_rotation,
+            [40.0, 170.0, 0.0, 180.0]
+        );
         case!(pair, geometry::tracker_surface, [10.0, 0.0, 180.0]);
         case!(one, geometry::profile_angle, [40.0, 170.0, 180.0]);
         case!(one, geometry::masking_angle, [20.0, 0.4, 0.5]);
@@ -392,7 +639,15 @@ mod tests {
         case!(one, geometry::masked_sky_view_factor, [20.0, 10.0]);
         for flag in [0.0, 1.0] {
             let args = [40.0, 170.0, 0.0, 180.0, 60.0, 0.4, flag];
-            let want = solar::geometry::tracker_rotation::<f64>(40.0, 170.0, 0.0, 180.0, 60.0, 0.4, flag != 0.0);
+            let want = solar::geometry::tracker_rotation::<f64>(
+                40.0,
+                170.0,
+                0.0,
+                180.0,
+                60.0,
+                0.4,
+                flag != 0.0,
+            );
             assert_eq!(got::<f64>("tracker_rotation", &args), one(want.unwrap()));
         }
     }
@@ -412,11 +667,16 @@ mod tests {
             let mut out = Vec::new();
             let f = call::<f64>(index(name), &args, &mut out).unwrap_err();
             assert!(out.is_empty());
-            let Fault::Core(c) = f else { panic!("{name}: not a core fault") };
+            let Fault::Core(c) = f else {
+                panic!("{name}: not a core fault")
+            };
             let d = c.detail();
             assert_eq!(d.code & 255, 1, "{name}");
             assert_eq!(d.code, f.status());
-            assert!(d.code >> 8 >= 1, "{name}: the input position is in the code");
+            assert!(
+                d.code >> 8 >= 1,
+                "{name}: the input position is in the code"
+            );
             assert_ne!(d.field[0], 0, "{name}: the field is named");
         }
     }
@@ -425,7 +685,11 @@ mod tests {
     fn wrong_call_gives_100_and_empty_result() {
         assert_eq!(rm_solar_wasm_args(2), rm_solar_wasm_args(2));
         for function in [6, 0, 54, 1000, u32::MAX] {
-            assert_eq!(rm_solar_wasm_call(function), RM_SOLAR_WASM_BAD_CALL, "{function}");
+            assert_eq!(
+                rm_solar_wasm_call(function),
+                RM_SOLAR_WASM_BAD_CALL,
+                "{function}"
+            );
             assert_eq!(rm_solar_wasm_call_f32(function), RM_SOLAR_WASM_BAD_CALL);
             assert_eq!(rm_solar_wasm_result_len(), 0);
         }
@@ -434,7 +698,10 @@ mod tests {
         assert_eq!(rm_solar_wasm_result_len(), 1);
         assert_eq!(rm_solar_wasm_call(index("haurwitz_ghi")), 0);
         rm_solar_wasm_args(2);
-        assert_eq!(rm_solar_wasm_call(index("haurwitz_ghi")), RM_SOLAR_WASM_BAD_CALL);
+        assert_eq!(
+            rm_solar_wasm_call(index("haurwitz_ghi")),
+            RM_SOLAR_WASM_BAD_CALL
+        );
         assert_eq!(rm_solar_wasm_result_len(), 0);
         let mut out = vec![1.0];
         assert!(call::<f64>(6, &vec![0.0; MAX_VALUES + 1], &mut out).is_err());
@@ -444,8 +711,14 @@ mod tests {
     #[test]
     fn function_names_match_the_c_exports() {
         let src = include_str!("../../capi/src/lib.rs");
-        let c_exports = src.lines().filter(|l| l.starts_with("scalar!(\"") || l.starts_with("components!(\"")
-            || l.starts_with("pub unsafe extern \"C\" fn rm_solar_")).count();
+        let c_exports = src
+            .lines()
+            .filter(|l| {
+                l.starts_with("scalar!(\"")
+                    || l.starts_with("components!(\"")
+                    || l.starts_with("pub unsafe extern \"C\" fn rm_solar_")
+            })
+            .count();
         assert_eq!(c_exports + 29, FUNCTION_NAMES.len());
         assert_eq!(rm_solar_wasm_function_count(), 54);
     }
