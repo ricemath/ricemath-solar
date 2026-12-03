@@ -16,3 +16,4 @@ The gate rerun with a writable temporary cache has passed the Rust tests again. 
 Writable-cache rerun cleared Go staticcheck and golangci-lint with zero issues. Go race tests are progressing; waiting for the remaining binding checks.
 Go race tests and benchmarks passed. The full gate is performing Go cross builds; the task files remain complete and unchanged while those checks run.
 Gate rerun stopped during the final Go cross build with no space left on device. Task implementation and focused Perl tests pass; checking available storage before remaining verification.
+The checkout filesystem has ample space; only /tmp is constrained. Reusing the generated cache under ignored target/ and setting GOTMPDIR there avoids deleting files or changing the gate. Perl dist temporaries remain outside the checkout.
