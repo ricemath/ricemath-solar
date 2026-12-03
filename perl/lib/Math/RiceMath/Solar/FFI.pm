@@ -42,9 +42,10 @@ package Math::RiceMath::Solar::FFI::SurfaceF32 {
 }
 ## use critic (Modules::ProhibitMultiplePackages)
 my $ffi;
+my $root = File::Spec->rel2abs(__FILE__);
+$root = dirname($root) for 1 .. 6;
 
 sub library {
-    my $root     = dirname( dirname( dirname( dirname( dirname( dirname(__FILE__) ) ) ) ) );
     my $suffix   = $^O eq 'darwin' ? 'dylib' : 'so';
     my $default  = File::Spec->rel2abs("$root/target/release/libricemath_solar_capi.$suffix");
     my $override = $ENV{RICEMATH_SOLAR_LIB};
