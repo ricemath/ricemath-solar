@@ -33,9 +33,9 @@ def cases() -> list:
         if name not in solar.__all__:
             continue
         key = (name, status == "0")
-        if counts.get(key, 0) >= 2:
+        if len(counts.get(key, set())) >= 2 or args in counts.get(key, set()):
             continue
-        counts[key] = counts.get(key, 0) + 1
+        counts.setdefault(key, set()).add(args)
         selected.append(
             (
                 name,
@@ -47,7 +47,7 @@ def cases() -> list:
             )
         )
     for row in FUNCTIONS:
-        assert counts.get((row[0][9:], True), 0) == 2, row[0]
+        assert len(counts.get((row[0][9:], True), set())) == 2, row[0]
     return selected
 
 

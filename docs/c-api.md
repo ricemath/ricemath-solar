@@ -112,7 +112,7 @@ Angles in degrees, irradiance in W/m^2, temperature in degrees Celsius. "f32" me
 | geometry (f32) | `masked_sky_view_factor(surface_tilt, masking_angle)` | same units as the Rust function |
 
 `tracker_rotation` takes `backtrack` as `int32_t`: zero is false, nonzero true.
-`tracker_surface` returns `rm_solar_tracker_surface` (or `_f32`), with
+`tracker_surface` returns `rm_solar_surface_orientation` (or `_f32`), with
 `surface_tilt` and `surface_azimuth` in degrees.
 
 Helpers: `rm_solar_error_kind(code)`, `rm_solar_error_kind_name(code)` and `rm_solar_version()`.

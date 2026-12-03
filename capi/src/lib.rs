@@ -506,13 +506,13 @@ scalar!("Masked sky view factor.", rm_solar_masked_sky_view_factor, rm_solar_mas
 /// Tracker surface angles in degrees.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct RmSolarTrackerSurface {
+pub struct RmSolarSurfaceOrientation {
     /// Panel tilt in degrees.
     pub surface_tilt: f64,
     /// Panel azimuth in degrees.
     pub surface_azimuth: f64,
 }
-impl From<(f64, f64)> for RmSolarTrackerSurface {
+impl From<(f64, f64)> for RmSolarSurfaceOrientation {
     fn from(v: (f64, f64)) -> Self {
         Self {
             surface_tilt: v.0,
@@ -563,7 +563,7 @@ pub unsafe extern "C" fn rm_solar_tracker_rotation(
         detail,
     )
 }
-/// Tracker surface, angles in degrees; nonzero backtrack enables correction.
+/// Tracker surface tilt and azimuth in degrees.
 /// # Safety
 /// Nonnull `out` and `detail` must be aligned, writable and nonoverlapping.
 #[unsafe(no_mangle)]
@@ -571,7 +571,7 @@ pub unsafe extern "C" fn rm_solar_tracker_surface(
     rotation: f64,
     axis_tilt: f64,
     axis_azimuth: f64,
-    out: *mut RmSolarTrackerSurface,
+    out: *mut RmSolarSurfaceOrientation,
     detail: *mut RmSolarErrorDetail,
 ) -> i32 {
     finish(
@@ -587,13 +587,13 @@ pub unsafe extern "C" fn rm_solar_tracker_surface(
 /// Tracker surface angles in degrees.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct RmSolarTrackerSurfaceF32 {
+pub struct RmSolarSurfaceOrientationF32 {
     /// Panel tilt in degrees.
     pub surface_tilt: f32,
     /// Panel azimuth in degrees.
     pub surface_azimuth: f32,
 }
-impl From<(f32, f32)> for RmSolarTrackerSurfaceF32 {
+impl From<(f32, f32)> for RmSolarSurfaceOrientationF32 {
     fn from(v: (f32, f32)) -> Self {
         Self {
             surface_tilt: v.0,
@@ -644,7 +644,7 @@ pub unsafe extern "C" fn rm_solar_tracker_rotation_f32(
         detail,
     )
 }
-/// Tracker surface, angles in degrees; nonzero backtrack enables correction.
+/// Tracker surface tilt and azimuth in degrees.
 /// # Safety
 /// Nonnull `out` and `detail` must be aligned, writable and nonoverlapping.
 #[unsafe(no_mangle)]
@@ -652,7 +652,7 @@ pub unsafe extern "C" fn rm_solar_tracker_surface_f32(
     rotation: f32,
     axis_tilt: f32,
     axis_azimuth: f32,
-    out: *mut RmSolarTrackerSurfaceF32,
+    out: *mut RmSolarSurfaceOrientationF32,
     detail: *mut RmSolarErrorDetail,
 ) -> i32 {
     finish(
