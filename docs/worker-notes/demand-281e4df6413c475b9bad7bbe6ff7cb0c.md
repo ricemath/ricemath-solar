@@ -1,0 +1,1 @@
+Plan: fix 23 ruff findings in formulas.py (use *rest for long arg lists, helper dispatch for np_textbook, top-level import of fluids spa lazily via importlib not allowed -> check) and check_lints.py S603 (noqa-free: validate). Update MANIFEST sha + ruff-baseline.
