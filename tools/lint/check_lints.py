@@ -18,11 +18,11 @@ exceptions.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import pathlib
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import tomllib
@@ -229,6 +229,15 @@ def r4(root: pathlib.Path, counts: dict[str, int]) -> list[str]:
             for p in sorted(set(want) | set(counts)) if want.get(p, 0) != counts.get(p, 0)]
 
 
+async def _ruff_json(ruff: str, root: pathlib.Path, py: list[str]) -> str:
+    """Return the JSON report that ruff writes for the Python files."""
+    proc = await asyncio.create_subprocess_exec(
+        ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json",
+        "--no-cache", *py, cwd=root, stdout=asyncio.subprocess.PIPE)
+    out, _ = await proc.communicate()
+    return out.decode("utf-8")
+
+
 def r5(root: pathlib.Path) -> list[str]:
     """Return the faults of rule R5."""
     path = root / "tools" / "lint" / "ruff-baseline.toml"
@@ -243,11 +252,9 @@ def r5(root: pathlib.Path) -> list[str]:
         return []
     py = [str(p.relative_to(root)) for p in files(root, (".py",))
           if p.relative_to(root).parts[0] in ("tools", "tests")]
-    run = subprocess.run([ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format",  # noqa: S603
-                          "json", "--no-cache", *py], cwd=root, capture_output=True, text=True,
-                         check=False)
+    stdout = asyncio.run(_ruff_json(ruff, root, py))
     found = {(str(pathlib.Path(d["filename"]).resolve().relative_to(root.resolve())), d["code"])
-             for d in json.loads(run.stdout or "[]")}
+             for d in json.loads(stdout or "[]")}
     return [f"{f}: ruff {c} is {'not in' if (f, c) in found else 'listed in'} "
             f"tools/lint/ruff-baseline.toml" for f, c in sorted(found ^ want)]
 
