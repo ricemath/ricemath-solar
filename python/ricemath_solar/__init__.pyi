@@ -172,3 +172,158 @@ def tracker_rotation_f32(
 def tracker_surface_f32(
     rotation: float, axis_tilt: float, axis_azimuth: float
 ) -> TrackerSurface: ...
+
+@dataclass(frozen=True)
+class Site:
+    latitude: float
+    longitude: float
+    elevation: float
+    pressure: float
+    temperature: float
+    atmospheric_refraction: float
+
+@dataclass(frozen=True)
+class Geocentric:
+    heliocentric_longitude: float
+    heliocentric_latitude: float
+    radius_vector: float
+    nutation_longitude: float
+    nutation_obliquity: float
+    true_obliquity: float
+    apparent_longitude: float
+    apparent_sidereal_time: float
+    right_ascension: float
+    declination: float
+    equation_of_time: float
+
+@dataclass(frozen=True)
+class Topocentric:
+    hour_angle: float
+    right_ascension: float
+    declination: float
+    elevation_uncorrected: float
+    elevation: float
+    zenith: float
+    azimuth: float
+
+@dataclass(frozen=True)
+class SunTimes:
+    transit: float
+    sunrise: float
+    sunset: float
+
+@dataclass(frozen=True)
+class AnalyticPosition:
+    zenith: float
+    azimuth: float
+
+def julian_day(year: int, month: int, day: float) -> float: ...
+def unix_to_julian_day(seconds: float) -> float: ...
+def spa_geocentric(jd: float, delta_t: float) -> Geocentric: ...
+def spa_topocentric(geocentric: Geocentric, site: Site) -> Topocentric: ...
+def solar_position(jd: float, delta_t: float, site: Site) -> Topocentric: ...
+def isotropic_sky_diffuse(surface_tilt: float, dhi: float) -> float: ...
+def isotropic_sky_diffuse_f32(surface_tilt: float, dhi: float) -> float: ...
+def ground_diffuse(surface_tilt: float, ghi: float, albedo: float) -> float: ...
+def ground_diffuse_f32(surface_tilt: float, ghi: float, albedo: float) -> float: ...
+def beam_component(
+    surface_tilt: float,
+    surface_azimuth: float,
+    solar_zenith: float,
+    solar_azimuth: float,
+    dni: float,
+) -> float: ...
+def beam_component_f32(
+    surface_tilt: float,
+    surface_azimuth: float,
+    solar_zenith: float,
+    solar_azimuth: float,
+    dni: float,
+) -> float: ...
+def hay_davies_sky_diffuse(
+    surface_tilt: float,
+    surface_azimuth: float,
+    solar_zenith: float,
+    solar_azimuth: float,
+    dni: float,
+    dhi: float,
+    dni_extra: float,
+) -> float: ...
+def hay_davies_sky_diffuse_f32(
+    surface_tilt: float,
+    surface_azimuth: float,
+    solar_zenith: float,
+    solar_azimuth: float,
+    dni: float,
+    dhi: float,
+    dni_extra: float,
+) -> float: ...
+def ashrae_iam(aoi: float, b0: float) -> float: ...
+def ashrae_iam_f32(aoi: float, b0: float) -> float: ...
+def martin_ruiz_iam(aoi: float, a_r: float) -> float: ...
+def martin_ruiz_iam_f32(aoi: float, a_r: float) -> float: ...
+def physical_iam(aoi: float, n: float, extinction: float, thickness: float) -> float: ...
+def physical_iam_f32(aoi: float, n: float, extinction: float, thickness: float) -> float: ...
+def schlick_iam(aoi: float) -> float: ...
+def hour_angle(hours_ut: float, longitude: float, equation_of_time: float) -> float: ...
+def sunset_hour_angle(latitude: float, declination: float) -> float: ...
+def daily_extraterrestrial_horizontal(
+    latitude: float, declination: float, dni_extra: float
+) -> float: ...
+def reindl_sky_diffuse(
+    surface_tilt: float,
+    surface_azimuth: float,
+    solar_zenith: float,
+    solar_azimuth: float,
+    dni: float,
+    ghi: float,
+    dhi: float,
+    dni_extra: float,
+) -> float: ...
+def klucher_sky_diffuse(
+    surface_tilt: float,
+    surface_azimuth: float,
+    solar_zenith: float,
+    solar_azimuth: float,
+    ghi: float,
+    dhi: float,
+) -> float: ...
+def king_sky_diffuse(surface_tilt: float, solar_zenith: float, ghi: float, dhi: float) -> float: ...
+def analytic_sun_position(
+    latitude: float, declination: float, hour_angle: float
+) -> AnalyticPosition: ...
+def sapm_iam(aoi: float, b: list[float]) -> float: ...
+def table_iam(aoi: float, angles: list[float], values: list[float]) -> float: ...
+def schlick_iam_f32(aoi: float) -> float: ...
+def hour_angle_f32(hours_ut: float, longitude: float, equation_of_time: float) -> float: ...
+def sunset_hour_angle_f32(latitude: float, declination: float) -> float: ...
+def daily_extraterrestrial_horizontal_f32(
+    latitude: float, declination: float, dni_extra: float
+) -> float: ...
+def reindl_sky_diffuse_f32(
+    surface_tilt: float,
+    surface_azimuth: float,
+    solar_zenith: float,
+    solar_azimuth: float,
+    dni: float,
+    ghi: float,
+    dhi: float,
+    dni_extra: float,
+) -> float: ...
+def klucher_sky_diffuse_f32(
+    surface_tilt: float,
+    surface_azimuth: float,
+    solar_zenith: float,
+    solar_azimuth: float,
+    ghi: float,
+    dhi: float,
+) -> float: ...
+def king_sky_diffuse_f32(
+    surface_tilt: float, solar_zenith: float, ghi: float, dhi: float
+) -> float: ...
+def analytic_sun_position_f32(
+    latitude: float, declination: float, hour_angle: float
+) -> AnalyticPosition: ...
+def sapm_iam_f32(aoi: float, b: list[float]) -> float: ...
+def table_iam_f32(aoi: float, angles: list[float], values: list[float]) -> float: ...
+def sun_rise_transit_set(jd_0h_ut: float, delta_t: float, site: Site) -> SunTimes: ...
