@@ -28,7 +28,7 @@ def test_example_output() -> None:
     result = subprocess.run(
         [sys.executable, "python/examples/example.py"],
         cwd=ROOT,
-        env=dict(os.environ, PYTHONPATH=str(ROOT / "python")),
+        env=os.environ | {"PYTHONPATH": str(ROOT / "python")},
         capture_output=True,
         text=True,
         check=True,
@@ -45,4 +45,5 @@ def test_documented_api() -> None:
     assert {"Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"} <= headings
     api = document.split("## API\n", 1)[1].split("\n## ", 1)[0]
     names = set(re.findall(r"^\| `([a-zA-Z_][a-zA-Z_0-9]*)` \|", api, re.MULTILINE))
-    assert set(solar.__all__) <= names, set(solar.__all__) - names
+    exports = set(vars(solar)["__all__"])
+    assert exports <= names, exports - names

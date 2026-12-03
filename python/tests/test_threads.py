@@ -16,7 +16,7 @@ def outcome(record: Record) -> tuple:
         result = function(*args)
     except solar.SolarError as error:
         return type(error), error.status, error.name
-    values = astuple(result) if is_dataclass(result) else (result,)
+    values = astuple(result) if is_dataclass(result) and not isinstance(result, type) else (result,)
     return type(result), tuple(struct.pack(">d", value) for value in values)
 
 
