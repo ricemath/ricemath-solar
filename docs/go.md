@@ -15,7 +15,7 @@ The Go package `solar` in `go/` is a pure Go port of every public function of th
 | 6 | Solar position (geocentric and topocentric) | done |
 | 7 | Position, time and transposition | done |
 | 8 | This document, the checked example, the README line | done |
-| 9 | cgo package | planned |
+| 9 | cgo package | done |
 
 ## Use
 
@@ -165,3 +165,42 @@ module temperature: -20
 true false
 name day: must be finite and in its stated half-open interval
 ```
+
+## cgo package
+
+The optional package `solarcgo` has import path
+`github.com/ricemath/ricemath-solar-rust/go/cgo`. It returns the Rust results through the C
+library. Build the static library before building or testing the Go package:
+
+```sh
+cargo build --release -p ricemath-solar-capi
+cd go
+go test -race ./cgo/
+go test -run '^$' -bench . -benchtime 1x ./cgo/
+```
+
+It needs cgo and a C compiler. Its linker flags link the static library in `target/release`
+with `dl`, `pthread`, and `m`, following the C library's Linux link command. It wraps the
+25 numerical C functions, including their 20 float32 variants. Names match `solar`; the
+float32 variants have an `F32` suffix. It accepts and returns the types of `solar`, including
+`Site`, `Geocentric`, `Topocentric`, and `Components[float64]` or `Components[float32]`.
+The callable exports are function values bound at package initialization with the same signatures as
+`solar`; keep these bindings unchanged. Errors support the same `errors.Is` and `errors.As` checks. Each call owns its C error record;
+struct fields and error strings are copied into Go values. C boundary failures report the
+status name and code. The package comment lists the models available only in pure Go.
+
+One run of the four benchmarks above on an Intel Xeon E5-2699 v4 @ 2.20GHz:
+
+| Benchmark | ns/op |
+| --- | ---: |
+| `BenchmarkSolarPositionGo` | 31528 |
+| `BenchmarkSolarPositionCgo` | 60062 |
+| `BenchmarkSandiaModuleTemperatureGo` | 1992 |
+| `BenchmarkSandiaModuleTemperatureCgo` | 5529 |
+
+These single-iteration measurements include first-call overhead and vary between runs;
+they are not steady-state estimates. Each benchmark takes the first successful fixture row.
+Choose the pure Go package by default for its complete API, simple builds, and cross compilation.
+Choose `solarcgo` when the exact Rust results are required for the functions exposed by the C
+library. With `CGO_ENABLED=0`, this subpackage builds its documentation alone and exports no
+wrappers; the pure Go package remains available.
