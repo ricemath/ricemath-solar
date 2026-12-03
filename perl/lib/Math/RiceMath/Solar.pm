@@ -79,67 +79,40 @@ surface_tilt and surface_azimuth. All other results are numbers.
 RICEMATH_SOLAR_LIB selects the shared library; otherwise the repository
 target/release library is used.
 
-=head2 cos_angle_of_incidence / cos_angle_of_incidence_f32 (surface_tilt, surface_azimuth, solar_zenith, solar_azimuth)
 
-=head2 relative_air_mass / relative_air_mass_f32 (zenith)
+=head1 FUNCTIONS
 
-=head2 absolute_air_mass / absolute_air_mass_f32 (relative_air_mass, pressure)
-
-=head2 extraterrestrial_irradiance / extraterrestrial_irradiance_f32 (day_of_year, solar_constant)
-
-=head2 haurwitz_ghi / haurwitz_ghi_f32 (zenith)
-
-=head2 ineichen_perez / ineichen_perez_f32 (zenith, air_mass, linke_turbidity, altitude, dni_extra)
-
-=head2 clearness_index / clearness_index_f32 (ghi, zenith, dni_extra)
-
-=head2 erbs_diffuse_fraction / erbs_diffuse_fraction_f32 (clearness_index)
-
-=head2 erbs / erbs_f32 (ghi, zenith, dni_extra)
-
-=head2 sandia_module_temperature / sandia_module_temperature_f32 (poa_global, temp_air, wind_speed, a, b)
-
-=head2 sandia_cell_temperature / sandia_cell_temperature_f32 (poa_global, temp_air, wind_speed, a, b, delta_t)
-
-=head2 faiman_temperature / faiman_temperature_f32 (poa_global, temp_air, wind_speed, u0, u1)
-
-=head2 pvsyst_temperature / pvsyst_temperature_f32 (poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption)
-
-=head2 ross_temperature / ross_temperature_f32 (poa_global, temp_air, noct)
-
-=head2 noct_simple_temperature / noct_simple_temperature_f32 (poa_global, temp_air, noct, module_efficiency, transmittance_absorptance)
-
-=head2 generic_linear_temperature / generic_linear_temperature_f32 (poa_global, temp_air, wind_speed, u_const, du_wind, module_efficiency, absorptance)
-
-=head2 boland_diffuse_fraction / boland_diffuse_fraction_f32 (clearness_index, a, b)
-
-=head2 boland / boland_f32 (ghi, zenith, dni_extra, a, b)
-
-=head2 orgill_hollands_diffuse_fraction / orgill_hollands_diffuse_fraction_f32 (clearness_index)
-
-=head2 orgill_hollands / orgill_hollands_f32 (ghi, zenith, dni_extra)
-
-=head2 closure_dni / closure_dni_f32 (ghi, dhi, zenith)
-
-=head2 closure_ghi / closure_ghi_f32 (dni, dhi, zenith)
-
-=head2 closure_dhi / closure_dhi_f32 (ghi, dni, zenith)
-
-=head2 clearsky_index / clearsky_index_f32 (ghi, clearsky_ghi, max_index)
-
-=head2 tracker_ideal_rotation / tracker_ideal_rotation_f32 (solar_zenith, solar_azimuth, axis_tilt, axis_azimuth)
-
-=head2 profile_angle / profile_angle_f32 (solar_zenith, solar_azimuth, surface_azimuth)
-
-=head2 masking_angle / masking_angle_f32 (surface_tilt, gcr, slant_height)
-
-=head2 row_shaded_fraction / row_shaded_fraction_f32 (profile_angle, surface_tilt, gcr)
-
-=head2 masked_sky_view_factor / masked_sky_view_factor_f32 (surface_tilt, masking_angle)
-
-=head2 tracker_rotation / tracker_rotation_f32 (solar_zenith, solar_azimuth, axis_tilt, axis_azimuth, max_angle, gcr, backtrack)
-
-=head2 tracker_surface / tracker_surface_f32 (rotation, axis_tilt, axis_azimuth)
+    cos_angle_of_incidence / cos_angle_of_incidence_f32 (surface_tilt, surface_azimuth, solar_zenith, solar_azimuth)
+    relative_air_mass / relative_air_mass_f32 (zenith)
+    absolute_air_mass / absolute_air_mass_f32 (relative_air_mass, pressure)
+    extraterrestrial_irradiance / extraterrestrial_irradiance_f32 (day_of_year, solar_constant)
+    haurwitz_ghi / haurwitz_ghi_f32 (zenith)
+    ineichen_perez / ineichen_perez_f32 (zenith, air_mass, linke_turbidity, altitude, dni_extra)
+    clearness_index / clearness_index_f32 (ghi, zenith, dni_extra)
+    erbs_diffuse_fraction / erbs_diffuse_fraction_f32 (clearness_index)
+    erbs / erbs_f32 (ghi, zenith, dni_extra)
+    sandia_module_temperature / sandia_module_temperature_f32 (poa_global, temp_air, wind_speed, a, b)
+    sandia_cell_temperature / sandia_cell_temperature_f32 (poa_global, temp_air, wind_speed, a, b, delta_t)
+    faiman_temperature / faiman_temperature_f32 (poa_global, temp_air, wind_speed, u0, u1)
+    pvsyst_temperature / pvsyst_temperature_f32 (poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption)
+    ross_temperature / ross_temperature_f32 (poa_global, temp_air, noct)
+    noct_simple_temperature / noct_simple_temperature_f32 (poa_global, temp_air, noct, module_efficiency, transmittance_absorptance)
+    generic_linear_temperature / generic_linear_temperature_f32 (poa_global, temp_air, wind_speed, u_const, du_wind, module_efficiency, absorptance)
+    boland_diffuse_fraction / boland_diffuse_fraction_f32 (clearness_index, a, b)
+    boland / boland_f32 (ghi, zenith, dni_extra, a, b)
+    orgill_hollands_diffuse_fraction / orgill_hollands_diffuse_fraction_f32 (clearness_index)
+    orgill_hollands / orgill_hollands_f32 (ghi, zenith, dni_extra)
+    closure_dni / closure_dni_f32 (ghi, dhi, zenith)
+    closure_ghi / closure_ghi_f32 (dni, dhi, zenith)
+    closure_dhi / closure_dhi_f32 (ghi, dni, zenith)
+    clearsky_index / clearsky_index_f32 (ghi, clearsky_ghi, max_index)
+    tracker_ideal_rotation / tracker_ideal_rotation_f32 (solar_zenith, solar_azimuth, axis_tilt, axis_azimuth)
+    profile_angle / profile_angle_f32 (solar_zenith, solar_azimuth, surface_azimuth)
+    masking_angle / masking_angle_f32 (surface_tilt, gcr, slant_height)
+    row_shaded_fraction / row_shaded_fraction_f32 (profile_angle, surface_tilt, gcr)
+    masked_sky_view_factor / masked_sky_view_factor_f32 (surface_tilt, masking_angle)
+    tracker_rotation / tracker_rotation_f32 (solar_zenith, solar_azimuth, axis_tilt, axis_azimuth, max_angle, gcr, backtrack)
+    tracker_surface / tracker_surface_f32 (rotation, axis_tilt, axis_azimuth)
 
 =head1 ERRORS
 
