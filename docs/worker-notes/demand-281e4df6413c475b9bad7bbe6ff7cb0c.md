@@ -3,3 +3,4 @@ Plan: fix 23 ruff findings in formulas.py (use *rest for long arg lists, helper 
 - 2026-12-03T10:04:25Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-281e4df6413c475b9bad7bbe6ff7cb0c.md, tests/fixtures/MANIFEST, tools/lint/check_lints.py, tools/lint/ruff-baseline.toml, tools/oracle/formulas.py.
 - 2026-12-03T10:05:26Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-281e4df6413c475b9bad7bbe6ff7cb0c.md, tests/fixtures/MANIFEST, tools/lint/check_lints.py, tools/lint/ruff-baseline.toml, tools/oracle/formulas.py.
 - 2026-12-03T10:06:27Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: docs/worker-notes/demand-281e4df6413c475b9bad7bbe6ff7cb0c.md, tests/fixtures/MANIFEST, tools/lint/check_lints.py, tools/lint/ruff-baseline.toml, tools/oracle/formulas.py.
+Done: all 23 findings fixed, baseline+MANIFEST updated, gate green.
