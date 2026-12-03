@@ -113,7 +113,6 @@ the fixture bound, and the method used. The owner then decides on a new generato
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
 | C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 25 functions (20 also in f32), error details, generated header, C test, fixture replay through C, input checks, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 | WASM-1 to -5 | WebAssembly module `wasm/`, JavaScript wrapper and declarations, fixture replay, docs/wasm.md and checked Node example | C-LIBRARY-1 to -7 |
-
 | PYTHON-1 to -4 | Python package `python/ricemath_solar` using ctypes over the C library, fixture replay, thread checks, docs/python.md and checked example | C-LIBRARY-1 to -7 |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the seven
