@@ -100,3 +100,38 @@ func TestHourAngleAnalyticSunPositionDailyExtraterrestrialHorizontal(t *testing.
 		}
 	}
 }
+
+func TestSunRiseTransitSetBoundaries(t *testing.T) {
+	s := Site{Latitude: 40, Pressure: 1013.25}
+	jd, e := JulianDay(2024, 6, 21)
+	geometryCheck(t, e == nil, e)
+	events, e := SunRiseTransitSet(jd, 69, &s)
+	geometryCheck(t, e == nil && events.Sunrise < events.Transit && events.Transit < events.Sunset, events, e)
+	// Validate the event geometry independently at the interpolated instant.
+	for i, m := range []float64{events.Transit, events.Sunrise, events.Sunset} {
+		g, e := SpaGeocentric(jd+m, 69)
+		geometryCheck(t, e == nil, e)
+		h := signedAngle(g.ApparentSiderealTime + s.Longitude - g.RightAscension)
+		if i == 0 {
+			geometryCheck(t, math.Abs(h) < 0.002, h)
+		} else {
+			altitude := degrees(asin(float64(sin(radians(s.Latitude))*sin(radians(g.Declination))) + float64(float64(cos(radians(s.Latitude))*cos(radians(g.Declination)))*cos(radians(h)))))
+			geometryCheck(t, math.Abs(altitude+0.8333) < 0.002, altitude)
+		}
+	}
+	for _, c := range []struct {
+		jd, dt float64
+		site   *Site
+		want   string
+	}{{jd + 0.25, 69, &s, "InvalidInput:jd_0h_ut"}, {math.NaN(), 69, nil, "InvalidInput:jd_0h_ut"}, {jd, 8001, nil, "InvalidInput:delta_t"}, {jd, 69, nil, "InvalidInput:site"}, {990557.5, 0, &s, "InvalidInput:jd"}, {3912880.5, 0, &s, "InvalidInput:jd"}} {
+		_, e := SunRiseTransitSet(c.jd, c.dt, c.site)
+		geometryCheck(t, replayError(c.want, e), e)
+	}
+	for _, month := range []uint32{6, 12} {
+		s.Latitude = 90
+		jd, e := JulianDay(2024, month, 21)
+		geometryCheck(t, e == nil, e)
+		_, e = SunRiseTransitSet(jd, 69, &s)
+		geometryCheck(t, replayError("NoValue", e), e)
+	}
+}

@@ -156,3 +156,86 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		geometryCheck(t, names[name], "extra Go mapping", name)
 	}
 }
+
+func transpositionProperties[T Float](t *testing.T) {
+	sky, e := IsotropicSkyDiffuse(T(0), T(120))
+	geometryCheck(t, e == nil && sky == 120, sky, e)
+	ground, e := GroundDiffuse(T(0), T(800), T(0.25))
+	geometryCheck(t, e == nil && ground == 0, ground, e)
+	sky, e = IsotropicSkyDiffuse(T(90), T(120))
+	geometryCheck(t, e == nil && abs(sky-60) <= 4*epsilon[T]()*60, sky, e)
+	ground, e = GroundDiffuse(T(90), T(800), T(0.25))
+	geometryCheck(t, e == nil && abs(ground-100) <= 4*epsilon[T]()*100, ground, e)
+	for _, tilt := range []float64{0, 0.000001, 30, 90, 179.9999, 180} {
+		b := T(tilt)
+		sky, e := HayDaviesSkyDiffuse(b, 180, 60, 0, 0, 120, 1361)
+		iso, f := IsotropicSkyDiffuse(b, 120)
+		geometryCheck(t, e == nil && f == nil && sky == iso, sky, iso, e, f)
+	}
+	beam, e := BeamComponent(T(90), T(180), T(60), T(0), T(900))
+	geometryCheck(t, e == nil && beam == 0, beam, e)
+	for _, c := range []struct {
+		want string
+		f    func() (T, error)
+	}{
+		{"albedo", func() (T, error) { return GroundDiffuse(T(0), T(800), T(1.5)) }},
+		{"dni_extra", func() (T, error) { return HayDaviesSkyDiffuse(T(0), T(0), T(0), T(0), T(0), T(120), T(0)) }},
+		{"surface_tilt", func() (T, error) { return IsotropicSkyDiffuse(T(181), T(120)) }},
+		{"surface_tilt", func() (T, error) { return GroundDiffuse(T(181), T(-1), T(1.5)) }},
+		{"dni", func() (T, error) { return HayDaviesSkyDiffuse(T(0), T(0), T(0), T(0), T(-1), T(-1), T(0)) }},
+	} {
+		_, e := c.f()
+		geometryCheck(t, replayError("InvalidInput:"+c.want, e), e)
+	}
+	max, min := math.MaxFloat64, math.Float64frombits(0x0010000000000000)
+	if is32[T]() {
+		max, min = math.MaxFloat32, float64(math.Float32frombits(0x00800000))
+	}
+	_, e = HayDaviesSkyDiffuse(T(0), T(0), T(0), T(0), T(max), T(max), T(min))
+	geometryCheck(t, replayError("NoValue", e), e)
+	for _, tilt := range []T{0, 30, 90, 180} {
+		iso, e := IsotropicSkyDiffuse(tilt, 120)
+		geometryCheck(t, e == nil, e)
+		for _, name := range []string{"reindl_sky_diffuse", "klucher_sky_diffuse"} {
+			a := []T{tilt, 180, 40, 180, 0, 120, 120, 1361}
+			if name == "klucher_sky_diffuse" {
+				a = []T{tilt, 180, 40, 180, 120, 120}
+			}
+			y, e := transpositionEval(name, a)
+			geometryCheck(t, e == nil && abs(y-iso) <= 1920*epsilon[T](), name, y, iso, e)
+		}
+		for _, name := range []string{"reindl_sky_diffuse", "klucher_sky_diffuse", "king_sky_diffuse"} {
+			a := []T{0, 180, 40, 180, 800, 120, 120, 1361}
+			if name == "klucher_sky_diffuse" {
+				a = []T{0, 180, 40, 180, 120, 120}
+			}
+			if name == "king_sky_diffuse" {
+				a = []T{0, 40, 120, 120}
+			}
+			y, e := transpositionEval(name, a)
+			geometryCheck(t, e == nil && abs(y-120) <= 1920*epsilon[T](), name, y, e)
+		}
+	}
+}
+
+func TestTranspositionProperties(t *testing.T) {
+	transpositionProperties[float64](t)
+	transpositionProperties[float32](t)
+}
+
+func TestTranspositionF32AgreesWithF64(t *testing.T) {
+	for _, tilt := range []float32{0, 0.000001, 30, 90, 179.9999, 180} {
+		for _, c := range []struct {
+			name string
+			a    []float32
+		}{{"isotropic_sky_diffuse", []float32{tilt, 120}}, {"ground_diffuse", []float32{tilt, 800, 0.25}}, {"beam_component", []float32{tilt, 180, 60, 150, 800}}, {"hay_davies_sky_diffuse", []float32{tilt, 180, 60, 150, 800, 120, 1361}}} {
+			a := make([]float64, len(c.a))
+			for i, v := range c.a {
+				a[i] = float64(v)
+			}
+			single, e := transpositionEval(c.name, c.a)
+			double, f := transpositionEval(c.name, a)
+			geometryCheck(t, e == nil && f == nil && math.Abs(float64(single)-double) <= 32*float64(epsilon[float32]())*(1+math.Abs(double)), c.name, single, double, e, f)
+		}
+	}
+}
