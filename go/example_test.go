@@ -1,0 +1,57 @@
+package solar_test
+
+import (
+	"errors"
+	"fmt"
+	"math"
+
+	solar "github.com/ricemath/ricemath-solar-rust/go"
+)
+
+func ExampleSandiaModuleTemperature() {
+	// docs:start
+	t, err := solar.SandiaModuleTemperature(0.0, -20.0, 0.0, -3.47, -0.0594)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("module temperature: %.10g\n", t)
+	// docs:end
+	// Output:
+	// module temperature: -20
+}
+
+func ExampleHaurwitzGhi() {
+	ghi, _ := solar.HaurwitzGhi(0.0)
+	fmt.Printf("ghi: %.10g\n", ghi)
+	// Output:
+	// ghi: 1035.092033
+}
+
+func ExampleCosAngleOfIncidence() {
+	c, _ := solar.CosAngleOfIncidence(0.0, 180.0, 0.0, 0.0)
+	fmt.Printf("cos aoi: %.10g\n", c)
+	// Output:
+	// cos aoi: 1
+}
+
+func ExampleAshraeIam() {
+	m, _ := solar.AshraeIam(0.0, 0.05)
+	fmt.Printf("iam: %.10g\n", m)
+	// Output:
+	// iam: 1
+}
+
+func Example_errors() {
+	// docs:start
+	_, err := solar.JulianDay(2000, 1, math.NaN())
+	var bad *solar.InvalidInputError
+	fmt.Println(errors.Is(err, solar.ErrInvalidInput), errors.Is(err, solar.ErrNoValue))
+	if errors.As(err, &bad) {
+		fmt.Printf("name %s: %s\n", bad.Name, bad.Reason)
+	}
+	// docs:end
+	// Output:
+	// true false
+	// name day: must be finite
+}
