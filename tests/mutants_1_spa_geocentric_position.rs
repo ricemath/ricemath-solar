@@ -134,23 +134,23 @@ fn polar_azimuth_retains_the_hour_angle_offset() -> Result<(), Error> {
 }
 
 #[test]
-fn topocentric_polar_azimuth_retains_the_sidereal_offset() -> Result<(), Error> {
-    // With vanishing parallax at the north pole, the azimuth follows sidereal rotation.
-    let sidereal = 282.784_620_933_120_75_f64;
+fn topocentric_quadrature_azimuth_retains_declination() -> Result<(), Error> {
+    // At equatorial quadrature with vanishing parallax, azimuth complements declination.
+    let declination = 20.123_456_789_f64;
     let g = Geocentric {
         radius_vector: f64::MAX,
-        apparent_sidereal_time: sidereal,
+        apparent_sidereal_time: 270.0,
+        declination,
         ..Geocentric::default()
     };
     let site = Site {
-        latitude: 90.0,
         pressure: 1010.0,
         temperature: 10.0,
         ..Site::default()
     };
     assert_eq!(
         spa_topocentric(&g, &site)?.azimuth.to_bits(),
-        (sidereal - 180.0).to_bits()
+        (90.0 - declination).to_bits()
     );
     Ok(())
 }
