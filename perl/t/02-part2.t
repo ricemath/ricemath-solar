@@ -85,7 +85,7 @@ for my $case (
 }
 like(
     dies { Math::RiceMath::Solar::relative_air_mass() },
-    qr/Expected 1 arguments/xms,
+    qr/Expected[ ]1[ ]arguments/xms,
     'arity checked'
 );
 my $no_value = dies { Math::RiceMath::Solar::relative_air_mass(91) };
