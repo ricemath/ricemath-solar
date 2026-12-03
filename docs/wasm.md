@@ -225,3 +225,11 @@ catch (error) {
 }
 // Prints: 257 invalid_input zenith
 ```
+
+From the repository root, these focused Node checks prove the error and declaration criteria:
+
+```sh
+node --input-type=module -e 'import assert from "node:assert/strict"; import {readFileSync} from "node:fs"; import {load,SolarError} from "./wasm/js/solar.js"; const m=await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_solar_wasm.wasm")); assert.throws(()=>m.f64.relativeAirMass(-1),e=>e instanceof SolarError && e.status===257 && e.code==="invalid_input" && e.input==="zenith" && !!e.reason); assert.throws(()=>m.f64.call("unknown",[]),e=>e instanceof SolarError && e.status===100); console.log("errors OK");'
+node --input-type=module -e 'import assert from "node:assert/strict"; import {readFileSync} from "node:fs"; import {load} from "./wasm/js/solar.js"; const m=await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_solar_wasm.wasm")); const body=readFileSync("wasm/js/solar.d.ts","utf8").split("export interface Functions {")[1].split("}")[0]; assert.deepEqual([...body.matchAll(/^  (\w+)\(/gm)].map(x=>x[1]).sort(),Object.keys(m.f64).sort()); console.log("Functions matches 54 members plus call");'
+nice -n 10 tools/gate.sh
+```
