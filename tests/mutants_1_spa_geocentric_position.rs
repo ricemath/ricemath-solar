@@ -31,6 +31,7 @@ fn hour_angle_preserves_a_small_noon_offset() -> Result<(), Error> {
         hour_angle(12.0_f32, 0.0, 4.0 * f32::EPSILON)?.to_bits(),
         f32::EPSILON.to_bits()
     );
+    assert_eq!(hour_angle(12.0_f64, 1.0, 0.0)?.to_bits(), 1.0_f64.to_bits());
     Ok(())
 }
 
@@ -118,5 +119,21 @@ fn refraction_is_applied_at_the_exact_cutoff() -> Result<(), Error> {
     );
     let at = spa_topocentric(&g, &site)?;
     assert!(at.elevation > at.elevation_uncorrected);
+    Ok(())
+}
+
+#[test]
+fn polar_azimuth_retains_the_hour_angle_offset() -> Result<(), Error> {
+    // At the north pole with zero declination, azimuth is the hour angle plus 180 degrees.
+    let hour = -77.215_379_066_879_25_f64;
+    assert_eq!(
+        analytic_sun_position(90.0, 0.0, hour)?.1.to_bits(),
+        (180.0 + hour).to_bits()
+    );
+    let hour = -77.215_38_f32;
+    assert_eq!(
+        analytic_sun_position(90.0, 0.0, hour)?.1.to_bits(),
+        (180.0 + hour).to_bits()
+    );
     Ok(())
 }
