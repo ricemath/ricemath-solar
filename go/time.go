@@ -1,10 +1,5 @@
 package solar
-
-// JulianDay converts a calendar date to Julian days using integer calendar terms
-// followed by (n0+day)-0.5. Dates before 1582-10-15 use the Julian calendar.
-// InvalidInputError checks year in [-2000,6000], month in [1,12], and finite
-// day in [1,32), in that order. Days past a month end roll forward.
-// NoValueError reports a nonfinite result.
+// JulianDay converts a calendar date to Julian days using integer calendar terms followed by (n0+day)-0.5. Dates before 1582-10-15 use the Julian calendar. InvalidInputError checks year in [-2000,6000], month in [1,12], and finite day in [1,32), in that order. Days past a month end roll forward. NoValueError reports a nonfinite result.
 func JulianDay(year int32, month uint32, day float64) (float64, error) {
 	if year < -2000 || year > 6000 {
 		return 0, &InvalidInputError{Name: "year", Reason: "must be in [-2000, 6000]"}
@@ -27,10 +22,7 @@ func JulianDay(year int32, month uint32, day float64) (float64, error) {
 	}
 	return value((float64(n0) + day) - 0.5)
 }
-
-// UnixToJulianDay returns seconds/86400+2440587.5 in UTC Julian days.
-// Seconds count from 1970-01-01 UTC without leap seconds. InvalidInputError
-// names seconds when nonfinite; NoValueError reports a nonfinite result.
+// UnixToJulianDay returns seconds/86400+2440587.5 in UTC Julian days. Seconds count from 1970-01-01 UTC without leap seconds. InvalidInputError names seconds when nonfinite; NoValueError reports a nonfinite result.
 func UnixToJulianDay(seconds float64) (float64, error) {
 	if err := checkFinite("seconds", seconds); err != nil {
 		return 0, err
