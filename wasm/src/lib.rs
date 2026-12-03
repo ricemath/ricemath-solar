@@ -1086,7 +1086,7 @@ mod tests {
                     || l.starts_with("pub unsafe extern \"C\" fn rm_solar_")
             })
             .count();
-        assert_eq!(c_exports + 29, FUNCTION_NAMES.len());
+        assert_eq!(c_exports + 10, FUNCTION_NAMES.len());
         assert_eq!(rm_solar_wasm_function_count(), 54);
     }
 }

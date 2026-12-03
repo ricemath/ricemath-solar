@@ -32,7 +32,7 @@ cargo rustc --release -p ricemath-solar-capi --lib --crate-type staticlib --no-d
 ## Name rule
 
 `rm_solar_<function>` is the f64 function. Where the core function is generic there is also
-`rm_solar_<function>_f32` (20 functions). The 5 functions of `time`, `spa_geocentric`, `spa_topocentric`
+`rm_solar_<function>_f32` (37 functions). The 5 functions of `time`, `spa_geocentric`, `spa_topocentric`
 and `position` are f64 only. The arguments are the parameters of the Rust function in their order (a
 struct by pointer), then `out`, then `detail`. Every function returns an `int32_t` code.
 
@@ -91,6 +91,29 @@ Angles in degrees, irradiance in W/m^2, temperature in degrees Celsius. "f32" me
 | cell_temperature (f32) | `sandia_cell_temperature(poa_global, temp_air, wind_speed, a, b, delta_t)` | degrees Celsius |
 | cell_temperature (f32) | `faiman_temperature(poa_global, temp_air, wind_speed, u0, u1)` | degrees Celsius |
 | cell_temperature (f32) | `pvsyst_temperature(poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption)` | degrees Celsius |
+
+| cell_temperature (f32) | `ross_temperature(poa_global, temp_air, noct)` | same units as the Rust function |
+| cell_temperature (f32) | `noct_simple_temperature(poa_global, temp_air, noct, module_efficiency, transmittance_absorptance)` | same units as the Rust function |
+| cell_temperature (f32) | `generic_linear_temperature(poa_global, temp_air, wind_speed, u_const, du_wind, module_efficiency, absorptance)` | same units as the Rust function |
+| decomposition (f32) | `boland_diffuse_fraction(clearness_index, a, b)` | same units as the Rust function |
+| decomposition (f32) | `boland(ghi, zenith, dni_extra, a, b)` | same units as the Rust function |
+| decomposition (f32) | `orgill_hollands_diffuse_fraction(clearness_index)` | same units as the Rust function |
+| decomposition (f32) | `orgill_hollands(ghi, zenith, dni_extra)` | same units as the Rust function |
+| decomposition (f32) | `closure_dni(ghi, dhi, zenith)` | same units as the Rust function |
+| decomposition (f32) | `closure_ghi(dni, dhi, zenith)` | same units as the Rust function |
+| decomposition (f32) | `closure_dhi(ghi, dni, zenith)` | same units as the Rust function |
+| decomposition (f32) | `clearsky_index(ghi, clearsky_ghi, max_index)` | same units as the Rust function |
+| geometry (f32) | `tracker_ideal_rotation(solar_zenith, solar_azimuth, axis_tilt, axis_azimuth)` | same units as the Rust function |
+| geometry (f32) | `tracker_rotation(solar_zenith, solar_azimuth, axis_tilt, axis_azimuth, max_angle, gcr, backtrack)` | same units as the Rust function |
+| geometry (f32) | `tracker_surface(rotation, axis_tilt, axis_azimuth)` | surface tilt and azimuth, degrees |
+| geometry (f32) | `profile_angle(solar_zenith, solar_azimuth, surface_azimuth)` | same units as the Rust function |
+| geometry (f32) | `masking_angle(surface_tilt, gcr, slant_height)` | same units as the Rust function |
+| geometry (f32) | `row_shaded_fraction(profile_angle, surface_tilt, gcr)` | same units as the Rust function |
+| geometry (f32) | `masked_sky_view_factor(surface_tilt, masking_angle)` | same units as the Rust function |
+
+`tracker_rotation` takes `backtrack` as `int32_t`: zero is false, nonzero true.
+`tracker_surface` returns `rm_solar_tracker_surface` (or `_f32`), with
+`surface_tilt` and `surface_azimuth` in degrees.
 
 Helpers: `rm_solar_error_kind(code)`, `rm_solar_error_kind_name(code)` and `rm_solar_version()`.
 

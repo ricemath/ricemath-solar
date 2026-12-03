@@ -34,6 +34,8 @@ typedef struct rm_solar_topocentric { double hour_angle; double right_ascension;
 typedef struct rm_solar_components { double ghi; double dni; double dhi; } rm_solar_components;
 typedef struct rm_solar_components_f32 { float ghi; float dni; float dhi; } rm_solar_components_f32;
 typedef struct rm_solar_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_solar_error_detail;
+typedef struct rm_solar_tracker_surface { double surface_tilt; double surface_azimuth; } rm_solar_tracker_surface;
+typedef struct rm_solar_tracker_surface_f32 { float surface_tilt; float surface_azimuth; } rm_solar_tracker_surface_f32;
 /* time */
 int32_t rm_solar_julian_day(int32_t year, uint32_t month, double day, double *out, rm_solar_error_detail *detail);
 int32_t rm_solar_unix_to_julian_day(double seconds, double *out, rm_solar_error_detail *detail);
@@ -92,6 +94,46 @@ int32_t rm_solar_pvsyst_temperature_f32(float poa_global, float temp_air, float 
 int32_t rm_solar_error_kind(int32_t code);
 const char *rm_solar_error_kind_name(int32_t code);
 const char *rm_solar_version(void);
+/* cell temperature */
+int32_t rm_solar_ross_temperature(double poa_global, double temp_air, double noct, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_ross_temperature_f32(float poa_global, float temp_air, float noct, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_noct_simple_temperature(double poa_global, double temp_air, double noct, double module_efficiency, double transmittance_absorptance, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_noct_simple_temperature_f32(float poa_global, float temp_air, float noct, float module_efficiency, float transmittance_absorptance, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_generic_linear_temperature(double poa_global, double temp_air, double wind_speed, double u_const, double du_wind, double module_efficiency, double absorptance, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_generic_linear_temperature_f32(float poa_global, float temp_air, float wind_speed, float u_const, float du_wind, float module_efficiency, float absorptance, float *out, rm_solar_error_detail *detail);
+/* decomposition */
+int32_t rm_solar_boland_diffuse_fraction(double clearness_index, double a, double b, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_boland_diffuse_fraction_f32(float clearness_index, float a, float b, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_boland(double ghi, double zenith, double dni_extra, double a, double b, rm_solar_components *out, rm_solar_error_detail *detail);
+int32_t rm_solar_boland_f32(float ghi, float zenith, float dni_extra, float a, float b, rm_solar_components_f32 *out, rm_solar_error_detail *detail);
+int32_t rm_solar_orgill_hollands_diffuse_fraction(double clearness_index, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_orgill_hollands_diffuse_fraction_f32(float clearness_index, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_orgill_hollands(double ghi, double zenith, double dni_extra, rm_solar_components *out, rm_solar_error_detail *detail);
+int32_t rm_solar_orgill_hollands_f32(float ghi, float zenith, float dni_extra, rm_solar_components_f32 *out, rm_solar_error_detail *detail);
+int32_t rm_solar_closure_dni(double ghi, double dhi, double zenith, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_closure_dni_f32(float ghi, float dhi, float zenith, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_closure_ghi(double dni, double dhi, double zenith, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_closure_ghi_f32(float dni, float dhi, float zenith, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_closure_dhi(double ghi, double dni, double zenith, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_closure_dhi_f32(float ghi, float dni, float zenith, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_clearsky_index(double ghi, double clearsky_ghi, double max_index, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_clearsky_index_f32(float ghi, float clearsky_ghi, float max_index, float *out, rm_solar_error_detail *detail);
+/* geometry */
+int32_t rm_solar_tracker_ideal_rotation(double solar_zenith, double solar_azimuth, double axis_tilt, double axis_azimuth, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_tracker_ideal_rotation_f32(float solar_zenith, float solar_azimuth, float axis_tilt, float axis_azimuth, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_profile_angle(double solar_zenith, double solar_azimuth, double surface_azimuth, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_profile_angle_f32(float solar_zenith, float solar_azimuth, float surface_azimuth, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_masking_angle(double surface_tilt, double gcr, double slant_height, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_masking_angle_f32(float surface_tilt, float gcr, float slant_height, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_row_shaded_fraction(double profile_angle, double surface_tilt, double gcr, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_row_shaded_fraction_f32(float profile_angle, float surface_tilt, float gcr, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_masked_sky_view_factor(double surface_tilt, double masking_angle, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_masked_sky_view_factor_f32(float surface_tilt, float masking_angle, float *out, rm_solar_error_detail *detail);
+/* spa */
+int32_t rm_solar_tracker_rotation(double solar_zenith, double solar_azimuth, double axis_tilt, double axis_azimuth, double max_angle, double gcr, int32_t backtrack, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_tracker_surface(double rotation, double axis_tilt, double axis_azimuth, rm_solar_tracker_surface *out, rm_solar_error_detail *detail);
+int32_t rm_solar_tracker_rotation_f32(float solar_zenith, float solar_azimuth, float axis_tilt, float axis_azimuth, float max_angle, float gcr, int32_t backtrack, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_tracker_surface_f32(float rotation, float axis_tilt, float axis_azimuth, rm_solar_tracker_surface_f32 *out, rm_solar_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
