@@ -7,24 +7,19 @@ package solarcgo
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_solar_capi.a -ldl -lpthread -lm
 #include "ricemath_solar.h"
 typedef void (*model)(void);
-#define P1(t) t
-#define A1(t) (t)a[0]
-#define P2(t) P1(t), t
-#define A2(t) A1(t), (t)a[1]
-#define P3(t) P2(t), t
-#define A3(t) A2(t), (t)a[2]
-#define P4(t) P3(t), t
-#define A4(t) A3(t), (t)a[3]
-#define P5(t) P4(t), t
-#define A5(t) A4(t), (t)a[4]
-#define P6(t) P5(t), t
-#define A6(t) A5(t), (t)a[5]
-#define P7(t) P6(t), t
-#define A7(t) A6(t), (t)a[6]
-// Each model is cast back to its exact signature before it is called.
-#define CALL(n) case n: if (f32) { float y = 0; int32_t code = ((int32_t (*)(P##n(float), float *, rm_solar_error_detail *))f)(A##n(float), &y, detail); *out = y; return code; } return ((int32_t (*)(P##n(double), double *, rm_solar_error_detail *))f)(A##n(double), out, detail);
+// Calls restore the model's exact prototype; C performs scalar argument conversions.
+#define EXPAND(...) __VA_ARGS__
+#define CALL(D,F,A) if (f32) { float y = 0; int32_t code = ((int32_t (*)(EXPAND F, float *, rm_solar_error_detail *))f)(EXPAND A, &y, detail); *out = y; return code; } return ((int32_t (*)(EXPAND D, double *, rm_solar_error_detail *))f)(EXPAND A, out, detail)
 static int32_t evaluate(model f, int n, int f32, double *a, double *out, rm_solar_error_detail *detail) {
- switch (n) { CALL(1) CALL(2) CALL(3) CALL(4) CALL(5) CALL(6) CALL(7) }
+ switch (n) {
+ case 1: CALL((double), (float), (a[0]));
+ case 2: CALL((double, double), (float, float), (a[0], a[1]));
+ case 3: CALL((double, double, double), (float, float, float), (a[0], a[1], a[2]));
+ case 4: CALL((double, double, double, double), (float, float, float, float), (a[0], a[1], a[2], a[3]));
+ case 5: CALL((double, double, double, double, double), (float, float, float, float, float), (a[0], a[1], a[2], a[3], a[4]));
+ case 6: CALL((double, double, double, double, double, double), (float, float, float, float, float, float), (a[0], a[1], a[2], a[3], a[4], a[5]));
+ case 7: CALL((double, double, double, double, double, double, double), (float, float, float, float, float, float, float), (a[0], a[1], a[2], a[3], a[4], a[5], a[6]));
+ }
  return RM_SOLAR_UNKNOWN_ERROR;
 }
 */

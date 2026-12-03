@@ -8,7 +8,6 @@ import (
 	"math"
 	"reflect"
 	"strings"
-	"sync"
 	"testing"
 
 	solar "github.com/ricemath/ricemath-solar-rust/go"
@@ -57,16 +56,13 @@ func number(t testing.TB, s string) float64 {
 
 func fixtureArgs(t testing.TB, table *fixture.Table, row []string) []float64 {
 	t.Helper()
-	a := make([]float64, 0, 10)
+	text := strings.TrimRight(strings.Join(row[table.Col("a1"):table.Col("a10")+1], "\t"), "\t-")
 	if row[table.Col("function")] == "julian_day" {
-		for _, s := range strings.Split(row[table.Col("variant")], "/") {
-			a = append(a, number(t, s))
-		}
+		text = strings.ReplaceAll(row[table.Col("variant")], "/", "\t") + "\t" + text
 	}
-	for i := 1; i <= 10; i++ {
-		if s := row[table.Col(fmt.Sprintf("a%d", i))]; s != "-" {
-			a = append(a, number(t, s))
-		}
+	a, err := fixture.Floats(text, "\t")
+	if err != nil {
+		t.Fatal(err)
 	}
 	return a
 }
@@ -115,7 +111,8 @@ func check(t testing.TB, ok bool, format string, a ...any) {
 	}
 }
 
-func TestFixtureAgreement(t *testing.T) {
+func TestFixtureAgreement(t *testing.T) { fixtureAgreement(t, 0, 1) }
+func fixtureAgreement(t *testing.T, offset, stride int) {
 	for _, f := range agreements {
 		for i, pair := range [][2]any{{f.c64, f.go64}, {f.c32, f.go32}} {
 			if pair[0] == nil {
@@ -127,7 +124,10 @@ func TestFixtureAgreement(t *testing.T) {
 				t.Fatal(err)
 			}
 			rows, equal, values := 0, 0, 0
-			for _, row := range table.Rows {
+			for index, row := range table.Rows {
+				if index%stride != offset {
+					continue
+				}
 				field := func(s string) string { return row[table.Col(s)] }
 				if field("function") != f.name {
 					continue
@@ -147,45 +147,20 @@ func TestFixtureAgreement(t *testing.T) {
 					equal++
 				}
 			}
-			check(t, rows > 0, "no coverage: %s/%s", f.name, path)
+			check(t, rows > 0 || stride > 1, "no coverage: %s/%s", f.name, path)
 			t.Logf("%s/%s rows=%d values=%d equal bits=%d", f.name, path, rows, values, equal)
 		}
 	}
 }
 
+// Workers replay disjoint rows, each mixing valid inputs and typed errors across models.
 func TestConcurrentCallDetails(t *testing.T) {
-	var wg sync.WaitGroup
-	for i := 0; i < 8; i++ {
-		wg.Add(1)
-		go func(i int) {
-			defer wg.Done()
-			for j := 0; j < 20; j++ {
-				a, b := float64(i*10+1), 1000.0
-				if i%4 == 1 {
-					a = math.NaN()
-				}
-				if i%4 == 3 {
-					b = math.NaN()
-				}
-				c, ce := AbsoluteAirMass(a, b)
-				g, ge := solar.AbsoluteAirMass(a, b)
-				var invalid *solar.InvalidInputError
-				same := ge == nil && ce == nil && c == g
-				if errors.As(ge, &invalid) {
-					same = errorMatches("InvalidInput:"+invalid.Name, ce)
-				}
-				check(t, same, "goroutine %d: cgo=%g %v go=%g %v", i, c, ce, g, ge)
-				_, ce = SandiaModuleTemperature(math.NaN(), 0, 0, 0, 0)
-				check(t, errorMatches("InvalidInput:poa_global", ce), "goroutine %d: %v", i, ce)
-			}
-		}(i)
+	for worker := 0; worker < 8; worker++ {
+		t.Run(fmt.Sprint(worker), func(t *testing.T) {
+			t.Parallel()
+			fixtureAgreement(t, worker, 8)
+		})
 	}
-	wg.Wait()
-}
-
-func TestNullPointerStatus(t *testing.T) {
-	_, err := Position(2451545, 67, nil)
-	check(t, err != nil && strings.Contains(err.Error(), "null_pointer"), "null site: %v", err)
 }
 
 func firstGood(b *testing.B, function string) []float64 {

@@ -5,15 +5,10 @@
 // Types and errors are those of solar. Scalar models also have F32 functions; time and SPA use float64.
 // With cgo disabled, only this package documentation is built.
 //
-// These functions have no C entry point and remain in the pure Go package only:
-// AnalyticSunPosition, Boland, BolandDiffuseFraction,
-// ClearskyIndex, ClosureDhi, ClosureDni,
-// ClosureGhi, DailyExtraterrestrialHorizontal, GenericLinearTemperature,
-// HourAngle, KingSkyDiffuse, KlucherSkyDiffuse,
-// MaskedSkyViewFactor, MaskingAngle, NoctSimpleTemperature,
-// OrgillHollands, OrgillHollandsDiffuseFraction, ProfileAngle,
-// ReindlSkyDiffuse, RossTemperature, RowShadedFraction,
-// SapmIam, SchlickIam, SunRiseTransitSet,
-// SunsetHourAngle, TableIam, TrackerIdealRotation,
-// TrackerRotation, TrackerSurface.
+// Pure-Go-only functions: AnalyticSunPosition, Boland, BolandDiffuseFraction,
+// ClearskyIndex, ClosureDhi, ClosureDni, ClosureGhi, DailyExtraterrestrialHorizontal,
+// GenericLinearTemperature, HourAngle, KingSkyDiffuse, KlucherSkyDiffuse, MaskedSkyViewFactor,
+// MaskingAngle, NoctSimpleTemperature, OrgillHollands, OrgillHollandsDiffuseFraction,
+// ProfileAngle, ReindlSkyDiffuse, RossTemperature, RowShadedFraction, SapmIam, SchlickIam,
+// SunRiseTransitSet, SunsetHourAngle, TableIam, TrackerIdealRotation, TrackerRotation, TrackerSurface.
 package solarcgo
