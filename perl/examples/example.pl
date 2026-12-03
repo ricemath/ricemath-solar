@@ -3,6 +3,7 @@ package main;
 use 5.020;
 use strict;
 use warnings;
+use Carp                  qw(croak);
 use Math::RiceMath::Solar qw(haurwitz_ghi erbs faiman_temperature relative_air_mass);
 
 printf "Julian day: %.6f\n",          Math::RiceMath::Solar::julian_day( 2024, 6, 21.5 );
@@ -15,7 +16,7 @@ printf "ASHRAE IAM: %.6f\n",                       Math::RiceMath::Solar::ashrae
 my $valid = eval { relative_air_mass(-1); 1; };
 if ( !$valid ) {
     my $error = $@;
-    die $error if !ref $error || !$error->isa('Math::RiceMath::Solar::Error::InvalidInput');
+    croak $error if !ref $error || !$error->isa('Math::RiceMath::Solar::Error::InvalidInput');
     printf "Caught error: %s (%s)\n", $error->field, $error->kind_name;
 }
 
