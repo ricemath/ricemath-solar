@@ -11,24 +11,20 @@ import (
 
 func ports[T Float]() map[string]any {
 	return map[string]any{
-		"sandia_module_temperature": SandiaModuleTemperature[T], "sandia_cell_temperature": SandiaCellTemperature[T], "faiman_temperature": FaimanTemperature[T],
-		"pvsyst_temperature": PvsystTemperature[T], "ross_temperature": RossTemperature[T], "noct_simple_temperature": NoctSimpleTemperature[T],
-		"generic_linear_temperature": GenericLinearTemperature[T], "haurwitz_ghi": HaurwitzGhi[T], "ineichen_perez": IneichenPerez[T],
-		"clearness_index": ClearnessIndex[T], "erbs_diffuse_fraction": ErbsDiffuseFraction[T], "erbs": Erbs[T],
-		"boland_diffuse_fraction": BolandDiffuseFraction[T], "boland": Boland[T], "orgill_hollands_diffuse_fraction": OrgillHollandsDiffuseFraction[T],
-		"orgill_hollands": OrgillHollands[T], "closure_dni": ClosureDni[T], "closure_ghi": ClosureGhi[T],
-		"closure_dhi": ClosureDhi[T], "clearsky_index": ClearskyIndex[T], "cos_angle_of_incidence": CosAngleOfIncidence[T],
-		"relative_air_mass": RelativeAirMass[T], "absolute_air_mass": AbsoluteAirMass[T], "extraterrestrial_irradiance": ExtraterrestrialIrradiance[T],
-		"tracker_ideal_rotation": TrackerIdealRotation[T], "tracker_rotation": TrackerRotation[T], "tracker_surface": TrackerSurface[T],
-		"profile_angle": ProfileAngle[T], "masking_angle": MaskingAngle[T], "row_shaded_fraction": RowShadedFraction[T],
-		"masked_sky_view_factor": MaskedSkyViewFactor[T], "ashrae_iam": AshraeIam[T], "martin_ruiz_iam": MartinRuizIam[T],
-		"physical_iam": PhysicalIam[T], "schlick_iam": SchlickIam[T], "sapm_iam": SapmIam[T],
-		"table_iam": TableIam[T], "solar_position": Position, "sun_rise_transit_set": SunRiseTransitSet,
-		"hour_angle": HourAngle[T], "analytic_sun_position": AnalyticSunPosition[T], "sunset_hour_angle": SunsetHourAngle[T],
-		"daily_extraterrestrial_horizontal": DailyExtraterrestrialHorizontal[T], "spa_geocentric": SpaGeocentric, "spa_topocentric": SpaTopocentric,
-		"julian_day": JulianDay, "unix_to_julian_day": UnixToJulianDay, "isotropic_sky_diffuse": IsotropicSkyDiffuse[T],
-		"ground_diffuse": GroundDiffuse[T], "beam_component": BeamComponent[T], "hay_davies_sky_diffuse": HayDaviesSkyDiffuse[T],
-		"reindl_sky_diffuse": ReindlSkyDiffuse[T], "klucher_sky_diffuse": KlucherSkyDiffuse[T], "king_sky_diffuse": KingSkyDiffuse[T],
+		"sandia_module_temperature": SandiaModuleTemperature[T], "sandia_cell_temperature": SandiaCellTemperature[T], "faiman_temperature": FaimanTemperature[T], "pvsyst_temperature": PvsystTemperature[T],
+		"ross_temperature": RossTemperature[T], "noct_simple_temperature": NoctSimpleTemperature[T], "generic_linear_temperature": GenericLinearTemperature[T], "haurwitz_ghi": HaurwitzGhi[T],
+		"ineichen_perez": IneichenPerez[T], "clearness_index": ClearnessIndex[T], "erbs_diffuse_fraction": ErbsDiffuseFraction[T], "erbs": Erbs[T],
+		"boland_diffuse_fraction": BolandDiffuseFraction[T], "boland": Boland[T], "orgill_hollands_diffuse_fraction": OrgillHollandsDiffuseFraction[T], "orgill_hollands": OrgillHollands[T],
+		"closure_dni": ClosureDni[T], "closure_ghi": ClosureGhi[T], "closure_dhi": ClosureDhi[T], "clearsky_index": ClearskyIndex[T],
+		"cos_angle_of_incidence": CosAngleOfIncidence[T], "relative_air_mass": RelativeAirMass[T], "absolute_air_mass": AbsoluteAirMass[T], "extraterrestrial_irradiance": ExtraterrestrialIrradiance[T],
+		"tracker_ideal_rotation": TrackerIdealRotation[T], "tracker_rotation": TrackerRotation[T], "tracker_surface": TrackerSurface[T], "profile_angle": ProfileAngle[T],
+		"masking_angle": MaskingAngle[T], "row_shaded_fraction": RowShadedFraction[T], "masked_sky_view_factor": MaskedSkyViewFactor[T], "ashrae_iam": AshraeIam[T],
+		"martin_ruiz_iam": MartinRuizIam[T], "physical_iam": PhysicalIam[T], "schlick_iam": SchlickIam[T], "sapm_iam": SapmIam[T],
+		"table_iam": TableIam[T], "solar_position": Position, "sun_rise_transit_set": SunRiseTransitSet, "hour_angle": HourAngle[T],
+		"analytic_sun_position": AnalyticSunPosition[T], "sunset_hour_angle": SunsetHourAngle[T], "daily_extraterrestrial_horizontal": DailyExtraterrestrialHorizontal[T], "spa_geocentric": SpaGeocentric,
+		"spa_topocentric": SpaTopocentric, "julian_day": JulianDay, "unix_to_julian_day": UnixToJulianDay, "isotropic_sky_diffuse": IsotropicSkyDiffuse[T],
+		"ground_diffuse": GroundDiffuse[T], "beam_component": BeamComponent[T], "hay_davies_sky_diffuse": HayDaviesSkyDiffuse[T], "reindl_sky_diffuse": ReindlSkyDiffuse[T],
+		"klucher_sky_diffuse": KlucherSkyDiffuse[T], "king_sky_diffuse": KingSkyDiffuse[T],
 	}
 }
 func portEval[T Float](name string, a []T) (T, error) {
