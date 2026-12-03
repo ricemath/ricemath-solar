@@ -26,8 +26,5 @@ func JulianDay(year int32, month uint32, day float64) (float64, error) {
 
 // UnixToJulianDay returns seconds/86400+2440587.5 in UTC Julian days. Seconds count from 1970-01-01 UTC without leap seconds. InvalidInputError names seconds when nonfinite; NoValueError reports a nonfinite result.
 func UnixToJulianDay(seconds float64) (float64, error) {
-	if err := checkFinite("seconds", seconds); err != nil {
-		return 0, err
-	}
-	return value(seconds/86400 + 2440587.5)
+	return checkedTemperature(checkFinite("seconds", seconds), func() (float64, error) { return value(seconds/86400 + 2440587.5) })
 }
