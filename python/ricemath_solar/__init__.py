@@ -22,4 +22,4 @@ for _name in __all__:
 for _row in _functions.FUNCTIONS:
     _name = _row[0][9:]
     globals()[_name] = getattr(_functions, _name)
-    __all__.append(_name)
+    __all__ += [_name]

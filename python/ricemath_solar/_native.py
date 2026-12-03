@@ -20,125 +20,30 @@ KINDS = {
     "c32": ct.c_char * 32,
     "c128": ct.c_char * 128,
 }
-KINDS["rm_solar_site"] = type(
-    "rm_solar_site",
-    (ct.Structure,),
-    {
-        "_fields_": [
-            (n, KINDS[t])
-            for n, t in (
-                v.split(":")
-                for v in [
-                    "latitude:d",
-                    "longitude:d",
-                    "elevation:d",
-                    "pressure:d",
-                    "temperature:d",
-                    "atmospheric_refraction:d",
-                ]
-            )
-        ]
-    },
-)
-KINDS["rm_solar_geocentric"] = type(
-    "rm_solar_geocentric",
-    (ct.Structure,),
-    {
-        "_fields_": [
-            (n, KINDS[t])
-            for n, t in (
-                v.split(":")
-                for v in [
-                    "heliocentric_longitude:d",
-                    "heliocentric_latitude:d",
-                    "radius_vector:d",
-                    "nutation_longitude:d",
-                    "nutation_obliquity:d",
-                    "true_obliquity:d",
-                    "apparent_longitude:d",
-                    "apparent_sidereal_time:d",
-                    "right_ascension:d",
-                    "declination:d",
-                    "equation_of_time:d",
-                ]
-            )
-        ]
-    },
-)
-KINDS["rm_solar_topocentric"] = type(
-    "rm_solar_topocentric",
-    (ct.Structure,),
-    {
-        "_fields_": [
-            (n, KINDS[t])
-            for n, t in (
-                v.split(":")
-                for v in [
-                    "hour_angle:d",
-                    "right_ascension:d",
-                    "declination:d",
-                    "elevation_uncorrected:d",
-                    "elevation:d",
-                    "zenith:d",
-                    "azimuth:d",
-                ]
-            )
-        ]
-    },
-)
-KINDS["rm_solar_components"] = type(
-    "rm_solar_components",
-    (ct.Structure,),
-    {"_fields_": [(n, KINDS[t]) for n, t in (v.split(":") for v in ["ghi:d", "dni:d", "dhi:d"])]},
-)
-KINDS["rm_solar_components_f32"] = type(
-    "rm_solar_components_f32",
-    (ct.Structure,),
-    {"_fields_": [(n, KINDS[t]) for n, t in (v.split(":") for v in ["ghi:f", "dni:f", "dhi:f"])]},
-)
-KINDS["rm_solar_error_detail"] = type(
-    "rm_solar_error_detail",
-    (ct.Structure,),
-    {
-        "_fields_": [
-            (n, KINDS[t])
-            for n, t in (
-                v.split(":")
-                for v in [
-                    "code:i",
-                    "set:u",
-                    "expected:q",
-                    "found:q",
-                    "index:q",
-                    "expected_value:d",
-                    "found_value:d",
-                    "field:c32",
-                    "reason:c128",
-                ]
-            )
-        ]
-    },
-)
-KINDS["rm_solar_tracker_surface"] = type(
-    "rm_solar_tracker_surface",
-    (ct.Structure,),
-    {
-        "_fields_": [
-            (n, KINDS[t])
-            for n, t in (v.split(":") for v in ["surface_tilt:d", "surface_azimuth:d"])
-        ]
-    },
-)
-KINDS["rm_solar_tracker_surface_f32"] = type(
-    "rm_solar_tracker_surface_f32",
-    (ct.Structure,),
-    {
-        "_fields_": [
-            (n, KINDS[t])
-            for n, t in (v.split(":") for v in ["surface_tilt:f", "surface_azimuth:f"])
-        ]
-    },
-)
+_STRUCTURES = """
+rm_solar_site latitude:d longitude:d elevation:d pressure:d temperature:d
+    atmospheric_refraction:d
+rm_solar_geocentric heliocentric_longitude:d heliocentric_latitude:d radius_vector:d
+    nutation_longitude:d nutation_obliquity:d true_obliquity:d apparent_longitude:d
+    apparent_sidereal_time:d right_ascension:d declination:d equation_of_time:d
+rm_solar_topocentric hour_angle:d right_ascension:d declination:d elevation_uncorrected:d
+    elevation:d zenith:d azimuth:d
+rm_solar_components ghi:d dni:d dhi:d
+rm_solar_components_f32 ghi:f dni:f dhi:f
+rm_solar_error_detail code:i set:u expected:q found:q index:q expected_value:d found_value:d
+    field:c32 reason:c128
+rm_solar_tracker_surface surface_tilt:d surface_azimuth:d
+rm_solar_tracker_surface_f32 surface_tilt:f surface_azimuth:f
+"""
+for _row in _STRUCTURES.replace("\n    ", " ").splitlines():
+    if _row:
+        _name, *_fields = _row.split()
+        KINDS[_name] = type(
+            _name,
+            (ct.Structure,),
+            {"_fields_": [(n, KINDS[t]) for n, t in (v.split(":") for v in _fields)]},
+        )
+
 
 # One row per export in source order, including the three fixed exports.
 _DECLARATIONS = """
