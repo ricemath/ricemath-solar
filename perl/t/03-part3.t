@@ -34,9 +34,8 @@ my %number = (
     klucher_sky_diffuse               => 52,
     king_sky_diffuse                  => 53,
 );
-my %base = reverse %number;
-my %only_f64
-    = map { $_ => 1 } qw(julian_day unix_to_julian_day spa_geocentric spa_topocentric
+my %base     = reverse %number;
+my %only_f64 = map { $_ => 1 } qw(julian_day unix_to_julian_day spa_geocentric spa_topocentric
     solar_position sun_rise_transit_set);
 my %fields = (
     spa_geocentric => [
@@ -44,9 +43,8 @@ my %fields = (
             nutation_obliquity true_obliquity apparent_longitude apparent_sidereal_time
             right_ascension declination equation_of_time)
     ],
-    spa_topocentric => [
-        qw(hour_angle right_ascension declination elevation_uncorrected elevation zenith azimuth)
-    ],
+    spa_topocentric =>
+        [qw(hour_angle right_ascension declination elevation_uncorrected elevation zenith azimuth)],
     sun_rise_transit_set  => [qw(transit sunrise sunset)],
     analytic_sun_position => [qw(zenith azimuth)],
 );
@@ -55,7 +53,10 @@ my @site = qw(latitude longitude elevation pressure temperature atmospheric_refr
 
 sub call_arguments {
     my ( $name, @flat ) = @_;
-    my $make = sub { my @v = @_; return { map { $site[$_] => $v[$_] } 0 .. 5 } };
+    my $make = sub {
+        my @v = @_;
+        return { map { $site[$_] => $v[$_] } 0 .. 5 };
+    };
     if ( $name eq 'spa_topocentric' ) {
         my @geo = splice @flat, 0, 11;
         my %geo = map { $fields{spa_geocentric}[$_] => $geo[$_] } 0 .. 10;
@@ -107,11 +108,11 @@ native_replay();
 
 my $nan = 9**9**9 - 9**9**9;
 for my $case (
-    [ time_julian_day   => 'julian_day',            [ 2024, 13, 1 ], 'month', 1 ],
-    [ iam               => 'schlick_iam',           [$nan],           'aoi',   0 ],
-    [ position          => 'sunset_hour_angle',     [ $nan, 10 ],     'latitude', 0 ],
-    [ spa_geocentric    => 'spa_geocentric',        [ $nan, 67 ],     'jd',    0 ],
-    [ transposition     => 'isotropic_sky_diffuse', [ $nan, 100 ],    'surface_tilt', 0 ],
+    [ time_julian_day => 'julian_day',            [ 2024, 13, 1 ], 'month',        1 ],
+    [ iam             => 'schlick_iam',           [$nan],          'aoi',          0 ],
+    [ position        => 'sunset_hour_angle',     [ $nan, 10 ],    'latitude',     0 ],
+    [ spa_geocentric  => 'spa_geocentric',        [ $nan, 67 ],    'jd',           0 ],
+    [ transposition   => 'isotropic_sky_diffuse', [ $nan, 100 ],   'surface_tilt', 0 ],
     )
 {
     my ( $module, $name, $args, $field, $position ) = @{$case};
