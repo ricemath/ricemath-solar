@@ -1,4 +1,5 @@
 """Given the C library, verify the Python package contract and native result bits."""
+
 import importlib
 
 
