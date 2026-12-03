@@ -36,6 +36,9 @@ typedef struct rm_solar_components_f32 { float ghi; float dni; float dhi; } rm_s
 typedef struct rm_solar_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_solar_error_detail;
 typedef struct rm_solar_surface_orientation { double surface_tilt; double surface_azimuth; } rm_solar_surface_orientation;
 typedef struct rm_solar_surface_orientation_f32 { float surface_tilt; float surface_azimuth; } rm_solar_surface_orientation_f32;
+typedef struct rm_solar_sun_times { double transit; double sunrise; double sunset; } rm_solar_sun_times;
+typedef struct rm_solar_analytic_position { double zenith; double azimuth; } rm_solar_analytic_position;
+typedef struct rm_solar_analytic_position_f32 { float zenith; float azimuth; } rm_solar_analytic_position_f32;
 /* time */
 int32_t rm_solar_julian_day(int32_t year, uint32_t month, double day, double *out, rm_solar_error_detail *detail);
 int32_t rm_solar_unix_to_julian_day(double seconds, double *out, rm_solar_error_detail *detail);
@@ -134,6 +137,31 @@ int32_t rm_solar_tracker_rotation(double solar_zenith, double solar_azimuth, dou
 int32_t rm_solar_tracker_surface(double rotation, double axis_tilt, double axis_azimuth, rm_solar_surface_orientation *out, rm_solar_error_detail *detail);
 int32_t rm_solar_tracker_rotation_f32(float solar_zenith, float solar_azimuth, float axis_tilt, float axis_azimuth, float max_angle, float gcr, int32_t backtrack, float *out, rm_solar_error_detail *detail);
 int32_t rm_solar_tracker_surface_f32(float rotation, float axis_tilt, float axis_azimuth, rm_solar_surface_orientation_f32 *out, rm_solar_error_detail *detail);
+/* iam */
+int32_t rm_solar_schlick_iam(double aoi, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_schlick_iam_f32(float aoi, float *out, rm_solar_error_detail *detail);
+/* position */
+int32_t rm_solar_hour_angle(double hours_ut, double longitude, double equation_of_time, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_hour_angle_f32(float hours_ut, float longitude, float equation_of_time, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_sunset_hour_angle(double latitude, double declination, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_sunset_hour_angle_f32(float latitude, float declination, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_daily_extraterrestrial_horizontal(double latitude, double declination, double dni_extra, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_daily_extraterrestrial_horizontal_f32(float latitude, float declination, float dni_extra, float *out, rm_solar_error_detail *detail);
+/* transposition */
+int32_t rm_solar_reindl_sky_diffuse(double surface_tilt, double surface_azimuth, double solar_zenith, double solar_azimuth, double dni, double ghi, double dhi, double dni_extra, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_reindl_sky_diffuse_f32(float surface_tilt, float surface_azimuth, float solar_zenith, float solar_azimuth, float dni, float ghi, float dhi, float dni_extra, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_klucher_sky_diffuse(double surface_tilt, double surface_azimuth, double solar_zenith, double solar_azimuth, double ghi, double dhi, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_klucher_sky_diffuse_f32(float surface_tilt, float surface_azimuth, float solar_zenith, float solar_azimuth, float ghi, float dhi, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_king_sky_diffuse(double surface_tilt, double solar_zenith, double ghi, double dhi, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_king_sky_diffuse_f32(float surface_tilt, float solar_zenith, float ghi, float dhi, float *out, rm_solar_error_detail *detail);
+/* spa */
+int32_t rm_solar_sun_rise_transit_set(double jd_0h_ut, double delta_t, const rm_solar_site *site, rm_solar_sun_times *out, rm_solar_error_detail *detail);
+int32_t rm_solar_analytic_sun_position(double latitude, double declination, double hour_angle, rm_solar_analytic_position *out, rm_solar_error_detail *detail);
+int32_t rm_solar_sapm_iam(double aoi, const double *b, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_table_iam(double aoi, const double *angles, uint32_t angles_len, const double *values, uint32_t values_len, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_analytic_sun_position_f32(float latitude, float declination, float hour_angle, rm_solar_analytic_position_f32 *out, rm_solar_error_detail *detail);
+int32_t rm_solar_sapm_iam_f32(float aoi, const float *b, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_table_iam_f32(float aoi, const float *angles, uint32_t angles_len, const float *values, uint32_t values_len, float *out, rm_solar_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
