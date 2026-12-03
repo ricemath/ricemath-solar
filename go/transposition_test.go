@@ -31,11 +31,7 @@ func ports[T Float]() map[string]any {
 }
 
 func portEval[T Float](name string, a []T) (T, error) {
-	index := 0
-	if name == "azimuth" {
-		name, index = "analytic_sun_position", 1
-	}
-	f := reflect.ValueOf(ports[T]()[name])
+	f := reflect.ValueOf(ports[T]()[strings.Replace(name, "azimuth", "analytic_sun_position", 1)])
 	inputs := make([]reflect.Value, f.Type().NumIn())
 	for i := range inputs {
 		inputs[i] = reflect.ValueOf(a[i])
@@ -44,7 +40,7 @@ func portEval[T Float](name string, a []T) (T, error) {
 	if e := out[len(out)-1].Interface(); e != nil {
 		return 0, e.(error)
 	}
-	return out[index].Interface().(T), nil
+	return out[map[string]int{"azimuth": 1}[name]].Interface().(T), nil
 }
 
 func replayExtra[T Float](t *testing.T, file string, want int, eval func(string, []T) (T, error)) {
@@ -65,12 +61,11 @@ func replayExtra[T Float](t *testing.T, file string, want int, eval func(string,
 			geometryCheck(t, replayError(want, e), file, row, e)
 			continue
 		}
-		geometryCheck(t, e == nil, file, row, e)
 		o, x := num(f("o")), num(f("x"))
 		name = strings.Replace(name, "azimuth", "tracker_surface_azimuth", 1)
 		gap := func(a, b float64) float64 { return geometryGap(name, a, b) }
 		bound := num(f("k")) * float64(epsilon[T]()) * num(f("scale"))
-		geometryCheck(t, gap(float64(y), o) <= bound && gap(float64(y), x) <= bound+gap(x, o), file, row, y, bound)
+		geometryCheck(t, e == nil && gap(float64(y), o) <= bound && gap(float64(y), x) <= bound+gap(x, o), file, row, y, bound)
 	}
 	t.Logf("%s rows=%d", file, len(table.Rows))
 	geometryCheck(t, len(table.Rows) == want, file, len(table.Rows))
