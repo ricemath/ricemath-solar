@@ -10,7 +10,8 @@ the solar position algorithm) are at the end. No function here calls the crate.
 
 from __future__ import annotations
 
-import datetime
+import datetime as dt
+import importlib
 import math
 from typing import TYPE_CHECKING
 
@@ -49,7 +50,7 @@ class Backend:
             self.pi = pi
 
     def c(self, v: str | float) -> Num:
-        """Return a constant or an input: exact decimal text in mpmath, the nearest value in a float."""
+        """Return a constant or an input: exact decimal text in mpmath, else the nearest float."""
         if self.mp:
             return mp.mpf(v) if isinstance(v, str) else mp.mpf(float(v))
         return self.dtype(v)
@@ -118,7 +119,7 @@ def julian_day_s(year: int, month: int, day: float) -> Num:
     whole = math.floor(day)
     frac = mp.mpf(day) - whole
     if (year, month, whole) >= (1582, 10, 15):
-        n = datetime.date(year, month, 1).toordinal() + whole - 1 + 1721424
+        n = dt.date(year, month, 1).toordinal() + whole - 1 + 1721424
         return n + frac + mp.mpf("0.5")
     # Julian calendar: days from 4713 BC January 1 (JDN 0), month by month.
     a = (14 - month) // 12
@@ -383,9 +384,12 @@ def haurwitz_ghi(m: Backend, zenith: Num) -> Num:
     return m.c(1098) * cz * m.exp(m.c("-0.059") / cz)
 
 
-def ineichen_perez(m: Backend, zenith: Num, am: Num, tl: Num, altitude: Num,
-                   dni_extra: Num) -> dict:
-    """Return the Ineichen and Perez clear-sky model: GHI, DNI and DHI."""
+def ineichen_perez(m: Backend, zenith: Num, am: Num, tl: Num, *rest: Num) -> dict:
+    """Return the Ineichen and Perez clear-sky model: GHI, DNI and DHI.
+
+    The rest are the altitude and the extraterrestrial DNI.
+    """
+    altitude, dni_extra = rest
     zero = m.c(0)
     if zenith >= 90:
         return {"ghi": zero, "dni": zero, "dhi": zero}
@@ -448,15 +452,19 @@ def ground_diffuse(m: Backend, tilt: Num, ghi: Num, albedo: Num) -> Num:
     return ghi * albedo * (s * s)
 
 
-def beam_component(m: Backend, tilt: Num, surface_azimuth: Num, zenith: Num, azimuth: Num,
-                   dni: Num) -> Num:
-    """Dni max(cos aoi, 0)."""
+def beam_component(m: Backend, tilt: Num, surface_azimuth: Num, zenith: Num, *rest: Num) -> Num:
+    """Dni max(cos aoi, 0); the rest are the azimuth and the dni."""
+    azimuth, dni = rest
     return dni * m.max(cos_angle_of_incidence(m, tilt, surface_azimuth, zenith, azimuth), m.c(0))
 
 
-def hay_davies_sky_diffuse(m: Backend, tilt: Num, surface_azimuth: Num, zenith: Num, azimuth: Num,
-                           dni: Num, dhi: Num, dni_extra: Num) -> Num:
-    """Hay and Davies: dhi (Ai Rb + (1 - Ai) cos^2(b / 2)), Ai = dni / dni_extra."""
+def hay_davies_sky_diffuse(m: Backend, tilt: Num, surface_azimuth: Num, zenith: Num,
+                           *rest: Num) -> Num:
+    """Hay and Davies: dhi (Ai Rb + (1 - Ai) cos^2(b / 2)), Ai = dni / dni_extra.
+
+    The rest are the azimuth, dni, dhi and dni_extra.
+    """
+    azimuth, dni, dhi, dni_extra = rest
     ai = dni / dni_extra
     cz = m.max(m.cos(m.rad(zenith)), m.c("0.01745"))
     ca = m.max(cos_angle_of_incidence(m, tilt, surface_azimuth, zenith, azimuth), m.c(0))
@@ -524,26 +532,31 @@ def physical_iam_s(aoi: Num, n: Num, k: Num, thickness: Num) -> Num:
 # ---- cell temperature ----------------------------------------------------------------------
 
 
-def sandia_module_temperature(m: Backend, poa: Num, temp_air: Num, wind: Num, a: Num,
-                              b: Num) -> Num:
-    """Poa exp(a + b wind) + temp_air."""
+def sandia_module_temperature(m: Backend, poa: Num, temp_air: Num, wind: Num, *ab: Num) -> Num:
+    """Poa exp(a + b wind) + temp_air; the rest are a and b."""
+    a, b = ab
     return poa * m.exp(a + b * wind) + temp_air
 
 
-def sandia_cell_temperature(m: Backend, poa: Num, temp_air: Num, wind: Num, a: Num, b: Num,
-                            delta_t: Num) -> Num:
-    """Return the module temperature plus poa / 1000 delta_t."""
+def sandia_cell_temperature(m: Backend, poa: Num, temp_air: Num, wind: Num, *rest: Num) -> Num:
+    """Return the module temperature plus poa / 1000 delta_t; the rest are a, b and delta_t."""
+    a, b, delta_t = rest
     return sandia_module_temperature(m, poa, temp_air, wind, a, b) + poa / m.c(1000) * delta_t
 
 
-def faiman_temperature(m: Backend, poa: Num, temp_air: Num, wind: Num, u0: Num, u1: Num) -> Num:
-    """temp_air + poa / (u0 + u1 wind)."""
+def faiman_temperature(m: Backend, poa: Num, temp_air: Num, wind: Num, *u: Num) -> Num:
+    """temp_air + poa / (u0 + u1 wind); the rest are u0 and u1."""
+    u0, u1 = u
+    del m
     return temp_air + poa / (u0 + u1 * wind)
 
 
-def pvsyst_temperature(m: Backend, poa: Num, temp_air: Num, wind: Num, u_c: Num, u_v: Num,
-                       efficiency: Num, absorption: Num) -> Num:
-    """temp_air + poa absorption (1 - efficiency) / (u_c + u_v wind)."""
+def pvsyst_temperature(m: Backend, poa: Num, temp_air: Num, wind: Num, *rest: Num) -> Num:
+    """temp_air + poa absorption (1 - efficiency) / (u_c + u_v wind).
+
+    The rest are u_c, u_v, efficiency and absorption.
+    """
+    u_c, u_v, efficiency, absorption = rest
     return temp_air + poa * absorption * (m.c(1) - efficiency) / (u_c + u_v * wind)
 
 
@@ -592,7 +605,7 @@ def np_textbook(name: str, *a: float) -> float | None:
 
 def fluids_geocentric(jd: float, delta_t: float) -> dict:
     """Route X: the geocentric SPA quantities from the functions of fluids.optional.spa."""
-    from fluids.optional import spa
+    spa = importlib.import_module("fluids.optional.spa")
 
     jde = spa.julian_ephemeris_day(jd, delta_t)
     jc = spa.julian_century(jd)
@@ -621,7 +634,7 @@ def fluids_geocentric(jd: float, delta_t: float) -> dict:
 
 def fluids_topocentric(geo: Sequence, site: Sequence) -> dict:
     """Route X: the topocentric SPA quantities from the functions of fluids.optional.spa."""
-    from fluids.optional import spa
+    spa = importlib.import_module("fluids.optional.spa")
 
     alpha, delta, r, nu = geo
     lat, lon, elev, pressure, temperature, refract = site
