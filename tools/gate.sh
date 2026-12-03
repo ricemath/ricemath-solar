@@ -166,4 +166,16 @@ if have node; then
   fi
 fi
 
+step "WebAssembly: example of docs/wasm.md, output as in the document"
+if have node; then
+  if rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+    node wasm/js/example.mjs target/wasm/solar.wasm > target/wasm/example.out
+    awk 'f==1 && $0=="```" {exit} f==1 {print} f==0 && m==1 && $0=="```text" {f=1} /^<!-- expected output of wasm\/js\/example.mjs -->$/ {m=1}' docs/wasm.md > target/wasm/example.expected
+    test -s target/wasm/example.expected
+    diff -u target/wasm/example.expected target/wasm/example.out
+  else
+    echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; WebAssembly example"
+  fi
+fi
+
 printf '\nGATE GREEN\n'
