@@ -63,6 +63,18 @@ func cGeocentric(v *solar.Geocentric) *C.rm_solar_geocentric {
 	return &C.rm_solar_geocentric{heliocentric_longitude: C.double(v.HeliocentricLongitude), heliocentric_latitude: C.double(v.HeliocentricLatitude), radius_vector: C.double(v.RadiusVector), nutation_longitude: C.double(v.NutationLongitude), nutation_obliquity: C.double(v.NutationObliquity), true_obliquity: C.double(v.TrueObliquity), apparent_longitude: C.double(v.ApparentLongitude), apparent_sidereal_time: C.double(v.ApparentSiderealTime), right_ascension: C.double(v.RightAscension), declination: C.double(v.Declination), equation_of_time: C.double(v.EquationOfTime)}
 }
 
+func fromTopocentric(v C.rm_solar_topocentric) solar.Topocentric {
+	return solar.Topocentric{HourAngle: float64(v.hour_angle), RightAscension: float64(v.right_ascension), Declination: float64(v.declination), ElevationUncorrected: float64(v.elevation_uncorrected), Elevation: float64(v.elevation), Zenith: float64(v.zenith), Azimuth: float64(v.azimuth)}
+}
+
+func fromComponents(v C.rm_solar_components) solar.Components[float64] {
+	return solar.Components[float64]{Ghi: float64(v.ghi), Dni: float64(v.dni), Dhi: float64(v.dhi)}
+}
+
+func fromComponentsF32(v C.rm_solar_components_f32) solar.Components[float32] {
+	return solar.Components[float32]{Ghi: float32(v.ghi), Dni: float32(v.dni), Dhi: float32(v.dhi)}
+}
+
 func fromDouble(v C.double) float64 { return float64(v) }
 
 // scalar keeps all C storage local; float32 arguments are rounded before crossing C.
@@ -119,16 +131,12 @@ var (
 	SpaTopocentric = func(geocentric *solar.Geocentric, site *solar.Site) (solar.Topocentric, error) {
 		return call(func(out *C.rm_solar_topocentric, detail *C.rm_solar_error_detail) C.int32_t {
 			return C.rm_solar_spa_topocentric(cGeocentric(geocentric), cSite(site), out, detail)
-		}, func(v C.rm_solar_topocentric) solar.Topocentric {
-			return solar.Topocentric{HourAngle: float64(v.hour_angle), RightAscension: float64(v.right_ascension), Declination: float64(v.declination), ElevationUncorrected: float64(v.elevation_uncorrected), Elevation: float64(v.elevation), Zenith: float64(v.zenith), Azimuth: float64(v.azimuth)}
-		})
+		}, fromTopocentric)
 	}
 	Position = func(jd float64, deltaT float64, site *solar.Site) (solar.Topocentric, error) {
 		return call(func(out *C.rm_solar_topocentric, detail *C.rm_solar_error_detail) C.int32_t {
 			return C.rm_solar_solar_position(C.double(jd), C.double(deltaT), cSite(site), out, detail)
-		}, func(v C.rm_solar_topocentric) solar.Topocentric {
-			return solar.Topocentric{HourAngle: float64(v.hour_angle), RightAscension: float64(v.right_ascension), Declination: float64(v.declination), ElevationUncorrected: float64(v.elevation_uncorrected), Elevation: float64(v.elevation), Zenith: float64(v.zenith), Azimuth: float64(v.azimuth)}
-		})
+		}, fromTopocentric)
 	}
 	CosAngleOfIncidence           = bind[float64](C.model(C.rm_solar_cos_angle_of_incidence), solar.CosAngleOfIncidence[float64])
 	CosAngleOfIncidenceF32        = bind[float32](C.model(C.rm_solar_cos_angle_of_incidence_f32), solar.CosAngleOfIncidence[float32])
@@ -169,29 +177,21 @@ var (
 	IneichenPerez                 = func(zenith float64, airMass float64, linkeTurbidity float64, altitude float64, dniExtra float64) (solar.Components[float64], error) {
 		return call(func(out *C.rm_solar_components, detail *C.rm_solar_error_detail) C.int32_t {
 			return C.rm_solar_ineichen_perez(C.double(zenith), C.double(airMass), C.double(linkeTurbidity), C.double(altitude), C.double(dniExtra), out, detail)
-		}, func(v C.rm_solar_components) solar.Components[float64] {
-			return solar.Components[float64]{Ghi: float64(v.ghi), Dni: float64(v.dni), Dhi: float64(v.dhi)}
-		})
+		}, fromComponents)
 	}
 	IneichenPerezF32 = func(zenith float32, airMass float32, linkeTurbidity float32, altitude float32, dniExtra float32) (solar.Components[float32], error) {
 		return call(func(out *C.rm_solar_components_f32, detail *C.rm_solar_error_detail) C.int32_t {
 			return C.rm_solar_ineichen_perez_f32(C.float(zenith), C.float(airMass), C.float(linkeTurbidity), C.float(altitude), C.float(dniExtra), out, detail)
-		}, func(v C.rm_solar_components_f32) solar.Components[float32] {
-			return solar.Components[float32]{Ghi: float32(v.ghi), Dni: float32(v.dni), Dhi: float32(v.dhi)}
-		})
+		}, fromComponentsF32)
 	}
 	Erbs = func(ghi float64, zenith float64, dniExtra float64) (solar.Components[float64], error) {
 		return call(func(out *C.rm_solar_components, detail *C.rm_solar_error_detail) C.int32_t {
 			return C.rm_solar_erbs(C.double(ghi), C.double(zenith), C.double(dniExtra), out, detail)
-		}, func(v C.rm_solar_components) solar.Components[float64] {
-			return solar.Components[float64]{Ghi: float64(v.ghi), Dni: float64(v.dni), Dhi: float64(v.dhi)}
-		})
+		}, fromComponents)
 	}
 	ErbsF32 = func(ghi float32, zenith float32, dniExtra float32) (solar.Components[float32], error) {
 		return call(func(out *C.rm_solar_components_f32, detail *C.rm_solar_error_detail) C.int32_t {
 			return C.rm_solar_erbs_f32(C.float(ghi), C.float(zenith), C.float(dniExtra), out, detail)
-		}, func(v C.rm_solar_components_f32) solar.Components[float32] {
-			return solar.Components[float32]{Ghi: float32(v.ghi), Dni: float32(v.dni), Dhi: float32(v.dhi)}
-		})
+		}, fromComponentsF32)
 	}
 )
