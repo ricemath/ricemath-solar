@@ -47,16 +47,20 @@ package Math::RiceMath::Solar::FFI::Site {
 }
 
 package Math::RiceMath::Solar::FFI::Geocentric {
-    FFI::Platypus::Record::record_layout_1( map { ( 'double', $_ ) }
+    FFI::Platypus::Record::record_layout_1(
+        map { ( 'double', $_ ) }
             qw(heliocentric_longitude heliocentric_latitude radius_vector nutation_longitude
             nutation_obliquity true_obliquity apparent_longitude apparent_sidereal_time
-            right_ascension declination equation_of_time) );
+            right_ascension declination equation_of_time)
+    );
 }
 
 package Math::RiceMath::Solar::FFI::Topocentric {
-    FFI::Platypus::Record::record_layout_1( map { ( 'double', $_ ) }
+    FFI::Platypus::Record::record_layout_1(
+        map { ( 'double', $_ ) }
             qw(hour_angle right_ascension declination elevation_uncorrected elevation zenith
-            azimuth) );
+            azimuth)
+    );
 }
 
 package Math::RiceMath::Solar::FFI::SunTimes {
@@ -76,19 +80,20 @@ my $prefix = 'Math::RiceMath::Solar::FFI::';
 
 # Name => [ argument kinds, result record class or empty ]. T is double or float.
 my %special = (
-    julian_day            => [ [qw(int32 uint32 T)],   q{} ],
-    unix_to_julian_day    => [ [qw(T)],                q{} ],
-    spa_geocentric        => [ [qw(T T)],              'Geocentric' ],
-    spa_topocentric       => [ [qw(Geocentric Site)],  'Topocentric' ],
-    solar_position        => [ [qw(T T Site)],         'Topocentric' ],
-    sun_rise_transit_set  => [ [qw(T T Site)],         'SunTimes' ],
-    analytic_sun_position => [ [qw(T T T)],            'Analytic' ],
-    sapm_iam              => [ [qw(T Fixed6)],         q{} ],
-    table_iam             => [ [qw(T Array Array)],    q{} ],
+    julian_day            => [ [qw(int32 uint32 T)],  q{} ],
+    unix_to_julian_day    => [ [qw(T)],               q{} ],
+    spa_geocentric        => [ [qw(T T)],             'Geocentric' ],
+    spa_topocentric       => [ [qw(Geocentric Site)], 'Topocentric' ],
+    solar_position        => [ [qw(T T Site)],        'Topocentric' ],
+    sun_rise_transit_set  => [ [qw(T T Site)],        'SunTimes' ],
+    analytic_sun_position => [ [qw(T T T)],           'Analytic' ],
+    sapm_iam              => [ [qw(T Fixed6)],        q{} ],
+    table_iam             => [ [qw(T Array Array)],   q{} ],
 );
 my %fields = (
-    Topocentric => [qw(hour_angle right_ascension declination elevation_uncorrected elevation zenith azimuth)],
-    Geocentric  => [
+    Topocentric =>
+        [qw(hour_angle right_ascension declination elevation_uncorrected elevation zenith azimuth)],
+    Geocentric => [
         qw(heliocentric_longitude heliocentric_latitude radius_vector nutation_longitude
             nutation_obliquity true_obliquity apparent_longitude apparent_sidereal_time
             right_ascension declination equation_of_time)
@@ -128,7 +133,7 @@ sub argument_types {
         Fixed6 => ["$type\[6]"],
         Array  => [ "$type\[]", 'uint32' ],
     );
-    return @{ $types{$kind} // [ "record($prefix$kind)*" ] };
+    return @{ $types{$kind} // ["record($prefix$kind)*"] };
 }
 
 sub argument_values {
