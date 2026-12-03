@@ -1,0 +1,231 @@
+# Python
+
+## Status
+
+The repository package `python/ricemath_solar` is not published. There is no wheel.
+It uses only the Python standard library at runtime. Tests use pytest; lint checks use ruff.
+
+## Why ctypes
+
+`ctypes` calls the C library directly, so Python needs no extension build or extra runtime
+package. The wrapper supplies signatures, immutable dataclasses and exceptions. The Rust
+core performs all solar calculations; the wrapper contains no solar formulas.
+
+## Setup
+
+From the repository root, build the shared C library, then run the example:
+
+```sh
+cargo build --offline --locked --release -j 2 -p ricemath-solar-capi
+PYTHONPATH=python python3 python/examples/example.py
+```
+
+`PYTHONPATH=python` makes the package importable. By default it loads the platform library
+from `target/release/`: `libricemath_solar_capi.so` on Linux,
+`libricemath_solar_capi.dylib` on macOS, or `ricemath_solar_capi.dll` on Windows.
+Set `RICEMATH_SOLAR_LIB` before import to use a different build:
+
+```sh
+PYTHONPATH=python RICEMATH_SOLAR_LIB=/absolute/path/libricemath_solar_capi.so python3 python/examples/example.py
+```
+
+The override selects the native library, not the Python import path. An unavailable library
+raises `LibraryNotFoundError`, with the override and repository path in the message.
+
+## API
+
+Import with `import ricemath_solar as solar`. Functions accept positional or keyword
+arguments. The table lists every public export; C calls also take output and detail pointers,
+which the wrapper supplies. Python omits array lengths and derives them from the sequences.
+`b` in `sapm_iam` must contain six coefficients; `angles` and `values` in `table_iam`
+are sequences. `tracker_rotation` takes a boolean `backtrack`.
+
+Unsuffixed numeric functions use f64. Each listed `_f32` function converts inputs to f32
+and returns its f32 result as a Python float, including fields of result dataclasses.
+Angles are degrees, irradiance W/m², temperature °C, wind speed m/s; pressure is Pa for
+`absolute_air_mass` and mbar for `Site`. Sun times are UT day fractions and daily
+extraterrestrial horizontal irradiation is Wh/m². See [C API](c-api.md) and [specs](../spec/)
+for parameter ranges and model units. `__version__` is the string from `rm_solar_version()`.
+
+| Python name | C function or counterpart | Arguments / result or meaning |
+|---|---|---|
+| `AnalyticPosition` | `rm_solar_analytic_position` | Frozen dataclass: `zenith, azimuth` |
+| `Components` | `rm_solar_components` | Frozen dataclass: `ghi, dni, dhi` |
+| `ErrorKind` | `rm_solar_error_kind` | IntEnum: OK=0, INVALID_INPUT=1, NO_VALUE=2, NULL_POINTER=3, PANIC=4, UNKNOWN_ERROR=5 |
+| `Geocentric` | `rm_solar_geocentric` | Frozen dataclass: `heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time` |
+| `InvalidInputError` | `rm_solar_error_detail` | Kind 1; also ValueError |
+| `LibraryNotFoundError` | `ctypes.CDLL` | OSError subclass when native library loading fails |
+| `NoValueError` | `rm_solar_error_detail` | Kind 2; also ArithmeticError |
+| `NullPointerError` | `rm_solar_error_detail` | Kind 3 |
+| `PanicError` | `rm_solar_error_detail` | Kind 4 |
+| `Site` | `rm_solar_site` | Frozen dataclass: `latitude, longitude, elevation, pressure, temperature, atmospheric_refraction` |
+| `SolarError` | `rm_solar_error_detail` | Base exception for nonzero C status |
+| `SunTimes` | `rm_solar_sun_times` | Frozen dataclass: `transit, sunrise, sunset` |
+| `Topocentric` | `rm_solar_topocentric` | Frozen dataclass: `hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth` |
+| `TrackerSurface` | `rm_solar_surface_orientation` | Frozen dataclass: `surface_tilt, surface_azimuth` |
+| `UnknownError` | `rm_solar_error_detail` | Kind 5 |
+| `cos_angle_of_incidence` | `rm_solar_cos_angle_of_incidence` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth) → float` |
+| `cos_angle_of_incidence_f32` | `rm_solar_cos_angle_of_incidence_f32` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth) → float` |
+| `relative_air_mass` | `rm_solar_relative_air_mass` | `(zenith) → float` |
+| `relative_air_mass_f32` | `rm_solar_relative_air_mass_f32` | `(zenith) → float` |
+| `absolute_air_mass` | `rm_solar_absolute_air_mass` | `(relative_air_mass, pressure) → float` |
+| `absolute_air_mass_f32` | `rm_solar_absolute_air_mass_f32` | `(relative_air_mass, pressure) → float` |
+| `extraterrestrial_irradiance` | `rm_solar_extraterrestrial_irradiance` | `(day_of_year, solar_constant) → float` |
+| `extraterrestrial_irradiance_f32` | `rm_solar_extraterrestrial_irradiance_f32` | `(day_of_year, solar_constant) → float` |
+| `haurwitz_ghi` | `rm_solar_haurwitz_ghi` | `(zenith) → float` |
+| `haurwitz_ghi_f32` | `rm_solar_haurwitz_ghi_f32` | `(zenith) → float` |
+| `ineichen_perez` | `rm_solar_ineichen_perez` | `(zenith, air_mass, linke_turbidity, altitude, dni_extra) → Components` |
+| `ineichen_perez_f32` | `rm_solar_ineichen_perez_f32` | `(zenith, air_mass, linke_turbidity, altitude, dni_extra) → Components` |
+| `clearness_index` | `rm_solar_clearness_index` | `(ghi, zenith, dni_extra) → float` |
+| `clearness_index_f32` | `rm_solar_clearness_index_f32` | `(ghi, zenith, dni_extra) → float` |
+| `erbs_diffuse_fraction` | `rm_solar_erbs_diffuse_fraction` | `(clearness_index) → float` |
+| `erbs_diffuse_fraction_f32` | `rm_solar_erbs_diffuse_fraction_f32` | `(clearness_index) → float` |
+| `erbs` | `rm_solar_erbs` | `(ghi, zenith, dni_extra) → Components` |
+| `erbs_f32` | `rm_solar_erbs_f32` | `(ghi, zenith, dni_extra) → Components` |
+| `sandia_module_temperature` | `rm_solar_sandia_module_temperature` | `(poa_global, temp_air, wind_speed, a, b) → float` |
+| `sandia_module_temperature_f32` | `rm_solar_sandia_module_temperature_f32` | `(poa_global, temp_air, wind_speed, a, b) → float` |
+| `sandia_cell_temperature` | `rm_solar_sandia_cell_temperature` | `(poa_global, temp_air, wind_speed, a, b, delta_t) → float` |
+| `sandia_cell_temperature_f32` | `rm_solar_sandia_cell_temperature_f32` | `(poa_global, temp_air, wind_speed, a, b, delta_t) → float` |
+| `faiman_temperature` | `rm_solar_faiman_temperature` | `(poa_global, temp_air, wind_speed, u0, u1) → float` |
+| `faiman_temperature_f32` | `rm_solar_faiman_temperature_f32` | `(poa_global, temp_air, wind_speed, u0, u1) → float` |
+| `pvsyst_temperature` | `rm_solar_pvsyst_temperature` | `(poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption) → float` |
+| `pvsyst_temperature_f32` | `rm_solar_pvsyst_temperature_f32` | `(poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption) → float` |
+| `ross_temperature` | `rm_solar_ross_temperature` | `(poa_global, temp_air, noct) → float` |
+| `ross_temperature_f32` | `rm_solar_ross_temperature_f32` | `(poa_global, temp_air, noct) → float` |
+| `noct_simple_temperature` | `rm_solar_noct_simple_temperature` | `(poa_global, temp_air, noct, module_efficiency, transmittance_absorptance) → float` |
+| `noct_simple_temperature_f32` | `rm_solar_noct_simple_temperature_f32` | `(poa_global, temp_air, noct, module_efficiency, transmittance_absorptance) → float` |
+| `generic_linear_temperature` | `rm_solar_generic_linear_temperature` | `(poa_global, temp_air, wind_speed, u_const, du_wind, module_efficiency, absorptance) → float` |
+| `generic_linear_temperature_f32` | `rm_solar_generic_linear_temperature_f32` | `(poa_global, temp_air, wind_speed, u_const, du_wind, module_efficiency, absorptance) → float` |
+| `boland_diffuse_fraction` | `rm_solar_boland_diffuse_fraction` | `(clearness_index, a, b) → float` |
+| `boland_diffuse_fraction_f32` | `rm_solar_boland_diffuse_fraction_f32` | `(clearness_index, a, b) → float` |
+| `boland` | `rm_solar_boland` | `(ghi, zenith, dni_extra, a, b) → Components` |
+| `boland_f32` | `rm_solar_boland_f32` | `(ghi, zenith, dni_extra, a, b) → Components` |
+| `orgill_hollands_diffuse_fraction` | `rm_solar_orgill_hollands_diffuse_fraction` | `(clearness_index) → float` |
+| `orgill_hollands_diffuse_fraction_f32` | `rm_solar_orgill_hollands_diffuse_fraction_f32` | `(clearness_index) → float` |
+| `orgill_hollands` | `rm_solar_orgill_hollands` | `(ghi, zenith, dni_extra) → Components` |
+| `orgill_hollands_f32` | `rm_solar_orgill_hollands_f32` | `(ghi, zenith, dni_extra) → Components` |
+| `closure_dni` | `rm_solar_closure_dni` | `(ghi, dhi, zenith) → float` |
+| `closure_dni_f32` | `rm_solar_closure_dni_f32` | `(ghi, dhi, zenith) → float` |
+| `closure_ghi` | `rm_solar_closure_ghi` | `(dni, dhi, zenith) → float` |
+| `closure_ghi_f32` | `rm_solar_closure_ghi_f32` | `(dni, dhi, zenith) → float` |
+| `closure_dhi` | `rm_solar_closure_dhi` | `(ghi, dni, zenith) → float` |
+| `closure_dhi_f32` | `rm_solar_closure_dhi_f32` | `(ghi, dni, zenith) → float` |
+| `clearsky_index` | `rm_solar_clearsky_index` | `(ghi, clearsky_ghi, max_index) → float` |
+| `clearsky_index_f32` | `rm_solar_clearsky_index_f32` | `(ghi, clearsky_ghi, max_index) → float` |
+| `tracker_ideal_rotation` | `rm_solar_tracker_ideal_rotation` | `(solar_zenith, solar_azimuth, axis_tilt, axis_azimuth) → float` |
+| `tracker_ideal_rotation_f32` | `rm_solar_tracker_ideal_rotation_f32` | `(solar_zenith, solar_azimuth, axis_tilt, axis_azimuth) → float` |
+| `profile_angle` | `rm_solar_profile_angle` | `(solar_zenith, solar_azimuth, surface_azimuth) → float` |
+| `profile_angle_f32` | `rm_solar_profile_angle_f32` | `(solar_zenith, solar_azimuth, surface_azimuth) → float` |
+| `masking_angle` | `rm_solar_masking_angle` | `(surface_tilt, gcr, slant_height) → float` |
+| `masking_angle_f32` | `rm_solar_masking_angle_f32` | `(surface_tilt, gcr, slant_height) → float` |
+| `row_shaded_fraction` | `rm_solar_row_shaded_fraction` | `(profile_angle, surface_tilt, gcr) → float` |
+| `row_shaded_fraction_f32` | `rm_solar_row_shaded_fraction_f32` | `(profile_angle, surface_tilt, gcr) → float` |
+| `masked_sky_view_factor` | `rm_solar_masked_sky_view_factor` | `(surface_tilt, masking_angle) → float` |
+| `masked_sky_view_factor_f32` | `rm_solar_masked_sky_view_factor_f32` | `(surface_tilt, masking_angle) → float` |
+| `tracker_rotation` | `rm_solar_tracker_rotation` | `(solar_zenith, solar_azimuth, axis_tilt, axis_azimuth, max_angle, gcr, backtrack) → float` |
+| `tracker_surface` | `rm_solar_tracker_surface` | `(rotation, axis_tilt, axis_azimuth) → TrackerSurface` |
+| `tracker_rotation_f32` | `rm_solar_tracker_rotation_f32` | `(solar_zenith, solar_azimuth, axis_tilt, axis_azimuth, max_angle, gcr, backtrack) → float` |
+| `tracker_surface_f32` | `rm_solar_tracker_surface_f32` | `(rotation, axis_tilt, axis_azimuth) → TrackerSurface` |
+| `julian_day` | `rm_solar_julian_day` | `(year, month, day) → float` |
+| `unix_to_julian_day` | `rm_solar_unix_to_julian_day` | `(seconds) → float` |
+| `spa_geocentric` | `rm_solar_spa_geocentric` | `(jd, delta_t) → Geocentric` |
+| `spa_topocentric` | `rm_solar_spa_topocentric` | `(geocentric, site) → Topocentric` |
+| `solar_position` | `rm_solar_solar_position` | `(jd, delta_t, site) → Topocentric` |
+| `isotropic_sky_diffuse` | `rm_solar_isotropic_sky_diffuse` | `(surface_tilt, dhi) → float` |
+| `isotropic_sky_diffuse_f32` | `rm_solar_isotropic_sky_diffuse_f32` | `(surface_tilt, dhi) → float` |
+| `ground_diffuse` | `rm_solar_ground_diffuse` | `(surface_tilt, ghi, albedo) → float` |
+| `ground_diffuse_f32` | `rm_solar_ground_diffuse_f32` | `(surface_tilt, ghi, albedo) → float` |
+| `beam_component` | `rm_solar_beam_component` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni) → float` |
+| `beam_component_f32` | `rm_solar_beam_component_f32` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni) → float` |
+| `hay_davies_sky_diffuse` | `rm_solar_hay_davies_sky_diffuse` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra) → float` |
+| `hay_davies_sky_diffuse_f32` | `rm_solar_hay_davies_sky_diffuse_f32` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra) → float` |
+| `ashrae_iam` | `rm_solar_ashrae_iam` | `(aoi, b0) → float` |
+| `ashrae_iam_f32` | `rm_solar_ashrae_iam_f32` | `(aoi, b0) → float` |
+| `martin_ruiz_iam` | `rm_solar_martin_ruiz_iam` | `(aoi, a_r) → float` |
+| `martin_ruiz_iam_f32` | `rm_solar_martin_ruiz_iam_f32` | `(aoi, a_r) → float` |
+| `physical_iam` | `rm_solar_physical_iam` | `(aoi, n, extinction, thickness) → float` |
+| `physical_iam_f32` | `rm_solar_physical_iam_f32` | `(aoi, n, extinction, thickness) → float` |
+| `schlick_iam` | `rm_solar_schlick_iam` | `(aoi) → float` |
+| `hour_angle` | `rm_solar_hour_angle` | `(hours_ut, longitude, equation_of_time) → float` |
+| `sunset_hour_angle` | `rm_solar_sunset_hour_angle` | `(latitude, declination) → float` |
+| `daily_extraterrestrial_horizontal` | `rm_solar_daily_extraterrestrial_horizontal` | `(latitude, declination, dni_extra) → float` |
+| `reindl_sky_diffuse` | `rm_solar_reindl_sky_diffuse` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra) → float` |
+| `klucher_sky_diffuse` | `rm_solar_klucher_sky_diffuse` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi) → float` |
+| `king_sky_diffuse` | `rm_solar_king_sky_diffuse` | `(surface_tilt, solar_zenith, ghi, dhi) → float` |
+| `analytic_sun_position` | `rm_solar_analytic_sun_position` | `(latitude, declination, hour_angle) → AnalyticPosition` |
+| `sapm_iam` | `rm_solar_sapm_iam` | `(aoi, b) → float` |
+| `table_iam` | `rm_solar_table_iam` | `(aoi, angles, values) → float` |
+| `schlick_iam_f32` | `rm_solar_schlick_iam_f32` | `(aoi) → float` |
+| `hour_angle_f32` | `rm_solar_hour_angle_f32` | `(hours_ut, longitude, equation_of_time) → float` |
+| `sunset_hour_angle_f32` | `rm_solar_sunset_hour_angle_f32` | `(latitude, declination) → float` |
+| `daily_extraterrestrial_horizontal_f32` | `rm_solar_daily_extraterrestrial_horizontal_f32` | `(latitude, declination, dni_extra) → float` |
+| `reindl_sky_diffuse_f32` | `rm_solar_reindl_sky_diffuse_f32` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra) → float` |
+| `klucher_sky_diffuse_f32` | `rm_solar_klucher_sky_diffuse_f32` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi) → float` |
+| `king_sky_diffuse_f32` | `rm_solar_king_sky_diffuse_f32` | `(surface_tilt, solar_zenith, ghi, dhi) → float` |
+| `analytic_sun_position_f32` | `rm_solar_analytic_sun_position_f32` | `(latitude, declination, hour_angle) → AnalyticPosition` |
+| `sapm_iam_f32` | `rm_solar_sapm_iam_f32` | `(aoi, b) → float` |
+| `table_iam_f32` | `rm_solar_table_iam_f32` | `(aoi, angles, values) → float` |
+| `sun_rise_transit_set` | `rm_solar_sun_rise_transit_set` | `(jd_0h_ut, delta_t, site) → SunTimes` |
+
+All dataclass fields are Python floats. `Site` is the input to the position calls;
+`Geocentric` is both a result and the input to `spa_topocentric`. Other dataclasses
+are results. They use the same field order as their C counterparts.
+
+`SolarError` and its subclasses copy these per-call fields:
+
+| Field | Meaning |
+|---|---|
+| `status` | Full integer C status code |
+| `kind` | `ErrorKind(status & 255)` |
+| `kind_name` | C kind name, such as `invalid_input` or `no_value` |
+| `position` | Zero-based C argument position, or `None` when absent |
+| `name` | Core argument or struct field name; empty when absent |
+| `reason` | Core error explanation |
+| `expected`, `found`, `index` | Integer detail, or `None` when its C detail bit is unset |
+| `expected_value`, `found_value` | Float detail, or `None` when its C detail bit is unset |
+
+For `table_iam`, a failure of `values` has C argument position 3 because the preceding
+array length occupies a C argument. Python conversion errors can also raise `TypeError`,
+`ValueError` or `OverflowError` before a native call.
+
+## Threads
+
+Calls may run concurrently. The C library keeps no state. Every call creates its own
+output and error detail structs, and exceptions copy details before the call returns.
+`ctypes.CDLL` releases the Python interpreter lock during the native call. Python argument
+conversion and result construction still run under the interpreter lock.
+
+`python/tests/test_threads.py::test_threads_equal_serial_bits` uses
+`ThreadPoolExecutor(max_workers=8)` to run every fixture record four times. It compares
+all result fields bit for bit with serial calls, and compares exception class, status
+and name for failures. Its elapsed-time assertion is under 20 seconds.
+
+## Equal bits
+
+The package calls the same C library as the C example. f64 results retain the Rust core
+bits; f32 results are promoted exactly to Python floats. Use `_f32` explicitly to request
+f32 arithmetic. Python float equality alone does not distinguish signed zero; replay and
+thread tests compare packed bits for every numeric field instead.
+
+The gate generates `RICEMATH_SOLAR_RESULTS` from the Rust fixture runner before running
+`python/tests/`. `test_replay.py` checks every record against independent Rust results;
+the thread test compares concurrent calls with serial Python calls on those arguments.
+These tests cover errors and both precisions, including array and struct arguments.
+
+## Example
+
+Run `python/examples/example.py` with the setup above. It prints the same lines and
+numeric formats as `capi/examples/example.c`. `python/tests/test_example.py` executes it
+in a subprocess and compares stdout with this block and the [C example block](c-api.md#example).
+The same test file checks the required document sections and every name in `__all__`.
+
+<!-- expected output of python/examples/example.py -->
+```text
+julian_day 2452930.3128472222
+zenith 50.111622024037 azimuth 194.34024051024
+extraterrestrial_irradiance 1408.7030500000001
+ineichen_perez ghi 766.47585039745752 dni 873.97770160075299 dhi 96.970088676304385
+erbs_f32 ghi 500 dni 192.588348 dhi 352.46875
+relative_air_mass(90.5): code 2 kind no_value reason the zenith angle is above 90 degrees
+version 0.1.0
+```

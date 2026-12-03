@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Python package `python/ricemath_solar` using ctypes, with fixture replay, thread checks and a checked example; see [docs/python.md](docs/python.md).
+
 - WebAssembly module `wasm/` and private JavaScript wrapper, with declarations, fixture replay and a checked Node example; see [docs/wasm.md](docs/wasm.md).
 
 - C library `capi/` (static and shared library, generated header `capi/include/ricemath_solar.h`, every function in f64 and the 20 generic ones also in f32, not published).
