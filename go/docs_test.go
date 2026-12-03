@@ -82,7 +82,8 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 	doc := docsRead(t, "../docs/go.md")
 	for name := range ports[float64]() {
 		var goName strings.Builder
-		for _, word := range strings.Split(name, "_") {
+		// The Go function Position is the port of the Rust function solar_position.
+		for _, word := range strings.Split(strings.TrimPrefix(name, "solar_"), "_") {
 			goName.WriteString(strings.ToUpper(word[:1]) + word[1:])
 		}
 		if !strings.Contains(doc, "`"+goName.String()+"`") {
