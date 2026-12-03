@@ -616,6 +616,10 @@ mod tests {
         );
         case!(one, decomposition::orgill_hollands_diffuse_fraction, [0.5]);
         case!(comps, decomposition::orgill_hollands, [500.0, 40.0, 1360.0]);
+    }
+
+    #[test]
+    fn closure_bits() {
         case!(one, decomposition::closure_dni, [500.0, 100.0, 40.0]);
         case!(one, decomposition::closure_ghi, [400.0, 100.0, 40.0]);
         case!(one, decomposition::closure_dhi, [500.0, 400.0, 40.0]);
@@ -658,6 +662,16 @@ mod tests {
                 flag != 0.0,
             );
             assert_eq!(got::<f64>("tracker_rotation", &args), one(want.unwrap()));
+            let want32 = solar::geometry::tracker_rotation::<f32>(
+                40.0,
+                170.0,
+                0.0,
+                180.0,
+                60.0,
+                0.4,
+                flag != 0.0,
+            );
+            assert_eq!(got::<f32>("tracker_rotation", &args), one(want32.unwrap()));
         }
     }
 
