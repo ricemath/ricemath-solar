@@ -17,6 +17,7 @@ func ExampleSandiaModuleTemperature() {
 	}
 	fmt.Printf("module temperature: %.10g\n", t)
 	// docs:end
+
 	// Output:
 	// module temperature: -20
 }
@@ -51,6 +52,7 @@ func Example_errors() {
 		fmt.Printf("name %s: %s\n", bad.Name, bad.Reason)
 	}
 	// docs:end
+
 	// Output:
 	// true false
 	// name day: must be finite and in its stated half-open interval
