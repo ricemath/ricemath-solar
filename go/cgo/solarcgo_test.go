@@ -194,9 +194,12 @@ func TestConcurrentCallDetails(t *testing.T) {
 		go func(i int) {
 			defer wg.Done()
 			for j := 0; j < 20; j++ {
-				a := []float64{float64(i * 10), 1000}
-				if i%2 == 1 {
-					a[i%2] = math.NaN()
+				a := []float64{float64(i*10 + 1), 1000}
+				name := "pressure"
+				if i%4 == 1 {
+					a[0], name = math.NaN(), "relative_air_mass"
+				} else if i%4 == 3 {
+					a[1] = math.NaN()
 				}
 				c, ce := AbsoluteAirMass(a[0], a[1])
 				g, ge := solar.AbsoluteAirMass(a[0], a[1])
@@ -204,7 +207,7 @@ func TestConcurrentCallDetails(t *testing.T) {
 					if ce != nil || c != g {
 						t.Errorf("goroutine %d: %g %v; want %g", i, c, ce, g)
 					}
-				} else if !errorMatches("InvalidInput:pressure", ce) {
+				} else if !errorMatches("InvalidInput:"+name, ce) {
 					t.Errorf("goroutine %d: %v", i, ce)
 				}
 				_, ce = SandiaModuleTemperature(math.NaN(), 0, 0, 0, 0)
