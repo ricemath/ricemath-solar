@@ -471,14 +471,8 @@ fn time_spa<T: Float>(f: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fa
                     &names,
                 )
             };
-            let year = year
-                .to_string()
-                .parse::<i32>()
-                .map_err(|_| invalid("year"))?;
-            let month = month
-                .to_string()
-                .parse::<u32>()
-                .map_err(|_| invalid("month"))?;
+            let year: i32 = year.to_string().parse().map_err(|_| invalid("year"))?;
+            let month: u32 = month.to_string().parse().map_err(|_| invalid("month"))?;
             put(solar::julian_day(year, month, *day), &names, out)
         }
         (1, [seconds]) => put(solar::unix_to_julian_day(*seconds), &["seconds"], out),
