@@ -12,8 +12,39 @@ argument to `f32` and widens each result.
 | 1 | Crate, call exports, calls of 31 functions (cell temperature, clear sky, decomposition, geometry) | done |
 | 2 | The other calls | done |
 | 3 | JavaScript wrapper | done |
-| 4 | Gate step with the types check and the fixture replay | open |
+| 4 | Gate step with the types check and the fixture replay | done |
 | 5 | This document in full and the example | open |
+
+## Tests and proof of equal bits
+
+`tools/gate.sh` builds the release module as `target/wasm/solar.wasm`, checks its
+declarations with `wasm/tests/check-types.mjs`, and runs `wasm/tests/replay.mjs`
+under Node. The step prints `SKIPPED:` if Node or `wasm32-unknown-unknown` is absent.
+The scripts use only the Node standard library and finish in less than one minute.
+
+`wasm/examples/fixture_results.rs` includes all 19 fixture files from
+`tests/fixtures/` and `tests/data/`. It checks each row's expected success or error
+before writing the native result. It preserves the argument conversions of the Rust
+fixture tests, including calendar variants and the topocentric input struct.
+Each tab-separated record is `R`, precision, function number, case identifier,
+arguments, results, status, and detail field (`-` when empty). Numeric lists use
+comma-separated, 16-digit hexadecimal f64 bit patterns; an empty list is `-`.
+The final line is `END <count>`. This format can also serve other language replays.
+
+The replay rejects imports, missing function coverage, a missing or wrong `END`,
+and different result bits, status codes or error fields. It compares NaNs by their
+bits, prints at most 20 differences, and checks named scalar, record and tuple
+members against `call`. The types check compares JavaScript value exports with
+runtime exports and declarations, compares `Functions` with both precision
+objects, and verifies that the package is private and has no dependencies.
+
+Run these checks independently after building the module:
+
+```sh
+cargo run --offline --locked -j 2 --quiet -p ricemath-solar-wasm --example fixture_results > target/wasm/fixture_results.tsv
+node wasm/tests/check-types.mjs target/wasm/solar.wasm
+node wasm/tests/replay.mjs target/wasm/solar.wasm target/wasm/fixture_results.tsv
+```
 
 ## Module ABI
 
