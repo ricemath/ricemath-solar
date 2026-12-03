@@ -45,15 +45,6 @@ var agreements = []struct {
 	{"pvsyst_temperature", PvsystTemperature, solar.PvsystTemperature[float64], PvsystTemperatureF32, solar.PvsystTemperature[float32]},
 }
 
-func number(t testing.TB, s string) float64 {
-	t.Helper()
-	v, ok, err := fixture.Float(s)
-	if err != nil || !ok {
-		t.Fatalf("invalid fixture number %q: %v", s, err)
-	}
-	return v
-}
-
 func fixtureArgs(t testing.TB, table *fixture.Table, row []string) []float64 {
 	t.Helper()
 	text := strings.TrimRight(strings.Join(row[table.Col("a1"):table.Col("a10")+1], "\t"), "\t-")
@@ -140,7 +131,11 @@ func fixtureAgreement(t *testing.T, offset, stride int) {
 					check(t, errorMatches(want, ce) && errorMatches(want, ge), "%s/%s row %d: want %s, cgo=%v go=%v", f.name, path, rows, want, ce, ge)
 					continue
 				}
-				oracle, bound := number(t, field("o")), number(t, field("k"))*eps*number(t, field("scale"))
+				reference, parseErr := fixture.Floats(field("o")+"/"+field("k")+"/"+field("scale"), "/")
+				if parseErr != nil {
+					t.Fatal(parseErr)
+				}
+				oracle, bound := reference[0], reference[1]*eps*reference[2]
 				check(t, ce == nil && ge == nil && math.Abs(c-oracle) <= bound && math.Abs(g-oracle) <= bound && math.Abs(c-g) <= 2*bound, "%s/%s row %d: cgo=%g (%v) go=%g (%v) oracle=%g bound=%g", f.name, path, rows, c, ce, g, ge, oracle, bound)
 				values++
 				if math.Float64bits(c) == math.Float64bits(g) {
@@ -180,9 +175,17 @@ func firstGood(b *testing.B, function string) []float64 {
 
 func benchmark(b *testing.B, name string, f any) {
 	a := firstGood(b, name)
+	var run func() error
+	switch f := f.(type) {
+	case func(float64, float64, *solar.Site) (solar.Topocentric, error):
+		site := solar.Site{Latitude: a[2], Longitude: a[3], Elevation: a[4], Pressure: a[5], Temperature: a[6], AtmosphericRefraction: a[7]}
+		run = func() error { _, err := f(a[0], a[1], &site); return err }
+	case func(float64, float64, float64, float64, float64) (float64, error):
+		run = func() error { _, err := f(a[0], a[1], a[2], a[3], a[4]); return err }
+	}
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		if _, err := evaluate(f, name, "zenith", a); err != nil {
+		if err := run(); err != nil {
 			b.Fatal(err)
 		}
 	}
