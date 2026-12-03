@@ -139,6 +139,17 @@ def arguments(record: Record) -> tuple[Callable, list]:
     return function, args
 
 
+def expected_status(record: Record) -> int:
+    """Translate the stream's logical argument position to the documented C parameter position.
+
+    The Rust stream reports the invalid `angles` array of `table_iam` at logical position 2;
+    the C function reports it at position 3, after the length parameter of the same array.
+    """
+    if record.name == "table_iam" and record.status == 0x301 and record.field == "angles":
+        return 0x401
+    return record.status
+
+
 def compare_call(record: Record) -> str | None:
     """Compare one call's bits, status and detail field; return a diagnostic on mismatch."""
     function, args = arguments(record)
@@ -151,7 +162,7 @@ def compare_call(record: Record) -> str | None:
         actual = ",".join(struct.pack(">d", value).hex() for value in values) or "-"
     except solar.SolarError as error:
         status, field = error.status, error.name or "-"
-    if (actual, status, field) != (record.expected, record.status, record.field):
+    if (actual, status, field) != (record.expected, expected_status(record), record.field):
         return (
             f"{record.kind} {record.name} {record.case}: "
             f"{actual}/{status}/{field} != {record.expected}/{record.status}/{record.field}"
@@ -170,6 +181,8 @@ def test_fixture_rows_replay() -> None:
             differences += 1
             if len(examples) < 10:
                 examples.append(difference)
+    translated = sum(expected_status(record) != record.status for record in records)
+    print(f"translated rows: {translated}")
     assert differences == 0, f"{differences} replay differences:\n" + "\n".join(examples)
 
 
