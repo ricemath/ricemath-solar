@@ -114,7 +114,7 @@ static void details(void) {
 int main(void) {
     static const char *const names[] = {"ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"};
     layouts(); position(); details();
-    { rm_solar_tracker_surface v = {0}; rm_solar_tracker_surface_f32 w = {0};
+    { rm_solar_surface_orientation v = {0}; rm_solar_surface_orientation_f32 w = {0};
       CHECK(rm_solar_tracker_surface(30, 0, 180, &v, NULL) == 0);
       CHECK(isfinite(v.surface_tilt) && isfinite(v.surface_azimuth));
       CHECK(rm_solar_tracker_surface_f32(30, 0, 180, &w, NULL) == 0);

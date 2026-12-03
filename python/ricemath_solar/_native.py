@@ -32,8 +32,8 @@ rm_solar_components ghi:d dni:d dhi:d
 rm_solar_components_f32 ghi:f dni:f dhi:f
 rm_solar_error_detail code:i set:u expected:q found:q index:q expected_value:d found_value:d
     field:c32 reason:c128
-rm_solar_tracker_surface surface_tilt:d surface_azimuth:d
-rm_solar_tracker_surface_f32 surface_tilt:f surface_azimuth:f
+rm_solar_surface_orientation surface_tilt:d surface_azimuth:d
+rm_solar_surface_orientation_f32 surface_tilt:f surface_azimuth:f
 """
 for _row in _STRUCTURES.replace("\n    ", " ").splitlines():
     if _row:
@@ -162,11 +162,11 @@ masked_sky_view_factor i surface_tilt:d masking_angle:d out:*d detail:*rm_solar_
 masked_sky_view_factor_f32 i surface_tilt:f masking_angle:f out:*f detail:*rm_solar_error_detail
 tracker_rotation i solar_zenith:d solar_azimuth:d axis_tilt:d axis_azimuth:d max_angle:d gcr:d
     backtrack:i out:*d detail:*rm_solar_error_detail
-tracker_surface i rotation:d axis_tilt:d axis_azimuth:d out:*rm_solar_tracker_surface
+tracker_surface i rotation:d axis_tilt:d axis_azimuth:d out:*rm_solar_surface_orientation
     detail:*rm_solar_error_detail
 tracker_rotation_f32 i solar_zenith:f solar_azimuth:f axis_tilt:f axis_azimuth:f max_angle:f
     gcr:f backtrack:i out:*f detail:*rm_solar_error_detail
-tracker_surface_f32 i rotation:f axis_tilt:f axis_azimuth:f out:*rm_solar_tracker_surface_f32
+tracker_surface_f32 i rotation:f axis_tilt:f axis_azimuth:f out:*rm_solar_surface_orientation_f32
     detail:*rm_solar_error_detail
 """
 

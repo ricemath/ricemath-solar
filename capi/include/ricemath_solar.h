@@ -34,8 +34,8 @@ typedef struct rm_solar_topocentric { double hour_angle; double right_ascension;
 typedef struct rm_solar_components { double ghi; double dni; double dhi; } rm_solar_components;
 typedef struct rm_solar_components_f32 { float ghi; float dni; float dhi; } rm_solar_components_f32;
 typedef struct rm_solar_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_solar_error_detail;
-typedef struct rm_solar_tracker_surface { double surface_tilt; double surface_azimuth; } rm_solar_tracker_surface;
-typedef struct rm_solar_tracker_surface_f32 { float surface_tilt; float surface_azimuth; } rm_solar_tracker_surface_f32;
+typedef struct rm_solar_surface_orientation { double surface_tilt; double surface_azimuth; } rm_solar_surface_orientation;
+typedef struct rm_solar_surface_orientation_f32 { float surface_tilt; float surface_azimuth; } rm_solar_surface_orientation_f32;
 /* time */
 int32_t rm_solar_julian_day(int32_t year, uint32_t month, double day, double *out, rm_solar_error_detail *detail);
 int32_t rm_solar_unix_to_julian_day(double seconds, double *out, rm_solar_error_detail *detail);
@@ -131,9 +131,9 @@ int32_t rm_solar_masked_sky_view_factor(double surface_tilt, double masking_angl
 int32_t rm_solar_masked_sky_view_factor_f32(float surface_tilt, float masking_angle, float *out, rm_solar_error_detail *detail);
 /* spa */
 int32_t rm_solar_tracker_rotation(double solar_zenith, double solar_azimuth, double axis_tilt, double axis_azimuth, double max_angle, double gcr, int32_t backtrack, double *out, rm_solar_error_detail *detail);
-int32_t rm_solar_tracker_surface(double rotation, double axis_tilt, double axis_azimuth, rm_solar_tracker_surface *out, rm_solar_error_detail *detail);
+int32_t rm_solar_tracker_surface(double rotation, double axis_tilt, double axis_azimuth, rm_solar_surface_orientation *out, rm_solar_error_detail *detail);
 int32_t rm_solar_tracker_rotation_f32(float solar_zenith, float solar_azimuth, float axis_tilt, float axis_azimuth, float max_angle, float gcr, int32_t backtrack, float *out, rm_solar_error_detail *detail);
-int32_t rm_solar_tracker_surface_f32(float rotation, float axis_tilt, float axis_azimuth, rm_solar_tracker_surface_f32 *out, rm_solar_error_detail *detail);
+int32_t rm_solar_tracker_surface_f32(float rotation, float axis_tilt, float axis_azimuth, rm_solar_surface_orientation_f32 *out, rm_solar_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
