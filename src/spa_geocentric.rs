@@ -237,3 +237,17 @@ pub fn spa_geocentric(jd: f64, delta_t: f64) -> Result<Geocentric, Error> {
 
 #[path = "generated/spa_terms.rs"]
 mod spa_terms;
+
+#[cfg(test)]
+mod tests {
+    use super::equation_of_time;
+
+    #[test]
+    fn equation_of_time_wraps_only_outside_closed_limits() {
+        // Given an exactly cancelled mean longitude, then retain +/-20 and wrap outside it.
+        let alpha = 280.466_456_7 - 0.005_718_3;
+        for (nutation, expected) in [(5.0, 20.0_f64), (-5.0, -20.0), (-6.0, 1416.0)] {
+            assert_eq!(equation_of_time(0.0, alpha, nutation, 0.0).to_bits(), expected.to_bits());
+        }
+    }
+}
