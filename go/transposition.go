@@ -1,13 +1,10 @@
 package solar
 
 func checkIrradiance[T Float](name string, v T) error {
-	if err := checkFinite(name, v); err != nil {
-		return err
+	if isFinite(v) && v >= 0 {
+		return nil
 	}
-	if v < 0 {
-		return &InvalidInputError{Name: name, Reason: "must be finite and in its stated interval"}
-	}
-	return nil
+	return &InvalidInputError{Name: name, Reason: "must be finite and in its stated interval"}
 }
 
 // IsotropicSkyDiffuse returns dhi*cos²(tilt/2) in W/m², using degrees.
