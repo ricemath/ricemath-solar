@@ -192,4 +192,68 @@ else
   echo "SKIPPED: pytest is not installed"
 fi
 
+PATH="$PATH:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+
+step "Perl: perl -c and podchecker (perl/)"
+while IFS= read -r -d '' f; do
+  if out=$(perl -Iperl/lib -c "$f" 2>&1); then
+    printf '%s\n' "$out"
+  else
+    case "$out" in
+      *"Can't locate FFI/Platypus.pm in @INC"*)
+        echo "SKIPPED: FFI::Platypus is not installed; syntax check of $f" ;;
+      *"Can't locate Test2/V0.pm in @INC"*)
+        echo "SKIPPED: Test2::V0 is not installed; syntax check of $f" ;;
+      *) printf '%s\n' "$out"; exit 1 ;;
+    esac
+  fi
+done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0)
+while IFS= read -r -d '' f; do
+  if ! out=$(podchecker -warnings -warnings "$f" 2>&1); then
+    printf '%s\n' "$out"; exit 1
+  fi
+  printf '%s\n' "$out"
+  if printf '%s\n' "$out" | grep -Eq '^\*\*\* (ERROR|WARNING)'; then exit 1; fi
+done < <(find perl -type f -name '*.pm' -print0)
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+# Check suppression syntax even when perlcritic is unavailable.
+perl -e '
+  use strict; use warnings;
+  my $bad = 0;
+  while (<>) {
+    if (/\#\#\s*no\s+critic\b/x
+        && !/\#\#\s*no\s+critic\s*\(\s*[A-Za-z]\w*(?:::\w+)+(?:\s*,\s*[A-Za-z]\w*(?:::\w+)+)*\s*\)\s+--\s+\S/x) {
+      print STDERR "$ARGV:$.: lint exception needs a named policy and -- reason\n";
+      $bad = 1;
+    }
+    close ARGV if eof;
+  }
+  exit $bad;
+' $(find perl -type f | sort)
+if have perlcritic; then perlcritic --profile perl/.perlcriticrc perl; fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  while IFS= read -r -d '' f; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0)
+fi
+
+step "Perl: tests under prove"
+perl_tests_ready=true
+for module in FFI::Platypus=2.00 Test2::V0; do
+  if ! perl -M"$module" -e1 >/dev/null 2>&1; then
+    echo "SKIPPED: $module is not installed; Perl tests"
+    perl_tests_ready=false
+  fi
+done
+if "$perl_tests_ready"; then
+  cargo build --offline --locked $J --release -p ricemath-solar-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" RICEMATH_SOLAR_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
 printf '\nGATE GREEN\n'
