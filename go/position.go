@@ -113,7 +113,7 @@ func sunsetHourAngle[T Float](p, d T) T {
 
 // DailyExtraterrestrialHorizontal integrates dniExtra*cos(zenith) between sunrise and sunset, in Wh/m² per day. InvalidInputError checks finite latitude [-90,90] and declination [-24,24] degrees, then nonnegative finite dni_extra in W/m². NoValueError reports overflow.
 func DailyExtraterrestrialHorizontal[T Float](latitude, declination, dniExtra T) (T, error) {
-	if err := geometryInputs(checkRange("latitude", latitude, -90, 90), checkRange("declination", declination, -24, 24), checkIrradiance("dni_extra", dniExtra)); err != nil {
+	if err := geometryInputs(checkRange("latitude", latitude, -90, 90), checkRange("declination", declination, -24, 24), checkRange("dni_extra", dniExtra, 0, T(math.Inf(1)))); err != nil {
 		return 0, err
 	}
 	p, d := radians(latitude), radians(declination)
