@@ -145,7 +145,9 @@ def compare_call(record: Record) -> str | None:
     actual, status, field = "-", 0, "-"
     try:
         result = function(*args)
-        values = astuple(result) if is_dataclass(result) else (result,)
+        values = (
+            astuple(result) if is_dataclass(result) and not isinstance(result, type) else (result,)
+        )
         actual = ",".join(struct.pack(">d", value).hex() for value in values) or "-"
     except solar.SolarError as error:
         status, field = error.status, error.name or "-"
