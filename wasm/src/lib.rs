@@ -847,7 +847,7 @@ mod tests {
         };
     }
     #[test]
-    fn iam_position_transposition_bits() {
+    fn iam_and_position_bits() {
         cases! {
             one iam::ashrae_iam [43.1, 0.05];
             one iam::martin_ruiz_iam [43.1, 0.16];
@@ -888,34 +888,19 @@ mod tests {
         let mut args = vec![43.1];
         args.extend(angles);
         args.extend(values);
-        check!(got::<T>("table_iam", &args) => one(solar::iam::table_iam( T::from_f64(43.1), &angles.map(T::from_f64), &values.map(T::from_f64) ) .unwrap()));
+        check!(got::<T>("table_iam", &args) => one(solar::iam::table_iam(T::from_f64(43.1), &angles.map(T::from_f64), &values.map(T::from_f64)).unwrap()));
     }
 
+    macro_rules! fields {
+        ($v:ident; $($field:ident),+) => { [$($v.$field),+] };
+    }
     fn topo_bits(t: Topocentric) -> Vec<u64> {
-        flat(&[
-            t.hour_angle,
-            t.right_ascension,
-            t.declination,
-            t.elevation_uncorrected,
-            t.elevation,
-            t.zenith,
-            t.azimuth,
-        ])
+        flat(
+            &fields!(t; hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth),
+        )
     }
     fn geo_values(g: Geocentric) -> [f64; 11] {
-        [
-            g.heliocentric_longitude,
-            g.heliocentric_latitude,
-            g.radius_vector,
-            g.nutation_longitude,
-            g.nutation_obliquity,
-            g.true_obliquity,
-            g.apparent_longitude,
-            g.apparent_sidereal_time,
-            g.right_ascension,
-            g.declination,
-            g.equation_of_time,
-        ]
+        fields!(g; heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time)
     }
     fn time_and_spa_bits<T: Float>() {
         // Time and SPA use the f64 core after rounding inputs, without rounding outputs.
@@ -976,6 +961,9 @@ mod tests {
             (3, 17, "right_ascension", 257),
             (47, 3, "hours_ut", 257),
             (1, 1, "seconds", 257),
+            (0, 3, "year", 257),
+            (4, 8, "jd", 257),
+            (46, 8, "jd_0h_ut", 257),
             (14, 2, "surface_tilt", 257),
         ] {
             let mut args = vec![1.0; count];
@@ -998,33 +986,11 @@ mod tests {
                 );
             }
         }
-        for number in [
-            0,
-            1,
-            2,
-            3,
-            4,
-            14,
-            15,
-            16,
-            17,
-            18,
-            19,
-            20,
-            43,
-            44,
-            45,
-            46,
-            47,
-            48,
-            49,
-            50,
-            51,
-            52,
-            53,
-            54,
-            u32::MAX,
-        ] {
+        for number in [0..=4, 14..=20, 43..=54]
+            .into_iter()
+            .flatten()
+            .chain([u32::MAX])
+        {
             let mut out = vec![1.0];
             assert_eq!(
                 call::<f64>(number, &[], &mut out).unwrap_err().status(),
@@ -1038,6 +1004,31 @@ mod tests {
             );
             assert_eq!(out, [0.0; 0]);
         }
+    }
+
+    #[test]
+    fn array_and_calendar_edges() {
+        for args in [&[45.0, 0.0][..], &[45.0, 0.0, 90.0, 1.0][..]] {
+            let mut out = vec![1.0];
+            assert_eq!(call::<f64>(45, args, &mut out).unwrap_err().status(), 100);
+            assert_eq!(out, [0.0; 0]);
+        }
+        for (number, args, code) in [
+            (45, &[45.0][..], 513),
+            (45, &[45.0, 0.0, 0.0, 1.0, 0.0][..], 513),
+            (0, &[2024.5, 6.0, 21.0][..], 257),
+            (0, &[2024.0, 6.5, 21.0][..], 513),
+        ] {
+            assert_eq!(
+                call::<f64>(number, args, &mut vec![]).unwrap_err().status(),
+                code
+            );
+            assert_eq!(
+                call::<f32>(number, args, &mut vec![]).unwrap_err().status(),
+                code
+            );
+        }
+        check!(got::<f64>("table_iam", &[90.0, 0.0, 90.0, 1.0, 0.0]) => one(solar::iam::table_iam(90.0, &[0.0, 90.0], &[1.0, 0.0]).unwrap()));
     }
 
     #[test]
