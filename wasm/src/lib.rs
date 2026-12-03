@@ -4,7 +4,9 @@
 //! argument list, calls, then reads the result list or the detail record. See `docs/wasm.md`.
 use core::cell::RefCell;
 use core::ffi::CStr;
-use ricemath_solar::{self as solar, Components, Error, Float};
+use ricemath_solar::{
+    self as solar, Components, Error, Float, Geocentric, Site, Topocentric, position::SunTimes,
+};
 use ricemath_solar_capi::{
     RmSolarErrorDetail, fault_of, rm_solar_error_kind_name, rm_solar_version,
 };
@@ -363,19 +365,176 @@ fn tracker_rotation<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fa
     put(r, &names, out)
 }
 
+// Keep scalar dispatch tables in core parameter order.
+macro_rules! scalar_calls {
+    ($name:ident, $module:ident; $($id:literal => $fun:ident($($arg:ident),+);)+) => {
+        fn $name<T: Float>(f: u32, a: &[f64], o: &mut Vec<f64>) -> Result<(), Fault> {
+            use solar::$module as m;
+            match f {
+                $($id => run!(put, a, o, m::$fun, $($arg),+),)+
+                _ => Err(bad()),
+            }
+        }
+    };
+}
+scalar_calls!(iam_scalar, iam;
+    18 => ashrae_iam(aoi, b0);
+    19 => martin_ruiz_iam(aoi, a_r);
+    20 => physical_iam(aoi, n, extinction, thickness);
+    43 => schlick_iam(aoi);
+);
+scalar_calls!(transposition, transposition;
+    14 => isotropic_sky_diffuse(surface_tilt, dhi);
+    15 => ground_diffuse(surface_tilt, ghi, albedo);
+    16 => beam_component(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni);
+    17 => hay_davies_sky_diffuse(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra);
+    51 => reindl_sky_diffuse(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra);
+    52 => klucher_sky_diffuse(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi);
+    53 => king_sky_diffuse(surface_tilt, solar_zenith, ghi, dhi);
+);
+scalar_calls!(position_scalar, position;
+    47 => hour_angle(hours_ut, longitude, equation_of_time);
+    49 => sunset_hour_angle(latitude, declination);
+    50 => daily_extraterrestrial_horizontal(latitude, declination, dni_extra);
+);
+
+fn iam_array<T: Float>(f: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let Some((&aoi, rest)) = args.split_first() else {
+        return Err(bad());
+    };
+    let aoi = T::from_f64(aoi);
+    if f == 44 {
+        let [b0, b1, b2, b3, b4, b5] = *rest else {
+            return Err(bad());
+        };
+        put(
+            solar::iam::sapm_iam(aoi, &[b0, b1, b2, b3, b4, b5].map(T::from_f64)),
+            &["aoi", "b"],
+            out,
+        )
+    } else {
+        if rest.len() % 2 != 0 {
+            return Err(bad());
+        }
+        // The remaining list is two equally sized arrays: angles, then values.
+        let (angles, values) = rest.split_at(rest.len() / 2);
+        let angles: Vec<T> = angles.iter().copied().map(T::from_f64).collect();
+        let values: Vec<T> = values.iter().copied().map(T::from_f64).collect();
+        put(
+            solar::iam::table_iam(aoi, &angles, &values),
+            &["aoi", "angles", "values"],
+            out,
+        )
+    }
+}
+
+trait Record: Sized {
+    fn read(a: &[f64]) -> Result<Self, Fault>;
+    fn write(self, out: &mut Vec<f64>);
+}
+macro_rules! record {
+    ($name:ident; $($field:ident),+) => {
+        impl Record for $name {
+            fn read(a: &[f64]) -> Result<Self, Fault> {
+                let [$($field),+] = *a else { return Err(bad()) };
+                Ok(Self { $($field),+ })
+            }
+            fn write(self, out: &mut Vec<f64>) { out.extend([$(self.$field),+]); }
+        }
+    };
+}
+record!(Site; latitude, longitude, elevation, pressure, temperature, atmospheric_refraction);
+record!(Geocentric; heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time);
+record!(Topocentric; hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth);
+record!(SunTimes; transit, sunrise, sunset);
+
+fn put_record<R: Record>(
+    r: Result<R, Error>,
+    names: &[&str],
+    out: &mut Vec<f64>,
+) -> Result<(), Fault> {
+    r.map(|v| v.write(out)).map_err(|e| core_fault(&e, names))
+}
+
+fn time_spa<T: Float>(f: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    // These core APIs are f64 only. Round inputs to T, then retain core output bits.
+    let a: Vec<f64> = args.iter().map(|&x| T::from_f64(x).to_f64()).collect();
+    match (f, a.as_slice()) {
+        (0, [year, month, day]) => {
+            let names = ["year", "month", "day"];
+            let invalid = |name| {
+                core_fault(
+                    &Error::InvalidInput {
+                        name,
+                        reason: "must be an integer in range",
+                    },
+                    &names,
+                )
+            };
+            let year: i32 = year.to_string().parse().map_err(|_| invalid("year"))?;
+            let month: u32 = month.to_string().parse().map_err(|_| invalid("month"))?;
+            put(solar::julian_day(year, month, *day), &names, out)
+        }
+        (1, [seconds]) => put(solar::unix_to_julian_day(*seconds), &["seconds"], out),
+        (2, [jd, delta_t]) => put_record(
+            solar::spa_geocentric(*jd, *delta_t),
+            &["jd", "delta_t"],
+            out,
+        ),
+        (3, a) if a.len() == 17 => {
+            let (g, s) = a.split_at(11);
+            put_record(
+                solar::spa_topocentric(&Geocentric::read(g)?, &Site::read(s)?),
+                &["geocentric", "site"],
+                out,
+            )
+        }
+        (4 | 46, [jd, delta_t, site @ ..]) if site.len() == 6 => {
+            let site = Site::read(site)?;
+            if f == 4 {
+                put_record(
+                    solar::solar_position(*jd, *delta_t, &site),
+                    &["jd", "delta_t", "site"],
+                    out,
+                )
+            } else {
+                put_record(
+                    solar::position::sun_rise_transit_set(*jd, *delta_t, &site),
+                    &["jd_0h_ut", "delta_t", "site"],
+                    out,
+                )
+            }
+        }
+        _ => Err(bad()),
+    }
+}
+
 /// Call the function with the number `function`. The result values go to `out`, which the call
 /// empties first. Each argument is rounded to `T`; each result is widened to `f64`. A result
 /// struct gives its fields in field order. There is no formula here: the core does the work.
 ///
 /// # Errors
-/// [`Fault::BadCall`] for a wrong count, an unknown number, a number that a later part adds,
-/// or more than [`MAX_VALUES`] values; [`Fault::Core`] for an error of the core.
+/// [`Fault::BadCall`] for a wrong count, an unknown number, or more than [`MAX_VALUES`] values; [`Fault::Core`] for an error of the core.
 pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear();
     if args.len() > MAX_VALUES {
         return Err(Fault::BadCall("too many values"));
     }
     match function {
+        0..=4 | 46 => time_spa::<T>(function, args, out),
+        14..=17 | 51..=53 => transposition::<T>(function, args, out),
+        18..=20 | 43 => iam_scalar::<T>(function, args, out),
+        44 | 45 => iam_array::<T>(function, args, out),
+        47 | 49 | 50 => position_scalar::<T>(function, args, out),
+        48 => run!(
+            put_p,
+            args,
+            out,
+            solar::position::analytic_sun_position,
+            latitude,
+            declination,
+            hour_angle
+        ),
         21..=27 => cell_temperature::<T>(function, args, out),
         9 | 10 => clearsky::<T>(function, args, out),
         11..=13 | 28..=35 => decomposition::<T>(function, args, out),
@@ -673,6 +832,191 @@ mod tests {
             );
             assert_eq!(got::<f32>("tracker_rotation", &args), one(want32.unwrap()));
         }
+    }
+
+    // Each table entry expands to direct core comparisons for both precisions.
+    macro_rules! cases {
+        ($($conv:ident $module:ident :: $name:ident [$($v:expr),+];)+) => {
+            $(case!($conv, $module::$name, [$($v),+]);)+
+        };
+    }
+    #[test]
+    fn iam_and_position_bits() {
+        cases! {
+            one iam::ashrae_iam [43.1, 0.05];
+            one iam::martin_ruiz_iam [43.1, 0.16];
+            one iam::physical_iam [43.1, 1.526, 4.0, 0.002];
+            one iam::schlick_iam [43.1];
+            one position::hour_angle [13.1, -105.1, 3.1];
+            pair position::analytic_sun_position [39.1, 12.1, 20.1];
+            one position::sunset_hour_angle [39.1, 12.1];
+            one position::daily_extraterrestrial_horizontal [39.1, 12.1, 1361.1];
+        }
+    }
+
+    #[test]
+    fn transposition_bits() {
+        cases! {
+            one transposition::isotropic_sky_diffuse [30.1, 120.1];
+            one transposition::ground_diffuse [30.1, 900.1, 0.2];
+            one transposition::beam_component [30.1, 180.0, 40.1, 170.0, 800.1];
+            one transposition::hay_davies_sky_diffuse [30.1, 180.0, 40.1, 170.0, 800.1, 120.1, 1361.1];
+            one transposition::reindl_sky_diffuse [30.1, 180.0, 40.1, 170.0, 800.1, 900.1, 120.1, 1361.1];
+            one transposition::klucher_sky_diffuse [30.1, 180.0, 40.1, 170.0, 900.1, 120.1];
+            one transposition::king_sky_diffuse [30.1, 40.1, 900.1, 120.1];
+        }
+    }
+
+    macro_rules! check {
+        ($got:expr => $want:expr) => {
+            assert_eq!($got, $want)
+        };
+    }
+    fn array_iam_bits<T: Float>() {
+        let b = [1.0, -0.001_234_56, 0.000_01, 0.0, 0.0, 0.0];
+        let mut args = vec![43.1];
+        args.extend(b);
+        check!(got::<T>("sapm_iam", &args) => one(solar::iam::sapm_iam(T::from_f64(43.1), &b.map(T::from_f64)).unwrap()));
+        let angles = [0.0, 30.1, 60.1, 90.0];
+        let values = [1.0, 0.912_345_6, 0.612_345_6, 0.0];
+        let mut args = vec![43.1];
+        args.extend(angles);
+        args.extend(values);
+        check!(got::<T>("table_iam", &args) => one(solar::iam::table_iam(T::from_f64(43.1), &angles.map(T::from_f64), &values.map(T::from_f64)).unwrap()));
+    }
+
+    macro_rules! fields {
+        ($v:ident; $($field:ident),+) => { [$($v.$field),+] };
+    }
+    fn topo_bits(t: Topocentric) -> Vec<u64> {
+        flat(
+            &fields!(t; hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth),
+        )
+    }
+    fn geo_values(g: Geocentric) -> [f64; 11] {
+        fields!(g; heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time)
+    }
+    fn time_and_spa_bits<T: Float>() {
+        // Time and SPA use the f64 core after rounding inputs, without rounding outputs.
+        let f = |x| T::from_f64(x).to_f64();
+        check!(got::<T>("julian_day", &[2024.0, 6.0, 21.1]) => one(solar::julian_day(2024, 6, f(21.1)).unwrap()));
+        check!(got::<T>("unix_to_julian_day", &[946_728_123.456]) => one(solar::unix_to_julian_day(f(946_728_123.456)).unwrap()));
+        let jd = f(2_451_545.5);
+        let dt = f(67.1);
+        let geo = solar::spa_geocentric(jd, dt).unwrap();
+        check!(got::<T>("spa_geocentric", &[2_451_545.5, 67.1]) => flat(&geo_values(geo)));
+        let site_values = [39.1, -105.1, 1830.1, 820.1, 11.1, 0.5667];
+        let [
+            latitude,
+            longitude,
+            elevation,
+            pressure,
+            temperature,
+            atmospheric_refraction,
+        ] = site_values.map(f);
+        let site = Site {
+            latitude,
+            longitude,
+            elevation,
+            pressure,
+            temperature,
+            atmospheric_refraction,
+        };
+        let rounded_geo = Geocentric {
+            right_ascension: f(geo.right_ascension),
+            declination: f(geo.declination),
+            radius_vector: f(geo.radius_vector),
+            apparent_sidereal_time: f(geo.apparent_sidereal_time),
+            ..geo
+        };
+        let mut args = geo_values(geo).to_vec();
+        args.extend(site_values);
+        check!(got::<T>("spa_topocentric", &args) => topo_bits(solar::spa_topocentric(&rounded_geo, &site).unwrap()));
+        let mut args = vec![2_451_545.5, 67.1];
+        args.extend(site_values);
+        check!(got::<T>("solar_position", &args) => topo_bits(solar::solar_position(jd, dt, &site).unwrap()));
+        let t = solar::position::sun_rise_transit_set(jd, dt, &site).unwrap();
+        check!(got::<T>("sun_rise_transit_set", &args) => flat(&[t.transit, t.sunrise, t.sunset]));
+    }
+
+    #[test]
+    fn array_time_and_spa_bits() {
+        array_iam_bits::<f64>();
+        array_iam_bits::<f32>();
+        time_and_spa_bits::<f64>();
+        time_and_spa_bits::<f32>();
+    }
+
+    #[test]
+    fn new_calls_errors_and_counts() {
+        for (number, count, field, code) in [
+            (18, 2, "aoi", 257),
+            (2, 2, "jd", 257),
+            (3, 17, "right_ascension", 257),
+            (47, 3, "hours_ut", 257),
+            (1, 1, "seconds", 257),
+            (0, 3, "year", 257),
+            (4, 8, "jd", 257),
+            (46, 8, "jd_0h_ut", 257),
+            (14, 2, "surface_tilt", 257),
+        ] {
+            let mut args = vec![1.0; count];
+            let invalid = if number == 3 { 8 } else { 0 };
+            args[invalid] = f64::NAN;
+            for result in [
+                call::<f64>(number, &args, &mut vec![]),
+                call::<f32>(number, &args, &mut vec![]),
+            ] {
+                let Fault::Core(f) = result.unwrap_err() else {
+                    panic!("expected core error")
+                };
+                let d = f.detail();
+                assert_eq!(d.code, code);
+                assert_eq!(
+                    CStr::from_bytes_until_nul(&d.field.map(|c| c.to_ne_bytes()[0]))
+                        .unwrap()
+                        .to_bytes(),
+                    field.as_bytes()
+                );
+            }
+        }
+        for number in [0..=4, 14..=20, 43..=54]
+            .into_iter()
+            .flatten()
+            .chain([u32::MAX])
+        {
+            let mut out = vec![1.0];
+            check!(call::<f64>(number, &[], &mut out).unwrap_err().status() => 100);
+            assert_eq!(out, [0.0; 0]);
+            out.push(1.0);
+            check!(call::<f32>(number, &[], &mut out).unwrap_err().status() => 100);
+            assert_eq!(out, [0.0; 0]);
+        }
+    }
+
+    #[test]
+    fn array_and_calendar_edges() {
+        for args in [&[45.0, 0.0][..], &[45.0, 0.0, 90.0, 1.0][..]] {
+            let mut out = vec![1.0];
+            assert_eq!(call::<f64>(45, args, &mut out).unwrap_err().status(), 100);
+            assert_eq!(out, [0.0; 0]);
+        }
+        for (number, args, code) in [
+            (45, &[45.0][..], 513),
+            (45, &[45.0, 0.0, 0.0, 1.0, 0.0][..], 513),
+            (0, &[2024.5, 6.0, 21.0][..], 257),
+            (0, &[2024.0, 6.5, 21.0][..], 513),
+        ] {
+            assert_eq!(
+                call::<f64>(number, args, &mut vec![]).unwrap_err().status(),
+                code
+            );
+            assert_eq!(
+                call::<f32>(number, args, &mut vec![]).unwrap_err().status(),
+                code
+            );
+        }
+        check!(got::<f64>("table_iam", &[90.0, 0.0, 90.0, 1.0, 0.0]) => one(solar::iam::table_iam(90.0, &[0.0, 90.0], &[1.0, 0.0]).unwrap()));
     }
 
     #[test]
