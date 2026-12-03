@@ -40,8 +40,53 @@ package Math::RiceMath::Solar::FFI::SurfaceF32 {
     FFI::Platypus::Record::record_layout_1( map { ( 'float', $_ ) }
             qw(surface_tilt surface_azimuth) );
 }
+
+package Math::RiceMath::Solar::FFI::Site {
+    FFI::Platypus::Record::record_layout_1( map { ( 'double', $_ ) }
+            qw(latitude longitude elevation pressure temperature atmospheric_refraction) );
+}
+
+package Math::RiceMath::Solar::FFI::Geocentric {
+    FFI::Platypus::Record::record_layout_1( map { ( 'double', $_ ) }
+            qw(heliocentric_longitude heliocentric_latitude radius_vector nutation_longitude
+            nutation_obliquity true_obliquity apparent_longitude apparent_sidereal_time
+            right_ascension declination equation_of_time) );
+}
+
+package Math::RiceMath::Solar::FFI::Topocentric {
+    FFI::Platypus::Record::record_layout_1( map { ( 'double', $_ ) }
+            qw(hour_angle right_ascension declination elevation_uncorrected elevation zenith
+            azimuth) );
+}
+
+package Math::RiceMath::Solar::FFI::SunTimes {
+    FFI::Platypus::Record::record_layout_1( map { ( 'double', $_ ) } qw(transit sunrise sunset) );
+}
+
+package Math::RiceMath::Solar::FFI::Analytic {
+    FFI::Platypus::Record::record_layout_1( map { ( 'double', $_ ) } qw(zenith azimuth) );
+}
+
+package Math::RiceMath::Solar::FFI::AnalyticF32 {
+    FFI::Platypus::Record::record_layout_1( map { ( 'float', $_ ) } qw(zenith azimuth) );
+}
 ## use critic (Modules::ProhibitMultiplePackages)
 my $ffi;
+my $prefix = 'Math::RiceMath::Solar::FFI::';
+
+# Name => [ argument kinds, result record class or empty ]. T is double or float.
+my %special = (
+    julian_day            => [ [qw(int32 uint32 T)],   q{} ],
+    unix_to_julian_day    => [ [qw(T)],                q{} ],
+    spa_geocentric        => [ [qw(T T)],              'Geocentric' ],
+    spa_topocentric       => [ [qw(Geocentric Site)],  'Topocentric' ],
+    solar_position        => [ [qw(T T Site)],         'Topocentric' ],
+    sun_rise_transit_set  => [ [qw(T T Site)],         'SunTimes' ],
+    analytic_sun_position => [ [qw(T T T)],            'Analytic' ],
+    sapm_iam              => [ [qw(T Fixed6)],         q{} ],
+    table_iam             => [ [qw(T Array Array)],    q{} ],
+);
+sub special_names { return sort keys %special }
 my $root = File::Spec->rel2abs(__FILE__);
 $root = dirname($root) for 1 .. 6;
 
