@@ -103,7 +103,8 @@ for my $name ( Math::RiceMath::Solar::FFI::special_names() ) {
         install_part3(
             "$name$suffix",
             sub {
-                return $call //= Math::RiceMath::Solar::FFI::binding_special( $name, length $suffix );
+                return $call
+                    //= Math::RiceMath::Solar::FFI::binding_special( $name, length $suffix );
             }
         );
     }
