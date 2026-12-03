@@ -8,13 +8,13 @@ use ricemath_solar::{Error, Geocentric, Site, spa_topocentric};
 #[test]
 fn noct_requires_a_temperature_above_twenty() {
     // Given NOCT at or below the reference temperature, when evaluated, then it is invalid.
-    for noct in [20.0, 0.0, -1.0] {
+    for noct in [20_i16, 0, -1] {
         assert!(matches!(
-            noct_simple_temperature(800.0_f64, 25.0, noct, 0.0, 1.0),
+            noct_simple_temperature(800.0_f64, 25.0, f64::from(noct), 0.0, 1.0),
             Err(Error::InvalidInput { name: "noct", .. })
         ));
         assert!(matches!(
-            noct_simple_temperature(800.0_f32, 25.0, noct as f32, 0.0, 1.0),
+            noct_simple_temperature(800.0_f32, 25.0, f32::from(noct), 0.0, 1.0),
             Err(Error::InvalidInput { name: "noct", .. })
         ));
     }
@@ -59,9 +59,9 @@ fn profile_angle_is_invariant_under_common_azimuth_rotation() -> Result<(), Erro
 
 #[test]
 fn tracker_north_azimuth_is_zero() -> Result<(), Error> {
-    // Given a tilted axis and zero rotation facing north, then zero azimuth is retained.
+    // Given a signed-zero axis tilt and zero rotation, then zero azimuth is retained.
     assert_eq!(
-        tracker_surface(0.0_f64, 30.0, 180.0)?.1.to_bits(),
+        tracker_surface(0.0_f64, -0.0, 0.0)?.1.to_bits(),
         0.0_f64.to_bits()
     );
     Ok(())
@@ -101,7 +101,7 @@ fn refraction_is_applied_at_the_exact_cutoff() -> Result<(), Error> {
     // Given a cutoff equal to geometric elevation, then refraction is included at equality.
     let g = Geocentric {
         radius_vector: 1.0,
-        apparent_sidereal_time: 90.0,
+        apparent_sidereal_time: 91.0,
         ..Geocentric::default()
     };
     let mut site = Site {
