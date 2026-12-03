@@ -5,3 +5,4 @@ Run focused Perl tests and the declared gate; leave git writes to the launcher.
 Added the documentation and isolated dist tests first; checking that missing docs/example and manifest entries fail before implementation.
 Both new tests failed on the preimplementation tree as intended. The C library built; Perl tools require the same local PERL5LIB that the gate sets.
 Wrote all 54 API rows and the example; dist test passes in its temporary copy. Fixing a documentation-test regex declaration before the focused rerun.
+Focused check found a loader path issue from an unnormalized child -I path; canonicalized that test path. Next checks cover deliberate output drift, missing make, and the full gate.

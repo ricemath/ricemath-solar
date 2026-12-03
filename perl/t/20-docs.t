@@ -4,6 +4,7 @@ use 5.020;
 use strict;
 use warnings;
 use Test2::V0;
+use Cwd                   qw(abs_path);
 use Carp                  qw(croak);
 use FindBin               qw($Bin);
 use Math::RiceMath::Solar ();
@@ -21,9 +22,11 @@ my $document = read_text("$Bin/../../docs/perl.md");
 my $script   = read_text("$Bin/../examples/example.pl");
 my ($source) = $document =~ /^```perl\n(.*?)^```/xmsg;
 is( $source, $script, 'documented Perl block equals example.pl' );
+my $marker = '<!-- expected output of perl/examples/example.pl -->';
 my ( $prefix, $expected ) = $document =~ /\A(.*?\Q$marker\E\n\n```text\n)(.*?)^```/xms;
 ok( defined $expected, 'expected output marker and text block exist' );
-open my $run, '-|', $^X, "-I$Bin/../lib", "$Bin/../examples/example.pl"
+my $library = abs_path("$Bin/../lib");
+open my $run, '-|', $^X, "-I$library", "$Bin/../examples/example.pl"
     or croak "Cannot run example: $!";
 my @actual = <$run>;
 ok( close $run, 'example exits successfully' );
