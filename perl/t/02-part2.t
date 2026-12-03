@@ -38,14 +38,9 @@ sub native_replay {
         next if ( $count{$name} // 0 ) >= 2 || $seen{"$name:$args"}++;
         my @args  = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $args;
         my $value = Math::RiceMath::Solar->can($name)->(@args);
-        my @values
-            = ref $value eq 'HASH'
-            ? @{$value}{
-            $base eq 'tracker_surface'
-            ? qw(surface_tilt surface_azimuth)
-            : qw(ghi dni dhi)
-            }
-            : ($value);
+        my @fields
+            = $base eq 'tracker_surface' ? qw(surface_tilt surface_azimuth) : qw(ghi dni dhi);
+        my @values   = ref $value eq 'HASH' ? @{$value}{@fields} : ($value);
         my @expected = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $bits;
         my $format   = $precision eq 'f32' ? 'f' : 'd';
         is( [ map { unpack 'H*', pack $format, $_ } @values ],
