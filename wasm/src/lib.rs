@@ -992,16 +992,10 @@ mod tests {
             .chain([u32::MAX])
         {
             let mut out = vec![1.0];
-            assert_eq!(
-                call::<f64>(number, &[], &mut out).unwrap_err().status(),
-                100
-            );
+            check!(call::<f64>(number, &[], &mut out).unwrap_err().status() => 100);
             assert_eq!(out, [0.0; 0]);
             out.push(1.0);
-            assert_eq!(
-                call::<f32>(number, &[], &mut out).unwrap_err().status(),
-                100
-            );
+            check!(call::<f32>(number, &[], &mut out).unwrap_err().status() => 100);
             assert_eq!(out, [0.0; 0]);
         }
     }
