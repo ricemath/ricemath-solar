@@ -103,8 +103,8 @@ TSCONFIG = {"strict": True, "allowJs": True, "checkJs": True, "noEmit": True,
             "noImplicitOverride": True, "target": "es2022", "lib": ["es2022", "dom"],
             "module": "nodenext", "moduleResolution": "nodenext", "types": []}
 # Marker texts are built from parts, so that this file does not match its own rules.
-ALLOW = re.compile(r"#!?\[\s*(?:cfg_attr\([^\]]*?)?" + "al" + r"low\s*\(")
-EXPECT = re.compile(r"#!?\[\s*(?:cfg_attr\([^\]]*?)?" + "ex" + r"pect\s*\(")
+ATTRIBUTE = re.compile(r'#!?\[(?:[^"\]]|"(?:\\.|[^"\\])*")*\]', re.DOTALL)
+ATTRIBUTE_TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|\b(?:allow|expect)\s*\(|[()]')
 SUPPRESS_PY = "# no" + "qa"
 MARKERS = re.compile("NO" + "LINT(?:NEXTLINE)?|cppcheck" + "-suppress|//no" + "lint:")
 
@@ -173,12 +173,23 @@ def r2(root: pathlib.Path) -> list[str]:
     return errors
 
 
-def attributes(text: str) -> list[str]:
-    """Return the text of each expect attribute of a Rust source, up to its closing ')]'."""
+def attributes(text: str, name: str = "expect") -> list[str]:
+    """Return each named lint attribute body, including nested cfg_attr entries."""
     out = []
-    for m in EXPECT.finditer(text):
-        end = text.find(")]", m.end())
-        out.append(text[m.end():end if end >= 0 else len(text)])
+    for attribute in ATTRIBUTE.finditer(text):
+        tokens = list(ATTRIBUTE_TOKEN.finditer(attribute.group()))
+        for i, token in enumerate(tokens):
+            if not token.group().startswith(name):
+                continue
+            depth = 1
+            for closing in tokens[i + 1:]:
+                value = closing.group()
+                if value.startswith('"'):
+                    continue
+                depth += -1 if value == ")" else 1
+                if depth == 0:
+                    out.append(attribute.group()[token.end():closing.start()])
+                    break
     return out
 
 
@@ -187,7 +198,7 @@ def r3_r4(root: pathlib.Path) -> tuple[list[str], dict[str, int]]:
     errors, counts = [], {}
     for path in files(root, (".rs",)):
         rel, text = str(path.relative_to(root)), path.read_text(encoding="utf-8")
-        if ALLOW.search(text):
+        if attributes(text, "allow"):
             errors.append(f"{rel}: an allow attribute (use expect with a reason)")
         n = 0
         for body in attributes(text):
@@ -251,12 +262,24 @@ def self_test() -> list[str]:
     """Return the faults of rule R6 (a copy passes, and fails after each of three faults)."""
     faults = [
         ("src/lib.rs", lambda t: t + "\n#[" + "al" + "low(dead_code)]\nfn probe() {}\n"),
+        ("src/lib.rs", lambda t: t + '\n#[cfg_attr(test, derive(Debug), al'
+         + 'low(dead_code))]\nstruct Probe;\n'),
+        ("src/lib.rs", lambda t: t + '\n#[cfg_attr(test, ex'
+         + 'pect(dead_code))]\nfn probe() {}\n'),
         ("Cargo.toml", lambda t: t.replace('pedantic = { level = "deny"',
                                            'pedantic = { level = "warn"')),
         ("src/lib.rs", lambda t: t + "\n#[ex" + 'pect(clippy::unwrap_used, reason = "x")]\n'
          "fn probe() {}\n"),
     ]
     errors = []
+    nested = ('#[cfg_attr(test, ex' + 'pect(dead_code, reason = "first"), '
+              'ex' + 'pect(unused_imports, reason = "second"))]')
+    if attributes(nested) != ['dead_code, reason = "first"',
+                              'unused_imports, reason = "second"']:
+        errors.append("self-test: nested lint exceptions are not counted separately")
+    quoted = '#[doc = "ex' + 'pect(dead_code) and al' + 'low(dead_code)"]'
+    if attributes(quoted) or attributes(quoted, "allow"):
+        errors.append("self-test: documentation text is counted as a lint attribute")
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp) / "repo"
         shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(*SKIP))
