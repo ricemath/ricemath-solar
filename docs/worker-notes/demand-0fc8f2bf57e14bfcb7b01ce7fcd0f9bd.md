@@ -11,3 +11,4 @@ The full gate has passed formatting, workspace clippy, lint checks and C lint; w
 Replay totals: {'f64': 6121, 'f32': 4980}; {'success': 9894, 'error': 1207}. Extra malformed-input checks each take under 0.6 s. Waiting for the full gate; source formatting and whitespace checks pass.
 Workspace unit, integration and documentation tests passed, including all 14 wasm unit tests. Gate is now checking no_std mode; documentation records exact fixture totals.
 Waiting on the no_std compilation in the full gate. All requested code is complete; both negative controls and skip-path checks passed.
+Full gate remains active; no failures reported. Changes stay within the five task files and the required worker note.
