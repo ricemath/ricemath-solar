@@ -29,7 +29,7 @@ def cases() -> list:
             continue
         _, kind, number, label, args, values, status, field = line.split("\t")
         name = NAMES[int(number)] + ("_f32" if kind == "f32" else "")
-        if name not in solar.__all__:
+        if name not in {row[0][9:] for row in FUNCTIONS}:
             continue
         key = (name, status == "0")
         groups.setdefault(key, {})[args] = (
