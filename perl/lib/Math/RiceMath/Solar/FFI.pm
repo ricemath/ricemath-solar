@@ -6,6 +6,7 @@ use FFI::Platypus 2.00;
 use FFI::Platypus::Record;
 use File::Basename qw(dirname);
 use File::Spec;
+use Carp qw(croak);
 use Math::RiceMath::Solar::Error;
 ## no critic (Modules::ProhibitMultiplePackages) -- ABI record classes share the internal loader.
 package Math::RiceMath::Solar::FFI::Detail {
@@ -75,6 +76,7 @@ sub binding {
         $c_name => [ @types, $out_type, 'record(Math::RiceMath::Solar::FFI::Detail)*' ] =>
             'sint32' );
     return sub {
+        croak "Expected " . scalar( @{$names} ) . " arguments" if @_ != @{$names};
         my $detail = Math::RiceMath::Solar::FFI::Detail->new;
         my $out    = $record_class ? $record_class->new : 0;
         my $status = $function->call( @_, $record_class ? $out : \$out, $detail );
