@@ -9,3 +9,4 @@ Negative controls run: remove one Functions declaration; swap absolute-air-mass 
 Both requested negative controls exited 1 (missing Functions member 0.100 s; wasm-only argument swap 0.422 s). Missing Node and target branches end SKIPPED/GATE GREEN. Wrong count, missing END and missing function controls exit 1.
 The full gate has passed formatting, workspace clippy, lint checks and C lint; workspace tests are running. No native/wasm implementation fix was needed.
 Replay totals: {'f64': 6121, 'f32': 4980}; {'success': 9894, 'error': 1207}. Extra malformed-input checks each take under 0.6 s. Waiting for the full gate; source formatting and whitespace checks pass.
+Workspace unit, integration and documentation tests passed, including all 14 wasm unit tests. Gate is now checking no_std mode; documentation records exact fixture totals.

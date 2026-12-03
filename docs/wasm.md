@@ -26,6 +26,8 @@ The scripts use only the Node standard library and finish in less than one minut
 `tests/fixtures/` and `tests/data/`. It checks each row's expected success or error
 before writing the native result. It preserves the argument conversions of the Rust
 fixture tests, including calendar variants and the topocentric input struct.
+The current replay covers 11,101 rows: 6,121 f64 and 4,980 f32, with 9,894
+successful calls and 1,207 expected errors.
 Each tab-separated record is `R`, precision, function number, case identifier,
 arguments, results, status, and detail field (`-` when empty). Numeric lists use
 comma-separated, 16-digit hexadecimal f64 bit patterns; an empty list is `-`.
