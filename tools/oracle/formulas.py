@@ -10,7 +10,8 @@ the solar position algorithm) are at the end. No function here calls the crate.
 
 from __future__ import annotations
 
-import datetime
+import datetime as dt
+import importlib
 import math
 from typing import TYPE_CHECKING
 
@@ -49,7 +50,7 @@ class Backend:
             self.pi = pi
 
     def c(self, v: str | float) -> Num:
-        """Return a constant or an input: exact decimal text in mpmath, the nearest value in a float."""
+        """Return a constant or an input: exact decimal text in mpmath, else the nearest float."""
         if self.mp:
             return mp.mpf(v) if isinstance(v, str) else mp.mpf(float(v))
         return self.dtype(v)
@@ -118,7 +119,7 @@ def julian_day_s(year: int, month: int, day: float) -> Num:
     whole = math.floor(day)
     frac = mp.mpf(day) - whole
     if (year, month, whole) >= (1582, 10, 15):
-        n = datetime.date(year, month, 1).toordinal() + whole - 1 + 1721424
+        n = dt.date(year, month, 1).toordinal() + whole - 1 + 1721424
         return n + frac + mp.mpf("0.5")
     # Julian calendar: days from 4713 BC January 1 (JDN 0), month by month.
     a = (14 - month) // 12
@@ -383,9 +384,12 @@ def haurwitz_ghi(m: Backend, zenith: Num) -> Num:
     return m.c(1098) * cz * m.exp(m.c("-0.059") / cz)
 
 
-def ineichen_perez(m: Backend, zenith: Num, am: Num, tl: Num, altitude: Num,
-                   dni_extra: Num) -> dict:
-    """Return the Ineichen and Perez clear-sky model: GHI, DNI and DHI."""
+def ineichen_perez(m: Backend, zenith: Num, am: Num, tl: Num, *rest: Num) -> dict:
+    """Return the Ineichen and Perez clear-sky model: GHI, DNI and DHI.
+
+    The rest are the altitude and the extraterrestrial DNI.
+    """
+    altitude, dni_extra = rest
     zero = m.c(0)
     if zenith >= 90:
         return {"ghi": zero, "dni": zero, "dhi": zero}
@@ -448,15 +452,19 @@ def ground_diffuse(m: Backend, tilt: Num, ghi: Num, albedo: Num) -> Num:
     return ghi * albedo * (s * s)
 
 
-def beam_component(m: Backend, tilt: Num, surface_azimuth: Num, zenith: Num, azimuth: Num,
-                   dni: Num) -> Num:
-    """Dni max(cos aoi, 0)."""
+def beam_component(m: Backend, tilt: Num, surface_azimuth: Num, zenith: Num, *rest: Num) -> Num:
+    """Dni max(cos aoi, 0); the rest are the azimuth and the dni."""
+    azimuth, dni = rest
     return dni * m.max(cos_angle_of_incidence(m, tilt, surface_azimuth, zenith, azimuth), m.c(0))
 
 
-def hay_davies_sky_diffuse(m: Backend, tilt: Num, surface_azimuth: Num, zenith: Num, azimuth: Num,
-                           dni: Num, dhi: Num, dni_extra: Num) -> Num:
-    """Hay and Davies: dhi (Ai Rb + (1 - Ai) cos^2(b / 2)), Ai = dni / dni_extra."""
+def hay_davies_sky_diffuse(m: Backend, tilt: Num, surface_azimuth: Num, zenith: Num,
+                           *rest: Num) -> Num:
+    """Hay and Davies: dhi (Ai Rb + (1 - Ai) cos^2(b / 2)), Ai = dni / dni_extra.
+
+    The rest are the azimuth, dni, dhi and dni_extra.
+    """
+    azimuth, dni, dhi, dni_extra = rest
     ai = dni / dni_extra
     cz = m.max(m.cos(m.rad(zenith)), m.c("0.01745"))
     ca = m.max(cos_angle_of_incidence(m, tilt, surface_azimuth, zenith, azimuth), m.c(0))
@@ -524,26 +532,31 @@ def physical_iam_s(aoi: Num, n: Num, k: Num, thickness: Num) -> Num:
 # ---- cell temperature ----------------------------------------------------------------------
 
 
-def sandia_module_temperature(m: Backend, poa: Num, temp_air: Num, wind: Num, a: Num,
-                              b: Num) -> Num:
-    """Poa exp(a + b wind) + temp_air."""
+def sandia_module_temperature(m: Backend, poa: Num, temp_air: Num, wind: Num, *ab: Num) -> Num:
+    """Poa exp(a + b wind) + temp_air; the rest are a and b."""
+    a, b = ab
     return poa * m.exp(a + b * wind) + temp_air
 
 
-def sandia_cell_temperature(m: Backend, poa: Num, temp_air: Num, wind: Num, a: Num, b: Num,
-                            delta_t: Num) -> Num:
-    """Return the module temperature plus poa / 1000 delta_t."""
+def sandia_cell_temperature(m: Backend, poa: Num, temp_air: Num, wind: Num, *rest: Num) -> Num:
+    """Return the module temperature plus poa / 1000 delta_t; the rest are a, b and delta_t."""
+    a, b, delta_t = rest
     return sandia_module_temperature(m, poa, temp_air, wind, a, b) + poa / m.c(1000) * delta_t
 
 
-def faiman_temperature(m: Backend, poa: Num, temp_air: Num, wind: Num, u0: Num, u1: Num) -> Num:
-    """temp_air + poa / (u0 + u1 wind)."""
+def faiman_temperature(m: Backend, poa: Num, temp_air: Num, wind: Num, *u: Num) -> Num:
+    """temp_air + poa / (u0 + u1 wind); the rest are u0 and u1."""
+    u0, u1 = u
+    del m
     return temp_air + poa / (u0 + u1 * wind)
 
 
-def pvsyst_temperature(m: Backend, poa: Num, temp_air: Num, wind: Num, u_c: Num, u_v: Num,
-                       efficiency: Num, absorption: Num) -> Num:
-    """temp_air + poa absorption (1 - efficiency) / (u_c + u_v wind)."""
+def pvsyst_temperature(m: Backend, poa: Num, temp_air: Num, wind: Num, *rest: Num) -> Num:
+    """temp_air + poa absorption (1 - efficiency) / (u_c + u_v wind).
+
+    The rest are u_c, u_v, efficiency and absorption.
+    """
+    u_c, u_v, efficiency, absorption = rest
     return temp_air + poa * absorption * (m.c(1) - efficiency) / (u_c + u_v * wind)
 
 
@@ -557,42 +570,70 @@ def np_cos_aoi(tilt: float, saz: float, zen: float, az: float) -> float:
                          * np.cos(np.radians(az - saz)), -1, 1))
 
 
+def _np_air_mass(a: Sequence[float]) -> float:
+    return float(1 / (np.cos(np.radians(a[0])) + 0.50572 * (96.07995 - a[0]) ** -1.6364))
+
+
+def _np_isotropic(a: Sequence[float]) -> float:
+    return float(a[1] * (1 + np.cos(np.radians(a[0]))) / 2)
+
+
+def _np_ground(a: Sequence[float]) -> float:
+    return float(a[1] * a[2] * (1 - np.cos(np.radians(a[0]))) / 2)
+
+
+def _np_ashrae(a: Sequence[float]) -> float:
+    return float(max(1 - a[1] * (1 / np.cos(np.radians(a[0])) - 1), 0)) if a[0] < 90 else 0.0
+
+
+def _np_martin_ruiz(a: Sequence[float]) -> float:
+    if a[0] >= 90:
+        return 0.0
+    return float((1 - np.exp(-np.cos(np.radians(a[0])) / a[1])) / (1 - np.exp(-1 / a[1])))
+
+
+def _np_faiman(a: Sequence[float]) -> float:
+    return a[1] + a[0] / (a[3] + a[4] * a[2])
+
+
+def _np_erbs(a: Sequence[float]) -> float:
+    kt = a[0]
+    if kt <= 0.22:
+        return 1 - 0.09 * kt
+    if kt <= 0.8:
+        return 0.9511 - 0.1604 * kt + 4.388 * kt**2 - 16.638 * kt**3 + 12.336 * kt**4
+    return 0.165
+
+
+def _np_haurwitz(a: Sequence[float]) -> float:
+    if a[0] >= 90:
+        return 0.0
+    cz = np.cos(np.radians(a[0]))
+    return float(1098 * cz * np.exp(-0.059 / cz))
+
+
+_NP_TEXTBOOK = {
+    "cos_angle_of_incidence": lambda a: np_cos_aoi(*a),
+    "relative_air_mass": _np_air_mass,
+    "isotropic_sky_diffuse": _np_isotropic,
+    "ground_diffuse": _np_ground,
+    "ashrae_iam": _np_ashrae,
+    "martin_ruiz_iam": _np_martin_ruiz,
+    "faiman_temperature": _np_faiman,
+    "erbs_diffuse_fraction": _np_erbs,
+    "haurwitz_ghi": _np_haurwitz,
+}
+
+
 def np_textbook(name: str, *a: float) -> float | None:
     """Route X value of a generic function by its textbook form (numpy float64)."""
-    if name == "cos_angle_of_incidence":
-        return np_cos_aoi(*a)
-    if name == "relative_air_mass":
-        return float(1 / (np.cos(np.radians(a[0])) + 0.50572 * (96.07995 - a[0]) ** -1.6364))
-    if name == "isotropic_sky_diffuse":
-        return float(a[1] * (1 + np.cos(np.radians(a[0]))) / 2)
-    if name == "ground_diffuse":
-        return float(a[1] * a[2] * (1 - np.cos(np.radians(a[0]))) / 2)
-    if name == "ashrae_iam":
-        return float(max(1 - a[1] * (1 / np.cos(np.radians(a[0])) - 1), 0)) if a[0] < 90 else 0.0
-    if name == "martin_ruiz_iam":
-        if a[0] >= 90:
-            return 0.0
-        return float((1 - np.exp(-np.cos(np.radians(a[0])) / a[1])) / (1 - np.exp(-1 / a[1])))
-    if name == "faiman_temperature":
-        return a[1] + a[0] / (a[3] + a[4] * a[2])
-    if name == "erbs_diffuse_fraction":
-        kt = a[0]
-        if kt <= 0.22:
-            return 1 - 0.09 * kt
-        if kt <= 0.8:
-            return 0.9511 - 0.1604 * kt + 4.388 * kt**2 - 16.638 * kt**3 + 12.336 * kt**4
-        return 0.165
-    if name == "haurwitz_ghi":
-        if a[0] >= 90:
-            return 0.0
-        cz = np.cos(np.radians(a[0]))
-        return float(1098 * cz * np.exp(-0.059 / cz))
-    return None
+    fn = _NP_TEXTBOOK.get(name)
+    return None if fn is None else fn(a)
 
 
 def fluids_geocentric(jd: float, delta_t: float) -> dict:
     """Route X: the geocentric SPA quantities from the functions of fluids.optional.spa."""
-    from fluids.optional import spa
+    spa = importlib.import_module("fluids.optional.spa")
 
     jde = spa.julian_ephemeris_day(jd, delta_t)
     jc = spa.julian_century(jd)
@@ -621,7 +662,7 @@ def fluids_geocentric(jd: float, delta_t: float) -> dict:
 
 def fluids_topocentric(geo: Sequence, site: Sequence) -> dict:
     """Route X: the topocentric SPA quantities from the functions of fluids.optional.spa."""
-    from fluids.optional import spa
+    spa = importlib.import_module("fluids.optional.spa")
 
     alpha, delta, r, nu = geo
     lat, lon, elev, pressure, temperature, refract = site
