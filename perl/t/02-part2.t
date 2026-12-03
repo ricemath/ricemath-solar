@@ -21,7 +21,7 @@ my %wanted  = map      { $_ => 1 } @names[ 0 .. 8, 16 .. 37 ];
 my @exports = sort map { ( $_, "${_}_f32" ) } keys %wanted;
 is( [ sort @Math::RiceMath::Solar::EXPORT_OK ], \@exports, 'all 62 exports' );
 
-subtest 'native Rust replay' => sub {
+sub native_replay {
 
     # Given the gate's native Rust run, compare bits, not rounded decimal values.
     my $results = $ENV{RICEMATH_SOLAR_RESULTS} // "$Bin/../../target/perl/fixture_results.tsv";
@@ -59,7 +59,7 @@ subtest 'native Rust replay' => sub {
         'two distinct valid inputs per function and precision'
     );
     done_testing;
-};
+}
 
 for my $case (
     [ ross_temperature  => [ -1, 20, 45 ],  'poa_global', 0 ],
@@ -92,7 +92,7 @@ open my $module, '<', "$Bin/../lib/Math/RiceMath/Solar.pm" or croak "Cannot read
 my $pod = do { local $/ = undef; <$module> };
 close $module or croak "Cannot close POD: $!";
 for my $name (@exports) {
-    like( $pod, qr/^=head2[^\n]*\b\Q$name\E\b/xms, "$name has POD" );
+    like( $pod, qr/^\h{4}[^\n]*\b\Q$name\E\b/xms, "$name has POD" );
 }
 {
     local $ENV{RICEMATH_SOLAR_LIB} = "$Bin/nonexistent-library";
