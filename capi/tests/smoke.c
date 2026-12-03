@@ -39,6 +39,23 @@ static void check(int good, const char *name) {
     CHECK(rm_solar_absolute_air_mass##suffix((T)2, (T)101325, &out, NULL) == 0); CHECK(out == (T)2); \
     CHECK(rm_solar_ineichen_perez##suffix((T)90, (T)1, (T)3, (T)0, (T)1361, &c, NULL) == 0); \
     CHECK(c.ghi == (T)0 && c.dni == (T)0 && c.dhi == (T)0); \
+    CALL(ross_temperature##suffix, (T)0.0, (T)-40.0, (T)45.0); \
+    CALL(noct_simple_temperature##suffix, (T)0.0, (T)-40.0, (T)45.0, (T)0.1, (T)0.9); \
+    CALL(generic_linear_temperature##suffix, (T)0.0, (T)-40.0, (T)0.0, (T)20.0, (T)0.5, (T)0.1, (T)0.6); \
+    CALL(boland_diffuse_fraction##suffix, (T)0.0, (T)6.63, (T)0.8114630467571644); \
+    CHECK(rm_solar_boland##suffix((T)0.0, (T)0.0, (T)1361.0, (T)6.63, (T)0.8114630467571644, &c, NULL) == 0); \
+    CALL(orgill_hollands_diffuse_fraction##suffix, (T)0.0); \
+    CHECK(rm_solar_orgill_hollands##suffix((T)0.0, (T)0.0, (T)1361.0, &c, NULL) == 0); \
+    CALL(closure_dni##suffix, (T)500.0, (T)100.0, (T)0.0); \
+    CALL(closure_ghi##suffix, (T)500.0, (T)100.0, (T)0.0); \
+    CALL(closure_dhi##suffix, (T)500.0, (T)100.0, (T)0.0); \
+    CALL(clearsky_index##suffix, (T)500.0, (T)1000.0, (T)2.0); \
+    CALL(tracker_ideal_rotation##suffix, (T)12.0, (T)45.0, (T)0.0, (T)180.0); \
+    CALL(tracker_rotation##suffix, (T)12.0, (T)45.0, (T)0.0, (T)180.0, (T)45.0, (T)0.3, (int32_t)0.0); \
+    CALL(profile_angle##suffix, (T)0.0, (T)180.0, (T)180.0); \
+    CALL(masking_angle##suffix, (T)0.0, (T)1.0, (T)0.0); \
+    CALL(row_shaded_fraction##suffix, (T)5.0, (T)45.0, (T)0.5); \
+    CALL(masked_sky_view_factor##suffix, (T)0.0, (T)0.0); \
     out = (T)42; CHECK(rm_solar_relative_air_mass##suffix((T)NAN, &out, NULL) == 257); CHECK(out == (T)42); \
     CHECK(rm_solar_relative_air_mass##suffix((T)90.5, &out, NULL) == 2); \
     CHECK(rm_solar_hay_davies_sky_diffuse##suffix((T)30, (T)180, (T)40, (T)180, (T)800, (T)120, (T)1361, NULL, NULL) == 2051); \
@@ -97,6 +114,12 @@ static void details(void) {
 int main(void) {
     static const char *const names[] = {"ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"};
     layouts(); position(); details();
+    { rm_solar_surface_orientation v = {0}; rm_solar_surface_orientation_f32 w = {0};
+      CHECK(rm_solar_tracker_surface(30, 0, 180, &v, NULL) == 0);
+      CHECK(isfinite(v.surface_tilt) && isfinite(v.surface_azimuth));
+      CHECK(rm_solar_tracker_surface_f32(30, 0, 180, &w, NULL) == 0);
+      CHECK(isfinite(w.surface_tilt) && isfinite(w.surface_azimuth)); }
+
     BOTH(double, , rm_solar_components, 1e-15);
     BOTH(float, _f32, rm_solar_components_f32, 1e-6);
     CHECK(rm_solar_error_kind(257) == 1);
