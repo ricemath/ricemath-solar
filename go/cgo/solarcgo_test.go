@@ -196,9 +196,10 @@ func TestConcurrentCallDetails(t *testing.T) {
 			for j := 0; j < 20; j++ {
 				a := []float64{float64(i*10 + 1), 1000}
 				name := "pressure"
-				if i%4 == 1 {
+				switch i % 4 {
+				case 1:
 					a[0], name = math.NaN(), "relative_air_mass"
-				} else if i%4 == 3 {
+				case 3:
 					a[1] = math.NaN()
 				}
 				c, ce := AbsoluteAirMass(a[0], a[1])
