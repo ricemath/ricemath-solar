@@ -2,6 +2,7 @@ package Math::RiceMath::Solar::Error;
 use 5.020;
 use strict;
 use warnings;
+use Carp qw(croak);
 use overload q{""} => sub { return $_[0]->{message} }, fallback => 1;
 my @classes = qw(UnknownError InvalidInput NoValue NullPointer Panic UnknownError);
 my @kinds = qw(unknown_error invalid_input no_value null_pointer panic unknown_error);
@@ -21,7 +22,7 @@ sub from_detail {
 }
 sub throw {
     my ($self, $fields) = @_;
-    die ref $self ? $self : bless $fields, $self;
+    croak ref $self ? $self : bless $fields, $self;
 }
 for my $name (qw(status kind kind_name field reason position expected found index
     expected_value found_value)) {

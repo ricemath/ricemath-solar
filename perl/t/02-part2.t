@@ -24,8 +24,10 @@ is( [ sort @Math::RiceMath::Solar::EXPORT_OK ], \@exports, 'all 62 exports' );
 # Given the gate's native Rust run, compare bits, not rounded decimal values.
 my $results = $ENV{RICEMATH_SOLAR_RESULTS} // "$Bin/../../target/perl/fixture_results.tsv";
 open my $input, '<', $results or croak "Cannot read native results: $!";
+my @lines = <$input>;
+close $input or croak "Cannot close native results: $!";
 my ( %seen, %count );
-while ( my $line = <$input> ) {
+for my $line (@lines) {
     my ( $tag, $precision, $number, $case, $args, $bits, $status ) = split /\t/xms, $line;
     next if $tag ne 'R' || $status || $number < 5;
     my $base = $names[ $number - 5 ];
@@ -43,7 +45,6 @@ while ( my $line = <$input> ) {
         [ map { unpack 'H*', pack $format, $_ } @expected ], "$name Rust bits: $case" );
     $count{$name}++;
 }
-close $input or croak "Cannot close native results: $!";
 is( \%count, { map { $_ => 2 } @exports }, 'two distinct valid inputs per function and precision' );
 
 for my $case (
