@@ -53,9 +53,8 @@ Math::RiceMath::Solar::Error - Structured exceptions from the C library
 
 =head1 DESCRIPTION
 
-Accessors expose status, kind, kind_name, field, reason and zero-based position.
-Unset numeric details and absent positions return undef. Subclasses are
-InvalidInput, NoValue, NullPointer, Panic, UnknownError and LibraryNotFound.
+Accessors return C details; unset numbers and absent positions return undef.
+Subclasses match the C kinds, plus LibraryNotFound.
 The throw method raises the object; string conversion returns its message.
 
 =cut
