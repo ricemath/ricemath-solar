@@ -3,3 +3,4 @@ Read the repository plan and binding API before writing the example and API tabl
 Start with failing documentation/dist tests, then add documentation and manifest entries.
 Run focused Perl tests and the declared gate; leave git writes to the launcher.
 Added the documentation and isolated dist tests first; checking that missing docs/example and manifest entries fail before implementation.
+Both new tests failed on the preimplementation tree as intended. The C library built; Perl tools require the same local PERL5LIB that the gate sets.
