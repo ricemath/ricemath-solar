@@ -192,10 +192,10 @@ One run of the four benchmarks above on an Intel Xeon E5-2699 v4 @ 2.20GHz:
 
 | Benchmark | ns/op |
 | --- | ---: |
-| `BenchmarkSolarPositionGo` | 28021 |
-| `BenchmarkSolarPositionCgo` | 39011 |
-| `BenchmarkSandiaModuleTemperatureGo` | 1665 |
-| `BenchmarkSandiaModuleTemperatureCgo` | 6431 |
+| `BenchmarkSolarPositionGo` | 26890 |
+| `BenchmarkSolarPositionCgo` | 39287 |
+| `BenchmarkSandiaModuleTemperatureGo` | 1549 |
+| `BenchmarkSandiaModuleTemperatureCgo` | 3556 |
 
 These single-iteration measurements include first-call overhead and vary between runs;
 they are not steady-state estimates. Each benchmark takes the first successful fixture row.
