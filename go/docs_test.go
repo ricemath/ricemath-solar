@@ -8,29 +8,20 @@ import (
 
 const docsMarker = "<!-- expected output of go/example_test.go -->"
 
-func docsRead(t *testing.T, path string) string {
-	t.Helper()
-	data, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(data)
-}
-
 // docsMarked returns the code between each docs:start and docs:end line, and the Output lines of the examples that have them.
 func docsMarked(t *testing.T, src string) (parts []string, outputs []string) {
 	t.Helper()
-	var code []string
+	code := make([]string, 0)
 	inCode, inOutput := false, false
 	for _, line := range strings.Split(src, "\n") {
 		text := strings.TrimSpace(line)
 		switch {
 		case text == "// docs:start":
-			inCode, code = true, nil
+			inCode, code = true, code[:0]
 		case text == "// docs:end":
 			inCode = false
 			parts = append(parts, strings.Join(code, "\n"))
-			code = nil
+			code = code[:0]
 		case inCode:
 			code = append(code, strings.TrimPrefix(line, "\t"))
 		case text == "// Output:":
@@ -45,8 +36,16 @@ func docsMarked(t *testing.T, src string) (parts []string, outputs []string) {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := docsRead(t, "../docs/go.md")
-	parts, outputs := docsMarked(t, docsRead(t, "example_test.go"))
+	data, err := os.ReadFile("../docs/go.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := string(data)
+	src, err := os.ReadFile("example_test.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	parts, outputs := docsMarked(t, string(src))
 	if len(parts) != 2 {
 		t.Fatalf("want 2 marked code parts, got %d", len(parts))
 	}
@@ -79,7 +78,11 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := docsRead(t, "../docs/go.md")
+	data, err := os.ReadFile("../docs/go.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := string(data)
 	for name := range ports[float64]() {
 		var goName strings.Builder
 		// The Go function Position is the port of the Rust function solar_position.
