@@ -8,9 +8,7 @@ use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::Solar::Error;
 ## no critic (Modules::ProhibitMultiplePackages) -- ABI record classes share the internal loader.
-{
-
-    package Math::RiceMath::Solar::FFI::Detail;
+package Math::RiceMath::Solar::FFI::Detail {
     FFI::Platypus::Record::record_layout_1(
         sint32        => 'code',
         uint32        => 'set',
@@ -23,25 +21,21 @@ use Math::RiceMath::Solar::Error;
         'string(128)' => 'reason'
     );
 }
-{
 
-    package Math::RiceMath::Solar::FFI::Components;
+package Math::RiceMath::Solar::FFI::Components {
     FFI::Platypus::Record::record_layout_1( map { ( 'double', $_ ) } qw(ghi dni dhi) );
 }
-{
 
-    package Math::RiceMath::Solar::FFI::ComponentsF32;
+package Math::RiceMath::Solar::FFI::ComponentsF32 {
     FFI::Platypus::Record::record_layout_1( map { ( 'float', $_ ) } qw(ghi dni dhi) );
 }
-{
 
-    package Math::RiceMath::Solar::FFI::Surface;
+package Math::RiceMath::Solar::FFI::Surface {
     FFI::Platypus::Record::record_layout_1( map { ( 'double', $_ ) }
             qw(surface_tilt surface_azimuth) );
 }
-{
 
-    package Math::RiceMath::Solar::FFI::SurfaceF32;
+package Math::RiceMath::Solar::FFI::SurfaceF32 {
     FFI::Platypus::Record::record_layout_1( map { ( 'float', $_ ) }
             qw(surface_tilt surface_azimuth) );
 }
@@ -55,19 +49,18 @@ sub library {
     my $override = $ENV{RICEMATH_SOLAR_LIB};
     my $path     = $override // $default;
     return $path if -f $path;
-    return Math::RiceMath::Solar::Error::LibraryNotFound->throw(
-        {         message => 'Cannot find RiceMath library: RICEMATH_SOLAR_LIB='
-                . ( $override // '(unset)' )
-                . "; default=$default"
-        }
-    );
+    my $message
+        = 'Cannot find RiceMath library: RICEMATH_SOLAR_LIB='
+        . ( $override // '(unset)' )
+        . "; default=$default";
+    return Math::RiceMath::Solar::Error::LibraryNotFound->throw( { message => $message } );
 }
 
 sub binding {
     my ( $c_name, $names, $single ) = @_;
     if ( !$ffi ) {
-        $ffi = FFI::Platypus->new( api => 2 );
-        $ffi->lib( library() );
+        my $path = library();
+        $ffi = FFI::Platypus->new( api => 2, lib => $path );
     }
     my $type = $single ? 'float' : 'double';
     my $class
