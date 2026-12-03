@@ -141,9 +141,9 @@ func UnixToJulianDay(seconds float64) (float64, error) {
 }
 
 // SpaGeocentric calls the Rust implementation of solar.SpaGeocentric through C.
-func SpaGeocentric(jd float64, delta_t float64) (solar.Geocentric, error) {
+func SpaGeocentric(jd float64, deltaT float64) (solar.Geocentric, error) {
 	y, err := call("jd delta_t", func(out *C.rm_solar_geocentric, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_spa_geocentric(C.double(jd), C.double(delta_t), out, detail)
+		return C.rm_solar_spa_geocentric(C.double(jd), C.double(deltaT), out, detail)
 	})
 	return fromGeocentric(y), err
 }
@@ -157,25 +157,25 @@ func SpaTopocentric(geocentric *solar.Geocentric, site *solar.Site) (solar.Topoc
 }
 
 // Position calls the Rust implementation of solar.Position through C.
-func Position(jd float64, delta_t float64, site *solar.Site) (solar.Topocentric, error) {
+func Position(jd float64, deltaT float64, site *solar.Site) (solar.Topocentric, error) {
 	y, err := call("jd delta_t site", func(out *C.rm_solar_topocentric, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_solar_position(C.double(jd), C.double(delta_t), cSite(site), out, detail)
+		return C.rm_solar_solar_position(C.double(jd), C.double(deltaT), cSite(site), out, detail)
 	})
 	return fromTopocentric(y), err
 }
 
 // CosAngleOfIncidence calls the Rust implementation of solar.CosAngleOfIncidence through C.
-func CosAngleOfIncidence(surface_tilt float64, surface_azimuth float64, solar_zenith float64, solar_azimuth float64) (float64, error) {
+func CosAngleOfIncidence(surfaceTilt float64, surfaceAzimuth float64, solarZenith float64, solarAzimuth float64) (float64, error) {
 	y, err := call("surface_tilt surface_azimuth solar_zenith solar_azimuth", func(out *C.double, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_cos_angle_of_incidence(C.double(surface_tilt), C.double(surface_azimuth), C.double(solar_zenith), C.double(solar_azimuth), out, detail)
+		return C.rm_solar_cos_angle_of_incidence(C.double(surfaceTilt), C.double(surfaceAzimuth), C.double(solarZenith), C.double(solarAzimuth), out, detail)
 	})
 	return float64(y), err
 }
 
 // CosAngleOfIncidenceF32 calls the Rust implementation of solar.CosAngleOfIncidence through C.
-func CosAngleOfIncidenceF32(surface_tilt float32, surface_azimuth float32, solar_zenith float32, solar_azimuth float32) (float32, error) {
+func CosAngleOfIncidenceF32(surfaceTilt float32, surfaceAzimuth float32, solarZenith float32, solarAzimuth float32) (float32, error) {
 	y, err := call("surface_tilt surface_azimuth solar_zenith solar_azimuth", func(out *C.float, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_cos_angle_of_incidence_f32(C.float(surface_tilt), C.float(surface_azimuth), C.float(solar_zenith), C.float(solar_azimuth), out, detail)
+		return C.rm_solar_cos_angle_of_incidence_f32(C.float(surfaceTilt), C.float(surfaceAzimuth), C.float(solarZenith), C.float(solarAzimuth), out, detail)
 	})
 	return float32(y), err
 }
@@ -197,33 +197,33 @@ func RelativeAirMassF32(zenith float32) (float32, error) {
 }
 
 // AbsoluteAirMass calls the Rust implementation of solar.AbsoluteAirMass through C.
-func AbsoluteAirMass(relative_air_mass float64, pressure float64) (float64, error) {
+func AbsoluteAirMass(relativeAirMass float64, pressure float64) (float64, error) {
 	y, err := call("relative_air_mass pressure", func(out *C.double, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_absolute_air_mass(C.double(relative_air_mass), C.double(pressure), out, detail)
+		return C.rm_solar_absolute_air_mass(C.double(relativeAirMass), C.double(pressure), out, detail)
 	})
 	return float64(y), err
 }
 
 // AbsoluteAirMassF32 calls the Rust implementation of solar.AbsoluteAirMass through C.
-func AbsoluteAirMassF32(relative_air_mass float32, pressure float32) (float32, error) {
+func AbsoluteAirMassF32(relativeAirMass float32, pressure float32) (float32, error) {
 	y, err := call("relative_air_mass pressure", func(out *C.float, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_absolute_air_mass_f32(C.float(relative_air_mass), C.float(pressure), out, detail)
+		return C.rm_solar_absolute_air_mass_f32(C.float(relativeAirMass), C.float(pressure), out, detail)
 	})
 	return float32(y), err
 }
 
 // ExtraterrestrialIrradiance calls the Rust implementation of solar.ExtraterrestrialIrradiance through C.
-func ExtraterrestrialIrradiance(day_of_year float64, solar_constant float64) (float64, error) {
+func ExtraterrestrialIrradiance(dayOfYear float64, solarConstant float64) (float64, error) {
 	y, err := call("day_of_year solar_constant", func(out *C.double, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_extraterrestrial_irradiance(C.double(day_of_year), C.double(solar_constant), out, detail)
+		return C.rm_solar_extraterrestrial_irradiance(C.double(dayOfYear), C.double(solarConstant), out, detail)
 	})
 	return float64(y), err
 }
 
 // ExtraterrestrialIrradianceF32 calls the Rust implementation of solar.ExtraterrestrialIrradiance through C.
-func ExtraterrestrialIrradianceF32(day_of_year float32, solar_constant float32) (float32, error) {
+func ExtraterrestrialIrradianceF32(dayOfYear float32, solarConstant float32) (float32, error) {
 	y, err := call("day_of_year solar_constant", func(out *C.float, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_extraterrestrial_irradiance_f32(C.float(day_of_year), C.float(solar_constant), out, detail)
+		return C.rm_solar_extraterrestrial_irradiance_f32(C.float(dayOfYear), C.float(solarConstant), out, detail)
 	})
 	return float32(y), err
 }
@@ -245,129 +245,129 @@ func HaurwitzGhiF32(zenith float32) (float32, error) {
 }
 
 // IneichenPerez calls the Rust implementation of solar.IneichenPerez through C.
-func IneichenPerez(zenith float64, air_mass float64, linke_turbidity float64, altitude float64, dni_extra float64) (solar.Components[float64], error) {
+func IneichenPerez(zenith float64, airMass float64, linkeTurbidity float64, altitude float64, dniExtra float64) (solar.Components[float64], error) {
 	y, err := call("zenith air_mass linke_turbidity altitude dni_extra", func(out *C.rm_solar_components, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_ineichen_perez(C.double(zenith), C.double(air_mass), C.double(linke_turbidity), C.double(altitude), C.double(dni_extra), out, detail)
+		return C.rm_solar_ineichen_perez(C.double(zenith), C.double(airMass), C.double(linkeTurbidity), C.double(altitude), C.double(dniExtra), out, detail)
 	})
 	return fromComponents(y), err
 }
 
 // IneichenPerezF32 calls the Rust implementation of solar.IneichenPerez through C.
-func IneichenPerezF32(zenith float32, air_mass float32, linke_turbidity float32, altitude float32, dni_extra float32) (solar.Components[float32], error) {
+func IneichenPerezF32(zenith float32, airMass float32, linkeTurbidity float32, altitude float32, dniExtra float32) (solar.Components[float32], error) {
 	y, err := call("zenith air_mass linke_turbidity altitude dni_extra", func(out *C.rm_solar_components_f32, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_ineichen_perez_f32(C.float(zenith), C.float(air_mass), C.float(linke_turbidity), C.float(altitude), C.float(dni_extra), out, detail)
+		return C.rm_solar_ineichen_perez_f32(C.float(zenith), C.float(airMass), C.float(linkeTurbidity), C.float(altitude), C.float(dniExtra), out, detail)
 	})
 	return fromComponentsF32(y), err
 }
 
 // ClearnessIndex calls the Rust implementation of solar.ClearnessIndex through C.
-func ClearnessIndex(ghi float64, zenith float64, dni_extra float64) (float64, error) {
+func ClearnessIndex(ghi float64, zenith float64, dniExtra float64) (float64, error) {
 	y, err := call("ghi zenith dni_extra", func(out *C.double, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_clearness_index(C.double(ghi), C.double(zenith), C.double(dni_extra), out, detail)
+		return C.rm_solar_clearness_index(C.double(ghi), C.double(zenith), C.double(dniExtra), out, detail)
 	})
 	return float64(y), err
 }
 
 // ClearnessIndexF32 calls the Rust implementation of solar.ClearnessIndex through C.
-func ClearnessIndexF32(ghi float32, zenith float32, dni_extra float32) (float32, error) {
+func ClearnessIndexF32(ghi float32, zenith float32, dniExtra float32) (float32, error) {
 	y, err := call("ghi zenith dni_extra", func(out *C.float, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_clearness_index_f32(C.float(ghi), C.float(zenith), C.float(dni_extra), out, detail)
+		return C.rm_solar_clearness_index_f32(C.float(ghi), C.float(zenith), C.float(dniExtra), out, detail)
 	})
 	return float32(y), err
 }
 
 // ErbsDiffuseFraction calls the Rust implementation of solar.ErbsDiffuseFraction through C.
-func ErbsDiffuseFraction(clearness_index float64) (float64, error) {
+func ErbsDiffuseFraction(clearnessIndex float64) (float64, error) {
 	y, err := call("clearness_index", func(out *C.double, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_erbs_diffuse_fraction(C.double(clearness_index), out, detail)
+		return C.rm_solar_erbs_diffuse_fraction(C.double(clearnessIndex), out, detail)
 	})
 	return float64(y), err
 }
 
 // ErbsDiffuseFractionF32 calls the Rust implementation of solar.ErbsDiffuseFraction through C.
-func ErbsDiffuseFractionF32(clearness_index float32) (float32, error) {
+func ErbsDiffuseFractionF32(clearnessIndex float32) (float32, error) {
 	y, err := call("clearness_index", func(out *C.float, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_erbs_diffuse_fraction_f32(C.float(clearness_index), out, detail)
+		return C.rm_solar_erbs_diffuse_fraction_f32(C.float(clearnessIndex), out, detail)
 	})
 	return float32(y), err
 }
 
 // Erbs calls the Rust implementation of solar.Erbs through C.
-func Erbs(ghi float64, zenith float64, dni_extra float64) (solar.Components[float64], error) {
+func Erbs(ghi float64, zenith float64, dniExtra float64) (solar.Components[float64], error) {
 	y, err := call("ghi zenith dni_extra", func(out *C.rm_solar_components, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_erbs(C.double(ghi), C.double(zenith), C.double(dni_extra), out, detail)
+		return C.rm_solar_erbs(C.double(ghi), C.double(zenith), C.double(dniExtra), out, detail)
 	})
 	return fromComponents(y), err
 }
 
 // ErbsF32 calls the Rust implementation of solar.Erbs through C.
-func ErbsF32(ghi float32, zenith float32, dni_extra float32) (solar.Components[float32], error) {
+func ErbsF32(ghi float32, zenith float32, dniExtra float32) (solar.Components[float32], error) {
 	y, err := call("ghi zenith dni_extra", func(out *C.rm_solar_components_f32, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_erbs_f32(C.float(ghi), C.float(zenith), C.float(dni_extra), out, detail)
+		return C.rm_solar_erbs_f32(C.float(ghi), C.float(zenith), C.float(dniExtra), out, detail)
 	})
 	return fromComponentsF32(y), err
 }
 
 // IsotropicSkyDiffuse calls the Rust implementation of solar.IsotropicSkyDiffuse through C.
-func IsotropicSkyDiffuse(surface_tilt float64, dhi float64) (float64, error) {
+func IsotropicSkyDiffuse(surfaceTilt float64, dhi float64) (float64, error) {
 	y, err := call("surface_tilt dhi", func(out *C.double, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_isotropic_sky_diffuse(C.double(surface_tilt), C.double(dhi), out, detail)
+		return C.rm_solar_isotropic_sky_diffuse(C.double(surfaceTilt), C.double(dhi), out, detail)
 	})
 	return float64(y), err
 }
 
 // IsotropicSkyDiffuseF32 calls the Rust implementation of solar.IsotropicSkyDiffuse through C.
-func IsotropicSkyDiffuseF32(surface_tilt float32, dhi float32) (float32, error) {
+func IsotropicSkyDiffuseF32(surfaceTilt float32, dhi float32) (float32, error) {
 	y, err := call("surface_tilt dhi", func(out *C.float, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_isotropic_sky_diffuse_f32(C.float(surface_tilt), C.float(dhi), out, detail)
+		return C.rm_solar_isotropic_sky_diffuse_f32(C.float(surfaceTilt), C.float(dhi), out, detail)
 	})
 	return float32(y), err
 }
 
 // GroundDiffuse calls the Rust implementation of solar.GroundDiffuse through C.
-func GroundDiffuse(surface_tilt float64, ghi float64, albedo float64) (float64, error) {
+func GroundDiffuse(surfaceTilt float64, ghi float64, albedo float64) (float64, error) {
 	y, err := call("surface_tilt ghi albedo", func(out *C.double, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_ground_diffuse(C.double(surface_tilt), C.double(ghi), C.double(albedo), out, detail)
+		return C.rm_solar_ground_diffuse(C.double(surfaceTilt), C.double(ghi), C.double(albedo), out, detail)
 	})
 	return float64(y), err
 }
 
 // GroundDiffuseF32 calls the Rust implementation of solar.GroundDiffuse through C.
-func GroundDiffuseF32(surface_tilt float32, ghi float32, albedo float32) (float32, error) {
+func GroundDiffuseF32(surfaceTilt float32, ghi float32, albedo float32) (float32, error) {
 	y, err := call("surface_tilt ghi albedo", func(out *C.float, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_ground_diffuse_f32(C.float(surface_tilt), C.float(ghi), C.float(albedo), out, detail)
+		return C.rm_solar_ground_diffuse_f32(C.float(surfaceTilt), C.float(ghi), C.float(albedo), out, detail)
 	})
 	return float32(y), err
 }
 
 // BeamComponent calls the Rust implementation of solar.BeamComponent through C.
-func BeamComponent(surface_tilt float64, surface_azimuth float64, solar_zenith float64, solar_azimuth float64, dni float64) (float64, error) {
+func BeamComponent(surfaceTilt float64, surfaceAzimuth float64, solarZenith float64, solarAzimuth float64, dni float64) (float64, error) {
 	y, err := call("surface_tilt surface_azimuth solar_zenith solar_azimuth dni", func(out *C.double, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_beam_component(C.double(surface_tilt), C.double(surface_azimuth), C.double(solar_zenith), C.double(solar_azimuth), C.double(dni), out, detail)
+		return C.rm_solar_beam_component(C.double(surfaceTilt), C.double(surfaceAzimuth), C.double(solarZenith), C.double(solarAzimuth), C.double(dni), out, detail)
 	})
 	return float64(y), err
 }
 
 // BeamComponentF32 calls the Rust implementation of solar.BeamComponent through C.
-func BeamComponentF32(surface_tilt float32, surface_azimuth float32, solar_zenith float32, solar_azimuth float32, dni float32) (float32, error) {
+func BeamComponentF32(surfaceTilt float32, surfaceAzimuth float32, solarZenith float32, solarAzimuth float32, dni float32) (float32, error) {
 	y, err := call("surface_tilt surface_azimuth solar_zenith solar_azimuth dni", func(out *C.float, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_beam_component_f32(C.float(surface_tilt), C.float(surface_azimuth), C.float(solar_zenith), C.float(solar_azimuth), C.float(dni), out, detail)
+		return C.rm_solar_beam_component_f32(C.float(surfaceTilt), C.float(surfaceAzimuth), C.float(solarZenith), C.float(solarAzimuth), C.float(dni), out, detail)
 	})
 	return float32(y), err
 }
 
 // HayDaviesSkyDiffuse calls the Rust implementation of solar.HayDaviesSkyDiffuse through C.
-func HayDaviesSkyDiffuse(surface_tilt float64, surface_azimuth float64, solar_zenith float64, solar_azimuth float64, dni float64, dhi float64, dni_extra float64) (float64, error) {
+func HayDaviesSkyDiffuse(surfaceTilt float64, surfaceAzimuth float64, solarZenith float64, solarAzimuth float64, dni float64, dhi float64, dniExtra float64) (float64, error) {
 	y, err := call("surface_tilt surface_azimuth solar_zenith solar_azimuth dni dhi dni_extra", func(out *C.double, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_hay_davies_sky_diffuse(C.double(surface_tilt), C.double(surface_azimuth), C.double(solar_zenith), C.double(solar_azimuth), C.double(dni), C.double(dhi), C.double(dni_extra), out, detail)
+		return C.rm_solar_hay_davies_sky_diffuse(C.double(surfaceTilt), C.double(surfaceAzimuth), C.double(solarZenith), C.double(solarAzimuth), C.double(dni), C.double(dhi), C.double(dniExtra), out, detail)
 	})
 	return float64(y), err
 }
 
 // HayDaviesSkyDiffuseF32 calls the Rust implementation of solar.HayDaviesSkyDiffuse through C.
-func HayDaviesSkyDiffuseF32(surface_tilt float32, surface_azimuth float32, solar_zenith float32, solar_azimuth float32, dni float32, dhi float32, dni_extra float32) (float32, error) {
+func HayDaviesSkyDiffuseF32(surfaceTilt float32, surfaceAzimuth float32, solarZenith float32, solarAzimuth float32, dni float32, dhi float32, dniExtra float32) (float32, error) {
 	y, err := call("surface_tilt surface_azimuth solar_zenith solar_azimuth dni dhi dni_extra", func(out *C.float, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_hay_davies_sky_diffuse_f32(C.float(surface_tilt), C.float(surface_azimuth), C.float(solar_zenith), C.float(solar_azimuth), C.float(dni), C.float(dhi), C.float(dni_extra), out, detail)
+		return C.rm_solar_hay_davies_sky_diffuse_f32(C.float(surfaceTilt), C.float(surfaceAzimuth), C.float(solarZenith), C.float(solarAzimuth), C.float(dni), C.float(dhi), C.float(dniExtra), out, detail)
 	})
 	return float32(y), err
 }
@@ -389,17 +389,17 @@ func AshraeIamF32(aoi float32, b0 float32) (float32, error) {
 }
 
 // MartinRuizIam calls the Rust implementation of solar.MartinRuizIam through C.
-func MartinRuizIam(aoi float64, a_r float64) (float64, error) {
+func MartinRuizIam(aoi float64, aR float64) (float64, error) {
 	y, err := call("aoi a_r", func(out *C.double, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_martin_ruiz_iam(C.double(aoi), C.double(a_r), out, detail)
+		return C.rm_solar_martin_ruiz_iam(C.double(aoi), C.double(aR), out, detail)
 	})
 	return float64(y), err
 }
 
 // MartinRuizIamF32 calls the Rust implementation of solar.MartinRuizIam through C.
-func MartinRuizIamF32(aoi float32, a_r float32) (float32, error) {
+func MartinRuizIamF32(aoi float32, aR float32) (float32, error) {
 	y, err := call("aoi a_r", func(out *C.float, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_martin_ruiz_iam_f32(C.float(aoi), C.float(a_r), out, detail)
+		return C.rm_solar_martin_ruiz_iam_f32(C.float(aoi), C.float(aR), out, detail)
 	})
 	return float32(y), err
 }
@@ -421,65 +421,65 @@ func PhysicalIamF32(aoi float32, n float32, extinction float32, thickness float3
 }
 
 // SandiaModuleTemperature calls the Rust implementation of solar.SandiaModuleTemperature through C.
-func SandiaModuleTemperature(poa_global float64, temp_air float64, wind_speed float64, a float64, b float64) (float64, error) {
+func SandiaModuleTemperature(poaGlobal float64, tempAir float64, windSpeed float64, a float64, b float64) (float64, error) {
 	y, err := call("poa_global temp_air wind_speed a b", func(out *C.double, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_sandia_module_temperature(C.double(poa_global), C.double(temp_air), C.double(wind_speed), C.double(a), C.double(b), out, detail)
+		return C.rm_solar_sandia_module_temperature(C.double(poaGlobal), C.double(tempAir), C.double(windSpeed), C.double(a), C.double(b), out, detail)
 	})
 	return float64(y), err
 }
 
 // SandiaModuleTemperatureF32 calls the Rust implementation of solar.SandiaModuleTemperature through C.
-func SandiaModuleTemperatureF32(poa_global float32, temp_air float32, wind_speed float32, a float32, b float32) (float32, error) {
+func SandiaModuleTemperatureF32(poaGlobal float32, tempAir float32, windSpeed float32, a float32, b float32) (float32, error) {
 	y, err := call("poa_global temp_air wind_speed a b", func(out *C.float, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_sandia_module_temperature_f32(C.float(poa_global), C.float(temp_air), C.float(wind_speed), C.float(a), C.float(b), out, detail)
+		return C.rm_solar_sandia_module_temperature_f32(C.float(poaGlobal), C.float(tempAir), C.float(windSpeed), C.float(a), C.float(b), out, detail)
 	})
 	return float32(y), err
 }
 
 // SandiaCellTemperature calls the Rust implementation of solar.SandiaCellTemperature through C.
-func SandiaCellTemperature(poa_global float64, temp_air float64, wind_speed float64, a float64, b float64, delta_t float64) (float64, error) {
+func SandiaCellTemperature(poaGlobal float64, tempAir float64, windSpeed float64, a float64, b float64, deltaT float64) (float64, error) {
 	y, err := call("poa_global temp_air wind_speed a b delta_t", func(out *C.double, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_sandia_cell_temperature(C.double(poa_global), C.double(temp_air), C.double(wind_speed), C.double(a), C.double(b), C.double(delta_t), out, detail)
+		return C.rm_solar_sandia_cell_temperature(C.double(poaGlobal), C.double(tempAir), C.double(windSpeed), C.double(a), C.double(b), C.double(deltaT), out, detail)
 	})
 	return float64(y), err
 }
 
 // SandiaCellTemperatureF32 calls the Rust implementation of solar.SandiaCellTemperature through C.
-func SandiaCellTemperatureF32(poa_global float32, temp_air float32, wind_speed float32, a float32, b float32, delta_t float32) (float32, error) {
+func SandiaCellTemperatureF32(poaGlobal float32, tempAir float32, windSpeed float32, a float32, b float32, deltaT float32) (float32, error) {
 	y, err := call("poa_global temp_air wind_speed a b delta_t", func(out *C.float, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_sandia_cell_temperature_f32(C.float(poa_global), C.float(temp_air), C.float(wind_speed), C.float(a), C.float(b), C.float(delta_t), out, detail)
+		return C.rm_solar_sandia_cell_temperature_f32(C.float(poaGlobal), C.float(tempAir), C.float(windSpeed), C.float(a), C.float(b), C.float(deltaT), out, detail)
 	})
 	return float32(y), err
 }
 
 // FaimanTemperature calls the Rust implementation of solar.FaimanTemperature through C.
-func FaimanTemperature(poa_global float64, temp_air float64, wind_speed float64, u0 float64, u1 float64) (float64, error) {
+func FaimanTemperature(poaGlobal float64, tempAir float64, windSpeed float64, u0 float64, u1 float64) (float64, error) {
 	y, err := call("poa_global temp_air wind_speed u0 u1", func(out *C.double, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_faiman_temperature(C.double(poa_global), C.double(temp_air), C.double(wind_speed), C.double(u0), C.double(u1), out, detail)
+		return C.rm_solar_faiman_temperature(C.double(poaGlobal), C.double(tempAir), C.double(windSpeed), C.double(u0), C.double(u1), out, detail)
 	})
 	return float64(y), err
 }
 
 // FaimanTemperatureF32 calls the Rust implementation of solar.FaimanTemperature through C.
-func FaimanTemperatureF32(poa_global float32, temp_air float32, wind_speed float32, u0 float32, u1 float32) (float32, error) {
+func FaimanTemperatureF32(poaGlobal float32, tempAir float32, windSpeed float32, u0 float32, u1 float32) (float32, error) {
 	y, err := call("poa_global temp_air wind_speed u0 u1", func(out *C.float, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_faiman_temperature_f32(C.float(poa_global), C.float(temp_air), C.float(wind_speed), C.float(u0), C.float(u1), out, detail)
+		return C.rm_solar_faiman_temperature_f32(C.float(poaGlobal), C.float(tempAir), C.float(windSpeed), C.float(u0), C.float(u1), out, detail)
 	})
 	return float32(y), err
 }
 
 // PvsystTemperature calls the Rust implementation of solar.PvsystTemperature through C.
-func PvsystTemperature(poa_global float64, temp_air float64, wind_speed float64, u_c float64, u_v float64, module_efficiency float64, alpha_absorption float64) (float64, error) {
+func PvsystTemperature(poaGlobal float64, tempAir float64, windSpeed float64, uC float64, uV float64, moduleEfficiency float64, alphaAbsorption float64) (float64, error) {
 	y, err := call("poa_global temp_air wind_speed u_c u_v module_efficiency alpha_absorption", func(out *C.double, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_pvsyst_temperature(C.double(poa_global), C.double(temp_air), C.double(wind_speed), C.double(u_c), C.double(u_v), C.double(module_efficiency), C.double(alpha_absorption), out, detail)
+		return C.rm_solar_pvsyst_temperature(C.double(poaGlobal), C.double(tempAir), C.double(windSpeed), C.double(uC), C.double(uV), C.double(moduleEfficiency), C.double(alphaAbsorption), out, detail)
 	})
 	return float64(y), err
 }
 
 // PvsystTemperatureF32 calls the Rust implementation of solar.PvsystTemperature through C.
-func PvsystTemperatureF32(poa_global float32, temp_air float32, wind_speed float32, u_c float32, u_v float32, module_efficiency float32, alpha_absorption float32) (float32, error) {
+func PvsystTemperatureF32(poaGlobal float32, tempAir float32, windSpeed float32, uC float32, uV float32, moduleEfficiency float32, alphaAbsorption float32) (float32, error) {
 	y, err := call("poa_global temp_air wind_speed u_c u_v module_efficiency alpha_absorption", func(out *C.float, detail *C.rm_solar_error_detail) C.int32_t {
-		return C.rm_solar_pvsyst_temperature_f32(C.float(poa_global), C.float(temp_air), C.float(wind_speed), C.float(u_c), C.float(u_v), C.float(module_efficiency), C.float(alpha_absorption), out, detail)
+		return C.rm_solar_pvsyst_temperature_f32(C.float(poaGlobal), C.float(tempAir), C.float(windSpeed), C.float(uC), C.float(uV), C.float(moduleEfficiency), C.float(alphaAbsorption), out, detail)
 	})
 	return float32(y), err
 }
