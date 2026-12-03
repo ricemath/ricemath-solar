@@ -4,7 +4,9 @@
 //! argument list, calls, then reads the result list or the detail record. See `docs/wasm.md`.
 use core::cell::RefCell;
 use core::ffi::CStr;
-use ricemath_solar::{self as solar, Components, Error, Float};
+use ricemath_solar::{
+    self as solar, Components, Error, Float, Geocentric, Site, Topocentric, position::SunTimes,
+};
 use ricemath_solar_capi::{
     RmSolarErrorDetail, fault_of, rm_solar_error_kind_name, rm_solar_version,
 };
@@ -362,8 +364,6 @@ fn tracker_rotation<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fa
     );
     put(r, &names, out)
 }
-
-use solar::{Geocentric, Site, Topocentric, position::SunTimes};
 
 // Keep scalar dispatch tables in core parameter order.
 macro_rules! scalar_calls {
@@ -840,103 +840,50 @@ mod tests {
         }
     }
 
-    #[test]
-    fn iam_and_position_bits() {
-        case!(one, iam::ashrae_iam, [43.123456, 0.05]);
-        case!(one, iam::martin_ruiz_iam, [43.123456, 0.16]);
-        case!(one, iam::physical_iam, [43.123456, 1.526, 4.0, 0.002]);
-        case!(one, iam::schlick_iam, [43.123456]);
-        case!(
-            one,
-            position::hour_angle,
-            [13.123456, -105.123456, 3.123456]
-        );
-        case!(
-            pair,
-            position::analytic_sun_position,
-            [39.123456, 12.123456, 20.123456]
-        );
-        case!(one, position::sunset_hour_angle, [39.123456, 12.123456]);
-        case!(
-            one,
-            position::daily_extraterrestrial_horizontal,
-            [39.123456, 12.123456, 1361.123456]
-        );
+    // Each table entry expands to direct core comparisons for both precisions.
+    macro_rules! cases {
+        ($($conv:ident $module:ident :: $name:ident [$($v:expr),+];)+) => {
+            $(case!($conv, $module::$name, [$($v),+]);)+
+        };
     }
-
     #[test]
-    fn transposition_bits() {
-        case!(
-            one,
-            transposition::isotropic_sky_diffuse,
-            [30.123456, 120.123456]
-        );
-        case!(
-            one,
-            transposition::ground_diffuse,
-            [30.123456, 900.123456, 0.2]
-        );
-        case!(
-            one,
-            transposition::beam_component,
-            [30.123456, 180.0, 40.123456, 170.0, 800.123456]
-        );
-        case!(
-            one,
-            transposition::hay_davies_sky_diffuse,
-            [
-                30.123456,
-                180.0,
-                40.123456,
-                170.0,
-                800.123456,
-                120.123456,
-                1361.123456
-            ]
-        );
-        case!(
-            one,
-            transposition::reindl_sky_diffuse,
-            [
-                30.123456,
-                180.0,
-                40.123456,
-                170.0,
-                800.123456,
-                900.123456,
-                120.123456,
-                1361.123456
-            ]
-        );
-        case!(
-            one,
-            transposition::klucher_sky_diffuse,
-            [30.123456, 180.0, 40.123456, 170.0, 900.123456, 120.123456]
-        );
-        case!(
-            one,
-            transposition::king_sky_diffuse,
-            [30.123456, 40.123456, 900.123456, 120.123456]
-        );
+    fn iam_position_transposition_bits() {
+        cases! {
+            one iam::ashrae_iam [43.1, 0.05];
+            one iam::martin_ruiz_iam [43.1, 0.16];
+            one iam::physical_iam [43.1, 1.526, 4.0, 0.002];
+            one iam::schlick_iam [43.1];
+            one position::hour_angle [13.1, -105.1, 3.1];
+            pair position::analytic_sun_position [39.1, 12.1, 20.1];
+            one position::sunset_hour_angle [39.1, 12.1];
+            one position::daily_extraterrestrial_horizontal [39.1, 12.1, 1361.1];
+            one transposition::isotropic_sky_diffuse [30.1, 120.1];
+            one transposition::ground_diffuse [30.1, 900.1, 0.2];
+            one transposition::beam_component [30.1, 180.0, 40.1, 170.0, 800.1];
+            one transposition::hay_davies_sky_diffuse [30.1, 180.0, 40.1, 170.0, 800.1, 120.1, 1361.1];
+            one transposition::reindl_sky_diffuse [30.1, 180.0, 40.1, 170.0, 800.1, 900.1, 120.1, 1361.1];
+            one transposition::klucher_sky_diffuse [30.1, 180.0, 40.1, 170.0, 900.1, 120.1];
+            one transposition::king_sky_diffuse [30.1, 40.1, 900.1, 120.1];
+        }
     }
 
     fn array_iam_bits<T: Float>() {
-        let b = [1.0, -0.00123456, 0.00001, 0.0, 0.0, 0.0];
-        let mut args = vec![43.123456];
+        let b = [1.0, -0.001_234_56, 0.000_01, 0.0, 0.0, 0.0];
+        let mut args = vec![43.1];
         args.extend(b);
         assert_eq!(
             got::<T>("sapm_iam", &args),
-            one(solar::iam::sapm_iam(T::from_f64(43.123456), &b.map(T::from_f64)).unwrap())
+            one(solar::iam::sapm_iam(T::from_f64(43.1), &b.map(T::from_f64)).unwrap())
         );
-        let angles = [0.0, 30.123456, 60.123456, 90.0];
-        let values = [1.0, 0.9123456, 0.6123456, 0.0];
-        let mut args = vec![43.123456];
+        let angles = [0.0, 30.1, 60.1, 90.0];
+        let values = [1.0, 0.912_345_6, 0.612_345_6, 0.0];
+        let mut args = vec![43.1];
         args.extend(angles);
         args.extend(values);
         assert_eq!(
             got::<T>("table_iam", &args),
             one(solar::iam::table_iam(
-                T::from_f64(43.123456),
+                T::from_f64(43.1),
                 &angles.map(T::from_f64),
                 &values.map(T::from_f64)
             )
@@ -974,28 +921,21 @@ mod tests {
         // Time and SPA use the f64 core after rounding inputs, without rounding outputs.
         let f = |x| T::from_f64(x).to_f64();
         assert_eq!(
-            got::<T>("julian_day", &[2024.0, 6.0, 21.123456]),
-            one(solar::julian_day(2024, 6, f(21.123456)).unwrap())
+            got::<T>("julian_day", &[2024.0, 6.0, 21.1]),
+            one(solar::julian_day(2024, 6, f(21.1)).unwrap())
         );
         assert_eq!(
             got::<T>("unix_to_julian_day", &[946_728_123.456]),
             one(solar::unix_to_julian_day(f(946_728_123.456)).unwrap())
         );
         let jd = f(2_451_545.5);
-        let dt = f(67.123456);
+        let dt = f(67.1);
         let geo = solar::spa_geocentric(jd, dt).unwrap();
         assert_eq!(
-            got::<T>("spa_geocentric", &[2_451_545.5, 67.123456]),
+            got::<T>("spa_geocentric", &[2_451_545.5, 67.1]),
             flat(&geo_values(geo))
         );
-        let site_values = [
-            39.123456,
-            -105.123456,
-            1830.123456,
-            820.123456,
-            11.123456,
-            0.5667,
-        ];
+        let site_values = [39.1, -105.1, 1830.1, 820.1, 11.1, 0.5667];
         let [
             latitude,
             longitude,
@@ -1025,7 +965,7 @@ mod tests {
             got::<T>("spa_topocentric", &args),
             topo_bits(solar::spa_topocentric(&rounded_geo, &site).unwrap())
         );
-        let mut args = vec![2_451_545.5, 67.123456];
+        let mut args = vec![2_451_545.5, 67.1];
         args.extend(site_values);
         assert_eq!(
             got::<T>("solar_position", &args),
@@ -1108,13 +1048,13 @@ mod tests {
                 call::<f64>(number, &[], &mut out).unwrap_err().status(),
                 100
             );
-            assert!(out.is_empty());
+            assert_eq!(out, [0.0; 0]);
             out.push(1.0);
             assert_eq!(
                 call::<f32>(number, &[], &mut out).unwrap_err().status(),
                 100
             );
-            assert!(out.is_empty());
+            assert_eq!(out, [0.0; 0]);
         }
     }
 
