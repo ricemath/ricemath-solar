@@ -80,13 +80,10 @@ func HourAngle[T Float](hoursUt, longitude, equationOfTime T) (T, error) {
 
 // AnalyticSunPosition returns geometric zenith=acos(sin(p)*sin(d)+cos(p)*cos(d)*cos(h)) and SPA-convention azimuth, in degrees. InvalidInputError checks finite latitude [-90,90], declination [-24,24], then hour_angle [-180,180], all in degrees.
 func AnalyticSunPosition[T Float](latitude, declination, hourAngle T) (T, T, error) {
-	if err := geometryInputs(checkRange("latitude", latitude, -90, 90), checkRange("declination", declination, -24, 24)); err != nil {
+	if err := geometryInputs(checkRange("latitude", latitude, -90, 90), checkRange("declination", declination, -24, 24), checkRange("hour_angle", hourAngle, -180, 180)); err != nil {
 		return 0, 0, err
 	}
 	p, d := radians(latitude), radians(declination)
-	if err := checkRange("hour_angle", hourAngle, -180, 180); err != nil {
-		return 0, 0, err
-	}
 	h := radians(hourAngle)
 	cosine := T(sin(p)*sin(d)) + T(T(cos(p)*cos(d))*cos(h))
 	z := degrees(acos(fmin(fmax(cosine, -1), 1)))
@@ -113,13 +110,10 @@ func SunsetHourAngle[T Float](latitude, declination T) (T, error) {
 
 // DailyExtraterrestrialHorizontal integrates dniExtra*cos(zenith) between sunrise and sunset, in Wh/m² per day. InvalidInputError checks finite latitude [-90,90] and declination [-24,24] degrees, then nonnegative finite dni_extra in W/m². NoValueError reports overflow.
 func DailyExtraterrestrialHorizontal[T Float](latitude, declination, dniExtra T) (T, error) {
-	if err := geometryInputs(checkRange("latitude", latitude, -90, 90), checkRange("declination", declination, -24, 24)); err != nil {
+	if err := geometryInputs(checkRange("latitude", latitude, -90, 90), checkRange("declination", declination, -24, 24), checkIrradiance("dni_extra", dniExtra)); err != nil {
 		return 0, err
 	}
 	p, d := radians(latitude), radians(declination)
-	if err := checkIrradiance("dni_extra", dniExtra); err != nil {
-		return 0, err
-	}
 	ws, err := SunsetHourAngle(latitude, declination)
 	if err != nil {
 		return 0, err

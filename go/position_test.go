@@ -16,14 +16,13 @@ func TestPositionReplay(t *testing.T) {
 }
 func TestPositionInputOrder(t *testing.T) {
 	s := Site{91, 200, math.NaN(), 0, -300, 9}
-	for _, jd := range []float64{990557, 3912881, math.NaN(), math.Inf(1), math.Inf(-1)} {
-		_, e := Position(jd, 67, &s)
-		geometryCheck(t, replayError("InvalidInput:jd", e), e)
+	for _, c := range []struct {
+		jd, dt float64
+		name   string
+	}{{990557, 67, "jd"}, {3912881, 67, "jd"}, {math.NaN(), 67, "jd"}, {math.Inf(1), 67, "jd"}, {math.Inf(-1), 67, "jd"}, {2451545, 8001, "delta_t"}, {2451545, 67, "latitude"}} {
+		_, e := Position(c.jd, c.dt, &s)
+		geometryCheck(t, replayError("InvalidInput:"+c.name, e), e)
 	}
-	_, e := Position(2451545, 8001, &s)
-	geometryCheck(t, replayError("InvalidInput:delta_t", e), e)
-	_, e = Position(2451545, 67, &s)
-	geometryCheck(t, replayError("InvalidInput:latitude", e), e)
 }
 func TestHourAngleAnalyticSunPositionDailyExtraterrestrialHorizontal(t *testing.T) {
 	replayExtra[float64](t, "sun_geometry", 25, portEval[float64])
