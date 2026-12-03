@@ -24,10 +24,7 @@ func GroundDiffuse[T Float](surfaceTilt, ghi, albedo T) (T, error) {
 // BeamComponent returns dni*max(cos(aoi),0) in W/m². Angles are degrees. InvalidInputError checks tilt and zenith [0,180], azimuths [-360,360], in signature order, then nonnegative finite dni. NoValueError reports overflow.
 func BeamComponent[T Float](surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth, dni T) (T, error) {
 	ca, err := CosAngleOfIncidence(surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth)
-	if err != nil {
-		return 0, err
-	}
-	if err := checkIrradiance("dni", dni); err != nil {
+	if err = geometryInputs(err, checkIrradiance("dni", dni)); err != nil {
 		return 0, err
 	}
 	return value(dni * fmax(ca, 0))
@@ -35,10 +32,7 @@ func BeamComponent[T Float](surfaceTilt, surfaceAzimuth, solarZenith, solarAzimu
 // HayDaviesSkyDiffuse returns dhi*(Ai*Rb+(1-Ai)*cos²(tilt/2)) in W/m². Ai=dni/dniExtra is unclamped; Rb=max(cos(aoi),0)/max(cos(zenith),0.01745). InvalidInputError checks degree angles as BeamComponent, then nonnegative finite dni and dhi, then positive finite dni_extra. NoValueError reports overflow.
 func HayDaviesSkyDiffuse[T Float](surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth, dni, dhi, dniExtra T) (T, error) {
 	ca, err := CosAngleOfIncidence(surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth)
-	if err != nil {
-		return 0, err
-	}
-	if err := geometryInputs(checkIrradiance("dni", dni), checkIrradiance("dhi", dhi), checkPositive("dni_extra", dniExtra)); err != nil {
+	if err = geometryInputs(err, checkIrradiance("dni", dni), checkIrradiance("dhi", dhi), checkPositive("dni_extra", dniExtra)); err != nil {
 		return 0, err
 	}
 	ai := dni / dniExtra
@@ -50,10 +44,7 @@ func HayDaviesSkyDiffuse[T Float](surfaceTilt, surfaceAzimuth, solarZenith, sola
 // ReindlSkyDiffuse returns the Hay-Davies form with horizon factor 1+sqrt(dni*cos(z)/ghi)*sin³(tilt/2), in W/m², clamped to zero. The factor is 1 at ghi=0. InvalidInputError checks degree angles as BeamComponent, then nonnegative finite dni, ghi, dhi, then positive finite dni_extra. NoValueError reports nonfinite arithmetic, including a negative root.
 func ReindlSkyDiffuse[T Float](surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth, dni, ghi, dhi, dniExtra T) (T, error) {
 	ca, err := CosAngleOfIncidence(surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth)
-	if err != nil {
-		return 0, err
-	}
-	if err := geometryInputs(checkIrradiance("dni", dni), checkIrradiance("ghi", ghi), checkIrradiance("dhi", dhi), checkPositive("dni_extra", dniExtra)); err != nil {
+	if err = geometryInputs(err, checkIrradiance("dni", dni), checkIrradiance("ghi", ghi), checkIrradiance("dhi", dhi), checkPositive("dni_extra", dniExtra)); err != nil {
 		return 0, err
 	}
 	ai, err := value(dni / dniExtra)
@@ -70,20 +61,15 @@ func ReindlSkyDiffuse[T Float](surfaceTilt, surfaceAzimuth, solarZenith, solarAz
 		}
 	}
 	s := sin(radians(surfaceTilt) / 2)
-	sky, err := IsotropicSkyDiffuse(surfaceTilt, T(1))
-	if err != nil {
-		return 0, err
-	}
+	c := cos(radians(surfaceTilt) / 2)
+	sky := T(c*c)
 	y, err := value(dhi * (T(ai*rb) + T(T((1-ai)*sky)*(1+T(f*T(T(s*s)*s))))))
 	return fmax(y, 0), err
 }
 // KlucherSkyDiffuse returns dhi*cos²(b/2)*(1+F*sin³(b/2))* (1+F*cos²(aoi)*sin³(z)) in W/m², clamped to zero; F=1-(dhi/ghi)², or zero at ghi=0. InvalidInputError checks degree angles as BeamComponent, then nonnegative finite ghi and dhi. NoValueError reports nonfinite arithmetic.
 func KlucherSkyDiffuse[T Float](surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth, ghi, dhi T) (T, error) {
 	ca, err := CosAngleOfIncidence(surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth)
-	if err != nil {
-		return 0, err
-	}
-	if err := geometryInputs(checkIrradiance("ghi", ghi), checkIrradiance("dhi", dhi)); err != nil {
+	if err = geometryInputs(err, checkIrradiance("ghi", ghi), checkIrradiance("dhi", dhi)); err != nil {
 		return 0, err
 	}
 	ratio := T(1)
@@ -95,10 +81,8 @@ func KlucherSkyDiffuse[T Float](surfaceTilt, surfaceAzimuth, solarZenith, solarA
 		return 0, err
 	}
 	s, sz := sin(radians(surfaceTilt)/2), sin(radians(solarZenith))
-	sky, err := IsotropicSkyDiffuse(surfaceTilt, T(1))
-	if err != nil {
-		return 0, err
-	}
+	c := cos(radians(surfaceTilt) / 2)
+	sky := T(c*c)
 	y, err := value(T(T(dhi*sky)*(1+T(f*T(T(s*s)*s)))) * (1 + T(T(f*T(ca*ca))*T(T(sz*sz)*sz))))
 	return fmax(y, 0), err
 }
@@ -108,10 +92,8 @@ func KingSkyDiffuse[T Float](surfaceTilt, solarZenith, ghi, dhi T) (T, error) {
 		return 0, err
 	}
 	s := sin(radians(surfaceTilt) / 2)
-	sky, err := IsotropicSkyDiffuse(surfaceTilt, dhi)
-	if err != nil {
-		return 0, err
-	}
+	c := cos(radians(surfaceTilt) / 2)
+	sky := dhi * T(c*c)
 	y, err := value(sky + T(T(ghi*(T(T(0.012)*solarZenith)-T(0.04)))*T(s*s)))
 	return fmax(y, 0), err
 }

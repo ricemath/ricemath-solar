@@ -26,18 +26,14 @@ func SunRiseTransitSet(jd0hUt, deltaT float64, site *Site) (SunTimes, error) {
 	if _, err = SpaTopocentric(&midnight, site); err != nil {
 		return SunTimes{}, err
 	}
-	previous, err := SpaGeocentric(jd0hUt-1, 0)
-	if err != nil {
-		return SunTimes{}, err
+	var days [3]Geocentric
+	for i := range days {
+		days[i], err = SpaGeocentric(jd0hUt+float64(i-1), 0)
+		if err != nil {
+			return SunTimes{}, err
+		}
 	}
-	current, err := SpaGeocentric(jd0hUt, 0)
-	if err != nil {
-		return SunTimes{}, err
-	}
-	next, err := SpaGeocentric(jd0hUt+1, 0)
-	if err != nil {
-		return SunTimes{}, err
-	}
+	previous, current, next := days[0], days[1], days[2]
 	phi, delta := radians(site.Latitude), radians(current.Declination)
 	argument := (sin(radians(-0.8333)) - float64(sin(phi)*sin(delta))) / float64(cos(phi)*cos(delta))
 	if abs(argument) >= 1 {
