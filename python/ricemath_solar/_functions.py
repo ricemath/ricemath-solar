@@ -61,7 +61,12 @@ def _factory(row: tuple) -> Callable:
     name, parameters, kinds, _ = row
     public = name[9:]
     signature = Signature(
-        [Parameter(n, Parameter.POSITIONAL_OR_KEYWORD, annotation=float) for n in parameters[:-2]]
+        [
+            Parameter(
+                n, Parameter.POSITIONAL_OR_KEYWORD, annotation=bool if n == "backtrack" else float
+            )
+            for n in parameters[:-2]
+        ]
     )
     output = kinds[-2]._type_
 

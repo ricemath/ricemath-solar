@@ -1,5 +1,3 @@
-"""Typed interface to the ctypes solar package."""
-
 from dataclasses import dataclass
 
 from ._errors import ErrorKind as ErrorKind
