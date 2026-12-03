@@ -75,21 +75,18 @@ func cGeocentric(v *solar.Geocentric) *C.rm_solar_geocentric {
 
 func fromDouble(v C.double) float64 { return float64(v) }
 
-// JulianDay calls the Rust implementation of solar.JulianDay through C.
 var JulianDay = func(year int32, month uint32, day float64) (float64, error) {
 	return call(func(out *C.double, detail *C.rm_solar_error_detail) C.int32_t {
 		return C.rm_solar_julian_day(C.int32_t(year), C.uint32_t(month), C.double(day), out, detail)
 	}, fromDouble)
 }
 
-// UnixToJulianDay calls the Rust implementation of solar.UnixToJulianDay through C.
 var UnixToJulianDay = func(seconds float64) (float64, error) {
 	return call(func(out *C.double, detail *C.rm_solar_error_detail) C.int32_t {
 		return C.rm_solar_unix_to_julian_day(C.double(seconds), out, detail)
 	}, fromDouble)
 }
 
-// SpaGeocentric calls the Rust implementation of solar.SpaGeocentric through C.
 var SpaGeocentric = func(jd float64, deltaT float64) (solar.Geocentric, error) {
 	return call(func(out *C.rm_solar_geocentric, detail *C.rm_solar_error_detail) C.int32_t {
 		return C.rm_solar_spa_geocentric(C.double(jd), C.double(deltaT), out, detail)
@@ -98,7 +95,6 @@ var SpaGeocentric = func(jd float64, deltaT float64) (solar.Geocentric, error) {
 	})
 }
 
-// SpaTopocentric calls the Rust implementation of solar.SpaTopocentric through C.
 var SpaTopocentric = func(geocentric *solar.Geocentric, site *solar.Site) (solar.Topocentric, error) {
 	return call(func(out *C.rm_solar_topocentric, detail *C.rm_solar_error_detail) C.int32_t {
 		return C.rm_solar_spa_topocentric(cGeocentric(geocentric), cSite(site), out, detail)
@@ -107,7 +103,6 @@ var SpaTopocentric = func(geocentric *solar.Geocentric, site *solar.Site) (solar
 	})
 }
 
-// Position calls the Rust implementation of solar.Position through C.
 var Position = func(jd float64, deltaT float64, site *solar.Site) (solar.Topocentric, error) {
 	return call(func(out *C.rm_solar_topocentric, detail *C.rm_solar_error_detail) C.int32_t {
 		return C.rm_solar_solar_position(C.double(jd), C.double(deltaT), cSite(site), out, detail)
@@ -163,45 +158,26 @@ func bind7[T solar.Float](f C.model) func(T, T, T, T, T, T, T) (T, error) {
 }
 
 var (
-	// CosAngleOfIncidence and CosAngleOfIncidenceF32 call the corresponding Rust model.
-	CosAngleOfIncidence, CosAngleOfIncidenceF32 = bind4[float64](C.model(C.rm_solar_cos_angle_of_incidence)), bind4[float32](C.model(C.rm_solar_cos_angle_of_incidence_f32))
-	// RelativeAirMass and RelativeAirMassF32 call the corresponding Rust model.
-	RelativeAirMass, RelativeAirMassF32 = bind1[float64](C.model(C.rm_solar_relative_air_mass)), bind1[float32](C.model(C.rm_solar_relative_air_mass_f32))
-	// AbsoluteAirMass and AbsoluteAirMassF32 call the corresponding Rust model.
-	AbsoluteAirMass, AbsoluteAirMassF32 = bind2[float64](C.model(C.rm_solar_absolute_air_mass)), bind2[float32](C.model(C.rm_solar_absolute_air_mass_f32))
-	// ExtraterrestrialIrradiance and ExtraterrestrialIrradianceF32 call the corresponding Rust model.
+	CosAngleOfIncidence, CosAngleOfIncidenceF32               = bind4[float64](C.model(C.rm_solar_cos_angle_of_incidence)), bind4[float32](C.model(C.rm_solar_cos_angle_of_incidence_f32))
+	RelativeAirMass, RelativeAirMassF32                       = bind1[float64](C.model(C.rm_solar_relative_air_mass)), bind1[float32](C.model(C.rm_solar_relative_air_mass_f32))
+	AbsoluteAirMass, AbsoluteAirMassF32                       = bind2[float64](C.model(C.rm_solar_absolute_air_mass)), bind2[float32](C.model(C.rm_solar_absolute_air_mass_f32))
 	ExtraterrestrialIrradiance, ExtraterrestrialIrradianceF32 = bind2[float64](C.model(C.rm_solar_extraterrestrial_irradiance)), bind2[float32](C.model(C.rm_solar_extraterrestrial_irradiance_f32))
-	// HaurwitzGhi and HaurwitzGhiF32 call the corresponding Rust model.
-	HaurwitzGhi, HaurwitzGhiF32 = bind1[float64](C.model(C.rm_solar_haurwitz_ghi)), bind1[float32](C.model(C.rm_solar_haurwitz_ghi_f32))
-	// ClearnessIndex and ClearnessIndexF32 call the corresponding Rust model.
-	ClearnessIndex, ClearnessIndexF32 = bind3[float64](C.model(C.rm_solar_clearness_index)), bind3[float32](C.model(C.rm_solar_clearness_index_f32))
-	// ErbsDiffuseFraction and ErbsDiffuseFractionF32 call the corresponding Rust model.
-	ErbsDiffuseFraction, ErbsDiffuseFractionF32 = bind1[float64](C.model(C.rm_solar_erbs_diffuse_fraction)), bind1[float32](C.model(C.rm_solar_erbs_diffuse_fraction_f32))
-	// IsotropicSkyDiffuse and IsotropicSkyDiffuseF32 call the corresponding Rust model.
-	IsotropicSkyDiffuse, IsotropicSkyDiffuseF32 = bind2[float64](C.model(C.rm_solar_isotropic_sky_diffuse)), bind2[float32](C.model(C.rm_solar_isotropic_sky_diffuse_f32))
-	// GroundDiffuse and GroundDiffuseF32 call the corresponding Rust model.
-	GroundDiffuse, GroundDiffuseF32 = bind3[float64](C.model(C.rm_solar_ground_diffuse)), bind3[float32](C.model(C.rm_solar_ground_diffuse_f32))
-	// BeamComponent and BeamComponentF32 call the corresponding Rust model.
-	BeamComponent, BeamComponentF32 = bind5[float64](C.model(C.rm_solar_beam_component)), bind5[float32](C.model(C.rm_solar_beam_component_f32))
-	// HayDaviesSkyDiffuse and HayDaviesSkyDiffuseF32 call the corresponding Rust model.
-	HayDaviesSkyDiffuse, HayDaviesSkyDiffuseF32 = bind7[float64](C.model(C.rm_solar_hay_davies_sky_diffuse)), bind7[float32](C.model(C.rm_solar_hay_davies_sky_diffuse_f32))
-	// AshraeIam and AshraeIamF32 call the corresponding Rust model.
-	AshraeIam, AshraeIamF32 = bind2[float64](C.model(C.rm_solar_ashrae_iam)), bind2[float32](C.model(C.rm_solar_ashrae_iam_f32))
-	// MartinRuizIam and MartinRuizIamF32 call the corresponding Rust model.
-	MartinRuizIam, MartinRuizIamF32 = bind2[float64](C.model(C.rm_solar_martin_ruiz_iam)), bind2[float32](C.model(C.rm_solar_martin_ruiz_iam_f32))
-	// PhysicalIam and PhysicalIamF32 call the corresponding Rust model.
-	PhysicalIam, PhysicalIamF32 = bind4[float64](C.model(C.rm_solar_physical_iam)), bind4[float32](C.model(C.rm_solar_physical_iam_f32))
-	// SandiaModuleTemperature and SandiaModuleTemperatureF32 call the corresponding Rust model.
-	SandiaModuleTemperature, SandiaModuleTemperatureF32 = bind5[float64](C.model(C.rm_solar_sandia_module_temperature)), bind5[float32](C.model(C.rm_solar_sandia_module_temperature_f32))
-	// SandiaCellTemperature and SandiaCellTemperatureF32 call the corresponding Rust model.
-	SandiaCellTemperature, SandiaCellTemperatureF32 = bind6[float64](C.model(C.rm_solar_sandia_cell_temperature)), bind6[float32](C.model(C.rm_solar_sandia_cell_temperature_f32))
-	// FaimanTemperature and FaimanTemperatureF32 call the corresponding Rust model.
-	FaimanTemperature, FaimanTemperatureF32 = bind5[float64](C.model(C.rm_solar_faiman_temperature)), bind5[float32](C.model(C.rm_solar_faiman_temperature_f32))
-	// PvsystTemperature and PvsystTemperatureF32 call the corresponding Rust model.
-	PvsystTemperature, PvsystTemperatureF32 = bind7[float64](C.model(C.rm_solar_pvsyst_temperature)), bind7[float32](C.model(C.rm_solar_pvsyst_temperature_f32))
+	HaurwitzGhi, HaurwitzGhiF32                               = bind1[float64](C.model(C.rm_solar_haurwitz_ghi)), bind1[float32](C.model(C.rm_solar_haurwitz_ghi_f32))
+	ClearnessIndex, ClearnessIndexF32                         = bind3[float64](C.model(C.rm_solar_clearness_index)), bind3[float32](C.model(C.rm_solar_clearness_index_f32))
+	ErbsDiffuseFraction, ErbsDiffuseFractionF32               = bind1[float64](C.model(C.rm_solar_erbs_diffuse_fraction)), bind1[float32](C.model(C.rm_solar_erbs_diffuse_fraction_f32))
+	IsotropicSkyDiffuse, IsotropicSkyDiffuseF32               = bind2[float64](C.model(C.rm_solar_isotropic_sky_diffuse)), bind2[float32](C.model(C.rm_solar_isotropic_sky_diffuse_f32))
+	GroundDiffuse, GroundDiffuseF32                           = bind3[float64](C.model(C.rm_solar_ground_diffuse)), bind3[float32](C.model(C.rm_solar_ground_diffuse_f32))
+	BeamComponent, BeamComponentF32                           = bind5[float64](C.model(C.rm_solar_beam_component)), bind5[float32](C.model(C.rm_solar_beam_component_f32))
+	HayDaviesSkyDiffuse, HayDaviesSkyDiffuseF32               = bind7[float64](C.model(C.rm_solar_hay_davies_sky_diffuse)), bind7[float32](C.model(C.rm_solar_hay_davies_sky_diffuse_f32))
+	AshraeIam, AshraeIamF32                                   = bind2[float64](C.model(C.rm_solar_ashrae_iam)), bind2[float32](C.model(C.rm_solar_ashrae_iam_f32))
+	MartinRuizIam, MartinRuizIamF32                           = bind2[float64](C.model(C.rm_solar_martin_ruiz_iam)), bind2[float32](C.model(C.rm_solar_martin_ruiz_iam_f32))
+	PhysicalIam, PhysicalIamF32                               = bind4[float64](C.model(C.rm_solar_physical_iam)), bind4[float32](C.model(C.rm_solar_physical_iam_f32))
+	SandiaModuleTemperature, SandiaModuleTemperatureF32       = bind5[float64](C.model(C.rm_solar_sandia_module_temperature)), bind5[float32](C.model(C.rm_solar_sandia_module_temperature_f32))
+	SandiaCellTemperature, SandiaCellTemperatureF32           = bind6[float64](C.model(C.rm_solar_sandia_cell_temperature)), bind6[float32](C.model(C.rm_solar_sandia_cell_temperature_f32))
+	FaimanTemperature, FaimanTemperatureF32                   = bind5[float64](C.model(C.rm_solar_faiman_temperature)), bind5[float32](C.model(C.rm_solar_faiman_temperature_f32))
+	PvsystTemperature, PvsystTemperatureF32                   = bind7[float64](C.model(C.rm_solar_pvsyst_temperature)), bind7[float32](C.model(C.rm_solar_pvsyst_temperature_f32))
 )
 
-// IneichenPerez calls the Rust implementation of solar.IneichenPerez through C.
 var IneichenPerez = func(zenith float64, airMass float64, linkeTurbidity float64, altitude float64, dniExtra float64) (solar.Components[float64], error) {
 	return call(func(out *C.rm_solar_components, detail *C.rm_solar_error_detail) C.int32_t {
 		return C.rm_solar_ineichen_perez(C.double(zenith), C.double(airMass), C.double(linkeTurbidity), C.double(altitude), C.double(dniExtra), out, detail)
@@ -210,7 +186,6 @@ var IneichenPerez = func(zenith float64, airMass float64, linkeTurbidity float64
 	})
 }
 
-// IneichenPerezF32 calls the Rust implementation of solar.IneichenPerez through C.
 var IneichenPerezF32 = func(zenith float32, airMass float32, linkeTurbidity float32, altitude float32, dniExtra float32) (solar.Components[float32], error) {
 	return call(func(out *C.rm_solar_components_f32, detail *C.rm_solar_error_detail) C.int32_t {
 		return C.rm_solar_ineichen_perez_f32(C.float(zenith), C.float(airMass), C.float(linkeTurbidity), C.float(altitude), C.float(dniExtra), out, detail)
@@ -219,7 +194,6 @@ var IneichenPerezF32 = func(zenith float32, airMass float32, linkeTurbidity floa
 	})
 }
 
-// Erbs calls the Rust implementation of solar.Erbs through C.
 var Erbs = func(ghi float64, zenith float64, dniExtra float64) (solar.Components[float64], error) {
 	return call(func(out *C.rm_solar_components, detail *C.rm_solar_error_detail) C.int32_t {
 		return C.rm_solar_erbs(C.double(ghi), C.double(zenith), C.double(dniExtra), out, detail)
@@ -228,7 +202,6 @@ var Erbs = func(ghi float64, zenith float64, dniExtra float64) (solar.Components
 	})
 }
 
-// ErbsF32 calls the Rust implementation of solar.Erbs through C.
 var ErbsF32 = func(ghi float32, zenith float32, dniExtra float32) (solar.Components[float32], error) {
 	return call(func(out *C.rm_solar_components_f32, detail *C.rm_solar_error_detail) C.int32_t {
 		return C.rm_solar_erbs_f32(C.float(ghi), C.float(zenith), C.float(dniExtra), out, detail)
