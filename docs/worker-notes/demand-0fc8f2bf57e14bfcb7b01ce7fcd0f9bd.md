@@ -20,3 +20,6 @@ Go static analysis reports 0 issues with the workspace cache. Full gate is still
 Go race tests passed for the core and cgo packages (3.702 s and 7.727 s). Waiting for the remaining gate stages.
 Go race tests and benchmarks passed; cross builds are active. No task code changes are needed after the focused verification.
 The cross-target build stage remains active with no error output; keeping the full gate running to completion.
+Final result: full gate exited 0 and ended GATE GREEN in 215.48 s with workspace-local cache overrides.
+Commit summary for the launcher: wasm gate checks 3 exports and 55 members; replay matches 11,101 rows (6,121 f64, 4,980 f32; 9,894 successes and 1,207 errors). Focused types/replay: 0.14/0.31 s. Negative controls: missing Functions member exits 1 in 0.100 s; wasm-only argument swap exits 1 in 0.422 s; both restored. Missing Node/target paths verified SKIPPED then GATE GREEN.
+Completed the five task files and this required note; no implementation correction, dependency change, fixture change, publish, push or git write was needed.
