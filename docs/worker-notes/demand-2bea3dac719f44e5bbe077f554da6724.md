@@ -10,3 +10,4 @@ Focused tests pass (122 assertions); an output mutation failed at the expected d
 README diff against the authorized checkout base is one added line. Documentation mutation and missing-make checks passed; Perl lint passes for all three new sources.
 The full gate has passed fixture/spec/lint checks and is building the Rust tests. No dist products appear in git status; only the intended README adjustment is pending the next launcher snapshot.
 The gate passed the Rust workspace tests and doctests and is now checking no_std. README validation by git diff confirms exactly one added line; no whitespace errors or distribution artifacts were found.
+Gate Rust/no_std checks, generated-report comparison, docs build, and C smoke test passed. A before/after path comparison independently confirmed the dist test leaves perl/ unchanged.
