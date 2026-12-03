@@ -1,0 +1,9 @@
+{
+  "name": "@ricemath/solar",
+  "private": true,
+  "type": "module",
+  "main": "./solar.js",
+  "types": "./solar.d.ts",
+  "exports": {".": {"types": "./solar.d.ts", "default": "./solar.js"}},
+  "license": "MIT OR Apache-2.0"
+}
