@@ -36,20 +36,25 @@ def cases() -> list:
         if counts.get(key, 0) >= 2:
             continue
         counts[key] = counts.get(key, 0) + 1
-        decode = lambda h: struct.unpack("<d", bytes.fromhex(h)[::-1])[0]
         selected.append(
-            (name, [decode(h) for h in args.split(",")], values, int(status), field, label)
+            (
+                name,
+                [struct.unpack("<d", bytes.fromhex(h)[::-1])[0] for h in args.split(",")],
+                values,
+                int(status),
+                field,
+                label,
+            )
         )
     for row in FUNCTIONS:
         assert counts.get((row[0][9:], True), 0) == 2, row[0]
     return selected
 
 
-@pytest.mark.parametrize(("name", "args", "values", "status", "field", "label"), cases())
-def test_native_bits_and_errors(
-    name: str, args: list, values: str, status: int, field: str, label: str
-) -> None:
-    """Given Rust inputs, when called, then bits or per-call errors match the native result."""
+@pytest.mark.parametrize("case", cases())
+def test_native_bits_and_errors(case: tuple) -> None:
+    """Given Rust inputs, when called, then bits or per-call errors match native results."""
+    name, args, values, status, field, label = case
     function = getattr(solar, name)
     if name.removesuffix("_f32") == "tracker_rotation":
         args[-1] = bool(args[-1])
@@ -90,7 +95,8 @@ def test_interface() -> None:
         function = getattr(solar, name)
         parameters = list(inspect.signature(function).parameters)
         assert parameters == [a.arg for a in declared[name].args.args] == list(row[1][:-2])
-        assert function.__name__ == name and function.__doc__
+        assert function.__name__ == name
+        assert function.__doc__
     version = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)[1]
     assert solar.__version__ == version
     with pytest.raises(FrozenInstanceError):
@@ -113,7 +119,8 @@ def test_missing_library(tmp_path: Path) -> None:
         timeout=10,
     )
     assert result.returncode != 0
-    assert "LibraryNotFoundError" in result.stderr and str(missing) in result.stderr
+    assert "LibraryNotFoundError" in result.stderr
+    assert str(missing) in result.stderr
     assert str(ROOT / "target/release") in result.stderr
 
 
@@ -126,5 +133,9 @@ def test_error_kinds_and_numbers(kind: int) -> None:
     error = caught.value
     assert error.kind == solar.ErrorKind(kind)
     assert error.kind_name == _native.LIB.rm_solar_error_kind_name(kind).decode()
-    assert error.position is None and error.expected == 7 and error.expected_value == 0.5
-    assert error.found is None and error.index is None and error.found_value is None
+    assert error.position is None
+    assert error.expected == 7
+    assert error.expected_value == 0.5
+    assert error.found is None
+    assert error.index is None
+    assert error.found_value is None
