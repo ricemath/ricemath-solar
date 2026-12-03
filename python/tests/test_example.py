@@ -26,7 +26,7 @@ def test_example_output() -> None:
     expected = expected_output(document, "python/examples/example.py")
     c_expected = expected_output((ROOT / "docs/c-api.md").read_text(), "capi/examples/example.c")
     result = subprocess.run(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        [sys.executable, "python/examples/example.py"],
         cwd=ROOT,
         env=dict(os.environ, PYTHONPATH=str(ROOT / "python")),
         capture_output=True,
