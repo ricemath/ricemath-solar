@@ -471,6 +471,200 @@ pub extern "C" fn rm_solar_version() -> *const c_char {
     };
     VERSION.as_ptr().cast()
 }
+#[rustfmt::skip]
+scalar!("Ross temperature.", rm_solar_ross_temperature, rm_solar_ross_temperature_f32, solar::cell_temperature::ross_temperature, poa_global, temp_air, noct);
+#[rustfmt::skip]
+scalar!("Noct simple temperature.", rm_solar_noct_simple_temperature, rm_solar_noct_simple_temperature_f32, solar::cell_temperature::noct_simple_temperature, poa_global, temp_air, noct, module_efficiency, transmittance_absorptance);
+#[rustfmt::skip]
+scalar!("Generic linear temperature.", rm_solar_generic_linear_temperature, rm_solar_generic_linear_temperature_f32, solar::cell_temperature::generic_linear_temperature, poa_global, temp_air, wind_speed, u_const, du_wind, module_efficiency, absorptance);
+#[rustfmt::skip]
+scalar!("Boland diffuse fraction.", rm_solar_boland_diffuse_fraction, rm_solar_boland_diffuse_fraction_f32, solar::decomposition::boland_diffuse_fraction, clearness_index, a, b);
+#[rustfmt::skip]
+components!("Boland.", rm_solar_boland, rm_solar_boland_f32, solar::decomposition::boland, ghi, zenith, dni_extra, a, b);
+#[rustfmt::skip]
+scalar!("Orgill hollands diffuse fraction.", rm_solar_orgill_hollands_diffuse_fraction, rm_solar_orgill_hollands_diffuse_fraction_f32, solar::decomposition::orgill_hollands_diffuse_fraction, clearness_index);
+#[rustfmt::skip]
+components!("Orgill hollands.", rm_solar_orgill_hollands, rm_solar_orgill_hollands_f32, solar::decomposition::orgill_hollands, ghi, zenith, dni_extra);
+#[rustfmt::skip]
+scalar!("Closure dni.", rm_solar_closure_dni, rm_solar_closure_dni_f32, solar::decomposition::closure_dni, ghi, dhi, zenith);
+#[rustfmt::skip]
+scalar!("Closure ghi.", rm_solar_closure_ghi, rm_solar_closure_ghi_f32, solar::decomposition::closure_ghi, dni, dhi, zenith);
+#[rustfmt::skip]
+scalar!("Closure dhi.", rm_solar_closure_dhi, rm_solar_closure_dhi_f32, solar::decomposition::closure_dhi, ghi, dni, zenith);
+#[rustfmt::skip]
+scalar!("Clearsky index.", rm_solar_clearsky_index, rm_solar_clearsky_index_f32, solar::decomposition::clearsky_index, ghi, clearsky_ghi, max_index);
+#[rustfmt::skip]
+scalar!("Tracker ideal rotation.", rm_solar_tracker_ideal_rotation, rm_solar_tracker_ideal_rotation_f32, solar::geometry::tracker_ideal_rotation, solar_zenith, solar_azimuth, axis_tilt, axis_azimuth);
+#[rustfmt::skip]
+scalar!("Profile angle.", rm_solar_profile_angle, rm_solar_profile_angle_f32, solar::geometry::profile_angle, solar_zenith, solar_azimuth, surface_azimuth);
+#[rustfmt::skip]
+scalar!("Masking angle.", rm_solar_masking_angle, rm_solar_masking_angle_f32, solar::geometry::masking_angle, surface_tilt, gcr, slant_height);
+#[rustfmt::skip]
+scalar!("Row shaded fraction.", rm_solar_row_shaded_fraction, rm_solar_row_shaded_fraction_f32, solar::geometry::row_shaded_fraction, profile_angle, surface_tilt, gcr);
+#[rustfmt::skip]
+scalar!("Masked sky view factor.", rm_solar_masked_sky_view_factor, rm_solar_masked_sky_view_factor_f32, solar::geometry::masked_sky_view_factor, surface_tilt, masking_angle);
+/// Tracker surface angles in degrees.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmSolarSurfaceOrientation {
+    /// Panel tilt in degrees.
+    pub surface_tilt: f64,
+    /// Panel azimuth in degrees.
+    pub surface_azimuth: f64,
+}
+impl From<(f64, f64)> for RmSolarSurfaceOrientation {
+    fn from(v: (f64, f64)) -> Self {
+        Self {
+            surface_tilt: v.0,
+            surface_azimuth: v.1,
+        }
+    }
+}
+/// Tracker rotation, angles in degrees; nonzero backtrack enables correction.
+/// # Safety
+/// Nonnull `out` and `detail` must be aligned, writable and nonoverlapping.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_solar_tracker_rotation(
+    solar_zenith: f64,
+    solar_azimuth: f64,
+    axis_tilt: f64,
+    axis_azimuth: f64,
+    max_angle: f64,
+    gcr: f64,
+    backtrack: i32,
+    out: *mut f64,
+    detail: *mut RmSolarErrorDetail,
+) -> i32 {
+    finish(
+        run(
+            || {
+                solar::geometry::tracker_rotation(
+                    solar_zenith,
+                    solar_azimuth,
+                    axis_tilt,
+                    axis_azimuth,
+                    max_angle,
+                    gcr,
+                    backtrack != 0,
+                )
+            },
+            &[
+                "solar_zenith",
+                "solar_azimuth",
+                "axis_tilt",
+                "axis_azimuth",
+                "max_angle",
+                "gcr",
+                "backtrack",
+            ],
+            out,
+            &[],
+        ),
+        detail,
+    )
+}
+/// Tracker surface tilt and azimuth in degrees.
+/// # Safety
+/// Nonnull `out` and `detail` must be aligned, writable and nonoverlapping.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_solar_tracker_surface(
+    rotation: f64,
+    axis_tilt: f64,
+    axis_azimuth: f64,
+    out: *mut RmSolarSurfaceOrientation,
+    detail: *mut RmSolarErrorDetail,
+) -> i32 {
+    finish(
+        run(
+            || solar::geometry::tracker_surface(rotation, axis_tilt, axis_azimuth),
+            &["rotation", "axis_tilt", "axis_azimuth"],
+            out,
+            &[],
+        ),
+        detail,
+    )
+}
+/// Tracker surface angles in degrees.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmSolarSurfaceOrientationF32 {
+    /// Panel tilt in degrees.
+    pub surface_tilt: f32,
+    /// Panel azimuth in degrees.
+    pub surface_azimuth: f32,
+}
+impl From<(f32, f32)> for RmSolarSurfaceOrientationF32 {
+    fn from(v: (f32, f32)) -> Self {
+        Self {
+            surface_tilt: v.0,
+            surface_azimuth: v.1,
+        }
+    }
+}
+/// Tracker rotation, angles in degrees; nonzero backtrack enables correction.
+/// # Safety
+/// Nonnull `out` and `detail` must be aligned, writable and nonoverlapping.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_solar_tracker_rotation_f32(
+    solar_zenith: f32,
+    solar_azimuth: f32,
+    axis_tilt: f32,
+    axis_azimuth: f32,
+    max_angle: f32,
+    gcr: f32,
+    backtrack: i32,
+    out: *mut f32,
+    detail: *mut RmSolarErrorDetail,
+) -> i32 {
+    finish(
+        run(
+            || {
+                solar::geometry::tracker_rotation(
+                    solar_zenith,
+                    solar_azimuth,
+                    axis_tilt,
+                    axis_azimuth,
+                    max_angle,
+                    gcr,
+                    backtrack != 0,
+                )
+            },
+            &[
+                "solar_zenith",
+                "solar_azimuth",
+                "axis_tilt",
+                "axis_azimuth",
+                "max_angle",
+                "gcr",
+                "backtrack",
+            ],
+            out,
+            &[],
+        ),
+        detail,
+    )
+}
+/// Tracker surface tilt and azimuth in degrees.
+/// # Safety
+/// Nonnull `out` and `detail` must be aligned, writable and nonoverlapping.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_solar_tracker_surface_f32(
+    rotation: f32,
+    axis_tilt: f32,
+    axis_azimuth: f32,
+    out: *mut RmSolarSurfaceOrientationF32,
+    detail: *mut RmSolarErrorDetail,
+) -> i32 {
+    finish(
+        run(
+            || solar::geometry::tracker_surface(rotation, axis_tilt, axis_azimuth),
+            &["rotation", "axis_tilt", "axis_azimuth"],
+            out,
+            &[],
+        ),
+        detail,
+    )
+}
 #[cfg(test)]
 mod tests {
     use super::*;
