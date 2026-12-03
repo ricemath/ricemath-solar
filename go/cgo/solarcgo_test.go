@@ -94,14 +94,7 @@ func evaluate(f any, name, variant string, a []float64) (float64, error) {
 	}
 	result := out[0]
 	if result.Kind() == reflect.Struct {
-		field := strings.ReplaceAll(variant, "_", "")
-		typ := result.Type()
-		for i := 0; i < typ.NumField(); i++ {
-			if strings.EqualFold(typ.Field(i).Name, field) {
-				return result.Field(i).Float(), nil
-			}
-		}
-		panic("unknown fixture result field: " + variant)
+		result = result.FieldByNameFunc(func(name string) bool { return strings.EqualFold(name, strings.ReplaceAll(variant, "_", "")) })
 	}
 	return result.Float(), nil
 }
@@ -115,58 +108,47 @@ func errorMatches(want string, err error) bool {
 	return errors.As(err, &noValue) && noValue.Reason != ""
 }
 
+func check(t testing.TB, ok bool, format string, a ...any) {
+	t.Helper()
+	if !ok {
+		t.Errorf(format, a...)
+	}
+}
+
 func TestFixtureAgreement(t *testing.T) {
 	for _, f := range agreements {
-		for _, precision := range []struct {
-			path      string
-			eps       float64
-			cgo, pure any
-		}{
-			{"values.tsv", 0x1p-52, f.c64, f.go64}, {"values_f32.tsv", 0x1p-23, f.c32, f.go32},
-		} {
-			if precision.cgo == nil {
+		for i, pair := range [][2]any{{f.c64, f.go64}, {f.c32, f.go32}} {
+			if pair[0] == nil {
 				continue
 			}
-			t.Run(f.name+"/"+precision.path, func(t *testing.T) {
-				table, err := fixture.Read("../../tests/fixtures/" + precision.path)
-				if err != nil {
-					t.Fatal(err)
+			path, eps := []string{"values.tsv", "values_f32.tsv"}[i], []float64{0x1p-52, 0x1p-23}[i]
+			table, err := fixture.Read("../../tests/fixtures/" + path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			rows, equal, values := 0, 0, 0
+			for _, row := range table.Rows {
+				field := func(s string) string { return row[table.Col(s)] }
+				if field("function") != f.name {
+					continue
 				}
-				rows, equal, values := 0, 0, 0
-				for _, row := range table.Rows {
-					field := func(s string) string { return row[table.Col(s)] }
-					if field("function") != f.name {
-						continue
-					}
-					rows++
-					a := fixtureArgs(t, table, row)
-					c, ce := evaluate(precision.cgo, f.name, field("variant"), a)
-					g, ge := evaluate(precision.pure, f.name, field("variant"), a)
-					if want := field("error"); want != "-" {
-						if !errorMatches(want, ce) || !errorMatches(want, ge) {
-							t.Errorf("row %d: want %s, cgo=%v go=%v", rows, want, ce, ge)
-						}
-						continue
-					}
-					if ce != nil || ge != nil {
-						t.Errorf("row %d: cgo=%v go=%v", rows, ce, ge)
-						continue
-					}
-					oracle := number(t, field("o"))
-					bound := number(t, field("k")) * precision.eps * number(t, field("scale"))
-					if !(math.Abs(c-oracle) <= bound && math.Abs(g-oracle) <= bound && math.Abs(c-g) <= 2*bound) {
-						t.Errorf("row %d: cgo=%g go=%g oracle=%g bound=%g", rows, c, g, oracle, bound)
-					}
-					values++
-					if math.Float64bits(c) == math.Float64bits(g) {
-						equal++
-					}
+				rows++
+				a := fixtureArgs(t, table, row)
+				c, ce := evaluate(pair[0], f.name, field("variant"), a)
+				g, ge := evaluate(pair[1], f.name, field("variant"), a)
+				if want := field("error"); want != "-" {
+					check(t, errorMatches(want, ce) && errorMatches(want, ge), "%s/%s row %d: want %s, cgo=%v go=%v", f.name, path, rows, want, ce, ge)
+					continue
 				}
-				if rows == 0 {
-					t.Fatal("no fixture coverage")
+				oracle, bound := number(t, field("o")), number(t, field("k"))*eps*number(t, field("scale"))
+				check(t, ce == nil && ge == nil && math.Abs(c-oracle) <= bound && math.Abs(g-oracle) <= bound && math.Abs(c-g) <= 2*bound, "%s/%s row %d: cgo=%g (%v) go=%g (%v) oracle=%g bound=%g", f.name, path, rows, c, ce, g, ge, oracle, bound)
+				values++
+				if math.Float64bits(c) == math.Float64bits(g) {
+					equal++
 				}
-				t.Logf("rows=%d values=%d equal bits=%d", rows, values, equal)
-			})
+			}
+			check(t, rows > 0, "no coverage: %s/%s", f.name, path)
+			t.Logf("%s/%s rows=%d values=%d equal bits=%d", f.name, path, rows, values, equal)
 		}
 	}
 }
@@ -178,27 +160,23 @@ func TestConcurrentCallDetails(t *testing.T) {
 		go func(i int) {
 			defer wg.Done()
 			for j := 0; j < 20; j++ {
-				a := []float64{float64(i*10 + 1), 1000}
-				name := "pressure"
-				switch i % 4 {
-				case 1:
-					a[0], name = math.NaN(), "relative_air_mass"
-				case 3:
-					a[1] = math.NaN()
+				a, b := float64(i*10+1), 1000.0
+				if i%4 == 1 {
+					a = math.NaN()
 				}
-				c, ce := AbsoluteAirMass(a[0], a[1])
-				g, ge := solar.AbsoluteAirMass(a[0], a[1])
-				if ge == nil {
-					if ce != nil || c != g {
-						t.Errorf("goroutine %d: %g %v; want %g", i, c, ce, g)
-					}
-				} else if !errorMatches("InvalidInput:"+name, ce) {
-					t.Errorf("goroutine %d: %v", i, ce)
+				if i%4 == 3 {
+					b = math.NaN()
 				}
+				c, ce := AbsoluteAirMass(a, b)
+				g, ge := solar.AbsoluteAirMass(a, b)
+				var invalid *solar.InvalidInputError
+				same := ge == nil && ce == nil && c == g
+				if errors.As(ge, &invalid) {
+					same = errorMatches("InvalidInput:"+invalid.Name, ce)
+				}
+				check(t, same, "goroutine %d: cgo=%g %v go=%g %v", i, c, ce, g, ge)
 				_, ce = SandiaModuleTemperature(math.NaN(), 0, 0, 0, 0)
-				if !errorMatches("InvalidInput:poa_global", ce) {
-					t.Errorf("goroutine %d: %v", i, ce)
-				}
+				check(t, errorMatches("InvalidInput:poa_global", ce), "goroutine %d: %v", i, ce)
 			}
 		}(i)
 	}
@@ -207,9 +185,7 @@ func TestConcurrentCallDetails(t *testing.T) {
 
 func TestNullPointerStatus(t *testing.T) {
 	_, err := Position(2451545, 67, nil)
-	if err == nil || !strings.Contains(err.Error(), "null_pointer") {
-		t.Fatalf("null site: %v", err)
-	}
+	check(t, err != nil && strings.Contains(err.Error(), "null_pointer"), "null site: %v", err)
 }
 
 func firstGood(b *testing.B, function string) []float64 {
