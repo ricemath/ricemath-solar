@@ -760,7 +760,7 @@ mod tests {
                 let Fault::Core(f) = result.unwrap_err() else { panic!("expected core error") };
                 let d = f.detail();
                 assert_eq!(d.code, code);
-                assert_eq!(CStr::from_bytes_until_nul(&d.field).unwrap().to_bytes(), field.as_bytes());
+                assert_eq!(CStr::from_bytes_until_nul(&d.field.map(|c| c.to_ne_bytes()[0])).unwrap().to_bytes(), field.as_bytes());
             }
         }
         for number in [0, 1, 2, 3, 4, 14, 15, 16, 17, 18, 19, 20, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, u32::MAX] {
