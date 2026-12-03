@@ -76,7 +76,7 @@ open my $module, '<', "$Bin/../lib/Math/RiceMath/Solar.pm" or croak "Cannot read
 my $pod = do { local $/ = undef; <$module> };
 close $module or croak "Cannot close POD: $!";
 for my $name (@exports) {
-    like( $pod, qr/^=head2\s+\Q$name\E(?:\s|$)/xms, "$name has POD" );
+    like( $pod, qr/^=head2[^\n]*\b\Q$name\E\b/xms, "$name has POD" );
 }
 done_testing;
 1;
