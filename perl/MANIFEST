@@ -4,3 +4,6 @@ Makefile.PL
 MANIFEST
 lib/Math/RiceMath/Solar.pm
 t/00-dist.t
+lib/Math/RiceMath/Solar/FFI.pm
+lib/Math/RiceMath/Solar/Error.pm
+t/02-part2.t
