@@ -2,6 +2,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 use ricemath_solar as solar;
+use solar::position::SunTimes;
 use solar::{Components, Error, Geocentric, Site, Topocentric};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -661,6 +662,254 @@ pub unsafe extern "C" fn rm_solar_tracker_surface_f32(
             &["rotation", "axis_tilt", "axis_azimuth"],
             out,
             &[],
+        ),
+        detail,
+    )
+}
+#[rustfmt::skip]
+scalar!("Schlick iam.", rm_solar_schlick_iam, rm_solar_schlick_iam_f32, solar::iam::schlick_iam, aoi);
+#[rustfmt::skip]
+scalar!("Hour angle.", rm_solar_hour_angle, rm_solar_hour_angle_f32, solar::position::hour_angle, hours_ut, longitude, equation_of_time);
+#[rustfmt::skip]
+scalar!("Sunset hour angle.", rm_solar_sunset_hour_angle, rm_solar_sunset_hour_angle_f32, solar::position::sunset_hour_angle, latitude, declination);
+#[rustfmt::skip]
+scalar!("Daily extraterrestrial horizontal.", rm_solar_daily_extraterrestrial_horizontal, rm_solar_daily_extraterrestrial_horizontal_f32, solar::position::daily_extraterrestrial_horizontal, latitude, declination, dni_extra);
+#[rustfmt::skip]
+scalar!("Reindl sky diffuse.", rm_solar_reindl_sky_diffuse, rm_solar_reindl_sky_diffuse_f32, solar::transposition::reindl_sky_diffuse, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra);
+#[rustfmt::skip]
+scalar!("Klucher sky diffuse.", rm_solar_klucher_sky_diffuse, rm_solar_klucher_sky_diffuse_f32, solar::transposition::klucher_sky_diffuse, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi);
+#[rustfmt::skip]
+scalar!("King sky diffuse.", rm_solar_king_sky_diffuse, rm_solar_king_sky_diffuse_f32, solar::transposition::king_sky_diffuse, surface_tilt, solar_zenith, ghi, dhi);
+c_struct!(RmSolarSunTimes, SunTimes, _;
+    transit: f64 => "Transit UT day fraction.", sunrise: f64 => "Sunrise UT day fraction.", sunset: f64 => "Sunset UT day fraction.",
+);
+/// Sunrise, transit and sunset as UT day fractions.
+/// # Safety
+/// Nonnull site is readable; nonnull out and detail are writable, aligned and nonoverlapping.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_solar_sun_rise_transit_set(
+    jd_0h_ut: f64,
+    delta_t: f64,
+    site: *const RmSolarSite,
+    out: *mut RmSolarSunTimes,
+    detail: *mut RmSolarErrorDetail,
+) -> i32 {
+    finish(
+        run(
+            || {
+                // SAFETY: caller provides initialized storage; run checked null.
+                let site = unsafe { *site };
+                solar::position::sun_rise_transit_set(jd_0h_ut, delta_t, &site.into())
+            },
+            &["jd_0h_ut", "delta_t", "site"],
+            out,
+            &[(2, site.is_null())],
+        ),
+        detail,
+    )
+}
+/// Analytic solar angles in degrees.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmSolarAnalyticPosition {
+    /// Zenith in degrees.
+    pub zenith: f64,
+    /// Azimuth east of north in degrees.
+    pub azimuth: f64,
+}
+impl From<(f64, f64)> for RmSolarAnalyticPosition {
+    fn from(v: (f64, f64)) -> Self {
+        Self {
+            zenith: v.0,
+            azimuth: v.1,
+        }
+    }
+}
+/// Analytic solar position in degrees.
+/// # Safety
+/// Nonnull out and detail must be aligned, writable and nonoverlapping.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_solar_analytic_sun_position(
+    latitude: f64,
+    declination: f64,
+    hour_angle: f64,
+    out: *mut RmSolarAnalyticPosition,
+    detail: *mut RmSolarErrorDetail,
+) -> i32 {
+    finish(
+        run(
+            || solar::position::analytic_sun_position(latitude, declination, hour_angle),
+            &["latitude", "declination", "hour_angle"],
+            out,
+            &[],
+        ),
+        detail,
+    )
+}
+/// Polynomial IAM from exactly six coefficients.
+/// # Safety
+/// Nonnull b points to six initialized values; out and detail are writable and nonoverlapping.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_solar_sapm_iam(
+    aoi: f64,
+    b: *const f64,
+    out: *mut f64,
+    detail: *mut RmSolarErrorDetail,
+) -> i32 {
+    finish(
+        run(
+            || {
+                // SAFETY: caller provides six readable values; run checked null.
+                let b = unsafe { &*b.cast::<[f64; 6]>() };
+                solar::iam::sapm_iam(aoi, b)
+            },
+            &["aoi", "b"],
+            out,
+            &[(1, b.is_null())],
+        ),
+        detail,
+    )
+}
+/// Table IAM with separate lengths for angles and values.
+/// # Safety
+/// Nonnull input arrays are initialized, aligned and readable for their counts, within isize::MAX bytes.
+/// Nonnull out and detail are writable and nonoverlapping with each other.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_solar_table_iam(
+    aoi: f64,
+    angles: *const f64,
+    angles_len: u32,
+    values: *const f64,
+    values_len: u32,
+    out: *mut f64,
+    detail: *mut RmSolarErrorDetail,
+) -> i32 {
+    finish(
+        run(
+            || {
+                let na = usize::try_from(angles_len).map_err(|_| Error::InvalidInput {
+                    name: "angles",
+                    reason: "length exceeds address space",
+                })?;
+                let nv = usize::try_from(values_len).map_err(|_| Error::InvalidInput {
+                    name: "values",
+                    reason: "length exceeds address space",
+                })?;
+                // SAFETY: caller provides readable arrays of the stated lengths; run checked null.
+                let (angles, values) = unsafe {
+                    (
+                        core::slice::from_raw_parts(angles, na),
+                        core::slice::from_raw_parts(values, nv),
+                    )
+                };
+                solar::iam::table_iam(aoi, angles, values)
+            },
+            &["aoi", "angles", "angles_len", "values", "values_len"],
+            out,
+            &[(1, angles.is_null()), (3, values.is_null())],
+        ),
+        detail,
+    )
+}
+/// Analytic solar angles in degrees.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmSolarAnalyticPositionF32 {
+    /// Zenith in degrees.
+    pub zenith: f32,
+    /// Azimuth east of north in degrees.
+    pub azimuth: f32,
+}
+impl From<(f32, f32)> for RmSolarAnalyticPositionF32 {
+    fn from(v: (f32, f32)) -> Self {
+        Self {
+            zenith: v.0,
+            azimuth: v.1,
+        }
+    }
+}
+/// Analytic solar position in degrees.
+/// # Safety
+/// Nonnull out and detail must be aligned, writable and nonoverlapping.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_solar_analytic_sun_position_f32(
+    latitude: f32,
+    declination: f32,
+    hour_angle: f32,
+    out: *mut RmSolarAnalyticPositionF32,
+    detail: *mut RmSolarErrorDetail,
+) -> i32 {
+    finish(
+        run(
+            || solar::position::analytic_sun_position(latitude, declination, hour_angle),
+            &["latitude", "declination", "hour_angle"],
+            out,
+            &[],
+        ),
+        detail,
+    )
+}
+/// Polynomial IAM from exactly six coefficients.
+/// # Safety
+/// Nonnull b points to six initialized values; out and detail are writable and nonoverlapping.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_solar_sapm_iam_f32(
+    aoi: f32,
+    b: *const f32,
+    out: *mut f32,
+    detail: *mut RmSolarErrorDetail,
+) -> i32 {
+    finish(
+        run(
+            || {
+                // SAFETY: caller provides six readable values; run checked null.
+                let b = unsafe { &*b.cast::<[f32; 6]>() };
+                solar::iam::sapm_iam(aoi, b)
+            },
+            &["aoi", "b"],
+            out,
+            &[(1, b.is_null())],
+        ),
+        detail,
+    )
+}
+/// Table IAM with separate lengths for angles and values.
+/// # Safety
+/// Nonnull input arrays are initialized, aligned and readable for their counts, within isize::MAX bytes.
+/// Nonnull out and detail are writable and nonoverlapping with each other.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_solar_table_iam_f32(
+    aoi: f32,
+    angles: *const f32,
+    angles_len: u32,
+    values: *const f32,
+    values_len: u32,
+    out: *mut f32,
+    detail: *mut RmSolarErrorDetail,
+) -> i32 {
+    finish(
+        run(
+            || {
+                let na = usize::try_from(angles_len).map_err(|_| Error::InvalidInput {
+                    name: "angles",
+                    reason: "length exceeds address space",
+                })?;
+                let nv = usize::try_from(values_len).map_err(|_| Error::InvalidInput {
+                    name: "values",
+                    reason: "length exceeds address space",
+                })?;
+                // SAFETY: caller provides readable arrays of the stated lengths; run checked null.
+                let (angles, values) = unsafe {
+                    (
+                        core::slice::from_raw_parts(angles, na),
+                        core::slice::from_raw_parts(values, nv),
+                    )
+                };
+                solar::iam::table_iam(aoi, angles, values)
+            },
+            &["aoi", "angles", "angles_len", "values", "values_len"],
+            out,
+            &[(1, angles.is_null()), (3, values.is_null())],
         ),
         detail,
     )

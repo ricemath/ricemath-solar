@@ -266,7 +266,7 @@ mod tests {
             .lines()
             .filter(|l| l.contains("rm_solar_") && l.contains('(') && l.ends_with(';'))
             .collect();
-        assert_eq!(table.len() + 36, declarations.len() - 3);
+        assert_eq!(table.len() + 57, declarations.len() - 3);
         for (name, _) in &table {
             let declaration = format!(" {name}(");
             assert!(declarations.iter().any(|l| l.contains(&declaration)));
