@@ -289,4 +289,10 @@ that comparison. The check is skipped if Node or the WebAssembly target is absen
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
+julianDay 2451545
+relativeAirMass 1.1539922333636758
+haurwitzGhi 888.2713352911506
+erbs_f32 ghi 500 dni 192.58834838867188 dhi 352.46875
+faimanTemperature 45.12562814070352
+error status 257 code invalid_input input zenith reason must be finite and in its stated interval
 ```
