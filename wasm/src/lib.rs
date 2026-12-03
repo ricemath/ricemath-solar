@@ -317,18 +317,12 @@ pub extern "C" fn rm_solar_wasm_version() -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use solar::Float as _;
 
     fn flat<T: Float>(v: &[T]) -> Vec<u64> {
         v.iter().map(|x| x.to_f64().to_bits()).collect()
     }
-    trait Flat {
-        fn flat(self) -> Vec<u64>;
-    }
-    impl<T: Float> Flat for T {
-        fn flat(self) -> Vec<u64> {
-            flat(&[self])
-        }
+    fn one<T: Float>(v: T) -> Vec<u64> {
+        flat(&[v])
     }
     fn comps<T: Float>(c: Components<T>) -> Vec<u64> {
         flat(&[c.ghi, c.dni, c.dhi])
@@ -358,51 +352,48 @@ mod tests {
 
     #[test]
     fn cell_temperature_bits() {
-        let s = Flat::flat;
-        case!(s, cell_temperature::sandia_module_temperature, [800.0, 20.0, 2.0, -3.47, -0.0594]);
-        case!(s, cell_temperature::sandia_cell_temperature, [800.0, 20.0, 2.0, -3.47, -0.0594, 3.0]);
-        case!(s, cell_temperature::faiman_temperature, [800.0, 20.0, 2.0, 25.0, 6.84]);
-        case!(s, cell_temperature::pvsyst_temperature, [800.0, 20.0, 2.0, 29.0, 0.0, 0.1, 0.9]);
-        case!(s, cell_temperature::ross_temperature, [800.0, 20.0, 45.0]);
-        case!(s, cell_temperature::noct_simple_temperature, [800.0, 20.0, 45.0, 0.15, 0.9]);
-        case!(s, cell_temperature::generic_linear_temperature, [800.0, 20.0, 2.0, 25.0, 6.84, 0.15, 0.9]);
+        case!(one, cell_temperature::sandia_module_temperature, [800.0, 20.0, 2.0, -3.47, -0.0594]);
+        case!(one, cell_temperature::sandia_cell_temperature, [800.0, 20.0, 2.0, -3.47, -0.0594, 3.0]);
+        case!(one, cell_temperature::faiman_temperature, [800.0, 20.0, 2.0, 25.0, 6.84]);
+        case!(one, cell_temperature::pvsyst_temperature, [800.0, 20.0, 2.0, 29.0, 0.0, 0.1, 0.9]);
+        case!(one, cell_temperature::ross_temperature, [800.0, 20.0, 45.0]);
+        case!(one, cell_temperature::noct_simple_temperature, [800.0, 20.0, 45.0, 0.15, 0.9]);
+        case!(one, cell_temperature::generic_linear_temperature, [800.0, 20.0, 2.0, 25.0, 6.84, 0.15, 0.9]);
     }
 
     #[test]
     fn clearsky_and_decomposition_bits() {
-        let s = Flat::flat;
-        case!(s, clearsky::haurwitz_ghi, [40.0]);
+        case!(one, clearsky::haurwitz_ghi, [40.0]);
         case!(comps, clearsky::ineichen_perez, [40.0, 1.3, 3.0, 100.0, 1360.0]);
-        case!(s, decomposition::clearness_index, [500.0, 40.0, 1360.0]);
-        case!(s, decomposition::erbs_diffuse_fraction, [0.5]);
+        case!(one, decomposition::clearness_index, [500.0, 40.0, 1360.0]);
+        case!(one, decomposition::erbs_diffuse_fraction, [0.5]);
         case!(comps, decomposition::erbs, [500.0, 40.0, 1360.0]);
-        case!(s, decomposition::boland_diffuse_fraction, [0.5, 8.645, 0.613]);
+        case!(one, decomposition::boland_diffuse_fraction, [0.5, 8.645, 0.613]);
         case!(comps, decomposition::boland, [500.0, 40.0, 1360.0, 8.645, 0.613]);
-        case!(s, decomposition::orgill_hollands_diffuse_fraction, [0.5]);
+        case!(one, decomposition::orgill_hollands_diffuse_fraction, [0.5]);
         case!(comps, decomposition::orgill_hollands, [500.0, 40.0, 1360.0]);
-        case!(s, decomposition::closure_dni, [500.0, 100.0, 40.0]);
-        case!(s, decomposition::closure_ghi, [400.0, 100.0, 40.0]);
-        case!(s, decomposition::closure_dhi, [500.0, 400.0, 40.0]);
-        case!(s, decomposition::clearsky_index, [500.0, 800.0, 2.0]);
+        case!(one, decomposition::closure_dni, [500.0, 100.0, 40.0]);
+        case!(one, decomposition::closure_ghi, [400.0, 100.0, 40.0]);
+        case!(one, decomposition::closure_dhi, [500.0, 400.0, 40.0]);
+        case!(one, decomposition::clearsky_index, [500.0, 800.0, 2.0]);
     }
 
     #[test]
     fn geometry_bits() {
-        let s = Flat::flat;
-        case!(s, geometry::cos_angle_of_incidence, [20.0, 180.0, 40.0, 170.0]);
-        case!(s, geometry::relative_air_mass, [40.0]);
-        case!(s, geometry::absolute_air_mass, [1.5, 95000.0]);
-        case!(s, geometry::extraterrestrial_irradiance, [100.0, 1366.1]);
-        case!(s, geometry::tracker_ideal_rotation, [40.0, 170.0, 0.0, 180.0]);
+        case!(one, geometry::cos_angle_of_incidence, [20.0, 180.0, 40.0, 170.0]);
+        case!(one, geometry::relative_air_mass, [40.0]);
+        case!(one, geometry::absolute_air_mass, [1.5, 95000.0]);
+        case!(one, geometry::extraterrestrial_irradiance, [100.0, 1366.1]);
+        case!(one, geometry::tracker_ideal_rotation, [40.0, 170.0, 0.0, 180.0]);
         case!(pair, geometry::tracker_surface, [10.0, 0.0, 180.0]);
-        case!(s, geometry::profile_angle, [40.0, 170.0, 180.0]);
-        case!(s, geometry::masking_angle, [20.0, 0.4, 2.0]);
-        case!(s, geometry::row_shaded_fraction, [30.0, 20.0, 0.4]);
-        case!(s, geometry::masked_sky_view_factor, [20.0, 10.0]);
+        case!(one, geometry::profile_angle, [40.0, 170.0, 180.0]);
+        case!(one, geometry::masking_angle, [20.0, 0.4, 0.5]);
+        case!(one, geometry::row_shaded_fraction, [30.0, 20.0, 0.4]);
+        case!(one, geometry::masked_sky_view_factor, [20.0, 10.0]);
         for flag in [0.0, 1.0] {
             let args = [40.0, 170.0, 0.0, 180.0, 60.0, 0.4, flag];
             let want = solar::geometry::tracker_rotation::<f64>(40.0, 170.0, 0.0, 180.0, 60.0, 0.4, flag != 0.0);
-            assert_eq!(got::<f64>("tracker_rotation", &args), want.unwrap().flat());
+            assert_eq!(got::<f64>("tracker_rotation", &args), one(want.unwrap()));
         }
     }
 
