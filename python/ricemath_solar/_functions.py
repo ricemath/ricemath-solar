@@ -51,15 +51,23 @@ FUNCTIONS = tuple(row for row in PROTOTYPES if row[0][9:].removesuffix("_f32") i
 def _factory(row: tuple) -> Callable:
     name, parameters, kinds, _ = row
     public = name[9:]
+    output = kinds[-2]._type_
+    result_type = (
+        TrackerSurface
+        if "tracker_surface" in name
+        else Components
+        if issubclass(output, ct.Structure)
+        else float
+    )
     signature = Signature(
         [
             Parameter(
                 n, Parameter.POSITIONAL_OR_KEYWORD, annotation=bool if n == "backtrack" else float
             )
             for n in parameters[:-2]
-        ]
+        ],
+        return_annotation=result_type,
     )
-    output = kinds[-2]._type_
 
     def call(*args: float, **kwargs: float) -> object:
         bound = signature.bind(*args, **kwargs)
@@ -69,8 +77,7 @@ def _factory(row: tuple) -> Callable:
             detail,
         )
         if isinstance(result, ct.Structure):
-            cls = TrackerSurface if "tracker_surface" in name else Components
-            return cls(*(getattr(result, field) for field, _ in output._fields_))
+            return result_type(*(getattr(result, field) for field, _ in output._fields_))
         return result.value
 
     call.__name__, call.__doc__, call.__signature__ = (
