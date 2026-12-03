@@ -46,7 +46,6 @@ var agreements = []struct {
 }
 
 func fixtureArgs(t testing.TB, table *fixture.Table, row []string) []float64 {
-	t.Helper()
 	text := strings.TrimRight(strings.Join(row[table.Col("a1"):table.Col("a10")+1], "\t"), "\t-")
 	if row[table.Col("function")] == "julian_day" {
 		text = strings.ReplaceAll(row[table.Col("variant")], "/", "\t") + "\t" + text
@@ -96,7 +95,6 @@ func errorMatches(want string, err error) bool {
 }
 
 func check(t testing.TB, ok bool, format string, a ...any) {
-	t.Helper()
 	if !ok {
 		t.Errorf(format, a...)
 	}
@@ -159,7 +157,6 @@ func TestConcurrentCallDetails(t *testing.T) {
 }
 
 func firstGood(b *testing.B, function string) []float64 {
-	b.Helper()
 	table, err := fixture.Read("../../tests/fixtures/values.tsv")
 	if err != nil {
 		b.Fatal(err)
