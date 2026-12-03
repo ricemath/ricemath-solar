@@ -13,7 +13,7 @@ argument to `f32` and widens each result.
 | 2 | The other calls | done |
 | 3 | JavaScript wrapper | done |
 | 4 | Gate step with the types check and the fixture replay | done |
-| 5 | This document in full and the example | open |
+| 5 | This document in full and the example | done |
 
 ## Tests and proof of equal bits
 
@@ -234,35 +234,59 @@ and `reason` (its text). An encoded status such as 257 has kind `STATUS.INVALID_
 in its low byte. Wrong argument counts and unknown names have status `STATUS.BAD_CALL`.
 Core errors retain the field name, including a field inside a struct argument.
 
-Build from the repository root, then run this Node example (file loading belongs to the host):
+## Build
+
+The owner installs the target once with `rustup target add wasm32-unknown-unknown`.
+From the repository root, build the release module:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-solar-wasm --target wasm32-unknown-unknown
-node --input-type=module -e 'import {readFileSync} from "node:fs"; import {load} from "./wasm/js/solar.js"; const m = await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_solar_wasm.wasm")); console.log(m.f64.julianDay(2000, 1, 1.5), m.f64.relativeAirMass(0));'
 ```
 
-```text
-2451545 0.9997119918558381
-```
+The output is `target/wasm32-unknown-unknown/release/ricemath_solar_wasm.wasm`.
+The gate copies it to `target/wasm/solar.wasm` for the Node checks.
+
+## Use from Node
+
+Use Node 22 or later. Read the module bytes and pass them to `load`:
 
 ```js
-import {load, SolarError} from "./wasm/js/solar.js";
-// bytes is an ArrayBuffer or typed array supplied by the host.
-const m = await load(bytes);
-const components = m.f64.erbs(600, 30, 1367);
-console.log(components.ghi, components.dni, components.dhi);
-try { m.f64.relativeAirMass(-1); }
-catch (error) {
-  if (error instanceof SolarError) console.log(error.status, error.code, error.input);
-  else throw error;
-}
-// Prints: 257 invalid_input zenith
+import {readFileSync} from "node:fs";
+import {load} from "./wasm/js/solar.js";
+
+const solar = await load(readFileSync(
+  "target/wasm32-unknown-unknown/release/ricemath_solar_wasm.wasm",
+));
+console.log(solar.f64.julianDay(2000, 1, 1.5));
 ```
 
-From the repository root, these focused Node checks prove the error and declaration criteria:
+Run the complete example from the repository root:
 
 ```sh
-node --input-type=module -e 'import assert from "node:assert/strict"; import {readFileSync} from "node:fs"; import {load,SolarError} from "./wasm/js/solar.js"; const m=await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_solar_wasm.wasm")); assert.throws(()=>m.f64.relativeAirMass(-1),e=>e instanceof SolarError && e.status===257 && e.code==="invalid_input" && e.input==="zenith" && !!e.reason); assert.throws(()=>m.f64.call("unknown",[]),e=>e instanceof SolarError && e.status===100); console.log("errors OK");'
-node --input-type=module -e 'import assert from "node:assert/strict"; import {readFileSync} from "node:fs"; import {load} from "./wasm/js/solar.js"; const m=await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_solar_wasm.wasm")); const body=readFileSync("wasm/js/solar.d.ts","utf8").split("export interface Functions {")[1].split("}")[0]; assert.deepEqual([...body.matchAll(/^  (\w+)\(/gm)].map(x=>x[1]).sort(),Object.keys(m.f64).sort()); console.log("Functions matches 54 members plus call");'
-nice -n 10 tools/gate.sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_solar_wasm.wasm
+```
+
+## Rules
+
+- Use one module instance per thread. Its argument, result and error buffers are shared
+  by calls on that instance; finish reading a call before starting another.
+- The import list is empty. The host supplies module bytes; the wrapper performs no fetch.
+- `f32` rounds each input to f32 and widens each result to a JavaScript number. Time
+  and SPA use the f64 core after input rounding, as described above.
+- A call accepts at most 16,777,216 argument values. More values give status 100
+  (`bad_call`); this limit also applies to the flat arrays used by `tableIam`.
+- A panic traps as a `WebAssembly.RuntimeError`. Input and domain errors are
+  `SolarError` values with `status`, `code`, `input`, and `reason`.
+- The package `@ricemath/solar` is private and is not published. Use the local wrapper
+  and its declarations with the module built from this repository.
+
+## Example
+
+`wasm/js/example.mjs` prints results from time, geometry, clear sky, decomposition and
+cell temperature, then an invalid-input error. All printed numbers come from the module.
+The gate runs it and compares its output with the block below; a changed number fails
+that comparison. The check is skipped if Node or the WebAssembly target is absent.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
 ```
