@@ -6,10 +6,10 @@ use warnings;
 
 use Exporter qw(import);
 
-our $VERSION   = '0.1.0';
+our $VERSION = '0.1.0';
 use Math::RiceMath::Solar::FFI;
 our @EXPORT_OK;
-my @table = map { [split / /xms, $_] } split /\n/xms, <<'FUNCTIONS';
+my @table = map { [ split /\s+/xms, $_ ] } split /\n/xms, <<'FUNCTIONS';
 cos_angle_of_incidence rm_solar_cos_angle_of_incidence surface_tilt surface_azimuth solar_zenith solar_azimuth
 relative_air_mass rm_solar_relative_air_mass zenith
 absolute_air_mass rm_solar_absolute_air_mass relative_air_mass pressure
@@ -43,18 +43,18 @@ tracker_rotation rm_solar_tracker_rotation solar_zenith solar_azimuth axis_tilt 
 tracker_surface rm_solar_tracker_surface rotation axis_tilt axis_azimuth
 FUNCTIONS
 for my $row (@table) {
-    for my $suffix (q{}, '_f32') {
-        my ($name, $c_name, @args) = @{$row};
+    for my $suffix ( q{}, '_f32' ) {
+        my ( $name, $c_name, @args ) = @{$row};
         my $call;
         push @EXPORT_OK, "$name$suffix";
-        no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table exports.
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table exports.
         *{"$name$suffix"} = sub {
-            $call //= Math::RiceMath::Solar::FFI::binding("$c_name$suffix", \@args, length $suffix);
+            $call
+                //= Math::RiceMath::Solar::FFI::binding( "$c_name$suffix", \@args, length $suffix );
             return $call->(@_);
         };
     }
 }
-
 
 1;
 
