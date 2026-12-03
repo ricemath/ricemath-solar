@@ -5,3 +5,4 @@ Keep task files scoped; launcher handles git writes.
 Confirmed 54-call ABI and detail offsets; initial Node import fails because wrapper is absent. Implement table-driven members next.
 Built wasm32 release once. Node checks pass: 2451545, 0.9997119918558381; error 257 invalid_input zenith; unknown 100 bad_call. Types match 54 members plus call; memory growth, records, arrays, f32 pass.
 First gate found an ambient declaration syntax error: removed async from the declaration signature (Promise return retained). Added reproducible criterion commands to docs; rerunning gate.
+Documented Node commands pass verbatim. Extra edge checks pass for byte subviews, unknown-call state preservation, counts, NaN, size limit, component/tuple freezing, and SAPM in both precisions; full gate continues.
