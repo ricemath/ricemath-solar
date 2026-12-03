@@ -857,6 +857,12 @@ mod tests {
             pair position::analytic_sun_position [39.1, 12.1, 20.1];
             one position::sunset_hour_angle [39.1, 12.1];
             one position::daily_extraterrestrial_horizontal [39.1, 12.1, 1361.1];
+        }
+    }
+
+    #[test]
+    fn transposition_bits() {
+        cases! {
             one transposition::isotropic_sky_diffuse [30.1, 120.1];
             one transposition::ground_diffuse [30.1, 900.1, 0.2];
             one transposition::beam_component [30.1, 180.0, 40.1, 170.0, 800.1];
@@ -867,28 +873,22 @@ mod tests {
         }
     }
 
+    macro_rules! check {
+        ($got:expr => $want:expr) => {
+            assert_eq!($got, $want)
+        };
+    }
     fn array_iam_bits<T: Float>() {
         let b = [1.0, -0.001_234_56, 0.000_01, 0.0, 0.0, 0.0];
         let mut args = vec![43.1];
         args.extend(b);
-        assert_eq!(
-            got::<T>("sapm_iam", &args),
-            one(solar::iam::sapm_iam(T::from_f64(43.1), &b.map(T::from_f64)).unwrap())
-        );
+        check!(got::<T>("sapm_iam", &args) => one(solar::iam::sapm_iam(T::from_f64(43.1), &b.map(T::from_f64)).unwrap()));
         let angles = [0.0, 30.1, 60.1, 90.0];
         let values = [1.0, 0.912_345_6, 0.612_345_6, 0.0];
         let mut args = vec![43.1];
         args.extend(angles);
         args.extend(values);
-        assert_eq!(
-            got::<T>("table_iam", &args),
-            one(solar::iam::table_iam(
-                T::from_f64(43.1),
-                &angles.map(T::from_f64),
-                &values.map(T::from_f64)
-            )
-            .unwrap())
-        );
+        check!(got::<T>("table_iam", &args) => one(solar::iam::table_iam( T::from_f64(43.1), &angles.map(T::from_f64), &values.map(T::from_f64) ) .unwrap()));
     }
 
     fn topo_bits(t: Topocentric) -> Vec<u64> {
@@ -920,21 +920,12 @@ mod tests {
     fn time_and_spa_bits<T: Float>() {
         // Time and SPA use the f64 core after rounding inputs, without rounding outputs.
         let f = |x| T::from_f64(x).to_f64();
-        assert_eq!(
-            got::<T>("julian_day", &[2024.0, 6.0, 21.1]),
-            one(solar::julian_day(2024, 6, f(21.1)).unwrap())
-        );
-        assert_eq!(
-            got::<T>("unix_to_julian_day", &[946_728_123.456]),
-            one(solar::unix_to_julian_day(f(946_728_123.456)).unwrap())
-        );
+        check!(got::<T>("julian_day", &[2024.0, 6.0, 21.1]) => one(solar::julian_day(2024, 6, f(21.1)).unwrap()));
+        check!(got::<T>("unix_to_julian_day", &[946_728_123.456]) => one(solar::unix_to_julian_day(f(946_728_123.456)).unwrap()));
         let jd = f(2_451_545.5);
         let dt = f(67.1);
         let geo = solar::spa_geocentric(jd, dt).unwrap();
-        assert_eq!(
-            got::<T>("spa_geocentric", &[2_451_545.5, 67.1]),
-            flat(&geo_values(geo))
-        );
+        check!(got::<T>("spa_geocentric", &[2_451_545.5, 67.1]) => flat(&geo_values(geo)));
         let site_values = [39.1, -105.1, 1830.1, 820.1, 11.1, 0.5667];
         let [
             latitude,
@@ -961,21 +952,12 @@ mod tests {
         };
         let mut args = geo_values(geo).to_vec();
         args.extend(site_values);
-        assert_eq!(
-            got::<T>("spa_topocentric", &args),
-            topo_bits(solar::spa_topocentric(&rounded_geo, &site).unwrap())
-        );
+        check!(got::<T>("spa_topocentric", &args) => topo_bits(solar::spa_topocentric(&rounded_geo, &site).unwrap()));
         let mut args = vec![2_451_545.5, 67.1];
         args.extend(site_values);
-        assert_eq!(
-            got::<T>("solar_position", &args),
-            topo_bits(solar::solar_position(jd, dt, &site).unwrap())
-        );
+        check!(got::<T>("solar_position", &args) => topo_bits(solar::solar_position(jd, dt, &site).unwrap()));
         let t = solar::position::sun_rise_transit_set(jd, dt, &site).unwrap();
-        assert_eq!(
-            got::<T>("sun_rise_transit_set", &args),
-            flat(&[t.transit, t.sunrise, t.sunset])
-        );
+        check!(got::<T>("sun_rise_transit_set", &args) => flat(&[t.transit, t.sunrise, t.sunset]));
     }
 
     #[test]
