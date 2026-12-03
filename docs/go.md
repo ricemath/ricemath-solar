@@ -184,7 +184,8 @@ with `dl`, `pthread`, and `m`, following the C library's Linux link command. It 
 25 numerical C functions, including their 20 float32 variants. Names match `solar`; the
 float32 variants have an `F32` suffix. It accepts and returns the types of `solar`, including
 `Site`, `Geocentric`, `Topocentric`, and `Components[float64]` or `Components[float32]`.
-Errors support the same `errors.Is` and `errors.As` checks. Each call owns its C error record;
+The callable exports are function values bound at package initialization with the same signatures as
+`solar`; keep these bindings unchanged. Errors support the same `errors.Is` and `errors.As` checks. Each call owns its C error record;
 struct fields and error strings are copied into Go values. C boundary failures report the
 status name and code. The package comment lists the models available only in pure Go.
 
@@ -192,10 +193,10 @@ One run of the four benchmarks above on an Intel Xeon E5-2699 v4 @ 2.20GHz:
 
 | Benchmark | ns/op |
 | --- | ---: |
-| `BenchmarkSolarPositionGo` | 26890 |
-| `BenchmarkSolarPositionCgo` | 39287 |
-| `BenchmarkSandiaModuleTemperatureGo` | 1549 |
-| `BenchmarkSandiaModuleTemperatureCgo` | 3556 |
+| `BenchmarkSolarPositionGo` | 26756 |
+| `BenchmarkSolarPositionCgo` | 66032 |
+| `BenchmarkSandiaModuleTemperatureGo` | 1602 |
+| `BenchmarkSandiaModuleTemperatureCgo` | 21022 |
 
 These single-iteration measurements include first-call overhead and vary between runs;
 they are not steady-state estimates. Each benchmark takes the first successful fixture row.
