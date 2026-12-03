@@ -2,8 +2,7 @@ package solar
 
 import "math"
 
-func checkIrradiance[T Float](name string, v T) error { return checkRange(name, v, 0, T(math.Inf(1))) }
-func square[T Float](v T) T                           { return v * v }
+func square[T Float](v T) T { return v * v }
 
 // IsotropicSkyDiffuse returns dhi*cos²(tilt/2) in W/m², using degrees. InvalidInputError checks finite surface_tilt [0,180], then nonnegative finite dhi. NoValueError reports a nonfinite result.
 func IsotropicSkyDiffuse[T Float](surfaceTilt, dhi T) (T, error) {
