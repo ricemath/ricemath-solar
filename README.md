@@ -118,6 +118,8 @@ row-specific bounds and route limitations are in [PLAN.md](PLAN.md) and [spec/](
 
 The C library `capi/` gives every function to C with the bits of the Rust result. It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code. It is not published. See [docs/c-api.md](docs/c-api.md).
 
+A pure Go port of every function is in `go/` (package `solar`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## Citations and licence
 
 The [specs](spec/) record these sources. Every citation has `read: none`: source text was not read.
