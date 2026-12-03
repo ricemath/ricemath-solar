@@ -1,4 +1,4 @@
-Previously not caught: 21; killed by this row: pending verification; equivalent: 2.
+Previously not caught: 21; killed by this row: 18; equivalent: 2; unresolved: 1.
 
 Locations below refer to production source lines, which this row does not change.
 The integration regressions are in `tests/mutants_1_spa_geocentric_position.rs`;
@@ -36,10 +36,23 @@ classified as bitwise equivalent. The existing independent fixtures allow much m
 than an ulp here, and no new independent reference fixture was added in this test-only row.
 
 Validation: the exhaustive 866-mutation run was interrupted after scratch builds
-filled `/tmp`; a focused run uses scratch storage under `target/` instead. Its final
-counts and gate result are recorded below after verification.
+filled `/tmp`; a focused run uses scratch storage under `target/` instead. The exact-site run tested all 21 requested mutations: 18 caught, three missed,
+zero timeouts and zero unviable mutations. The three misses are the two equivalent
+tracker comparisons and the unresolved geocentric rotation documented above.
+The exhaustive 866-mutation sweep remains incomplete.
 
 An existing boundary issue was also observed in `geometry.rs:362`:
 `tracker_surface(0.0_f64, 30.0, 180.0)` returns an azimuth of 360 degrees,
 outside its documented `[0, 360)` range, because the small trigonometric residual
 is normalized by adding 360 and rounds to that endpoint; production code is unchanged.
+
+The final gate exited 0 and ended with `GATE GREEN`. It ran with
+`XDG_CACHE_HOME="$PWD/target/tool-cache"` and
+`GOLANGCI_LINT_CACHE="$PWD/target/tool-cache/golangci-lint"` because the default
+staticcheck cache is read-only. All ten new integration tests and the new private
+unit test pass in both std and no_std runs, with their combined test execution
+reported as 0.00 seconds. No production statement, dependency, or fixture changed.
+
+This row is partial: the geocentric rotation still needs an independent regression
+that distinguishes its rounding without copying the implementation or freezing
+an unsupported reference value, and the exhaustive mutation sweep must finish.
