@@ -12,3 +12,5 @@ Replay totals: {'f64': 6121, 'f32': 4980}; {'success': 9894, 'error': 1207}. Ext
 Workspace unit, integration and documentation tests passed, including all 14 wasm unit tests. Gate is now checking no_std mode; documentation records exact fixture totals.
 Waiting on the no_std compilation in the full gate. All requested code is complete; both negative controls and skip-path checks passed.
 Full gate remains active; no failures reported. Changes stay within the five task files and the required worker note.
+Full gate passed no_std tests, the validation report comparison, docs, microcontroller build and C checks (179 smoke checks). Go steps are active; the final wasm step follows.
+First full gate stopped at staticcheck: its default cache is read-only (187.19 s). Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE inside target; no source change needed.
