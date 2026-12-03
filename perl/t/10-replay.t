@@ -17,7 +17,7 @@ my $results = $ENV{RICEMATH_SOLAR_RESULTS}
 
 # Given no results variable, when this test starts, then it fails and names the variable.
 {
-    local $ENV{RICEMATH_SOLAR_RESULTS};
+    local $ENV{RICEMATH_SOLAR_RESULTS} = undef;
     delete $ENV{RICEMATH_SOLAR_RESULTS};
     my $error  = gensym;
     my $pid    = open3( undef, my $output, $error, $^X, "-I$Bin/../lib", __FILE__ );
