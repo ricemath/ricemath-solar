@@ -2,7 +2,8 @@ package solar
 
 import (
 	"github.com/ricemath/ricemath-solar-rust/go/internal/fixture"
-	"os"
+	"io/fs"
+ "os"
 	"reflect"
 	"regexp"
 	"strings"
@@ -76,13 +77,10 @@ func replayTransposition[T Float](t *testing.T) {
 	if is32[T]() {
 		path, iso = "../tests/fixtures/values_f32.tsv", 30
 	}
-	for _, c := range []struct {
-		name      string
-		rows, bad int
-	}{{"isotropic_sky_diffuse", iso, 8}, {"ground_diffuse", 44, 12}, {"beam_component", 110, 20}, {"hay_davies_sky_diffuse", 124, 28}} {
-		r, e, w := replay(t, path, c.name, func(_ string, a []T) (T, error) { return portEval(c.name, a) })
-		t.Logf("%s %s rows=%d errors=%d worst=%g", path, c.name, r, e, w)
-		geometryCheck(t, r == c.rows && e == c.bad, r, e)
+	for i, name := range strings.Fields("isotropic_sky_diffuse ground_diffuse beam_component hay_davies_sky_diffuse") {
+		r, e, w := replay(t, path, name, func(_ string, a []T) (T, error) { return portEval(name, a) })
+		t.Logf("%s %s rows=%d errors=%d worst=%g", path, name, r, e, w)
+		geometryCheck(t, r == []int{iso, 44, 110, 124}[i] && e == []int{8, 12, 20, 28}[i], r, e)
 	}
 	replayExtra(t, "transposition_more", 210, portEval[T])
 }
@@ -94,7 +92,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range strings.Fields("cell_temperature clearsky decomposition geometry iam position spa_geocentric spa_topocentric time transposition") {
-		data, e := os.ReadFile("../src/" + module + ".rs")
+		data, e := fs.ReadFile(os.DirFS("../src"), module+".rs")
 		geometryCheck(t, e == nil, e)
 		source := strings.SplitN(string(data), "#[cfg(test)]", 2)[0]
 		for _, m := range pattern.FindAllStringSubmatch(source, -1) {
