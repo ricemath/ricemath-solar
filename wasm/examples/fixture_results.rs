@@ -44,6 +44,32 @@ fn arguments(function: &str, variant: &str, mut a: Vec<f64>) -> Result<Vec<f64>,
     Ok(a)
 }
 
+fn outcome(result: Result<(), Fault>, error: &str) -> Result<(i32, String), Failure> {
+    match result {
+        Ok(()) if error == "-" => Ok((0, String::from("-"))),
+        Err(Fault::Core(fault)) => {
+            let d = fault.detail();
+            let bytes = d.field.map(|ch| ch.to_ne_bytes()[0]);
+            let field = CStr::from_bytes_until_nul(&bytes)?.to_str()?.to_owned();
+            let expected = error.strip_prefix("InvalidInput:");
+            if !((error == "NoValue" && d.code & 255 == 2)
+                || (expected.unwrap_or(error) == field && error != "-" && d.code & 255 == 1))
+            {
+                return Err(format!("expected {error}, got {fault:?}").into());
+            }
+            Ok((
+                d.code,
+                if field.is_empty() {
+                    String::from("-")
+                } else {
+                    field
+                },
+            ))
+        }
+        other => Err(format!("expected {error}, got {other:?}").into()),
+    }
+}
+
 fn replay<T: Float>(file: &str, text: &str, out: &mut impl Write) -> Result<usize, Failure> {
     let mut header = Vec::new();
     let mut count = 0;
@@ -103,33 +129,8 @@ fn replay<T: Float>(file: &str, text: &str, out: &mut impl Write) -> Result<usiz
         let args = arguments(function, variant, a)?;
         let mut values = Vec::new();
         let result = call::<T>(u32::try_from(number)?, &args, &mut values);
-        let (status, field) = match result {
-            Ok(()) if error == "-" => (0, String::from("-")),
-            Err(Fault::Core(fault)) => {
-                let d = fault.detail();
-                let bytes = d.field.map(|ch| ch.to_ne_bytes()[0]);
-                let field = CStr::from_bytes_until_nul(&bytes)?.to_str()?.to_owned();
-                let expected = error.strip_prefix("InvalidInput:").unwrap_or(error);
-                if !((error == "NoValue" && d.code & 255 == 2)
-                    || (error != "-" && expected == field && d.code & 255 == 1))
-                {
-                    return Err(
-                        format!("{file}:{line_number}: expected {error}, got {fault:?}").into(),
-                    );
-                }
-                (
-                    d.code,
-                    if field.is_empty() {
-                        String::from("-")
-                    } else {
-                        field
-                    },
-                )
-            }
-            other => {
-                return Err(format!("{file}:{line_number}: expected {error}, got {other:?}").into());
-            }
-        };
+        let (status, field) =
+            outcome(result, error).map_err(|e| format!("{file}:{line_number}: {e}"))?;
         let kind = if T::MANTISSA_DIGITS == 53 {
             "f64"
         } else {
