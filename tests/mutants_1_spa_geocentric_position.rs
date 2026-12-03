@@ -23,16 +23,28 @@ fn noct_requires_a_temperature_above_twenty() {
 #[test]
 fn hour_angle_preserves_a_small_noon_offset() -> Result<(), Error> {
     // Given local noon plus an exactly representable time correction, then retain its bits.
-    assert_eq!(hour_angle(12.0_f64, 0.0, 4.0 * f64::EPSILON)?.to_bits(), f64::EPSILON.to_bits());
-    assert_eq!(hour_angle(12.0_f32, 0.0, 4.0 * f32::EPSILON)?.to_bits(), f32::EPSILON.to_bits());
+    assert_eq!(
+        hour_angle(12.0_f64, 0.0, 4.0 * f64::EPSILON)?.to_bits(),
+        f64::EPSILON.to_bits()
+    );
+    assert_eq!(
+        hour_angle(12.0_f32, 0.0, 4.0 * f32::EPSILON)?.to_bits(),
+        f32::EPSILON.to_bits()
+    );
     Ok(())
 }
 
 #[test]
 fn north_facing_sun_wraps_to_zero() -> Result<(), Error> {
     // Given a sun due north, when azimuth wraps through 360, then return zero.
-    assert_eq!(analytic_sun_position(0.0_f64, 20.0, 0.0)?.1.to_bits(), 0.0_f64.to_bits());
-    assert_eq!(analytic_sun_position(0.0_f32, 20.0, 0.0)?.1.to_bits(), 0.0_f32.to_bits());
+    assert_eq!(
+        analytic_sun_position(0.0_f64, 20.0, 0.0)?.1.to_bits(),
+        0.0_f64.to_bits()
+    );
+    assert_eq!(
+        analytic_sun_position(0.0_f32, 20.0, 0.0)?.1.to_bits(),
+        0.0_f32.to_bits()
+    );
     Ok(())
 }
 
@@ -48,7 +60,10 @@ fn profile_angle_is_invariant_under_common_azimuth_rotation() -> Result<(), Erro
 #[test]
 fn tracker_north_azimuth_is_zero() -> Result<(), Error> {
     // Given a tilted axis and zero rotation facing north, then zero azimuth is retained.
-    assert_eq!(tracker_surface(0.0_f64, 30.0, 180.0)?.1.to_bits(), 0.0_f64.to_bits());
+    assert_eq!(
+        tracker_surface(0.0_f64, 30.0, 180.0)?.1.to_bits(),
+        0.0_f64.to_bits()
+    );
     Ok(())
 }
 
@@ -64,22 +79,43 @@ fn backtracking_tangent_keeps_rotation() -> Result<(), Error> {
 #[test]
 fn table_accepts_two_knots_and_preserves_interior_knot_bits() -> Result<(), Error> {
     // Given two knots, then interpolation is valid; at an interior knot retain the supplied bits.
-    assert_eq!(table_iam(45.0_f64, &[0.0, 90.0], &[1.0, 0.0])?.to_bits(), 0.5_f64.to_bits());
+    assert_eq!(
+        table_iam(45.0_f64, &[0.0, 90.0], &[1.0, 0.0])?.to_bits(),
+        0.5_f64.to_bits()
+    );
     let small = f64::EPSILON / 4.0;
-    assert_eq!(table_iam(45.0, &[0.0, 45.0, 90.0], &[1.0, small, 0.0])?.to_bits(), small.to_bits());
+    assert_eq!(
+        table_iam(45.0, &[0.0, 45.0, 90.0], &[1.0, small, 0.0])?.to_bits(),
+        small.to_bits()
+    );
     let small = f32::EPSILON / 4.0;
-    assert_eq!(table_iam(45.0, &[0.0, 45.0, 90.0], &[1.0, small, 0.0])?.to_bits(), small.to_bits());
+    assert_eq!(
+        table_iam(45.0, &[0.0, 45.0, 90.0], &[1.0, small, 0.0])?.to_bits(),
+        small.to_bits()
+    );
     Ok(())
 }
 
 #[test]
 fn refraction_is_applied_at_the_exact_cutoff() -> Result<(), Error> {
     // Given a cutoff equal to geometric elevation, then refraction is included at equality.
-    let g = Geocentric { radius_vector: 1.0, apparent_sidereal_time: 90.0, ..Geocentric::default() };
-    let mut site = Site { pressure: 1010.0, temperature: 10.0, atmospheric_refraction: -5.0, ..Site::default() };
+    let g = Geocentric {
+        radius_vector: 1.0,
+        apparent_sidereal_time: 90.0,
+        ..Geocentric::default()
+    };
+    let mut site = Site {
+        pressure: 1010.0,
+        temperature: 10.0,
+        atmospheric_refraction: -5.0,
+        ..Site::default()
+    };
     let below = spa_topocentric(&g, &site)?;
     site.atmospheric_refraction = -below.elevation_uncorrected - 0.266_67;
-    assert_eq!((-(0.266_67 + site.atmospheric_refraction)).to_bits(), below.elevation_uncorrected.to_bits());
+    assert_eq!(
+        (-(0.266_67 + site.atmospheric_refraction)).to_bits(),
+        below.elevation_uncorrected.to_bits()
+    );
     let at = spa_topocentric(&g, &site)?;
     assert!(at.elevation > at.elevation_uncorrected);
     Ok(())
