@@ -1025,23 +1025,25 @@ def header(typ: Typ, gen: Gen, n_rows: int, date: str) -> list:
             worst[name] = (e, variant)
     return [
         (
-            f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python {platform.python_version()}; "
-            f"mpmath {mp.__version__}; numpy {np.__version__}; fluids {fluids.__version__}; date "
-            f"{date}"
+            f"# generator: tools/oracle/gen_fixtures.py {VERSION}; "
+            f"python {platform.python_version()}; "
+            f"mpmath {mp.__version__}; numpy {np.__version__}; fluids {fluids.__version__}; "
+            f"date {date}"
         ),
         f"# file: {'f32' if typ.f32 else 'f64'} values of the functions of the plan; {n_rows} rows",
         (
-            "# eps = 2^-52 (f64 file) or 2^-23 (f32 file); the inputs of the f32 file are rounded to "
-            "f32 and "
-            "the oracle is computed at the rounded inputs; an oracle value is the nearest binary64 "
-            "value; "
+            "# eps = 2^-52 (f64 file) or 2^-23 (f32 file); the inputs of the f32 file are "
+            "rounded to f32 and "
+            "the oracle is computed at the rounded inputs; an oracle value is the nearest "
+            "binary64 value; "
             "route O: mpmath at 70 digits"
         ),
         (
             "# columns: function variant a1 .. a10: variant is '-', the field of a struct result "
-            "(spa_geocentric, spa_topocentric, solar_position, ineichen_perez, erbs) or year/month "
-            "(julian_day); a1 .. a10 are the numeric arguments in the order of the signature ('-': "
-            "none)"
+            "(spa_geocentric, spa_topocentric, solar_position, ineichen_perez, erbs) or "
+            "year/month "
+            "(julian_day); a1 .. a10 are the numeric arguments in the order of the signature "
+            "('-': none)"
         ),
         (
             "# error: '-' (a value), NoValue (Error::NoValue) or InvalidInput:<name> "
@@ -1049,33 +1051,36 @@ def header(typ: Typ, gen: Gen, n_rows: int, date: str) -> list:
             "with that name); o: the oracle value ('-' for an error row); o_dec: 30 digits"
         ),
         (
-            "# route O check: |y - o| <= k * eps * scale. scale: |o| (julian_day); max(|o|, floor) "
-            "for the "
-            "solar position fields (floor: 360 for longitudes, sidereal time, right ascension, hour "
-            "angle "
-            "and azimuth; 90 for declination, obliquity, elevation and zenith; 1 for the radius "
-            "vector; "
-            "0.01 for the nutation; 0.001 for the heliocentric latitude; 20 for the equation of time); "
+            "# route O check: |y - o| <= k * eps * scale. scale: |o| (julian_day); "
+            "max(|o|, floor) for the "
+            "solar position fields (floor: 360 for longitudes, sidereal time, right ascension, "
+            "hour angle "
+            "and azimuth; 90 for declination, obliquity, elevation and zenith; 1 for the "
+            "radius vector; "
+            "0.01 for the nutation; 0.001 for the heliocentric latitude; 20 for the equation "
+            "of time); "
             "else |o| + sum of |a * d o / d a| over the arguments a (the rounding of an input)"
         ),
         (
-            "# k: the smallest power of two >= 4 * (largest error of the float mirror of the stated "
-            "method in "
-            "this type, tools/oracle/formulas.py, in units of eps * scale) per function and variant, "
-            "at "
+            "# k: the smallest power of two >= 4 * (largest error of the float mirror of the "
+            "stated method in "
+            "this type, tools/oracle/formulas.py, in units of eps * scale) per function and "
+            "variant, at "
             "least 16"
         ),
         (
-            "# x (route X): solar position: the values of the functions of fluids.optional.spa (MIT; "
-            f"called, source not read), all within {X_TOL_SPA} of o; other functions: numpy float64 of "
+            "# x (route X): solar position: the values of the functions of fluids.optional.spa "
+            "(MIT; "
+            f"called, source not read), all within {X_TOL_SPA} of o; other functions: numpy "
+            "float64 of "
             "the textbook form, dropped when farther than 1e-6 * scale from o; '-': none. Check "
             "|y - x| <= k * eps * scale + |x - o|"
         ),
         (
-            "# mono (route P): up or down when the oracle rises or falls over the value rows of the "
-            "group "
-            "(the function, in file order, the other arguments fixed); check: no step the other way "
-            "larger "
+            "# mono (route P): up or down when the oracle rises or falls over the value rows of "
+            "the group "
+            "(the function, in file order, the other arguments fixed); check: no step the "
+            "other way larger "
             "than 2 * k * eps * scale"
         ),
         (
@@ -1086,9 +1091,12 @@ def header(typ: Typ, gen: Gen, n_rows: int, date: str) -> list:
         ),
         (
             "# largest error of the float mirror per function (units of eps * scale; variant): "
-            + ", ".join(f"{n} {e:.1f} ({v})" for n, (e, v) in sorted(worst.items())),
-            f"# rows not written: value below the smallest normal value of the type: {gen.dropped}; "
-            f"x values dropped: {gen.x_dropped}",
+            + ", ".join(f"{n} {e:.1f} ({v})" for n, (e, v) in sorted(worst.items()))
+        ),
+        (
+            "# rows not written: value below the smallest normal value of the type: "
+            f"{gen.dropped}; "
+            f"x values dropped: {gen.x_dropped}"
         ),
     ]
 
@@ -1203,8 +1211,8 @@ def main() -> None:
     ]
     m = [
         "# sha256 of each fixture file, of the generator sources and of the generated Rust file; "
-        "rows = data rows (0 for a source file). Written by tools/oracle/gen_fixtures.py; checked by "
-        "tools/check_fixtures.py."
+        "rows = data rows (0 for a source file). Written by tools/oracle/gen_fixtures.py; "
+        "checked by tools/check_fixtures.py."
     ]
     m.extend(
         f"{hashlib.sha256((FIX / name).read_bytes()).hexdigest()}  {n}  tests/fixtures/{name}"
