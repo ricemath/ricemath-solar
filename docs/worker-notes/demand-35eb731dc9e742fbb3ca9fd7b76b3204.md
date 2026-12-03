@@ -3,3 +3,4 @@ Read the current WebAssembly ABI and C error layout before writing.
 Check behavior with focused Node assertions, then run the declared project gate.
 Keep task files scoped; launcher handles git writes.
 Confirmed 54-call ABI and detail offsets; initial Node import fails because wrapper is absent. Implement table-driven members next.
+Built wasm32 release once. Node checks pass: 2451545, 0.9997119918558381; error 257 invalid_input zenith; unknown 100 bad_call. Types match 54 members plus call; memory growth, records, arrays, f32 pass.
