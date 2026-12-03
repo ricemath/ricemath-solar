@@ -104,27 +104,38 @@ _EXTRA = """
 schlick_iam i aoi:d out:*d detail:*rm_solar_error_detail
 hour_angle i hours_ut:d longitude:d equation_of_time:d out:*d detail:*rm_solar_error_detail
 sunset_hour_angle i latitude:d declination:d out:*d detail:*rm_solar_error_detail
-daily_extraterrestrial_horizontal i latitude:d declination:d dni_extra:d out:*d detail:*rm_solar_error_detail
-reindl_sky_diffuse i surface_tilt:d surface_azimuth:d solar_zenith:d solar_azimuth:d dni:d ghi:d dhi:d dni_extra:d out:*d detail:*rm_solar_error_detail
-klucher_sky_diffuse i surface_tilt:d surface_azimuth:d solar_zenith:d solar_azimuth:d ghi:d dhi:d out:*d detail:*rm_solar_error_detail
+daily_extraterrestrial_horizontal i latitude:d declination:d dni_extra:d out:*d
+    detail:*rm_solar_error_detail
+reindl_sky_diffuse i surface_tilt:d surface_azimuth:d solar_zenith:d solar_azimuth:d dni:d ghi:d
+    dhi:d dni_extra:d out:*d detail:*rm_solar_error_detail
+klucher_sky_diffuse i surface_tilt:d surface_azimuth:d solar_zenith:d solar_azimuth:d ghi:d dhi:d
+    out:*d detail:*rm_solar_error_detail
 king_sky_diffuse i surface_tilt:d solar_zenith:d ghi:d dhi:d out:*d detail:*rm_solar_error_detail
-analytic_sun_position i latitude:d declination:d hour_angle:d out:*rm_solar_analytic_position detail:*rm_solar_error_detail
+analytic_sun_position i latitude:d declination:d hour_angle:d out:*rm_solar_analytic_position
+    detail:*rm_solar_error_detail
 sapm_iam i aoi:d b:*d out:*d detail:*rm_solar_error_detail
 table_iam i aoi:d angles:*d angles_len:u values:*d values_len:u out:*d detail:*rm_solar_error_detail
 schlick_iam_f32 i aoi:f out:*f detail:*rm_solar_error_detail
 hour_angle_f32 i hours_ut:f longitude:f equation_of_time:f out:*f detail:*rm_solar_error_detail
 sunset_hour_angle_f32 i latitude:f declination:f out:*f detail:*rm_solar_error_detail
-daily_extraterrestrial_horizontal_f32 i latitude:f declination:f dni_extra:f out:*f detail:*rm_solar_error_detail
-reindl_sky_diffuse_f32 i surface_tilt:f surface_azimuth:f solar_zenith:f solar_azimuth:f dni:f ghi:f dhi:f dni_extra:f out:*f detail:*rm_solar_error_detail
-klucher_sky_diffuse_f32 i surface_tilt:f surface_azimuth:f solar_zenith:f solar_azimuth:f ghi:f dhi:f out:*f detail:*rm_solar_error_detail
-king_sky_diffuse_f32 i surface_tilt:f solar_zenith:f ghi:f dhi:f out:*f detail:*rm_solar_error_detail
-analytic_sun_position_f32 i latitude:f declination:f hour_angle:f out:*rm_solar_analytic_position_f32 detail:*rm_solar_error_detail
+daily_extraterrestrial_horizontal_f32 i latitude:f declination:f dni_extra:f out:*f
+    detail:*rm_solar_error_detail
+reindl_sky_diffuse_f32 i surface_tilt:f surface_azimuth:f solar_zenith:f solar_azimuth:f dni:f
+    ghi:f dhi:f dni_extra:f out:*f detail:*rm_solar_error_detail
+klucher_sky_diffuse_f32 i surface_tilt:f surface_azimuth:f solar_zenith:f solar_azimuth:f ghi:f
+    dhi:f out:*f detail:*rm_solar_error_detail
+king_sky_diffuse_f32 i surface_tilt:f solar_zenith:f ghi:f dhi:f out:*f
+    detail:*rm_solar_error_detail
+analytic_sun_position_f32 i latitude:f declination:f hour_angle:f
+    out:*rm_solar_analytic_position_f32 detail:*rm_solar_error_detail
 sapm_iam_f32 i aoi:f b:*f out:*f detail:*rm_solar_error_detail
-table_iam_f32 i aoi:f angles:*f angles_len:u values:*f values_len:u out:*f detail:*rm_solar_error_detail
-sun_rise_transit_set i jd_0h_ut:d delta_t:d site:*rm_solar_site out:*rm_solar_sun_times detail:*rm_solar_error_detail
+table_iam_f32 i aoi:f angles:*f angles_len:u values:*f values_len:u out:*f
+    detail:*rm_solar_error_detail
+sun_rise_transit_set i jd_0h_ut:d delta_t:d site:*rm_solar_site out:*rm_solar_sun_times
+    detail:*rm_solar_error_detail
 """
 PART2_FUNCTIONS = tuple(r for r in PROTOTYPES if r[0][9:].removesuffix("_f32") in _PART2) + tuple(
-    _prototype(line) for line in _EXTRA.splitlines() if line
+    _prototype(line) for line in _EXTRA.replace("\n    ", " ").splitlines() if line
 )
 for _name, _, _kinds, _result in PART2_FUNCTIONS:
     getattr(LIB, _name).argtypes = _kinds
@@ -152,7 +163,7 @@ def _arguments(row: tuple, arguments: dict) -> list:
         value = arguments[name]
         if name in {"site", "geocentric"}:
             value = kind._type_(*astuple(value))
-        elif name in {"b", "angles", "values"}:
+        elif name in {"b", "angles", "values"} and hasattr(kind, "_type_"):
             if name == "b" and len(value) != 6:
                 raise ValueError("b must contain exactly six coefficients")
             value = (kind._type_ * len(value))(*value)
@@ -176,7 +187,7 @@ def _factory(row: tuple) -> Callable:
                     "year": int,
                     "month": int,
                     "backtrack": bool,
-                    "b": list[float],
+                    "b": list[float] if "sapm_iam" in name else float,
                     "angles": list[float],
                     "values": list[float],
                 }.get(n, float),
