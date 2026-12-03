@@ -570,37 +570,65 @@ def np_cos_aoi(tilt: float, saz: float, zen: float, az: float) -> float:
                          * np.cos(np.radians(az - saz)), -1, 1))
 
 
+def _np_air_mass(a: Sequence[float]) -> float:
+    return float(1 / (np.cos(np.radians(a[0])) + 0.50572 * (96.07995 - a[0]) ** -1.6364))
+
+
+def _np_isotropic(a: Sequence[float]) -> float:
+    return float(a[1] * (1 + np.cos(np.radians(a[0]))) / 2)
+
+
+def _np_ground(a: Sequence[float]) -> float:
+    return float(a[1] * a[2] * (1 - np.cos(np.radians(a[0]))) / 2)
+
+
+def _np_ashrae(a: Sequence[float]) -> float:
+    return float(max(1 - a[1] * (1 / np.cos(np.radians(a[0])) - 1), 0)) if a[0] < 90 else 0.0
+
+
+def _np_martin_ruiz(a: Sequence[float]) -> float:
+    if a[0] >= 90:
+        return 0.0
+    return float((1 - np.exp(-np.cos(np.radians(a[0])) / a[1])) / (1 - np.exp(-1 / a[1])))
+
+
+def _np_faiman(a: Sequence[float]) -> float:
+    return a[1] + a[0] / (a[3] + a[4] * a[2])
+
+
+def _np_erbs(a: Sequence[float]) -> float:
+    kt = a[0]
+    if kt <= 0.22:
+        return 1 - 0.09 * kt
+    if kt <= 0.8:
+        return 0.9511 - 0.1604 * kt + 4.388 * kt**2 - 16.638 * kt**3 + 12.336 * kt**4
+    return 0.165
+
+
+def _np_haurwitz(a: Sequence[float]) -> float:
+    if a[0] >= 90:
+        return 0.0
+    cz = np.cos(np.radians(a[0]))
+    return float(1098 * cz * np.exp(-0.059 / cz))
+
+
+_NP_TEXTBOOK = {
+    "cos_angle_of_incidence": lambda a: np_cos_aoi(*a),
+    "relative_air_mass": _np_air_mass,
+    "isotropic_sky_diffuse": _np_isotropic,
+    "ground_diffuse": _np_ground,
+    "ashrae_iam": _np_ashrae,
+    "martin_ruiz_iam": _np_martin_ruiz,
+    "faiman_temperature": _np_faiman,
+    "erbs_diffuse_fraction": _np_erbs,
+    "haurwitz_ghi": _np_haurwitz,
+}
+
+
 def np_textbook(name: str, *a: float) -> float | None:
     """Route X value of a generic function by its textbook form (numpy float64)."""
-    if name == "cos_angle_of_incidence":
-        return np_cos_aoi(*a)
-    if name == "relative_air_mass":
-        return float(1 / (np.cos(np.radians(a[0])) + 0.50572 * (96.07995 - a[0]) ** -1.6364))
-    if name == "isotropic_sky_diffuse":
-        return float(a[1] * (1 + np.cos(np.radians(a[0]))) / 2)
-    if name == "ground_diffuse":
-        return float(a[1] * a[2] * (1 - np.cos(np.radians(a[0]))) / 2)
-    if name == "ashrae_iam":
-        return float(max(1 - a[1] * (1 / np.cos(np.radians(a[0])) - 1), 0)) if a[0] < 90 else 0.0
-    if name == "martin_ruiz_iam":
-        if a[0] >= 90:
-            return 0.0
-        return float((1 - np.exp(-np.cos(np.radians(a[0])) / a[1])) / (1 - np.exp(-1 / a[1])))
-    if name == "faiman_temperature":
-        return a[1] + a[0] / (a[3] + a[4] * a[2])
-    if name == "erbs_diffuse_fraction":
-        kt = a[0]
-        if kt <= 0.22:
-            return 1 - 0.09 * kt
-        if kt <= 0.8:
-            return 0.9511 - 0.1604 * kt + 4.388 * kt**2 - 16.638 * kt**3 + 12.336 * kt**4
-        return 0.165
-    if name == "haurwitz_ghi":
-        if a[0] >= 90:
-            return 0.0
-        cz = np.cos(np.radians(a[0]))
-        return float(1098 * cz * np.exp(-0.059 / cz))
-    return None
+    fn = _NP_TEXTBOOK.get(name)
+    return None if fn is None else fn(a)
 
 
 def fluids_geocentric(jd: float, delta_t: float) -> dict:

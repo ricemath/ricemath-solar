@@ -243,7 +243,7 @@ def r5(root: pathlib.Path) -> list[str]:
         return []
     py = [str(p.relative_to(root)) for p in files(root, (".py",))
           if p.relative_to(root).parts[0] in ("tools", "tests")]
-    run = subprocess.run([ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format",
+    run = subprocess.run([ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format",  # noqa: S603
                           "json", "--no-cache", *py], cwd=root, capture_output=True, text=True,
                          check=False)
     found = {(str(pathlib.Path(d["filename"]).resolve().relative_to(root.resolve())), d["code"])
