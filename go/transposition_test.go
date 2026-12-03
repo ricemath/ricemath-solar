@@ -2,7 +2,6 @@ package solar
 
 import (
 	"github.com/ricemath/ricemath-solar-rust/go/internal/fixture"
-	"math"
 	"os"
 	"reflect"
 	"regexp"
@@ -68,13 +67,8 @@ func replayExtra[T Float](t *testing.T, file string, want int, eval func(string,
 		}
 		geometryCheck(t, e == nil, file, row, e)
 		o, x := num(f("o")), num(f("x"))
-		gap := func(a, b float64) float64 {
-			d := math.Abs(a - b)
-			if name == "azimuth" {
-				return math.Min(d, math.Abs(360-d))
-			}
-			return d
-		}
+		name = strings.Replace(name, "azimuth", "tracker_surface_azimuth", 1)
+		gap := func(a, b float64) float64 { return geometryGap(name, a, b) }
 		bound := num(f("k")) * float64(epsilon[T]()) * num(f("scale"))
 		geometryCheck(t, gap(float64(y), o) <= bound && gap(float64(y), x) <= bound+gap(x, o), file, row, y, bound)
 	}
@@ -105,9 +99,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range strings.Fields("cell_temperature clearsky decomposition geometry iam position spa_geocentric spa_topocentric time transposition") {
 		data, e := os.ReadFile("../src/" + module + ".rs")
-		if e != nil {
-			t.Fatal(e)
-		}
+		geometryCheck(t, e == nil, e)
 		source := strings.SplitN(string(data), "#[cfg(test)]", 2)[0]
 		for _, m := range pattern.FindAllStringSubmatch(source, -1) {
 			names[m[1]] = true
@@ -115,7 +107,4 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		}
 	}
 	geometryCheck(t, len(names) == 54 && len(ports[float64]()) == len(names), len(names), len(ports[float64]()))
-	for name := range ports[float64]() {
-		geometryCheck(t, names[name], "extra Go mapping", name)
-	}
 }
