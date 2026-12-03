@@ -14,6 +14,7 @@ func TestPositionReplay(t *testing.T) {
 	t.Logf("Position rows=%d errors=%d worst=%g", r, e, w)
 	geometryCheck(t, r == 291 && e == 32, r, e)
 }
+
 func TestPositionInputOrder(t *testing.T) {
 	s := Site{91, 200, math.NaN(), 0, -300, 9}
 	for _, c := range []struct {
@@ -24,6 +25,7 @@ func TestPositionInputOrder(t *testing.T) {
 		geometryCheck(t, replayError("InvalidInput:"+c.name, e), e)
 	}
 }
+
 func TestHourAngleAnalyticSunPositionDailyExtraterrestrialHorizontal(t *testing.T) {
 	replayExtra[float64](t, "sun_geometry", 25, portEval[float64])
 	replayExtra[float32](t, "sun_geometry", 25, portEval[float32])

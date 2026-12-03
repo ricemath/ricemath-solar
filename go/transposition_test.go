@@ -1,13 +1,14 @@
 package solar
 
 import (
-	"github.com/ricemath/ricemath-solar-rust/go/internal/fixture"
 	"io/fs"
- "os"
+	"os"
 	"reflect"
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/ricemath/ricemath-solar-rust/go/internal/fixture"
 )
 
 func ports[T Float]() map[string]any {
@@ -28,6 +29,7 @@ func ports[T Float]() map[string]any {
 		"klucher_sky_diffuse": KlucherSkyDiffuse[T], "king_sky_diffuse": KingSkyDiffuse[T],
 	}
 }
+
 func portEval[T Float](name string, a []T) (T, error) {
 	index := 0
 	if name == "azimuth" {
@@ -44,6 +46,7 @@ func portEval[T Float](name string, a []T) (T, error) {
 	}
 	return out[index].Interface().(T), nil
 }
+
 func replayExtra[T Float](t *testing.T, file string, want int, eval func(string, []T) (T, error)) {
 	if is32[T]() {
 		file += "_f32"
@@ -72,6 +75,7 @@ func replayExtra[T Float](t *testing.T, file string, want int, eval func(string,
 	t.Logf("%s rows=%d", file, len(table.Rows))
 	geometryCheck(t, len(table.Rows) == want, file, len(table.Rows))
 }
+
 func replayTransposition[T Float](t *testing.T) {
 	path, iso := "../tests/fixtures/values.tsv", 32
 	if is32[T]() {
@@ -84,10 +88,12 @@ func replayTransposition[T Float](t *testing.T) {
 	}
 	replayExtra(t, "transposition_more", 210, portEval[T])
 }
+
 func TestIsotropicSkyDiffuseGroundDiffuseBeamComponentHayDaviesSkyDiffuse(t *testing.T) {
 	replayTransposition[float64](t)
 	replayTransposition[float32](t)
 }
+
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
