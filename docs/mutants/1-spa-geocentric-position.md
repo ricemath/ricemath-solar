@@ -38,3 +38,8 @@ than an ulp here, and no new independent reference fixture was added in this tes
 Validation: the exhaustive 866-mutation run was interrupted after scratch builds
 filled `/tmp`; a focused run uses scratch storage under `target/` instead. Its final
 counts and gate result are recorded below after verification.
+
+An existing boundary issue was also observed in `geometry.rs:362`:
+`tracker_surface(0.0_f64, 30.0, 180.0)` returns an azimuth of 360 degrees,
+outside its documented `[0, 360)` range, because the small trigonometric residual
+is normalized by adding 360 and rounds to that endpoint; production code is unchanged.
