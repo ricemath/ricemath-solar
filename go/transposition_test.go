@@ -1,6 +1,7 @@
 package solar
 
 import (
+	"io/fs"
 	"math"
 	"os"
 	"regexp"
@@ -141,7 +142,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range strings.Fields("cell_temperature clearsky decomposition geometry iam position spa_geocentric spa_topocentric time transposition") {
-		data, e := os.ReadFile("../src/" + module + ".rs")
+		data, e := fs.ReadFile(os.DirFS("../src"), module+".rs")
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -187,11 +188,11 @@ func transpositionProperties[T Float](t *testing.T) {
 		_, e := c.f()
 		geometryCheck(t, replayError("InvalidInput:"+c.want, e), e)
 	}
-	max, min := math.MaxFloat64, math.Float64frombits(0x0010000000000000)
+	largest, smallest := math.MaxFloat64, math.Float64frombits(0x0010000000000000)
 	if is32[T]() {
-		max, min = math.MaxFloat32, float64(math.Float32frombits(0x00800000))
+		largest, smallest = math.MaxFloat32, float64(math.Float32frombits(0x00800000))
 	}
-	_, e = HayDaviesSkyDiffuse(T(0), T(0), T(0), T(0), T(max), T(max), T(min))
+	_, e = HayDaviesSkyDiffuse(T(0), T(0), T(0), T(0), T(largest), T(largest), T(smallest))
 	geometryCheck(t, replayError("NoValue", e), e)
 	for _, tilt := range []T{0, 30, 90, 180} {
 		iso, e := IsotropicSkyDiffuse(tilt, 120)

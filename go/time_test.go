@@ -29,9 +29,13 @@ func TestJulianDayReplay(t *testing.T) {
 }
 
 func TestJulianDayCalendarProperties(t *testing.T) {
-	for _, c := range [][6]int32{{2024, 2, 29, 2024, 3, 1}, {2023, 2, 28, 2023, 3, 1}, {1999, 12, 31, 2000, 1, 1}, {1582, 10, 4, 1582, 10, 15}, {1500, 2, 29, 1500, 3, 1}, {-1, 12, 31, 0, 1, 1}} {
-		a, e := JulianDay(c[0], uint32(c[1]), float64(c[2]))
-		b, f := JulianDay(c[3], uint32(c[4]), float64(c[5]))
+	for _, c := range []struct {
+		y1, y2 int32
+		m1, m2 uint32
+		d1, d2 float64
+	}{{2024, 2024, 2, 3, 29, 1}, {2023, 2023, 2, 3, 28, 1}, {1999, 2000, 12, 1, 31, 1}, {1582, 1582, 10, 10, 4, 15}, {1500, 1500, 2, 3, 29, 1}, {-1, 0, 12, 1, 31, 1}} {
+		a, e := JulianDay(c.y1, c.m1, c.d1)
+		b, f := JulianDay(c.y2, c.m2, c.d2)
 		geometryCheck(t, e == nil && f == nil && b-a == 1, c, a, b, e, f)
 	}
 	a, e := JulianDay(1700, 2, 29)

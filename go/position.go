@@ -64,12 +64,8 @@ func SunRiseTransitSet(jd0hUt, deltaT float64, site *Site) (SunTimes, error) {
 		m -= floor(m)
 		nu := midnight.ApparentSiderealTime + float64(360.985647*m)
 		n := m + deltaT/86400
-		interpolate := func(prev, cur, next float64) float64 {
-			a, b := signedAngle(cur-prev), signedAngle(next-cur)
-			return cur + float64(n*(a+b+float64(n*(b-a)))/2)
-		}
-		alpha := interpolate(previous.RightAscension, current.RightAscension, next.RightAscension)
-		d := radians(interpolate(previous.Declination, current.Declination, next.Declination))
+		alpha := interpolateSunEvent(previous.RightAscension, current.RightAscension, next.RightAscension, n)
+		d := radians(interpolateSunEvent(previous.Declination, current.Declination, next.Declination, n))
 		h := signedAngle(nu + site.Longitude - alpha)
 		if i == 0 {
 			m += -h / 360
@@ -154,4 +150,9 @@ func DailyExtraterrestrialHorizontal[T Float](latitude, declination, dniExtra T)
 	ws = radians(ws)
 	integral := fmax(T(T(cos(p)*cos(d))*sin(ws))+T(T(ws*sin(p))*sin(d)), 0)
 	return value(dniExtra * T(T(24/fromF64[T](math.Pi))*integral))
+}
+
+func interpolateSunEvent(prev, cur, next, n float64) float64 {
+	a, b := signedAngle(cur-prev), signedAngle(next-cur)
+	return cur + float64(n*(a+b+float64(n*(b-a)))/2)
 }
