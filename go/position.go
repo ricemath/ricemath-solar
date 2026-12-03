@@ -1,7 +1,10 @@
 package solar
+
 import "math"
+
 // SunTimes holds transit, sunrise and sunset as UT day fractions relative to the supplied midnight. Events use a fixed -0.8333 degree centre altitude. Values can leave [0,1) after correction and need not be ordered.
 type SunTimes struct{ Transit, Sunrise, Sunset float64 }
+
 // Position composes SpaGeocentric and SpaTopocentric to return angles in degrees. InvalidInputError checks jd, delta_t, then site fields in SPA order. A nil site is invalid. NoValueError reports a nonfinite geocentric or topocentric result.
 func Position(jd, deltaT float64, site *Site) (Topocentric, error) {
 	g, err := SpaGeocentric(jd, deltaT)
@@ -11,6 +14,7 @@ func Position(jd, deltaT float64, site *Site) (Topocentric, error) {
 	return SpaTopocentric(&g, site)
 }
 func signedAngle(a float64) float64 { return a - 360*floor((a+180)/360) }
+
 // SunRiseTransitSet uses one-step SPA interpolation and event corrections. jd0hUt is midnight UT, deltaT is TT minus UT in seconds. Results are UT day fractions with a fixed -0.8333 degree horizon, without refraction or parallax. InvalidInputError checks jd_0h_ut, midnight alignment, delta_t, site fields, then neighbouring days. NoValueError reports polar day/night, tangency, or nonfinite arithmetic. Neighbouring days must remain in the SPA date range.
 func SunRiseTransitSet(jd0hUt, deltaT float64, site *Site) (SunTimes, error) {
 	if err := checkRange("jd_0h_ut", jd0hUt, 990557.5, 3912880.5); err != nil {
@@ -64,6 +68,7 @@ func SunRiseTransitSet(jd0hUt, deltaT float64, site *Site) (SunTimes, error) {
 	}
 	return SunTimes{events[0], events[1], events[2]}, nil
 }
+
 // HourAngle returns 15*(hoursUt-12)+longitude+equationOfTime/4, wrapped to [-180,180) degrees. InvalidInputError checks finite UT hours [0,24], east longitude [-180,180] degrees, then equation of time [-30,30] minutes.
 func HourAngle[T Float](hoursUt, longitude, equationOfTime T) (T, error) {
 	if err := geometryInputs(checkRange("hours_ut", hoursUt, 0, 24), checkRange("longitude", longitude, -180, 180), checkRange("equation_of_time", equationOfTime, -30, 30)); err != nil {
@@ -72,6 +77,7 @@ func HourAngle[T Float](hoursUt, longitude, equationOfTime T) (T, error) {
 	a := T(15*(hoursUt-12)) + longitude + equationOfTime/4
 	return a - T(360*floor((a+180)/360)), nil
 }
+
 // AnalyticSunPosition returns geometric zenith=acos(sin(p)*sin(d)+cos(p)*cos(d)*cos(h)) and SPA-convention azimuth, in degrees. InvalidInputError checks finite latitude [-90,90], declination [-24,24], then hour_angle [-180,180], all in degrees.
 func AnalyticSunPosition[T Float](latitude, declination, hourAngle T) (T, T, error) {
 	if err := geometryInputs(checkRange("latitude", latitude, -90, 90), checkRange("declination", declination, -24, 24)); err != nil {
@@ -88,6 +94,7 @@ func AnalyticSunPosition[T Float](latitude, declination, hourAngle T) (T, T, err
 	a := degrees(atan2(sin(h), south)) + 180
 	return z, a - T(360*floor(a/360)), nil
 }
+
 // SunsetHourAngle returns acos(-sin(p)*sin(d)/(cos(p)*cos(d))) in degrees, or 180 for polar day and 0 for polar night. InvalidInputError checks finite latitude [-90,90] then declination [-24,24], both in degrees.
 func SunsetHourAngle[T Float](latitude, declination T) (T, error) {
 	if err := geometryInputs(checkRange("latitude", latitude, -90, 90), checkRange("declination", declination, -24, 24)); err != nil {
@@ -103,6 +110,7 @@ func SunsetHourAngle[T Float](latitude, declination T) (T, error) {
 	}
 	return degrees(acos(-a / b)), nil
 }
+
 // DailyExtraterrestrialHorizontal integrates dniExtra*cos(zenith) between sunrise and sunset, in Wh/m² per day. InvalidInputError checks finite latitude [-90,90] and declination [-24,24] degrees, then nonnegative finite dni_extra in W/m². NoValueError reports overflow.
 func DailyExtraterrestrialHorizontal[T Float](latitude, declination, dniExtra T) (T, error) {
 	if err := geometryInputs(checkRange("latitude", latitude, -90, 90), checkRange("declination", declination, -24, 24)); err != nil {
