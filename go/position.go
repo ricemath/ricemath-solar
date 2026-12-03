@@ -99,6 +99,7 @@ func SunsetHourAngle[T Float](latitude, declination T) (T, error) {
 	}
 	return sunsetHourAngle(radians(latitude), radians(declination)), nil
 }
+
 func sunsetHourAngle[T Float](p, d T) T {
 	a, b := sin(p)*sin(d), cos(p)*cos(d)
 	if a >= b {
@@ -120,6 +121,7 @@ func DailyExtraterrestrialHorizontal[T Float](latitude, declination, dniExtra T)
 	integral := fmax(T(T(cos(p)*cos(d))*sin(ws))+T(T(ws*sin(p))*sin(d)), 0)
 	return value(dniExtra * T(T(24/fromF64[T](math.Pi))*integral))
 }
+
 func interpolateSunEvent(prev, cur, next, n float64) float64 {
 	a, b := signedAngle(cur-prev), signedAngle(next-cur)
 	return cur + float64(n*(a+b+float64(n*(b-a)))/2)
