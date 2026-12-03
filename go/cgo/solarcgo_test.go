@@ -16,55 +16,34 @@ import (
 )
 
 var agreements = []struct {
-	name      string
-	f32       bool
-	cgo, pure any
+	name                 string
+	c64, go64, c32, go32 any
 }{
-	{"julian_day", false, JulianDay, solar.JulianDay},
-	{"unix_to_julian_day", false, UnixToJulianDay, solar.UnixToJulianDay},
-	{"spa_geocentric", false, SpaGeocentric, solar.SpaGeocentric},
-	{"spa_topocentric", false, SpaTopocentric, solar.SpaTopocentric},
-	{"solar_position", false, Position, solar.Position},
-	{"cos_angle_of_incidence", false, CosAngleOfIncidence, solar.CosAngleOfIncidence[float64]},
-	{"cos_angle_of_incidence", true, CosAngleOfIncidenceF32, solar.CosAngleOfIncidence[float32]},
-	{"relative_air_mass", false, RelativeAirMass, solar.RelativeAirMass[float64]},
-	{"relative_air_mass", true, RelativeAirMassF32, solar.RelativeAirMass[float32]},
-	{"absolute_air_mass", false, AbsoluteAirMass, solar.AbsoluteAirMass[float64]},
-	{"absolute_air_mass", true, AbsoluteAirMassF32, solar.AbsoluteAirMass[float32]},
-	{"extraterrestrial_irradiance", false, ExtraterrestrialIrradiance, solar.ExtraterrestrialIrradiance[float64]},
-	{"extraterrestrial_irradiance", true, ExtraterrestrialIrradianceF32, solar.ExtraterrestrialIrradiance[float32]},
-	{"haurwitz_ghi", false, HaurwitzGhi, solar.HaurwitzGhi[float64]},
-	{"haurwitz_ghi", true, HaurwitzGhiF32, solar.HaurwitzGhi[float32]},
-	{"ineichen_perez", false, IneichenPerez, solar.IneichenPerez[float64]},
-	{"ineichen_perez", true, IneichenPerezF32, solar.IneichenPerez[float32]},
-	{"clearness_index", false, ClearnessIndex, solar.ClearnessIndex[float64]},
-	{"clearness_index", true, ClearnessIndexF32, solar.ClearnessIndex[float32]},
-	{"erbs_diffuse_fraction", false, ErbsDiffuseFraction, solar.ErbsDiffuseFraction[float64]},
-	{"erbs_diffuse_fraction", true, ErbsDiffuseFractionF32, solar.ErbsDiffuseFraction[float32]},
-	{"erbs", false, Erbs, solar.Erbs[float64]},
-	{"erbs", true, ErbsF32, solar.Erbs[float32]},
-	{"isotropic_sky_diffuse", false, IsotropicSkyDiffuse, solar.IsotropicSkyDiffuse[float64]},
-	{"isotropic_sky_diffuse", true, IsotropicSkyDiffuseF32, solar.IsotropicSkyDiffuse[float32]},
-	{"ground_diffuse", false, GroundDiffuse, solar.GroundDiffuse[float64]},
-	{"ground_diffuse", true, GroundDiffuseF32, solar.GroundDiffuse[float32]},
-	{"beam_component", false, BeamComponent, solar.BeamComponent[float64]},
-	{"beam_component", true, BeamComponentF32, solar.BeamComponent[float32]},
-	{"hay_davies_sky_diffuse", false, HayDaviesSkyDiffuse, solar.HayDaviesSkyDiffuse[float64]},
-	{"hay_davies_sky_diffuse", true, HayDaviesSkyDiffuseF32, solar.HayDaviesSkyDiffuse[float32]},
-	{"ashrae_iam", false, AshraeIam, solar.AshraeIam[float64]},
-	{"ashrae_iam", true, AshraeIamF32, solar.AshraeIam[float32]},
-	{"martin_ruiz_iam", false, MartinRuizIam, solar.MartinRuizIam[float64]},
-	{"martin_ruiz_iam", true, MartinRuizIamF32, solar.MartinRuizIam[float32]},
-	{"physical_iam", false, PhysicalIam, solar.PhysicalIam[float64]},
-	{"physical_iam", true, PhysicalIamF32, solar.PhysicalIam[float32]},
-	{"sandia_module_temperature", false, SandiaModuleTemperature, solar.SandiaModuleTemperature[float64]},
-	{"sandia_module_temperature", true, SandiaModuleTemperatureF32, solar.SandiaModuleTemperature[float32]},
-	{"sandia_cell_temperature", false, SandiaCellTemperature, solar.SandiaCellTemperature[float64]},
-	{"sandia_cell_temperature", true, SandiaCellTemperatureF32, solar.SandiaCellTemperature[float32]},
-	{"faiman_temperature", false, FaimanTemperature, solar.FaimanTemperature[float64]},
-	{"faiman_temperature", true, FaimanTemperatureF32, solar.FaimanTemperature[float32]},
-	{"pvsyst_temperature", false, PvsystTemperature, solar.PvsystTemperature[float64]},
-	{"pvsyst_temperature", true, PvsystTemperatureF32, solar.PvsystTemperature[float32]},
+	{"julian_day", JulianDay, solar.JulianDay, nil, nil},
+	{"unix_to_julian_day", UnixToJulianDay, solar.UnixToJulianDay, nil, nil},
+	{"spa_geocentric", SpaGeocentric, solar.SpaGeocentric, nil, nil},
+	{"spa_topocentric", SpaTopocentric, solar.SpaTopocentric, nil, nil},
+	{"solar_position", Position, solar.Position, nil, nil},
+	{"cos_angle_of_incidence", CosAngleOfIncidence, solar.CosAngleOfIncidence[float64], CosAngleOfIncidenceF32, solar.CosAngleOfIncidence[float32]},
+	{"relative_air_mass", RelativeAirMass, solar.RelativeAirMass[float64], RelativeAirMassF32, solar.RelativeAirMass[float32]},
+	{"absolute_air_mass", AbsoluteAirMass, solar.AbsoluteAirMass[float64], AbsoluteAirMassF32, solar.AbsoluteAirMass[float32]},
+	{"extraterrestrial_irradiance", ExtraterrestrialIrradiance, solar.ExtraterrestrialIrradiance[float64], ExtraterrestrialIrradianceF32, solar.ExtraterrestrialIrradiance[float32]},
+	{"haurwitz_ghi", HaurwitzGhi, solar.HaurwitzGhi[float64], HaurwitzGhiF32, solar.HaurwitzGhi[float32]},
+	{"ineichen_perez", IneichenPerez, solar.IneichenPerez[float64], IneichenPerezF32, solar.IneichenPerez[float32]},
+	{"clearness_index", ClearnessIndex, solar.ClearnessIndex[float64], ClearnessIndexF32, solar.ClearnessIndex[float32]},
+	{"erbs_diffuse_fraction", ErbsDiffuseFraction, solar.ErbsDiffuseFraction[float64], ErbsDiffuseFractionF32, solar.ErbsDiffuseFraction[float32]},
+	{"erbs", Erbs, solar.Erbs[float64], ErbsF32, solar.Erbs[float32]},
+	{"isotropic_sky_diffuse", IsotropicSkyDiffuse, solar.IsotropicSkyDiffuse[float64], IsotropicSkyDiffuseF32, solar.IsotropicSkyDiffuse[float32]},
+	{"ground_diffuse", GroundDiffuse, solar.GroundDiffuse[float64], GroundDiffuseF32, solar.GroundDiffuse[float32]},
+	{"beam_component", BeamComponent, solar.BeamComponent[float64], BeamComponentF32, solar.BeamComponent[float32]},
+	{"hay_davies_sky_diffuse", HayDaviesSkyDiffuse, solar.HayDaviesSkyDiffuse[float64], HayDaviesSkyDiffuseF32, solar.HayDaviesSkyDiffuse[float32]},
+	{"ashrae_iam", AshraeIam, solar.AshraeIam[float64], AshraeIamF32, solar.AshraeIam[float32]},
+	{"martin_ruiz_iam", MartinRuizIam, solar.MartinRuizIam[float64], MartinRuizIamF32, solar.MartinRuizIam[float32]},
+	{"physical_iam", PhysicalIam, solar.PhysicalIam[float64], PhysicalIamF32, solar.PhysicalIam[float32]},
+	{"sandia_module_temperature", SandiaModuleTemperature, solar.SandiaModuleTemperature[float64], SandiaModuleTemperatureF32, solar.SandiaModuleTemperature[float32]},
+	{"sandia_cell_temperature", SandiaCellTemperature, solar.SandiaCellTemperature[float64], SandiaCellTemperatureF32, solar.SandiaCellTemperature[float32]},
+	{"faiman_temperature", FaimanTemperature, solar.FaimanTemperature[float64], FaimanTemperatureF32, solar.FaimanTemperature[float32]},
+	{"pvsyst_temperature", PvsystTemperature, solar.PvsystTemperature[float64], PvsystTemperatureF32, solar.PvsystTemperature[float32]},
 }
 
 func number(t testing.TB, s string) float64 {
@@ -138,52 +117,57 @@ func errorMatches(want string, err error) bool {
 
 func TestFixtureAgreement(t *testing.T) {
 	for _, f := range agreements {
-		t.Run(fmt.Sprintf("%s/f32=%v", f.name, f.f32), func(t *testing.T) {
-			path := "../../tests/fixtures/values.tsv"
-			eps := 0x1p-52
-			if f.f32 {
-				path = "../../tests/fixtures/values_f32.tsv"
-				eps = 0x1p-23
+		for _, precision := range []struct {
+			path      string
+			eps       float64
+			cgo, pure any
+		}{
+			{"values.tsv", 0x1p-52, f.c64, f.go64}, {"values_f32.tsv", 0x1p-23, f.c32, f.go32},
+		} {
+			if precision.cgo == nil {
+				continue
 			}
-			table, err := fixture.Read(path)
-			if err != nil {
-				t.Fatal(err)
-			}
-			rows, equal, values := 0, 0, 0
-			for _, row := range table.Rows {
-				field := func(s string) string { return row[table.Col(s)] }
-				if field("function") != f.name {
-					continue
+			t.Run(f.name+"/"+precision.path, func(t *testing.T) {
+				table, err := fixture.Read("../../tests/fixtures/" + precision.path)
+				if err != nil {
+					t.Fatal(err)
 				}
-				rows++
-				a := fixtureArgs(t, table, row)
-				c, ce := evaluate(f.cgo, f.name, field("variant"), a)
-				g, ge := evaluate(f.pure, f.name, field("variant"), a)
-				if want := field("error"); want != "-" {
-					if !errorMatches(want, ce) || !errorMatches(want, ge) {
-						t.Errorf("row %d: want %s, cgo=%v go=%v", rows, want, ce, ge)
+				rows, equal, values := 0, 0, 0
+				for _, row := range table.Rows {
+					field := func(s string) string { return row[table.Col(s)] }
+					if field("function") != f.name {
+						continue
 					}
-					continue
+					rows++
+					a := fixtureArgs(t, table, row)
+					c, ce := evaluate(precision.cgo, f.name, field("variant"), a)
+					g, ge := evaluate(precision.pure, f.name, field("variant"), a)
+					if want := field("error"); want != "-" {
+						if !errorMatches(want, ce) || !errorMatches(want, ge) {
+							t.Errorf("row %d: want %s, cgo=%v go=%v", rows, want, ce, ge)
+						}
+						continue
+					}
+					if ce != nil || ge != nil {
+						t.Errorf("row %d: cgo=%v go=%v", rows, ce, ge)
+						continue
+					}
+					oracle := number(t, field("o"))
+					bound := number(t, field("k")) * precision.eps * number(t, field("scale"))
+					if !(math.Abs(c-oracle) <= bound && math.Abs(g-oracle) <= bound && math.Abs(c-g) <= 2*bound) {
+						t.Errorf("row %d: cgo=%g go=%g oracle=%g bound=%g", rows, c, g, oracle, bound)
+					}
+					values++
+					if math.Float64bits(c) == math.Float64bits(g) {
+						equal++
+					}
 				}
-				if ce != nil || ge != nil {
-					t.Errorf("row %d: cgo=%v go=%v", rows, ce, ge)
-					continue
+				if rows == 0 {
+					t.Fatal("no fixture coverage")
 				}
-				oracle := number(t, field("o"))
-				bound := number(t, field("k")) * eps * number(t, field("scale"))
-				if !(math.Abs(c-oracle) <= bound && math.Abs(g-oracle) <= bound && math.Abs(c-g) <= 2*bound) {
-					t.Errorf("row %d: cgo=%g go=%g oracle=%g bound=%g", rows, c, g, oracle, bound)
-				}
-				values++
-				if math.Float64bits(c) == math.Float64bits(g) {
-					equal++
-				}
-			}
-			if rows == 0 {
-				t.Fatal("no fixture coverage")
-			}
-			t.Logf("rows=%d values=%d equal bits=%d", rows, values, equal)
-		})
+				t.Logf("rows=%d values=%d equal bits=%d", rows, values, equal)
+			})
+		}
 	}
 }
 
@@ -243,32 +227,21 @@ func firstGood(b *testing.B, function string) []float64 {
 	return nil
 }
 
-func benchmarkPosition(b *testing.B, f func(float64, float64, *solar.Site) (solar.Topocentric, error)) {
-	a := firstGood(b, "solar_position")
-	s := solar.Site{Latitude: a[2], Longitude: a[3], Elevation: a[4], Pressure: a[5], Temperature: a[6], AtmosphericRefraction: a[7]}
+func benchmark(b *testing.B, name string, f any) {
+	a := firstGood(b, name)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		if _, err := f(a[0], a[1], &s); err != nil {
+		if _, err := evaluate(f, name, "zenith", a); err != nil {
 			b.Fatal(err)
 		}
 	}
 }
-
-func benchmarkTemperature(b *testing.B, f func(float64, float64, float64, float64, float64) (float64, error)) {
-	a := firstGood(b, "sandia_module_temperature")
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		if _, err := f(a[0], a[1], a[2], a[3], a[4]); err != nil {
-			b.Fatal(err)
-		}
-	}
-}
-func BenchmarkSolarPositionGo(b *testing.B)  { benchmarkPosition(b, solar.Position) }
-func BenchmarkSolarPositionCgo(b *testing.B) { benchmarkPosition(b, Position) }
+func BenchmarkSolarPositionGo(b *testing.B)  { benchmark(b, "solar_position", solar.Position) }
+func BenchmarkSolarPositionCgo(b *testing.B) { benchmark(b, "solar_position", Position) }
 func BenchmarkSandiaModuleTemperatureGo(b *testing.B) {
-	benchmarkTemperature(b, solar.SandiaModuleTemperature[float64])
+	benchmark(b, "sandia_module_temperature", solar.SandiaModuleTemperature[float64])
 }
 
 func BenchmarkSandiaModuleTemperatureCgo(b *testing.B) {
-	benchmarkTemperature(b, SandiaModuleTemperature)
+	benchmark(b, "sandia_module_temperature", SandiaModuleTemperature)
 }
