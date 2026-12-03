@@ -10,3 +10,4 @@ Rust workspace/no_std tests, docs, microcontroller builds, C smoke (179 checks),
 Gate stopped at staticcheck: its default cache is read-only. Rerun with XDG_CACHE_HOME in target/ so tools can cache without changing repository configuration.
 Writable cache resolved the gate failure: Go static analysis reports 0 issues and race tests pass. Waiting for remaining benchmarks and cross-builds.
 All checks so far pass; gate cross-builds are still running with the workspace cache. No code changes needed after declaration correction.
+Final: wrapper, explicit declarations, private package, and docs complete. Built module and all documented Node criteria pass; XDG_CACHE_HOME=$PWD/target/task-cache nice -n 10 tools/gate.sh exits 0, last line GATE GREEN. Launcher handles commits.
