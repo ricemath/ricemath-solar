@@ -1210,9 +1210,11 @@ def main() -> None:
         "src/generated/spa_terms.rs",
     ]
     m = [
-        "# sha256 of each fixture file, of the generator sources and of the generated Rust file; "
-        "rows = data rows (0 for a source file). Written by tools/oracle/gen_fixtures.py; "
-        "checked by tools/check_fixtures.py."
+        (
+            "# sha256 of each fixture file, of the generator sources and of the generated Rust file; "
+            "rows = data rows (0 for a source file). Written by tools/oracle/gen_fixtures.py; "
+            "checked by tools/check_fixtures.py."
+        )
     ]
     m.extend(
         f"{hashlib.sha256((FIX / name).read_bytes()).hexdigest()}  {n}  tests/fixtures/{name}"
