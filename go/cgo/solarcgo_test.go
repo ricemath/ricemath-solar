@@ -79,6 +79,11 @@ func number(t testing.TB, s string) float64 {
 func fixtureArgs(t testing.TB, table *fixture.Table, row []string) []float64 {
 	t.Helper()
 	a := make([]float64, 0, 10)
+	if row[table.Col("function")] == "julian_day" {
+		for _, s := range strings.Split(row[table.Col("variant")], "/") {
+			a = append(a, number(t, s))
+		}
+	}
 	for i := 1; i <= 10; i++ {
 		if s := row[table.Col(fmt.Sprintf("a%d", i))]; s != "-" {
 			a = append(a, number(t, s))
