@@ -8,3 +8,4 @@ First gate found an ambient declaration syntax error: removed async from the dec
 Documented Node commands pass verbatim. Extra edge checks pass for byte subviews, unknown-call state preservation, counts, NaN, size limit, component/tuple freezing, and SAPM in both precisions; full gate continues.
 Rust workspace/no_std tests, docs, microcontroller builds, C smoke (179 checks), and Node/type checks pass. Gate is finishing Go checks; scoped additions remain below 400 lines.
 Gate stopped at staticcheck: its default cache is read-only. Rerun with XDG_CACHE_HOME in target/ so tools can cache without changing repository configuration.
+Writable cache resolved the gate failure: Go static analysis reports 0 issues and race tests pass. Waiting for remaining benchmarks and cross-builds.
