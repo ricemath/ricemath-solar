@@ -1,0 +1,6 @@
+SOLAR-PERL-3: Perl binding of the 23 functions of iam, spa, position, time, transposition
+
+Adds the functions with FFI::Platypus records and arrays, and perl/t/03-part3.t.
+The gate has not been run on this change.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
