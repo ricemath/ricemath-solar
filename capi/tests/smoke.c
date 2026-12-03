@@ -63,8 +63,8 @@ static void check(int good, const char *name) {
     CALL(reindl_sky_diffuse##suffix, (T)30, (T)180, (T)40, (T)180, (T)800, (T)700, (T)100, (T)1361); \
     CALL(klucher_sky_diffuse##suffix, (T)30, (T)180, (T)40, (T)180, (T)700, (T)100); \
     CALL(king_sky_diffuse##suffix, (T)30, (T)40, (T)700, (T)100); \
-    { T b[6] = {(T)1, (T)0, (T)0, (T)0, (T)0, (T)0}; \
-      T angles[2] = {(T)0, (T)90}; T values[2] = {(T)1, (T)0}; \
+    { const T b[6] = {(T)1, (T)0, (T)0, (T)0, (T)0, (T)0}; \
+      const T angles[2] = {(T)0, (T)90}; const T values[2] = {(T)1, (T)0}; \
       CALL(sapm_iam##suffix, (T)30, b); \
       CALL(table_iam##suffix, (T)30, angles, 2U, values, 2U); } \
     out = (T)42; CHECK(rm_solar_relative_air_mass##suffix((T)NAN, &out, NULL) == 257); CHECK(out == (T)42); \
