@@ -32,8 +32,8 @@ cargo rustc --release -p ricemath-solar-capi --lib --crate-type staticlib --no-d
 ## Name rule
 
 `rm_solar_<function>` is the f64 function. Where the core function is generic there is also
-`rm_solar_<function>_f32` (38 functions). The 5 functions of `time`, `spa_geocentric`, `spa_topocentric`
-and `position` are f64 only. The arguments are the parameters of the Rust function in their order (a
+`rm_solar_<function>_f32` (48 functions). The 6 functions of `time`, `spa_geocentric`, `spa_topocentric`
+and the SPA-based `position` functions are f64 only. The arguments are the parameters of the Rust function in their order (a
 struct by pointer), then `out`, then `detail`. Every function returns an `int32_t` code.
 
 ## Structs
@@ -110,9 +110,28 @@ Angles in degrees, irradiance in W/m^2, temperature in degrees Celsius. "f32" me
 | geometry (f32) | `row_shaded_fraction(profile_angle, surface_tilt, gcr)` | no unit |
 | geometry (f32) | `masked_sky_view_factor(surface_tilt, masking_angle)` | no unit |
 
+| iam (f32) | `schlick_iam(aoi)` | no unit |
+| iam (f32) | `sapm_iam(aoi, *b)` | no unit |
+| iam (f32) | `table_iam(aoi, *angles, angles_len, *values, values_len)` | no unit |
+| position | `sun_rise_transit_set(jd_0h_ut, delta_t, *site)` | `rm_solar_sun_times` |
+| position (f32) | `hour_angle(hours_ut, longitude, equation_of_time)` | degrees |
+| position (f32) | `analytic_sun_position(latitude, declination, hour_angle)` | `rm_solar_analytic_position` |
+| position (f32) | `sunset_hour_angle(latitude, declination)` | degrees |
+| position (f32) | `daily_extraterrestrial_horizontal(latitude, declination, dni_extra)` | Wh/m^2 |
+| transposition (f32) | `reindl_sky_diffuse(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra)` | W/m^2 |
+| transposition (f32) | `klucher_sky_diffuse(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi)` | W/m^2 |
+| transposition (f32) | `king_sky_diffuse(surface_tilt, solar_zenith, ghi, dhi)` | W/m^2 |
+
 `tracker_rotation` takes `backtrack` as `int32_t`: zero is false, nonzero true.
 `tracker_surface` returns `rm_solar_surface_orientation` (or `_f32`), with
 `surface_tilt` and `surface_azimuth` in degrees.
+
+`sapm_iam` reads exactly six coefficients from `b`. `table_iam` takes `uint32_t`
+lengths for each array; unequal lengths return an invalid-input error for `values`.
+Each nonnull array pointer must reference aligned initialized storage of its stated length.
+Null array pointers return a null-pointer error, including for zero counts.
+`rm_solar_sun_times` contains `transit`, `sunrise`, `sunset` as UT day fractions.
+`rm_solar_analytic_position` contains `zenith`, `azimuth` in degrees; its `_f32` twin uses floats.
 
 Helpers: `rm_solar_error_kind(code)`, `rm_solar_error_kind_name(code)` and `rm_solar_version()`.
 

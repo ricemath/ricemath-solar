@@ -772,7 +772,7 @@ pub unsafe extern "C" fn rm_solar_sapm_iam(
 }
 /// Table IAM with separate lengths for angles and values.
 /// # Safety
-/// Nonnull input arrays are initialized, aligned and readable for their counts, within isize::MAX bytes.
+/// Nonnull input arrays are initialized, aligned and readable for their counts, within `isize::MAX` bytes.
 /// Nonnull out and detail are writable and nonoverlapping with each other.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_solar_table_iam(
@@ -796,12 +796,9 @@ pub unsafe extern "C" fn rm_solar_table_iam(
                     reason: "length exceeds address space",
                 })?;
                 // SAFETY: caller provides readable arrays of the stated lengths; run checked null.
-                let (angles, values) = unsafe {
-                    (
-                        core::slice::from_raw_parts(angles, na),
-                        core::slice::from_raw_parts(values, nv),
-                    )
-                };
+                let angles = unsafe { core::slice::from_raw_parts(angles, na) };
+                // SAFETY: caller provides readable values of length nv; run checked null.
+                let values = unsafe { core::slice::from_raw_parts(values, nv) };
                 solar::iam::table_iam(aoi, angles, values)
             },
             &["aoi", "angles", "angles_len", "values", "values_len"],
@@ -875,7 +872,7 @@ pub unsafe extern "C" fn rm_solar_sapm_iam_f32(
 }
 /// Table IAM with separate lengths for angles and values.
 /// # Safety
-/// Nonnull input arrays are initialized, aligned and readable for their counts, within isize::MAX bytes.
+/// Nonnull input arrays are initialized, aligned and readable for their counts, within `isize::MAX` bytes.
 /// Nonnull out and detail are writable and nonoverlapping with each other.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_solar_table_iam_f32(
@@ -899,12 +896,9 @@ pub unsafe extern "C" fn rm_solar_table_iam_f32(
                     reason: "length exceeds address space",
                 })?;
                 // SAFETY: caller provides readable arrays of the stated lengths; run checked null.
-                let (angles, values) = unsafe {
-                    (
-                        core::slice::from_raw_parts(angles, na),
-                        core::slice::from_raw_parts(values, nv),
-                    )
-                };
+                let angles = unsafe { core::slice::from_raw_parts(angles, na) };
+                // SAFETY: caller provides readable values of length nv; run checked null.
+                let values = unsafe { core::slice::from_raw_parts(values, nv) };
                 solar::iam::table_iam(aoi, angles, values)
             },
             &["aoi", "angles", "angles_len", "values", "values_len"],
