@@ -21,36 +21,45 @@ my %wanted  = map      { $_ => 1 } @names[ 0 .. 8, 16 .. 37 ];
 my @exports = sort map { ( $_, "${_}_f32" ) } keys %wanted;
 is( [ sort @Math::RiceMath::Solar::EXPORT_OK ], \@exports, 'all 62 exports' );
 
-# Given the gate's native Rust run, compare bits, not rounded decimal values.
-my $results = $ENV{RICEMATH_SOLAR_RESULTS} // "$Bin/../../target/perl/fixture_results.tsv";
-open my $input, '<', $results or croak "Cannot read native results: $!";
-my @lines = <$input>;
-close $input or croak "Cannot close native results: $!";
-my ( %seen, %count );
-for my $line (@lines) {
-    my ( $tag, $precision, $number, $case, $args, $bits, $status ) = split /\t/xms, $line;
-    next if $tag ne 'R' || $status || $number < 5;
-    my $base = $names[ $number - 5 ];
-    next if !defined $base || !$wanted{$base};
-    my $name = $base . ( $precision eq 'f32' ? '_f32' : q{} );
-    next if ( $count{$name} // 0 ) >= 2 || $seen{"$name:$args"}++;
-    my @args  = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $args;
-    my $value = Math::RiceMath::Solar->can($name)->(@args);
-    my @values
-        = ref $value eq 'HASH'
-        ? @{$value}{ $base eq 'tracker_surface'
-        ? qw(surface_tilt surface_azimuth)
-        : qw(ghi dni dhi) }
-        : ($value);
-    my @expected = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $bits;
-    my $format   = $precision eq 'f32' ? 'f' : 'd';
-    is( [ map { unpack 'H*', pack $format, $_ } @values ],
-        [ map { unpack 'H*', pack $format, $_ } @expected ],
-        "$name Rust bits: $case"
+subtest 'native Rust replay' => sub {
+
+    # Given the gate's native Rust run, compare bits, not rounded decimal values.
+    my $results = $ENV{RICEMATH_SOLAR_RESULTS} // "$Bin/../../target/perl/fixture_results.tsv";
+    open my $input, '<', $results or croak "Cannot read native results: $!";
+    my @lines = <$input>;
+    close $input or croak "Cannot close native results: $!";
+    my ( %seen, %count );
+    for my $line (@lines) {
+        my ( $tag, $precision, $number, $case, $args, $bits, $status ) = split /\t/xms, $line;
+        next if $tag ne 'R' || $status || $number < 5;
+        my $base = $names[ $number - 5 ];
+        next if !defined $base || !$wanted{$base};
+        my $name = $base . ( $precision eq 'f32' ? '_f32' : q{} );
+        next if ( $count{$name} // 0 ) >= 2 || $seen{"$name:$args"}++;
+        my @args  = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $args;
+        my $value = Math::RiceMath::Solar->can($name)->(@args);
+        my @values
+            = ref $value eq 'HASH'
+            ? @{$value}{
+            $base eq 'tracker_surface'
+            ? qw(surface_tilt surface_azimuth)
+            : qw(ghi dni dhi)
+            }
+            : ($value);
+        my @expected = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $bits;
+        my $format   = $precision eq 'f32' ? 'f' : 'd';
+        is( [ map { unpack 'H*', pack $format, $_ } @values ],
+            [ map { unpack 'H*', pack $format, $_ } @expected ],
+            "$name Rust bits: $case"
+        );
+        $count{$name}++;
+    }
+    is( \%count,
+        { map { $_ => 2 } @exports },
+        'two distinct valid inputs per function and precision'
     );
-    $count{$name}++;
-}
-is( \%count, { map { $_ => 2 } @exports }, 'two distinct valid inputs per function and precision' );
+    done_testing;
+};
 
 for my $case (
     [ ross_temperature  => [ -1, 20, 45 ],  'poa_global', 0 ],
@@ -93,7 +102,7 @@ for my $name (@exports) {
     like( "$missing", qr/target\/release\/libricemath_solar_capi/xms, 'default path in message' );
 }
 {
-    local $ENV{RICEMATH_SOLAR_LIB};
+    local $ENV{RICEMATH_SOLAR_LIB} = undef;
     ok( -f Math::RiceMath::Solar::FFI::library(), 'repository default library exists' );
 }
 my $detail  = Math::RiceMath::Solar::FFI::Detail->new;
