@@ -45,16 +45,20 @@ var agreements = []struct {
 	{"pvsyst_temperature", PvsystTemperature, solar.PvsystTemperature[float64], PvsystTemperatureF32, solar.PvsystTemperature[float32]},
 }
 
-func fixtureArgs(t testing.TB, table *fixture.Table, row []string) []float64 {
+// mustFixture stops the test if a generated fixture cannot be read or parsed.
+func mustFixture[T any](value T, err error) T {
+	if err != nil {
+		panic(err)
+	}
+	return value
+}
+
+func fixtureArgs(table *fixture.Table, row []string) []float64 {
 	text := strings.TrimRight(strings.Join(row[table.Col("a1"):table.Col("a10")+1], "\t"), "\t-")
 	if row[table.Col("function")] == "julian_day" {
 		text = strings.ReplaceAll(row[table.Col("variant")], "/", "\t") + "\t" + text
 	}
-	a, err := fixture.Floats(text, "\t")
-	if err != nil {
-		t.Fatal(err)
-	}
-	return a
+	return mustFixture(fixture.Floats(text, "\t"))
 }
 
 // evaluate adapts the shared scalar and struct fixtures to each public signature.
@@ -108,10 +112,7 @@ func fixtureAgreement(t *testing.T, offset, stride int) {
 				continue
 			}
 			path, eps := []string{"values.tsv", "values_f32.tsv"}[i], []float64{0x1p-52, 0x1p-23}[i]
-			table, err := fixture.Read("../../tests/fixtures/" + path)
-			if err != nil {
-				t.Fatal(err)
-			}
+			table := mustFixture(fixture.Read("../../tests/fixtures/" + path))
 			rows, equal, values := 0, 0, 0
 			for index, row := range table.Rows {
 				if index%stride != offset {
@@ -122,17 +123,14 @@ func fixtureAgreement(t *testing.T, offset, stride int) {
 					continue
 				}
 				rows++
-				a := fixtureArgs(t, table, row)
+				a := fixtureArgs(table, row)
 				c, ce := evaluate(pair[0], f.name, field("variant"), a)
 				g, ge := evaluate(pair[1], f.name, field("variant"), a)
 				if want := field("error"); want != "-" {
 					check(t, errorMatches(want, ce) && errorMatches(want, ge), "%s/%s row %d: want %s, cgo=%v go=%v", f.name, path, rows, want, ce, ge)
 					continue
 				}
-				reference, parseErr := fixture.Floats(field("o")+"/"+field("k")+"/"+field("scale"), "/")
-				if parseErr != nil {
-					t.Fatal(parseErr)
-				}
+				reference := mustFixture(fixture.Floats(field("o")+"/"+field("k")+"/"+field("scale"), "/"))
 				oracle, bound := reference[0], reference[1]*eps*reference[2]
 				check(t, ce == nil && ge == nil && math.Abs(c-oracle) <= bound && math.Abs(g-oracle) <= bound && math.Abs(c-g) <= 2*bound, "%s/%s row %d: cgo=%g (%v) go=%g (%v) oracle=%g bound=%g", f.name, path, rows, c, ce, g, ge, oracle, bound)
 				values++
@@ -157,13 +155,10 @@ func TestConcurrentCallDetails(t *testing.T) {
 }
 
 func firstGood(b *testing.B, function string) []float64 {
-	table, err := fixture.Read("../../tests/fixtures/values.tsv")
-	if err != nil {
-		b.Fatal(err)
-	}
+	table := mustFixture(fixture.Read("../../tests/fixtures/values.tsv"))
 	for _, row := range table.Rows {
 		if row[table.Col("function")] == function && row[table.Col("error")] == "-" {
-			return fixtureArgs(b, table, row)
+			return fixtureArgs(table, row)
 		}
 	}
 	b.Fatal("no good row for " + function)
