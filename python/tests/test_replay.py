@@ -142,10 +142,10 @@ def arguments(record: Record) -> tuple[Callable, list]:
 def expected_status(record: Record) -> int:
     """Translate the stream's logical argument position to the documented C parameter position.
 
-    The Rust stream reports the invalid `angles` array of `table_iam` at logical position 2;
-    the C function reports it at position 3, after the length parameter of the same array.
+    The Rust stream reports the invalid `values` array of `table_iam` at logical position 2;
+    the C function reports it at position 3, after the length parameter of the `angles` array.
     """
-    if record.name == "table_iam" and record.status == 0x301 and record.field == "angles":
+    if record.name == "table_iam" and record.status == 0x301 and record.field == "values":
         return 0x401
     return record.status
 
