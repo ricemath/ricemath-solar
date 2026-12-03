@@ -73,11 +73,10 @@ for my $case (
         my ( $name, $args, $field, $position ) = @{$case};
         my $error = dies { Math::RiceMath::Solar->can("$name$suffix")->( @{$args} ) };
         isa_ok( $error, ['Math::RiceMath::Solar::Error::InvalidInput'] );
-        is( $error->status,    1 + 256 * ( $position + 1 ), 'encoded status' );
-        is( $error->kind,      1,                           'kind' );
-        is( $error->kind_name, 'invalid_input',             'kind name' );
-        is( $error->field,     $field,                      'core field' );
-        is( $error->position,  $position,                   'C position' );
+        is( [ map { $error->$_() } qw(status kind kind_name field position) ],
+            [ 1 + 256 * ( $position + 1 ), 1, 'invalid_input', $field, $position ],
+            'C detail fields'
+        );
         ok( length $error->reason, 'reason present' );
         like( "$error", qr/invalid_input/xms, 'string message' );
         is( $error->expected, undef, 'unset numeric detail' );
