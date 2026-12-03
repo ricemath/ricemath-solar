@@ -21,7 +21,8 @@ my $document = read_text("$Bin/../../docs/perl.md");
 my $script   = read_text("$Bin/../examples/example.pl");
 my ($source) = $document =~ /^```perl\n(.*?)^```/xmsg;
 is( $source, $script, 'documented Perl block equals example.pl' );
-my ( $prefix, $expected ) = $document
+my ( $prefix, $expected )
+    = $document
     =~ /\A(.*?<!--\ expected\ output\ of\ perl\/examples\/example.pl\ -->\n\n```text\n)(.*?)^```/xms;
 ok( defined $expected, 'expected output marker and text block exist' );
 open my $run, '-|', $^X, "-I$Bin/../lib", "$Bin/../examples/example.pl"
@@ -31,6 +32,7 @@ ok( close $run, 'example exits successfully' );
 my @expected = split /(?<=\n)/xms, $expected // q{};
 is( scalar @actual, scalar @expected, 'example output line count' );
 my $line = 1 + ( ( $prefix // q{} ) =~ tr/\n/\n/ );
+
 for my $index ( 0 .. $#expected ) {
     is( $actual[$index], $expected[$index], 'docs/perl.md line ' . ( $line + $index ) );
 }
