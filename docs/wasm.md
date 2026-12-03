@@ -105,8 +105,7 @@ functions with no C export (owner decision 2026-12-03). All numbers below are ca
 | 53 | `king_sky_diffuse` | yes | surface_tilt, solar_zenith, ghi, dhi | 1 |
 
 Struct arguments follow core field order. `Site`: latitude, longitude, elevation, pressure, temperature, atmospheric_refraction.
-`Geocentric`: heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity,
-true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time.
+`Geocentric`: heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time.
 `Topocentric`: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth.
 Time and SPA use the f64 core through `call_f32`: inputs round to f32 and widen; outputs retain f64 core bits.
 Calendar year and month must be integers representable as i32 and u32; conversion errors name that input.
