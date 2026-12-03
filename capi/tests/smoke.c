@@ -56,6 +56,17 @@ static void check(int good, const char *name) {
     CALL(masking_angle##suffix, (T)0.0, (T)1.0, (T)0.0); \
     CALL(row_shaded_fraction##suffix, (T)5.0, (T)45.0, (T)0.5); \
     CALL(masked_sky_view_factor##suffix, (T)0.0, (T)0.0); \
+    CALL(schlick_iam##suffix, (T)30); \
+    CALL(hour_angle##suffix, (T)12, (T)0, (T)0); \
+    CALL(sunset_hour_angle##suffix, (T)30, (T)10); \
+    CALL(daily_extraterrestrial_horizontal##suffix, (T)30, (T)10, (T)1361); \
+    CALL(reindl_sky_diffuse##suffix, (T)30, (T)180, (T)40, (T)180, (T)800, (T)700, (T)100, (T)1361); \
+    CALL(klucher_sky_diffuse##suffix, (T)30, (T)180, (T)40, (T)180, (T)700, (T)100); \
+    CALL(king_sky_diffuse##suffix, (T)30, (T)40, (T)700, (T)100); \
+    { const T b[6] = {(T)1, (T)0, (T)0, (T)0, (T)0, (T)0}; \
+      const T angles[2] = {(T)0, (T)90}; const T values[2] = {(T)1, (T)0}; \
+      CALL(sapm_iam##suffix, (T)30, b); \
+      CALL(table_iam##suffix, (T)30, angles, 2U, values, 2U); } \
     out = (T)42; CHECK(rm_solar_relative_air_mass##suffix((T)NAN, &out, NULL) == 257); CHECK(out == (T)42); \
     CHECK(rm_solar_relative_air_mass##suffix((T)90.5, &out, NULL) == 2); \
     CHECK(rm_solar_hay_davies_sky_diffuse##suffix((T)30, (T)180, (T)40, (T)180, (T)800, (T)120, (T)1361, NULL, NULL) == 2051); \
@@ -84,6 +95,15 @@ static void position(void) {
     rm_solar_topocentric p = {0};
     rm_solar_topocentric t = {0};
     double jd = 0;
+    rm_solar_sun_times events = {0};
+    rm_solar_analytic_position analytic = {0};
+    rm_solar_analytic_position_f32 analytic_f32 = {0};
+    CHECK(rm_solar_sun_rise_transit_set(2452930.5, 67, &site, &events, NULL) == 0);
+    CHECK(isfinite(events.transit) && isfinite(events.sunrise) && isfinite(events.sunset));
+    CHECK(rm_solar_analytic_sun_position(30, 10, 0, &analytic, NULL) == 0);
+    CHECK(isfinite(analytic.zenith) && isfinite(analytic.azimuth));
+    CHECK(rm_solar_analytic_sun_position_f32(30, 10, 0, &analytic_f32, NULL) == 0);
+    CHECK(isfinite(analytic_f32.zenith) && isfinite(analytic_f32.azimuth));
     CHECK(rm_solar_julian_day(2000, 1, 1.5, &jd, NULL) == 0); CHECK(jd == 2451545.0);
     CHECK(rm_solar_unix_to_julian_day(0, &jd, NULL) == 0); CHECK(jd == 2440587.5);
     CHECK(rm_solar_julian_day(2003, 10, 17 + 70230 / 86400.0, &jd, NULL) == 0);
