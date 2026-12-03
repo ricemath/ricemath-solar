@@ -4,7 +4,7 @@ import os
 import re
 import struct
 from collections.abc import Callable
-from dataclasses import astuple, dataclass, is_dataclass
+from dataclasses import astuple, dataclass, is_dataclass, replace
 from pathlib import Path
 
 import pytest
@@ -49,7 +49,7 @@ FUNCTIONS = {
     "closure_dhi": (solar.closure_dhi, ()),
     "clearsky_index": (solar.clearsky_index, ()),
     "tracker_ideal_rotation": (solar.tracker_ideal_rotation, ()),
-    "tracker_rotation": (solar.tracker_rotation, (7,)),
+    "tracker_rotation": (solar.tracker_rotation, (6,)),
     "tracker_surface": (solar.tracker_surface, ()),
     "profile_angle": (solar.profile_angle, ()),
     "masking_angle": (solar.masking_angle, ()),
@@ -183,4 +183,42 @@ def test_missing_results(monkeypatch: pytest.MonkeyPatch) -> None:
     """Given no result path, when reading, then fail with the variable's name."""
     monkeypatch.delenv("RICEMATH_SOLAR_RESULTS", raising=False)
     with pytest.raises(AssertionError, match="RICEMATH_SOLAR_RESULTS"):
+        read_records()
+
+
+@pytest.mark.parametrize("kind", ["f32", "f64"])
+def test_comparison_rejects_differences(kind: str) -> None:
+    """Given changed expectations, when compared, then bits, status and field fail."""
+    records, _ = read_records()
+    success = next(record for record in records if record.kind == kind and record.status == 0)
+    failure = next(record for record in records if record.kind == kind and record.status != 0)
+    # Flip one bit of an actual result; the reference values remain generator-owned.
+    changed = f"{int(success.expected[:16], 16) ^ 1:016x}" + success.expected[16:]
+    assert compare_call(replace(success, expected=changed)) is not None
+    assert compare_call(replace(success, status=failure.status)) is not None
+    assert compare_call(replace(failure, status=0)) is not None
+    assert compare_call(replace(failure, field="different_field")) is not None
+
+
+@pytest.mark.parametrize("damage", ["missing_end", "trailing", "unknown", "columns", "kind"])
+def test_malformed_stream(damage: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given a damaged stream, when decoded, then reject incomplete or unknown records."""
+    path = os.environ.get("RICEMATH_SOLAR_RESULTS")
+    assert path, "RICEMATH_SOLAR_RESULTS must name the Rust fixture_results.tsv"
+    lines = Path(path).read_text().splitlines()
+    if damage == "missing_end":
+        lines.pop()
+    elif damage == "trailing":
+        lines.append(lines[0])
+    else:
+        columns = lines[0].split("\t")
+        if damage == "unknown":
+            columns[2] = str(len(NAMES))
+        elif damage == "kind":
+            columns[1] = "unsupported"
+        else:
+            columns.pop()
+        lines[0] = "\t".join(columns)
+    monkeypatch.setattr(Path, "read_text", lambda _: "\n".join(lines))
+    with pytest.raises(AssertionError):
         read_records()
