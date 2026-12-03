@@ -7,3 +7,4 @@ Both new tests failed on the preimplementation tree as intended. The C library b
 Wrote all 54 API rows and the example; dist test passes in its temporary copy. Fixing a documentation-test regex declaration before the focused rerun.
 Focused check found a loader path issue from an unnormalized child -I path; canonicalized that test path. Next checks cover deliberate output drift, missing make, and the full gate.
 Focused tests pass (122 assertions); an output mutation failed at the expected document line, and missing make skipped correctly. Full gate is running; checking README against the actual checkout base rather than the dependency head.
+README diff against the authorized checkout base is one added line. Documentation mutation and missing-make checks passed; Perl lint passes for all three new sources.
