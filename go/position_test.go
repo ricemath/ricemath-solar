@@ -13,6 +13,9 @@ func TestPositionReplay(t *testing.T) {
 	})
 	t.Logf("Position rows=%d errors=%d worst=%g", r, e, w)
 	geometryCheck(t, r == 291 && e == 32, r, e)
+	jd, err := JulianDay(2003, 10, 17+70230.0/86400)
+	p, failure := Position(jd, 67, &Site{39.742476, -105.1786, 1830.14, 820, 11, 0.5667})
+	geometryCheck(t, err == nil && failure == nil && math.Abs(p.Zenith-50.11162) <= 1e-5 && math.Abs(p.Azimuth-194.34024) <= 1e-5, p, err, failure)
 }
 
 func TestPositionInputOrder(t *testing.T) {
