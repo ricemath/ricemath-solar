@@ -96,7 +96,7 @@ my %fields = (
     SunTimes => [qw(transit sunrise sunset)],
     Analytic => [qw(zenith azimuth)],
 );
-sub special_names { return sort keys %special }
+sub special_names { my @names = sort keys %special; return @names }
 my $root = File::Spec->rel2abs(__FILE__);
 $root = dirname($root) for 1 .. 6;
 
@@ -146,8 +146,8 @@ sub binding_special {
     my ( $name, $single ) = @_;
     my ( $kinds, $class ) = @{ $special{$name} };
     my $type   = $single ? 'float' : 'double';
-    my $record = $class ? "$prefix$class" . ( $single ? 'F32' : q{} ) : q{};
-    my $out    = $record ? "record($record)*" : "$type*";
+    my $layout = $class ? "$prefix$class" . ( $single ? 'F32' : q{} ) : q{};
+    my $out    = $layout ? "record($layout)*" : "$type*";
     my @types  = map { argument_types( $_, $type ) } @{$kinds};
     my $function
         = platypus()->function( "rm_solar_$name" . ( $single ? '_f32' : q{} ) =>
@@ -155,11 +155,11 @@ sub binding_special {
     return sub {
         croak 'Expected ' . scalar( @{$kinds} ) . ' arguments' if @_ != @{$kinds};
         my $detail = "${prefix}Detail"->new;
-        my $result = $record ? $record->new : 0;
+        my $result = $layout ? $layout->new : 0;
         my @c_args = map { argument_values( $kinds->[$_], $_[$_] ) } 0 .. $#{$kinds};
-        my $status = $function->call( @c_args, $record ? $result : \$result, $detail );
+        my $status = $function->call( @c_args, $layout ? $result : \$result, $detail );
         Math::RiceMath::Solar::Error->from_detail( $status, $detail )->throw if $status;
-        return $result if !$record;
+        return $result if !$layout;
         return { map { $_ => $result->$_() } @{ $fields{$class} } };
     };
 }
