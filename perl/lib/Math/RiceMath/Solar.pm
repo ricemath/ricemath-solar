@@ -56,6 +56,60 @@ for my $row (@table) {
     }
 }
 
+# Part 3 names stay out of @EXPORT_OK; call them by full name or through can().
+our @EXPORT_PART3;
+my @part3 = map { [ split /\s+/xms, $_ ] } split /\n/xms, <<'PART3';
+schlick_iam rm_solar_schlick_iam aoi
+ashrae_iam rm_solar_ashrae_iam aoi b0
+martin_ruiz_iam rm_solar_martin_ruiz_iam aoi a_r
+physical_iam rm_solar_physical_iam aoi n extinction thickness
+hour_angle rm_solar_hour_angle hours_ut longitude equation_of_time
+sunset_hour_angle rm_solar_sunset_hour_angle latitude declination
+daily_extraterrestrial_horizontal rm_solar_daily_extraterrestrial_horizontal latitude declination dni_extra
+isotropic_sky_diffuse rm_solar_isotropic_sky_diffuse surface_tilt dhi
+ground_diffuse rm_solar_ground_diffuse surface_tilt ghi albedo
+beam_component rm_solar_beam_component surface_tilt surface_azimuth solar_zenith solar_azimuth dni
+hay_davies_sky_diffuse rm_solar_hay_davies_sky_diffuse surface_tilt surface_azimuth solar_zenith solar_azimuth dni dhi dni_extra
+reindl_sky_diffuse rm_solar_reindl_sky_diffuse surface_tilt surface_azimuth solar_zenith solar_azimuth dni ghi dhi dni_extra
+klucher_sky_diffuse rm_solar_klucher_sky_diffuse surface_tilt surface_azimuth solar_zenith solar_azimuth ghi dhi
+king_sky_diffuse rm_solar_king_sky_diffuse surface_tilt solar_zenith ghi dhi
+PART3
+my %twin = map { $_ => 1 } qw(analytic_sun_position sapm_iam table_iam);
+
+sub install_part3 {
+    my ( $name, $maker ) = @_;
+    push @EXPORT_PART3, $name;
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table functions.
+    *{$name} = sub { return ( $maker->() )->(@_) };
+    return;
+}
+
+for my $row (@part3) {
+    my ( $name, $c_name, @args ) = @{$row};
+    for my $suffix ( q{}, '_f32' ) {
+        my $call;
+        install_part3(
+            "$name$suffix",
+            sub {
+                return $call //= Math::RiceMath::Solar::FFI::binding( "$c_name$suffix", \@args,
+                    length $suffix );
+            }
+        );
+    }
+}
+for my $name ( Math::RiceMath::Solar::FFI::special_names() ) {
+    for my $suffix ( q{}, ( $twin{$name} ? '_f32' : () ) ) {
+        my $call;
+        install_part3(
+            "$name$suffix",
+            sub {
+                return $call
+                    //= Math::RiceMath::Solar::FFI::binding_special( $name, length $suffix );
+            }
+        );
+    }
+}
+
 1;
 
 __END__
@@ -113,6 +167,34 @@ target/release library is used.
     masked_sky_view_factor / masked_sky_view_factor_f32 (surface_tilt, masking_angle)
     tracker_rotation / tracker_rotation_f32 (solar_zenith, solar_azimuth, axis_tilt, axis_azimuth, max_angle, gcr, backtrack)
     tracker_surface / tracker_surface_f32 (rotation, axis_tilt, axis_azimuth)
+
+The functions below are in @Math::RiceMath::Solar::EXPORT_PART3. Call them by full
+name. Records are hash references. The time, spa and position functions have no
+_f32 twin in the C library.
+
+    schlick_iam / schlick_iam_f32 (aoi)
+    ashrae_iam / ashrae_iam_f32 (aoi, b0)
+    martin_ruiz_iam / martin_ruiz_iam_f32 (aoi, a_r)
+    physical_iam / physical_iam_f32 (aoi, n, extinction, thickness)
+    sapm_iam / sapm_iam_f32 (aoi, b) where b is an array reference of 6 numbers
+    table_iam / table_iam_f32 (aoi, angles, values) where both are array references
+    spa_geocentric (jd, delta_t) returns the 11 geocentric fields
+    spa_topocentric (geocentric, site) takes the hash references of the two records
+    solar_position (jd, delta_t, site) returns the 7 topocentric fields
+    sun_rise_transit_set (jd_0h_ut, delta_t, site) returns transit, sunrise, sunset
+    hour_angle / hour_angle_f32 (hours_ut, longitude, equation_of_time)
+    analytic_sun_position / analytic_sun_position_f32 (latitude, declination, hour_angle) returns zenith and azimuth
+    sunset_hour_angle / sunset_hour_angle_f32 (latitude, declination)
+    daily_extraterrestrial_horizontal / daily_extraterrestrial_horizontal_f32 (latitude, declination, dni_extra)
+    julian_day (year, month, day)
+    unix_to_julian_day (seconds)
+    isotropic_sky_diffuse / isotropic_sky_diffuse_f32 (surface_tilt, dhi)
+    ground_diffuse / ground_diffuse_f32 (surface_tilt, ghi, albedo)
+    beam_component / beam_component_f32 (surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni)
+    hay_davies_sky_diffuse / hay_davies_sky_diffuse_f32 (surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra)
+    reindl_sky_diffuse / reindl_sky_diffuse_f32 (surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra)
+    klucher_sky_diffuse / klucher_sky_diffuse_f32 (surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi)
+    king_sky_diffuse / king_sky_diffuse_f32 (surface_tilt, solar_zenith, ghi, dhi)
 
 =head1 ERRORS
 

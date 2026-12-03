@@ -40,8 +40,68 @@ package Math::RiceMath::Solar::FFI::SurfaceF32 {
     FFI::Platypus::Record::record_layout_1( map { ( 'float', $_ ) }
             qw(surface_tilt surface_azimuth) );
 }
+
+package Math::RiceMath::Solar::FFI::Site {
+    FFI::Platypus::Record::record_layout_1( map { ( 'double', $_ ) }
+            qw(latitude longitude elevation pressure temperature atmospheric_refraction) );
+}
+
+package Math::RiceMath::Solar::FFI::Geocentric {
+    FFI::Platypus::Record::record_layout_1(
+        map { ( 'double', $_ ) }
+            qw(heliocentric_longitude heliocentric_latitude radius_vector nutation_longitude
+            nutation_obliquity true_obliquity apparent_longitude apparent_sidereal_time
+            right_ascension declination equation_of_time)
+    );
+}
+
+package Math::RiceMath::Solar::FFI::Topocentric {
+    FFI::Platypus::Record::record_layout_1(
+        map { ( 'double', $_ ) }
+            qw(hour_angle right_ascension declination elevation_uncorrected elevation zenith
+            azimuth)
+    );
+}
+
+package Math::RiceMath::Solar::FFI::SunTimes {
+    FFI::Platypus::Record::record_layout_1( map { ( 'double', $_ ) } qw(transit sunrise sunset) );
+}
+
+package Math::RiceMath::Solar::FFI::Analytic {
+    FFI::Platypus::Record::record_layout_1( map { ( 'double', $_ ) } qw(zenith azimuth) );
+}
+
+package Math::RiceMath::Solar::FFI::AnalyticF32 {
+    FFI::Platypus::Record::record_layout_1( map { ( 'float', $_ ) } qw(zenith azimuth) );
+}
 ## use critic (Modules::ProhibitMultiplePackages)
 my $ffi;
+my $prefix = 'Math::RiceMath::Solar::FFI::';
+
+# Name => [ argument kinds, result record class or empty ]. T is double or float.
+my %special = (
+    julian_day            => [ [qw(int32 uint32 T)],  q{} ],
+    unix_to_julian_day    => [ [qw(T)],               q{} ],
+    spa_geocentric        => [ [qw(T T)],             'Geocentric' ],
+    spa_topocentric       => [ [qw(Geocentric Site)], 'Topocentric' ],
+    solar_position        => [ [qw(T T Site)],        'Topocentric' ],
+    sun_rise_transit_set  => [ [qw(T T Site)],        'SunTimes' ],
+    analytic_sun_position => [ [qw(T T T)],           'Analytic' ],
+    sapm_iam              => [ [qw(T Fixed6)],        q{} ],
+    table_iam             => [ [qw(T Array Array)],   q{} ],
+);
+my %fields = (
+    Topocentric =>
+        [qw(hour_angle right_ascension declination elevation_uncorrected elevation zenith azimuth)],
+    Geocentric => [
+        qw(heliocentric_longitude heliocentric_latitude radius_vector nutation_longitude
+            nutation_obliquity true_obliquity apparent_longitude apparent_sidereal_time
+            right_ascension declination equation_of_time)
+    ],
+    SunTimes => [qw(transit sunrise sunset)],
+    Analytic => [qw(zenith azimuth)],
+);
+sub special_names { my @names = sort keys %special; return @names }
 my $root = File::Spec->rel2abs(__FILE__);
 $root = dirname($root) for 1 .. 6;
 
@@ -58,12 +118,62 @@ sub library {
     return Math::RiceMath::Solar::Error::LibraryNotFound->throw( { message => $message } );
 }
 
+sub platypus {
+    $ffi //= FFI::Platypus->new( api => 2, lib => library() );
+    return $ffi;
+}
+
+# C types for one argument kind, and how to turn the Perl value into C values.
+sub argument_types {
+    my ( $kind, $type ) = @_;
+    my %types = (
+        T      => [$type],
+        int32  => ['sint32'],
+        uint32 => ['uint32'],
+        Fixed6 => ["$type\[6]"],
+        Array  => [ "$type\[]", 'uint32' ],
+    );
+    return @{ $types{$kind} // ["record($prefix$kind)*"] };
+}
+
+sub argument_values {
+    my ( $kind, $value ) = @_;
+    if ( $kind eq 'Array' || $kind eq 'Fixed6' ) {
+        croak "Expected an array reference for $kind" if ref $value ne 'ARRAY';
+        return $kind eq 'Array' ? ( $value, scalar @{$value} ) : ($value);
+    }
+    return $value                               if $kind =~ /\A(?:T|int32|uint32)\z/xms;
+    croak "Expected a hash reference for $kind" if ref $value ne 'HASH';
+    return "$prefix$kind"->new( %{$value} );
+}
+
+sub binding_special {
+    my ( $name,  $single ) = @_;
+    my ( $kinds, $class )  = @{ $special{$name} };
+    my $type   = $single ? 'float'                                     : 'double';
+    my $layout = $class  ? "$prefix$class" . ( $single ? 'F32' : q{} ) : q{};
+    my $out    = $layout ? "record($layout)*"                          : "$type*";
+    my @types  = map { argument_types( $_, $type ) } @{$kinds};
+    my $function
+        = platypus()
+        ->function( "rm_solar_$name"
+            . ( $single ? '_f32' : q{} ) => [ @types, $out, "record(${prefix}Detail)*" ] =>
+            'sint32' );
+    return sub {
+        croak 'Expected ' . scalar( @{$kinds} ) . ' arguments' if @_ != @{$kinds};
+        my $detail = "${prefix}Detail"->new;
+        my $result = $layout ? $layout->new : 0;
+        my @c_args = map { argument_values( $kinds->[$_], $_[$_] ) } 0 .. $#{$kinds};
+        my $status = $function->call( @c_args, $layout ? $result : \$result, $detail );
+        Math::RiceMath::Solar::Error->from_detail( $status, $detail )->throw if $status;
+        return $result                                                       if !$layout;
+        return { map { $_ => $result->$_() } @{ $fields{$class} } };
+    };
+}
+
 sub binding {
     my ( $c_name, $names, $single ) = @_;
-    if ( !$ffi ) {
-        my $path = library();
-        $ffi = FFI::Platypus->new( api => 2, lib => $path );
-    }
+    platypus();
     my $type = $single ? 'float' : 'double';
     my $class
         = $c_name =~ /tracker_surface/xms                                           ? 'Surface'
