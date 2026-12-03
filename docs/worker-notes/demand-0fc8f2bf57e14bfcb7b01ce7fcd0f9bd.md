@@ -5,3 +5,5 @@ Confirmed Node and wasm target are installed; CodeGraph has no indexed symbols, 
 Added the Node checks first; the initial check fails because the gate has not built/copied solar.wasm yet. Native record implementation now includes all 19 fixture files.
 Native example completed successfully; release wasm build passed. Running Node checks and clippy before the full gate.
 Focused checks passed: 11,101 equal-bit records (0.31 s); types check has 3 exports and 55 members (0.14 s). Split native error validation to satisfy the 80-line lint limit.
+Negative controls run: remove one Functions declaration; swap absolute-air-mass arguments only in wasm32. Both source files are restored in finally blocks; full gate follows.
+Both requested negative controls exited 1 (missing Functions member 0.100 s; wasm-only argument swap 0.422 s). Missing Node and target branches end SKIPPED/GATE GREEN. Wrong count, missing END and missing function controls exit 1.
