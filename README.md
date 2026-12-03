@@ -120,6 +120,10 @@ The C library `capi/` gives every function to C with the bits of the Rust result
 
 A pure Go port of every function is in `go/` (package `solar`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+## JavaScript and WebAssembly
+
+The WebAssembly module in `wasm/` has a JavaScript wrapper for Node and browsers, with f64 and f32 calls. The package is private and is not published; see [docs/wasm.md](docs/wasm.md) for build instructions and the runnable example.
+
 ## Citations and licence
 
 The [specs](spec/) record these sources. Every citation has `read: none`: source text was not read.
