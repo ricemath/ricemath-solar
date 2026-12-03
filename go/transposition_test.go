@@ -81,7 +81,6 @@ func replayExtra[T Float](t *testing.T, file string, want int, eval func(string,
 	t.Logf("%s rows=%d", file, len(table.Rows))
 	geometryCheck(t, len(table.Rows) == want, file, len(table.Rows))
 }
-
 func replayTransposition[T Float](t *testing.T) {
 	path, iso := "../tests/fixtures/values.tsv", 32
 	if is32[T]() {
@@ -97,12 +96,10 @@ func replayTransposition[T Float](t *testing.T) {
 	}
 	replayExtra(t, "transposition_more", 210, portEval[T])
 }
-
 func TestIsotropicSkyDiffuseGroundDiffuseBeamComponentHayDaviesSkyDiffuse(t *testing.T) {
 	replayTransposition[float64](t)
 	replayTransposition[float32](t)
 }
-
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
