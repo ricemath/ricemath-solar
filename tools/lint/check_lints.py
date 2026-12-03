@@ -11,7 +11,7 @@ R4 per file, the lint names in expect attributes plus each NOLINT, NOLINTNEXTLIN
    cppcheck-suppress and Go nolint marker equal the counts of tools/lint/baseline.txt.
 R5 tools/lint/ruff-baseline.toml holds only `extend` and `[lint.extend-per-file-ignores]`; when
    ruff is on PATH, its (file, code) pairs over tools/ and tests/ equal the findings of ruff.
-R6 --self-test: a copy of the repository passes, and fails after each of three faults.
+R6 --self-test: a copy of the repository passes, and fails after each injected fault.
 Prints `check_lints: <path>: <fault>` per fault and exits 1; else prints the count of baseline
 exceptions.
 """
@@ -259,7 +259,7 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
 
 
 def self_test() -> list[str]:
-    """Return the faults of rule R6 (a copy passes, and fails after each of three faults)."""
+    """Return the faults of rule R6 (a copy passes, and fails after each injected fault)."""
     faults = [
         ("src/lib.rs", lambda t: t + "\n#[" + "al" + "low(dead_code)]\nfn probe() {}\n"),
         ("src/lib.rs", lambda t: t + "\n#[cfg_attr(test, derive(Debug), al"
