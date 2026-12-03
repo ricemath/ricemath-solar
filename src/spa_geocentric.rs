@@ -247,7 +247,10 @@ mod tests {
         // Given an exactly cancelled mean longitude, then retain +/-20 and wrap outside it.
         let alpha = 280.466_456_7 - 0.005_718_3;
         for (nutation, expected) in [(5.0, 20.0_f64), (-5.0, -20.0), (-6.0, 1416.0)] {
-            assert_eq!(equation_of_time(0.0, alpha, nutation, 0.0).to_bits(), expected.to_bits());
+            assert_eq!(
+                equation_of_time(0.0, alpha, nutation, 0.0).to_bits(),
+                expected.to_bits()
+            );
         }
     }
 }
