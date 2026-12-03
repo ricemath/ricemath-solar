@@ -97,7 +97,7 @@ sub outcome {
     };
     if ( !$ok ) {
         my $error = $@;
-        die $error if !blessed($error) || !$error->isa('Math::RiceMath::Solar::Error');
+        croak $error if !blessed($error) || !$error->isa('Math::RiceMath::Solar::Error');
         $status = $error->status;
         $field  = length $error->field ? $error->field : '-';
     }
@@ -107,9 +107,11 @@ sub outcome {
 sub replay {
     my ($path) = @_;
     open my $input, '<', $path or croak "Cannot read RICEMATH_SOLAR_RESULTS: $!";
+    my @lines = <$input>;
+    close $input or croak "Cannot close RICEMATH_SOLAR_RESULTS: $!";
     my ( $count, $differences, $end ) = ( 0, 0, undef );
     my ( %seen, @examples );
-    while ( my $line = <$input> ) {
+    for my $line (@lines) {
         chomp $line;
         croak 'Data after END' if defined $end;
         if ( $line =~ /\AEND[ ](\d+)\z/xms ) {
@@ -136,7 +138,6 @@ sub replay {
         $seen{$name} = 1;
         $count++;
     }
-    close $input or croak "Cannot close RICEMATH_SOLAR_RESULTS: $!";
     croak 'Missing END record' if !defined $end;
     return {
         count       => $count,
