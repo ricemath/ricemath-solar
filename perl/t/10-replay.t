@@ -17,7 +17,7 @@ note("Perl replay: $report->{count} rows, $report->{differences} differences");
 is( $report->{differences}, 0, 'every R line has equal status, result bits and detail field' );
 
 # Given the file, when counted, then END and the complete function table agree.
-is( $report->{count}, $report->{end}, 'R count equals END' );
-is( $report->{seen}, Replay::function_names(), 'every function has a line' );
+is( $report->{count}, $report->{end},           'R count equals END' );
+is( $report->{seen},  Replay::function_names(), 'every function has a line' );
 done_testing;
 1;
