@@ -95,6 +95,11 @@ def test_interface() -> None:
         assert parameters == [a.arg for a in declared[name].args.args] == list(row[1][:-2])
         assert function.__name__ == name
         assert function.__doc__
+        signature = inspect.signature(function)
+        assert function.__annotations__ == {
+            **{n: p.annotation for n, p in signature.parameters.items()},
+            "return": signature.return_annotation,
+        }
     version = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)[1]
     assert solar.__version__ == version
     with pytest.raises(FrozenInstanceError):
