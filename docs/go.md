@@ -1,0 +1,167 @@
+# Go library
+
+The Go package `solar` in `go/` is a pure Go port of every public function of the Rust crate
+`ricemath-solar`. It uses the standard library only.
+
+## Status
+
+| Part | Content | State |
+| --- | --- | --- |
+| 1 | Package base, `Float` type set, errors, types | done |
+| 2 | Cell temperature models | done |
+| 3 | Clear sky and decomposition | done |
+| 4 | Geometry and incidence angle | done |
+| 5 | Incidence angle modifiers | done |
+| 6 | Solar position (geocentric and topocentric) | done |
+| 7 | Position, time and transposition | done |
+| 8 | This document, the checked example, the README line | done |
+| 9 | cgo package | planned |
+
+## Use
+
+Module path: `github.com/ricemath/ricemath-solar-rust/go`. Package name: `solar`. It needs Go 1.24 or
+newer and the standard library only. It is not published. Use it from a clone with a `replace` line in your
+`go.mod`:
+
+```text
+require github.com/ricemath/ricemath-solar-rust/go v0.0.0
+replace github.com/ricemath/ricemath-solar-rust/go => ../ricemath-solar-rust/go
+```
+
+## API
+
+The generic functions take `float32` or `float64` through the type set `Float`
+(`~float32 | ~float64`). The 5 functions of `time`, `spa_geocentric`, `spa_topocentric` and `position`
+take `float64` only. Units are the units of the Rust functions: angles in degrees, irradiance in W/m²,
+temperature in degrees Celsius, wind speed in m/s, pressure in Pa, Julian days in days. Every function
+returns the result and an `error`.
+
+Types: `Site`, `Geocentric`, `Topocentric`, `Components[T]` (the Rust structs of the same names) and
+`SunTimes`. Errors: `ErrInvalidInput`, `ErrNoValue`, `InvalidInputError`, `NoValueError`.
+
+| Rust function | Go function |
+| --- | --- |
+| `sandia_module_temperature` | `SandiaModuleTemperature` |
+| `sandia_cell_temperature` | `SandiaCellTemperature` |
+| `faiman_temperature` | `FaimanTemperature` |
+| `pvsyst_temperature` | `PvsystTemperature` |
+| `ross_temperature` | `RossTemperature` |
+| `noct_simple_temperature` | `NoctSimpleTemperature` |
+| `generic_linear_temperature` | `GenericLinearTemperature` |
+| `haurwitz_ghi` | `HaurwitzGhi` |
+| `ineichen_perez` | `IneichenPerez` |
+| `clearness_index` | `ClearnessIndex` |
+| `erbs_diffuse_fraction` | `ErbsDiffuseFraction` |
+| `erbs` | `Erbs` |
+| `boland_diffuse_fraction` | `BolandDiffuseFraction` |
+| `boland` | `Boland` |
+| `orgill_hollands_diffuse_fraction` | `OrgillHollandsDiffuseFraction` |
+| `orgill_hollands` | `OrgillHollands` |
+| `closure_dni` | `ClosureDni` |
+| `closure_ghi` | `ClosureGhi` |
+| `closure_dhi` | `ClosureDhi` |
+| `clearsky_index` | `ClearskyIndex` |
+| `cos_angle_of_incidence` | `CosAngleOfIncidence` |
+| `relative_air_mass` | `RelativeAirMass` |
+| `absolute_air_mass` | `AbsoluteAirMass` |
+| `extraterrestrial_irradiance` | `ExtraterrestrialIrradiance` |
+| `tracker_ideal_rotation` | `TrackerIdealRotation` |
+| `tracker_rotation` | `TrackerRotation` |
+| `tracker_surface` | `TrackerSurface` |
+| `profile_angle` | `ProfileAngle` |
+| `masking_angle` | `MaskingAngle` |
+| `row_shaded_fraction` | `RowShadedFraction` |
+| `masked_sky_view_factor` | `MaskedSkyViewFactor` |
+| `ashrae_iam` | `AshraeIam` |
+| `martin_ruiz_iam` | `MartinRuizIam` |
+| `physical_iam` | `PhysicalIam` |
+| `schlick_iam` | `SchlickIam` |
+| `sapm_iam` | `SapmIam` |
+| `table_iam` | `TableIam` |
+| `solar_position` | `Position` |
+| `sun_rise_transit_set` | `SunRiseTransitSet` |
+| `hour_angle` | `HourAngle` |
+| `analytic_sun_position` | `AnalyticSunPosition` |
+| `sunset_hour_angle` | `SunsetHourAngle` |
+| `daily_extraterrestrial_horizontal` | `DailyExtraterrestrialHorizontal` |
+| `spa_geocentric` | `SpaGeocentric` |
+| `spa_topocentric` | `SpaTopocentric` |
+| `julian_day` | `JulianDay` |
+| `unix_to_julian_day` | `UnixToJulianDay` |
+| `isotropic_sky_diffuse` | `IsotropicSkyDiffuse` |
+| `ground_diffuse` | `GroundDiffuse` |
+| `beam_component` | `BeamComponent` |
+| `hay_davies_sky_diffuse` | `HayDaviesSkyDiffuse` |
+| `reindl_sky_diffuse` | `ReindlSkyDiffuse` |
+| `klucher_sky_diffuse` | `KlucherSkyDiffuse` |
+| `king_sky_diffuse` | `KingSkyDiffuse` |
+
+## Errors
+
+The Rust error has 2 variants. Each has a sentinel and a type in Go:
+
+| Rust variant | Sentinel | Type |
+| --- | --- | --- |
+| `InvalidInput { name, reason }` | `ErrInvalidInput` | `*InvalidInputError` (`Name`, `Reason`) |
+| `NoValue { reason }` | `ErrNoValue` | `*NoValueError` (`Reason`) |
+
+Test the kind with `errors.Is` and read the fields with `errors.As`. The texts are the texts of the Rust
+`Display`: `invalid input <name>: <reason>` and `no value: <reason>`.
+
+## Results and bits
+
+The Go functions take the steps of the Rust code. But the transcendental functions of Go's `math` are not
+the libm algorithms, and Go computes the `float32` ones in `float64`. So a Go result can differ from the
+Rust result in the last bits. The Go results are within the tolerance of each fixture row, the same bounds
+as the Rust tests; they are not bit-identical to the Rust results. A product that feeds a sum is written
+`T(x*y) + z`, so that no architecture fuses it into an FMA (fused multiply-add).
+
+## Tests
+
+The Go tests replay the fixture files of `tests/fixtures`. The Go steps of `tools/gate.sh` run, in `go/`:
+
+```sh
+gofumpt -l .
+goimports -l .
+go vet ./...
+staticcheck ./...
+golangci-lint run ./...   # uses go/.golangci.yml
+go test -race -count=1 ./...
+```
+
+and the cross builds `CGO_ENABLED=0 GOOS=<os> GOARCH=<arch> go build ./...` for linux/arm64, darwin/arm64,
+windows/amd64, js/wasm and big-endian linux/s390x. `go/docs_test.go` keeps the example below equal to
+`go/example_test.go`.
+
+## Example
+
+Module temperature of a cell (`ExampleSandiaModuleTemperature`):
+
+```go
+t, err := solar.SandiaModuleTemperature(0.0, -20.0, 0.0, -3.47, -0.0594)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("module temperature: %.10g\n", t)
+```
+
+Errors (`Example_errors`):
+
+```go
+_, err := solar.JulianDay(2000, 1, math.NaN())
+var bad *solar.InvalidInputError
+fmt.Println(errors.Is(err, solar.ErrInvalidInput), errors.Is(err, solar.ErrNoValue))
+if errors.As(err, &bad) {
+	fmt.Printf("name %s: %s\n", bad.Name, bad.Reason)
+}
+```
+
+Output of the two examples:
+
+<!-- expected output of go/example_test.go -->
+```text
+module temperature: -20
+true false
+name day: must be finite and in its stated half-open interval
+```
