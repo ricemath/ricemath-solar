@@ -11,7 +11,7 @@ argument to `f32` and widens each result.
 | --- | --- | --- |
 | 1 | Crate, call exports, calls of 31 functions (cell temperature, clear sky, decomposition, geometry) | done |
 | 2 | The other calls | done |
-| 3 | JavaScript wrapper | open |
+| 3 | JavaScript wrapper | done |
 | 4 | Gate step with the types check and the fixture replay | open |
 | 5 | This document in full and the example | open |
 
@@ -110,3 +110,118 @@ Struct arguments follow core field order. `Site`: latitude, longitude, elevation
 Time and SPA use the f64 core through `call_f32`: inputs round to f32 and widen; outputs retain f64 core bits.
 Calendar year and month must be integers representable as i32 and u32; conversion errors name that input.
 For `table_iam`, N is half the remaining count: an odd remainder gives 100; fewer than two knots gives a core error.
+
+## JavaScript wrapper
+
+`wasm/js/solar.js` is an ES module for Node 22 and browsers. Its exports are `STATUS`
+(the frozen C status kinds and `BAD_CALL: 100`), `SolarError`, and `load`.
+`wasm/js/solar.d.ts` provides hand-written declarations and type-only result interfaces:
+`Components`, `Geocentric`, `Topocentric`, and `SunTimes`, plus the input `Site`.
+The private package `@ricemath/solar` has no dependencies and is not published.
+
+`await load(source)` accepts an `ArrayBuffer`, a typed array (only its viewed bytes), or a
+compiled `WebAssembly.Module`. It instantiates without imports or network access and returns
+exactly `version`, `exports` (the raw module exports), `functionNames` (in module order),
+`f64`, and `f32`. Each precision object has the same members. Function numbers are resolved
+from `functionNames`, never from a second numeric table.
+
+Each named member takes positional arguments in the order below. Argument names and units
+are those of the core and of the ABI table above. `site` and `geocentric` are objects with
+Rust field names; `b`, `angles`, and `values` are ordinary numeric arrays. `b` has six entries;
+the two interpolation arrays have equal lengths. `backtrack` accepts a boolean or a number
+(zero is false). A scalar result is a number; a struct result is a frozen object with Rust
+field names. `trackerSurface` and `analyticSunPosition` return frozen two-element tuples in
+core order. The latter tuple holds zenith and azimuth.
+
+| Member | Module function | Arguments |
+| --- | --- | --- |
+| `julianDay` | `julian_day` | year, month, day |
+| `unixToJulianDay` | `unix_to_julian_day` | seconds |
+| `spaGeocentric` | `spa_geocentric` | jd, delta_t |
+| `spaTopocentric` | `spa_topocentric` | geocentric, site |
+| `solarPosition` | `solar_position` | jd, delta_t, site |
+| `cosAngleOfIncidence` | `cos_angle_of_incidence` | surface_tilt, surface_azimuth, solar_zenith, solar_azimuth |
+| `relativeAirMass` | `relative_air_mass` | zenith |
+| `absoluteAirMass` | `absolute_air_mass` | relative_air_mass, pressure |
+| `extraterrestrialIrradiance` | `extraterrestrial_irradiance` | day_of_year, solar_constant |
+| `haurwitzGhi` | `haurwitz_ghi` | zenith |
+| `ineichenPerez` | `ineichen_perez` | zenith, air_mass, linke_turbidity, altitude, dni_extra |
+| `clearnessIndex` | `clearness_index` | ghi, zenith, dni_extra |
+| `erbsDiffuseFraction` | `erbs_diffuse_fraction` | clearness_index |
+| `erbs` | `erbs` | ghi, zenith, dni_extra |
+| `isotropicSkyDiffuse` | `isotropic_sky_diffuse` | surface_tilt, dhi |
+| `groundDiffuse` | `ground_diffuse` | surface_tilt, ghi, albedo |
+| `beamComponent` | `beam_component` | surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni |
+| `hayDaviesSkyDiffuse` | `hay_davies_sky_diffuse` | surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra |
+| `ashraeIam` | `ashrae_iam` | aoi, b0 |
+| `martinRuizIam` | `martin_ruiz_iam` | aoi, a_r |
+| `physicalIam` | `physical_iam` | aoi, n, extinction, thickness |
+| `sandiaModuleTemperature` | `sandia_module_temperature` | poa_global, temp_air, wind_speed, a, b |
+| `sandiaCellTemperature` | `sandia_cell_temperature` | poa_global, temp_air, wind_speed, a, b, delta_t |
+| `faimanTemperature` | `faiman_temperature` | poa_global, temp_air, wind_speed, u0, u1 |
+| `pvsystTemperature` | `pvsyst_temperature` | poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption |
+| `rossTemperature` | `ross_temperature` | poa_global, temp_air, noct |
+| `noctSimpleTemperature` | `noct_simple_temperature` | poa_global, temp_air, noct, module_efficiency, transmittance_absorptance |
+| `genericLinearTemperature` | `generic_linear_temperature` | poa_global, temp_air, wind_speed, u_const, du_wind, module_efficiency, absorptance |
+| `bolandDiffuseFraction` | `boland_diffuse_fraction` | clearness_index, a, b |
+| `boland` | `boland` | ghi, zenith, dni_extra, a, b |
+| `orgillHollandsDiffuseFraction` | `orgill_hollands_diffuse_fraction` | clearness_index |
+| `orgillHollands` | `orgill_hollands` | ghi, zenith, dni_extra |
+| `closureDni` | `closure_dni` | ghi, dhi, zenith |
+| `closureGhi` | `closure_ghi` | dni, dhi, zenith |
+| `closureDhi` | `closure_dhi` | ghi, dni, zenith |
+| `clearskyIndex` | `clearsky_index` | ghi, clearsky_ghi, max_index |
+| `trackerIdealRotation` | `tracker_ideal_rotation` | solar_zenith, solar_azimuth, axis_tilt, axis_azimuth |
+| `trackerRotation` | `tracker_rotation` | solar_zenith, solar_azimuth, axis_tilt, axis_azimuth, max_angle, gcr, backtrack |
+| `trackerSurface` | `tracker_surface` | rotation, axis_tilt, axis_azimuth |
+| `profileAngle` | `profile_angle` | solar_zenith, solar_azimuth, surface_azimuth |
+| `maskingAngle` | `masking_angle` | surface_tilt, gcr, slant_height |
+| `rowShadedFraction` | `row_shaded_fraction` | profile_angle, surface_tilt, gcr |
+| `maskedSkyViewFactor` | `masked_sky_view_factor` | surface_tilt, masking_angle |
+| `schlickIam` | `schlick_iam` | aoi |
+| `sapmIam` | `sapm_iam` | aoi, b |
+| `tableIam` | `table_iam` | aoi, angles, values |
+| `sunRiseTransitSet` | `sun_rise_transit_set` | jd_0h_ut, delta_t, site |
+| `hourAngle` | `hour_angle` | hours_ut, longitude, equation_of_time |
+| `analyticSunPosition` | `analytic_sun_position` | latitude, declination, hour_angle |
+| `sunsetHourAngle` | `sunset_hour_angle` | latitude, declination |
+| `dailyExtraterrestrialHorizontal` | `daily_extraterrestrial_horizontal` | latitude, declination, dni_extra |
+| `reindlSkyDiffuse` | `reindl_sky_diffuse` | surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra |
+| `klucherSkyDiffuse` | `klucher_sky_diffuse` | surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi |
+| `kingSkyDiffuse` | `king_sky_diffuse` | surface_tilt, solar_zenith, ghi, dhi |
+
+`call(name, args)` takes a module function name and a flat array-like list of numbers in
+ABI order. It returns the same result shape as its named member. Unknown names throw
+`SolarError` with status 100 before any module call. Views are recreated after export calls,
+so later calls remain valid after memory growth; returned objects contain copied values.
+
+`SolarError extends Error` exposes `status` (the full encoded C status), `code` (the module's
+status name, such as `invalid_input` or `bad_call`), `input` (the detail record's field),
+and `reason` (its text). An encoded status such as 257 has kind `STATUS.INVALID_INPUT`
+in its low byte. Wrong argument counts and unknown names have status `STATUS.BAD_CALL`.
+Core errors retain the field name, including a field inside a struct argument.
+
+Build from the repository root, then run this Node example (file loading belongs to the host):
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-solar-wasm --target wasm32-unknown-unknown
+node --input-type=module -e 'import {readFileSync} from "node:fs"; import {load} from "./wasm/js/solar.js"; const m = await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_solar_wasm.wasm")); console.log(m.f64.julianDay(2000, 1, 1.5), m.f64.relativeAirMass(0));'
+```
+
+```text
+2451545 0.9997119918558381
+```
+
+```js
+import {load, SolarError} from "./wasm/js/solar.js";
+// bytes is an ArrayBuffer or typed array supplied by the host.
+const m = await load(bytes);
+const components = m.f64.erbs(600, 30, 1367);
+console.log(components.ghi, components.dni, components.dhi);
+try { m.f64.relativeAirMass(-1); }
+catch (error) {
+  if (error instanceof SolarError) console.log(error.status, error.code, error.input);
+  else throw error;
+}
+// Prints: 257 invalid_input zenith
+```
