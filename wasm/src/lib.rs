@@ -214,9 +214,10 @@ fn cell_temperature<T: Float>(f: u32, a: &[f64], o: &mut Vec<f64>) -> Result<(),
 
 fn clearsky<T: Float>(f: u32, a: &[f64], o: &mut Vec<f64>) -> Result<(), Fault> {
     use solar::clearsky as m;
-    match f {
-        9 => run!(put, a, o, m::haurwitz_ghi, zenith),
-        _ => run!(
+    if f == 9 {
+        run!(put, a, o, m::haurwitz_ghi, zenith)
+    } else {
+        run!(
             put_c,
             a,
             o,
@@ -226,7 +227,7 @@ fn clearsky<T: Float>(f: u32, a: &[f64], o: &mut Vec<f64>) -> Result<(), Fault> 
             linke_turbidity,
             altitude,
             dni_extra
-        ),
+        )
     }
 }
 
@@ -375,7 +376,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         return Err(Fault::BadCall("too many values"));
     }
     match function {
-        21..=23 | 24..=27 => cell_temperature::<T>(function, args, out),
+        21..=27 => cell_temperature::<T>(function, args, out),
         9 | 10 => clearsky::<T>(function, args, out),
         11..=13 | 28..=35 => decomposition::<T>(function, args, out),
         5..=8 | 36..=42 => geometry::<T>(function, args, out),
@@ -411,9 +412,9 @@ fn with_state<R>(f: impl FnOnce(&mut State) -> R) -> Option<R> {
     STATE.with(|s| s.try_borrow_mut().ok().map(|mut st| f(&mut st)))
 }
 
-// An address of the module memory is a 32-bit number.
+// An address of the module memory fits in 32 bits; a native address may not fit.
 fn address<T>(p: *const T) -> u32 {
-    p as usize as u32
+    u32::try_from(p as usize).unwrap_or(0)
 }
 
 fn dispatch<T: Float>(function: u32) -> i32 {
@@ -589,13 +590,17 @@ mod tests {
     }
 
     #[test]
-    fn clearsky_and_decomposition_bits() {
+    fn clearsky_bits() {
         case!(one, clearsky::haurwitz_ghi, [40.0]);
         case!(
             comps,
             clearsky::ineichen_perez,
             [40.0, 1.3, 3.0, 100.0, 1360.0]
         );
+    }
+
+    #[test]
+    fn decomposition_bits() {
         case!(one, decomposition::clearness_index, [500.0, 40.0, 1360.0]);
         case!(one, decomposition::erbs_diffuse_fraction, [0.5]);
         case!(comps, decomposition::erbs, [500.0, 40.0, 1360.0]);
@@ -627,6 +632,10 @@ mod tests {
         case!(one, geometry::relative_air_mass, [40.0]);
         case!(one, geometry::absolute_air_mass, [1.5, 95000.0]);
         case!(one, geometry::extraterrestrial_irradiance, [100.0, 1366.1]);
+    }
+
+    #[test]
+    fn tracker_and_shading_bits() {
         case!(
             one,
             geometry::tracker_ideal_rotation,
@@ -666,7 +675,7 @@ mod tests {
             args[0] = f64::NAN;
             let mut out = Vec::new();
             let f = call::<f64>(index(name), &args, &mut out).unwrap_err();
-            assert!(out.is_empty());
+            assert_eq!(out, [0.0; 0]);
             let Fault::Core(c) = f else {
                 panic!("{name}: not a core fault")
             };
@@ -705,7 +714,7 @@ mod tests {
         assert_eq!(rm_solar_wasm_result_len(), 0);
         let mut out = vec![1.0];
         assert!(call::<f64>(6, &vec![0.0; MAX_VALUES + 1], &mut out).is_err());
-        assert!(out.is_empty());
+        assert_eq!(out, [0.0; 0]);
     }
 
     #[test]
