@@ -1,5 +1,3 @@
 extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
-"tools/lint/check_lints.py" = ["S603"]
-"tools/oracle/formulas.py" = ["ARG001", "C901", "E501", "ICN001", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0917"]
