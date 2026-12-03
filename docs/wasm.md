@@ -104,13 +104,11 @@ functions with no C export (owner decision 2026-12-03). All numbers below are ca
 | 52 | `klucher_sky_diffuse` | yes | surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi | 1 |
 | 53 | `king_sky_diffuse` | yes | surface_tilt, solar_zenith, ghi, dhi | 1 |
 
-Struct arguments are flattened in core field order: `Site` is latitude, longitude, elevation,
-pressure, temperature, atmospheric_refraction. `Geocentric` is heliocentric_longitude,
-heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity,
-apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time.
-`Topocentric` results are hour_angle, right_ascension, declination, elevation_uncorrected,
-elevation, zenith, azimuth. Time and SPA use the f64 core even through `call_f32`: inputs
-are rounded to f32 and widened, and outputs retain their f64 core bits. Calendar year and
-month must be integers representable as i32 and u32; conversion errors name that input.
+Struct arguments follow core field order. `Site`: latitude, longitude, elevation, pressure, temperature, atmospheric_refraction.
+`Geocentric`: heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity,
+true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time.
+`Topocentric`: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth.
+Time and SPA use the f64 core through `call_f32`: inputs round to f32 and widen; outputs retain f64 core bits.
+Calendar year and month must be integers representable as i32 and u32; conversion errors name that input.
 For `table_iam`, N is half the remaining argument count; an odd remainder gives status 100.
 An even remainder with fewer than two knots reaches core validation and gives a core error.
