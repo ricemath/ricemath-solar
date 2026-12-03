@@ -86,34 +86,26 @@ func scalar[T solar.Float](f C.model, args ...T) (T, error) {
 	return T(out), statusError(code, &detail)
 }
 
-func bind1[T solar.Float](f C.model) func(T) (T, error) {
-	return func(a0 T) (T, error) { return scalar(f, a0) }
-}
-
-func bind2[T solar.Float](f C.model) func(T, T) (T, error) {
-	return func(a0 T, a1 T) (T, error) { return scalar(f, a0, a1) }
-}
-
-func bind3[T solar.Float](f C.model) func(T, T, T) (T, error) {
-	return func(a0 T, a1 T, a2 T) (T, error) { return scalar(f, a0, a1, a2) }
-}
-
-func bind4[T solar.Float](f C.model) func(T, T, T, T) (T, error) {
-	return func(a0 T, a1 T, a2 T, a3 T) (T, error) { return scalar(f, a0, a1, a2, a3) }
-}
-
-func bind5[T solar.Float](f C.model) func(T, T, T, T, T) (T, error) {
-	return func(a0 T, a1 T, a2 T, a3 T, a4 T) (T, error) { return scalar(f, a0, a1, a2, a3, a4) }
-}
-
-func bind6[T solar.Float](f C.model) func(T, T, T, T, T, T) (T, error) {
-	return func(a0 T, a1 T, a2 T, a3 T, a4 T, a5 T) (T, error) { return scalar(f, a0, a1, a2, a3, a4, a5) }
-}
-
-func bind7[T solar.Float](f C.model) func(T, T, T, T, T, T, T) (T, error) {
-	return func(a0 T, a1 T, a2 T, a3 T, a4 T, a5 T, a6 T) (T, error) {
-		return scalar(f, a0, a1, a2, a3, a4, a5, a6)
+// bind uses the pure-Go signature as a type witness; it never calls the prototype.
+func bind[T solar.Float, F any](f C.model, prototype F) F {
+	var result any
+	switch any(prototype).(type) {
+	case func(T) (T, error):
+		result = func(a T) (T, error) { return scalar(f, a) }
+	case func(T, T) (T, error):
+		result = func(a T, b T) (T, error) { return scalar(f, a, b) }
+	case func(T, T, T) (T, error):
+		result = func(a T, b T, c T) (T, error) { return scalar(f, a, b, c) }
+	case func(T, T, T, T) (T, error):
+		result = func(a T, b T, c T, d T) (T, error) { return scalar(f, a, b, c, d) }
+	case func(T, T, T, T, T) (T, error):
+		result = func(a T, b T, c T, d T, e T) (T, error) { return scalar(f, a, b, c, d, e) }
+	case func(T, T, T, T, T, T) (T, error):
+		result = func(a T, b T, c T, d T, e T, f T) (T, error) { return scalar(f, a, b, c, d, e, f) }
+	case func(T, T, T, T, T, T, T) (T, error):
+		result = func(a T, b T, c T, d T, e T, f T, g T) (T, error) { return scalar(f, a, b, c, d, e, f, g) }
 	}
+	return result.(F)
 }
 
 // Numerical functions call the corresponding Rust models through C; F32 selects float32.
@@ -123,12 +115,8 @@ var (
 			return C.rm_solar_julian_day(C.int32_t(year), C.uint32_t(month), C.double(day), out, detail)
 		}, fromDouble)
 	}
-	UnixToJulianDay = func(seconds float64) (float64, error) {
-		return call(func(out *C.double, detail *C.rm_solar_error_detail) C.int32_t {
-			return C.rm_solar_unix_to_julian_day(C.double(seconds), out, detail)
-		}, fromDouble)
-	}
-	SpaGeocentric = func(jd float64, deltaT float64) (solar.Geocentric, error) {
+	UnixToJulianDay = bind[float64](C.model(C.rm_solar_unix_to_julian_day), solar.UnixToJulianDay)
+	SpaGeocentric   = func(jd float64, deltaT float64) (solar.Geocentric, error) {
 		return call(func(out *C.rm_solar_geocentric, detail *C.rm_solar_error_detail) C.int32_t {
 			return C.rm_solar_spa_geocentric(C.double(jd), C.double(deltaT), out, detail)
 		}, func(v C.rm_solar_geocentric) solar.Geocentric {
@@ -149,42 +137,42 @@ var (
 			return solar.Topocentric{HourAngle: float64(v.hour_angle), RightAscension: float64(v.right_ascension), Declination: float64(v.declination), ElevationUncorrected: float64(v.elevation_uncorrected), Elevation: float64(v.elevation), Zenith: float64(v.zenith), Azimuth: float64(v.azimuth)}
 		})
 	}
-	CosAngleOfIncidence           = bind4[float64](C.model(C.rm_solar_cos_angle_of_incidence))
-	CosAngleOfIncidenceF32        = bind4[float32](C.model(C.rm_solar_cos_angle_of_incidence_f32))
-	RelativeAirMass               = bind1[float64](C.model(C.rm_solar_relative_air_mass))
-	RelativeAirMassF32            = bind1[float32](C.model(C.rm_solar_relative_air_mass_f32))
-	AbsoluteAirMass               = bind2[float64](C.model(C.rm_solar_absolute_air_mass))
-	AbsoluteAirMassF32            = bind2[float32](C.model(C.rm_solar_absolute_air_mass_f32))
-	ExtraterrestrialIrradiance    = bind2[float64](C.model(C.rm_solar_extraterrestrial_irradiance))
-	ExtraterrestrialIrradianceF32 = bind2[float32](C.model(C.rm_solar_extraterrestrial_irradiance_f32))
-	HaurwitzGhi                   = bind1[float64](C.model(C.rm_solar_haurwitz_ghi))
-	HaurwitzGhiF32                = bind1[float32](C.model(C.rm_solar_haurwitz_ghi_f32))
-	ClearnessIndex                = bind3[float64](C.model(C.rm_solar_clearness_index))
-	ClearnessIndexF32             = bind3[float32](C.model(C.rm_solar_clearness_index_f32))
-	ErbsDiffuseFraction           = bind1[float64](C.model(C.rm_solar_erbs_diffuse_fraction))
-	ErbsDiffuseFractionF32        = bind1[float32](C.model(C.rm_solar_erbs_diffuse_fraction_f32))
-	IsotropicSkyDiffuse           = bind2[float64](C.model(C.rm_solar_isotropic_sky_diffuse))
-	IsotropicSkyDiffuseF32        = bind2[float32](C.model(C.rm_solar_isotropic_sky_diffuse_f32))
-	GroundDiffuse                 = bind3[float64](C.model(C.rm_solar_ground_diffuse))
-	GroundDiffuseF32              = bind3[float32](C.model(C.rm_solar_ground_diffuse_f32))
-	BeamComponent                 = bind5[float64](C.model(C.rm_solar_beam_component))
-	BeamComponentF32              = bind5[float32](C.model(C.rm_solar_beam_component_f32))
-	HayDaviesSkyDiffuse           = bind7[float64](C.model(C.rm_solar_hay_davies_sky_diffuse))
-	HayDaviesSkyDiffuseF32        = bind7[float32](C.model(C.rm_solar_hay_davies_sky_diffuse_f32))
-	AshraeIam                     = bind2[float64](C.model(C.rm_solar_ashrae_iam))
-	AshraeIamF32                  = bind2[float32](C.model(C.rm_solar_ashrae_iam_f32))
-	MartinRuizIam                 = bind2[float64](C.model(C.rm_solar_martin_ruiz_iam))
-	MartinRuizIamF32              = bind2[float32](C.model(C.rm_solar_martin_ruiz_iam_f32))
-	PhysicalIam                   = bind4[float64](C.model(C.rm_solar_physical_iam))
-	PhysicalIamF32                = bind4[float32](C.model(C.rm_solar_physical_iam_f32))
-	SandiaModuleTemperature       = bind5[float64](C.model(C.rm_solar_sandia_module_temperature))
-	SandiaModuleTemperatureF32    = bind5[float32](C.model(C.rm_solar_sandia_module_temperature_f32))
-	SandiaCellTemperature         = bind6[float64](C.model(C.rm_solar_sandia_cell_temperature))
-	SandiaCellTemperatureF32      = bind6[float32](C.model(C.rm_solar_sandia_cell_temperature_f32))
-	FaimanTemperature             = bind5[float64](C.model(C.rm_solar_faiman_temperature))
-	FaimanTemperatureF32          = bind5[float32](C.model(C.rm_solar_faiman_temperature_f32))
-	PvsystTemperature             = bind7[float64](C.model(C.rm_solar_pvsyst_temperature))
-	PvsystTemperatureF32          = bind7[float32](C.model(C.rm_solar_pvsyst_temperature_f32))
+	CosAngleOfIncidence           = bind[float64](C.model(C.rm_solar_cos_angle_of_incidence), solar.CosAngleOfIncidence[float64])
+	CosAngleOfIncidenceF32        = bind[float32](C.model(C.rm_solar_cos_angle_of_incidence_f32), solar.CosAngleOfIncidence[float32])
+	RelativeAirMass               = bind[float64](C.model(C.rm_solar_relative_air_mass), solar.RelativeAirMass[float64])
+	RelativeAirMassF32            = bind[float32](C.model(C.rm_solar_relative_air_mass_f32), solar.RelativeAirMass[float32])
+	AbsoluteAirMass               = bind[float64](C.model(C.rm_solar_absolute_air_mass), solar.AbsoluteAirMass[float64])
+	AbsoluteAirMassF32            = bind[float32](C.model(C.rm_solar_absolute_air_mass_f32), solar.AbsoluteAirMass[float32])
+	ExtraterrestrialIrradiance    = bind[float64](C.model(C.rm_solar_extraterrestrial_irradiance), solar.ExtraterrestrialIrradiance[float64])
+	ExtraterrestrialIrradianceF32 = bind[float32](C.model(C.rm_solar_extraterrestrial_irradiance_f32), solar.ExtraterrestrialIrradiance[float32])
+	HaurwitzGhi                   = bind[float64](C.model(C.rm_solar_haurwitz_ghi), solar.HaurwitzGhi[float64])
+	HaurwitzGhiF32                = bind[float32](C.model(C.rm_solar_haurwitz_ghi_f32), solar.HaurwitzGhi[float32])
+	ClearnessIndex                = bind[float64](C.model(C.rm_solar_clearness_index), solar.ClearnessIndex[float64])
+	ClearnessIndexF32             = bind[float32](C.model(C.rm_solar_clearness_index_f32), solar.ClearnessIndex[float32])
+	ErbsDiffuseFraction           = bind[float64](C.model(C.rm_solar_erbs_diffuse_fraction), solar.ErbsDiffuseFraction[float64])
+	ErbsDiffuseFractionF32        = bind[float32](C.model(C.rm_solar_erbs_diffuse_fraction_f32), solar.ErbsDiffuseFraction[float32])
+	IsotropicSkyDiffuse           = bind[float64](C.model(C.rm_solar_isotropic_sky_diffuse), solar.IsotropicSkyDiffuse[float64])
+	IsotropicSkyDiffuseF32        = bind[float32](C.model(C.rm_solar_isotropic_sky_diffuse_f32), solar.IsotropicSkyDiffuse[float32])
+	GroundDiffuse                 = bind[float64](C.model(C.rm_solar_ground_diffuse), solar.GroundDiffuse[float64])
+	GroundDiffuseF32              = bind[float32](C.model(C.rm_solar_ground_diffuse_f32), solar.GroundDiffuse[float32])
+	BeamComponent                 = bind[float64](C.model(C.rm_solar_beam_component), solar.BeamComponent[float64])
+	BeamComponentF32              = bind[float32](C.model(C.rm_solar_beam_component_f32), solar.BeamComponent[float32])
+	HayDaviesSkyDiffuse           = bind[float64](C.model(C.rm_solar_hay_davies_sky_diffuse), solar.HayDaviesSkyDiffuse[float64])
+	HayDaviesSkyDiffuseF32        = bind[float32](C.model(C.rm_solar_hay_davies_sky_diffuse_f32), solar.HayDaviesSkyDiffuse[float32])
+	AshraeIam                     = bind[float64](C.model(C.rm_solar_ashrae_iam), solar.AshraeIam[float64])
+	AshraeIamF32                  = bind[float32](C.model(C.rm_solar_ashrae_iam_f32), solar.AshraeIam[float32])
+	MartinRuizIam                 = bind[float64](C.model(C.rm_solar_martin_ruiz_iam), solar.MartinRuizIam[float64])
+	MartinRuizIamF32              = bind[float32](C.model(C.rm_solar_martin_ruiz_iam_f32), solar.MartinRuizIam[float32])
+	PhysicalIam                   = bind[float64](C.model(C.rm_solar_physical_iam), solar.PhysicalIam[float64])
+	PhysicalIamF32                = bind[float32](C.model(C.rm_solar_physical_iam_f32), solar.PhysicalIam[float32])
+	SandiaModuleTemperature       = bind[float64](C.model(C.rm_solar_sandia_module_temperature), solar.SandiaModuleTemperature[float64])
+	SandiaModuleTemperatureF32    = bind[float32](C.model(C.rm_solar_sandia_module_temperature_f32), solar.SandiaModuleTemperature[float32])
+	SandiaCellTemperature         = bind[float64](C.model(C.rm_solar_sandia_cell_temperature), solar.SandiaCellTemperature[float64])
+	SandiaCellTemperatureF32      = bind[float32](C.model(C.rm_solar_sandia_cell_temperature_f32), solar.SandiaCellTemperature[float32])
+	FaimanTemperature             = bind[float64](C.model(C.rm_solar_faiman_temperature), solar.FaimanTemperature[float64])
+	FaimanTemperatureF32          = bind[float32](C.model(C.rm_solar_faiman_temperature_f32), solar.FaimanTemperature[float32])
+	PvsystTemperature             = bind[float64](C.model(C.rm_solar_pvsyst_temperature), solar.PvsystTemperature[float64])
+	PvsystTemperatureF32          = bind[float32](C.model(C.rm_solar_pvsyst_temperature_f32), solar.PvsystTemperature[float32])
 	IneichenPerez                 = func(zenith float64, airMass float64, linkeTurbidity float64, altitude float64, dniExtra float64) (solar.Components[float64], error) {
 		return call(func(out *C.rm_solar_components, detail *C.rm_solar_error_detail) C.int32_t {
 			return C.rm_solar_ineichen_perez(C.double(zenith), C.double(airMass), C.double(linkeTurbidity), C.double(altitude), C.double(dniExtra), out, detail)
