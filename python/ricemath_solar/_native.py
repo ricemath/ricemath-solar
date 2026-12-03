@@ -194,7 +194,7 @@ def load() -> ct.CDLL:
     )
     default = Path(__file__).resolve().parents[2] / "target" / "release" / filename
     override = os.environ.get("RICEMATH_SOLAR_LIB")
-    path = Path(override) if override else default
+    path = Path(override).resolve() if override else default
     try:
         library = ct.CDLL(str(path))
     except OSError as error:
