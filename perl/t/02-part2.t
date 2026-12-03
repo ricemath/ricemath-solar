@@ -58,8 +58,9 @@ sub native_replay {
         { map { $_ => 2 } @exports },
         'two distinct valid inputs per function and precision'
     );
-    done_testing;
+    return;
 }
+native_replay();
 
 for my $case (
     [ ross_temperature  => [ -1, 20, 45 ],  'poa_global', 0 ],
@@ -82,6 +83,11 @@ for my $case (
         is( $error->expected, undef, 'unset numeric detail' );
     }
 }
+like(
+    dies { Math::RiceMath::Solar::relative_air_mass() },
+    qr/Expected 1 arguments/xms,
+    'arity checked'
+);
 my $no_value = dies { Math::RiceMath::Solar::relative_air_mass(91) };
 isa_ok( $no_value, ['Math::RiceMath::Solar::Error::NoValue'] );
 is( $no_value->position, undef,                                  'no argument for NoValue' );
