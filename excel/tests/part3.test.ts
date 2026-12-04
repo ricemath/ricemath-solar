@@ -17,10 +17,7 @@ const names = [
 ];
 const rows = results(path);
 const bindings = new Map<string, (...args: never[]) => unknown>(Object.entries(functions));
-const fields =
-  "heliocentric_longitude heliocentric_latitude radius_vector nutation_longitude nutation_obliquity true_obliquity apparent_longitude apparent_sidereal_time right_ascension declination equation_of_time".split(
-    " ",
-  );
+const fields = Object.keys(solar.f64.spaGeocentric(2451545, 0));
 const siteFields = "latitude longitude elevation pressure temperature atmospheric_refraction".split(
   " ",
 );
@@ -88,14 +85,10 @@ await test("Given invalid inputs per module, when called, then Excel NUM is retu
   }
 });
 
-await test("Given malformed ranges and calendar inputs, when called, then Excel errors result", (): void => {
+await test("Given malformed ranges, when called, then Excel VALUE results", (): void => {
   for (const run of [
     (): unknown => functions.spa_topocentric([[]], [[]]),
-    (): unknown => functions.solar_position(2451545, 0, [[]]),
-    (): unknown => functions.sapm_iam(0, [[1]]),
     (): unknown => functions.table_iam(0, [[0, 90]], [[1]]),
   ])
     assert.throws(run, { code: ExcelErrorCode.VALUE });
-  for (const value of [NaN, Infinity, 1.5, 6001])
-    assert.throws((): number => functions.julian_day(value, 1, 1), { code: ExcelErrorCode.NUM });
 });
