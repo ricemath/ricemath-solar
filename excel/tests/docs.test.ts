@@ -42,11 +42,17 @@ await test("Given the document, when the example runs, then its output matches e
 await test("Given one changed output line, when compared, then the failure names the document line", (): void => {
   const doc = document();
   const expected = block(doc, "text");
-  const changed = doc.replace(expected.text, "changed output\n" + expected.text.split("\n").slice(1).join("\n"));
+  const changed = doc.replace(
+    expected.text,
+    "changed output\n" + expected.text.split("\n").slice(1).join("\n"),
+  );
   assert.throws((): void => checkOutput(changed, expected.text), {
     message: new RegExp(`docs/excel\\.md line ${expected.line}\\b`),
   });
-  assert.throws((): void => checkOutput(doc, expected.text + "extra line\n"), /docs\/excel\.md line/);
+  assert.throws(
+    (): void => checkOutput(doc, expected.text + "extra line\n"),
+    /docs\/excel\.md line/,
+  );
 });
 
 await test("Given the example source, when read, then the documented TypeScript is identical", (): void => {
@@ -59,13 +65,23 @@ await test("Given function metadata, when the document is checked, then every Ex
   };
   const table = document().split("## Functions\n")[1]?.split("\n## ")[0];
   assert.ok(table, "Missing Functions section");
-  const ids = [...table.matchAll(/\| `SOLAR\.(\w+)` \|/g)].map((match): string | undefined => match[1]);
+  const ids = [...table.matchAll(/\| `SOLAR\.(\w+)` \|/g)].map(
+    (match): string | undefined => match[1],
+  );
   assert.deepEqual(ids.sort(), metadata.functions.map((fn): string => fn.id).sort());
 });
 
 await test("Given the guide, when checked, then required sections and owner sideload steps exist without placeholders for unfinished work", (): void => {
   const doc = document();
-  for (const section of ["Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example"]) {
+  for (const section of [
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ]) {
     assert.ok(doc.includes(`\n## ${section}\n`), `Missing ${section} section`);
   }
   assert.doesNotMatch(doc, /\bTODO\b/);
