@@ -60,3 +60,9 @@ end
 %!         assert(exception.identifier, ['ricemath:solar:', kinds{index}]);
 %!     end
 %! end
+
+%!test
+%! % All mathematical C exports must be bound; status helpers are gateway commands.
+%! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
+%! assert(status, 0);
+%! assert(isempty(strtrim(skipped)));
