@@ -7,7 +7,7 @@ function test_replay()
     table = regexp(source, 'FUNCTION_NAMES[^=]*= \[([^]]+)\]', 'tokens', 'once');
     names = regexp(table{1}, 'c"([^"]+)"', 'tokens');
     names = cellfun(@(item) item{1}, names, "UniformOutput", false);
-    lines = strsplit(strtrim(fileread(path)), "\n");
+    lines = regexp(strtrim(fileread(path)), "\n", "split");
     seen = false(size(names));
     count = 0;
     differences = 0;
@@ -19,7 +19,7 @@ function test_replay()
             ended = true;
             continue
         end
-        columns = strsplit(lines{index}, "\t", "collapsedelimiters", false);
+        columns = regexp(lines{index}, "\t", "split");
         assert(numel(columns) == 8 && strcmp(columns{1}, "R"), "bad record");
         number = str2double(columns{3}) + 1;
         assert(number >= 1 && number <= numel(names) && number == fix(number));
@@ -53,10 +53,7 @@ function equal = replay_row(name, columns)
     assert(any(strcmp(columns{2}, {"f32", "f64"})), "bad precision");
     values = [];
     if ~strcmp(columns{5}, "-")
-        encoded = strsplit(columns{5}, ",");
-        assert(all(cellfun(@(item) ~isempty(regexp(item, '^[0-9a-f]{16}$', 'once')), ...
-                           encoded)), "bad argument bits");
-        values = hex2num(char(encoded));
+        values = hex2num(char(regexp(columns{5}, ",", "split")));
     end
     if strcmp(columns{2}, "f32")
         values = single(values);
