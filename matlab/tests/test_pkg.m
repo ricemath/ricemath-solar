@@ -44,7 +44,7 @@ end
 
 function quoted = shell_quote(value)
     % Quote the Octave expression as one POSIX shell argument.
-    quoted = ["'" strrep(value, "'", "'\"'\"'") "'"];
+    quoted = [char(39) strrep(value, char(39), char([39, 34, 39, 34, 39])) char(39)];
 end
 
 %!test
