@@ -1,0 +1,11 @@
+Name: ricemath-solar
+Version: 0.1.0
+Date: 2026-12-04
+Title: Solar position, irradiance and photovoltaic temperature
+Author: Copyright (c) 2026 Kevin J. Rice
+Maintainer: Copyright (c) 2026 Kevin J. Rice
+Description: MATLAB-compatible functions over the ricemath-solar C library.
+ Solar position, irradiance and photovoltaic temperature use the Rust core.
+Categories: Solar Energy
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)
