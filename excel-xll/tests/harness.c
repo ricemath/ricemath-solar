@@ -1,5 +1,4 @@
 /* Given the XLL, check registration and bit equality against the C library. */
-#include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_solar.h"
 #include <stdio.h>
@@ -11,7 +10,9 @@
 #include <string.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
+#include <stddef.h>
 #include <stdint.h>
+#include <corecrt.h>
 #define LOAD(target, module, name) { \
     FARPROC address = GetProcAddress(module, name); \
     _Static_assert(sizeof(target) == sizeof(address), "Windows function pointers"); \

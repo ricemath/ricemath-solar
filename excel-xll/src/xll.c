@@ -1,9 +1,10 @@
-#include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_solar.h"
 #include <minwindef.h>
 #include <libloaderapi.h>
+#include <stddef.h>
 #include <stdint.h>
+#include <corecrt.h>
 #include <string.h>
 typedef int (WINAPI *Callback)(int, int, XLOPER12 **, XLOPER12 *);
 static Callback callback;
