@@ -316,7 +316,8 @@ step "XLL: clang-tidy and cppcheck"
 XLL_SYS_INCLUDE=$("$XLL_CC" -print-sysroot)/include
 # Debian's cross compiler has no sysroot; its public headers sit by the tools.
 if [ ! -d "$XLL_SYS_INCLUDE" ]; then XLL_SYS_INCLUDE="$(dirname "$(command -v "$XLL_CC")")/../x86_64-w64-mingw32/include"; fi
-clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_SYS_INCLUDE"
+# Keep Clang's standard headers ahead of MinGW's, including the size_t provider.
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -idirafter "$XLL_SYS_INCLUDE"
 cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
   cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/xll/fixture_results.tsv
