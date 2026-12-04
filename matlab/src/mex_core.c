@@ -58,6 +58,20 @@ static double element(const mxArray *a, size_t index)
   return mxGetPr(a)[index];
 }
 
+/* Slice storage is a vector, independent of the broadcast shape. */
+static void check_slice(const rm_call *c, size_t k)
+{
+  const mxArray *a = c->in[k];
+  if (mxGetNumberOfDimensions(a) != 2U ||
+      (mxGetM(a) != 1U && mxGetN(a) != 1U && c->count[k] != 0U) ||
+      c->count[k] > UINT32_MAX) {
+    mexErrMsgIdAndTxt("ricemath:solar:size", "argument %d must be a vector", (int)k + 1);
+  }
+  if (strcmp(c->entry->name, "sapm_iam") == 0 && c->count[k] != 6U) {
+    mexErrMsgIdAndTxt("ricemath:solar:size", "b must contain six coefficients");
+  }
+}
+
 /* Check the inputs and find the common shape: every non-scalar input has the same size. */
 static void check_inputs(rm_call *c)
 {
@@ -70,14 +84,7 @@ static void check_inputs(rm_call *c)
     c->count[k] = mxGetNumberOfElements(a);
     c->single = c->single || mxIsSingle(a);
     if ((c->entry->slices & (1U << k)) != 0U) {
-      if (mxGetNumberOfDimensions(a) != 2U ||
-          (mxGetM(a) != 1U && mxGetN(a) != 1U && c->count[k] != 0U) ||
-          c->count[k] > UINT32_MAX) {
-        mexErrMsgIdAndTxt("ricemath:solar:size", "argument %d must be a vector", (int)k + 1);
-      }
-      if (strcmp(c->entry->name, "sapm_iam") == 0 && c->count[k] != 6U) {
-        mexErrMsgIdAndTxt("ricemath:solar:size", "b must contain six coefficients");
-      }
+      check_slice(c, k);
       continue;
     }
     if (c->count[k] == 1U) {
