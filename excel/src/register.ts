@@ -13,7 +13,7 @@ export const associations = Object.fromEntries(
 );
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./solar.wasm", import.meta.url));
-  if (!response.ok) throw new Error(`Solar module request failed: ${response.status}`);
+  if (!response.ok) throw new Error(`Solar module request failed: ${String(response.status)}`);
   setEngine(await load(await response.arrayBuffer()));
   const codes = {
     "#NUM!": CustomFunctions.ErrorCode.invalidNumber,

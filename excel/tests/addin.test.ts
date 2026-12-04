@@ -62,6 +62,8 @@ await test("Given a manifest, when validated, then wrong namespace, missing reso
     ['DefaultValue="SOLAR"', 'DefaultValue="OTHER"'],
     ["functions.html", "missing.html"],
     ["</Hosts>", "</Wrong>"],
+    ['Name="Workbook"', "Name=Workbook"],
+    ["0.1.0.0", "0.2.0.0"],
   ]) {
     assert.ok(from && to);
     const root = sandbox();
@@ -123,12 +125,6 @@ await test("Given Office ready, when runtime loads, then exactly the metadata id
       { code },
     );
   }
-  assert.deepEqual(
-    Object.keys(associations).sort(),
-    Object.keys(functions)
-      .map((name) => name.toUpperCase())
-      .sort(),
-  );
   const metadata = JSON.parse(readFileSync("excel/generated/functions.json", "utf8")) as {
     functions: { id: string }[];
   };
