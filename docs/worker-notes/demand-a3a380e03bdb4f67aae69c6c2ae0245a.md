@@ -5,3 +5,4 @@ I will run focused tests and the declared gate, and record the results here.
 Inspected retained coverage: all four conversion tests already exist; investigating Perl replay code positions. CodeGraph index contains no symbols, so source reads use the named files.
 Reproduced four Perl differences: table_iam values is logical position 2 but C position 3. Added reference-only translation and boundary checks; production code unchanged.
 Focused Perl replay passes all 11101 rows with exactly 4 translated positions; conversion regression tests pass (4/4). Added explicit error-kind comparison and formatter check.
+Perl helper and regression tests pass perlcritic. Full mutation run started: 49 mutants; unmutated baseline passes.
