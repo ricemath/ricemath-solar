@@ -7,7 +7,7 @@
 #define PARAMS_5 double, double, double, double, double
 #define PARAMS_6 PARAMS_5, double
 #define PARAMS_7 PARAMS_6, double
-#define VALUES_5 800.0, 20.0, 1.0, -3.47, -0.0594
+#define VALUES_5 800.0, 20.0, 1.0, 25.0, 6.84
 #define VALUES_6 VALUES_5, 3.0
 #define VALUES_7 800.0, 20.0, 1.0, 29.0, 0.0, 0.1, 0.9
 #define BAD_5 -1.0, 20.0, 1.0, 25.0, 6.84
