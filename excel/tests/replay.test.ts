@@ -28,12 +28,9 @@ await test("Given native results, when bound functions replay, then bits and Exc
     const name = solar.functionNames[Number(index)];
     assert.ok(name, id);
     const source = fixture(id);
+    const original = source[0] ?? "";
     assert.equal(
-      source[0] === "tracker_surface_azimuth"
-        ? "tracker_surface"
-        : source[0] === "azimuth"
-          ? "analytic_sun_position"
-          : source[0],
+      original.replace(/_azimuth$/, "").replace(/^azimuth$/, "analytic_sun_position"),
       name,
       id,
     );
@@ -56,6 +53,7 @@ await test("Given native results, when bound functions replay, then bits and Exc
       errors++;
     } else {
       const actual = invoke();
+      if (Array.isArray(actual)) assert.equal(actual.length, 1, id);
       const flat = typeof actual === "number" ? [actual] : actual.flat();
       assert.deepEqual(flat.map(bits), numbers(values).map(bits), id);
     }
