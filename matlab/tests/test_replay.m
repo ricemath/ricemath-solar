@@ -82,6 +82,12 @@ function equal = replay_row(name, columns)
                 err.set == 0;
         return
     end
+    equal = isempty(err) && strcmp(result_bits(result), columns{6}) && ...
+            strcmp(columns{8}, "-");
+end
+
+function bits = result_bits(result)
+    % Preserve NaN payloads and the f64 encoding of widened f32 values.
     if isstruct(result)
         result = cell2mat(struct2cell(result));
     end
@@ -89,7 +95,6 @@ function equal = replay_row(name, columns)
     if ~isempty(result)
         bits = strjoin(cellstr(num2hex(double(result(:)))), ",");
     end
-    equal = isempty(err) && strcmp(bits, columns{6}) && strcmp(columns{8}, "-");
 end
 
 %!test
