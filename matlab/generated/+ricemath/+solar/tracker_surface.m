@@ -1,4 +1,4 @@
-function result = tracker_surface(rotation, axis_tilt, axis_azimuth)
+function [result, err] = tracker_surface(rotation, axis_tilt, axis_azimuth)
 %TRACKER_SURFACE  Solar tracker surface (ricemath.solar, C export rm_solar_tracker_surface).
 %   RESULT = ricemath.solar.tracker_surface(ROTATION, AXIS_TILT, AXIS_AZIMUTH)
 %
@@ -13,5 +13,5 @@ function result = tracker_surface(rotation, axis_tilt, axis_azimuth)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('tracker_surface', rotation, axis_tilt, axis_azimuth);
+  [result, err] = ricemath_solar_call(nargout, 'tracker_surface', rotation, axis_tilt, axis_azimuth);
 end

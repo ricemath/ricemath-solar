@@ -1,4 +1,4 @@
-function result = noct_simple_temperature(poa_global, temp_air, noct, module_efficiency, transmittance_absorptance)
+function [result, err] = noct_simple_temperature(poa_global, temp_air, noct, module_efficiency, transmittance_absorptance)
 %NOCT_SIMPLE_TEMPERATURE  Solar noct simple temperature (ricemath.solar, C export rm_solar_noct_simple_temperature).
 %   RESULT = ricemath.solar.noct_simple_temperature(POA_GLOBAL, TEMP_AIR, NOCT, MODULE_EFFICIENCY, TRANSMITTANCE_ABSORPTANCE)
 %
@@ -15,5 +15,5 @@ function result = noct_simple_temperature(poa_global, temp_air, noct, module_eff
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('noct_simple_temperature', poa_global, temp_air, noct, module_efficiency, transmittance_absorptance);
+  [result, err] = ricemath_solar_call(nargout, 'noct_simple_temperature', poa_global, temp_air, noct, module_efficiency, transmittance_absorptance);
 end

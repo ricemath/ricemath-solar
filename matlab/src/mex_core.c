@@ -104,11 +104,37 @@ static void check_inputs(rm_call *c)
   c->single = c->single && c->entry->f32 != NULL;
 }
 
-static void raise(int32_t code, const rm_solar_error_detail *d)
+/* Only numeric fields marked by set are exposed; integer details retain all bits. */
+static mxArray *error_detail(int32_t code, const rm_solar_error_detail *d)
 {
-  char id[RM_ID_LEN];
-  (void)snprintf(id, sizeof id, "ricemath:solar:%s", rm_solar_error_kind_name(code));
-  mexErrMsgIdAndTxt(id, "%s: %s", d->field, d->reason);
+  const char *fields[] = {"status", "kind_name", "field", "reason", "set"};
+  const char *numbers[] = {"expected", "found", "index", "expected_value", "found_value"};
+  const uint64_t integers[] = {d->expected, d->found, d->index};
+  mxArray *e = mxCreateStructMatrix(1, 1, 5, fields);
+  mxSetField(e, 0, "status", mxCreateDoubleScalar((double)code));
+  mxSetField(e, 0, "kind_name", mxCreateString(rm_solar_error_kind_name(code)));
+  mxSetField(e, 0, "field", mxCreateString(d->field));
+  mxSetField(e, 0, "reason", mxCreateString(d->reason));
+  mxSetField(e, 0, "set", mxCreateDoubleScalar((double)d->set));
+  if (code / 256 != 0) {
+    const int field = mxAddField(e, "position");
+    mxSetFieldByNumber(e, 0, field, mxCreateDoubleScalar((double)((code >> 8) - 1)));
+  }
+  for (size_t i = 0; i < 5U; i++) {
+    if ((d->set & (1U << i)) == 0U) {
+      continue;
+    }
+    const int field = mxAddField(e, numbers[i]);
+    mxArray *value;
+    if (i < 3U) {
+      value = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+      *(uint64_t *)mxGetData(value) = integers[i];
+    } else {
+      value = mxCreateDoubleScalar(i == 3U ? d->expected_value : d->found_value);
+    }
+    mxSetFieldByNumber(e, 0, field, value);
+  }
+  return e;
 }
 
 /* Create the output arrays, one per result field, of the common shape. */
@@ -155,7 +181,7 @@ static void prepare_slices(rm_call *c)
   }
 }
 
-static void run(rm_call *c)
+static mxArray *run(rm_call *c)
 {
   const rm_mex_fn fn = (c->single && c->entry->f32 != NULL) ? c->entry->f32 : c->entry->f64;
   const size_t n = c->dims ? c->total : 1U;
@@ -170,14 +196,15 @@ static void run(rm_call *c)
     }
     const int32_t code = fn(args, out, c->slices, c->count, &d);
     if (code != 0) {
-      raise(code, &d);
+      return error_detail(code, &d);
     }
     store(c, i, out);
   }
+  return NULL;
 }
 
 static void call_function(const rm_mex_entry *entry, int nrhs, const mxArray *prhs[],
-                          mxArray *plhs[])
+                          int nlhs, mxArray *plhs[])
 {
   rm_call c;
   mxArray *arrays[RM_MAX_ARGS] = {NULL};
@@ -192,11 +219,28 @@ static void call_function(const rm_mex_entry *entry, int nrhs, const mxArray *pr
   check_inputs(&c);
   make_outputs(&c, arrays);
   prepare_slices(&c);
-  run(&c);
+  mxArray *failure = run(&c);
   for (size_t k = 0; k < entry->nin; k++) {
     if (c.slices[k] != NULL) {
       mxFree(c.owned[k]);
     }
+  }
+  if (failure != NULL) {
+    for (size_t j = 0; j < entry->nout; j++) {
+      mxDestroyArray(arrays[j]);
+    }
+    if (nlhs < 2) {
+      char id[RM_ID_LEN];
+      char *kind = mxArrayToString(mxGetField(failure, 0, "kind_name"));
+      (void)snprintf(id, sizeof id, "ricemath:solar:%s", kind);
+      mxFree(kind);
+      mxDestroyArray(failure);
+      mexErrMsgIdAndTxt(id, "C call failed; use ricemath.solar for error details");
+    }
+    plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+    mxDestroyArray(plhs[1]);
+    plhs[1] = failure;
+    return;
   }
   if (entry->fields == NULL) {
     plhs[0] = arrays[0];
@@ -211,8 +255,11 @@ static void call_function(const rm_mex_entry *entry, int nrhs, const mxArray *pr
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
   char name[RM_ID_LEN];
-  if (nlhs > 1) {
-    mexErrMsgIdAndTxt("ricemath:solar:nargout", "at most one output");
+  if (nlhs > 2) {
+    mexErrMsgIdAndTxt("ricemath:solar:nargout", "at most two outputs");
+  }
+  if (nlhs == 2) {
+    plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL);
   }
   if (nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof name) != 0) {
     mexErrMsgIdAndTxt("ricemath:solar:nargin", "the first argument is a command or function name");
@@ -227,7 +274,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
   } else {
     const rm_mex_entry *entry = find_entry(name);
     if (entry != NULL) {
-      call_function(entry, nrhs, prhs, plhs);
+      call_function(entry, nrhs, prhs, nlhs, plhs);
     } else {
       mexErrMsgIdAndTxt("ricemath:solar:unknown", "unknown function %s", name);
     }

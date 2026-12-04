@@ -180,7 +180,7 @@ def wrapper(fn: Function, structs: dict[str, list[str]], licence: str) -> str:
     """Return the MATLAB wrapper file of one function."""
     fields = result_fields(fn.out, structs)
     upper = ", ".join(a.upper() for a in fn.args)
-    lines = [f"function result = {fn.name}({', '.join(fn.args)})",
+    lines = [f"function [result, err] = {fn.name}({', '.join(fn.args)})",
              (f"%{fn.name.upper()}  Solar {fn.name.replace('_', ' ')} "
               f"(ricemath.solar, C export rm_solar_{fn.name})."),
              f"%   RESULT = ricemath.solar.{fn.name}({upper})", "%",
@@ -206,7 +206,7 @@ def wrapper(fn: Function, structs: dict[str, list[str]], licence: str) -> str:
               "%   error detail text; ricemath:solar:nargin, ricemath:solar:type and",
               "%   ricemath:solar:size for a wrong argument count, class or shape.", "%",
               f"%   {licence}",
-              f"  result = ricemath_solar_call('{fn.name}'{call});", "end", ""]
+              f"  [result, err] = ricemath_solar_call(nargout, '{fn.name}'{call});", "end", ""]
     return "\n".join(lines)
 
 

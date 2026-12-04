@@ -1,4 +1,4 @@
-function result = solar_position(jd, delta_t, site)
+function [result, err] = solar_position(jd, delta_t, site)
 %SOLAR_POSITION  Solar solar position (ricemath.solar, C export rm_solar_solar_position).
 %   RESULT = ricemath.solar.solar_position(JD, DELTA_T, SITE)
 %
@@ -20,5 +20,5 @@ function result = solar_position(jd, delta_t, site)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('solar_position', jd, delta_t, site);
+  [result, err] = ricemath_solar_call(nargout, 'solar_position', jd, delta_t, site);
 end

@@ -1,4 +1,4 @@
-function result = profile_angle(solar_zenith, solar_azimuth, surface_azimuth)
+function [result, err] = profile_angle(solar_zenith, solar_azimuth, surface_azimuth)
 %PROFILE_ANGLE  Solar profile angle (ricemath.solar, C export rm_solar_profile_angle).
 %   RESULT = ricemath.solar.profile_angle(SOLAR_ZENITH, SOLAR_AZIMUTH, SURFACE_AZIMUTH)
 %
@@ -13,5 +13,5 @@ function result = profile_angle(solar_zenith, solar_azimuth, surface_azimuth)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('profile_angle', solar_zenith, solar_azimuth, surface_azimuth);
+  [result, err] = ricemath_solar_call(nargout, 'profile_angle', solar_zenith, solar_azimuth, surface_azimuth);
 end
