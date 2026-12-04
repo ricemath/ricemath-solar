@@ -27,8 +27,7 @@ await test("Given native results, when bound functions replay, then bits and Exc
     const [, , index = "", id = "", args = "", values = "", status = "", field = ""] = row;
     const name = solar.functionNames[Number(index)];
     assert.ok(name, id);
-    const source = fixture(id);
-    const original = source[0] ?? "";
+    const original = fixture(id)[0] ?? "";
     assert.equal(
       original.replace(/_azimuth$/, "").replace(/^azimuth$/, "analytic_sun_position"),
       name,

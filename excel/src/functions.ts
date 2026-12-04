@@ -99,8 +99,8 @@ export function pvsyst_temperature(
   );
 }
 
-function componentRow({ ghi, dni, dhi }: Components): number[] {
-  return [ghi, dni, dhi];
+function componentRow({ ghi, dni, dhi }: Components): number[][] {
+  return [[ghi, dni, dhi]];
 }
 /** Estimate Ross cell temperature.
  * @customfunction ROSS_TEMPERATURE
@@ -185,11 +185,11 @@ export const ineichen_perez = (
   altitude: number,
   dni_extra: number,
 ): number[][] =>
-  call(() => [
+  call(() =>
     componentRow(
       engine().f64.ineichenPerez(zenith, air_mass, linke_turbidity, altitude, dni_extra),
     ),
-  ]);
+  );
 /** Normalize GHI to the clearness index.
  * @customfunction CLEARNESS_INDEX
  * @param ghi Global irradiance in W/m², finite >= 0.
@@ -211,7 +211,7 @@ export const erbs_diffuse_fraction = (clearness_index: number): number =>
  * @param dni_extra Normal irradiance in W/m², finite > 0.
  * @returns One row: ghi, dni, dhi in W/m². */
 export const erbs = (ghi: number, zenith: number, dni_extra: number): number[][] =>
-  call(() => [componentRow(engine().f64.erbs(ghi, zenith, dni_extra))]);
+  call(() => componentRow(engine().f64.erbs(ghi, zenith, dni_extra)));
 /** Estimate the Boland diffuse fraction.
  * @customfunction BOLAND_DIFFUSE_FRACTION
  * @param clearness_index Index, dimensionless, finite in [0, 1].
@@ -234,7 +234,7 @@ export const boland = (
   dni_extra: number,
   a: number,
   b: number,
-): number[][] => call(() => [componentRow(engine().f64.boland(ghi, zenith, dni_extra, a, b))]);
+): number[][] => call(() => componentRow(engine().f64.boland(ghi, zenith, dni_extra, a, b)));
 /** Estimate the Orgill-Hollands diffuse fraction.
  * @customfunction ORGILL_HOLLANDS_DIFFUSE_FRACTION
  * @param clearness_index Index, dimensionless, finite in [0, 1].
@@ -248,7 +248,7 @@ export const orgill_hollands_diffuse_fraction = (clearness_index: number): numbe
  * @param dni_extra Normal irradiance in W/m², finite > 0.
  * @returns One row: ghi, dni, dhi in W/m². */
 export const orgill_hollands = (ghi: number, zenith: number, dni_extra: number): number[][] =>
-  call(() => [componentRow(engine().f64.orgillHollands(ghi, zenith, dni_extra))]);
+  call(() => componentRow(engine().f64.orgillHollands(ghi, zenith, dni_extra)));
 /** Recover direct normal irradiance by closure.
  * @customfunction CLOSURE_DNI
  * @param ghi Global irradiance in W/m², finite >= 0.

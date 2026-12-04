@@ -16,12 +16,10 @@ export function bits(value: number): bigint {
 }
 export function results(path: string): string[][] {
   const lines = readFileSync(path, "utf8").trim().split(/\r?\n/);
-  const end = lines.pop();
+  assert.equal(lines.pop(), `END ${String(lines.length)}`);
   const rows = lines.map((line): string[] => line.split("\t"));
-  assert.equal(end, `END ${String(rows.length)}`);
   for (const row of rows) {
-    assert.equal(row.length, 8);
-    assert.equal(row[0], "R");
+    assert.ok(row.length === 8 && row[0] === "R");
     assert.ok(row[1] === "f64" || row[1] === "f32");
   }
   return rows.filter((row): boolean => row[1] === "f64");
