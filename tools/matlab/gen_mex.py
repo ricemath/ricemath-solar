@@ -129,7 +129,8 @@ def table(structs: dict[str, list[str]], bound: list[Function]) -> str:
         "typedef int32_t (*rm_mex_fn)(const double *a, double *out,",
         "    const void *const *s, const size_t *lengths, rm_solar_error_detail *d);",
         "typedef struct rm_mex_entry {", "  const char *name;", "  size_t nin;", "  size_t nout;",
-        "  const char **fields;", "  unsigned int slices;", "  rm_mex_fn f64;", "  rm_mex_fn f32;", "} rm_mex_entry;",
+        "  const char **fields;", "  unsigned int slices;",
+        "  rm_mex_fn f64;", "  rm_mex_fn f32;", "} rm_mex_entry;",
         "",
     ]
     rows = []
