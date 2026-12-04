@@ -114,7 +114,7 @@ int main(int argc, char **argv) {
     XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
     check(equal(manager(&action), "ricemath solar"), "manager name");
     action.val.num = 2.0;
-    check(manager(&action)->xltype == xltypeErr, "manager invalid action");
+    check(manager(&action)->xltype == xltypeErr && manager(&action)->val.err == xlerrValue, "manager invalid action");
     check(close() == 1, "close");
     reject_registration = 1;
     check(open() == 0, "registration failure propagated");
