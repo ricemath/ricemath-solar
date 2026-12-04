@@ -422,7 +422,7 @@ fn iam_array<T: Float>(f: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), F
         let values: Vec<T> = values.iter().copied().map(T::from_f64).collect();
         put(
             solar::iam::table_iam(aoi, &angles, &values),
-            &["aoi", "angles", "values"],
+            &["aoi", "angles", "angles_len", "values", "values_len"],
             out,
         )
     }
