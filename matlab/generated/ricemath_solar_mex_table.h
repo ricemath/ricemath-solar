@@ -13,6 +13,7 @@ typedef struct rm_mex_entry {
   size_t nout;
   const char **fields;
   unsigned int slices;
+  const size_t *slice_sizes;
   rm_mex_fn f64;
   rm_mex_fn f32;
 } rm_mex_entry;
@@ -65,6 +66,72 @@ static int32_t call_spa_geocentric(const double *a, double *out,
   return code;
 }
 static const char *fields_spa_geocentric[] = {"heliocentric_longitude", "heliocentric_latitude", "radius_vector", "nutation_longitude", "nutation_obliquity", "true_obliquity", "apparent_longitude", "apparent_sidereal_time", "right_ascension", "declination", "equation_of_time"};
+static int32_t call_spa_topocentric(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  rm_solar_geocentric input_0;
+  input_0.heliocentric_longitude = ((const double *)s[0])[0];
+  input_0.heliocentric_latitude = ((const double *)s[0])[1];
+  input_0.radius_vector = ((const double *)s[0])[2];
+  input_0.nutation_longitude = ((const double *)s[0])[3];
+  input_0.nutation_obliquity = ((const double *)s[0])[4];
+  input_0.true_obliquity = ((const double *)s[0])[5];
+  input_0.apparent_longitude = ((const double *)s[0])[6];
+  input_0.apparent_sidereal_time = ((const double *)s[0])[7];
+  input_0.right_ascension = ((const double *)s[0])[8];
+  input_0.declination = ((const double *)s[0])[9];
+  input_0.equation_of_time = ((const double *)s[0])[10];
+  rm_solar_site input_1;
+  input_1.latitude = ((const double *)s[1])[0];
+  input_1.longitude = ((const double *)s[1])[1];
+  input_1.elevation = ((const double *)s[1])[2];
+  input_1.pressure = ((const double *)s[1])[3];
+  input_1.temperature = ((const double *)s[1])[4];
+  input_1.atmospheric_refraction = ((const double *)s[1])[5];
+  (void)lengths;
+  rm_solar_topocentric r;
+  (void)memset(&r, 0, sizeof r);
+  const int32_t code = rm_solar_spa_topocentric(&input_0, &input_1, &r, d);
+  if (code == 0) {
+    out[0] = r.hour_angle;
+    out[1] = r.right_ascension;
+    out[2] = r.declination;
+    out[3] = r.elevation_uncorrected;
+    out[4] = r.elevation;
+    out[5] = r.zenith;
+    out[6] = r.azimuth;
+  }
+  return code;
+}
+static const char *fields_spa_topocentric[] = {"hour_angle", "right_ascension", "declination", "elevation_uncorrected", "elevation", "zenith", "azimuth"};
+static const size_t sizes_spa_topocentric[] = {11U, 6U};
+static int32_t call_solar_position(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  rm_solar_site input_2;
+  input_2.latitude = ((const double *)s[2])[0];
+  input_2.longitude = ((const double *)s[2])[1];
+  input_2.elevation = ((const double *)s[2])[2];
+  input_2.pressure = ((const double *)s[2])[3];
+  input_2.temperature = ((const double *)s[2])[4];
+  input_2.atmospheric_refraction = ((const double *)s[2])[5];
+  (void)lengths;
+  rm_solar_topocentric r;
+  (void)memset(&r, 0, sizeof r);
+  const int32_t code = rm_solar_solar_position((double)a[0], (double)a[1], &input_2, &r, d);
+  if (code == 0) {
+    out[0] = r.hour_angle;
+    out[1] = r.right_ascension;
+    out[2] = r.declination;
+    out[3] = r.elevation_uncorrected;
+    out[4] = r.elevation;
+    out[5] = r.zenith;
+    out[6] = r.azimuth;
+  }
+  return code;
+}
+static const char *fields_solar_position[] = {"hour_angle", "right_ascension", "declination", "elevation_uncorrected", "elevation", "zenith", "azimuth"};
+static const size_t sizes_solar_position[] = {0U, 0U, 6U};
 static int32_t call_cos_angle_of_incidence(const double *a, double *out,
     const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
 {
@@ -1178,6 +1245,29 @@ static int32_t call_king_sky_diffuse_f32(const double *a, double *out,
   }
   return code;
 }
+static int32_t call_sun_rise_transit_set(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  rm_solar_site input_2;
+  input_2.latitude = ((const double *)s[2])[0];
+  input_2.longitude = ((const double *)s[2])[1];
+  input_2.elevation = ((const double *)s[2])[2];
+  input_2.pressure = ((const double *)s[2])[3];
+  input_2.temperature = ((const double *)s[2])[4];
+  input_2.atmospheric_refraction = ((const double *)s[2])[5];
+  (void)lengths;
+  rm_solar_sun_times r;
+  (void)memset(&r, 0, sizeof r);
+  const int32_t code = rm_solar_sun_rise_transit_set((double)a[0], (double)a[1], &input_2, &r, d);
+  if (code == 0) {
+    out[0] = r.transit;
+    out[1] = r.sunrise;
+    out[2] = r.sunset;
+  }
+  return code;
+}
+static const char *fields_sun_rise_transit_set[] = {"transit", "sunrise", "sunset"};
+static const size_t sizes_sun_rise_transit_set[] = {0U, 0U, 6U};
 static int32_t call_analytic_sun_position(const double *a, double *out,
     const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
 {
@@ -1229,6 +1319,7 @@ static int32_t call_sapm_iam_f32(const double *a, double *out,
   }
   return code;
 }
+static const size_t sizes_sapm_iam[] = {6U, 6U};
 static int32_t call_table_iam(const double *a, double *out,
     const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
 {
@@ -1249,58 +1340,62 @@ static int32_t call_table_iam_f32(const double *a, double *out,
   }
   return code;
 }
+static const size_t sizes_table_iam[] = {0U, 0U, 0U};
 
 static const rm_mex_entry rm_mex_table[] = {
-  {"julian_day", 3U, 1U, NULL, 0U, call_julian_day, NULL},
-  {"unix_to_julian_day", 1U, 1U, NULL, 0U, call_unix_to_julian_day, NULL},
-  {"spa_geocentric", 2U, 11U, fields_spa_geocentric, 0U, call_spa_geocentric, NULL},
-  {"cos_angle_of_incidence", 4U, 1U, NULL, 0U, call_cos_angle_of_incidence, call_cos_angle_of_incidence_f32},
-  {"relative_air_mass", 1U, 1U, NULL, 0U, call_relative_air_mass, call_relative_air_mass_f32},
-  {"absolute_air_mass", 2U, 1U, NULL, 0U, call_absolute_air_mass, call_absolute_air_mass_f32},
-  {"extraterrestrial_irradiance", 2U, 1U, NULL, 0U, call_extraterrestrial_irradiance, call_extraterrestrial_irradiance_f32},
-  {"haurwitz_ghi", 1U, 1U, NULL, 0U, call_haurwitz_ghi, call_haurwitz_ghi_f32},
-  {"ineichen_perez", 5U, 3U, fields_ineichen_perez, 0U, call_ineichen_perez, call_ineichen_perez_f32},
-  {"clearness_index", 3U, 1U, NULL, 0U, call_clearness_index, call_clearness_index_f32},
-  {"erbs_diffuse_fraction", 1U, 1U, NULL, 0U, call_erbs_diffuse_fraction, call_erbs_diffuse_fraction_f32},
-  {"erbs", 3U, 3U, fields_erbs, 0U, call_erbs, call_erbs_f32},
-  {"isotropic_sky_diffuse", 2U, 1U, NULL, 0U, call_isotropic_sky_diffuse, call_isotropic_sky_diffuse_f32},
-  {"ground_diffuse", 3U, 1U, NULL, 0U, call_ground_diffuse, call_ground_diffuse_f32},
-  {"beam_component", 5U, 1U, NULL, 0U, call_beam_component, call_beam_component_f32},
-  {"hay_davies_sky_diffuse", 7U, 1U, NULL, 0U, call_hay_davies_sky_diffuse, call_hay_davies_sky_diffuse_f32},
-  {"ashrae_iam", 2U, 1U, NULL, 0U, call_ashrae_iam, call_ashrae_iam_f32},
-  {"martin_ruiz_iam", 2U, 1U, NULL, 0U, call_martin_ruiz_iam, call_martin_ruiz_iam_f32},
-  {"physical_iam", 4U, 1U, NULL, 0U, call_physical_iam, call_physical_iam_f32},
-  {"sandia_module_temperature", 5U, 1U, NULL, 0U, call_sandia_module_temperature, call_sandia_module_temperature_f32},
-  {"sandia_cell_temperature", 6U, 1U, NULL, 0U, call_sandia_cell_temperature, call_sandia_cell_temperature_f32},
-  {"faiman_temperature", 5U, 1U, NULL, 0U, call_faiman_temperature, call_faiman_temperature_f32},
-  {"pvsyst_temperature", 7U, 1U, NULL, 0U, call_pvsyst_temperature, call_pvsyst_temperature_f32},
-  {"ross_temperature", 3U, 1U, NULL, 0U, call_ross_temperature, call_ross_temperature_f32},
-  {"noct_simple_temperature", 5U, 1U, NULL, 0U, call_noct_simple_temperature, call_noct_simple_temperature_f32},
-  {"generic_linear_temperature", 7U, 1U, NULL, 0U, call_generic_linear_temperature, call_generic_linear_temperature_f32},
-  {"boland_diffuse_fraction", 3U, 1U, NULL, 0U, call_boland_diffuse_fraction, call_boland_diffuse_fraction_f32},
-  {"boland", 5U, 3U, fields_boland, 0U, call_boland, call_boland_f32},
-  {"orgill_hollands_diffuse_fraction", 1U, 1U, NULL, 0U, call_orgill_hollands_diffuse_fraction, call_orgill_hollands_diffuse_fraction_f32},
-  {"orgill_hollands", 3U, 3U, fields_orgill_hollands, 0U, call_orgill_hollands, call_orgill_hollands_f32},
-  {"closure_dni", 3U, 1U, NULL, 0U, call_closure_dni, call_closure_dni_f32},
-  {"closure_ghi", 3U, 1U, NULL, 0U, call_closure_ghi, call_closure_ghi_f32},
-  {"closure_dhi", 3U, 1U, NULL, 0U, call_closure_dhi, call_closure_dhi_f32},
-  {"clearsky_index", 3U, 1U, NULL, 0U, call_clearsky_index, call_clearsky_index_f32},
-  {"tracker_ideal_rotation", 4U, 1U, NULL, 0U, call_tracker_ideal_rotation, call_tracker_ideal_rotation_f32},
-  {"profile_angle", 3U, 1U, NULL, 0U, call_profile_angle, call_profile_angle_f32},
-  {"masking_angle", 3U, 1U, NULL, 0U, call_masking_angle, call_masking_angle_f32},
-  {"row_shaded_fraction", 3U, 1U, NULL, 0U, call_row_shaded_fraction, call_row_shaded_fraction_f32},
-  {"masked_sky_view_factor", 2U, 1U, NULL, 0U, call_masked_sky_view_factor, call_masked_sky_view_factor_f32},
-  {"tracker_rotation", 7U, 1U, NULL, 0U, call_tracker_rotation, call_tracker_rotation_f32},
-  {"tracker_surface", 3U, 2U, fields_tracker_surface, 0U, call_tracker_surface, call_tracker_surface_f32},
-  {"schlick_iam", 1U, 1U, NULL, 0U, call_schlick_iam, call_schlick_iam_f32},
-  {"hour_angle", 3U, 1U, NULL, 0U, call_hour_angle, call_hour_angle_f32},
-  {"sunset_hour_angle", 2U, 1U, NULL, 0U, call_sunset_hour_angle, call_sunset_hour_angle_f32},
-  {"daily_extraterrestrial_horizontal", 3U, 1U, NULL, 0U, call_daily_extraterrestrial_horizontal, call_daily_extraterrestrial_horizontal_f32},
-  {"reindl_sky_diffuse", 8U, 1U, NULL, 0U, call_reindl_sky_diffuse, call_reindl_sky_diffuse_f32},
-  {"klucher_sky_diffuse", 6U, 1U, NULL, 0U, call_klucher_sky_diffuse, call_klucher_sky_diffuse_f32},
-  {"king_sky_diffuse", 4U, 1U, NULL, 0U, call_king_sky_diffuse, call_king_sky_diffuse_f32},
-  {"analytic_sun_position", 3U, 2U, fields_analytic_sun_position, 0U, call_analytic_sun_position, call_analytic_sun_position_f32},
-  {"sapm_iam", 2U, 1U, NULL, 2U, call_sapm_iam, call_sapm_iam_f32},
-  {"table_iam", 3U, 1U, NULL, 6U, call_table_iam, call_table_iam_f32},
+  {"julian_day", 3U, 1U, NULL, 0U, NULL, call_julian_day, NULL},
+  {"unix_to_julian_day", 1U, 1U, NULL, 0U, NULL, call_unix_to_julian_day, NULL},
+  {"spa_geocentric", 2U, 11U, fields_spa_geocentric, 0U, NULL, call_spa_geocentric, NULL},
+  {"spa_topocentric", 2U, 7U, fields_spa_topocentric, 3U, sizes_spa_topocentric, call_spa_topocentric, NULL},
+  {"solar_position", 3U, 7U, fields_solar_position, 4U, sizes_solar_position, call_solar_position, NULL},
+  {"cos_angle_of_incidence", 4U, 1U, NULL, 0U, NULL, call_cos_angle_of_incidence, call_cos_angle_of_incidence_f32},
+  {"relative_air_mass", 1U, 1U, NULL, 0U, NULL, call_relative_air_mass, call_relative_air_mass_f32},
+  {"absolute_air_mass", 2U, 1U, NULL, 0U, NULL, call_absolute_air_mass, call_absolute_air_mass_f32},
+  {"extraterrestrial_irradiance", 2U, 1U, NULL, 0U, NULL, call_extraterrestrial_irradiance, call_extraterrestrial_irradiance_f32},
+  {"haurwitz_ghi", 1U, 1U, NULL, 0U, NULL, call_haurwitz_ghi, call_haurwitz_ghi_f32},
+  {"ineichen_perez", 5U, 3U, fields_ineichen_perez, 0U, NULL, call_ineichen_perez, call_ineichen_perez_f32},
+  {"clearness_index", 3U, 1U, NULL, 0U, NULL, call_clearness_index, call_clearness_index_f32},
+  {"erbs_diffuse_fraction", 1U, 1U, NULL, 0U, NULL, call_erbs_diffuse_fraction, call_erbs_diffuse_fraction_f32},
+  {"erbs", 3U, 3U, fields_erbs, 0U, NULL, call_erbs, call_erbs_f32},
+  {"isotropic_sky_diffuse", 2U, 1U, NULL, 0U, NULL, call_isotropic_sky_diffuse, call_isotropic_sky_diffuse_f32},
+  {"ground_diffuse", 3U, 1U, NULL, 0U, NULL, call_ground_diffuse, call_ground_diffuse_f32},
+  {"beam_component", 5U, 1U, NULL, 0U, NULL, call_beam_component, call_beam_component_f32},
+  {"hay_davies_sky_diffuse", 7U, 1U, NULL, 0U, NULL, call_hay_davies_sky_diffuse, call_hay_davies_sky_diffuse_f32},
+  {"ashrae_iam", 2U, 1U, NULL, 0U, NULL, call_ashrae_iam, call_ashrae_iam_f32},
+  {"martin_ruiz_iam", 2U, 1U, NULL, 0U, NULL, call_martin_ruiz_iam, call_martin_ruiz_iam_f32},
+  {"physical_iam", 4U, 1U, NULL, 0U, NULL, call_physical_iam, call_physical_iam_f32},
+  {"sandia_module_temperature", 5U, 1U, NULL, 0U, NULL, call_sandia_module_temperature, call_sandia_module_temperature_f32},
+  {"sandia_cell_temperature", 6U, 1U, NULL, 0U, NULL, call_sandia_cell_temperature, call_sandia_cell_temperature_f32},
+  {"faiman_temperature", 5U, 1U, NULL, 0U, NULL, call_faiman_temperature, call_faiman_temperature_f32},
+  {"pvsyst_temperature", 7U, 1U, NULL, 0U, NULL, call_pvsyst_temperature, call_pvsyst_temperature_f32},
+  {"ross_temperature", 3U, 1U, NULL, 0U, NULL, call_ross_temperature, call_ross_temperature_f32},
+  {"noct_simple_temperature", 5U, 1U, NULL, 0U, NULL, call_noct_simple_temperature, call_noct_simple_temperature_f32},
+  {"generic_linear_temperature", 7U, 1U, NULL, 0U, NULL, call_generic_linear_temperature, call_generic_linear_temperature_f32},
+  {"boland_diffuse_fraction", 3U, 1U, NULL, 0U, NULL, call_boland_diffuse_fraction, call_boland_diffuse_fraction_f32},
+  {"boland", 5U, 3U, fields_boland, 0U, NULL, call_boland, call_boland_f32},
+  {"orgill_hollands_diffuse_fraction", 1U, 1U, NULL, 0U, NULL, call_orgill_hollands_diffuse_fraction, call_orgill_hollands_diffuse_fraction_f32},
+  {"orgill_hollands", 3U, 3U, fields_orgill_hollands, 0U, NULL, call_orgill_hollands, call_orgill_hollands_f32},
+  {"closure_dni", 3U, 1U, NULL, 0U, NULL, call_closure_dni, call_closure_dni_f32},
+  {"closure_ghi", 3U, 1U, NULL, 0U, NULL, call_closure_ghi, call_closure_ghi_f32},
+  {"closure_dhi", 3U, 1U, NULL, 0U, NULL, call_closure_dhi, call_closure_dhi_f32},
+  {"clearsky_index", 3U, 1U, NULL, 0U, NULL, call_clearsky_index, call_clearsky_index_f32},
+  {"tracker_ideal_rotation", 4U, 1U, NULL, 0U, NULL, call_tracker_ideal_rotation, call_tracker_ideal_rotation_f32},
+  {"profile_angle", 3U, 1U, NULL, 0U, NULL, call_profile_angle, call_profile_angle_f32},
+  {"masking_angle", 3U, 1U, NULL, 0U, NULL, call_masking_angle, call_masking_angle_f32},
+  {"row_shaded_fraction", 3U, 1U, NULL, 0U, NULL, call_row_shaded_fraction, call_row_shaded_fraction_f32},
+  {"masked_sky_view_factor", 2U, 1U, NULL, 0U, NULL, call_masked_sky_view_factor, call_masked_sky_view_factor_f32},
+  {"tracker_rotation", 7U, 1U, NULL, 0U, NULL, call_tracker_rotation, call_tracker_rotation_f32},
+  {"tracker_surface", 3U, 2U, fields_tracker_surface, 0U, NULL, call_tracker_surface, call_tracker_surface_f32},
+  {"schlick_iam", 1U, 1U, NULL, 0U, NULL, call_schlick_iam, call_schlick_iam_f32},
+  {"hour_angle", 3U, 1U, NULL, 0U, NULL, call_hour_angle, call_hour_angle_f32},
+  {"sunset_hour_angle", 2U, 1U, NULL, 0U, NULL, call_sunset_hour_angle, call_sunset_hour_angle_f32},
+  {"daily_extraterrestrial_horizontal", 3U, 1U, NULL, 0U, NULL, call_daily_extraterrestrial_horizontal, call_daily_extraterrestrial_horizontal_f32},
+  {"reindl_sky_diffuse", 8U, 1U, NULL, 0U, NULL, call_reindl_sky_diffuse, call_reindl_sky_diffuse_f32},
+  {"klucher_sky_diffuse", 6U, 1U, NULL, 0U, NULL, call_klucher_sky_diffuse, call_klucher_sky_diffuse_f32},
+  {"king_sky_diffuse", 4U, 1U, NULL, 0U, NULL, call_king_sky_diffuse, call_king_sky_diffuse_f32},
+  {"sun_rise_transit_set", 3U, 3U, fields_sun_rise_transit_set, 4U, sizes_sun_rise_transit_set, call_sun_rise_transit_set, NULL},
+  {"analytic_sun_position", 3U, 2U, fields_analytic_sun_position, 0U, NULL, call_analytic_sun_position, call_analytic_sun_position_f32},
+  {"sapm_iam", 2U, 1U, NULL, 2U, sizes_sapm_iam, call_sapm_iam, call_sapm_iam_f32},
+  {"table_iam", 3U, 1U, NULL, 6U, sizes_table_iam, call_table_iam, call_table_iam_f32},
 };
 #endif
