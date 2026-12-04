@@ -67,6 +67,8 @@ def parse(text: str) -> tuple[dict[str, list[str]], list[Function], list[tuple[s
         name = match.group(1).removeprefix("rm_solar_")
         params = [p.strip() for p in match.group(2).split(",")]
         if params[-1] != "rm_solar_error_detail *detail":
+            if name not in ("error_kind", "error_kind_name", "version"):
+                skipped.append((name, "no error detail argument"))
             continue
         pointers = [p for p in params[:-2] if "*" in p]
         if any(p.split()[1] not in structs for p in pointers) and name not in (
