@@ -16,3 +16,5 @@ Repeat mutation sweep agrees: 49 tested, 41 caught, 7 unviable, zero missed, kno
 Gate in progress: fixture integrity, specs, formatting, Clippy, and lint standard pass. Repeat mutation run confirms no survivors.
 Gate passes workspace/no_std tests, documentation, C header/smoke/examples, and microcontroller builds; continuing language binding checks.
 Gate stopped at staticcheck: default cache path is read-only in sandbox. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp; no code or gate changes.
+Sandbox-compatible gate rerun in progress with temporary caches; no further implementation changes needed.
+Temporary cache paths resolve staticcheck failure. Go lint and race tests pass; gate continues cross builds and binding checks.
