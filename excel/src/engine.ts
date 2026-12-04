@@ -27,8 +27,10 @@ export function call<T>(fn: () => T): T {
   } catch (error: unknown) {
     if (!(error instanceof SolarError)) throw error;
     const kind = error.status & 255;
-    const code = kind === STATUS.INVALID_INPUT || kind === STATUS.NO_VALUE
-      ? ExcelErrorCode.NUM : ExcelErrorCode.VALUE;
+    const code =
+      kind === STATUS.INVALID_INPUT || kind === STATUS.NO_VALUE
+        ? ExcelErrorCode.NUM
+        : ExcelErrorCode.VALUE;
     throw errorFactory(code, error.message);
   }
 }

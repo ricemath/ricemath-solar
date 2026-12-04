@@ -11,7 +11,11 @@ import { call, engine } from "./engine.ts";
  * @returns Module temperature in °C.
  */
 export function sandia_module_temperature(
-  poa_global: number, temp_air: number, wind_speed: number, a: number, b: number,
+  poa_global: number,
+  temp_air: number,
+  wind_speed: number,
+  a: number,
+  b: number,
 ): number {
   return call(() => engine().f64.sandiaModuleTemperature(poa_global, temp_air, wind_speed, a, b));
 }
@@ -28,9 +32,16 @@ export function sandia_module_temperature(
  * @returns Cell temperature in °C.
  */
 export function sandia_cell_temperature(
-  poa_global: number, temp_air: number, wind_speed: number, a: number, b: number, delta_t: number,
+  poa_global: number,
+  temp_air: number,
+  wind_speed: number,
+  a: number,
+  b: number,
+  delta_t: number,
 ): number {
-  return call(() => engine().f64.sandiaCellTemperature(poa_global, temp_air, wind_speed, a, b, delta_t));
+  return call(() =>
+    engine().f64.sandiaCellTemperature(poa_global, temp_air, wind_speed, a, b, delta_t),
+  );
 }
 
 /**
@@ -44,7 +55,11 @@ export function sandia_cell_temperature(
  * @returns Temperature in °C.
  */
 export function faiman_temperature(
-  poa_global: number, temp_air: number, wind_speed: number, u0: number, u1: number,
+  poa_global: number,
+  temp_air: number,
+  wind_speed: number,
+  u0: number,
+  u1: number,
 ): number {
   return call(() => engine().f64.faimanTemperature(poa_global, temp_air, wind_speed, u0, u1));
 }
@@ -62,10 +77,23 @@ export function faiman_temperature(
  * @returns Temperature in °C.
  */
 export function pvsyst_temperature(
-  poa_global: number, temp_air: number, wind_speed: number, u_c: number, u_v: number,
-  module_efficiency: number, alpha_absorption: number,
+  poa_global: number,
+  temp_air: number,
+  wind_speed: number,
+  u_c: number,
+  u_v: number,
+  module_efficiency: number,
+  alpha_absorption: number,
 ): number {
-  return call(() => engine().f64.pvsystTemperature(
-    poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption,
-  ));
+  return call(() =>
+    engine().f64.pvsystTemperature(
+      poa_global,
+      temp_air,
+      wind_speed,
+      u_c,
+      u_v,
+      module_efficiency,
+      alpha_absorption,
+    ),
+  );
 }
