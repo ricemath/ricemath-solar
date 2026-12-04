@@ -52,3 +52,24 @@ end
 %! assert(e.status, 257);
 %! [r, e] = ricemath.solar.haurwitz_ghi([]);
 %! assert(isempty(r) && isempty(e));
+
+%!test
+%! % Given invalid table values, both forms use the C argument position after angles_len.
+%! for precision = {"double", "single"}
+%!   cast = str2func(precision{1});
+%!   args = {cast(30), cast([0, 90]), cast([1, -1])};
+%!   [r, e] = ricemath.solar.table_iam(args{:});
+%!   assert(isempty(r));
+%!   assert(e.status, 1025);
+%!   assert(e.position, 3);
+%!   assert(e.field, "values");
+%!   assert(e.set, 0);
+%!   assert(e.message, ["invalid input values: " e.reason]);
+%!   try
+%!     r = ricemath.solar.table_iam(args{:});
+%!     error("test:missing", "missing error");
+%!   catch caught
+%!     assert(caught.identifier, "ricemath:solar:invalid_input");
+%!     assert(!isempty(strfind(caught.message, e.message)));
+%!   end
+%! end
