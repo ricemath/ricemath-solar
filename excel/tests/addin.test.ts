@@ -7,7 +7,6 @@ import test from "node:test";
 import * as functions from "../src/functions.ts";
 import { SolarError, STATUS } from "../../wasm/js/solar.js";
 import { call } from "../src/engine.ts";
-
 function sandbox(): string {
   const root = mkdtempSync(join(tmpdir(), "solar-addin-"));
   cpSync("excel", join(root, "excel"), { recursive: true });
