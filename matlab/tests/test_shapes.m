@@ -62,7 +62,7 @@ end
 %! end
 
 %!test
-%! % All mathematical C exports must be bound; status helpers are gateway commands.
+%! % All mathematical C exports must be bound; status helpers serve the gateway.
 %! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
 %! assert(status, 0);
 %! assert(isempty(strtrim(skipped)));
@@ -82,10 +82,11 @@ end
 %!test
 %! % Expected field bits are supplied by one native Rust fixture_results run in the gate.
 %! rows = strsplit(strtrim(fileread(getenv('RICEMATH_SOLAR_RESULTS'))), '\n');
+%! rows = rows(~cellfun(@isempty, regexp(rows, '^R\tf64\t(3|4|46)\t', 'once')));
 %! names = {'spa_topocentric', 'solar_position', 'sun_rise_transit_set'};
 %! numbers = [3, 4, 46];
 %! checked = false(1, 3);
-%! for index = 1:numel(rows) - 1
+%! for index = 1:numel(rows)
 %!     columns = strsplit(rows{index}, '\t', 'collapsedelimiters', false);
 %!     module = find(numbers == str2double(columns{3}));
 %!     if isempty(module) || checked(module) || ~strcmp(columns{7}, '0')
@@ -104,6 +105,9 @@ end
 %!         assert(num2hex(result.(fields{field})), expected{field});
 %!     end
 %!     checked(module) = true;
+%!     if all(checked)
+%!         break
+%!     end
 %! end
 %! assert(all(checked));
 
