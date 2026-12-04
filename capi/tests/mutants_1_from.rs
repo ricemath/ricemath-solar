@@ -54,7 +54,9 @@ mod tests {
         let mut out = c::RmSolarAnalyticPosition::default();
         let mut d = empty_detail();
         // SAFETY: out and d are valid, aligned, writable and do not overlap.
-        let code = unsafe { c::rm_solar_analytic_sun_position(40.0, 10.0, 30.0, &raw mut out, &raw mut d) };
+        let code = unsafe {
+            c::rm_solar_analytic_sun_position(40.0, 10.0, 30.0, &raw mut out, &raw mut d)
+        };
         assert_eq!(code, 0);
         assert_eq!(out.zenith, zenith);
         assert_eq!(out.azimuth, azimuth);
@@ -62,12 +64,15 @@ mod tests {
 
     #[test]
     fn analytic_position_f32_returns_core_pair() {
-        let (zenith, azimuth) = solar::position::analytic_sun_position(40.0_f32, 10.0, 30.0).unwrap();
+        let (zenith, azimuth) =
+            solar::position::analytic_sun_position(40.0_f32, 10.0, 30.0).unwrap();
         assert!(zenith != 0.0 && azimuth != 0.0);
         let mut out = c::RmSolarAnalyticPositionF32::default();
         let mut d = empty_detail();
         // SAFETY: out and d are valid, aligned, writable and do not overlap.
-        let code = unsafe { c::rm_solar_analytic_sun_position_f32(40.0, 10.0, 30.0, &raw mut out, &raw mut d) };
+        let code = unsafe {
+            c::rm_solar_analytic_sun_position_f32(40.0, 10.0, 30.0, &raw mut out, &raw mut d)
+        };
         assert_eq!(code, 0);
         assert_eq!(out.zenith, zenith);
         assert_eq!(out.azimuth, azimuth);
