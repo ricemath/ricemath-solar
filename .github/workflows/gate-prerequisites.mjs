@@ -84,6 +84,8 @@ function runGate(
 esac
 echo 'unexpected cargo invocation' >&2
 exit 73`;
+      if (tools.includes(missingTool) || missingTarget || rustupFails)
+        body = "echo 'unexpected cargo invocation' >&2; exit 73";
     }
     if (name === "rustup") {
       body = rustupFails
