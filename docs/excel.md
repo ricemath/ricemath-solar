@@ -2,9 +2,8 @@
 
 ## Status
 
-The `excel/` add-in is private and nothing is published to AppSource or npm. It provides
-Office.js custom functions over the Rust WebAssembly module. The XLL chain follows this
-Office.js chain; it is a separate C add-in, not part of these sideload instructions.
+The private `excel/` add-in provides Office.js functions over Rust WebAssembly; nothing is
+published to AppSource or npm. The separate C XLL chain follows this Office.js chain.
 
 ## Functions
 
@@ -13,8 +12,7 @@ precision (`f64`) only. Arguments below are positional and required. Square brac
 endpoints; parentheses exclude them. Numeric arguments must be finite unless stated otherwise.
 Angles use degrees; azimuth is eastward from north. Coefficients come from the caller.
 
-Each Excel name maps to the Rust function in the last column. The parameter descriptions
-match `excel/generated/functions.json`, generated from the JSDoc in `excel/src/functions.ts`.
+Names and parameters match `excel/generated/functions.json`, generated from `excel/src/functions.ts` JSDoc.
 
 | Excel name | Arguments in order, units and ranges | Rust function |
 | --- | --- | --- |
@@ -110,15 +108,12 @@ The caller supplies delta-T (TT minus UT); the add-in has no delta-T model.
 | Core `no_value` (valid input with no finite result) | `#NUM!` | Original reason, such as overflow or no horizon crossing |
 | Other `SolarError` status, including `bad_call`, a wrong range size, or an ABI failure | `#VALUE!` | Original wrapper message |
 
-Hover over an error cell to see its message. Error details travel with each call; no
-error state is retained between worksheet calls. `#N/A` is an available Office error code
-in the runtime adapter, but no current status maps to it. Exceptions that are not
-`SolarError` pass through unchanged; the mapping does not turn arbitrary JavaScript
-exceptions into numeric errors. An uninitialized engine is one such exception.
+Hover over an error cell to see its message. Details belong to each call; no error state
+is retained. No current status maps to `#N/A`. Exceptions other than `SolarError`, including
+an uninitialized engine, pass through unchanged.
 
-For example, `RELATIVE_AIR_MASS` accepts zenith in [0, 180] degrees but returns `#NUM!`
-above 90 degrees because the model has no value below the horizon. Haurwitz irradiance
-is zero at night. Valid angles can therefore have different outcomes for different models.
+`RELATIVE_AIR_MASS` accepts zenith in [0, 180] degrees but returns `#NUM!` above 90 degrees
+(no value below the horizon). Haurwitz irradiance is zero at night.
 
 ## How it works
 
@@ -127,14 +122,12 @@ Excel opens the shared runtime page `excel/src/functions.html`. It loads Office.
 to the local wrapper `wasm/js/solar.js`, calls `setEngine`, installs an Office error factory,
 and associates each uppercase id with its exported TypeScript function.
 
-The generated `excel/generated/functions.json` describes function names, arguments and
-matrix results for Excel. `excel/tools/addin.mjs functions-json --check` compares it with
-the JSDoc without changing the file. Do not edit generated metadata by hand.
+`excel/generated/functions.json` describes names, arguments and matrix results.
+`excel/tools/addin.mjs functions-json --check` checks it against JSDoc; never edit it by hand.
 
-The manifest requests CustomFunctionsRuntime 1.1 and SharedRuntime 1.1, a long-lived shared
-runtime and namespace `SOLAR`. The wrappers call the `f64` Rust functions through the wasm
-ABI. Rust performs the numeric checks and all transcendental math uses `libm`, preserving
-the Rust result bits in JavaScript. Worksheet display formatting can show fewer digits.
+The manifest requests CustomFunctionsRuntime 1.1, SharedRuntime 1.1 and a long-lived runtime.
+Wrappers call Rust `f64` through the wasm ABI. Rust checks inputs and uses `libm`, preserving
+result bits in JavaScript; worksheet formatting can show fewer digits.
 
 ## Build and sideload
 
@@ -157,10 +150,8 @@ Owner steps (not run by the gate):
    node excel/tools/addin.mjs build target/excel/dist
    ```
 
-   The output includes `excel/manifest.xml`, `excel/src/functions.html`, compiled
-   `register.js`, `functions.js`, `engine.js`, `excel/src/solar.wasm`, the generated
-   metadata and the JavaScript wasm wrapper. The build checks local manifest resources;
-   it does not start a server or contact Office.
+   Output includes the manifest, runtime page, compiled scripts, wasm, metadata and wrapper.
+   The build checks local resources without starting a server or contacting Office.
 
 3. Serve `target/excel/dist` as the web root over HTTPS on `localhost:3000`, using a
    certificate trusted by the Excel host. The manifest URLs are sideload placeholders,
@@ -171,11 +162,9 @@ Owner steps (not run by the gate):
    Insert > Add-ins > Upload My Add-in and select
    `target/excel/dist/excel/manifest.xml`. Tenant policy and host UI can restrict upload.
    Enter a formula from the example after the runtime loads.
-5. The online `office-addin-manifest validate target/excel/dist/excel/manifest.xml` check
-   is an owner check with the separately installed validator and network access. The gate
-   uses the repository's offline manifest check; it does not run online validation.
-
-No sideload, publication, AppSource submission or npm publication is performed by the gate.
+5. Online `office-addin-manifest validate target/excel/dist/excel/manifest.xml` is an owner
+   check requiring a separately installed validator and network access. The gate only
+   checks the manifest offline; it performs no sideload or publication.
 
 ## Lint and tests
 
@@ -185,17 +174,10 @@ Install the JavaScript tools on the host, outside the repository, when needed (o
 npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
 ```
 
-`RICEMATH_JS_TOOLS` can select another existing prefix; its default is
-`~/.local/share/ricemath-js-tools`. The gate adds the prefix's `node_modules/.bin` to PATH.
-The add-in has no runtime npm dependency. The gate never runs `npm install`.
+`RICEMATH_JS_TOOLS` overrides that default prefix; the gate adds its `node_modules/.bin`
+to PATH. No runtime npm dependency is needed; the gate never runs `npm install`.
 
-Run the project gate from the repository root:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The Excel steps are:
+Run `nice -n 10 tools/gate.sh` from the repository root. Its Excel steps are:
 
 - `functions-json --check`: generated metadata equals the JSDoc.
 - `tsc --strict --noEmit`: check the source and, when `@types/node` is present, test types.
@@ -206,10 +188,9 @@ The Excel steps are:
   native fixture replay, runtime associations, build checks and this document's checks.
 - `node excel/tools/addin.mjs build target/excel/dist`: compile and copy the add-in assets.
 
-The gate first builds `target/wasm/solar.wasm` and native fixture results. It sets
-`RICEMATH_SOLAR_WASM` and `RICEMATH_SOLAR_RESULTS` for the Excel tests. No Excel host is needed.
-Node checks finish in less than one minute. Missing optional tools or the wasm target produce
-`SKIPPED:` messages; a successful full gate ends with `GATE GREEN`.
+The gate builds wasm and native fixture results, setting `RICEMATH_SOLAR_WASM` and
+`RICEMATH_SOLAR_RESULTS`. Node checks need no Excel and finish in under one minute.
+Absent optional tools or wasm target print `SKIPPED:`; success ends with `GATE GREEN`.
 
 Lint exceptions, if needed, use exactly
 `// eslint-disable-next-line <rule> -- <reason>` on the smallest applicable line.
@@ -226,9 +207,8 @@ node --experimental-strip-types excel/examples/example.ts target/wasm/solar.wasm
 It prints five successful worksheet formulas from different modules at 12 significant
 digits and two error cells with their hover messages. The array constant `{1,0}` intentionally
 has too few SAPM coefficients. Formula separators shown here use the English Excel locale.
-`excel/tests/docs.test.ts` checks this output line by line, naming the document line on a
-mismatch. It also checks that the TypeScript block equals the source, that the function table
-contains every generated id, and that the required guide sections and README link exist.
+`excel/tests/docs.test.ts` checks output with line diagnostics, source equality, every
+generated id, required sections and the README link.
 
 <!-- expected output of excel/examples/example.ts -->
 ```text
