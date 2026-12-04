@@ -8,7 +8,7 @@
 #include <errhandlingapi.h>
 #include <float.h>
 #include <string.h>
-#include <windows.h> // IWYU pragma: keep
+#include <windows.h> // NOLINT(misc-include-cleaner): Windows umbrella supplies platform prerequisites.
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <stddef.h>
