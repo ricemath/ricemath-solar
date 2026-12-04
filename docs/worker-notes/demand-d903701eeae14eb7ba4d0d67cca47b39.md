@@ -5,3 +5,4 @@ Intent: make `tools/gate.sh` exit 0 with last line GATE GREEN. Review failed on 
 Plan: read `tools/gate.sh`, the prerequisite test, and the two XLL sources. Remove only unused `corecrt.h` includes if they are still there. Then run the gate and fix only what this row allows so it ends GATE GREEN.
 
 Limits: gate script, `.github/workflows/*`, the two named includes, and tests that still expect SKIPPED.
+- 2026-12-04T18:55:20Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-d903701eeae14eb7ba4d0d67cca47b39.md.
