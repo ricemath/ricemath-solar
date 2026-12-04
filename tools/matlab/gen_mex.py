@@ -193,7 +193,8 @@ def check(files: dict[Path, str]) -> bool:
     if OUT.is_dir():
         for stale in sorted({p for p in OUT.rglob("*") if p.is_file()} - set(files)):
             bad = True
-            print(f"stale file: {stale}")
+            sys.stdout.writelines(difflib.unified_diff(
+                stale.read_text().splitlines(keepends=True), [], str(stale), "/dev/null"))
     return bad
 
 

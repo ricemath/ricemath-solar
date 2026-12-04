@@ -288,7 +288,7 @@ if have mkoctfile; then
     clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- "${mex_flags[@]}"
   fi
   if have cppcheck; then
-    cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -i"$octave_inc" matlab/src/mex_core.c
+    cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -I"$octave_inc" -i"$octave_inc" matlab/src/mex_core.c
   fi
 fi
 step "MATLAB: mkoctfile --mex build and Octave tests"
