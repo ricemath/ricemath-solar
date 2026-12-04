@@ -76,22 +76,26 @@ function equal = replay_row(name, columns)
     [result, err] = feval(["ricemath.solar." name], args{:});
     status = str2double(columns{7});
     if status ~= 0
-        field = columns{8};
-        if strcmp(field, "-")
-            field = "";
-        end
-        position = floor(status / 256) - 1;
-        positioned = isfield(err, "position");
-        equal = isempty(result) && strcmp(columns{6}, "-") && err.status == status && ...
-                strcmp(err.field, field) && err.set == 0 && ...
-                positioned == (position >= 0);
-        if positioned
-            equal = equal && err.position == position;
-        end
+        equal = error_matches(result, err, columns, status);
         return
     end
     equal = isempty(err) && strcmp(result_bits(result), columns{6}) && ...
             strcmp(columns{8}, "-");
+end
+
+function equal = error_matches(result, err, columns, status)
+    % A dash denotes an absent field; argument positions follow the C ABI.
+    field = columns{8};
+    if strcmp(field, "-")
+        field = "";
+    end
+    position = floor(status / 256) - 1;
+    positioned = isfield(err, "position");
+    equal = isempty(result) && strcmp(columns{6}, "-") && err.status == status && ...
+            strcmp(err.field, field) && err.set == 0 && positioned == (position >= 0);
+    if positioned
+        equal = equal && err.position == position;
+    end
 end
 
 function bits = result_bits(result)
