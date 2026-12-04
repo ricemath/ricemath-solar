@@ -59,8 +59,8 @@ utilities and is not a MATLAB installer.
 
 ## API
 
-Every call below returns `r`; use `[r, err] = ricemath.solar.<function>(...)`
-for the two-output form. Numeric inputs must be full, real `double` or `single`
+Every numeric call below returns `r`; use `[r, err] = ricemath.solar.<function>(...)`
+for the two-output form. `version()` returns only the version character vector. Numeric inputs must be full, real `double` or `single`
 arrays. Scalars broadcast; every nonscalar numeric input must have the same
 shape. Output arrays retain that shape, including empty arrays. Struct results
 are scalar structs whose fields contain arrays of that shape.
