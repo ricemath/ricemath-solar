@@ -92,10 +92,12 @@ static int32_t topocentric(const double *geo, const double *site, rm_solar_topoc
     (void)memcpy(&g, geo, sizeof(g)); (void)memcpy(&s, site, sizeof(s));
     return rm_solar_spa_topocentric(&g, &s, out, NULL);
 }
-#define POSITION(fn, output) static int32_t position_##fn(double jd, double dt, const double *site, output *out) { \
-    rm_solar_site s; (void)memcpy(&s, site, sizeof(s)); return rm_solar_##fn(jd, dt, &s, out, NULL); }
-POSITION(solar_position, rm_solar_topocentric)
-POSITION(sun_rise_transit_set, rm_solar_sun_times)
+static int32_t position_solar_position(double jd, double dt, const double *site, rm_solar_topocentric *out) {
+    rm_solar_site s; (void)memcpy(&s, site, sizeof(s)); return rm_solar_solar_position(jd, dt, &s, out, NULL);
+}
+static int32_t position_sun_rise_transit_set(double jd, double dt, const double *site, rm_solar_sun_times *out) {
+    rm_solar_site s; (void)memcpy(&s, site, sizeof(s)); return rm_solar_sun_rise_transit_set(jd, dt, &s, out, NULL);
+}
 #define UDF(fn, id, shape, help) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(PARAMS_##shape); \
     XLOPER12 *WINAPI xll_##fn(PARAMS_##shape) { \
@@ -134,7 +136,7 @@ int WINAPI xlAutoOpen(void) {
     XLOPER12 module = {0};
     if (Excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int success = 1;
-#define UDF(fn, id, shape, help) success = register_udf(&module, "xll_" #fn, TYPE_##shape, "SOLAR." #id, help) && success;
+#define UDF(fn, id, shape, help) success &= register_udf(&module, "xll_" #fn, TYPE_##shape, "SOLAR." #id, help);
 #include "udf_list.h"
 #undef UDF
     XLOPER12 *args[] = {&module};
