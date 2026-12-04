@@ -256,4 +256,48 @@ if "$perl_tests_ready"; then
   RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" RICEMATH_SOLAR_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+# Validate justification syntax even when MISS_HIT is unavailable.
+python3 -I - <<'MATLAB_LINT'
+import pathlib
+import re
+for path in pathlib.Path("matlab").rglob("*.m"):
+    for number, line in enumerate(path.read_text().splitlines(), 1):
+        if ("mh:ignore_style" in line and not re.search(r"mh:ignore_style\s+--\s+\S", line)
+                or "pragma Justify" in line and not re.search(
+                    r'Justify\(mh_metric,\s*"[^" ]+",\s*"[^" ]+[^"\n]*"\);', line)):
+            raise SystemExit(f"{path}:{number}: lint exception requires a reason")
+MATLAB_LINT
+for tool in mh_style mh_lint mh_metric; do
+  if have "$tool"; then
+    # Only mh_metric supports --ci in released MISS_HIT versions.
+    if "$tool" --help | grep -q -- --ci; then "$tool" --ci matlab/
+    else "$tool" --brief matlab/; fi
+  fi
+done
+step "MATLAB: MEX gateway C lint"
+if have mkoctfile; then
+  octave_inc=$(mkoctfile -p OCTINCLUDEDIR)
+  mex_flags=(-std=c99 -Icapi/include -Imatlab/src -Imatlab/generated -isystem "$octave_inc")
+  if have gcc; then
+    gcc "${mex_flags[@]}" -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -c matlab/src/mex_core.c -o /dev/null
+  fi
+  if have clang-tidy; then
+    clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- "${mex_flags[@]}"
+  fi
+  if have cppcheck; then
+    cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -i"$octave_inc" matlab/src/mex_core.c
+  fi
+fi
+step "MATLAB: mkoctfile --mex build and Octave tests"
+if have octave && have mkoctfile; then
+  cargo build --offline --locked $J --release -p ricemath-solar-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_solar_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_solar_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_SOLAR_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
+
 printf '\nGATE GREEN\n'
