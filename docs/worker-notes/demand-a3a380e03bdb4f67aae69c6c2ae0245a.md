@@ -10,3 +10,4 @@ Full Perl suite running after reference translation; mutation baseline remains g
 Full Perl suite passes: 6 files, 606 tests. Reference-only normalization changes exactly 4 rows and retains exact status, kind, field, and output-bit comparisons.
 Mutation sweep still running; all focused Perl tests and formatting/lint checks pass. Waiting for mutation summary before the gate.
 First full mutation sweep finished: 49 tested, 41 caught, 7 unviable, zero missed, 1 known copy_text timeout. Updated mutation report with results and 4 translated Perl rows.
+Scope check confirms capi/src has no changes against the supplied source commit. Repeat mutation sweep running; report and Perl tests pass lint checks.
