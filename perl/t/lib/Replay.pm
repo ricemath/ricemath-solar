@@ -42,6 +42,14 @@ my @site = qw(latitude longitude elevation pressure temperature atmospheric_refr
 
 sub function_names { return [ sort @names ] }
 
+sub c_status {
+    my ( $name, $status ) = @_;
+
+    # The reference counts logical arrays; C counts the intervening angles_len too.
+    return $status + 256 if $name eq 'table_iam' && ( $status >> 8 ) == 3;
+    return $status;
+}
+
 sub numbers {
     my ($text) = @_;
     return () if $text eq '-';
@@ -88,7 +96,7 @@ sub outcome {
     my ( $precision, $name, $args ) = @_;
     my $public = $table{$name}[0] . ( $precision eq 'f32' ? '_f32' : q{} );
     my $call   = Math::RiceMath::Solar->can($public) // croak "Missing public sub $public";
-    my ( $bits, $status, $field ) = ( '-', 0, '-' );
+    my ( $bits, $status, $kind, $field ) = ( '-', 0, 0, '-' );
     my $ok = eval {
         my $value  = $call->( call_arguments( $name, numbers($args) ) );
         my @values = ref $value eq 'HASH' ? @{$value}{ @{ $fields{$name} } } : ($value);
@@ -99,9 +107,10 @@ sub outcome {
         my $error = $@;
         croak $error if !blessed($error) || !$error->isa('Math::RiceMath::Solar::Error');
         $status = $error->status;
+        $kind   = $error->kind;
         $field  = length $error->field ? $error->field : '-';
     }
-    return join q{/}, $bits, $status, $field;
+    return join q{/}, $bits, $status, $kind, $field;
 }
 
 sub replay {
@@ -109,7 +118,7 @@ sub replay {
     open my $input, '<', $path or croak "Cannot read RICEMATH_SOLAR_RESULTS: $!";
     my @lines = <$input>;
     close $input or croak "Cannot close RICEMATH_SOLAR_RESULTS: $!";
-    my ( $count, $differences, $end ) = ( 0, 0, undef );
+    my ( $count, $differences, $translated, $end ) = ( 0, 0, 0, undef );
     my ( %seen, @examples );
     for my $line (@lines) {
         chomp $line;
@@ -128,8 +137,10 @@ sub replay {
             || $number >= @names
             || $status !~ /\A\d+\z/xms;
         my $name     = $names[$number];
+        my $c_status = c_status( $name, $status );
+        $translated++ if $c_status != $status;
         my $actual   = outcome( $precision, $name, $args );
-        my $expected = join q{/}, $bits, $status, $field;
+        my $expected = join q{/}, $bits, $c_status, $status & 255, $field;
 
         if ( $actual ne $expected ) {
             push @examples, "$precision $name $case: $actual != $expected" if $differences < 10;
@@ -143,6 +154,7 @@ sub replay {
         count       => $count,
         end         => $end,
         differences => $differences,
+        translated  => $translated,
         examples    => \@examples,
         seen        => [ sort keys %seen ]
     };
