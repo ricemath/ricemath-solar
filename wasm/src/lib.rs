@@ -948,6 +948,28 @@ mod tests {
     }
 
     #[test]
+    fn table_values_use_c_argument_position() {
+        // Given invalid table values, both precisions report C argument 3 (after angles_len).
+        let args = [30.0, 0.0, 90.0, 1.0, -1.0];
+        for result in [
+            call::<f64>(45, &args, &mut vec![]),
+            call::<f32>(45, &args, &mut vec![]),
+        ] {
+            let Fault::Core(fault) = result.unwrap_err() else {
+                panic!("expected core error")
+            };
+            assert_eq!(fault.detail().code, 1025);
+            assert_eq!(fault.detail().set, 0);
+            assert_eq!(
+                CStr::from_bytes_until_nul(&fault.detail().field.map(|c| c.to_ne_bytes()[0]))
+                    .unwrap()
+                    .to_bytes(),
+                b"values"
+            );
+        }
+    }
+
+    #[test]
     fn new_calls_errors_and_counts() {
         for (number, count, field, code) in [
             (18, 2, "aoi", 257),
