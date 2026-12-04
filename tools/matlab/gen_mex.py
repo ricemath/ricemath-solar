@@ -111,6 +111,8 @@ def c_function(fn: Function, structs: dict[str, list[str]], *, single: bool) -> 
             lines.append(f"  {kind} input_{i};")
             lines += [f"  input_{i}.{field} = ((const double *)s[{i}])[{j}];"
                       for j, field in enumerate(structs[kind])]
+    if len(fn.slices) == len(fn.args):
+        lines.append("  (void)a;")
     if not fn.slices:
         lines.append("  (void)s;")
     if fn.name != "table_iam":
