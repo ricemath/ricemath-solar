@@ -4,13 +4,13 @@ function test_shapes()
 end
 
 %!test
-%! % Rust sapm_iam(30, &[1, -0.001, 0, 0, 0, 0]) run: 0x3fef0a3d70a3d70a.
+%! % Rust sapm_iam(30, &[1, -0.001, 0, 0, 0, 0]) via C ABI: 0x3fef0a3d70a3d70a.
 %! result = ricemath.solar.sapm_iam(30, [1, -0.001, 0, 0, 0, 0]);
 %! assert(num2hex(result), '3fef0a3d70a3d70a');
 %! assert(ricemath.solar.sapm_iam([0; 30; 90], [1; -0.001; 0; 0; 0; 0]), [1; result; 0]);
 
 %!test
-%! % Rust table_iam(30, &[0, 60, 90], &[1, 0.8, 0]) run: 0x3feccccccccccccd.
+%! % Rust table_iam(30, &[0, 60, 90], &[1, 0.8, 0]) via C ABI: 0x3feccccccccccccd.
 %! result = ricemath.solar.table_iam(30, [0, 60, 90], [1; 0.8; 0]);
 %! assert(num2hex(result), '3feccccccccccccd');
 %! assert(ricemath.solar.table_iam([0, 30; 60, 90], [0; 60; 90], [1, 0.8, 0]), ...
@@ -31,7 +31,7 @@ end
 %! end
 
 %!test
-%! % Rust f32 runs of the inputs above give 0x3f7851ec and 0x3f666666.
+%! % Rust f32 runs through the C ABI of the inputs above give 0x3f7851ec and 0x3f666666.
 %! result = ricemath.solar.sapm_iam(30, single([1, -0.001, 0, 0, 0, 0]));
 %! assert(isa(result, 'single'));
 %! assert(num2hex(result), '3f7851ec');
