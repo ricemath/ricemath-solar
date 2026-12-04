@@ -22,8 +22,9 @@ $1
   esac
 }
 list_installed_targets() {
-  if [ "$#" -eq 0 ]; then rustup target list --installed
-  else rustup target list --installed --toolchain "$1"; fi
+  local extra=()
+  if [ "$#" -ne 0 ]; then extra=(--toolchain "$1"); fi
+  rustup target list --installed "${extra[@]}"
 }
 targets_cover() {
   local list="$1" target
