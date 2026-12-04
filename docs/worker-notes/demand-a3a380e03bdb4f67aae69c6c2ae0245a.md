@@ -12,3 +12,4 @@ Mutation sweep still running; all focused Perl tests and formatting/lint checks 
 First full mutation sweep finished: 49 tested, 41 caught, 7 unviable, zero missed, 1 known copy_text timeout. Updated mutation report with results and 4 translated Perl rows.
 Scope check confirms capi/src has no changes against the supplied source commit. Repeat mutation sweep running; report and Perl tests pass lint checks.
 Repeat mutation sweep agrees: 49 tested, 41 caught, 7 unviable, zero missed, known copy_text timeout only. Starting tools/gate.sh.
+- 2026-12-04T05:35:14Z launcher: no commit for 60 s; 366 s elapsed. Files changed so far: docs/mutants/capi-1-from.md, docs/worker-notes/demand-a3a380e03bdb4f67aae69c6c2ae0245a.md, perl/t/10-replay.t, perl/t/lib/Replay.pm.
