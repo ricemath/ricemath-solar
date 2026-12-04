@@ -105,6 +105,55 @@ if (existsSync(folder)) {
 }
 WORKFLOW_PINS
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'RELEASE_FILES'
+import json
+from pathlib import Path
+import re
+import sys
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def scalar(value):
+    value = value.strip()
+    if value.startswith('"'):
+        return json.loads(value)
+    if value.startswith("'") and value.endswith("'"):
+        return value[1:-1].replace("''", "'")
+    return value
+
+
+try:
+    citation = Path("CITATION.cff").read_text(encoding="utf-8")
+    fields = {}
+    for line in citation.splitlines():
+        match = re.fullmatch(r"([a-z-]+):\s*(.*)", line)
+        if match:
+            key, value = match.groups()
+            require(key not in fields, f"duplicate CFF field {key}")
+            fields[key] = scalar(value)
+        owner = re.fullmatch(r'\s*(?:-\s*)?(orcid|doi|date-released):\s*(.*)', line)
+        if owner:
+            require(owner[2].strip() == '""', f"CFF {owner[1]} must be absent or empty")
+    require(fields.get("cff-version") == "1.2.0", "CFF version must be 1.2.0")
+    require(bool(fields.get("title")), "CFF title is required")
+    require(fields.get("license") == "MIT OR Apache-2.0", "CFF license differs")
+    zenodo = json.loads(Path(".zenodo.json").read_text(encoding="utf-8"))
+    require(zenodo["title"] == fields["title"], "titles differ")
+    require(zenodo["license"] == "MIT OR Apache-2.0", "Zenodo license differs")
+    for key in ("doi", "publication_date"):
+        require(zenodo[key] == "", f"Zenodo {key} must be empty")
+    require(isinstance(zenodo["creators"], list) and zenodo["creators"], "creators required")
+    for creator in zenodo["creators"]:
+        require(creator["orcid"] == "", "creator orcid must be empty")
+except (OSError, ValueError, KeyError, TypeError) as error:
+    sys.exit(f"release files: {error}")
+RELEASE_FILES
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
