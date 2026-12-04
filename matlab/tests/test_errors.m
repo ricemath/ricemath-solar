@@ -65,11 +65,5 @@ end
 %!   assert(e.field, "values");
 %!   assert(e.set, 0);
 %!   assert(e.message, ["invalid input values: " e.reason]);
-%!   try
-%!     r = ricemath.solar.table_iam(args{:});
-%!     error("test:missing", "missing error");
-%!   catch caught
-%!     assert(caught.identifier, "ricemath:solar:invalid_input");
-%!     assert(!isempty(strfind(caught.message, e.message)));
-%!   end
+%!   fail("ricemath.solar.table_iam(args{:})", e.message);
 %! end

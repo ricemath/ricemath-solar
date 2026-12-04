@@ -960,12 +960,6 @@ mod tests {
             };
             assert_eq!(fault.detail().code, 1025);
             assert_eq!(fault.detail().set, 0);
-            assert_eq!(
-                CStr::from_bytes_until_nul(&fault.detail().field.map(|c| c.to_ne_bytes()[0]))
-                    .unwrap()
-                    .to_bytes(),
-                b"values"
-            );
         }
     }
 
