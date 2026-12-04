@@ -39,7 +39,10 @@ await test("Given changed param text, when checked, then the function and first 
       "@param poa_global Changed plane",
     ),
   );
+  const generated = join(root, "excel/generated/functions.json");
+  const before = readFileSync(generated, "utf8");
   const result = run(root, "functions-json", "--check");
+  assert.equal(readFileSync(generated, "utf8"), before);
   assert.notEqual(result.status, 0);
   assert.match(String(result.stderr), /SANDIA_MODULE_TEMPERATURE.*line \d+/);
 });
@@ -73,7 +76,7 @@ await test("Given a manifest, when validated, then wrong namespace, missing reso
   }
 });
 await test("Given Office ready, when runtime loads, then exactly the metadata ids are associated", async (context): Promise<void> => {
-  const ids: string[] = [];
+  const associated = new Map<string, unknown>();
   let ready: (() => Promise<void>) | undefined;
   const globals = globalThis as unknown as Record<string, unknown>;
   globals.Office = {
@@ -82,8 +85,8 @@ await test("Given Office ready, when runtime loads, then exactly the metadata id
     },
   };
   globals.CustomFunctions = {
-    associate: (id: string): void => {
-      ids.push(id);
+    associate: (id: string, fn: unknown): void => {
+      associated.set(id, fn);
     },
     ErrorCode: { invalidNumber: "NUM", notAvailable: "NA", invalidValue: "VALUE" },
     Error: class extends Error {
@@ -109,10 +112,11 @@ await test("Given Office ready, when runtime loads, then exactly the metadata id
     }),
   );
   const { associations } = await import("../src/register.ts");
+  assert.deepEqual(Object.values(associations), Object.values(functions));
   assert.ok(ready);
-  assert.equal(ids.length, 0);
+  assert.equal(associated.size, 0);
   await ready();
-  assert.deepEqual(ids.sort(), Object.keys(associations).sort());
+  assert.deepEqual(Object.fromEntries(associated), associations);
   for (const [status, code] of [
     [STATUS.INVALID_INPUT, "NUM"],
     [STATUS.BAD_CALL, "VALUE"],
@@ -128,10 +132,5 @@ await test("Given Office ready, when runtime loads, then exactly the metadata id
   const metadata = JSON.parse(readFileSync("excel/generated/functions.json", "utf8")) as {
     functions: { id: string }[];
   };
-  assert.deepEqual(
-    metadata.functions.map((fn) => fn.id).sort(),
-    Object.keys(functions)
-      .map((name) => name.toUpperCase())
-      .sort(),
-  );
+  assert.deepEqual(metadata.functions.map((fn) => fn.id).sort(), [...associated.keys()].sort());
 });
