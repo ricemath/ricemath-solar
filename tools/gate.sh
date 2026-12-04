@@ -311,8 +311,8 @@ NATIVE=$(printf '%s\n' "$XLL_NATIVE_OUTPUT" | sed -n 's/.*native-static-libs: //
 NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
 XLL_LIB="target/$XLL_TARGET/release/libricemath_solar_capi.a"
 # -static-libgcc: -shared otherwise imports libgcc_s_seh-1.dll, and wine's LoadLibrary returns 126.
-"$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -Wl,-Bstatic -lpthread -Wl,-Bdynamic -o target/xll/ricemath_solar.xll
-"$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -Wl,-Bstatic -lpthread -Wl,-Bdynamic -o target/xll/harness.exe
+"$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_solar.xll
+"$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 cp -f "$("$XLL_CC" -print-file-name=libgcc_s_seh-1.dll)" "$("$XLL_CC" -print-file-name=libwinpthread-1.dll)" target/xll/
 step "XLL: clang-tidy and cppcheck"
 XLL_SYS_INCLUDE=$("$XLL_CC" -print-sysroot)/include
