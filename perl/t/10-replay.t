@@ -11,6 +11,18 @@ use Carp       qw(croak);
 use lib "$Bin/lib";
 use Replay ();
 
+# Given logical reference positions, when mapped to C, then only values shifts past angles_len.
+for my $kind ( 1 .. 5 ) {
+    is( Replay::c_status( 'table_iam', 768 + $kind ),
+        1024 + $kind,
+        'values position includes angles_len and preserves kind'
+    );
+}
+for my $status ( 0, 1, 2, 257, 513, 1025 ) {
+    is( Replay::c_status( 'table_iam', $status ), $status, 'other table statuses remain exact' );
+}
+is( Replay::c_status( 'solar_position', 769 ), 769, 'other functions keep their positions' );
+
 # Given the native results, when public Perl subs replay them, then all rows agree.
 my $results = $ENV{RICEMATH_SOLAR_RESULTS}
     // die "RICEMATH_SOLAR_RESULTS must name the native fixture results file\n";
@@ -31,7 +43,8 @@ my $results = $ENV{RICEMATH_SOLAR_RESULTS}
 }
 my $report = Replay::replay($results);
 note($_) for @{ $report->{examples} };
-note("Perl replay: $report->{count} rows, $report->{differences} differences");
+note(     "Perl replay: $report->{count} rows, $report->{differences} differences, "
+        . "$report->{translated} translated positions" );
 is( $report->{differences}, 0, 'every R line has equal status, result bits and detail field' );
 
 # Given the file, when counted, then END and the complete function table agree.
