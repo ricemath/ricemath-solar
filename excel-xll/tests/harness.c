@@ -4,6 +4,11 @@
 #include <stdio.h>
 #include <string.h>
 #include <windows.h>
+#define LOAD(target, module, name) do { \
+    FARPROC address = GetProcAddress(module, name); \
+    _Static_assert(sizeof(target) == sizeof(address), "Windows function pointers"); \
+    (void)memcpy(&(target), &address, sizeof(target)); \
+} while (0)
 #define PARAMS_5 double, double, double, double, double
 #define PARAMS_6 PARAMS_5, double
 #define PARAMS_7 PARAMS_6, double
@@ -59,16 +64,16 @@ int main(int argc, char **argv) {
     if (library == NULL) { (void)fprintf(stderr, "LoadLibraryW: %lu\n", GetLastError()); return 2; }
     typedef int (WINAPI *Lifecycle)(void);
     typedef XLOPER12 *(WINAPI *Manager)(const XLOPER12 *);
-    Lifecycle open = (Lifecycle)GetProcAddress(library, "xlAutoOpen");
-    Lifecycle close = (Lifecycle)GetProcAddress(library, "xlAutoClose");
-    Manager manager = (Manager)GetProcAddress(library, "xlAddInManagerInfo12");
+    Lifecycle open; LOAD(open, library, "xlAutoOpen");
+    Lifecycle close; LOAD(close, library, "xlAutoClose");
+    Manager manager; LOAD(manager, library, "xlAddInManagerInfo12");
     check(open != NULL && close != NULL && manager != NULL, "lifecycle exports");
     if (open == NULL || close == NULL || manager == NULL) { (void)FreeLibrary(library); return 2; }
     check(open() == 1 && freed == 1, "open and free module name");
     for (size_t index = 0; index < sizeof(rows) / sizeof(rows[0]); ++index) { check(rows[index].seen == 1, "each UDF registered once"); }
 #define UDF(fn, id, shape, help) { \
     typedef XLOPER12 *(WINAPI *Function)(PARAMS_##shape); \
-    Function call = (Function)GetProcAddress(library, "xll_" #fn); \
+    Function call; LOAD(call, library, "xll_" #fn); \
     double expected = 0.0; \
     check(call != NULL, #fn " export"); \
     if (call != NULL) { \
@@ -89,6 +94,6 @@ int main(int argc, char **argv) {
     reject_registration = 1;
     check(open() == 0, "registration failure propagated");
     check(FreeLibrary(library) != 0, "unload");
-    (void)printf("XLL harness: %zu UDFs, %u failures\n", sizeof(rows) / sizeof(rows[0]), failures);
+    (void)printf("XLL harness: %u UDFs, %u failures\n", (unsigned)(sizeof(rows) / sizeof(rows[0])), failures);
     return failures == 0 ? 0 : 1;
 }
