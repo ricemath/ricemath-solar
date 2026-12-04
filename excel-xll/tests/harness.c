@@ -1,0 +1,124 @@
+/* Given the XLL, check registration and bit equality against the C library. */
+#include "xll_abi.h"
+#include "ricemath_solar.h"
+#include <stdio.h>
+#include <wchar.h>
+#include <winnls.h>
+#include <stringapiset.h>
+#include <errhandlingapi.h>
+#include <float.h>
+#include <string.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <stddef.h>
+#include <stdint.h>
+#define LOAD(target, module, name) { \
+    FARPROC address = GetProcAddress(module, name); \
+    _Static_assert(sizeof(target) == sizeof(address), "Windows function pointers"); \
+    (void)memcpy((void *)&(target), (const void *)&address, sizeof(target)); \
+}
+#define PARAMS_5 double, double, double, double, double
+#define PARAMS_6 PARAMS_5, double
+#define PARAMS_7 PARAMS_6, double
+#define VALUES_5 800.0, 20.0, 1.0, 25.0, 6.84
+#define VALUES_6 VALUES_5, 3.0
+#define VALUES_7 800.0, 20.0, 1.0, 29.0, 0.0, 0.1, 0.9
+#define OVERFLOW_5 DBL_MAX, DBL_MAX, 1.0, 1.0, 0.0
+#define OVERFLOW_6 OVERFLOW_5, 3.0
+#define OVERFLOW_7 OVERFLOW_5, 0.1, 0.9
+#define BAD_5 -1.0, 20.0, 1.0, 25.0, 6.84
+#define BAD_6 BAD_5, 3.0
+#define BAD_7 BAD_5, 0.1, 0.9
+#define UDF(fn, id, shape, help) {"xll_" #fn, "SOLAR." #id, TYPE_##shape, help, 0},
+static struct { const char *proc; const char *name; const char *type; const char *help; unsigned seen; } rows[] = {
+#include "udf_list.h"
+};
+#undef UDF
+static unsigned failures;
+static unsigned freed;
+static int reject_registration;
+static void check(int condition, const char *message) {
+    if (!condition) { (void)fprintf(stderr, "FAIL: %s\n", message); ++failures; }
+}
+static int equal(const XLOPER12 *value, const char *text) {
+    size_t length = strlen(text);
+    if (value == NULL || value->xltype != xltypeStr || value->val.str == NULL || value->val.str[0] != length) { return 0; }
+    for (size_t index = 0; index < length; ++index) {
+        if (value->val.str[index + 1] != (unsigned char)text[index]) { return 0; }
+    }
+    return 1;
+}
+__declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result);
+int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
+    static XCHAR module[] = {8, 't', 'e', 's', 't', '.', 'x', 'l', 'l'};
+    if (function == xlGetName && count == 0 && result != NULL) {
+        result->xltype = xltypeStr; result->val.str = module; return xlretSuccess;
+    }
+    if (function == xlFree && count == 1) { ++freed; return xlretSuccess; }
+    if (function == xlCoerce && count == 2 && args != NULL && result != NULL) { *result = *args[0]; return xlretSuccess; }
+    if (function != xlfRegister || count != 10 || args == NULL || result == NULL) { return 1; }
+    for (size_t index = 0; index < sizeof(rows) / sizeof(rows[0]); ++index) {
+        if (!equal(args[1], rows[index].proc)) { continue; }
+        ++rows[index].seen;
+        check(equal(args[0], "test.xll") && equal(args[2], rows[index].type) && equal(args[3], rows[index].name), "registration name/type");
+        check(equal(args[6], "ricemath solar") && equal(args[9], rows[index].help), "registration category/help");
+        check(args[5]->xltype == xltypeNum && args[5]->val.num == 1.0, "worksheet function");
+        result->xltype = reject_registration ? xltypeErr : xltypeNum;
+        result->val.num = 1.0; return xlretSuccess;
+    }
+    check(0, "unexpected registration"); return 1;
+}
+static int same_bits(double left, double right) {
+    uint64_t left_bits = 0;
+    uint64_t right_bits = 0;
+    (void)memcpy(&left_bits, &left, sizeof(left_bits));
+    (void)memcpy(&right_bits, &right, sizeof(right_bits));
+    return left_bits == right_bits;
+}
+#define UDF(fn, id, shape, help) static void test_##fn(HMODULE library) { \
+    typedef XLOPER12 *(WINAPI *Function)(PARAMS_##shape); \
+    Function call; LOAD(call, library, "xll_" #fn); \
+    double expected = 0.0; \
+    check(call != NULL, #fn " export"); \
+    if (call != NULL) { \
+        check(rm_solar_##fn(VALUES_##shape, &expected, NULL) == 0, #fn " C input"); \
+        const XLOPER12 *actual = call(VALUES_##shape); \
+        check(actual != NULL && actual->xltype == xltypeNum && same_bits(actual->val.num, expected), #fn " bits"); \
+        actual = call(BAD_##shape); \
+        check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrNum, #fn " invalid input"); \
+        check(rm_solar_error_kind(rm_solar_##fn(OVERFLOW_##shape, &expected, NULL)) == RM_SOLAR_NO_VALUE, #fn " overflow C kind"); \
+        actual = call(OVERFLOW_##shape); \
+        check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrNum, #fn " no value"); \
+    } \
+}
+#include "udf_list.h"
+#undef UDF
+int main(int argc, char **argv) {
+    check(rm_solar_error_kind(0) == 0, "C success kind");
+    wchar_t path[1024];
+    if (argc < 2 || MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 1024) == 0) { return 2; }
+    HMODULE library = LoadLibraryW(path);
+    if (library == NULL) { (void)fprintf(stderr, "LoadLibraryW: %lu\n", GetLastError()); return 2; }
+    typedef int (WINAPI *Lifecycle)(void);
+    typedef XLOPER12 *(WINAPI *Manager)(const XLOPER12 *);
+    Lifecycle open; LOAD(open, library, "xlAutoOpen");
+    Lifecycle close; LOAD(close, library, "xlAutoClose");
+    Manager manager; LOAD(manager, library, "xlAddInManagerInfo12");
+    check(open != NULL && close != NULL && manager != NULL, "lifecycle exports");
+    if (open == NULL || close == NULL || manager == NULL) { (void)FreeLibrary(library); return 2; }
+    check(open() == 1 && freed == 1, "open and free module name");
+    for (size_t index = 0; index < sizeof(rows) / sizeof(rows[0]); ++index) { check(rows[index].seen == 1, "each UDF registered once"); }
+#define UDF(fn, id, shape, help) test_##fn(library);
+#include "udf_list.h"
+#undef UDF
+    XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
+    check(equal(manager(&action), "ricemath solar"), "manager name");
+    action.val.num = 2.0;
+    check(manager(&action)->xltype == xltypeErr && manager(&action)->val.err == xlerrValue, "manager invalid action");
+    check(close() == 1, "close");
+    reject_registration = 1;
+    check(open() == 0, "registration failure propagated");
+    check(FreeLibrary(library) != 0, "unload");
+    (void)printf("XLL harness: %u UDFs, %u failures\n", (unsigned)(sizeof(rows) / sizeof(rows[0])), failures);
+    return failures == 0 ? 0 : 1;
+}

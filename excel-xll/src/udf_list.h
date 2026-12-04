@@ -1,0 +1,4 @@
+UDF(sandia_module_temperature, SANDIA_MODULE_TEMPERATURE, 5, "Estimate module temperature with caller-supplied Sandia coefficients. Result C; irradiance W/m^2, air C, wind m/s, a and b empirical.")
+UDF(sandia_cell_temperature, SANDIA_CELL_TEMPERATURE, 6, "Estimate cell temperature with caller-supplied Sandia coefficients. Result C; irradiance W/m^2, air C, wind m/s, a and b empirical, delta_t C.")
+UDF(faiman_temperature, FAIMAN_TEMPERATURE, 5, "Estimate module temperature with Faiman heat-loss coefficients. Result C; irradiance W/m^2, air C, wind m/s, u0 W/(m^2 K), u1 W s/(m^3 K).")
+UDF(pvsyst_temperature, PVSYST_TEMPERATURE, 7, "Estimate temperature with the PVsyst thermal balance. Result C; irradiance W/m^2, air C, wind m/s, u_c W/(m^2 K), u_v W s/(m^3 K), efficiency and absorption fractions.")
