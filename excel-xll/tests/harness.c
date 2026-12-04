@@ -17,18 +17,9 @@
     _Static_assert(sizeof(target) == sizeof(address), "Windows function pointers"); \
     (void)memcpy((void *)&(target), (const void *)&address, sizeof(target)); \
 }
-#define PARAMS_5 double, double, double, double, double
-#define PARAMS_6 PARAMS_5, double
-#define PARAMS_7 PARAMS_6, double
-#define VALUES_5 800.0, 20.0, 1.0, 25.0, 6.84
-#define VALUES_6 VALUES_5, 3.0
-#define VALUES_7 800.0, 20.0, 1.0, 29.0, 0.0, 0.1, 0.9
-#define OVERFLOW_5 DBL_MAX, DBL_MAX, 1.0, 1.0, 0.0
-#define OVERFLOW_6 OVERFLOW_5, 3.0
-#define OVERFLOW_7 OVERFLOW_5, 0.1, 0.9
-#define BAD_5 -1.0, 20.0, 1.0, 25.0, 6.84
-#define BAD_6 BAD_5, 3.0
-#define BAD_7 BAD_5, 0.1, 0.9
+#define UDF(fn, id, shape, help)
+#include "udf_list.h"
+#undef UDF
 #define UDF(fn, id, shape, help) {"xll_" #fn, "SOLAR." #id, TYPE_##shape, help, 0},
 static struct { const char *proc; const char *name; const char *type; const char *help; unsigned seen; } rows[] = {
 #include "udf_list.h"
@@ -75,24 +66,7 @@ static int same_bits(double left, double right) {
     (void)memcpy(&right_bits, &right, sizeof(right_bits));
     return left_bits == right_bits;
 }
-#define UDF(fn, id, shape, help) static void test_##fn(HMODULE library) { \
-    typedef XLOPER12 *(WINAPI *Function)(PARAMS_##shape); \
-    Function call; LOAD(call, library, "xll_" #fn); \
-    double expected = 0.0; \
-    check(call != NULL, #fn " export"); \
-    if (call != NULL) { \
-        check(rm_solar_##fn(VALUES_##shape, &expected, NULL) == 0, #fn " C input"); \
-        const XLOPER12 *actual = call(VALUES_##shape); \
-        check(actual != NULL && actual->xltype == xltypeNum && same_bits(actual->val.num, expected), #fn " bits"); \
-        actual = call(BAD_##shape); \
-        check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrNum, #fn " invalid input"); \
-        check(rm_solar_error_kind(rm_solar_##fn(OVERFLOW_##shape, &expected, NULL)) == RM_SOLAR_NO_VALUE, #fn " overflow C kind"); \
-        actual = call(OVERFLOW_##shape); \
-        check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrNum, #fn " no value"); \
-    } \
-}
-#include "udf_list.h"
-#undef UDF
+#include "replay.c"
 int main(int argc, char **argv) {
     check(rm_solar_error_kind(0) == 0, "C success kind");
     wchar_t path[1024];
@@ -109,9 +83,7 @@ int main(int argc, char **argv) {
     check(open() == 1 && freed == 1, "open and free module name");
     check(sizeof(rows) / sizeof(rows[0]) == 54, "all 54 C exports have UDF rows");
     for (size_t index = 0; index < sizeof(rows) / sizeof(rows[0]); ++index) { check(rows[index].seen == 1, "each UDF registered once"); }
-#define UDF(fn, id, shape, help) test_##fn(library);
-#include "udf_list.h"
-#undef UDF
+    check(argc >= 4 && replay(library, argv[2], argv[3]) == 0, "fixture replay and C export coverage");
     XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
     check(equal(manager(&action), "ricemath solar"), "manager name");
     action.val.num = 2.0;
