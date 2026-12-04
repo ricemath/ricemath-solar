@@ -3,13 +3,107 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
-have() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed"; return 1; }; }
+fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
+require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
+require_target() {
+  case "$installed_targets" in
+    *"
+$1
+"*) ;;
+    *) fail "required Rust target $1 is not installed (rustup target add $1)" ;;
+  esac
+}
+list_installed_targets() {
+  local extra=()
+  if [ "$#" -ne 0 ]; then extra=(--toolchain "$1"); fi
+  rustup target list --installed "${extra[@]}"
+}
+targets_cover() {
+  local list="$1" target
+  for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+    case "$list" in
+      *"
+$target
+"*) ;;
+      *) return 1 ;;
+    esac
+  done
+}
+
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+  mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
+  prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  require_tool "$tool"
+done
+installed_targets=$(list_installed_targets) || fail "cannot list installed Rust targets"
+installed_targets="
+$installed_targets
+"
+if ! targets_cover "$installed_targets"; then
+  # The toolchain file can select a channel install that omits a target the
+  # same compiler already has under its versioned toolchain name.
+  chosen=""
+  while IFS= read -r row; do
+    name=${row%% *}
+    case "$name" in
+      stable-*|beta-*|nightly-*|[0-9]*) ;;
+      *) continue ;;
+    esac
+    alt=$(list_installed_targets "$name" 2>/dev/null) || continue
+    alt="
+$alt
+"
+    targets_cover "$alt" || continue
+    comps=$(rustup component list --installed --toolchain "$name" 2>/dev/null) || continue
+    case "$comps" in *rustfmt*) ;; *) continue ;; esac
+    case "$comps" in *clippy*) ;; *) continue ;; esac
+    chosen=$name
+    installed_targets=$alt
+    break
+  done < <(rustup toolchain list 2>/dev/null || true)
+  if [ -n "$chosen" ]; then export RUSTUP_TOOLCHAIN=$chosen; fi
+fi
+for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+  require_target "$target"
+done
+perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
+perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
+python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
+cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
+require_tool eslint
+require_tool prettier
+[ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required JavaScript package @types/node is not installed"
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required JavaScript package typescript-eslint is not installed"
+
+step "gate prerequisite regression tests"
+node --test .github/workflows/gate-prerequisites.mjs
+
+step "workflow actions are pinned by full commit hash"
+node --input-type=module <<'WORKFLOW_PINS'
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+const folder = '.github/workflows';
+if (existsSync(folder)) {
+  for (const name of readdirSync(folder).filter(name => name.endsWith('.yml'))) {
+    const lines = readFileSync(`${folder}/${name}`, 'utf8').split('\n');
+    for (const [index, line] of lines.entries()) {
+      if (!/^\s*(?:-\s*)?uses\s*:/.test(line)) continue;
+      if (!/^\s*(?:-\s*)?uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*@[a-fA-F0-9]{40} # \S.*$/.test(line)) {
+        console.error(`${folder}/${name}:${index + 1}: action must use a full commit hash and tag comment`);
+        process.exitCode = 1;
+      }
+    }
+  }
+}
+WORKFLOW_PINS
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
@@ -33,26 +127,28 @@ python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
 if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files (gcc, clang-tidy and cppcheck steps)"
-elif have gcc; then
+else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
   for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
   for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c -; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ -; done
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
-  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC; fi
-  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES; fi
+  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC
+  cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
 fi
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
-elif have node; then
+else
   for f in $JS_FILES; do node --check "$f"; done
 fi
 if [ -z "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then
   echo "SKIPPED: no wasm/js JavaScript files for TypeScript checking"
-elif have tsc; then tsc -p tools/lint/tsconfig.lint.json; fi
+else
+  tsc -p tools/lint/tsconfig.lint.json
+fi
 step "Python lint v1"
-if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
+ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
@@ -71,11 +167,7 @@ step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 
 step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
-if rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; then
-  cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
-else
-  echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
-fi
+cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
@@ -83,22 +175,13 @@ step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-solar-capi
 mkdir -p target/capi
 step "C library: C99 smoke test"
-if command -v cc >/dev/null 2>&1; then
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_solar_capi.a -ldl -lpthread -lm -o target/capi/smoke
-  target/capi/smoke
-else
-  echo "SKIPPED: cc is not installed; C library smoke test"
-fi
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_solar_capi.a -ldl -lpthread -lm -o target/capi/smoke
+target/capi/smoke
 step "C library: no_std static library for thumbv7em-none-eabihf"
-if rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; then
-  cargo rustc --offline --locked $J --release -p ricemath-solar-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
-  test -s target/thumbv7em-none-eabihf/release/libricemath_solar_capi.a
-else
-  echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host; no_std C library"
-fi
+cargo rustc --offline --locked $J --release -p ricemath-solar-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
+test -s target/thumbv7em-none-eabihf/release/libricemath_solar_capi.a
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
-if command -v cc >/dev/null 2>&1; then
   cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_solar_capi.a -ldl -lpthread -lm -o target/capi/example
   cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_solar_capi -lm -o target/capi/example-shared
   awk 'f==1 && $0=="```" {exit} f==1 {print} f==0 && m==1 && $0=="```text" {f=1} /^<!-- expected output of capi\/examples\/example.c -->$/ {m=1}' docs/c-api.md > target/capi/example.expected
@@ -107,107 +190,54 @@ if command -v cc >/dev/null 2>&1; then
   diff -u target/capi/example.expected target/capi/example.out
   LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.out
   diff -u target/capi/example.expected target/capi/example-shared.out
-else
-  echo "SKIPPED: cc is not installed; C library example"
-fi
 
-export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
-have_go() { command -v go >/dev/null 2>&1 || { echo "SKIPPED: go is not installed; $1"; return 1; }; }
 
 step "Go: build, vet, standard library only (go/)"
-if have_go "build, vet, standard library only (go/)"; then
-  test ! -e go/go.sum
-  ! grep -q '^require' go/go.mod || exit 1
-  (cd go && go build ./... && go vet ./...)
-fi
+test ! -e go/go.sum
+! grep -q '^require' go/go.mod || exit 1
+(cd go && go build ./... && go vet ./...)
 step "Go: gofumpt -l and goimports -l print nothing"
-if have_go "gofumpt -l and goimports -l print nothing"; then
-  for tool in gofumpt goimports; do
-    if have "$tool"; then
-      out=$("$tool" -l go)
-      if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
-    fi
-  done
-fi
+for tool in gofumpt goimports; do
+  out=$("$tool" -l go)
+  if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
+done
 step "Go: staticcheck and golangci-lint"
-if have_go "staticcheck and golangci-lint"; then
-  if have staticcheck; then (cd go && staticcheck ./...); fi
-  if have golangci-lint; then (cd go && golangci-lint run ./...); fi
-fi
+(cd go && staticcheck ./...)
+(cd go && golangci-lint run ./...)
 step "Go: tests with the race detector, benchmarks once"
-if have_go "tests with the race detector, benchmarks once"; then
-  if command -v cc >/dev/null 2>&1; then
-    (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
-  else
-    echo "SKIPPED: cc is not installed; Go race detector and cgo package"
-    (cd go && CGO_ENABLED=0 go test -count=1 ./... && CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
-  fi
-fi
+(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
-if have_go "cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"; then
-  for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
-    (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
-  done
-  (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
-fi
+for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
+  (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
+done
+(cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
-if have node; then
-  if rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
-    cargo build --offline --locked $J --release -p ricemath-solar-wasm --target wasm32-unknown-unknown
-    mkdir -p target/wasm
-    cp target/wasm32-unknown-unknown/release/ricemath_solar_wasm.wasm target/wasm/solar.wasm
-    node wasm/tests/check-types.mjs target/wasm/solar.wasm
-    cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/wasm/fixture_results.tsv
-    node wasm/tests/replay.mjs target/wasm/solar.wasm target/wasm/fixture_results.tsv
-  else
-    echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; WebAssembly checks"
-  fi
-fi
+cargo build --offline --locked $J --release -p ricemath-solar-wasm --target wasm32-unknown-unknown
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_solar_wasm.wasm target/wasm/solar.wasm
+node wasm/tests/check-types.mjs target/wasm/solar.wasm
+cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/wasm/fixture_results.tsv
+node wasm/tests/replay.mjs target/wasm/solar.wasm target/wasm/fixture_results.tsv
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
-if have node; then
-  if rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
-    node wasm/js/example.mjs target/wasm/solar.wasm > target/wasm/example.out
-    awk 'f==1 && $0=="```" {exit} f==1 {print} f==0 && m==1 && $0=="```text" {f=1} /^<!-- expected output of wasm\/js\/example.mjs -->$/ {m=1}' docs/wasm.md > target/wasm/example.expected
-    test -s target/wasm/example.expected
-    diff -u target/wasm/example.expected target/wasm/example.out
-  else
-    echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; WebAssembly example"
-  fi
-fi
+node wasm/js/example.mjs target/wasm/solar.wasm > target/wasm/example.out
+awk 'f==1 && $0=="```" {exit} f==1 {print} f==0 && m==1 && $0=="```text" {f=1} /^<!-- expected output of wasm\/js\/example.mjs -->$/ {m=1}' docs/wasm.md > target/wasm/example.expected
+test -s target/wasm/example.expected
+diff -u target/wasm/example.expected target/wasm/example.out
 
 step "Python: ruff check and ruff format --check (python/)"
-if have ruff; then
-  ruff check --config tools/lint/ruff.toml python
-  ruff format --config tools/lint/ruff.toml --check python
-fi
+ruff check --config tools/lint/ruff.toml python
+ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
-if python3 -c 'import pytest' >/dev/null 2>&1; then
-  mkdir -p target/python
-  cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/python/fixture_results.tsv
-  PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" RICEMATH_SOLAR_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
-else
-  echo "SKIPPED: pytest is not installed"
-fi
-
-PATH="$PATH:$HOME/perl5/bin"
-export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+mkdir -p target/python
+cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/python/fixture_results.tsv
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" RICEMATH_SOLAR_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Perl: perl -c and podchecker (perl/)"
 while IFS= read -r -d '' f; do
-  if out=$(perl -Iperl/lib -c "$f" 2>&1); then
-    printf '%s\n' "$out"
-  else
-    case "$out" in
-      *"Can't locate FFI/Platypus.pm in @INC"*)
-        echo "SKIPPED: FFI::Platypus is not installed; syntax check of $f" ;;
-      *"Can't locate Test2/V0.pm in @INC"*)
-        echo "SKIPPED: Test2::V0 is not installed; syntax check of $f" ;;
-      *) printf '%s\n' "$out"; exit 1 ;;
-    esac
-  fi
+  perl -Iperl/lib -c "$f"
 done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0)
 while IFS= read -r -d '' f; do
   if ! out=$(podchecker -warnings -warnings "$f" 2>&1); then
@@ -218,7 +248,7 @@ while IFS= read -r -d '' f; do
 done < <(find perl -type f -name '*.pm' -print0)
 
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
-# Check suppression syntax even when perlcritic is unavailable.
+# Check suppression syntax.
 perl -e '
   use strict; use warnings;
   my $bad = 0;
@@ -232,34 +262,23 @@ perl -e '
   }
   exit $bad;
 ' $(find perl -type f | sort)
-if have perlcritic; then perlcritic --profile perl/.perlcriticrc perl; fi
+perlcritic --profile perl/.perlcriticrc perl
 
 step "Perl: perltidy -st shows no change"
-if have perltidy; then
-  while IFS= read -r -d '' f; do
-    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
-  done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0)
-fi
+while IFS= read -r -d '' f; do
+  perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0)
 
 step "Perl: tests under prove"
-perl_tests_ready=true
-for module in FFI::Platypus=2.00 Test2::V0; do
-  if ! perl -M"$module" -e1 >/dev/null 2>&1; then
-    echo "SKIPPED: $module is not installed; Perl tests"
-    perl_tests_ready=false
-  fi
-done
-if "$perl_tests_ready"; then
-  cargo build --offline --locked $J --release -p ricemath-solar-capi
-  mkdir -p target/perl
-  cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/perl/fixture_results.tsv
-  RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" RICEMATH_SOLAR_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
-fi
+cargo build --offline --locked $J --release -p ricemath-solar-capi
+mkdir -p target/perl
+cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/perl/fixture_results.tsv
+RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" RICEMATH_SOLAR_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
-# Validate justification syntax even when MISS_HIT is unavailable.
+# Validate justification syntax.
 python3 -I - <<'MATLAB_LINT'
 import pathlib
 import re
@@ -271,49 +290,30 @@ for path in pathlib.Path("matlab").rglob("*.m"):
             raise SystemExit(f"{path}:{number}: lint exception requires a reason")
 MATLAB_LINT
 for tool in mh_style mh_lint mh_metric; do
-  if have "$tool"; then
-    # Only mh_metric supports --ci in released MISS_HIT versions.
-    if "$tool" --help | grep -q -- --ci; then "$tool" --ci matlab/
-    else "$tool" --brief matlab/; fi
-  fi
+  # Only mh_metric supports --ci in released MISS_HIT versions.
+  if "$tool" --help | grep -q -- --ci; then "$tool" --ci matlab/
+  else "$tool" --brief matlab/; fi
 done
 step "MATLAB: MEX gateway C lint"
-if have mkoctfile; then
-  octave_inc=$(mkoctfile -p OCTINCLUDEDIR)
-  mex_flags=(-std=c99 -Icapi/include -Imatlab/src -Imatlab/generated -isystem "$octave_inc")
-  if have gcc; then
-    gcc "${mex_flags[@]}" -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -c matlab/src/mex_core.c -o /dev/null
-  fi
-  if have clang-tidy; then
-    clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- "${mex_flags[@]}"
-  fi
-  if have cppcheck; then
-    cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -I"$octave_inc" -i"$octave_inc" matlab/src/mex_core.c
-  fi
-fi
+octave_inc=$(mkoctfile -p OCTINCLUDEDIR)
+mex_flags=(-std=c99 -Icapi/include -Imatlab/src -Imatlab/generated -isystem "$octave_inc")
+gcc "${mex_flags[@]}" -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- "${mex_flags[@]}"
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -I"$octave_inc" -i"$octave_inc" matlab/src/mex_core.c
 step "MATLAB: mkoctfile --mex build and Octave tests"
-if have octave && have mkoctfile; then
-  cargo build --offline --locked $J --release -p ricemath-solar-capi
-  mkdir -p target/matlab
-  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_solar_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_solar_mex.mex
-  cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/matlab/fixture_results.tsv
-  RICEMATH_SOLAR_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
-fi
-
-JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+cargo build --offline --locked $J --release -p ricemath-solar-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_solar_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_solar_mex.mex
+cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/matlab/fixture_results.tsv
+RICEMATH_SOLAR_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
-  if have node; then node excel/tools/addin.mjs functions-json --check; fi
+  node excel/tools/addin.mjs functions-json --check
 else echo "SKIPPED: excel/tools/addin.mjs is not present"; fi
 step "Excel: tsc --strict --noEmit"
-if have tsc; then
-  tsc -p excel/tsconfig.json --noEmit
-  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
-    tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
-  else echo "SKIPPED: @types/node is not installed; Excel test types"; fi
-fi
+tsc -p excel/tsconfig.json --noEmit
+tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 python3 -I - <<'EXCEL_LINT'
 import pathlib
@@ -326,64 +326,61 @@ for path in pathlib.Path("excel").rglob("*"):
                 r"// eslint-disable-next-line\s+[\w@/.-]+(?:\s*,\s*[\w@/.-]+)*\s+--\s+\S", line):
             raise SystemExit(f"{path}:{number}: eslint-disable requires a rule and -- reason")
 EXCEL_LINT
-if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
-  if have eslint; then eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests; fi
-else echo "SKIPPED: typescript-eslint is not installed"; fi
-if have prettier; then prettier --config excel/package.json --check excel; fi
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
-  if have node; then node excel/tools/addin.mjs check-manifest; fi
+  node excel/tools/addin.mjs check-manifest
 else echo "SKIPPED: excel/manifest.xml is not present"; fi
 step "Excel: custom functions under Node over the wasm module"
-if have node; then
-  if rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
-    RICEMATH_SOLAR_WASM="$PWD/target/wasm/solar.wasm" RICEMATH_SOLAR_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
-  else echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; Excel tests"; fi
-fi
+RICEMATH_SOLAR_WASM="$PWD/target/wasm/solar.wasm" RICEMATH_SOLAR_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
-  if have node && have tsc; then node excel/tools/addin.mjs build target/excel/dist; fi
+  node excel/tools/addin.mjs build target/excel/dist
 else echo "SKIPPED: excel/tools/addin.mjs is not present"; fi
 
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
-xll_ready() {
-  have "$XLL_CC" || return 1
-  if ! rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET"; then
-    echo "SKIPPED: Rust target $XLL_TARGET is not installed"; return 1
-  fi
-}
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
 step "XLL: capi static library (windows-gnu)"
-if xll_ready; then
-  cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-solar-capi
-fi
+cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-solar-capi
 step "XLL: cross build with -Werror"
-if xll_ready; then
-  mkdir -p target/xll
-  XLL_NATIVE_OUTPUT=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-solar-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1)
-  NATIVE=$(printf '%s\n' "$XLL_NATIVE_OUTPUT" | sed -n 's/.*native-static-libs: //p' | tail -1)
-  NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
-  XLL_LIB="target/$XLL_TARGET/release/libricemath_solar_capi.a"
-  "$XLL_CC" $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_solar.xll
-  "$XLL_CC" $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
-fi
+mkdir -p target/xll
+XLL_NATIVE_OUTPUT=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-solar-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1)
+NATIVE=$(printf '%s\n' "$XLL_NATIVE_OUTPUT" | sed -n 's/.*native-static-libs: //p' | tail -1)
+NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+XLL_LIB="target/$XLL_TARGET/release/libricemath_solar_capi.a"
+# -static-libgcc: -shared otherwise imports libgcc_s_seh-1.dll, and wine's LoadLibrary returns 126.
+"$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_solar.xll
+"$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+cp -f "$("$XLL_CC" -print-file-name=libgcc_s_seh-1.dll)" "$("$XLL_CC" -print-file-name=libwinpthread-1.dll)" target/xll/
+# Wine's API set schema has no api-ms-win-core-synch-l1-2-0, so LoadLibrary of the
+# XLL returns 126. KERNELBASE exports the three functions; forward them.
+cat > target/xll/synch.def <<'EOF'
+LIBRARY "api-ms-win-core-synch-l1-2-0"
+EXPORTS
+    WaitOnAddress=KERNELBASE.WaitOnAddress
+    WakeByAddressAll=KERNELBASE.WakeByAddressAll
+    WakeByAddressSingle=KERNELBASE.WakeByAddressSingle
+EOF
+printf '%s\n' 'void xll_synch_anchor(void) {}' > target/xll/synch.c
+"$XLL_CC" -shared -o target/xll/api-ms-win-core-synch-l1-2-0.dll target/xll/synch.c target/xll/synch.def
 step "XLL: clang-tidy and cppcheck"
-if xll_ready; then
-  XLL_SYS_INCLUDE=$("$XLL_CC" -print-sysroot)/include
-  # Debian's cross compiler has no sysroot; its public headers sit by the tools.
-  if [ ! -d "$XLL_SYS_INCLUDE" ]; then XLL_SYS_INCLUDE="$(dirname "$(command -v "$XLL_CC")")/../x86_64-w64-mingw32/include"; fi
-  if have clang-tidy; then
-    clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_SYS_INCLUDE"
-  fi
-  if have cppcheck; then
-    cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
-  fi
-fi
+XLL_SYS_INCLUDE=$("$XLL_CC" -print-sysroot)/include
+# Debian's cross compiler has no sysroot; its public headers sit by the tools.
+if [ ! -d "$XLL_SYS_INCLUDE" ]; then XLL_SYS_INCLUDE="$(dirname "$(command -v "$XLL_CC")")/../x86_64-w64-mingw32/include"; fi
+# Keep Clang's standard headers ahead of MinGW's, including the size_t provider.
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -idirafter "$XLL_SYS_INCLUDE"
+cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
-if xll_ready && have wine; then
-  cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/xll/fixture_results.tsv
-  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_solar.xll target/xll/fixture_results.tsv tests/fixtures
-fi
+cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/xll/fixture_results.tsv
+# Load by file name from the executable directory. A relative path is resolved
+# from the Windows working directory, which a new wine prefix does not keep,
+# and LoadLibrary then returns 126.
+(
+  cd target/xll
+  WINEPREFIX="$PWD/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
+    wine harness.exe ricemath_solar.xll fixture_results.tsv ../../tests/fixtures
+)
 
 printf '\nGATE GREEN\n'
