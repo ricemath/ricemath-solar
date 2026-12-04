@@ -56,7 +56,8 @@ static int read_values(const XLOPER12 *input, Slice *slice) {
 static int integer(double value, double low, double high) {
     return value >= low && value <= high && (double)(int64_t)value == value;
 }
-static XLOPER12 *finish_values(int32_t code, const void *value, size_t count) {
+static XLOPER12 *finish_values(int32_t code, const void *value, size_t bytes) {
+    size_t count = bytes / sizeof(double);
     static _Thread_local XLOPER12 fields[11];
     double numbers[11] = {0};
     if (code != 0) { return finish(code, 0.0); }
@@ -98,9 +99,9 @@ POSITION(sun_rise_transit_set, rm_solar_sun_times)
 #define UDF(fn, id, shape, help) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(PARAMS_##shape); \
     XLOPER12 *WINAPI xll_##fn(PARAMS_##shape) { \
-        OUT_##shape value = {0}; Slice u = {0}, v = {0}; \
+        OUT_##shape value = {0}; Slice u = {0}; Slice v = {0}; \
         int32_t code = CALL_##shape(fn); \
-        free(u.values); free(v.values); return finish_values(code, &value, sizeof(value) / sizeof(double)); \
+        free(u.values); free(v.values); return finish_values(code, &value, sizeof(value)); \
     }
 #include "udf_list.h"
 #undef UDF

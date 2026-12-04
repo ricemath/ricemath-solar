@@ -56,7 +56,7 @@ static XLOPER12 multi(XLOPER12 *items, const double *a, size_t count) {
 #define PREP_L2 XLOPER12 q = multi(items, a + 1, 6);
 #define INVOKE_L2 a[0], &q
 #define NATIVE_L2 a[0], a + 1
-#define PREP_L3 uint32_t length = (uint32_t)((count - 1) / 2); XLOPER12 q = multi(items, a + 1, length), r = multi(items + length, a + 1 + length, length);
+#define PREP_L3 uint32_t length = (uint32_t)((count - 1) / 2); XLOPER12 q = multi(items, a + 1, length); XLOPER12 r = multi(items + length, a + 1 + length, length);
 #define INVOKE_L3 a[0], &q, &r
 #define NATIVE_L3 a[0], a + 1, length, a + 1 + length, length
 #define PREP_N3 rm_solar_site site; memcpy(&site, a + 2, sizeof(site)); XLOPER12 q = multi(items, a + 2, 6);
@@ -65,7 +65,7 @@ static XLOPER12 multi(XLOPER12 *items, const double *a, size_t count) {
 #define PREP_S3 
 #define INVOKE_S3 a[0], a[1], a[2]
 #define NATIVE_S3 a[0], a[1], a[2]
-#define PREP_T2 rm_solar_geocentric geo; rm_solar_site site; memcpy(&geo, a, sizeof(geo)); memcpy(&site, a + 11, sizeof(site)); XLOPER12 q = multi(items, a, 11), r = multi(items + 11, a + 11, 6);
+#define PREP_T2 rm_solar_geocentric geo; rm_solar_site site; memcpy(&geo, a, sizeof(geo)); memcpy(&site, a + 11, sizeof(site)); XLOPER12 q = multi(items, a, 11); XLOPER12 r = multi(items + 11, a + 11, 6);
 #define INVOKE_T2 &q, &r
 #define NATIVE_T2 &geo, &site
 #define UDF(fn, id, shape, help) static int replay_##fn(HMODULE library, double *a, size_t count, const double *expected, size_t outputs, int32_t status) { \
@@ -76,7 +76,7 @@ static XLOPER12 multi(XLOPER12 *items, const double *a, size_t count) {
     if (actual == NULL) { return 1; } \
     if (status != 0) { return actual->xltype != xltypeErr || actual->val.err != ((status % 256 == 1 || status % 256 == 2) ? xlerrNum : xlerrValue); } \
     OUT_##shape native = {0}; double flat[11] = {0}; \
-    if (rm_solar_##fn(NATIVE_##shape, &native, NULL) != 0 || outputs != sizeof(native) / sizeof(double)) { return 1; } \
+    if (rm_solar_##fn(NATIVE_##shape, &native, NULL) != 0 || outputs * sizeof(double) != sizeof(native)) { return 1; } \
     (void)memcpy(flat, &native, sizeof(native)); \
     if (outputs > 1 && (actual->xltype != xltypeMulti || actual->val.array.rows != 1 || actual->val.array.columns != (int32_t)outputs || actual->val.array.lparray == NULL)) { return 1; } \
     for (size_t i = 0; i < outputs; ++i) { \
@@ -114,18 +114,18 @@ static int coverage(const char *fixtures) {
 }
 static int replay(HMODULE library, const char *file, const char *fixtures) {
     FILE *input = fopen(file, "r"); if (input == NULL) { (void)fprintf(stderr, "Missing results: %s\n", file); return 1; }
-    char line[16384]; unsigned records = 0, replayed = 0, skipped = 0, differences = 0, end_count = 0; int ended = 0;
+    char line[16384]; unsigned records = 0; unsigned replayed = 0; unsigned skipped = 0; unsigned differences = 0; unsigned end_count = 0; int ended = 0;
     unsigned valid[54] = {0};
     while (fgets(line, sizeof(line), input) != NULL) {
         if (ended) { ++differences; break; }
         if (sscanf(line, "END %u", &end_count) == 1) { ended = 1; continue; }
-        char *c[8] = {0}, *context = NULL; size_t columns = 0;
+        char *c[8] = {0}; char *context = NULL; size_t columns = 0;
         for (char *part = strtok_s(line, "\t\r\n", &context); part != NULL && columns < 8; part = strtok_s(NULL, "\t\r\n", &context)) { c[columns++] = part; }
         if (columns != 8 || strcmp(c[0], "R") != 0) { ++differences; continue; } ++records;
         if (strcmp(c[1], "f32") == 0) { continue; }
-        unsigned id = (unsigned)strtoul(c[2], NULL, 10); double args[256] = {0}, expected[11] = {0}; size_t count = 0, outputs = 0;
+        unsigned id = (unsigned)strtoul(c[2], NULL, 10); double args[256] = {0}; double expected[11] = {0}; size_t count = 0; size_t outputs = 0;
         if (strcmp(c[1], "f64") != 0 || id >= 54 || !decode(c[4], args, 256, &count) || !decode(c[5], expected, 11, &outputs)) { ++differences; continue; }
-        int32_t status = (int32_t)strtol(c[6], NULL, 10); int difference = 0, found = 0;
+        int32_t status = (int32_t)strtol(c[6], NULL, 10); int difference = 0; int found = 0;
 #define UDF(fn, symbol, shape, help) if (strcmp(function_names[id], #fn) == 0) { found = 1; difference = replay_##fn(library, args, count, expected, outputs, status); }
 #include "udf_list.h"
 #undef UDF
