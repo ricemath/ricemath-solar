@@ -18,3 +18,4 @@ Gate passes workspace/no_std tests, documentation, C header/smoke/examples, and 
 Gate stopped at staticcheck: default cache path is read-only in sandbox. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp; no code or gate changes.
 Sandbox-compatible gate rerun in progress with temporary caches; no further implementation changes needed.
 Temporary cache paths resolve staticcheck failure. Go lint and race tests pass; gate continues cross builds and binding checks.
+Completed: tools/gate.sh exits 0 and ends GATE GREEN with temporary cache environment. Both mutation sweeps report 41 caught, 7 unviable, zero missed, and the documented copy_text timeout. Perl replay translates exactly 4 rows; full Perl suite passes 606 tests. Final diff check passes; production code unchanged.
