@@ -1,3 +1,0 @@
-SOLAR-CAPI-MUTANTS-1-FROM: kill the 4 From<(T, T)> mutants of capi/src/lib.rs
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
