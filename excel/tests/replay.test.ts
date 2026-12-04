@@ -11,7 +11,7 @@ const wasm = process.env.RICEMATH_SOLAR_WASM;
 assert.ok(wasm, "RICEMATH_SOLAR_WASM must name the wasm module");
 const solar = await load(await readFile(wasm));
 setEngine(solar);
-const bindings = new Map<string, (...args: number[]) => number | number[][]>(
+const bindings = new Map<string, (...args: never[]) => number | number[][]>(
   Object.entries(functions),
 );
 function checkBindings(available: typeof bindings): void {
@@ -30,9 +30,14 @@ await test("Given a missing binding, when checked, then the failure names its me
     const missing = new Map(bindings);
     missing.delete(name);
     const member = name.replace(/_([a-z])/g, (_, c: string): string => c.toUpperCase());
-    assert.throws((): void => checkBindings(missing), {
-      message: `Missing custom function for ${member}`,
-    });
+    assert.throws(
+      (): void => {
+        checkBindings(missing);
+      },
+      {
+        message: `Missing custom function for ${member}`,
+      },
+    );
   }
 });
 function invoke(name: string, args: number[]): number | number[][] {
@@ -47,7 +52,7 @@ function invoke(name: string, args: number[]): number | number[][] {
   }
   const fn = bindings.get(name);
   assert.ok(fn, `Missing custom function for ${name}`);
-  return fn(...args);
+  return Reflect.apply(fn, undefined, args) as number | number[][];
 }
 await test("Given native results, when bound functions replay, then bits and Excel errors match", (): void => {
   let replayed = 0;

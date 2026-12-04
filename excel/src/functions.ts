@@ -1,5 +1,5 @@
 import { SolarError, STATUS } from "../../wasm/js/solar.js";
-import type { Geocentric, Site, Components } from "../../wasm/js/solar.js";
+import type { Components } from "../../wasm/js/solar.js";
 import { call, engine } from "./engine.ts";
 
 /**
@@ -402,7 +402,7 @@ const geoKeys =
   "heliocentric_longitude heliocentric_latitude radius_vector nutation_longitude nutation_obliquity true_obliquity apparent_longitude apparent_sidereal_time right_ascension declination equation_of_time".split(
     " ",
   );
-function rangeRecord<T>(range: number[][], keys: string[]): T {
+function rangeRecord<K extends string>(range: number[][], keys: readonly K[]): Record<K, number> {
   const values = range.flat();
   if (values.length !== keys.length)
     throw new SolarError(
@@ -411,7 +411,7 @@ function rangeRecord<T>(range: number[][], keys: string[]): T {
       "range",
       `expected ${String(keys.length)} cells`,
     );
-  return Object.fromEntries(keys.map((key, i) => [key, values[i]])) as T;
+  return Object.fromEntries(keys.map((key, i) => [key, values[i]])) as Record<K, number>;
 }
 /** Calculate the shaded fraction of a row.
  * @customfunction ROW_SHADED_FRACTION
@@ -489,16 +489,13 @@ export const spa_geocentric = (jd: number, delta_t: number): number[][] =>
   call(() => [Object.values(engine().f64.spaGeocentric(jd, delta_t))]);
 /** Calculate topocentric SPA coordinates.
  * @customfunction SPA_TOPOCENTRIC
- * @param geocentric Eleven cells in SPA field order: heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time; finite angles in degrees, radius_vector > 0 AU, equation_of_time in minutes.
+ * @param geocentric Eleven cells in SPA field order: heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time; right_ascension and apparent_sidereal_time finite degrees, declination [-90,90] degrees, radius_vector > 0 AU; other fields unused.
  * @param site Six finite cells: latitude [-90,90] degrees, longitude [-180,180] degrees, elevation >= -6500000 m, pressure (0,5000] mbar, temperature [-273,6000] °C, atmospheric_refraction [-5,5] degrees.
  * @returns One row: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth in degrees. */
 export const spa_topocentric = (geocentric: number[][], site: number[][]): number[][] =>
   call(() => [
     Object.values(
-      engine().f64.spaTopocentric(
-        rangeRecord<Geocentric>(geocentric, geoKeys),
-        rangeRecord<Site>(site, siteKeys),
-      ),
+      engine().f64.spaTopocentric(rangeRecord(geocentric, geoKeys), rangeRecord(site, siteKeys)),
     ),
   ]);
 /** Calculate apparent solar position.
@@ -508,9 +505,7 @@ export const spa_topocentric = (geocentric: number[][], site: number[][]): numbe
  * @param site Six finite cells: latitude [-90,90] degrees, longitude [-180,180] degrees, elevation >= -6500000 m, pressure (0,5000] mbar, temperature [-273,6000] °C, atmospheric_refraction [-5,5] degrees.
  * @returns One row: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth in degrees. */
 export const solar_position = (jd: number, delta_t: number, site: number[][]): number[][] =>
-  call(() => [
-    Object.values(engine().f64.solarPosition(jd, delta_t, rangeRecord<Site>(site, siteKeys))),
-  ]);
+  call(() => [Object.values(engine().f64.solarPosition(jd, delta_t, rangeRecord(site, siteKeys)))]);
 /** Estimate sunrise, transit and sunset.
  * @customfunction SUN_RISE_TRANSIT_SET
  * @param jd_0h_ut Midnight UT Julian day ending in .5; neighbouring TT midnights in SPA range.
@@ -523,9 +518,7 @@ export const sun_rise_transit_set = (
   site: number[][],
 ): number[][] =>
   call(() => [
-    Object.values(
-      engine().f64.sunRiseTransitSet(jd_0h_ut, delta_t, rangeRecord<Site>(site, siteKeys)),
-    ),
+    Object.values(engine().f64.sunRiseTransitSet(jd_0h_ut, delta_t, rangeRecord(site, siteKeys))),
   ]);
 /** Calculate solar hour angle.
  * @customfunction HOUR_ANGLE
