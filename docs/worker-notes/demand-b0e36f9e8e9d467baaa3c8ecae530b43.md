@@ -9,3 +9,4 @@ The rebuilt MATLAB suite passed, including exact Rust result bits for all new st
 All nine shape tests now pass in 3.272 seconds. The generator check and Python lint pass; the full gate has reached Go lint. Only the authorized MATLAB/generator paths plus this required worker note changed.
 Focused gcc, clang-tidy, cppcheck and MISS_HIT checks passed. The full gate stopped at staticcheck because its default cache is read-only; I will rerun with XDG and golangci caches directed into target/ without changing project configuration.
 The cache-adjusted gate has passed the repeated Rust and C checks and is running Go lint. Final review confirmed 242 added lines across the task's nongenerated binding/test files relative to the MATLAB part 1 dependency, below the 400-line limit.
+The writable cache resolved the gate failure: Go lint now reports zero issues. The gate is running race tests; generator reproducibility, empty skip output and whitespace checks remain clean.
