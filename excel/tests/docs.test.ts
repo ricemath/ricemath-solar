@@ -22,7 +22,11 @@ function checkOutput(doc: string, actual: string): void {
   const lines = expected.text.split("\n");
   const output = actual.split("\n");
   for (let index = 0; index < Math.max(lines.length, output.length); index++) {
-    assert.equal(output[index], lines[index], `docs/excel.md line ${expected.line + index}`);
+    assert.equal(
+      output[index],
+      lines[index],
+      `docs/excel.md line ${String(expected.line + index)}`,
+    );
   }
 }
 
@@ -46,13 +50,17 @@ await test("Given one changed output line, when compared, then the failure names
     expected.text,
     "changed output\n" + expected.text.split("\n").slice(1).join("\n"),
   );
-  assert.throws((): void => checkOutput(changed, expected.text), {
-    message: new RegExp(`docs/excel\\.md line ${expected.line}\\b`),
-  });
   assert.throws(
-    (): void => checkOutput(doc, expected.text + "extra line\n"),
-    /docs\/excel\.md line/,
+    (): void => {
+      checkOutput(changed, expected.text);
+    },
+    {
+      message: new RegExp(`docs/excel\\.md line ${String(expected.line)}\\b`),
+    },
   );
+  assert.throws((): void => {
+    checkOutput(doc, expected.text + "extra line\n");
+  }, /docs\/excel\.md line/);
 });
 
 await test("Given the example source, when read, then the documented TypeScript is identical", (): void => {
