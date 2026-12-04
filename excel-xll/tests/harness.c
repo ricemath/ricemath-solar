@@ -10,6 +10,7 @@
 #include <string.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
+#include <fileapi.h>
 #include <stddef.h>
 #include <stdint.h>
 #define LOAD(target, module, name) { \
@@ -88,7 +89,11 @@ int main(int argc, char **argv) {
     check(rm_solar_error_kind(0) == 0, "C success kind");
     wchar_t path[1024];
     if (argc < 2 || MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 1024) == 0) { return 2; }
-    HMODULE library = LoadLibraryW(path);
+    /* Resolve from the working directory before the DLL loader searches beside the executable. */
+    wchar_t absolute[1024];
+    DWORD length = GetFullPathNameW(path, 1024, absolute, NULL);
+    if (length == 0 || length >= 1024) { (void)fprintf(stderr, "XLL path resolution failed\n"); return 2; }
+    HMODULE library = LoadLibraryW(absolute);
     if (library == NULL) { (void)fprintf(stderr, "LoadLibraryW: %lu\n", GetLastError()); return 2; }
     typedef int (WINAPI *Lifecycle)(void);
     typedef XLOPER12 *(WINAPI *Manager)(const XLOPER12 *);
