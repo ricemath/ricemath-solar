@@ -5,3 +5,4 @@ Record validation results and any remaining blockers without changing git metada
 Reproduced the MEX signed-size compiler error; made the dimension byte count explicitly size_t. Resolved Replay.pm with the shared c_status helper and translation count, preserving the added mapping tests.
 The reported compiler failure was confirmed before editing; generated-file check passes. MATLAB gate steps are now running with installed Octave and lint tools; available disk space is ample for the full gate rerun.
 Focused MATLAB gate passes through GATE GREEN: generator, MISS_HIT, gcc/clang-tidy/cppcheck and compiled Octave tests. In-memory drift probe rejects changed generated content with a unified diff. Full gate started with MATLAB step timing.
+Full gate has passed fixtures, specs, formatting, clippy, lint standards and C/JavaScript/Python/shell lint; Rust workspace tests are building. No conflict markers remain and diff whitespace checks pass.
