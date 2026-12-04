@@ -118,11 +118,7 @@ sub replay {
     open my $input, '<', $path or croak "Cannot read RICEMATH_SOLAR_RESULTS: $!";
     my @lines = <$input>;
     close $input or croak "Cannot close RICEMATH_SOLAR_RESULTS: $!";
-<<<<<<< HEAD
-    my ( $count, $differences, $end, $translated ) = ( 0, 0, undef, 0 );
-=======
     my ( $count, $differences, $translated, $end ) = ( 0, 0, 0, undef );
->>>>>>> 10ea1475d5791ec71ab0c3c154844643f4550a7f
     my ( %seen, @examples );
     for my $line (@lines) {
         chomp $line;
@@ -140,19 +136,9 @@ sub replay {
             || $number    !~ /\A\d+\z/xms
             || $number >= @names
             || $status !~ /\A\d+\z/xms;
-<<<<<<< HEAD
-        my $name = $names[$number];
-
-        # The native protocol omits lengths; C counts angles_len before values.
-        if ( $name eq 'table_iam' && ( $status >> 8 ) == 3 ) {
-            $status += 256;
-            $translated++;
-        }
-=======
         my $name     = $names[$number];
         my $c_status = c_status( $name, $status );
         $translated++ if $c_status != $status;
->>>>>>> 10ea1475d5791ec71ab0c3c154844643f4550a7f
         my $actual   = outcome( $precision, $name, $args );
         my $expected = join q{/}, $bits, $c_status, $status & 255, $field;
 
