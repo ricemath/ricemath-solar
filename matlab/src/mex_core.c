@@ -1,0 +1,185 @@
+/* MEX gateway over the ricemath-solar C library. One translation unit; it includes the table.
+ * Call: ricemath_solar_mex('version'), ricemath_solar_mex('functions'),
+ * ricemath_solar_mex(<name>, <real array>, ...). Inputs broadcast; a single input
+ * selects the _f32 export and gives single. A C status throws ricemath:solar:<kind name>.
+ */
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "mex.h"
+#include "ricemath_solar.h"
+#include "ricemath_solar_mex_table.h"
+
+#define RM_MAX_ARGS 16U
+#define RM_ID_LEN 96U
+
+/* One call: the inputs, their element counts, the output arrays and the shape. */
+typedef struct rm_call {
+  const rm_mex_entry *entry;
+  const mxArray *const *in;
+  size_t count[RM_MAX_ARGS];
+  size_t total;
+  int single;
+  mwSize ndim;
+  const mwSize *dims;
+  void *data[RM_MAX_ARGS];
+} rm_call;
+
+static const rm_mex_entry *find_entry(const char *name)
+{
+  const size_t n = sizeof rm_mex_table / sizeof rm_mex_table[0];
+  for (size_t i = 0; i < n; i++) {
+    if (strcmp(rm_mex_table[i].name, name) == 0) {
+      return &rm_mex_table[i];
+    }
+  }
+  return NULL;
+}
+
+static void functions_command(mxArray *plhs[])
+{
+  const size_t n = sizeof rm_mex_table / sizeof rm_mex_table[0];
+  mxArray *names = mxCreateCellMatrix((mwSize)n, 1);
+  for (size_t i = 0; i < n; i++) {
+    mxSetCell(names, (mwIndex)i, mxCreateString(rm_mex_table[i].name));
+  }
+  plhs[0] = names;
+}
+
+static double element(const mxArray *a, size_t index)
+{
+  if (mxIsSingle(a)) {
+    const float *p = (const float *)mxGetData(a);
+    return (double)p[index];
+  }
+  return mxGetPr(a)[index];
+}
+
+/* Check the inputs and find the common shape: every non-scalar input has the same size. */
+static void check_inputs(rm_call *c)
+{
+  for (size_t k = 0; k < c->entry->nin; k++) {
+    const mxArray *a = c->in[k];
+    if (!(mxIsDouble(a) || mxIsSingle(a)) || mxIsComplex(a) || mxIsSparse(a)) {
+      mexErrMsgIdAndTxt("ricemath:solar:type", "argument %d must be a real double or single array",
+                        (int)k + 1);
+    }
+    c->count[k] = mxGetNumberOfElements(a);
+    c->single = c->single || mxIsSingle(a);
+    if (c->count[k] == 1U) {
+      continue;
+    }
+    if (c->dims == NULL) {
+      c->dims = mxGetDimensions(a);
+      c->ndim = mxGetNumberOfDimensions(a);
+      c->total = c->count[k];
+    } else if (mxGetNumberOfDimensions(a) != c->ndim ||
+               memcmp(mxGetDimensions(a), c->dims, (size_t)c->ndim * sizeof *c->dims) != 0) {
+      mexErrMsgIdAndTxt("ricemath:solar:size", "argument %d has a different size", (int)k + 1);
+    }
+  }
+  c->single = c->single && c->entry->f32 != NULL;
+}
+
+static void raise(int32_t code, const rm_solar_error_detail *d)
+{
+  char id[RM_ID_LEN];
+  (void)snprintf(id, sizeof id, "ricemath:solar:%s", rm_solar_error_kind_name(code));
+  mexErrMsgIdAndTxt(id, "%s: %s", d->field, d->reason);
+}
+
+/* Create the output arrays, one per result field, of the common shape. */
+static void make_outputs(rm_call *c, mxArray *fieldarrays[])
+{
+  const mxClassID cls = c->single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
+  const mwSize one[2] = {1, 1};
+  for (size_t j = 0; j < c->entry->nout; j++) {
+    fieldarrays[j] = mxCreateNumericArray(c->dims ? c->ndim : 2, c->dims ? c->dims : one, cls,
+                                          mxREAL);
+    c->data[j] = mxGetData(fieldarrays[j]);
+  }
+}
+
+static void store(const rm_call *c, size_t i, const double *out)
+{
+  for (size_t j = 0; j < c->entry->nout; j++) {
+    if (c->single) {
+      ((float *)c->data[j])[i] = (float)out[j];
+    } else {
+      ((double *)c->data[j])[i] = out[j];
+    }
+  }
+}
+
+static void run(rm_call *c)
+{
+  const rm_mex_fn fn = (c->single && c->entry->f32 != NULL) ? c->entry->f32 : c->entry->f64;
+  const size_t n = c->dims ? c->total : 1U;
+  for (size_t i = 0; i < n; i++) {
+    double args[RM_MAX_ARGS];
+    double out[RM_MAX_ARGS];
+    rm_solar_error_detail d;
+    (void)memset(&d, 0, sizeof d);
+    for (size_t k = 0; k < c->entry->nin; k++) {
+      args[k] = element(c->in[k], c->count[k] == 1U ? 0U : i);
+    }
+    const int32_t code = fn(args, out, &d);
+    if (code != 0) {
+      raise(code, &d);
+    }
+    store(c, i, out);
+  }
+}
+
+static void call_function(const rm_mex_entry *entry, int nrhs, const mxArray *prhs[],
+                          mxArray *plhs[])
+{
+  rm_call c;
+  mxArray *arrays[RM_MAX_ARGS] = {NULL};
+  if ((size_t)nrhs != entry->nin + 1U) {
+    mexErrMsgIdAndTxt("ricemath:solar:nargin", "%s takes %d arguments", entry->name,
+                      (int)entry->nin);
+    return;
+  }
+  (void)memset(&c, 0, sizeof c);
+  c.entry = entry;
+  c.in = &prhs[1];
+  check_inputs(&c);
+  make_outputs(&c, arrays);
+  run(&c);
+  if (entry->fields == NULL) {
+    plhs[0] = arrays[0];
+    return;
+  }
+  plhs[0] = mxCreateStructMatrix(1, 1, (int)entry->nout, entry->fields);
+  for (size_t j = 0; j < entry->nout; j++) {
+    mxSetFieldByNumber(plhs[0], 0, (int)j, arrays[j]);
+  }
+}
+
+void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
+{
+  char name[RM_ID_LEN];
+  if (nlhs > 1) {
+    mexErrMsgIdAndTxt("ricemath:solar:nargout", "at most one output");
+  }
+  if (nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof name) != 0) {
+    mexErrMsgIdAndTxt("ricemath:solar:nargin", "the first argument is a command or function name");
+  }
+  if (nrhs != 1 && (strcmp(name, "version") == 0 || strcmp(name, "functions") == 0)) {
+    mexErrMsgIdAndTxt("ricemath:solar:nargin", "commands take no arguments");
+  }
+  if (strcmp(name, "version") == 0) {
+    plhs[0] = mxCreateString(rm_solar_version());
+  } else if (strcmp(name, "functions") == 0) {
+    functions_command(plhs);
+  } else {
+    const rm_mex_entry *entry = find_entry(name);
+    if (entry != NULL) {
+      call_function(entry, nrhs, prhs, plhs);
+    } else {
+      mexErrMsgIdAndTxt("ricemath:solar:unknown", "unknown function %s", name);
+    }
+  }
+}
