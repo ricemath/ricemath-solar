@@ -1,6 +1,6 @@
 /* Given the XLL, check registration and bit equality against the C library. */
 #include "xll_abi.h"
-#include "ricemath_solar.h" // NOLINT(misc-include-cleaner): C exports are called through the UDF macro.
+#include "ricemath_solar.h"
 #include <stdio.h>
 #include <wchar.h>
 #include <winnls.h>
@@ -8,7 +8,6 @@
 #include <errhandlingapi.h>
 #include <float.h>
 #include <string.h>
-#include <windows.h> // NOLINT(misc-include-cleaner): Windows umbrella supplies platform prerequisites.
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <stddef.h>
@@ -95,6 +94,7 @@ static int same_bits(double left, double right) {
 #include "udf_list.h"
 #undef UDF
 int main(int argc, char **argv) {
+    check(rm_solar_error_kind(0) == 0, "C success kind");
     wchar_t path[1024];
     if (argc < 2 || MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 1024) == 0) { return 2; }
     HMODULE library = LoadLibraryW(path);
