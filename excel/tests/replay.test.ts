@@ -5,7 +5,6 @@ import { load } from "../../wasm/js/solar.js";
 import { setEngine, ExcelErrorCode } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fixture, numbers, results } from "./lib/fixtures.ts";
-
 const path = process.env.RICEMATH_SOLAR_RESULTS;
 assert.ok(path, "RICEMATH_SOLAR_RESULTS must name the native results file");
 const wasm = process.env.RICEMATH_SOLAR_WASM;
@@ -15,13 +14,11 @@ setEngine(solar);
 const bindings = new Map<string, (...args: number[]) => number | number[][]>(
   Object.entries(functions),
 );
-
 await test("Given part 2, when bindings are inspected, then all 29 functions exist", (): void => {
   for (const name of [...solar.functionNames.slice(5, 14), ...solar.functionNames.slice(21, 41)]) {
     assert.ok(bindings.has(name), name);
   }
 });
-
 await test("Given native results, when bound functions replay, then bits and Excel errors match", (): void => {
   let replayed = 0;
   let errors = 0;
@@ -66,7 +63,7 @@ await test("Given native results, when bound functions replay, then bits and Exc
   }
   assert.ok(replayed > 0);
   console.log(
-    `Excel replay: ${replayed} f64 rows, ${errors} mapped errors; unbound:`,
+    `Excel replay: ${String(replayed)} f64 rows, ${String(errors)} mapped errors; unbound:`,
     Object.fromEntries(unbound),
   );
 });
