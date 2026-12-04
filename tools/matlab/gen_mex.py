@@ -96,10 +96,11 @@ def c_function(fn: Function, structs: dict[str, list[str]], *, single: bool) -> 
              "    rm_solar_error_detail *d)", "{"]
     if fields is None:
         lines.append(f"  {'float' if single else 'double'} r = 0;")
-        copy = ["    out[0] = (double)r;"]
+        copy = [f"    out[0] = {'(double)' if single else ''}r;"]
     else:
         lines += [f"  {fn.out.split()[0] + suffix} r;", "  (void)memset(&r, 0, sizeof r);"]
-        copy = [f"    out[{i}] = (double)r.{f};" for i, f in enumerate(fields)]
+        copy = [f"    out[{i}] = {'(double)' if single else ''}r.{f};"
+                for i, f in enumerate(fields)]
     call = ", ".join([*casts, "&r", "d"])
     lines.append(f"  const int32_t code = rm_solar_{fn.name}{suffix}({call});")
     lines += ["  if (code == 0) {", *copy, "  }", "  return code;", "}"]
