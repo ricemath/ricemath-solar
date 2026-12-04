@@ -20,6 +20,8 @@ typedef struct rm_call {
   const mxArray *const *in;
   size_t count[RM_MAX_ARGS];
   size_t total;
+  const void *slices[RM_MAX_ARGS];
+  void *owned[RM_MAX_ARGS];
   int single;
   mwSize ndim;
   const mwSize *dims;
@@ -67,6 +69,17 @@ static void check_inputs(rm_call *c)
     }
     c->count[k] = mxGetNumberOfElements(a);
     c->single = c->single || mxIsSingle(a);
+    if ((c->entry->slices & (1U << k)) != 0U) {
+      if (mxGetNumberOfDimensions(a) != 2U ||
+          (mxGetM(a) != 1U && mxGetN(a) != 1U && c->count[k] != 0U) ||
+          c->count[k] > UINT32_MAX) {
+        mexErrMsgIdAndTxt("ricemath:solar:size", "argument %d must be a vector", (int)k + 1);
+      }
+      if (strcmp(c->entry->name, "sapm_iam") == 0 && c->count[k] != 6U) {
+        mexErrMsgIdAndTxt("ricemath:solar:size", "b must contain six coefficients");
+      }
+      continue;
+    }
     if (c->count[k] == 1U) {
       continue;
     }
@@ -112,6 +125,27 @@ static void store(const rm_call *c, size_t i, const double *out)
   }
 }
 
+/* Convert shared vectors once to the precision selected for this call. */
+static void prepare_slices(rm_call *c)
+{
+  for (size_t k = 0; k < c->entry->nin; k++) {
+    if ((c->entry->slices & (1U << k)) == 0U) {
+      continue;
+    }
+    const size_t n = c->count[k];
+    void *data = mxCalloc(n == 0U ? 1U : n, c->single ? sizeof(float) : sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+      if (c->single) {
+        ((float *)data)[i] = (float)element(c->in[k], i);
+      } else {
+        ((double *)data)[i] = element(c->in[k], i);
+      }
+    }
+    c->slices[k] = data;
+    c->owned[k] = data;
+  }
+}
+
 static void run(rm_call *c)
 {
   const rm_mex_fn fn = (c->single && c->entry->f32 != NULL) ? c->entry->f32 : c->entry->f64;
@@ -122,9 +156,10 @@ static void run(rm_call *c)
     rm_solar_error_detail d;
     (void)memset(&d, 0, sizeof d);
     for (size_t k = 0; k < c->entry->nin; k++) {
-      args[k] = element(c->in[k], c->count[k] == 1U ? 0U : i);
+      args[k] = (c->entry->slices & (1U << k)) != 0U ? 0.0 :
+        element(c->in[k], c->count[k] == 1U ? 0U : i);
     }
-    const int32_t code = fn(args, out, &d);
+    const int32_t code = fn(args, out, c->slices, c->count, &d);
     if (code != 0) {
       raise(code, &d);
     }
@@ -147,7 +182,13 @@ static void call_function(const rm_mex_entry *entry, int nrhs, const mxArray *pr
   c.in = &prhs[1];
   check_inputs(&c);
   make_outputs(&c, arrays);
+  prepare_slices(&c);
   run(&c);
+  for (size_t k = 0; k < entry->nin; k++) {
+    if (c.slices[k] != NULL) {
+      mxFree(c.owned[k]);
+    }
+  }
   if (entry->fields == NULL) {
     plhs[0] = arrays[0];
     return;
