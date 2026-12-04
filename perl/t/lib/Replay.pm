@@ -127,7 +127,8 @@ sub replay {
             || $number    !~ /\A\d+\z/xms
             || $number >= @names
             || $status !~ /\A\d+\z/xms;
-        my $name     = $names[$number];
+        my $name = $names[$number];
+
         # The native protocol omits lengths; C counts angles_len before values.
         if ( $name eq 'table_iam' && ( $status >> 8 ) == 3 ) {
             $status += 256;

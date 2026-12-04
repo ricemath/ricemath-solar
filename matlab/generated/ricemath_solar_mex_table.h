@@ -21,7 +21,7 @@ static int32_t call_julian_day(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_julian_day((int32_t)a[0], (uint32_t)a[1], (double)a[2], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -31,7 +31,7 @@ static int32_t call_unix_to_julian_day(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_unix_to_julian_day((double)a[0], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -42,17 +42,17 @@ static int32_t call_spa_geocentric(const double *a, double *out,
   (void)memset(&r, 0, sizeof r);
   const int32_t code = rm_solar_spa_geocentric((double)a[0], (double)a[1], &r, d);
   if (code == 0) {
-    out[0] = (double)r.heliocentric_longitude;
-    out[1] = (double)r.heliocentric_latitude;
-    out[2] = (double)r.radius_vector;
-    out[3] = (double)r.nutation_longitude;
-    out[4] = (double)r.nutation_obliquity;
-    out[5] = (double)r.true_obliquity;
-    out[6] = (double)r.apparent_longitude;
-    out[7] = (double)r.apparent_sidereal_time;
-    out[8] = (double)r.right_ascension;
-    out[9] = (double)r.declination;
-    out[10] = (double)r.equation_of_time;
+    out[0] = r.heliocentric_longitude;
+    out[1] = r.heliocentric_latitude;
+    out[2] = r.radius_vector;
+    out[3] = r.nutation_longitude;
+    out[4] = r.nutation_obliquity;
+    out[5] = r.true_obliquity;
+    out[6] = r.apparent_longitude;
+    out[7] = r.apparent_sidereal_time;
+    out[8] = r.right_ascension;
+    out[9] = r.declination;
+    out[10] = r.equation_of_time;
   }
   return code;
 }
@@ -63,7 +63,7 @@ static int32_t call_cos_angle_of_incidence(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_cos_angle_of_incidence((double)a[0], (double)a[1], (double)a[2], (double)a[3], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -83,7 +83,7 @@ static int32_t call_relative_air_mass(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_relative_air_mass((double)a[0], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -103,7 +103,7 @@ static int32_t call_absolute_air_mass(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_absolute_air_mass((double)a[0], (double)a[1], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -123,7 +123,7 @@ static int32_t call_extraterrestrial_irradiance(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_extraterrestrial_irradiance((double)a[0], (double)a[1], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -143,7 +143,7 @@ static int32_t call_haurwitz_ghi(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_haurwitz_ghi((double)a[0], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -164,9 +164,9 @@ static int32_t call_ineichen_perez(const double *a, double *out,
   (void)memset(&r, 0, sizeof r);
   const int32_t code = rm_solar_ineichen_perez((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], &r, d);
   if (code == 0) {
-    out[0] = (double)r.ghi;
-    out[1] = (double)r.dni;
-    out[2] = (double)r.dhi;
+    out[0] = r.ghi;
+    out[1] = r.dni;
+    out[2] = r.dhi;
   }
   return code;
 }
@@ -190,7 +190,7 @@ static int32_t call_clearness_index(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_clearness_index((double)a[0], (double)a[1], (double)a[2], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -210,7 +210,7 @@ static int32_t call_erbs_diffuse_fraction(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_erbs_diffuse_fraction((double)a[0], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -231,9 +231,9 @@ static int32_t call_erbs(const double *a, double *out,
   (void)memset(&r, 0, sizeof r);
   const int32_t code = rm_solar_erbs((double)a[0], (double)a[1], (double)a[2], &r, d);
   if (code == 0) {
-    out[0] = (double)r.ghi;
-    out[1] = (double)r.dni;
-    out[2] = (double)r.dhi;
+    out[0] = r.ghi;
+    out[1] = r.dni;
+    out[2] = r.dhi;
   }
   return code;
 }
@@ -257,7 +257,7 @@ static int32_t call_isotropic_sky_diffuse(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_isotropic_sky_diffuse((double)a[0], (double)a[1], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -277,7 +277,7 @@ static int32_t call_ground_diffuse(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_ground_diffuse((double)a[0], (double)a[1], (double)a[2], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -297,7 +297,7 @@ static int32_t call_beam_component(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_beam_component((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -317,7 +317,7 @@ static int32_t call_hay_davies_sky_diffuse(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_hay_davies_sky_diffuse((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], (double)a[5], (double)a[6], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -337,7 +337,7 @@ static int32_t call_ashrae_iam(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_ashrae_iam((double)a[0], (double)a[1], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -357,7 +357,7 @@ static int32_t call_martin_ruiz_iam(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_martin_ruiz_iam((double)a[0], (double)a[1], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -377,7 +377,7 @@ static int32_t call_physical_iam(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_physical_iam((double)a[0], (double)a[1], (double)a[2], (double)a[3], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -397,7 +397,7 @@ static int32_t call_sandia_module_temperature(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_sandia_module_temperature((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -417,7 +417,7 @@ static int32_t call_sandia_cell_temperature(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_sandia_cell_temperature((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], (double)a[5], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -437,7 +437,7 @@ static int32_t call_faiman_temperature(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_faiman_temperature((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -457,7 +457,7 @@ static int32_t call_pvsyst_temperature(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_pvsyst_temperature((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], (double)a[5], (double)a[6], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -477,7 +477,7 @@ static int32_t call_ross_temperature(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_ross_temperature((double)a[0], (double)a[1], (double)a[2], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -497,7 +497,7 @@ static int32_t call_noct_simple_temperature(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_noct_simple_temperature((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -517,7 +517,7 @@ static int32_t call_generic_linear_temperature(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_generic_linear_temperature((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], (double)a[5], (double)a[6], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -537,7 +537,7 @@ static int32_t call_boland_diffuse_fraction(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_boland_diffuse_fraction((double)a[0], (double)a[1], (double)a[2], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -558,9 +558,9 @@ static int32_t call_boland(const double *a, double *out,
   (void)memset(&r, 0, sizeof r);
   const int32_t code = rm_solar_boland((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], &r, d);
   if (code == 0) {
-    out[0] = (double)r.ghi;
-    out[1] = (double)r.dni;
-    out[2] = (double)r.dhi;
+    out[0] = r.ghi;
+    out[1] = r.dni;
+    out[2] = r.dhi;
   }
   return code;
 }
@@ -584,7 +584,7 @@ static int32_t call_orgill_hollands_diffuse_fraction(const double *a, double *ou
   double r = 0;
   const int32_t code = rm_solar_orgill_hollands_diffuse_fraction((double)a[0], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -605,9 +605,9 @@ static int32_t call_orgill_hollands(const double *a, double *out,
   (void)memset(&r, 0, sizeof r);
   const int32_t code = rm_solar_orgill_hollands((double)a[0], (double)a[1], (double)a[2], &r, d);
   if (code == 0) {
-    out[0] = (double)r.ghi;
-    out[1] = (double)r.dni;
-    out[2] = (double)r.dhi;
+    out[0] = r.ghi;
+    out[1] = r.dni;
+    out[2] = r.dhi;
   }
   return code;
 }
@@ -631,7 +631,7 @@ static int32_t call_closure_dni(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_closure_dni((double)a[0], (double)a[1], (double)a[2], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -651,7 +651,7 @@ static int32_t call_closure_ghi(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_closure_ghi((double)a[0], (double)a[1], (double)a[2], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -671,7 +671,7 @@ static int32_t call_closure_dhi(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_closure_dhi((double)a[0], (double)a[1], (double)a[2], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -691,7 +691,7 @@ static int32_t call_clearsky_index(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_clearsky_index((double)a[0], (double)a[1], (double)a[2], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -711,7 +711,7 @@ static int32_t call_tracker_ideal_rotation(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_tracker_ideal_rotation((double)a[0], (double)a[1], (double)a[2], (double)a[3], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -731,7 +731,7 @@ static int32_t call_profile_angle(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_profile_angle((double)a[0], (double)a[1], (double)a[2], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -751,7 +751,7 @@ static int32_t call_masking_angle(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_masking_angle((double)a[0], (double)a[1], (double)a[2], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -771,7 +771,7 @@ static int32_t call_row_shaded_fraction(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_row_shaded_fraction((double)a[0], (double)a[1], (double)a[2], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -791,7 +791,7 @@ static int32_t call_masked_sky_view_factor(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_masked_sky_view_factor((double)a[0], (double)a[1], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -811,7 +811,7 @@ static int32_t call_tracker_rotation(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_tracker_rotation((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], (double)a[5], (int32_t)a[6], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -832,8 +832,8 @@ static int32_t call_tracker_surface(const double *a, double *out,
   (void)memset(&r, 0, sizeof r);
   const int32_t code = rm_solar_tracker_surface((double)a[0], (double)a[1], (double)a[2], &r, d);
   if (code == 0) {
-    out[0] = (double)r.surface_tilt;
-    out[1] = (double)r.surface_azimuth;
+    out[0] = r.surface_tilt;
+    out[1] = r.surface_azimuth;
   }
   return code;
 }
@@ -856,7 +856,7 @@ static int32_t call_schlick_iam(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_schlick_iam((double)a[0], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -876,7 +876,7 @@ static int32_t call_hour_angle(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_hour_angle((double)a[0], (double)a[1], (double)a[2], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -896,7 +896,7 @@ static int32_t call_sunset_hour_angle(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_sunset_hour_angle((double)a[0], (double)a[1], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -916,7 +916,7 @@ static int32_t call_daily_extraterrestrial_horizontal(const double *a, double *o
   double r = 0;
   const int32_t code = rm_solar_daily_extraterrestrial_horizontal((double)a[0], (double)a[1], (double)a[2], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -936,7 +936,7 @@ static int32_t call_reindl_sky_diffuse(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_reindl_sky_diffuse((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], (double)a[5], (double)a[6], (double)a[7], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -956,7 +956,7 @@ static int32_t call_klucher_sky_diffuse(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_klucher_sky_diffuse((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], (double)a[5], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -976,7 +976,7 @@ static int32_t call_king_sky_diffuse(const double *a, double *out,
   double r = 0;
   const int32_t code = rm_solar_king_sky_diffuse((double)a[0], (double)a[1], (double)a[2], (double)a[3], &r, d);
   if (code == 0) {
-    out[0] = (double)r;
+    out[0] = r;
   }
   return code;
 }
@@ -997,8 +997,8 @@ static int32_t call_analytic_sun_position(const double *a, double *out,
   (void)memset(&r, 0, sizeof r);
   const int32_t code = rm_solar_analytic_sun_position((double)a[0], (double)a[1], (double)a[2], &r, d);
   if (code == 0) {
-    out[0] = (double)r.zenith;
-    out[1] = (double)r.azimuth;
+    out[0] = r.zenith;
+    out[1] = r.azimuth;
   }
   return code;
 }

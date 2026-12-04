@@ -38,6 +38,20 @@ function test_part1()
         assert(strcmp(failure.identifier, "ricemath:solar:no_value"));
         assert(~isempty(strfind(failure.message, "zenith")));
     end
+    assert(isa(ricemath.solar.unix_to_julian_day(single(0)), "double"));
+    components = ricemath.solar.erbs(single([500, 600]), single(40), single(1361));
+    assert(isequal(sort(fieldnames(components)), {"dhi"; "dni"; "ghi"}));
+    assert(isa(components.ghi, "single") && isequal(size(components.dni), [1, 2]));
+    bad = {{ones(2, 3), ones(3, 2)}, {sparse(eye(2)), 101325}, {1 + 1i, 101325}};
+    identifiers = {"size", "type", "type"};
+    for index = 1:numel(bad)
+        try
+            ricemath.solar.absolute_air_mass(bad{index}{:});
+            error("expected argument rejection");
+        catch failure
+            assert(strcmp(failure.identifier, ["ricemath:solar:", identifiers{index}]));
+        end
+    end
     manifest = fileread("Cargo.toml");
     version = regexp(manifest, 'version = "([^"]+)"', 'tokens', 'once');
     assert(strcmp(ricemath.solar.version(), version{1}));

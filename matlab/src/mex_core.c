@@ -61,7 +61,7 @@ static void check_inputs(rm_call *c)
 {
   for (size_t k = 0; k < c->entry->nin; k++) {
     const mxArray *a = c->in[k];
-    if (!(mxIsDouble(a) || mxIsSingle(a)) || mxIsComplex(a)) {
+    if (!(mxIsDouble(a) || mxIsSingle(a)) || mxIsComplex(a) || mxIsSparse(a)) {
       mexErrMsgIdAndTxt("ricemath:solar:type", "argument %d must be a real double or single array",
                         (int)k + 1);
     }
@@ -74,10 +74,12 @@ static void check_inputs(rm_call *c)
       c->dims = mxGetDimensions(a);
       c->ndim = mxGetNumberOfDimensions(a);
       c->total = c->count[k];
-    } else if (c->count[k] != c->total) {
+    } else if (mxGetNumberOfDimensions(a) != c->ndim ||
+               memcmp(mxGetDimensions(a), c->dims, c->ndim * sizeof *c->dims) != 0) {
       mexErrMsgIdAndTxt("ricemath:solar:size", "argument %d has a different size", (int)k + 1);
     }
   }
+  c->single = c->single && c->entry->f32 != NULL;
 }
 
 static void raise(int32_t code, const rm_solar_error_detail *d)
