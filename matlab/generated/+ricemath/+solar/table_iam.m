@@ -1,4 +1,4 @@
-function result = table_iam(aoi, angles, values)
+function [result, err] = table_iam(aoi, angles, values)
 %TABLE_IAM  Solar table iam (ricemath.solar, C export rm_solar_table_iam).
 %   RESULT = ricemath.solar.table_iam(AOI, ANGLES, VALUES)
 %
@@ -14,5 +14,5 @@ function result = table_iam(aoi, angles, values)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('table_iam', aoi, angles, values);
+  [result, err] = ricemath_solar_call(nargout, 'table_iam', aoi, angles, values);
 end

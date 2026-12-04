@@ -1,4 +1,4 @@
-function result = hour_angle(hours_ut, longitude, equation_of_time)
+function [result, err] = hour_angle(hours_ut, longitude, equation_of_time)
 %HOUR_ANGLE  Solar hour angle (ricemath.solar, C export rm_solar_hour_angle).
 %   RESULT = ricemath.solar.hour_angle(HOURS_UT, LONGITUDE, EQUATION_OF_TIME)
 %
@@ -13,5 +13,5 @@ function result = hour_angle(hours_ut, longitude, equation_of_time)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('hour_angle', hours_ut, longitude, equation_of_time);
+  [result, err] = ricemath_solar_call(nargout, 'hour_angle', hours_ut, longitude, equation_of_time);
 end

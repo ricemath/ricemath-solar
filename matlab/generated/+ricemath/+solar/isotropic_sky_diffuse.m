@@ -1,4 +1,4 @@
-function result = isotropic_sky_diffuse(surface_tilt, dhi)
+function [result, err] = isotropic_sky_diffuse(surface_tilt, dhi)
 %ISOTROPIC_SKY_DIFFUSE  Solar isotropic sky diffuse (ricemath.solar, C export rm_solar_isotropic_sky_diffuse).
 %   RESULT = ricemath.solar.isotropic_sky_diffuse(SURFACE_TILT, DHI)
 %
@@ -12,5 +12,5 @@ function result = isotropic_sky_diffuse(surface_tilt, dhi)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('isotropic_sky_diffuse', surface_tilt, dhi);
+  [result, err] = ricemath_solar_call(nargout, 'isotropic_sky_diffuse', surface_tilt, dhi);
 end

@@ -1,4 +1,4 @@
-function result = ground_diffuse(surface_tilt, ghi, albedo)
+function [result, err] = ground_diffuse(surface_tilt, ghi, albedo)
 %GROUND_DIFFUSE  Solar ground diffuse (ricemath.solar, C export rm_solar_ground_diffuse).
 %   RESULT = ricemath.solar.ground_diffuse(SURFACE_TILT, GHI, ALBEDO)
 %
@@ -13,5 +13,5 @@ function result = ground_diffuse(surface_tilt, ghi, albedo)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('ground_diffuse', surface_tilt, ghi, albedo);
+  [result, err] = ricemath_solar_call(nargout, 'ground_diffuse', surface_tilt, ghi, albedo);
 end

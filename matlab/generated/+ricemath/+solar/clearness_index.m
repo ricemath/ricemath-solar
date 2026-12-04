@@ -1,4 +1,4 @@
-function result = clearness_index(ghi, zenith, dni_extra)
+function [result, err] = clearness_index(ghi, zenith, dni_extra)
 %CLEARNESS_INDEX  Solar clearness index (ricemath.solar, C export rm_solar_clearness_index).
 %   RESULT = ricemath.solar.clearness_index(GHI, ZENITH, DNI_EXTRA)
 %
@@ -13,5 +13,5 @@ function result = clearness_index(ghi, zenith, dni_extra)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('clearness_index', ghi, zenith, dni_extra);
+  [result, err] = ricemath_solar_call(nargout, 'clearness_index', ghi, zenith, dni_extra);
 end

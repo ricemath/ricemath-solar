@@ -1,4 +1,4 @@
-function result = masking_angle(surface_tilt, gcr, slant_height)
+function [result, err] = masking_angle(surface_tilt, gcr, slant_height)
 %MASKING_ANGLE  Solar masking angle (ricemath.solar, C export rm_solar_masking_angle).
 %   RESULT = ricemath.solar.masking_angle(SURFACE_TILT, GCR, SLANT_HEIGHT)
 %
@@ -13,5 +13,5 @@ function result = masking_angle(surface_tilt, gcr, slant_height)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('masking_angle', surface_tilt, gcr, slant_height);
+  [result, err] = ricemath_solar_call(nargout, 'masking_angle', surface_tilt, gcr, slant_height);
 end

@@ -1,4 +1,4 @@
-function result = unix_to_julian_day(seconds)
+function [result, err] = unix_to_julian_day(seconds)
 %UNIX_TO_JULIAN_DAY  Solar unix to julian day (ricemath.solar, C export rm_solar_unix_to_julian_day).
 %   RESULT = ricemath.solar.unix_to_julian_day(SECONDS)
 %
@@ -11,5 +11,5 @@ function result = unix_to_julian_day(seconds)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('unix_to_julian_day', seconds);
+  [result, err] = ricemath_solar_call(nargout, 'unix_to_julian_day', seconds);
 end

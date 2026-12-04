@@ -1,4 +1,4 @@
-function result = clearsky_index(ghi, clearsky_ghi, max_index)
+function [result, err] = clearsky_index(ghi, clearsky_ghi, max_index)
 %CLEARSKY_INDEX  Solar clearsky index (ricemath.solar, C export rm_solar_clearsky_index).
 %   RESULT = ricemath.solar.clearsky_index(GHI, CLEARSKY_GHI, MAX_INDEX)
 %
@@ -13,5 +13,5 @@ function result = clearsky_index(ghi, clearsky_ghi, max_index)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('clearsky_index', ghi, clearsky_ghi, max_index);
+  [result, err] = ricemath_solar_call(nargout, 'clearsky_index', ghi, clearsky_ghi, max_index);
 end

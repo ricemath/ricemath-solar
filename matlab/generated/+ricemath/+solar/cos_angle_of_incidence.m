@@ -1,4 +1,4 @@
-function result = cos_angle_of_incidence(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth)
+function [result, err] = cos_angle_of_incidence(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth)
 %COS_ANGLE_OF_INCIDENCE  Solar cos angle of incidence (ricemath.solar, C export rm_solar_cos_angle_of_incidence).
 %   RESULT = ricemath.solar.cos_angle_of_incidence(SURFACE_TILT, SURFACE_AZIMUTH, SOLAR_ZENITH, SOLAR_AZIMUTH)
 %
@@ -14,5 +14,5 @@ function result = cos_angle_of_incidence(surface_tilt, surface_azimuth, solar_ze
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('cos_angle_of_incidence', surface_tilt, surface_azimuth, solar_zenith, solar_azimuth);
+  [result, err] = ricemath_solar_call(nargout, 'cos_angle_of_incidence', surface_tilt, surface_azimuth, solar_zenith, solar_azimuth);
 end
