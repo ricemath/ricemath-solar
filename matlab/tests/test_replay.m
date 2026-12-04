@@ -24,17 +24,16 @@ function test_replay()
         number = str2double(columns{3}) + 1;
         assert(number >= 1 && number <= numel(names) && number == fix(number));
         name = names{number};
+        message = "status, bits or detail differ";
         try
             equal = replay_row(name, columns);
         catch failure
             equal = false;
-            if differences < 10
-                fprintf(2, "line %d %s: %s\n", index, name, failure.message);
-            end
+            message = failure.message;
         end
         if ~equal
             if differences < 10
-                fprintf(2, "line %d %s: status, bits or detail differ\n", index, name);
+                fprintf(2, "line %d %s: %s\n", index, name, message);
             end
             differences = differences + 1;
         end
