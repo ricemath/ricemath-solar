@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-
 export function numbers(hex: string): number[] {
   if (hex === "-") return [];
   return hex.split(",").map((bits): number => {
@@ -10,18 +9,16 @@ export function numbers(hex: string): number[] {
     return view.getFloat64(0);
   });
 }
-
 export function bits(value: number): bigint {
   const view = new DataView(new ArrayBuffer(8));
   view.setFloat64(0, value);
   return view.getBigUint64(0);
 }
-
 export function results(path: string): string[][] {
   const lines = readFileSync(path, "utf8").trim().split(/\r?\n/);
   const end = lines.pop();
   const rows = lines.map((line): string[] => line.split("\t"));
-  assert.equal(end, `END ${rows.length}`);
+  assert.equal(end, `END ${String(rows.length)}`);
   for (const row of rows) {
     assert.equal(row.length, 8);
     assert.equal(row[0], "R");
@@ -29,7 +26,6 @@ export function results(path: string): string[][] {
   }
   return rows.filter((row): boolean => row[1] === "f64");
 }
-
 const files = new Map<string, string[][]>();
 export function fixture(id: string): string[] {
   const [path = "", line = ""] = id.split(":");
