@@ -75,7 +75,7 @@ static void check_inputs(rm_call *c)
       c->ndim = mxGetNumberOfDimensions(a);
       c->total = c->count[k];
     } else if (mxGetNumberOfDimensions(a) != c->ndim ||
-               memcmp(mxGetDimensions(a), c->dims, c->ndim * sizeof *c->dims) != 0) {
+               memcmp(mxGetDimensions(a), c->dims, (size_t)c->ndim * sizeof *c->dims) != 0) {
       mexErrMsgIdAndTxt("ricemath:solar:size", "argument %d has a different size", (int)k + 1);
     }
   }
