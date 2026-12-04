@@ -31,7 +31,15 @@ await test("Given native results, when bound functions replay, then bits and Exc
     const name = solar.functionNames[Number(index)];
     assert.ok(name, id);
     const source = fixture(id);
-    assert.equal(source[0] === "tracker_surface_azimuth" ? "tracker_surface" : source[0] === "azimuth" ? "analytic_sun_position" : source[0], name, id);
+    assert.equal(
+      source[0] === "tracker_surface_azimuth"
+        ? "tracker_surface"
+        : source[0] === "azimuth"
+          ? "analytic_sun_position"
+          : source[0],
+      name,
+      id,
+    );
     const fn = bindings.get(name);
     if (!fn) {
       unbound.set(name, (unbound.get(name) ?? 0) + 1);
@@ -40,10 +48,14 @@ await test("Given native results, when bound functions replay, then bits and Exc
     const invoke = (): number | number[][] => fn(...numbers(args));
     if (Number(status) !== 0) {
       const kind = Number(status) & 255;
-      assert.throws(invoke, {
-        code: kind === 1 || kind === 2 ? ExcelErrorCode.NUM : ExcelErrorCode.VALUE,
-        ...(field === "-" ? {} : { message: new RegExp(field) }),
-      }, id);
+      assert.throws(
+        invoke,
+        {
+          code: kind === 1 || kind === 2 ? ExcelErrorCode.NUM : ExcelErrorCode.VALUE,
+          ...(field === "-" ? {} : { message: new RegExp(field) }),
+        },
+        id,
+      );
       errors++;
     } else {
       const actual = invoke();
@@ -53,5 +65,8 @@ await test("Given native results, when bound functions replay, then bits and Exc
     replayed++;
   }
   assert.ok(replayed > 0);
-  console.log(`Excel replay: ${replayed} f64 rows, ${errors} mapped errors; unbound:`, Object.fromEntries(unbound));
+  console.log(
+    `Excel replay: ${replayed} f64 rows, ${errors} mapped errors; unbound:`,
+    Object.fromEntries(unbound),
+  );
 });
