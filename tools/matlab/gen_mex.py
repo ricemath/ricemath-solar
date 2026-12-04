@@ -83,7 +83,7 @@ def result_fields(out: str, structs: dict[str, list[str]]) -> list[str] | None:
     """Return the field names of a struct result, or None for a scalar result."""
     if out.startswith(("double *", "float *")):
         return None
-    return structs[out.split()[0]]
+    return structs[out.partition(" ")[0]]
 
 
 def c_function(fn: Function, structs: dict[str, list[str]], *, single: bool) -> str:
