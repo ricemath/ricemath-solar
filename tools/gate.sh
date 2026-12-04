@@ -21,16 +21,55 @@ $1
     *) fail "required Rust target $1 is not installed (rustup target add $1)" ;;
   esac
 }
+list_installed_targets() {
+  if [ "$#" -eq 0 ]; then rustup target list --installed
+  else rustup target list --installed --toolchain "$1"; fi
+}
+targets_cover() {
+  local list="$1" target
+  for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+    case "$list" in
+      *"
+$target
+"*) ;;
+      *) return 1 ;;
+    esac
+  done
+}
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
   prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
-installed_targets=$(rustup target list --installed) || fail "cannot list installed Rust targets"
+installed_targets=$(list_installed_targets) || fail "cannot list installed Rust targets"
 installed_targets="
 $installed_targets
 "
+if ! targets_cover "$installed_targets"; then
+  # The toolchain file can select a channel install that omits a target the
+  # same compiler already has under its versioned toolchain name.
+  chosen=""
+  while IFS= read -r row; do
+    name=${row%% *}
+    case "$name" in
+      stable-*|beta-*|nightly-*|[0-9]*) ;;
+      *) continue ;;
+    esac
+    alt=$(list_installed_targets "$name" 2>/dev/null) || continue
+    alt="
+$alt
+"
+    targets_cover "$alt" || continue
+    comps=$(rustup component list --installed --toolchain "$name" 2>/dev/null) || continue
+    case "$comps" in *rustfmt*) ;; *) continue ;; esac
+    case "$comps" in *clippy*) ;; *) continue ;; esac
+    chosen=$name
+    installed_targets=$alt
+    break
+  done < <(rustup toolchain list 2>/dev/null || true)
+  if [ -n "$chosen" ]; then export RUSTUP_TOOLCHAIN=$chosen; fi
+fi
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
@@ -314,6 +353,17 @@ XLL_LIB="target/$XLL_TARGET/release/libricemath_solar_capi.a"
 "$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_solar.xll
 "$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 cp -f "$("$XLL_CC" -print-file-name=libgcc_s_seh-1.dll)" "$("$XLL_CC" -print-file-name=libwinpthread-1.dll)" target/xll/
+# Wine's API set schema has no api-ms-win-core-synch-l1-2-0, so LoadLibrary of the
+# XLL returns 126. KERNELBASE exports the three functions; forward them.
+cat > target/xll/synch.def <<'EOF'
+LIBRARY "api-ms-win-core-synch-l1-2-0"
+EXPORTS
+    WaitOnAddress=KERNELBASE.WaitOnAddress
+    WakeByAddressAll=KERNELBASE.WakeByAddressAll
+    WakeByAddressSingle=KERNELBASE.WakeByAddressSingle
+EOF
+printf '%s\n' 'void xll_synch_anchor(void) {}' > target/xll/synch.c
+"$XLL_CC" -shared -o target/xll/api-ms-win-core-synch-l1-2-0.dll target/xll/synch.c target/xll/synch.def
 step "XLL: clang-tidy and cppcheck"
 XLL_SYS_INCLUDE=$("$XLL_CC" -print-sysroot)/include
 # Debian's cross compiler has no sysroot; its public headers sit by the tools.
@@ -322,7 +372,14 @@ if [ ! -d "$XLL_SYS_INCLUDE" ]; then XLL_SYS_INCLUDE="$(dirname "$(command -v "$
 clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -idirafter "$XLL_SYS_INCLUDE"
 cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
-  cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/xll/fixture_results.tsv
-  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_solar.xll target/xll/fixture_results.tsv tests/fixtures
+cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/xll/fixture_results.tsv
+# Load by file name from the executable directory. A relative path is resolved
+# from the Windows working directory, which a new wine prefix does not keep,
+# and LoadLibrary then returns 126.
+(
+  cd target/xll
+  WINEPREFIX="$PWD/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
+    wine harness.exe ricemath_solar.xll fixture_results.tsv ../../tests/fixtures
+)
 
 printf '\nGATE GREEN\n'
