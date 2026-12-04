@@ -68,7 +68,7 @@ static XLOPER12 multi(XLOPER12 *items, const double *a, size_t count) {
 #define PREP_T2 if (count != 17) { return 1; } rm_solar_geocentric geo; rm_solar_site site; memcpy(&geo, a, sizeof(geo)); memcpy(&site, a + 11, sizeof(site)); XLOPER12 q = multi(items, a, 11); XLOPER12 r = multi(items + 11, a + 11, 6);
 #define INVOKE_T2 &q, &r
 #define NATIVE_T2 &geo, &site
-#define UDF(fn, id, shape, help) static int replay_##fn(HMODULE library, double *a, size_t count, const double *expected, size_t outputs, int32_t status) { \
+#define UDF(fn, id, shape, help) static int replay_##fn(HMODULE library, const double *a, size_t count, const double *expected, size_t outputs, int32_t status) { \
     typedef XLOPER12 *(WINAPI *Function)(PARAMS_##shape); Function call; LOAD(call, library, "xll_" #fn); \
     XLOPER12 items[256]; (void)items; (void)count; PREP_##shape \
     if (call == NULL) { return 1; } \
@@ -112,7 +112,7 @@ static int coverage(const char *fixtures) {
     }
     (void)fclose(header); return missing;
 }
-typedef int (*Replay)(HMODULE, double *, size_t, const double *, size_t, int32_t);
+typedef int (*Replay)(HMODULE, const double *, size_t, const double *, size_t, int32_t);
 #define UDF(fn, symbol, shape, help) {#fn, replay_##fn},
 static const struct { const char *name; Replay call; } replayers[] = {
 #include "udf_list.h"

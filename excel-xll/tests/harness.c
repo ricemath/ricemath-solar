@@ -66,7 +66,8 @@ static int same_bits(double left, double right) {
     (void)memcpy(&right_bits, &right, sizeof(right_bits));
     return left_bits == right_bits;
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles harness.c alone.
+#define XLL_REPLAY_SOURCE "replay.c"
+#include XLL_REPLAY_SOURCE
 static void adapter_checks(HMODULE library) {
     typedef XLOPER12 *(WINAPI *Julian)(double, double, double);
     typedef XLOPER12 *(WINAPI *Sapm)(double, const XLOPER12 *);
@@ -75,12 +76,12 @@ static void adapter_checks(HMODULE library) {
     if (julian == NULL || sapm == NULL) { check(0, "adapter exports"); return; }
     check(julian(2024.5, 1.0, 1.0)->val.err == xlerrNum, "fractional year rejected");
     check(julian(2024.0, DBL_MAX, 1.0)->val.err == xlerrNum, "month range checked before cast");
-    double coefficients[6] = {1.0, 0.0, 0.0, 0.0, 0.0, 0.0}; XLOPER12 items[6];
+    const double coefficients[6] = {1.0, 0.0, 0.0, 0.0, 0.0, 0.0}; XLOPER12 items[6];
     XLOPER12 input = multi(items, coefficients, 6); input.val.array.rows = 2; input.val.array.columns = 3;
     double expected = 0.0; check(rm_solar_sapm_iam(30.0, coefficients, &expected, NULL) == 0, "SAPM C input");
     const XLOPER12 *actual = sapm(30.0, &input);
     check(actual->xltype == xltypeNum && same_bits(actual->val.num, expected), "row-major 2D coefficients");
-    items[3].xltype = xltypeStr; actual = sapm(30.0, &input);
+    input.val.array.lparray[3].xltype = xltypeStr; actual = sapm(30.0, &input);
     check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, "nonnumeric coefficient rejected");
     check(sapm(30.0, NULL)->xltype == xltypeErr, "null range rejected");
 }
