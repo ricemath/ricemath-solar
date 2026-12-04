@@ -300,4 +300,90 @@ if have octave && have mkoctfile; then
   RICEMATH_SOLAR_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 fi
 
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ]; then
+  if have node; then node excel/tools/addin.mjs functions-json --check; fi
+else echo "SKIPPED: excel/tools/addin.mjs is not present"; fi
+step "Excel: tsc --strict --noEmit"
+if have tsc; then
+  tsc -p excel/tsconfig.json --noEmit
+  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+    tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+  else echo "SKIPPED: @types/node is not installed; Excel test types"; fi
+fi
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+python3 -I - <<'EXCEL_LINT'
+import pathlib
+import re
+for path in pathlib.Path("excel").rglob("*"):
+    if path.suffix not in (".ts", ".js", ".mjs"):
+        continue
+    for number, line in enumerate(path.read_text().splitlines(), 1):
+        if "eslint-disable" in line and not re.search(
+                r"// eslint-disable-next-line\s+[\w@/.-]+(?:\s*,\s*[\w@/.-]+)*\s+--\s+\S", line):
+            raise SystemExit(f"{path}:{number}: eslint-disable requires a rule and -- reason")
+EXCEL_LINT
+if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+  if have eslint; then eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests; fi
+else echo "SKIPPED: typescript-eslint is not installed"; fi
+if have prettier; then prettier --config excel/package.json --check excel; fi
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then
+  if have node; then node excel/tools/addin.mjs check-manifest; fi
+else echo "SKIPPED: excel/manifest.xml is not present"; fi
+step "Excel: custom functions under Node over the wasm module"
+if have node; then
+  if rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+    RICEMATH_SOLAR_WASM="$PWD/target/wasm/solar.wasm" RICEMATH_SOLAR_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+  else echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; Excel tests"; fi
+fi
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then
+  if have node && have tsc; then node excel/tools/addin.mjs build target/excel/dist; fi
+else echo "SKIPPED: excel/tools/addin.mjs is not present"; fi
+
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+xll_ready() {
+  have "$XLL_CC" || return 1
+  if ! rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET"; then
+    echo "SKIPPED: Rust target $XLL_TARGET is not installed"; return 1
+  fi
+}
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
+step "XLL: capi static library (windows-gnu)"
+if xll_ready; then
+  cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-solar-capi
+fi
+step "XLL: cross build with -Werror"
+if xll_ready; then
+  mkdir -p target/xll
+  XLL_NATIVE_OUTPUT=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-solar-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1)
+  NATIVE=$(printf '%s\n' "$XLL_NATIVE_OUTPUT" | sed -n 's/.*native-static-libs: //p' | tail -1)
+  NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+  XLL_LIB="target/$XLL_TARGET/release/libricemath_solar_capi.a"
+  "$XLL_CC" $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_solar.xll
+  "$XLL_CC" $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+fi
+step "XLL: clang-tidy and cppcheck"
+if xll_ready; then
+  XLL_SYS_INCLUDE=$("$XLL_CC" -print-sysroot)/include
+  # Debian's cross compiler has no sysroot; its public headers sit by the tools.
+  if [ ! -d "$XLL_SYS_INCLUDE" ]; then XLL_SYS_INCLUDE="$(dirname "$(command -v "$XLL_CC")")/../x86_64-w64-mingw32/include"; fi
+  if have clang-tidy; then
+    clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_SYS_INCLUDE"
+  fi
+  if have cppcheck; then
+    cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+  fi
+fi
+step "XLL: UDF harness under wine"
+if xll_ready && have wine; then
+  cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/xll/fixture_results.tsv
+  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_solar.xll target/xll/fixture_results.tsv tests/fixtures
+fi
+
 printf '\nGATE GREEN\n'
