@@ -167,6 +167,9 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
   if (nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof name) != 0) {
     mexErrMsgIdAndTxt("ricemath:solar:nargin", "the first argument is a command or function name");
   }
+  if (nrhs != 1 && (strcmp(name, "version") == 0 || strcmp(name, "functions") == 0)) {
+    mexErrMsgIdAndTxt("ricemath:solar:nargin", "commands take no arguments");
+  }
   if (strcmp(name, "version") == 0) {
     plhs[0] = mxCreateString(rm_solar_version());
   } else if (strcmp(name, "functions") == 0) {
