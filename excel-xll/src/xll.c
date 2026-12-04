@@ -1,6 +1,8 @@
 #include "xll_abi.h"
 #include "ricemath_solar.h"
-#include <windows.h>
+#include <windows.h> // IWYU pragma: export
+#include <stddef.h>
+#include <stdint.h>
 #include <string.h>
 typedef int (WINAPI *Callback)(int, int, XLOPER12 **, XLOPER12 *);
 static Callback callback;
@@ -32,8 +34,9 @@ static XLOPER12 *finish(int32_t code, double value) {
 #undef UDF
 /* Excel strings have a UTF-16 length prefix, with no terminator requirement. */
 static void string(XLOPER12 *value, XCHAR *buffer, const char *text) {
-    size_t length = 0;
-    while (length < 255 && text[length] != '\0') { buffer[length + 1] = (unsigned char)text[length]; ++length; }
+    size_t length = strlen(text);
+    if (length > 255) { length = 255; }
+    for (size_t index = 0; index < length; ++index) { buffer[index + 1] = (unsigned char)text[index]; }
     buffer[0] = (XCHAR)length;
     value->xltype = xltypeStr; value->val.str = buffer;
 }
@@ -44,15 +47,16 @@ static int register_udf(XLOPER12 *module, const char *proc, const char *type, co
     XLOPER12 *args[10] = {module};
     XLOPER12 registered = {0};
     for (size_t index = 0; index < 9; ++index) {
-        string(&values[index], buffers[index], texts[index]); args[index + 1] = &values[index];
+        if (index == 4) { values[index].xltype = xltypeNum; values[index].val.num = 1.0; }
+        else { string(&values[index], buffers[index], texts[index]); }
+        args[index + 1] = &values[index];
     }
-    values[4].xltype = xltypeNum; values[4].val.num = 1.0;
     return callback(xlfRegister, 10, args, &registered) == xlretSuccess && registered.xltype == xltypeNum;
 }
 int WINAPI xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     _Static_assert(sizeof(callback) == sizeof(address), "Windows function pointers");
-    (void)memcpy(&callback, &address, sizeof(callback));
+    (void)memcpy((void *)&callback, (const void *)&address, sizeof(callback));
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0};
     if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
