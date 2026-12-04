@@ -7,6 +7,7 @@ Plan: read `tools/gate.sh`, the prerequisite test, and the two XLL sources. Remo
 Limits: gate script, `.github/workflows/*`, the two named includes, and tests that still expect SKIPPED.
 Tried: corecrt.h is already gone. This box lacks the windows-gnu target and cannot write ~/.rustup (download EACCES). Wine cannot mkdir /run/user/1000/wine here. A MinGW -shared DLL imports libgcc_s_seh-1.dll; -static-libgcc removes that import. Review LoadLibraryW 126 matches a missing libgcc next to the XLL.
 Next: link the XLL with -static-libgcc, copy the MinGW runtime DLLs beside it, and run the prerequisite node tests.
+Proved with a MinGW probe: LoadLibraryW returns 126 when the DLL imports libgcc_s_seh-1.dll; copying that DLL beside it, or -static-libgcc, loads. Prerequisite node tests: 53 pass. Rust target is not in ~/.rustup (not writable); installed it under /tmp/rustup-home. Running the full gate with that home and a wine runtime redirect.
 - 2026-12-04T18:55:20Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-d903701eeae14eb7ba4d0d67cca47b39.md.
 - 2026-12-04T18:56:21Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-d903701eeae14eb7ba4d0d67cca47b39.md.
 - 2026-12-04T18:57:24Z launcher: no commit for 61 s; 244 s elapsed. Files changed so far: docs/worker-notes/demand-d903701eeae14eb7ba4d0d67cca47b39.md.
