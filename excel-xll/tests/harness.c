@@ -2,8 +2,15 @@
 #include "xll_abi.h"
 #include "ricemath_solar.h" // NOLINT(misc-include-cleaner): C exports are called through the UDF macro.
 #include <stdio.h>
+#include <wchar.h>
+#include <winnls.h>
+#include <stringapiset.h>
+#include <errhandlingapi.h>
+#include <float.h>
 #include <string.h>
-#include <windows.h> // IWYU pragma: export
+#include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
+#include <libloaderapi.h>
 #include <stddef.h>
 #include <stdint.h>
 #define LOAD(target, module, name) { \
@@ -17,6 +24,9 @@
 #define VALUES_5 800.0, 20.0, 1.0, 25.0, 6.84
 #define VALUES_6 VALUES_5, 3.0
 #define VALUES_7 800.0, 20.0, 1.0, 29.0, 0.0, 0.1, 0.9
+#define OVERFLOW_5 DBL_MAX, DBL_MAX, 1.0, 1.0, 0.0
+#define OVERFLOW_6 OVERFLOW_5, 3.0
+#define OVERFLOW_7 OVERFLOW_5, 0.1, 0.9
 #define BAD_5 -1.0, 20.0, 1.0, 25.0, 6.84
 #define BAD_6 BAD_5, 3.0
 #define BAD_7 BAD_5, 0.1, 0.9
@@ -77,6 +87,9 @@ static int same_bits(double left, double right) {
         check(actual != NULL && actual->xltype == xltypeNum && same_bits(actual->val.num, expected), #fn " bits"); \
         actual = call(BAD_##shape); \
         check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrNum, #fn " invalid input"); \
+        check(rm_solar_error_kind(rm_solar_##fn(OVERFLOW_##shape, &expected, NULL)) == RM_SOLAR_NO_VALUE, #fn " overflow C kind"); \
+        actual = call(OVERFLOW_##shape); \
+        check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrNum, #fn " no value"); \
     } \
 }
 #include "udf_list.h"
