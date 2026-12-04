@@ -10,3 +10,4 @@ Focused tests and strict Excel lint pass; strengthened malformed-XML checks and 
 First gate run stopped at Go staticcheck because its default cache is read-only; rerunning the unchanged gate with XDG_CACHE_HOME directed to target/cache.
 Gate rerun passed Rust, C, fixture and documentation stages and is at Go analysis with the writable cache; no implementation changes remain pending.
 Writable-cache Go lint, race tests and benchmarks passed; gate is running cross-platform builds before the remaining language and Excel checks.
+- 2026-12-04T13:36:25Z launcher: no commit for 60 s; 517 s elapsed. Files changed so far: docs/worker-notes/demand-870f5fa498de4d798ff8ad53a0cb0bf0.md, excel/generated/functions.json, excel/manifest.xml, excel/src/functions.html, excel/src/register.ts, excel/tests/addin.test.ts, excel/tools/addin.mjs.
