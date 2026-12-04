@@ -118,7 +118,7 @@ static mxArray *error_detail(int32_t code, const rm_solar_error_detail *d)
   mxSetField(e, 0, "set", mxCreateDoubleScalar((double)d->set));
   if (code / 256 != 0) {
     const int field = mxAddField(e, "position");
-    mxSetFieldByNumber(e, 0, field, mxCreateDoubleScalar((double)(code / 256 - 1)));
+    mxSetFieldByNumber(e, 0, field, mxCreateDoubleScalar((double)((code >> 8) - 1)));
   }
   for (size_t i = 0; i < 5U; i++) {
     if ((d->set & (1U << i)) == 0U) {
