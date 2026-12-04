@@ -1,63 +1,9 @@
 /* Included by harness.c: Given native records, When UDFs run, Then bits/errors match. */
 #include <stdlib.h>
 #include <inttypes.h>
-static const char *const function_names[] = {
-    "julian_day",
-    "unix_to_julian_day",
-    "spa_geocentric",
-    "spa_topocentric",
-    "solar_position",
-    "cos_angle_of_incidence",
-    "relative_air_mass",
-    "absolute_air_mass",
-    "extraterrestrial_irradiance",
-    "haurwitz_ghi",
-    "ineichen_perez",
-    "clearness_index",
-    "erbs_diffuse_fraction",
-    "erbs",
-    "isotropic_sky_diffuse",
-    "ground_diffuse",
-    "beam_component",
-    "hay_davies_sky_diffuse",
-    "ashrae_iam",
-    "martin_ruiz_iam",
-    "physical_iam",
-    "sandia_module_temperature",
-    "sandia_cell_temperature",
-    "faiman_temperature",
-    "pvsyst_temperature",
-    "ross_temperature",
-    "noct_simple_temperature",
-    "generic_linear_temperature",
-    "boland_diffuse_fraction",
-    "boland",
-    "orgill_hollands_diffuse_fraction",
-    "orgill_hollands",
-    "closure_dni",
-    "closure_ghi",
-    "closure_dhi",
-    "clearsky_index",
-    "tracker_ideal_rotation",
-    "tracker_rotation",
-    "tracker_surface",
-    "profile_angle",
-    "masking_angle",
-    "row_shaded_fraction",
-    "masked_sky_view_factor",
-    "schlick_iam",
-    "sapm_iam",
-    "table_iam",
-    "sun_rise_transit_set",
-    "hour_angle",
-    "analytic_sun_position",
-    "sunset_hour_angle",
-    "daily_extraterrestrial_horizontal",
-    "reindl_sky_diffuse",
-    "klucher_sky_diffuse",
-    "king_sky_diffuse",
+static const char *const function_names[] = { "julian_day", "unix_to_julian_day", "spa_geocentric", "spa_topocentric", "solar_position", "cos_angle_of_incidence", "relative_air_mass", "absolute_air_mass", "extraterrestrial_irradiance", "haurwitz_ghi", "ineichen_perez", "clearness_index", "erbs_diffuse_fraction", "erbs", "isotropic_sky_diffuse", "ground_diffuse", "beam_component", "hay_davies_sky_diffuse", "ashrae_iam", "martin_ruiz_iam", "physical_iam", "sandia_module_temperature", "sandia_cell_temperature", "faiman_temperature", "pvsyst_temperature", "ross_temperature", "noct_simple_temperature", "generic_linear_temperature", "boland_diffuse_fraction", "boland", "orgill_hollands_diffuse_fraction", "orgill_hollands", "closure_dni", "closure_ghi", "closure_dhi", "clearsky_index", "tracker_ideal_rotation", "tracker_rotation", "tracker_surface", "profile_angle", "masking_angle", "row_shaded_fraction", "masked_sky_view_factor", "schlick_iam", "sapm_iam", "table_iam", "sun_rise_transit_set", "hour_angle", "analytic_sun_position", "sunset_hour_angle", "daily_extraterrestrial_horizontal", "reindl_sky_diffuse", "klucher_sky_diffuse", "king_sky_diffuse",
 };
-static XLOPER12 multi(XLOPER12 *items, double *a, size_t count) {
+static XLOPER12 multi(XLOPER12 *items, const double *a, size_t count) {
     for (size_t i = 0; i < count; ++i) { items[i].xltype = xltypeNum; items[i].val.num = a[i]; }
     XLOPER12 result = {.xltype = xltypeMulti}; result.val.array.lparray = items;
     result.val.array.rows = 1; result.val.array.columns = (int32_t)count; return result;
@@ -144,7 +90,7 @@ static int decode(char *text, double *values, size_t capacity, size_t *count) {
     *count = 0;
     if (strcmp(text, "-") == 0) { return 1; }
     char *context = NULL;
-    for (char *part = strtok_s(text, ",", &context); part != NULL; part = strtok_s(NULL, ",", &context)) {
+    for (const char *part = strtok_s(text, ",", &context); part != NULL; part = strtok_s(NULL, ",", &context)) {
         char *end = NULL;
         if (strlen(part) != 16 || *count == capacity) { return 0; }
         uint64_t bits = strtoull(part, &end, 16);
