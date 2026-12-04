@@ -1,15 +1,20 @@
-function test_pkg()
+function test_pkg(folder)
     % TEST_PKG  Install the archive without using checkout functions or user state.
     %   Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename("fullpath"))));
-    original_path = path();
-    [prefix, archprefix] = pkg("prefix");
-    local_list = pkg("local_list");
-    global_list = pkg("global_list");
-    folder = tempname();
-    mkdir(folder);
-    cleanup = onCleanup(@() restore_package(folder, original_path, prefix, archprefix, ...
-                                            local_list, global_list));
+    if nargin == 0
+        folder = tempname();
+        mkdir(folder);
+        cleanup = onCleanup(@() rmdir(folder, "s"));
+        command = ["addpath(" octave_quote(fullfile(root, "matlab", "tests")) ");" ...
+                   "test_pkg(" octave_quote(folder) ");"];
+        [status, output] = system(["octave --no-gui --norc --quiet --eval " ...
+                                   shell_quote(command)]);
+        assert(status == 0, output);
+        return
+    end
+    addpath(fullfile(root, "matlab", "src"), fullfile(root, "matlab", "generated"), ...
+            fullfile(root, "target", "matlab"));
     addpath(fullfile(root, "matlab", "pkg"));
     mex_file = which("ricemath_solar_mex");
     archive = build_pkg(fullfile(folder, "build"), mex_file);
@@ -32,16 +37,14 @@ function test_pkg()
     assert(isempty(pkg("list")));
 end
 
-function restore_package(folder, original_path, prefix, archprefix, local_list, global_list)
-    % Restore the caller even if an installation assertion fails.
-    clear ricemath_solar_mex ricemath_solar_call;
-    path(original_path);
-    pkg("prefix", prefix, archprefix);
-    pkg("local_list", local_list);
-    pkg("global_list", global_list);
-    if exist(folder, "dir")
-        rmdir(folder, "s");
-    end
+function quoted = octave_quote(value)
+    % Quote a literal Octave character vector for the isolated test process.
+    quoted = ["'" strrep(value, "'", "''") "'"];
+end
+
+function quoted = shell_quote(value)
+    % Quote the Octave expression as one POSIX shell argument.
+    quoted = ["'" strrep(value, "'", "'\"'\"'") "'"];
 end
 
 %!test
