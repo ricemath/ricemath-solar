@@ -10,7 +10,7 @@ typedef struct rm_mex_entry {
   const char *name;
   size_t nin;
   size_t nout;
-  const char *const *fields;
+  const char **fields;
   rm_mex_fn f64;
   rm_mex_fn f32;
 } rm_mex_entry;
@@ -56,7 +56,7 @@ static int32_t call_spa_geocentric(const double *a, double *out,
   }
   return code;
 }
-static const char *const fields_spa_geocentric[] = {"heliocentric_longitude", "heliocentric_latitude", "radius_vector", "nutation_longitude", "nutation_obliquity", "true_obliquity", "apparent_longitude", "apparent_sidereal_time", "right_ascension", "declination", "equation_of_time"};
+static const char *fields_spa_geocentric[] = {"heliocentric_longitude", "heliocentric_latitude", "radius_vector", "nutation_longitude", "nutation_obliquity", "true_obliquity", "apparent_longitude", "apparent_sidereal_time", "right_ascension", "declination", "equation_of_time"};
 static int32_t call_cos_angle_of_incidence(const double *a, double *out,
     rm_solar_error_detail *d)
 {
@@ -183,7 +183,7 @@ static int32_t call_ineichen_perez_f32(const double *a, double *out,
   }
   return code;
 }
-static const char *const fields_ineichen_perez[] = {"ghi", "dni", "dhi"};
+static const char *fields_ineichen_perez[] = {"ghi", "dni", "dhi"};
 static int32_t call_clearness_index(const double *a, double *out,
     rm_solar_error_detail *d)
 {
@@ -250,7 +250,7 @@ static int32_t call_erbs_f32(const double *a, double *out,
   }
   return code;
 }
-static const char *const fields_erbs[] = {"ghi", "dni", "dhi"};
+static const char *fields_erbs[] = {"ghi", "dni", "dhi"};
 static int32_t call_isotropic_sky_diffuse(const double *a, double *out,
     rm_solar_error_detail *d)
 {
@@ -577,7 +577,7 @@ static int32_t call_boland_f32(const double *a, double *out,
   }
   return code;
 }
-static const char *const fields_boland[] = {"ghi", "dni", "dhi"};
+static const char *fields_boland[] = {"ghi", "dni", "dhi"};
 static int32_t call_orgill_hollands_diffuse_fraction(const double *a, double *out,
     rm_solar_error_detail *d)
 {
@@ -624,7 +624,7 @@ static int32_t call_orgill_hollands_f32(const double *a, double *out,
   }
   return code;
 }
-static const char *const fields_orgill_hollands[] = {"ghi", "dni", "dhi"};
+static const char *fields_orgill_hollands[] = {"ghi", "dni", "dhi"};
 static int32_t call_closure_dni(const double *a, double *out,
     rm_solar_error_detail *d)
 {
@@ -849,7 +849,7 @@ static int32_t call_tracker_surface_f32(const double *a, double *out,
   }
   return code;
 }
-static const char *const fields_tracker_surface[] = {"surface_tilt", "surface_azimuth"};
+static const char *fields_tracker_surface[] = {"surface_tilt", "surface_azimuth"};
 static int32_t call_schlick_iam(const double *a, double *out,
     rm_solar_error_detail *d)
 {
@@ -1014,7 +1014,7 @@ static int32_t call_analytic_sun_position_f32(const double *a, double *out,
   }
   return code;
 }
-static const char *const fields_analytic_sun_position[] = {"zenith", "azimuth"};
+static const char *fields_analytic_sun_position[] = {"zenith", "azimuth"};
 
 static const rm_mex_entry rm_mex_table[] = {
   {"julian_day", 3U, 1U, NULL, call_julian_day, NULL},

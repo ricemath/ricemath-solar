@@ -134,10 +134,11 @@ static void call_function(const rm_mex_entry *entry, int nrhs, const mxArray *pr
                           mxArray *plhs[])
 {
   rm_call c;
-  mxArray *arrays[RM_MAX_ARGS];
+  mxArray *arrays[RM_MAX_ARGS] = {NULL};
   if ((size_t)nrhs != entry->nin + 1U) {
     mexErrMsgIdAndTxt("ricemath:solar:nargin", "%s takes %d arguments", entry->name,
                       (int)entry->nin);
+    return;
   }
   (void)memset(&c, 0, sizeof c);
   c.entry = entry;
@@ -170,9 +171,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     functions_command(plhs);
   } else {
     const rm_mex_entry *entry = find_entry(name);
-    if (entry == NULL) {
+    if (entry != NULL) {
+      call_function(entry, nrhs, prhs, plhs);
+    } else {
       mexErrMsgIdAndTxt("ricemath:solar:unknown", "unknown function %s", name);
     }
-    call_function(entry, nrhs, prhs, plhs);
   }
 }
