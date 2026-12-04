@@ -12,3 +12,4 @@ Rerun with writable checkout-local caches passed Rust/no_std and C checks again 
 Go build/vet and formatting passed with checkout-local caches; staticcheck and golangci-lint are running. No source changes beyond the MEX conversion and requested conflict resolution.
 Go staticcheck and golangci-lint passed using writable caches, resolving the environmental blocker without code changes. Gate reached Go race tests and one-shot benchmarks.
 Go race tests and benchmarks passed. Gate is compiling the required cross-platform Go targets; continuing to wait for the remaining language checks.
+Go cross builds and WebAssembly build/replay/documentation checks passed. Gate reached existing Python binding checks; Perl and final MATLAB validation follow.
