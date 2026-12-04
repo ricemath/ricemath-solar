@@ -112,29 +112,42 @@ static int coverage(const char *fixtures) {
     }
     (void)fclose(header); return missing;
 }
+typedef int (*Replay)(HMODULE, double *, size_t, const double *, size_t, int32_t);
+#define UDF(fn, symbol, shape, help) {#fn, replay_##fn},
+static const struct { const char *name; Replay call; } replayers[] = {
+#include "udf_list.h"
+};
+#undef UDF
+static Replay find_replay(unsigned id) {
+    for (size_t i = 0; i < sizeof(replayers) / sizeof(replayers[0]); ++i) { if (strcmp(function_names[id], replayers[i].name) == 0) { return replayers[i].call; } }
+    return NULL;
+}
+typedef struct { unsigned records; unsigned replayed; unsigned skipped; unsigned differences; unsigned valid[54]; } Counts;
+static int replay_line(HMODULE library, char *line, Counts *counts) {
+    char *c[8] = {0}; char *context = NULL; size_t columns = 0;
+    for (char *part = strtok_s(line, "\t\r\n", &context); part != NULL && columns < 8; part = strtok_s(NULL, "\t\r\n", &context)) { c[columns++] = part; }
+    if (columns != 8 || strcmp(c[0], "R") != 0) { return 1; } ++counts->records;
+    if (strcmp(c[1], "f32") == 0) { return 0; }
+    unsigned id = (unsigned)strtoul(c[2], NULL, 10); double args[256] = {0}; double expected[11] = {0}; size_t count = 0; size_t outputs = 0;
+    if (strcmp(c[1], "f64") != 0 || id >= 54 || !decode(c[4], args, 256, &count) || !decode(c[5], expected, 11, &outputs)) { return 1; }
+    int32_t status = (int32_t)strtol(c[6], NULL, 10); Replay call = find_replay(id);
+    if (call == NULL) { ++counts->skipped; return 0; } ++counts->replayed;
+    if (call(library, args, count, expected, outputs, status) != 0) {
+        if (counts->differences < 10) { (void)fprintf(stderr, "Difference: %s %s\n", function_names[id], c[3]); } return 1;
+    }
+    if (status == 0) { ++counts->valid[id]; } return 0;
+}
 static int replay(HMODULE library, const char *file, const char *fixtures) {
     FILE *input = fopen(file, "r"); if (input == NULL) { (void)fprintf(stderr, "Missing results: %s\n", file); return 1; }
-    char line[16384]; unsigned records = 0; unsigned replayed = 0; unsigned skipped = 0; unsigned differences = 0; unsigned end_count = 0; int ended = 0;
-    unsigned valid[54] = {0};
+    char line[16384]; Counts counts = {0}; unsigned end_count = 0; int ended = 0;
     while (fgets(line, sizeof(line), input) != NULL) {
-        if (ended) { ++differences; break; }
-        if (sscanf(line, "END %u", &end_count) == 1) { ended = 1; continue; }
-        char *c[8] = {0}; char *context = NULL; size_t columns = 0;
-        for (char *part = strtok_s(line, "\t\r\n", &context); part != NULL && columns < 8; part = strtok_s(NULL, "\t\r\n", &context)) { c[columns++] = part; }
-        if (columns != 8 || strcmp(c[0], "R") != 0) { ++differences; continue; } ++records;
-        if (strcmp(c[1], "f32") == 0) { continue; }
-        unsigned id = (unsigned)strtoul(c[2], NULL, 10); double args[256] = {0}; double expected[11] = {0}; size_t count = 0; size_t outputs = 0;
-        if (strcmp(c[1], "f64") != 0 || id >= 54 || !decode(c[4], args, 256, &count) || !decode(c[5], expected, 11, &outputs)) { ++differences; continue; }
-        int32_t status = (int32_t)strtol(c[6], NULL, 10); int difference = 0; int found = 0;
-#define UDF(fn, symbol, shape, help) if (strcmp(function_names[id], #fn) == 0) { found = 1; difference = replay_##fn(library, args, count, expected, outputs, status); }
-#include "udf_list.h"
-#undef UDF
-        if (!found) { ++skipped; continue; } ++replayed;
-        if (difference) { if (differences < 10) { (void)fprintf(stderr, "Difference: %s %s\n", function_names[id], c[3]); } ++differences; }
-        else if (status == 0) { ++valid[id]; }
+        if (ended) { ++counts.differences; break; }
+        if (strncmp(line, "END ", 4) == 0) { end_count = (unsigned)strtoul(line + 4, NULL, 10); ended = 1; continue; }
+        counts.differences += (unsigned)replay_line(library, line, &counts);
     }
     int failed = ferror(input); (void)fclose(input);
-    for (size_t i = 0; i < 54; ++i) { if (valid[i] == 0) { (void)fprintf(stderr, "No valid replay: %s\n", function_names[i]); ++differences; } }
-    (void)printf("XLL replay: %u f64 rows, %u unregistered, %u differences\n", replayed, skipped, differences);
-    return failed || !ended || end_count != records || differences != 0 || coverage(fixtures) != 0;
+    for (size_t i = 0; i < 54; ++i) { if (find_replay((unsigned)i) != NULL && counts.valid[i] == 0) { (void)fprintf(stderr, "No valid replay: %s\n", function_names[i]); ++counts.differences; } }
+    (void)printf("XLL replay: %u f64 rows, %u unregistered, %u differences\n", counts.replayed, counts.skipped, counts.differences);
+    int missing = coverage(fixtures);
+    return failed || !ended || end_count != counts.records || counts.differences != 0 || missing != 0;
 }
