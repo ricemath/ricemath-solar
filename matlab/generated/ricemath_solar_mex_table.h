@@ -88,6 +88,7 @@ static int32_t call_spa_topocentric(const double *a, double *out,
   input_1.pressure = ((const double *)s[1])[3];
   input_1.temperature = ((const double *)s[1])[4];
   input_1.atmospheric_refraction = ((const double *)s[1])[5];
+  (void)a;
   (void)lengths;
   rm_solar_topocentric r;
   (void)memset(&r, 0, sizeof r);
