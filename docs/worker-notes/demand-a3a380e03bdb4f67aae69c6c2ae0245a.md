@@ -13,3 +13,6 @@ First full mutation sweep finished: 49 tested, 41 caught, 7 unviable, zero misse
 Scope check confirms capi/src has no changes against the supplied source commit. Repeat mutation sweep running; report and Perl tests pass lint checks.
 Repeat mutation sweep agrees: 49 tested, 41 caught, 7 unviable, zero missed, known copy_text timeout only. Starting tools/gate.sh.
 - 2026-12-04T05:35:14Z launcher: no commit for 60 s; 366 s elapsed. Files changed so far: docs/mutants/capi-1-from.md, docs/worker-notes/demand-a3a380e03bdb4f67aae69c6c2ae0245a.md, perl/t/10-replay.t, perl/t/lib/Replay.pm.
+Gate in progress: fixture integrity, specs, formatting, Clippy, and lint standard pass. Repeat mutation run confirms no survivors.
+Gate passes workspace/no_std tests, documentation, C header/smoke/examples, and microcontroller builds; continuing language binding checks.
+Gate stopped at staticcheck: default cache path is read-only in sandbox. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp; no code or gate changes.
