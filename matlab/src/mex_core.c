@@ -67,8 +67,10 @@ static void check_slice(const rm_call *c, size_t k)
       c->count[k] > UINT32_MAX) {
     mexErrMsgIdAndTxt("ricemath:solar:size", "argument %d must be a vector", (int)k + 1);
   }
-  if (strcmp(c->entry->name, "sapm_iam") == 0 && c->count[k] != 6U) {
-    mexErrMsgIdAndTxt("ricemath:solar:size", "b must contain six coefficients");
+  const size_t expected = c->entry->slice_sizes[k];
+  if (expected != 0U && c->count[k] != expected) {
+    mexErrMsgIdAndTxt("ricemath:solar:size", "argument %d must contain %d elements",
+                      (int)k + 1, (int)expected);
   }
 }
 

@@ -67,10 +67,10 @@ def parse(text: str) -> tuple[dict[str, list[str]], list[Function], list[tuple[s
         name = match.group(1).removeprefix("rm_solar_")
         params = [p.strip() for p in match.group(2).split(",")]
         if params[-1] != "rm_solar_error_detail *detail":
-            skipped.append((name, "no error detail argument (a command of the gateway)"))
             continue
         pointers = [p for p in params[:-2] if "*" in p]
-        if pointers and name not in ("sapm_iam", "table_iam"):
+        if any(p.split()[1] not in structs for p in pointers) and name not in (
+                "sapm_iam", "table_iam"):
             skipped.append((name, "slice, buffer or struct argument: " + pointers[0]))
             continue
         ins = [p.rsplit(" ", 1) for p in params[:-2] if not p.endswith("_len")]
@@ -94,7 +94,9 @@ def c_function(fn: Function, structs: dict[str, list[str]], *, single: bool) -> 
     kinds = ["float" if single and kind == "double" else kind for kind in fn.types]
     casts = []
     for i, kind in enumerate(kinds):
-        if i in fn.slices:
+        if i in fn.slices and kind.removeprefix("const ") in structs:
+            casts.append(f"&input_{i}")
+        elif i in fn.slices:
             casts.append(f"(const {'float' if single else 'double'} *)s[{i}]")
             if fn.name == "table_iam":
                 casts.append(f"(uint32_t)lengths[{i}]")
@@ -103,6 +105,12 @@ def c_function(fn: Function, structs: dict[str, list[str]], *, single: bool) -> 
     fields = result_fields(fn.out, structs)
     lines = [f"static int32_t call_{fn.name}{suffix}(const double *a, double *out,",
              "    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)", "{"]
+    for i in fn.slices:
+        kind = kinds[i].removeprefix("const ")
+        if kind in structs:
+            lines.append(f"  {kind} input_{i};")
+            lines += [f"  input_{i}.{field} = ((const double *)s[{i}])[{j}];"
+                      for j, field in enumerate(structs[kind])]
     if not fn.slices:
         lines.append("  (void)s;")
     if fn.name != "table_iam":
@@ -130,7 +138,7 @@ def table(structs: dict[str, list[str]], bound: list[Function]) -> str:
         "    const void *const *s, const size_t *lengths, rm_solar_error_detail *d);",
         "typedef struct rm_mex_entry {", "  const char *name;", "  size_t nin;", "  size_t nout;",
         "  const char **fields;", "  unsigned int slices;",
-        "  rm_mex_fn f64;", "  rm_mex_fn f32;", "} rm_mex_entry;",
+        "  const size_t *slice_sizes;", "  rm_mex_fn f64;", "  rm_mex_fn f32;", "} rm_mex_entry;",
         "",
     ]
     rows = []
@@ -142,10 +150,17 @@ def table(structs: dict[str, list[str]], bound: list[Function]) -> str:
         if fields:
             names = ", ".join(f'"{f}"' for f in fields)
             parts.append(f"static const char *fields_{fn.name}[] = {{{names}}};")
+        sizes = [6 if fn.name == "sapm_iam" else
+                 len(structs.get(kind.removeprefix("const "), [])) for kind in fn.types]
+        size_name = "NULL"
+        if fn.slices:
+            size_name = f"sizes_{fn.name}"
+            parts.append(f"static const size_t {size_name}[] = "
+                         "{" + ", ".join(str(n) + "U" for n in sizes) + "};")
         f32 = f"call_{fn.name}_f32" if fn.has32 else "NULL"
         fld = f"fields_{fn.name}" if fields else "NULL"
         rows.append(f'  {{"{fn.name}", {len(fn.args)}U, {len(fields or [0])}U, {fld}, '
-                    f"{sum(1 << i for i in fn.slices)}U, call_{fn.name}, {f32}}},")
+                    f"{sum(1 << i for i in fn.slices)}U, {size_name}, call_{fn.name}, {f32}}},")
     parts += ["", "static const rm_mex_entry rm_mex_table[] = {", *rows, "};", "#endif", ""]
     return "\n".join(parts)
 
@@ -162,6 +177,11 @@ def wrapper(fn: Function, structs: dict[str, list[str]], licence: str) -> str:
     lines += [f"%     {a}  {unit_of(fn.name, a)}" +
               ("; real vector (shared by all angles)" if i in fn.slices else "")
               for i, a in enumerate(fn.args)]
+    for i in fn.slices:
+        fields_in = structs.get(fn.types[i].removeprefix("const "))
+        if fields_in:
+            lines.append(f"%   {fn.args[i].upper()} is a vector in this field order:")
+            lines += [f"%     {field}" for field in fields_in]
     if fn.name == "sapm_iam":
         lines.append("%   B must contain exactly six coefficients.")
     if fn.name == "table_iam":
@@ -225,7 +245,7 @@ def main(argv: list[str]) -> int:
     if "--list" in argv:
         print("\n".join(fn.name for fn in bound))
     elif "--list-skipped" in argv:
-        print("\n".join(f"{name}: {why}" for name, why in skipped))
+        sys.stdout.write("".join(f"{name}: {why}\n" for name, why in skipped))
     elif "--check" in argv:
         if check(files):
             print("matlab/generated/ differs: run python3 -I tools/matlab/gen_mex.py")
