@@ -7,3 +7,4 @@ Tests were written and run first; all five fail because the requested tooling/ru
 Implemented initial tooling and runtime; generated 54 functions. Focused tests caught rest-parameter aliases that require wrapper declarations in the test sandbox; TypeScript compilation and the build already pass with the specified missing-wasm skip.
 All five focused tests pass, including simulated Office readiness, exact registration IDs and error translation; the focused suite takes about 1.6 seconds. The full gate is running and has passed initial Rust and lint stages.
 Focused tests and strict Excel lint pass; strengthened malformed-XML checks and confirmed check mode leaves metadata unchanged. Gate continues through the standard repository checks.
+First gate run stopped at Go staticcheck because its default cache is read-only; rerunning the unchanged gate with XDG_CACHE_HOME directed to target/cache.
