@@ -1,14 +1,16 @@
 /* Given the XLL, check registration and bit equality against the C library. */
 #include "xll_abi.h"
-#include "ricemath_solar.h"
+#include "ricemath_solar.h" // NOLINT(misc-include-cleaner): C exports are called through the UDF macro.
 #include <stdio.h>
 #include <string.h>
-#include <windows.h>
-#define LOAD(target, module, name) do { \
+#include <windows.h> // IWYU pragma: export
+#include <stddef.h>
+#include <stdint.h>
+#define LOAD(target, module, name) { \
     FARPROC address = GetProcAddress(module, name); \
     _Static_assert(sizeof(target) == sizeof(address), "Windows function pointers"); \
-    (void)memcpy(&(target), &address, sizeof(target)); \
-} while (0)
+    (void)memcpy((void *)&(target), (const void *)&address, sizeof(target)); \
+}
 #define PARAMS_5 double, double, double, double, double
 #define PARAMS_6 PARAMS_5, double
 #define PARAMS_7 PARAMS_6, double
@@ -57,6 +59,28 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
     }
     check(0, "unexpected registration"); return 1;
 }
+static int same_bits(double left, double right) {
+    uint64_t left_bits = 0;
+    uint64_t right_bits = 0;
+    (void)memcpy(&left_bits, &left, sizeof(left_bits));
+    (void)memcpy(&right_bits, &right, sizeof(right_bits));
+    return left_bits == right_bits;
+}
+#define UDF(fn, id, shape, help) static void test_##fn(HMODULE library) { \
+    typedef XLOPER12 *(WINAPI *Function)(PARAMS_##shape); \
+    Function call; LOAD(call, library, "xll_" #fn); \
+    double expected = 0.0; \
+    check(call != NULL, #fn " export"); \
+    if (call != NULL) { \
+        check(rm_solar_##fn(VALUES_##shape, &expected, NULL) == 0, #fn " C input"); \
+        const XLOPER12 *actual = call(VALUES_##shape); \
+        check(actual != NULL && actual->xltype == xltypeNum && same_bits(actual->val.num, expected), #fn " bits"); \
+        actual = call(BAD_##shape); \
+        check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrNum, #fn " invalid input"); \
+    } \
+}
+#include "udf_list.h"
+#undef UDF
 int main(int argc, char **argv) {
     wchar_t path[1024];
     if (argc < 2 || MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 1024) == 0) { return 2; }
@@ -71,19 +95,7 @@ int main(int argc, char **argv) {
     if (open == NULL || close == NULL || manager == NULL) { (void)FreeLibrary(library); return 2; }
     check(open() == 1 && freed == 1, "open and free module name");
     for (size_t index = 0; index < sizeof(rows) / sizeof(rows[0]); ++index) { check(rows[index].seen == 1, "each UDF registered once"); }
-#define UDF(fn, id, shape, help) { \
-    typedef XLOPER12 *(WINAPI *Function)(PARAMS_##shape); \
-    Function call; LOAD(call, library, "xll_" #fn); \
-    double expected = 0.0; \
-    check(call != NULL, #fn " export"); \
-    if (call != NULL) { \
-        check(rm_solar_##fn(VALUES_##shape, &expected, NULL) == 0, #fn " C input"); \
-        XLOPER12 *actual = call(VALUES_##shape); \
-        check(actual != NULL && actual->xltype == xltypeNum && memcmp(&actual->val.num, &expected, sizeof(expected)) == 0, #fn " bits"); \
-        actual = call(BAD_##shape); \
-        check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrNum, #fn " invalid input"); \
-    } \
-}
+#define UDF(fn, id, shape, help) test_##fn(library);
 #include "udf_list.h"
 #undef UDF
     XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
