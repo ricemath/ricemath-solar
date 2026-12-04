@@ -1,4 +1,5 @@
-import type { Components } from "../../wasm/js/solar.js";
+import { SolarError, STATUS } from "../../wasm/js/solar.js";
+import type { Components, Geocentric, Site, Functions } from "../../wasm/js/solar.js";
 import { call, engine } from "./engine.ts";
 
 /**
@@ -393,3 +394,254 @@ export const profile_angle = (
  * @returns Masking angle in degrees. */
 export const masking_angle = (surface_tilt: number, gcr: number, slant_height: number): number =>
   call(() => engine().f64.maskingAngle(surface_tilt, gcr, slant_height));
+
+const siteKeys = "latitude longitude elevation pressure temperature atmospheric_refraction".split(
+  " ",
+) as (keyof Site)[];
+const geoKeys =
+  "heliocentric_longitude heliocentric_latitude radius_vector nutation_longitude nutation_obliquity true_obliquity apparent_longitude apparent_sidereal_time right_ascension declination equation_of_time".split(
+    " ",
+  ) as (keyof Geocentric)[];
+function resultRow(value: object): number[][] {
+  return [Object.values(value) as number[]];
+}
+function rangeRecord<K extends string>(range: number[][], keys: readonly K[]): Record<K, number> {
+  const values = range.flat();
+  if (values.length !== keys.length)
+    throw new SolarError(
+      STATUS.BAD_CALL,
+      "bad_call",
+      "range",
+      `expected ${String(keys.length)} cells`,
+    );
+  return Object.fromEntries(keys.map((key, i) => [key, values[i]])) as Record<K, number>;
+}
+/** Calculate the shaded fraction of a row.
+ * @customfunction ROW_SHADED_FRACTION
+ * @param profile_angle Profile angle in degrees, finite in [0, 180].
+ * @param surface_tilt Tilt in degrees, finite in [0, 90].
+ * @param gcr Ground coverage ratio, finite in (0, 1].
+ * @returns Dimensionless fraction in [0, 1]. */
+export const row_shaded_fraction = (
+  profile_angle: number,
+  surface_tilt: number,
+  gcr: number,
+): number => call(() => engine().f64.rowShadedFraction(profile_angle, surface_tilt, gcr));
+/** Calculate the masked sky view factor.
+ * @customfunction MASKED_SKY_VIEW_FACTOR
+ * @param surface_tilt Tilt in degrees, finite in [0, 90].
+ * @param masking_angle Masking angle in degrees, finite in [0, 90].
+ * @returns Dimensionless factor in [0, 1]. */
+export const masked_sky_view_factor = (surface_tilt: number, masking_angle: number): number =>
+  call(() => engine().f64.maskedSkyViewFactor(surface_tilt, masking_angle));
+/** Calculate the ASHRAE incidence modifier.
+ * @customfunction ASHRAE_IAM
+ * @param aoi Incidence angle in degrees, finite in [0, 180].
+ * @param b0 Dimensionless coefficient, finite >= 0.
+ * @returns Dimensionless modifier. */
+export const ashrae_iam = (aoi: number, b0: number): number =>
+  call(() => engine().f64.ashraeIam(aoi, b0));
+/** Calculate the Martin-Ruiz incidence modifier.
+ * @customfunction MARTIN_RUIZ_IAM
+ * @param aoi Incidence angle in degrees, finite in [0, 180].
+ * @param a_r Dimensionless coefficient, finite > 0.
+ * @returns Dimensionless modifier. */
+export const martin_ruiz_iam = (aoi: number, a_r: number): number =>
+  call(() => engine().f64.martinRuizIam(aoi, a_r));
+/** Calculate the physical incidence modifier.
+ * @customfunction PHYSICAL_IAM
+ * @param aoi Incidence angle in degrees, finite in [0, 180].
+ * @param n Refractive index, finite >= 1.
+ * @param extinction Extinction in 1/m, finite >= 0.
+ * @param thickness Thickness in metres, finite >= 0.
+ * @returns Dimensionless modifier. */
+export const physical_iam = (
+  aoi: number,
+  n: number,
+  extinction: number,
+  thickness: number,
+): number => call(() => engine().f64.physicalIam(aoi, n, extinction, thickness));
+/** Calculate the Schlick incidence modifier.
+ * @customfunction SCHLICK_IAM
+ * @param aoi Incidence angle in degrees, finite in [0, 180].
+ * @returns Dimensionless modifier. */
+export const schlick_iam = (aoi: number): number => call(() => engine().f64.schlickIam(aoi));
+/** Calculate the SAPM incidence modifier.
+ * @customfunction SAPM_IAM
+ * @param aoi Incidence angle in degrees, finite in [0, 180].
+ * @param b Six finite coefficients b0 to b5, row by row, units degree^-i.
+ * @returns Dimensionless modifier. */
+export const sapm_iam = (aoi: number, b: number[][]): number =>
+  call(() =>
+    engine().f64.sapmIam(aoi, b.flat() as [number, number, number, number, number, number]),
+  );
+/** Interpolate an incidence modifier table.
+ * @customfunction TABLE_IAM
+ * @param aoi Incidence angle in degrees, finite in [0, 180].
+ * @param angles At least two strictly rising finite degrees in [0, 90], row by row.
+ * @param values Matching finite dimensionless values >= 0, row by row.
+ * @returns Dimensionless modifier. */
+export const table_iam = (aoi: number, angles: number[][], values: number[][]): number =>
+  call(() => engine().f64.tableIam(aoi, angles.flat(), values.flat()));
+/** Calculate geocentric SPA coordinates.
+ * @customfunction SPA_GEOCENTRIC
+ * @param jd UT Julian day in days, finite in [990557.5, 3912880.5].
+ * @param delta_t TT minus UT in seconds, finite in [-8000, 8000].
+ * @returns One row: heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time; degrees, AU for radius_vector, minutes for equation_of_time. */
+export const spa_geocentric = (jd: number, delta_t: number): number[][] =>
+  call(() => resultRow(engine().f64.spaGeocentric(jd, delta_t)));
+/** Calculate topocentric SPA coordinates.
+ * @customfunction SPA_TOPOCENTRIC
+ * @param geocentric Eleven cells in SPA field order: heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time; right_ascension and apparent_sidereal_time finite degrees, declination [-90,90] degrees, radius_vector > 0 AU; other fields unused.
+ * @param site Six finite cells: latitude [-90,90] degrees, longitude [-180,180] degrees, elevation >= -6500000 m, pressure (0,5000] mbar, temperature [-273,6000] °C, atmospheric_refraction [-5,5] degrees.
+ * @returns One row: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth in degrees. */
+export const spa_topocentric = (geocentric: number[][], site: number[][]): number[][] =>
+  call(() =>
+    resultRow(
+      engine().f64.spaTopocentric(rangeRecord(geocentric, geoKeys), rangeRecord(site, siteKeys)),
+    ),
+  );
+/** Calculate apparent solar position.
+ * @customfunction SOLAR_POSITION
+ * @param jd UT Julian day in days, finite in [990557.5, 3912880.5].
+ * @param delta_t TT minus UT in seconds, finite in [-8000, 8000].
+ * @param site Six finite cells: latitude [-90,90] degrees, longitude [-180,180] degrees, elevation >= -6500000 m, pressure (0,5000] mbar, temperature [-273,6000] °C, atmospheric_refraction [-5,5] degrees.
+ * @returns One row: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth in degrees. */
+export const solar_position = (jd: number, delta_t: number, site: number[][]): number[][] =>
+  call(() => resultRow(engine().f64.solarPosition(jd, delta_t, rangeRecord(site, siteKeys))));
+/** Estimate sunrise, transit and sunset.
+ * @customfunction SUN_RISE_TRANSIT_SET
+ * @param jd_0h_ut Midnight UT Julian day ending in .5; neighbouring TT midnights in SPA range.
+ * @param delta_t TT minus UT in seconds, finite in [-8000, 8000].
+ * @param site Six finite cells: latitude [-90,90] degrees, longitude [-180,180] degrees, elevation >= -6500000 m, pressure (0,5000] mbar, temperature [-273,6000] °C, atmospheric_refraction [-5,5] degrees.
+ * @returns One row: transit, sunrise, sunset as fractions of a UT day. */
+export const sun_rise_transit_set = (
+  jd_0h_ut: number,
+  delta_t: number,
+  site: number[][],
+): number[][] =>
+  call(() =>
+    resultRow(engine().f64.sunRiseTransitSet(jd_0h_ut, delta_t, rangeRecord(site, siteKeys))),
+  );
+/** Calculate solar hour angle.
+ * @customfunction HOUR_ANGLE
+ * @param hours_ut UT hours, finite in [0, 24].
+ * @param longitude East longitude in degrees, finite in [-180, 180].
+ * @param equation_of_time Equation of time in minutes, finite in [-30, 30].
+ * @returns Hour angle in degrees. */
+export const hour_angle = (hours_ut: number, longitude: number, equation_of_time: number): number =>
+  call(() => engine().f64.hourAngle(hours_ut, longitude, equation_of_time));
+/** Calculate analytic solar coordinates.
+ * @customfunction ANALYTIC_SUN_POSITION
+ * @param latitude Latitude in degrees, finite in [-90, 90].
+ * @param declination Declination in degrees, finite in [-24, 24].
+ * @param hour_angle Hour angle in degrees, finite in [-180, 180].
+ * @returns One row: zenith, azimuth in degrees. */
+export const analytic_sun_position = (
+  ...args: Parameters<Functions["analyticSunPosition"]>
+): number[][] => call(() => [[...engine().f64.analyticSunPosition(...args)]]);
+/** Calculate geometric sunset hour angle.
+ * @customfunction SUNSET_HOUR_ANGLE
+ * @param latitude Latitude in degrees, finite in [-90, 90].
+ * @param declination Declination in degrees, finite in [-24, 24].
+ * @returns Sunset hour angle in degrees. */
+export const sunset_hour_angle = (latitude: number, declination: number): number =>
+  call(() => engine().f64.sunsetHourAngle(latitude, declination));
+/** Integrate daily extraterrestrial horizontal irradiation.
+ * @customfunction DAILY_EXTRATERRESTRIAL_HORIZONTAL
+ * @param latitude Latitude in degrees, finite in [-90, 90].
+ * @param declination Declination in degrees, finite in [-24, 24].
+ * @param dni_extra Extraterrestrial normal irradiance in W/m², finite >= 0.
+ * @returns Daily irradiation in Wh/m². */
+export const daily_extraterrestrial_horizontal = (
+  ...args: Parameters<Functions["dailyExtraterrestrialHorizontal"]>
+): number => call(() => engine().f64.dailyExtraterrestrialHorizontal(...args));
+/** Convert a calendar date to Julian day.
+ * @customfunction JULIAN_DAY
+ * @param year Astronomical integer year in [-2000, 6000].
+ * @param month Integer month in [1, 12].
+ * @param day Day of month including fraction, finite in [1, 32).
+ * @returns Julian day in days. */
+export const julian_day = (year: number, month: number, day: number): number =>
+  call(() => engine().f64.julianDay(year, month, day));
+/** Convert a Unix timestamp to Julian day.
+ * @customfunction UNIX_TO_JULIAN_DAY
+ * @param seconds Seconds since Unix epoch UTC, finite.
+ * @returns Julian day in days. */
+export const unix_to_julian_day = (seconds: number): number =>
+  call(() => engine().f64.unixToJulianDay(seconds));
+/** Calculate isotropic sky diffuse irradiance.
+ * @customfunction ISOTROPIC_SKY_DIFFUSE
+ * @param surface_tilt Tilt in degrees, finite in [0, 180].
+ * @param dhi Diffuse horizontal irradiance in W/m², finite >= 0.
+ * @returns Irradiance in W/m². */
+export const isotropic_sky_diffuse = (surface_tilt: number, dhi: number): number =>
+  call(() => engine().f64.isotropicSkyDiffuse(surface_tilt, dhi));
+/** Calculate ground reflected irradiance.
+ * @customfunction GROUND_DIFFUSE
+ * @param surface_tilt Tilt in degrees, finite in [0, 180].
+ * @param ghi Global horizontal irradiance in W/m², finite >= 0.
+ * @param albedo Dimensionless ground reflectance, finite in [0, 1].
+ * @returns Irradiance in W/m². */
+export const ground_diffuse = (surface_tilt: number, ghi: number, albedo: number): number =>
+  call(() => engine().f64.groundDiffuse(surface_tilt, ghi, albedo));
+/** Project direct beam irradiance.
+ * @customfunction BEAM_COMPONENT
+ * @param surface_tilt Tilt in degrees, finite in [0, 180].
+ * @param surface_azimuth Azimuth east of north in degrees, finite in [-360, 360].
+ * @param solar_zenith Zenith in degrees, finite in [0, 180].
+ * @param solar_azimuth Azimuth east of north in degrees, finite in [-360, 360].
+ * @param dni Direct normal irradiance in W/m², finite >= 0.
+ * @returns Irradiance in W/m². */
+export const beam_component = (...args: Parameters<Functions["beamComponent"]>): number =>
+  call(() => engine().f64.beamComponent(...args));
+/** Calculate Hay-Davies sky diffuse irradiance.
+ * @customfunction HAY_DAVIES_SKY_DIFFUSE
+ * @param surface_tilt Tilt in degrees, finite in [0, 180].
+ * @param surface_azimuth Azimuth east of north in degrees, finite in [-360, 360].
+ * @param solar_zenith Zenith in degrees, finite in [0, 180].
+ * @param solar_azimuth Azimuth east of north in degrees, finite in [-360, 360].
+ * @param dni Direct normal irradiance in W/m², finite >= 0.
+ * @param dhi Diffuse horizontal irradiance in W/m², finite >= 0.
+ * @param dni_extra Extraterrestrial normal irradiance in W/m², finite > 0.
+ * @returns Irradiance in W/m². */
+export const hay_davies_sky_diffuse = (
+  ...args: Parameters<Functions["hayDaviesSkyDiffuse"]>
+): number => call(() => engine().f64.hayDaviesSkyDiffuse(...args));
+/** Calculate Reindl sky diffuse irradiance.
+ * @customfunction REINDL_SKY_DIFFUSE
+ * @param surface_tilt Tilt in degrees, finite in [0, 180].
+ * @param surface_azimuth Azimuth east of north in degrees, finite in [-360, 360].
+ * @param solar_zenith Zenith in degrees, finite in [0, 180].
+ * @param solar_azimuth Azimuth east of north in degrees, finite in [-360, 360].
+ * @param dni Direct normal irradiance in W/m², finite >= 0.
+ * @param ghi Global horizontal irradiance in W/m², finite >= 0.
+ * @param dhi Diffuse horizontal irradiance in W/m², finite >= 0.
+ * @param dni_extra Extraterrestrial normal irradiance in W/m², finite > 0.
+ * @returns Irradiance in W/m². */
+export const reindl_sky_diffuse = (...args: Parameters<Functions["reindlSkyDiffuse"]>): number =>
+  call(() => engine().f64.reindlSkyDiffuse(...args));
+/** Calculate Klucher sky diffuse irradiance.
+ * @customfunction KLUCHER_SKY_DIFFUSE
+ * @param surface_tilt Tilt in degrees, finite in [0, 180].
+ * @param surface_azimuth Azimuth east of north in degrees, finite in [-360, 360].
+ * @param solar_zenith Zenith in degrees, finite in [0, 180].
+ * @param solar_azimuth Azimuth east of north in degrees, finite in [-360, 360].
+ * @param ghi Global horizontal irradiance in W/m², finite >= 0.
+ * @param dhi Diffuse horizontal irradiance in W/m², finite >= 0.
+ * @returns Irradiance in W/m². */
+export const klucher_sky_diffuse = (...args: Parameters<Functions["klucherSkyDiffuse"]>): number =>
+  call(() => engine().f64.klucherSkyDiffuse(...args));
+/** Calculate King sky diffuse irradiance.
+ * @customfunction KING_SKY_DIFFUSE
+ * @param surface_tilt Tilt in degrees, finite in [0, 180].
+ * @param solar_zenith Zenith in degrees, finite in [0, 180].
+ * @param ghi Global horizontal irradiance in W/m², finite >= 0.
+ * @param dhi Diffuse horizontal irradiance in W/m², finite >= 0.
+ * @returns Irradiance in W/m². */
+export const king_sky_diffuse = (
+  surface_tilt: number,
+  solar_zenith: number,
+  ghi: number,
+  dhi: number,
+): number => call(() => engine().f64.kingSkyDiffuse(surface_tilt, solar_zenith, ghi, dhi));
