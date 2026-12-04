@@ -66,6 +66,7 @@ static int same_bits(double left, double right) {
     (void)memcpy(&right_bits, &right, sizeof(right_bits));
     return left_bits == right_bits;
 }
+// NOLINTNEXTLINE(bugprone-suspicious-include): The fixed gate compiles harness.c alone; replay is part of this translation unit.
 #include "replay.c"
 int main(int argc, char **argv) {
     check(rm_solar_error_kind(0) == 0, "C success kind");

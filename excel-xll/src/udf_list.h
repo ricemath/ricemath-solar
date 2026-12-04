@@ -2,80 +2,60 @@
 #ifndef XLL_SHAPES
 #define XLL_SHAPES
 #define PARAMS_J3 double a, double b, double c
-#define ARGS_J3 a, b, c
 #define OUT_J3 double
 #define TYPE_J3 "QBBB$"
 #define PARAMS_1 double a
-#define ARGS_1 a
 #define OUT_1 double
 #define TYPE_1 "QB$"
 #define PARAMS_G2 double a, double b
-#define ARGS_G2 a, b
 #define OUT_G2 rm_solar_geocentric
 #define TYPE_G2 "QBB$"
 #define PARAMS_T2 const XLOPER12 *a, const XLOPER12 *b
-#define ARGS_T2 a, b
 #define OUT_T2 rm_solar_topocentric
 #define TYPE_T2 "QQQ$"
 #define PARAMS_N3 double a, double b, const XLOPER12 *c
-#define ARGS_N3 a, b, c
 #define OUT_N3 rm_solar_topocentric
 #define TYPE_N3 "QBBQ$"
 #define PARAMS_4 double a, double b, double c, double d
-#define ARGS_4 a, b, c, d
 #define OUT_4 double
 #define TYPE_4 "QBBBB$"
 #define PARAMS_2 double a, double b
-#define ARGS_2 a, b
 #define OUT_2 double
 #define TYPE_2 "QBB$"
 #define PARAMS_C5 double a, double b, double c, double d, double e
-#define ARGS_C5 a, b, c, d, e
 #define OUT_C5 rm_solar_components
 #define TYPE_C5 "QBBBBB$"
 #define PARAMS_3 double a, double b, double c
-#define ARGS_3 a, b, c
 #define OUT_3 double
 #define TYPE_3 "QBBB$"
 #define PARAMS_C3 double a, double b, double c
-#define ARGS_C3 a, b, c
 #define OUT_C3 rm_solar_components
 #define TYPE_C3 "QBBB$"
 #define PARAMS_5 double a, double b, double c, double d, double e
-#define ARGS_5 a, b, c, d, e
 #define OUT_5 double
 #define PARAMS_7 double a, double b, double c, double d, double e, double f, double g
-#define ARGS_7 a, b, c, d, e, f, g
 #define OUT_7 double
 #define PARAMS_6 double a, double b, double c, double d, double e, double f
-#define ARGS_6 a, b, c, d, e, f
 #define OUT_6 double
 #define PARAMS_B7 double a, double b, double c, double d, double e, double f, double g
-#define ARGS_B7 a, b, c, d, e, f, g
 #define OUT_B7 double
 #define TYPE_B7 "QBBBBBBB$"
 #define PARAMS_S3 double a, double b, double c
-#define ARGS_S3 a, b, c
 #define OUT_S3 rm_solar_surface_orientation
 #define TYPE_S3 "QBBB$"
 #define PARAMS_L2 double a, const XLOPER12 *b
-#define ARGS_L2 a, b
 #define OUT_L2 double
 #define TYPE_L2 "QBQ$"
 #define PARAMS_L3 double a, const XLOPER12 *b, const XLOPER12 *c
-#define ARGS_L3 a, b, c
 #define OUT_L3 double
 #define TYPE_L3 "QBQQ$"
 #define PARAMS_D3 double a, double b, const XLOPER12 *c
-#define ARGS_D3 a, b, c
 #define OUT_D3 rm_solar_sun_times
 #define TYPE_D3 "QBBQ$"
 #define PARAMS_A3 double a, double b, double c
-#define ARGS_A3 a, b, c
 #define OUT_A3 rm_solar_analytic_position
 #define TYPE_A3 "QBBB$"
 #define PARAMS_8 double a, double b, double c, double d, double e, double f, double g, double h
-#define ARGS_8 a, b, c, d, e, f, g, h
 #define OUT_8 double
 #define TYPE_8 "QBBBBBBBB$"
 #endif
