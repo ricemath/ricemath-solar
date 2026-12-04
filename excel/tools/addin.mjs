@@ -89,16 +89,31 @@ const assets = new Map([
 function checkManifest() {
   const xml = read("excel/manifest.xml");
   const stack = [];
+  let roots = 0;
   const stripped = xml.replace(/<!--[\s\S]*?-->/g, "").replace(/<\?[\s\S]*?\?>/g, "");
   const tags = stripped.match(/<[^>]*>/g) ?? [];
   for (const tag of tags) {
     const name = /^<\/?([\w:.-]+)/.exec(tag)?.[1];
-    if (!name) fail("Malformed XML tag");
+    if (
+      !name ||
+      !/^<(?:\/[\w:.-]+\s*|[\w:.-]+(?:\s+[\w:.-]+\s*=\s*(?:"[^"<]*"|'[^'<]*'))*\s*\/?)>$/.test(tag)
+    )
+      fail("Malformed XML tag");
+    const attributes = [...tag.matchAll(/([\w:.-]+)\s*=/g)].map((m) => m[1]);
+    if (new Set(attributes).size !== attributes.length) fail("Duplicate XML attribute");
     if (tag.startsWith("</")) {
       if (stack.pop() !== name) fail(`Malformed XML: ${name}`);
-    } else if (!tag.endsWith("/>")) stack.push(name);
+    } else {
+      if (!stack.length) roots++;
+      if (!tag.endsWith("/>")) stack.push(name);
+    }
   }
-  if (stack.length || tags.length === 0 || stripped.replace(/<[^>]*>/g, "").includes("<"))
+  if (
+    stack.length ||
+    roots !== 1 ||
+    /&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[\da-f]+;)/i.test(stripped) ||
+    stripped.replace(/<[^>]*>/g, "").includes("<")
+  )
     fail("Malformed XML");
   if (!/<Id>[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}<\/Id>/i.test(xml)) fail("Invalid GUID Id");
   if (!xml.includes(`<Version>${JSON.parse(read("excel/package.json")).version}.0</Version>`))
