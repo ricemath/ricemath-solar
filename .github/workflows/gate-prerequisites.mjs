@@ -269,8 +269,14 @@ test("release files: real metadata passes with empty owner fields", (t) => {
 });
 for (const [name, mutate] of [
   ["CITATION.cff doi", (files) => (files["CITATION.cff"] += 'doi: "filled"\n')],
-  ["CITATION.cff orcid", (files) => (files["CITATION.cff"] += '  orcid: "filled"\n')],
-  ["CITATION.cff date-released", (files) => (files["CITATION.cff"] += 'date-released: "filled"\n')],
+  [
+    "CITATION.cff orcid",
+    (files) => (files["CITATION.cff"] += '  orcid: "filled"\n'),
+  ],
+  [
+    "CITATION.cff date-released",
+    (files) => (files["CITATION.cff"] += 'date-released: "filled"\n'),
+  ],
   ...["doi", "publication_date", "orcid", "title", "license"].map((field) => [
     `.zenodo.json ${field}`,
     (files) => {
@@ -281,7 +287,11 @@ for (const [name, mutate] of [
     },
   ]),
   ["invalid JSON", (files) => (files[".zenodo.json"] = "{")],
-  ["CITATION.cff version", (files) => (files["CITATION.cff"] = files["CITATION.cff"].replace("1.2.0", "1.1.0"))],
+  [
+    "CITATION.cff version",
+    (files) =>
+      (files["CITATION.cff"] = files["CITATION.cff"].replace("1.2.0", "1.1.0")),
+  ],
 ]) {
   test(`release files reject ${name}`, (t) => {
     const result = checkRelease(t, mutate);
