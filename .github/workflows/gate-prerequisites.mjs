@@ -242,3 +242,51 @@ test("tool and target skips are absent from the gate body", () => {
   }
   assert.equal((gate.match(/rustup target list --installed/g) ?? []).length, 1);
 });
+
+function checkRelease(t, mutate = () => {}) {
+  const match = gate.match(/<<'RELEASE_FILES'\n([\s\S]*?)\nRELEASE_FILES/);
+  assert.ok(match, "gate must contain the release file check");
+  const root = sandbox(t);
+  const source = resolve(import.meta.dirname, "../..");
+  const files = {
+    "CITATION.cff": readFileSync(join(source, "CITATION.cff"), "utf8"),
+    ".zenodo.json": readFileSync(join(source, ".zenodo.json"), "utf8"),
+  };
+  mutate(files);
+  for (const [name, content] of Object.entries(files))
+    writeFileSync(join(root, name), content);
+  return spawnSync("python3", ["-I", "-c", match[1]], {
+    cwd: root,
+    encoding: "utf8",
+    timeout: 5000,
+  });
+}
+
+test("release files: real metadata passes with empty owner fields", (t) => {
+  const result = checkRelease(t);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+for (const [name, mutate] of [
+  ["CITATION.cff doi", (files) => (files["CITATION.cff"] += 'doi: "filled"\n')],
+  ["CITATION.cff orcid", (files) => (files["CITATION.cff"] += '  orcid: "filled"\n')],
+  ["CITATION.cff date-released", (files) => (files["CITATION.cff"] += 'date-released: "filled"\n')],
+  ...["doi", "publication_date", "orcid", "title", "license"].map((field) => [
+    `.zenodo.json ${field}`,
+    (files) => {
+      const data = JSON.parse(files[".zenodo.json"]);
+      if (field === "orcid") data.creators[0].orcid = "filled";
+      else data[field] = "filled";
+      files[".zenodo.json"] = JSON.stringify(data);
+    },
+  ]),
+  ["invalid JSON", (files) => (files[".zenodo.json"] = "{")],
+  ["CITATION.cff version", (files) => (files["CITATION.cff"] = files["CITATION.cff"].replace("1.2.0", "1.1.0"))],
+]) {
+  test(`release files reject ${name}`, (t) => {
+    const result = checkRelease(t, mutate);
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /release files:/);
+  });
+}
