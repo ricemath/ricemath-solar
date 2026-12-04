@@ -95,14 +95,18 @@ else
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
   clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC
   cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
+fi
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
 else
   for f in $JS_FILES; do node --check "$f"; done
+fi
 if [ -z "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then
   echo "SKIPPED: no wasm/js JavaScript files for TypeScript checking"
-eltsc -p tools/lint/tsconfig.lint.json
+else
+  tsc -p tools/lint/tsconfig.lint.json
+fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -231,7 +235,6 @@ step "Perl: tests under prove"
   mkdir -p target/perl
   cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/perl/fixture_results.tsv
   RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" RICEMATH_SOLAR_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
-fi
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
@@ -250,6 +253,7 @@ MATLAB_LINT
 for tool in mh_style mh_lint mh_metric; do
     # Only mh_metric supports --ci in released MISS_HIT versions.
     if "$tool" --help | grep -q -- --ci; then "$tool" --ci matlab/
+    else "$tool" --brief matlab/; fi
 done
 step "MATLAB: MEX gateway C lint"
   octave_inc=$(mkoctfile -p OCTINCLUDEDIR)
