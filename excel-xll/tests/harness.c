@@ -66,8 +66,24 @@ static int same_bits(double left, double right) {
     (void)memcpy(&right_bits, &right, sizeof(right_bits));
     return left_bits == right_bits;
 }
-// NOLINTNEXTLINE(bugprone-suspicious-include): The fixed gate compiles harness.c alone; replay is part of this translation unit.
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles harness.c alone.
+static void adapter_checks(HMODULE library) {
+    typedef XLOPER12 *(WINAPI *Julian)(double, double, double);
+    typedef XLOPER12 *(WINAPI *Sapm)(double, const XLOPER12 *);
+    Julian julian; LOAD(julian, library, "xll_julian_day");
+    Sapm sapm; LOAD(sapm, library, "xll_sapm_iam");
+    if (julian == NULL || sapm == NULL) { check(0, "adapter exports"); return; }
+    check(julian(2024.5, 1.0, 1.0)->val.err == xlerrNum, "fractional year rejected");
+    check(julian(2024.0, DBL_MAX, 1.0)->val.err == xlerrNum, "month range checked before cast");
+    double coefficients[6] = {1.0, 0.0, 0.0, 0.0, 0.0, 0.0}; XLOPER12 items[6];
+    XLOPER12 input = multi(items, coefficients, 6); input.val.array.rows = 2; input.val.array.columns = 3;
+    double expected = 0.0; check(rm_solar_sapm_iam(30.0, coefficients, &expected, NULL) == 0, "SAPM C input");
+    const XLOPER12 *actual = sapm(30.0, &input);
+    check(actual->xltype == xltypeNum && same_bits(actual->val.num, expected), "row-major 2D coefficients");
+    items[3].xltype = xltypeStr; actual = sapm(30.0, &input);
+    check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, "nonnumeric coefficient rejected");
+    check(sapm(30.0, NULL)->xltype == xltypeErr, "null range rejected");
+}
 int main(int argc, char **argv) {
     check(rm_solar_error_kind(0) == 0, "C success kind");
     wchar_t path[1024];
@@ -85,6 +101,7 @@ int main(int argc, char **argv) {
     check(sizeof(rows) / sizeof(rows[0]) == 54, "all 54 C exports have UDF rows");
     for (size_t index = 0; index < sizeof(rows) / sizeof(rows[0]); ++index) { check(rows[index].seen == 1, "each UDF registered once"); }
     check(argc >= 4 && replay(library, argv[2], argv[3]) == 0, "fixture replay and C export coverage");
+    adapter_checks(library);
     XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
     check(equal(manager(&action), "ricemath solar"), "manager name");
     action.val.num = 2.0;
