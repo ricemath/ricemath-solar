@@ -538,11 +538,8 @@ export const hour_angle = (hours_ut: number, longitude: number, equation_of_time
  * @param hour_angle Hour angle in degrees, finite in [-180, 180].
  * @returns One row: zenith, azimuth in degrees. */
 export const analytic_sun_position = (
-  latitude: number,
-  declination: number,
-  hour_angle: number,
-): number[][] =>
-  call(() => [[...engine().f64.analyticSunPosition(latitude, declination, hour_angle)]]);
+  ...args: Parameters<Functions["analyticSunPosition"]>
+): number[][] => call(() => [[...engine().f64.analyticSunPosition(...args)]]);
 /** Calculate geometric sunset hour angle.
  * @customfunction SUNSET_HOUR_ANGLE
  * @param latitude Latitude in degrees, finite in [-90, 90].
@@ -557,11 +554,8 @@ export const sunset_hour_angle = (latitude: number, declination: number): number
  * @param dni_extra Extraterrestrial normal irradiance in W/m², finite >= 0.
  * @returns Daily irradiation in Wh/m². */
 export const daily_extraterrestrial_horizontal = (
-  latitude: number,
-  declination: number,
-  dni_extra: number,
-): number =>
-  call(() => engine().f64.dailyExtraterrestrialHorizontal(latitude, declination, dni_extra));
+  ...args: Parameters<Functions["dailyExtraterrestrialHorizontal"]>
+): number => call(() => engine().f64.dailyExtraterrestrialHorizontal(...args));
 /** Convert a calendar date to Julian day.
  * @customfunction JULIAN_DAY
  * @param year Astronomical integer year in [-2000, 6000].

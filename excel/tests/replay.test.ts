@@ -11,6 +11,8 @@ const wasm = process.env.RICEMATH_SOLAR_WASM;
 assert.ok(wasm, "RICEMATH_SOLAR_WASM must name the wasm module");
 const solar = await load(await readFile(wasm));
 setEngine(solar);
+const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+const customIds = [...source.matchAll(/@customfunction (\w+)/g)].map((match) => match[1]);
 const bindings = new Map<string, (...args: never[]) => number | number[][]>(
   Object.entries(functions),
 );
@@ -23,8 +25,10 @@ function checkBindings(available: typeof bindings): void {
   }
   assert.equal(available.size, source.size);
 }
-await test("Given wrapper members, when inspected, then every member has a custom function", (): void =>
-  checkBindings(bindings));
+await test("Given wrapper members, when inspected, then every member has a custom function", (): void => {
+  checkBindings(bindings);
+  assert.deepEqual(customIds.sort(), [...bindings.keys()].map((name) => name.toUpperCase()).sort());
+});
 await test("Given a missing binding, when checked, then the failure names its member", (): void => {
   for (const name of bindings.keys()) {
     const missing = new Map(bindings);
