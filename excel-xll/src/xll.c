@@ -1,12 +1,17 @@
 #include "xll_abi.h"
 #include "ricemath_solar.h"
-#include <windows.h> // IWYU pragma: export
+#include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
+#include <libloaderapi.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
 typedef int (WINAPI *Callback)(int, int, XLOPER12 **, XLOPER12 *);
 static Callback callback;
 static _Thread_local XLOPER12 result;
+static int Excel12v(int function, XLOPER12 *out, int count, XLOPER12 **args) {
+    return callback == NULL ? 1 : callback(function, count, args, out);
+}
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 __declspec(dllexport) int WINAPI xlAutoClose(void);
 __declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
@@ -51,7 +56,7 @@ static int register_udf(XLOPER12 *module, const char *proc, const char *type, co
         else { string(&values[index], buffers[index], texts[index]); }
         args[index + 1] = &values[index];
     }
-    return callback(xlfRegister, 10, args, &registered) == xlretSuccess && registered.xltype == xltypeNum;
+    return Excel12v(xlfRegister, &registered, 10, args) == xlretSuccess && registered.xltype == xltypeNum;
 }
 int WINAPI xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
@@ -59,13 +64,13 @@ int WINAPI xlAutoOpen(void) {
     (void)memcpy((void *)&callback, (const void *)&address, sizeof(callback));
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0};
-    if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
+    if (Excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int success = 1;
 #define UDF(fn, id, shape, help) success = register_udf(&module, "xll_" #fn, TYPE_##shape, "SOLAR." #id, help) && success;
 #include "udf_list.h"
 #undef UDF
     XLOPER12 *args[] = {&module};
-    (void)callback(xlFree, 1, args, NULL);
+    (void)Excel12v(xlFree, NULL, 1, args);
     return success;
 }
 int WINAPI xlAutoClose(void) { return 1; }
