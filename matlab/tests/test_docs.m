@@ -13,7 +13,7 @@ function test_docs(document)
     start = strfind(document, marker);
     assert(numel(start) == 1, "expected exactly one output marker");
     output = regexp(document(start:end), '```text\n([\s\S]*?)```', 'tokens', 'once');
-    actual = evalc('run(example)');
+    actual = evalc('eval(fileread(example))');
     expected_lines = strsplit(output{1}, "\n");
     actual_lines = strsplit(actual, "\n");
     assert(numel(actual_lines) == numel(expected_lines), "example output line count differs");

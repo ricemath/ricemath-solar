@@ -24,7 +24,7 @@ function test_pkg(folder)
     pkg("global_list", fullfile(folder, "global.list"));
     pkg("install", "-local", archive);
     rmpath(fullfile(root, "matlab", "src"), fullfile(root, "matlab", "generated"), ...
-            fileparts(mex_file));
+           fileparts(mex_file));
     clear ricemath_solar_mex ricemath_solar_call;
     pkg("load", "ricemath-solar");
     assert(strncmp(which("ricemath_solar_mex"), folder, numel(folder)));
