@@ -1,0 +1,1696 @@
+{
+  "functions": [
+    {
+      "id": "SANDIA_MODULE_TEMPERATURE",
+      "name": "SANDIA_MODULE_TEMPERATURE",
+      "description": "Estimate module temperature with caller-supplied Sandia coefficients.",
+      "parameters": [
+        {
+          "name": "poa_global",
+          "description": "Plane-of-array irradiance in W/m², finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temp_air",
+          "description": "Air temperature in °C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wind_speed",
+          "description": "Wind speed in m/s, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless empirical coefficient, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Empirical coefficient in s/m, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SANDIA_CELL_TEMPERATURE",
+      "name": "SANDIA_CELL_TEMPERATURE",
+      "description": "Estimate cell temperature with caller-supplied Sandia coefficients.",
+      "parameters": [
+        {
+          "name": "poa_global",
+          "description": "Plane-of-array irradiance in W/m², finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temp_air",
+          "description": "Air temperature in °C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wind_speed",
+          "description": "Wind speed in m/s, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless empirical coefficient, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Empirical coefficient in s/m, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "Cell-minus-module temperature at 1000 W/m² in °C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FAIMAN_TEMPERATURE",
+      "name": "FAIMAN_TEMPERATURE",
+      "description": "Estimate module temperature with Faiman heat-loss coefficients.",
+      "parameters": [
+        {
+          "name": "poa_global",
+          "description": "Plane-of-array irradiance in W/m², finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temp_air",
+          "description": "Air temperature in °C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wind_speed",
+          "description": "Wind speed in m/s, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u0",
+          "description": "Still-air heat-loss coefficient in W/(m²·K), finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u1",
+          "description": "Wind heat-loss coefficient in W/(m²·K) per m/s, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PVSYST_TEMPERATURE",
+      "name": "PVSYST_TEMPERATURE",
+      "description": "Estimate temperature with the PVsyst thermal balance.",
+      "parameters": [
+        {
+          "name": "poa_global",
+          "description": "Plane-of-array irradiance in W/m², finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temp_air",
+          "description": "Air temperature in °C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wind_speed",
+          "description": "Wind speed in m/s, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_c",
+          "description": "Still-air heat-loss coefficient in W/(m²·K), finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_v",
+          "description": "Wind heat-loss coefficient in W/(m²·K) per m/s, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "module_efficiency",
+          "description": "Dimensionless electrical efficiency, finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha_absorption",
+          "description": "Dimensionless absorption fraction, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ROSS_TEMPERATURE",
+      "name": "ROSS_TEMPERATURE",
+      "description": "Estimate Ross cell temperature.",
+      "parameters": [
+        {
+          "name": "poa_global",
+          "description": "Irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temp_air",
+          "description": "Air temperature in °C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "noct",
+          "description": "Nominal cell temperature in °C, finite > 20.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NOCT_SIMPLE_TEMPERATURE",
+      "name": "NOCT_SIMPLE_TEMPERATURE",
+      "description": "Estimate corrected NOCT cell temperature.",
+      "parameters": [
+        {
+          "name": "poa_global",
+          "description": "Irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temp_air",
+          "description": "Air temperature in °C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "noct",
+          "description": "Nominal cell temperature in °C, finite > 20.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "module_efficiency",
+          "description": "Efficiency fraction, finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "transmittance_absorptance",
+          "description": "Optical fraction, finite in [2^-1022, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GENERIC_LINEAR_TEMPERATURE",
+      "name": "GENERIC_LINEAR_TEMPERATURE",
+      "description": "Estimate cell temperature with linear heat loss.",
+      "parameters": [
+        {
+          "name": "poa_global",
+          "description": "Irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temp_air",
+          "description": "Air temperature in °C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wind_speed",
+          "description": "Wind speed in m/s, finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_const",
+          "description": "Heat loss in W/(m²·K), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "du_wind",
+          "description": "Wind heat loss in W/(m²·K) per m/s, finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "module_efficiency",
+          "description": "Efficiency fraction, finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "absorptance",
+          "description": "Absorption fraction, finite in [2^-1022, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HAURWITZ_GHI",
+      "name": "HAURWITZ_GHI",
+      "description": "Estimate Haurwitz clear-sky global irradiance.",
+      "parameters": [
+        {
+          "name": "zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INEICHEN_PEREZ",
+      "name": "INEICHEN_PEREZ",
+      "description": "Estimate Ineichen-Perez clear-sky components.",
+      "parameters": [
+        {
+          "name": "zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "air_mass",
+          "description": "Absolute air mass, dimensionless, finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "linke_turbidity",
+          "description": "Turbidity, dimensionless, finite >= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Altitude in metres, finite in [-1000, 10000].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni_extra",
+          "description": "Normal irradiance in W/m², finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CLEARNESS_INDEX",
+      "name": "CLEARNESS_INDEX",
+      "description": "Normalize GHI to the clearness index.",
+      "parameters": [
+        {
+          "name": "ghi",
+          "description": "Global irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni_extra",
+          "description": "Normal irradiance in W/m², finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ERBS_DIFFUSE_FRACTION",
+      "name": "ERBS_DIFFUSE_FRACTION",
+      "description": "Estimate the Erbs diffuse fraction.",
+      "parameters": [
+        {
+          "name": "clearness_index",
+          "description": "Index, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ERBS",
+      "name": "ERBS",
+      "description": "Decompose GHI with the Erbs model.",
+      "parameters": [
+        {
+          "name": "ghi",
+          "description": "Global irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni_extra",
+          "description": "Normal irradiance in W/m², finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BOLAND_DIFFUSE_FRACTION",
+      "name": "BOLAND_DIFFUSE_FRACTION",
+      "description": "Estimate the Boland diffuse fraction.",
+      "parameters": [
+        {
+          "name": "clearness_index",
+          "description": "Index, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Fit coefficient, dimensionless, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Fit coefficient, dimensionless, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BOLAND",
+      "name": "BOLAND",
+      "description": "Decompose GHI with the Boland model.",
+      "parameters": [
+        {
+          "name": "ghi",
+          "description": "Global irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni_extra",
+          "description": "Normal irradiance in W/m², finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Fit coefficient, dimensionless, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Fit coefficient, dimensionless, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ORGILL_HOLLANDS_DIFFUSE_FRACTION",
+      "name": "ORGILL_HOLLANDS_DIFFUSE_FRACTION",
+      "description": "Estimate the Orgill-Hollands diffuse fraction.",
+      "parameters": [
+        {
+          "name": "clearness_index",
+          "description": "Index, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ORGILL_HOLLANDS",
+      "name": "ORGILL_HOLLANDS",
+      "description": "Decompose GHI with the Orgill-Hollands model.",
+      "parameters": [
+        {
+          "name": "ghi",
+          "description": "Global irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni_extra",
+          "description": "Normal irradiance in W/m², finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CLOSURE_DNI",
+      "name": "CLOSURE_DNI",
+      "description": "Recover direct normal irradiance by closure.",
+      "parameters": [
+        {
+          "name": "ghi",
+          "description": "Global irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dhi",
+          "description": "Diffuse irradiance in W/m², finite in [0, ghi].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CLOSURE_GHI",
+      "name": "CLOSURE_GHI",
+      "description": "Recover global horizontal irradiance by closure.",
+      "parameters": [
+        {
+          "name": "dni",
+          "description": "Direct normal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dhi",
+          "description": "Diffuse irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CLOSURE_DHI",
+      "name": "CLOSURE_DHI",
+      "description": "Recover diffuse horizontal irradiance by closure.",
+      "parameters": [
+        {
+          "name": "ghi",
+          "description": "Global irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni",
+          "description": "Direct normal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CLEARSKY_INDEX",
+      "name": "CLEARSKY_INDEX",
+      "description": "Normalize GHI to a capped clear-sky index.",
+      "parameters": [
+        {
+          "name": "ghi",
+          "description": "Global irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "clearsky_ghi",
+          "description": "Clear-sky irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_index",
+          "description": "Index cap, dimensionless, finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COS_ANGLE_OF_INCIDENCE",
+      "name": "COS_ANGLE_OF_INCIDENCE",
+      "description": "Project the sun direction onto a surface normal.",
+      "parameters": [
+        {
+          "name": "surface_tilt",
+          "description": "Tilt in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_azimuth",
+          "description": "Azimuth in degrees east of north, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_azimuth",
+          "description": "Azimuth in degrees east of north, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RELATIVE_AIR_MASS",
+      "name": "RELATIVE_AIR_MASS",
+      "description": "Estimate relative optical air mass.",
+      "parameters": [
+        {
+          "name": "zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ABSOLUTE_AIR_MASS",
+      "name": "ABSOLUTE_AIR_MASS",
+      "description": "Correct air mass for atmospheric pressure.",
+      "parameters": [
+        {
+          "name": "relative_air_mass",
+          "description": "Relative air mass, dimensionless, finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Pressure in Pa, finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXTRATERRESTRIAL_IRRADIANCE",
+      "name": "EXTRATERRESTRIAL_IRRADIANCE",
+      "description": "Estimate normal extraterrestrial irradiance.",
+      "parameters": [
+        {
+          "name": "day_of_year",
+          "description": "Day of year, finite in [1, 367); fractions allowed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_constant",
+          "description": "Solar constant in W/m², finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRACKER_IDEAL_ROTATION",
+      "name": "TRACKER_IDEAL_ROTATION",
+      "description": "Calculate ideal single-axis tracker rotation.",
+      "parameters": [
+        {
+          "name": "solar_zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_azimuth",
+          "description": "Azimuth in degrees east of north, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "axis_tilt",
+          "description": "Axis tilt in degrees, finite in [0, 90).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "axis_azimuth",
+          "description": "Axis azimuth in degrees east of north, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRACKER_ROTATION",
+      "name": "TRACKER_ROTATION",
+      "description": "Calculate limited tracker rotation with optional backtracking.",
+      "parameters": [
+        {
+          "name": "solar_zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_azimuth",
+          "description": "Azimuth in degrees east of north, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "axis_tilt",
+          "description": "Axis tilt in degrees, finite in [0, 90).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "axis_azimuth",
+          "description": "Axis azimuth in degrees east of north, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_angle",
+          "description": "Travel limit in degrees, finite in (0, 90].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gcr",
+          "description": "Ground coverage fraction, finite in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "backtrack",
+          "description": "TRUE or nonzero enables backtracking; FALSE or zero disables it.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRACKER_SURFACE",
+      "name": "TRACKER_SURFACE",
+      "description": "Calculate the tracker surface orientation.",
+      "parameters": [
+        {
+          "name": "rotation",
+          "description": "Rotation in degrees, finite in [-180, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "axis_tilt",
+          "description": "Axis tilt in degrees, finite in [0, 90).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "axis_azimuth",
+          "description": "Axis azimuth in degrees east of north, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PROFILE_ANGLE",
+      "name": "PROFILE_ANGLE",
+      "description": "Calculate sun elevation perpendicular to rows.",
+      "parameters": [
+        {
+          "name": "solar_zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_azimuth",
+          "description": "Azimuth in degrees east of north, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_azimuth",
+          "description": "Azimuth in degrees east of north, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MASKING_ANGLE",
+      "name": "MASKING_ANGLE",
+      "description": "Calculate the obstruction angle of the adjacent row.",
+      "parameters": [
+        {
+          "name": "surface_tilt",
+          "description": "Tilt in degrees, finite in [0, 90].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gcr",
+          "description": "Ground coverage fraction, finite in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slant_height",
+          "description": "Fractional slant height, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ROW_SHADED_FRACTION",
+      "name": "ROW_SHADED_FRACTION",
+      "description": "Calculate the shaded fraction of a row.",
+      "parameters": [
+        {
+          "name": "profile_angle",
+          "description": "Profile angle in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_tilt",
+          "description": "Tilt in degrees, finite in [0, 90].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gcr",
+          "description": "Ground coverage ratio, finite in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MASKED_SKY_VIEW_FACTOR",
+      "name": "MASKED_SKY_VIEW_FACTOR",
+      "description": "Calculate the masked sky view factor.",
+      "parameters": [
+        {
+          "name": "surface_tilt",
+          "description": "Tilt in degrees, finite in [0, 90].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "masking_angle",
+          "description": "Masking angle in degrees, finite in [0, 90].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ASHRAE_IAM",
+      "name": "ASHRAE_IAM",
+      "description": "Calculate the ASHRAE incidence modifier.",
+      "parameters": [
+        {
+          "name": "aoi",
+          "description": "Incidence angle in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b0",
+          "description": "Dimensionless coefficient, finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MARTIN_RUIZ_IAM",
+      "name": "MARTIN_RUIZ_IAM",
+      "description": "Calculate the Martin-Ruiz incidence modifier.",
+      "parameters": [
+        {
+          "name": "aoi",
+          "description": "Incidence angle in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_r",
+          "description": "Dimensionless coefficient, finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PHYSICAL_IAM",
+      "name": "PHYSICAL_IAM",
+      "description": "Calculate the physical incidence modifier.",
+      "parameters": [
+        {
+          "name": "aoi",
+          "description": "Incidence angle in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Refractive index, finite >= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "extinction",
+          "description": "Extinction in 1/m, finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thickness",
+          "description": "Thickness in metres, finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SCHLICK_IAM",
+      "name": "SCHLICK_IAM",
+      "description": "Calculate the Schlick incidence modifier.",
+      "parameters": [
+        {
+          "name": "aoi",
+          "description": "Incidence angle in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SAPM_IAM",
+      "name": "SAPM_IAM",
+      "description": "Calculate the SAPM incidence modifier.",
+      "parameters": [
+        {
+          "name": "aoi",
+          "description": "Incidence angle in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Six finite coefficients b0 to b5, row by row, units degree^-i.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TABLE_IAM",
+      "name": "TABLE_IAM",
+      "description": "Interpolate an incidence modifier table.",
+      "parameters": [
+        {
+          "name": "aoi",
+          "description": "Incidence angle in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angles",
+          "description": "At least two strictly rising finite degrees in [0, 90], row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "values",
+          "description": "Matching finite dimensionless values >= 0, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPA_GEOCENTRIC",
+      "name": "SPA_GEOCENTRIC",
+      "description": "Calculate geocentric SPA coordinates.",
+      "parameters": [
+        {
+          "name": "jd",
+          "description": "UT Julian day in days, finite in [990557.5, 3912880.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "TT minus UT in seconds, finite in [-8000, 8000].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPA_TOPOCENTRIC",
+      "name": "SPA_TOPOCENTRIC",
+      "description": "Calculate topocentric SPA coordinates.",
+      "parameters": [
+        {
+          "name": "geocentric",
+          "description": "Eleven cells in SPA field order: heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time; right_ascension and apparent_sidereal_time finite degrees, declination [-90,90] degrees, radius_vector > 0 AU; other fields unused.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "site",
+          "description": "Six finite cells: latitude [-90,90] degrees, longitude [-180,180] degrees, elevation >= -6500000 m, pressure (0,5000] mbar, temperature [-273,6000] °C, atmospheric_refraction [-5,5] degrees.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SOLAR_POSITION",
+      "name": "SOLAR_POSITION",
+      "description": "Calculate apparent solar position.",
+      "parameters": [
+        {
+          "name": "jd",
+          "description": "UT Julian day in days, finite in [990557.5, 3912880.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "TT minus UT in seconds, finite in [-8000, 8000].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "site",
+          "description": "Six finite cells: latitude [-90,90] degrees, longitude [-180,180] degrees, elevation >= -6500000 m, pressure (0,5000] mbar, temperature [-273,6000] °C, atmospheric_refraction [-5,5] degrees.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SUN_RISE_TRANSIT_SET",
+      "name": "SUN_RISE_TRANSIT_SET",
+      "description": "Estimate sunrise, transit and sunset.",
+      "parameters": [
+        {
+          "name": "jd_0h_ut",
+          "description": "Midnight UT Julian day ending in .5; neighbouring TT midnights in SPA range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "TT minus UT in seconds, finite in [-8000, 8000].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "site",
+          "description": "Six finite cells: latitude [-90,90] degrees, longitude [-180,180] degrees, elevation >= -6500000 m, pressure (0,5000] mbar, temperature [-273,6000] °C, atmospheric_refraction [-5,5] degrees.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HOUR_ANGLE",
+      "name": "HOUR_ANGLE",
+      "description": "Calculate solar hour angle.",
+      "parameters": [
+        {
+          "name": "hours_ut",
+          "description": "UT hours, finite in [0, 24].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitude",
+          "description": "East longitude in degrees, finite in [-180, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "equation_of_time",
+          "description": "Equation of time in minutes, finite in [-30, 30].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ANALYTIC_SUN_POSITION",
+      "name": "ANALYTIC_SUN_POSITION",
+      "description": "Calculate analytic solar coordinates.",
+      "parameters": [
+        {
+          "name": "latitude",
+          "description": "Latitude in degrees, finite in [-90, 90].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Declination in degrees, finite in [-24, 24].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hour_angle",
+          "description": "Hour angle in degrees, finite in [-180, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SUNSET_HOUR_ANGLE",
+      "name": "SUNSET_HOUR_ANGLE",
+      "description": "Calculate geometric sunset hour angle.",
+      "parameters": [
+        {
+          "name": "latitude",
+          "description": "Latitude in degrees, finite in [-90, 90].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Declination in degrees, finite in [-24, 24].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DAILY_EXTRATERRESTRIAL_HORIZONTAL",
+      "name": "DAILY_EXTRATERRESTRIAL_HORIZONTAL",
+      "description": "Integrate daily extraterrestrial horizontal irradiation.",
+      "parameters": [
+        {
+          "name": "latitude",
+          "description": "Latitude in degrees, finite in [-90, 90].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Declination in degrees, finite in [-24, 24].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni_extra",
+          "description": "Extraterrestrial normal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JULIAN_DAY",
+      "name": "JULIAN_DAY",
+      "description": "Convert a calendar date to Julian day.",
+      "parameters": [
+        {
+          "name": "year",
+          "description": "Astronomical integer year in [-2000, 6000].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "month",
+          "description": "Integer month in [1, 12].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "day",
+          "description": "Day of month including fraction, finite in [1, 32).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UNIX_TO_JULIAN_DAY",
+      "name": "UNIX_TO_JULIAN_DAY",
+      "description": "Convert a Unix timestamp to Julian day.",
+      "parameters": [
+        {
+          "name": "seconds",
+          "description": "Seconds since Unix epoch UTC, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ISOTROPIC_SKY_DIFFUSE",
+      "name": "ISOTROPIC_SKY_DIFFUSE",
+      "description": "Calculate isotropic sky diffuse irradiance.",
+      "parameters": [
+        {
+          "name": "surface_tilt",
+          "description": "Tilt in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dhi",
+          "description": "Diffuse horizontal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GROUND_DIFFUSE",
+      "name": "GROUND_DIFFUSE",
+      "description": "Calculate ground reflected irradiance.",
+      "parameters": [
+        {
+          "name": "surface_tilt",
+          "description": "Tilt in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ghi",
+          "description": "Global horizontal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "albedo",
+          "description": "Dimensionless ground reflectance, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BEAM_COMPONENT",
+      "name": "BEAM_COMPONENT",
+      "description": "Project direct beam irradiance.",
+      "parameters": [
+        {
+          "name": "surface_tilt",
+          "description": "Tilt in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_azimuth",
+          "description": "Azimuth east of north in degrees, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_azimuth",
+          "description": "Azimuth east of north in degrees, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni",
+          "description": "Direct normal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HAY_DAVIES_SKY_DIFFUSE",
+      "name": "HAY_DAVIES_SKY_DIFFUSE",
+      "description": "Calculate Hay-Davies sky diffuse irradiance.",
+      "parameters": [
+        {
+          "name": "surface_tilt",
+          "description": "Tilt in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_azimuth",
+          "description": "Azimuth east of north in degrees, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_azimuth",
+          "description": "Azimuth east of north in degrees, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni",
+          "description": "Direct normal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dhi",
+          "description": "Diffuse horizontal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni_extra",
+          "description": "Extraterrestrial normal irradiance in W/m², finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REINDL_SKY_DIFFUSE",
+      "name": "REINDL_SKY_DIFFUSE",
+      "description": "Calculate Reindl sky diffuse irradiance.",
+      "parameters": [
+        {
+          "name": "surface_tilt",
+          "description": "Tilt in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_azimuth",
+          "description": "Azimuth east of north in degrees, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_azimuth",
+          "description": "Azimuth east of north in degrees, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni",
+          "description": "Direct normal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ghi",
+          "description": "Global horizontal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dhi",
+          "description": "Diffuse horizontal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni_extra",
+          "description": "Extraterrestrial normal irradiance in W/m², finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KLUCHER_SKY_DIFFUSE",
+      "name": "KLUCHER_SKY_DIFFUSE",
+      "description": "Calculate Klucher sky diffuse irradiance.",
+      "parameters": [
+        {
+          "name": "surface_tilt",
+          "description": "Tilt in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_azimuth",
+          "description": "Azimuth east of north in degrees, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_azimuth",
+          "description": "Azimuth east of north in degrees, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ghi",
+          "description": "Global horizontal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dhi",
+          "description": "Diffuse horizontal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KING_SKY_DIFFUSE",
+      "name": "KING_SKY_DIFFUSE",
+      "description": "Calculate King sky diffuse irradiance.",
+      "parameters": [
+        {
+          "name": "surface_tilt",
+          "description": "Tilt in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ghi",
+          "description": "Global horizontal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dhi",
+          "description": "Diffuse horizontal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
