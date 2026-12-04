@@ -1,5 +1,5 @@
 import { SolarError, STATUS } from "../../wasm/js/solar.js";
-import type { Components } from "../../wasm/js/solar.js";
+import type { Components, Geocentric, Site, Functions } from "../../wasm/js/solar.js";
 import { call, engine } from "./engine.ts";
 
 /**
@@ -397,11 +397,14 @@ export const masking_angle = (surface_tilt: number, gcr: number, slant_height: n
 
 const siteKeys = "latitude longitude elevation pressure temperature atmospheric_refraction".split(
   " ",
-);
+) as (keyof Site)[];
 const geoKeys =
   "heliocentric_longitude heliocentric_latitude radius_vector nutation_longitude nutation_obliquity true_obliquity apparent_longitude apparent_sidereal_time right_ascension declination equation_of_time".split(
     " ",
-  );
+  ) as (keyof Geocentric)[];
+function resultRow(value: object): number[][] {
+  return [Object.values(value) as number[]];
+}
 function rangeRecord<K extends string>(range: number[][], keys: readonly K[]): Record<K, number> {
   const values = range.flat();
   if (values.length !== keys.length)
@@ -486,18 +489,18 @@ export const table_iam = (aoi: number, angles: number[][], values: number[][]): 
  * @param delta_t TT minus UT in seconds, finite in [-8000, 8000].
  * @returns One row: heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time; degrees, AU for radius_vector, minutes for equation_of_time. */
 export const spa_geocentric = (jd: number, delta_t: number): number[][] =>
-  call(() => [Object.values(engine().f64.spaGeocentric(jd, delta_t))]);
+  call(() => resultRow(engine().f64.spaGeocentric(jd, delta_t)));
 /** Calculate topocentric SPA coordinates.
  * @customfunction SPA_TOPOCENTRIC
  * @param geocentric Eleven cells in SPA field order: heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time; right_ascension and apparent_sidereal_time finite degrees, declination [-90,90] degrees, radius_vector > 0 AU; other fields unused.
  * @param site Six finite cells: latitude [-90,90] degrees, longitude [-180,180] degrees, elevation >= -6500000 m, pressure (0,5000] mbar, temperature [-273,6000] °C, atmospheric_refraction [-5,5] degrees.
  * @returns One row: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth in degrees. */
 export const spa_topocentric = (geocentric: number[][], site: number[][]): number[][] =>
-  call(() => [
-    Object.values(
+  call(() =>
+    resultRow(
       engine().f64.spaTopocentric(rangeRecord(geocentric, geoKeys), rangeRecord(site, siteKeys)),
     ),
-  ]);
+  );
 /** Calculate apparent solar position.
  * @customfunction SOLAR_POSITION
  * @param jd UT Julian day in days, finite in [990557.5, 3912880.5].
@@ -505,7 +508,7 @@ export const spa_topocentric = (geocentric: number[][], site: number[][]): numbe
  * @param site Six finite cells: latitude [-90,90] degrees, longitude [-180,180] degrees, elevation >= -6500000 m, pressure (0,5000] mbar, temperature [-273,6000] °C, atmospheric_refraction [-5,5] degrees.
  * @returns One row: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth in degrees. */
 export const solar_position = (jd: number, delta_t: number, site: number[][]): number[][] =>
-  call(() => [Object.values(engine().f64.solarPosition(jd, delta_t, rangeRecord(site, siteKeys)))]);
+  call(() => resultRow(engine().f64.solarPosition(jd, delta_t, rangeRecord(site, siteKeys))));
 /** Estimate sunrise, transit and sunset.
  * @customfunction SUN_RISE_TRANSIT_SET
  * @param jd_0h_ut Midnight UT Julian day ending in .5; neighbouring TT midnights in SPA range.
@@ -517,9 +520,9 @@ export const sun_rise_transit_set = (
   delta_t: number,
   site: number[][],
 ): number[][] =>
-  call(() => [
-    Object.values(engine().f64.sunRiseTransitSet(jd_0h_ut, delta_t, rangeRecord(site, siteKeys))),
-  ]);
+  call(() =>
+    resultRow(engine().f64.sunRiseTransitSet(jd_0h_ut, delta_t, rangeRecord(site, siteKeys))),
+  );
 /** Calculate solar hour angle.
  * @customfunction HOUR_ANGLE
  * @param hours_ut UT hours, finite in [0, 24].
@@ -596,16 +599,8 @@ export const ground_diffuse = (surface_tilt: number, ghi: number, albedo: number
  * @param solar_azimuth Azimuth east of north in degrees, finite in [-360, 360].
  * @param dni Direct normal irradiance in W/m², finite >= 0.
  * @returns Irradiance in W/m². */
-export const beam_component = (
-  surface_tilt: number,
-  surface_azimuth: number,
-  solar_zenith: number,
-  solar_azimuth: number,
-  dni: number,
-): number =>
-  call(() =>
-    engine().f64.beamComponent(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni),
-  );
+export const beam_component = (...args: Parameters<Functions["beamComponent"]>): number =>
+  call(() => engine().f64.beamComponent(...args));
 /** Calculate Hay-Davies sky diffuse irradiance.
  * @customfunction HAY_DAVIES_SKY_DIFFUSE
  * @param surface_tilt Tilt in degrees, finite in [0, 180].
@@ -617,25 +612,8 @@ export const beam_component = (
  * @param dni_extra Extraterrestrial normal irradiance in W/m², finite > 0.
  * @returns Irradiance in W/m². */
 export const hay_davies_sky_diffuse = (
-  surface_tilt: number,
-  surface_azimuth: number,
-  solar_zenith: number,
-  solar_azimuth: number,
-  dni: number,
-  dhi: number,
-  dni_extra: number,
-): number =>
-  call(() =>
-    engine().f64.hayDaviesSkyDiffuse(
-      surface_tilt,
-      surface_azimuth,
-      solar_zenith,
-      solar_azimuth,
-      dni,
-      dhi,
-      dni_extra,
-    ),
-  );
+  ...args: Parameters<Functions["hayDaviesSkyDiffuse"]>
+): number => call(() => engine().f64.hayDaviesSkyDiffuse(...args));
 /** Calculate Reindl sky diffuse irradiance.
  * @customfunction REINDL_SKY_DIFFUSE
  * @param surface_tilt Tilt in degrees, finite in [0, 180].
@@ -647,28 +625,8 @@ export const hay_davies_sky_diffuse = (
  * @param dhi Diffuse horizontal irradiance in W/m², finite >= 0.
  * @param dni_extra Extraterrestrial normal irradiance in W/m², finite > 0.
  * @returns Irradiance in W/m². */
-export const reindl_sky_diffuse = (
-  surface_tilt: number,
-  surface_azimuth: number,
-  solar_zenith: number,
-  solar_azimuth: number,
-  dni: number,
-  ghi: number,
-  dhi: number,
-  dni_extra: number,
-): number =>
-  call(() =>
-    engine().f64.reindlSkyDiffuse(
-      surface_tilt,
-      surface_azimuth,
-      solar_zenith,
-      solar_azimuth,
-      dni,
-      ghi,
-      dhi,
-      dni_extra,
-    ),
-  );
+export const reindl_sky_diffuse = (...args: Parameters<Functions["reindlSkyDiffuse"]>): number =>
+  call(() => engine().f64.reindlSkyDiffuse(...args));
 /** Calculate Klucher sky diffuse irradiance.
  * @customfunction KLUCHER_SKY_DIFFUSE
  * @param surface_tilt Tilt in degrees, finite in [0, 180].
@@ -678,24 +636,8 @@ export const reindl_sky_diffuse = (
  * @param ghi Global horizontal irradiance in W/m², finite >= 0.
  * @param dhi Diffuse horizontal irradiance in W/m², finite >= 0.
  * @returns Irradiance in W/m². */
-export const klucher_sky_diffuse = (
-  surface_tilt: number,
-  surface_azimuth: number,
-  solar_zenith: number,
-  solar_azimuth: number,
-  ghi: number,
-  dhi: number,
-): number =>
-  call(() =>
-    engine().f64.klucherSkyDiffuse(
-      surface_tilt,
-      surface_azimuth,
-      solar_zenith,
-      solar_azimuth,
-      ghi,
-      dhi,
-    ),
-  );
+export const klucher_sky_diffuse = (...args: Parameters<Functions["klucherSkyDiffuse"]>): number =>
+  call(() => engine().f64.klucherSkyDiffuse(...args));
 /** Calculate King sky diffuse irradiance.
  * @customfunction KING_SKY_DIFFUSE
  * @param surface_tilt Tilt in degrees, finite in [0, 180].
