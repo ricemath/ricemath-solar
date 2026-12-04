@@ -2,14 +2,13 @@
 
 ## Status
 
-The `ricemath.solar` functions are not published. They call the Rust core through
-one MEX gateway and the C library. The local Octave binary package is
+The `ricemath.solar` functions are not published. They call the Rust core through one MEX gateway and the C library. The local Octave binary package is
 `ricemath-solar`, version 0.1.0, licensed MIT OR Apache-2.0.
 
 ## Build with Octave
 
-Use Octave 8 or newer, its development tools (`mkoctfile`), a C compiler,
-Rust/Cargo, Python 3 and tar. From the repository root on Linux, build as the gate does:
+Use Octave 8 or newer, its development tools (`mkoctfile`), a C compiler, Rust/Cargo, Python 3 and tar. From the repository root on Linux, build as the gate
+does:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-solar-capi
@@ -29,19 +28,13 @@ pkg('load', 'ricemath-solar');
 ricemath.solar.relative_air_mass(40)
 ```
 
-`addpath` also permits direct use without installing a package. For installed use
-in a fresh Octave session, only `pkg load ricemath-solar` is needed. `build_pkg`
-returns `ricemath-solar-<version>.tar.gz` in the supplied output directory, which
-must be outside the checkout. It stages the wrappers, gateway helper and supplied
-MEX file there, creates INDEX from the generator's `--list`, includes both licence
-files and removes staging on completion. It does not compile or download anything.
-The binary archive is specific to the Octave ABI, architecture and operating
-system used to build the MEX file; rebuild it for another target.
+For direct use, `addpath` is sufficient; a fresh installed session needs only `pkg load ricemath-solar`. `build_pkg` returns `ricemath-solar-<version>.tar.gz`
+outside the checkout. It stages the wrappers, helper, MEX, generated INDEX and both licences there, then removes staging. No compilation or downloads occur. The
+binary archive requires the same Octave ABI, architecture and operating system.
 
 ## Build with MATLAB
 
-First build the same C static library. On Linux, run this from the repository root
-in MATLAB with a configured C compiler:
+First build the same C static library. On Linux, run this from the repository root in MATLAB with a configured C compiler:
 
 ```matlab
 mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
@@ -52,38 +45,21 @@ addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
         fullfile(pwd, 'target/matlab'));
 ```
 
-Adapt system libraries and the static library name for other platforms.
-The gate does not run MATLAB and has no MATLAB licence. MATLAB compilation and
-`checkcode` remain an owner step (D54). The Octave package builder uses Octave
-utilities and is not a MATLAB installer.
+Adapt library names for other platforms. The gate has no MATLAB licence and does not run MATLAB; compilation and `checkcode` remain an owner step (D54). The
+Octave package builder is not a MATLAB installer.
 
 ## API
 
-Every numeric call below returns `r`; use `[r, err] = ricemath.solar.<function>(...)`
-for the two-output form. `version()` returns only the version character vector. Numeric inputs must be full, real `double` or `single`
-arrays. Scalars broadcast; every nonscalar numeric input must have the same
-shape. Output arrays retain that shape, including empty arrays. Struct results
-are scalar structs whose fields contain arrays of that shape.
+Numeric calls return `r`, or `[r, err]` in the two-output form. `version()` returns only a character vector. Inputs must be full, real `double` or `single`
+arrays. Scalars broadcast; nonscalars must share a shape. Outputs retain that shape, including empty arrays; struct results contain arrays in each field. A
+`single` input selects `_f32` and single output when available, converting mixed inputs to single. Time and SPA always use double. `[_f32]` below denotes both C
+exports; MATLAB names omit the suffix. The gateway supplies pointers and lengths.
 
-A `single` input selects the `_f32` C export and single output when available;
-mixed inputs are converted to single in that case. Time and SPA calls always use
-double. In the table, `[_f32]` means both C exports exist, with the suffix optional;
-the MATLAB function name never has that suffix. The gateway supplies C output
-and detail pointers and derives slice lengths.
-
-`site` is a six-element vector: `latitude, longitude, elevation, pressure,
-temperature, atmospheric_refraction`. `geocentric` is an eleven-element vector
-in the field order listed for `spa_geocentric` below. These are vectors, not
-struct inputs. Coefficient and table slices are row or column vectors shared
-by every element of a broadcast call: `b` has six elements; `angles` and `values`
-have equal lengths and at least two elements. `backtrack` is numeric: zero is
-false, nonzero true.
-
-Angles are degrees; azimuth is eastward from north, zenith from vertical.
-Irradiance is W/m²; temperature °C; wind m/s. Pressure is Pa for
-`absolute_air_mass` and mbar for SPA `site`. Julian days are UT; `delta_t` is TT−UT
-in seconds. Sun times are UT day fractions; daily horizontal irradiation is Wh/m².
-See [C API](c-api.md) and [specs](../spec/) for parameter domains and coefficient units.
+`site` is `[latitude, longitude, elevation, pressure, temperature, atmospheric_refraction]`. `geocentric` follows the eleven fields of `spa_geocentric` below.
+Both are vectors. Shared coefficient/table vectors may be rows or columns: `b` has six elements; `angles` and `values` have equal lengths, at least two. Numeric
+`backtrack` uses zero for false, nonzero for true. Angles use degrees, azimuth eastward from north, zenith from vertical. Irradiance uses W/m², temperature °C,
+wind m/s; pressure uses Pa for `absolute_air_mass`, mbar for SPA. Julian days and sun-time day fractions use UT; `delta_t` is TT−UT seconds. Daily horizontal
+irradiation uses Wh/m². Parameter domains and coefficient units: [C API](c-api.md), [specs](../spec/).
 
 | C export | MATLAB call | Arguments in order | Result fields or value |
 |---|---|---|---|
@@ -143,60 +119,36 @@ See [C API](c-api.md) and [specs](../spec/) for parameter domains and coefficien
 | `rm_solar_unix_to_julian_day` | `ricemath.solar.unix_to_julian_day(...)` | `seconds` | numeric array |
 | `rm_solar_version` | `ricemath.solar.version()` | none | version character vector |
 
-The C helpers `rm_solar_error_kind` and `rm_solar_error_kind_name` serve the
-gateway's error conversion; they have no public MATLAB wrapper.
+The C helpers `rm_solar_error_kind` and `rm_solar_error_kind_name` serve the gateway's error conversion; they have no public MATLAB wrapper.
 
-With one output, a core failure throws `ricemath:solar:<kind_name>`:
-`invalid_input`, `no_value`, `null_pointer`, `panic`, or `unknown_error`.
-With two outputs, success returns `r` and `err = []`; failure returns `r = []`
-and an error struct. It contains `status`, `kind_name`, `field`, `reason`, `set`
-and `message`; `position` is present only for a C argument error and is zero based.
-Numeric detail fields `expected`, `found`, `index`, `expected_value`, `found_value`
-are present only when their corresponding bit in `set` is set. The code encodes
-`kind + 256 * (position + 1)` or only `kind` when there is no argument.
-An array call stops at the first failure and discards all results.
+With one output, a core failure throws `ricemath:solar:<kind_name>`: `invalid_input`, `no_value`, `null_pointer`, `panic`, or `unknown_error`. With two outputs,
+success returns `r` and `err = []`; failure returns `r = []` and an error struct. It contains `status`, `kind_name`, `field`, `reason`, `set` and `message`;
+`position` is present only for a C argument error and is zero based. Numeric detail fields `expected`, `found`, `index`, `expected_value`, `found_value` are
+present only when their corresponding bit in `set` is set. The code encodes `kind + 256 * (position + 1)` or only `kind` when there is no argument. An array
+call stops at the first failure and discards all results.
 
-Gateway checks throw even in the two-output form: `ricemath:solar:type` for
-unsupported arrays, `ricemath:solar:size` for incompatible shapes or fixed-vector
-lengths, `ricemath:solar:nargin` for argument count. The gateway uses
-`ricemath:solar:nargout` for too many outputs and `ricemath:solar:unknown` for an
-unknown dispatch function.
+Gateway checks throw even in the two-output form: `ricemath:solar:type` for unsupported arrays, `ricemath:solar:size` for incompatible shapes or fixed-vector
+lengths, `ricemath:solar:nargin` for argument count. The gateway uses `ricemath:solar:nargout` for too many outputs and `ricemath:solar:unknown` for an unknown
+dispatch function.
 
 ## Bits
 
-The gateway contains no solar formulas. It copies values through the C ABI,
-keeping the Rust core's f64 or f32 bits. All transcendental functions use libm
-in the core. Single results keep their f32 bits rather than being recomputed in
-double. The gate's native Rust replay checks every fixture record: result bits,
-status codes and detail fields. Decimal example output uses `%.12g`; it is not
-a replacement for the bit checks or the oracle's per-row accuracy bounds.
+The gateway copies C ABI values, preserving Rust f64/f32 bits without recomputation. Core transcendental functions use libm. Native Rust fixture replay checks
+result bits, status codes and detail fields. Example `%.12g` output complements these checks and the oracle's per-row accuracy bounds.
 
 ## Lint and tests
 
-Run `tools/gate.sh` from the repository root. Success ends with `GATE GREEN`.
-The MATLAB steps check generated files with `python3 -I tools/matlab/gen_mex.py --check`,
-run MISS_HIT (`mh_style`, `mh_lint`, and `mh_metric --ci`) when installed,
-and lint `matlab/src/mex_core.c` with GCC, clang-tidy and cppcheck when available.
-The gate builds the MEX file and runs `matlab/tests/run_tests.m` with Octave.
-The runner discovers every `test_*.m`, including documentation and package tests.
-It replays native Rust fixture results supplied through `RICEMATH_SOLAR_RESULTS`.
-
-MATLAB lint exceptions must use `%| pragma Justify(mh_metric, "<metric>", "<reason>");`
-or `% mh:ignore_style -- <reason>`. Generated wrappers are checked by the generator;
-never edit them manually. MATLAB `checkcode` is the separate owner step above.
-
-`test_docs.m` executes the example, checks the script block and names any changed
-output line in this document. It also checks every `--list` function is documented.
-`test_pkg.m` builds, installs locally and loads the archive in a separate Octave
-process with temporary package prefixes and package list files. It removes checkout
-binding paths before calling the installed gateway, then uninstalls the package.
-`onCleanup` removes temporary folders even after failure; user package state is untouched.
-These focused tests finish in less than one minute.
+Run `tools/gate.sh`; success ends with `GATE GREEN`. MATLAB steps check generated files (`python3 -I tools/matlab/gen_mex.py --check`), run installed MISS_HIT
+tools (`mh_style`, `mh_lint`, `mh_metric --ci`), and lint the gateway with available GCC, clang-tidy and cppcheck. Generated wrappers must never be edited
+manually. Exceptions use `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`. MATLAB `checkcode` remains the owner step
+above. The gate builds the MEX and runs every `test_*.m` via `matlab/tests/run_tests.m`. Fixture replay uses native Rust results from `RICEMATH_SOLAR_RESULTS`.
+`test_docs.m` checks both example blocks, reports changed output line numbers, and checks every `--list` function. `test_pkg.m` builds, installs, loads, calls
+and uninstalls the archive in an isolated Octave process with temporary prefixes and list files. It removes checkout binding paths before calling the installed
+MEX; `onCleanup` removes temporary folders on failure. User package state is untouched. The focused tests finish within one minute.
 
 ## Example
 
-The script is [example.m](../matlab/examples/example.m). After the `addpath` setup,
-run `eval(fileread('matlab/examples/example.m'))` from the repository root.
+The script is [example.m](../matlab/examples/example.m). After the `addpath` setup, run `eval(fileread('matlab/examples/example.m'))` from the repository root.
 
 ```matlab
 % Solar calculations through the C library, with one recoverable error.
