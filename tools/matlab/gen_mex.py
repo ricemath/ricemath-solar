@@ -88,6 +88,18 @@ def result_fields(out: str, structs: dict[str, list[str]]) -> list[str] | None:
     return structs[out.partition(" ")[0]]
 
 
+def struct_inputs(fn: Function, structs: dict[str, list[str]]) -> list[str]:
+    """Copy fixed field vectors into aligned C struct values."""
+    lines = []
+    for i in fn.slices:
+        kind = fn.types[i].removeprefix("const ")
+        if kind in structs:
+            lines.append(f"  {kind} input_{i};")
+            lines += [f"  input_{i}.{field} = ((const double *)s[{i}])[{j}];"
+                      for j, field in enumerate(structs[kind])]
+    return lines
+
+
 def c_function(fn: Function, structs: dict[str, list[str]], *, single: bool) -> str:
     """Return the C adapter of one export: double array in, double array out."""
     suffix = "_f32" if single else ""
@@ -105,12 +117,7 @@ def c_function(fn: Function, structs: dict[str, list[str]], *, single: bool) -> 
     fields = result_fields(fn.out, structs)
     lines = [f"static int32_t call_{fn.name}{suffix}(const double *a, double *out,",
              "    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)", "{"]
-    for i in fn.slices:
-        kind = kinds[i].removeprefix("const ")
-        if kind in structs:
-            lines.append(f"  {kind} input_{i};")
-            lines += [f"  input_{i}.{field} = ((const double *)s[{i}])[{j}];"
-                      for j, field in enumerate(structs[kind])]
+    lines += struct_inputs(fn, structs)
     if len(fn.slices) == len(fn.args):
         lines.append("  (void)a;")
     if not fn.slices:

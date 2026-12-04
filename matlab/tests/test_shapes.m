@@ -65,7 +65,7 @@ end
 %! % All mathematical C exports must be bound; status helpers serve the gateway.
 %! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
 %! assert(status, 0);
-%! assert(isempty(strtrim(skipped)));
+%! assert(skipped, '');
 
 %!test
 %! % No mathematical export required by these bindings is missing from the C header.
