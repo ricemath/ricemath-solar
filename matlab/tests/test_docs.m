@@ -40,6 +40,6 @@ end
 %!test
 %! % Given an edited output line, the check must fail with its document line number.
 %! document = fileread('docs/matlab.md');
-%! changed = strrep(document, 'julian_day 245', 'julian_day changed245');
+%! changed = strrep(document, 'julian_day 246', 'julian_day changed246');
 %! assert(!strcmp(document, changed));
 %! fail('test_docs(changed)', 'docs/matlab.md line [0-9]+: expected');

@@ -158,8 +158,9 @@ An array call stops at the first failure and discards all results.
 
 Gateway checks throw even in the two-output form: `ricemath:solar:type` for
 unsupported arrays, `ricemath:solar:size` for incompatible shapes or fixed-vector
-lengths, `ricemath:solar:nargin` for argument count. The gateway also reserves
-`ricemath:solar:function` and `ricemath:solar:call` for invalid dispatch requests.
+lengths, `ricemath:solar:nargin` for argument count. The gateway uses
+`ricemath:solar:nargout` for too many outputs and `ricemath:solar:unknown` for an
+unknown dispatch function.
 
 ## Bits
 
