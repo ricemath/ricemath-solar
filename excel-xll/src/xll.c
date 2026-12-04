@@ -1,6 +1,7 @@
 #include "xll_abi.h"
 #include "ricemath_solar.h"
 #include <windows.h>
+#include <string.h>
 typedef int (WINAPI *Callback)(int, int, XLOPER12 **, XLOPER12 *);
 static Callback callback;
 static _Thread_local XLOPER12 result;
@@ -49,7 +50,9 @@ static int register_udf(XLOPER12 *module, const char *proc, const char *type, co
     return callback(xlfRegister, 10, args, &registered) == xlretSuccess && registered.xltype == xltypeNum;
 }
 int WINAPI xlAutoOpen(void) {
-    callback = (Callback)GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
+    FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
+    _Static_assert(sizeof(callback) == sizeof(address), "Windows function pointers");
+    (void)memcpy(&callback, &address, sizeof(callback));
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0};
     if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
