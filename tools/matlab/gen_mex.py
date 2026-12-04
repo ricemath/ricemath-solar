@@ -63,10 +63,9 @@ def parse(text):
 
 
 def result_fields(out, structs):
-    kind = out.split()[0] if out.split()[0] != "const" else out.split()[1]
-    if out.startswith("double *") or out.startswith("float *"):
+    if out.startswith(("double *", "float *")):
         return None
-    return structs[kind.removesuffix("_f32")] if kind.removesuffix("_f32") in structs else structs[kind]
+    return structs[out.split()[0]]
 
 
 def c_function(name, args, out, structs, single):
@@ -84,7 +83,7 @@ def c_function(name, args, out, structs, single):
         lines.append(f"  {ctype} r = 0;")
         target, copy = "&r", ["  out[0] = (double)r;"]
     else:
-        struct = f"rm_solar_{result_type(out)}"
+        struct = out.split()[0] + suffix
         lines.append(f"  {struct} r;")
         lines.append("  (void)memset(&r, 0, sizeof r);")
         target = "&r"
@@ -92,10 +91,6 @@ def c_function(name, args, out, structs, single):
     lines.append(f"  const int32_t code = rm_solar_{name}{suffix}({', '.join(casts + [target, 'd'])});")
     lines += ["  if (code == 0) {"] + ["  " + c for c in copy] + ["  }", "  return code;", "}"]
     return "\n".join(lines)
-
-
-def result_type(out):
-    return out.split()[0].removeprefix("rm_solar_")
 
 
 def table(structs, bound):
