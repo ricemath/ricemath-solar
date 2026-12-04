@@ -1,4 +1,4 @@
-function result = row_shaded_fraction(profile_angle, surface_tilt, gcr)
+function [result, err] = row_shaded_fraction(profile_angle, surface_tilt, gcr)
 %ROW_SHADED_FRACTION  Solar row shaded fraction (ricemath.solar, C export rm_solar_row_shaded_fraction).
 %   RESULT = ricemath.solar.row_shaded_fraction(PROFILE_ANGLE, SURFACE_TILT, GCR)
 %
@@ -13,5 +13,5 @@ function result = row_shaded_fraction(profile_angle, surface_tilt, gcr)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('row_shaded_fraction', profile_angle, surface_tilt, gcr);
+  [result, err] = ricemath_solar_call(nargout, 'row_shaded_fraction', profile_angle, surface_tilt, gcr);
 end

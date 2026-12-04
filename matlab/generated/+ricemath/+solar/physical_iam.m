@@ -1,4 +1,4 @@
-function result = physical_iam(aoi, n, extinction, thickness)
+function [result, err] = physical_iam(aoi, n, extinction, thickness)
 %PHYSICAL_IAM  Solar physical iam (ricemath.solar, C export rm_solar_physical_iam).
 %   RESULT = ricemath.solar.physical_iam(AOI, N, EXTINCTION, THICKNESS)
 %
@@ -14,5 +14,5 @@ function result = physical_iam(aoi, n, extinction, thickness)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('physical_iam', aoi, n, extinction, thickness);
+  [result, err] = ricemath_solar_call(nargout, 'physical_iam', aoi, n, extinction, thickness);
 end

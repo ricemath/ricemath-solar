@@ -1,4 +1,4 @@
-function result = sapm_iam(aoi, b)
+function [result, err] = sapm_iam(aoi, b)
 %SAPM_IAM  Solar sapm iam (ricemath.solar, C export rm_solar_sapm_iam).
 %   RESULT = ricemath.solar.sapm_iam(AOI, B)
 %
@@ -13,5 +13,5 @@ function result = sapm_iam(aoi, b)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('sapm_iam', aoi, b);
+  [result, err] = ricemath_solar_call(nargout, 'sapm_iam', aoi, b);
 end

@@ -1,4 +1,4 @@
-function result = relative_air_mass(zenith)
+function [result, err] = relative_air_mass(zenith)
 %RELATIVE_AIR_MASS  Solar relative air mass (ricemath.solar, C export rm_solar_relative_air_mass).
 %   RESULT = ricemath.solar.relative_air_mass(ZENITH)
 %
@@ -11,5 +11,5 @@ function result = relative_air_mass(zenith)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('relative_air_mass', zenith);
+  [result, err] = ricemath_solar_call(nargout, 'relative_air_mass', zenith);
 end

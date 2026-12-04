@@ -1,4 +1,4 @@
-function result = absolute_air_mass(relative_air_mass, pressure)
+function [result, err] = absolute_air_mass(relative_air_mass, pressure)
 %ABSOLUTE_AIR_MASS  Solar absolute air mass (ricemath.solar, C export rm_solar_absolute_air_mass).
 %   RESULT = ricemath.solar.absolute_air_mass(RELATIVE_AIR_MASS, PRESSURE)
 %
@@ -12,5 +12,5 @@ function result = absolute_air_mass(relative_air_mass, pressure)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('absolute_air_mass', relative_air_mass, pressure);
+  [result, err] = ricemath_solar_call(nargout, 'absolute_air_mass', relative_air_mass, pressure);
 end

@@ -1,4 +1,4 @@
-function result = martin_ruiz_iam(aoi, a_r)
+function [result, err] = martin_ruiz_iam(aoi, a_r)
 %MARTIN_RUIZ_IAM  Solar martin ruiz iam (ricemath.solar, C export rm_solar_martin_ruiz_iam).
 %   RESULT = ricemath.solar.martin_ruiz_iam(AOI, A_R)
 %
@@ -12,5 +12,5 @@ function result = martin_ruiz_iam(aoi, a_r)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('martin_ruiz_iam', aoi, a_r);
+  [result, err] = ricemath_solar_call(nargout, 'martin_ruiz_iam', aoi, a_r);
 end

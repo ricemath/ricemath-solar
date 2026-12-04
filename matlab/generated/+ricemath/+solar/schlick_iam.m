@@ -1,4 +1,4 @@
-function result = schlick_iam(aoi)
+function [result, err] = schlick_iam(aoi)
 %SCHLICK_IAM  Solar schlick iam (ricemath.solar, C export rm_solar_schlick_iam).
 %   RESULT = ricemath.solar.schlick_iam(AOI)
 %
@@ -11,5 +11,5 @@ function result = schlick_iam(aoi)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('schlick_iam', aoi);
+  [result, err] = ricemath_solar_call(nargout, 'schlick_iam', aoi);
 end

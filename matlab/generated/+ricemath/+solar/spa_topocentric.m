@@ -1,4 +1,4 @@
-function result = spa_topocentric(geocentric, site)
+function [result, err] = spa_topocentric(geocentric, site)
 %SPA_TOPOCENTRIC  Solar spa topocentric (ricemath.solar, C export rm_solar_spa_topocentric).
 %   RESULT = ricemath.solar.spa_topocentric(GEOCENTRIC, SITE)
 %
@@ -31,5 +31,5 @@ function result = spa_topocentric(geocentric, site)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('spa_topocentric', geocentric, site);
+  [result, err] = ricemath_solar_call(nargout, 'spa_topocentric', geocentric, site);
 end

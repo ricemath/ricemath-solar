@@ -1,4 +1,4 @@
-function result = masked_sky_view_factor(surface_tilt, masking_angle)
+function [result, err] = masked_sky_view_factor(surface_tilt, masking_angle)
 %MASKED_SKY_VIEW_FACTOR  Solar masked sky view factor (ricemath.solar, C export rm_solar_masked_sky_view_factor).
 %   RESULT = ricemath.solar.masked_sky_view_factor(SURFACE_TILT, MASKING_ANGLE)
 %
@@ -12,5 +12,5 @@ function result = masked_sky_view_factor(surface_tilt, masking_angle)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('masked_sky_view_factor', surface_tilt, masking_angle);
+  [result, err] = ricemath_solar_call(nargout, 'masked_sky_view_factor', surface_tilt, masking_angle);
 end
