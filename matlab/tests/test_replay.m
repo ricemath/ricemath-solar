@@ -53,7 +53,10 @@ function equal = replay_row(name, columns)
     assert(any(strcmp(columns{2}, {"f32", "f64"})), "bad precision");
     values = [];
     if ~strcmp(columns{5}, "-")
-        values = hex2num(char(strsplit(columns{5}, ",")));
+        encoded = strsplit(columns{5}, ",");
+        assert(all(cellfun(@(item) ~isempty(regexp(item, '^[0-9a-f]{16}$', 'once')), ...
+                           encoded)), "bad argument bits");
+        values = hex2num(char(encoded));
     end
     if strcmp(columns{2}, "f32")
         values = single(values);
@@ -77,8 +80,14 @@ function equal = replay_row(name, columns)
         if strcmp(field, "-")
             field = "";
         end
-        equal = isempty(result) && err.status == status && strcmp(err.field, field) && ...
-                err.set == 0;
+        position = floor(status / 256) - 1;
+        positioned = isfield(err, "position");
+        equal = isempty(result) && strcmp(columns{6}, "-") && err.status == status && ...
+                strcmp(err.field, field) && err.set == 0 && ...
+                positioned == (position >= 0);
+        if positioned
+            equal = equal && err.position == position;
+        end
         return
     end
     equal = isempty(err) && strcmp(result_bits(result), columns{6}) && ...
