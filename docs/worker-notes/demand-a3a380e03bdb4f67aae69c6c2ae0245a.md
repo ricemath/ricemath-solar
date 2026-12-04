@@ -8,3 +8,5 @@ Focused Perl replay passes all 11101 rows with exactly 4 translated positions; c
 Perl helper and regression tests pass perlcritic. Full mutation run started: 49 mutants; unmutated baseline passes.
 Full Perl suite running after reference translation; mutation baseline remains green. No production changes made.
 Full Perl suite passes: 6 files, 606 tests. Reference-only normalization changes exactly 4 rows and retains exact status, kind, field, and output-bit comparisons.
+Mutation sweep still running; all focused Perl tests and formatting/lint checks pass. Waiting for mutation summary before the gate.
+First full mutation sweep finished: 49 tested, 41 caught, 7 unviable, zero missed, 1 known copy_text timeout. Updated mutation report with results and 4 translated Perl rows.

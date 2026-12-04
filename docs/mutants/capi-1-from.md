@@ -15,6 +15,17 @@ Each mutant replaced a `From<(T, T)>` impl with `Default::default()`. The tests 
 
 None.
 
+## Verification
+
+The full `cargo-mutants 27.1.0` sweep of `capi/src/lib.rs` reports 49 mutants:
+41 caught, seven unviable, zero missed, and one timeout. All four conversion
+mutants above are caught. The timeout is the `copy_text` mutation below.
+
+The Perl fixture replay translates the reference's logical `table_iam` values
+position to C parameter position 3, counting `angles_len`. Exactly four of
+11,101 rows need this translation. Status, kind, detail field, and result bits
+are compared exactly after translation; neither binding nor native code changes.
+
 ## Timeout
 
 | Location | Mutation | Loop limit |
