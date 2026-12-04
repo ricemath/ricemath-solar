@@ -11,3 +11,4 @@ Focused gcc, clang-tidy, cppcheck and MISS_HIT checks passed. The full gate stop
 The cache-adjusted gate has passed the repeated Rust and C checks and is running Go lint. Final review confirmed 242 added lines across the task's nongenerated binding/test files relative to the MATLAB part 1 dependency, below the 400-line limit.
 The writable cache resolved the gate failure: Go lint now reports zero issues. The gate is running race tests; generator reproducibility, empty skip output and whitespace checks remain clean.
 Go race tests and benchmarks passed. The gate is performing Go cross builds before the remaining language checks; no further source changes are planned.
+Go cross builds, 427 Python tests and 606 Perl checks passed. The full gate has reached MATLAB; generated-file and MISS_HIT checks passed there as well.
