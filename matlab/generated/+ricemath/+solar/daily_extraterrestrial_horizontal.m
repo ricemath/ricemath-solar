@@ -1,4 +1,4 @@
-function result = daily_extraterrestrial_horizontal(latitude, declination, dni_extra)
+function [result, err] = daily_extraterrestrial_horizontal(latitude, declination, dni_extra)
 %DAILY_EXTRATERRESTRIAL_HORIZONTAL  Solar daily extraterrestrial horizontal (ricemath.solar, C export rm_solar_daily_extraterrestrial_horizontal).
 %   RESULT = ricemath.solar.daily_extraterrestrial_horizontal(LATITUDE, DECLINATION, DNI_EXTRA)
 %
@@ -13,5 +13,5 @@ function result = daily_extraterrestrial_horizontal(latitude, declination, dni_e
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('daily_extraterrestrial_horizontal', latitude, declination, dni_extra);
+  [result, err] = ricemath_solar_call(nargout, 'daily_extraterrestrial_horizontal', latitude, declination, dni_extra);
 end

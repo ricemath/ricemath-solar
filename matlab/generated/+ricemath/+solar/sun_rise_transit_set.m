@@ -1,4 +1,4 @@
-function result = sun_rise_transit_set(jd_0h_ut, delta_t, site)
+function [result, err] = sun_rise_transit_set(jd_0h_ut, delta_t, site)
 %SUN_RISE_TRANSIT_SET  Solar sun rise transit set (ricemath.solar, C export rm_solar_sun_rise_transit_set).
 %   RESULT = ricemath.solar.sun_rise_transit_set(JD_0H_UT, DELTA_T, SITE)
 %
@@ -20,5 +20,5 @@ function result = sun_rise_transit_set(jd_0h_ut, delta_t, site)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('sun_rise_transit_set', jd_0h_ut, delta_t, site);
+  [result, err] = ricemath_solar_call(nargout, 'sun_rise_transit_set', jd_0h_ut, delta_t, site);
 end

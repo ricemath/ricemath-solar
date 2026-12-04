@@ -1,4 +1,4 @@
-function result = faiman_temperature(poa_global, temp_air, wind_speed, u0, u1)
+function [result, err] = faiman_temperature(poa_global, temp_air, wind_speed, u0, u1)
 %FAIMAN_TEMPERATURE  Solar faiman temperature (ricemath.solar, C export rm_solar_faiman_temperature).
 %   RESULT = ricemath.solar.faiman_temperature(POA_GLOBAL, TEMP_AIR, WIND_SPEED, U0, U1)
 %
@@ -15,5 +15,5 @@ function result = faiman_temperature(poa_global, temp_air, wind_speed, u0, u1)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('faiman_temperature', poa_global, temp_air, wind_speed, u0, u1);
+  [result, err] = ricemath_solar_call(nargout, 'faiman_temperature', poa_global, temp_air, wind_speed, u0, u1);
 end

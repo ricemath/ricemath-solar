@@ -1,4 +1,4 @@
-function result = analytic_sun_position(latitude, declination, hour_angle)
+function [result, err] = analytic_sun_position(latitude, declination, hour_angle)
 %ANALYTIC_SUN_POSITION  Solar analytic sun position (ricemath.solar, C export rm_solar_analytic_sun_position).
 %   RESULT = ricemath.solar.analytic_sun_position(LATITUDE, DECLINATION, HOUR_ANGLE)
 %
@@ -13,5 +13,5 @@ function result = analytic_sun_position(latitude, declination, hour_angle)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('analytic_sun_position', latitude, declination, hour_angle);
+  [result, err] = ricemath_solar_call(nargout, 'analytic_sun_position', latitude, declination, hour_angle);
 end
