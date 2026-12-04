@@ -89,7 +89,8 @@ def result_fields(out: str, structs: dict[str, list[str]]) -> list[str] | None:
 def c_function(fn: Function, structs: dict[str, list[str]], *, single: bool) -> str:
     """Return the C adapter of one export: double array in, double array out."""
     suffix = "_f32" if single else ""
-    casts = [f"({kind})a[{i}]" for i, kind in enumerate(fn.types)]
+    kinds = ["float" if single and kind == "double" else kind for kind in fn.types]
+    casts = [f"({kind})a[{i}]" for i, kind in enumerate(kinds)]
     fields = result_fields(fn.out, structs)
     lines = [f"static int32_t call_{fn.name}{suffix}(const double *a, double *out,",
              "    rm_solar_error_detail *d)", "{"]
@@ -113,7 +114,7 @@ def table(structs: dict[str, list[str]], bound: list[Function]) -> str:
         "#include <stddef.h>", "#include <string.h>", '#include "ricemath_solar.h"', "",
         "typedef int32_t (*rm_mex_fn)(const double *a, double *out, rm_solar_error_detail *d);",
         "typedef struct rm_mex_entry {", "  const char *name;", "  size_t nin;", "  size_t nout;",
-        "  const char *const *fields;", "  rm_mex_fn f64;", "  rm_mex_fn f32;", "} rm_mex_entry;",
+        "  const char **fields;", "  rm_mex_fn f64;", "  rm_mex_fn f32;", "} rm_mex_entry;",
         "",
     ]
     rows = []
@@ -124,7 +125,7 @@ def table(structs: dict[str, list[str]], bound: list[Function]) -> str:
             parts.append(c_function(fn, structs, single=True))
         if fields:
             names = ", ".join(f'"{f}"' for f in fields)
-            parts.append(f"static const char *const fields_{fn.name}[] = {{{names}}};")
+            parts.append(f"static const char *fields_{fn.name}[] = {{{names}}};")
         f32 = f"call_{fn.name}_f32" if fn.has32 else "NULL"
         fld = f"fields_{fn.name}" if fields else "NULL"
         rows.append(f'  {{"{fn.name}", {len(fn.args)}U, {len(fields or [0])}U, {fld}, '
