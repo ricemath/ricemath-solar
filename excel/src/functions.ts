@@ -341,7 +341,7 @@ export const tracker_ideal_rotation = (
  * @param axis_azimuth Axis azimuth in degrees east of north, finite in [-360, 360].
  * @param max_angle Travel limit in degrees, finite in (0, 90].
  * @param gcr Ground coverage fraction, finite in (0, 1].
- * @param backtrack Enable backtracking with TRUE; FALSE disables it.
+ * @param backtrack TRUE or nonzero enables backtracking; FALSE or zero disables it.
  * @returns Rotation in degrees. */
 export const tracker_rotation = (
   solar_zenith: number,
@@ -350,7 +350,7 @@ export const tracker_rotation = (
   axis_azimuth: number,
   max_angle: number,
   gcr: number,
-  backtrack: boolean,
+  backtrack: boolean | number,
 ): number =>
   call(() =>
     engine().f64.trackerRotation(
