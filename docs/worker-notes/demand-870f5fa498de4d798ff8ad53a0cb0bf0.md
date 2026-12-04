@@ -9,3 +9,4 @@ All five focused tests pass, including simulated Office readiness, exact registr
 Focused tests and strict Excel lint pass; strengthened malformed-XML checks and confirmed check mode leaves metadata unchanged. Gate continues through the standard repository checks.
 First gate run stopped at Go staticcheck because its default cache is read-only; rerunning the unchanged gate with XDG_CACHE_HOME directed to target/cache.
 Gate rerun passed Rust, C, fixture and documentation stages and is at Go analysis with the writable cache; no implementation changes remain pending.
+Writable-cache Go lint, race tests and benchmarks passed; gate is running cross-platform builds before the remaining language and Excel checks.
