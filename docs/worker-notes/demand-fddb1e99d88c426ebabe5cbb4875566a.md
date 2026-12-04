@@ -8,3 +8,4 @@ Focused MATLAB gate passes through GATE GREEN: generator, MISS_HIT, gcc/clang-ti
 Full gate has passed fixtures, specs, formatting, clippy, lint standards and C/JavaScript/Python/shell lint; Rust workspace tests are building. No conflict markers remain and diff whitespace checks pass.
 Rust workspace tests and all 56 core doctests passed, including retained C conversion tests. Full gate is running no_std checks next; no additional edits needed.
 Full gate passed Rust/no_std, generated C header, C smoke (289 checks), C documentation example and initial Go checks, then staticcheck failed writing its default read-only cache. Rerun with XDG_CACHE_HOME and Go lint caches under target; no gate changes.
+Rerun with writable checkout-local caches passed Rust/no_std and C checks again and reached Go. Waiting for the cold Go build and lint cache to populate before Perl and MATLAB checks.
