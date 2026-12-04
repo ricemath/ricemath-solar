@@ -8,64 +8,64 @@ static XLOPER12 multi(XLOPER12 *items, const double *a, size_t count) {
     XLOPER12 result = {.xltype = xltypeMulti}; result.val.array.lparray = items;
     result.val.array.rows = 1; result.val.array.columns = (int32_t)count; return result;
 }
-#define PREP_1 
+#define PREP_1 if (count != 1) { return 1; } 
 #define INVOKE_1 a[0]
 #define NATIVE_1 a[0]
-#define PREP_2 
+#define PREP_2 if (count != 2) { return 1; } 
 #define INVOKE_2 a[0], a[1]
 #define NATIVE_2 a[0], a[1]
-#define PREP_3 
+#define PREP_3 if (count != 3) { return 1; } 
 #define INVOKE_3 a[0], a[1], a[2]
 #define NATIVE_3 a[0], a[1], a[2]
-#define PREP_4 
+#define PREP_4 if (count != 4) { return 1; } 
 #define INVOKE_4 a[0], a[1], a[2], a[3]
 #define NATIVE_4 a[0], a[1], a[2], a[3]
-#define PREP_5 
+#define PREP_5 if (count != 5) { return 1; } 
 #define INVOKE_5 a[0], a[1], a[2], a[3], a[4]
 #define NATIVE_5 a[0], a[1], a[2], a[3], a[4]
-#define PREP_6 
+#define PREP_6 if (count != 6) { return 1; } 
 #define INVOKE_6 a[0], a[1], a[2], a[3], a[4], a[5]
 #define NATIVE_6 a[0], a[1], a[2], a[3], a[4], a[5]
-#define PREP_7 
+#define PREP_7 if (count != 7) { return 1; } 
 #define INVOKE_7 a[0], a[1], a[2], a[3], a[4], a[5], a[6]
 #define NATIVE_7 a[0], a[1], a[2], a[3], a[4], a[5], a[6]
-#define PREP_8 
+#define PREP_8 if (count != 8) { return 1; } 
 #define INVOKE_8 a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]
 #define NATIVE_8 a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]
-#define PREP_A3 
+#define PREP_A3 if (count != 3) { return 1; } 
 #define INVOKE_A3 a[0], a[1], a[2]
 #define NATIVE_A3 a[0], a[1], a[2]
-#define PREP_B7 
+#define PREP_B7 if (count != 7) { return 1; } 
 #define INVOKE_B7 a[0], a[1], a[2], a[3], a[4], a[5], a[6]
 #define NATIVE_B7 a[0], a[1], a[2], a[3], a[4], a[5], (int32_t)a[6]
-#define PREP_C3 
+#define PREP_C3 if (count != 3) { return 1; } 
 #define INVOKE_C3 a[0], a[1], a[2]
 #define NATIVE_C3 a[0], a[1], a[2]
-#define PREP_C5 
+#define PREP_C5 if (count != 5) { return 1; } 
 #define INVOKE_C5 a[0], a[1], a[2], a[3], a[4]
 #define NATIVE_C5 a[0], a[1], a[2], a[3], a[4]
-#define PREP_D3 rm_solar_site site; memcpy(&site, a + 2, sizeof(site)); XLOPER12 q = multi(items, a + 2, 6);
+#define PREP_D3 if (count != 8) { return 1; } rm_solar_site site; memcpy(&site, a + 2, sizeof(site)); XLOPER12 q = multi(items, a + 2, 6);
 #define INVOKE_D3 a[0], a[1], &q
 #define NATIVE_D3 a[0], a[1], &site
-#define PREP_G2 
+#define PREP_G2 if (count != 2) { return 1; } 
 #define INVOKE_G2 a[0], a[1]
 #define NATIVE_G2 a[0], a[1]
-#define PREP_J3 
+#define PREP_J3 if (count != 3) { return 1; } 
 #define INVOKE_J3 a[0], a[1], a[2]
 #define NATIVE_J3 (int32_t)a[0], (uint32_t)a[1], a[2]
-#define PREP_L2 XLOPER12 q = multi(items, a + 1, 6);
+#define PREP_L2 if (count != 7) { return 1; } XLOPER12 q = multi(items, a + 1, 6);
 #define INVOKE_L2 a[0], &q
 #define NATIVE_L2 a[0], a + 1
-#define PREP_L3 uint32_t length = (uint32_t)((count - 1) / 2); XLOPER12 q = multi(items, a + 1, length); XLOPER12 r = multi(items + length, a + 1 + length, length);
+#define PREP_L3 if (count == 0 || count % 2 == 0) { return 1; } uint32_t length = (uint32_t)((count - 1) / 2); XLOPER12 q = multi(items, a + 1, length); XLOPER12 r = multi(items + length, a + 1 + length, length);
 #define INVOKE_L3 a[0], &q, &r
 #define NATIVE_L3 a[0], a + 1, length, a + 1 + length, length
-#define PREP_N3 rm_solar_site site; memcpy(&site, a + 2, sizeof(site)); XLOPER12 q = multi(items, a + 2, 6);
+#define PREP_N3 if (count != 8) { return 1; } rm_solar_site site; memcpy(&site, a + 2, sizeof(site)); XLOPER12 q = multi(items, a + 2, 6);
 #define INVOKE_N3 a[0], a[1], &q
 #define NATIVE_N3 a[0], a[1], &site
-#define PREP_S3 
+#define PREP_S3 if (count != 3) { return 1; } 
 #define INVOKE_S3 a[0], a[1], a[2]
 #define NATIVE_S3 a[0], a[1], a[2]
-#define PREP_T2 rm_solar_geocentric geo; rm_solar_site site; memcpy(&geo, a, sizeof(geo)); memcpy(&site, a + 11, sizeof(site)); XLOPER12 q = multi(items, a, 11); XLOPER12 r = multi(items + 11, a + 11, 6);
+#define PREP_T2 if (count != 17) { return 1; } rm_solar_geocentric geo; rm_solar_site site; memcpy(&geo, a, sizeof(geo)); memcpy(&site, a + 11, sizeof(site)); XLOPER12 q = multi(items, a, 11); XLOPER12 r = multi(items + 11, a + 11, 6);
 #define INVOKE_T2 &q, &r
 #define NATIVE_T2 &geo, &site
 #define UDF(fn, id, shape, help) static int replay_##fn(HMODULE library, double *a, size_t count, const double *expected, size_t outputs, int32_t status) { \
