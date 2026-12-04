@@ -3,3 +3,4 @@ Read repository rules and existing Excel interfaces before writing tests first.
 Use only standard-library tooling and preserve the existing gate and wrapper.
 Run focused Node tests and the project gate; record results and limitations here.
 - 2026-12-04T13:29:49Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-870f5fa498de4d798ff8ad53a0cb0bf0.md, excel/tests/addin.test.ts.
+Tests were written and run first; all five fail because the requested tooling/runtime files are absent. Existing gate hooks require no edits. External documentation was not read because network access and provenance changes are outside this session's scope.
