@@ -291,7 +291,7 @@ mod tests {
                 let bits = (exponent << 23) | fraction;
                 let lower = f32::from_bits(bits);
                 let upper = f32::from_bits(bits + 1);
-                let midpoint = (f64::from(lower) + f64::from(upper)) * 0.5;
+                let midpoint = f64::midpoint(f64::from(lower), f64::from(upper));
                 let even = if bits & 1 == 0 { lower } else { upper };
                 for (input, expected) in [
                     (f64::from(lower), lower),
