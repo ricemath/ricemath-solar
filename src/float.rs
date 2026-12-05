@@ -125,10 +125,6 @@ pub trait Float:
 }
 
 /// `f64` to `f32`, rounded to nearest (the only narrowing conversion of the crate).
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "the rounding of f64 to f32 is the purpose of this function"
-)]
 fn narrow(v: f64) -> f32 {
     v as f32
 }
