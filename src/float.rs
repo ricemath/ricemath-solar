@@ -126,7 +126,41 @@ pub trait Float:
 
 /// `f64` to `f32`, rounded to nearest (the only narrowing conversion of the crate).
 fn narrow(v: f64) -> f32 {
-    v as f32
+    let bits = v.to_bits();
+    let sign = (bits >> 32) & 0x8000_0000;
+    let exponent = (bits >> 52) & 0x7ff;
+    let fraction = bits & 0x000f_ffff_ffff_ffff;
+    let magnitude = if exponent == 0x7ff {
+        if fraction == 0 {
+            0x7f80_0000
+        } else {
+            // Retain the high payload bits and quiet a signaling NaN.
+            0x7fc0_0000 | (fraction >> 29)
+        }
+    } else if exponent >= 1151 {
+        0x7f80_0000
+    } else if exponent < 873 {
+        0
+    } else {
+        let significand = (1_u64 << 52) | fraction;
+        if exponent >= 897 {
+            // Rebase the normal exponent; a rounding carry can produce infinity.
+            ((exponent - 897) << 23) + round_significand(significand, 29)
+        } else {
+            // Subnormal spacing is 2^-149; the smallest tie is 2^-150.
+            round_significand(significand, 926 - exponent)
+        }
+    };
+    let [a, b, c, d, ..] = (sign | magnitude).to_le_bytes();
+    f32::from_bits(u32::from_le_bytes([a, b, c, d]))
+}
+
+/// Discard low significand bits, rounding to nearest with ties to even.
+fn round_significand(significand: u64, shift: u64) -> u64 {
+    let retained = significand >> shift;
+    let discarded = significand & ((1_u64 << shift) - 1);
+    let half = 1_u64 << (shift - 1);
+    retained + u64::from(discarded > half || (discarded == half && retained & 1 != 0))
 }
 
 /// `f64` to `f64`.
@@ -246,6 +280,66 @@ mod tests {
         assert_eq!(Float::acos(1.0_f32), 0.0);
         assert_eq!(Float::atan(0.0_f64), 0.0);
         assert_eq!(Float::atan2(1.0_f64, 0.0), core::f64::consts::FRAC_PI_2);
+    }
+
+    #[test]
+    fn narrowing_rounds_boundaries_to_nearest_even() {
+        // Given adjacent finite f32 values, their midpoint and its f64 neighbors
+        // must round to the nearer endpoint, breaking a tie toward an even bit.
+        for exponent in 0..255_u32 {
+            for fraction in [0, 1, 2, 0x003f_ffff, 0x007f_fffe] {
+                let bits = (exponent << 23) | fraction;
+                let lower = f32::from_bits(bits);
+                let upper = f32::from_bits(bits + 1);
+                let midpoint = (f64::from(lower) + f64::from(upper)) * 0.5;
+                let even = if bits & 1 == 0 { lower } else { upper };
+                for (input, expected) in [
+                    (f64::from(lower), lower),
+                    (f64::from(upper), upper),
+                    (f64::from_bits(midpoint.to_bits() - 1), lower),
+                    (midpoint, even),
+                    (f64::from_bits(midpoint.to_bits() + 1), upper),
+                ] {
+                    for sign in [1.0_f64, -1.0] {
+                        let actual = <f32 as Float>::from_f64(input * sign);
+                        let expected_bits =
+                            expected.to_bits() | if sign < 0.0 { 0x8000_0000 } else { 0 };
+                        assert_eq!(actual.to_bits(), expected_bits);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn narrowing_preserves_special_values_and_overflow() {
+        let overflow_tie = f64::from(f32::MAX) + f64::from(f32::from_bits(230 << 23));
+        for (input, expected) in [
+            (0.0, 0.0_f32),
+            (-0.0, -0.0_f32),
+            (f64::MIN_POSITIVE, 0.0_f32),
+            (-f64::MIN_POSITIVE, -0.0_f32),
+            (f64::from_bits(1), 0.0_f32),
+            (f64::from_bits(overflow_tie.to_bits() - 1), f32::MAX),
+            (overflow_tie, f32::INFINITY),
+            (-overflow_tie, f32::NEG_INFINITY),
+            (f64::MAX, f32::INFINITY),
+            (-f64::MAX, f32::NEG_INFINITY),
+            (f64::INFINITY, f32::INFINITY),
+            (f64::NEG_INFINITY, f32::NEG_INFINITY),
+        ] {
+            assert_eq!(
+                <f32 as Float>::from_f64(input).to_bits(),
+                expected.to_bits()
+            );
+        }
+        for bits in [
+            0x7ff0_0000_0000_0001,
+            0x7ff8_1234_5678_9abc,
+            0xffff_ffff_ffff_ffff,
+        ] {
+            assert!(<f32 as Float>::from_f64(f64::from_bits(bits)).is_nan());
+        }
     }
 
     #[test]
