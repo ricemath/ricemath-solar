@@ -2,7 +2,7 @@
 //!
 //! For each public function and each float type of its fixture rows, the report replays all
 //! rows with checked field access and gives the number of rows, the number of error rows
-//! and the largest route O error in units of `eps * scale`. Replay returns an error on a failed row,
+//! and the largest route O error in units of `eps * scale`. Replay rejects a failed row,
 //! so a written report means that every row passed. The order and the number form are fixed:
 //! two runs give the same bytes.
 
@@ -439,6 +439,40 @@ fn main() -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn report_matches_committed_bytes() -> io::Result<()> {
+        // Given the generated fixtures, when every report entry is replayed, then its bytes match.
+        let mut lines = Vec::new();
+        sun(&mut lines)?;
+        irradiance(&mut lines)?;
+        module(&mut lines)?;
+        assert_eq!(
+            format!("[\n{}\n]\n", lines.join(",\n")),
+            include_str!("../docs/validation-report.json")
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn replay_rejects_malformed_numbers_and_wrong_error_results() {
+        let text = include_str!("../tests/fixtures/values.tsv");
+        let bad = text.replace("relative_air_mass\t-\t", "relative_air_mass\t-\tbad");
+        assert!(
+            replay_text::<f64, _>(&bad, "relative_air_mass", |_, a| {
+                let [x] = take(a)?;
+                relative_air_mass(x)
+            })
+            .is_err()
+        );
+        assert!(
+            replay_text::<f64, _>(text, "relative_air_mass", |_, a| {
+                let [x] = take(a)?;
+                Ok(relative_air_mass(x).unwrap_or(f64::NAN))
+            })
+            .is_err()
+        );
+    }
 
     #[test]
     fn replay_rejects_missing_columns_and_bad_rows() {
