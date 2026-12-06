@@ -10,7 +10,10 @@ use ricemath_solar::{
 fn position_equals_parts_at_twenty_fresh_instants() {
     let fixture = common::Table::read::<f64>();
     let function = fixture.col("function");
-    let site = Site::default();
+    let site = Site {
+        pressure: 1013.25,
+        ..Site::default()
+    };
     for index in 0..20 {
         let jd = 2_451_777.125 + f64::from(index) * 19.03125;
         let delta_t = 62.75;
@@ -21,7 +24,7 @@ fn position_equals_parts_at_twenty_fresh_instants() {
         {
             let args = common::args::<f64>(&fixture, row);
             assert!(
-                args[0] != jd || args[1] != delta_t,
+                args[0].to_bits() != jd.to_bits() || args[1].to_bits() != delta_t.to_bits(),
                 "point already in fixtures"
             );
         }
@@ -41,13 +44,23 @@ fn both_error_variants_are_reachable() {
     assert!(invalid.to_string().starts_with("invalid"));
     let absent = relative_air_mass(95.0_f64).unwrap_err();
     assert!(matches!(absent, Error::NoValue { reason } if !reason.is_empty()));
-    assert!(!absent.to_string().is_empty());
+    assert_ne!(absent.to_string(), "");
 }
 
 /// D4.19: independent calls in two threads retain every topocentric result field.
 #[test]
 fn position_is_repeatable_across_threads() {
-    let run = || solar_position(2_451_777.125, 62.75, &Site::default()).unwrap();
+    let run = || {
+        solar_position(
+            2_451_777.125,
+            62.75,
+            &Site {
+                pressure: 1013.25,
+                ..Site::default()
+            },
+        )
+        .unwrap()
+    };
     let first = run();
     assert_eq!(first, run());
     assert_eq!(first, std::thread::spawn(run).join().unwrap());
@@ -59,4 +72,16 @@ fn position_is_repeatable_across_threads() {
 fn air_mass_replays_both_types() {
     assert!(common::replay::<f64, _>("relative_air_mass", |_, a| relative_air_mass(a[0])).0 > 0);
     assert!(common::replay::<f32, _>("relative_air_mass", |_, a| relative_air_mass(a[0])).0 > 0);
+}
+
+/// D3.12: the zero-filled default site identifies its first invalid field.
+#[test]
+fn default_site_names_pressure() {
+    assert!(matches!(
+        solar_position(2_451_777.125, 62.75, &Site::default()),
+        Err(Error::InvalidInput {
+            name: "pressure",
+            ..
+        })
+    ));
 }
