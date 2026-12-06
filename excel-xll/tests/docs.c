@@ -22,7 +22,7 @@ static int doc_example(HMODULE library, char lines[DOC_LINES][160]) {
     return 0;
 }
 typedef struct { int state; size_t next; int failed; } DocScan;
-static void doc_scan_line(DocScan *scan, char *line, char lines[DOC_LINES][160]) {
+static void doc_scan_line(DocScan *scan, char *line, const char *expected) {
     size_t length = strlen(line);
     while (length > 0 && (line[length - 1] == '\n' || line[length - 1] == '\r')) { line[--length] = '\0'; }
     if (scan->state == 0 && strcmp(line, DOC_MARKER) == 0) { scan->state = 1; return; }
@@ -31,7 +31,7 @@ static void doc_scan_line(DocScan *scan, char *line, char lines[DOC_LINES][160])
     if (strcmp(line, "```") == 0) { scan->state = 3; return; }
     if (scan->failed) { return; }
     if (scan->next >= DOC_LINES) { (void)fprintf(stderr, "Doc example differs: extra line: %s\n", line); scan->failed = 1; return; }
-    if (strcmp(line, lines[scan->next]) != 0) { (void)fprintf(stderr, "Doc example differs: %s\n  expected: %s\n", line, lines[scan->next]); scan->failed = 1; }
+    if (strcmp(line, expected) != 0) { (void)fprintf(stderr, "Doc example differs: %s\n  expected: %s\n", line, expected); scan->failed = 1; }
     ++scan->next;
 }
 static int doc_ids(const char *text) {
@@ -52,7 +52,7 @@ static int docs_check(HMODULE library) {
     while (fgets(line, sizeof(line), file) != NULL) {
         size_t length = strlen(line);
         if (used + length < sizeof(text)) { (void)memcpy(text + used, line, length); used += length; text[used] = '\0'; }
-        doc_scan_line(&scan, line, lines);
+        doc_scan_line(&scan, line, lines[scan.next < DOC_LINES ? scan.next : 0]);
     }
     (void)fclose(file);
     if (scan.state != 3 && !scan.failed) { (void)fprintf(stderr, "Doc example block not found after the marker\n"); scan.failed = 1; }
