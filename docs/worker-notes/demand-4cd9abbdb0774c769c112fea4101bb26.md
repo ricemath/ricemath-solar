@@ -16,3 +16,4 @@ The first full gate exited 1 at Wine because /run/user is read-only. The next fu
 Current outcome: generator Ruff findings fixed; five SVERIF tests pass and Clippy passes. Full audit report, follow-up rows, all-function fresh oracle generation and generated TSV remain unfinished. Waiting for the gate retry with writable runtime directories.
 Final gate retry has passed core Rust (including tests/sverif.rs), C, Go and wasm. Waiting for binding checks with writable temporary/runtime directories. Overall row remains partial because the full verification deliverables are not written.
 Gate retry continues through MATLAB/Excel after Python and Perl passed again. No further code changes are planned; final status will distinguish the lint repair from the unfinished full SVERIF audit.
+With an outside-checkout temporary directory, MATLAB package checks pass; Octave replay has 11101 rows and no differences. Excel has 46 passing tests. Final gate retry is at XLL checks.
