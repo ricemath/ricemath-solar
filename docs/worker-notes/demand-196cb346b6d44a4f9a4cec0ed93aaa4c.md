@@ -23,3 +23,4 @@ Retry gate is running with the isolated Wine runtime. Whitespace check passed; t
 Retry passed prerequisites/spec/format/clippy/lint checks again and is continuing through cached language tests. No document changes since the structural check.
 Retry has passed Rust, no_std, C, validation-report and Go checks again, and is proceeding through binding stages with the writable runtime setting.
 Retry WebAssembly and Python checks passed; Perl and MATLAB checks are being repeated. Remaining risk is Wine environment support, not documentation content.
+Retry is progressing through Octave and Excel; documentation work remains complete. Awaiting final Wine harness result before reporting the gate outcome.
