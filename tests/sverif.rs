@@ -16,7 +16,7 @@ fn position_equals_parts_at_twenty_fresh_instants() {
     };
     for index in 0..20 {
         let jd = 2_451_777.125 + f64::from(index) * 19.03125;
-        let delta_t = 62.75;
+        let delta_t = 62.75_f64;
         for row in fixture
             .rows
             .iter()
