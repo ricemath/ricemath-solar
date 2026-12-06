@@ -68,6 +68,7 @@ static int same_bits(double left, double right) {
     return left_bits == right_bits;
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles harness.c alone.
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles harness.c alone.
 static void adapter_checks(HMODULE library) {
     typedef XLOPER12 *(WINAPI *Julian)(double, double, double);
     typedef XLOPER12 *(WINAPI *Sapm)(double, const XLOPER12 *);
@@ -107,6 +108,7 @@ int main(int argc, char **argv) {
     for (size_t index = 0; index < sizeof(rows) / sizeof(rows[0]); ++index) { check(rows[index].seen == 1, "each UDF registered once"); }
     check(argc >= 4 && replay(library, argv[2], argv[3]) == 0, "fixture replay and C export coverage");
     adapter_checks(library);
+    check(docs_check(library) == 0, "document function list and example");
     XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
     check(equal(manager(&action), "ricemath solar"), "manager name");
     action.val.num = 2.0;

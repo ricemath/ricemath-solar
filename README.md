@@ -129,6 +129,7 @@ The WebAssembly module in `wasm/` has a JavaScript wrapper for Node and browsers
 The Python package `ricemath_solar` in `python/` uses standard-library ctypes over the C library. It is not published; see [docs/python.md](docs/python.md) for setup and the checked example.
 The Perl binding `Math::RiceMath::Solar` in `perl/` uses FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md) for setup and the checked example.
 - [Excel add-in](docs/excel.md)
+- [Excel XLL](docs/excel-xll.md)
 - MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
