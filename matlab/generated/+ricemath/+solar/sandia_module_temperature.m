@@ -1,4 +1,4 @@
-function result = sandia_module_temperature(poa_global, temp_air, wind_speed, a, b)
+function [result, err] = sandia_module_temperature(poa_global, temp_air, wind_speed, a, b)
 %SANDIA_MODULE_TEMPERATURE  Solar sandia module temperature (ricemath.solar, C export rm_solar_sandia_module_temperature).
 %   RESULT = ricemath.solar.sandia_module_temperature(POA_GLOBAL, TEMP_AIR, WIND_SPEED, A, B)
 %
@@ -15,5 +15,5 @@ function result = sandia_module_temperature(poa_global, temp_air, wind_speed, a,
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('sandia_module_temperature', poa_global, temp_air, wind_speed, a, b);
+  [result, err] = ricemath_solar_call(nargout, 'sandia_module_temperature', poa_global, temp_air, wind_speed, a, b);
 end

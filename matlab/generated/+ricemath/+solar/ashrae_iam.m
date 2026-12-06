@@ -1,4 +1,4 @@
-function result = ashrae_iam(aoi, b0)
+function [result, err] = ashrae_iam(aoi, b0)
 %ASHRAE_IAM  Solar ashrae iam (ricemath.solar, C export rm_solar_ashrae_iam).
 %   RESULT = ricemath.solar.ashrae_iam(AOI, B0)
 %
@@ -12,5 +12,5 @@ function result = ashrae_iam(aoi, b0)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('ashrae_iam', aoi, b0);
+  [result, err] = ricemath_solar_call(nargout, 'ashrae_iam', aoi, b0);
 end

@@ -1,4 +1,4 @@
-function result = generic_linear_temperature(poa_global, temp_air, wind_speed, u_const, du_wind, module_efficiency, absorptance)
+function [result, err] = generic_linear_temperature(poa_global, temp_air, wind_speed, u_const, du_wind, module_efficiency, absorptance)
 %GENERIC_LINEAR_TEMPERATURE  Solar generic linear temperature (ricemath.solar, C export rm_solar_generic_linear_temperature).
 %   RESULT = ricemath.solar.generic_linear_temperature(POA_GLOBAL, TEMP_AIR, WIND_SPEED, U_CONST, DU_WIND, MODULE_EFFICIENCY, ABSORPTANCE)
 %
@@ -17,5 +17,5 @@ function result = generic_linear_temperature(poa_global, temp_air, wind_speed, u
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('generic_linear_temperature', poa_global, temp_air, wind_speed, u_const, du_wind, module_efficiency, absorptance);
+  [result, err] = ricemath_solar_call(nargout, 'generic_linear_temperature', poa_global, temp_air, wind_speed, u_const, du_wind, module_efficiency, absorptance);
 end

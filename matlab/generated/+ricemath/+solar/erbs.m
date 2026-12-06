@@ -1,4 +1,4 @@
-function result = erbs(ghi, zenith, dni_extra)
+function [result, err] = erbs(ghi, zenith, dni_extra)
 %ERBS  Solar erbs (ricemath.solar, C export rm_solar_erbs).
 %   RESULT = ricemath.solar.erbs(GHI, ZENITH, DNI_EXTRA)
 %
@@ -13,5 +13,5 @@ function result = erbs(ghi, zenith, dni_extra)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('erbs', ghi, zenith, dni_extra);
+  [result, err] = ricemath_solar_call(nargout, 'erbs', ghi, zenith, dni_extra);
 end

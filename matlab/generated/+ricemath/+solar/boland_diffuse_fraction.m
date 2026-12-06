@@ -1,4 +1,4 @@
-function result = boland_diffuse_fraction(clearness_index, a, b)
+function [result, err] = boland_diffuse_fraction(clearness_index, a, b)
 %BOLAND_DIFFUSE_FRACTION  Solar boland diffuse fraction (ricemath.solar, C export rm_solar_boland_diffuse_fraction).
 %   RESULT = ricemath.solar.boland_diffuse_fraction(CLEARNESS_INDEX, A, B)
 %
@@ -13,5 +13,5 @@ function result = boland_diffuse_fraction(clearness_index, a, b)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('boland_diffuse_fraction', clearness_index, a, b);
+  [result, err] = ricemath_solar_call(nargout, 'boland_diffuse_fraction', clearness_index, a, b);
 end

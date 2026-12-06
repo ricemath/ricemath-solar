@@ -1,4 +1,4 @@
-function result = tracker_rotation(solar_zenith, solar_azimuth, axis_tilt, axis_azimuth, max_angle, gcr, backtrack)
+function [result, err] = tracker_rotation(solar_zenith, solar_azimuth, axis_tilt, axis_azimuth, max_angle, gcr, backtrack)
 %TRACKER_ROTATION  Solar tracker rotation (ricemath.solar, C export rm_solar_tracker_rotation).
 %   RESULT = ricemath.solar.tracker_rotation(SOLAR_ZENITH, SOLAR_AZIMUTH, AXIS_TILT, AXIS_AZIMUTH, MAX_ANGLE, GCR, BACKTRACK)
 %
@@ -17,5 +17,5 @@ function result = tracker_rotation(solar_zenith, solar_azimuth, axis_tilt, axis_
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('tracker_rotation', solar_zenith, solar_azimuth, axis_tilt, axis_azimuth, max_angle, gcr, backtrack);
+  [result, err] = ricemath_solar_call(nargout, 'tracker_rotation', solar_zenith, solar_azimuth, axis_tilt, axis_azimuth, max_angle, gcr, backtrack);
 end

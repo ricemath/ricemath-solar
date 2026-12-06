@@ -1,4 +1,4 @@
-function result = ross_temperature(poa_global, temp_air, noct)
+function [result, err] = ross_temperature(poa_global, temp_air, noct)
 %ROSS_TEMPERATURE  Solar ross temperature (ricemath.solar, C export rm_solar_ross_temperature).
 %   RESULT = ricemath.solar.ross_temperature(POA_GLOBAL, TEMP_AIR, NOCT)
 %
@@ -13,5 +13,5 @@ function result = ross_temperature(poa_global, temp_air, noct)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('ross_temperature', poa_global, temp_air, noct);
+  [result, err] = ricemath_solar_call(nargout, 'ross_temperature', poa_global, temp_air, noct);
 end

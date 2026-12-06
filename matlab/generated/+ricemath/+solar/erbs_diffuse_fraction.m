@@ -1,4 +1,4 @@
-function result = erbs_diffuse_fraction(clearness_index)
+function [result, err] = erbs_diffuse_fraction(clearness_index)
 %ERBS_DIFFUSE_FRACTION  Solar erbs diffuse fraction (ricemath.solar, C export rm_solar_erbs_diffuse_fraction).
 %   RESULT = ricemath.solar.erbs_diffuse_fraction(CLEARNESS_INDEX)
 %
@@ -11,5 +11,5 @@ function result = erbs_diffuse_fraction(clearness_index)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('erbs_diffuse_fraction', clearness_index);
+  [result, err] = ricemath_solar_call(nargout, 'erbs_diffuse_fraction', clearness_index);
 end

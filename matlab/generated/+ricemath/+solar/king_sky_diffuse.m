@@ -1,4 +1,4 @@
-function result = king_sky_diffuse(surface_tilt, solar_zenith, ghi, dhi)
+function [result, err] = king_sky_diffuse(surface_tilt, solar_zenith, ghi, dhi)
 %KING_SKY_DIFFUSE  Solar king sky diffuse (ricemath.solar, C export rm_solar_king_sky_diffuse).
 %   RESULT = ricemath.solar.king_sky_diffuse(SURFACE_TILT, SOLAR_ZENITH, GHI, DHI)
 %
@@ -14,5 +14,5 @@ function result = king_sky_diffuse(surface_tilt, solar_zenith, ghi, dhi)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('king_sky_diffuse', surface_tilt, solar_zenith, ghi, dhi);
+  [result, err] = ricemath_solar_call(nargout, 'king_sky_diffuse', surface_tilt, solar_zenith, ghi, dhi);
 end

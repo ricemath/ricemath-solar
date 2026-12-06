@@ -1,4 +1,4 @@
-function result = sunset_hour_angle(latitude, declination)
+function [result, err] = sunset_hour_angle(latitude, declination)
 %SUNSET_HOUR_ANGLE  Solar sunset hour angle (ricemath.solar, C export rm_solar_sunset_hour_angle).
 %   RESULT = ricemath.solar.sunset_hour_angle(LATITUDE, DECLINATION)
 %
@@ -12,5 +12,5 @@ function result = sunset_hour_angle(latitude, declination)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('sunset_hour_angle', latitude, declination);
+  [result, err] = ricemath_solar_call(nargout, 'sunset_hour_angle', latitude, declination);
 end

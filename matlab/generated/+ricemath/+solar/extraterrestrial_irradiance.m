@@ -1,4 +1,4 @@
-function result = extraterrestrial_irradiance(day_of_year, solar_constant)
+function [result, err] = extraterrestrial_irradiance(day_of_year, solar_constant)
 %EXTRATERRESTRIAL_IRRADIANCE  Solar extraterrestrial irradiance (ricemath.solar, C export rm_solar_extraterrestrial_irradiance).
 %   RESULT = ricemath.solar.extraterrestrial_irradiance(DAY_OF_YEAR, SOLAR_CONSTANT)
 %
@@ -12,5 +12,5 @@ function result = extraterrestrial_irradiance(day_of_year, solar_constant)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('extraterrestrial_irradiance', day_of_year, solar_constant);
+  [result, err] = ricemath_solar_call(nargout, 'extraterrestrial_irradiance', day_of_year, solar_constant);
 end
