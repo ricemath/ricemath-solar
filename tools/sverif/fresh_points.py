@@ -15,16 +15,18 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import importlib
 import random
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 
-import formulas as F  # noqa: E402
-import mpmath as mp  # noqa: E402
-import numpy as np  # noqa: E402
+F: Any = importlib.import_module("formulas")
+mp: Any = importlib.import_module("mpmath")
+np: Any = importlib.import_module("numpy")
 
 # function -> (formula name, list of fixed edge points, ranges of the inputs for the random points)
 # A fixed point sits near a range end or on each side of a regime change of the spec.
@@ -75,7 +77,7 @@ def fixture_limits() -> dict:
     return out
 
 
-def oracle(name: str, a: tuple) -> object:
+def oracle(name: str, a: tuple) -> Any:
     """Route O value at 70 digits."""
     return getattr(F, name)(F.MP, *[F.MP.c(v) for v in a])
 
