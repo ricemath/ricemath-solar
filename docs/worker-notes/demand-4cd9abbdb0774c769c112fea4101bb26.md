@@ -8,3 +8,4 @@ All 41 focused Rust tests passed. Generator syntax, Ruff and lint standard v1 pa
 The gate has reached Go static analysis after passing Rust, doctests, C header generation and C smoke checks. No protected source, fixture, or lint configuration changed.
 Added SVERIF tests for twenty fresh SPA composition points, both error variants, thread repeatability, and shared air-mass replay. Running them now; the numerical oracle expansion and report are still outstanding.
 Initial SPA tests correctly exposed zero pressure in Site::default(); switched property inputs to a valid site and added the default pressure-error check. Fixed strict-float-comparison lint by comparing input bits.
+Five SVERIF tests now cover the additional properties and errors; final focused test and Clippy rerun is in progress. The gate is still building the Go platform matrix.
