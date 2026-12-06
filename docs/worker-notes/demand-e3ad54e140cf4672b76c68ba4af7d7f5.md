@@ -8,3 +8,4 @@ All four focused example tests pass (1.20 s total), including exact report bytes
 Workspace Rust tests, C API replay tests, wasm unit tests, and doctests passed. The full gate continues through no_std and cross-language checks; no source changes are pending.
 Gate passed no_std tests, report equality, documentation, microcontroller builds, generated C header, and 289 C smoke checks. It is validating Go and the remaining language bindings; no failures reported.
 Gate stopped at Go staticcheck because its default cache is on a read-only filesystem. I will rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/, keeping cache writes inside the checkout.
+The gate rerun uses checkout-local lint caches. Focused tests and report byte comparison remain green; waiting for the full gate to complete after the cache permission correction.
