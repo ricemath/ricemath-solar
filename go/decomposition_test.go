@@ -116,11 +116,11 @@ func TestErbsComponentsConserveIrradiance(t *testing.T) {
 		}
 	}
 	for _, z := range []float64{87, 89, 90, 180} {
-		if c, _ := Erbs(500.0, z, 1361); c != (Components[float64]{Ghi: 500, Dhi: 500}) {
-			t.Errorf("z=%v %+v", z, c)
+		if c, err := Erbs(500.0, z, 1361); err != nil || c != (Components[float64]{Ghi: 500, Dhi: 500}) {
+			t.Errorf("z=%v %+v %v", z, c, err)
 		}
 	}
-	if c, _ := Erbs(0.0, 45, 1361); c != (Components[float64]{}) {
-		t.Error(c)
+	if c, err := Erbs(0.0, 45, 1361); err != nil || c != (Components[float64]{}) {
+		t.Error(c, err)
 	}
 }
