@@ -21,3 +21,4 @@ Wine runtime directory selection is fixed to /run/user on this host. Testing a p
 Wine harness replayed 6121 rows with zero differences and checked all 54 UDFs. Document example now comes from exported UDF output. A changed-line negative test failed with its differing line printed, then was restored.
 Final gate did not pass; remaining failure is in the returned output.
 Positive and changed-example Wine checks passed as expected after filling the document from actual UDF output. Applying the runtime redirect globally interfered with ASan loader ordering; narrowed it to a temporary wine wrapper in target/test-bin for the final gate.
+Final gate running; latest stage: MATLAB: mkoctfile --mex build and Octave tests.
