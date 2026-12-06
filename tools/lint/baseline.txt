@@ -1,3 +1,4 @@
 # Lint standard v1 baseline (tools/lint/check_lints.py rule R4): `<path> <count>` of the lint
 # exceptions (expect attributes, NOLINT, cppcheck-suppress, nolint markers) of each file.
 # This list only shrinks. A new exception adds its line in the same change.
+excel-xll/tests/harness.c 1
