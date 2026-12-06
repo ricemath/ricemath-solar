@@ -11,3 +11,4 @@ Rerun passed staticcheck and golangci-lint with zero issues using the writable c
 Go race tests passed; continuing the gate toward the XLL build and documentation check.
 Gate running; latest stage: Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x.
 Gate running; latest stage: Perl: perlcritic severity 3 with perl/.perlcriticrc.
+Gate running; latest stage: MATLAB: mkoctfile --mex build and Octave tests.
