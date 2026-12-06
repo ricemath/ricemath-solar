@@ -3,3 +3,4 @@ Read PLAN.md first; keep implementation, fixtures and existing specs unchanged.
 Use repository provenance and mark unread sources and unresolved licence checks explicitly.
 Verify candidate coverage and draft structure, then run the configured gate.
 The required worker note is the sole documentation path outside docs/sverif/.
+- 2026-12-06T21:22:56Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-196cb346b6d44a4f9a4cec0ed93aaa4c.md.
