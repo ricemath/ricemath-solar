@@ -6,3 +6,4 @@ Added checked replay and negative tests for malformed rows, missing columns, wro
 Checked replay passes Clippy and lint standard v1 with zero baseline exceptions; generated report compares byte-identically to docs/validation-report.json. Gate passed fixture hashes, docs, formatting, Clippy, lint checks, and C lint; remaining language replay checks are running.
 All four focused example tests pass (1.20 s total), including exact report bytes and malformed-number/error-result rejection. Final code Clippy passes; the full gate is compiling the workspace tests, with no failures so far.
 Workspace Rust tests, C API replay tests, wasm unit tests, and doctests passed. The full gate continues through no_std and cross-language checks; no source changes are pending.
+Gate passed no_std tests, report equality, documentation, microcontroller builds, generated C header, and 289 C smoke checks. It is validating Go and the remaining language bindings; no failures reported.
