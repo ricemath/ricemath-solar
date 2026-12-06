@@ -21,3 +21,4 @@ Excel passed all 46 Node tests and its build. Gate is now at XLL Windows cross-b
 First gate exited 1 at Wine: its runtime directory was on a read-only filesystem. Retry uses a private writable XDG_RUNTIME_DIR in /tmp, keeping the specified local TMPDIR/cache and changing no repository configuration.
 Retry gate is running with the isolated Wine runtime. Whitespace check passed; the final scope remains five expansion files plus the required worker note.
 Retry passed prerequisites/spec/format/clippy/lint checks again and is continuing through cached language tests. No document changes since the structural check.
+Retry has passed Rust, no_std, C, validation-report and Go checks again, and is proceeding through binding stages with the writable runtime setting.
