@@ -20,3 +20,4 @@ Octave fixture replay passed all 11101 rows, but test_pkg emitted an error: expe
 Excel passed all 46 Node tests and its build. Gate is now at XLL Windows cross-build/lint/test checks; Octave packaging error remains recorded as an existing limitation.
 First gate exited 1 at Wine: its runtime directory was on a read-only filesystem. Retry uses a private writable XDG_RUNTIME_DIR in /tmp, keeping the specified local TMPDIR/cache and changing no repository configuration.
 Retry gate is running with the isolated Wine runtime. Whitespace check passed; the final scope remains five expansion files plus the required worker note.
+Retry passed prerequisites/spec/format/clippy/lint checks again and is continuing through cached language tests. No document changes since the structural check.
