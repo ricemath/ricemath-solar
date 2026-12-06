@@ -422,7 +422,7 @@ fn iam_array<T: Float>(f: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), F
         let values: Vec<T> = values.iter().copied().map(T::from_f64).collect();
         put(
             solar::iam::table_iam(aoi, &angles, &values),
-            &["aoi", "angles", "values"],
+            &["aoi", "angles", "angles_len", "values", "values_len"],
             out,
         )
     }
@@ -945,6 +945,22 @@ mod tests {
         array_iam_bits::<f32>();
         time_and_spa_bits::<f64>();
         time_and_spa_bits::<f32>();
+    }
+
+    #[test]
+    fn table_values_use_c_argument_position() {
+        // Given invalid table values, both precisions report C argument 3 (after angles_len).
+        let args = [30.0, 0.0, 90.0, 1.0, -1.0];
+        for result in [
+            call::<f64>(45, &args, &mut vec![]),
+            call::<f32>(45, &args, &mut vec![]),
+        ] {
+            let Fault::Core(fault) = result.unwrap_err() else {
+                panic!("expected core error")
+            };
+            assert_eq!(fault.detail().code, 1025);
+            assert_eq!(fault.detail().set, 0);
+        }
     }
 
     #[test]

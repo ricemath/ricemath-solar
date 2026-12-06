@@ -1,4 +1,4 @@
-function result = hay_davies_sky_diffuse(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra)
+function [result, err] = hay_davies_sky_diffuse(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra)
 %HAY_DAVIES_SKY_DIFFUSE  Solar hay davies sky diffuse (ricemath.solar, C export rm_solar_hay_davies_sky_diffuse).
 %   RESULT = ricemath.solar.hay_davies_sky_diffuse(SURFACE_TILT, SURFACE_AZIMUTH, SOLAR_ZENITH, SOLAR_AZIMUTH, DNI, DHI, DNI_EXTRA)
 %
@@ -17,5 +17,5 @@ function result = hay_davies_sky_diffuse(surface_tilt, surface_azimuth, solar_ze
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('hay_davies_sky_diffuse', surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra);
+  [result, err] = ricemath_solar_call(nargout, 'hay_davies_sky_diffuse', surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra);
 end

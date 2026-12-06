@@ -1,4 +1,4 @@
-function result = haurwitz_ghi(zenith)
+function [result, err] = haurwitz_ghi(zenith)
 %HAURWITZ_GHI  Solar haurwitz ghi (ricemath.solar, C export rm_solar_haurwitz_ghi).
 %   RESULT = ricemath.solar.haurwitz_ghi(ZENITH)
 %
@@ -11,5 +11,5 @@ function result = haurwitz_ghi(zenith)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('haurwitz_ghi', zenith);
+  [result, err] = ricemath_solar_call(nargout, 'haurwitz_ghi', zenith);
 end

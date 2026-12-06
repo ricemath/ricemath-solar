@@ -1,4 +1,4 @@
-function result = reindl_sky_diffuse(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra)
+function [result, err] = reindl_sky_diffuse(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra)
 %REINDL_SKY_DIFFUSE  Solar reindl sky diffuse (ricemath.solar, C export rm_solar_reindl_sky_diffuse).
 %   RESULT = ricemath.solar.reindl_sky_diffuse(SURFACE_TILT, SURFACE_AZIMUTH, SOLAR_ZENITH, SOLAR_AZIMUTH, DNI, GHI, DHI, DNI_EXTRA)
 %
@@ -18,5 +18,5 @@ function result = reindl_sky_diffuse(surface_tilt, surface_azimuth, solar_zenith
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('reindl_sky_diffuse', surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra);
+  [result, err] = ricemath_solar_call(nargout, 'reindl_sky_diffuse', surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra);
 end

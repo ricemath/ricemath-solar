@@ -1,4 +1,4 @@
-function result = klucher_sky_diffuse(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi)
+function [result, err] = klucher_sky_diffuse(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi)
 %KLUCHER_SKY_DIFFUSE  Solar klucher sky diffuse (ricemath.solar, C export rm_solar_klucher_sky_diffuse).
 %   RESULT = ricemath.solar.klucher_sky_diffuse(SURFACE_TILT, SURFACE_AZIMUTH, SOLAR_ZENITH, SOLAR_AZIMUTH, GHI, DHI)
 %
@@ -16,5 +16,5 @@ function result = klucher_sky_diffuse(surface_tilt, surface_azimuth, solar_zenit
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('klucher_sky_diffuse', surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi);
+  [result, err] = ricemath_solar_call(nargout, 'klucher_sky_diffuse', surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi);
 end

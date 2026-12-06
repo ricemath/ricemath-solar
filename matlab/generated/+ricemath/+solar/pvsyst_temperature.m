@@ -1,4 +1,4 @@
-function result = pvsyst_temperature(poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption)
+function [result, err] = pvsyst_temperature(poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption)
 %PVSYST_TEMPERATURE  Solar pvsyst temperature (ricemath.solar, C export rm_solar_pvsyst_temperature).
 %   RESULT = ricemath.solar.pvsyst_temperature(POA_GLOBAL, TEMP_AIR, WIND_SPEED, U_C, U_V, MODULE_EFFICIENCY, ALPHA_ABSORPTION)
 %
@@ -17,5 +17,5 @@ function result = pvsyst_temperature(poa_global, temp_air, wind_speed, u_c, u_v,
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('pvsyst_temperature', poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption);
+  [result, err] = ricemath_solar_call(nargout, 'pvsyst_temperature', poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption);
 end

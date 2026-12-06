@@ -1,4 +1,4 @@
-function result = boland(ghi, zenith, dni_extra, a, b)
+function [result, err] = boland(ghi, zenith, dni_extra, a, b)
 %BOLAND  Solar boland (ricemath.solar, C export rm_solar_boland).
 %   RESULT = ricemath.solar.boland(GHI, ZENITH, DNI_EXTRA, A, B)
 %
@@ -15,5 +15,5 @@ function result = boland(ghi, zenith, dni_extra, a, b)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('boland', ghi, zenith, dni_extra, a, b);
+  [result, err] = ricemath_solar_call(nargout, 'boland', ghi, zenith, dni_extra, a, b);
 end

@@ -1,4 +1,4 @@
-function result = orgill_hollands(ghi, zenith, dni_extra)
+function [result, err] = orgill_hollands(ghi, zenith, dni_extra)
 %ORGILL_HOLLANDS  Solar orgill hollands (ricemath.solar, C export rm_solar_orgill_hollands).
 %   RESULT = ricemath.solar.orgill_hollands(GHI, ZENITH, DNI_EXTRA)
 %
@@ -13,5 +13,5 @@ function result = orgill_hollands(ghi, zenith, dni_extra)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('orgill_hollands', ghi, zenith, dni_extra);
+  [result, err] = ricemath_solar_call(nargout, 'orgill_hollands', ghi, zenith, dni_extra);
 end

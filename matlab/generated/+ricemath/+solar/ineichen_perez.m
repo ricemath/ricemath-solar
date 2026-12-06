@@ -1,4 +1,4 @@
-function result = ineichen_perez(zenith, air_mass, linke_turbidity, altitude, dni_extra)
+function [result, err] = ineichen_perez(zenith, air_mass, linke_turbidity, altitude, dni_extra)
 %INEICHEN_PEREZ  Solar ineichen perez (ricemath.solar, C export rm_solar_ineichen_perez).
 %   RESULT = ricemath.solar.ineichen_perez(ZENITH, AIR_MASS, LINKE_TURBIDITY, ALTITUDE, DNI_EXTRA)
 %
@@ -15,5 +15,5 @@ function result = ineichen_perez(zenith, air_mass, linke_turbidity, altitude, dn
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('ineichen_perez', zenith, air_mass, linke_turbidity, altitude, dni_extra);
+  [result, err] = ricemath_solar_call(nargout, 'ineichen_perez', zenith, air_mass, linke_turbidity, altitude, dni_extra);
 end

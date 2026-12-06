@@ -1,4 +1,4 @@
-function result = julian_day(year, month, day)
+function [result, err] = julian_day(year, month, day)
 %JULIAN_DAY  Solar julian day (ricemath.solar, C export rm_solar_julian_day).
 %   RESULT = ricemath.solar.julian_day(YEAR, MONTH, DAY)
 %
@@ -13,5 +13,5 @@ function result = julian_day(year, month, day)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('julian_day', year, month, day);
+  [result, err] = ricemath_solar_call(nargout, 'julian_day', year, month, day);
 end

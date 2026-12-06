@@ -1,4 +1,4 @@
-function result = closure_ghi(dni, dhi, zenith)
+function [result, err] = closure_ghi(dni, dhi, zenith)
 %CLOSURE_GHI  Solar closure ghi (ricemath.solar, C export rm_solar_closure_ghi).
 %   RESULT = ricemath.solar.closure_ghi(DNI, DHI, ZENITH)
 %
@@ -13,5 +13,5 @@ function result = closure_ghi(dni, dhi, zenith)
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('closure_ghi', dni, dhi, zenith);
+  [result, err] = ricemath_solar_call(nargout, 'closure_ghi', dni, dhi, zenith);
 end

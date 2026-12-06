@@ -1,4 +1,4 @@
-function result = beam_component(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni)
+function [result, err] = beam_component(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni)
 %BEAM_COMPONENT  Solar beam component (ricemath.solar, C export rm_solar_beam_component).
 %   RESULT = ricemath.solar.beam_component(SURFACE_TILT, SURFACE_AZIMUTH, SOLAR_ZENITH, SOLAR_AZIMUTH, DNI)
 %
@@ -15,5 +15,5 @@ function result = beam_component(surface_tilt, surface_azimuth, solar_zenith, so
 %   ricemath:solar:size for a wrong argument count, class or shape.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_solar_call('beam_component', surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni);
+  [result, err] = ricemath_solar_call(nargout, 'beam_component', surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni);
 end
