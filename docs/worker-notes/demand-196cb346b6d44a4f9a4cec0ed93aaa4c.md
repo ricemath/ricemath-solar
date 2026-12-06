@@ -17,3 +17,5 @@ Go cross-build checks completed. Gate moved to WebAssembly build, type checks an
 WebAssembly replay passed 11101 fixture rows with equal bits, and Python passed 427 package tests. Perl checks are running; no code or fixture changes needed.
 Perl passed 606 tests and MATLAB generated-file/style/lint/metric checks passed. Waiting for Octave, Excel and XLL gate stages.
 Octave fixture replay passed all 11101 rows, but test_pkg emitted an error: expected missing MEX, got package output must be outside checkout under required local TMPDIR. Gate continued to Excel; this is an existing gate/test issue outside documentation scope, not silently counted as passing.
+Excel passed all 46 Node tests and its build. Gate is now at XLL Windows cross-build/lint/test checks; Octave packaging error remains recorded as an existing limitation.
+First gate exited 1 at Wine: its runtime directory was on a read-only filesystem. Retry uses a private writable XDG_RUNTIME_DIR in /tmp, keeping the specified local TMPDIR/cache and changing no repository configuration.
