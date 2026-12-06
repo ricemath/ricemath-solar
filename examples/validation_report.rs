@@ -264,3 +264,26 @@ fn main() -> std::io::Result<()> {
     module(&mut lines);
     std::fs::write(path, format!("[\n{}\n]\n", lines.join(",\n")))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn replay_rejects_missing_columns_and_bad_rows() {
+        assert!(replay_text::<f64, _>("", "relative_air_mass", |_, _| Ok(0.0)).is_err());
+        let text = include_str!("../tests/fixtures/values.tsv");
+        let missing = text.replace("function\t", "missing\t");
+        assert!(replay_text::<f64, _>(&missing, "relative_air_mass", |_, _| Ok(0.0)).is_err());
+        let short = text.lines().find(|line| !line.starts_with('#')).unwrap();
+        let short = format!("{short}\nrelative_air_mass");
+        assert!(replay_text::<f64, _>(&short, "relative_air_mass", |_, _| Ok(0.0)).is_err());
+    }
+
+    #[test]
+    fn replay_rejects_wrong_results_and_absent_functions() {
+        let text = include_str!("../tests/fixtures/values.tsv");
+        assert!(replay_text::<f64, _>(text, "relative_air_mass", |_, _| Ok(f64::NAN)).is_err());
+        assert!(replay_text::<f64, _>(text, "absent", |_, _| Ok(0.0)).is_err());
+    }
+}
