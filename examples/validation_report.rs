@@ -341,7 +341,7 @@ fn sun(lines: &mut Vec<String>) -> io::Result<()> {
     both!(lines, "extraterrestrial_irradiance", |_, a| {
         let [x, y] = take(a)?;
         extraterrestrial_irradiance(x, y)
-    })?;
+    });
     entry::<f64, _>(lines, "spa_geocentric", |v, a| {
         let [jd, delta_t] = take(a)?;
         spa_geocentric(jd, delta_t).map(|g| geocentric_field(v, &g))
@@ -425,10 +425,10 @@ fn module(lines: &mut Vec<String>) -> io::Result<()> {
     Ok(())
 }
 
-fn main() -> std::io::Result<()> {
-    let path = std::env::args_os().nth(1).ok_or_else(|| {
-        std::io::Error::new(std::io::ErrorKind::InvalidInput, "no output path argument")
-    })?;
+fn main() -> io::Result<()> {
+    let path = std::env::args_os()
+        .nth(1)
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "no output path argument"))?;
     let mut lines = Vec::new();
     sun(&mut lines)?;
     irradiance(&mut lines)?;
