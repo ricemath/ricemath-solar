@@ -19,3 +19,4 @@ XLL cross-build and lint passed, but Wine could not create its server directory 
 Final gate retry uses checkout-local runtime and cache directories; the prior run passed every source check through XLL lint. Waiting for the Wine harness and final GATE GREEN result.
 Gate rerun again passed Go, wasm bit replay, Python, and Perl; local cache settings remain effective. Waiting for the XLL harness with the corrected runtime directory.
 MATLAB/Octave passed on the final gate retry; Excel lint and runtime checks precede the remaining XLL harness. No implementation changes since the focused checks passed.
+Wine ignores the XDG_RUNTIME_DIR override and again fails on read-only /run/user/1000/wine. All preceding gate checks pass; I will try a local temporary directory for the isolated XLL harness before declaring the environment blocker.
