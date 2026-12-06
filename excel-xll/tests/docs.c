@@ -56,6 +56,6 @@ static int docs_check(HMODULE library) {
     }
     (void)fclose(file);
     if (scan.state != 3 && !scan.failed) { (void)fprintf(stderr, "Doc example block not found after the marker\n"); scan.failed = 1; }
-    if (scan.state == 3 && scan.next != DOC_LINES && !scan.failed) { (void)fprintf(stderr, "Doc example differs: %zu lines, expected %d\n", scan.next, DOC_LINES); scan.failed = 1; }
+    if (scan.state == 3 && scan.next != DOC_LINES && !scan.failed) { (void)fprintf(stderr, "Doc example differs: %u lines, expected %u\n", (unsigned)scan.next, (unsigned)DOC_LINES); scan.failed = 1; }
     return doc_ids(text) | scan.failed;
 }
