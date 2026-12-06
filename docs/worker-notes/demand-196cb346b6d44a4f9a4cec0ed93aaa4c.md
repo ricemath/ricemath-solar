@@ -16,3 +16,4 @@ Gate remains active in Go cross-build verification; no failure output. Continuin
 Go cross-build checks completed. Gate moved to WebAssembly build, type checks and native-bit fixture replay; waiting for completion.
 WebAssembly replay passed 11101 fixture rows with equal bits, and Python passed 427 package tests. Perl checks are running; no code or fixture changes needed.
 Perl passed 606 tests and MATLAB generated-file/style/lint/metric checks passed. Waiting for Octave, Excel and XLL gate stages.
+Octave fixture replay passed all 11101 rows, but test_pkg emitted an error: expected missing MEX, got package output must be outside checkout under required local TMPDIR. Gate continued to Excel; this is an existing gate/test issue outside documentation scope, not silently counted as passing.
