@@ -14,3 +14,4 @@ Gate running; latest stage: Perl: perlcritic severity 3 with perl/.perlcriticrc.
 Gate running; latest stage: MATLAB: mkoctfile --mex build and Octave tests.
 Gate running; latest stage: Excel: eslint (typescript-eslint strict) and prettier --check.
 Gate running; latest stage: XLL: clang-tidy and cppcheck.
+All gate stages reached and passed XLL compilation and lint, resolving the retained review finding. Wine could not create its server directory under read-only /run/user; use XDG_RUNTIME_DIR under target for the harness and final gate.
