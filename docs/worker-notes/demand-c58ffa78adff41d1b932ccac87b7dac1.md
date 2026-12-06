@@ -12,3 +12,4 @@ Go race tests passed; continuing the gate toward the XLL build and documentation
 Gate running; latest stage: Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x.
 Gate running; latest stage: Perl: perlcritic severity 3 with perl/.perlcriticrc.
 Gate running; latest stage: MATLAB: mkoctfile --mex build and Octave tests.
+Gate running; latest stage: Excel: eslint (typescript-eslint strict) and prettier --check.
