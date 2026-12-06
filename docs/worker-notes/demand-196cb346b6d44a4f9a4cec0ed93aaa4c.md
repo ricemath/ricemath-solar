@@ -22,3 +22,4 @@ First gate exited 1 at Wine: its runtime directory was on a read-only filesystem
 Retry gate is running with the isolated Wine runtime. Whitespace check passed; the final scope remains five expansion files plus the required worker note.
 Retry passed prerequisites/spec/format/clippy/lint checks again and is continuing through cached language tests. No document changes since the structural check.
 Retry has passed Rust, no_std, C, validation-report and Go checks again, and is proceeding through binding stages with the writable runtime setting.
+Retry WebAssembly and Python checks passed; Perl and MATLAB checks are being repeated. Remaining risk is Wine environment support, not documentation content.
