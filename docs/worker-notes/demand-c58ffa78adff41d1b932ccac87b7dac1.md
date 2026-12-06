@@ -2,3 +2,4 @@ Continue the retained XLL documentation implementation and resolve the reported 
 Inspect the repository rules and existing documentation harness before making a minimal change.
 Run focused XLL validation and tools/gate.sh, preserving the documentation acceptance checks.
 Keep changes within the assigned files and record validation results here.
+Changed the scanner to accept one const expected line, addressing cppcheck without array qualifier casts; found the retained document example still contains PLACEHOLDER and will populate it from exported UDF output.
