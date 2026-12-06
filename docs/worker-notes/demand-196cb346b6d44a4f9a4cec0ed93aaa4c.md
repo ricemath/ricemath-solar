@@ -5,3 +5,4 @@ Verify candidate coverage and draft structure, then run the configured gate.
 The required worker note is the sole documentation path outside docs/sverif/.
 - 2026-12-06T21:22:56Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-196cb346b6d44a4f9a4cec0ed93aaa4c.md.
 Read the current API/specs and found implemented extras; drafted 12 candidates without duplicating them. Network research is skipped under session rules.
+Wrote four proposed specs with independent O/X plans, P edge cases and unresolved API decisions. Next verify document coverage and run the gate.
