@@ -11,3 +11,4 @@ Gate stopped at Go staticcheck because its default cache is on a read-only files
 The gate rerun uses checkout-local lint caches. Focused tests and report byte comparison remain green; waiting for the full gate to complete after the cache permission correction.
 Checkout-local caches resolved the gate blocker: staticcheck and golangci-lint passed with zero issues. Gate is continuing through Go runtime tests and cross-language bindings.
 Go race tests passed (3.577 s); the full gate remains active with no new failures. Waiting for benchmark, cross-build, and remaining binding verification.
+Go and cgo race tests and one-iteration benchmarks passed. Gate is now cross-building Go for five target combinations before the remaining wasm and other binding checks.
