@@ -136,5 +136,8 @@ The harness prints these lines with 12 significant digits and compares them with
 
 <!-- expected output of the XLL harness example -->
 ```text
-PLACEHOLDER
+SOLAR.JULIAN_DAY(2024, 3, 15.5) = 2460385
+SOLAR.RELATIVE_AIR_MASS(60) = 1.99429285253
+SOLAR.ROSS_TEMPERATURE(800, 20, 45) = 45
+SOLAR.JULIAN_DAY(2024, 13, 1) = #NUM!
 ```
