@@ -17,3 +17,4 @@ Current outcome: generator Ruff findings fixed; five SVERIF tests pass and Clipp
 Final gate retry has passed core Rust (including tests/sverif.rs), C, Go and wasm. Waiting for binding checks with writable temporary/runtime directories. Overall row remains partial because the full verification deliverables are not written.
 Gate retry continues through MATLAB/Excel after Python and Perl passed again. No further code changes are planned; final status will distinguish the lint repair from the unfinished full SVERIF audit.
 With an outside-checkout temporary directory, MATLAB package checks pass; Octave replay has 11101 rows and no differences. Excel has 46 passing tests. Final gate retry is at XLL checks.
+Final retry still exits 1 at Wine: its server attempts a read-only runtime directory even with XDG_RUNTIME_DIR supplied. All earlier gate stages passed. Inspecting the gate Wine invocation to determine whether a safe environment-only retry is possible.
