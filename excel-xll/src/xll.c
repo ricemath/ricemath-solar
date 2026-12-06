@@ -5,6 +5,11 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
+#include <stdlib.h>
+#include <limits.h>
+#define UDF(fn, id, shape, help)
+#include "udf_list.h"
+#undef UDF
 typedef int (WINAPI *Callback)(int, int, XLOPER12 **, XLOPER12 *);
 static Callback callback;
 static _Thread_local XLOPER12 result;
@@ -21,18 +26,84 @@ static XLOPER12 *finish(int32_t code, double value) {
     else { result.val.err = kind == RM_SOLAR_INVALID_INPUT || kind == RM_SOLAR_NO_VALUE ? xlerrNum : xlerrValue; }
     return &result;
 }
-#define PARAMS_5 double a, double b, double c, double d, double e
-#define PARAMS_6 PARAMS_5, double f
-#define PARAMS_7 PARAMS_6, double g
-#define ARGS_5 a, b, c, d, e
-#define ARGS_6 ARGS_5, f
-#define ARGS_7 ARGS_6, g
+typedef struct { double *values; uint32_t count; } Slice;
+static int read_values(const XLOPER12 *input, Slice *slice) {
+    XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt};
+    XLOPER12 copy = {0};
+    XLOPER12 *args[] = {&copy, &type};
+    if (input == NULL) { return 0; }
+    copy = *input;
+    XLOPER12 coerced = {0};
+    if (Excel12v(xlCoerce, &coerced, 2, args) != xlretSuccess) { return 0; }
+    int valid = 0;
+    if (coerced.xltype == xltypeMulti && coerced.val.array.rows > 0 && coerced.val.array.columns > 0 && coerced.val.array.lparray != NULL) {
+        uint64_t count = (uint64_t)coerced.val.array.rows * (uint64_t)coerced.val.array.columns;
+        if (count <= UINT32_MAX && count <= SIZE_MAX / sizeof(double)) {
+            slice->values = malloc((size_t)count * sizeof(double));
+            if (slice->values != NULL) {
+                slice->count = (uint32_t)count; valid = 1;
+                for (uint32_t index = 0; index < slice->count; ++index) {
+                    if (coerced.val.array.lparray[index].xltype != xltypeNum) { valid = 0; break; }
+                    slice->values[index] = coerced.val.array.lparray[index].val.num;
+                }
+            }
+        }
+    }
+    XLOPER12 *release[] = {&coerced};
+    (void)Excel12v(xlFree, NULL, 1, release);
+    return valid;
+}
+static int integer(double value, double low, double high) {
+    return value >= low && value <= high && (double)(int64_t)value == value;
+}
+static XLOPER12 *finish_values(int32_t code, const void *value, size_t bytes) {
+    size_t count = bytes / sizeof(double);
+    static _Thread_local XLOPER12 fields[11];
+    double numbers[11] = {0};
+    if (code != 0) { return finish(code, 0.0); }
+    (void)memcpy(numbers, value, count * sizeof(double));
+    if (count == 1) { return finish(0, numbers[0]); }
+    for (size_t index = 0; index < count; ++index) { fields[index].xltype = xltypeNum; fields[index].val.num = numbers[index]; }
+    result.xltype = xltypeMulti; result.val.array.lparray = fields;
+    result.val.array.rows = 1; result.val.array.columns = (int32_t)count; return &result;
+}
+#define CALL_1(fn) rm_solar_##fn(a, &value, NULL)
+#define CALL_2(fn) rm_solar_##fn(a, b, &value, NULL)
+#define CALL_3(fn) rm_solar_##fn(a, b, c, &value, NULL)
+#define CALL_4(fn) rm_solar_##fn(a, b, c, d, &value, NULL)
+#define CALL_5(fn) rm_solar_##fn(a, b, c, d, e, &value, NULL)
+#define CALL_6(fn) rm_solar_##fn(a, b, c, d, e, f, &value, NULL)
+#define CALL_7(fn) rm_solar_##fn(a, b, c, d, e, f, g, &value, NULL)
+#define CALL_8(fn) rm_solar_##fn(a, b, c, d, e, f, g, h, &value, NULL)
+#define CALL_C3(fn) rm_solar_##fn(a, b, c, &value, NULL)
+#define CALL_C5(fn) rm_solar_##fn(a, b, c, d, e, &value, NULL)
+#define CALL_S3(fn) rm_solar_##fn(a, b, c, &value, NULL)
+#define CALL_A3(fn) rm_solar_##fn(a, b, c, &value, NULL)
+#define CALL_G2(fn) rm_solar_##fn(a, b, &value, NULL)
+#define CALL_J3(fn) (integer(a, INT32_MIN, INT32_MAX) && integer(b, 0, UINT32_MAX) ? rm_solar_##fn((int32_t)a, (uint32_t)b, c, &value, NULL) : RM_SOLAR_INVALID_INPUT)
+#define CALL_B7(fn) (integer(g, INT32_MIN, INT32_MAX) ? rm_solar_##fn(a, b, c, d, e, f, (int32_t)g, &value, NULL) : RM_SOLAR_INVALID_INPUT)
+#define CALL_T2(fn) (read_values(a, &u) && u.count == 11 && read_values(b, &v) && v.count == 6 ? topocentric(u.values, v.values, &value) : RM_SOLAR_INVALID_INPUT)
+#define CALL_N3(fn) (read_values(c, &u) && u.count == 6 ? position_##fn(a, b, u.values, &value) : RM_SOLAR_INVALID_INPUT)
+#define CALL_D3(fn) CALL_N3(fn)
+#define CALL_L2(fn) (read_values(b, &u) && u.count == 6 ? rm_solar_##fn(a, u.values, &value, NULL) : RM_SOLAR_INVALID_INPUT)
+#define CALL_L3(fn) (read_values(b, &u) && read_values(c, &v) ? rm_solar_##fn(a, u.values, u.count, v.values, v.count, &value, NULL) : RM_SOLAR_INVALID_INPUT)
+static int32_t topocentric(const double *geo, const double *site, rm_solar_topocentric *out) {
+    rm_solar_geocentric g; rm_solar_site s;
+    (void)memcpy(&g, geo, sizeof(g)); (void)memcpy(&s, site, sizeof(s));
+    return rm_solar_spa_topocentric(&g, &s, out, NULL);
+}
+static int32_t position_solar_position(double jd, double dt, const double *site, rm_solar_topocentric *out) {
+    rm_solar_site s; (void)memcpy(&s, site, sizeof(s)); return rm_solar_solar_position(jd, dt, &s, out, NULL);
+}
+static int32_t position_sun_rise_transit_set(double jd, double dt, const double *site, rm_solar_sun_times *out) {
+    rm_solar_site s; (void)memcpy(&s, site, sizeof(s)); return rm_solar_sun_rise_transit_set(jd, dt, &s, out, NULL);
+}
 #define UDF(fn, id, shape, help) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(PARAMS_##shape); \
     XLOPER12 *WINAPI xll_##fn(PARAMS_##shape) { \
-        double value = 0.0; \
-        int32_t code = rm_solar_##fn(ARGS_##shape, &value, NULL); \
-        return finish(code, value); \
+        OUT_##shape value = {0}; Slice u = {0}; Slice v = {0}; \
+        int32_t code = CALL_##shape(fn); \
+        free(u.values); free(v.values); return finish_values(code, &value, sizeof(value)); \
     }
 #include "udf_list.h"
 #undef UDF
@@ -65,7 +136,7 @@ int WINAPI xlAutoOpen(void) {
     XLOPER12 module = {0};
     if (Excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int success = 1;
-#define UDF(fn, id, shape, help) success = register_udf(&module, "xll_" #fn, TYPE_##shape, "SOLAR." #id, help) && success;
+#define UDF(fn, id, shape, help) success &= register_udf(&module, "xll_" #fn, TYPE_##shape, "SOLAR." #id, help);
 #include "udf_list.h"
 #undef UDF
     XLOPER12 *args[] = {&module};

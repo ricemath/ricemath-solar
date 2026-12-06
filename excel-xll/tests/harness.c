@@ -10,6 +10,7 @@
 #include <string.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
+#include <fileapi.h>
 #include <stddef.h>
 #include <stdint.h>
 #define LOAD(target, module, name) { \
@@ -17,18 +18,9 @@
     _Static_assert(sizeof(target) == sizeof(address), "Windows function pointers"); \
     (void)memcpy((void *)&(target), (const void *)&address, sizeof(target)); \
 }
-#define PARAMS_5 double, double, double, double, double
-#define PARAMS_6 PARAMS_5, double
-#define PARAMS_7 PARAMS_6, double
-#define VALUES_5 800.0, 20.0, 1.0, 25.0, 6.84
-#define VALUES_6 VALUES_5, 3.0
-#define VALUES_7 800.0, 20.0, 1.0, 29.0, 0.0, 0.1, 0.9
-#define OVERFLOW_5 DBL_MAX, DBL_MAX, 1.0, 1.0, 0.0
-#define OVERFLOW_6 OVERFLOW_5, 3.0
-#define OVERFLOW_7 OVERFLOW_5, 0.1, 0.9
-#define BAD_5 -1.0, 20.0, 1.0, 25.0, 6.84
-#define BAD_6 BAD_5, 3.0
-#define BAD_7 BAD_5, 0.1, 0.9
+#define UDF(fn, id, shape, help)
+#include "udf_list.h"
+#undef UDF
 #define UDF(fn, id, shape, help) {"xll_" #fn, "SOLAR." #id, TYPE_##shape, help, 0},
 static struct { const char *proc; const char *name; const char *type; const char *help; unsigned seen; } rows[] = {
 #include "udf_list.h"
@@ -75,29 +67,33 @@ static int same_bits(double left, double right) {
     (void)memcpy(&right_bits, &right, sizeof(right_bits));
     return left_bits == right_bits;
 }
-#define UDF(fn, id, shape, help) static void test_##fn(HMODULE library) { \
-    typedef XLOPER12 *(WINAPI *Function)(PARAMS_##shape); \
-    Function call; LOAD(call, library, "xll_" #fn); \
-    double expected = 0.0; \
-    check(call != NULL, #fn " export"); \
-    if (call != NULL) { \
-        check(rm_solar_##fn(VALUES_##shape, &expected, NULL) == 0, #fn " C input"); \
-        const XLOPER12 *actual = call(VALUES_##shape); \
-        check(actual != NULL && actual->xltype == xltypeNum && same_bits(actual->val.num, expected), #fn " bits"); \
-        actual = call(BAD_##shape); \
-        check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrNum, #fn " invalid input"); \
-        check(rm_solar_error_kind(rm_solar_##fn(OVERFLOW_##shape, &expected, NULL)) == RM_SOLAR_NO_VALUE, #fn " overflow C kind"); \
-        actual = call(OVERFLOW_##shape); \
-        check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrNum, #fn " no value"); \
-    } \
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles harness.c alone.
+static void adapter_checks(HMODULE library) {
+    typedef XLOPER12 *(WINAPI *Julian)(double, double, double);
+    typedef XLOPER12 *(WINAPI *Sapm)(double, const XLOPER12 *);
+    Julian julian; LOAD(julian, library, "xll_julian_day");
+    Sapm sapm; LOAD(sapm, library, "xll_sapm_iam");
+    if (julian == NULL || sapm == NULL) { check(0, "adapter exports"); return; }
+    check(julian(2024.5, 1.0, 1.0)->val.err == xlerrNum, "fractional year rejected");
+    check(julian(2024.0, DBL_MAX, 1.0)->val.err == xlerrNum, "month range checked before cast");
+    const double coefficients[6] = {1.0, 0.0, 0.0, 0.0, 0.0, 0.0}; XLOPER12 items[6];
+    XLOPER12 input = multi(items, coefficients, 6); input.val.array.rows = 2; input.val.array.columns = 3;
+    double expected = 0.0; check(rm_solar_sapm_iam(30.0, coefficients, &expected, NULL) == 0, "SAPM C input");
+    const XLOPER12 *actual = sapm(30.0, &input);
+    check(actual->xltype == xltypeNum && same_bits(actual->val.num, expected), "row-major 2D coefficients");
+    input.val.array.lparray[3].xltype = xltypeStr; actual = sapm(30.0, &input);
+    check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, "nonnumeric coefficient rejected");
+    check(sapm(30.0, NULL)->xltype == xltypeErr, "null range rejected");
 }
-#include "udf_list.h"
-#undef UDF
 int main(int argc, char **argv) {
     check(rm_solar_error_kind(0) == 0, "C success kind");
     wchar_t path[1024];
     if (argc < 2 || MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 1024) == 0) { return 2; }
-    HMODULE library = LoadLibraryW(path);
+    /* Resolve from the working directory before the DLL loader searches beside the executable. */
+    wchar_t absolute[1024];
+    DWORD length = GetFullPathNameW(path, 1024, absolute, NULL);
+    if (length == 0 || length >= 1024) { (void)fprintf(stderr, "XLL path resolution failed\n"); return 2; }
+    HMODULE library = LoadLibraryW(absolute);
     if (library == NULL) { (void)fprintf(stderr, "LoadLibraryW: %lu\n", GetLastError()); return 2; }
     typedef int (WINAPI *Lifecycle)(void);
     typedef XLOPER12 *(WINAPI *Manager)(const XLOPER12 *);
@@ -107,10 +103,10 @@ int main(int argc, char **argv) {
     check(open != NULL && close != NULL && manager != NULL, "lifecycle exports");
     if (open == NULL || close == NULL || manager == NULL) { (void)FreeLibrary(library); return 2; }
     check(open() == 1 && freed == 1, "open and free module name");
+    check(sizeof(rows) / sizeof(rows[0]) == 54, "all 54 C exports have UDF rows");
     for (size_t index = 0; index < sizeof(rows) / sizeof(rows[0]); ++index) { check(rows[index].seen == 1, "each UDF registered once"); }
-#define UDF(fn, id, shape, help) test_##fn(library);
-#include "udf_list.h"
-#undef UDF
+    check(argc >= 4 && replay(library, argv[2], argv[3]) == 0, "fixture replay and C export coverage");
+    adapter_checks(library);
     XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
     check(equal(manager(&action), "ricemath solar"), "manager name");
     action.val.num = 2.0;
