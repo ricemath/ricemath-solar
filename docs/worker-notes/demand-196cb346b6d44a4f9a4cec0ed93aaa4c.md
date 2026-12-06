@@ -24,3 +24,5 @@ Retry passed prerequisites/spec/format/clippy/lint checks again and is continuin
 Retry has passed Rust, no_std, C, validation-report and Go checks again, and is proceeding through binding stages with the writable runtime setting.
 Retry WebAssembly and Python checks passed; Perl and MATLAB checks are being repeated. Remaining risk is Wine environment support, not documentation content.
 Retry is progressing through Octave and Excel; documentation work remains complete. Awaiting final Wine harness result before reporting the gate outcome.
+Retry reproduced the Octave package-path error while fixture replay again matched every row. Gate continued to Excel; no out-of-scope test or implementation edits were made.
+Retry Excel tests passed; XLL lint and Wine harness are the final gate stages. Waiting for exit status and the required terminal marker.
