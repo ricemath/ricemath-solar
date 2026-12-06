@@ -11,3 +11,4 @@ Initial SPA tests correctly exposed zero pressure in Site::default(); switched p
 Five SVERIF tests now cover the additional properties and errors; final focused test and Clippy rerun is in progress. The gate is still building the Go platform matrix.
 Five new SVERIF tests and their Clippy check pass. The gate has passed Go, wasm (11101 equal-bit replay rows), Python (427 tests) and Perl; remaining binding checks are running.
 The requested checkout-local TMPDIR caused a MATLAB package test failure: expected MEX file must exist, got package output must be outside the checkout. Retrying the gate with a run-specific temporary directory outside the checkout; cache remains run-local under target/.
+The original gate continued after the MATLAB package test printed an error; final exit status is not known yet. Preserve this observation for the D7 gate audit. A second gate run includes the new tests and uses an outside-checkout run-specific TMPDIR.
