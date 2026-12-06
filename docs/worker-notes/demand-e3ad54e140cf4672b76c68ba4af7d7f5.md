@@ -17,3 +17,4 @@ Wasm replay passed 11,101 rows with equal bits; Python passed 427 tests and Perl
 Octave replay passed 11,101 rows with zero differences, and all 46 Excel add-in tests passed. Gate reached Windows XLL cross-build and final checks.
 XLL cross-build and lint passed, but Wine could not create its server directory in read-only /run/user/1000. I will rerun the gate with XDG_RUNTIME_DIR under target/runtime as well as the existing local caches.
 Final gate retry uses checkout-local runtime and cache directories; the prior run passed every source check through XLL lint. Waiting for the Wine harness and final GATE GREEN result.
+Gate rerun again passed Go, wasm bit replay, Python, and Perl; local cache settings remain effective. Waiting for the XLL harness with the corrected runtime directory.
