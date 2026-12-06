@@ -108,11 +108,6 @@ def fixture_limits() -> dict:
     return out
 
 
-def oracle(name: str, a: tuple) -> object:
-    """Return the route O value at 70 digits."""
-    return getattr(F, name)(F.MP, *[F.MP.c(v) for v in a])
-
-
 def main() -> None:
     """Draw the points and write the tsv."""
     ap = argparse.ArgumentParser()
@@ -132,7 +127,7 @@ def main() -> None:
             if p in keys.get(name, set()) or p in seen:
                 continue
             seen.add(p)
-            o = oracle(name, p)
+            o = getattr(F, name)(F.MP, *[F.MP.c(v) for v in p])
             x = F.np_textbook(name, *p)
             lim = limits[name]
             scale = max(abs(float(o)), 0.01 * lim["scale"])
