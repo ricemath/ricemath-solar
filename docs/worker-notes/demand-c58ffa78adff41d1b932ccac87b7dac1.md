@@ -23,3 +23,4 @@ Final gate did not pass; remaining failure is in the returned output.
 Positive and changed-example Wine checks passed as expected after filling the document from actual UDF output. Applying the runtime redirect globally interfered with ASan loader ordering; narrowed it to a temporary wine wrapper in target/test-bin for the final gate.
 Final gate running; latest stage: MATLAB: mkoctfile --mex build and Octave tests.
 Final gate running; latest stage: XLL: cross build with -Werror.
+Final gate exited 0 and ended with GATE GREEN. Wine-only runtime redirect and writable cache were process-local test adaptations; implementation and checks complete.
