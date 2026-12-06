@@ -16,3 +16,4 @@ Gate running; latest stage: Excel: eslint (typescript-eslint strict) and prettie
 Gate running; latest stage: XLL: clang-tidy and cppcheck.
 All gate stages reached and passed XLL compilation and lint, resolving the retained review finding. Wine could not create its server directory under read-only /run/user; use XDG_RUNTIME_DIR under target for the harness and final gate.
 Wine ignores XDG_RUNTIME_DIR and WINE_SERVER_DIR here; its server uses /run/user/1000/wine, which is read-only. A private bwrap mount is also unavailable because user namespaces are disabled. Investigating a process-local fallback before treating runtime validation as host-blocked.
+- 2026-12-06T20:55:17Z launcher: no commit for 60 s; 728 s elapsed. Files changed so far: docs/worker-notes/demand-c58ffa78adff41d1b932ccac87b7dac1.md, excel-xll/tests/docs.c, go/cell_temperature_test.go, go/decomposition_test.go, go/example_test.go, go/position.go, go/types.go, wasm/js/solar.js.
