@@ -9,3 +9,4 @@ Wrote four proposed specs with independent O/X plans, P edge cases and unresolve
 Structural check passed (four drafts); added explicit parameter-model and clear-sky enhancement candidates for PLAN coverage. Gate has passed prerequisites/spec/lint checks and is running language tests.
 Rechecked 14 candidates, four complete draft field sets, ranked links and line cap. Base diff contains only scoped additions plus this explicitly required worker note; no implementation or fixture changes.
 Gate passed standard and no_std Rust tests, documentation, validation report, embedded build and C smoke checks. Waiting for remaining binding checks; no failures observed.
+Go builds and lint checks passed; race-detector tests are next. Content is complete, with 222 lines across the expansion plan and proposed specs.
