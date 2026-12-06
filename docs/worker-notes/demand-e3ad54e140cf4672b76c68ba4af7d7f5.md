@@ -15,3 +15,4 @@ Go and cgo race tests and one-iteration benchmarks passed. Gate is now cross-bui
 All Go cross-builds passed. Gate reached WebAssembly compilation and Node fixture replay checks; no code changes or new failures.
 Wasm replay passed 11,101 rows with equal bits; Python passed 427 tests and Perl passed 606 checks. MATLAB lint passed and Octave runtime tests are active.
 Octave replay passed 11,101 rows with zero differences, and all 46 Excel add-in tests passed. Gate reached Windows XLL cross-build and final checks.
+XLL cross-build and lint passed, but Wine could not create its server directory in read-only /run/user/1000. I will rerun the gate with XDG_RUNTIME_DIR under target/runtime as well as the existing local caches.
