@@ -1,4 +1,5 @@
-/* Included by harness.c: Given the exported UDFs, When the example runs, Then it equals docs/excel-xll.md. */
+/* Included by harness.c, which has the replay code first: Given the exported UDFs, When the example runs, Then it equals docs/excel-xll.md. */
+#include "replay.c"
 #define DOC_PATH "../../docs/excel-xll.md"
 #define DOC_MARKER "<!-- expected output of the XLL harness example -->"
 #define DOC_LINES 4

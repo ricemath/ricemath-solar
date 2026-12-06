@@ -67,9 +67,7 @@ static int same_bits(double left, double right) {
     (void)memcpy(&right_bits, &right, sizeof(right_bits));
     return left_bits == right_bits;
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles harness.c alone.
-#define DOCS_SOURCE "docs.c"
-#include DOCS_SOURCE
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles harness.c alone.
 static void adapter_checks(HMODULE library) {
     typedef XLOPER12 *(WINAPI *Julian)(double, double, double);
     typedef XLOPER12 *(WINAPI *Sapm)(double, const XLOPER12 *);
