@@ -1,7 +1,7 @@
 package solar
 
 // Site holds SPA observer inputs. Angles are degrees, longitude east positive,
-// elevation metres, pressure millibars, and temperature degrees Celsius.
+// elevation meters, pressure millibars, and temperature degrees Celsius.
 // Fields are unvalidated, as in Rust; solar functions report InvalidInputError
 // in field order for nonfinite or out-of-range inputs. The zero pressure is invalid.
 type Site struct {
@@ -9,7 +9,7 @@ type Site struct {
 	Latitude float64
 	// Longitude is east positive, in [-180, 180] degrees.
 	Longitude float64
-	// Elevation is height above sea level, at least -6500000 metres.
+	// Elevation is height above sea level, at least -6500000 meters.
 	Elevation float64
 	// Pressure is local air pressure, in (0, 5000] millibars.
 	Pressure float64
