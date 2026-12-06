@@ -23,21 +23,33 @@ func ExampleSandiaModuleTemperature() {
 }
 
 func ExampleHaurwitzGhi() {
-	ghi, _ := solar.HaurwitzGhi(0.0)
+	ghi, err := solar.HaurwitzGhi(0.0)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
 	fmt.Printf("ghi: %.10g\n", ghi)
 	// Output:
 	// ghi: 1035.092033
 }
 
 func ExampleCosAngleOfIncidence() {
-	c, _ := solar.CosAngleOfIncidence(0.0, 180.0, 0.0, 0.0)
+	c, err := solar.CosAngleOfIncidence(0.0, 180.0, 0.0, 0.0)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
 	fmt.Printf("cos aoi: %.10g\n", c)
 	// Output:
 	// cos aoi: 1
 }
 
 func ExampleAshraeIam() {
-	m, _ := solar.AshraeIam(0.0, 0.05)
+	m, err := solar.AshraeIam(0.0, 0.05)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
 	fmt.Printf("iam: %.10g\n", m)
 	// Output:
 	// iam: 1
