@@ -14,3 +14,4 @@ Go builds and lint checks passed; race-detector tests are next. Content is compl
 Go race-detector tests and one-shot benchmarks passed; the gate is checking cross builds before the remaining language surfaces.
 Gate remains active in Go cross-build verification; no failure output. Continuing to wait without changing the completed documents.
 Go cross-build checks completed. Gate moved to WebAssembly build, type checks and native-bit fixture replay; waiting for completion.
+WebAssembly replay passed 11101 fixture rows with equal bits, and Python passed 427 package tests. Perl checks are running; no code or fixture changes needed.
