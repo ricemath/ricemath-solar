@@ -13,3 +13,4 @@ Gate running; latest stage: Go: cross builds linux/arm64 darwin/arm64 windows/am
 Gate running; latest stage: Perl: perlcritic severity 3 with perl/.perlcriticrc.
 Gate running; latest stage: MATLAB: mkoctfile --mex build and Octave tests.
 Gate running; latest stage: Excel: eslint (typescript-eslint strict) and prettier --check.
+Gate running; latest stage: XLL: clang-tidy and cppcheck.
