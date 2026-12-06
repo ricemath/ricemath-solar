@@ -1,0 +1,140 @@
+# Excel XLL add-in
+
+A native add-in (`ricemath_solar.xll`) that gives every function of the C library as an Excel worksheet
+function `SOLAR.<ID>`. It calls the C library `capi/` (see [c-api.md](c-api.md)), so each result has the
+bits of the Rust result.
+
+## Status
+
+- 64-bit Excel for Windows only. The build refuses a 32-bit target.
+- The XLL is not signed and not published. Nothing here uploads it to a store or a registry.
+
+## Which route
+
+- The Office.js add-in ([excel.md](excel.md)) works where Office.js exists: Excel on the web, on Mac and on Windows.
+- The XLL works in Windows desktop Excel only. It needs no web server and is faster on large sheets.
+- Both routes use the same names `SOLAR.<ID>`. Load only one of them in a workbook session.
+
+## Functions
+
+Angles are in degrees, irradiance in W/m^2, temperature in C, wind speed in m/s, and fractions have no unit.
+An argument named `site` is a range of six numbers, a `geocentric` argument a range of eleven numbers, and
+coefficient or table arguments are ranges in row-major order. A function with a struct result returns one
+row of numbers. The field names and ranges are in [excel.md](excel.md) and [c-api.md](c-api.md).
+Enum arguments are numbers: `backtrack` is 0 (off) or 1 (on).
+
+| Excel name | Arguments (unit) | C function |
+|---|---|---|
+| `SOLAR.JULIAN_DAY` | year (year); month (month 1 to 12); day (day of month with fraction) | `rm_solar_julian_day` |
+| `SOLAR.UNIX_TO_JULIAN_DAY` | seconds (s) | `rm_solar_unix_to_julian_day` |
+| `SOLAR.SPA_GEOCENTRIC` | jd (days); delta_t (s) | `rm_solar_spa_geocentric` |
+| `SOLAR.SPA_TOPOCENTRIC` | geocentric; site | `rm_solar_spa_topocentric` |
+| `SOLAR.SOLAR_POSITION` | jd (days); delta_t (s); site | `rm_solar_solar_position` |
+| `SOLAR.COS_ANGLE_OF_INCIDENCE` | surface_tilt (deg); surface_azimuth (deg); solar_zenith (deg); solar_azimuth (deg) | `rm_solar_cos_angle_of_incidence` |
+| `SOLAR.RELATIVE_AIR_MASS` | zenith (deg) | `rm_solar_relative_air_mass` |
+| `SOLAR.ABSOLUTE_AIR_MASS` | relative_air_mass (-); pressure (Pa) | `rm_solar_absolute_air_mass` |
+| `SOLAR.EXTRATERRESTRIAL_IRRADIANCE` | day_of_year (day); solar_constant (W/m^2) | `rm_solar_extraterrestrial_irradiance` |
+| `SOLAR.HAURWITZ_GHI` | zenith (deg) | `rm_solar_haurwitz_ghi` |
+| `SOLAR.INEICHEN_PEREZ` | zenith (deg); air_mass (-); linke_turbidity (-); altitude (m); dni_extra (W/m^2) | `rm_solar_ineichen_perez` |
+| `SOLAR.CLEARNESS_INDEX` | ghi (W/m^2); zenith (deg); dni_extra (W/m^2) | `rm_solar_clearness_index` |
+| `SOLAR.ERBS_DIFFUSE_FRACTION` | clearness_index (fraction) | `rm_solar_erbs_diffuse_fraction` |
+| `SOLAR.ERBS` | ghi (W/m^2); zenith (deg); dni_extra (W/m^2) | `rm_solar_erbs` |
+| `SOLAR.ISOTROPIC_SKY_DIFFUSE` | surface_tilt (deg); dhi (W/m^2) | `rm_solar_isotropic_sky_diffuse` |
+| `SOLAR.GROUND_DIFFUSE` | surface_tilt (deg); ghi (W/m^2); albedo (fraction) | `rm_solar_ground_diffuse` |
+| `SOLAR.BEAM_COMPONENT` | surface_tilt (deg); surface_azimuth (deg); solar_zenith (deg); solar_azimuth (deg); dni (W/m^2) | `rm_solar_beam_component` |
+| `SOLAR.HAY_DAVIES_SKY_DIFFUSE` | surface_tilt (deg); surface_azimuth (deg); solar_zenith (deg); solar_azimuth (deg); dni (W/m^2); dhi (W/m^2); dni_extra (W/m^2) | `rm_solar_hay_davies_sky_diffuse` |
+| `SOLAR.ASHRAE_IAM` | aoi (deg); b0 | `rm_solar_ashrae_iam` |
+| `SOLAR.MARTIN_RUIZ_IAM` | aoi (deg); a_r | `rm_solar_martin_ruiz_iam` |
+| `SOLAR.PHYSICAL_IAM` | aoi (deg); n; extinction; thickness | `rm_solar_physical_iam` |
+| `SOLAR.SANDIA_MODULE_TEMPERATURE` | poa_global (W/m^2); temp_air (C); wind_speed (m/s); a; b | `rm_solar_sandia_module_temperature` |
+| `SOLAR.SANDIA_CELL_TEMPERATURE` | poa_global (W/m^2); temp_air (C); wind_speed (m/s); a; b; delta_t (s) | `rm_solar_sandia_cell_temperature` |
+| `SOLAR.FAIMAN_TEMPERATURE` | poa_global (W/m^2); temp_air (C); wind_speed (m/s); u0; u1 | `rm_solar_faiman_temperature` |
+| `SOLAR.PVSYST_TEMPERATURE` | poa_global (W/m^2); temp_air (C); wind_speed (m/s); u_c; u_v; module_efficiency (fraction); alpha_absorption | `rm_solar_pvsyst_temperature` |
+| `SOLAR.ROSS_TEMPERATURE` | poa_global (W/m^2); temp_air (C); noct (C) | `rm_solar_ross_temperature` |
+| `SOLAR.NOCT_SIMPLE_TEMPERATURE` | poa_global (W/m^2); temp_air (C); noct (C); module_efficiency (fraction); transmittance_absorptance | `rm_solar_noct_simple_temperature` |
+| `SOLAR.GENERIC_LINEAR_TEMPERATURE` | poa_global (W/m^2); temp_air (C); wind_speed (m/s); u_const; du_wind; module_efficiency (fraction); absorptance | `rm_solar_generic_linear_temperature` |
+| `SOLAR.BOLAND_DIFFUSE_FRACTION` | clearness_index (fraction); a; b | `rm_solar_boland_diffuse_fraction` |
+| `SOLAR.BOLAND` | ghi (W/m^2); zenith (deg); dni_extra (W/m^2); a; b | `rm_solar_boland` |
+| `SOLAR.ORGILL_HOLLANDS_DIFFUSE_FRACTION` | clearness_index (fraction) | `rm_solar_orgill_hollands_diffuse_fraction` |
+| `SOLAR.ORGILL_HOLLANDS` | ghi (W/m^2); zenith (deg); dni_extra (W/m^2) | `rm_solar_orgill_hollands` |
+| `SOLAR.CLOSURE_DNI` | ghi (W/m^2); dhi (W/m^2); zenith (deg) | `rm_solar_closure_dni` |
+| `SOLAR.CLOSURE_GHI` | dni (W/m^2); dhi (W/m^2); zenith (deg) | `rm_solar_closure_ghi` |
+| `SOLAR.CLOSURE_DHI` | ghi (W/m^2); dni (W/m^2); zenith (deg) | `rm_solar_closure_dhi` |
+| `SOLAR.CLEARSKY_INDEX` | ghi (W/m^2); clearsky_ghi (W/m^2); max_index | `rm_solar_clearsky_index` |
+| `SOLAR.TRACKER_IDEAL_ROTATION` | solar_zenith (deg); solar_azimuth (deg); axis_tilt (deg); axis_azimuth (deg) | `rm_solar_tracker_ideal_rotation` |
+| `SOLAR.TRACKER_ROTATION` | solar_zenith (deg); solar_azimuth (deg); axis_tilt (deg); axis_azimuth (deg); max_angle (deg); gcr (fraction); backtrack (0 or 1) | `rm_solar_tracker_rotation` |
+| `SOLAR.TRACKER_SURFACE` | rotation (deg); axis_tilt (deg); axis_azimuth (deg) | `rm_solar_tracker_surface` |
+| `SOLAR.PROFILE_ANGLE` | solar_zenith (deg); solar_azimuth (deg); surface_azimuth (deg) | `rm_solar_profile_angle` |
+| `SOLAR.MASKING_ANGLE` | surface_tilt (deg); gcr (fraction); slant_height | `rm_solar_masking_angle` |
+| `SOLAR.ROW_SHADED_FRACTION` | profile_angle (deg); surface_tilt (deg); gcr (fraction) | `rm_solar_row_shaded_fraction` |
+| `SOLAR.MASKED_SKY_VIEW_FACTOR` | surface_tilt (deg); masking_angle (deg) | `rm_solar_masked_sky_view_factor` |
+| `SOLAR.SCHLICK_IAM` | aoi (deg) | `rm_solar_schlick_iam` |
+| `SOLAR.SAPM_IAM` | aoi (deg); b | `rm_solar_sapm_iam` |
+| `SOLAR.TABLE_IAM` | aoi (deg); angles; angles_len; values; values_len | `rm_solar_table_iam` |
+| `SOLAR.SUN_RISE_TRANSIT_SET` | jd_0h_ut (days); delta_t (s); site | `rm_solar_sun_rise_transit_set` |
+| `SOLAR.HOUR_ANGLE` | hours_ut (h); longitude (deg); equation_of_time (min) | `rm_solar_hour_angle` |
+| `SOLAR.ANALYTIC_SUN_POSITION` | latitude (deg); declination (deg); hour_angle (deg) | `rm_solar_analytic_sun_position` |
+| `SOLAR.SUNSET_HOUR_ANGLE` | latitude (deg); declination (deg) | `rm_solar_sunset_hour_angle` |
+| `SOLAR.DAILY_EXTRATERRESTRIAL_HORIZONTAL` | latitude (deg); declination (deg); dni_extra (W/m^2) | `rm_solar_daily_extraterrestrial_horizontal` |
+| `SOLAR.REINDL_SKY_DIFFUSE` | surface_tilt (deg); surface_azimuth (deg); solar_zenith (deg); solar_azimuth (deg); dni (W/m^2); ghi (W/m^2); dhi (W/m^2); dni_extra (W/m^2) | `rm_solar_reindl_sky_diffuse` |
+| `SOLAR.KLUCHER_SKY_DIFFUSE` | surface_tilt (deg); surface_azimuth (deg); solar_zenith (deg); solar_azimuth (deg); ghi (W/m^2); dhi (W/m^2) | `rm_solar_klucher_sky_diffuse` |
+| `SOLAR.KING_SKY_DIFFUSE` | surface_tilt (deg); solar_zenith (deg); ghi (W/m^2); dhi (W/m^2) | `rm_solar_king_sky_diffuse` |
+
+## Errors
+
+- `#NUM!`: the C library returned invalid_input or no_value (an argument is out of range, not finite, or has no result).
+- `#VALUE!`: any other failure, such as a null pointer, a text cell where a number is needed, or a failed range read.
+
+The C error codes and kinds are listed in [c-api.md](c-api.md).
+
+## Build
+
+The gate builds the XLL (`tools/gate.sh`, steps "XLL: capi static library (windows-gnu)" and "XLL: cross build
+with -Werror"). It needs mingw-w64, the Rust `x86_64-pc-windows-gnu` target and wine. The commands are:
+
+```sh
+cargo build --release --target x86_64-pc-windows-gnu -p ricemath-solar-capi
+tools/gate.sh
+```
+
+The output is `target/xll/ricemath_solar.xll`. The build has no signing step and no certificate placeholder.
+
+## Install and unblock
+
+These are owner steps; no script installs the add-in.
+
+1. Copy `ricemath_solar.xll` to a trusted folder (a folder in Excel's trusted locations).
+2. The add-in is never signed (owner decision D55). If the file came from a download, right-click it, choose
+   Properties, tick Unblock, and choose OK. Without this step Excel may refuse to load the file.
+3. In Excel choose File > Options > Add-ins. In Manage choose Excel Add-ins, then Go, then Browse, and pick the file.
+4. Windows SmartScreen or Excel may warn that the publisher is unknown, because the add-in is unsigned. This is
+   expected. Continue only for a file that you built yourself.
+
+## The declarations
+
+The XLL uses its own declarations of the Excel C API interface facts (`excel-xll/src/xll_abi.h`), written from the
+public reference text. No Microsoft SDK file is in the tree or fetched at build time, so there is no SDK licence
+to carry. Static size checks pin the layout: `XLOPER12` is 32 bytes and `xltype` is at offset 24 on 64-bit Windows.
+
+## Lint and tests
+
+- gcc flags: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -fanalyzer` and more
+  (the full list is `XLL_FLAGS` in `tools/gate.sh`).
+- `clang-tidy` with `excel-xll/.clang-tidy` and `cppcheck` run on the XLL and the harness.
+- The harness `excel-xll/tests/harness.c` runs under wine. It registers every UDF, replays every f64 fixture row
+  against the exported functions, and checks this document (`excel-xll/tests/docs.c`).
+- The wine prefix is `target/xll/wine`. The gate sets `WINEDLLOVERRIDES="mscoree,mshtml="` so wine does not ask to
+  install Mono or Gecko.
+- The harness exits with 1 if the function list or the example below differs from the XLL, and prints the first
+  differing line.
+- Exception syntax: a check that the tools flag falsely has `// NOLINT(<check>): <reason>` or
+  `// cppcheck-suppress <id>`; each has a reason on the same line.
+
+## Example
+
+The harness prints these lines with 12 significant digits and compares them with the block below.
+
+<!-- expected output of the XLL harness example -->
+```text
+PLACEHOLDER
+```
