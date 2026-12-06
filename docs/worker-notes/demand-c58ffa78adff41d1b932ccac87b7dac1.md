@@ -9,3 +9,4 @@ The gate stopped at Go staticcheck because its default cache is outside writable
 Rerun passed staticcheck and golangci-lint with zero issues using the writable cache; Go race tests and benchmarks are now running.
 - 2026-12-06T20:48:11Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: docs/worker-notes/demand-c58ffa78adff41d1b932ccac87b7dac1.md, excel-xll/tests/docs.c, go/cell_temperature_test.go, go/decomposition_test.go, go/example_test.go, go/position.go, go/types.go, wasm/js/solar.js.
 Go race tests passed; continuing the gate toward the XLL build and documentation check.
+Gate running; latest stage: Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x.
