@@ -13,3 +13,5 @@ Checkout-local caches resolved the gate blocker: staticcheck and golangci-lint p
 Go race tests passed (3.577 s); the full gate remains active with no new failures. Waiting for benchmark, cross-build, and remaining binding verification.
 Go and cgo race tests and one-iteration benchmarks passed. Gate is now cross-building Go for five target combinations before the remaining wasm and other binding checks.
 All Go cross-builds passed. Gate reached WebAssembly compilation and Node fixture replay checks; no code changes or new failures.
+Wasm replay passed 11,101 rows with equal bits; Python passed 427 tests and Perl passed 606 checks. MATLAB lint passed and Octave runtime tests are active.
+Octave replay passed 11,101 rows with zero differences, and all 46 Excel add-in tests passed. Gate reached Windows XLL cross-build and final checks.
