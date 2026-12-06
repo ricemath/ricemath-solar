@@ -8,3 +8,4 @@ Full gate passed Rust tests, doctests, no_std builds, C smoke tests and C docume
 The gate stopped at Go staticcheck because its default cache is outside writable roots. Rerun with XDG_CACHE_HOME under target; no gate or project configuration changes are needed.
 Rerun passed staticcheck and golangci-lint with zero issues using the writable cache; Go race tests and benchmarks are now running.
 - 2026-12-06T20:48:11Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: docs/worker-notes/demand-c58ffa78adff41d1b932ccac87b7dac1.md, excel-xll/tests/docs.c, go/cell_temperature_test.go, go/decomposition_test.go, go/example_test.go, go/position.go, go/types.go, wasm/js/solar.js.
+Go race tests passed; continuing the gate toward the XLL build and documentation check.
