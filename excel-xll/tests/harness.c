@@ -68,7 +68,8 @@ static int same_bits(double left, double right) {
     return left_bits == right_bits;
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles harness.c alone.
-#include "docs.c"
+#define DOCS_SOURCE "docs.c"
+#include DOCS_SOURCE
 static void adapter_checks(HMODULE library) {
     typedef XLOPER12 *(WINAPI *Julian)(double, double, double);
     typedef XLOPER12 *(WINAPI *Sapm)(double, const XLOPER12 *);
