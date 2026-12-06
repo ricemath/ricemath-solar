@@ -2,7 +2,7 @@ package solar
 
 import "math"
 
-// SunTimes holds transit, sunrise and sunset as UT day fractions relative to the supplied midnight. Events use a fixed -0.8333 degree centre altitude. Values can leave [0,1) after correction and need not be ordered.
+// SunTimes holds transit, sunrise and sunset as UT day fractions relative to the supplied midnight. Events use a fixed -0.8333 degree center altitude. Values can leave [0,1) after correction and need not be ordered.
 type SunTimes struct{ Transit, Sunrise, Sunset float64 }
 
 // Position composes SpaGeocentric and SpaTopocentric to return angles in degrees. InvalidInputError checks jd, delta_t, then site fields in SPA order. A nil site is invalid. NoValueError reports a nonfinite geocentric or topocentric result.

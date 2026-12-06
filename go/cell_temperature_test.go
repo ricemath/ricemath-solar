@@ -78,7 +78,11 @@ func temperatureProperties[T Float](t *testing.T) {
 		for _, poa := range []T{0, 200, 600, 1000} {
 			base[0] = poa
 			base[2] = 0
-			old, _ = f("-", base)
+			var err error
+			old, err = f("-", base)
+			if err != nil {
+				t.Fatal(name, "zero wind", err)
+			}
 			for _, wind := range []T{2, 5, 10} {
 				base[2] = wind
 				y, err := f("-", base)
@@ -94,7 +98,10 @@ func temperatureProperties[T Float](t *testing.T) {
 func cellModuleDifference[T Float](t *testing.T) {
 	for _, poa := range []T{200, 600, 1000} {
 		for _, delta := range []T{-3, 0, 3} {
-			m, _ := SandiaModuleTemperature(poa, T(25), T(2), T(-3.56), T(-0.075))
+			m, err := SandiaModuleTemperature(poa, T(25), T(2), T(-3.56), T(-0.075))
+			if err != nil {
+				t.Fatal("module temperature", err)
+			}
 			c, e := SandiaCellTemperature(poa, T(25), T(2), T(-3.56), T(-0.075), delta)
 			want := poa / 1000 * delta
 			if e != nil || abs(c-m-want) > fmax(T(1e-12), T(16)*epsilon[T]())*abs(want) {
@@ -102,8 +109,14 @@ func cellModuleDifference[T Float](t *testing.T) {
 			}
 		}
 	}
-	r, _ := RossTemperature(T(800), T(25), T(45))
-	n, _ := NoctSimpleTemperature(T(800), T(25), T(45), T(0), T(1))
+	r, err := RossTemperature(T(800), T(25), T(45))
+	if err != nil {
+		t.Fatal("Ross temperature", err)
+	}
+	n, err := NoctSimpleTemperature(T(800), T(25), T(45), T(0), T(1))
+	if err != nil {
+		t.Fatal("NOCT temperature", err)
+	}
 	if r != 50 || n != 50 {
 		t.Fatal("NOCT limit", r, n)
 	}
