@@ -96,9 +96,11 @@ function badCall(reason) { throw new SolarError(STATUS.BAD_CALL, "bad_call", "",
  * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
  */
 export async function load(source) {
+  /** @type {WebAssembly.Instance} */
   const instance = source instanceof WebAssembly.Module
     ? await WebAssembly.instantiate(source, {})
-    : (await WebAssembly.instantiate(source, {})).instance;
+    : (/** @type {WebAssembly.WebAssemblyInstantiatedSource} */ (
+      /** @type {unknown} */ (await WebAssembly.instantiate(/** @type {BufferSource} */ (source), {})))).instance;
   const e = /** @type {ABI} */ (instance.exports);
   const decoder = new TextDecoder();
   // Each view is created after the export that supplies its pointer: memory can grow.
