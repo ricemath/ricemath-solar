@@ -360,12 +360,6 @@ mod tests {
 
     // Scalar and component exports replayed from the independent tests/data fixtures.
     macro_rules! more_generic {
-        (@dispatch $row:ident, $t:ty, f64) => {
-            more_generic!(@list $row, $t, f64)
-        };
-        (@dispatch $row:ident, $t:ty, f32) => {
-            more_generic!(@list $row, $t, f32)
-        };
         (@list $row:ident, $t:ty, $form:ident) => {
             more_generic!(@go $row, $t, $form;
                 cell_temperature::ross_temperature, rm_solar_ross_temperature, rm_solar_ross_temperature_f32; poa_global, temp_air, noct;
@@ -426,154 +420,59 @@ mod tests {
         &row.args[..arity]
     }
     fn more_generic_f64(row: &Row<'_>) -> (bool, bool) {
-        more_generic!(@dispatch row, f64, f64)
+        more_generic!(@list row, f64, f64)
     }
     fn more_generic_f32(row: &Row<'_>) -> (bool, bool) {
-        more_generic!(@dispatch row, f32, f32)
+        more_generic!(@list row, f32, f32)
     }
 
     // Exports with pointer, integer or pair arguments and results, for one float form.
+    #[rustfmt::skip]
     macro_rules! special {
-        ($name:ident, $iam:ident, $t:ty, $generic:ident, $rot:ident, $surf:ident, $analytic:ident,
-         $sapm:ident, $table:ident) => {
+        ($name:ident, $t:ty, $generic:ident, $rot:ident, $surf:ident, $analytic:ident, $sapm:ident, $table:ident) => {
             fn $name(row: &Row<'_>) -> (bool, bool) {
-                let a: Vec<$t> = row
-                    .args
-                    .iter()
-                    .map(|v| <$t as Float>::from_f64(*v))
-                    .collect();
+                let a: Vec<$t> = row.args.iter().map(|v| <$t as Float>::from_f64(*v)).collect();
                 match row.function {
                     "tracker_rotation" => {
-                        let names = &[
-                            "solar_zenith",
-                            "solar_azimuth",
-                            "axis_tilt",
-                            "axis_azimuth",
-                            "max_angle",
-                            "gcr",
-                            "backtrack",
-                        ];
-                        assert_eq!(a.len(), names.len());
-                        let back = i32::from(row.args[6] != 0.0);
-                        check(
-                            solar::geometry::tracker_rotation(
-                                a[0],
-                                a[1],
-                                a[2],
-                                a[3],
-                                a[4],
-                                a[5],
-                                back != 0,
-                            ),
-                            names,
-                            row.error,
-                            |out, detail| {
-                                // SAFETY: outputs are live disjoint locals, or detail is null.
-                                unsafe {
-                                    c::$rot(a[0], a[1], a[2], a[3], a[4], a[5], back, out, detail)
-                                }
-                            },
-                        )
-                    }
-                    "tracker_surface" | "tracker_surface_azimuth" => {
-                        assert_eq!(a.len(), 3);
-                        check(
-                            solar::geometry::tracker_surface(a[0], a[1], a[2]),
-                            &["rotation", "axis_tilt", "axis_azimuth"],
-                            row.error,
-                            |out, detail| {
-                                // SAFETY: outputs are live disjoint locals, or detail is null.
-                                unsafe { c::$surf(a[0], a[1], a[2], out, detail) }
-                            },
-                        )
-                    }
-                    "analytic_sun_position" | "azimuth" => {
-                        assert_eq!(a.len(), 3);
-                        check(
-                            solar::position::analytic_sun_position(a[0], a[1], a[2]),
-                            &["latitude", "declination", "hour_angle"],
-                            row.error,
-                            |out, detail| {
-                                // SAFETY: outputs are live disjoint locals, or detail is null.
-                                unsafe { c::$analytic(a[0], a[1], a[2], out, detail) }
-                            },
-                        )
-                    }
-                    _ => $iam(row),
-                }
-            }
-            fn $iam(row: &Row<'_>) -> (bool, bool) {
-                let a: Vec<$t> = row
-                    .args
-                    .iter()
-                    .map(|v| <$t as Float>::from_f64(*v))
-                    .collect();
-                match row.function {
-                    "sapm_iam" => {
                         assert_eq!(a.len(), 7);
-                        let b: [$t; 6] = a[1..7].try_into().unwrap();
-                        check(
-                            solar::iam::sapm_iam(a[0], &b),
-                            &["aoi", "b"],
-                            row.error,
-                            |out, detail| {
-                                // SAFETY: b holds six readable values; outputs are live disjoint locals.
-                                unsafe { c::$sapm(a[0], b.as_ptr(), out, detail) }
-                            },
-                        )
+                        let back = i32::from(row.args[6] != 0.0);
+                        let names = &["solar_zenith", "solar_azimuth", "axis_tilt", "axis_azimuth", "max_angle", "gcr", "backtrack"];
+                        check(solar::geometry::tracker_rotation(a[0], a[1], a[2], a[3], a[4], a[5], back != 0), names, row.error,
+                            // SAFETY: outputs are live disjoint locals, or detail is null.
+                            |o, d| unsafe { c::$rot(a[0], a[1], a[2], a[3], a[4], a[5], back, o, d) })
+                    }
+                    "tracker_surface" | "tracker_surface_azimuth" => check(
+                        solar::geometry::tracker_surface(a[0], a[1], a[2]), &["rotation", "axis_tilt", "axis_azimuth"], row.error,
+                        // SAFETY: outputs are live disjoint locals, or detail is null.
+                        |o, d| unsafe { c::$surf(a[0], a[1], a[2], o, d) }),
+                    "analytic_sun_position" | "azimuth" => check(
+                        solar::position::analytic_sun_position(a[0], a[1], a[2]), &["latitude", "declination", "hour_angle"], row.error,
+                        // SAFETY: outputs are live disjoint locals, or detail is null.
+                        |o, d| unsafe { c::$analytic(a[0], a[1], a[2], o, d) }),
+                    "sapm_iam" => {
+                        let b: [$t; 6] = a[1..].try_into().unwrap();
+                        check(solar::iam::sapm_iam(a[0], &b), &["aoi", "b"], row.error,
+                            // SAFETY: b holds six readable values; outputs are live disjoint locals.
+                            |o, d| unsafe { c::$sapm(a[0], b.as_ptr(), o, d) })
                     }
                     "table_iam" => {
                         let n = (a.len() - 1) / 2;
                         assert_eq!(a.len(), 1 + 2 * n);
-                        let (angles, values) = (&a[1..=n], &a[n + 1..]);
-                        let len = u32::try_from(n).unwrap();
-                        check(
-                            solar::iam::table_iam(a[0], angles, values),
-                            &["aoi", "angles", "angles_len", "values", "values_len"],
-                            row.error,
-                            |out, detail| {
-                                // SAFETY: both slices are readable for len values; outputs are disjoint.
-                                unsafe {
-                                    c::$table(
-                                        a[0],
-                                        angles.as_ptr(),
-                                        len,
-                                        values.as_ptr(),
-                                        len,
-                                        out,
-                                        detail,
-                                    )
-                                }
-                            },
-                        )
+                        let (angles, values, len) = (&a[1..=n], &a[n + 1..], u32::try_from(n).unwrap());
+                        let names = &["aoi", "angles", "angles_len", "values", "values_len"];
+                        check(solar::iam::table_iam(a[0], angles, values), names, row.error,
+                            // SAFETY: both slices are readable for len values; outputs are disjoint.
+                            |o, d| unsafe { c::$table(a[0], angles.as_ptr(), len, values.as_ptr(), len, o, d) })
                     }
                     _ => $generic(row),
                 }
             }
         };
     }
-    special!(
-        special_f64,
-        iam_f64,
-        f64,
-        more_generic_f64,
-        rm_solar_tracker_rotation,
-        rm_solar_tracker_surface,
-        rm_solar_analytic_sun_position,
-        rm_solar_sapm_iam,
-        rm_solar_table_iam
-    );
-    special!(
-        special_f32,
-        iam_f32,
-        f32,
-        more_generic_f32,
-        rm_solar_tracker_rotation_f32,
-        rm_solar_tracker_surface_f32,
-        rm_solar_analytic_sun_position_f32,
-        rm_solar_sapm_iam_f32,
-        rm_solar_table_iam_f32
-    );
+    special! { special_f64, f64, more_generic_f64, rm_solar_tracker_rotation, rm_solar_tracker_surface,
+    rm_solar_analytic_sun_position, rm_solar_sapm_iam, rm_solar_table_iam }
+    special! { special_f32, f32, more_generic_f32, rm_solar_tracker_rotation_f32, rm_solar_tracker_surface_f32,
+    rm_solar_analytic_sun_position_f32, rm_solar_sapm_iam_f32, rm_solar_table_iam_f32 }
 
     fn sun_times(row: &Row<'_>) -> (bool, bool) {
         let a = &row.args;
@@ -662,45 +561,32 @@ mod tests {
         failures
     }
 
+    // The tests/data fixture files, each in its f64 and f32 form.
     macro_rules! data {
         ($($file:literal),+) => {
             [$((concat!($file, ".tsv"), include_str!(concat!("../../tests/data/", $file, ".tsv")),
                 concat!($file, "_f32.tsv"), include_str!(concat!("../../tests/data/", $file, "_f32.tsv")))),+]
         };
     }
+    const SUN_TIMES: &str = include_str!("../../tests/data/sun_times.tsv");
+    #[rustfmt::skip]
+    const DATA: [(&str, &str, &str, &str); 8] = data!("cell_temperature_more", "closure", "decomposition_more",
+        "iam_more", "row_shading", "sun_geometry", "tracker", "transposition_more");
 
     #[test]
     fn replay_data_fixtures_both_forms() {
         let start = Instant::now();
         let mut failures = Vec::new();
-        for (f64_name, f64_text, f32_name, f32_text) in data!(
-            "cell_temperature_more",
-            "closure",
-            "decomposition_more",
-            "iam_more",
-            "row_shading",
-            "sun_geometry",
-            "tracker",
-            "transposition_more"
-        ) {
+        for (f64_name, f64_text, f32_name, f32_text) in DATA {
             failures.extend(replay_data(f64_text, f64_name, special_f64));
             failures.extend(replay_data(f32_text, f32_name, special_f32));
         }
-        failures.extend(replay_data(
-            include_str!("../../tests/data/sun_times.tsv"),
-            "sun_times.tsv",
-            sun_times,
-        ));
+        failures.extend(replay_data(SUN_TIMES, "sun_times.tsv", sun_times));
+        let shown = failures[..failures.len().min(20)].join("\n");
         assert!(
             failures.is_empty(),
-            "{} failed rows:\n{}",
-            failures.len(),
-            failures
-                .iter()
-                .take(20)
-                .cloned()
-                .collect::<Vec<_>>()
-                .join("\n")
+            "{} failed rows:\n{shown}",
+            failures.len()
         );
         assert!(start.elapsed().as_secs() < 60);
     }
@@ -710,33 +596,8 @@ mod tests {
     // capi/tests/checks.rs covers them.
     #[test]
     fn every_numeric_export_has_a_replay_fixture() {
-        let source = include_str!("../src/lib.rs");
-        let mut f64_names = std::collections::BTreeSet::new();
-        let mut f32_names = std::collections::BTreeSet::new();
-        let data_f64 = [
-            include_str!("../../tests/fixtures/values.tsv"),
-            include_str!("../../tests/data/cell_temperature_more.tsv"),
-            include_str!("../../tests/data/closure.tsv"),
-            include_str!("../../tests/data/decomposition_more.tsv"),
-            include_str!("../../tests/data/iam_more.tsv"),
-            include_str!("../../tests/data/row_shading.tsv"),
-            include_str!("../../tests/data/sun_geometry.tsv"),
-            include_str!("../../tests/data/tracker.tsv"),
-            include_str!("../../tests/data/transposition_more.tsv"),
-            include_str!("../../tests/data/sun_times.tsv"),
-        ];
-        let data_f32 = [
-            include_str!("../../tests/fixtures/values_f32.tsv"),
-            include_str!("../../tests/data/cell_temperature_more_f32.tsv"),
-            include_str!("../../tests/data/closure_f32.tsv"),
-            include_str!("../../tests/data/decomposition_more_f32.tsv"),
-            include_str!("../../tests/data/iam_more_f32.tsv"),
-            include_str!("../../tests/data/row_shading_f32.tsv"),
-            include_str!("../../tests/data/sun_geometry_f32.tsv"),
-            include_str!("../../tests/data/tracker_f32.tsv"),
-            include_str!("../../tests/data/transposition_more_f32.tsv"),
-        ];
-        let names = |texts: &[&'static str]| -> std::collections::BTreeSet<&'static str> {
+        use std::collections::BTreeSet;
+        let names = |texts: Vec<&'static str>| -> BTreeSet<&'static str> {
             texts
                 .iter()
                 .flat_map(|t| t.lines())
@@ -744,7 +605,13 @@ mod tests {
                 .filter_map(|l| l.split('\t').next())
                 .collect()
         };
-        let (have_f64, have_f32) = (names(&data_f64), names(&data_f32));
+        let mut f64_texts = vec![include_str!("../../tests/fixtures/values.tsv"), SUN_TIMES];
+        let mut f32_texts = vec![include_str!("../../tests/fixtures/values_f32.tsv")];
+        f64_texts.extend(DATA.iter().map(|d| d.1));
+        f32_texts.extend(DATA.iter().map(|d| d.3));
+        let (have_f64, have_f32) = (names(f64_texts), names(f32_texts));
+        let (mut f64_names, mut f32_names) = (BTreeSet::new(), BTreeSet::new());
+        let source = include_str!("../src/lib.rs");
         for word in source.split(|ch: char| !(ch.is_ascii_alphanumeric() || ch == '_')) {
             if let Some(name) = word.strip_prefix("rm_solar_") {
                 match name.strip_suffix("_f32") {
@@ -754,8 +621,7 @@ mod tests {
             }
         }
         let exempt = ["error_kind", "error_kind_name", "version"];
-        let missing_f64: Vec<_> = f64_names
-            .iter()
+        let missing_f64: Vec<_> = (f64_names.iter())
             .filter(|n| !exempt.contains(n) && !have_f64.contains(*n))
             .collect();
         let missing_f32: Vec<_> = f32_names
@@ -771,11 +637,8 @@ mod tests {
             "f32 exports with no replay: {missing_f32:?}"
         );
         // 54 numeric f64 exports plus the three exempt ones; 48 f32 exports.
-        assert_eq!(
-            (f64_names.len(), f32_names.len()),
-            (57, 48),
-            "{f64_names:?} {f32_names:?}"
-        );
+        let counts = (f64_names.len(), f32_names.len());
+        assert_eq!(counts, (57, 48), "{f64_names:?} {f32_names:?}");
     }
 
     #[test]
