@@ -20,7 +20,6 @@ DEPENDS_ON: none
 TEXT:
 Finding F4 (B): D1.14, D1.15, D2.17. No ignored tests to turn on. These checks need the Reda and Andreas (2004) paper text and catalog, or a permitted install of the fluids package; none is in the repository or the oracle environment. With the owner-supplied source, record the direct evidence in the report rows and PROVENANCE.md; write only locators that were read. Without it, the rows stay SKIPPED with the unavailable-source reason and the row asks the owner.
 Files it may change: docs/sverif/report.md, docs/sverif/followups.md, PROVENANCE.md, tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv.
-Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given the owner-supplied paper, catalog or fluids install, when D1.14, D1.15 and D2.17 are checked, then each report row is yes or no with a read locator or a command and its output.
