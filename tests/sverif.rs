@@ -787,3 +787,420 @@ fn extended_properties_both_types() {
     props_rows::<f64>();
     props_rows::<f32>();
 }
+
+/// The 19 generic `f32`/`f64` functions of the original 25, with their argument names in the order
+/// of the signature. The other 6 (`julian_day`, `unix_to_julian_day`, the SPA and `solar_position`)
+/// are `f64` only and have their own tests below.
+const ORIGINAL_GENERIC: [(&str, &[&str]); 19] = [
+    ("relative_air_mass", &["zenith"]),
+    ("absolute_air_mass", &["relative_air_mass", "pressure"]),
+    ("extraterrestrial_irradiance", &["day_of_year", "solar_constant"]),
+    (
+        "cos_angle_of_incidence",
+        &["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth"],
+    ),
+    ("haurwitz_ghi", &["zenith"]),
+    (
+        "ineichen_perez",
+        &["zenith", "air_mass", "linke_turbidity", "altitude", "dni_extra"],
+    ),
+    ("clearness_index", &["ghi", "zenith", "dni_extra"]),
+    ("erbs_diffuse_fraction", &["clearness_index"]),
+    ("erbs", &["ghi", "zenith", "dni_extra"]),
+    ("isotropic_sky_diffuse", &["surface_tilt", "dhi"]),
+    ("ground_diffuse", &["surface_tilt", "ghi", "albedo"]),
+    (
+        "beam_component",
+        &["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth", "dni"],
+    ),
+    (
+        "hay_davies_sky_diffuse",
+        &[
+            "surface_tilt",
+            "surface_azimuth",
+            "solar_zenith",
+            "solar_azimuth",
+            "dni",
+            "dhi",
+            "dni_extra",
+        ],
+    ),
+    ("ashrae_iam", &["aoi", "b0"]),
+    ("martin_ruiz_iam", &["aoi", "a_r"]),
+    ("physical_iam", &["aoi", "n", "extinction", "thickness"]),
+    (
+        "sandia_module_temperature",
+        &["poa_global", "temp_air", "wind_speed", "a", "b"],
+    ),
+    (
+        "sandia_cell_temperature",
+        &["poa_global", "temp_air", "wind_speed", "a", "b", "delta_t"],
+    ),
+    (
+        "pvsyst_temperature",
+        &[
+            "poa_global",
+            "temp_air",
+            "wind_speed",
+            "u_c",
+            "u_v",
+            "module_efficiency",
+            "alpha_absorption",
+        ],
+    ),
+];
+
+fn original_eval<T: ricemath_solar::Float>(name: &str, field: &str, a: &[T]) -> Result<T, Error> {
+    use ricemath_solar as r;
+    match name {
+        "ineichen_perez" => {
+            r::ineichen_perez(a[0], a[1], a[2], a[3], a[4]).map(|c| component(field, &c))
+        }
+        "erbs" => r::erbs(a[0], a[1], a[2]).map(|c| component(field, &c)),
+        "beam_component" => r::beam_component(a[0], a[1], a[2], a[3], a[4]),
+        "hay_davies_sky_diffuse" => {
+            r::hay_davies_sky_diffuse(a[0], a[1], a[2], a[3], a[4], a[5], a[6])
+        }
+        "physical_iam" => r::physical_iam(a[0], a[1], a[2], a[3]),
+        "sandia_cell_temperature" => {
+            r::sandia_cell_temperature(a[0], a[1], a[2], a[3], a[4], a[5])
+        }
+        "pvsyst_temperature" => r::pvsyst_temperature(a[0], a[1], a[2], a[3], a[4], a[5], a[6]),
+        _ => fresh_eval(name, field, a),
+    }
+}
+
+/// The first value row (no error) of the fixture of each generic original function: a valid point
+/// read from the generated fixture, never typed.
+fn original_base_points<T: ricemath_solar::Float>() -> Vec<(&'static str, String, Vec<f64>)> {
+    let table = common::Table::read::<T>();
+    ORIGINAL_GENERIC
+        .iter()
+        .map(|(name, _)| {
+            let row = table
+                .rows
+                .iter()
+                .find(|r| r[table.col("function")] == *name && r[table.col("error")] == "-")
+                .unwrap_or_else(|| panic!("no value row for {name}"));
+            let field = row[table.col("variant")].clone();
+            let args = common::args::<f64>(&table, row);
+            (*name, field, args)
+        })
+        .collect()
+}
+
+fn original_special_matrix<T: ricemath_solar::Float + core::fmt::Debug>() {
+    let subnormal = if T::MANTISSA_DIGITS == 53 {
+        1e-310
+    } else {
+        1e-40
+    };
+    let mut failures = Vec::new();
+    for ((name, field, point), (_, names)) in
+        original_base_points::<T>().into_iter().zip(ORIGINAL_GENERIC)
+    {
+        assert_eq!(point.len(), names.len(), "{name}");
+        let call = |args: &[f64]| {
+            let a: Vec<T> = args.iter().map(|v| T::from_f64(*v)).collect();
+            original_eval(name, &field, &a)
+        };
+        assert!(call(&point).is_ok(), "{name} base point");
+        for (i, expect) in names.iter().enumerate() {
+            // D3.4, D3.5, D3.11: NaN and both infinities are InvalidInput naming argument i.
+            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                let mut args = point.clone();
+                args[i] = bad;
+                match call(&args) {
+                    Err(Error::InvalidInput { name: got, reason })
+                        if got == *expect && !reason.is_empty() => {}
+                    other => failures.push(format!("{name} a{} = {bad}: {other:?}", i + 1)),
+                }
+            }
+            // D3.6: 0, negative, subnormal and the largest finite value never give NaN/inf.
+            for odd in [0.0, -0.0, -1.0, subnormal, T::MAX.to_f64(), -T::MAX.to_f64()] {
+                let mut args = point.clone();
+                args[i] = odd;
+                if let Ok(v) = call(&args) {
+                    if !v.to_f64().is_finite() {
+                        failures.push(format!("{name} a{} = {odd}: Ok({v:?})", i + 1));
+                    }
+                }
+            }
+        }
+        // D3.14: with two bad arguments, the first is named.
+        if names.len() > 1 {
+            let mut args = point.clone();
+            args[0] = f64::NAN;
+            args[names.len() - 1] = f64::NAN;
+            match call(&args) {
+                Err(Error::InvalidInput { name: got, .. }) if got == names[0] => {}
+                other => failures.push(format!("{name} two bad: {other:?}")),
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// D3.4, D3.5, D3.6, D3.11, D3.14 for the 19 generic original functions, both types.
+#[test]
+fn original_special_value_matrix() {
+    original_special_matrix::<f64>();
+    original_special_matrix::<f32>();
+}
+
+fn up(x: f64) -> f64 {
+    f64::from_bits(if x >= 0.0 {
+        x.to_bits() + 1
+    } else {
+        x.to_bits() - 1
+    })
+}
+
+fn down(x: f64) -> f64 {
+    -up(-x)
+}
+
+fn invalid<V: core::fmt::Debug>(r: Result<V, Error>, expect: &str) -> bool {
+    matches!(r, Err(Error::InvalidInput { name, reason }) if name == expect && !reason.is_empty())
+}
+
+/// D3.1, D3.4, D3.5, D3.6, D3.14 for `julian_day` and `unix_to_julian_day`.
+#[test]
+fn original_time_errors_and_ends() {
+    use ricemath_solar::{julian_day, unix_to_julian_day};
+    for (y, m, d) in [(-2000, 1, 1.0), (6000, 12, 31.0), (2000, 1, down(32.0))] {
+        assert!(julian_day(y, m, d).unwrap().is_finite(), "{y} {m} {d}");
+    }
+    assert!(invalid(julian_day(-2001, 1, 1.0), "year"));
+    assert!(invalid(julian_day(6001, 1, 1.0), "year"));
+    assert!(invalid(julian_day(2000, 0, 1.0), "month"));
+    assert!(invalid(julian_day(2000, 13, 1.0), "month"));
+    assert!(invalid(julian_day(2000, 1, 32.0), "day"));
+    assert!(invalid(julian_day(2000, 1, down(1.0)), "day"));
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert!(invalid(julian_day(2000, 1, bad), "day"));
+        assert!(invalid(unix_to_julian_day(bad), "seconds"));
+    }
+    // D3.14: the first bad argument of the signature is named.
+    assert!(invalid(julian_day(7000, 13, f64::NAN), "year"));
+    assert!(invalid(julian_day(2000, 13, f64::NAN), "month"));
+    // D3.6: zero, negative, subnormal and largest seconds give a finite value.
+    for s in [0.0, -0.0, -1.0, 1e-310, f64::MAX, -f64::MAX] {
+        assert!(unix_to_julian_day(s).unwrap().is_finite(), "{s}");
+    }
+}
+
+fn site(latitude: f64, longitude: f64) -> Site {
+    Site {
+        latitude,
+        longitude,
+        elevation: 1830.0,
+        pressure: 820.0,
+        temperature: 11.0,
+        atmospheric_refraction: 0.5667,
+    }
+}
+
+/// D3.1, D3.4, D3.5, D3.12, D3.14 for `spa_geocentric`, `spa_topocentric` and `solar_position`.
+#[test]
+fn original_spa_errors_and_ends() {
+    let jd = 2_452_930.25;
+    for j in [990_557.5, 3_912_880.5] {
+        for dt in [-8000.0, 8000.0] {
+            let g = spa_geocentric(j, dt).unwrap();
+            assert!(g.declination.is_finite() && g.equation_of_time.is_finite());
+            let t = solar_position(j, dt, &site(40.0, -105.0)).unwrap();
+            assert!(t.zenith.is_finite() && t.azimuth.is_finite());
+        }
+    }
+    assert!(invalid(spa_geocentric(down(990_557.5), 0.0), "jd"));
+    assert!(invalid(spa_geocentric(up(3_912_880.5), 0.0), "jd"));
+    assert!(invalid(spa_geocentric(jd, down(-8000.0)), "delta_t"));
+    assert!(invalid(spa_geocentric(jd, up(8000.0)), "delta_t"));
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert!(invalid(spa_geocentric(bad, 64.0), "jd"));
+        assert!(invalid(spa_geocentric(jd, bad), "delta_t"));
+        assert!(invalid(solar_position(bad, 64.0, &site(0.0, 0.0)), "jd"));
+        assert!(invalid(spa_geocentric(bad, bad), "jd"));
+    }
+    for (lat, lon) in [(90.0, 180.0), (-90.0, -180.0), (0.0, 0.0)] {
+        assert!(solar_position(jd, 64.0, &site(lat, lon)).is_ok(), "{lat} {lon}");
+    }
+    let geo = spa_geocentric(jd, 64.0).unwrap();
+    let base = site(40.0, -105.0);
+    let with = |f: &dyn Fn(&mut Site)| {
+        let mut s = base;
+        f(&mut s);
+        s
+    };
+    let cases: [(Site, &str); 8] = [
+        (with(&|s| s.latitude = up(90.0)), "latitude"),
+        (with(&|s| s.latitude = down(-90.0)), "latitude"),
+        (with(&|s| s.longitude = up(180.0)), "longitude"),
+        (with(&|s| s.longitude = down(-180.0)), "longitude"),
+        (with(&|s| s.elevation = down(-6_500_000.0)), "elevation"),
+        (with(&|s| s.pressure = 0.0), "pressure"),
+        (with(&|s| s.pressure = up(5000.0)), "pressure"),
+        (
+            with(&|s| {
+                s.latitude = f64::NAN;
+                s.longitude = f64::NAN;
+            }),
+            "latitude",
+        ),
+    ];
+    for (s, name) in cases {
+        assert!(invalid(spa_topocentric(&geo, &s), name), "{name}");
+        assert!(invalid(solar_position(jd, 64.0, &s), name), "{name}");
+    }
+    assert!(spa_topocentric(&geo, &with(&|s| s.pressure = 5000.0)).is_ok());
+    assert!(spa_topocentric(&geo, &with(&|s| s.elevation = -6_500_000.0)).is_ok());
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        let fields: [(Site, &str); 5] = [
+            (with(&|s| s.latitude = bad), "latitude"),
+            (with(&|s| s.longitude = bad), "longitude"),
+            (with(&|s| s.elevation = bad), "elevation"),
+            (with(&|s| s.pressure = bad), "pressure"),
+            (with(&|s| s.temperature = bad), "temperature"),
+        ];
+        for (s, name) in fields {
+            assert!(invalid(spa_topocentric(&geo, &s), name), "{name} {bad}");
+        }
+        let mut g = geo;
+        g.right_ascension = bad;
+        assert!(invalid(spa_topocentric(&g, &base), "right_ascension"));
+        let mut g = geo;
+        g.declination = bad;
+        assert!(invalid(spa_topocentric(&g, &base), "declination"));
+    }
+}
+
+/// D4.2 and D4.4: air mass monotonic and linear; Spencer periodic with its extremes in range.
+fn props_air_mass_spencer<T: ricemath_solar::Float + core::fmt::Debug>() {
+    use ricemath_solar::geometry as g;
+    let f = T::from_f64;
+    let eps = T::EPSILON.to_f64();
+    let am0 = relative_air_mass(T::ZERO).unwrap().to_f64();
+    assert!((am0 - 1.0).abs() <= 0.001, "{am0}");
+    let mut last = 0.0;
+    for i in 0..180 {
+        let z = f64::from(i) * 0.5;
+        let am = relative_air_mass(f(z)).unwrap().to_f64();
+        assert!(am.is_finite() && am > last, "zenith {z}: {am}");
+        last = am;
+    }
+    for (r, p) in [(1.0, 101_325.0), (2.5, 80_000.0), (10.0, 60_000.0)] {
+        let one = g::absolute_air_mass(f(r), f(p)).unwrap().to_f64();
+        let tol = 16.0 * eps * one;
+        let ra = g::absolute_air_mass(f(2.0 * r), f(p)).unwrap().to_f64();
+        let pa = g::absolute_air_mass(f(r), f(p / 2.0)).unwrap().to_f64();
+        assert!((ra - 2.0 * one).abs() <= 2.0 * tol, "{r} {p}");
+        assert!((2.0 * pa - one).abs() <= 2.0 * tol, "{r} {p}");
+    }
+    let sc = 1361.0;
+    let e = |d: f64| {
+        g::extraterrestrial_irradiance(f(d), f(sc))
+            .unwrap()
+            .to_f64()
+    };
+    let (mut max_day, mut min_day) = (1, 1);
+    for d in 1..=366 {
+        let v = e(f64::from(d));
+        assert!((0.96 * sc..=1.04 * sc).contains(&v), "day {d}: {v}");
+        if v > e(f64::from(max_day)) {
+            max_day = d;
+        }
+        if v < e(f64::from(min_day)) {
+            min_day = d;
+        }
+    }
+    assert!((1..=8).contains(&max_day), "max at {max_day}");
+    assert!((175..=195).contains(&min_day), "min at {min_day}");
+    assert!((e(366.0) - e(1.0)).abs() <= 64.0 * eps * sc);
+}
+
+/// D4.5, D4.7, D4.8: clear sky, Erbs fraction and clearness index properties.
+fn props_clearsky_decomposition<T: ricemath_solar::Float + core::fmt::Debug>() {
+    use ricemath_solar::{clearness_index, erbs_diffuse_fraction, haurwitz_ghi, ineichen_perez};
+    let f = T::from_f64;
+    let eps = T::EPSILON.to_f64();
+    let mut last = -1.0;
+    for i in (0..=360).rev() {
+        let z = f64::from(i) * 0.5;
+        let v = haurwitz_ghi(f(z)).unwrap().to_f64();
+        assert!(v >= 0.0, "{z}");
+        assert!(v >= last, "haurwitz not rising as zenith falls at {z}");
+        if z >= 90.0 {
+            assert_eq!(v, 0.0, "{z}");
+        }
+        last = v;
+    }
+    let am = relative_air_mass(f(30.0)).unwrap();
+    let ip = |tl: f64, alt: f64| ineichen_perez(f(30.0), am, f(tl), f(alt), f(1361.0)).unwrap();
+    let mut prev = ip(3.0, 0.0);
+    for k in 1..=10 {
+        let c = ip(3.0, f64::from(k) * 300.0);
+        for v in [c.ghi, c.dni, c.dhi] {
+            assert!(v >= T::ZERO);
+        }
+        assert!(c.ghi >= prev.ghi, "ineichen ghi not rising in altitude");
+        prev = c;
+    }
+    let mut prev = ip(1.0, 1000.0);
+    for k in 1..=12 {
+        let c = ip(1.0 + f64::from(k) * 0.5, 1000.0);
+        assert!(c.ghi <= prev.ghi, "ineichen ghi not falling in turbidity");
+        prev = c;
+    }
+    let df = |kt: f64| erbs_diffuse_fraction(f(kt)).unwrap().to_f64();
+    let mut last = 2.0;
+    for i in 0..=1000 {
+        let kt = f64::from(i) / 1000.0;
+        let v = df(kt);
+        assert!((0.0..=1.0).contains(&v), "{kt}: {v}");
+        if kt <= 0.8 {
+            assert!(v <= last + 16.0 * eps, "erbs rises at {kt}");
+        }
+        last = v;
+    }
+    for b in [0.22, 0.8] {
+        assert!((df(b + 1e-6) - df(b - 1e-6)).abs() <= 1e-3, "jump at {b}");
+    }
+    for z in [0.0, 30.0, 60.0, 85.0] {
+        for g_ in [0.0, 50.0, 200.0, 400.0] {
+            let one = clearness_index(f(g_), f(z), f(1361.0)).unwrap().to_f64();
+            assert!((0.0..=1.0).contains(&one), "{g_} {z}");
+            let two = clearness_index(f(2.0 * g_), f(z), f(1361.0)).unwrap().to_f64();
+            if two < 1.0 {
+                assert!((two - 2.0 * one).abs() <= 16.0 * eps * two.max(eps), "{g_} {z}");
+            }
+        }
+    }
+}
+
+/// D4.14: SPA identities at 40 instants from year -2000 to 6000.
+#[test]
+fn original_spa_identities() {
+    let eps = f64::EPSILON;
+    for i in 0..40 {
+        let jd = 990_600.375 + f64::from(i) * 74_900.0;
+        let g = spa_geocentric(jd, 64.0).unwrap();
+        assert!(g.declination.abs() <= 24.01, "{jd}: {}", g.declination);
+        assert!((0.0..360.0).contains(&g.right_ascension), "{jd}");
+        assert!((0.983..=1.017).contains(&g.radius_vector), "{jd}");
+        assert!(g.equation_of_time.abs() <= 20.0, "{jd}");
+        let t = spa_topocentric(&g, &site(f64::from(i) * 4.0 - 80.0, 10.0)).unwrap();
+        assert!((0.0..360.0).contains(&t.azimuth), "{jd}");
+        assert!((0.0..360.0).contains(&t.hour_angle), "{jd}");
+        assert!((t.zenith + t.elevation - 90.0).abs() <= 64.0 * eps * 90.0, "{jd}");
+    }
+}
+
+/// D4.2, D4.4, D4.5, D4.7, D4.8 property clauses of the original functions, both types.
+#[test]
+fn original_properties_both_types() {
+    props_air_mass_spencer::<f64>();
+    props_air_mass_spencer::<f32>();
+    props_clearsky_decomposition::<f64>();
+    props_clearsky_decomposition::<f32>();
+}
