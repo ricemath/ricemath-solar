@@ -1,4 +1,6 @@
 //! Independent closure replay (routes O/X) and round trips (route P).
+#[path = "common/data.rs"]
+mod data;
 use ricemath_solar::decomposition::{clearsky_index, closure_dhi, closure_dni, closure_ghi, erbs};
 use ricemath_solar::{Error, Float};
 
@@ -118,4 +120,31 @@ fn closure_both_types() {
     round_trips::<f32>();
     bad_inputs::<f64>();
     bad_inputs::<f32>();
+}
+
+/// Replays `tests/data/closure.tsv` (f64) or `closure_f32.tsv` (f32) through the shared
+/// helper `tests/common/data.rs` (routes O and X, and the input error rows).
+fn common_routes<T: Float>(file: &str) -> std::collections::BTreeMap<String, data::Seen> {
+    let seen = data::replay::<T, _>(file, |f, _, a| call(f, a[0], a[1], a[2]));
+    for (function, s) in &seen {
+        assert!(
+            s.value_rows > 0 && s.x_rows > 0,
+            "{file}: {function} has no route O/X rows"
+        );
+        println!(
+            "{file} {function}: arity {}, invalid {:?}",
+            s.arity, s.invalid
+        );
+    }
+    seen
+}
+
+#[test]
+fn common_data_routes_both_types() {
+    let f64_seen = common_routes::<f64>("closure.tsv");
+    let f32_seen = common_routes::<f32>("closure_f32.tsv");
+    assert_eq!(
+        f64_seen.keys().collect::<Vec<_>>(),
+        f32_seen.keys().collect::<Vec<_>>()
+    );
 }

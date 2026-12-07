@@ -64,7 +64,10 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &str, &[T]) -> Result<T, Error>>(
     let number = |s: &str| -> f64 { s.parse().unwrap_or_else(|e| panic!("{name}: {s:?}: {e}")) };
     let mut seen: BTreeMap<String, Seen> = BTreeMap::new();
     let mut failures = Vec::new();
-    for line in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function\t")) {
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
+    {
         let r: Vec<&str> = line.split('\t').collect();
         assert_eq!(r.len(), cols.len(), "{name}: bad row {line:?}");
         let args: Vec<T> = r[first..error]

@@ -1,4 +1,6 @@
 //! Independent reference replay and route P checks for the Schlick, SAPM and table IAM models.
+#[path = "common/data.rs"]
+mod data;
 use ricemath_solar::iam::{sapm_iam, schlick_iam, table_iam};
 use ricemath_solar::{Error, Float};
 
@@ -128,4 +130,31 @@ fn input_checks() {
     invalid(table_iam(10.0, &[0.0, 30.0, 60.0, 95.0], &values), "angles");
     invalid(table_iam(10.0, &angles, &[1.0, 0.9, -0.1, 0.0]), "values");
     invalid(table_iam(nan, &angles, &values), "aoi");
+}
+
+/// Replays `tests/data/iam_more.tsv` (f64) or `iam_more_f32.tsv` (f32) through the shared
+/// helper `tests/common/data.rs` (routes O and X, and the input error rows).
+fn common_routes<T: Float>(file: &str) -> std::collections::BTreeMap<String, data::Seen> {
+    let seen = data::replay::<T, _>(file, |f, _, a| eval(f, a));
+    for (function, s) in &seen {
+        assert!(
+            s.value_rows > 0 && s.x_rows > 0,
+            "{file}: {function} has no route O/X rows"
+        );
+        println!(
+            "{file} {function}: arity {}, invalid {:?}",
+            s.arity, s.invalid
+        );
+    }
+    seen
+}
+
+#[test]
+fn common_data_routes_both_types() {
+    let f64_seen = common_routes::<f64>("iam_more.tsv");
+    let f32_seen = common_routes::<f32>("iam_more_f32.tsv");
+    assert_eq!(
+        f64_seen.keys().collect::<Vec<_>>(),
+        f32_seen.keys().collect::<Vec<_>>()
+    );
 }
