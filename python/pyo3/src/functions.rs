@@ -204,19 +204,25 @@ macro_rules! both {
 
 // geometry
 #[rustfmt::skip]
-mod geometry_fns {
-    use super::*;
-    both!(cos_angle_of_incidence, cos_angle_of_incidence_f32, solar::geometry::cos_angle_of_incidence, float_out, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth);
-    both!(relative_air_mass, relative_air_mass_f32, solar::geometry::relative_air_mass, float_out, zenith);
-    both!(absolute_air_mass, absolute_air_mass_f32, solar::geometry::absolute_air_mass, float_out, relative_air_mass, pressure);
-    both!(extraterrestrial_irradiance, extraterrestrial_irradiance_f32, solar::geometry::extraterrestrial_irradiance, float_out, day_of_year, solar_constant);
-    both!(tracker_ideal_rotation, tracker_ideal_rotation_f32, solar::geometry::tracker_ideal_rotation, float_out, solar_zenith, solar_azimuth, axis_tilt, axis_azimuth);
-    both!(profile_angle, profile_angle_f32, solar::geometry::profile_angle, float_out, solar_zenith, solar_azimuth, surface_azimuth);
-    both!(masking_angle, masking_angle_f32, solar::geometry::masking_angle, float_out, surface_tilt, gcr, slant_height);
-    both!(row_shaded_fraction, row_shaded_fraction_f32, solar::geometry::row_shaded_fraction, float_out, profile_angle, surface_tilt, gcr);
-    both!(masked_sky_view_factor, masked_sky_view_factor_f32, solar::geometry::masked_sky_view_factor, float_out, surface_tilt, masking_angle);
-    both!(tracker_surface, tracker_surface_f32, solar::geometry::tracker_surface, surface_out, rotation, axis_tilt, axis_azimuth);
-}
+both!(cos_angle_of_incidence, cos_angle_of_incidence_f32, solar::geometry::cos_angle_of_incidence, float_out, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth);
+#[rustfmt::skip]
+both!(relative_air_mass, relative_air_mass_f32, solar::geometry::relative_air_mass, float_out, zenith);
+#[rustfmt::skip]
+both!(absolute_air_mass, absolute_air_mass_f32, solar::geometry::absolute_air_mass, float_out, relative_air_mass, pressure);
+#[rustfmt::skip]
+both!(extraterrestrial_irradiance, extraterrestrial_irradiance_f32, solar::geometry::extraterrestrial_irradiance, float_out, day_of_year, solar_constant);
+#[rustfmt::skip]
+both!(tracker_ideal_rotation, tracker_ideal_rotation_f32, solar::geometry::tracker_ideal_rotation, float_out, solar_zenith, solar_azimuth, axis_tilt, axis_azimuth);
+#[rustfmt::skip]
+both!(profile_angle, profile_angle_f32, solar::geometry::profile_angle, float_out, solar_zenith, solar_azimuth, surface_azimuth);
+#[rustfmt::skip]
+both!(masking_angle, masking_angle_f32, solar::geometry::masking_angle, float_out, surface_tilt, gcr, slant_height);
+#[rustfmt::skip]
+both!(row_shaded_fraction, row_shaded_fraction_f32, solar::geometry::row_shaded_fraction, float_out, profile_angle, surface_tilt, gcr);
+#[rustfmt::skip]
+both!(masked_sky_view_factor, masked_sky_view_factor_f32, solar::geometry::masked_sky_view_factor, float_out, surface_tilt, masking_angle);
+#[rustfmt::skip]
+both!(tracker_surface, tracker_surface_f32, solar::geometry::tracker_surface, surface_out, rotation, axis_tilt, axis_azimuth);
 
 /// The tracker rotation in both forms; `backtrack` is an int as in the C library.
 macro_rules! tracker_rotation {
@@ -261,51 +267,59 @@ tracker_rotation!(tracker_rotation_f32, f32);
 
 // clearsky
 #[rustfmt::skip]
-mod clearsky_fns {
-    use super::*;
-    both!(haurwitz_ghi, haurwitz_ghi_f32, solar::clearsky::haurwitz_ghi, float_out, zenith);
-    both!(ineichen_perez, ineichen_perez_f32, solar::clearsky::ineichen_perez, components_out, zenith, air_mass, linke_turbidity, altitude, dni_extra);
-}
+both!(haurwitz_ghi, haurwitz_ghi_f32, solar::clearsky::haurwitz_ghi, float_out, zenith);
+#[rustfmt::skip]
+both!(ineichen_perez, ineichen_perez_f32, solar::clearsky::ineichen_perez, components_out, zenith, air_mass, linke_turbidity, altitude, dni_extra);
 
 // decomposition
 #[rustfmt::skip]
-mod decomposition_fns {
-    use super::*;
-    both!(clearness_index, clearness_index_f32, solar::decomposition::clearness_index, float_out, ghi, zenith, dni_extra);
-    both!(erbs_diffuse_fraction, erbs_diffuse_fraction_f32, solar::decomposition::erbs_diffuse_fraction, float_out, clearness_index);
-    both!(erbs, erbs_f32, solar::decomposition::erbs, components_out, ghi, zenith, dni_extra);
-    both!(boland_diffuse_fraction, boland_diffuse_fraction_f32, solar::decomposition::boland_diffuse_fraction, float_out, clearness_index, a, b);
-    both!(boland, boland_f32, solar::decomposition::boland, components_out, ghi, zenith, dni_extra, a, b);
-    both!(orgill_hollands_diffuse_fraction, orgill_hollands_diffuse_fraction_f32, solar::decomposition::orgill_hollands_diffuse_fraction, float_out, clearness_index);
-    both!(orgill_hollands, orgill_hollands_f32, solar::decomposition::orgill_hollands, components_out, ghi, zenith, dni_extra);
-    both!(closure_dni, closure_dni_f32, solar::decomposition::closure_dni, float_out, ghi, dhi, zenith);
-    both!(closure_ghi, closure_ghi_f32, solar::decomposition::closure_ghi, float_out, dni, dhi, zenith);
-    both!(closure_dhi, closure_dhi_f32, solar::decomposition::closure_dhi, float_out, ghi, dni, zenith);
-    both!(clearsky_index, clearsky_index_f32, solar::decomposition::clearsky_index, float_out, ghi, clearsky_ghi, max_index);
-}
+both!(clearness_index, clearness_index_f32, solar::decomposition::clearness_index, float_out, ghi, zenith, dni_extra);
+#[rustfmt::skip]
+both!(erbs_diffuse_fraction, erbs_diffuse_fraction_f32, solar::decomposition::erbs_diffuse_fraction, float_out, clearness_index);
+#[rustfmt::skip]
+both!(erbs, erbs_f32, solar::decomposition::erbs, components_out, ghi, zenith, dni_extra);
+#[rustfmt::skip]
+both!(boland_diffuse_fraction, boland_diffuse_fraction_f32, solar::decomposition::boland_diffuse_fraction, float_out, clearness_index, a, b);
+#[rustfmt::skip]
+both!(boland, boland_f32, solar::decomposition::boland, components_out, ghi, zenith, dni_extra, a, b);
+#[rustfmt::skip]
+both!(orgill_hollands_diffuse_fraction, orgill_hollands_diffuse_fraction_f32, solar::decomposition::orgill_hollands_diffuse_fraction, float_out, clearness_index);
+#[rustfmt::skip]
+both!(orgill_hollands, orgill_hollands_f32, solar::decomposition::orgill_hollands, components_out, ghi, zenith, dni_extra);
+#[rustfmt::skip]
+both!(closure_dni, closure_dni_f32, solar::decomposition::closure_dni, float_out, ghi, dhi, zenith);
+#[rustfmt::skip]
+both!(closure_ghi, closure_ghi_f32, solar::decomposition::closure_ghi, float_out, dni, dhi, zenith);
+#[rustfmt::skip]
+both!(closure_dhi, closure_dhi_f32, solar::decomposition::closure_dhi, float_out, ghi, dni, zenith);
+#[rustfmt::skip]
+both!(clearsky_index, clearsky_index_f32, solar::decomposition::clearsky_index, float_out, ghi, clearsky_ghi, max_index);
 
 // transposition
 #[rustfmt::skip]
-mod transposition_fns {
-    use super::*;
-    both!(isotropic_sky_diffuse, isotropic_sky_diffuse_f32, solar::transposition::isotropic_sky_diffuse, float_out, surface_tilt, dhi);
-    both!(ground_diffuse, ground_diffuse_f32, solar::transposition::ground_diffuse, float_out, surface_tilt, ghi, albedo);
-    both!(beam_component, beam_component_f32, solar::transposition::beam_component, float_out, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni);
-    both!(hay_davies_sky_diffuse, hay_davies_sky_diffuse_f32, solar::transposition::hay_davies_sky_diffuse, float_out, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra);
-    both!(reindl_sky_diffuse, reindl_sky_diffuse_f32, solar::transposition::reindl_sky_diffuse, float_out, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra);
-    both!(klucher_sky_diffuse, klucher_sky_diffuse_f32, solar::transposition::klucher_sky_diffuse, float_out, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi);
-    both!(king_sky_diffuse, king_sky_diffuse_f32, solar::transposition::king_sky_diffuse, float_out, surface_tilt, solar_zenith, ghi, dhi);
-}
+both!(isotropic_sky_diffuse, isotropic_sky_diffuse_f32, solar::transposition::isotropic_sky_diffuse, float_out, surface_tilt, dhi);
+#[rustfmt::skip]
+both!(ground_diffuse, ground_diffuse_f32, solar::transposition::ground_diffuse, float_out, surface_tilt, ghi, albedo);
+#[rustfmt::skip]
+both!(beam_component, beam_component_f32, solar::transposition::beam_component, float_out, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni);
+#[rustfmt::skip]
+both!(hay_davies_sky_diffuse, hay_davies_sky_diffuse_f32, solar::transposition::hay_davies_sky_diffuse, float_out, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra);
+#[rustfmt::skip]
+both!(reindl_sky_diffuse, reindl_sky_diffuse_f32, solar::transposition::reindl_sky_diffuse, float_out, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra);
+#[rustfmt::skip]
+both!(klucher_sky_diffuse, klucher_sky_diffuse_f32, solar::transposition::klucher_sky_diffuse, float_out, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi);
+#[rustfmt::skip]
+both!(king_sky_diffuse, king_sky_diffuse_f32, solar::transposition::king_sky_diffuse, float_out, surface_tilt, solar_zenith, ghi, dhi);
 
 // iam
 #[rustfmt::skip]
-mod iam_fns {
-    use super::*;
-    both!(ashrae_iam, ashrae_iam_f32, solar::iam::ashrae_iam, float_out, aoi, b0);
-    both!(martin_ruiz_iam, martin_ruiz_iam_f32, solar::iam::martin_ruiz_iam, float_out, aoi, a_r);
-    both!(physical_iam, physical_iam_f32, solar::iam::physical_iam, float_out, aoi, n, extinction, thickness);
-    both!(schlick_iam, schlick_iam_f32, solar::iam::schlick_iam, float_out, aoi);
-}
+both!(ashrae_iam, ashrae_iam_f32, solar::iam::ashrae_iam, float_out, aoi, b0);
+#[rustfmt::skip]
+both!(martin_ruiz_iam, martin_ruiz_iam_f32, solar::iam::martin_ruiz_iam, float_out, aoi, a_r);
+#[rustfmt::skip]
+both!(physical_iam, physical_iam_f32, solar::iam::physical_iam, float_out, aoi, n, extinction, thickness);
+#[rustfmt::skip]
+both!(schlick_iam, schlick_iam_f32, solar::iam::schlick_iam, float_out, aoi);
 
 /// The SAPM incidence modifier in both forms; `b` holds exactly six coefficients.
 macro_rules! sapm_iam {
@@ -354,26 +368,29 @@ table_iam!(table_iam_f32, f32, vec_f32);
 
 // cell_temperature
 #[rustfmt::skip]
-mod cell_temperature_fns {
-    use super::*;
-    both!(sandia_module_temperature, sandia_module_temperature_f32, solar::cell_temperature::sandia_module_temperature, float_out, poa_global, temp_air, wind_speed, a, b);
-    both!(sandia_cell_temperature, sandia_cell_temperature_f32, solar::cell_temperature::sandia_cell_temperature, float_out, poa_global, temp_air, wind_speed, a, b, delta_t);
-    both!(faiman_temperature, faiman_temperature_f32, solar::cell_temperature::faiman_temperature, float_out, poa_global, temp_air, wind_speed, u0, u1);
-    both!(pvsyst_temperature, pvsyst_temperature_f32, solar::cell_temperature::pvsyst_temperature, float_out, poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption);
-    both!(ross_temperature, ross_temperature_f32, solar::cell_temperature::ross_temperature, float_out, poa_global, temp_air, noct);
-    both!(noct_simple_temperature, noct_simple_temperature_f32, solar::cell_temperature::noct_simple_temperature, float_out, poa_global, temp_air, noct, module_efficiency, transmittance_absorptance);
-    both!(generic_linear_temperature, generic_linear_temperature_f32, solar::cell_temperature::generic_linear_temperature, float_out, poa_global, temp_air, wind_speed, u_const, du_wind, module_efficiency, absorptance);
-}
+both!(sandia_module_temperature, sandia_module_temperature_f32, solar::cell_temperature::sandia_module_temperature, float_out, poa_global, temp_air, wind_speed, a, b);
+#[rustfmt::skip]
+both!(sandia_cell_temperature, sandia_cell_temperature_f32, solar::cell_temperature::sandia_cell_temperature, float_out, poa_global, temp_air, wind_speed, a, b, delta_t);
+#[rustfmt::skip]
+both!(faiman_temperature, faiman_temperature_f32, solar::cell_temperature::faiman_temperature, float_out, poa_global, temp_air, wind_speed, u0, u1);
+#[rustfmt::skip]
+both!(pvsyst_temperature, pvsyst_temperature_f32, solar::cell_temperature::pvsyst_temperature, float_out, poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption);
+#[rustfmt::skip]
+both!(ross_temperature, ross_temperature_f32, solar::cell_temperature::ross_temperature, float_out, poa_global, temp_air, noct);
+#[rustfmt::skip]
+both!(noct_simple_temperature, noct_simple_temperature_f32, solar::cell_temperature::noct_simple_temperature, float_out, poa_global, temp_air, noct, module_efficiency, transmittance_absorptance);
+#[rustfmt::skip]
+both!(generic_linear_temperature, generic_linear_temperature_f32, solar::cell_temperature::generic_linear_temperature, float_out, poa_global, temp_air, wind_speed, u_const, du_wind, module_efficiency, absorptance);
 
 // position
 #[rustfmt::skip]
-mod position_fns {
-    use super::*;
-    both!(hour_angle, hour_angle_f32, solar::position::hour_angle, float_out, hours_ut, longitude, equation_of_time);
-    both!(sunset_hour_angle, sunset_hour_angle_f32, solar::position::sunset_hour_angle, float_out, latitude, declination);
-    both!(daily_extraterrestrial_horizontal, daily_extraterrestrial_horizontal_f32, solar::position::daily_extraterrestrial_horizontal, float_out, latitude, declination, dni_extra);
-    both!(analytic_sun_position, analytic_sun_position_f32, solar::position::analytic_sun_position, analytic_out, latitude, declination, hour_angle);
-}
+both!(hour_angle, hour_angle_f32, solar::position::hour_angle, float_out, hours_ut, longitude, equation_of_time);
+#[rustfmt::skip]
+both!(sunset_hour_angle, sunset_hour_angle_f32, solar::position::sunset_hour_angle, float_out, latitude, declination);
+#[rustfmt::skip]
+both!(daily_extraterrestrial_horizontal, daily_extraterrestrial_horizontal_f32, solar::position::daily_extraterrestrial_horizontal, float_out, latitude, declination, dni_extra);
+#[rustfmt::skip]
+both!(analytic_sun_position, analytic_sun_position_f32, solar::position::analytic_sun_position, analytic_out, latitude, declination, hour_angle);
 
 /// The Python form of `solar::position::sun_rise_transit_set`.
 #[pyfunction]
@@ -449,39 +466,32 @@ macro_rules! add {
 /// Add every public function to the module.
 #[rustfmt::skip]
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
-    use geometry_fns as g;
-    use clearsky_fns as c;
-    use decomposition_fns as d;
-    use transposition_fns as t;
-    use iam_fns as i;
-    use cell_temperature_fns as ct;
-    use position_fns as p;
     add!(m;
-        g::cos_angle_of_incidence, g::cos_angle_of_incidence_f32, g::relative_air_mass, g::relative_air_mass_f32,
-        g::absolute_air_mass, g::absolute_air_mass_f32, g::extraterrestrial_irradiance, g::extraterrestrial_irradiance_f32,
-        g::tracker_ideal_rotation, g::tracker_ideal_rotation_f32, g::profile_angle, g::profile_angle_f32,
-        g::masking_angle, g::masking_angle_f32, g::row_shaded_fraction, g::row_shaded_fraction_f32,
-        g::masked_sky_view_factor, g::masked_sky_view_factor_f32, g::tracker_surface, g::tracker_surface_f32,
+        cos_angle_of_incidence, cos_angle_of_incidence_f32, relative_air_mass, relative_air_mass_f32,
+        absolute_air_mass, absolute_air_mass_f32, extraterrestrial_irradiance, extraterrestrial_irradiance_f32,
+        tracker_ideal_rotation, tracker_ideal_rotation_f32, profile_angle, profile_angle_f32,
+        masking_angle, masking_angle_f32, row_shaded_fraction, row_shaded_fraction_f32,
+        masked_sky_view_factor, masked_sky_view_factor_f32, tracker_surface, tracker_surface_f32,
         tracker_rotation, tracker_rotation_f32,
-        c::haurwitz_ghi, c::haurwitz_ghi_f32, c::ineichen_perez, c::ineichen_perez_f32,
-        d::clearness_index, d::clearness_index_f32, d::erbs_diffuse_fraction, d::erbs_diffuse_fraction_f32,
-        d::erbs, d::erbs_f32, d::boland_diffuse_fraction, d::boland_diffuse_fraction_f32, d::boland, d::boland_f32,
-        d::orgill_hollands_diffuse_fraction, d::orgill_hollands_diffuse_fraction_f32, d::orgill_hollands, d::orgill_hollands_f32,
-        d::closure_dni, d::closure_dni_f32, d::closure_ghi, d::closure_ghi_f32, d::closure_dhi, d::closure_dhi_f32,
-        d::clearsky_index, d::clearsky_index_f32,
-        t::isotropic_sky_diffuse, t::isotropic_sky_diffuse_f32, t::ground_diffuse, t::ground_diffuse_f32,
-        t::beam_component, t::beam_component_f32, t::hay_davies_sky_diffuse, t::hay_davies_sky_diffuse_f32,
-        t::reindl_sky_diffuse, t::reindl_sky_diffuse_f32, t::klucher_sky_diffuse, t::klucher_sky_diffuse_f32,
-        t::king_sky_diffuse, t::king_sky_diffuse_f32,
-        i::ashrae_iam, i::ashrae_iam_f32, i::martin_ruiz_iam, i::martin_ruiz_iam_f32, i::physical_iam, i::physical_iam_f32,
-        i::schlick_iam, i::schlick_iam_f32, sapm_iam, sapm_iam_f32, table_iam, table_iam_f32,
-        ct::sandia_module_temperature, ct::sandia_module_temperature_f32, ct::sandia_cell_temperature, ct::sandia_cell_temperature_f32,
-        ct::faiman_temperature, ct::faiman_temperature_f32, ct::pvsyst_temperature, ct::pvsyst_temperature_f32,
-        ct::ross_temperature, ct::ross_temperature_f32, ct::noct_simple_temperature, ct::noct_simple_temperature_f32,
-        ct::generic_linear_temperature, ct::generic_linear_temperature_f32,
-        p::hour_angle, p::hour_angle_f32, p::sunset_hour_angle, p::sunset_hour_angle_f32,
-        p::daily_extraterrestrial_horizontal, p::daily_extraterrestrial_horizontal_f32,
-        p::analytic_sun_position, p::analytic_sun_position_f32, sun_rise_transit_set, solar_position,
+        haurwitz_ghi, haurwitz_ghi_f32, ineichen_perez, ineichen_perez_f32,
+        clearness_index, clearness_index_f32, erbs_diffuse_fraction, erbs_diffuse_fraction_f32,
+        erbs, erbs_f32, boland_diffuse_fraction, boland_diffuse_fraction_f32, boland, boland_f32,
+        orgill_hollands_diffuse_fraction, orgill_hollands_diffuse_fraction_f32, orgill_hollands, orgill_hollands_f32,
+        closure_dni, closure_dni_f32, closure_ghi, closure_ghi_f32, closure_dhi, closure_dhi_f32,
+        clearsky_index, clearsky_index_f32,
+        isotropic_sky_diffuse, isotropic_sky_diffuse_f32, ground_diffuse, ground_diffuse_f32,
+        beam_component, beam_component_f32, hay_davies_sky_diffuse, hay_davies_sky_diffuse_f32,
+        reindl_sky_diffuse, reindl_sky_diffuse_f32, klucher_sky_diffuse, klucher_sky_diffuse_f32,
+        king_sky_diffuse, king_sky_diffuse_f32,
+        ashrae_iam, ashrae_iam_f32, martin_ruiz_iam, martin_ruiz_iam_f32, physical_iam, physical_iam_f32,
+        schlick_iam, schlick_iam_f32, sapm_iam, sapm_iam_f32, table_iam, table_iam_f32,
+        sandia_module_temperature, sandia_module_temperature_f32, sandia_cell_temperature, sandia_cell_temperature_f32,
+        faiman_temperature, faiman_temperature_f32, pvsyst_temperature, pvsyst_temperature_f32,
+        ross_temperature, ross_temperature_f32, noct_simple_temperature, noct_simple_temperature_f32,
+        generic_linear_temperature, generic_linear_temperature_f32,
+        hour_angle, hour_angle_f32, sunset_hour_angle, sunset_hour_angle_f32,
+        daily_extraterrestrial_horizontal, daily_extraterrestrial_horizontal_f32,
+        analytic_sun_position, analytic_sun_position_f32, sun_rise_transit_set, solar_position,
         spa_geocentric, spa_topocentric, unix_to_julian_day, julian_day,
     );
     Ok(())
