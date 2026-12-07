@@ -411,13 +411,9 @@ mod tests {
     }
     // Drop the 0.0 columns that pad a row past the function arity.
     fn unpadded<'r>(row: &'r Row<'_>, arity: usize) -> &'r [f64] {
-        assert!(row.args.len() >= arity, "{}", row.function);
-        assert!(
-            row.args[arity..].iter().all(|v| *v == 0.0),
-            "{}",
-            row.function
-        );
-        &row.args[..arity]
+        let (args, pad) = row.args.split_at(arity);
+        assert!(pad.iter().all(|v| *v == 0.0), "{}", row.function);
+        args
     }
     fn more_generic_f64(row: &Row<'_>) -> (bool, bool) {
         more_generic!(@list row, f64, f64)
@@ -479,15 +475,11 @@ mod tests {
         assert_eq!(a.len(), 8);
         let s = site(&a[2..]);
         let cs = c::RmSolarSite::from(s);
-        check(
-            solar::position::sun_rise_transit_set(a[0], a[1], &s),
-            &["jd_0h_ut", "delta_t", "site"],
-            row.error,
-            |out, detail| {
-                // SAFETY: inputs and outputs are live disjoint locals, or detail is null.
-                unsafe { c::rm_solar_sun_rise_transit_set(a[0], a[1], &raw const cs, out, detail) }
-            },
-        )
+        let core = solar::position::sun_rise_transit_set(a[0], a[1], &s);
+        check(core, &["jd_0h_ut", "delta_t", "site"], row.error, |o, d| {
+            // SAFETY: inputs and outputs are live disjoint locals, or detail is null.
+            unsafe { c::rm_solar_sun_rise_transit_set(a[0], a[1], &raw const cs, o, d) }
+        })
     }
 
     // Replay one tests/data fixture. Files with a header name the a<i>, variant and error
