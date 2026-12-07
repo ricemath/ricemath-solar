@@ -3,7 +3,7 @@ import argparse
 import pathlib
 import platform
 from functools import partial
-from importlib import import_module, metadata
+from importlib import import_module
 
 import numpy as np
 
@@ -68,16 +68,18 @@ if __name__ == "__main__":
             ("analytic_sun_position", [0, 25, 0], "declination"),
             ("analytic_sun_position", [0, 0, 181], "hour_angle"),
             ("sunset_hour_angle", [float("nan"), 0, 0], "latitude"),
+            ("sunset_hour_angle", [0, 25, 0], "declination"),
+            ("daily_extraterrestrial_horizontal", [91, 0, 1361], "latitude"),
+            ("daily_extraterrestrial_horizontal", [0, -25, 1361], "declination"),
             ("daily_extraterrestrial_horizontal", [0, 0, -1], "dni_extra")]
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     for kind, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        header = (f"# generator: tools/oracle/gen_sun_geometry.py 1.0; date {date}; "
+        header = (f"# generator: tools/oracle/gen_sun_geometry.py 1.1; date {date}; "
                   f"{kind.__name__}; python {platform.python_version()}; "
                   f"mpmath {mp.__version__}; numpy {np.__version__}; "
-                  f"fluids {metadata.version('fluids')}; "
                   "O: mpmath 70 digits rounded inputs; X: numpy vector / 20000-step trapezoid; "
                   "P: tests/sun_geometry.rs; "
                   "# C8: |y-o| <= k eps scale; eps=2^-52 or 2^-23; "
