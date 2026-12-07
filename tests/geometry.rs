@@ -101,7 +101,10 @@ fn relative_air_mass_f32_is_f64_rounded_once() {
         let u = (state >> 40) as f32 / 16_777_216.0;
         let z = if i == 0 { 90.0_f32 } else { u * 90.0 };
         let a = relative_air_mass(z).unwrap();
-        #[expect(clippy::cast_possible_truncation, reason = "D45 rounds the f64 result once")]
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "D45 rounds the f64 result once"
+        )]
         let b = relative_air_mass(f64::from(z)).unwrap() as f32;
         assert_eq!(a.to_bits(), b.to_bits(), "z={z}");
     }

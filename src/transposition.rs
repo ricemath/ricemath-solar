@@ -306,6 +306,23 @@ pub fn king_sky_diffuse<T: Float>(
     ghi: T,
     dhi: T,
 ) -> Result<T, Error> {
+    // D45: the published coefficients are evaluated in f64, then the result is
+    // rounded once to the caller's type.
+    value(T::from_f64(king_sky_diffuse_in_f64::<f64>(
+        surface_tilt.to_f64(),
+        solar_zenith.to_f64(),
+        ghi.to_f64(),
+        dhi.to_f64(),
+    )?))
+}
+
+/// The method of [`king_sky_diffuse`], in the type it is called with.
+fn king_sky_diffuse_in_f64<T: Float>(
+    surface_tilt: T,
+    solar_zenith: T,
+    ghi: T,
+    dhi: T,
+) -> Result<T, Error> {
     check_range("surface_tilt", surface_tilt, T::ZERO, T::from_f64(180.0))?;
     check_range("solar_zenith", solar_zenith, T::ZERO, T::from_f64(180.0))?;
     check_range("ghi", ghi, T::ZERO, T::MAX)?;
