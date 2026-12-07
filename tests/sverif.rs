@@ -614,7 +614,7 @@ fn report_covers_checklist_and_followups() {
     assert_eq!(last[2].len(), 10);
     assert!(last[3].len() == 40 && last[3].bytes().all(|b| b.is_ascii_hexdigit()));
     let followups = include_str!("../docs/sverif/followups.md");
-    let blocks = followups.matches("KEY_TAIL: SVERIF-FIX-R2-").count();
+    let blocks = followups.matches("KEY_TAIL: SVERIF-FIX-R3-").count();
     if last[1] == "A" {
         assert_eq!(followups.trim_end(), "No follow-up rows: grade A.");
     } else {
