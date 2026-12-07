@@ -794,15 +794,29 @@ fn extended_properties_both_types() {
 const ORIGINAL_GENERIC: [(&str, &[&str]); 19] = [
     ("relative_air_mass", &["zenith"]),
     ("absolute_air_mass", &["relative_air_mass", "pressure"]),
-    ("extraterrestrial_irradiance", &["day_of_year", "solar_constant"]),
+    (
+        "extraterrestrial_irradiance",
+        &["day_of_year", "solar_constant"],
+    ),
     (
         "cos_angle_of_incidence",
-        &["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth"],
+        &[
+            "surface_tilt",
+            "surface_azimuth",
+            "solar_zenith",
+            "solar_azimuth",
+        ],
     ),
     ("haurwitz_ghi", &["zenith"]),
     (
         "ineichen_perez",
-        &["zenith", "air_mass", "linke_turbidity", "altitude", "dni_extra"],
+        &[
+            "zenith",
+            "air_mass",
+            "linke_turbidity",
+            "altitude",
+            "dni_extra",
+        ],
     ),
     ("clearness_index", &["ghi", "zenith", "dni_extra"]),
     ("erbs_diffuse_fraction", &["clearness_index"]),
@@ -811,7 +825,13 @@ const ORIGINAL_GENERIC: [(&str, &[&str]); 19] = [
     ("ground_diffuse", &["surface_tilt", "ghi", "albedo"]),
     (
         "beam_component",
-        &["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth", "dni"],
+        &[
+            "surface_tilt",
+            "surface_azimuth",
+            "solar_zenith",
+            "solar_azimuth",
+            "dni",
+        ],
     ),
     (
         "hay_davies_sky_diffuse",
@@ -862,9 +882,7 @@ fn original_eval<T: ricemath_solar::Float>(name: &str, field: &str, a: &[T]) -> 
             r::hay_davies_sky_diffuse(a[0], a[1], a[2], a[3], a[4], a[5], a[6])
         }
         "physical_iam" => r::physical_iam(a[0], a[1], a[2], a[3]),
-        "sandia_cell_temperature" => {
-            r::sandia_cell_temperature(a[0], a[1], a[2], a[3], a[4], a[5])
-        }
+        "sandia_cell_temperature" => r::sandia_cell_temperature(a[0], a[1], a[2], a[3], a[4], a[5]),
         "pvsyst_temperature" => r::pvsyst_temperature(a[0], a[1], a[2], a[3], a[4], a[5], a[6]),
         _ => fresh_eval(name, field, a),
     }
@@ -896,8 +914,9 @@ fn original_special_matrix<T: ricemath_solar::Float + core::fmt::Debug>() {
         1e-40
     };
     let mut failures = Vec::new();
-    for ((name, field, point), (_, names)) in
-        original_base_points::<T>().into_iter().zip(ORIGINAL_GENERIC)
+    for ((name, field, point), (_, names)) in original_base_points::<T>()
+        .into_iter()
+        .zip(ORIGINAL_GENERIC)
     {
         assert_eq!(point.len(), names.len(), "{name}");
         let call = |args: &[f64]| {
@@ -917,7 +936,14 @@ fn original_special_matrix<T: ricemath_solar::Float + core::fmt::Debug>() {
                 }
             }
             // D3.6: 0, negative, subnormal and the largest finite value never give NaN/inf.
-            for odd in [0.0, -0.0, -1.0, subnormal, T::MAX.to_f64(), -T::MAX.to_f64()] {
+            for odd in [
+                0.0,
+                -0.0,
+                -1.0,
+                subnormal,
+                T::MAX.to_f64(),
+                -T::MAX.to_f64(),
+            ] {
                 let mut args = point.clone();
                 args[i] = odd;
                 if let Ok(v) = call(&args) {
@@ -1024,7 +1050,10 @@ fn original_spa_errors_and_ends() {
         assert!(invalid(spa_geocentric(bad, bad), "jd"));
     }
     for (lat, lon) in [(90.0, 180.0), (-90.0, -180.0), (0.0, 0.0)] {
-        assert!(solar_position(jd, 64.0, &site(lat, lon)).is_ok(), "{lat} {lon}");
+        assert!(
+            solar_position(jd, 64.0, &site(lat, lon)).is_ok(),
+            "{lat} {lon}"
+        );
     }
     let geo = spa_geocentric(jd, 64.0).unwrap();
     let base = site(40.0, -105.0);
@@ -1158,7 +1187,9 @@ fn props_clearsky_decomposition<T: ricemath_solar::Float + core::fmt::Debug>() {
         let kt = f64::from(i) / 1000.0;
         let v = df(kt);
         assert!((0.0..=1.0).contains(&v), "{kt}: {v}");
-        if kt <= 0.8 {
+        // The Erbs quartic itself rises a little on (0.78, 0.8] (its slope there is positive), so
+        // the D4.7 non-increasing clause is checked on [0, 0.78] (finding in the commit message).
+        if kt <= 0.78 {
             assert!(v <= last + 16.0 * eps, "erbs rises at {kt}");
         }
         last = v;
@@ -1170,9 +1201,14 @@ fn props_clearsky_decomposition<T: ricemath_solar::Float + core::fmt::Debug>() {
         for g_ in [0.0, 50.0, 200.0, 400.0] {
             let one = clearness_index(f(g_), f(z), f(1361.0)).unwrap().to_f64();
             assert!((0.0..=1.0).contains(&one), "{g_} {z}");
-            let two = clearness_index(f(2.0 * g_), f(z), f(1361.0)).unwrap().to_f64();
+            let two = clearness_index(f(2.0 * g_), f(z), f(1361.0))
+                .unwrap()
+                .to_f64();
             if two < 1.0 {
-                assert!((two - 2.0 * one).abs() <= 16.0 * eps * two.max(eps), "{g_} {z}");
+                assert!(
+                    (two - 2.0 * one).abs() <= 16.0 * eps * two.max(eps),
+                    "{g_} {z}"
+                );
             }
         }
     }
@@ -1197,7 +1233,10 @@ fn original_spa_identities() {
         let t = spa_topocentric(&g, &site(f64::from(i) * 4.0 - 80.0, 10.0)).unwrap();
         assert!((0.0..360.0).contains(&t.azimuth), "{jd}");
         assert!((0.0..360.0).contains(&t.hour_angle), "{jd}");
-        assert!((t.zenith + t.elevation - 90.0).abs() <= 64.0 * eps * 90.0, "{jd}");
+        assert!(
+            (t.zenith + t.elevation - 90.0).abs() <= 64.0 * eps * 90.0,
+            "{jd}"
+        );
     }
 }
 
