@@ -146,7 +146,8 @@ def test_bad_buffer_inputs_raise_the_same_errors(native: ModuleType) -> None:
 def test_gil_is_released_around_pure_math(native: ModuleType) -> None:
     """Given a long call, when a second thread runs, then it makes progress during the call."""
     size = 4_000_000
-    angles = array("d", range(size))
+    # Strictly increasing angles inside [0, 90], as table_iam requires.
+    angles = array("d", (90.0 * i / (size - 1) for i in range(size)))
     values = array("d", [1.0]) * size
     counter, stop = [0], threading.Event()
 
