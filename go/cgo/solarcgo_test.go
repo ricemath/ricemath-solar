@@ -182,7 +182,7 @@ func exportFamilies(t *testing.T, path string, pattern string) map[string]bool {
 // Each C export is replayed through cgo, is a status helper, or is named as pending expansion.
 func TestEveryExportReplayedOrPending(t *testing.T) {
 	header := exportFamilies(t, "../../capi/include/ricemath_solar.h", `\brm_solar_([a-z0-9_]+)\(`)
-	wrapped := exportFamilies(t, "solarcgo.go", `\bC\.rm_solar_([a-z0-9_]+)\(`)
+	wrapped := exportFamilies(t, "solarcgo.go", `\bC\.rm_solar_([a-z0-9_]+)[()]`)
 	replayed, pending, helper := map[string]bool{}, map[string]bool{}, map[string]bool{}
 	for _, f := range agreements {
 		replayed[f.name] = true
