@@ -190,5 +190,5 @@ Command: `cargo test --offline --locked -j 2 --test sverif -- --include-ignored`
 
 **F5 — B — D4.7: the checklist claims a property the published Erbs model does not have.** D4.7 asks that `erbs_diffuse_fraction` be non-increasing on [0, 0.8]. The Erbs quartic `0.9511 - 0.1604 kt + 4.388 kt^2 - 16.638 kt^3 + 12.336 kt^4` (coefficients as in spec/decomposition) has, by mpmath at 30 digits, slope -0.0502 at kt 0.79 and +0.1796 at kt 0.8; the value is 0.164634 at 0.79 and 0.165270 at 0.8. `props_decomposition` therefore checks the clause only on [0, 0.78]. The spec does not claim monotonic behaviour and the code follows the published model; the fix is to the checklist wording, not to the code.
 
-Gate: `tools/gate.sh` with run-local TMPDIR and XDG_CACHE_HOME; the result is recorded in the commit of this row.
+Gate: `tools/gate.sh` with run-local TMPDIR and XDG_CACHE_HOME exits 0; its last line is `GATE GREEN` (the XLL harness reports 54 UDFs, 0 failures).
 SVERIF: B 2026-12-07 e7e1f9c3260c913f2dfd368b28f6acf37acdecc4
