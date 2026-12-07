@@ -13,3 +13,4 @@ Why: the review failed only on this lint issue.
 - 2026-12-07T08:13:09Z launcher: no commit for 60 s; 635 s elapsed. Files changed so far: docs/worker-notes/demand-ef7780fd890b4ddfac8f186ce892cf88.md, go/cgo/solarcgo_test.go, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
 - 2026-12-07T08:14:09Z launcher: no commit for 60 s; 695 s elapsed. Files changed so far: docs/worker-notes/demand-ef7780fd890b4ddfac8f186ce892cf88.md, go/cgo/solarcgo_test.go, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
 - 2026-12-07T08:15:10Z launcher: no commit for 60 s; 755 s elapsed. Files changed so far: docs/worker-notes/demand-ef7780fd890b4ddfac8f186ce892cf88.md, go/cgo/solarcgo_test.go, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+- gosec fixed; then fixed wrapped-export regex (C.model(C.rm_solar_x) form, skip C types). Gate exits 0, GATE GREEN. Done.
