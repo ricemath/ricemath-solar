@@ -2,8 +2,24 @@
 
 ## Status
 
-The repository package `python/ricemath_solar` is not published. There is no wheel.
+The package `python/pyrmsolar` is built as platform wheels named `pyrmsolar`
+(`py3-none-<platform>`); each wheel holds the C library of `capi/` in `pyrmsolar/_lib/`.
 It uses only the Python standard library at runtime. Tests use pytest; lint checks use ruff.
+
+## Install
+
+```sh
+pip install pyrmsolar
+```
+
+```python
+import pyrmsolar
+```
+
+To build the wheel from the repository root (needs Rust, setuptools and wheel):
+`python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels python`.
+`.github/workflows/wheels.yml` builds the wheels for Linux (x86_64, aarch64; manylinux and
+musllinux), macOS (x86_64, arm64) and Windows (AMD64), and runs the replay test on each.
 
 ## Why ctypes
 
@@ -20,8 +36,8 @@ cargo build --offline --locked --release -j 2 -p ricemath-solar-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-`PYTHONPATH=python` makes the package importable. By default it loads the platform library
-from `target/release/`: `libricemath_solar_capi.so` on Linux,
+`PYTHONPATH=python` makes the package importable. The loader tries `RICEMATH_SOLAR_LIB`, then
+`_lib/` next to `_native.py` (an installed wheel), then `target/release/`: `libricemath_solar_capi.so` on Linux,
 `libricemath_solar_capi.dylib` on macOS, or `ricemath_solar_capi.dll` on Windows.
 Set `RICEMATH_SOLAR_LIB` before import to use a different build:
 
@@ -30,11 +46,12 @@ PYTHONPATH=python RICEMATH_SOLAR_LIB=/absolute/path/libricemath_solar_capi.so py
 ```
 
 The override selects the native library, not the Python import path. An unavailable library
-raises `LibraryNotFoundError`, with the override and repository path in the message.
+raises `LibraryNotFoundError`, with the override, the wheel path and the repository path in
+the message.
 
 ## API
 
-Import with `import ricemath_solar as solar`. Functions accept positional or keyword
+Import with `import pyrmsolar as solar`. Functions accept positional or keyword
 arguments. The table lists every public export; C calls also take output and detail pointers,
 which the wrapper supplies. Python omits array lengths and derives them from the sequences.
 `b` in `sapm_iam` must contain six coefficients; `angles` and `values` in `table_iam`
