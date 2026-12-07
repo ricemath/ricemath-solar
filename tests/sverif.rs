@@ -85,3 +85,10 @@ fn default_site_names_pressure() {
         })
     ));
 }
+
+/// D4.17: every tracker orientation must use a half-open azimuth range.
+#[test]
+fn tracker_surface_azimuth_is_below_360() {
+    let (_, azimuth) = ricemath_solar::geometry::tracker_surface(0.0_f64, 30.0, 180.0).unwrap();
+    assert!((0.0..360.0).contains(&azimuth), "azimuth={azimuth}");
+}
