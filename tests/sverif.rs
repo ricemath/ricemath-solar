@@ -986,11 +986,11 @@ fn down(x: f64) -> f64 {
     -up(-x)
 }
 
-fn invalid<V: core::fmt::Debug>(r: Result<V, Error>, expect: &str) -> bool {
+fn invalid<V: core::fmt::Debug>(r: &Result<V, Error>, expect: &str) -> bool {
     let Err(Error::InvalidInput { name, reason }) = r else {
         return false;
     };
-    name == expect && !reason.is_empty()
+    *name == expect && !reason.is_empty()
 }
 
 /// D3.1, D3.4, D3.5, D3.6, D3.14 for `julian_day` and `unix_to_julian_day`.
@@ -1000,19 +1000,19 @@ fn original_time_errors_and_ends() {
     for (y, m, d) in [(-2000, 1, 1.0), (6000, 12, 31.0), (2000, 1, down(32.0))] {
         assert!(julian_day(y, m, d).unwrap().is_finite(), "{y} {m} {d}");
     }
-    assert!(invalid(julian_day(-2001, 1, 1.0), "year"));
-    assert!(invalid(julian_day(6001, 1, 1.0), "year"));
-    assert!(invalid(julian_day(2000, 0, 1.0), "month"));
-    assert!(invalid(julian_day(2000, 13, 1.0), "month"));
-    assert!(invalid(julian_day(2000, 1, 32.0), "day"));
-    assert!(invalid(julian_day(2000, 1, down(1.0)), "day"));
+    assert!(invalid(&julian_day(-2001, 1, 1.0), "year"));
+    assert!(invalid(&julian_day(6001, 1, 1.0), "year"));
+    assert!(invalid(&julian_day(2000, 0, 1.0), "month"));
+    assert!(invalid(&julian_day(2000, 13, 1.0), "month"));
+    assert!(invalid(&julian_day(2000, 1, 32.0), "day"));
+    assert!(invalid(&julian_day(2000, 1, down(1.0)), "day"));
     for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        assert!(invalid(julian_day(2000, 1, bad), "day"));
-        assert!(invalid(unix_to_julian_day(bad), "seconds"));
+        assert!(invalid(&julian_day(2000, 1, bad), "day"));
+        assert!(invalid(&unix_to_julian_day(bad), "seconds"));
     }
     // D3.14: the first bad argument of the signature is named.
-    assert!(invalid(julian_day(7000, 13, f64::NAN), "year"));
-    assert!(invalid(julian_day(2000, 13, f64::NAN), "month"));
+    assert!(invalid(&julian_day(7000, 13, f64::NAN), "year"));
+    assert!(invalid(&julian_day(2000, 13, f64::NAN), "month"));
     // D3.6: zero, negative, subnormal and largest seconds give a finite value.
     for s in [0.0, -0.0, -1.0, 1e-310, f64::MAX, -f64::MAX] {
         assert!(unix_to_julian_day(s).unwrap().is_finite(), "{s}");
@@ -1042,15 +1042,15 @@ fn original_spa_errors_and_ends() {
             assert!(t.zenith.is_finite() && t.azimuth.is_finite());
         }
     }
-    assert!(invalid(spa_geocentric(down(990_557.5), 0.0), "jd"));
-    assert!(invalid(spa_geocentric(up(3_912_880.5), 0.0), "jd"));
-    assert!(invalid(spa_geocentric(jd, down(-8000.0)), "delta_t"));
-    assert!(invalid(spa_geocentric(jd, up(8000.0)), "delta_t"));
+    assert!(invalid(&spa_geocentric(down(990_557.5), 0.0), "jd"));
+    assert!(invalid(&spa_geocentric(up(3_912_880.5), 0.0), "jd"));
+    assert!(invalid(&spa_geocentric(jd, down(-8000.0)), "delta_t"));
+    assert!(invalid(&spa_geocentric(jd, up(8000.0)), "delta_t"));
     for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        assert!(invalid(spa_geocentric(bad, 64.0), "jd"));
-        assert!(invalid(spa_geocentric(jd, bad), "delta_t"));
-        assert!(invalid(solar_position(bad, 64.0, &site(0.0, 0.0)), "jd"));
-        assert!(invalid(spa_geocentric(bad, bad), "jd"));
+        assert!(invalid(&spa_geocentric(bad, 64.0), "jd"));
+        assert!(invalid(&spa_geocentric(jd, bad), "delta_t"));
+        assert!(invalid(&solar_position(bad, 64.0, &site(0.0, 0.0)), "jd"));
+        assert!(invalid(&spa_geocentric(bad, bad), "jd"));
     }
     for (lat, lon) in [(90.0, 180.0), (-90.0, -180.0), (0.0, 0.0)] {
         assert!(
@@ -1087,8 +1087,8 @@ fn spa_site_errors(jd: f64) {
         ),
     ];
     for (s, name) in cases {
-        assert!(invalid(spa_topocentric(&geo, &s), name), "{name}");
-        assert!(invalid(solar_position(jd, 64.0, &s), name), "{name}");
+        assert!(invalid(&spa_topocentric(&geo, &s), name), "{name}");
+        assert!(invalid(&solar_position(jd, 64.0, &s), name), "{name}");
     }
     assert!(spa_topocentric(&geo, &with(&|s| s.pressure = 5000.0)).is_ok());
     assert!(spa_topocentric(&geo, &with(&|s| s.elevation = -6_500_000.0)).is_ok());
@@ -1101,14 +1101,14 @@ fn spa_site_errors(jd: f64) {
             (with(&|s| s.temperature = bad), "temperature"),
         ];
         for (s, name) in fields {
-            assert!(invalid(spa_topocentric(&geo, &s), name), "{name} {bad}");
+            assert!(invalid(&spa_topocentric(&geo, &s), name), "{name} {bad}");
         }
         let mut g = geo;
         g.right_ascension = bad;
-        assert!(invalid(spa_topocentric(&g, &base), "right_ascension"));
+        assert!(invalid(&spa_topocentric(&g, &base), "right_ascension"));
         let mut g = geo;
         g.declination = bad;
-        assert!(invalid(spa_topocentric(&g, &base), "declination"));
+        assert!(invalid(&spa_topocentric(&g, &base), "declination"));
     }
 }
 
