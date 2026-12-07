@@ -44,16 +44,26 @@ def shape(function: object) -> list[tuple]:
 
 
 # The exception classes that a call can raise; the class is the compared outcome.
-RAISED = (ArithmeticError, BufferError, LookupError, RuntimeError, TypeError, ValueError)
+RAISED: tuple[type[Exception], ...] = (
+    ArithmeticError,
+    BufferError,
+    LookupError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
 
 
-def outcome(function: object, *args: object, solar: type = _errors.SolarError) -> tuple:
+def outcome(
+    function: object, *args: object, solar: type[Exception] = _errors.SolarError
+) -> tuple:
     """Return the result of a call, or the class name and the fields of its exception."""
+    caught_classes: tuple[type[Exception], ...] = (solar, *RAISED)
     try:
         return ("ok", function(*args))  # type: ignore[operator]
     except _errors.SolarError as error:
         return ("solar", type(error).__name__, tuple(getattr(error, f) for f in FIELDS))
-    except (solar, *RAISED) as error:
+    except caught_classes as error:
         caught = [c.__name__ for c in type(error).__mro__]
         if "SolarError" in caught:
             return ("solar", caught[0], tuple(getattr(error, f) for f in FIELDS))
