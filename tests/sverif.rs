@@ -987,7 +987,10 @@ fn down(x: f64) -> f64 {
 }
 
 fn invalid<V: core::fmt::Debug>(r: Result<V, Error>, expect: &str) -> bool {
-    matches!(r, Err(Error::InvalidInput { name, reason }) if name == expect && !reason.is_empty())
+    let Err(Error::InvalidInput { name, reason }) = r else {
+        return false;
+    };
+    name == expect && !reason.is_empty()
 }
 
 /// D3.1, D3.4, D3.5, D3.6, D3.14 for `julian_day` and `unix_to_julian_day`.
@@ -1055,6 +1058,11 @@ fn original_spa_errors_and_ends() {
             "{lat} {lon}"
         );
     }
+    spa_site_errors(jd);
+}
+
+/// D3.1, D3.4, D3.12, D3.14: site field ends and names for `spa_topocentric` and `solar_position`.
+fn spa_site_errors(jd: f64) {
     let geo = spa_geocentric(jd, 64.0).unwrap();
     let base = site(40.0, -105.0);
     let with = |f: &dyn Fn(&mut Site)| {
@@ -1181,6 +1189,13 @@ fn props_clearsky_decomposition<T: ricemath_solar::Float + core::fmt::Debug>() {
         assert!(c.ghi <= prev.ghi, "ineichen ghi not falling in turbidity");
         prev = c;
     }
+}
+
+/// D4.7, D4.8: Erbs fraction and clearness index properties.
+fn props_decomposition<T: ricemath_solar::Float + core::fmt::Debug>() {
+    use ricemath_solar::{clearness_index, erbs_diffuse_fraction};
+    let f = T::from_f64;
+    let eps = T::EPSILON.to_f64();
     let df = |kt: f64| erbs_diffuse_fraction(f(kt)).unwrap().to_f64();
     let mut last = 2.0;
     for i in 0..=1000 {
