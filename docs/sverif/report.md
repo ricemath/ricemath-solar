@@ -212,4 +212,6 @@ Command: `cargo test --offline --locked -j 2 --test sverif -- --include-ignored`
 **F5 — closed** (r2-2, see above).
 
 Grade: B, the lowest grade of the open findings F2 and F4.
+
+Gate: `bash tools/gate.sh` exits 0; its last line is `GATE GREEN` (the XLL harness reports 54 UDFs, 0 failures).
 SVERIF: B 2026-12-07 55077c3661788c2516b64cd039599196a14d6042
