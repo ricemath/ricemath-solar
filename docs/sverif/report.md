@@ -121,7 +121,7 @@ Command: `nice -n 10 cargo test --offline --locked -j 2 --test sverif -- --ignor
 running 1 test
 test tracker_surface_azimuth_is_below_360 ... FAILED
 azimuth=360
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
 ```
 
 **F2 — B — test evidence gaps.** Applies to all matrix rows marked `no` with F2. The retained sampler draws only the functions below. It does not import the additional model generators, draw fresh SPA/time points, or reach every range end. This is a missing-test finding, not proof that those functions compute wrong values. `python3 tools/sverif/fresh_points.py` prints `74 rows`; `fresh_points_both_types` passes all those rows with O/X inequalities from `tests/common/mod.rs`. Its k is the per-function fixture maximum; its scale is `max(abs(o), 0.01 * largest_fixture_scale)`, which cannot certify the stricter point-specific scale of D7.3. Existing fixture tests still enforce their original row bounds without modification.
@@ -150,7 +150,7 @@ wasm: `wasm/tests/replay.mjs` checks every function number, status, error input 
 
 ## Validation
 
-Focused tests: seven passed, one ignored; runtime 0.18 s. The ignored test alone fails in 0.00 s as above. Fresh-header/non-overlap test checks both float roundings against both original fixture files; sampled functions have no additional tests/data rows. No reference value was typed by hand. check_fixtures accepts all six manifest entries; check_specs accepts 19 specs and 54 implemented functions; check_fn_docs exits 0. A literal src scan finds no todo!, unimplemented!, unreachable!, panic!, static mut or thread_local. cargo public-api is absent; API inventory uses source signatures and root pub use declarations instead.
+Focused tests: eight passed, one ignored; runtime 0.09 s. The added report test checks all 100 statement verdicts, evidence and the grade footer, plus six follow-up blocks. The ignored test alone fails in 0.00 s as above. Fresh-header/non-overlap test checks both float roundings against both original fixture files; sampled functions have no additional tests/data rows. No reference value was typed by hand. check_fixtures accepts all six manifest entries; check_specs accepts 19 specs and 54 implemented functions; check_fn_docs exits 0. A literal src scan finds no todo!, unimplemented!, unreachable!, panic!, static mut or thread_local. cargo public-api is absent; API inventory uses source signatures and root pub use declarations instead.
 
 `nice -n 10 cargo llvm-cov --offline --locked -j 2 --summary-only` exited 0: 2,311 regions, 70 missed (96.97%); 103 functions, none missed (100%); 1,292 lines, 12 missed (99.07%). Branch coverage was not collected. Coverage is supplementary, not correctness evidence.
 
