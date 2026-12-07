@@ -115,4 +115,8 @@ fn common_data_routes_both_types() {
         f64_seen.keys().collect::<Vec<_>>(),
         f32_seen.keys().collect::<Vec<_>>()
     );
+    // Every argument of each function has an input error row in both types.
+    for (function, s) in f64_seen.iter().chain(&f32_seen) {
+        assert_eq!(s.invalid.len(), s.arity, "{function}: {:?}", s.invalid);
+    }
 }
