@@ -63,8 +63,8 @@ SPECS = {
         [(10.0, 900.0), (0.0, 89.0), (1300.0, 1420.0)],
     ),
     "erbs_diffuse_fraction": (
-        [(0.0007,), (0.2199,), (0.2201,), (0.7999,), (0.8001,), (0.9993,), (0.2193,), (0.2207,), (0.7993,),
-         (0.8007,)],
+        [(0.0007,), (0.2199,), (0.2201,), (0.7999,), (0.8001,), (0.9993,), (0.2193,), (0.2207,),
+         (0.7993,), (0.8007,)],
         [(0.0, 1.0)],
     ),
     "isotropic_sky_diffuse": ([(0.03, 130.1), (179.9, 55.5)], [(0.0, 180.0), (0.0, 600.0)]),
@@ -120,7 +120,8 @@ def fixture_limits() -> dict:
             if r["error"] != "-":
                 continue
             # Rows with a variant (result field or calendar month) go under "<function>*".
-            e = out.setdefault(r["function"] + ("" if r["variant"] == "-" else "*"), {"k64": 16.0, "k32": 16.0, "scale": 0.0})
+            key = r["function"] + ("" if r["variant"] == "-" else "*")
+            e = out.setdefault(key, {"k64": 16.0, "k32": 16.0, "scale": 0.0})
             e[tag] = max(e[tag], float(r["k"]))
             e["scale"] = max(e["scale"], float(r["scale"]))
     return out
@@ -510,14 +511,14 @@ def main() -> None:
         def draw(rng: object, ranges: list = ranges) -> tuple:
             return tuple(rng.uniform(lo, hi) for lo, hi in ranges)
 
-        for p in fresh_inputs(rng, pts, draw, keys.get(name, set()), SPEC_COUNT, f32=True):
+        for p in fresh_inputs(rng, pts, draw, keys.get(name, set()), (SPEC_COUNT, True)):
             o = f(mpl(p))
             x = F.np_textbook(name, *p)
             # Point-specific spec scale: |o| + sum |a_i do/da_i| at 70 digits (1 for an exact zero).
             scale = point_scale(f, p, o)
             if x is not None and abs(float(x) - float(o)) > 1e-6 * scale:
                 x = None
-            rows.append(out_row(name, "-", p, o, x, lim, scale))
+            rows.append(out_row(name, "-", p, (o, x), lim, scale))
     rows += original_rows(np.random.default_rng(20261208), keys, limits)
     rows += extended_rows(np.random.default_rng(20261207))
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
@@ -533,8 +534,8 @@ def main() -> None:
         )
         f.write(
             "# inputs are exact f32 values (f64 only: julian_day, unix_to_julian_day, SPA); "
-            "original and extended rows: scale = |o| + sum |a do/da| (SPA: at least the field floor "
-            "of gen_fixtures.py), sun times 1; k64 and k32 are the largest k of the fixture files\n"
+            "original and extended rows: scale = |o| + sum |a do/da| "
+            "(SPA: at least the field floor of gen_fixtures.py), sun times 1; k64 and k32 are the largest k of the fixture files\n"
         )
         f.write(
             "# route X of spa_geocentric, spa_topocentric and solar_position: fluids is not "
@@ -554,8 +555,12 @@ SPEC_COUNT = 16
 FLUIDS = "importlib.util.find_spec('fluids') is None"
 
 
-def fresh_inputs(rng: object, fixed: list, draw: object, keys: set, count: int, f32: bool) -> list:
-    """Fixed points then draws: `count` inputs that are in no fixture after either rounding."""
+def fresh_inputs(rng: object, fixed: list, draw: object, keys: set, want: tuple) -> list:
+    """Return fixed points then draws: `count` inputs in no fixture after either rounding.
+
+    `want` is (count, f32): the number of points and whether the inputs are rounded to f32.
+    """
+    count, f32 = want
     out: list = []
     seen: set = set()
     pending = list(fixed)
@@ -574,8 +579,9 @@ def fmt(v: object) -> str:
     return repr(v) if not isinstance(v, int) else str(v)
 
 
-def out_row(name: str, field: str, p: tuple, o: object, x: object, lim: dict, scale: float) -> list:
-    """One tsv row."""
+def out_row(name: str, field: str, p: tuple, ox: tuple, lim: dict, scale: float) -> list:
+    """Return one tsv row; `ox` is (route O value, route X value or None)."""
+    o, x = ox
     return (
         [name, field]
         + [fmt(v) for v in p]
@@ -609,12 +615,12 @@ def erbs_point(kt: float, zenith: float, dni_extra: float) -> tuple:
 
 
 def jd_draw(rng: object) -> tuple:
-    """A date of -2000 to 6000 with a day fraction."""
+    """Return a date of -2000 to 6000 with a day fraction."""
     return (int(rng.integers(-2000, 6001)), int(rng.integers(1, 13)), float(rng.uniform(1, 28.99)))
 
 
 def instant(rng: object) -> tuple:
-    """A new Julian day of -2000 to 6000 and a new delta_t."""
+    """Return a new Julian day of -2000 to 6000 and a new delta_t."""
     y, mo, d = jd_draw(rng)
     return (float(F.julian_day(F.MP, y, mo, mp.mpf(d))), rng.uniform(30.0, 120.0))
 
@@ -636,7 +642,7 @@ def geo_dict(a: list) -> dict:
 
 
 def topo_point(rng: object, k: int) -> tuple:
-    """Rounded route O geocentric inputs of a new instant at new site k mod 6."""
+    """Return rounded route O geocentric inputs of a new instant at new site k mod 6."""
     jd, dt_ = instant(rng)
     g = F.spa_geocentric(F.MP, mp.mpf(jd), mp.mpf(dt_))
     return (*(float(g[q]) for q in GF.GEO_IN), *NEW_SITES[k % 6])
@@ -701,7 +707,8 @@ ORIGINAL = {
         ["ghi", "dni", "dhi"],
         SPEC_COUNT,
         True,
-        [(0.3, 1.02, 2.1, 0.0, 1361.0), (89.7, 30.0, 6.5, 3000.0, 1400.0), (90.5, 38.0, 3.0, 100.0, 1365.0)],
+        [(0.3, 1.02, 2.1, 0.0, 1361.0), (89.7, 30.0, 6.5, 3000.0, 1400.0),
+         (90.5, 38.0, 3.0, 100.0, 1365.0)],
         u((0, 89), (1, 12), (2, 7), (0, 3000), (1320, 1420)),
         lambda a: F.ineichen_perez(F.MP, *a),
         None,
@@ -733,8 +740,12 @@ ORIGINAL = {
         ["-"],
         SPEC_COUNT,
         True,
-        [(0.1, 180.2, 89.7, 0.4, 20.5, 100.5, 1361.0), (89.9, 0.3, 0.2, 359.6, 900.5, 80.5, 1400.0)],
-        lambda r: (*u((0, 90), (0, 360), (0, 89), (0, 360), (0, 900), (10, 500))(r), r.uniform(1320, 1420)),
+        [(0.1, 180.2, 89.7, 0.4, 20.5, 100.5, 1361.0),
+         (89.9, 0.3, 0.2, 359.6, 900.5, 80.5, 1400.0)],
+        lambda r: (
+            *u((0, 90), (0, 360), (0, 89), (0, 360), (0, 900), (10, 500))(r),
+            r.uniform(1320, 1420),
+        ),
         lambda a: F.hay_davies_sky_diffuse(F.MP, *a),
         None,
         None,
