@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"path/filepath"
 	"reflect"
 	"regexp"
 	"strings"
@@ -167,7 +168,7 @@ var statusHelpers = []string{"error_kind", "error_kind_name"}
 
 func exportFamilies(t *testing.T, path string, pattern string) map[string]bool {
 	t.Helper()
-	text, err := os.ReadFile(path)
+	text, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		t.Fatal(err)
 	}
