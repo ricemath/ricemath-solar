@@ -32,10 +32,11 @@ replace github.com/ricemath/ricemath-solar-rust/go => ../ricemath-solar-rust/go
 
 The generic functions take `float32` or `float64` through the type set `Float`
 (`~float32 | ~float64`). Six functions take `float64` only, as in Rust: `JulianDay`,
-`UnixToJulianDay`, `SpaGeocentric`, `SpaTopocentric`, `Position` (Rust `solar_position`) and `SunRiseTransitSet`. The other
-`position` functions (`HourAngle`, `AnalyticSunPosition`, `SunsetHourAngle`,
-`DailyExtraterrestrialHorizontal`) are generic. Units are the units of the Rust functions: angles in degrees, irradiance in W/m²,
-temperature in degrees Celsius, wind speed in m/s, pressure in Pa, Julian days in days. Every function
+`UnixToJulianDay`, `SpaGeocentric`, `SpaTopocentric`, `Position` (Rust `solar_position`) and
+`SunRiseTransitSet`. The other `position` functions (`HourAngle`, `AnalyticSunPosition`,
+`SunsetHourAngle`, `DailyExtraterrestrialHorizontal`) are generic. Units are the units of the Rust
+functions: angles in degrees, irradiance in W/m², temperature in degrees Celsius, wind speed in m/s,
+pressure in Pa, Julian days in days. Every function
 returns the result and an `error`.
 
 Types: `Site`, `Geocentric`, `Topocentric`, `Components[T]` (the Rust structs of the same names) and
