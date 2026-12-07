@@ -339,6 +339,300 @@ mod tests {
         assert_eq!(coverage.len(), functions, "{file}: {coverage:?}");
     }
 
+    // Pair results (tracker surface, analytic position) and sun times.
+    macro_rules! pair_snapshot {
+        ($($t:ty),+) => {$(
+            impl Snapshot for ($t, $t) {
+                fn marker() -> Self { (-1234.5, -1234.5) }
+                fn bits(self) -> Vec<u64> {
+                    vec![u64::from(self.0.to_bits()), u64::from(self.1.to_bits())]
+                }
+            }
+        )+};
+    }
+    pair_snapshot!(f64, f32);
+    struct_snapshot!(c::RmSolarSurfaceOrientation; surface_tilt, surface_azimuth);
+    struct_snapshot!(c::RmSolarSurfaceOrientationF32; surface_tilt, surface_azimuth);
+    struct_snapshot!(c::RmSolarAnalyticPosition; zenith, azimuth);
+    struct_snapshot!(c::RmSolarAnalyticPositionF32; zenith, azimuth);
+    struct_snapshot!(solar::position::SunTimes; transit, sunrise, sunset);
+    struct_snapshot!(c::RmSolarSunTimes; transit, sunrise, sunset);
+
+    // Scalar and component exports replayed from the independent tests/data fixtures.
+    macro_rules! more_generic {
+        (@list $row:ident, $t:ty, $form:ident) => {
+            more_generic!(@go $row, $t, $form;
+                cell_temperature::ross_temperature, rm_solar_ross_temperature, rm_solar_ross_temperature_f32; poa_global, temp_air, noct;
+                cell_temperature::noct_simple_temperature, rm_solar_noct_simple_temperature, rm_solar_noct_simple_temperature_f32; poa_global, temp_air, noct, module_efficiency, transmittance_absorptance;
+                cell_temperature::generic_linear_temperature, rm_solar_generic_linear_temperature, rm_solar_generic_linear_temperature_f32; poa_global, temp_air, wind_speed, u_const, du_wind, module_efficiency, absorptance;
+                decomposition::boland, rm_solar_boland, rm_solar_boland_f32; ghi, zenith, dni_extra, a, b;
+                decomposition::boland_diffuse_fraction, rm_solar_boland_diffuse_fraction, rm_solar_boland_diffuse_fraction_f32; clearness_index, a, b;
+                decomposition::orgill_hollands_diffuse_fraction, rm_solar_orgill_hollands_diffuse_fraction, rm_solar_orgill_hollands_diffuse_fraction_f32; clearness_index;
+                decomposition::orgill_hollands, rm_solar_orgill_hollands, rm_solar_orgill_hollands_f32; ghi, zenith, dni_extra;
+                decomposition::closure_dni, rm_solar_closure_dni, rm_solar_closure_dni_f32; ghi, dhi, zenith;
+                decomposition::closure_ghi, rm_solar_closure_ghi, rm_solar_closure_ghi_f32; dni, dhi, zenith;
+                decomposition::closure_dhi, rm_solar_closure_dhi, rm_solar_closure_dhi_f32; ghi, dni, zenith;
+                decomposition::clearsky_index, rm_solar_clearsky_index, rm_solar_clearsky_index_f32; ghi, clearsky_ghi, max_index;
+                geometry::tracker_ideal_rotation, rm_solar_tracker_ideal_rotation, rm_solar_tracker_ideal_rotation_f32; solar_zenith, solar_azimuth, axis_tilt, axis_azimuth;
+                geometry::profile_angle, rm_solar_profile_angle, rm_solar_profile_angle_f32; solar_zenith, solar_azimuth, surface_azimuth;
+                geometry::masking_angle, rm_solar_masking_angle, rm_solar_masking_angle_f32; surface_tilt, gcr, slant_height;
+                geometry::row_shaded_fraction, rm_solar_row_shaded_fraction, rm_solar_row_shaded_fraction_f32; profile_angle, surface_tilt, gcr;
+                geometry::masked_sky_view_factor, rm_solar_masked_sky_view_factor, rm_solar_masked_sky_view_factor_f32; surface_tilt, masking_angle;
+                iam::schlick_iam, rm_solar_schlick_iam, rm_solar_schlick_iam_f32; aoi;
+                position::hour_angle, rm_solar_hour_angle, rm_solar_hour_angle_f32; hours_ut, longitude, equation_of_time;
+                position::sunset_hour_angle, rm_solar_sunset_hour_angle, rm_solar_sunset_hour_angle_f32; latitude, declination;
+                position::daily_extraterrestrial_horizontal, rm_solar_daily_extraterrestrial_horizontal, rm_solar_daily_extraterrestrial_horizontal_f32; latitude, declination, dni_extra;
+                transposition::reindl_sky_diffuse, rm_solar_reindl_sky_diffuse, rm_solar_reindl_sky_diffuse_f32; surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra;
+                transposition::klucher_sky_diffuse, rm_solar_klucher_sky_diffuse, rm_solar_klucher_sky_diffuse_f32; surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi;
+                transposition::king_sky_diffuse, rm_solar_king_sky_diffuse, rm_solar_king_sky_diffuse_f32; surface_tilt, solar_zenith, ghi, dhi;
+            )
+        };
+        (@go $row:ident, $t:ty, f64; $($module:ident::$core:ident, $f64:ident, $f32:ident; $($arg:ident),+;)*) => {
+            more_generic!(@call $row, $t; $($module::$core, $f64; $($arg),+;)*)
+        };
+        (@go $row:ident, $t:ty, f32; $($module:ident::$core:ident, $f64:ident, $f32:ident; $($arg:ident),+;)*) => {
+            more_generic!(@call $row, $t; $($module::$core, $f32; $($arg),+;)*)
+        };
+        // Fixed-width files pad a shorter argument list with 0.0 columns.
+        (@call $row:ident, $t:ty; $($module:ident::$core:ident, $c:ident; $($arg:ident),+;)*) => {
+            match $row.function {
+                $(stringify!($core) => {
+                    let names = &[$(stringify!($arg)),+];
+                    let mut args = unpadded($row, names.len()).iter().copied().map(<$t as Float>::from_f64);
+                    $(let $arg = args.next().unwrap();)+
+                    check(solar::$module::$core($($arg),+), names, $row.error, |out, detail| {
+                        // SAFETY: the helper supplies disjoint writable locals or a null detail.
+                        unsafe { c::$c($($arg,)+ out, detail) }
+                    })
+                },)*
+                _ => (false, false),
+            }
+        };
+    }
+    // Drop the 0.0 columns that pad a row past the function arity.
+    fn unpadded<'r>(row: &'r Row<'_>, arity: usize) -> &'r [f64] {
+        let (args, pad) = row.args.split_at(arity);
+        assert!(pad.iter().all(|v| *v == 0.0), "{}", row.function);
+        args
+    }
+    fn more_generic_f64(row: &Row<'_>) -> (bool, bool) {
+        more_generic!(@list row, f64, f64)
+    }
+    fn more_generic_f32(row: &Row<'_>) -> (bool, bool) {
+        more_generic!(@list row, f32, f32)
+    }
+
+    // Exports with pointer, integer or pair arguments and results, for one float form.
+    #[rustfmt::skip]
+    macro_rules! special {
+        ($name:ident, $t:ty, $generic:ident, $rot:ident, $surf:ident, $analytic:ident, $sapm:ident, $table:ident) => {
+            fn $name(row: &Row<'_>) -> (bool, bool) {
+                let a: Vec<$t> = row.args.iter().map(|v| <$t as Float>::from_f64(*v)).collect();
+                match row.function {
+                    "tracker_rotation" => {
+                        assert_eq!(a.len(), 7);
+                        let back = i32::from(row.args[6] != 0.0);
+                        let names = &["solar_zenith", "solar_azimuth", "axis_tilt", "axis_azimuth", "max_angle", "gcr", "backtrack"];
+                        check(solar::geometry::tracker_rotation(a[0], a[1], a[2], a[3], a[4], a[5], back != 0), names, row.error,
+                            // SAFETY: outputs are live disjoint locals, or detail is null.
+                            |o, d| unsafe { c::$rot(a[0], a[1], a[2], a[3], a[4], a[5], back, o, d) })
+                    }
+                    "tracker_surface" | "tracker_surface_azimuth" => check(
+                        solar::geometry::tracker_surface(a[0], a[1], a[2]), &["rotation", "axis_tilt", "axis_azimuth"], row.error,
+                        // SAFETY: outputs are live disjoint locals, or detail is null.
+                        |o, d| unsafe { c::$surf(a[0], a[1], a[2], o, d) }),
+                    "analytic_sun_position" | "azimuth" => check(
+                        solar::position::analytic_sun_position(a[0], a[1], a[2]), &["latitude", "declination", "hour_angle"], row.error,
+                        // SAFETY: outputs are live disjoint locals, or detail is null.
+                        |o, d| unsafe { c::$analytic(a[0], a[1], a[2], o, d) }),
+                    "sapm_iam" => {
+                        let b: [$t; 6] = a[1..].try_into().unwrap();
+                        check(solar::iam::sapm_iam(a[0], &b), &["aoi", "b"], row.error,
+                            // SAFETY: b holds six readable values; outputs are live disjoint locals.
+                            |o, d| unsafe { c::$sapm(a[0], b.as_ptr(), o, d) })
+                    }
+                    "table_iam" => {
+                        let n = (a.len() - 1) / 2;
+                        assert_eq!(a.len(), 1 + 2 * n);
+                        let (angles, values, len) = (&a[1..=n], &a[n + 1..], u32::try_from(n).unwrap());
+                        let names = &["aoi", "angles", "angles_len", "values", "values_len"];
+                        check(solar::iam::table_iam(a[0], angles, values), names, row.error,
+                            // SAFETY: both slices are readable for len values; outputs are disjoint.
+                            |o, d| unsafe { c::$table(a[0], angles.as_ptr(), len, values.as_ptr(), len, o, d) })
+                    }
+                    _ => $generic(row),
+                }
+            }
+        };
+    }
+    special! { special_f64, f64, more_generic_f64, rm_solar_tracker_rotation, rm_solar_tracker_surface,
+    rm_solar_analytic_sun_position, rm_solar_sapm_iam, rm_solar_table_iam }
+    special! { special_f32, f32, more_generic_f32, rm_solar_tracker_rotation_f32, rm_solar_tracker_surface_f32,
+    rm_solar_analytic_sun_position_f32, rm_solar_sapm_iam_f32, rm_solar_table_iam_f32 }
+
+    fn sun_times(row: &Row<'_>) -> (bool, bool) {
+        let a = &row.args;
+        assert_eq!(a.len(), 8);
+        let s = site(&a[2..]);
+        let cs = c::RmSolarSite::from(s);
+        let core = solar::position::sun_rise_transit_set(a[0], a[1], &s);
+        check(core, &["jd_0h_ut", "delta_t", "site"], row.error, |o, d| {
+            // SAFETY: inputs and outputs are live disjoint locals, or detail is null.
+            unsafe { c::rm_solar_sun_rise_transit_set(a[0], a[1], &raw const cs, o, d) }
+        })
+    }
+
+    // Replay one tests/data fixture. Files with a header name the a<i>, variant and error
+    // columns; the closure files have none and hold function, a, b, c, error.
+    fn replay_data(text: &str, file: &str, run: fn(&Row<'_>) -> (bool, bool)) -> Vec<String> {
+        let start = Instant::now();
+        let mut header: Option<Vec<&str>> = None;
+        let mut functions = BTreeMap::new();
+        let mut failures = Vec::new();
+        let (mut rows, mut errors) = (0, 0);
+        for line in text
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.is_empty())
+        {
+            let fields: Vec<_> = line.split('\t').collect();
+            if fields[0] == "function" {
+                header = Some(fields);
+                continue;
+            }
+            let (variant, error, raw): (&str, &str, Vec<&str>) = match &header {
+                Some(h) => {
+                    assert_eq!(fields.len(), h.len(), "{file}");
+                    let col = |n: &str| h.iter().position(|c| *c == n);
+                    let raw = h
+                        .iter()
+                        .zip(&fields)
+                        .filter(|(c, _)| c.starts_with('a') && c[1..].parse::<u32>().is_ok())
+                        .map(|(_, v)| *v)
+                        .collect();
+                    (
+                        col("variant").map_or("-", |k| fields[k]),
+                        fields[col("error").unwrap()],
+                        raw,
+                    )
+                }
+                None => ("-", fields[4], fields[1..4].to_vec()),
+            };
+            // row_shading and sun_geometry name the rejected input without the kind.
+            let error = if error == "-" || error == "NoValue" || error.starts_with("InvalidInput:")
+            {
+                error.to_owned()
+            } else {
+                format!("InvalidInput:{error}")
+            };
+            let row = Row {
+                function: fields[0],
+                variant,
+                error: &error,
+                args: raw
+                    .iter()
+                    .filter(|v| **v != "-")
+                    .map(|v| v.parse::<f64>().unwrap())
+                    .collect(),
+            };
+            let (is_error, ok) = run(&row);
+            rows += 1;
+            errors += usize::from(is_error);
+            *functions.entry(fields[0]).or_insert(0) += 1;
+            if !ok {
+                failures.push(format!(
+                    "{file} {} {} {} {:?}: C/core/fixture mismatch",
+                    row.function, row.variant, row.error, row.args
+                ));
+            }
+        }
+        println!(
+            "{file}: {rows} rows, {errors} errors, {functions:?}, {:.3}s",
+            start.elapsed().as_secs_f64()
+        );
+        assert!(rows > 0, "{file}");
+        failures
+    }
+
+    // The tests/data fixture files, each in its f64 and f32 form.
+    macro_rules! data {
+        ($($file:literal),+) => {
+            [$((concat!($file, ".tsv"), include_str!(concat!("../../tests/data/", $file, ".tsv")),
+                concat!($file, "_f32.tsv"), include_str!(concat!("../../tests/data/", $file, "_f32.tsv")))),+]
+        };
+    }
+    const SUN_TIMES: &str = include_str!("../../tests/data/sun_times.tsv");
+    #[rustfmt::skip]
+    const DATA: [(&str, &str, &str, &str); 8] = data!("cell_temperature_more", "closure", "decomposition_more",
+        "iam_more", "row_shading", "sun_geometry", "tracker", "transposition_more");
+
+    #[test]
+    fn replay_data_fixtures_both_forms() {
+        let start = Instant::now();
+        let mut failures = Vec::new();
+        for (f64_name, f64_text, f32_name, f32_text) in DATA {
+            failures.extend(replay_data(f64_text, f64_name, special_f64));
+            failures.extend(replay_data(f32_text, f32_name, special_f32));
+        }
+        failures.extend(replay_data(SUN_TIMES, "sun_times.tsv", sun_times));
+        let shown = failures[..failures.len().min(20)].join("\n");
+        assert!(
+            failures.is_empty(),
+            "{} failed rows:\n{shown}",
+            failures.len()
+        );
+        assert!(start.elapsed().as_secs() < 60);
+    }
+
+    // Every numeric C export is replayed in the float form it has. The three exports
+    // without a fixture row (error_kind, error_kind_name, version) take no float input;
+    // capi/tests/checks.rs covers them.
+    #[test]
+    fn every_numeric_export_has_a_replay_fixture() {
+        use std::collections::BTreeSet;
+        let names = |texts: Vec<&'static str>| -> BTreeSet<&'static str> {
+            texts
+                .iter()
+                .flat_map(|t| t.lines())
+                .filter(|l| !l.starts_with('#'))
+                .filter_map(|l| l.split('\t').next())
+                .collect()
+        };
+        let mut f64_texts = vec![include_str!("../../tests/fixtures/values.tsv"), SUN_TIMES];
+        let mut f32_texts = vec![include_str!("../../tests/fixtures/values_f32.tsv")];
+        f64_texts.extend(DATA.iter().map(|d| d.1));
+        f32_texts.extend(DATA.iter().map(|d| d.3));
+        let (have_f64, have_f32) = (names(f64_texts), names(f32_texts));
+        let (mut f64_names, mut f32_names) = (BTreeSet::new(), BTreeSet::new());
+        let source = include_str!("../src/lib.rs");
+        for word in source.split(|ch: char| !(ch.is_ascii_alphanumeric() || ch == '_')) {
+            if let Some(name) = word.strip_prefix("rm_solar_") {
+                match name.strip_suffix("_f32") {
+                    Some(core) => f32_names.insert(core),
+                    None => f64_names.insert(name),
+                };
+            }
+        }
+        let exempt = ["error_kind", "error_kind_name", "version"];
+        let missing_f64: Vec<_> = (f64_names.iter())
+            .filter(|n| !exempt.contains(n) && !have_f64.contains(*n))
+            .collect();
+        let missing_f32: Vec<_> = f32_names
+            .iter()
+            .filter(|n| !have_f32.contains(*n))
+            .collect();
+        assert!(
+            missing_f64.is_empty(),
+            "f64 exports with no replay: {missing_f64:?}"
+        );
+        assert!(
+            missing_f32.is_empty(),
+            "f32 exports with no replay: {missing_f32:?}"
+        );
+        // 54 numeric f64 exports plus the three exempt ones; 48 f32 exports.
+        let counts = (f64_names.len(), f32_names.len());
+        assert_eq!(counts, (57, 48), "{f64_names:?} {f32_names:?}");
+    }
+
     #[test]
     fn replay_values_f64() {
         replay(
