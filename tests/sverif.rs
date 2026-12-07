@@ -1309,3 +1309,299 @@ fn original_properties_both_types() {
     props_decomposition::<f64>();
     props_decomposition::<f32>();
 }
+
+/// D3.2: the `range_note` interval of argument `arg` of `name`: (low, low included, high, high
+/// included). The ends are the spec `range_note` text of the function; `None` means no listed end.
+fn range_ends(name: &str, arg: &str) -> Option<(f64, bool, f64, bool)> {
+    const SHADE: [&str; 3] = [
+        "masking_angle",
+        "row_shaded_fraction",
+        "masked_sky_view_factor",
+    ];
+    let inf = f64::INFINITY;
+    match (name, arg) {
+        (n, "surface_tilt") if SHADE.contains(&n) => Some((0.0, true, 90.0, true)),
+        (_, "masking_angle") => Some((0.0, true, 90.0, true)),
+        (_, "axis_tilt") => Some((0.0, true, 90.0, false)),
+        (_, "max_angle") => Some((0.0, false, 90.0, true)),
+        (_, "gcr") => Some((0.0, false, 1.0, true)),
+        (_, "zenith" | "solar_zenith" | "surface_tilt" | "aoi") => Some((0.0, true, 180.0, true)),
+        (_, "surface_azimuth" | "solar_azimuth" | "axis_azimuth") => {
+            Some((-360.0, true, 360.0, true))
+        }
+        (_, "albedo" | "alpha_absorption" | "slant_height") => Some((0.0, true, 1.0, true)),
+        (_, "altitude") => Some((-1000.0, true, 10000.0, true)),
+        (_, "linke_turbidity" | "n") => Some((1.0, true, inf, true)),
+        (_, "module_efficiency") => Some((0.0, true, 1.0, false)),
+        (_, "noct") => Some((20.0, false, inf, true)),
+        _ => None,
+    }
+}
+
+/// The next value of type `T` beyond `x`, upward or downward, as an `f64`.
+fn next_in<T: ricemath_solar::Float>(x: f64, upward: bool) -> f64 {
+    if T::MANTISSA_DIGITS == 53 {
+        if x == 0.0 {
+            let tiny = f64::from_bits(1);
+            return if upward { tiny } else { -tiny };
+        }
+        return if upward { up(x) } else { down(x) };
+    }
+    let f = <f32 as ricemath_solar::Float>::from_f64(x);
+    let next = if f == 0.0 {
+        let tiny = f32::from_bits(1);
+        if upward { tiny } else { -tiny }
+    } else if (f > 0.0) == upward {
+        f32::from_bits(f.to_bits() + 1)
+    } else {
+        f32::from_bits(f.to_bits() - 1)
+    };
+    f64::from(next)
+}
+
+/// D3.2: walk each listed end and the next value outside for one type.
+fn range_end_walk<T: ricemath_solar::Float + core::fmt::Debug>(
+    points: Points,
+    eval: Eval<T>,
+) -> usize {
+    let mut failures = Vec::new();
+    let mut walked = 0;
+    for (name, field, point, names) in points {
+        let call = |args: &[f64]| {
+            let a: Vec<T> = args.iter().map(|v| T::from_f64(*v)).collect();
+            eval(&name, &field, &a)
+        };
+        for (i, arg) in names.iter().enumerate() {
+            let Some((lo, lo_in, hi, hi_in)) = range_ends(&name, arg) else {
+                continue;
+            };
+            for (end, included, upward) in [(lo, lo_in, false), (hi, hi_in, true)] {
+                if end.is_infinite() {
+                    continue;
+                }
+                walked += 1;
+                let mut args = point.clone();
+                args[i] = end;
+                let at = call(&args);
+                if included {
+                    let good = match &at {
+                        Ok(v) => v.to_f64().is_finite(),
+                        Err(Error::NoValue { .. }) => true,
+                        // A later argument may be checked against this one (for example
+                        // profile + tilt); the end itself is never the named fault.
+                        Err(Error::InvalidInput { name: got, .. }) => got != arg,
+                        Err(_) => false,
+                    };
+                    if !good {
+                        failures.push(format!("{name} {arg} = {end}: {at:?}"));
+                    }
+                    args[i] = next_in::<T>(end, upward);
+                } else if !invalid(&at, arg) {
+                    failures.push(format!("{name} {arg} = {end} (open end): {at:?}"));
+                }
+                let out = call(&args);
+                if !invalid(&out, arg) {
+                    failures.push(format!("{name} {arg} = {} (outside): {out:?}", args[i]));
+                }
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    walked
+}
+
+/// D3.2: every `range_note` end of the f32 and f64 functions, and the next value outside.
+#[test]
+fn range_note_ends_and_next_outside() {
+    for walked in [
+        range_end_walk::<f64>(base_points(), fresh_eval),
+        range_end_walk::<f32>(base_points(), fresh_eval),
+        range_end_walk::<f64>(original_base_points::<f64>(), original_eval),
+        range_end_walk::<f32>(original_base_points::<f32>(), original_eval),
+    ] {
+        assert!(walked > 20, "walked {walked}");
+    }
+}
+
+/// The generated input tuples of `name` in the fresh points file.
+fn fresh_inputs_of(name: &str) -> Vec<Vec<f64>> {
+    let table = common::Table::read_file("../sverif/generated/fresh_points.tsv");
+    rows_of(&table, name)
+        .into_iter()
+        .map(|r| fresh_args(&table, r))
+        .collect()
+}
+
+/// D3.3: Erbs breakpoints, `haurwitz_ghi` and `physical_iam` at 90 degrees, both types.
+fn regime_changes<T: ricemath_solar::Float + core::fmt::Debug>() {
+    use ricemath_solar::{decomposition as d, haurwitz_ghi, physical_iam};
+    let t = |x: f64| T::from_f64(x);
+    let f = |r: Result<T, Error>| r.unwrap().to_f64();
+    // Erbs: the published coefficients meet at 0.22 and 0.8 within their 4-digit rounding.
+    for k in [0.22, 0.8] {
+        let (below, above) = (next_in::<T>(k, false), next_in::<T>(k, true));
+        let jump = f(d::erbs_diffuse_fraction(t(below))) - f(d::erbs_diffuse_fraction(t(above)));
+        assert!(jump.abs() < 1e-3, "erbs jump at {k}: {jump}");
+    }
+    // haurwitz_ghi is 0 at 90 and above and goes to 0 from below.
+    let below = next_in::<T>(90.0, false);
+    assert_eq!(f(haurwitz_ghi(t(90.0))), 0.0);
+    assert_eq!(f(haurwitz_ghi(t(next_in::<T>(90.0, true)))), 0.0);
+    let g = f(haurwitz_ghi(t(below)));
+    assert!((0.0..1e-3).contains(&g), "haurwitz below 90: {g}");
+    for a in fresh_inputs_of("haurwitz_ghi") {
+        assert!(f(haurwitz_ghi(t(a[0]))) >= 0.0);
+    }
+    // physical_iam: 0 at 90 and above, continuous from below; 1 at 0 and continuous from above.
+    for a in fresh_inputs_of("physical_iam") {
+        let (n, k, l) = (t(a[1]), t(a[2]), t(a[3]));
+        assert_eq!(f(physical_iam(t(90.0), n, k, l)), 0.0);
+        let near = f(physical_iam(t(below), n, k, l));
+        assert!(
+            (0.0..1e-3).contains(&near),
+            "physical_iam below 90: {near} {a:?}"
+        );
+        let at0 = f(physical_iam(t(0.0), n, k, l));
+        // The smallest subnormal aoi underflows the Fresnel ratios to 0/0: NoValue, not NaN.
+        let tiny = physical_iam(t(next_in::<T>(0.0, true)), n, k, l);
+        assert!(
+            matches!(tiny, Ok(v) if v.to_f64().is_finite())
+                || matches!(tiny, Err(Error::NoValue { .. }))
+        );
+        let near0 = f(physical_iam(t(1e-4), n, k, l));
+        assert!(
+            (at0 - near0).abs() <= 1e-3 * at0.max(1.0),
+            "physical_iam at 0: {at0} {near0}"
+        );
+    }
+    // The clamp of cos(aoi): sun on the surface normal and opposite stays in [-1, 1].
+    for a in fresh_inputs_of("cos_angle_of_incidence") {
+        let (z, az) = (a[2], a[3]);
+        let on = f(ricemath_solar::geometry::cos_angle_of_incidence(
+            t(z),
+            t(az),
+            t(z),
+            t(az),
+        ));
+        assert!((1.0 - 1e-5..=1.0).contains(&on), "aligned: {on}");
+        let back = az - 180.0;
+        let opp =
+            ricemath_solar::geometry::cos_angle_of_incidence(t(180.0 - z), t(back), t(z), t(az));
+        let opp = f(opp);
+        assert!((-1.0..=-1.0 + 1e-5).contains(&opp), "opposite: {opp}");
+    }
+}
+
+/// D3.3: regime changes of PLAN.md and the specs, with a point on each side.
+#[test]
+fn regime_changes_both_types() {
+    regime_changes::<f64>();
+    regime_changes::<f32>();
+    // Julian to Gregorian: the day after 1582-10-04 is 1582-10-15.
+    let a = ricemath_solar::julian_day(1582, 10, 4.0).unwrap();
+    let b = ricemath_solar::julian_day(1582, 10, 15.0).unwrap();
+    assert_eq!(b - a, 1.0);
+}
+
+/// D3.3: the SPA refraction cutoff `e0 < -(0.26667 + refraction)`; below it the correction is 0,
+/// at and above it the correction is the spec formula, a jump to a positive value.
+#[test]
+fn spa_refraction_cutoff_jump() {
+    let table = common::Table::read_file("../sverif/generated/fresh_points.tsv");
+    let mut crossed = 0;
+    for row in rows_of(&table, "solar_position")
+        .into_iter()
+        .step_by(7)
+        .take(10)
+    {
+        let a = fresh_args(&table, row);
+        let g = spa_geocentric(a[0], a[1]).unwrap();
+        let mut site = site_of(&a[2..]);
+        // Move along the equator until the sun is near the horizon (-4 to 4 degrees).
+        site.latitude = 0.0;
+        let e0 = (0..360)
+            .map(|lon| {
+                site.longitude = f64::from(lon) - 180.0;
+                spa_topocentric(&g, &site).unwrap().elevation_uncorrected
+            })
+            .position(|e| e.abs() < 4.0)
+            .unwrap();
+        site.longitude = f64::from(i32::try_from(e0).unwrap()) - 180.0;
+        let e0 = spa_topocentric(&g, &site).unwrap().elevation_uncorrected;
+        let cut = -e0 - 0.266_67;
+        site.atmospheric_refraction = cut - 1e-9;
+        let off = spa_topocentric(&g, &site).unwrap();
+        assert_eq!(off.elevation, off.elevation_uncorrected, "below the cutoff");
+        site.atmospheric_refraction = cut + 1e-9;
+        let on = spa_topocentric(&g, &site).unwrap();
+        let de = (site.pressure / 1010.0)
+            * (283.0 / (273.0 + site.temperature))
+            * (1.02 / (60.0 * (e0 + 10.3 / (e0 + 5.11)).to_radians().tan()));
+        let jump = on.elevation - on.elevation_uncorrected;
+        assert!(
+            jump > 0.0 && (jump - de).abs() <= 1e-12 * de.max(1.0),
+            "{jump} {de}"
+        );
+        crossed += 1;
+    }
+    assert!(crossed >= 5);
+}
+
+/// D3.8: hard f32 inputs (large irradiance, values near the f32 maximum, exp of a large value,
+/// tilt 1e-6) paired with the f64 call: the f32 call is `NoValue`, `InvalidInput` like f64, or a
+/// finite result; never inf or NaN. Where both give a value the f32 result is within the bound.
+fn f32_pairs(points: Points, e32: Eval<f32>, e64: Eval<f64>) -> usize {
+    let hard = [
+        1e6,
+        1e30,
+        3e38,
+        f64::from(f32::MAX),
+        1e-6,
+        1e-30,
+        -1e30,
+        80.0,
+        700.0,
+    ];
+    let mut failures = Vec::new();
+    let mut pairs = 0;
+    for (name, field, point, names) in points {
+        for i in 0..names.len() {
+            for h in hard {
+                let mut args = point.clone();
+                args[i] = f64::from(<f32 as ricemath_solar::Float>::from_f64(h));
+                let a32: Vec<f32> = args
+                    .iter()
+                    .map(|v| <f32 as ricemath_solar::Float>::from_f64(*v))
+                    .collect();
+                let r32 = e32(&name, &field, &a32);
+                let r64 = e64(&name, &field, &args);
+                pairs += 1;
+                match (&r32, &r64) {
+                    (Ok(v), _) if !v.is_finite() => {
+                        failures.push(format!("{name} a{}={h}: {v}", i + 1));
+                    }
+                    (Ok(v), Ok(w)) if w.abs() < 1e30 => {
+                        let bound = 1e-3 * (w.abs() + 1.0);
+                        if (f64::from(*v) - w).abs() > bound {
+                            failures.push(format!("{name} a{}={h}: f32 {v} f64 {w}", i + 1));
+                        }
+                    }
+                    (Err(Error::InvalidInput { name: n, .. }), _) if !invalid(&r64, n) => {
+                        failures.push(format!("{name} a{}={h}: f32 {r32:?} f64 {r64:?}", i + 1));
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    pairs
+}
+
+/// D3.8: pairs of f32 and f64 calls on the hard cases.
+#[test]
+fn f32_overflow_pairs_with_f64() {
+    assert!(f32_pairs(base_points(), fresh_eval, fresh_eval) > 100);
+    let originals = original_base_points::<f32>();
+    assert!(f32_pairs(originals, original_eval, original_eval) > 100);
+}
