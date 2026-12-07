@@ -99,7 +99,7 @@ fn fresh_eval<T: ricemath_solar::Float>(name: &str, a: &[T]) -> Result<T, Error>
         cell_temperature as c, decomposition as d, geometry as g, iam, transposition as t,
     };
     match name {
-        "relative_air_mass" => g::relative_air_mass(a[0]),
+        "relative_air_mass" => relative_air_mass(a[0]),
         "absolute_air_mass" => g::absolute_air_mass(a[0], a[1]),
         "extraterrestrial_irradiance" => g::extraterrestrial_irradiance(a[0], a[1]),
         "cos_angle_of_incidence" => g::cos_angle_of_incidence(a[0], a[1], a[2], a[3]),
