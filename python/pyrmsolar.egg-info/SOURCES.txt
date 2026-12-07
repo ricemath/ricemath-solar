@@ -7,6 +7,7 @@ pyrmsolar/__init__.py
 pyrmsolar/__init__.pyi
 pyrmsolar/_errors.py
 pyrmsolar/_functions.py
+pyrmsolar/_names.py
 pyrmsolar/_native.py
 pyrmsolar/py.typed
 pyrmsolar.egg-info/PKG-INFO
@@ -14,6 +15,7 @@ pyrmsolar.egg-info/SOURCES.txt
 pyrmsolar.egg-info/dependency_links.txt
 pyrmsolar.egg-info/top_level.txt
 tests/test_bdd_pyo3_package.py
+tests/test_bdd_pyo3_parity.py
 tests/test_example.py
 tests/test_part1.py
 tests/test_part2.py
