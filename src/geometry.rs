@@ -177,6 +177,19 @@ pub fn extraterrestrial_irradiance<T: Float>(
     day_of_year: T,
     solar_constant: T,
 ) -> Result<T, Error> {
+    // D45: the published coefficients are evaluated in f64, then the result is
+    // rounded once to the caller's type.
+    value(T::from_f64(extraterrestrial_irradiance_in_f64::<f64>(
+        day_of_year.to_f64(),
+        solar_constant.to_f64(),
+    )?))
+}
+
+/// The method of [`extraterrestrial_irradiance`], in the type it is called with.
+fn extraterrestrial_irradiance_in_f64<T: Float>(
+    day_of_year: T,
+    solar_constant: T,
+) -> Result<T, Error> {
     check_half_open("day_of_year", day_of_year, T::ONE, T::from_f64(367.0))?;
     check_positive("solar_constant", solar_constant)?;
     let g = (day_of_year - T::ONE) * (T::TWO * T::PI / T::from_f64(365.0));

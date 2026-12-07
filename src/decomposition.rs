@@ -103,6 +103,15 @@ pub fn clearness_index<T: Float>(ghi: T, zenith: T, dni_extra: T) -> Result<T, E
 /// [`clearness_index`] normalizes GHI;
 /// [`erbs`] applies this fraction to produce irradiance components.
 pub fn erbs_diffuse_fraction<T: Float>(clearness_index: T) -> Result<T, Error> {
+    // D45: the published coefficients are evaluated in f64, then the result is
+    // rounded once to the caller's type.
+    value(T::from_f64(erbs_diffuse_fraction_in_f64::<f64>(
+        clearness_index.to_f64(),
+    )?))
+}
+
+/// The method of [`erbs_diffuse_fraction`], in the type it is called with.
+fn erbs_diffuse_fraction_in_f64<T: Float>(clearness_index: T) -> Result<T, Error> {
     check_range("clearness_index", clearness_index, T::ZERO, T::ONE)?;
     let kt = clearness_index;
     let df = if kt <= T::from_f64(0.22) {
@@ -255,6 +264,15 @@ pub fn boland<T: Float>(
 /// - [`orgill_hollands`]: the full decomposition that uses this fraction.
 /// - [`erbs_diffuse_fraction`]: the Erbs fraction.
 pub fn orgill_hollands_diffuse_fraction<T: Float>(clearness_index: T) -> Result<T, Error> {
+    // D45: the published coefficients are evaluated in f64, then the result is
+    // rounded once to the caller's type.
+    value(T::from_f64(orgill_hollands_diffuse_fraction_in_f64::<f64>(
+        clearness_index.to_f64(),
+    )?))
+}
+
+/// The method of [`orgill_hollands_diffuse_fraction`], in the type it is called with.
+fn orgill_hollands_diffuse_fraction_in_f64<T: Float>(clearness_index: T) -> Result<T, Error> {
     check_range("clearness_index", clearness_index, T::ZERO, T::ONE)?;
     let df = if clearness_index < T::from_f64(0.35) {
         T::ONE - T::from_f64(0.249) * clearness_index

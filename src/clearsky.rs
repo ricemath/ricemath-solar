@@ -72,6 +72,13 @@ use crate::{Components, Error, Float};
 /// [`crate::ineichen_perez`] includes turbidity and returns three components;
 /// [`crate::solar_position`] supplies apparent zenith for a site.
 pub fn haurwitz_ghi<T: Float>(zenith: T) -> Result<T, Error> {
+    // D45: the published coefficients are evaluated in f64, then the result is
+    // rounded once to the caller's type.
+    value(T::from_f64(haurwitz_ghi_in_f64::<f64>(zenith.to_f64())?))
+}
+
+/// The method of [`haurwitz_ghi`], in the type it is called with.
+fn haurwitz_ghi_in_f64<T: Float>(zenith: T) -> Result<T, Error> {
     check_range("zenith", zenith, T::ZERO, T::from_f64(180.0))?;
     if zenith >= T::from_f64(90.0) {
         return value(T::ZERO);
