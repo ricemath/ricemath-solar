@@ -1,6 +1,6 @@
 # SVERIF report
 
-Audit date: 2026-12-06, recheck 1 on 2026-12-07. Base of recheck 1: `e7e1f9c3260c913f2dfd368b28f6acf37acdecc4`. Grade: **B** (F2, F3, F4, F5; F1 closed).
+Audit date: 2026-12-06, recheck 1 on 2026-12-07. Base of recheck 1: `e7e1f9c3260c913f2dfd368b28f6acf37acdecc4`. Grade: **B** (F2, F3, F4; F1 closed; F5 closed by fix r2-2).
 This checks the statements in `dod.md`; a passing gate alone does not establish every statement.
 The base contains 19 specs and 54 functions, rather than the 29 specs named in parts of the checklist.
 `yes` means the cited evidence supports the statement; `no` identifies a counterexample or a missing required test; `SKIPPED` means the stated check lacks evidence. Every SKIPPED item belongs to F4.
@@ -63,7 +63,7 @@ Evidence commands use offline, locked cargo with `nice -n 10` and `-j 2`. Protec
 | D4.4 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_properties_both_types` and `extended_properties_both_types` pass in f32 and f64. Spencer periodicity and extremes (`props_air_mass_spencer`). |
 | D4.5 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_properties_both_types` and `extended_properties_both_types` pass in f32 and f64. Clear-sky clauses (`props_clearsky`). |
 | D4.6 | yes | Component closure tests in decomposition, decomposition_more, clearsky and closure; both-type replays exercise inverse formulas. |
-| D4.7 | no | R1 (recheck 1, 2026-12-07): F5: `props_decomposition` checks [0,1] and continuity, but checks non-increasing only on [0, 0.78]. The published Erbs quartic rises near 0.8: mpmath (30 digits) gives slope -0.0502 at kt 0.79 and +0.1796 at kt 0.8, value 0.164634 at 0.79 and 0.165270 at 0.8. The crate follows the spec; the checklist clause is wrong, not the code. |
+| D4.7 | yes | R2 (fix r2-2, 2026-12-07): F5 closed. D4.7 now states the non-increasing interval [0, 0.792] with its reason (mpmath: quartic slope 0 at kt 0.792234916, -0.0502 at 0.79, +0.1796 at 0.8). `tests/sverif.rs::props_decomposition` checks [0, 1], continuity at 0.22 and 0.8, and non-increasing on exactly [0, `ERBS_NONINCREASING_END` = 0.792], in f32 and f64; `cargo test --offline --test sverif` passes (21 tests, 4.15 s). Erbs code and coefficients unchanged. |
 | D4.8 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_properties_both_types` and `extended_properties_both_types` pass in f32 and f64. Clearness index clauses (`props_decomposition`). |
 | D4.9 | yes | `tests/transposition.rs::properties_f32` and `properties_f64`: horizontal/vertical/zero and linearity limits. |
 | D4.10 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_properties_both_types` and `extended_properties_both_types` pass in f32 and f64. |
@@ -189,6 +189,8 @@ Command: `cargo test --offline --locked -j 2 --test sverif -- --include-ignored`
 **F4 — B — open.** D1.14, D1.15 and D2.17 stay SKIPPED: the paper and catalog text are still unavailable, so no locator is written. Fresh fluids comparison stays SKIPPED: `importlib.util.find_spec('fluids')` is None in the system Python and in the oracle virtual environment (mpmath 1.4.1, numpy 2.5.5); no download is permitted. D5.9 is yes under the owner exemption (explicit `pendingExpansion` list). D6.6 is yes by the checklist grep.
 
 **F5 — B — D4.7: the checklist claims a property the published Erbs model does not have.** D4.7 asks that `erbs_diffuse_fraction` be non-increasing on [0, 0.8]. The Erbs quartic `0.9511 - 0.1604 kt + 4.388 kt^2 - 16.638 kt^3 + 12.336 kt^4` (coefficients as in spec/decomposition) has, by mpmath at 30 digits, slope -0.0502 at kt 0.79 and +0.1796 at kt 0.8; the value is 0.164634 at 0.79 and 0.165270 at 0.8. `props_decomposition` therefore checks the clause only on [0, 0.78]. The spec does not claim monotonic behaviour and the code follows the published model; the fix is to the checklist wording, not to the code.
+
+F5 fix (r2-2, 2026-12-07): D4.7 now reads non-increasing on [0, 0.792], with the mpmath reason (slope root at kt 0.792234916). `props_decomposition` checks exactly that interval through the constant `ERBS_NONINCREASING_END`. F5 is closed.
 
 Gate: `tools/gate.sh` with run-local TMPDIR and XDG_CACHE_HOME exits 0; its last line is `GATE GREEN` (the XLL harness reports 54 UDFs, 0 failures).
 SVERIF: B 2026-12-07 e7e1f9c3260c913f2dfd368b28f6acf37acdecc4
