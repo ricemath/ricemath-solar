@@ -63,10 +63,10 @@ TITLE: Close provenance and mutation evidence gaps
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Findings F2 and F4: D1.14-15, D2.17, D6.6, D7.1, D7.7 and skipped fresh fluids comparison. No ignored tests to enable. May change docs/sverif/, docs/mutants/, PROVENANCE.md, tools/check_fixtures.py, tools/oracle generators and generated manifests only through their generators. Check licences before adding sources; read no denylisted or fluids source. Record independent mutation evidence and remaining equivalent/unresolved cases; keep expensive mutation campaigns outside the normal test gate. No fixture hand edits or implementation fixes.
+Findings F2 and F4: D1.14-15, D2.17, D6.6, D7.1, D7.7, the masked MATLAB packaging-test failure and skipped fresh fluids comparison. No ignored tests to enable. May change docs/sverif/, docs/mutants/, PROVENANCE.md, tools/check_fixtures.py, tools/gate.sh, matlab/tests/, tools/oracle generators and generated manifests only through their generators. Check licences before adding sources; read no denylisted or fluids source. Record independent mutation evidence and remaining equivalent/unresolved cases; keep expensive mutation campaigns outside the normal test gate. No fixture hand edits or implementation fixes.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given permitted paper/catalog and fluids value access, when the audit is repeated, then docs/sverif/report.md has direct evidence or explicit unavailable-source reasons for every F4 statement without inventing citation locators.
 2. Given all generated fixture families, when python3 -I tools/check_fixtures.py runs, then manifest coverage includes tests/data and detects edits through standard-library checks; new regression tests finish under one minute.
-3. Given the remaining mutation sites, when focused mutation verification is recorded in docs/mutants/, then every survivor/timeout has a reproducible classification without deriving numerical references from crate output.
+3. Given the remaining mutation sites, when focused mutation verification is recorded in docs/mutants/, then every survivor/timeout has a reproducible classification without deriving numerical references from crate output; the MATLAB runner propagates failing packaging tests and uses temporary output outside the checkout.
 4. Given the change, when tools/gate.sh runs, then it ends GATE GREEN without whole-board reads or Petri changes.
