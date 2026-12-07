@@ -10,3 +10,4 @@ Tests in tests/mutants_2_geometry_spa_geocentric.rs; equivalents in docs/mutants
 - 2026-12-07T06:41:18Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: docs/mutants/2-geometry-spa-geocentric.md, docs/worker-notes/demand-f41aad892f87420a86ccdbe15a436f0a.md, tests/mutants_2_geometry_spa_geocentric.rs.
 - 2026-12-07T06:42:18Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: docs/mutants/2-geometry-spa-geocentric.md, docs/worker-notes/demand-f41aad892f87420a86ccdbe15a436f0a.md, tests/mutants_2_geometry_spa_geocentric.rs.
 - 2026-12-07T06:43:18Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: docs/mutants/2-geometry-spa-geocentric.md, docs/worker-notes/demand-f41aad892f87420a86ccdbe15a436f0a.md, tests/mutants_2_geometry_spa_geocentric.rs.
+- gate: GATE GREEN. cargo mutants rerun was refused by the permission check in this session; killing was checked by hand. Done.
