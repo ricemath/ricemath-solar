@@ -788,85 +788,49 @@ fn extended_properties_both_types() {
     props_rows::<f32>();
 }
 
-/// The 19 generic `f32`/`f64` functions of the original 25, with their argument names in the order
-/// of the signature. The other 6 (`julian_day`, `unix_to_julian_day`, the SPA and `solar_position`)
-/// are `f64` only and have their own tests below.
-const ORIGINAL_GENERIC: [(&str, &[&str]); 19] = [
-    ("relative_air_mass", &["zenith"]),
-    ("absolute_air_mass", &["relative_air_mass", "pressure"]),
-    (
-        "extraterrestrial_irradiance",
-        &["day_of_year", "solar_constant"],
-    ),
+/// The 19 generic `f32`/`f64` functions of the original 25, with their argument names (space
+/// separated) in the order of the signature. The other 6 (`julian_day`, `unix_to_julian_day`, the
+/// SPA and `solar_position`) are `f64` only and have their own tests below.
+const ORIGINAL_GENERIC: [(&str, &str); 19] = [
+    ("relative_air_mass", "zenith"),
+    ("absolute_air_mass", "relative_air_mass pressure"),
+    ("extraterrestrial_irradiance", "day_of_year solar_constant"),
     (
         "cos_angle_of_incidence",
-        &[
-            "surface_tilt",
-            "surface_azimuth",
-            "solar_zenith",
-            "solar_azimuth",
-        ],
+        "surface_tilt surface_azimuth solar_zenith solar_azimuth",
     ),
-    ("haurwitz_ghi", &["zenith"]),
+    ("haurwitz_ghi", "zenith"),
     (
         "ineichen_perez",
-        &[
-            "zenith",
-            "air_mass",
-            "linke_turbidity",
-            "altitude",
-            "dni_extra",
-        ],
+        "zenith air_mass linke_turbidity altitude dni_extra",
     ),
-    ("clearness_index", &["ghi", "zenith", "dni_extra"]),
-    ("erbs_diffuse_fraction", &["clearness_index"]),
-    ("erbs", &["ghi", "zenith", "dni_extra"]),
-    ("isotropic_sky_diffuse", &["surface_tilt", "dhi"]),
-    ("ground_diffuse", &["surface_tilt", "ghi", "albedo"]),
+    ("clearness_index", "ghi zenith dni_extra"),
+    ("erbs_diffuse_fraction", "clearness_index"),
+    ("erbs", "ghi zenith dni_extra"),
+    ("isotropic_sky_diffuse", "surface_tilt dhi"),
+    ("ground_diffuse", "surface_tilt ghi albedo"),
     (
         "beam_component",
-        &[
-            "surface_tilt",
-            "surface_azimuth",
-            "solar_zenith",
-            "solar_azimuth",
-            "dni",
-        ],
+        "surface_tilt surface_azimuth solar_zenith solar_azimuth dni",
     ),
     (
         "hay_davies_sky_diffuse",
-        &[
-            "surface_tilt",
-            "surface_azimuth",
-            "solar_zenith",
-            "solar_azimuth",
-            "dni",
-            "dhi",
-            "dni_extra",
-        ],
+        "surface_tilt surface_azimuth solar_zenith solar_azimuth dni dhi dni_extra",
     ),
-    ("ashrae_iam", &["aoi", "b0"]),
-    ("martin_ruiz_iam", &["aoi", "a_r"]),
-    ("physical_iam", &["aoi", "n", "extinction", "thickness"]),
+    ("ashrae_iam", "aoi b0"),
+    ("martin_ruiz_iam", "aoi a_r"),
+    ("physical_iam", "aoi n extinction thickness"),
     (
         "sandia_module_temperature",
-        &["poa_global", "temp_air", "wind_speed", "a", "b"],
+        "poa_global temp_air wind_speed a b",
     ),
     (
         "sandia_cell_temperature",
-        &["poa_global", "temp_air", "wind_speed", "a", "b", "delta_t"],
+        "poa_global temp_air wind_speed a b delta_t",
     ),
     (
         "pvsyst_temperature",
-        &[
-            "poa_global",
-            "temp_air",
-            "wind_speed",
-            "u_c",
-            "u_v",
-            "module_efficiency",
-            "alpha_absorption",
-        ],
+        "poa_global temp_air wind_speed u_c u_v module_efficiency alpha_absorption",
     ),
 ];
 
@@ -918,6 +882,7 @@ fn original_special_matrix<T: ricemath_solar::Float + core::fmt::Debug>() {
         .into_iter()
         .zip(ORIGINAL_GENERIC)
     {
+        let names: Vec<&str> = names.split_whitespace().collect();
         assert_eq!(point.len(), names.len(), "{name}");
         let call = |args: &[f64]| {
             let a: Vec<T> = args.iter().map(|v| T::from_f64(*v)).collect();
