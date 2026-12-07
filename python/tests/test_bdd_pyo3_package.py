@@ -85,7 +85,8 @@ def ctypes_error(status: int) -> _errors.SolarError:
 
 def test_feature_lists_every_scenario() -> None:
     """Given the feature file, when it is read, then each scenario has its test here."""
-    names = re.findall(r"^\s*Scenario: (.+?)\s*$", FEATURE.read_text(encoding="utf-8"), re.M)
+    text = FEATURE.read_text(encoding="utf-8")
+    names = re.findall(r"^\s*Scenario: (.+?)\s*$", text, re.MULTILINE)
     assert sorted(names) == sorted(SCENARIOS)
     for test in SCENARIOS.values():
         assert callable(globals()[test])

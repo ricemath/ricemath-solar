@@ -8,10 +8,6 @@ license = "MIT OR Apache-2.0"
 # Guard: refuses `cargo publish`.
 publish = false
 
-# Not a member of the root workspace (root Cargo.toml: exclude = ["python/pyo3"]); it has its own
-# Cargo.lock.
-[workspace]
-
 [lib]
 name = "_native_pyo3"
 crate-type = ["cdylib"]
@@ -20,8 +16,14 @@ crate-type = ["cdylib"]
 ricemath-solar = { path = "../.." }
 pyo3 = { version = "=0.30.1", features = ["abi3-py311", "extension-module"] }
 
-# Lint standard v1: a copy of the lint tables of the root Cargo.toml.
-[lints.rust]
+[lints]
+workspace = true
+
+# Not a member of the root workspace (root Cargo.toml: exclude = ["python/pyo3"]); it has its own
+# Cargo.lock. Lint standard v1: a copy of the lint tables of the root Cargo.toml.
+[workspace]
+
+[workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }
 missing_docs = "deny"
 missing_debug_implementations = "deny"
