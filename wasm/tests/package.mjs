@@ -15,7 +15,7 @@ import {fileURLToPath, pathToFileURL} from "node:url";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const packageDir = join(root, "wasm", "js");
 const manifest = JSON.parse(await readFile(join(packageDir, "package.json"), "utf8"));
-const run = (command, args, cwd) => execFileSync(command, args, {cwd, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"]});
+const run = (command, args, cwd) => execFileSync(command, args, {cwd, encoding: "utf8", maxBuffer: 1 << 30, stdio: ["ignore", "pipe", "inherit"]});
 
 /** @type {string} */ let work;
 /** @type {{files: {path: string}[], filename: string}} */ let packed;
