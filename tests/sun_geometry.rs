@@ -61,17 +61,9 @@ fn routes<T: Float>(file: &str) {
 }
 
 #[test]
-fn replay_f64() {
+fn replay_and_route_p() {
     routes::<f64>("sun_geometry.tsv");
-}
-
-#[test]
-fn replay_f32() {
     routes::<f32>("sun_geometry_f32.tsv");
-}
-
-#[test]
-fn route_p() {
     for phi in [-90.0_f64, -70.0, -40.0, 0.0, 40.0, 70.0, 90.0] {
         for d in [-24.0_f64, -10.0, 0.0, 10.0, 24.0] {
             let (z, _) = analytic_sun_position(phi, d, 0.0).unwrap();

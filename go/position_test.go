@@ -27,6 +27,6 @@ func TestPositionInputOrder(t *testing.T) {
 }
 
 func TestHourAngleAnalyticSunPositionDailyExtraterrestrialHorizontal(t *testing.T) {
-	replayExtra[float64](t, "sun_geometry", 25, portEval[float64])
-	replayExtra[float32](t, "sun_geometry", 25, portEval[float32])
+	replayExtra[float64](t, "sun_geometry", 28, portEval[float64])
+	replayExtra[float32](t, "sun_geometry", 28, portEval[float32])
 }
