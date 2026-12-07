@@ -12,9 +12,9 @@ The generated families in tests/data/ are checked too:
 - the f64 and f32 files of a family come from the same generator and have the same rows;
 - every data row has the column count of the first data row, no blank line, no space at an end
   of a field, and no empty field;
-- when a generator writes tests/data/MANIFEST (same format as tests/fixtures/MANIFEST), each
-  sha256 and row count is checked and every tests/data file must be listed. Until a generator
-  writes it, a value edit that keeps the table shape is not found here (docs/sverif/report.md, F2).
+- tests/data/MANIFEST is required. tools/oracle/gen_data_manifest.py writes it (same format as
+  tests/fixtures/MANIFEST; rows = lines that do not start with '#'); each sha256 and row count is
+  checked, every tests/data file must be listed, and so a one-digit value edit is found.
 
 python3 -I tools/check_fixtures.py --self-test copies the checked files to a temporary
 directory, makes hand edits there, and fails unless each edit is found.
@@ -50,8 +50,9 @@ def check_file(root: pathlib.Path, entry: tuple[str, str, str],
         if header is not None and (not text or not text[0].startswith(header)):
             errors.append(f"{rel}: first line is not the generator header")
         body = [t for t in text if not t.startswith("#")]
-        if len(body) - 1 != int(rows):
-            errors.append(f"{rel}: {len(body) - 1} data rows, MANIFEST says {rows}")
+        count = len(body) - 1 if header is not None else len(body)  # fixtures have a column line
+        if count != int(rows):
+            errors.append(f"{rel}: {count} data rows, MANIFEST says {rows}")
     return errors
 
 
@@ -139,6 +140,9 @@ def check_data(root: pathlib.Path) -> tuple[list[str], int, bool]:
         else:
             seen[fam] = (gen, keys, path.name)
     has_manifest = (data_dir / "MANIFEST").is_file()
+    if files and not has_manifest:
+        errors.append("tests/data/MANIFEST: missing "
+                      "(run python3 -I tools/oracle/gen_data_manifest.py)")
     if has_manifest:
         listed: set[pathlib.Path] = set()
         errors += read_manifest(root, data_dir, None, listed)
@@ -158,7 +162,7 @@ def check(root: pathlib.Path) -> tuple[list[str], str]:
                if root / rel not in listed]
     data_errors, count, has_manifest = check_data(root)
     errors += data_errors
-    mode = "sha256 MANIFEST and shape" if has_manifest else "shape only, no generator MANIFEST yet"
+    mode = "sha256 MANIFEST and shape" if has_manifest else "no MANIFEST"
     summary = (f"check_fixtures: {len(listed)} files match tests/fixtures/MANIFEST; "
                f"{count} tests/data files pass ({mode})")
     return errors, summary
@@ -171,6 +175,13 @@ def apply_edit(text: str, kind: str) -> str:
     if kind == "first_value":  # a digit in front of the second field of the first data row
         index = body[1] if len(body) > 1 else body[0]
         lines[index] = lines[index].replace("\t", "\t9", 1)
+    elif kind == "digit":  # one digit of the first numeric field of the first data row changed
+        fields = lines[body[0]].split("\t")
+        col = next(i for i, f in enumerate(fields) if i > 0 and any(c.isdigit() for c in f))
+        pos = max(i for i, ch in enumerate(fields[col]) if ch.isdigit())
+        new = "1" if fields[col][pos] != "1" else "2"
+        fields[col] = fields[col][:pos] + new + fields[col][pos + 1:]
+        lines[body[0]] = "\t".join(fields)
     elif kind == "columns":  # one more column in the last data row
         lines[body[-1]] = lines[body[-1]].rstrip("\n") + "\t1\n"
     elif kind == "header":  # a different generator header line
@@ -195,6 +206,7 @@ def edit_cases(root: pathlib.Path) -> list[tuple[str, str]]:
     if data_files:
         first = data_files[0].relative_to(root).as_posix()
         last = data_files[-1].relative_to(root).as_posix()
+        cases += [(p.relative_to(root).as_posix(), "digit") for p in data_files]
         cases += [(first, "columns"), (first, "header"), (last, "drop_last_row"),
                   (first, "blank_lines")]
     return cases
@@ -218,6 +230,13 @@ def run_cases(base: pathlib.Path, cases: list[tuple[str, str]]) -> list[str]:
     if not check(base)[0]:
         failed.append("unlisted file in tests/fixtures not found")
     stray.unlink()
+    manifest = base / "tests" / "data" / "MANIFEST"
+    if manifest.is_file():
+        saved = manifest.read_bytes()
+        manifest.unlink()
+        if not check(base)[0]:
+            failed.append("missing tests/data/MANIFEST not found")
+        manifest.write_bytes(saved)
     return failed
 
 
@@ -234,7 +253,7 @@ def self_test(root: pathlib.Path) -> None:
         print(f"check_fixtures --self-test: {f}", file=sys.stderr)
     if failed:
         sys.exit(1)
-    print(f"check_fixtures --self-test: {len(cases) + 1} edits found, clean copy passes")
+    print(f"check_fixtures --self-test: {len(cases) + 2} edits found, clean copy passes")
 
 
 def main() -> None:

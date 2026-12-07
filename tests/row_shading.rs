@@ -1,4 +1,6 @@
 //! Generated route O/X replay and route P checks for fixed rows.
+#[path = "common/data.rs"]
+mod data;
 use ricemath_solar::geometry::{
     masked_sky_view_factor, masking_angle, profile_angle, row_shaded_fraction,
 };
@@ -93,4 +95,36 @@ fn properties<T: Float>(eval: impl Fn(&str, &[T]) -> Result<T, Error>) {
 fn replay_both_types() {
     replay::<f64>(include_str!("data/row_shading.tsv"));
     replay::<f32>(include_str!("data/row_shading_f32.tsv"));
+}
+
+/// Replays `tests/data/row_shading.tsv` (f64) or `row_shading_f32.tsv` (f32) through the shared
+/// helper `tests/common/data.rs` (routes O and X, and the input error rows).
+fn common_routes<T: Float>(file: &str) -> std::collections::BTreeMap<String, data::Seen> {
+    let seen = data::replay::<T, _>(file, |f, _, a| match f {
+        "profile_angle" => profile_angle(a[0], a[1], a[2]),
+        "masking_angle" => masking_angle(a[0], a[1], a[2]),
+        "row_shaded_fraction" => row_shaded_fraction(a[0], a[1], a[2]),
+        _ => masked_sky_view_factor(a[0], a[1]),
+    });
+    for (function, s) in &seen {
+        assert!(
+            s.value_rows > 0 && s.x_rows > 0,
+            "{file}: {function} has no route O/X rows"
+        );
+        println!(
+            "{file} {function}: arity {}, invalid {:?}",
+            s.arity, s.invalid
+        );
+    }
+    seen
+}
+
+#[test]
+fn common_data_routes_both_types() {
+    let f64_seen = common_routes::<f64>("row_shading.tsv");
+    let f32_seen = common_routes::<f32>("row_shading_f32.tsv");
+    assert_eq!(
+        f64_seen.keys().collect::<Vec<_>>(),
+        f32_seen.keys().collect::<Vec<_>>()
+    );
 }

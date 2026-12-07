@@ -1,0 +1,27 @@
+# sha256 of each tests/data file and of the generator source that each file names; rows = data rows (0 for a source file). Written by tools/oracle/gen_data_manifest.py; checked by tools/check_fixtures.py.
+01458fc0778b44e2d06f8907872016213e474d7afe8d37176e1443cb8042a360  379  tests/data/cell_temperature_more.tsv
+259bc0b1d784d7e20d5d3fc1c59abf0a4c8fdfec907a99fb650eea13346f6fb0  379  tests/data/cell_temperature_more_f32.tsv
+a5be6b0e4d9b9d9aa01b7d9916c4dddea9ca0e1dd782d1126a5d3afb733c7e64  30  tests/data/closure.tsv
+6d2714a87dcc7491bb271c12ff2420c28069d6b0613fed4e005945a418c961db  30  tests/data/closure_f32.tsv
+60bde4bd708fff9e2955d2338c42390d6a6cdeac2c899c0f1764c3e301610b5a  574  tests/data/decomposition_more.tsv
+4ae02b63f040def8247dbb29e72bc2276fa8a6a2ad385ef45ec789c1f223aa21  574  tests/data/decomposition_more_f32.tsv
+36b5ead8cd8fa6cef5fb3fd26f1c04b488187074fd96c4eceb33688825d568d6  63  tests/data/iam_more.tsv
+ee023394765fa8896cb9afb244ab0d7c458beb379989eae8a659772863d8389b  63  tests/data/iam_more_f32.tsv
+5a1c13048b560c18df69b70dfb95e9fcab5c93391e8b00bfeffde2236c31e206  28  tests/data/row_shading.tsv
+0fd1b3c3a516827bfb7a645dc02cf5684d5d82facf68a9497fc65415523e2be4  28  tests/data/row_shading_f32.tsv
+d0abfabb37c4494820eac33a4934a9e3a055c5a57572a081ec527a283519f58d  26  tests/data/sun_geometry.tsv
+86d8429f8e098e212165d0b0dd2b33d526bcad254fd41fc96b1b69938802ef73  26  tests/data/sun_geometry_f32.tsv
+6bb41ffe629f1221fb74aff2c11aeb7e8f081c40e551130fcb1bb050ce940087  195  tests/data/sun_times.tsv
+077a93e4273ae521b2be3bd0b4de85da64d488c0388cf7ad935ecdf78ef655d4  1681  tests/data/tracker.tsv
+6dcdcfd1155ba5d3390450a0424a9408eeeff0b373f22597ca252312a5067e61  1681  tests/data/tracker_f32.tsv
+63bb487d31d8ef52b398c52227d613117e41d72c3379a8e62540c44114a4a1dc  211  tests/data/transposition_more.tsv
+4af4dcb337723449de10d32b24b6fc13c3f67a5ffad246afe77c25b81337b6d2  211  tests/data/transposition_more_f32.tsv
+9661b0bfc7a439b8aab79254fb1d798b910d77181a53f947e428285df2a5c769  0  tools/oracle/gen_cell_temperature_more.py
+735e10e65be4f04837397aa89ff2a361e30c24449d355a11fd20d6b8a5549212  0  tools/oracle/gen_closure.py
+1a9eb6f9be4c8e40bc22bef89fecd9f38adb477a99c01d6aa1dc5fb1c9f83aa3  0  tools/oracle/gen_decomposition_more.py
+0e600c610dd5d9258858bf249b4bdecf0b4b53416bf0cb2a1564469427c7728b  0  tools/oracle/gen_iam_more.py
+7e5fe2895f0ec790133cb947ebd06273cb3049d0567f96bf779f29a780843e07  0  tools/oracle/gen_row_shading.py
+51722322befe1f108fa9ae175226d6475fd6bd59f597c3ee7f36d819b47ce5a6  0  tools/oracle/gen_sun_geometry.py
+0c7ad313c5ad50dbaadb99ac815f8da3a5443a44c4d8a8bc83319097b7960c82  0  tools/oracle/gen_sun_times.py
+ad86363baaa15982df322c0f847f5cd1f1e58dcfee705ab2d773a2fc9afabc42  0  tools/oracle/gen_tracker.py
+247cd68bd4a79d034446b2d97543c5a3856ab0edd825112bb85b668f8c4d2f9c  0  tools/oracle/gen_transposition_more.py

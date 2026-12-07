@@ -1,4 +1,6 @@
 //! Independent reference replay and route P checks for the Reindl, Klucher and King transposition models.
+#[path = "common/data.rs"]
+mod data;
 use ricemath_solar::transposition::{
     isotropic_sky_diffuse, king_sky_diffuse, klucher_sky_diffuse, reindl_sky_diffuse,
 };
@@ -82,4 +84,39 @@ fn replay<T: Float>(data: &str, eps: f64) -> usize {
 fn replay_both_types() {
     assert!(replay::<f64>(DATA_F64, 2.0_f64.powi(-52)) >= 120);
     assert!(replay::<f32>(DATA_F32, 2.0_f64.powi(-23)) >= 120);
+}
+
+/// Replays `tests/data/transposition_more.tsv` (f64) or `transposition_more_f32.tsv` (f32) through the shared
+/// helper `tests/common/data.rs` (routes O and X, and the input error rows).
+fn common_routes<T: Float>(file: &str) -> std::collections::BTreeMap<String, data::Seen> {
+    let seen = data::replay::<T, _>(file, |f, _, a| match f {
+        "reindl_sky_diffuse" => reindl_sky_diffuse(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]),
+        "klucher_sky_diffuse" => klucher_sky_diffuse(a[0], a[1], a[2], a[3], a[4], a[5]),
+        _ => king_sky_diffuse(a[0], a[1], a[2], a[3]),
+    });
+    for (function, s) in &seen {
+        assert!(
+            s.value_rows > 0 && s.x_rows > 0,
+            "{file}: {function} has no route O/X rows"
+        );
+        println!(
+            "{file} {function}: arity {}, invalid {:?}",
+            s.arity, s.invalid
+        );
+    }
+    seen
+}
+
+#[test]
+fn common_data_routes_both_types() {
+    let f64_seen = common_routes::<f64>("transposition_more.tsv");
+    let f32_seen = common_routes::<f32>("transposition_more_f32.tsv");
+    assert_eq!(
+        f64_seen.keys().collect::<Vec<_>>(),
+        f32_seen.keys().collect::<Vec<_>>()
+    );
+    // Every argument of each function has an input error row in both types.
+    for (function, s) in f64_seen.iter().chain(&f32_seen) {
+        assert_eq!(s.invalid.len(), s.arity, "{function}: {:?}", s.invalid);
+    }
 }

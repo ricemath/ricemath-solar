@@ -1,4 +1,6 @@
 //! Independent reference replay and route P checks for added cell-temperature models.
+#[path = "common/data.rs"]
+mod data;
 use ricemath_solar::cell_temperature::{
     generic_linear_temperature, noct_simple_temperature, ross_temperature,
 };
@@ -173,4 +175,31 @@ fn input_checks() {
             ..
         })
     ));
+}
+
+/// Replays `tests/data/cell_temperature_more.tsv` (f64) or `cell_temperature_more_f32.tsv` (f32) through the shared
+/// helper `tests/common/data.rs` (routes O and X, and the input error rows).
+fn common_routes<T: Float>(file: &str) -> std::collections::BTreeMap<String, data::Seen> {
+    let seen = data::replay::<T, _>(file, |f, _, a| eval(f, a));
+    for (function, s) in &seen {
+        assert!(
+            s.value_rows > 0 && s.x_rows > 0,
+            "{file}: {function} has no route O/X rows"
+        );
+        println!(
+            "{file} {function}: arity {}, invalid {:?}",
+            s.arity, s.invalid
+        );
+    }
+    seen
+}
+
+#[test]
+fn common_data_routes_both_types() {
+    let f64_seen = common_routes::<f64>("cell_temperature_more.tsv");
+    let f32_seen = common_routes::<f32>("cell_temperature_more_f32.tsv");
+    assert_eq!(
+        f64_seen.keys().collect::<Vec<_>>(),
+        f32_seen.keys().collect::<Vec<_>>()
+    );
 }
