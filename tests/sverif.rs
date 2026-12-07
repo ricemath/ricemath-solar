@@ -233,13 +233,17 @@ fn check_fresh<T: ricemath_solar::Float>() -> usize {
         let field = &row[table.col("field")];
         let inputs = fresh_args(&table, row);
         let args: Vec<T> = inputs.iter().map(|v| T::from_f64(*v)).collect();
-        let actual = if name == "sun_rise_transit_set" {
+        let actual = if name == "sun_rise_transit_set" || F64_ONLY.contains(&name.as_str()) {
             if T::MANTISSA_DIGITS != 53 {
                 continue;
             }
-            sun_times_field(field, &inputs)
+            if name == "sun_rise_transit_set" {
+                sun_times_field(field, &inputs)
+            } else {
+                f64_only_eval(name, field, &table, row)
+            }
         } else {
-            fresh_eval(name, field, &args)
+            original_eval(name, field, &args)
                 .unwrap_or_else(|e| panic!("{name} {field} {args:?}: {e}"))
                 .to_f64()
         };
@@ -267,6 +271,155 @@ fn check_fresh<T: ricemath_solar::Float>() -> usize {
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
     checked
+}
+
+/// The original functions of `f64` only (design point C2): replayed in `f64`, skipped in `f32`.
+const F64_ONLY: [&str; 5] = [
+    "julian_day",
+    "unix_to_julian_day",
+    "spa_geocentric",
+    "spa_topocentric",
+    "solar_position",
+];
+
+fn geo_field(field: &str, g: &ricemath_solar::Geocentric) -> f64 {
+    match field {
+        "heliocentric_longitude" => g.heliocentric_longitude,
+        "heliocentric_latitude" => g.heliocentric_latitude,
+        "radius_vector" => g.radius_vector,
+        "nutation_longitude" => g.nutation_longitude,
+        "nutation_obliquity" => g.nutation_obliquity,
+        "true_obliquity" => g.true_obliquity,
+        "apparent_longitude" => g.apparent_longitude,
+        "apparent_sidereal_time" => g.apparent_sidereal_time,
+        "right_ascension" => g.right_ascension,
+        "declination" => g.declination,
+        _ => g.equation_of_time,
+    }
+}
+
+fn topo_field(field: &str, t: &ricemath_solar::Topocentric) -> f64 {
+    match field {
+        "hour_angle" => t.hour_angle,
+        "right_ascension" => t.right_ascension,
+        "declination" => t.declination,
+        "elevation_uncorrected" => t.elevation_uncorrected,
+        "elevation" => t.elevation,
+        "zenith" => t.zenith,
+        _ => t.azimuth,
+    }
+}
+
+fn site_of(a: &[f64]) -> Site {
+    Site {
+        latitude: a[0],
+        longitude: a[1],
+        elevation: a[2],
+        pressure: a[3],
+        temperature: a[4],
+        atmospheric_refraction: a[5],
+    }
+}
+
+/// D2.1 to D2.4: one fresh row of an `f64`-only original function; julian_day reads its year
+/// and month as integers from the text of the row.
+fn f64_only_eval(name: &str, field: &str, table: &common::Table, row: &[String]) -> f64 {
+    let a = fresh_args(table, row);
+    let r = match name {
+        "julian_day" => ricemath_solar::julian_day(
+            row[table.col("a1")].parse().unwrap(),
+            row[table.col("a2")].parse().unwrap(),
+            a[2],
+        ),
+        "unix_to_julian_day" => ricemath_solar::unix_to_julian_day(a[0]),
+        "spa_geocentric" => spa_geocentric(a[0], a[1]).map(|g| geo_field(field, &g)),
+        "spa_topocentric" => {
+            let mut g = spa_geocentric(2_451_545.0, 64.0).unwrap();
+            (g.right_ascension, g.declination) = (a[0], a[1]);
+            (g.radius_vector, g.apparent_sidereal_time) = (a[2], a[3]);
+            spa_topocentric(&g, &site_of(&a[4..])).map(|t| topo_field(field, &t))
+        }
+        _ => solar_position(a[0], a[1], &site_of(&a[2..])).map(|t| topo_field(field, &t)),
+    };
+    r.unwrap_or_else(|e| panic!("{name} {field} {a:?}: {e}"))
+}
+
+/// Rows of one function in the fresh table.
+fn rows_of<'a>(table: &'a common::Table, name: &str) -> Vec<&'a Vec<String>> {
+    let col = table.col("function");
+    table.rows.iter().filter(|r| r[col] == name).collect()
+}
+
+/// D2.1 to D2.4, D2.8, D2.10, D2.11, D2.13, D2.15, D2.16: the count of new points of each
+/// original function and result field, and of the D2.15 and D2.16 extended functions.
+#[test]
+fn original_fresh_point_counts() {
+    let table = common::Table::read_file("../sverif/generated/fresh_points.tsv");
+    let need = "julian_day 1 30, unix_to_julian_day 1 20, spa_geocentric 11 20, \
+        spa_topocentric 7 20, solar_position 7 20, cos_angle_of_incidence 1 15, \
+        relative_air_mass 1 15, absolute_air_mass 1 15, extraterrestrial_irradiance 1 15, \
+        haurwitz_ghi 1 15, ineichen_perez 3 15, clearness_index 1 15, erbs_diffuse_fraction 1 15, \
+        erbs 2 15, isotropic_sky_diffuse 1 15, ground_diffuse 1 15, beam_component 1 15, \
+        hay_davies_sky_diffuse 1 15, ashrae_iam 1 15, martin_ruiz_iam 1 15, physical_iam 1 15, \
+        schlick_iam 1 15, sapm_iam 1 15, table_iam 1 15, sandia_module_temperature 1 15, \
+        sandia_cell_temperature 1 15, faiman_temperature 1 15, pvsyst_temperature 1 15, \
+        ross_temperature 1 15, noct_simple_temperature 1 15, generic_linear_temperature 1 15";
+    for item in need.split(", ") {
+        let w: Vec<&str> = item.split_whitespace().collect();
+        let (name, fields, count): (&str, usize, usize) =
+            (w[0], w[1].parse().unwrap(), w[2].parse().unwrap());
+        let rows = rows_of(&table, name);
+        let mut names: Vec<&str> = rows
+            .iter()
+            .map(|r| r[table.col("field")].as_str())
+            .collect();
+        names.sort_unstable();
+        names.dedup();
+        assert_eq!(names.len(), fields, "{name}: result fields");
+        for field in names {
+            let n = rows
+                .iter()
+                .filter(|r| r[table.col("field")] == field)
+                .count();
+            assert!(n >= count, "{name} {field}: {n} points, need {count}");
+        }
+    }
+    // D2.4: the new sites hold the equator, 89.99 degrees, 3640 m, a site below sea level and
+    // longitude near +-180; D2.11: points on both sides of the Erbs breaks 0.22 and 0.8.
+    let col = |r: &Vec<String>, c: &str| common::num(&r[table.col(c)]);
+    let sites: Vec<_> = rows_of(&table, "solar_position")
+        .iter()
+        .map(|r| (col(r, "a3"), col(r, "a4"), col(r, "a5")))
+        .collect();
+    assert!(sites.iter().any(|s| s.0 == 0.0) && sites.iter().any(|s| s.0 == 89.99));
+    assert!(sites.iter().any(|s| s.2 == 3640.0) && sites.iter().any(|s| s.2 < 0.0));
+    assert!(sites.iter().any(|s| s.1.abs() > 179.9));
+    let kt: Vec<f64> = rows_of(&table, "erbs_diffuse_fraction")
+        .iter()
+        .map(|r| col(r, "a1"))
+        .collect();
+    for (lo, hi) in [(0.2, 0.22), (0.22, 0.25), (0.75, 0.8), (0.8, 0.85)] {
+        assert!(
+            kt.iter().any(|k| *k > lo && *k <= hi),
+            "no kt in ({lo}, {hi}]"
+        );
+    }
+    // D2.1: the dates 1582-10-04 and 1582-10-15, the years -2000 and 6000, and the leap years.
+    let dates: Vec<(f64, f64, f64)> = rows_of(&table, "julian_day")
+        .iter()
+        .map(|r| (col(r, "a1"), col(r, "a2"), col(r, "a3").floor()))
+        .collect();
+    for want in [
+        (1582.0, 10.0, 4.0),
+        (1582.0, 10.0, 15.0),
+        (2000.0, 2.0, 29.0),
+        (-4.0, 2.0, 29.0),
+    ] {
+        assert!(dates.contains(&want), "no date {want:?}");
+    }
+    for year in [1900.0, 2100.0, 0.0, -2000.0, 6000.0] {
+        assert!(dates.iter().any(|d| d.0 == year), "no year {year}");
+    }
 }
 
 /// D2.7, D2.9, D2.12, D2.14: each extended function has its count of new points per field.
@@ -410,6 +563,16 @@ fn fresh_points_header_and_non_overlap() {
                 .iter()
                 .filter(|r| &r[fixture.col("function")] == name)
             {
+                if name == "julian_day" {
+                    let date = format!("{}/{}", row[fresh.col("a1")], row[fresh.col("a2")]);
+                    let day = common::num(&old[fixture.col("a1")]);
+                    assert!(
+                        old[fixture.col("variant")] != date || day != inputs[2],
+                        "date already in {}",
+                        fixture.name
+                    );
+                    continue;
+                }
                 let args = common::args::<f32>(&fixture, old);
                 let same32 = args.iter().map(|v| v.to_bits()).eq(inputs
                     .iter()
