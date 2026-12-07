@@ -404,9 +404,7 @@ mod tests {
             match $row.function {
                 $(stringify!($core) => {
                     let names = &[$(stringify!($arg)),+];
-                    assert!($row.args.len() >= names.len(), "{}", $row.function);
-                    assert!($row.args[names.len()..].iter().all(|v| *v == 0.0), "{}", $row.function);
-                    let mut args = $row.args.iter().copied().map(<$t as Float>::from_f64);
+                    let mut args = unpadded($row, names.len()).iter().copied().map(<$t as Float>::from_f64);
                     $(let $arg = args.next().unwrap();)+
                     check(solar::$module::$core($($arg),+), names, $row.error, |out, detail| {
                         // SAFETY: the helper supplies disjoint writable locals or a null detail.
@@ -417,6 +415,16 @@ mod tests {
             }
         };
     }
+    // Drop the 0.0 columns that pad a row past the function arity.
+    fn unpadded<'r>(row: &'r Row<'_>, arity: usize) -> &'r [f64] {
+        assert!(row.args.len() >= arity, "{}", row.function);
+        assert!(
+            row.args[arity..].iter().all(|v| *v == 0.0),
+            "{}",
+            row.function
+        );
+        &row.args[..arity]
+    }
     fn more_generic_f64(row: &Row<'_>) -> (bool, bool) {
         more_generic!(@dispatch row, f64, f64)
     }
@@ -426,7 +434,7 @@ mod tests {
 
     // Exports with pointer, integer or pair arguments and results, for one float form.
     macro_rules! special {
-        ($name:ident, $t:ty, $generic:ident, $rot:ident, $surf:ident, $analytic:ident,
+        ($name:ident, $iam:ident, $t:ty, $generic:ident, $rot:ident, $surf:ident, $analytic:ident,
          $sapm:ident, $table:ident) => {
             fn $name(row: &Row<'_>) -> (bool, bool) {
                 let a: Vec<$t> = row
@@ -491,6 +499,16 @@ mod tests {
                             },
                         )
                     }
+                    _ => $iam(row),
+                }
+            }
+            fn $iam(row: &Row<'_>) -> (bool, bool) {
+                let a: Vec<$t> = row
+                    .args
+                    .iter()
+                    .map(|v| <$t as Float>::from_f64(*v))
+                    .collect();
+                match row.function {
                     "sapm_iam" => {
                         assert_eq!(a.len(), 7);
                         let b: [$t; 6] = a[1..7].try_into().unwrap();
@@ -536,6 +554,7 @@ mod tests {
     }
     special!(
         special_f64,
+        iam_f64,
         f64,
         more_generic_f64,
         rm_solar_tracker_rotation,
@@ -546,6 +565,7 @@ mod tests {
     );
     special!(
         special_f32,
+        iam_f32,
         f32,
         more_generic_f32,
         rm_solar_tracker_rotation_f32,
