@@ -352,7 +352,7 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SOLAR_LIB="$PWD/target/rele
 step "Python: wheel build, install and replay"
 if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   rm -rf target/wheels target/wheel-venv
-  python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels python
+  python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
   shopt -s nullglob
   wheels=(target/wheels/pyrmsolar-0.1.0-py3-none-*.whl)
   shopt -u nullglob

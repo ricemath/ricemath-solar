@@ -17,7 +17,7 @@ import pyrmsolar
 ```
 
 To build the wheel from the repository root (needs Rust, setuptools and wheel):
-`python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels python`.
+`python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python`.
 `.github/workflows/wheels.yml` builds the wheels for Linux (x86_64, aarch64; manylinux and
 musllinux), macOS (x86_64, arm64) and Windows (AMD64), and runs the replay test on each.
 
