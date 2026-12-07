@@ -35,7 +35,7 @@ target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$wheel"
     RICEMATH_SOLAR_RESULTS="$PWD/python/fixture_results.tsv" \
     RICEMATH_SOLAR_WHEEL="$wheel" RICEMATH_SOLAR_REQUIRE_PYO3=1 \
     wheel-venv/bin/python -m pytest -q -p no:cacheprovider \
-    ../python/tests/test_replay.py ../python/tests/test_pyo3_wheel.py
+    ../python/tests/test_replay.py ../python/tests/test_bdd_pyo3_wheel.py
   wheel-venv/bin/python -I -c '
 import sys
 import pyrmsolar
