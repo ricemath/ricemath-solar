@@ -182,6 +182,7 @@ func exportFamilies(t *testing.T, path string, pattern string) map[string]bool {
 // Each C export is replayed through cgo, is a status helper, or is named as pending expansion.
 func TestEveryExportReplayedOrPending(t *testing.T) {
 	header := exportFamilies(t, "../../capi/include/ricemath_solar.h", `\brm_solar_([a-z0-9_]+)\(`)
+	// A binding names a C function as C.rm_solar_x(...) or as C.model(C.rm_solar_x).
 	wrapped := exportFamilies(t, "solarcgo.go", `\bC\.rm_solar_([a-z0-9_]+)[()]`)
 	replayed, pending, helper := map[string]bool{}, map[string]bool{}, map[string]bool{}
 	for _, f := range agreements {
@@ -209,6 +210,9 @@ func TestEveryExportReplayedOrPending(t *testing.T) {
 		}
 	}
 	for name := range wrapped {
+		if !header[name] {
+			continue // a C type such as rm_solar_site, not an exported function
+		}
 		check(t, replayed[name] || helper[name], "cgo wraps %s but does not replay it", name)
 		check(t, !pending[name], "cgo wraps %s; remove it from pendingExpansion", name)
 	}
