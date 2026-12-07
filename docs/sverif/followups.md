@@ -1,72 +1,84 @@
-KEY_TAIL: SVERIF-FIX-1-TRACKER-AZIMUTH
-TITLE: Keep tracker surface azimuth below 360 degrees
+KEY_TAIL: SVERIF-FIX-R2-1-ROOT-DOCS-AND-D45-RULE
+TITLE: State the root exports and the D45 rule in the public docs
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Finding F1 (C). Fix normalization in src/geometry.rs under spec/tracker.yaml and enable tests/sverif.rs::tracker_surface_azimuth_is_below_360; add both-precision boundary cases in tests/tracker.rs. Allowed changes: those four files only. Preserve the documented range and fixture bounds; no shared helpers, generated fixtures, dependency or Petri changes.
+Finding F3 (B): D1.10, D2.18, D6.1, D6.2, D6.5, D6.8. No ignored tests to turn on. Correct the crate doc claim that every function is re-exported at the root, state in each public function doc its f32 rule (published f64 coefficient set: compute in f64 and round once; general algorithm: caller type; or f64 only), make `geometry::relative_air_mass` and the other published-coefficient functions follow D45, and remove shipped sunrise, sunset and transit times from the PLAN.md later list. Keep fixture tolerances; add no dependency.
+Files it may change: src/lib.rs, src/*.rs (docs and D45 arithmetic), the matching spec/*.yaml and tests/<module>.rs, README.md, PLAN.md.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given rotation 0, axis tilt 30 and axis azimuth 180, when tracker_surface runs, then azimuth is in [0,360); tests/sverif.rs::tracker_surface_azimuth_is_below_360 is enabled and passes.
-2. Given nearby rotations and axis azimuths in f32 and f64, when tests/tracker.rs runs, then all returned azimuths stay in [0,360) and existing oracle bounds pass; each new test finishes under one minute.
-3. Given the change, when tools/gate.sh runs, then it ends GATE GREEN, no whole-board read occurs and no Petri structure changes.
+1. Given src/lib.rs and README.md, when their function lists are compared with the `pub use` lines, then both name the same 25 root functions and say the other 29 are reached by module path.
+2. Given each of the 54 public functions, when its doc comment is read, then it states its f32 rule or that it is f64 only.
+3. Given `relative_air_mass` in f32 at 200 points, when tests/geometry.rs runs, then each result equals the f64 result rounded once to f32, in under one minute.
+4. Given the PLAN.md later list, when it is compared with the shipped functions, then it names no shipped function.
+5. Given the change, when tools/gate.sh runs, then it ends GATE GREEN, with no whole-board read and no Petri change.
 
-KEY_TAIL: SVERIF-FIX-2-ORIGINAL-ORACLES
-TITLE: Complete original model fresh oracle and edge tests
+KEY_TAIL: SVERIF-FIX-R2-2-ERBS-MONOTONIC-CLAUSE
+TITLE: Correct the Erbs monotonic clause of the checklist
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Finding F2 (B), original 25 functions: D2.1-4, D2.6, D2.8, D2.10-11, D2.13, D2.15-16 and original-function D3/D4 coverage. No ignored tests to enable. May change tools/sverif/fresh_points.py, tests/sverif.rs and its generated TSV only. Limits: tests only. Reuse independent oracle definitions; meet the checklist counts, use point-specific spec scales, reject overlap after both float roundings and state unavailable fluids calls explicitly. Do not alter protected oracle/fixture/shared-helper files or widen bounds.
+Finding F5 (B): D4.7. No ignored tests to turn on. The published Erbs quartic rises on about (0.79, 0.8] (mpmath slope +0.1796 at kt 0.8); the code follows the spec. Narrow the D4.7 non-increasing clause to the interval where the published model is non-increasing, with the reason, and make `props_decomposition` in tests/sverif.rs check exactly that interval. Do not change the Erbs code or its coefficients.
+Files it may change: docs/sverif/dod.md, docs/sverif/report.md, tests/sverif.rs.
+Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given the original model functions, when fresh points are generated and replayed in tests/sverif.rs, then all applicable D2 counts and fields are covered independently with spec-bound O/X checks and no rounded fixture overlap.
-2. Given each original-function argument/end/regime, when the new tests in tests/sverif.rs run, then D3 error name/order/finite-result requirements and missing D4 clauses are checked in both supported types in under one minute per test.
-3. Given the change, when tools/gate.sh runs, then it ends GATE GREEN without whole-board reads or Petri changes.
+1. Given docs/sverif/dod.md, when D4.7 is read, then its non-increasing interval ends where an mpmath check shows the quartic slope becomes positive, and the reason is stated.
+2. Given `props_decomposition` in f32 and f64, when `cargo test --offline --test sverif` runs, then it checks the D4.7 interval of dod.md and passes in under 5 seconds.
+3. Given the change, when tools/gate.sh runs, then it ends GATE GREEN, with no whole-board read and no Petri change.
 
-KEY_TAIL: SVERIF-FIX-3-EXTENDED-ORACLES
-TITLE: Complete extended model independent verification
+KEY_TAIL: SVERIF-FIX-R2-3-RANGE-ENDS-AND-F32-LIMITS
+TITLE: Test range ends, regime changes and f32 overflow pairs
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Finding F2 (B), the 29 additional functions enumerated in report.md: D2.7, D2.9, D2.12, D2.14 and extended-function D3/D4 gaps. No ignored tests to enable. May change tools/sverif/fresh_points.py, tests/sverif.rs and its generated TSV only. Limits: tests only. Import existing independent extended oracle definitions read-only; cover tuples, Components, SunTimes and table inputs with strict scales. Never use crate output as reference or alter generated repository fixtures.
+Finding F2 (B): D3.2, D3.3, D3.8. No ignored tests to turn on. Add tests that walk every listed `range_note` end and the value just outside, cross the SPA refraction cutoff, `haurwitz_ghi` at zenith 90 and the other named regime changes with a continuity or jump assertion, and pair f32 calls that overflow or lose digits with their f64 calls. Read valid points from generated data; type no reference value.
+Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv.
+Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given all 29 extended functions, when tests/sverif.rs replays new independent points, then each applicable D2 count, field and supported number type is checked without overlap after rounding.
-2. Given extended range ends, regimes and invalid inputs, when tests/sverif.rs runs, then each missing D3/D4 requirement has an observable error or property assertion and each test runs under one minute.
-3. Given the change, when tools/gate.sh runs, then it ends GATE GREEN without whole-board reads or Petri changes.
+1. Given each `range_note` end of D3.2, when tests/sverif.rs runs, then the end gives a finite value or NoValue and the next value outside gives InvalidInput with the argument name, in f32 and f64.
+2. Given each regime change of D3.3, when a point on each side is evaluated, then the result is continuous or has the jump the spec states.
+3. Given the f32 overflow inputs of D3.8, when the f32 and f64 calls are compared, then the f32 call gives NoValue or a result within the spec bound, never inf; each new test runs in under 5 seconds.
+4. Given the change, when tools/gate.sh runs, then it ends GATE GREEN, with no whole-board read and no Petri change.
 
-KEY_TAIL: SVERIF-FIX-4-BINDING-TESTS
-TITLE: Complete present C and cgo binding replay coverage
+KEY_TAIL: SVERIF-FIX-R2-4-SUN-TIMES-AND-SPA-SYMMETRY
+TITLE: Test sun times order and SPA symmetry properties
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Findings F2 and F4: D5.9, D5.11. No ignored tests to enable. May change capi/tests/ and go/cgo/ tests only; implementation, dependencies and fixtures stay unchanged. Limits: tests only. Cover the C families lacking full replay; apply the owner exemption to functions that are still absent from cgo pending expansion. Name deferred functions explicitly rather than treating them as defects. Use Rust fixtures for numerical correctness and core comparisons only for ABI transport.
+Finding F2 (B): D2.6, D4.15. No ignored tests to turn on. Add a route P check that the transit lies between rise and set for the fresh `sun_rise_transit_set` days, and the D4.15 SPA symmetry checks: equinox noon declination near 0 at the equator, the same zenith at mirrored latitude and declination, and 1 degree of longitude giving 1 degree of hour angle modulo 360.
+Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv.
+Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given all present C exports, when capi/tests/replay.rs and checks.rs run, then both float forms, result fields and available InvalidInput/NoValue cases agree with the core and independent fixtures.
-2. Given present cgo exports, when go/cgo/solarcgo_test.go runs, then each has replay/error coverage or an explicit pending-expansion exclusion; each new test runs under one minute.
-3. Given the change, when tools/gate.sh runs, then it ends GATE GREEN without whole-board reads or Petri changes.
+1. Given the fresh mid-latitude days of `sun_rise_transit_set`, when tests/sverif.rs runs, then rise < transit < set for each day.
+2. Given SPA inputs at the equator on an equinox and at mirrored latitudes, when `solar_position` runs, then the declination is near 0 and the mirrored zeniths agree within the spec bound.
+3. Given two sites 1 degree of longitude apart, when `spa_topocentric` runs, then the hour angles differ by 1 degree modulo 360; each new test runs in under 5 seconds.
+4. Given the change, when tools/gate.sh runs, then it ends GATE GREEN, with no whole-board read and no Petri change.
 
-KEY_TAIL: SVERIF-FIX-5-DOCS-AND-FLOAT-RULE
-TITLE: Align scope documentation and D45 arithmetic contracts
+KEY_TAIL: SVERIF-FIX-R2-5-DATA-MANIFEST-AND-ROUTES
+TITLE: Hash the extended data files and route them through common
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Finding F3 (B): D1.10, D2.18, D5.13, D6.1-2, D6.5, D6.8, D7.8. No ignored tests to enable. May change src public docs/arithmetic, matching spec files/tests, README.md, PLAN.md, docs/go.md and docs/sverif/dod.md. Obey D45 for published coefficients and caller-type general algorithms; preserve fixture tolerances and dependency rules. Explain ctypes library loading and actual gate prerequisites; do not weaken the gate or change Petri structure. Make no new root exports unless authorized by the module's row rules.
+Finding F2 (B): D7.1, D7.5. No ignored tests to turn on. Make the generators write sha256 entries for every `tests/data/` file into a MANIFEST that `tools/check_fixtures.py` checks, and show O/X/P replay through tests/common with an input error row for every argument of each function. Never edit a generated file by hand.
+Files it may change: tools/oracle/ generators, generated manifests through their generators, tools/check_fixtures.py, tests/common/, tests/<module>.rs of the extended modules.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given each public function, when its docs and implementation are inspected, then units, ranges, provenance and its D45 computation rule agree; add f32 rounding checks in the matching Rust module test files, each under one minute.
-2. Given scope/API documentation, when tests/doc_examples.rs and Go docs tests run, then shipped functions, module/root reachability and six f64-only functions are described consistently.
-3. Given the change, when tools/gate.sh runs, then it ends GATE GREEN without whole-board reads or Petri changes, and checklist wording describes required ctypes loading and actual prerequisites.
+1. Given each tests/data file, when `python3 -I tools/check_fixtures.py` runs, then its sha256 is checked against a generated MANIFEST and a one-digit value edit is found.
+2. Given each of the 54 functions, when the module tests run, then they use tests/common for routes O, X and P where the spec has them, with an input error row for every argument, in under one minute.
+3. Given the change, when tools/gate.sh runs, then it ends GATE GREEN, with no whole-board read and no Petri change.
 
-KEY_TAIL: SVERIF-FIX-6-VERIFICATION-EVIDENCE
-TITLE: Close provenance and mutation evidence gaps
+KEY_TAIL: SVERIF-FIX-R2-6-SOURCES-AND-MUTANT-EVIDENCE
+TITLE: Settle the source checks and the open mutant
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Findings F2 and F4: D1.14-15, D2.17, D6.6, D7.1, D7.7, the masked MATLAB packaging-test failure and skipped fresh fluids comparison. No ignored tests to enable. May change docs/sverif/, docs/mutants/, PROVENANCE.md, tools/check_fixtures.py, tools/gate.sh, matlab/tests/, tools/oracle generators and generated manifests only through their generators. Check licences before adding sources; read no denylisted or fluids source. Record independent mutation evidence and remaining equivalent/unresolved cases; keep expensive mutation campaigns outside the normal test gate. No fixture hand edits or implementation fixes.
+Findings F4 (B): D1.14, D1.15, D2.17 and the fresh fluids comparison; F2 (B): D7.7. No ignored tests to turn on. When the owner supplies the paper, the catalog or a permitted fluids install, record direct evidence without inventing locators; settle the spa_geocentric heliocentric-to-geocentric rotation mutant with an independent reference and complete or bound the mutation sweep outside the normal gate.
+Files it may change: docs/sverif/, docs/mutants/, PROVENANCE.md, tests/sverif.rs.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given permitted paper/catalog and fluids value access, when the audit is repeated, then docs/sverif/report.md has direct evidence or explicit unavailable-source reasons for every F4 statement without inventing citation locators.
-2. Given all generated fixture families, when python3 -I tools/check_fixtures.py runs, then manifest coverage includes tests/data and detects edits through standard-library checks; new regression tests finish under one minute.
-3. Given the remaining mutation sites, when focused mutation verification is recorded in docs/mutants/, then every survivor/timeout has a reproducible classification without deriving numerical references from crate output; the MATLAB runner propagates failing packaging tests and uses temporary output outside the checkout.
-4. Given the change, when tools/gate.sh runs, then it ends GATE GREEN without whole-board reads or Petri changes.
+1. Given the available paper, catalog and fluids access, when the audit is repeated, then D1.14, D1.15 and D2.17 have direct evidence or a stated unavailable-source reason, with no unread locator.
+2. Given the unresolved geocentric rotation mutant, when an independent reference check runs, then docs/mutants/ classifies it as killed or equivalent with a reproducible command.
+3. Given the change, when tools/gate.sh runs, then it ends GATE GREEN, with no whole-board read and no Petri change.
