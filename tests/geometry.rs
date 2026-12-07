@@ -87,6 +87,26 @@ fn f32_agrees_with_f64() {
     }
 }
 
+/// Owner decision D45: `relative_air_mass` evaluates its published `f64` coefficients in `f64`
+/// and rounds once, so the `f32` result is the `f64` result rounded once to `f32`, bit for bit,
+/// at 200 pseudo-random zenith angles in `[0, 90]` (a fixed linear congruential sequence).
+#[test]
+fn relative_air_mass_f32_is_f64_rounded_once() {
+    let mut state: u64 = 0x9E37_79B9_7F4A_7C15;
+    for i in 0..200 {
+        state = state
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        #[expect(clippy::cast_precision_loss, reason = "a 24-bit value is exact in f32")]
+        let u = (state >> 40) as f32 / 16_777_216.0;
+        let z = if i == 0 { 90.0_f32 } else { u * 90.0 };
+        let a = relative_air_mass(z).unwrap();
+        #[expect(clippy::cast_possible_truncation, reason = "D45 rounds the f64 result once")]
+        let b = relative_air_mass(f64::from(z)).unwrap() as f32;
+        assert_eq!(a.to_bits(), b.to_bits(), "z={z}");
+    }
+}
+
 /// The input checks come first, in the order of the arguments.
 #[test]
 fn inputs_are_checked_in_order() {
