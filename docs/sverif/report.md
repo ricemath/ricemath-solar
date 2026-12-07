@@ -105,7 +105,7 @@ Evidence commands use offline, locked cargo with `nice -n 10` and `-j 2`. Protec
 | D7.4 | yes | The only new ignored regression has a reason naming F1; existing tests stay enabled. |
 | D7.5 | no | R1 (recheck 1, 2026-12-07): F2: unchanged; the expanded module tests read data with local readers, not tests/common, and per-argument O/X/P coverage is not shown for every function. |
 | D7.6 | yes | `tests/replay_guard.rs` deliberately rejects the cancelling textbook ground-reflected expression and wrong results/errors/monotonic direction. |
-| D7.7 | no | R1 (recheck 1, 2026-12-07): F2: docs/mutants still lists the spa_geocentric heliocentric-to-geocentric rotation mutant as unresolved and the 866-mutation sweep as incomplete. |
+| D7.7 | yes | SOLAR-SVERIF-FIX-R2-6 (2026-12-07): each mutant reported as missed now has a reason in docs/mutants/. The spa_geocentric heliocentric-to-geocentric rotation mutant is killed by `tests/sverif.rs::geocentric_rotation_mutant_is_killed` (independent rule `limit(L + 180)` of tools/oracle/formulas.py; 127 of 27000 dates have other bits). The 866-mutation sweep is bounded, not complete, and stays outside the gate (docs/mutants/1-spa-geocentric-position.md). Earlier R1: unresolved mutant, incomplete sweep. |
 | D7.8 | yes | R1 (recheck 1, 2026-12-07): dod.md D7.8 now lists the prerequisites the first gate step checks offline; the gate of this row ends `GATE GREEN` (see Recheck 1). |
 | D7.9 | yes | Core Cargo.toml: sole dependency libm, no dev-dependency; lib.rs forbids unsafe; core source has no filesystem/log access. Bindings necessarily load libraries separately. |
 | D7.10 | yes | Gate includes cargo test --no-default-features; internal tests use core/Float, with std-only display test explicitly feature-gated. |
