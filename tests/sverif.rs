@@ -1332,7 +1332,10 @@ fn sun_times_transit_between_rise_and_set() {
         let set = sun_times_field("sunset", a);
         let before = (t - rise).rem_euclid(1.0);
         let after = (set - t).rem_euclid(1.0);
-        assert!(before > 0.0 && before < 0.5, "{a:?}: rise {rise} transit {t}");
+        assert!(
+            before > 0.0 && before < 0.5,
+            "{a:?}: rise {rise} transit {t}"
+        );
         assert!(after > 0.0 && after < 0.5, "{a:?}: transit {t} set {set}");
     }
 }
@@ -1349,11 +1352,22 @@ fn signed(a: f64) -> f64 {
 /// day near an equinox, so 0.05 degree allows about 3 hours of error in the instant.
 #[test]
 fn spa_equinox_noon_declination_near_zero() {
-    for (month, day, longitude) in [(3, 20.0 + 3.1 / 24.0, 135.4), (9, 22.0 + 12.733 / 24.0, -12.8)] {
+    for (month, day, longitude) in [
+        (3, 20.0 + 3.1 / 24.0, 135.4),
+        (9, 22.0 + 12.733 / 24.0, -12.8),
+    ] {
         let jd = ricemath_solar::julian_day(2024, month, day).unwrap();
         let t = solar_position(jd, 69.0, &site(0.0, longitude)).unwrap();
-        assert!(signed(t.hour_angle).abs() <= 3.0, "{month}: hour angle {}", t.hour_angle);
-        assert!(t.declination.abs() <= 0.05, "{month}: declination {}", t.declination);
+        assert!(
+            signed(t.hour_angle).abs() <= 3.0,
+            "{month}: hour angle {}",
+            t.hour_angle
+        );
+        assert!(
+            t.declination.abs() <= 0.05,
+            "{month}: declination {}",
+            t.declination
+        );
     }
 }
 
@@ -1374,8 +1388,14 @@ fn spa_mirrored_latitude_same_zenith() {
         g.declination = -dec;
         let south = spa_topocentric(&g, &site(-lat, 10.0)).unwrap();
         let tol = 64.0 * eps * 90.0;
-        assert!((north.zenith - south.zenith).abs() <= tol, "{lat} {dec} {ast}");
-        assert!((north.declination + south.declination).abs() <= tol, "{lat} {dec} {ast}");
+        assert!(
+            (north.zenith - south.zenith).abs() <= tol,
+            "{lat} {dec} {ast}"
+        );
+        assert!(
+            (north.declination + south.declination).abs() <= tol,
+            "{lat} {dec} {ast}"
+        );
     }
 }
 
