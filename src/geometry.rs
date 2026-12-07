@@ -75,6 +75,11 @@ pub fn cos_angle_of_incidence<T: Float>(
 /// `[0, 180]`. Returns [`Error::NoValue`] for zenith above 90 degrees or a
 /// nonfinite computed air mass.
 ///
+/// # f32 rule
+///
+/// Published `f64` coefficient set (owner decision D45): computes in `f64` and rounds the
+/// result once to the caller's type.
+///
 /// # Examples
 ///
 /// ```
@@ -96,8 +101,12 @@ pub fn relative_air_mass<T: Float>(zenith: T) -> Result<T, Error> {
             reason: "the zenith angle is above 90 degrees",
         });
     }
-    let tail = (T::from_f64(96.079_95) - zenith).powf(T::from_f64(-1.6364));
-    value(T::ONE / (zenith.radians().cos() + T::from_f64(0.505_72) * tail))
+    // D45: the published Kasten and Young coefficients are evaluated in f64, then the
+    // result is rounded once to the caller's type.
+    let z = zenith.to_f64();
+    let tail = Float::powf(96.079_95 - z, -1.6364);
+    let am = 1.0 / (Float::cos(Float::radians(z)) + 0.505_72 * tail);
+    value(T::from_f64(am))
 }
 
 /// The absolute (pressure-corrected) air mass: `relative_air_mass * (pressure / 101325)`.
