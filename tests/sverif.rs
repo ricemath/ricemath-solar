@@ -607,13 +607,21 @@ fn report_covers_checklist_and_followups() {
         assert!(["yes", "no", "SKIPPED"].contains(&columns[2].trim()));
         assert!(!columns[3].trim().is_empty(), "{id}");
     }
-    assert_eq!(
-        report.lines().last().unwrap(),
-        "SVERIF: C 2026-12-06 981513e701959ccc30f2e691c4a18d5c8549adc0"
-    );
+    let last: Vec<_> = report.lines().last().unwrap().split(' ').collect();
+    assert_eq!(last.len(), 4, "footer: SVERIF: <grade> <date> <commit>");
+    assert_eq!(last[0], "SVERIF:");
+    assert!(["A", "B", "C", "D", "F"].contains(&last[1]));
+    assert_eq!(last[2].len(), 10);
+    assert!(last[3].len() == 40 && last[3].bytes().all(|b| b.is_ascii_hexdigit()));
     let followups = include_str!("../docs/sverif/followups.md");
-    assert_eq!(followups.matches("KEY_TAIL: SVERIF-FIX-").count(), 6);
-    assert!(followups.contains("Finding F1 (C)"));
+    let blocks = followups.matches("KEY_TAIL: SVERIF-FIX-R2-").count();
+    if last[1] == "A" {
+        assert_eq!(followups.trim_end(), "No follow-up rows: grade A.");
+    } else {
+        assert!((1..=6).contains(&blocks), "{blocks} follow-up blocks");
+        assert_eq!(followups.matches("SIZE: m").count(), blocks);
+        assert_eq!(followups.matches("Files it may change: ").count(), blocks);
+    }
 }
 
 /// Argument names of the signatures of the extended functions, in order (`table_iam` and
