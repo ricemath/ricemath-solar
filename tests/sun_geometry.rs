@@ -1,58 +1,77 @@
 //! Independent oracle replay and analytic solar geometry properties.
+#[path = "common/data.rs"]
+mod data;
+use std::collections::{BTreeMap, BTreeSet};
+
 use ricemath_solar::position::{
     analytic_sun_position, daily_extraterrestrial_horizontal, hour_angle, sunset_hour_angle,
 };
 use ricemath_solar::{Error, Float};
 
-fn replay<T: Float>(data: &str) {
-    let mut rows = 0;
-    for line in data
-        .lines()
-        .filter(|s| !s.starts_with('#') && !s.starts_with("function"))
-    {
-        let c: Vec<_> = line.split('\t').collect();
-        let a = [1, 2, 3].map(|i| T::from_f64(c[i].parse().unwrap()));
-        let result = match c[0] {
-            "hour_angle" => hour_angle(a[0], a[1], a[2]),
-            "analytic_sun_position" => analytic_sun_position(a[0], a[1], a[2]).map(|v| v.0),
-            "azimuth" => analytic_sun_position(a[0], a[1], a[2]).map(|v| v.1),
-            "sunset_hour_angle" => sunset_hour_angle(a[0], a[1]),
-            "daily_extraterrestrial_horizontal" => {
-                daily_extraterrestrial_horizontal(a[0], a[1], a[2])
-            }
-            name => panic!("unknown function {name}"),
-        };
-        let gap = |a: f64, b: f64| {
-            let d = (a - b).abs();
-            if c[0] == "azimuth" {
-                d.min((360.0 - d).abs())
-            } else {
-                d
-            }
-        };
-        if c[4] == "-" {
-            let y = result.unwrap().to_f64();
-            let o: f64 = c[5].parse().unwrap();
-            let scale: f64 = c[6].parse().unwrap();
-            let k: f64 = c[7].parse().unwrap();
-            let x: f64 = c[8].parse().unwrap();
-            let bound = k * T::EPSILON.to_f64() * scale;
-            assert!(gap(y, o) <= bound, "{line}: {y}");
-            assert!(gap(y, x) <= bound + gap(x, o), "route X: {line}: {y}");
-        } else {
-            assert!(
-                matches!(result, Err(Error::InvalidInput { name, .. }) if c[4] == name),
-                "{line}: {result:?}"
-            );
-        }
-        rows += 1;
+fn eval<T: Float>(function: &str, _: &str, a: &[T]) -> Result<T, Error> {
+    match function {
+        "hour_angle" => hour_angle(a[0], a[1], a[2]),
+        "analytic_sun_position" => analytic_sun_position(a[0], a[1], a[2]).map(|v| v.0),
+        "azimuth" => analytic_sun_position(a[0], a[1], a[2]).map(|v| v.1),
+        "sunset_hour_angle" => sunset_hour_angle(a[0], a[1]),
+        "daily_extraterrestrial_horizontal" => daily_extraterrestrial_horizontal(a[0], a[1], a[2]),
+        name => panic!("unknown function {name}"),
     }
-    assert!(rows >= 25);
 }
+
+/// Asserts that every function of `expected` has route O and route X rows and an
+/// `InvalidInput` row for each of its arguments, and that the file has no other function.
+fn check(file: &str, seen: &BTreeMap<String, data::Seen>, expected: &[(&str, &[&str])]) {
+    let names: Vec<&str> = expected.iter().map(|e| e.0).collect();
+    assert_eq!(seen.keys().map(String::as_str).collect::<Vec<_>>(), {
+        let mut n = names.clone();
+        n.sort_unstable();
+        n
+    });
+    for (function, arguments) in expected {
+        let s = &seen[*function];
+        assert!(
+            s.value_rows > 0 && s.x_rows > 0,
+            "{file}: {function} has no route O/X rows"
+        );
+        let want: BTreeSet<String> = arguments.iter().map(|a| (*a).to_string()).collect();
+        assert_eq!(s.invalid, want, "{file}: {function}: input error rows");
+    }
+}
+
+/// `azimuth` is the second output of `analytic_sun_position`, whose rows hold its input errors.
+const EXPECTED: [(&str, &[&str]); 5] = [
+    (
+        "analytic_sun_position",
+        &["declination", "hour_angle", "latitude"],
+    ),
+    ("azimuth", &[]),
+    (
+        "daily_extraterrestrial_horizontal",
+        &["declination", "dni_extra", "latitude"],
+    ),
+    ("hour_angle", &["equation_of_time", "hours_ut", "longitude"]),
+    ("sunset_hour_angle", &["declination", "latitude"]),
+];
+
+/// Replays `tests/data/sun_geometry*.tsv` through `tests/common/data.rs` (azimuth modulo 360).
+fn routes<T: Float>(file: &str) {
+    let seen = data::replay::<T, _>(file, eval);
+    check(file, &seen, &EXPECTED);
+}
+
 #[test]
-fn replay_and_route_p() {
-    replay::<f64>(include_str!("data/sun_geometry.tsv"));
-    replay::<f32>(include_str!("data/sun_geometry_f32.tsv"));
+fn replay_f64() {
+    routes::<f64>("sun_geometry.tsv");
+}
+
+#[test]
+fn replay_f32() {
+    routes::<f32>("sun_geometry_f32.tsv");
+}
+
+#[test]
+fn route_p() {
     for phi in [-90.0_f64, -70.0, -40.0, 0.0, 40.0, 70.0, 90.0] {
         for d in [-24.0_f64, -10.0, 0.0, 10.0, 24.0] {
             let (z, _) = analytic_sun_position(phi, d, 0.0).unwrap();
