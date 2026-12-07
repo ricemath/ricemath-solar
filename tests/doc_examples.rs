@@ -457,8 +457,10 @@ fn module_path_function_is_reachable() {
     let site = ricemath_solar::Site {
         latitude: 39.742_476,
         longitude: -105.1786,
+        pressure: 820.0,
         ..ricemath_solar::Site::default()
     };
     let jd = ricemath_solar::julian_day(2003, 10, 17.0).unwrap();
-    assert!(ricemath_solar::position::sun_rise_transit_set(jd, 67.0, &site).is_ok());
+    let times = ricemath_solar::position::sun_rise_transit_set(jd, 67.0, &site);
+    assert!(times.is_ok(), "{times:?}");
 }
