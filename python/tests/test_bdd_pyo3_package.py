@@ -116,7 +116,10 @@ def test_workspace_excludes_python_pyo3() -> None:
     assert manifest["workspace"]["exclude"] == ["python/pyo3"]
     git = shutil.which("git")
     assert git is not None
-    base = run(git, "merge-base", "HEAD", "dev-001").strip()
+    # The base: the parent of the commit that added the exclude line (a local branch name can be
+    # stale, so no branch is named).
+    added = run(git, "log", "-1", "--format=%H", "-S", "python/pyo3", "--", "Cargo.toml").strip()
+    base = f"{added}^" if added else "HEAD"
     diff = run(git, "diff", "--unified=0", base, "--", "Cargo.toml")
     changed = [
         line
