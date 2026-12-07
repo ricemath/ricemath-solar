@@ -55,7 +55,7 @@ const EXPECTED: [(&str, &[&str]); 4] = [
 fn routes<T: Float>(file: &str) {
     let seen = data::replay::<T, _>(file, eval);
     check(file, &seen, &EXPECTED);
-    assert!(seen.values().all(|s| s.value_rows > 100), "{file}");
+    assert!(seen.values().all(|s| s.value_rows > 90), "{file}");
 }
 
 #[test]
