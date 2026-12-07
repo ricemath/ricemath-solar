@@ -1,4 +1,4 @@
-# generator: tools/oracle/gen_sun_geometry.py 1.0; date 2026-12-01; float32; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; fluids 1.3.1; O: mpmath 70 digits rounded inputs; X: numpy vector / 20000-step trapezoid; P: tests/sun_geometry.rs; # C8: |y-o| <= k eps scale; eps=2^-52 or 2^-23; scale=max(|o|,1)+sum|a do/da|; k=16.
+# generator: tools/oracle/gen_sun_geometry.py 1.1; date 2026-12-07; float32; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; O: mpmath 70 digits rounded inputs; X: numpy vector / 20000-step trapezoid; P: tests/sun_geometry.rs; # C8: |y-o| <= k eps scale; eps=2^-52 or 2^-23; scale=max(|o|,1)+sum|a do/da|; k=16.
 # X bound: k eps scale + |x-o|; azimuth modulo 360; errors name invalid input.
 function	a1	a2	a3	error	o	scale	k	x
 hour_angle	0.0	0.0	0.0	-	-180.0	180.0	16	-180.0
@@ -25,4 +25,7 @@ analytic_sun_position	91.0	0.0	0.0	latitude	-	-	-	-
 analytic_sun_position	0.0	25.0	0.0	declination	-	-	-	-
 analytic_sun_position	0.0	0.0	181.0	hour_angle	-	-	-	-
 sunset_hour_angle	nan	0.0	0.0	latitude	-	-	-	-
+sunset_hour_angle	0.0	25.0	0.0	declination	-	-	-	-
+daily_extraterrestrial_horizontal	91.0	0.0	1361.0	latitude	-	-	-	-
+daily_extraterrestrial_horizontal	0.0	-25.0	1361.0	declination	-	-	-	-
 daily_extraterrestrial_horizontal	0.0	0.0	-1.0	dni_extra	-	-	-	-

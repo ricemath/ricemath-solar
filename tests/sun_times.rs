@@ -1,4 +1,6 @@
 //! Sunrise/transit/sunset: independent fixture replay and day-order properties.
+#[path = "common/data.rs"]
+mod data;
 use ricemath_solar::position::sun_rise_transit_set;
 use ricemath_solar::time::julian_day;
 use ricemath_solar::{Error, Site};
@@ -37,69 +39,69 @@ fn polar_no_value() -> Result<(), Error> {
     Ok(())
 }
 
-/// Given generated rows, when replayed, then every field and error meets its bound.
-#[test]
-fn replay_fields_and_errors() -> Result<(), Box<dyn core::error::Error>> {
-    let mut values = 0;
-    let mut errors = 0;
-    for line in include_str!("data/sun_times.tsv")
-        .lines()
-        .filter(|line| !line.starts_with('#') && !line.starts_with("function"))
-    {
-        let columns: Vec<_> = line.split('\t').collect();
-        let c = |i: usize| columns.get(i).copied().ok_or("missing column");
-        let number = |i| -> Result<f64, Box<dyn core::error::Error>> { Ok(c(i)?.parse()?) };
-        let observer = Site {
-            latitude: number(4)?,
-            longitude: number(5)?,
-            elevation: number(6)?,
-            pressure: number(7)?,
-            temperature: number(8)?,
-            atmospheric_refraction: number(9)?,
-        };
-        let got = sun_rise_transit_set(number(2)?, number(3)?, &observer);
-        if c(12)? != "-" {
-            let error = match got {
-                Err(Error::NoValue { .. }) => "NoValue".to_owned(),
-                Err(Error::InvalidInput { name, .. }) => format!("InvalidInput:{name}"),
-                other => return Err(format!("{line}: unexpected {other:?}").into()),
-            };
-            assert_eq!(error, c(12)?, "{line}");
-            errors += 1;
-            continue;
-        }
-        let t = got?;
-        let y = match c(1)? {
-            "transit" => t.transit,
-            "sunrise" => t.sunrise,
-            "sunset" => t.sunset,
-            _ => return Err("unknown field".into()),
-        };
-        if c(1)? != "transit" {
-            // The published one-step correction has larger error at high latitude.
-            const HIGH_LATITUDE_BOUND: f64 = 0.002;
-            let bound = if observer.latitude.to_bits() == 78.2_f64.to_bits() {
-                HIGH_LATITUDE_BOUND
-            } else {
-                0.001
-            };
-            let g = ricemath_solar::spa_geocentric(number(2)? + y, number(3)?)?;
-            let phi = observer.latitude.to_radians();
-            let d = g.declination.to_radians();
-            let h =
-                (g.apparent_sidereal_time + observer.longitude - g.right_ascension).to_radians();
-            let elevation = (phi.sin() * d.sin() + phi.cos() * d.cos() * h.cos())
-                .asin()
-                .to_degrees();
-            assert!((elevation + 0.8333).abs() <= bound, "{line}: {elevation}");
-        }
-        let o = number(13)?;
-        let bound = number(16)? * f64::EPSILON * number(15)?;
-        assert!((y - o).abs() <= bound, "{line}: got {y}");
-        let x = number(17)?;
-        assert!((y - x).abs() <= bound + (x - o).abs());
-        values += 1;
+/// The route S check of a sunrise or sunset: the geocentric elevation of the Sun at the
+/// event is the standard altitude -0.8333 degrees, within 0.001 degrees (0.002 at 78.2).
+fn route_s(jd: f64, delta_t: f64, observer: &Site, y: f64) {
+    // The published one-step correction has larger error at high latitude.
+    const HIGH_LATITUDE_BOUND: f64 = 0.002;
+    let bound = if observer.latitude.to_bits() == 78.2_f64.to_bits() {
+        HIGH_LATITUDE_BOUND
+    } else {
+        0.001
+    };
+    let g = ricemath_solar::spa_geocentric(jd + y, delta_t).unwrap();
+    let phi = observer.latitude.to_radians();
+    let d = g.declination.to_radians();
+    let h = (g.apparent_sidereal_time + observer.longitude - g.right_ascension).to_radians();
+    let elevation = (phi.sin() * d.sin() + phi.cos() * d.cos() * h.cos())
+        .asin()
+        .to_degrees();
+    assert!(
+        (elevation + 0.8333).abs() <= bound,
+        "{jd} {observer:?}: {elevation}"
+    );
+}
+
+fn eval(function: &str, variant: &str, a: &[f64]) -> Result<f64, Error> {
+    assert_eq!(function, "sun_rise_transit_set");
+    let observer = Site {
+        latitude: a[2],
+        longitude: a[3],
+        elevation: a[4],
+        pressure: a[5],
+        temperature: a[6],
+        atmospheric_refraction: a[7],
+    };
+    let t = sun_rise_transit_set(a[0], a[1], &observer)?;
+    let y = match variant {
+        "transit" => t.transit,
+        "sunrise" => t.sunrise,
+        "sunset" => t.sunset,
+        other => panic!("unknown variant {other}"),
+    };
+    if variant != "transit" {
+        route_s(a[0], a[1], &observer, y);
     }
-    assert!(values > 100 && errors >= 12);
-    Ok(())
+    Ok(y)
+}
+
+/// Given generated rows, when replayed through `tests/common/data.rs`, then every field meets
+/// routes O, X and S and there is an input error row for each argument (f64 only: `Site` is f64).
+#[test]
+fn replay_fields_and_errors() {
+    let seen = data::replay::<f64, _>("sun_times.tsv", eval);
+    assert_eq!(seen.keys().collect::<Vec<_>>(), ["sun_rise_transit_set"]);
+    let s = &seen["sun_rise_transit_set"];
+    assert!(s.value_rows > 100 && s.x_rows > 100);
+    let want = [
+        "atmospheric_refraction",
+        "delta_t",
+        "elevation",
+        "jd_0h_ut",
+        "latitude",
+        "longitude",
+        "pressure",
+        "temperature",
+    ];
+    assert_eq!(s.invalid.iter().collect::<Vec<_>>(), want);
 }

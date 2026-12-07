@@ -1,83 +1,84 @@
 //! Reference replay and route P checks for the single-axis tracker functions.
+#[path = "common/data.rs"]
+mod data;
+use std::collections::{BTreeMap, BTreeSet};
+
 use ricemath_solar::geometry::{tracker_ideal_rotation, tracker_rotation, tracker_surface};
 use ricemath_solar::{Error, Float, cos_angle_of_incidence};
 
-const DATA_F64: &str = include_str!("data/tracker.tsv");
-const DATA_F32: &str = include_str!("data/tracker_f32.tsv");
-
-fn arity(function: &str) -> usize {
-    match function {
-        "tracker_ideal_rotation" => 4,
-        "tracker_rotation" => 7,
-        "tracker_surface" | "tracker_surface_azimuth" => 3,
-        other => panic!("unknown function {other}"),
-    }
-}
-
-fn eval<T: Float>(function: &str, a: &[T]) -> Result<T, Error> {
+/// `a7` of `tracker_rotation` is the flag `backtrack` (1 or 0).
+fn eval<T: Float>(function: &str, _: &str, a: &[T]) -> Result<T, Error> {
     match function {
         "tracker_ideal_rotation" => tracker_ideal_rotation(a[0], a[1], a[2], a[3]),
         "tracker_rotation" => tracker_rotation(a[0], a[1], a[2], a[3], a[4], a[5], a[6] != T::ZERO),
         "tracker_surface" => tracker_surface(a[0], a[1], a[2]).map(|s| s.0),
-        _ => tracker_surface(a[0], a[1], a[2]).map(|s| s.1),
+        "tracker_surface_azimuth" => tracker_surface(a[0], a[1], a[2]).map(|s| s.1),
+        other => panic!("unknown function {other}"),
     }
 }
 
-/// Distance between two results; azimuth rows compare modulo 360.
-fn gap(function: &str, y: f64, o: f64) -> f64 {
-    let d = (y - o).abs();
-    if function == "tracker_surface_azimuth" {
-        d.min(360.0 - d)
-    } else {
-        d
+/// Asserts that every function of `expected` has route O and route X rows and an
+/// `InvalidInput` row for each of its arguments, and that the file has no other function.
+fn check(file: &str, seen: &BTreeMap<String, data::Seen>, expected: &[(&str, &[&str])]) {
+    let names: Vec<&str> = expected.iter().map(|e| e.0).collect();
+    assert_eq!(seen.keys().map(String::as_str).collect::<Vec<_>>(), {
+        let mut n = names.clone();
+        n.sort_unstable();
+        n
+    });
+    for (function, arguments) in expected {
+        let s = &seen[*function];
+        assert!(
+            s.value_rows > 0 && s.x_rows > 0,
+            "{file}: {function} has no route O/X rows"
+        );
+        let want: BTreeSet<String> = arguments.iter().map(|a| (*a).to_string()).collect();
+        assert_eq!(s.invalid, want, "{file}: {function}: input error rows");
     }
 }
 
-fn replay<T: Float>(data: &str, eps: f64) -> usize {
-    let mut rows = 0;
-    for line in data
-        .lines()
-        .filter(|s| !s.starts_with('#') && !s.starts_with("function"))
-    {
-        let c: Vec<&str> = line.split('\t').collect();
-        let n = arity(c[0]);
-        let args: Vec<T> = c[1..=n]
-            .iter()
-            .map(|s| T::from_f64(s.parse().unwrap_or(0.0)))
-            .collect();
-        let result = eval(c[0], &args);
-        if c[8] == "-" {
-            let y = result.unwrap_or_else(|e| panic!("{line}: {e}")).to_f64();
-            let o: f64 = c[9].parse().unwrap();
-            let scale: f64 = c[10].parse().unwrap();
-            let k: f64 = c[11].parse().unwrap();
-            let x: f64 = c[12].parse().unwrap();
-            assert!(gap(c[0], y, o) <= k * eps * scale, "{line}: y {y}");
-            assert!(
-                gap(c[0], y, x) <= k * eps * scale + gap(c[0], x, o),
-                "{line}: route X y {y}"
-            );
-        } else if c[8] == "NoValue" {
-            assert!(matches!(result, Err(Error::NoValue { .. })), "{line}");
-        } else {
-            assert!(
-                matches!(result, Err(Error::InvalidInput { name, .. }) if c[8] == format!("InvalidInput:{name}")),
-                "{line}: {result:?}"
-            );
-        }
-        rows += 1;
-    }
-    rows
+/// The flag `backtrack` of `tracker_rotation` is a `bool` and has no input error.
+const EXPECTED: [(&str, &[&str]); 4] = [
+    (
+        "tracker_ideal_rotation",
+        &["axis_azimuth", "axis_tilt", "solar_azimuth", "solar_zenith"],
+    ),
+    (
+        "tracker_rotation",
+        &[
+            "axis_azimuth",
+            "axis_tilt",
+            "gcr",
+            "max_angle",
+            "solar_azimuth",
+            "solar_zenith",
+        ],
+    ),
+    (
+        "tracker_surface",
+        &["axis_azimuth", "axis_tilt", "rotation"],
+    ),
+    (
+        "tracker_surface_azimuth",
+        &["axis_azimuth", "axis_tilt", "rotation"],
+    ),
+];
+
+/// Replays `tests/data/tracker*.tsv` through `tests/common/data.rs` (azimuth modulo 360).
+fn routes<T: Float>(file: &str) {
+    let seen = data::replay::<T, _>(file, eval);
+    check(file, &seen, &EXPECTED);
+    assert!(seen.values().map(|s| s.value_rows).sum::<usize>() > 1000);
 }
 
 #[test]
 fn replay_f64() {
-    assert!(replay::<f64>(DATA_F64, 2.0_f64.powi(-52)) > 1000);
+    routes::<f64>("tracker.tsv");
 }
 
 #[test]
 fn replay_f32() {
-    assert!(replay::<f32>(DATA_F32, 2.0_f64.powi(-23)) > 1000);
+    routes::<f32>("tracker_f32.tsv");
 }
 
 #[test]
