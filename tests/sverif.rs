@@ -1463,7 +1463,13 @@ fn regime_changes<T: ricemath_solar::Float + core::fmt::Debug>() {
             "physical_iam below 90: {near} {a:?}"
         );
         let at0 = f(physical_iam(t(0.0), n, k, l));
-        let near0 = f(physical_iam(t(next_in::<T>(0.0, true)), n, k, l));
+        // The smallest subnormal aoi underflows the Fresnel ratios to 0/0: NoValue, not NaN.
+        let tiny = physical_iam(t(next_in::<T>(0.0, true)), n, k, l);
+        assert!(
+            matches!(tiny, Ok(v) if v.to_f64().is_finite())
+                || matches!(tiny, Err(Error::NoValue { .. }))
+        );
+        let near0 = f(physical_iam(t(1e-4), n, k, l));
         assert!(
             (at0 - near0).abs() <= 1e-3 * at0.max(1.0),
             "physical_iam at 0: {at0} {near0}"
