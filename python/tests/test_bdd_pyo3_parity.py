@@ -54,9 +54,7 @@ RAISED: tuple[type[Exception], ...] = (
 )
 
 
-def outcome(
-    function: object, *args: object, solar: type[Exception] = _errors.SolarError
-) -> tuple:
+def outcome(function: object, *args: object, solar: type[Exception] = _errors.SolarError) -> tuple:
     """Return the result of a call, or the class name and the fields of its exception."""
     caught_classes: tuple[type[Exception], ...] = (solar, *RAISED)
     try:
