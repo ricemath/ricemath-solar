@@ -158,4 +158,6 @@ The first requested gate invocation used TMPDIR=target/sverif-tmp and XDG_CACHE_
 
 F2 also includes the MATLAB packaging-test evidence: with the requested in-checkout TMPDIR, test_pkg reports `expected error <MEX file must exist> but got <package output must be outside the checkout>`. The Octave runner continues to the remaining tests rather than propagating this failure. Therefore a final GATE GREEN alone does not prove that packaging check. Octave's numerical replay still reports 11,101 rows, 54 functions, zero differences. This is a test/environment limitation, not a new core numerical finding.
 
+Independent packaging check: with an isolated temporary TMPDIR outside the checkout, `octave --no-gui --quiet --eval "addpath('matlab/tests'); test_pkg();"` exits 0. This confirms the in-checkout temporary-directory conflict; warnings about the MEX help text are nonfatal.
+
 SVERIF: C 2026-12-06 981513e701959ccc30f2e691c4a18d5c8549adc0
