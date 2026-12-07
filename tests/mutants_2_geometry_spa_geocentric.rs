@@ -3,22 +3,25 @@ use ricemath_solar::{Error, spa_geocentric};
 
 /// The SPA apparent longitude is the geocentric longitude `L + 180` plus the nutation in
 /// longitude and the aberration correction `-20.4898 / (3600 R)` (Reda and Andreas 2004).
-/// For a heliocentric longitude below 180 degrees, `L + 180` is already in `[0, 360)`, so it is
-/// one correctly rounded addition. A path through `L - 180` and a wrap by 360 rounds twice.
+/// The method adds 180 to `L` and then wraps the sum into `[0, 360)`. For `L` in `[180, 360)` the
+/// sum is in `[360, 540)`, and the wrap subtracts 360 exactly (Sterbenz), so the rounding of the
+/// sum stays visible. A path through `L - 180` gives other bits for about half of these dates.
 #[test]
-fn apparent_longitude_uses_one_rounding_for_the_geocentric_longitude() -> Result<(), Error> {
-    let mut checked = 0_u32;
+fn apparent_longitude_adds_180_then_wraps() -> Result<(), Error> {
+    let mut wrapped = 0_u32;
     // Given UT Julian days over about 27 years from 2000-01-01, every 0.37 day.
     for step in 0_u32..27_000 {
         let jd = 2_451_545.0 + f64::from(step) * 0.37;
         // When the geocentric part is computed,
         let g = spa_geocentric(jd, 64.0)?;
-        if g.heliocentric_longitude >= 180.0 {
-            continue;
-        }
-        checked += 1;
+        let sum = g.heliocentric_longitude + 180.0;
+        let geocentric_longitude = if sum >= 360.0 {
+            wrapped += 1;
+            sum - 360.0
+        } else {
+            sum
+        };
         // then the apparent longitude has the bits of the documented sum.
-        let geocentric_longitude = g.heliocentric_longitude + 180.0;
         let aberration = -20.4898 / (3600.0 * g.radius_vector);
         let expected = geocentric_longitude + g.nutation_longitude + aberration;
         assert_eq!(
@@ -27,6 +30,6 @@ fn apparent_longitude_uses_one_rounding_for_the_geocentric_longitude() -> Result
             "jd {jd}"
         );
     }
-    assert!(checked > 10_000);
+    assert!(wrapped > 10_000);
     Ok(())
 }
