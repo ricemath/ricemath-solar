@@ -80,6 +80,22 @@ AOI means angle of incidence; POA means plane of array. Coefficients come from t
 | `faiman_temperature` | Module temperature (°C) | POA (W/m²), air temperature (°C), wind (m/s), u0 (W/(m²·K)), u1 (W/(m²·K) per m/s) | Faiman heat-loss correlation. |
 | `pvsyst_temperature` | Cell temperature (°C) | POA (W/m²), air temperature (°C), wind (m/s), u_c (W/(m²·K)), u_v (W/(m²·K) per m/s), efficiency/absorption (dimensionless) | PVsyst thermal model. |
 
+## Reach the other functions by module path
+
+The crate has 54 public functions. The 25 functions in the table above are re-exported at the crate
+root. The other 29 are reached by their module path only, for example
+`ricemath_solar::position::sun_rise_transit_set`; see [PLAN.md](PLAN.md) and [spec/](spec/) for their
+units, ranges and citations.
+
+| Module | Functions reached by module path only |
+|---|---|
+| `geometry` | `masked_sky_view_factor`, `masking_angle`, `profile_angle`, `row_shaded_fraction`, `tracker_ideal_rotation`, `tracker_rotation`, `tracker_surface` |
+| `position` | `sun_rise_transit_set`, `hour_angle`, `analytic_sun_position`, `sunset_hour_angle`, `daily_extraterrestrial_horizontal` |
+| `decomposition` | `boland`, `boland_diffuse_fraction`, `clearsky_index`, `closure_dhi`, `closure_dni`, `closure_ghi`, `orgill_hollands`, `orgill_hollands_diffuse_fraction` |
+| `transposition` | `king_sky_diffuse`, `klucher_sky_diffuse`, `reindl_sky_diffuse` |
+| `iam` | `sapm_iam`, `schlick_iam`, `table_iam` |
+| `cell_temperature` | `generic_linear_temperature`, `noct_simple_temperature`, `ross_temperature` |
+
 ## Handle errors and choose input types
 
 Every function returns the root `Error` type, a non-exhaustive enum implementing `Display` and
@@ -100,8 +116,14 @@ A day past the month's end rolls into the next month; this is not a civil-date v
 [Site rules](spec/spa_topocentric.yaml) include latitude [−90, 90]°, longitude [−180, 180]°,
 elevation ≥ −6500000 m, pressure (0, 5000] mbar, temperature [−273, 6000] °C and refraction [−5, 5]°.
 
-Time conversion and SPA use `f64` only. Other root functions accept `f32` or `f64` through the sealed
-`Float` trait; choose a type with a literal such as `48.2_f32` or `48.2_f64`.
+Six functions use `f64` only: `julian_day`, `unix_to_julian_day`, `spa_geocentric`, `spa_topocentric`,
+`solar_position` and `position::sun_rise_transit_set`. The other 48 functions accept `f32` or `f64`
+through the sealed `Float` trait; choose a type with a literal such as `48.2_f32` or `48.2_f64`.
+Under owner decision D45, a function that evaluates a published `f64` coefficient set computes in `f64`
+and rounds the result once to the caller's type; a general algorithm computes in the caller's type.
+Known gap: `relative_air_mass` still evaluates its published Kasten and Young coefficients in the
+caller's type (finding F3 in [docs/sverif/report.md](docs/sverif/report.md)); its `f32` results meet
+the fixture tolerances, but they are not yet D45 compliant.
 For `no_std`, add `default-features = false` to the dependency entry. The library allocates nothing;
 transcendental functions go through `libm`. The default `std` feature is enabled otherwise.
 
@@ -127,6 +149,8 @@ The WebAssembly module in `wasm/` has a JavaScript wrapper for Node and browsers
 ## Python
 
 The Python package `ricemath_solar` in `python/` uses standard-library ctypes over the C library. It is not published; see [docs/python.md](docs/python.md) for setup and the checked example.
+At run time the package loads the C shared library with `ctypes.CDLL`, from `target/release/` or from the
+path in `RICEMATH_SOLAR_LIB`. This is the only file it opens, and it uses no network.
 The Perl binding `Math::RiceMath::Solar` in `perl/` uses FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md) for setup and the checked example.
 - [Excel add-in](docs/excel.md)
 - [Excel XLL](docs/excel-xll.md)
