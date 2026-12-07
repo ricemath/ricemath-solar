@@ -35,7 +35,7 @@ fn columns(text: &str) -> Vec<String> {
             return line.split('\t').map(str::to_string).collect();
         }
         if let Some(rest) = line.strip_prefix("# function ") {
-            let words = rest.split('(').next().unwrap_or("");
+            let words = rest.split(['(', ';']).next().unwrap_or("");
             let mut out = vec!["function".to_string()];
             out.extend(words.split_whitespace().map(str::to_string));
             return out;
