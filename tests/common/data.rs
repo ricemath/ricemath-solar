@@ -6,7 +6,9 @@
 //! `# function ...`). The arguments of a row are the fields between `function` (or `variant`)
 //! and `error` that are not `-`, in the order of the signature. The rules are those of
 //! `common::replay`: `error` names `InvalidInput:<name>` (or only `<name>`) or `NoValue`; route O is
-//! `|y - o| <= k * eps * scale`; route X is `|y - x| <= k * eps * scale + |x - o|`.
+//! `|y - o| <= k * eps * scale`; route X is `|y - x| <= k * eps * scale + |x - o|`. A function
+//! whose name ends in `azimuth` compares its distances modulo 360 degrees (the headers of
+//! `sun_geometry` and `tracker` say so).
 //! The files are checked by sha256 in `tests/data/MANIFEST` (`tools/check_fixtures.py`).
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -77,6 +79,14 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &str, &[T]) -> Result<T, Error>>(
             .collect();
         let v = variant.map_or("-", |i| r[i]);
         let got = f(r[0], v, &args);
+        let gap = |a: f64, b: f64| {
+            let d = (a - b).abs();
+            if r[0].ends_with("azimuth") {
+                d.min((360.0 - d).abs())
+            } else {
+                d
+            }
+        };
         let s = seen.entry(r[0].to_string()).or_default();
         s.arity = s.arity.max(args.len());
         if r[error] != "-" {
@@ -102,12 +112,12 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &str, &[T]) -> Result<T, Error>>(
             continue;
         };
         let (o, bound) = (number(r[o]), number(r[k]) * eps * number(r[scale]));
-        if (y - o).abs() > bound || y.is_nan() {
+        if gap(y, o) > bound || y.is_nan() {
             failures.push(format!("{line}: route O: got {y:e}, bound {bound:e}"));
         }
         if let Some(xv) = x.and_then(|i| (r[i] != "-").then(|| number(r[i]))) {
             s.x_rows += 1;
-            if (y - xv).abs() > bound + (xv - o).abs() || y.is_nan() {
+            if gap(y, xv) > bound + gap(xv, o) || y.is_nan() {
                 failures.push(format!("{line}: route X: got {y:e}, reference {xv:e}"));
             }
         }
