@@ -1325,12 +1325,11 @@ fn range_ends(name: &str, arg: &str) -> Option<(f64, bool, f64, bool)> {
         (_, "axis_tilt") => Some((0.0, true, 90.0, false)),
         (_, "max_angle") => Some((0.0, false, 90.0, true)),
         (_, "gcr") => Some((0.0, false, 1.0, true)),
-        (_, "slant_height") => Some((0.0, true, 1.0, true)),
         (_, "zenith" | "solar_zenith" | "surface_tilt" | "aoi") => Some((0.0, true, 180.0, true)),
         (_, "surface_azimuth" | "solar_azimuth" | "axis_azimuth") => {
             Some((-360.0, true, 360.0, true))
         }
-        (_, "albedo" | "alpha_absorption") => Some((0.0, true, 1.0, true)),
+        (_, "albedo" | "alpha_absorption" | "slant_height") => Some((0.0, true, 1.0, true)),
         (_, "altitude") => Some((-1000.0, true, 10000.0, true)),
         (_, "linke_turbidity" | "n") => Some((1.0, true, inf, true)),
         (_, "module_efficiency") => Some((0.0, true, 1.0, false)),
@@ -1348,7 +1347,7 @@ fn next_in<T: ricemath_solar::Float>(x: f64, upward: bool) -> f64 {
         }
         return if upward { up(x) } else { down(x) };
     }
-    let f = x as f32;
+    let f = <f32 as ricemath_solar::Float>::from_f64(x);
     let next = if f == 0.0 {
         let tiny = f32::from_bits(1);
         if upward { tiny } else { -tiny }
@@ -1527,7 +1526,7 @@ fn spa_refraction_cutoff_jump() {
             })
             .position(|e| e.abs() < 4.0)
             .unwrap();
-        site.longitude = f64::try_from(i32::try_from(e0).unwrap()).unwrap() - 180.0;
+        site.longitude = f64::from(i32::try_from(e0).unwrap()) - 180.0;
         let e0 = spa_topocentric(&g, &site).unwrap().elevation_uncorrected;
         let cut = -e0 - 0.266_67;
         site.atmospheric_refraction = cut - 1e-9;
@@ -1549,7 +1548,7 @@ fn spa_refraction_cutoff_jump() {
 }
 
 /// D3.8: hard f32 inputs (large irradiance, values near the f32 maximum, exp of a large value,
-/// tilt 1e-6) paired with the f64 call: the f32 call is NoValue, InvalidInput like f64, or a
+/// tilt 1e-6) paired with the f64 call: the f32 call is `NoValue`, `InvalidInput` like f64, or a
 /// finite result; never inf or NaN. Where both give a value the f32 result is within the bound.
 fn f32_pairs(points: Points, e32: Eval<f32>, e64: Eval<f64>) -> usize {
     let hard = [
@@ -1569,14 +1568,17 @@ fn f32_pairs(points: Points, e32: Eval<f32>, e64: Eval<f64>) -> usize {
         for i in 0..names.len() {
             for h in hard {
                 let mut args = point.clone();
-                args[i] = f64::from(h as f32);
-                let a32: Vec<f32> = args.iter().map(|v| *v as f32).collect();
+                args[i] = f64::from(<f32 as ricemath_solar::Float>::from_f64(h));
+                let a32: Vec<f32> = args
+                    .iter()
+                    .map(|v| <f32 as ricemath_solar::Float>::from_f64(*v))
+                    .collect();
                 let r32 = e32(&name, &field, &a32);
                 let r64 = e64(&name, &field, &args);
                 pairs += 1;
                 match (&r32, &r64) {
                     (Ok(v), _) if !v.is_finite() => {
-                        failures.push(format!("{name} a{}={h}: {v}", i + 1))
+                        failures.push(format!("{name} a{}={h}: {v}", i + 1));
                     }
                     (Ok(v), Ok(w)) if w.abs() < 1e30 => {
                         let bound = 1e-3 * (w.abs() + 1.0);
