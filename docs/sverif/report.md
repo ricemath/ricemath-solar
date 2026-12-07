@@ -83,11 +83,11 @@ Evidence commands use offline, locked cargo with `nice -n 10` and `-j 2`. Protec
 | D5.4 | yes | C header lists all 54 core names and f32 forms; fallible exports end in detail; tools/gen_capi.py --check is in the gate. C null/detail checks cover original exports. |
 | D5.5 | yes | wasm/js/solar.js and solar.d.ts list 54 functions; wasm/tests/replay.mjs checks status, input field and bit equality, and requires every function number to appear. |
 | D5.6 | yes | wasm/js/solar.js and solar.d.ts list 54 functions; wasm/tests/replay.mjs checks status, input field and bit equality, and requires every function number to appear. |
-| D5.7 | SKIPPED | F4: Go surfaces on this base expose the original scope; expansion-row status is not available without the prohibited task-service access. Per owner exception this is not a missing-function finding. |
+| D5.7 | yes | Go has 54 public functions in the source inventory; go/transposition_test.go::TestEveryRustFunctionHasAGoFunction checks the complete Rust name set, and go/types.go includes SunTimes. |
 | D5.8 | yes | go/go.mod has no require; go/go.sum absent; gate checks both and builds with GOPROXY=off. |
-| D5.9 | SKIPPED | F4: Go surfaces on this base expose the original scope; expansion-row status is not available without the prohibited task-service access. Per owner exception this is not a missing-function finding. |
+| D5.9 | SKIPPED | F4: Go cgo exposes the original 25-function scope. Expansion-row status is unavailable without prohibited task-service access; owner exemption applies, so no missing-function finding is assigned. |
 | D5.10 | yes | Python _functions registry plus __init__ exports and .pyi; python/tests/test_part1.py, test_part2.py and test_replay.py check exports, both core error classes and full stream coverage. |
-| D5.11 | no | F2: C/Go/Go-cgo original-fixture replay is narrower than all 54 functions; wasm/Python replay the extended stream. See binding inventory below; no missing-function defect assigned to open expansion work. |
+| D5.11 | no | F2: capi/tests/replay.rs covers original fixtures; mutants_1_from adds tracker_surface and analytic_sun_position success conversions. Go pure covers extended data; cgo only original 25. wasm/Python replay all 54; see inventory below. |
 | D5.12 | yes | Python _functions registry plus __init__ exports and .pyi; python/tests/test_part1.py, test_part2.py and test_replay.py check exports, both core error classes and full stream coverage. |
 | D5.13 | no | F3: Python _native.py opens a shared library at runtime; the literal no-file clause conflicts with the required ctypes loader. No network use found in runtime wrappers. |
 | D6.1 | no | F3: check_fn_docs passes structure, not semantic completeness or D45. Public docs such as relative_air_mass lack an explicit compute-in-f64/round-once rule. |
@@ -98,12 +98,12 @@ Evidence commands use offline, locked cargo with `nice -n 10` and `-j 2`. Protec
 | D6.6 | SKIPPED | F4: machine-path literal scan is possible, but a complete semantic classification of every name/path in all documentation was not established; no blanket yes from a string scan. |
 | D6.7 | yes | Spec citations retain read: none with missing locators; no new source locator is asserted in this row. |
 | D6.8 | no | F3: root/README describe original 25-function scope; PLAN later list still calls shipped sunrise and bindings later; expansion is not reflected consistently. |
-| D6.9 | no | F3: binding docs/examples cover original scope while C, wasm and ctypes registries now include the extended functions; full 54-function correspondence is not documented consistently. |
+| D6.9 | yes | All 54 Rust function names occur in each of docs/c-api.md, docs/wasm.md, docs/go.md and docs/python.md; gate runs their examples. Go docs retain a stale five-f64-only count (F3). |
 | D7.1 | no | F2: MANIFEST check accepts the original fixture pair and generated SPA tables; additional tests/data files are outside that six-file manifest. Fresh sampler never calls the crate. |
 | D7.2 | yes | Fixture header names gen_fixtures, version, date, Python/mpmath/numpy/fluids versions and precision; fresh TSV separately records generator/date/mpmath/numpy. |
 | D7.3 | no | F2: retained fresh generator uses max k and a 1% global fixture-scale floor, not a point-specific spec scale; passing this supplementary replay is not a strict spec-bound proof. |
 | D7.4 | yes | The only new ignored regression has a reason naming F1; existing tests stay enabled. |
-| D7.5 | no | F2: extended modules use their own generated-data readers; table_iam has no independent X column for every table case; universal per-argument O/X/P coverage is not demonstrated. |
+| D7.5 | no | F2: expanded Rust tests use local data readers instead of tests/common; universal per-argument O/X/P coverage is not demonstrated. IAM replay does include a route X column; no missing column is alleged. |
 | D7.6 | yes | `tests/replay_guard.rs` deliberately rejects the cancelling textbook ground-reflected expression and wrong results/errors/monotonic direction. |
 | D7.7 | no | F2: docs/mutants/1-spa-geocentric-position.md records an unresolved geocentric rotation mutant and an incomplete 866-mutation sweep; capi-1-from.md records a copy_text timeout. |
 | D7.8 | no | F3: gate now requires additional installed tools/modules (including pytest, Node, Go and language linters), beyond cargo and Python standard library; it has offline prerequisite checks. Gate execution result recorded below. |
