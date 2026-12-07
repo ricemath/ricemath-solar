@@ -42,7 +42,7 @@ def test_documented_api() -> None:
     """Given the document, when inspected, then required sections and every export exist."""
     document = (ROOT / "docs/python.md").read_text()
     headings = set(re.findall(r"^## (.+)$", document, re.MULTILINE))
-    assert {"Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"} <= headings
+    assert {"Status", "Install", "Compiled module and ctypes layer", "Setup", "API", "Threads", "Equal bits", "Example"} <= headings
     api = document.split("## API\n", 1)[1].split("\n## ", 1)[0]
     names = set(re.findall(r"^\| `([a-zA-Z_][a-zA-Z_0-9]*)` \|", api, re.MULTILINE))
     exports = set(vars(solar)["__all__"])
