@@ -158,6 +158,8 @@ step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 # The checker must find hand edits made in a temporary copy (under 1 s).
 python3 -I tools/check_fixtures.py --self-test
+# tests/data/MANIFEST is the output of its generator, not a hand-written file.
+python3 -I tools/oracle/gen_data_manifest.py --check
 
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
