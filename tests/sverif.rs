@@ -391,8 +391,9 @@ fn original_fresh_point_counts() {
         .iter()
         .map(|r| (col(r, "a3"), col(r, "a4"), col(r, "a5")))
         .collect();
-    assert!(sites.iter().any(|s| s.0 == 0.0) && sites.iter().any(|s| s.0 == 89.99));
-    assert!(sites.iter().any(|s| s.2 == 3640.0) && sites.iter().any(|s| s.2 < 0.0));
+    let near = |v: f64, want: f64| (v - want).abs() < 1e-9;
+    assert!(sites.iter().any(|s| near(s.0, 0.0)) && sites.iter().any(|s| near(s.0, 89.99)));
+    assert!(sites.iter().any(|s| near(s.2, 3640.0)) && sites.iter().any(|s| s.2 < 0.0));
     assert!(sites.iter().any(|s| s.1.abs() > 179.9));
     let kt: Vec<f64> = rows_of(&table, "erbs_diffuse_fraction")
         .iter()
@@ -418,7 +419,7 @@ fn original_fresh_point_counts() {
         assert!(dates.contains(&want), "no date {want:?}");
     }
     for year in [1900.0, 2100.0, 0.0, -2000.0, 6000.0] {
-        assert!(dates.iter().any(|d| d.0 == year), "no year {year}");
+        assert!(dates.iter().any(|d| near(d.0, year)), "no year {year}");
     }
 }
 
@@ -567,7 +568,8 @@ fn fresh_points_header_and_non_overlap() {
                     let date = format!("{}/{}", row[fresh.col("a1")], row[fresh.col("a2")]);
                     let day = common::num(&old[fixture.col("a1")]);
                     assert!(
-                        old[fixture.col("variant")] != date || day != inputs[2],
+                        old[fixture.col("variant")] != date
+                            || day.to_bits() != inputs[2].to_bits(),
                         "date already in {}",
                         fixture.name
                     );
