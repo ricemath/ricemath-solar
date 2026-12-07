@@ -156,6 +156,8 @@ RELEASE_FILES
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
+# The checker must find hand edits made in a temporary copy (under 1 s).
+python3 -I tools/check_fixtures.py --self-test
 
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
@@ -355,7 +357,14 @@ cargo build --offline --locked $J --release -p ricemath-solar-capi
 mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_solar_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_solar_mex.mex
 cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/matlab/fixture_results.tsv
-RICEMATH_SOLAR_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+# Octave writes test output under a temporary directory outside the checkout (test_pkg refuses
+# an output path inside the checkout), and a failing packaging test fails the gate on its own.
+matlab_tmp=$(mktemp -d "${RUNNER_TEMP:-/tmp}/ricemath-solar-matlab.XXXXXX")
+case "$matlab_tmp" in "$PWD"/*) echo "MATLAB temporary directory is inside the checkout" >&2; exit 1;; esac
+octave_path="addpath('$PWD/matlab/src', '$PWD/matlab/generated', '$PWD/target/matlab', '$PWD/matlab/tests')"
+TMPDIR="$matlab_tmp" RICEMATH_SOLAR_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "$octave_path; exit(run_tests())"
+TMPDIR="$matlab_tmp" octave --no-gui --no-window-system --norc --quiet --eval "$octave_path; try, test_pkg(); catch err, disp(err.message); exit(1); end; exit(0)"
+rm -rf -- "$matlab_tmp"
 
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
