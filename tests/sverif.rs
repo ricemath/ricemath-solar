@@ -225,7 +225,7 @@ fn fresh_args(table: &common::Table, row: &[String]) -> Vec<f64> {
 
 fn check_fresh<T: ricemath_solar::Float>() -> usize {
     let table = common::Table::read_file("../sverif/generated/fresh_points.tsv");
-    assert_eq!(table.rows.len(), 484);
+    assert_eq!(table.rows.len(), 1358);
     let mut checked = 0;
     let mut failures = Vec::new();
     for row in &table.rows {
@@ -389,8 +389,8 @@ fn extended_fresh_points_are_new() {
 /// Fresh route O and available X points use the shared replay inequality.
 #[test]
 fn fresh_points_both_types() {
-    assert_eq!(check_fresh::<f64>(), 484);
-    assert_eq!(check_fresh::<f32>(), 454);
+    assert_eq!(check_fresh::<f64>(), 1358);
+    assert_eq!(check_fresh::<f32>(), 778);
 }
 
 /// The generator header and inputs remain independently traceable and fresh in both types.
