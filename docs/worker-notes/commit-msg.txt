@@ -1,3 +1,0 @@
-wip: python/pyo3 package with exception classes, workspace exclude
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
