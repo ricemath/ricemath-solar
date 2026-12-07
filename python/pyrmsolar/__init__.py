@@ -1,9 +1,23 @@
-"""Solar calculations through the stateless ricemath C library."""
+"""Solar calculations through the compiled pyo3 module, else the stateless ricemath C library."""
 
-from . import _errors, _functions
-from ._native import LIB, LibraryNotFoundError
+# The public names are those of the ctypes layer; the pyo3 module gives each of them.
+from ._names import FUNCTION_NAMES
 
-__version__ = LIB.rm_solar_version().decode()
+try:
+    from . import _native_pyo3 as _backend
+except ImportError:
+    _backend = None
+
+if _backend is not None:
+    _functions = _errors = _backend
+    LibraryNotFoundError = _backend.LibraryNotFoundError
+    __version__ = _backend.__version__
+else:
+    from . import _errors, _functions
+    from ._native import LIB, LibraryNotFoundError
+
+    __version__ = LIB.rm_solar_version().decode()
+
 __all__ = [
     "AnalyticPosition",
     "Components",
@@ -24,7 +38,6 @@ __all__ = [
 for _name in __all__:
     if _name != "LibraryNotFoundError":
         globals()[_name] = getattr(_functions, _name, None) or getattr(_errors, _name)
-for _row in _functions.FUNCTIONS + _functions.PART2_FUNCTIONS:
-    _name = _row[0][9:]
+for _name in FUNCTION_NAMES:
     globals()[_name] = getattr(_functions, _name)
-__all__ += [row[0][9:] for row in (_functions.FUNCTIONS + _functions.PART2_FUNCTIONS)]
+__all__ += list(FUNCTION_NAMES)
