@@ -182,7 +182,11 @@ def mpl(a: list) -> list:
     return [m(v) for v in a]
 
 
-DEC = (lambda f, v: lambda a: DM.evaluate(F.MP, f, v, mpl(a)))
+def DEC(function: str, variant: str) -> Any:  # noqa: N802
+    """The gen_decomposition_more.evaluate oracle of one function and result field."""
+    return lambda a: DM.evaluate(F.MP, function, variant, mpl(a))
+
+
 # function -> (fields, data file stem, number of points, draw, oracle(field) -> callable(inputs))
 EXTENDED = {
     "ross_temperature": (["-"], "cell_temperature_more", 10,
@@ -318,7 +322,7 @@ def extended_rows(rng: Any) -> list:
     """Route O rows for the 29 extended functions, one row per point and result field."""
     rows = []
     for name, (fields, stem, count, draw, oracle) in EXTENDED.items():
-        keys, k64, k32, small = data_limits(stem, name)
+        keys, k64, k32, _ = data_limits(stem, name)
         seen: set = set()
         while len(seen) < count:
             p = tuple(to_f32(v) for v in draw(rng))
