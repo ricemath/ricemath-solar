@@ -16,9 +16,10 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
+import test_bdd_pyo3_package
 from pyrmsolar import _errors, _functions
 from pyrmsolar._names import FUNCTION_NAMES
-from test_bdd_pyo3_package import CLASSES, native  # noqa: F401 (native: the module fixture)
+from test_bdd_pyo3_package import CLASSES
 
 FEATURE = Path(__file__).with_name("features") / "pyo3_parity.feature"
 STUBS = Path(__file__).resolve().parents[1] / "pyrmsolar" / "__init__.pyi"
@@ -31,6 +32,8 @@ SCENARIOS = {
     "import switch": "test_import_switch",
     "stubs match": "test_stubs_match",
 }
+# pytest finds the fixture by its module attribute name.
+native = test_bdd_pyo3_package.native
 FIELDS = ("status", "kind", "kind_name", "name", "reason", "position", "expected", "found")
 
 
@@ -40,13 +43,17 @@ def shape(function: object) -> list[tuple]:
     return [(p.name, p.kind, p.default) for p in parameters]
 
 
-def outcome(function: object, *args: object) -> tuple:
+# The exception classes that a call can raise; the class is the compared outcome.
+RAISED = (ArithmeticError, BufferError, LookupError, RuntimeError, TypeError, ValueError)
+
+
+def outcome(function: object, *args: object, solar: type = _errors.SolarError) -> tuple:
     """Return the result of a call, or the class name and the fields of its exception."""
     try:
         return ("ok", function(*args))  # type: ignore[operator]
     except _errors.SolarError as error:
         return ("solar", type(error).__name__, tuple(getattr(error, f) for f in FIELDS))
-    except Exception as error:  # noqa: BLE001 (the class is the compared outcome)
+    except (solar, *RAISED) as error:
         caught = [c.__name__ for c in type(error).__mro__]
         if "SolarError" in caught:
             return ("solar", caught[0], tuple(getattr(error, f) for f in FIELDS))
@@ -55,7 +62,10 @@ def outcome(function: object, *args: object) -> tuple:
 
 def same(native: ModuleType, name: str, *args: object) -> None:
     """Check that both layers give the same outcome for one call."""
-    left, right = outcome(getattr(_functions, name), *args), outcome(getattr(native, name), *args)
+    left, right = (
+        outcome(getattr(_functions, name), *args),
+        outcome(getattr(native, name), *args, solar=native.SolarError),
+    )
     if left[0] == "ok" and right[0] == "ok":
         assert tuple(vars(left[1]).values()) if hasattr(left[1], "__dict__") else True
         left_value = vars(left[1]) if hasattr(left[1], "__dict__") else left[1]
@@ -74,7 +84,7 @@ def test_feature_lists_every_scenario() -> None:
         assert callable(globals()[test])
 
 
-def test_public_names_and_signatures_match(native: ModuleType) -> None:  # noqa: F811
+def test_public_names_and_signatures_match(native: ModuleType) -> None:
     """Given both layers, when names are compared, then signatures and error classes match."""
     for name in FUNCTION_NAMES:
         assert shape(getattr(_functions, name)) == shape(getattr(native, name)), name
@@ -87,7 +97,7 @@ def test_public_names_and_signatures_match(native: ModuleType) -> None:  # noqa:
     assert caught.value.position == 0
 
 
-def test_f64_and_f32_forms_match(native: ModuleType) -> None:  # noqa: F811
+def test_f64_and_f32_forms_match(native: ModuleType) -> None:
     """Given the f64 and f32 forms of the ctypes layer, then pyo3 has the same forms."""
     public = {n for n in dir(native) if not n.startswith("_") and callable(getattr(native, n))}
     forms = {n for n in FUNCTION_NAMES if n.endswith("_f32")}
@@ -98,7 +108,7 @@ def test_f64_and_f32_forms_match(native: ModuleType) -> None:  # noqa: F811
     same(native, "tracker_surface_f32", 10.0, 0.0, 180.0)
 
 
-def test_buffer_protocol_inputs(native: ModuleType) -> None:  # noqa: F811
+def test_buffer_protocol_inputs(native: ModuleType) -> None:
     """Given bytes-like, array.array and memoryview inputs, then both layers agree."""
     angles, values = [0.0, 30.0, 60.0, 90.0], [1.0, 0.99, 0.9, 0.0]
     for make in (list, lambda v: array("d", v), lambda v: memoryview(array("d", v))):
@@ -111,7 +121,7 @@ def test_buffer_protocol_inputs(native: ModuleType) -> None:  # noqa: F811
     assert result == _functions.table_iam(45.0, angles, values)
 
 
-def test_bad_buffer_inputs_raise_the_same_errors(native: ModuleType) -> None:  # noqa: F811
+def test_bad_buffer_inputs_raise_the_same_errors(native: ModuleType) -> None:
     """Given bad buffers, when each layer is called, then the outcomes are the same."""
     angles, values = array("d", [0.0, 30.0, 60.0, 90.0]), array("d", [1.0, 0.99, 0.9, 0.0])
     cases = [
@@ -133,7 +143,7 @@ def test_bad_buffer_inputs_raise_the_same_errors(native: ModuleType) -> None:  #
         same(native, name, *args)
 
 
-def test_gil_is_released_around_pure_math(native: ModuleType) -> None:  # noqa: F811
+def test_gil_is_released_around_pure_math(native: ModuleType) -> None:
     """Given a long call, when a second thread runs, then it makes progress during the call."""
     size = 4_000_000
     angles = array("d", range(size))
@@ -159,7 +169,7 @@ def test_gil_is_released_around_pure_math(native: ModuleType) -> None:  # noqa: 
     assert progress >= 3
 
 
-def test_import_switch(native: ModuleType) -> None:  # noqa: F811
+def test_import_switch(native: ModuleType) -> None:
     """Given pyo3 present or blocked, when pyrmsolar is imported, then the source follows."""
     saved = {k: sys.modules[k] for k in ("pyrmsolar", "pyrmsolar._native_pyo3")}
     try:
@@ -177,13 +187,15 @@ def test_import_switch(native: ModuleType) -> None:  # noqa: F811
         sys.modules.update(saved)
 
 
-def test_stubs_match(native: ModuleType) -> None:  # noqa: F811
+def test_stubs_match(native: ModuleType) -> None:
     """Given the .pyi stubs, when compared with pyo3, then each name has a matching stub."""
     tree = ast.parse(STUBS.read_text(encoding="utf-8"))
     stubs = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
     for name in FUNCTION_NAMES:
         assert name in stubs, name
         stub = stubs[name].args
-        assert not stub.defaults and not stub.kwonlyargs and stub.vararg is None, name
+        assert not stub.defaults, name
+        assert not stub.kwonlyargs, name
+        assert stub.vararg is None, name
         params = [p.name for p in inspect.signature(getattr(native, name)).parameters.values()]
         assert [a.arg for a in stub.args] == params, name
