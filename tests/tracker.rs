@@ -138,3 +138,34 @@ fn surface_and_errors() {
     ));
     assert!(tracker_surface(0.0_f32, 90.0, 180.0).is_err());
 }
+
+/// Azimuths near the 0/360 seam stay in the half-open range [0, 360).
+fn azimuth_seam<T: Float>() {
+    let rotations = [0.0, 1e-12, -1e-12, 1e-6, -1e-6, 1e-3, -1e-3, 0.5, -0.5];
+    let tilts = [0.0, 1e-6, 10.0, 30.0, 60.0, 89.0];
+    let axes = [
+        -360.0, -180.0, -1e-6, 0.0, 1e-6, 179.999, 180.0, 180.001, 359.999, 360.0,
+    ];
+    for &r in &rotations {
+        for &b in &tilts {
+            for &g in &axes {
+                let (_, az) =
+                    tracker_surface(T::from_f64(r), T::from_f64(b), T::from_f64(g)).unwrap();
+                assert!(
+                    az >= T::ZERO && az < T::from_f64(360.0),
+                    "r={r} b={b} g={g} az={az}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn surface_azimuth_below_360_f64() {
+    azimuth_seam::<f64>();
+}
+
+#[test]
+fn surface_azimuth_below_360_f32() {
+    azimuth_seam::<f32>();
+}

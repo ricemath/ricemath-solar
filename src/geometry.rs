@@ -361,6 +361,10 @@ pub fn tracker_surface<T: Float>(
     if azimuth < T::ZERO {
         azimuth = azimuth + d360;
     }
+    // A tiny negative angle plus 360 rounds to 360; keep the half-open range [0, 360).
+    if azimuth >= d360 {
+        azimuth = T::ZERO;
+    }
     Ok((value(tilt)?, value(azimuth)?))
 }
 
