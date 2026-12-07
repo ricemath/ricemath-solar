@@ -167,7 +167,7 @@ fn fresh_eval<T: ricemath_solar::Float>(name: &str, field: &str, a: &[T]) -> Res
     }
 }
 
-/// `sun_rise_transit_set` is f64 only: the SunTimes field as a fraction of the day.
+/// `sun_rise_transit_set` is f64 only: the `SunTimes` field as a fraction of the day.
 fn sun_times_field(field: &str, a: &[f64]) -> f64 {
     let site = Site {
         latitude: a[2],
@@ -607,7 +607,7 @@ fn extended_special_value_matrix() {
     special_matrix::<f32>();
 }
 
-/// D3.4, D3.7, D3.11 for `sun_rise_transit_set`: NaN fields are named, polar night is NoValue.
+/// D3.4, D3.7, D3.11 for `sun_rise_transit_set`: NaN fields are named, polar night is `NoValue`.
 #[test]
 fn sun_times_errors() {
     use ricemath_solar::position::sun_rise_transit_set;
@@ -646,7 +646,7 @@ fn sun_times_errors() {
     ));
 }
 
-/// D3.7: the NoValue cases the specs name for the extended functions.
+/// D3.7: the `NoValue` cases the specs name for the extended functions.
 #[test]
 fn extended_no_value_cases() {
     use ricemath_solar::{decomposition as d, geometry as g};
@@ -664,10 +664,8 @@ fn extended_no_value_cases() {
 }
 
 /// D4.7, D4.8, D4.10, D4.11, D4.12, D4.18 for the extended functions on grids, both types.
-fn extended_properties<T: ricemath_solar::Float + core::fmt::Debug>() {
-    use ricemath_solar::{
-        cell_temperature as c, decomposition as d, geometry as g, iam, transposition as t,
-    };
+fn props_fractions_iam<T: ricemath_solar::Float + core::fmt::Debug>() {
+    use ricemath_solar::{decomposition as d, iam};
     let f = T::from_f64;
     let eps = T::EPSILON.to_f64();
     let unit = |v: T| (0.0..=1.0).contains(&v.to_f64());
@@ -689,6 +687,12 @@ fn extended_properties<T: ricemath_solar::Float + core::fmt::Debug>() {
         assert!(v <= last, "schlick at {}", f64::from(i) * 0.5);
         last = v;
     }
+}
+
+fn props_temperature<T: ricemath_solar::Float + core::fmt::Debug>() {
+    use ricemath_solar::cell_temperature as c;
+    let f = T::from_f64;
+    let eps = T::EPSILON.to_f64();
     // D4.12: poa 0 gives temp_air; slope 1 in temp_air; non-increasing in wind; ross NOCT point.
     for air in [-10.0, 0.0, 25.0, 40.0] {
         let a = f(air);
@@ -712,6 +716,11 @@ fn extended_properties<T: ricemath_solar::Float + core::fmt::Debug>() {
         .unwrap()
         .to_f64();
     assert!((ross - 45.0).abs() <= 64.0 * eps * 45.0, "{ross}");
+}
+
+fn props_sky<T: ricemath_solar::Float + core::fmt::Debug>() {
+    use ricemath_solar::transposition as t;
+    let f = T::from_f64;
     // D4.10: the extended sky diffuse models are non-negative.
     for tilt in [0.0, 30.0, 60.0, 90.0] {
         for zen in [0.0, 40.0, 80.0, 89.0] {
@@ -731,6 +740,13 @@ fn extended_properties<T: ricemath_solar::Float + core::fmt::Debug>() {
             assert!(t::king_sky_diffuse(f(tilt), f(zen), f(800.0), f(120.0)).unwrap() >= T::ZERO);
         }
     }
+}
+
+fn props_rows<T: ricemath_solar::Float + core::fmt::Debug>() {
+    use ricemath_solar::geometry as g;
+    let f = T::from_f64;
+    let eps = T::EPSILON.to_f64();
+    let unit = |v: T| (0.0..=1.0).contains(&v.to_f64());
     // D4.18: row shading ranges, high sun, monotonic gcr and the isotropic view factor.
     for tilt in [0.0, 15.0, 30.0, 60.0, 90.0] {
         let mut prev = -1.0;
@@ -763,6 +779,12 @@ fn extended_properties<T: ricemath_solar::Float + core::fmt::Debug>() {
 /// D4 property clauses of the extended functions in both types.
 #[test]
 fn extended_properties_both_types() {
-    extended_properties::<f64>();
-    extended_properties::<f32>();
+    props_fractions_iam::<f64>();
+    props_fractions_iam::<f32>();
+    props_temperature::<f64>();
+    props_temperature::<f32>();
+    props_sky::<f64>();
+    props_sky::<f32>();
+    props_rows::<f64>();
+    props_rows::<f32>();
 }
