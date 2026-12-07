@@ -391,7 +391,7 @@ def main() -> None:
         )
         f.write(
             "# inputs are exact f32 values; scale = max(|o|, 1% of the largest fixture "
-            "scale of the function (extended rows: |o| + sum |a do/da|, sun times 1); k64 and k32 "
+            "scale of the function); extended rows: |o| + sum |a do/da|, sun times 1; k64 and k32 "
             "are the largest k of the fixture files\n"
         )
         w = csv.writer(f, delimiter="\t", lineterminator="\n")
