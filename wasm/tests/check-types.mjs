@@ -16,7 +16,8 @@ const members = Array.from(functions[1].matchAll(/^\s+(\w+)\(/gmu), (m) => m[1])
 assert.deepEqual(members, Object.keys(module.f64).sort(), "Functions members");
 assert.deepEqual(members, Object.keys(module.f32).sort(), "f32 members");
 const pkg = JSON.parse(await readFile(new URL("../js/package.json", import.meta.url), "utf8"));
-assert.equal(pkg.private, true);
+assert.equal("private" in pkg, false, "the npm package is publishable");
+assert.equal(pkg.name, "@ricemath/solar");
 for (const key of ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"])
   assert.equal(Object.keys(pkg[key] ?? {}).length, 0, key);
 console.log(`types check: ${names(source).length} value exports, ${members.length} Functions members`);
