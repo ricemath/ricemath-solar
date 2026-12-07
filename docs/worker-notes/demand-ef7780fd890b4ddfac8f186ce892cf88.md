@@ -4,3 +4,4 @@ Fix: read through filepath.Clean, then run tools/gate.sh until GATE GREEN.
 Why: the review failed only on this lint issue.
 - applied filepath.Clean fix; running gate next
 - 2026-12-07T08:04:04Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-ef7780fd890b4ddfac8f186ce892cf88.md, go/cgo/solarcgo_test.go, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+- 2026-12-07T08:05:04Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-ef7780fd890b4ddfac8f186ce892cf88.md, go/cgo/solarcgo_test.go, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
