@@ -1,0 +1,44 @@
+Metadata-Version: 2.4
+Name: pyrmsolar
+Version: 0.1.0
+Summary: Solar position, clear-sky irradiance, transposition and PV cell temperature over the ricemath-solar C library.
+License-Expression: MIT OR Apache-2.0
+Project-URL: Repository, https://github.com/ricemath/ricemath-solar-rust
+Classifier: Development Status :: 4 - Beta
+Classifier: Intended Audience :: Science/Research
+Classifier: Operating System :: MacOS
+Classifier: Operating System :: Microsoft :: Windows
+Classifier: Operating System :: POSIX :: Linux
+Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3 :: Only
+Classifier: Programming Language :: Rust
+Classifier: Topic :: Scientific/Engineering :: Atmospheric Science
+Classifier: Topic :: Scientific/Engineering :: Physics
+Classifier: Typing :: Typed
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+License-File: LICENSE-MIT
+License-File: LICENSE-APACHE
+Dynamic: license-file
+
+# pyrmsolar
+
+Python package of the `ricemath-solar` Rust crate: solar position (Reda-Andreas SPA), clear-sky
+irradiance, decomposition, transposition, incidence angle modifiers and photovoltaic cell
+temperature. Each platform wheel holds the C library of the crate and calls it through
+standard-library ctypes; the package has no runtime dependency.
+
+```sh
+pip install pyrmsolar
+```
+
+```python
+import pyrmsolar as solar
+
+print(solar.__version__)
+```
+
+The environment variable `RICEMATH_SOLAR_LIB` names a different C library to load. Documentation:
+<https://github.com/ricemath/ricemath-solar-rust/blob/main/docs/python.md>.
+
+Licence: MIT OR Apache-2.0.

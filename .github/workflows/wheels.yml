@@ -1,0 +1,60 @@
+# Platform wheels of the Python package pyrmsolar (python/). Builds and tests only: no publish
+# step and no secret. The wheels are uploaded as workflow artifacts.
+# One build per platform: the wheel is tagged py3-none-<platform> (ctypes, no Python ABI), so one
+# CPython build covers every Python version >= 3.10.
+name: wheels
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheels:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x86_64, os: ubuntu-24.04, archs: x86_64 }
+          - { name: linux-aarch64, os: ubuntu-24.04-arm, archs: aarch64 }
+          - { name: macos-x86_64, os: macos-13, archs: x86_64 }
+          - { name: macos-arm64, os: macos-14, archs: arm64 }
+          - { name: windows-amd64, os: windows-2022, archs: AMD64 }
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: pypa/cibuildwheel@7940a4c0e76eb2030e473a5f864f291f63c0f3ff # v2.21.3
+        with:
+          package-dir: python
+          output-dir: wheelhouse
+        env:
+          CIBW_ARCHS: ${{ matrix.archs }}
+          # manylinux and musllinux on Linux; one CPython per platform.
+          CIBW_BUILD: "cp312-*"
+          CIBW_BEFORE_ALL_LINUX: >-
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
+            sh -s -- -y --profile minimal
+          CIBW_BEFORE_ALL_MACOS: rustup default stable
+          CIBW_BEFORE_ALL_WINDOWS: rustup default stable
+          CIBW_ENVIRONMENT_LINUX: >-
+            PATH="$HOME/.cargo/bin:$PATH"
+            RUSTFLAGS="-C target-feature=-crt-static"
+            RICEMATH_SOLAR_RESULTS=/project/target/fixture_results.tsv
+          CIBW_ENVIRONMENT_MACOS: >-
+            MACOSX_DEPLOYMENT_TARGET=${{ matrix.archs == 'arm64' && '11.0' || '10.12' }}
+            RICEMATH_SOLAR_RESULTS="$GITHUB_WORKSPACE/target/fixture_results.tsv"
+          CIBW_ENVIRONMENT_WINDOWS: >-
+            RICEMATH_SOLAR_RESULTS="$GITHUB_WORKSPACE/target/fixture_results.tsv"
+          # The Rust reference results for the replay test.
+          CIBW_BEFORE_TEST: >-
+            cargo run --manifest-path {project}/Cargo.toml --locked --release --quiet
+            -p ricemath-solar-wasm --example fixture_results > {project}/target/fixture_results.tsv
+          CIBW_TEST_REQUIRES: pytest
+          CIBW_TEST_COMMAND: >-
+            python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pyrmsolar-${{ matrix.name }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error

@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import astuple, is_dataclass
 from time import monotonic
 
-import ricemath_solar as solar
+import pyrmsolar as solar
 from test_replay import FUNCTIONS, Record, arguments, read_records
 
 

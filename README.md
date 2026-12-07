@@ -151,7 +151,8 @@ The WebAssembly module in `wasm/` has a JavaScript wrapper for Node and browsers
 
 ## Python
 
-The Python package `ricemath_solar` in `python/` uses standard-library ctypes over the C library. It is not published; see [docs/python.md](docs/python.md) for setup and the checked example.
+The Python package `pyrmsolar` in `python/` uses standard-library ctypes over the C library; see [docs/python.md](docs/python.md) for setup and the checked example.
+The PyPI package is `pyrmsolar` (`pip install pyrmsolar`): platform wheels with the C library inside.
 At run time the package loads the C shared library with `ctypes.CDLL`, from `target/release/` or from the
 path in `RICEMATH_SOLAR_LIB`. This is the only file it opens, and it uses no network.
 The Perl binding `Math::RiceMath::Solar` in `perl/` uses FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md) for setup and the checked example.
