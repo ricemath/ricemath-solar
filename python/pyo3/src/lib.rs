@@ -2,8 +2,10 @@
 //!
 //! This row gives the module its exception classes. They have the names, the base classes, the
 //! fields and the status numbers of `python/pyrmsolar/_errors.py` (the ctypes layer), so code that
-//! catches an error of one layer also catches the error of the other. Later rows add the
-//! functions of the crate to this module.
+//! catches an error of one layer also catches the error of the other. The module `functions`
+//! gives every public function of the ctypes layer.
+
+mod functions;
 
 use core::ffi::CStr;
 
@@ -76,6 +78,33 @@ class UnknownError(SolarError):
     """The core returned an unrecognized error."""
 
 
+class LibraryNotFoundError(OSError):
+    """The requested library or the repository build could not be found."""
+
+
+from dataclasses import make_dataclass
+
+Components = make_dataclass("Components", [(n, float) for n in ("ghi", "dni", "dhi")], frozen=True)
+TrackerSurface = make_dataclass(
+    "TrackerSurface", [(n, float) for n in ("surface_tilt", "surface_azimuth")], frozen=True
+)
+Site = make_dataclass("Site", [(n, float) for n in (
+    "latitude longitude elevation pressure temperature atmospheric_refraction").split()], frozen=True)
+Geocentric = make_dataclass("Geocentric", [(n, float) for n in (
+    "heliocentric_longitude heliocentric_latitude radius_vector nutation_longitude "
+    "nutation_obliquity true_obliquity apparent_longitude apparent_sidereal_time "
+    "right_ascension declination equation_of_time").split()], frozen=True)
+Topocentric = make_dataclass("Topocentric", [(n, float) for n in (
+    "hour_angle right_ascension declination elevation_uncorrected elevation zenith "
+    "azimuth").split()], frozen=True)
+SunTimes = make_dataclass(
+    "SunTimes", [(n, float) for n in ("transit", "sunrise", "sunset")], frozen=True
+)
+AnalyticPosition = make_dataclass(
+    "AnalyticPosition", [(n, float) for n in ("zenith", "azimuth")], frozen=True
+)
+
+
 BY_STATUS = {
     1: InvalidInputError,
     2: NoValueError,
@@ -86,7 +115,15 @@ BY_STATUS = {
 "#;
 
 /// The names that [`CLASSES`] defines and the module exports.
-const EXPORTS: [&str; 8] = [
+const EXPORTS: [&str; 16] = [
+    "LibraryNotFoundError",
+    "Components",
+    "TrackerSurface",
+    "Site",
+    "Geocentric",
+    "Topocentric",
+    "SunTimes",
+    "AnalyticPosition",
     "ErrorKind",
     "SolarError",
     "InvalidInputError",
@@ -136,6 +173,33 @@ fn status_error(py: Python<'_>, status: i32, name: &str, reason: &str) -> PyErr 
     make().unwrap_or_else(|e| e)
 }
 
+/// Make an instance of a class of [`CLASSES`] from its field values in order.
+pub(crate) fn make(py: Python<'_>, class: &str, values: &[f64]) -> PyResult<Py<PyAny>> {
+    let cls = namespace(py)?
+        .get_item(class)?
+        .ok_or_else(|| PyValueError::new_err(format!("{class} is missing")))?;
+    let args = pyo3::types::PyTuple::new(py, values)?;
+    Ok(cls.call1(args)?.unbind())
+}
+
+/// The Python exception of a core error at the argument `position` (the status of the C
+/// library: the kind, plus 256 times the position plus one for an invalid input).
+pub(crate) fn error_at(py: Python<'_>, e: &Error, position: Option<usize>) -> PyErr {
+    let (name, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    let kind = status_of(e);
+    let status = position
+        .and_then(|k| i32::try_from(k).ok())
+        .and_then(|k| k.checked_add(1))
+        .and_then(|k| k.checked_mul(256))
+        .and_then(|k| k.checked_add(kind))
+        .unwrap_or(kind);
+    status_error(py, status, name, reason)
+}
+
 /// The Python exception of a core error: the class that the ctypes layer raises for the same C
 /// status.
 pub(crate) fn core_error(py: Python<'_>, e: &Error) -> PyErr {
@@ -181,5 +245,6 @@ fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     }
     m.add_function(wrap_pyfunction!(_raise_status, m)?)?;
     m.add_function(wrap_pyfunction!(_raise_core_error, m)?)?;
-    Ok(())
+    m.add("__version__", ricemath_solar::VERSION)?;
+    functions::register(m)
 }
