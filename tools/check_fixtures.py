@@ -141,7 +141,8 @@ def check_data(root: pathlib.Path) -> tuple[list[str], int, bool]:
             seen[fam] = (gen, keys, path.name)
     has_manifest = (data_dir / "MANIFEST").is_file()
     if files and not has_manifest:
-        errors.append("tests/data/MANIFEST: missing (run python3 -I tools/oracle/gen_data_manifest.py)")
+        errors.append("tests/data/MANIFEST: missing "
+                      "(run python3 -I tools/oracle/gen_data_manifest.py)")
     if has_manifest:
         listed: set[pathlib.Path] = set()
         errors += read_manifest(root, data_dir, None, listed)
@@ -174,11 +175,12 @@ def apply_edit(text: str, kind: str) -> str:
     if kind == "first_value":  # a digit in front of the second field of the first data row
         index = body[1] if len(body) > 1 else body[0]
         lines[index] = lines[index].replace("\t", "\t9", 1)
-    elif kind == "digit":  # one digit of the second field of the first data row changed
+    elif kind == "digit":  # one digit of the first numeric field of the first data row changed
         fields = lines[body[0]].split("\t")
-        pos = max(i for i, ch in enumerate(fields[1]) if ch.isdigit())
-        new = "1" if fields[1][pos] != "1" else "2"
-        fields[1] = fields[1][:pos] + new + fields[1][pos + 1:]
+        col = next(i for i, f in enumerate(fields) if i > 0 and any(c.isdigit() for c in f))
+        pos = max(i for i, ch in enumerate(fields[col]) if ch.isdigit())
+        new = "1" if fields[col][pos] != "1" else "2"
+        fields[col] = fields[col][:pos] + new + fields[col][pos + 1:]
         lines[body[0]] = "\t".join(fields)
     elif kind == "columns":  # one more column in the last data row
         lines[body[-1]] = lines[body[-1]].rstrip("\n") + "\t1\n"
