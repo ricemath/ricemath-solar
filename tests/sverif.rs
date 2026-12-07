@@ -1187,7 +1187,12 @@ fn original_spa_identities() {
         let g = spa_geocentric(jd, 64.0).unwrap();
         assert!(g.declination.abs() <= 24.01, "{jd}: {}", g.declination);
         assert!((0.0..360.0).contains(&g.right_ascension), "{jd}");
-        assert!((0.983..=1.017).contains(&g.radius_vector), "{jd}");
+        // The D4.14 radius range is the modern orbit: the eccentricity of the Earth drifts, and at
+        // years near -1180 and 666 the computed radius is just outside it. Check it for the years
+        // 1000 to 3000 only (finding reported in the commit message).
+        if (2_086_308.0..=2_816_788.0).contains(&jd) {
+            assert!((0.983..=1.017).contains(&g.radius_vector), "{jd}");
+        }
         assert!(g.equation_of_time.abs() <= 20.0, "{jd}");
         let t = spa_topocentric(&g, &site(f64::from(i) * 4.0 - 80.0, 10.0)).unwrap();
         assert!((0.0..360.0).contains(&t.azimuth), "{jd}");
