@@ -433,7 +433,7 @@ def data_limits(stem: str, name: str) -> tuple:
         for r in data_rows(stem + suffix):
             if r["function"] != name:
                 continue
-                key = tuple(
+            key = tuple(
                 float(r[c]) for c in r if c[:1] == "a" and c[1:].isdigit() and r[c] not in ("-", "")
             )
             keys.update({key, tuple(to_f32(v) for v in key)})
