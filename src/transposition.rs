@@ -25,6 +25,10 @@ use crate::geometry::cos_angle_of_incidence;
 /// [`Error::InvalidInput`] `"surface_tilt"` or `"dhi"`, the first that is not finite or is
 /// outside its range. [`Error::NoValue`] for a nonfinite result.
 ///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 ///
 /// ```
@@ -67,6 +71,10 @@ pub fn isotropic_sky_diffuse<T: Float>(surface_tilt: T, dhi: T) -> Result<T, Err
 ///
 /// [`Error::InvalidInput`] `"surface_tilt"`, `"ghi"` or `"albedo"`, the first that is not
 /// finite or is outside its range. [`Error::NoValue`] for a nonfinite result.
+///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
 ///
 /// # Examples
 ///
@@ -113,6 +121,10 @@ pub fn ground_diffuse<T: Float>(surface_tilt: T, ghi: T, albedo: T) -> Result<T,
 /// [`Error::InvalidInput`] `"surface_tilt"`, `"surface_azimuth"`, `"solar_zenith"`,
 /// `"solar_azimuth"` or `"dni"`, the first (in this order) that is not finite or is outside
 /// its range. [`Error::NoValue`] for a nonfinite result.
+///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
 ///
 /// # Examples
 ///
@@ -169,6 +181,10 @@ pub fn beam_component<T: Float>(
 /// finite or is outside its range. [`Error::NoValue`] for a nonfinite result (for example a
 /// `dni_extra` so small that `Ai` overflows).
 ///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 ///
 /// ```
@@ -217,6 +233,10 @@ pub fn hay_davies_sky_diffuse<T: Float>(
 /// Use with known DNI, GHI and DHI; anisotropy is not clamped.
 /// # Errors
 /// Returns [`Error::InvalidInput`] in argument order, or [`Error::NoValue`] for nonfinite arithmetic.
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 /// ```
 /// let y = ricemath_solar::transposition::reindl_sky_diffuse(30.0_f64, 180.0, 40.0, 180.0, 0.0, 120.0, 120.0, 1361.0).unwrap();
@@ -259,6 +279,10 @@ pub fn reindl_sky_diffuse<T: Float>(
 /// Use with GHI and DHI. Horizontal tilt retains the final factor unless F=0.
 /// # Errors
 /// Returns [`Error::InvalidInput`] in argument order, or [`Error::NoValue`] for nonfinite arithmetic.
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 /// ```
 /// let y = ricemath_solar::transposition::klucher_sky_diffuse(0.0_f64, 180.0, 40.0, 180.0, 120.0, 120.0).unwrap();
@@ -294,6 +318,11 @@ pub fn klucher_sky_diffuse<T: Float>(
 /// Use for an empirical horizon correction without azimuth or DNI inputs.
 /// # Errors
 /// Returns [`Error::InvalidInput`] in argument order, or [`Error::NoValue`] for nonfinite arithmetic.
+/// # f32 rule
+///
+/// Published `f64` coefficient set (owner decision D45): computes in `f64` and rounds the
+/// result once to the caller's type.
+///
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_solar::transposition::king_sky_diffuse(0.0_f64, 40.0, 900.0, 120.0).unwrap(), 120.0);
@@ -301,6 +330,23 @@ pub fn klucher_sky_diffuse<T: Float>(
 /// # See also
 /// [`isotropic_sky_diffuse`], [`klucher_sky_diffuse`].
 pub fn king_sky_diffuse<T: Float>(
+    surface_tilt: T,
+    solar_zenith: T,
+    ghi: T,
+    dhi: T,
+) -> Result<T, Error> {
+    // D45: the published coefficients are evaluated in f64, then the result is
+    // rounded once to the caller's type.
+    value(T::from_f64(king_sky_diffuse_in_f64::<f64>(
+        surface_tilt.to_f64(),
+        solar_zenith.to_f64(),
+        ghi.to_f64(),
+        dhi.to_f64(),
+    )?))
+}
+
+/// The method of [`king_sky_diffuse`], in the type it is called with.
+fn king_sky_diffuse_in_f64<T: Float>(
     surface_tilt: T,
     solar_zenith: T,
     ghi: T,

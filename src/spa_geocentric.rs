@@ -163,6 +163,10 @@ fn equation_of_time(jme: f64, alpha: f64, dpsi: f64, e: f64) -> f64 {
 /// `[990557.5, 3912880.5]`, then for nonfinite `delta_t` or a value outside
 /// `[-8000, 8000]`. Returns [`Error::NoValue`] for a nonfinite computed field.
 ///
+/// # f32 rule
+///
+/// `f64` only: it takes and gives no `f32` (design point C2 and adjustment 4 of `PLAN.md`).
+///
 /// # Examples
 ///
 /// ```

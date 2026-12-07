@@ -44,7 +44,7 @@ Propagate errors with `?` or display them. `InvalidInput { name, reason }` ident
 
 ## Accuracy
 
-The [report](../validation-report.json) gives `worst = 0.4868` (`f64`) and `0.5965` (`f32`) for Haurwitz; Ineichen-Perez gives `2.539` and `2.607`, respectively. These are errors divided by `eps × scale` ([PLAN](../../PLAN.md)), not W/m² uncertainty or agreement with measured weather. Component fields count separately. See the [geometry guide](air-mass-and-extraterrestrial-irradiance.md) for helper accuracy.
+The [report](../validation-report.json) gives `worst = 0.4868` (`f64`) and `0.1928` (`f32`) for Haurwitz; Ineichen-Perez gives `2.539` and `2.607`, respectively. These are errors divided by `eps × scale` ([PLAN](../../PLAN.md)), not W/m² uncertainty or agreement with measured weather. Component fields count separately. See the [geometry guide](air-mass-and-extraterrestrial-irradiance.md) for helper accuracy.
 
 ## Pitfalls
 
