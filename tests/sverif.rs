@@ -788,51 +788,28 @@ fn extended_properties_both_types() {
     props_rows::<f32>();
 }
 
-/// The 19 generic `f32`/`f64` functions of the original 25, with their argument names (space
-/// separated) in the order of the signature. The other 6 (`julian_day`, `unix_to_julian_day`, the
-/// SPA and `solar_position`) are `f64` only and have their own tests below.
-const ORIGINAL_GENERIC: [(&str, &str); 19] = [
-    ("relative_air_mass", "zenith"),
-    ("absolute_air_mass", "relative_air_mass pressure"),
-    ("extraterrestrial_irradiance", "day_of_year solar_constant"),
-    (
-        "cos_angle_of_incidence",
-        "surface_tilt surface_azimuth solar_zenith solar_azimuth",
-    ),
-    ("haurwitz_ghi", "zenith"),
-    (
-        "ineichen_perez",
-        "zenith air_mass linke_turbidity altitude dni_extra",
-    ),
-    ("clearness_index", "ghi zenith dni_extra"),
-    ("erbs_diffuse_fraction", "clearness_index"),
-    ("erbs", "ghi zenith dni_extra"),
-    ("isotropic_sky_diffuse", "surface_tilt dhi"),
-    ("ground_diffuse", "surface_tilt ghi albedo"),
-    (
-        "beam_component",
-        "surface_tilt surface_azimuth solar_zenith solar_azimuth dni",
-    ),
-    (
-        "hay_davies_sky_diffuse",
-        "surface_tilt surface_azimuth solar_zenith solar_azimuth dni dhi dni_extra",
-    ),
-    ("ashrae_iam", "aoi b0"),
-    ("martin_ruiz_iam", "aoi a_r"),
-    ("physical_iam", "aoi n extinction thickness"),
-    (
-        "sandia_module_temperature",
-        "poa_global temp_air wind_speed a b",
-    ),
-    (
-        "sandia_cell_temperature",
-        "poa_global temp_air wind_speed a b delta_t",
-    ),
-    (
-        "pvsyst_temperature",
-        "poa_global temp_air wind_speed u_c u_v module_efficiency alpha_absorption",
-    ),
-];
+/// The 19 generic `f32`/`f64` functions of the original 25, one per line: the name, then the
+/// argument names in the order of the signature. The other 6 (`julian_day`, `unix_to_julian_day`,
+/// the SPA and `solar_position`) are `f64` only and have their own tests below.
+const ORIGINAL_GENERIC: &str = "relative_air_mass zenith
+absolute_air_mass relative_air_mass pressure
+extraterrestrial_irradiance day_of_year solar_constant
+cos_angle_of_incidence surface_tilt surface_azimuth solar_zenith solar_azimuth
+haurwitz_ghi zenith
+ineichen_perez zenith air_mass linke_turbidity altitude dni_extra
+clearness_index ghi zenith dni_extra
+erbs_diffuse_fraction clearness_index
+erbs ghi zenith dni_extra
+isotropic_sky_diffuse surface_tilt dhi
+ground_diffuse surface_tilt ghi albedo
+beam_component surface_tilt surface_azimuth solar_zenith solar_azimuth dni
+hay_davies_sky_diffuse surface_tilt surface_azimuth solar_zenith solar_azimuth dni dhi dni_extra
+ashrae_iam aoi b0
+martin_ruiz_iam aoi a_r
+physical_iam aoi n extinction thickness
+sandia_module_temperature poa_global temp_air wind_speed a b
+sandia_cell_temperature poa_global temp_air wind_speed a b delta_t
+pvsyst_temperature poa_global temp_air wind_speed u_c u_v module_efficiency alpha_absorption";
 
 fn original_eval<T: ricemath_solar::Float>(name: &str, field: &str, a: &[T]) -> Result<T, Error> {
     use ricemath_solar as r;
@@ -854,19 +831,24 @@ fn original_eval<T: ricemath_solar::Float>(name: &str, field: &str, a: &[T]) -> 
 
 /// The first value row (no error) of the fixture of each generic original function: a valid point
 /// read from the generated fixture, never typed.
-fn original_base_points<T: ricemath_solar::Float>() -> Vec<(&'static str, String, Vec<f64>)> {
+fn original_base_points<T: ricemath_solar::Float>()
+-> Vec<(&'static str, String, Vec<f64>, Vec<&'static str>)> {
     let table = common::Table::read::<T>();
+    let (fc, ec) = (table.col("function"), table.col("error"));
     ORIGINAL_GENERIC
-        .iter()
-        .map(|(name, _)| {
-            let row = table
-                .rows
-                .iter()
-                .find(|r| r[table.col("function")] == *name && r[table.col("error")] == "-")
-                .unwrap_or_else(|| panic!("no value row for {name}"));
-            let field = row[table.col("variant")].clone();
+        .lines()
+        .map(|line| {
+            let mut words = line.split_whitespace();
+            let name = words.next().unwrap();
+            let row = table.rows.iter().find(|r| r[fc] == name && r[ec] == "-");
+            let row = row.unwrap_or_else(|| panic!("no value row for {name}"));
             let args = common::args::<f64>(&table, row);
-            (*name, field, args)
+            (
+                name,
+                row[table.col("variant")].clone(),
+                args,
+                words.collect(),
+            )
         })
         .collect()
 }
@@ -878,11 +860,7 @@ fn original_special_matrix<T: ricemath_solar::Float + core::fmt::Debug>() {
         1e-40
     };
     let mut failures = Vec::new();
-    for ((name, field, point), (_, names)) in original_base_points::<T>()
-        .into_iter()
-        .zip(ORIGINAL_GENERIC)
-    {
-        let names: Vec<&str> = names.split_whitespace().collect();
+    for (name, field, point, names) in original_base_points::<T>() {
         assert_eq!(point.len(), names.len(), "{name}");
         let call = |args: &[f64]| {
             let a: Vec<T> = args.iter().map(|v| T::from_f64(*v)).collect();
@@ -940,11 +918,8 @@ fn original_special_value_matrix() {
 }
 
 fn up(x: f64) -> f64 {
-    f64::from_bits(if x >= 0.0 {
-        x.to_bits() + 1
-    } else {
-        x.to_bits() - 1
-    })
+    let b = x.to_bits();
+    f64::from_bits(if x >= 0.0 { b + 1 } else { b - 1 })
 }
 
 fn down(x: f64) -> f64 {
