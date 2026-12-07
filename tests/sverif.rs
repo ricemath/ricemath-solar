@@ -568,8 +568,7 @@ fn fresh_points_header_and_non_overlap() {
                     let date = format!("{}/{}", row[fresh.col("a1")], row[fresh.col("a2")]);
                     let day = common::num(&old[fixture.col("a1")]);
                     assert!(
-                        old[fixture.col("variant")] != date
-                            || day.to_bits() != inputs[2].to_bits(),
+                        old[fixture.col("variant")] != date || day.to_bits() != inputs[2].to_bits(),
                         "date already in {}",
                         fixture.name
                     );
