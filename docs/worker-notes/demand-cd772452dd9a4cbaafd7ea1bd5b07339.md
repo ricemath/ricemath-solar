@@ -4,3 +4,5 @@ Plan: fix the gate failure from the last review (clippy float_cmp and doc_markdo
 Then run tools/gate.sh until it ends GATE GREEN. Only tests/sverif.rs is changed.
 
 - start: run clippy on the sverif test to list the errors.
+- fixed 4 float_cmp (tolerance 1e-9 for site/year checks, to_bits for the overlap day) and 1 doc backtick; committed.
+- gate then failed on cargo fmt; ran cargo fmt, run gate again.
