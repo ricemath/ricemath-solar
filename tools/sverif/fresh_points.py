@@ -182,7 +182,7 @@ def mpl(a: list) -> list:
     return [m(v) for v in a]
 
 
-def DEC(function: str, variant: str) -> Any:  # noqa: N802
+def DEC(function: str, variant: str) -> Any:
     """The gen_decomposition_more.evaluate oracle of one function and result field."""
     return lambda a: DM.evaluate(F.MP, function, variant, mpl(a))
 
