@@ -17,6 +17,7 @@ import csv
 import datetime as dt
 import importlib
 import sys
+import types
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +27,18 @@ sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 F: Any = importlib.import_module("formulas")
 mp: Any = importlib.import_module("mpmath")
 np: Any = importlib.import_module("numpy")
+# The extended generators import fluids for their route X columns only; this script draws route O
+# values, so a stand-in module is used when fluids is absent (its code is never called here).
+for _mod in ("fluids", "fluids.optional", "fluids.optional.spa"):
+    sys.modules.setdefault(_mod, types.ModuleType(_mod))
+CT: Any = importlib.import_module("gen_cell_temperature_more")
+CL: Any = importlib.import_module("gen_closure")
+DM: Any = importlib.import_module("gen_decomposition_more")
+IM: Any = importlib.import_module("gen_iam_more")
+SG: Any = importlib.import_module("gen_sun_geometry")
+ST: Any = importlib.import_module("gen_sun_times")
+TR: Any = importlib.import_module("gen_tracker")
+TM: Any = importlib.import_module("gen_transposition_more")
 
 # function -> (formula name, list of fixed edge points, ranges of the inputs for the random points)
 # A fixed point sits near a range end or on each side of a regime change of the spec.
@@ -108,6 +121,373 @@ def fixture_limits() -> dict:
     return out
 
 
+def m(v: float) -> object:
+    """Exact mpmath copy of a float input."""
+    return mp.mpf(v)
+
+
+def row_shading(name: str, a: list) -> object:
+    """Evaluate the closed forms of tools/oracle/gen_row_shading.py (route O, 70 digits)."""
+    p, q, r = (m(v) for v in a)
+    d = mp.pi / 180
+    if name == "profile_angle":
+        return mp.atan2(mp.cos(p * d), mp.sin(p * d) * mp.cos((q - r) * d)) / d
+    if name == "masking_angle":
+        return mp.atan2((1 - r) * mp.sin(p * d), 1 / q - (1 - r) * mp.cos(p * d)) / d
+    return max(mp.mpf(0), min(mp.mpf(1), 1 - mp.sin(p * d) / (r * mp.sin((p + q) * d))))
+
+
+def sky_view(a: list) -> object:
+    """masked_sky_view_factor as in gen_row_shading.py: isotropic factor of tilt + mask."""
+    return F.isotropic_sky_diffuse(F.MP, m(a[0]) + m(a[1]), mp.mpf(1))
+
+
+def table_point(rng: object) -> tuple:
+    """Draw a strictly rising angle table with falling values in [0, 1] and an aoi."""
+    ang = sorted(rng.choice(np.arange(1, 90), 5, replace=False) + rng.uniform(0, 0.9, 5))
+    val = sorted(rng.uniform(0.0, 1.0, 5), reverse=True)
+    return (rng.uniform(0.0, 100.0), *ang, *val)
+
+
+def sapm_point(rng: object) -> tuple:
+    """Aoi and the b coefficients of gen_iam_more.B_GOOD scaled by up to 2 percent."""
+    return (rng.uniform(0.0, 95.0), *(b * rng.uniform(0.98, 1.02) for b in IM.B_GOOD))
+
+
+def dhi_below(lo: float, hi: float, frac: tuple = (0.05, 0.95)) -> object:
+    """Draw (ghi, dhi) with dhi below ghi."""
+
+    def draw(rng: object) -> tuple:
+        g = rng.uniform(lo, hi)
+        return (g, g * rng.uniform(*frac))
+
+    return draw
+
+
+def sun_times_point(rng: object) -> tuple:
+    """Draw a 0h UT Julian day of 2025 or 2026 (not a fixture date) and a mid-latitude site."""
+    jd = float(
+        F.julian_day(
+            F.MP, int(rng.integers(2025, 2027)), int(rng.integers(1, 13)), int(rng.integers(1, 29))
+        )
+    )
+    return (
+        jd,
+        69.0,
+        rng.uniform(-60, 60),
+        rng.uniform(-179, 179),
+        rng.uniform(0, 2000),
+        rng.uniform(950, 1030),
+        rng.uniform(-10, 30),
+        0.5667,
+    )
+
+
+def u(*ranges: tuple) -> object:
+    """Uniform draw in each range."""
+    return lambda rng: tuple(rng.uniform(lo, hi) for lo, hi in ranges)
+
+
+def mpl(a: list) -> list:
+    """Mpmath copies of a list of inputs."""
+    return [m(v) for v in a]
+
+
+def DEC(function: str, variant: str) -> object:
+    """Return the gen_decomposition_more.evaluate oracle of one function and result field."""
+    return lambda a: DM.evaluate(F.MP, function, variant, mpl(a))
+
+
+# function -> (fields, data file stem, number of points, draw, oracle(field) -> callable(inputs))
+EXTENDED = {
+    "ross_temperature": (
+        ["-"],
+        "cell_temperature_more",
+        10,
+        u((0, 1200), (-20, 45), (40, 55)),
+        lambda _: lambda a: CT.calc("ross_temperature", mpl(a)),
+    ),
+    "noct_simple_temperature": (
+        ["-"],
+        "cell_temperature_more",
+        10,
+        u((0, 1200), (-20, 45), (40, 55), (0.05, 0.25), (0.8, 0.95)),
+        lambda _: lambda a: CT.calc("noct_simple_temperature", mpl(a)),
+    ),
+    "generic_linear_temperature": (
+        ["-"],
+        "cell_temperature_more",
+        10,
+        u((0, 1200), (-20, 45), (0, 12), (15, 30), (0.2, 1.5), (0.05, 0.25), (0.7, 0.95)),
+        lambda _: lambda a: CT.calc("generic_linear_temperature", mpl(a)),
+    ),
+    "boland_diffuse_fraction": (
+        ["-"],
+        "decomposition_more",
+        10,
+        u((0, 1), (5, 10), (0.3, 0.7)),
+        lambda v: DEC("boland_diffuse_fraction", v),
+    ),
+    "boland": (
+        ["ghi", "dni", "dhi"],
+        "decomposition_more",
+        10,
+        u((50, 1000), (0, 80), (1330, 1410), (5, 10), (0.3, 0.7)),
+        lambda v: DEC("boland", v),
+    ),
+    "orgill_hollands_diffuse_fraction": (
+        ["-"],
+        "decomposition_more",
+        10,
+        u((0, 1)),
+        lambda v: DEC("orgill_hollands_diffuse_fraction", v),
+    ),
+    "orgill_hollands": (
+        ["ghi", "dni", "dhi"],
+        "decomposition_more",
+        10,
+        u((50, 1000), (0, 80), (1330, 1410)),
+        lambda v: DEC("orgill_hollands", v),
+    ),
+    "closure_dni": (
+        ["-"],
+        "closure",
+        10,
+        lambda r: (*dhi_below(10, 1100)(r), r.uniform(0, 85)),
+        lambda _: lambda a: CL.evaluate("closure_dni", *mpl(a)),
+    ),
+    "closure_ghi": (
+        ["-"],
+        "closure",
+        10,
+        u((0, 1000), (0, 500), (0, 180)),
+        lambda _: lambda a: CL.evaluate("closure_ghi", *mpl(a)),
+    ),
+    "closure_dhi": (
+        ["-"],
+        "closure",
+        10,
+        lambda r: (*dhi_below(200, 1100, (0.0, 0.5))(r), r.uniform(60, 180)),
+        lambda _: lambda a: CL.evaluate("closure_dhi", *mpl(a)),
+    ),
+    "clearsky_index": (
+        ["-"],
+        "closure",
+        10,
+        u((0, 1100), (50, 1100), (1.2, 3)),
+        lambda _: lambda a: CL.evaluate("clearsky_index", *mpl(a)),
+    ),
+    "tracker_ideal_rotation": (
+        ["-"],
+        "tracker",
+        15,
+        u((0, 85), (0, 360), (0, 30), (0, 360)),
+        lambda _: lambda a: TR.oracle("tracker_ideal_rotation", mpl(a)),
+    ),
+    "tracker_rotation": (
+        ["-"],
+        "tracker",
+        15,
+        lambda r: (
+            *u((0, 85), (0, 360), (0, 30), (0, 360), (30, 90), (0.2, 0.9))(r),
+            float(r.integers(0, 2)),
+        ),
+        lambda _: lambda a: TR.oracle("tracker_rotation", mpl(a)),
+    ),
+    "tracker_surface": (
+        ["tilt", "azimuth"],
+        "tracker",
+        15,
+        u((-80, 80), (0, 40), (10, 350)),
+        lambda v: lambda a: TR.surface_mp(*mpl(a))[0 if v == "tilt" else 1],
+    ),
+    "profile_angle": (
+        ["-"],
+        "row_shading",
+        15,
+        u((0, 85), (0, 360), (0, 360)),
+        lambda _: lambda a: row_shading("profile_angle", a),
+    ),
+    "masking_angle": (
+        ["-"],
+        "row_shading",
+        15,
+        u((0, 90), (0.1, 1), (0, 1)),
+        lambda _: lambda a: row_shading("masking_angle", a),
+    ),
+    "row_shaded_fraction": (
+        ["-"],
+        "row_shading",
+        15,
+        u((5, 85), (0, 60), (0.2, 1)),
+        lambda _: lambda a: row_shading("row_shaded_fraction", a),
+    ),
+    "masked_sky_view_factor": (["-"], "row_shading", 15, u((0, 90), (0, 90)), lambda _: sky_view),
+    "schlick_iam": (
+        ["-"],
+        "iam_more",
+        10,
+        u((0, 100)),
+        lambda _: lambda a: IM.oracle("schlick_iam", mpl(a)),
+    ),
+    "sapm_iam": (
+        ["-"],
+        "iam_more",
+        10,
+        sapm_point,
+        lambda _: lambda a: IM.oracle("sapm_iam", mpl(a)),
+    ),
+    "table_iam": (
+        ["-"],
+        "iam_more",
+        10,
+        table_point,
+        lambda _: lambda a: IM.oracle("table_iam", mpl(a)),
+    ),
+    "sun_rise_transit_set": (
+        ["transit", "sunrise", "sunset"],
+        "sun_times",
+        10,
+        sun_times_point,
+        lambda v: lambda a: ST.events(F.MP, list(a))[["transit", "sunrise", "sunset"].index(v)],
+    ),
+    "hour_angle": (
+        ["-"],
+        "sun_geometry",
+        10,
+        u((0, 24), (-170, 170), (-15, 15)),
+        lambda _: lambda a: SG.oracle("hour_angle", *a),
+    ),
+    "analytic_sun_position": (
+        ["zenith", "azimuth"],
+        "sun_geometry",
+        10,
+        u((-60, 60), (-23, 23), (-170, 170)),
+        lambda v: lambda a: SG.oracle("analytic_sun_position" if v == "zenith" else "azimuth", *a),
+    ),
+    "sunset_hour_angle": (
+        ["-"],
+        "sun_geometry",
+        10,
+        u((-60, 60), (-23, 23)),
+        lambda _: lambda a: SG.oracle("sunset_hour_angle", *a),
+    ),
+    "daily_extraterrestrial_horizontal": (
+        ["-"],
+        "sun_geometry",
+        10,
+        u((-60, 60), (-23, 23), (1320, 1420)),
+        lambda _: lambda a: SG.oracle("daily_extraterrestrial_horizontal", *a),
+    ),
+    "reindl_sky_diffuse": (
+        ["-"],
+        "transposition_more",
+        10,
+        lambda r: (
+            *u((0, 90), (0, 360), (0, 85), (0, 360), (0, 900))(r),
+            *dhi_below(100, 1000)(r),
+            r.uniform(1330, 1410),
+        ),
+        lambda _: lambda a: TM.oracle("reindl_sky_diffuse", *mpl(a)),
+    ),
+    "klucher_sky_diffuse": (
+        ["-"],
+        "transposition_more",
+        10,
+        lambda r: (*u((0, 90), (0, 360), (0, 85), (0, 360))(r), *dhi_below(100, 1000)(r)),
+        lambda _: lambda a: TM.oracle("klucher_sky_diffuse", *mpl(a)),
+    ),
+    "king_sky_diffuse": (
+        ["-"],
+        "transposition_more",
+        10,
+        lambda r: (r.uniform(0, 90), r.uniform(0, 85), *dhi_below(100, 1000)(r)),
+        lambda _: lambda a: TM.oracle("king_sky_diffuse", *mpl(a)),
+    ),
+}
+
+
+def data_rows(stem: str) -> list:
+    """Rows of one extended data file (tests/data, read only)."""
+    path = ROOT / "tests" / "data" / f"{stem}.tsv"
+    if not path.exists():
+        return []
+    lines = [s for s in path.read_text().splitlines() if not s.startswith("#")]
+    # closure and row_shading have no column row: function a1 a2 a3 error o scale k x.
+    names = (
+        None
+        if lines[0].startswith("function")
+        else ["function", "a1", "a2", "a3", "error", "o", "scale", "k", "x"]
+    )
+    return list(csv.DictReader(lines, fieldnames=names, delimiter="\t"))
+
+
+def data_limits(stem: str, name: str) -> tuple:
+    """Return the fixture input tuples, the largest k per type and the smallest scale."""
+    keys, k64, k32, small = set(), 0.0, 0.0, None
+    for suffix in ("", "_f32"):
+        for r in data_rows(stem + suffix):
+            if r["function"] != name:
+                continue
+            keys.add(
+                tuple(
+                    float(r[c])
+                    for c in r
+                    if c[:1] == "a" and c[1:].isdigit() and r[c] not in ("-", "")
+                )
+            )
+            if r.get("error", "-") != "-":
+                continue
+            k = float(r["k"])
+            if suffix:
+                k32 = max(k32, k)
+            else:
+                k64 = max(k64, k)
+            sc = float(r["scale"])
+            small = sc if small is None else min(small, sc)
+    return keys, k64, k32 or k64, small or 1.0
+
+
+def point_scale(f: object, p: tuple, o: object) -> float:
+    """|o| + sum over the inputs of |a_i do/da_i| at 70 digits; 1 for an exact zero."""
+    total = abs(o)
+    for i, v in enumerate(p):
+        if v == 0:
+            continue
+
+        def part(t: object, i: int = i) -> object:
+            return f([t if j == i else w for j, w in enumerate(p)])
+
+        total += abs(m(v) * mp.diff(part, m(v)))
+    return float(total) or 1.0
+
+
+def extended_rows(rng: object) -> list:
+    """Route O rows for the 29 extended functions, one row per point and result field."""
+    rows = []
+    for name, (fields, stem, count, draw, oracle) in EXTENDED.items():
+        keys, k64, k32, _ = data_limits(stem, name)
+        seen: set = set()
+        while len(seen) < count:
+            p = tuple(to_f32(v) for v in draw(rng))
+            if p in keys or p in seen:
+                continue
+            seen.add(p)
+            for field in fields:
+                f = oracle(field)
+                o = f(list(p))
+                # Strict point scale, the C8 rule of gen_decomposition_more.py:
+                # |o| + sum |a_i do/da_i| (1 for an exact zero); sun times keep their scale 1.
+                scale = 1.0 if name == "sun_rise_transit_set" else point_scale(f, p, o)
+                rows.append(
+                    [name, field]
+                    + [repr(v) for v in p]
+                    + ["-"] * (11 - len(p))
+                    + [mp.nstr(o, 17), "-", repr(k64), repr(k32), repr(scale)]
+                )
+    return rows
+
+
 def main() -> None:
     """Draw the points and write the tsv."""
     ap = argparse.ArgumentParser()
@@ -134,9 +514,9 @@ def main() -> None:
             if x is not None and abs(float(x) - float(o)) > 1e-6 * scale:
                 x = None
             rows.append(
-                [name]
+                [name, "-"]
                 + [repr(v) for v in p]
-                + ["-"] * (5 - len(p))
+                + ["-"] * (11 - len(p))
                 + [
                     mp.nstr(o, 17),
                     "-" if x is None else repr(float(x)),
@@ -145,6 +525,7 @@ def main() -> None:
                     repr(scale),
                 ]
             )
+    rows += extended_rows(np.random.default_rng(20261207))
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", newline="") as f:
@@ -158,10 +539,13 @@ def main() -> None:
         )
         f.write(
             "# inputs are exact f32 values; scale = max(|o|, 1% of the largest fixture "
-            "scale of the function); k64 and k32 are the largest k of the fixture files\n"
+            "scale of the function); extended rows: |o| + sum |a do/da|, sun times 1; k64 and k32 "
+            "are the largest k of the fixture files\n"
         )
         w = csv.writer(f, delimiter="\t", lineterminator="\n")
-        w.writerow(["function", "a1", "a2", "a3", "a4", "a5", "o", "x", "k64", "k32", "scale"])
+        w.writerow(
+            ["function", "field", *(f"a{i}" for i in range(1, 12)), "o", "x", "k64", "k32", "scale"]
+        )
         w.writerows(rows)
     print(f"{len(rows)} rows")
 
