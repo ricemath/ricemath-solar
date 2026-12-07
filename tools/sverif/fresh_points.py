@@ -518,7 +518,7 @@ def main() -> None:
             scale = point_scale(f, p, o)
             if x is not None and abs(float(x) - float(o)) > 1e-6 * scale:
                 x = None
-            rows.append(out_row(name, "-", p, (o, x), lim, scale))
+            rows.append(out_row(name, "-", p, (o, x), (lim, scale)))
     rows += original_rows(np.random.default_rng(20261208), keys, limits)
     rows += extended_rows(np.random.default_rng(20261207))
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
@@ -535,7 +535,8 @@ def main() -> None:
         f.write(
             "# inputs are exact f32 values (f64 only: julian_day, unix_to_julian_day, SPA); "
             "original and extended rows: scale = |o| + sum |a do/da| "
-            "(SPA: at least the field floor of gen_fixtures.py), sun times 1; k64 and k32 are the largest k of the fixture files\n"
+            "(SPA: at least the field floor of gen_fixtures.py), sun times 1; "
+            "k64 and k32 are the largest k of the fixture files\n"
         )
         f.write(
             "# route X of spa_geocentric, spa_topocentric and solar_position: fluids is not "
@@ -579,9 +580,13 @@ def fmt(v: object) -> str:
     return repr(v) if not isinstance(v, int) else str(v)
 
 
-def out_row(name: str, field: str, p: tuple, ox: tuple, lim: dict, scale: float) -> list:
-    """Return one tsv row; `ox` is (route O value, route X value or None)."""
+def out_row(name: str, field: str, p: tuple, ox: tuple, bound: tuple) -> list:
+    """Return one tsv row.
+
+    `ox` is (route O value, route X value or None); `bound` is (fixture limits, scale).
+    """
     o, x = ox
+    lim, scale = bound
     return (
         [name, field]
         + [fmt(v) for v in p]
@@ -783,18 +788,23 @@ ORIGINAL = {
 }
 
 
+def site_draw(name: str) -> object:
+    """Return the draw that walks the new sites for the topocentric functions, else None."""
+    k = iter(range(10**6))
+    if name == "spa_topocentric":
+        return lambda r: topo_point(r, next(k))
+    if name == "solar_position":
+        return lambda r: (*instant(r), *NEW_SITES[next(k) % 6])
+    return None
+
+
 def original_rows(rng: object, keys: dict, limits: dict) -> list:
     """Route O rows of the original functions outside SPECS, one row per point and field."""
     rows = []
     for name, (fields, count, f32, fixed, draw, oracle, route_x, floor) in ORIGINAL.items():
         lim = limits.get(name) or limits[name + "*"]
-        if name == "spa_topocentric":
-            k = iter(range(10**6))
-            draw = lambda r, k=k: topo_point(r, next(k))  # noqa: E731
-        if name == "solar_position":
-            k = iter(range(10**6))
-            draw = lambda r, k=k: (*instant(r), *NEW_SITES[next(k) % 6])  # noqa: E731
-        pts = fresh_inputs(rng, fixed, draw, keys.get(name, set()), count, f32)
+        pick = site_draw(name) or draw
+        pts = fresh_inputs(rng, fixed, pick, keys.get(name, set()), (count, f32))
         if name == "julian_day":
             pts = [(int(a), int(b), c) for a, b, c in pts]
         for p in pts:
@@ -815,7 +825,7 @@ def original_rows(rng: object, keys: dict, limits: dict) -> list:
                 else:
                     scale = point_scale(f, p, o)
                 xv = None if x is None or abs(float(x) - float(o)) > 1e-6 * scale else x
-                rows.append(out_row(name, field, p, o, xv, lim, scale))
+                rows.append(out_row(name, field, p, (o, xv), (lim, scale)))
     return rows
 
 main()
