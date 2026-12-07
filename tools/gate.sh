@@ -378,7 +378,8 @@ WHEEL_FILES
     wheel-venv/bin/python -I -c 'import pyrmsolar._native as n, sys; sys.exit("/_lib/" not in n.LIB._name)'
   )
 else
-  echo "SKIPPED: setuptools or wheel is not installed"
+  # The gate has no tool skips (gate-prerequisites.mjs): a missing module fails the step.
+  fail "required Python modules setuptools and wheel are missing; the wheel step does not skip"
 fi
 
 step "Perl: perl -c and podchecker (perl/)"
