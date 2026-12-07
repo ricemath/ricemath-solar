@@ -51,9 +51,9 @@ The [report](../validation-report.json) records the following `worst` values:
 | Function | f64 | f32 |
 |---|---|---|
 | `cos_angle_of_incidence` | 0.5844 | 0.3270 |
-| `relative_air_mass` | 13.50 | 9.436 |
+| `relative_air_mass` | 13.50 | 0.32 |
 | `absolute_air_mass` | 0.2844 | 0.1458 |
-| `extraterrestrial_irradiance` | 0.7224 | 0.3969 |
+| `extraterrestrial_irradiance` | 0.7224 | 0.1864 |
 
 These are errors divided by `eps × scale` ([PLAN](../../PLAN.md)), not physical model accuracy or universal relative error. `f32` and `f64` have different epsilons.
 
