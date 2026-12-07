@@ -300,6 +300,20 @@ def data_limits(stem: str, name: str) -> tuple:
     return keys, k64, k32 or k64, small or 1.0
 
 
+def point_scale(f: Any, p: tuple, o: Any) -> float:
+    """|o| + sum over the inputs of |a_i do/da_i| at 70 digits; 1 for an exact zero."""
+    total = abs(o)
+    for i, v in enumerate(p):
+        if v == 0:
+            continue
+
+        def part(t: Any, i: int = i) -> Any:
+            return f([t if j == i else w for j, w in enumerate(p)])
+
+        total += abs(m(v) * mp.diff(part, m(v)))
+    return float(total) or 1.0
+
+
 def extended_rows(rng: Any) -> list:
     """Route O rows for the 29 extended functions, one row per point and result field."""
     rows = []
@@ -312,10 +326,11 @@ def extended_rows(rng: Any) -> list:
                 continue
             seen.add(p)
             for field in fields:
-                o = oracle(field)(list(p))
-                # Strict point scale: |o|, with the smallest fixture scale of the function
-                # as the floor only where the value itself is below it.
-                scale = max(abs(float(o)), small) if abs(float(o)) < small else abs(float(o))
+                f = oracle(field)
+                o = f(list(p))
+                # Strict point scale, the C8 rule of gen_decomposition_more.py:
+                # |o| + sum |a_i do/da_i| (1 for an exact zero); sun times keep their scale 1.
+                scale = 1.0 if name == "sun_rise_transit_set" else point_scale(f, p, o)
                 rows.append(
                     [name, field]
                     + [repr(v) for v in p]
@@ -376,7 +391,8 @@ def main() -> None:
         )
         f.write(
             "# inputs are exact f32 values; scale = max(|o|, 1% of the largest fixture "
-            "scale of the function); k64 and k32 are the largest k of the fixture files\n"
+            "scale of the function (extended rows: |o| + sum |a do/da|, sun times 1); k64 and k32 "
+            "are the largest k of the fixture files\n"
         )
         w = csv.writer(f, delimiter="\t", lineterminator="\n")
         w.writerow(["function", "field", *(f"a{i}" for i in range(1, 12)), "o", "x", "k64", "k32", "scale"])
