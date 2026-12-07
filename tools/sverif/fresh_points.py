@@ -273,7 +273,10 @@ def data_rows(stem: str) -> list:
     if not path.exists():
         return []
     lines = [s for s in path.read_text().splitlines() if not s.startswith("#")]
-    return list(csv.DictReader(lines, delimiter="\t"))
+    # closure and row_shading have no column row: function a1 a2 a3 error o scale k x.
+    names = None if lines[0].startswith("function") else [
+        "function", "a1", "a2", "a3", "error", "o", "scale", "k", "x"]
+    return list(csv.DictReader(lines, fieldnames=names, delimiter="\t"))
 
 
 def data_limits(stem: str, name: str) -> tuple:
