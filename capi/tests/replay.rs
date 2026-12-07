@@ -429,45 +429,80 @@ mod tests {
         ($name:ident, $t:ty, $generic:ident, $rot:ident, $surf:ident, $analytic:ident,
          $sapm:ident, $table:ident) => {
             fn $name(row: &Row<'_>) -> (bool, bool) {
-                let a: Vec<$t> = row.args.iter().map(|v| <$t as Float>::from_f64(*v)).collect();
+                let a: Vec<$t> = row
+                    .args
+                    .iter()
+                    .map(|v| <$t as Float>::from_f64(*v))
+                    .collect();
                 match row.function {
                     "tracker_rotation" => {
-                        let names = &["solar_zenith", "solar_azimuth", "axis_tilt", "axis_azimuth",
-                            "max_angle", "gcr", "backtrack"];
+                        let names = &[
+                            "solar_zenith",
+                            "solar_azimuth",
+                            "axis_tilt",
+                            "axis_azimuth",
+                            "max_angle",
+                            "gcr",
+                            "backtrack",
+                        ];
                         assert_eq!(a.len(), names.len());
                         let back = i32::from(row.args[6] != 0.0);
                         check(
-                            solar::geometry::tracker_rotation(a[0], a[1], a[2], a[3], a[4], a[5], back != 0),
-                            names, row.error, |out, detail| {
+                            solar::geometry::tracker_rotation(
+                                a[0],
+                                a[1],
+                                a[2],
+                                a[3],
+                                a[4],
+                                a[5],
+                                back != 0,
+                            ),
+                            names,
+                            row.error,
+                            |out, detail| {
                                 // SAFETY: outputs are live disjoint locals, or detail is null.
-                                unsafe { c::$rot(a[0], a[1], a[2], a[3], a[4], a[5], back, out, detail) }
-                            })
+                                unsafe {
+                                    c::$rot(a[0], a[1], a[2], a[3], a[4], a[5], back, out, detail)
+                                }
+                            },
+                        )
                     }
                     "tracker_surface" | "tracker_surface_azimuth" => {
                         assert_eq!(a.len(), 3);
                         check(
                             solar::geometry::tracker_surface(a[0], a[1], a[2]),
-                            &["rotation", "axis_tilt", "axis_azimuth"], row.error, |out, detail| {
+                            &["rotation", "axis_tilt", "axis_azimuth"],
+                            row.error,
+                            |out, detail| {
                                 // SAFETY: outputs are live disjoint locals, or detail is null.
                                 unsafe { c::$surf(a[0], a[1], a[2], out, detail) }
-                            })
+                            },
+                        )
                     }
                     "analytic_sun_position" | "azimuth" => {
                         assert_eq!(a.len(), 3);
                         check(
                             solar::position::analytic_sun_position(a[0], a[1], a[2]),
-                            &["latitude", "declination", "hour_angle"], row.error, |out, detail| {
+                            &["latitude", "declination", "hour_angle"],
+                            row.error,
+                            |out, detail| {
                                 // SAFETY: outputs are live disjoint locals, or detail is null.
                                 unsafe { c::$analytic(a[0], a[1], a[2], out, detail) }
-                            })
+                            },
+                        )
                     }
                     "sapm_iam" => {
                         assert_eq!(a.len(), 7);
                         let b: [$t; 6] = a[1..7].try_into().unwrap();
-                        check(solar::iam::sapm_iam(a[0], &b), &["aoi", "b"], row.error, |out, detail| {
-                            // SAFETY: b holds six readable values; outputs are live disjoint locals.
-                            unsafe { c::$sapm(a[0], b.as_ptr(), out, detail) }
-                        })
+                        check(
+                            solar::iam::sapm_iam(a[0], &b),
+                            &["aoi", "b"],
+                            row.error,
+                            |out, detail| {
+                                // SAFETY: b holds six readable values; outputs are live disjoint locals.
+                                unsafe { c::$sapm(a[0], b.as_ptr(), out, detail) }
+                            },
+                        )
                     }
                     "table_iam" => {
                         let n = (a.len() - 1) / 2;
@@ -476,24 +511,49 @@ mod tests {
                         let len = u32::try_from(n).unwrap();
                         check(
                             solar::iam::table_iam(a[0], angles, values),
-                            &["aoi", "angles", "angles_len", "values", "values_len"], row.error,
+                            &["aoi", "angles", "angles_len", "values", "values_len"],
+                            row.error,
                             |out, detail| {
                                 // SAFETY: both slices are readable for len values; outputs are disjoint.
                                 unsafe {
-                                    c::$table(a[0], angles.as_ptr(), len, values.as_ptr(), len, out, detail)
+                                    c::$table(
+                                        a[0],
+                                        angles.as_ptr(),
+                                        len,
+                                        values.as_ptr(),
+                                        len,
+                                        out,
+                                        detail,
+                                    )
                                 }
-                            })
+                            },
+                        )
                     }
                     _ => $generic(row),
                 }
             }
         };
     }
-    special!(special_f64, f64, more_generic_f64, rm_solar_tracker_rotation, rm_solar_tracker_surface,
-        rm_solar_analytic_sun_position, rm_solar_sapm_iam, rm_solar_table_iam);
-    special!(special_f32, f32, more_generic_f32, rm_solar_tracker_rotation_f32,
-        rm_solar_tracker_surface_f32, rm_solar_analytic_sun_position_f32, rm_solar_sapm_iam_f32,
-        rm_solar_table_iam_f32);
+    special!(
+        special_f64,
+        f64,
+        more_generic_f64,
+        rm_solar_tracker_rotation,
+        rm_solar_tracker_surface,
+        rm_solar_analytic_sun_position,
+        rm_solar_sapm_iam,
+        rm_solar_table_iam
+    );
+    special!(
+        special_f32,
+        f32,
+        more_generic_f32,
+        rm_solar_tracker_rotation_f32,
+        rm_solar_tracker_surface_f32,
+        rm_solar_analytic_sun_position_f32,
+        rm_solar_sapm_iam_f32,
+        rm_solar_table_iam_f32
+    );
 
     fn sun_times(row: &Row<'_>) -> (bool, bool) {
         let a = &row.args;
@@ -519,7 +579,10 @@ mod tests {
         let mut functions = BTreeMap::new();
         let mut failures = Vec::new();
         let (mut rows, mut errors) = (0, 0);
-        for line in text.lines().filter(|l| !l.starts_with('#') && !l.is_empty()) {
+        for line in text
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.is_empty())
+        {
             let fields: Vec<_> = line.split('\t').collect();
             if fields[0] == "function" {
                 header = Some(fields);
@@ -535,14 +598,25 @@ mod tests {
                         .filter(|(c, _)| c.starts_with('a') && c[1..].parse::<u32>().is_ok())
                         .map(|(_, v)| *v)
                         .collect();
-                    (col("variant").map_or("-", |k| fields[k]), fields[col("error").unwrap()], raw)
+                    (
+                        col("variant").map_or("-", |k| fields[k]),
+                        fields[col("error").unwrap()],
+                        raw,
+                    )
                 }
                 None => ("-", fields[4], fields[1..4].to_vec()),
+            };
+            // row_shading and sun_geometry name the rejected input without the kind.
+            let error = if error == "-" || error == "NoValue" || error.starts_with("InvalidInput:")
+            {
+                error.to_owned()
+            } else {
+                format!("InvalidInput:{error}")
             };
             let row = Row {
                 function: fields[0],
                 variant,
-                error,
+                error: &error,
                 args: raw
                     .iter()
                     .filter(|v| **v != "-")
@@ -552,7 +626,7 @@ mod tests {
             let (is_error, ok) = run(&row);
             rows += 1;
             errors += usize::from(is_error);
-            *functions.entry(row.function).or_insert(0) += 1;
+            *functions.entry(fields[0]).or_insert(0) += 1;
             if !ok {
                 failures.push(format!(
                     "{file} {} {} {} {:?}: C/core/fixture mismatch",
@@ -601,7 +675,12 @@ mod tests {
             failures.is_empty(),
             "{} failed rows:\n{}",
             failures.len(),
-            failures.iter().take(20).cloned().collect::<Vec<_>>().join("\n")
+            failures
+                .iter()
+                .take(20)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join("\n")
         );
         assert!(start.elapsed().as_secs() < 60);
     }
@@ -659,10 +738,24 @@ mod tests {
             .iter()
             .filter(|n| !exempt.contains(n) && !have_f64.contains(*n))
             .collect();
-        let missing_f32: Vec<_> = f32_names.iter().filter(|n| !have_f32.contains(*n)).collect();
-        assert!(missing_f64.is_empty(), "f64 exports with no replay: {missing_f64:?}");
-        assert!(missing_f32.is_empty(), "f32 exports with no replay: {missing_f32:?}");
-        assert!(f64_names.len() > 60 && f32_names.len() > 50, "{f64_names:?}");
+        let missing_f32: Vec<_> = f32_names
+            .iter()
+            .filter(|n| !have_f32.contains(*n))
+            .collect();
+        assert!(
+            missing_f64.is_empty(),
+            "f64 exports with no replay: {missing_f64:?}"
+        );
+        assert!(
+            missing_f32.is_empty(),
+            "f32 exports with no replay: {missing_f32:?}"
+        );
+        // 54 numeric f64 exports plus the three exempt ones; 48 f32 exports.
+        assert_eq!(
+            (f64_names.len(), f32_names.len()),
+            (57, 48),
+            "{f64_names:?} {f32_names:?}"
+        );
     }
 
     #[test]
