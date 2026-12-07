@@ -523,7 +523,7 @@ fn params(name: &str) -> &'static [&'static str] {
 }
 
 /// The first fresh (valid, generated) input tuple and field of each extended function.
-fn base_points() -> Vec<(String, String, Vec<f64>)> {
+fn base_points() -> Points {
     let table = common::Table::read_file("../sverif/generated/fresh_points.tsv");
     EXTENDED
         .iter()
@@ -535,24 +535,25 @@ fn base_points() -> Vec<(String, String, Vec<f64>)> {
                 .find(|r| r[table.col("function")] == *name)
                 .unwrap();
             let field = row[table.col("field")].clone();
-            ((*name).to_owned(), field, fresh_args(&table, row))
+            let names = params(name).to_vec();
+            ((*name).to_owned(), field, fresh_args(&table, row), names)
         })
         .collect()
 }
 
-fn special_matrix<T: ricemath_solar::Float + core::fmt::Debug>() {
-    let subnormal = if T::MANTISSA_DIGITS == 53 {
-        1e-310
-    } else {
-        1e-40
-    };
+/// Valid points for the D3 matrix: name, field, generated point and argument names.
+type Points = Vec<(String, String, Vec<f64>, Vec<&'static str>)>;
+type Eval<T> = fn(&str, &str, &[T]) -> Result<T, Error>;
+
+/// The D3 special-value matrix, shared by the extended and the original functions.
+fn special_matrix<T: ricemath_solar::Float + core::fmt::Debug>(points: Points, eval: Eval<T>) {
+    let subnormal = [1e-40, 1e-310][usize::from(T::MANTISSA_DIGITS == 53)];
     let mut failures = Vec::new();
-    for (name, field, point) in base_points() {
-        let names = params(&name);
+    for (name, field, point, names) in points {
         assert!(point.len() - names.len() <= 1, "{name}");
         let call = |args: &[f64]| {
             let a: Vec<T> = args.iter().map(|v| T::from_f64(*v)).collect();
-            fresh_eval(&name, &field, &a)
+            eval(&name, &field, &a)
         };
         assert!(call(&point).is_ok(), "{name} base point");
         for (i, expect) in names.iter().enumerate() {
@@ -602,8 +603,8 @@ fn special_matrix<T: ricemath_solar::Float + core::fmt::Debug>() {
 /// D3.4, D3.5, D3.6, D3.11, D3.14 for the 28 generic extended functions, both types.
 #[test]
 fn extended_special_value_matrix() {
-    special_matrix::<f64>();
-    special_matrix::<f32>();
+    special_matrix::<f64>(base_points(), fresh_eval);
+    special_matrix::<f32>(base_points(), fresh_eval);
 }
 
 /// D3.4, D3.7, D3.11 for `sun_rise_transit_set`: NaN fields are named, polar night is `NoValue`.
@@ -831,8 +832,7 @@ fn original_eval<T: ricemath_solar::Float>(name: &str, field: &str, a: &[T]) -> 
 
 /// The first value row (no error) of the fixture of each generic original function: a valid point
 /// read from the generated fixture, never typed.
-fn original_base_points<T: ricemath_solar::Float>()
--> Vec<(&'static str, String, Vec<f64>, Vec<&'static str>)> {
+fn original_base_points<T: ricemath_solar::Float>() -> Points {
     let table = common::Table::read::<T>();
     let (fc, ec) = (table.col("function"), table.col("error"));
     ORIGINAL_GENERIC
@@ -842,79 +842,18 @@ fn original_base_points<T: ricemath_solar::Float>()
             let name = words.next().unwrap();
             let row = table.rows.iter().find(|r| r[fc] == name && r[ec] == "-");
             let row = row.unwrap_or_else(|| panic!("no value row for {name}"));
+            let field = row[table.col("variant")].clone();
             let args = common::args::<f64>(&table, row);
-            (
-                name,
-                row[table.col("variant")].clone(),
-                args,
-                words.collect(),
-            )
+            (name.to_owned(), field, args, words.collect())
         })
         .collect()
-}
-
-fn original_special_matrix<T: ricemath_solar::Float + core::fmt::Debug>() {
-    let subnormal = if T::MANTISSA_DIGITS == 53 {
-        1e-310
-    } else {
-        1e-40
-    };
-    let mut failures = Vec::new();
-    for (name, field, point, names) in original_base_points::<T>() {
-        assert_eq!(point.len(), names.len(), "{name}");
-        let call = |args: &[f64]| {
-            let a: Vec<T> = args.iter().map(|v| T::from_f64(*v)).collect();
-            original_eval(name, &field, &a)
-        };
-        assert!(call(&point).is_ok(), "{name} base point");
-        for (i, expect) in names.iter().enumerate() {
-            // D3.4, D3.5, D3.11: NaN and both infinities are InvalidInput naming argument i.
-            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-                let mut args = point.clone();
-                args[i] = bad;
-                match call(&args) {
-                    Err(Error::InvalidInput { name: got, reason })
-                        if got == *expect && !reason.is_empty() => {}
-                    other => failures.push(format!("{name} a{} = {bad}: {other:?}", i + 1)),
-                }
-            }
-            // D3.6: 0, negative, subnormal and the largest finite value never give NaN/inf.
-            for odd in [
-                0.0,
-                -0.0,
-                -1.0,
-                subnormal,
-                T::MAX.to_f64(),
-                -T::MAX.to_f64(),
-            ] {
-                let mut args = point.clone();
-                args[i] = odd;
-                if let Ok(v) = call(&args) {
-                    if !v.to_f64().is_finite() {
-                        failures.push(format!("{name} a{} = {odd}: Ok({v:?})", i + 1));
-                    }
-                }
-            }
-        }
-        // D3.14: with two bad arguments, the first is named.
-        if names.len() > 1 {
-            let mut args = point.clone();
-            args[0] = f64::NAN;
-            args[names.len() - 1] = f64::NAN;
-            match call(&args) {
-                Err(Error::InvalidInput { name: got, .. }) if got == names[0] => {}
-                other => failures.push(format!("{name} two bad: {other:?}")),
-            }
-        }
-    }
-    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
 /// D3.4, D3.5, D3.6, D3.11, D3.14 for the 19 generic original functions, both types.
 #[test]
 fn original_special_value_matrix() {
-    original_special_matrix::<f64>();
-    original_special_matrix::<f32>();
+    special_matrix::<f64>(original_base_points::<f64>(), original_eval);
+    special_matrix::<f32>(original_base_points::<f32>(), original_eval);
 }
 
 fn up(x: f64) -> f64 {
@@ -993,10 +932,8 @@ fn original_spa_errors_and_ends() {
         assert!(invalid(&spa_geocentric(bad, bad), "jd"));
     }
     for (lat, lon) in [(90.0, 180.0), (-90.0, -180.0), (0.0, 0.0)] {
-        assert!(
-            solar_position(jd, 64.0, &site(lat, lon)).is_ok(),
-            "{lat} {lon}"
-        );
+        let ok = solar_position(jd, 64.0, &site(lat, lon)).is_ok();
+        assert!(ok, "{lat} {lon}");
     }
     spa_site_errors(jd);
 }
@@ -1077,8 +1014,8 @@ fn props_air_mass_spencer<T: ricemath_solar::Float + core::fmt::Debug>() {
     let sc = 1361.0;
     let e = |d: f64| {
         g::extraterrestrial_irradiance(f(d), f(sc))
+            .map(T::to_f64)
             .unwrap()
-            .to_f64()
     };
     let (mut max_day, mut min_day) = (1, 1);
     for d in 1..=366 {
@@ -1152,18 +1089,16 @@ fn props_decomposition<T: ricemath_solar::Float + core::fmt::Debug>() {
         assert!((df(b + 1e-6) - df(b - 1e-6)).abs() <= 1e-3, "jump at {b}");
     }
     for z in [0.0, 30.0, 60.0, 85.0] {
-        for g_ in [0.0, 50.0, 200.0, 400.0] {
-            let one = clearness_index(f(g_), f(z), f(1361.0)).unwrap().to_f64();
-            assert!((0.0..=1.0).contains(&one), "{g_} {z}");
-            let two = clearness_index(f(2.0 * g_), f(z), f(1361.0))
+        let ci = |g_: f64| {
+            clearness_index(f(g_), f(z), f(1361.0))
+                .map(T::to_f64)
                 .unwrap()
-                .to_f64();
-            if two < 1.0 {
-                assert!(
-                    (two - 2.0 * one).abs() <= 16.0 * eps * two.max(eps),
-                    "{g_} {z}"
-                );
-            }
+        };
+        for g_ in [0.0, 50.0, 200.0, 400.0] {
+            let (one, two) = (ci(g_), ci(2.0 * g_));
+            assert!((0.0..=1.0).contains(&one), "{g_} {z}");
+            let tol = 16.0 * eps * two.max(eps);
+            assert!(two >= 1.0 || (two - 2.0 * one).abs() <= tol, "{g_} {z}");
         }
     }
 }
@@ -1187,10 +1122,8 @@ fn original_spa_identities() {
         let t = spa_topocentric(&g, &site(f64::from(i) * 4.0 - 80.0, 10.0)).unwrap();
         assert!((0.0..360.0).contains(&t.azimuth), "{jd}");
         assert!((0.0..360.0).contains(&t.hour_angle), "{jd}");
-        assert!(
-            (t.zenith + t.elevation - 90.0).abs() <= 64.0 * eps * 90.0,
-            "{jd}"
-        );
+        let sum = t.zenith + t.elevation;
+        assert!((sum - 90.0).abs() <= 64.0 * eps * 90.0, "{jd}");
     }
 }
 
