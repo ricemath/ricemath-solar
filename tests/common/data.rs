@@ -5,7 +5,7 @@
 //! The column line is the first line that starts with `function` (or the comment line
 //! `# function ...`). The arguments of a row are the fields between `function` (or `variant`)
 //! and `error` that are not `-`, in the order of the signature. The rules are those of
-//! `common::replay`: `error` names `InvalidInput:<name>` or `NoValue`; route O is
+//! `common::replay`: `error` names `InvalidInput:<name>` (or only `<name>`) or `NoValue`; route O is
 //! `|y - o| <= k * eps * scale`; route X is `|y - x| <= k * eps * scale + |x - o|`.
 //! The files are checked by sha256 in `tests/data/MANIFEST` (`tools/check_fixtures.py`).
 
@@ -80,12 +80,15 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &str, &[T]) -> Result<T, Error>>(
         let s = seen.entry(r[0].to_string()).or_default();
         s.arity = s.arity.max(args.len());
         if r[error] != "-" {
-            let ok = match (&got, r[error].strip_prefix("InvalidInput:")) {
+            // `InvalidInput:<name>` or a bare argument name (row_shading) is an input error.
+            let want = (r[error] != "NoValue")
+                .then(|| r[error].strip_prefix("InvalidInput:").unwrap_or(r[error]));
+            let ok = match (&got, want) {
                 (Err(Error::InvalidInput { name: n, .. }), Some(want)) => *n == want,
-                (Err(Error::NoValue { .. }), None) => r[error] == "NoValue",
+                (Err(Error::NoValue { .. }), None) => true,
                 _ => false,
             };
-            if let Some(want) = r[error].strip_prefix("InvalidInput:") {
+            if let Some(want) = want {
                 s.invalid.insert(want.to_string());
             }
             if !ok {
