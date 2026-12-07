@@ -547,6 +547,262 @@ def main() -> None:
     print(f"{len(rows)} rows")
 
 
-__EXTRA__
+# D2.8, D2.10, D2.11, D2.13, D2.15, D2.16: at least 15 new points per function.
+SPEC_COUNT = 16
+FLUIDS = "importlib.util.find_spec('fluids') is None"
+
+
+def fresh_inputs(rng: object, fixed: list, draw: object, keys: set, count: int, f32: bool) -> list:
+    """Fixed points then draws: `count` inputs that are in no fixture after either rounding."""
+    out: list = []
+    seen: set = set()
+    pending = list(fixed)
+    while len(out) < count:
+        raw = pending.pop(0) if pending else draw(rng)
+        p = tuple(to_f32(v) if f32 else float(v) for v in raw)
+        if p in keys or tuple(to_f32(v) for v in p) in keys or p in seen:
+            continue
+        seen.add(p)
+        out.append(p)
+    return out
+
+
+def fmt(v: object) -> str:
+    """Repr of an input; whole numbers of julian_day stay integers."""
+    return repr(v) if not isinstance(v, int) else str(v)
+
+
+def out_row(name: str, field: str, p: tuple, o: object, x: object, lim: dict, scale: float) -> list:
+    """One tsv row."""
+    return (
+        [name, field]
+        + [fmt(v) for v in p]
+        + ["-"] * (11 - len(p))
+        + [
+            mp.nstr(o, 17),
+            "-" if x is None else repr(float(x)),
+            repr(lim["k64"]),
+            repr(lim["k32"]),
+            repr(scale),
+        ]
+    )
+
+
+def diff_scale(f: object, p: tuple, o: object) -> float:
+    """|o| + sum |a_i do/da_i| by central differences at 70 digits (cheap for the SPA)."""
+    total = abs(o)
+    for i, v in enumerate(p):
+        if v == 0:
+            continue
+        h = abs(m(v)) * mp.mpf("1e-25")
+        hi = f([m(w) + (h if j == i else 0) for j, w in enumerate(p)])
+        lo = f([m(w) - (h if j == i else 0) for j, w in enumerate(p)])
+        total += abs(m(v) * (hi - lo) / (2 * h))
+    return float(total) or 1.0
+
+
+def erbs_point(kt: float, zenith: float, dni_extra: float) -> tuple:
+    """(ghi, zenith, dni_extra) with the clearness index kt (a side of an Erbs break)."""
+    return (kt * dni_extra * float(mp.cos(mp.radians(zenith))), zenith, dni_extra)
+
+
+def jd_draw(rng: object) -> tuple:
+    """A date of -2000 to 6000 with a day fraction."""
+    return (int(rng.integers(-2000, 6001)), int(rng.integers(1, 13)), float(rng.uniform(1, 28.99)))
+
+
+def instant(rng: object) -> tuple:
+    """A new Julian day of -2000 to 6000 and a new delta_t."""
+    y, mo, d = jd_draw(rng)
+    return (float(F.julian_day(F.MP, y, mo, mp.mpf(d))), rng.uniform(30.0, 120.0))
+
+
+# D2.4: six new sites (equator, 89.99 degrees, 3640 m, below sea level, longitude near +-180).
+NEW_SITES = [
+    (0.0, 37.25, 12.0, 1012.0, 26.0, 0.5667),
+    (89.99, -45.25, 2800.0, 720.0, -30.0, 0.5667),
+    (27.5, 86.75, 3640.0, 640.0, -6.0, 0.5667),
+    (31.5, 35.5, -420.0, 1062.0, 31.0, 0.5667),
+    (-16.75, 179.98, 4.0, 1010.0, 24.0, 0.5667),
+    (51.25, -179.97, 30.0, 1001.0, 8.0, 0.5667),
+]
+
+
+def geo_dict(a: list) -> dict:
+    """Route O geocentric fields of (jd, delta_t)."""
+    return F.spa_geocentric(F.MP, a[0], a[1])
+
+
+def topo_point(rng: object, k: int) -> tuple:
+    """Rounded route O geocentric inputs of a new instant at new site k mod 6."""
+    jd, dt_ = instant(rng)
+    g = F.spa_geocentric(F.MP, mp.mpf(jd), mp.mpf(dt_))
+    return (*(float(g[q]) for q in GF.GEO_IN), *NEW_SITES[k % 6])
+
+
+# function -> (fields, count, f32 inputs, fixed points, draw, oracle(inputs) -> dict or value,
+#              route X (inputs) -> value or None, field floor or None)
+ORIGINAL = {
+    "julian_day": (
+        ["-"],
+        30,
+        False,
+        [(1900, 2, 28.5), (1900, 3, 1.25), (2000, 2, 29.5), (2100, 2, 28.5), (2100, 3, 1.25),
+         (-4, 2, 29.5), (0, 2, 29.25), (1582, 10, 4.75), (1582, 10, 15.25), (-2000, 3, 2.5),
+         (6000, 11, 30.5)],
+        jd_draw,
+        lambda a: F.julian_day(F.MP, int(a[0]), int(a[1]), m(a[2])),
+        lambda a: F.julian_day_s(int(a[0]), int(a[1]), float(a[2])),
+        None,
+    ),
+    "unix_to_julian_day": (
+        ["-"],
+        20,
+        False,
+        [(86400.0,), (-86400.0,), (-1.5e11,), (1.2e11,)],
+        lambda r: (r.uniform(-6e10, 1.3e11),),
+        lambda a: F.unix_to_julian_day(F.MP, m(a[0])),
+        None,
+        None,
+    ),
+    "spa_geocentric": (
+        GF.fm.GEO_FIELDS if hasattr(GF, "fm") else F.GEO_FIELDS,
+        20,
+        False,
+        [],
+        instant,
+        geo_dict,
+        None,
+        GF.GEO_FLOOR,
+    ),
+    "spa_topocentric": (
+        F.TOPO_FIELDS,
+        20,
+        False,
+        [],
+        None,
+        lambda a: F.spa_topocentric(F.MP, a[:4], a[4:]),
+        None,
+        GF.TOPO_FLOOR,
+    ),
+    "solar_position": (
+        F.TOPO_FIELDS,
+        20,
+        False,
+        [],
+        None,
+        lambda a: GF.solar_position_o(F.MP, *a),
+        None,
+        GF.TOPO_FLOOR,
+    ),
+    "ineichen_perez": (
+        ["ghi", "dni", "dhi"],
+        SPEC_COUNT,
+        True,
+        [(0.3, 1.02, 2.1, 0.0, 1361.0), (89.7, 30.0, 6.5, 3000.0, 1400.0), (90.5, 38.0, 3.0, 100.0, 1365.0)],
+        u((0, 89), (1, 12), (2, 7), (0, 3000), (1320, 1420)),
+        lambda a: F.ineichen_perez(F.MP, *a),
+        None,
+        None,
+    ),
+    "erbs": (
+        ["dni", "dhi"],
+        SPEC_COUNT,
+        True,
+        [erbs_point(0.2195, 30.3, 1361.7), erbs_point(0.2205, 30.3, 1361.7),
+         erbs_point(0.7995, 20.1, 1380.2), erbs_point(0.8005, 20.1, 1380.2),
+         (120.5, 87.5, 1361.0)],
+        lambda r: erbs_point(r.uniform(0.01, 0.99), r.uniform(0, 86), r.uniform(1320, 1420)),
+        lambda a: F.erbs(F.MP, *a),
+        None,
+        None,
+    ),
+    "beam_component": (
+        ["-"],
+        SPEC_COUNT,
+        True,
+        [(0.1, 180.2, 89.7, 0.4, 900.5), (89.9, 0.3, 0.2, 359.6, 3.5)],
+        u((0, 90), (0, 360), (0, 89.9), (0, 360), (0, 1000)),
+        lambda a: F.beam_component(F.MP, *a),
+        None,
+        None,
+    ),
+    "hay_davies_sky_diffuse": (
+        ["-"],
+        SPEC_COUNT,
+        True,
+        [(0.1, 180.2, 89.7, 0.4, 20.5, 100.5, 1361.0), (89.9, 0.3, 0.2, 359.6, 900.5, 80.5, 1400.0)],
+        lambda r: (*u((0, 90), (0, 360), (0, 89), (0, 360), (0, 900), (10, 500))(r), r.uniform(1320, 1420)),
+        lambda a: F.hay_davies_sky_diffuse(F.MP, *a),
+        None,
+        None,
+    ),
+    "physical_iam": (
+        ["-"],
+        SPEC_COUNT,
+        True,
+        [(0.05, 1.526, 4.0, 0.002), (89.7, 1.3, 6.0, 0.003)],
+        u((0, 89.9), (1.3, 1.6), (2, 6), (0.001, 0.003)),
+        lambda a: F.physical_iam(F.MP, *a),
+        None,
+        None,
+    ),
+    "sandia_cell_temperature": (
+        ["-"],
+        SPEC_COUNT,
+        True,
+        [(0.5, -9.9, 0.03, -3.47, -0.0594, 3.0), (1099.0, 44.9, 24.9, -2.98, -0.0471, 1.0)],
+        u((0, 1100), (-10, 45), (0, 25), (-4, -2.5), (-0.1, -0.03), (0.5, 4)),
+        lambda a: F.sandia_cell_temperature(F.MP, *a),
+        None,
+        None,
+    ),
+    "pvsyst_temperature": (
+        ["-"],
+        SPEC_COUNT,
+        True,
+        [(0.5, -9.9, 0.03, 29.0, 0.0, 0.1, 0.9), (1099.0, 44.9, 24.9, 25.0, 1.2, 0.2, 0.85)],
+        u((0, 1100), (-10, 45), (0, 25), (15, 35), (0, 2), (0.05, 0.25), (0.8, 0.95)),
+        lambda a: F.pvsyst_temperature(F.MP, *a),
+        None,
+        None,
+    ),
+}
+
+
+def original_rows(rng: object, keys: dict, limits: dict) -> list:
+    """Route O rows of the original functions outside SPECS, one row per point and field."""
+    rows = []
+    for name, (fields, count, f32, fixed, draw, oracle, route_x, floor) in ORIGINAL.items():
+        lim = limits[name]
+        if name == "spa_topocentric":
+            k = iter(range(10**6))
+            draw = lambda r, k=k: topo_point(r, next(k))  # noqa: E731
+        if name == "solar_position":
+            k = iter(range(10**6))
+            draw = lambda r, k=k: (*instant(r), *NEW_SITES[next(k) % 6])  # noqa: E731
+        pts = fresh_inputs(rng, fixed, draw, keys.get(name, set()), count, f32)
+        if name == "julian_day":
+            pts = [(int(a), int(b), c) for a, b, c in pts]
+        for p in pts:
+            res = oracle(list(p))
+            x = None if route_x is None else route_x(list(p))
+            for field in fields:
+
+                def f(a: list, field: str = field, oracle: object = oracle) -> object:
+                    r = oracle(a)
+                    return r[field] if isinstance(r, dict) else r
+
+                o = res[field] if isinstance(res, dict) else res
+                if name == "julian_day":
+                    # The whole year and month have no derivative; the day term is |day|.
+                    scale = float(abs(o) + abs(m(p[2])))
+                elif floor is not None:
+                    scale = max(float(floor[field]), diff_scale(f, p, o))
+                else:
+                    scale = point_scale(f, p, o)
+                xv = None if x is None or abs(float(x) - float(o)) > 1e-6 * scale else x
+                rows.append(out_row(name, field, p, o, xv, lim, scale))
+    return rows
 
 main()
