@@ -71,12 +71,6 @@ def read_manifest(root: pathlib.Path, table_dir: pathlib.Path, header: str | Non
     return errors
 
 
-def family(name: str) -> str:
-    """Return the family name of a tests/data file (without the .tsv and _f32 suffixes)."""
-    stem = name.removesuffix(".tsv")
-    return stem.removesuffix("_f32")
-
-
 def check_rows(rel: pathlib.Path, lines: list[str]) -> tuple[list[str], list[str]]:
     """Return the faults and the key column of the data rows of one tests/data file."""
     errors: list[str] = []
@@ -133,7 +127,7 @@ def check_data(root: pathlib.Path) -> tuple[list[str], int, bool]:
     for path in files:
         faults, gen, keys = check_data_shape(root, path)
         errors += faults
-        fam = family(path.name)
+        fam = path.name.removesuffix(".tsv").removesuffix("_f32")
         if fam in seen:
             other_gen, other_keys, other = seen[fam]
             if gen != other_gen:
