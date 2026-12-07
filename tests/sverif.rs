@@ -1156,11 +1156,10 @@ fn props_air_mass_spencer<T: ricemath_solar::Float + core::fmt::Debug>() {
     assert!((e(366.0) - e(1.0)).abs() <= 64.0 * eps * sc);
 }
 
-/// D4.5, D4.7, D4.8: clear sky, Erbs fraction and clearness index properties.
-fn props_clearsky_decomposition<T: ricemath_solar::Float + core::fmt::Debug>() {
-    use ricemath_solar::{clearness_index, erbs_diffuse_fraction, haurwitz_ghi, ineichen_perez};
+/// D4.5: clear sky properties.
+fn props_clearsky<T: ricemath_solar::Float + core::fmt::Debug>() {
+    use ricemath_solar::{haurwitz_ghi, ineichen_perez};
     let f = T::from_f64;
-    let eps = T::EPSILON.to_f64();
     let mut last = -1.0;
     for i in (0..=360).rev() {
         let z = f64::from(i) * 0.5;
@@ -1260,6 +1259,8 @@ fn original_spa_identities() {
 fn original_properties_both_types() {
     props_air_mass_spencer::<f64>();
     props_air_mass_spencer::<f32>();
-    props_clearsky_decomposition::<f64>();
-    props_clearsky_decomposition::<f32>();
+    props_clearsky::<f64>();
+    props_clearsky::<f32>();
+    props_decomposition::<f64>();
+    props_decomposition::<f32>();
 }
