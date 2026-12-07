@@ -334,7 +334,10 @@ const MODULE_SOURCES: [(&str, &str); 10] = [
     ("decomposition", include_str!("../src/decomposition.rs")),
     ("transposition", include_str!("../src/transposition.rs")),
     ("iam", include_str!("../src/iam.rs")),
-    ("cell_temperature", include_str!("../src/cell_temperature.rs")),
+    (
+        "cell_temperature",
+        include_str!("../src/cell_temperature.rs"),
+    ),
 ];
 
 /// Returns (module, name, takes a type parameter) for each `pub fn` at the start of a line.
@@ -343,7 +346,11 @@ fn public_functions() -> Vec<(&'static str, String, bool)> {
     for (module, source) in MODULE_SOURCES {
         for rest in source.split("\npub fn ").skip(1) {
             let end = rest.find(['(', '<']).unwrap();
-            found.push((module, rest[..end].to_string(), rest[end..].starts_with('<')));
+            found.push((
+                module,
+                rest[..end].to_string(),
+                rest[end..].starts_with('<'),
+            ));
         }
     }
     found
@@ -391,13 +398,19 @@ fn readme_scope_matches_root_and_module_functions() {
         .next()
         .unwrap();
     for (module, name, _) in &functions {
-        assert!(lib.contains(&format!("pub mod {module};")), "{module} is not public");
+        assert!(
+            lib.contains(&format!("pub mod {module};")),
+            "{module} is not public"
+        );
         let in_root = root.contains(name);
         let row = table
             .lines()
             .find(|line| line.starts_with(&format!("| `{module}` |")));
         let in_table = row.is_some_and(|line| line.contains(&format!("`{name}`")));
-        assert!(in_root != in_table, "{module}::{name}: root {in_root}, table {in_table}");
+        assert!(
+            in_root != in_table,
+            "{module}::{name}: root {in_root}, table {in_table}"
+        );
     }
 }
 
@@ -429,7 +442,10 @@ fn docs_name_the_six_f64_only_functions() {
         .next()
         .unwrap();
     for name in expected {
-        assert!(readme_line.contains(&format!("{name}`")), "README misses {name}");
+        assert!(
+            readme_line.contains(&format!("{name}`")),
+            "README misses {name}"
+        );
     }
     let go_line = go
         .split("Six functions take `float64` only")
