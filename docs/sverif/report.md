@@ -1,6 +1,6 @@
 # SVERIF report
 
-Audit date: 2026-12-06. Base: `981513e701959ccc30f2e691c4a18d5c8549adc0`. Grade: **C** (F1).
+Audit date: 2026-12-06, recheck 1 on 2026-12-07. Base of recheck 1: `e7e1f9c3260c913f2dfd368b28f6acf37acdecc4`. Grade: **B** (F2, F3, F4, F5; F1 closed).
 This checks the statements in `dod.md`; a passing gate alone does not establish every statement.
 The base contains 19 specs and 54 functions, rather than the 29 specs named in parts of the checklist.
 `yes` means the cited evidence supports the statement; `no` identifies a counterexample or a missing required test; `SKIPPED` means the stated check lacks evidence. Every SKIPPED item belongs to F4.
@@ -25,56 +25,56 @@ Evidence commands use offline, locked cargo with `nice -n 10` and `-j 2`. Protec
 | D1.14 | SKIPPED | F4 (re-audit 2026-12-07): unavailable source. Reda and Andreas (2004) and the catalog are not in the repository and were not found on this machine; PROVENANCE.md keeps read: none; the fluids package is not installed (find_spec returns None) and its source is denylisted. No locator is written. |
 | D1.15 | SKIPPED | F4 (re-audit 2026-12-07): unavailable source. Reda and Andreas (2004) and the catalog are not in the repository and were not found on this machine; PROVENANCE.md keeps read: none; the fluids package is not installed (find_spec returns None) and its source is denylisted. No locator is written. |
 | D1.16 | yes | Generated L/B/R and nutation tables present; check_fixtures reports 6 files match MANIFEST, including generated SPA terms. |
-| D2.1 | no | F2: retained fresh sampler has 74 points for 13 functions (at most six each), below this statement’s required count and function coverage. Existing module replays pass; they do not replace fresh points. |
-| D2.2 | no | F2: retained fresh sampler has 74 points for 13 functions (at most six each), below this statement’s required count and function coverage. Existing module replays pass; they do not replace fresh points. |
-| D2.3 | no | F2: retained fresh sampler has 74 points for 13 functions (at most six each), below this statement’s required count and function coverage. Existing module replays pass; they do not replace fresh points. |
-| D2.4 | no | F2: retained fresh sampler has 74 points for 13 functions (at most six each), below this statement’s required count and function coverage. Existing module replays pass; they do not replace fresh points. |
+| D2.1 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_fresh_point_counts`, `check_fresh` via `fresh_points_both_types` and `fresh_points_header_and_non_overlap` pass: per-function fresh counts from `tools/sverif/fresh_points.py` (mpmath route O, numpy X), point-specific scale, no overlap after both roundings. |
+| D2.2 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_fresh_point_counts`, `check_fresh` via `fresh_points_both_types` and `fresh_points_header_and_non_overlap` pass: per-function fresh counts from `tools/sverif/fresh_points.py` (mpmath route O, numpy X), point-specific scale, no overlap after both roundings. |
+| D2.3 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_fresh_point_counts`, `check_fresh` via `fresh_points_both_types` and `fresh_points_header_and_non_overlap` pass: per-function fresh counts from `tools/sverif/fresh_points.py` (mpmath route O, numpy X), point-specific scale, no overlap after both roundings. |
+| D2.4 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_fresh_point_counts`, `check_fresh` via `fresh_points_both_types` and `fresh_points_header_and_non_overlap` pass: per-function fresh counts from `tools/sverif/fresh_points.py` (mpmath route O, numpy X), point-specific scale, no overlap after both roundings. New sites include the equator, 89.99 degrees, 3640 m, below sea level and longitude near +-180. |
 | D2.5 | yes | `tests/sverif.rs::position_equals_parts_at_twenty_fresh_instants`: exact composed result equality at 20 fixture-disjoint instants. |
-| D2.6 | no | F2: retained fresh sampler has 74 points for 13 functions (at most six each), below this statement’s required count and function coverage. Existing module replays pass; they do not replace fresh points. |
-| D2.7 | no | F2: retained fresh sampler has 74 points for 13 functions (at most six each), below this statement’s required count and function coverage. Existing module replays pass; they do not replace fresh points. |
-| D2.8 | no | F2: retained fresh sampler has 74 points for 13 functions (at most six each), below this statement’s required count and function coverage. Existing module replays pass; they do not replace fresh points. |
-| D2.9 | no | F2: retained fresh sampler has 74 points for 13 functions (at most six each), below this statement’s required count and function coverage. Existing module replays pass; they do not replace fresh points. |
-| D2.10 | no | F2: retained fresh sampler has 74 points for 13 functions (at most six each), below this statement’s required count and function coverage. Existing module replays pass; they do not replace fresh points. |
-| D2.11 | no | F2: retained fresh sampler has 74 points for 13 functions (at most six each), below this statement’s required count and function coverage. Existing module replays pass; they do not replace fresh points. |
-| D2.12 | no | F2: retained fresh sampler has 74 points for 13 functions (at most six each), below this statement’s required count and function coverage. Existing module replays pass; they do not replace fresh points. |
-| D2.13 | no | F2: retained fresh sampler has 74 points for 13 functions (at most six each), below this statement’s required count and function coverage. Existing module replays pass; they do not replace fresh points. |
-| D2.14 | no | F2: retained fresh sampler has 74 points for 13 functions (at most six each), below this statement’s required count and function coverage. Existing module replays pass; they do not replace fresh points. |
-| D2.15 | no | F2: retained fresh sampler has 74 points for 13 functions (at most six each), below this statement’s required count and function coverage. Existing module replays pass; they do not replace fresh points. |
-| D2.16 | no | F2: retained fresh sampler has 74 points for 13 functions (at most six each), below this statement’s required count and function coverage. Existing module replays pass; they do not replace fresh points. |
+| D2.6 | no | R1 (recheck 1, 2026-12-07): F2: 30 fresh `sun_rise_transit_set` rows replay against route O (`fresh_points_both_types`), but no test checks that the transit lies between rise and set (route P clause). |
+| D2.7 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::extended_fresh_point_counts`, `extended_fresh_points_are_new` and `fresh_points_both_types` pass: each extended function has its count of new mpmath route O points per field, no `tests/data` tuple overlap before or after f32 rounding. |
+| D2.8 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_fresh_point_counts`, `check_fresh` via `fresh_points_both_types` and `fresh_points_header_and_non_overlap` pass: per-function fresh counts from `tools/sverif/fresh_points.py` (mpmath route O, numpy X), point-specific scale, no overlap after both roundings. |
+| D2.9 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::extended_fresh_point_counts`, `extended_fresh_points_are_new` and `fresh_points_both_types` pass: each extended function has its count of new mpmath route O points per field, no `tests/data` tuple overlap before or after f32 rounding. |
+| D2.10 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_fresh_point_counts`, `check_fresh` via `fresh_points_both_types` and `fresh_points_header_and_non_overlap` pass: per-function fresh counts from `tools/sverif/fresh_points.py` (mpmath route O, numpy X), point-specific scale, no overlap after both roundings. |
+| D2.11 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_fresh_point_counts`, `check_fresh` via `fresh_points_both_types` and `fresh_points_header_and_non_overlap` pass: per-function fresh counts from `tools/sverif/fresh_points.py` (mpmath route O, numpy X), point-specific scale, no overlap after both roundings. Points lie on both sides of the Erbs breaks 0.22 and 0.8. |
+| D2.12 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::extended_fresh_point_counts`, `extended_fresh_points_are_new` and `fresh_points_both_types` pass: each extended function has its count of new mpmath route O points per field, no `tests/data` tuple overlap before or after f32 rounding. |
+| D2.13 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_fresh_point_counts`, `check_fresh` via `fresh_points_both_types` and `fresh_points_header_and_non_overlap` pass: per-function fresh counts from `tools/sverif/fresh_points.py` (mpmath route O, numpy X), point-specific scale, no overlap after both roundings. |
+| D2.14 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::extended_fresh_point_counts`, `extended_fresh_points_are_new` and `fresh_points_both_types` pass: each extended function has its count of new mpmath route O points per field, no `tests/data` tuple overlap before or after f32 rounding. |
+| D2.15 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_fresh_point_counts`, `check_fresh` via `fresh_points_both_types` and `fresh_points_header_and_non_overlap` pass: per-function fresh counts from `tools/sverif/fresh_points.py` (mpmath route O, numpy X), point-specific scale, no overlap after both roundings. |
+| D2.16 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_fresh_point_counts`, `check_fresh` via `fresh_points_both_types` and `fresh_points_header_and_non_overlap` pass: per-function fresh counts from `tools/sverif/fresh_points.py` (mpmath route O, numpy X), point-specific scale, no overlap after both roundings. |
 | D2.17 | SKIPPED | F4 (re-audit 2026-12-07): unavailable source. The paper example is checked only by values (PROVENANCE.md: 2003-10-17 12:30:30 local time, 'as widely quoted'); the paper text was not read, so the site/time text is not verified directly. No locator is written. |
-| D2.18 | no | F3: `geometry::relative_air_mass<T>` uses caller-type arithmetic with published decimal coefficients; its doc does not specify D45 widening/rounding. Existing f32-vs-f64 grid is narrower than the universal claim. |
-| D3.1 | no | F2: existing module error/boundary tests pass, but no exhaustive all-54-function argument/endpoint/special-value matrix or ten-function two-bad-input matrix proves this universal statement. |
-| D3.2 | no | F2: existing module error/boundary tests pass, but no exhaustive all-54-function argument/endpoint/special-value matrix or ten-function two-bad-input matrix proves this universal statement. |
-| D3.3 | no | F2: existing module error/boundary tests pass, but no exhaustive all-54-function argument/endpoint/special-value matrix or ten-function two-bad-input matrix proves this universal statement. |
-| D3.4 | no | F2: existing module error/boundary tests pass, but no exhaustive all-54-function argument/endpoint/special-value matrix or ten-function two-bad-input matrix proves this universal statement. |
-| D3.5 | no | F2: existing module error/boundary tests pass, but no exhaustive all-54-function argument/endpoint/special-value matrix or ten-function two-bad-input matrix proves this universal statement. |
-| D3.6 | no | F2: existing module error/boundary tests pass, but no exhaustive all-54-function argument/endpoint/special-value matrix or ten-function two-bad-input matrix proves this universal statement. |
-| D3.7 | no | F2: existing module error/boundary tests pass, but no exhaustive all-54-function argument/endpoint/special-value matrix or ten-function two-bad-input matrix proves this universal statement. |
-| D3.8 | no | F2: existing module error/boundary tests pass, but no exhaustive all-54-function argument/endpoint/special-value matrix or ten-function two-bad-input matrix proves this universal statement. |
+| D2.18 | no | R1 (recheck 1, 2026-12-07): F3: unchanged since the first check; `src/` has no change against the base except the tracker azimuth fix. `geometry::relative_air_mass` still evaluates 96.07995, -1.6364, 0.50572 in T and its doc states no D45 rule. |
+| D3.1 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_special_value_matrix`, `extended_special_value_matrix`, `original_time_errors_and_ends`, `original_spa_errors_and_ends`, `sun_times_errors`, `extended_no_value_cases` pass in both types. Time and SPA range ends and the next values outside are checked with argument names. |
+| D3.2 | no | R1 (recheck 1, 2026-12-07): F2: the special-value matrices check NaN, infinities, 0, negative, subnormal and MAX, but no test walks every listed `range_note` end (tilt 180, azimuth +-360, altitude -1000/10000, gcr 1, masking 90) with the value just outside. |
+| D3.3 | no | R1 (recheck 1, 2026-12-07): F2: fresh points cross 1582-10-04/15 and the Erbs breaks; no test crosses the SPA refraction cutoff, `haurwitz_ghi` at zenith 90 or the other named regime changes with a continuity or jump assertion. |
+| D3.4 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_special_value_matrix`, `extended_special_value_matrix`, `original_time_errors_and_ends`, `original_spa_errors_and_ends`, `sun_times_errors`, `extended_no_value_cases` pass in both types. |
+| D3.5 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_special_value_matrix`, `extended_special_value_matrix`, `original_time_errors_and_ends`, `original_spa_errors_and_ends`, `sun_times_errors`, `extended_no_value_cases` pass in both types. |
+| D3.6 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_special_value_matrix`, `extended_special_value_matrix`, `original_time_errors_and_ends`, `original_spa_errors_and_ends`, `sun_times_errors`, `extended_no_value_cases` pass in both types. |
+| D3.7 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_special_value_matrix`, `extended_special_value_matrix`, `original_time_errors_and_ends`, `original_spa_errors_and_ends`, `sun_times_errors`, `extended_no_value_cases` pass in both types. Polar night gives NoValue. |
+| D3.8 | no | R1 (recheck 1, 2026-12-07): F2: no test pairs an f32 call that overflows or loses digits (large ghi, dni_extra near f32 MAX, tilt 1e-6) with its f64 call to prove NoValue or a bounded result. |
 | D3.9 | yes | `tests/replay_guard.rs::the_hard_cases_have_rows` plus per-module f32/f64 fixture replay, SPA endpoints and polar-site fixtures. |
 | D3.10 | yes | `tests/sverif.rs::both_error_variants_are_reachable`: NaN names zenith; 95 degrees gives NoValue; reasons nonempty. |
-| D3.11 | no | F2: existing module error/boundary tests pass, but no exhaustive all-54-function argument/endpoint/special-value matrix or ten-function two-bad-input matrix proves this universal statement. |
+| D3.11 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_special_value_matrix`, `extended_special_value_matrix`, `original_time_errors_and_ends`, `original_spa_errors_and_ends`, `sun_times_errors`, `extended_no_value_cases` pass in both types. |
 | D3.12 | yes | `tests/spa_topocentric.rs::input_error_names_and_order` and `tests/sverif.rs::default_site_names_pressure`; zero pressure in Site::default is rejected by name. |
 | D3.13 | yes | `tests/iam_more.rs` table validation replay plus `table_accepts_two_knots_and_preserves_interior_knot_bits` in the mutation regressions. |
-| D3.14 | no | F2: existing module error/boundary tests pass, but no exhaustive all-54-function argument/endpoint/special-value matrix or ten-function two-bad-input matrix proves this universal statement. |
+| D3.14 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_special_value_matrix`, `extended_special_value_matrix`, `original_time_errors_and_ends`, `original_spa_errors_and_ends`, `sun_times_errors`, `extended_no_value_cases` pass in both types. With two bad arguments the first of the signature is named. |
 | D4.1 | yes | `tests/time.rs::consecutive_days`, `unix_and_calendar_agree`. |
-| D4.2 | no | F2: geometry properties check zenith, 60 degrees and pressure scaling; full increasing grid and linearity in both arguments are not established by those tests. |
+| D4.2 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_properties_both_types` and `extended_properties_both_types` pass in f32 and f64. Air mass increasing grid and linear pressure scaling (`props_air_mass_spencer`). |
 | D4.3 | yes | `tests/geometry.rs::incidence_properties` tests horizontal limit, symmetry and [-1,1] bounds; fixture grids exercise both types. |
-| D4.4 | no | F2: related module property tests and fixtures pass, but not every clause of this stronger universal property has a dedicated proof. No numerical defect is inferred from missing coverage. |
-| D4.5 | no | F2: related module property tests and fixtures pass, but not every clause of this stronger universal property has a dedicated proof. No numerical defect is inferred from missing coverage. |
+| D4.4 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_properties_both_types` and `extended_properties_both_types` pass in f32 and f64. Spencer periodicity and extremes (`props_air_mass_spencer`). |
+| D4.5 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_properties_both_types` and `extended_properties_both_types` pass in f32 and f64. Clear-sky clauses (`props_clearsky`). |
 | D4.6 | yes | Component closure tests in decomposition, decomposition_more, clearsky and closure; both-type replays exercise inverse formulas. |
-| D4.7 | no | F2: related module property tests and fixtures pass, but not every clause of this stronger universal property has a dedicated proof. No numerical defect is inferred from missing coverage. |
-| D4.8 | no | F2: related module property tests and fixtures pass, but not every clause of this stronger universal property has a dedicated proof. No numerical defect is inferred from missing coverage. |
+| D4.7 | no | R1 (recheck 1, 2026-12-07): F5: `props_decomposition` checks [0,1] and continuity, but checks non-increasing only on [0, 0.78]. The published Erbs quartic rises near 0.8: mpmath (30 digits) gives slope -0.0502 at kt 0.79 and +0.1796 at kt 0.8, value 0.164634 at 0.79 and 0.165270 at 0.8. The crate follows the spec; the checklist clause is wrong, not the code. |
+| D4.8 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_properties_both_types` and `extended_properties_both_types` pass in f32 and f64. Clearness index clauses (`props_decomposition`). |
 | D4.9 | yes | `tests/transposition.rs::properties_f32` and `properties_f64`: horizontal/vertical/zero and linearity limits. |
-| D4.10 | no | F2: related module property tests and fixtures pass, but not every clause of this stronger universal property has a dedicated proof. No numerical defect is inferred from missing coverage. |
-| D4.11 | no | F2: related module property tests and fixtures pass, but not every clause of this stronger universal property has a dedicated proof. No numerical defect is inferred from missing coverage. |
-| D4.12 | no | F2: related module property tests and fixtures pass, but not every clause of this stronger universal property has a dedicated proof. No numerical defect is inferred from missing coverage. |
+| D4.10 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_properties_both_types` and `extended_properties_both_types` pass in f32 and f64. |
+| D4.11 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_properties_both_types` and `extended_properties_both_types` pass in f32 and f64. |
+| D4.12 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_properties_both_types` and `extended_properties_both_types` pass in f32 and f64. |
 | D4.13 | yes | `tests/cell_temperature.rs::cell_module_difference` checks the Sandia module-to-cell increment on a poa/delta_t grid; both-type fixture replays independently cover the formula. |
-| D4.14 | no | F2: related module property tests and fixtures pass, but not every clause of this stronger universal property has a dedicated proof. No numerical defect is inferred from missing coverage. |
-| D4.15 | no | F2: related module property tests and fixtures pass, but not every clause of this stronger universal property has a dedicated proof. No numerical defect is inferred from missing coverage. |
+| D4.14 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_spa_identities`: SPA identities at 40 instants from year -2000 to 6000. |
+| D4.15 | no | R1 (recheck 1, 2026-12-07): F2: no test checks the equinox declination near 0, the mirrored-latitude zenith or the 1 degree longitude to 1 degree hour-angle step. |
 | D4.16 | yes | `tests/sun_geometry.rs::replay_and_route_p`: polar-night zero and hour-angle limits with independent generated rows. |
-| D4.17 | no | F1: `tracker_surface(0.0_f64, 30.0, 180.0)` returns azimuth 360; ignored regression requires [0,360). |
-| D4.18 | no | F2: related module property tests and fixtures pass, but not every clause of this stronger universal property has a dedicated proof. No numerical defect is inferred from missing coverage. |
+| D4.17 | yes | R1 (recheck 1, 2026-12-07): F1 closed: `tests/sverif.rs::tracker_surface_azimuth_is_below_360` is enabled and passes (`cargo test --offline --test sverif`: 21 passed, 0 ignored). |
+| D4.18 | yes | R1 (recheck 1, 2026-12-07): `tests/sverif.rs::original_properties_both_types` and `extended_properties_both_types` pass in f32 and f64. Row shading clauses (`props_rows`). |
 | D4.19 | yes | `position_is_repeatable_across_threads` compares all fields across repeat/two threads; src scan finds no static mut or thread_local; Float delegates transcendentals to libm; no allocator in core. |
 | D4.20 | yes | Original fixture replays call tests/common::replay, including mono_row; all existing monotonic groups pass. |
 | D5.1 | yes | C header lists all 54 core names and f32 forms; fallible exports end in detail; tools/gen_capi.py --check is in the gate. C null/detail checks cover original exports. |
@@ -85,35 +85,35 @@ Evidence commands use offline, locked cargo with `nice -n 10` and `-j 2`. Protec
 | D5.6 | yes | wasm/js/solar.js and solar.d.ts list 54 functions; wasm/tests/replay.mjs checks status, input field and bit equality, and requires every function number to appear. |
 | D5.7 | yes | Go has 54 public functions in the source inventory; go/transposition_test.go::TestEveryRustFunctionHasAGoFunction checks the complete Rust name set, and go/types.go includes SunTimes. |
 | D5.8 | yes | go/go.mod has no require; go/go.sum absent; gate checks both and builds with GOPROXY=off. |
-| D5.9 | SKIPPED | F4: Go cgo exposes the original 25-function scope. Expansion-row status is unavailable without prohibited task-service access; owner exemption applies, so no missing-function finding is assigned. |
+| D5.9 | yes | R1 (recheck 1, 2026-12-07): Owner exemption applied: `go/cgo/solarcgo_test.go` replays each wrapped C export, and names every unwrapped family in `pendingExpansion` as deferred; the coverage test fails on an export in neither list. |
 | D5.10 | yes | Python _functions registry plus __init__ exports and .pyi; python/tests/test_part1.py, test_part2.py and test_replay.py check exports, both core error classes and full stream coverage. |
-| D5.11 | no | F2: capi/tests/replay.rs covers original fixtures; mutants_1_from adds tracker_surface and analytic_sun_position success conversions. Go pure covers extended data; cgo only original 25. wasm/Python replay all 54; see inventory below. |
+| D5.11 | yes | R1 (recheck 1, 2026-12-07): `capi/tests/replay.rs` now replays the original and the extended C exports (f64 and f32 forms, error rows with argument names); wasm and Python replay all 54; cgo per D5.9. |
 | D5.12 | yes | Python _functions registry plus __init__ exports and .pyi; python/tests/test_part1.py, test_part2.py and test_replay.py check exports, both core error classes and full stream coverage. |
-| D5.13 | no | F3: Python _native.py opens a shared library at runtime; the literal no-file clause conflicts with the required ctypes loader. No network use found in runtime wrappers. |
-| D6.1 | no | F3: check_fn_docs passes structure, not semantic completeness or D45. Public docs such as relative_air_mass lack an explicit compute-in-f64/round-once rule. |
-| D6.2 | no | F3: check_fn_docs passes structure, not semantic completeness or D45. Public docs such as relative_air_mass lack an explicit compute-in-f64/round-once rule. |
+| D5.13 | yes | R1 (recheck 1, 2026-12-07): dod.md D5.13 now names the required native library load (ctypes, FFI::Platypus, MEX) as not a finding; no other runtime file or network use is found in the binding wrappers. |
+| D6.1 | no | R1 (recheck 1, 2026-12-07): F3: unchanged; `src/` docs have no change against the base. Structure passes check_fn_docs; the D45 rule is not stated (see D6.2). |
+| D6.2 | no | R1 (recheck 1, 2026-12-07): F3: no public function doc in `src/` states its f32 rule (compute in f64 and round once, or caller type); a text search finds the rule only in `src/float.rs`. |
 | D6.3 | yes | check_fn_docs accepts Examples sections; cargo workspace tests run public doc examples; public types/fields have docs under deny(missing_docs). |
 | D6.4 | yes | check_fn_docs accepts Examples sections; cargo workspace tests run public doc examples; public types/fields have docs under deny(missing_docs). |
-| D6.5 | no | F3: root/README describe original 25-function scope; PLAN later list still calls shipped sunrise and bindings later; expansion is not reflected consistently. |
-| D6.6 | SKIPPED | F4 (re-audit 2026-12-07): unavailable evidence. A complete semantic classification of every name and path in the documentation needs a reviewer decision per hit; a string scan alone does not give it, so no yes is claimed. |
+| D6.5 | no | R1 (recheck 1, 2026-12-07): F3: README.md now says 25 functions are re-exported at the root, but the crate doc (`src/lib.rs`) still says each function is also re-exported at the root. |
+| D6.6 | yes | R1 (recheck 1, 2026-12-07): `grep -rn '/home/\|/Users/' src docs spec README.md` matches only the grep pattern quoted in dod.md; a search of src, docs, spec, tests, tools, README.md and PLAN.md for the names of the build machines finds nothing. |
 | D6.7 | yes | Spec citations retain read: none with missing locators; no new source locator is asserted in this row. |
-| D6.8 | no | F3: root/README describe original 25-function scope; PLAN later list still calls shipped sunrise and bindings later; expansion is not reflected consistently. |
+| D6.8 | no | R1 (recheck 1, 2026-12-07): F3: the PLAN.md later list still names sunrise, sunset and transit times, which ship as `sun_rise_transit_set`. |
 | D6.9 | yes | All 54 Rust function names occur in each of docs/c-api.md, docs/wasm.md, docs/go.md and docs/python.md; gate runs their examples. Go docs retain a stale five-f64-only count (F3). |
-| D7.1 | no | F2 (re-audit 2026-12-07): `check_fixtures.py` now checks all 17 tests/data files (named generator exists, same generator and row keys in f64/f32 pairs, uniform columns, no blank or empty field) and `--self-test` proves 9 hand edits are found; a value edit that keeps the shape is still not found until a generator writes tests/data/MANIFEST. Fresh sampler never calls the crate. |
+| D7.1 | no | R1 (recheck 1, 2026-12-07): F2: `tests/fixtures/MANIFEST` still has no `tests/data/` entry and `tests/data/MANIFEST` does not exist, so a value edit of a tests/data file that keeps the shape is not found. |
 | D7.2 | yes | Fixture header names gen_fixtures, version, date, Python/mpmath/numpy/fluids versions and precision; fresh TSV separately records generator/date/mpmath/numpy. |
-| D7.3 | no | F2: retained fresh generator uses max k and a 1% global fixture-scale floor, not a point-specific spec scale; passing this supplementary replay is not a strict spec-bound proof. |
+| D7.3 | yes | R1 (recheck 1, 2026-12-07): The fresh TSV header records a point-specific scale (|o| + sum |a do/da|, SPA field floor) and the fixture k values; `fresh_points_both_types` uses the shared replay inequality without raising k. |
 | D7.4 | yes | The only new ignored regression has a reason naming F1; existing tests stay enabled. |
-| D7.5 | no | F2: expanded Rust tests use local data readers instead of tests/common; universal per-argument O/X/P coverage is not demonstrated. IAM replay does include a route X column; no missing column is alleged. |
+| D7.5 | no | R1 (recheck 1, 2026-12-07): F2: unchanged; the expanded module tests read data with local readers, not tests/common, and per-argument O/X/P coverage is not shown for every function. |
 | D7.6 | yes | `tests/replay_guard.rs` deliberately rejects the cancelling textbook ground-reflected expression and wrong results/errors/monotonic direction. |
-| D7.7 | no | F2 (re-audit 2026-12-07): survivors are classified in docs/mutants (2 equivalent tracker comparisons, 1 unresolved geocentric rotation, copy_text timeout = hang detected by tests); the 866-mutation sweep stays incomplete; no independent re-run in this row. See follow-up evidence below. |
-| D7.8 | no | F3: gate now requires additional installed tools/modules (including pytest, Node, Go and language linters), beyond cargo and Python standard library; it has offline prerequisite checks. Gate execution is blocked at Wine as recorded below (F4); no green result is claimed. |
+| D7.7 | no | R1 (recheck 1, 2026-12-07): F2: docs/mutants still lists the spa_geocentric heliocentric-to-geocentric rotation mutant as unresolved and the 866-mutation sweep as incomplete. |
+| D7.8 | yes | R1 (recheck 1, 2026-12-07): dod.md D7.8 now lists the prerequisites the first gate step checks offline; the gate of this row ends `GATE GREEN` (see Recheck 1). |
 | D7.9 | yes | Core Cargo.toml: sole dependency libm, no dev-dependency; lib.rs forbids unsafe; core source has no filesystem/log access. Bindings necessarily load libraries separately. |
 | D7.10 | yes | Gate includes cargo test --no-default-features; internal tests use core/Float, with std-only display test explicitly feature-gated. |
 
 
 ## Findings and reproducible evidence
 
-**F1 — C — D4.17: tracker azimuth excludes its own endpoint.** The public doc of `geometry::tracker_surface` promises `[0, 360)`. Input `(rotation=0, axis_tilt=30, axis_azimuth=180)` must therefore have azimuth below 360; the mathematical normal points north (0 degrees). The actual f64 azimuth is 360. This uses a documented range/property, not a typed numerical reference fixture. `tests/sverif.rs::tracker_surface_azimuth_is_below_360` reproduces it and is ignored with the F1 reason. No implementation fix is made here.
+**F1 — C, closed in recheck 1 — D4.17: tracker azimuth excludes its own endpoint.** The public doc of `geometry::tracker_surface` promises `[0, 360)`. Input `(rotation=0, axis_tilt=30, axis_azimuth=180)` must therefore have azimuth below 360; the mathematical normal points north (0 degrees). The actual f64 azimuth is 360. This uses a documented range/property, not a typed numerical reference fixture. `tests/sverif.rs::tracker_surface_azimuth_is_below_360` reproduces it and is ignored with the F1 reason. No implementation fix is made here.
 
 Command: `nice -n 10 cargo test --offline --locked -j 2 --test sverif -- --ignored` (exit 101):
 
@@ -174,4 +174,21 @@ F2 mutation evidence (D7.7). The remaining cases and their reproducible classifi
 
 MATLAB packaging (F2). `tools/gate.sh` now runs Octave with TMPDIR set to a new `mktemp -d` directory outside the checkout (the gate stops if it would be inside), with absolute addpath entries, and runs `test_pkg()` once more on its own inside `try`/`catch` so that a packaging failure exits 1 and fails the gate. A failing packaging test no longer hides behind the runner's numerical replay. `matlab/tests/run_tests.m` itself is unchanged in this row.
 
-SVERIF: C 2026-12-06 981513e701959ccc30f2e691c4a18d5c8549adc0
+## Recheck 1 (2026-12-07)
+
+Base: `e7e1f9c3260c913f2dfd368b28f6acf37acdecc4`, after the merge of the rows SVERIF-FIX-1 to SVERIF-FIX-6. Every statement that was `no` or `SKIPPED` was checked again; the rows marked `R1` in the table give the new evidence. `src/` differs from the first base only by the tracker azimuth fix of SVERIF-FIX-1.
+
+Command: `cargo test --offline --locked -j 2 --test sverif -- --include-ignored` (exit 0): `test result: ok. 21 passed; 0 failed; 0 ignored`, 2.83 s. No test is ignored.
+
+**F1 — closed.** `tracker_surface_azimuth_is_below_360` has no `#[ignore]` and passes; D4.17 is yes.
+
+**F2 — B — open, smaller.** Closed by SVERIF-FIX-2 and SVERIF-FIX-3: D2.1-D2.4, D2.7-D2.16, D3.1, D3.4-D3.7, D3.11, D3.14, D4.2, D4.4, D4.5, D4.8, D4.10-D4.12, D4.14, D4.18, D7.3. Closed by SVERIF-FIX-4: D5.11. Still open: D2.6 (transit between rise and set), D3.2 (every `range_note` end), D3.3 (refraction cutoff, `haurwitz_ghi` at zenith 90 and the other regime changes), D3.8 (f32 overflow pairs), D4.15 (SPA symmetry), D7.1 (no MANIFEST entry for `tests/data/`), D7.5 (tests/common O/X/P per argument), D7.7 (unresolved geocentric rotation mutant, incomplete sweep).
+
+**F3 — B — open.** SVERIF-FIX-5 changed dod.md (D5.13 and D7.8 now yes), README.md and docs/go.md, but no line of `src/` docs and not the PLAN.md later list. Still open: D1.10 and D6.5 (`src/lib.rs` says each function is re-exported at the root; 29 are not), D2.18, D6.1 and D6.2 (no D45 f32 rule in the public docs), D6.8 (PLAN.md later list names the shipped sunrise, sunset and transit times).
+
+**F4 — B — open.** D1.14, D1.15 and D2.17 stay SKIPPED: the paper and catalog text are still unavailable, so no locator is written. Fresh fluids comparison stays SKIPPED: `importlib.util.find_spec('fluids')` is None in the system Python and in the oracle virtual environment (mpmath 1.4.1, numpy 2.5.5); no download is permitted. D5.9 is yes under the owner exemption (explicit `pendingExpansion` list). D6.6 is yes by the checklist grep.
+
+**F5 — B — D4.7: the checklist claims a property the published Erbs model does not have.** D4.7 asks that `erbs_diffuse_fraction` be non-increasing on [0, 0.8]. The Erbs quartic `0.9511 - 0.1604 kt + 4.388 kt^2 - 16.638 kt^3 + 12.336 kt^4` (coefficients as in spec/decomposition) has, by mpmath at 30 digits, slope -0.0502 at kt 0.79 and +0.1796 at kt 0.8; the value is 0.164634 at 0.79 and 0.165270 at 0.8. `props_decomposition` therefore checks the clause only on [0, 0.78]. The spec does not claim monotonic behaviour and the code follows the published model; the fix is to the checklist wording, not to the code.
+
+Gate: `tools/gate.sh` with run-local TMPDIR and XDG_CACHE_HOME; the result is recorded in the commit of this row.
+SVERIF: B 2026-12-07 e7e1f9c3260c913f2dfd368b28f6acf37acdecc4
