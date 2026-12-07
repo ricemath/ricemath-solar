@@ -1402,7 +1402,7 @@ fn spa_mirrored_latitude_same_zenith() {
 /// D4.15: 1 degree more longitude gives 1 degree more hour angle, modulo 360. The geocentric hour
 /// angle moves by exactly 1 degree; the topocentric hour angle also holds the parallax in right
 /// ascension, whose change for a 1 degree step is below 1e-4 degree (the whole parallax is below
-/// 0.003 degree, spec/spa_topocentric route P).
+/// 0.003 degree, `spec/spa_topocentric.yaml` route P).
 #[test]
 fn spa_one_degree_longitude_one_degree_hour_angle() {
     let mut g = spa_geocentric(2_460_389.5, 69.0).unwrap();
