@@ -121,9 +121,12 @@ Six functions use `f64` only: `julian_day`, `unix_to_julian_day`, `spa_geocentri
 through the sealed `Float` trait; choose a type with a literal such as `48.2_f32` or `48.2_f64`.
 Under owner decision D45, a function that evaluates a published `f64` coefficient set computes in `f64`
 and rounds the result once to the caller's type; a general algorithm computes in the caller's type.
-Known gap: `relative_air_mass` still evaluates its published Kasten and Young coefficients in the
-caller's type (finding F3 in [docs/sverif/report.md](docs/sverif/report.md)); its `f32` results meet
-the fixture tolerances, but they are not yet D45 compliant.
+`relative_air_mass`, `extraterrestrial_irradiance`, `haurwitz_ghi` and
+`transposition::king_sky_diffuse` follow this rule (finding F3 in
+[docs/sverif/report.md](docs/sverif/report.md)). Known gap: `ineichen_perez`, `erbs`,
+`erbs_diffuse_fraction` and the two Orgill and Hollands functions still compute in the caller's
+type, because their breakpoints are compared in that type. Each function doc has an `f32 rule`
+section that states its rule, or says that the function is `f64` only.
 For `no_std`, add `default-features = false` to the dependency entry. The library allocates nothing;
 transcendental functions go through `libm`. The default `std` feature is enabled otherwise.
 

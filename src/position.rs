@@ -42,6 +42,10 @@ use crate::{Error, Float, Site, Topocentric};
 /// elevation, pressure, temperature and atmospheric refraction.
 /// Returns [`Error::NoValue`] if a computed geocentric or topocentric field is nonfinite.
 ///
+/// # f32 rule
+///
+/// `f64` only: it takes and gives no `f32` (design point C2 and adjustment 4 of `PLAN.md`).
+///
 /// # Examples
 ///
 /// ```
@@ -114,6 +118,10 @@ fn signed_angle(a: f64) -> f64 {
 ///
 /// Returns [`Error::InvalidInput`] for invalid inputs or neighbouring days out of
 /// range; [`Error::NoValue`] for polar day/night, tangency or nonfinite results.
+///
+/// # f32 rule
+///
+/// `f64` only: it takes and gives no `f32` (design point C2 and adjustment 4 of `PLAN.md`).
 ///
 /// # Examples
 ///
@@ -195,6 +203,10 @@ use crate::error::{check_range as input_range, value as finite_value};
 /// Finite UT hours `[0,24]`, east longitude `[-180,180]`, equation of time `[-30,30]` minutes.
 /// # Errors
 /// Returns [`Error::InvalidInput`] for inputs outside these ranges.
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_solar::position::hour_angle(12.0_f64, 0.0, 0.0), Ok(0.0));
@@ -217,6 +229,10 @@ pub fn hour_angle<T: Float>(hours_ut: T, longitude: T, equation_of_time: T) -> R
 /// at the zenith/nadir its value follows the SPA atan2 convention.
 /// # Errors
 /// Returns [`Error::InvalidInput`] for inputs outside these ranges.
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 /// ```
 /// let (z, _) = ricemath_solar::position::analytic_sun_position(40.0_f64, 0.0, 0.0)?;
@@ -248,6 +264,10 @@ pub fn analytic_sun_position<T: Float>(
 /// Finite latitude `[-90,90]`, declination `[-24,24]` degrees; no refraction.
 /// # Errors
 /// Returns [`Error::InvalidInput`] for inputs outside these ranges.
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_solar::position::sunset_hour_angle(0.0_f64, 0.0), Ok(90.0));
@@ -276,6 +296,10 @@ pub fn sunset_hour_angle<T: Float>(latitude: T, declination: T) -> Result<T, Err
 /// nonnegative finite `dni_extra` in W/m², held constant over the day.
 /// # Errors
 /// Returns [`Error::InvalidInput`] for invalid inputs, [`Error::NoValue`] on overflow.
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 /// ```
 /// use ricemath_solar::position::daily_extraterrestrial_horizontal;

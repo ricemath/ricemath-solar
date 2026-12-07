@@ -39,6 +39,10 @@ use crate::error::{Error, check_finite, check_half_open, value};
 /// [`Error::InvalidInput`] `"year"`, `"month"` or `"day"` for an input outside its domain
 /// (also a `day` that is not finite).
 ///
+/// # f32 rule
+///
+/// `f64` only: it takes and gives no `f32` (design point C2 and adjustment 4 of `PLAN.md`).
+///
 /// # Examples
 ///
 /// ```
@@ -101,6 +105,10 @@ pub fn julian_day(year: i32, month: u32, day: f64) -> Result<f64, Error> {
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"seconds"` for a value that is not finite.
+///
+/// # f32 rule
+///
+/// `f64` only: it takes and gives no `f32` (design point C2 and adjustment 4 of `PLAN.md`).
 ///
 /// # Examples
 ///

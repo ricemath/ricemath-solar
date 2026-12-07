@@ -56,6 +56,10 @@ use crate::{Error, Float};
 /// negative `wind_speed`, checked in argument order. Returns [`Error::NoValue`]
 /// if the computed temperature is nonfinite (for example, exponential overflow).
 ///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 ///
 /// ```
@@ -100,6 +104,10 @@ pub fn sandia_module_temperature<T: Float>(
 /// Returns [`Error::InvalidInput`] for nonfinite inputs, negative `poa_global` or
 /// negative `wind_speed`, checked in argument order. Returns [`Error::NoValue`]
 /// if either the module or cell temperature is nonfinite.
+///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
 ///
 /// # Examples
 ///
@@ -148,6 +156,10 @@ pub fn sandia_cell_temperature<T: Float>(
 /// `wind_speed` or `u1`, or nonpositive `u0`, checked in argument order.
 /// Returns [`Error::NoValue`] if the computed temperature is nonfinite.
 ///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 ///
 /// ```
@@ -195,6 +207,10 @@ pub fn faiman_temperature<T: Float>(
 /// absorption outside `[0, 1]`, checked in argument order. Returns
 /// [`Error::NoValue`] if the computed temperature is nonfinite.
 ///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 ///
 /// ```
@@ -241,6 +257,10 @@ pub fn pvsyst_temperature<T: Float>(
 /// Returns [`Error::InvalidInput`] for nonfinite values, negative irradiance, or `noct <= 20`.
 /// Returns [`Error::NoValue`] if the result is not finite.
 ///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 ///
 /// ```
@@ -269,6 +289,10 @@ pub fn ross_temperature<T: Float>(poa_global: T, temp_air: T, noct: T) -> Result
 ///
 /// Returns [`Error::InvalidInput`] for inputs outside their stated ranges. Returns
 /// [`Error::NoValue`] if the result is not finite.
+///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
 ///
 /// # Examples
 ///
@@ -317,6 +341,10 @@ pub fn noct_simple_temperature<T: Float>(
 ///
 /// Returns [`Error::InvalidInput`] for inputs outside their stated ranges. Returns
 /// [`Error::NoValue`] if the result is not finite.
+///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
 ///
 /// # Examples
 ///

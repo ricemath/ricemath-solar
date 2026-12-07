@@ -56,6 +56,10 @@ use crate::{Components, Float};
 /// `zenith` outside `[0, 180]`, or nonpositive `dni_extra`, checked in that order.
 /// Returns [`Error::NoValue`] if the computed index is nonfinite.
 ///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 ///
 /// ```
@@ -90,6 +94,12 @@ pub fn clearness_index<T: Float>(ghi: T, zenith: T, dni_extra: T) -> Result<T, E
 ///
 /// Returns [`Error::InvalidInput`] for nonfinite `clearness_index` or a value
 /// outside `[0, 1]`. Returns [`Error::NoValue`] if the computed fraction is nonfinite.
+///
+/// # f32 rule
+///
+/// Computes in the caller's type, `f32` or `f64`. It evaluates a published coefficient set, but
+/// its breakpoints are compared in the caller's type, so it does not yet compute in `f64` and
+/// round once (owner decision D45); this is an open follow-up of finding F3.
 ///
 /// # Examples
 ///
@@ -137,6 +147,12 @@ pub fn erbs_diffuse_fraction<T: Float>(clearness_index: T) -> Result<T, Error> {
 /// `zenith` outside `[0, 180]`, or nonpositive `dni_extra`, checked in that order.
 /// Returns [`Error::NoValue`] for a nonfinite index, fraction or output component.
 ///
+/// # f32 rule
+///
+/// Computes in the caller's type, `f32` or `f64`. It evaluates a published coefficient set, but
+/// its breakpoints are compared in the caller's type, so it does not yet compute in `f64` and
+/// round once (owner decision D45); this is an open follow-up of finding F3.
+///
 /// # Examples
 ///
 /// ```
@@ -182,6 +198,10 @@ fn components<T: Float>(ghi: T, zenith: T, df: T) -> Result<Components<T>, Error
 /// Returns [`Error::InvalidInput`] for the first invalid argument: `clearness_index`,
 /// `a`, then `b`. Returns [`Error::NoValue`] for a nonfinite result.
 ///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 /// ```
 /// use ricemath_solar::decomposition::boland_diffuse_fraction;
@@ -210,6 +230,10 @@ pub fn boland_diffuse_fraction<T: Float>(clearness_index: T, a: T, b: T) -> Resu
 /// # Errors
 /// Returns [`Error::InvalidInput`] for the first invalid argument, in signature order,
 /// or [`Error::NoValue`] for a nonfinite component.
+///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
 ///
 /// # Examples
 /// ```
@@ -245,6 +269,12 @@ pub fn boland<T: Float>(
 /// Returns [`Error::InvalidInput`] for a nonfinite or out-of-range `clearness_index`,
 /// or [`Error::NoValue`] for a nonfinite result.
 ///
+/// # f32 rule
+///
+/// Computes in the caller's type, `f32` or `f64`. It evaluates a published coefficient set, but
+/// its breakpoints are compared in the caller's type, so it does not yet compute in `f64` and
+/// round once (owner decision D45); this is an open follow-up of finding F3.
+///
 /// # Examples
 /// ```
 /// use ricemath_solar::decomposition::orgill_hollands_diffuse_fraction;
@@ -279,6 +309,12 @@ pub fn orgill_hollands_diffuse_fraction<T: Float>(clearness_index: T) -> Result<
 /// Returns [`Error::InvalidInput`] for the first invalid argument, in signature order,
 /// or [`Error::NoValue`] for a nonfinite component.
 ///
+/// # f32 rule
+///
+/// Computes in the caller's type, `f32` or `f64`. It evaluates a published coefficient set, but
+/// its breakpoints are compared in the caller's type, so it does not yet compute in `f64` and
+/// round once (owner decision D45); this is an open follow-up of finding F3.
+///
 /// # Examples
 /// ```
 /// use ricemath_solar::decomposition::orgill_hollands;
@@ -303,6 +339,10 @@ pub fn orgill_hollands<T: Float>(ghi: T, zenith: T, dni_extra: T) -> Result<Comp
 /// # Errors
 /// Checks arguments in order; invalid inputs or `dhi > ghi` give [`Error::InvalidInput`].
 /// Zenith at least 90 degrees or a nonfinite result gives [`Error::NoValue`].
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_solar::decomposition::closure_dni(500.0, 100.0, 0.0), Ok(400.0));
@@ -328,6 +368,10 @@ pub fn closure_dni<T: Float>(ghi: T, dhi: T, zenith: T) -> Result<T, Error> {
 /// # Errors
 /// Invalid arguments, checked in order, give [`Error::InvalidInput`];
 /// a nonfinite result gives [`Error::NoValue`].
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_solar::decomposition::closure_ghi(400.0, 100.0, 0.0), Ok(500.0));
@@ -348,6 +392,10 @@ pub fn closure_ghi<T: Float>(dni: T, dhi: T, zenith: T) -> Result<T, Error> {
 /// # Errors
 /// Invalid arguments, checked in order, give [`Error::InvalidInput`];
 /// a negative or nonfinite result gives [`Error::NoValue`].
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_solar::decomposition::closure_dhi(500.0, 400.0, 0.0), Ok(100.0));
@@ -375,6 +423,10 @@ pub fn closure_dhi<T: Float>(ghi: T, dni: T, zenith: T) -> Result<T, Error> {
 /// # Errors
 /// Invalid arguments, checked in order, give [`Error::InvalidInput`];
 /// a nonfinite result gives [`Error::NoValue`].
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_solar::decomposition::clearsky_index(500.0, 1000.0, 2.0), Ok(0.5));
