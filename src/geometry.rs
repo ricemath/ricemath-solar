@@ -29,6 +29,10 @@ use crate::float::Float;
 /// Returns [`Error::InvalidInput`] for a nonfinite angle or one outside its
 /// Usage range, checked in argument order.
 ///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 ///
 /// ```
@@ -125,6 +129,10 @@ pub fn relative_air_mass<T: Float>(zenith: T) -> Result<T, Error> {
 /// `relative_air_mass`, then `pressure`. Returns [`Error::NoValue`] if the
 /// pressure-corrected result is nonfinite, for example after overflow.
 ///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 ///
 /// ```
@@ -159,6 +167,11 @@ pub fn absolute_air_mass<T: Float>(relative_air_mass: T, pressure: T) -> Result<
 /// Returns [`Error::InvalidInput`] for nonfinite `day_of_year` or a value outside
 /// `[1, 367)`, then for nonfinite or nonpositive `solar_constant`.
 /// Returns [`Error::NoValue`] if the computed irradiance is nonfinite.
+///
+/// # f32 rule
+///
+/// Published `f64` coefficient set (owner decision D45): computes in `f64` and rounds the
+/// result once to the caller's type.
 ///
 /// # Examples
 ///
@@ -242,6 +255,10 @@ fn ideal_angle<T: Float>(solar_zenith: T, solar_azimuth: T, axis_tilt: T, axis_a
 /// Returns [`Error::InvalidInput`] for a nonfinite angle or one outside its range, checked in
 /// argument order. Returns [`Error::NoValue`] if the result is nonfinite.
 ///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 ///
 /// ```
@@ -286,6 +303,10 @@ pub fn tracker_ideal_rotation<T: Float>(
 /// Returns [`Error::InvalidInput`] for a nonfinite or out-of-range input, checked in argument
 /// order. Returns [`Error::NoValue`] if `solar_zenith` is 90 degrees or more, or the result
 /// is nonfinite.
+///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
 ///
 /// # Examples
 ///
@@ -346,6 +367,10 @@ pub fn tracker_rotation<T: Float>(
 /// Returns [`Error::InvalidInput`] for a nonfinite or out-of-range input, checked in argument
 /// order. Returns [`Error::NoValue`] if a result is nonfinite.
 ///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 ///
 /// ```
@@ -397,6 +422,10 @@ pub fn tracker_surface<T: Float>(
 /// Azimuths use the convention of [`cos_angle_of_incidence`]. Output is in `[0, 180]`.
 /// # Errors
 /// Invalid inputs are checked in argument order; zenith above 90 gives [`Error::NoValue`].
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_solar::geometry::profile_angle(0.0_f64, 0.0, 0.0)?, 90.0);
@@ -429,6 +458,10 @@ pub fn profile_angle<T: Float>(
 /// Height zero is the row bottom; one is the top. Rows are long on flat ground.
 /// # Errors
 /// Returns [`Error::InvalidInput`] for inputs outside these ranges, in argument order.
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_solar::geometry::masking_angle(30.0_f64, 0.5, 1.0)?, 0.0);
@@ -453,6 +486,10 @@ pub fn masking_angle<T: Float>(surface_tilt: T, gcr: T, slant_height: T) -> Resu
 /// # Errors
 /// Invalid inputs are checked in argument order. A sum at least 180 degrees or
 /// a zero sum gives [`Error::NoValue`] (backside sun or a degenerate horizontal ray).
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_solar::geometry::row_shaded_fraction(60.0_f64, 30.0, 0.3)?, 0.0);
@@ -488,6 +525,10 @@ pub fn row_shaded_fraction<T: Float>(
 /// `(1 + cos(tilt + mask)) / 2` through its stable half-angle form.
 /// # Errors
 /// Returns [`Error::InvalidInput`] for inputs outside these ranges, in argument order.
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_solar::geometry::masked_sky_view_factor(0.0_f64, 0.0)?, 1.0);

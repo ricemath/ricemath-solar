@@ -59,6 +59,11 @@ use crate::{Components, Error, Float};
 /// Returns [`Error::InvalidInput`] for nonfinite `zenith` or values outside
 /// `[0, 180]`. Returns [`Error::NoValue`] if the computed GHI is nonfinite.
 ///
+/// # f32 rule
+///
+/// Published `f64` coefficient set (owner decision D45): computes in `f64` and rounds the
+/// result once to the caller's type.
+///
 /// # Examples
 ///
 /// ```
@@ -105,6 +110,12 @@ fn haurwitz_ghi_in_f64<T: Float>(zenith: T) -> Result<T, Error> {
 /// Usage ranges, checked in argument order: `zenith`, `air_mass`,
 /// `linke_turbidity`, `altitude`, then `dni_extra`. Returns [`Error::NoValue`]
 /// if any computed component is nonfinite.
+///
+/// # f32 rule
+///
+/// Computes in the caller's type, `f32` or `f64`. It evaluates a published coefficient set, but
+/// its breakpoints are compared in the caller's type, so it does not yet compute in `f64` and
+/// round once (owner decision D45); this is an open follow-up of finding F3.
 ///
 /// # Examples
 ///

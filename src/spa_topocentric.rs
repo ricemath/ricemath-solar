@@ -81,6 +81,10 @@ use crate::{Error, Float, Geocentric, Site, Topocentric};
 /// [`Site`] fields in declaration order, for a value that is not finite or outside its range.
 /// [`Error::NoValue`] if a result field is not finite.
 ///
+/// # f32 rule
+///
+/// `f64` only: it takes and gives no `f32` (design point C2 and adjustment 4 of `PLAN.md`).
+///
 /// # Examples
 ///
 /// ```

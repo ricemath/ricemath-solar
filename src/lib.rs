@@ -7,13 +7,22 @@
 //! decomposition of global irradiance; the isotropic and Hay-Davies sky diffuse, the
 //! ground-reflected and the beam irradiance on a tilted plane; the incidence angle modifiers
 //! of ASHRAE, of Martin and Ruiz and of the Fresnel physics; and the cell temperature models
-//! of Sandia, Faiman and `PVsyst`. Every function returns a value or an [`Error`].
+//! of Sandia, Faiman and `PVsyst`, with more models of each kind reached by module path. Every
+//! function returns a value or an [`Error`].
 //!
 //! Angles are in degrees. Irradiance has the unit of the inputs (W/m^2 for the clear-sky
 //! models). The solar position functions take and give `f64` only (design point C2 of
 //! `PLAN.md`); the other functions are generic over the sealed trait [`Float`].
 //!
-//! Each function is in a public module and is also re-exported at the crate root.
+//! The crate has 54 public functions, each in a public module. The 25 functions of the
+//! example below are also re-exported at the crate root. The other 29 are reached by their
+//! module path only, for example `ricemath_solar::position::sun_rise_transit_set`; the README
+//! lists them by module.
+//!
+//! Each function doc has an `f32 rule` section (owner decision D45): a function that evaluates
+//! a published `f64` coefficient set computes in `f64` and rounds the result once to the
+//! caller's type; a general algorithm computes in the caller's type; the solar position, the
+//! Julian day and the sunrise functions are `f64` only.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
@@ -27,7 +36,7 @@
 //! assert!((c - 0.5).abs() < 1e-15);
 //! ```
 //!
-//! The solar position of a site, with every function and struct importable from the root:
+//! The solar position of a site, with the 25 root functions and the structs imported from the root:
 //!
 //! ```
 //! use ricemath_solar::{
