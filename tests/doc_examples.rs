@@ -322,3 +322,143 @@ fn photovoltaic_cell_temperature_block_1() -> Result<(), ricemath_solar::Error> 
     ));
     Ok::<(), Error>(())
 }
+
+/// Module sources with their public module names, read as text for the scope checks below.
+const MODULE_SOURCES: [(&str, &str); 10] = [
+    ("time", include_str!("../src/time.rs")),
+    ("spa_geocentric", include_str!("../src/spa_geocentric.rs")),
+    ("spa_topocentric", include_str!("../src/spa_topocentric.rs")),
+    ("position", include_str!("../src/position.rs")),
+    ("geometry", include_str!("../src/geometry.rs")),
+    ("clearsky", include_str!("../src/clearsky.rs")),
+    ("decomposition", include_str!("../src/decomposition.rs")),
+    ("transposition", include_str!("../src/transposition.rs")),
+    ("iam", include_str!("../src/iam.rs")),
+    ("cell_temperature", include_str!("../src/cell_temperature.rs")),
+];
+
+/// Returns (module, name, takes a type parameter) for each `pub fn` at the start of a line.
+fn public_functions() -> Vec<(&'static str, String, bool)> {
+    let mut found = Vec::new();
+    for (module, source) in MODULE_SOURCES {
+        for rest in source.split("\npub fn ").skip(1) {
+            let end = rest.find(['(', '<']).unwrap();
+            found.push((module, rest[..end].to_string(), rest[end..].starts_with('<')));
+        }
+    }
+    found
+}
+
+/// Returns the function names re-exported at the crate root by `src/lib.rs`.
+fn root_functions() -> Vec<String> {
+    let root = include_str!("../src/lib.rs");
+    let mut names = Vec::new();
+    for export in root.split("pub use ").skip(1) {
+        let declaration = export.split(';').next().unwrap();
+        if ["error::", "float::", "types::"]
+            .iter()
+            .any(|prefix| declaration.starts_with(prefix))
+        {
+            continue;
+        }
+        let (_, list) = declaration.split_once("::").unwrap();
+        for name in list.trim_matches(['{', '}']).split(',') {
+            let name = name.trim();
+            if !name.is_empty() {
+                names.push(name.to_string());
+            }
+        }
+    }
+    names
+}
+
+/// Given the crate modules, when the README scope is read, then 25 root and 29 module-path functions agree.
+#[test]
+fn readme_scope_matches_root_and_module_functions() {
+    let readme = include_str!("../README.md");
+    let lib = include_str!("../src/lib.rs");
+    let functions = public_functions();
+    let root = root_functions();
+    assert_eq!(functions.len(), 54);
+    assert_eq!(root.len(), 25);
+    assert!(readme.contains("The crate has 54 public functions. The 25 functions"));
+    assert!(readme.contains("The other 29 are reached by their module path only"));
+    let table = readme
+        .split("## Reach the other functions by module path")
+        .nth(1)
+        .unwrap()
+        .split("\n## ")
+        .next()
+        .unwrap();
+    for (module, name, _) in &functions {
+        assert!(lib.contains(&format!("pub mod {module};")), "{module} is not public");
+        let in_root = root.contains(name);
+        let row = table
+            .lines()
+            .find(|line| line.starts_with(&format!("| `{module}` |")));
+        let in_table = row.is_some_and(|line| line.contains(&format!("`{name}`")));
+        assert!(in_root != in_table, "{module}::{name}: root {in_root}, table {in_table}");
+    }
+}
+
+/// Given the six non-generic functions, when the README and Go docs are read, then both name them as f64-only.
+#[test]
+fn docs_name_the_six_f64_only_functions() {
+    let readme = include_str!("../README.md");
+    let go = include_str!("../docs/go.md");
+    let mut f64_only: Vec<String> = public_functions()
+        .into_iter()
+        .filter(|(_, _, generic)| !generic)
+        .map(|(_, name, _)| name)
+        .collect();
+    f64_only.sort();
+    let expected = [
+        "julian_day",
+        "solar_position",
+        "spa_geocentric",
+        "spa_topocentric",
+        "sun_rise_transit_set",
+        "unix_to_julian_day",
+    ];
+    assert_eq!(f64_only, expected);
+    let readme_line = readme
+        .split("Six functions use `f64` only:")
+        .nth(1)
+        .unwrap()
+        .split("The other 48 functions")
+        .next()
+        .unwrap();
+    for name in expected {
+        assert!(readme_line.contains(&format!("{name}`")), "README misses {name}");
+    }
+    let go_line = go
+        .split("Six functions take `float64` only")
+        .nth(1)
+        .unwrap()
+        .split("are generic")
+        .next()
+        .unwrap();
+    for name in [
+        "`JulianDay`",
+        "`UnixToJulianDay`",
+        "`SpaGeocentric`",
+        "`SpaTopocentric`",
+        "`Position`",
+        "`SunRiseTransitSet`",
+    ] {
+        assert!(go_line.contains(name), "docs/go.md misses {name}");
+    }
+    assert!(!go.contains("The 5 functions"));
+}
+
+/// Given the module path, when the f64-only module function is called, then it is reachable outside the root.
+#[test]
+fn module_path_function_is_reachable() {
+    let site = ricemath_solar::Site {
+        latitude: 39.742_476,
+        longitude: -105.1786,
+        ..ricemath_solar::Site::default()
+    };
+    let jd = ricemath_solar::julian_day(2003, 10, 17.0).unwrap();
+    assert!(ricemath_solar::position::sun_rise_transit_set(jd, 67.0, &site).is_ok());
+}
