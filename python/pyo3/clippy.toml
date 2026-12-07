@@ -1,0 +1,2 @@
+# The Python functions keep the C argument lists (up to eight inputs and the interpreter token).
+too-many-arguments-threshold = 10
