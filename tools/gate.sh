@@ -349,6 +349,38 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" RICEMATH_SOLAR_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+  rm -rf target/wheels target/wheel-venv
+  python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels python
+  shopt -s nullglob
+  wheels=(target/wheels/pyrmsolar-0.1.0-py3-none-*.whl)
+  shopt -u nullglob
+  [ "${#wheels[@]}" -eq 1 ] || fail "expected one pyrmsolar-0.1.0-py3-none-*.whl, found ${#wheels[@]}"
+  case "${wheels[0]}" in *-any.whl) fail "the wheel is pure (-any): ${wheels[0]}" ;; esac
+  python3 -I - "${wheels[0]}" <<'WHEEL_FILES'
+import sys
+import zipfile
+
+names = zipfile.ZipFile(sys.argv[1]).namelist()
+lib = [n for n in names if n.startswith("pyrmsolar/_lib/") and "ricemath_solar_capi" in n]
+assert lib, f"no C library under pyrmsolar/_lib/ in {sys.argv[1]}"
+assert "pyrmsolar/py.typed" in names, "py.typed is missing"
+print("wheel holds", ", ".join(lib))
+WHEEL_FILES
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${wheels[0]}"
+  (
+    cd target
+    env -u RICEMATH_SOLAR_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+      RICEMATH_SOLAR_RESULTS="$PWD/python/fixture_results.tsv" \
+      wheel-venv/bin/python -m pytest -q -p no:cacheprovider ../python/tests/test_replay.py
+    wheel-venv/bin/python -I -c 'import pyrmsolar._native as n, sys; sys.exit("/_lib/" not in n.LIB._name)'
+  )
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
+
 step "Perl: perl -c and podchecker (perl/)"
 while IFS= read -r -d '' f; do
   perl -Iperl/lib -c "$f"

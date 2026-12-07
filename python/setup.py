@@ -29,7 +29,7 @@ class BuildWithLibrary(build_py):
     def run(self) -> None:
         """Run the standard build, then add the C library."""
         super().run()
-        cargo = shutil.which("cargo")
+        cargo = shutil.which("cargo") or shutil.which("cargo", path=Path.home() / ".cargo" / "bin")
         if cargo is None:
             message = "cargo is not on PATH; install Rust to build the pyrmsolar wheel"
             raise RuntimeError(message)
@@ -62,6 +62,8 @@ class PlatformWheel(bdist_wheel):
 
 
 setup(
+    # Keep build output in target/, out of the source folder.
+    options={"build": {"build_base": str(ROOT / "target" / "pyrmsolar-build")}},
     distclass=PlatformDistribution,
     cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
 )
