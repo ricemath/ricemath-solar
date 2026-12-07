@@ -164,71 +164,54 @@ def check(root: pathlib.Path) -> tuple[list[str], str]:
     return errors, summary
 
 
-def edit_first_value(text: str) -> str:
-    """Put a digit in front of the second field of the first data row."""
+def apply_edit(text: str, kind: str) -> str:
+    """Return text with one hand edit of the given kind made in it."""
     lines = text.splitlines(keepends=True)
     body = [i for i, t in enumerate(lines) if not t.startswith("#")]
-    index = body[1] if len(body) > 1 else body[0]
-    lines[index] = lines[index].replace("\t", "\t9", 1)
+    if kind == "first_value":  # a digit in front of the second field of the first data row
+        index = body[1] if len(body) > 1 else body[0]
+        lines[index] = lines[index].replace("\t", "\t9", 1)
+    elif kind == "columns":  # one more column in the last data row
+        lines[body[-1]] = lines[body[-1]].rstrip("\n") + "\t1\n"
+    elif kind == "header":  # a different generator header line
+        lines[0] = "# hand written\n"
+    elif kind == "drop_last_row":
+        lines = lines[:-1]
+    elif kind == "blank_lines":  # blank lines after the first three lines
+        return text.replace("\n", "\n\n", 3)
+    else:  # "comment": a comment line at the end
+        lines.append("#\n")
     return "".join(lines)
 
 
-def edit_columns(text: str) -> str:
-    """Add a column to the last data row."""
-    lines = text.splitlines(keepends=True)
-    index = [i for i, t in enumerate(lines) if not t.startswith("#")][-1]
-    lines[index] = lines[index].rstrip("\n") + "\t1\n"
-    return "".join(lines)
-
-
-def edit_header(text: str) -> str:
-    """Replace the generator header line."""
-    return "# hand written\n" + text.split("\n", 1)[1]
-
-
-def drop_last_row(text: str) -> str:
-    """Remove the last line."""
-    return "".join(text.splitlines(keepends=True)[:-1])
-
-
-def add_blank_lines(text: str) -> str:
-    """Add blank lines after the first three lines."""
-    return text.replace("\n", "\n\n", 3)
-
-
-def add_comment(text: str) -> str:
-    """Add a comment line at the end."""
-    return text + "#\n"
-
-
-def edit_cases(root: pathlib.Path) -> list[tuple[str, object]]:
-    """Return the (file, edit) pairs of the self-test."""
-    cases: list[tuple[str, object]] = [
-        ("tests/fixtures/values.tsv", edit_first_value),
-        ("tests/fixtures/values_f32.tsv", drop_last_row),
-        ("src/generated/spa_terms.rs", add_comment),
-        ("tools/oracle/formulas.py", add_comment)]
+def edit_cases(root: pathlib.Path) -> list[tuple[str, str]]:
+    """Return the (file, edit kind) pairs of the self-test."""
+    cases = [
+        ("tests/fixtures/values.tsv", "first_value"),
+        ("tests/fixtures/values_f32.tsv", "drop_last_row"),
+        ("src/generated/spa_terms.rs", "comment"),
+        ("tools/oracle/formulas.py", "comment")]
     data_files = sorted((root / "tests" / "data").glob("*.tsv"))
     if data_files:
         first = data_files[0].relative_to(root).as_posix()
         last = data_files[-1].relative_to(root).as_posix()
-        cases += [(first, edit_columns), (first, edit_header), (last, drop_last_row),
-                  (first, add_blank_lines)]
+        cases += [(first, "columns"), (first, "header"), (last, "drop_last_row"),
+                  (first, "blank_lines")]
     return cases
 
 
-def run_cases(base: pathlib.Path, cases: list[tuple[str, object]]) -> list[str]:
+def run_cases(base: pathlib.Path, cases: list[tuple[str, str]]) -> list[str]:
     """Apply each edit in the copy under base, run the check, undo the edit; return misses."""
     failed = []
     errors, _ = check(base)
     if errors:
         failed.append(f"clean copy reports faults: {errors[:3]}")
-    for rel, edit in cases:
+    for rel, kind in cases:
         path = base / rel
         original = path.read_bytes()
-        path.write_text(edit(original.decode("utf-8")), encoding="utf-8")
+        path.write_text(apply_edit(original.decode("utf-8"), kind), encoding="utf-8")
         if not check(base)[0]:
-            failed.append(f"edit of {rel} by {edit.__name__} not found")
+            failed.append(f"edit of {rel} by {kind} not found")
         path.write_bytes(original)
     stray = base / "tests" / "fixtures" / "extra.tsv"
     stray.write_text(HEADER + "\n", encoding="utf-8")
@@ -243,7 +226,7 @@ def self_test(root: pathlib.Path) -> None:
     cases = edit_cases(root)
     with tempfile.TemporaryDirectory() as tmp:
         base = pathlib.Path(tmp)
-        for sub in ["tests/fixtures", "tests/data", "tools/oracle", "src/generated"]:
+        for sub in ("tests/fixtures", "tests/data", "tools/oracle", "src/generated"):
             if (root / sub).is_dir():
                 shutil.copytree(root / sub, base / sub)
         failed = run_cases(base, cases)
