@@ -1239,6 +1239,11 @@ fn props_clearsky<T: ricemath_solar::Float + core::fmt::Debug>() {
     }
 }
 
+/// End of the D4.7 non-increasing interval of `erbs_diffuse_fraction` (docs/sverif/dod.md D4.7).
+/// The published quartic has slope 0 at kt 0.792234916 (mpmath, 30 digits) and rises after it up
+/// to 0.8, so the clause stops at 0.792.
+const ERBS_NONINCREASING_END: f64 = 0.792;
+
 /// D4.7, D4.8: Erbs fraction and clearness index properties.
 fn props_decomposition<T: ricemath_solar::Float + core::fmt::Debug>() {
     use ricemath_solar::{clearness_index, erbs_diffuse_fraction};
@@ -1250,9 +1255,8 @@ fn props_decomposition<T: ricemath_solar::Float + core::fmt::Debug>() {
         let kt = f64::from(i) / 1000.0;
         let v = df(kt);
         assert!((0.0..=1.0).contains(&v), "{kt}: {v}");
-        // The Erbs quartic itself rises a little on (0.78, 0.8] (its slope there is positive), so
-        // the D4.7 non-increasing clause is checked on [0, 0.78] (finding in the commit message).
-        if kt <= 0.78 {
+        // D4.7 non-increasing clause on [0, ERBS_NONINCREASING_END] exactly, as dod.md states it.
+        if kt <= ERBS_NONINCREASING_END {
             assert!(v <= last + 16.0 * eps, "erbs rises at {kt}");
         }
         last = v;
