@@ -1309,3 +1309,90 @@ fn original_properties_both_types() {
     props_decomposition::<f64>();
     props_decomposition::<f32>();
 }
+
+/// D2.6 route P: for each fresh day of `sun_rise_transit_set`, the rise comes before the transit
+/// and the transit before the set. The fields are UT day fractions, so a site far from longitude 0
+/// can have a set fraction below the rise fraction; the order is checked on the local day, as the
+/// distance from the transit modulo one day, and each half of the day must be in (0, 0.5).
+#[test]
+fn sun_times_transit_between_rise_and_set() {
+    let table = common::Table::read_file("../sverif/generated/fresh_points.tsv");
+    let rows = rows_of(&table, "sun_rise_transit_set");
+    let mut days: Vec<Vec<f64>> = Vec::new();
+    for row in rows {
+        let a = fresh_args(&table, row);
+        if !days.contains(&a) {
+            days.push(a);
+        }
+    }
+    assert_eq!(days.len(), 10, "fresh sun_rise_transit_set days");
+    for a in &days {
+        let t = sun_times_field("transit", a);
+        let rise = sun_times_field("sunrise", a);
+        let set = sun_times_field("sunset", a);
+        let before = (t - rise).rem_euclid(1.0);
+        let after = (set - t).rem_euclid(1.0);
+        assert!(before > 0.0 && before < 0.5, "{a:?}: rise {rise} transit {t}");
+        assert!(after > 0.0 && after < 0.5, "{a:?}: transit {t} set {set}");
+    }
+}
+
+/// Signed angle in (-180, 180].
+fn signed(a: f64) -> f64 {
+    let s = a.rem_euclid(360.0);
+    if s > 180.0 { s - 360.0 } else { s }
+}
+
+/// D4.15: at the equator on an equinox, near local noon, the declination is near 0. The inputs
+/// are the published equinox instants of 2024 (20 March 03:06 UT and 22 September 12:44 UT) at a
+/// longitude where the Sun transits near that instant. The declination moves about 0.4 degree a
+/// day near an equinox, so 0.05 degree allows about 3 hours of error in the instant.
+#[test]
+fn spa_equinox_noon_declination_near_zero() {
+    for (month, day, longitude) in [(3, 20.0 + 3.1 / 24.0, 135.4), (9, 22.0 + 12.733 / 24.0, -12.8)] {
+        let jd = ricemath_solar::julian_day(2024, month, day).unwrap();
+        let t = solar_position(jd, 69.0, &site(0.0, longitude)).unwrap();
+        assert!(signed(t.hour_angle).abs() <= 3.0, "{month}: hour angle {}", t.hour_angle);
+        assert!(t.declination.abs() <= 0.05, "{month}: declination {}", t.declination);
+    }
+}
+
+/// D4.15: the same zenith at latitude +phi with declination +d and at -phi with -d. The
+/// topocentric formulas are odd in (latitude, declination) for the declination and even for the
+/// elevation, so the zeniths agree to rounding: 64 epsilon of 90 degrees, as in D4.14.
+#[test]
+fn spa_mirrored_latitude_same_zenith() {
+    let eps = f64::EPSILON;
+    let mut g = spa_geocentric(2_460_389.5, 69.0).unwrap();
+    for i in 0..24 {
+        let lat = f64::from(i) * 3.5 - 40.0;
+        let dec = f64::from(i) * 1.9 - 23.0;
+        let ast = f64::from(i) * 15.0;
+        g.apparent_sidereal_time = ast;
+        g.declination = dec;
+        let north = spa_topocentric(&g, &site(lat, 10.0)).unwrap();
+        g.declination = -dec;
+        let south = spa_topocentric(&g, &site(-lat, 10.0)).unwrap();
+        let tol = 64.0 * eps * 90.0;
+        assert!((north.zenith - south.zenith).abs() <= tol, "{lat} {dec} {ast}");
+        assert!((north.declination + south.declination).abs() <= tol, "{lat} {dec} {ast}");
+    }
+}
+
+/// D4.15: 1 degree more longitude gives 1 degree more hour angle, modulo 360. The geocentric hour
+/// angle moves by exactly 1 degree; the topocentric hour angle also holds the parallax in right
+/// ascension, whose change for a 1 degree step is below 1e-4 degree (the whole parallax is below
+/// 0.003 degree, spec/spa_topocentric route P).
+#[test]
+fn spa_one_degree_longitude_one_degree_hour_angle() {
+    let mut g = spa_geocentric(2_460_389.5, 69.0).unwrap();
+    for i in 0..36 {
+        g.apparent_sidereal_time = f64::from(i) * 10.0 + 3.0;
+        for lon in [-180.0, -120.5, -1.0, 0.0, 45.25, 179.0] {
+            let a = spa_topocentric(&g, &site(35.0, lon)).unwrap();
+            let b = spa_topocentric(&g, &site(35.0, lon + 1.0)).unwrap();
+            let step = (b.hour_angle - a.hour_angle).rem_euclid(360.0);
+            assert!((step - 1.0).abs() <= 1e-4, "{i} {lon}: {step}");
+        }
+    }
+}
