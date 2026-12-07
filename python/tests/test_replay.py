@@ -186,6 +186,18 @@ def test_fixture_rows_replay() -> None:
     assert differences == 0, f"{differences} replay differences:\n" + "\n".join(examples)
 
 
+def test_replay_backend() -> None:
+    """Given RICEMATH_SOLAR_REQUIRE_PYO3=1, when replaying, then the calls go through pyo3."""
+    backend = vars(solar)["_backend"]
+    if os.environ.get("RICEMATH_SOLAR_REQUIRE_PYO3") != "1":
+        assert backend is None or backend.__name__ == "pyrmsolar._native_pyo3"
+        return
+    assert backend is not None, "pyrmsolar fell back to the ctypes layer"
+    assert backend.__name__ == "pyrmsolar._native_pyo3", backend.__name__
+    for name, (function, _) in FUNCTIONS.items():
+        assert function is getattr(backend, name), name
+
+
 def test_every_function_covered() -> None:
     """Given the stream, when counted, then every function is mapped and END agrees."""
     records, end = read_records()
