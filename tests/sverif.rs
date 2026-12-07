@@ -1341,19 +1341,21 @@ fn range_ends(name: &str, arg: &str) -> Option<(f64, bool, f64, bool)> {
 
 /// The next value of type `T` beyond `x`, upward or downward, as an `f64`.
 fn next_in<T: ricemath_solar::Float>(x: f64, upward: bool) -> f64 {
-    let sign = if upward { 1.0 } else { -1.0 };
     if T::MANTISSA_DIGITS == 53 {
-        return match x {
-            0.0 => sign * f64::from_bits(1),
-            _ if upward => up(x),
-            _ => down(x),
-        };
+        if x == 0.0 {
+            let tiny = f64::from_bits(1);
+            return if upward { tiny } else { -tiny };
+        }
+        return if upward { up(x) } else { down(x) };
     }
     let f = x as f32;
-    let next = match f {
-        0.0 => sign * f32::from_bits(1),
-        _ if (f > 0.0) == upward => f32::from_bits(f.to_bits() + 1),
-        _ => f32::from_bits(f.to_bits() - 1),
+    let next = if f == 0.0 {
+        let tiny = f32::from_bits(1);
+        if upward { tiny } else { -tiny }
+    } else if (f > 0.0) == upward {
+        f32::from_bits(f.to_bits() + 1)
+    } else {
+        f32::from_bits(f.to_bits() - 1)
     };
     f64::from(next)
 }
