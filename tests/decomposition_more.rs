@@ -1,74 +1,70 @@
 //! Independent reference replay and route P checks for additional decomposition models.
+#[path = "common/data.rs"]
+mod data;
+use std::collections::{BTreeMap, BTreeSet};
+
 use ricemath_solar::decomposition::{
     boland, boland_diffuse_fraction, orgill_hollands, orgill_hollands_diffuse_fraction,
 };
 use ricemath_solar::{Error, Float};
 
-fn replay<T: Float>(data: &str) {
-    let mut count = [0; 4];
-    for line in data
-        .lines()
-        .filter(|s| !s.starts_with('#') && !s.starts_with("function"))
-    {
-        let c: Vec<_> = line.split('\t').collect();
-        let mut a = c
-            .iter()
-            .skip(2)
-            .take(10)
-            .map(|s| T::from_f64(s.parse().unwrap_or(0.0)));
-        let (g, z, e, p, q) = (
-            a.next().unwrap(),
-            a.next().unwrap(),
-            a.next().unwrap(),
-            a.next().unwrap(),
-            a.next().unwrap(),
+fn eval<T: Float>(function: &str, variant: &str, a: &[T]) -> Result<T, Error> {
+    let parts = match function {
+        "boland_diffuse_fraction" => return boland_diffuse_fraction(a[0], a[1], a[2]),
+        "orgill_hollands_diffuse_fraction" => return orgill_hollands_diffuse_fraction(a[0]),
+        "boland" => boland(a[0], a[1], a[2], a[3], a[4])?,
+        "orgill_hollands" => orgill_hollands(a[0], a[1], a[2])?,
+        other => panic!("unknown function {other}"),
+    };
+    Ok(match variant {
+        "ghi" => parts.ghi,
+        "dni" => parts.dni,
+        "dhi" => parts.dhi,
+        other => panic!("unknown variant {other}"),
+    })
+}
+
+/// Asserts that every function of `expected` has route O and route X rows and an
+/// `InvalidInput` row for each of its arguments, and that the file has no other function.
+fn check(file: &str, seen: &BTreeMap<String, data::Seen>, expected: &[(&str, &[&str])]) {
+    let names: Vec<&str> = expected.iter().map(|e| e.0).collect();
+    assert_eq!(seen.keys().map(String::as_str).collect::<Vec<_>>(), {
+        let mut n = names.clone();
+        n.sort_unstable();
+        n
+    });
+    for (function, arguments) in expected {
+        let s = &seen[*function];
+        assert!(
+            s.value_rows > 0 && s.x_rows > 0,
+            "{file}: {function} has no route O/X rows"
         );
-        let (index, result) = match c[0] {
-            "boland_diffuse_fraction" => (0, boland_diffuse_fraction(g, z, e)),
-            "orgill_hollands_diffuse_fraction" => (1, orgill_hollands_diffuse_fraction(g)),
-            function => {
-                let (i, r) = if function == "boland" {
-                    (2, boland(g, z, e, p, q))
-                } else {
-                    assert_eq!(function, "orgill_hollands");
-                    (3, orgill_hollands(g, z, e))
-                };
-                (
-                    i,
-                    r.map(|v| match c[1] {
-                        "ghi" => v.ghi,
-                        "dni" => v.dni,
-                        "dhi" => v.dhi,
-                        _ => T::NAN,
-                    }),
-                )
-            }
-        };
-        count[index] += 1;
-        if c[12] == "-" {
-            let y = result.unwrap().to_f64();
-            let n = |i: usize| c[i].parse::<f64>().unwrap();
-            let (o, scale, k, x) = (n(13), n(15), n(16), n(17));
-            let bound = k * T::EPSILON.to_f64() * scale;
-            assert!((y - o).abs() <= bound, "O: {line}; y={y} bound={bound}");
-            assert!((y - x).abs() <= bound + (x - o).abs(), "X: {line}");
-        } else {
-            assert!(
-                matches!(result, Err(Error::InvalidInput { name, .. }) if c[12] == format!("InvalidInput:{name}")),
-                "{line}: {result:?}"
-            );
-        }
+        let want: BTreeSet<String> = arguments.iter().map(|a| (*a).to_string()).collect();
+        assert_eq!(s.invalid, want, "{file}: {function}: input error rows");
     }
-    assert!(count.iter().all(|n| *n > 100));
+}
+
+const EXPECTED: [(&str, &[&str]); 4] = [
+    ("boland", &["a", "b", "dni_extra", "ghi", "zenith"]),
+    ("boland_diffuse_fraction", &["a", "b", "clearness_index"]),
+    ("orgill_hollands", &["dni_extra", "ghi", "zenith"]),
+    ("orgill_hollands_diffuse_fraction", &["clearness_index"]),
+];
+
+/// Replays `tests/data/decomposition_more*.tsv` through `tests/common/data.rs`.
+fn routes<T: Float>(file: &str) {
+    let seen = data::replay::<T, _>(file, eval);
+    check(file, &seen, &EXPECTED);
+    assert!(seen.values().all(|s| s.value_rows > 90), "{file}");
 }
 
 #[test]
 fn replay_f64() {
-    replay::<f64>(include_str!("data/decomposition_more.tsv"));
+    routes::<f64>("decomposition_more.tsv");
 }
 #[test]
 fn replay_f32() {
-    replay::<f32>(include_str!("data/decomposition_more_f32.tsv"));
+    routes::<f32>("decomposition_more_f32.tsv");
 }
 
 fn properties<T: Float>() {
