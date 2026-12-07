@@ -355,16 +355,10 @@ mod tests {
     struct_snapshot!(c::RmSolarSurfaceOrientationF32; surface_tilt, surface_azimuth);
     struct_snapshot!(c::RmSolarAnalyticPosition; zenith, azimuth);
     struct_snapshot!(c::RmSolarAnalyticPositionF32; zenith, azimuth);
-    struct_snapshot!(solar::SunTimes; transit, sunrise, sunset);
+    struct_snapshot!(solar::position::SunTimes; transit, sunrise, sunset);
     struct_snapshot!(c::RmSolarSunTimes; transit, sunrise, sunset);
 
     // Scalar and component exports replayed from the independent tests/data fixtures.
-    fn more_generic_f64(row: &Row<'_>) -> (bool, bool) {
-        more_generic!(@dispatch row, f64, f64)
-    }
-    fn more_generic_f32(row: &Row<'_>) -> (bool, bool) {
-        more_generic!(@dispatch row, f32, f32)
-    }
     macro_rules! more_generic {
         (@dispatch $row:ident, $t:ty, f64) => {
             more_generic!(@list $row, $t, f64)
@@ -400,13 +394,35 @@ mod tests {
             )
         };
         (@go $row:ident, $t:ty, f64; $($module:ident::$core:ident, $f64:ident, $f32:ident; $($arg:ident),+;)*) => {
-            generic_replay!(@dispatch $row, $t; $($module::$core, $f64; $($arg),+;)*)
+            more_generic!(@call $row, $t; $($module::$core, $f64; $($arg),+;)*)
         };
         (@go $row:ident, $t:ty, f32; $($module:ident::$core:ident, $f64:ident, $f32:ident; $($arg:ident),+;)*) => {
-            generic_replay!(@dispatch $row, $t; $($module::$core, $f32; $($arg),+;)*)
+            more_generic!(@call $row, $t; $($module::$core, $f32; $($arg),+;)*)
+        };
+        // Fixed-width files pad a shorter argument list with 0.0 columns.
+        (@call $row:ident, $t:ty; $($module:ident::$core:ident, $c:ident; $($arg:ident),+;)*) => {
+            match $row.function {
+                $(stringify!($core) => {
+                    let names = &[$(stringify!($arg)),+];
+                    assert!($row.args.len() >= names.len(), "{}", $row.function);
+                    assert!($row.args[names.len()..].iter().all(|v| *v == 0.0), "{}", $row.function);
+                    let mut args = $row.args.iter().copied().map(<$t as Float>::from_f64);
+                    $(let $arg = args.next().unwrap();)+
+                    check(solar::$module::$core($($arg),+), names, $row.error, |out, detail| {
+                        // SAFETY: the helper supplies disjoint writable locals or a null detail.
+                        unsafe { c::$c($($arg,)+ out, detail) }
+                    })
+                },)*
+                _ => (false, false),
+            }
         };
     }
-    use more_generic;
+    fn more_generic_f64(row: &Row<'_>) -> (bool, bool) {
+        more_generic!(@dispatch row, f64, f64)
+    }
+    fn more_generic_f32(row: &Row<'_>) -> (bool, bool) {
+        more_generic!(@dispatch row, f32, f32)
+    }
 
     // Exports with pointer, integer or pair arguments and results, for one float form.
     macro_rules! special {
