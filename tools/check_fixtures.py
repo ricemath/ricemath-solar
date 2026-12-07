@@ -33,9 +33,11 @@ HEADER = "# generator: tools/oracle/gen_fixtures.py "
 GEN = re.compile(r"\b(gen_[a-z0-9_]+\.py)\b")
 
 
-def check_file(root: pathlib.Path, rel: str, digest: str, rows: str, table_dir: pathlib.Path,
-               header: str | None) -> list[str]:
-    """Return the faults of one file listed in a MANIFEST."""
+def check_file(root: pathlib.Path, entry: tuple[str, str, str],
+               table: tuple[pathlib.Path, str | None]) -> list[str]:
+    """Return the faults of one file listed in a MANIFEST: entry is (digest, rows, rel)."""
+    digest, rows, rel = entry
+    table_dir, header = table
     path = root / rel
     if not path.is_file():
         return [f"{rel}: listed in MANIFEST but missing"]
@@ -64,9 +66,8 @@ def read_manifest(root: pathlib.Path, table_dir: pathlib.Path, header: str | Non
         if len(parts) != 3 or not parts[1].isdigit():
             errors.append(f"{table_dir.relative_to(root)}/MANIFEST: bad line {line!r}")
             continue
-        digest, rows, rel = parts
-        listed.add(root / rel)
-        errors += check_file(root, rel, digest, rows, table_dir, header)
+        listed.add(root / parts[2])
+        errors += check_file(root, (parts[0], parts[1], parts[2]), (table_dir, header))
     return errors
 
 
@@ -74,6 +75,30 @@ def family(name: str) -> str:
     """Return the family name of a tests/data file (without the .tsv and _f32 suffixes)."""
     stem = name.removesuffix(".tsv")
     return stem.removesuffix("_f32")
+
+
+def check_rows(rel: pathlib.Path, lines: list[str]) -> tuple[list[str], list[str]]:
+    """Return the faults and the key column of the data rows of one tests/data file."""
+    errors: list[str] = []
+    width = None
+    keys = []
+    for number, line in enumerate(lines, 1):
+        if line.startswith("#"):
+            continue
+        if not line.strip():
+            errors.append(f"{rel}:{number}: blank line")
+            continue
+        fields = line.split("\t")
+        if width is None:
+            width = len(fields)
+        elif len(fields) != width:
+            errors.append(f"{rel}:{number}: {len(fields)} columns, first data row has {width}")
+        if any(f == "" or f != f.strip() for f in fields):
+            errors.append(f"{rel}:{number}: empty field or space at a field end")
+        keys.append(fields[0])
+    if width is None:
+        errors.append(f"{rel}: no data rows")
+    return errors, keys
 
 
 def check_data_shape(root: pathlib.Path, path: pathlib.Path) -> tuple[list[str], str, list[str]]:
@@ -93,25 +118,8 @@ def check_data_shape(root: pathlib.Path, path: pathlib.Path) -> tuple[list[str],
         errors.append(f"{rel}: generator tools/oracle/{gen} does not exist")
     if not text.endswith("\n"):
         errors.append(f"{rel}: last line has no newline")
-    width = None
-    keys = []
-    for number, line in enumerate(lines, 1):
-        if line.startswith("#"):
-            continue
-        if not line.strip():
-            errors.append(f"{rel}:{number}: blank line")
-            continue
-        fields = line.split("\t")
-        if width is None:
-            width = len(fields)
-        elif len(fields) != width:
-            errors.append(f"{rel}:{number}: {len(fields)} columns, first data row has {width}")
-        if any(f == "" or f != f.strip() for f in fields):
-            errors.append(f"{rel}:{number}: empty field or space at a field end")
-        keys.append(fields[0])
-    if width is None:
-        errors.append(f"{rel}: no data rows")
-    return errors, gen, keys
+    row_errors, keys = check_rows(rel, lines)
+    return errors + row_errors, gen, keys
 
 
 def check_data(root: pathlib.Path) -> tuple[list[str], int, bool]:
@@ -129,9 +137,11 @@ def check_data(root: pathlib.Path) -> tuple[list[str], int, bool]:
         if fam in seen:
             other_gen, other_keys, other = seen[fam]
             if gen != other_gen:
-                errors.append(f"tests/data/{path.name}: generator {gen} differs from {other} ({other_gen})")
+                errors.append(f"tests/data/{path.name}: generator {gen} differs from "
+                              f"{other} ({other_gen})")
             if keys != other_keys:
-                errors.append(f"tests/data/{path.name}: data rows differ in number or function from {other}")
+                errors.append(f"tests/data/{path.name}: data rows differ in number or "
+                              f"function from {other}")
         else:
             seen[fam] = (gen, keys, path.name)
     has_manifest = (data_dir / "MANIFEST").is_file()
@@ -160,64 +170,94 @@ def check(root: pathlib.Path) -> tuple[list[str], str]:
     return errors, summary
 
 
-def self_test(root: pathlib.Path) -> None:
-    """Copy the checked files to a temporary directory and require that each hand edit is found."""
-    def edit_first_value(text: str) -> str:
-        lines = text.splitlines(keepends=True)
-        body = [i for i, t in enumerate(lines) if not t.startswith("#")]
-        index = body[1] if len(body) > 1 else body[0]
-        lines[index] = lines[index].replace("\t", "\t9", 1)
-        return "".join(lines)
+def edit_first_value(text: str) -> str:
+    """Put a digit in front of the second field of the first data row."""
+    lines = text.splitlines(keepends=True)
+    body = [i for i, t in enumerate(lines) if not t.startswith("#")]
+    index = body[1] if len(body) > 1 else body[0]
+    lines[index] = lines[index].replace("\t", "\t9", 1)
+    return "".join(lines)
 
-    def edit_columns(text: str) -> str:
-        lines = text.splitlines(keepends=True)
-        index = [i for i, t in enumerate(lines) if not t.startswith("#")][-1]
-        lines[index] = lines[index].rstrip("\n") + "\t1\n"
-        return "".join(lines)
 
-    def edit_header(text: str) -> str:
-        return "# hand written\n" + text.split("\n", 1)[1]
+def edit_columns(text: str) -> str:
+    """Add a column to the last data row."""
+    lines = text.splitlines(keepends=True)
+    index = [i for i, t in enumerate(lines) if not t.startswith("#")][-1]
+    lines[index] = lines[index].rstrip("\n") + "\t1\n"
+    return "".join(lines)
 
-    def drop_last_row(text: str) -> str:
-        return "".join(text.splitlines(keepends=True)[:-1])
 
+def edit_header(text: str) -> str:
+    """Replace the generator header line."""
+    return "# hand written\n" + text.split("\n", 1)[1]
+
+
+def drop_last_row(text: str) -> str:
+    """Remove the last line."""
+    return "".join(text.splitlines(keepends=True)[:-1])
+
+
+def add_blank_lines(text: str) -> str:
+    """Add blank lines after the first three lines."""
+    return text.replace("\n", "\n\n", 3)
+
+
+def add_comment(text: str) -> str:
+    """Add a comment line at the end."""
+    return text + "#\n"
+
+
+def edit_cases(root: pathlib.Path) -> list[tuple[str, object]]:
+    """Return the (file, edit) pairs of the self-test."""
+    cases: list[tuple[str, object]] = [
+        ("tests/fixtures/values.tsv", edit_first_value),
+        ("tests/fixtures/values_f32.tsv", drop_last_row),
+        ("src/generated/spa_terms.rs", add_comment),
+        ("tools/oracle/formulas.py", add_comment)]
     data_files = sorted((root / "tests" / "data").glob("*.tsv"))
-    cases = [("tests/fixtures/values.tsv", edit_first_value),
-             ("tests/fixtures/values_f32.tsv", drop_last_row),
-             ("src/generated/spa_terms.rs", lambda t: t + "\n"),
-             ("tools/oracle/formulas.py", lambda t: t + "#\n")]
     if data_files:
         first = data_files[0].relative_to(root).as_posix()
         last = data_files[-1].relative_to(root).as_posix()
         cases += [(first, edit_columns), (first, edit_header), (last, drop_last_row),
-                  (first, lambda t: t.replace("\n", "\n\n", 3))]
+                  (first, add_blank_lines)]
+    return cases
+
+
+def run_cases(base: pathlib.Path, cases: list[tuple[str, object]]) -> list[str]:
+    """Apply each edit in the copy under base, run the check, undo the edit; return misses."""
     failed = []
+    errors, _ = check(base)
+    if errors:
+        failed.append(f"clean copy reports faults: {errors[:3]}")
+    for rel, edit in cases:
+        path = base / rel
+        original = path.read_bytes()
+        path.write_text(edit(original.decode("utf-8")), encoding="utf-8")
+        if not check(base)[0]:
+            failed.append(f"edit of {rel} by {edit.__name__} not found")
+        path.write_bytes(original)
+    stray = base / "tests" / "fixtures" / "extra.tsv"
+    stray.write_text(HEADER + "\n", encoding="utf-8")
+    if not check(base)[0]:
+        failed.append("unlisted file in tests/fixtures not found")
+    stray.unlink()
+    return failed
+
+
+def self_test(root: pathlib.Path) -> None:
+    """Copy the checked files to a temporary directory and require that each hand edit is found."""
+    cases = edit_cases(root)
     with tempfile.TemporaryDirectory() as tmp:
         base = pathlib.Path(tmp)
         for sub in ["tests/fixtures", "tests/data", "tools/oracle", "src/generated"]:
             if (root / sub).is_dir():
                 shutil.copytree(root / sub, base / sub)
-        errors, _ = check(base)
-        if errors:
-            failed.append(f"clean copy reports faults: {errors[:3]}")
-        for rel, edit in cases:
-            path = base / rel
-            original = path.read_bytes()
-            path.write_text(edit(original.decode("utf-8")), encoding="utf-8")
-            errors, _ = check(base)
-            if not errors:
-                failed.append(f"edit of {rel} by {edit.__name__} not found")
-            path.write_bytes(original)
-        stray = base / "tests" / "fixtures" / "extra.tsv"
-        stray.write_text(HEADER + "\n", encoding="utf-8")
-        if not check(base)[0]:
-            failed.append("unlisted file in tests/fixtures not found")
-        stray.unlink()
+        failed = run_cases(base, cases)
     for f in failed:
         print(f"check_fixtures --self-test: {f}", file=sys.stderr)
     if failed:
         sys.exit(1)
-    print(f"check_fixtures --self-test: {len(cases) + 2} cases pass")
+    print(f"check_fixtures --self-test: {len(cases) + 1} edits found, clean copy passes")
 
 
 def main() -> None:
