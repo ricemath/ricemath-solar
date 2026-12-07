@@ -29,17 +29,39 @@ The tangent backtracking regression exercises the first equality case as well.
 | `spa_topocentric.rs:153:20` | `<` to `<=` | `refraction_is_applied_at_the_exact_cutoff` first proves exact equality with the cutoff and then requires refraction. |
 | `spa_topocentric.rs:167:13` | `+` to `-` | `topocentric_quadrature_azimuth_retains_declination` checks an equatorial quadrature identity with vanishing parallax. |
 
-Unresolved: `spa_geocentric.rs:191:33`, `+` to `-` in the heliocentric-to-geocentric
-longitude rotation. Adding or subtracting 180 degrees represents the same antipodal
-direction, but normalization can produce different floating-point bits; this is not
-classified as bitwise equivalent. The existing independent fixtures allow much more
-than an ulp here, and no new independent reference fixture was added in this test-only row.
+Killed (settled by SOLAR-SVERIF-FIX-R2-6, 2026-12-07): `spa_geocentric.rs:191:33`, `+` to `-`
+in the heliocentric-to-geocentric longitude rotation. Adding or subtracting 180 degrees gives
+the same antipodal direction, but the wrap gives other floating-point bits, so the mutant is
+not equivalent. The independent reference is the documented SPA rule `limit(L + 180)`, which is
+also the rule of the oracle generator (`tools/oracle/formulas.py`,
+`theta = m.limit360(lon + m.c(180))`). No crate output is frozen as a reference value: the
+test recomputes the rule from the other `Geocentric` fields of each call.
+`tests/sverif.rs::geocentric_rotation_mutant_is_killed` requires the bits of the reference rule
+on 27000 dates, and finds 127 dates where the mutant rule `limit(L - 180)` gives other bits
+in `apparent_longitude`; on those dates the mutant fails the test. The earlier
+`tests/mutants_2_geometry_spa_geocentric.rs::apparent_longitude_adds_180_then_wraps`
+check (see `2-geometry-spa-geocentric.md`) uses the same rule.
+
+Reproducible commands:
+
+- `cargo test --offline --test sverif geocentric_rotation_mutant_is_killed` (passes on the real code).
+- `cargo mutants --file src/spa_geocentric.rs --re 'spa_geocentric.rs:191:33' -- --test sverif --test mutants_2_geometry_spa_geocentric`
+  (expected: 1 mutant, caught). This mutation run was not done in this row: the session
+  could not start `cargo-mutants` without an owner permission prompt. The classification
+  rests on the test above and the bit argument, not on a recorded mutation run.
 
 Validation: the exhaustive 866-mutation run was interrupted after scratch builds
 filled `/tmp`; a focused run uses scratch storage under `target/` instead. The exact-site run tested all 21 requested mutations: 18 caught, three missed,
 zero timeouts and zero unviable mutations. The three misses are the two equivalent
-tracker comparisons and the unresolved geocentric rotation documented above.
-The exhaustive 866-mutation sweep remains incomplete.
+tracker comparisons and the geocentric rotation, which is now killed (see above).
+
+Bound of the exhaustive sweep (SOLAR-SVERIF-FIX-R2-6): the 866-mutation sweep is not
+complete and is not a gate step. It stays outside the normal gate. All mutants that earlier
+runs reported as missed or timed out are now classified: two equivalent (`geometry.rs`
+tracker comparisons), one killed (`spa_geocentric.rs:191:33`) and one detected as a hang
+(`capi` `copy_text`, see `capi-1-from.md`). The rest of the sweep is unknown. To finish it outside
+the gate, run `cargo mutants --output target/mutants-sweep -j 2` on a
+machine with free scratch storage under `target/`.
 
 An existing boundary issue was also observed in `geometry.rs:362`:
 `tracker_surface(0.0_f64, 30.0, 180.0)` returns an azimuth of 360 degrees,
@@ -53,6 +75,5 @@ staticcheck cache is read-only. All ten new integration tests and the new privat
 unit test pass in both std and no_std runs, with their combined test execution
 reported as 0.00 seconds. No production statement, dependency, or fixture changed.
 
-This row is partial: the geocentric rotation still needs an independent regression
-that distinguishes its rounding without copying the implementation or freezing
-an unsupported reference value, and the exhaustive mutation sweep must finish.
+This row was partial. SOLAR-SVERIF-FIX-R2-6 settled the geocentric rotation (killed, above).
+The exhaustive mutation sweep is bounded as above but is not complete.

@@ -1609,3 +1609,33 @@ fn f32_overflow_pairs_with_f64() {
     let originals = original_base_points::<f32>();
     assert!(f32_pairs(originals, original_eval, original_eval) > 100);
 }
+
+/// D7.7: the `spa_geocentric.rs:191` mutant (`longitude + 180.0` to `longitude - 180.0`) is
+/// killed. The independent reference is the documented SPA rule `limit(L + 180)`, the same rule as
+/// `tools/oracle/formulas.py` (`m.limit360(lon + m.c(180))`). The test finds dates where the mutant
+/// rule gives other bits, and requires that the crate output there differs from the mutant rule.
+#[test]
+fn geocentric_rotation_mutant_is_killed() -> Result<(), Error> {
+    let limit = |x: f64| x - 360.0 * (x / 360.0).floor();
+    let mut distinct = 0_u32;
+    // Given UT Julian days over about 27 years from 2000-01-01, every 0.37 day,
+    for step in 0_u32..27_000 {
+        let jd = 2_451_545.0 + f64::from(step) * 0.37;
+        // when the geocentric part is computed,
+        let g = spa_geocentric(jd, 64.0)?;
+        let l = g.heliocentric_longitude;
+        let aberration = -20.4898 / (3600.0 * g.radius_vector);
+        let real = limit(l + 180.0) + g.nutation_longitude + aberration;
+        let mutant = limit(l - 180.0) + g.nutation_longitude + aberration;
+        // then the output has the bits of the reference rule and, where the rules differ, not the
+        // bits of the mutant rule.
+        assert_eq!(g.apparent_longitude.to_bits(), real.to_bits(), "jd {jd}");
+        if real.to_bits() != mutant.to_bits() {
+            distinct += 1;
+            assert_ne!(g.apparent_longitude.to_bits(), mutant.to_bits(), "jd {jd}");
+        }
+    }
+    // 127 of the 27000 dates keep a difference after the nutation and aberration are added.
+    assert!(distinct > 100, "distinct {distinct}");
+    Ok(())
+}
