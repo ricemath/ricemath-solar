@@ -321,7 +321,7 @@ fn site_of(a: &[f64]) -> Site {
     }
 }
 
-/// D2.1 to D2.4: one fresh row of an `f64`-only original function; julian_day reads its year
+/// D2.1 to D2.4: one fresh row of an `f64`-only original function; `julian_day` reads its year
 /// and month as integers from the text of the row.
 fn f64_only_eval(name: &str, field: &str, table: &common::Table, row: &[String]) -> f64 {
     let a = fresh_args(table, row);
