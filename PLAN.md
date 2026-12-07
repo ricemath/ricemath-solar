@@ -46,7 +46,7 @@ Adjustments to the plan row BUILD-4 (2026-12-01, owner may change):
    main second route.
 
 Later, not in 0.1: Perez transposition and DISC decomposition (with their tables), the single-diode model
-and the parameter models, sunrise, sunset and transit times, a delta-T model, a Linke turbidity climatology,
+and the parameter models, a delta-T model, a Linke turbidity climatology,
 spectral and soiling models, the Python package (its own repository), calculator pages, other
 languages, a comparison with pvlib or printed tables, the platform matrix of the owner decision of
 2026-11-28 (a row of its own after 0.1).

@@ -62,6 +62,10 @@ use crate::{Error, Float};
 /// or negative `b0`, checked in argument order. Returns [`Error::NoValue`]
 /// if the computed modifier is nonfinite.
 ///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 ///
 /// ```
@@ -103,6 +107,10 @@ pub fn ashrae_iam<T: Float>(aoi: T, b0: T) -> Result<T, Error> {
 /// or nonpositive `a_r`, checked in argument order. Returns [`Error::NoValue`]
 /// if the computed modifier is nonfinite.
 ///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 ///
 /// ```
@@ -142,6 +150,10 @@ pub fn martin_ruiz_iam<T: Float>(aoi: T, a_r: T) -> Result<T, Error> {
 /// Returns [`Error::InvalidInput`] for nonfinite inputs, `aoi` outside `[0, 180]`,
 /// `n < 1`, negative `extinction` or negative `thickness`, checked in argument order.
 /// Returns [`Error::NoValue`] if the computed modifier is nonfinite.
+///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
 ///
 /// # Examples
 ///
@@ -195,6 +207,10 @@ pub fn physical_iam<T: Float>(aoi: T, n: T, extinction: T, thickness: T) -> Resu
 /// Returns [`Error::InvalidInput`] for an `aoi` outside `[0, 180]` or not finite,
 /// or [`Error::NoValue`] if the result is not finite.
 ///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
 /// # Examples
 ///
 /// ```
@@ -233,6 +249,10 @@ pub fn schlick_iam<T: Float>(aoi: T) -> Result<T, Error> {
 ///
 /// Returns [`Error::InvalidInput`] for invalid inputs, checked in argument order (`aoi`,
 /// then `b`), or [`Error::NoValue`] if the result is not finite.
+///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
 ///
 /// # Examples
 ///
@@ -282,6 +302,10 @@ pub fn sapm_iam<T: Float>(aoi: T, b: &[T; 6]) -> Result<T, Error> {
 /// Returns [`Error::InvalidInput`] for invalid inputs, checked in argument order (`aoi`,
 /// then the length of `angles` and `values`, then `angles`, then `values`), or
 /// [`Error::NoValue`] if the result is not finite.
+///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
 ///
 /// # Examples
 ///
