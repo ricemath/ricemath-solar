@@ -16,6 +16,11 @@ if [ ! -s target/python/fixture_results.tsv ]; then
   cargo run --offline --locked --quiet -p ricemath-solar-wasm --example fixture_results > target/python/fixture_results.tsv
 fi
 
+# The ctypes layer of the wheel loads the C library named by RICEMATH_SOLAR_LIB.
+cargo build --offline --locked --release --quiet -p ricemath-solar-capi
+lib="$PWD/target/release/libricemath_solar_capi.so"
+[ -f "$lib" ] || fail "cargo did not produce $lib"
+
 (
   cd python
   CARGO_TARGET_DIR="$PWD/../target/pyo3-wheel" maturin build --quiet --release --offline --locked \
@@ -31,7 +36,7 @@ python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$wheel"
 (
   cd target
-  env -u RICEMATH_SOLAR_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+  env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_SOLAR_LIB="$lib" \
     RICEMATH_SOLAR_RESULTS="$PWD/python/fixture_results.tsv" \
     RICEMATH_SOLAR_WHEEL="$wheel" RICEMATH_SOLAR_REQUIRE_PYO3=1 \
     wheel-venv/bin/python -m pytest -q -p no:cacheprovider \

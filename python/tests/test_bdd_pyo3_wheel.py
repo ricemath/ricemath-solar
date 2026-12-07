@@ -13,7 +13,11 @@ import tomllib
 import zipfile
 from pathlib import Path
 
+import pyrmsolar
 import pytest
+import test_replay
+from pyrmsolar import _errors, _functions
+from pyrmsolar._names import FUNCTION_NAMES
 
 ROOT = Path(__file__).resolve().parents[2]
 FEATURE = Path(__file__).with_name("features") / "pyo3_wheel.feature"
@@ -23,7 +27,9 @@ SCENARIOS = {
     "wheel uses the pyo3 module": "test_wheel_uses_the_pyo3_module",
     "replay through pyo3 has equal bits": "test_replay_through_pyo3_has_equal_bits",
     "wheel holds both layers": "test_wheel_holds_both_layers",
-    "installed layers have the same public names": "test_installed_layers_have_the_same_public_names",
+    "installed layers have the same public names": (
+        "test_installed_layers_have_the_same_public_names"
+    ),
     "pyproject uses maturin": "test_pyproject_uses_maturin",
     "workflow builds without publishing": "test_workflow_builds_without_publishing",
     "docs describe the compiled module": "test_docs_describe_the_compiled_module",
@@ -53,8 +59,6 @@ def test_feature_lists_every_scenario() -> None:
 @installed
 def test_wheel_uses_the_pyo3_module() -> None:
     """Given the installed wheel, when pyrmsolar is imported, then _native_pyo3 is in use."""
-    import pyrmsolar
-
     backend = vars(pyrmsolar)["_backend"]
     assert backend is not None, "pyrmsolar fell back to the ctypes layer"
     assert backend.__name__ == NAME
@@ -66,8 +70,6 @@ def test_wheel_uses_the_pyo3_module() -> None:
 @installed
 def test_replay_through_pyo3_has_equal_bits() -> None:
     """Given the installed wheel, when replayed, then every record has equal bits (f64, f32)."""
-    import test_replay
-
     records, end = test_replay.read_records()
     assert len(records) == end
     assert {record.kind for record in records} == {"f32", "f64"}
@@ -95,20 +97,20 @@ def test_wheel_holds_both_layers() -> None:
 @installed
 def test_installed_layers_have_the_same_public_names() -> None:
     """Given both installed layers, when compared, then names, signatures and errors match."""
-    from pyrmsolar import _errors, _functions, _native_pyo3
-    from pyrmsolar._names import FUNCTION_NAMES
+    native = vars(pyrmsolar)["_backend"]
+    assert native is not None, "pyrmsolar fell back to the ctypes layer"
 
     def shape(function: object) -> list[tuple]:
         parameters = inspect.signature(function).parameters.values()  # type: ignore[arg-type]
         return [(p.name, p.kind, p.default) for p in parameters]
 
     for name in FUNCTION_NAMES:
-        assert shape(getattr(_functions, name)) == shape(getattr(_native_pyo3, name)), name
+        assert shape(getattr(_functions, name)) == shape(getattr(native, name)), name
     for name in ("SolarError", "InvalidInputError", "NoValueError", "NullPointerError"):
         ctypes_mro = [c.__name__ for c in getattr(_errors, name).__mro__]
-        assert [c.__name__ for c in getattr(_native_pyo3, name).__mro__] == ctypes_mro, name
-    with pytest.raises(_native_pyo3.InvalidInputError):
-        _native_pyo3.relative_air_mass(float("nan"))
+        assert [c.__name__ for c in getattr(native, name).__mro__] == ctypes_mro, name
+    with pytest.raises(native.InvalidInputError):
+        native.relative_air_mass(float("nan"))
 
 
 def test_pyproject_uses_maturin() -> None:
