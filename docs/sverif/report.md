@@ -69,7 +69,7 @@ Evidence commands use offline, locked cargo with `nice -n 10` and `-j 2`. Protec
 | D4.10 | no | F2: related module property tests and fixtures pass, but not every clause of this stronger universal property has a dedicated proof. No numerical defect is inferred from missing coverage. |
 | D4.11 | no | F2: related module property tests and fixtures pass, but not every clause of this stronger universal property has a dedicated proof. No numerical defect is inferred from missing coverage. |
 | D4.12 | no | F2: related module property tests and fixtures pass, but not every clause of this stronger universal property has a dedicated proof. No numerical defect is inferred from missing coverage. |
-| D4.13 | yes | `tests/cell_temperature.rs` checks Sandia module-to-cell increment and zero irradiance for both types. |
+| D4.13 | yes | `tests/cell_temperature.rs::cell_module_difference` checks the Sandia module-to-cell increment on a poa/delta_t grid; both-type fixture replays independently cover the formula. |
 | D4.14 | no | F2: related module property tests and fixtures pass, but not every clause of this stronger universal property has a dedicated proof. No numerical defect is inferred from missing coverage. |
 | D4.15 | no | F2: related module property tests and fixtures pass, but not every clause of this stronger universal property has a dedicated proof. No numerical defect is inferred from missing coverage. |
 | D4.16 | yes | `tests/sun_geometry.rs::replay_and_route_p`: polar-night zero and hour-angle limits with independent generated rows. |
@@ -110,7 +110,6 @@ Evidence commands use offline, locked cargo with `nice -n 10` and `-j 2`. Protec
 | D7.9 | yes | Core Cargo.toml: sole dependency libm, no dev-dependency; lib.rs forbids unsafe; core source has no filesystem/log access. Bindings necessarily load libraries separately. |
 | D7.10 | yes | Gate includes cargo test --no-default-features; internal tests use core/Float, with std-only display test explicitly feature-gated. |
 
-Validation and findings are recorded below.
 
 ## Findings and reproducible evidence
 
