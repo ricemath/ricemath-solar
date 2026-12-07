@@ -8,7 +8,7 @@ from dataclasses import astuple, dataclass, is_dataclass, replace
 from pathlib import Path
 
 import pytest
-import ricemath_solar as solar
+import pyrmsolar as solar
 
 # Each entry identifies the public function and its integer argument positions.
 FUNCTIONS = {

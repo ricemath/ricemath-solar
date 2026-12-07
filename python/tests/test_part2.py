@@ -10,9 +10,9 @@ from dataclasses import astuple
 from pathlib import Path
 
 import pytest
-import ricemath_solar as solar
-from ricemath_solar._functions import PART2_FUNCTIONS, _arguments
-from ricemath_solar._native import LIB, ErrorDetail
+import pyrmsolar as solar
+from pyrmsolar._functions import PART2_FUNCTIONS, _arguments
+from pyrmsolar._native import LIB, ErrorDetail
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text().split("];", 1)[0])
@@ -93,7 +93,7 @@ def test_native_bits_and_errors(case: tuple) -> None:
 
 def test_interface() -> None:
     """Given type stubs, when inspected, then all 23 functions and their twins match."""
-    stub = ast.parse((ROOT / "python/ricemath_solar/__init__.pyi").read_text())
+    stub = ast.parse((ROOT / "python/pyrmsolar/__init__.pyi").read_text())
     declared = {n.name: n for n in stub.body if isinstance(n, ast.FunctionDef)}
     assert len(ROWS) == 40
     for name in ROWS:
