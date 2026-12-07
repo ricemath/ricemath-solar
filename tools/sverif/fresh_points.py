@@ -116,9 +116,10 @@ def fixture_limits() -> dict:
             if not line.startswith("#")
         ]
         for r in csv.DictReader(lines, delimiter="\t"):
-            if r["error"] != "-" or r["variant"] != "-":
+            if r["error"] != "-":
                 continue
-            e = out.setdefault(r["function"], {"k64": 16.0, "k32": 16.0, "scale": 0.0})
+            # Rows with a variant (result field or calendar month) go under "<function>*".
+            e = out.setdefault(r["function"] + ("" if r["variant"] == "-" else "*"), {"k64": 16.0, "k32": 16.0, "scale": 0.0})
             e[tag] = max(e[tag], float(r["k"]))
             e["scale"] = max(e["scale"], float(r["scale"]))
     return out
@@ -774,7 +775,7 @@ def original_rows(rng: object, keys: dict, limits: dict) -> list:
     """Route O rows of the original functions outside SPECS, one row per point and field."""
     rows = []
     for name, (fields, count, f32, fixed, draw, oracle, route_x, floor) in ORIGINAL.items():
-        lim = limits[name]
+        lim = limits.get(name) or limits[name + "*"]
         if name == "spa_topocentric":
             k = iter(range(10**6))
             draw = lambda r, k=k: topo_point(r, next(k))  # noqa: E731
