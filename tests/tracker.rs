@@ -54,7 +54,10 @@ const EXPECTED: [(&str, &[&str]); 4] = [
             "solar_zenith",
         ],
     ),
-    ("tracker_surface", &["axis_azimuth", "axis_tilt", "rotation"]),
+    (
+        "tracker_surface",
+        &["axis_azimuth", "axis_tilt", "rotation"],
+    ),
     (
         "tracker_surface_azimuth",
         &["axis_azimuth", "axis_tilt", "rotation"],
