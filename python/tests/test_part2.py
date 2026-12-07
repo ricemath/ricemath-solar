@@ -9,8 +9,8 @@ import struct
 from dataclasses import astuple
 from pathlib import Path
 
-import pytest
 import pyrmsolar as solar
+import pytest
 from pyrmsolar._functions import PART2_FUNCTIONS, _arguments
 from pyrmsolar._native import LIB, ErrorDetail
 

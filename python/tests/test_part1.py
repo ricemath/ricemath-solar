@@ -11,8 +11,8 @@ import sys
 from dataclasses import FrozenInstanceError, astuple
 from pathlib import Path
 
-import pytest
 import pyrmsolar as solar
+import pytest
 from pyrmsolar import _errors, _native
 from pyrmsolar._functions import FUNCTIONS
 
