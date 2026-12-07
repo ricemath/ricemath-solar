@@ -6,7 +6,9 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"os"
 	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -141,6 +143,96 @@ func fixtureAgreement(t *testing.T, offset, stride int) {
 			check(t, rows > 0 || stride > 1, "no coverage: %s/%s", f.name, path)
 			t.Logf("%s/%s rows=%d values=%d equal bits=%d", f.name, path, rows, values, equal)
 		}
+	}
+}
+
+// pendingExpansion names the C export families that this package does not wrap yet.
+// The owner exempts them until the cgo binding is expanded; they are deferred, not
+// defects. capi/tests/replay.rs replays each of them through the C ABI in both forms.
+var pendingExpansion = []string{
+	"tracker_rotation", "tracker_surface", "tracker_ideal_rotation",
+	"profile_angle", "masking_angle", "row_shaded_fraction", "masked_sky_view_factor",
+	"schlick_iam", "sapm_iam", "table_iam",
+	"hour_angle", "sunset_hour_angle", "daily_extraterrestrial_horizontal",
+	"analytic_sun_position", "sun_rise_transit_set",
+	"reindl_sky_diffuse", "klucher_sky_diffuse", "king_sky_diffuse",
+	"boland", "boland_diffuse_fraction", "orgill_hollands", "orgill_hollands_diffuse_fraction",
+	"closure_dni", "closure_ghi", "closure_dhi", "clearsky_index",
+	"ross_temperature", "noct_simple_temperature", "generic_linear_temperature",
+	"version",
+}
+
+// statusHelpers decode every status; each error row of TestFixtureAgreement goes through them.
+var statusHelpers = []string{"error_kind", "error_kind_name"}
+
+func exportFamilies(t *testing.T, path string, pattern string) map[string]bool {
+	t.Helper()
+	text, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	families := map[string]bool{}
+	for _, m := range regexp.MustCompile(pattern).FindAllStringSubmatch(string(text), -1) {
+		families[strings.TrimSuffix(m[1], "_f32")] = true
+	}
+	return families
+}
+
+// Each C export is replayed through cgo, is a status helper, or is named as pending expansion.
+func TestEveryExportReplayedOrPending(t *testing.T) {
+	header := exportFamilies(t, "../../capi/include/ricemath_solar.h", `\brm_solar_([a-z0-9_]+)\(`)
+	wrapped := exportFamilies(t, "solarcgo.go", `\bC\.rm_solar_([a-z0-9_]+)\(`)
+	replayed, pending, helper := map[string]bool{}, map[string]bool{}, map[string]bool{}
+	for _, f := range agreements {
+		replayed[f.name] = true
+	}
+	for _, name := range pendingExpansion {
+		check(t, !pending[name], "%s listed twice", name)
+		pending[name] = true
+	}
+	for _, name := range statusHelpers {
+		helper[name] = true
+	}
+	for name := range header {
+		n := 0
+		for _, in := range []map[string]bool{replayed, pending, helper} {
+			if in[name] {
+				n++
+			}
+		}
+		check(t, n == 1, "C export %s: replayed=%v pending=%v helper=%v", name, replayed[name], pending[name], helper[name])
+	}
+	for _, set := range []map[string]bool{replayed, pending, helper} {
+		for name := range set {
+			check(t, header[name], "%s is not a C export", name)
+		}
+	}
+	for name := range wrapped {
+		check(t, replayed[name] || helper[name], "cgo wraps %s but does not replay it", name)
+		check(t, !pending[name], "cgo wraps %s; remove it from pendingExpansion", name)
+	}
+	for name := range replayed {
+		check(t, wrapped[name], "%s is replayed but not wrapped", name)
+	}
+	check(t, len(header) == 57 && len(replayed) == 25 && len(pending) == 30, "header=%d replayed=%d pending=%d", len(header), len(replayed), len(pending))
+}
+
+// Both float forms of each wrapped family report typed errors with the same field name.
+func TestFloatFormsShareErrors(t *testing.T) {
+	for _, f := range agreements {
+		if f.c32 == nil {
+			continue
+		}
+		check(t, reflect.TypeOf(f.c64).NumIn() == reflect.TypeOf(f.c32).NumIn(), "%s: arity differs between forms", f.name)
+		check(t, reflect.TypeOf(f.c64) == reflect.TypeOf(f.go64) && reflect.TypeOf(f.c32) == reflect.TypeOf(f.go32), "%s: cgo signature differs from Go", f.name)
+		nan := make([]float64, reflect.TypeOf(f.c64).NumIn())
+		for i := range nan {
+			nan[i] = math.NaN()
+		}
+		_, e64 := evaluate(f.c64, f.name, "ghi", nan)
+		_, e32 := evaluate(f.c32, f.name, "ghi", nan)
+		var i64, i32 *solar.InvalidInputError
+		check(t, errors.As(e64, &i64) && errors.As(e32, &i32) && i64.Name == i32.Name, "%s: NaN errors differ: %v / %v", f.name, e64, e32)
 	}
 }
 
