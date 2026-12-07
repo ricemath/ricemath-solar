@@ -190,3 +190,27 @@ fn fresh_points_header_and_non_overlap() {
         }
     }
 }
+
+/// Every checklist statement has a verdict/evidence row and the report has its grade footer.
+#[test]
+fn report_covers_checklist_and_followups() {
+    let report = include_str!("../docs/sverif/report.md");
+    for row in include_str!("../docs/sverif/dod.md")
+        .lines()
+        .filter(|s| s.starts_with("| D"))
+    {
+        let id = row.split('|').nth(1).unwrap().trim();
+        let prefix = format!("| {id} |");
+        let evidence = report.lines().find(|s| s.starts_with(&prefix)).unwrap();
+        let columns: Vec<_> = evidence.split('|').collect();
+        assert!(["yes", "no", "SKIPPED"].contains(&columns[2].trim()));
+        assert!(!columns[3].trim().is_empty(), "{id}");
+    }
+    assert_eq!(
+        report.lines().last().unwrap(),
+        "SVERIF: C 2026-12-06 981513e701959ccc30f2e691c4a18d5c8549adc0"
+    );
+    let followups = include_str!("../docs/sverif/followups.md");
+    assert_eq!(followups.matches("KEY_TAIL: SVERIF-FIX-").count(), 6);
+    assert!(followups.contains("Finding F1 (C)"));
+}
