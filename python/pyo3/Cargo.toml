@@ -33,7 +33,7 @@ trivial_numeric_casts = "deny"
 unused_qualifications = "deny"
 unsafe_op_in_unsafe_fn = "deny"
 
-[lints.clippy]
+[workspace.lints.clippy]
 all = { level = "deny", priority = -1 }
 pedantic = { level = "deny", priority = -1 }
 many_single_char_names = "allow"

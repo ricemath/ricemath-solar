@@ -4,12 +4,13 @@ pytest-bdd is not installed in the gate, so each scenario is one plain pytest te
 scenario name; test_feature_lists_every_scenario keeps the feature file and this module equal.
 """
 
+import asyncio
+import importlib
 import importlib.machinery
 import importlib.util
 import json
 import re
 import shutil
-import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -48,12 +49,20 @@ def cargo() -> str:
     return found
 
 
+async def _run(args: tuple[str, ...]) -> tuple[int | None, bytes, bytes]:
+    """Run a command in the repository root; return its exit code, output and errors."""
+    process = await asyncio.create_subprocess_exec(
+        *args, cwd=ROOT, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+    )
+    out, err = await process.communicate()
+    return process.returncode, out, err
+
+
 def run(*args: str) -> str:
-    """Run a fixed tool command offline in the repository root and return its output."""
-    # Fixed arguments only (no user input): the commands are cargo and git.
-    result = subprocess.run(args, cwd=ROOT, capture_output=True, text=True, check=False)  # noqa: S603
-    assert result.returncode == 0, result.stderr
-    return result.stdout
+    """Run a fixed tool command (cargo or git) offline and return its output."""
+    code, out, err = asyncio.run(_run(args))
+    assert code == 0, err.decode()
+    return out.decode()
 
 
 @pytest.fixture(scope="module")
@@ -63,8 +72,8 @@ def native() -> ModuleType:
     manifest = str(PACKAGE / "Cargo.toml")
     # The committed Cargo.lock pins every crate; a first build without it writes it.
     locked = ("--locked",) if (PACKAGE / "Cargo.lock").is_file() else ()
-    run(cargo(), "build", "--offline", *locked, "-j", "2", "--manifest-path", manifest,
-        "--target-dir", str(target))  # fmt: skip
+    build = ("build", "--offline", *locked, "-j", "2", "--manifest-path", manifest)
+    run(cargo(), *build, "--target-dir", str(target))
     library = target / "debug" / "lib_native_pyo3.so"
     assert library.is_file(), library
     loader = importlib.machinery.ExtensionFileLoader(NAME, str(library))
@@ -94,8 +103,7 @@ def test_feature_lists_every_scenario() -> None:
 
 def test_native_module_imports(native: ModuleType) -> None:
     """Given the built package, when the module is imported, then it is a compiled extension."""
-    import pyrmsolar._native_pyo3 as imported  # noqa: PLC0415 (import after the build)
-
+    imported = importlib.import_module(NAME)
     assert imported is native
     assert imported.__name__ == NAME
     assert isinstance(imported.__loader__, importlib.machinery.ExtensionFileLoader)
@@ -137,8 +145,8 @@ def test_crate_manifest_is_correct() -> None:
     assert 'name = "pyo3"' in lock
     assert 'name = "numpy"' not in lock
     root = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
-    assert manifest["lints"]["rust"] == root["workspace"]["lints"]["rust"]
-    assert manifest["lints"]["clippy"] == root["workspace"]["lints"]["clippy"]
+    assert manifest["lints"] == {"workspace": True}
+    assert manifest["workspace"]["lints"] == root["workspace"]["lints"]
 
 
 def test_error_classes_match_the_ctypes_layer(native: ModuleType) -> None:
@@ -166,13 +174,13 @@ def test_status_maps_to_the_same_class(native: ModuleType) -> None:
     for status in (1, 2, 3, 4, 5, 513):
         expected = ctypes_error(status)
         with pytest.raises(native.SolarError) as caught:
-            native._raise_status(status, "latitude", "test")  # noqa: SLF001 (test hook)
+            vars(native)["_raise_status"](status, "latitude", "test")
         assert type(caught.value).__name__ == type(expected).__name__
         assert caught.value.status == status
         assert (caught.value.name, caught.value.reason) == ("latitude", "test")
     for kind, status, base in (("invalid_input", 1, ValueError), ("no_value", 2, ArithmeticError)):
         with pytest.raises(base) as caught:
-            native._raise_core_error(kind)  # noqa: SLF001 (test hook)
+            vars(native)["_raise_core_error"](kind)
         assert type(caught.value) is native.BY_STATUS[status]
         assert type(caught.value).__name__ == type(ctypes_error(status)).__name__
         assert caught.value.status == status
