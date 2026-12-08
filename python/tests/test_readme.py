@@ -1,8 +1,8 @@
 """Check the README that PyPI shows as the page of the package."""
 
-import contextlib
-import io
 import re
+import subprocess
+import sys
 import tomllib
 from pathlib import Path
 
@@ -16,11 +16,17 @@ def test_example_prints_the_output_block() -> None:
     """Given the first Python block, when run, then it prints the block that follows it."""
     match = re.search(r"```python\n(.*?)```\n.*?```text\n(.*?)```", README, re.DOTALL)
     assert match is not None, "missing example or output block"
-    printed = io.StringIO()
-    with contextlib.redirect_stdout(printed):
-        exec(compile(match[1], "README.md", "exec"), {})
-    assert printed.getvalue()
-    assert printed.getvalue() == match[2]
+    result = subprocess.run(
+        [sys.executable, "-"],
+        input=match[1],
+        cwd=PYTHON.parent,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=10,
+    )
+    assert result.stderr == ""
+    assert result.stdout == match[2]
 
 
 def test_project_metadata() -> None:
@@ -68,8 +74,6 @@ def test_every_function_is_named() -> None:
     """Given the exports, when compared, then the README names each function without _f32."""
     named = set(re.findall(r"`([a-z_0-9]+)`", README))
     functions = {
-        name
-        for name in vars(solar)["__all__"]
-        if name.islower() and not name.endswith("_f32")
+        name for name in vars(solar)["__all__"] if name.islower() and not name.endswith("_f32")
     }
     assert functions <= named, functions - named
