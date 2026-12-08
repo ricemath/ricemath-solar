@@ -31,7 +31,9 @@ SCENARIOS = {
         "test_installed_layers_have_the_same_public_names"
     ),
     "pyproject uses maturin": "test_pyproject_uses_maturin",
-    "workflow builds and publishes only on a py-v tag": "test_workflow_builds_and_publishes_only_on_py_tag",
+    "workflow builds and publishes only on a py-v tag": (
+        "test_workflow_builds_and_publishes_only_on_py_tag"
+    ),
     "docs describe the compiled module": "test_docs_describe_the_compiled_module",
 }
 # The platforms of wheels.yml before the maturin change (cibuildwheel: manylinux and musllinux).
