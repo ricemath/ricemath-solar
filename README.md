@@ -1,35 +1,36 @@
 # ricemath-solar
 
-Compute solar position in degrees, solar irradiance in W/m² and photovoltaic module temperature in °C
-in Rust for engineers and scientists, using Reda and Andreas SPA, Haurwitz, Ineichen and Perez, Erbs,
-Hay-Davies, ASHRAE, Martin and Ruiz, Sandia, Faiman and PVsyst models.
+This crate calculates the position of the Sun, solar irradiance and photovoltaic module temperature.
+It is for engineers and scientists who model solar energy in Rust.
+Angles are in degrees, irradiance is in W/m² and temperature is in °C.
+The methods are Reda and Andreas SPA, Haurwitz, Ineichen and Perez, Erbs, Hay-Davies, ASHRAE,
+Martin and Ruiz, Sandia, Faiman and PVsyst.
 
-## What you can compute
+- `no_std` when you disable the default `std` feature.
+- No allocation. Transcendental functions use `libm`.
+- No unsafe code in the Rust crate.
+- Most functions accept `f32` or `f64`.
+- Every function returns `Result<_, Error>`.
 
-The [guide index](docs/guide/index.md) maps common questions to functions and runnable examples.
+## Install
 
-- [Convert calendar dates and Unix time to Julian day](docs/guide/julian-day-from-calendar-date.md).
-- [Compute solar zenith, azimuth and equation of time with SPA](docs/guide/solar-position-spa.md).
-- [Compute incidence angle, air mass and extraterrestrial irradiance](docs/guide/air-mass-and-extraterrestrial-irradiance.md).
-- [Compute clear-sky GHI, DNI and DHI](docs/guide/clear-sky-irradiance.md).
-- [Decompose global horizontal irradiance with Erbs](docs/guide/erbs-irradiance-decomposition.md).
-- [Transpose irradiance to a tilted plane](docs/guide/irradiance-on-a-tilted-plane.md).
-- [Compute incidence angle modifiers](docs/guide/incidence-angle-modifiers.md).
-- [Compute photovoltaic module and cell temperature](docs/guide/photovoltaic-cell-temperature.md).
-
-## Install and compute solar position
-
-Version 0.1.0 is prepared for owner release; it is not published and has `publish = false`.
-For now, add a local checkout to your application's `Cargo.toml` (adjust the path):
-
-```toml
-[dependencies]
-ricemath-solar = { path = "../ricemath-solar-rust" }
+```sh
+cargo add ricemath-solar
 ```
 
-This quick start computes solar zenith and azimuth at a site. Supply local pressure in millibar (hPa).
-The remaining site fields use defaults: sea-level elevation, 0 °C and zero atmospheric refraction.
-The block is a test body; in an application, put it in a function returning `Result<(), Error>`.
+Or add this line to the `[dependencies]` section of your `Cargo.toml`:
+
+```toml
+ricemath-solar = "0.1"
+```
+
+For `no_std`, add `default-features = false` to the dependency entry.
+
+## Example
+
+This example calculates the solar zenith and azimuth at a site. Give the local pressure in millibar (hPa).
+The other site fields use defaults: sea-level elevation, 0 °C and zero atmospheric refraction.
+The block is a test body. In an application, put it in a function that returns `Result<(), Error>`.
 
 ```rust
 use ricemath_solar::{Error, Site, julian_day, solar_position};
@@ -44,13 +45,26 @@ assert!(sun.zenith.is_finite() && (0.0..360.0).contains(&sun.azimuth));
 Ok::<(), Error>(())
 ```
 
+## What you can calculate
+
+The [guide index](docs/guide/index.md) maps common questions to functions and runnable examples.
+
+- [Convert calendar dates and Unix time to Julian day](docs/guide/julian-day-from-calendar-date.md).
+- [Calculate solar zenith, azimuth and equation of time with SPA](docs/guide/solar-position-spa.md).
+- [Calculate incidence angle, air mass and extraterrestrial irradiance](docs/guide/air-mass-and-extraterrestrial-irradiance.md).
+- [Calculate clear-sky GHI, DNI and DHI](docs/guide/clear-sky-irradiance.md).
+- [Decompose global horizontal irradiance with Erbs](docs/guide/erbs-irradiance-decomposition.md).
+- [Transpose irradiance to a tilted plane](docs/guide/irradiance-on-a-tilted-plane.md).
+- [Calculate incidence angle modifiers](docs/guide/incidence-angle-modifiers.md).
+- [Calculate photovoltaic module and cell temperature](docs/guide/photovoltaic-cell-temperature.md).
+
 ## Find a function by quantity
 
-Every function re-exported by [the crate root](src/lib.rs) is listed here. All return `Result<_, Error>`.
-Angles are in degrees: zenith from vertical, azimuth eastward from north. Irradiance uses W/m² below;
+This table lists every function that [the crate root](src/lib.rs) re-exports. All return `Result<_, Error>`.
+Angles are in degrees. Zenith is from vertical. Azimuth is eastward from north. Irradiance is in W/m².
 `Components` holds global horizontal (GHI), direct normal (DNI) and diffuse horizontal (DHI) irradiance.
-Decomposition and transposition preserve the input irradiance unit when inputs use a consistent unit.
-AOI means angle of incidence; POA means plane of array. Coefficients come from the caller.
+Decomposition and transposition keep the input irradiance unit when all inputs use the same unit.
+AOI means angle of incidence. POA means plane of array. The caller supplies the coefficients.
 
 | Function | Returns (units) | Main inputs (units) | Method or input note |
 |---|---|---|---|
@@ -84,7 +98,7 @@ AOI means angle of incidence; POA means plane of array. Coefficients come from t
 
 The crate has 54 public functions. The 25 functions in the table above are re-exported at the crate
 root. The other 29 are reached by their module path only, for example
-`ricemath_solar::position::sun_rise_transit_set`; see [PLAN.md](PLAN.md) and [spec/](spec/) for their
+`ricemath_solar::position::sun_rise_transit_set`. See [PLAN.md](PLAN.md) and [spec/](spec/) for their
 units, ranges and citations.
 
 | Module | Functions reached by module path only |
@@ -96,74 +110,105 @@ units, ranges and citations.
 | `iam` | `sapm_iam`, `schlick_iam`, `table_iam` |
 | `cell_temperature` | `generic_linear_temperature`, `noct_simple_temperature`, `ross_temperature` |
 
-## Handle errors and choose input types
+## Errors
 
-Every function returns the root `Error` type, a non-exhaustive enum implementing `Display` and
-`core::error::Error`. `InvalidInput { name, reason }` identifies the first invalid argument or field;
-NaN, infinity and values outside the specified domain are rejected. `NoValue { reason }` means valid
-inputs produced no finite result, including overflow or relative air mass below the horizon.
+Every function returns the root `Error` type. It is a non-exhaustive enum that implements `Display`
+and `core::error::Error`.
 
-Tilt, zenith and AOI accept [0, 180]°; surface and solar azimuth inputs accept [−360, 360]°.
-Irradiance and wind speed must be nonnegative; pressure, relative air mass and extraterrestrial DNI
-must be positive. Albedo accepts [0, 1]. Model-specific coefficient rules are in the linked specs:
+- `InvalidInput { name, reason }` identifies the first invalid argument or field. NaN, infinity and
+  values outside the specified domain cause this error.
+- `NoValue { reason }` means that valid inputs gave no finite result. Examples are overflow and
+  relative air mass below the horizon.
+
+Tilt, zenith and AOI accept [0, 180]°. Surface and solar azimuth inputs accept [−360, 360]°.
+Irradiance and wind speed must be nonnegative. Pressure, relative air mass and extraterrestrial DNI
+must be positive. Albedo accepts [0, 1]. The linked specs give the coefficient rules of each model:
 [geometry](spec/geometry.yaml), [clear sky](spec/clearsky.yaml), [decomposition](spec/decomposition.yaml),
 [transposition](spec/transposition.yaml), [IAM](spec/iam.yaml) and [temperature](spec/cell_temperature.yaml).
-Nighttime clear-sky irradiance is zero, rather than an error; input checks still run first.
+At night, clear-sky irradiance is zero, not an error. The input checks still run first.
 
 [Calendar conversion](spec/time.yaml) accepts years [−2000, 6000], months [1, 12] and days [1, 32).
-A day past the month's end rolls into the next month; this is not a civil-date validator.
+A day after the end of the month rolls into the next month. This is not a civil-date validator.
 [SPA](spec/spa_geocentric.yaml) accepts JD [990557.5, 3912880.5] and delta-T [−8000, 8000] s.
-[Site rules](spec/spa_topocentric.yaml) include latitude [−90, 90]°, longitude [−180, 180]°,
+The [site rules](spec/spa_topocentric.yaml) include latitude [−90, 90]°, longitude [−180, 180]°,
 elevation ≥ −6500000 m, pressure (0, 5000] mbar, temperature [−273, 6000] °C and refraction [−5, 5]°.
+
+## Number types
 
 Six functions use `f64` only: `julian_day`, `unix_to_julian_day`, `spa_geocentric`, `spa_topocentric`,
 `solar_position` and `position::sun_rise_transit_set`. The other 48 functions accept `f32` or `f64`
-through the sealed `Float` trait; choose a type with a literal such as `48.2_f32` or `48.2_f64`.
-Under owner decision D45, a function that evaluates a published `f64` coefficient set computes in `f64`
-and rounds the result once to the caller's type; a general algorithm computes in the caller's type.
+through the sealed `Float` trait. Select a type with a literal such as `48.2_f32` or `48.2_f64`.
+
+Some functions evaluate a published `f64` coefficient set (decision D45). They calculate in `f64` and
+round the result once to the type of the caller. A general algorithm calculates in the type of the caller.
 `relative_air_mass`, `extraterrestrial_irradiance`, `haurwitz_ghi` and
 `transposition::king_sky_diffuse` follow this rule (finding F3 in
 [docs/sverif/report.md](docs/sverif/report.md)). Known gap: `ineichen_perez`, `erbs`,
-`erbs_diffuse_fraction` and the two Orgill and Hollands functions still compute in the caller's
-type, because their breakpoints are compared in that type. Each function doc has an `f32 rule`
-section that states its rule, or says that the function is `f64` only.
-For `no_std`, add `default-features = false` to the dependency entry. The library allocates nothing;
-transcendental functions go through `libm`. The default `std` feature is enabled otherwise.
+`erbs_diffuse_fraction` and the two Orgill and Hollands functions still calculate in the type of the
+caller, because they compare their breakpoints in that type. The documentation of each function has an
+`f32 rule` section. This section states its rule, or says that the function is `f64` only.
 
-## Understand accuracy and validation
+## Accuracy and validation
 
-The [validation report](docs/validation-report.json) covers 25 root functions: 2941 `f64` rows (including 350 error rows)
-and 1994 `f32` rows (including 264 error rows); struct fields count separately.
-Route O compares with mpmath at 70 digits; route S cross-checks with independent forms or higher precision.
-Route X uses fluids SPA values or NumPy textbook forms where available; route P checks properties and limits.
-The report's `worst` is error divided by `eps × scale`, not degrees or a universal relative-error bound;
-row-specific bounds and route limitations are in [PLAN.md](PLAN.md) and [spec/](spec/).
+The [validation report](docs/validation-report.json) covers 25 root functions.
+It has 2941 `f64` rows (350 of them are error rows) and 1994 `f32` rows (264 of them are error rows).
+Struct fields count separately.
 
-## C library
+- Route O compares with mpmath at 70 digits.
+- Route S cross-checks with independent forms or higher precision.
+- Route X uses fluids SPA values or NumPy textbook forms where they are available.
+- Route P checks properties and limits.
 
-The C library `capi/` gives every function to C with the bits of the Rust result. It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code. It is not published. See [docs/c-api.md](docs/c-api.md).
+The `worst` value of the report is the error divided by `eps × scale`. It is not in degrees, and it is
+not a universal relative-error bound. [PLAN.md](PLAN.md) and [spec/](spec/) give the bounds of each row
+and the limits of each route.
 
-A pure Go port of every function is in `go/` (package `solar`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+## Other languages
 
-## JavaScript and WebAssembly
+### Python
 
-The WebAssembly module in `wasm/` has a JavaScript wrapper for Node and browsers, with f64 and f32 calls. The package is private and is not published; see [docs/wasm.md](docs/wasm.md) for build instructions and the runnable example.
+The repository of this crate also contains a binding over the C library for Python (`pyrmsolar`).
+Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
-## Python
+### C
 
-The Python package `pyrmsolar` in `python/` uses standard-library ctypes over the C library; see [docs/python.md](docs/python.md) for setup and the checked example.
-The PyPI package is `pyrmsolar` (`pip install pyrmsolar`): platform wheels with the C library inside.
-At run time the package loads the C shared library with `ctypes.CDLL`, from `target/release/` or from the
-path in `RICEMATH_SOLAR_LIB`. This is the only file it opens, and it uses no network.
-The Perl binding `Math::RiceMath::Solar` in `perl/` uses FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md) for setup and the checked example.
-- [Excel add-in](docs/excel.md)
-- [Excel XLL](docs/excel-xll.md)
-- MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md).
+The repository of this crate also contains a C library over this crate for C. It uses `unsafe` only at
+the C boundary. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
+
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript.
+Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go (package `solar`).
+Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl (`Math::RiceMath::Solar`).
+Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains a binding over the C library for Excel (Office.js add-in).
+Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for Excel (XLL add-in).
+Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave.
+Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
 
-The [specs](spec/) record these sources. Every citation has `read: none`: source text was not read.
-Paper and documentation locators are `missing`; no equation or page references are asserted here.
+The [specs](spec/) record these sources. Every citation has `read: none`: the source text was not read.
+Paper and documentation locators are `missing`. This README asserts no equation or page reference.
 
 | Source | Used for | Read state |
 |---|---|---|
@@ -183,6 +228,6 @@ Paper and documentation locators are `missing`; no equation or page references a
 | NumPy 2.5.5; fluids 1.3.1 (`fluids.optional.spa`) | Route X values; fluids functions called, source not read | none |
 
 [PROVENANCE.md](PROVENANCE.md) also records mpmath 1.4.1 for oracle calculations. No upstream code was
-ported. See the [release checklist](docs/release-checklist-0.1.md) for release checks and remaining limits.
+ported. The [release checklist](docs/release-checklist-0.1.md) gives the release checks and the remaining limits.
 
 Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml).
