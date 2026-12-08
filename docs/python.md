@@ -21,12 +21,32 @@ pip install pyrmathsolar
 import pyrmathsolar
 ```
 
-To build the wheel (needs Rust and maturin): `cd python && maturin build --release --locked`.
+The package needs Python 3.11 or later. The wheels are for these platforms:
+
+- Linux x86_64 and aarch64 (manylinux and musllinux)
+- macOS x86_64 and arm64
+- Windows AMD64
+
+A wheel has no runtime dependency.
+
+### Build from source
+
+You need Rust and maturin. Start at the repository root. Build the wheel:
+
+```sh
+cd python && maturin build --release --locked --out ../wheelhouse
+```
+
+Then install the wheel from that directory:
+
+```sh
+pip install --no-index --find-links ../wheelhouse pyrmathsolar
+```
+
 The build backend in `python/pyproject.toml` is maturin with `bindings = "pyo3"`,
 `module-name = "pyrmathsolar._native_pyo3"` and the pyo3 feature `abi3-py311`.
-`.github/workflows/wheels.yml` builds the wheels with maturin-action for Linux (x86_64,
-aarch64; manylinux and musllinux), macOS (x86_64, arm64) and Windows (AMD64), and runs the
-replay test on each. It has no publish step. The gate (`tools/python/wheel_step.sh`) builds the
+`.github/workflows/wheels.yml` builds the wheels with maturin-action. It runs the replay test
+on each platform except musllinux. The gate (`tools/python/wheel_step.sh`) builds the
 wheel, installs it into a fresh virtual environment, checks that `import pyrmathsolar` uses
 `pyrmathsolar._native_pyo3`, and replays the fixture results through it with equal bits.
 
