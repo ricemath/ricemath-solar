@@ -1,9 +1,14 @@
 {
   "name": "@ricemath/solar",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Solar position, irradiance and PV module temperature models of ricemath-solar as a WebAssembly module with an ES module wrapper.",
   "type": "module",
   "main": "./solar.js",
   "types": "./solar.d.ts",
   "exports": {".": {"types": "./solar.d.ts", "default": "./solar.js"}},
+  "files": ["solar.js", "solar.d.ts", "solar.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "publishConfig": {"access": "public"},
+  "repository": {"type": "git", "url": "git+https://github.com/ricemath/ricemath-solar-rust.git", "directory": "wasm/js"},
+  "engines": {"node": ">=22"},
   "license": "MIT OR Apache-2.0"
 }

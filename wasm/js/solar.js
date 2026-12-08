@@ -91,11 +91,33 @@ const members = [
 /** @param {string} reason @returns {never} */
 function badCall(reason) { throw new SolarError(STATUS.BAD_CALL, "bad_call", "", reason); }
 
+/** File name of the module that the npm package ships next to this file. */
+const WASM_FILE = "solar.wasm";
+
+/**
+ * Read the packaged module: from the file system in Node, with fetch elsewhere.
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packagedBytes() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  if (url.protocol === "file:") {
+    // Variable specifiers keep the Node modules out of browser bundles and out of the type check.
+    const fsName = "node:fs/promises", urlName = "node:url";
+    const [{readFile}, {fileURLToPath}] = await Promise.all([import(fsName), import(urlName)]);
+    return /** @type {ArrayBufferView} */ (await readFile(fileURLToPath(url)));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: ${response.status}`);
+  return response.arrayBuffer();
+}
+
 /**
  * Instantiate bytes or a compiled module without imports or network access.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * With no argument, load the module packaged next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   /** @type {WebAssembly.Instance} */
   const instance = source instanceof WebAssembly.Module
     ? await WebAssembly.instantiate(source, {})

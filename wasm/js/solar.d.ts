@@ -76,4 +76,5 @@ export interface SolarModule {
   readonly f64: Functions;
   readonly f32: Functions;
 }
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<SolarModule>;
+/** With no argument, load the `solar.wasm` file packaged next to `solar.js`. */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<SolarModule>;
