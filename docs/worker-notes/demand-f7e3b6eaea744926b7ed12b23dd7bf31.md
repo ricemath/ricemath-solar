@@ -1,0 +1,1 @@
+- Attempt 2: fixing pyright/vulture/bloat findings from the rename; checking gate first.
