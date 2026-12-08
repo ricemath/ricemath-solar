@@ -105,6 +105,24 @@ if (existsSync(folder)) {
 }
 WORKFLOW_PINS
 
+step "workflows name no retired macOS runner (macos-13, macos-14)"
+node --input-type=module <<'WORKFLOW_RUNNERS'
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+const folder = '.github/workflows';
+const retired = /\bmacos-1[34]\b/;
+if (existsSync(folder)) {
+  for (const name of readdirSync(folder).filter(name => name.endsWith('.yml'))) {
+    const lines = readFileSync(`${folder}/${name}`, 'utf8').split('\n');
+    for (const [index, line] of lines.entries()) {
+      if (retired.test(line)) {
+        console.error(`${folder}/${name}:${index + 1}: retired runner macos-13 or macos-14; use macos-15-intel or macos-15`);
+        process.exitCode = 1;
+      }
+    }
+  }
+}
+WORKFLOW_RUNNERS
+
 step "wheels.yml: py-v* trigger, publish job to PyPI, pinned actions, id-token only in publish"
 node --input-type=module <<'WHEELS_PUBLISH'
 import { readFileSync } from 'node:fs';

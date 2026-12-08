@@ -441,3 +441,20 @@ test("release files allow explicitly empty CFF owner fields", (t) => {
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
+
+test("gate rejects a workflow that names a retired macOS runner", (t) => {
+  const start = gate.indexOf("<<'WORKFLOW_RUNNERS'\n") + "<<'WORKFLOW_RUNNERS'\n".length;
+  const script = gate.slice(start, gate.indexOf("\nWORKFLOW_RUNNERS", start));
+  const check = (body) => {
+    const root = sandbox(t);
+    mkdirSync(join(root, ".github/workflows"), { recursive: true });
+    writeFileSync(join(root, ".github/workflows/x.yml"), body);
+    return spawnSync(process.execPath, ["--input-type=module", "-e", script], {
+      cwd: root,
+      encoding: "utf8",
+    });
+  };
+  assert.notEqual(check("runs-on: macos-14\n").status, 0);
+  assert.notEqual(check("os: macos-13\n").status, 0);
+  assert.equal(check("os: macos-15-intel\nos: macos-15\n").status, 0);
+});
