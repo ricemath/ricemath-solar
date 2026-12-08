@@ -9,20 +9,18 @@ readme = "README.md"
 keywords = ["solar", "irradiance", "photovoltaic", "sun-position", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-solar-rust"
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+# Files of the crates.io package. The docs/ paths are read by tests/doc_examples.rs, tests/sverif.rs
+# and examples/validation_report.rs; tools/gate.sh checks the list (tuple EXTRA).
 include = [
-    "/src/**",
-    "/tests/**",
-    "/examples/**",
-    "/README.md",
-    "/LICENSE-MIT",
-    "/LICENSE-APACHE",
-    "/NOTICE",
-    "/PROVENANCE.md",
-    "/CHANGELOG.md",
-    "/CITATION.cff",
-    "/Cargo.toml",
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "/docs/guide/**", "/docs/go.md", "/docs/validation-report.json",
+    "/docs/sverif/report.md", "/docs/sverif/dod.md", "/docs/sverif/followups.md",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
 [lib]
 name = "ricemath_solar"
 
@@ -42,6 +40,7 @@ workspace = true
 # two tables.
 [workspace]
 members = ["capi", "wasm"]
+exclude = ["python/pyo3"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }

@@ -154,6 +154,66 @@ except (OSError, ValueError, KeyError, TypeError) as error:
     sys.exit(f"release files: {error}")
 RELEASE_FILES
 
+step "crates.io package: file list and size"
+python3 -I - <<'CRATE_PACKAGE'
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+ALLOWED = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+ALLOWED_FOLDERS = ("src/", "tests/", "examples/")
+# Extra paths of the Cargo.toml include list; each is read by a test or an example (a folder ends in /).
+EXTRA = (
+    "docs/guide/", "docs/go.md", "docs/validation-report.json",
+    "docs/sverif/report.md", "docs/sverif/dod.md", "docs/sverif/followups.md",
+)
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def allowed(path):
+    if path in ALLOWED or path.startswith(ALLOWED_FOLDERS):
+        return True
+    return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+
+
+try:
+    result = subprocess.run(
+        ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+except OSError as error:
+    sys.exit(f"crates.io package: cargo package --list failed: {error}")
+if result.returncode != 0:
+    sys.exit(f"crates.io package: cargo package --list failed (exit {result.returncode}): {result.stderr.strip()}")
+paths = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        sys.exit(f"crates.io package: path {path} is not allowed in the package")
+for path in REQUIRED:
+    if path not in paths:
+        sys.exit(f"crates.io package: required file {path} is not in the package")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.unlink(archive)
+if size > LIMIT:
+    sys.exit(f"crates.io package: archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+CRATE_PACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 # The checker must find hand edits made in a temporary copy (under 1 s).
@@ -288,6 +348,10 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" RICEMATH_SOLAR_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+
+step "Python: pyo3 module and wheel (maturin, abi3): build, install in a fresh venv, replay through pyo3"
+# Not skipped: a missing maturin, venv or pytest fails the step.
+bash tools/python/wheel_step.sh
 
 step "Perl: perl -c and podchecker (perl/)"
 while IFS= read -r -d '' f; do

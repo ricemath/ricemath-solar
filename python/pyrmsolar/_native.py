@@ -188,17 +188,27 @@ ErrorDetail = KINDS["rm_solar_error_detail"]
 
 
 def load() -> ct.CDLL:
-    """Load the explicit override, otherwise the platform's release library."""
+    """Load the explicit override, else the wheel's bundled library, else the release build."""
     filename = {"darwin": "libricemath_solar_capi.dylib", "win32": "ricemath_solar_capi.dll"}.get(
         sys.platform, "libricemath_solar_capi.so"
     )
-    default = Path(__file__).resolve().parents[2] / "target" / "release" / filename
+    here = Path(__file__).resolve().parent
+    bundled = here / "_lib" / filename
+    default = here.parents[1] / "target" / "release" / filename
     override = os.environ.get("RICEMATH_SOLAR_LIB")
-    path = Path(override).resolve() if override else default
+    if override:
+        path = Path(override).resolve()
+    elif bundled.is_file():
+        path = bundled
+    else:
+        path = default
     try:
         library = ct.CDLL(str(path))
     except OSError as error:
-        message = f"Cannot load RICEMATH_SOLAR_LIB={override!r}; repository library: {default}"
+        message = (
+            f"Cannot load RICEMATH_SOLAR_LIB={override!r}; wheel library: {bundled}; "
+            f"repository library: {default}"
+        )
         raise LibraryNotFoundError(message) from error
     for name, _, kinds, result in PROTOTYPES:
         function = getattr(library, name)

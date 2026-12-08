@@ -66,3 +66,34 @@ The first point of that list (the tolerances were not yet met by crate code) is 
 exist, and `docs/validation-report.json` records their replay of the fixtures.
 
 Owner point (`PLAN.md`, adjustment 6): verify other spa crates. No crate registry was searched.
+
+## crates.io package
+
+The `include` key of `Cargo.toml` limits the package to the Rust crate and its release files. The gate
+step `crates.io package: file list and size` fails on any other path, on a missing required file, and on
+an archive larger than 5000000 bytes.
+
+Output line of the gate step: NOT YET RECORDED (the authoring session could not run a command; the next
+run writes the line here).
+
+Extra paths of the `include` list, and what reads each (tuple `EXTRA` in `tools/gate.sh`):
+
+- `docs/guide/` (folder): `tests/doc_examples.rs` reads the guide pages and lists the folder.
+- `docs/go.md`: `tests/doc_examples.rs` (`include_str!`).
+- `docs/validation-report.json`: `examples/validation_report.rs` (`include_str!`).
+- `docs/sverif/report.md`, `docs/sverif/dod.md`, `docs/sverif/followups.md`: `tests/sverif.rs`
+  (`include_str!`).
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io, crate settings of `ricemath-solar`, Trusted Publishing: add repository
+   `ricemath/ricemath-solar-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository settings: add the environment `crates-io` with required reviewers.
+3. Later versions: set the version in `Cargo.toml`, merge, push the tag `v<version>`. The workflow
+   `.github/workflows/release.yml` publishes nothing for a version that is on crates.io.
+
+Proof (run once, not a gate step): `cargo package --allow-dirty --offline`, then `cargo test --offline` in
+a copy of `package/ricemath-solar-0.1.0/` of the cargo target folder, outside the repository.
+
+- Last line of `cargo package --allow-dirty --offline`: NOT YET RUN.
+- Last line of `cargo test --offline` in the copy: NOT YET RUN.

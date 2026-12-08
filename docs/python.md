@@ -2,14 +2,46 @@
 
 ## Status
 
-The repository package `python/ricemath_solar` is not published. There is no wheel.
-It uses only the Python standard library at runtime. Tests use pytest; lint checks use ruff.
+The package `python/pyrmsolar` is built with maturin as platform wheels named `pyrmsolar`
+(`cp311-abi3-<platform>`: one wheel per platform for every CPython 3.11 or later). The wheel
+uses the compiled module: it holds the pyo3 module `pyrmsolar._native_pyo3`, built from
+`python/pyo3` over the Rust crate, and the ctypes layer (`_native.py`, `_functions.py`,
+`_errors.py`). `import pyrmsolar` uses `pyrmsolar._native_pyo3` when it imports; only when
+the compiled module is absent (a source checkout on `PYTHONPATH`) does the package fall back
+to the ctypes layer over the C library of `capi/`. It needs no runtime dependency outside the
+Python standard library. Tests use pytest; lint checks use ruff.
 
-## Why ctypes
+## Install
 
-`ctypes` calls the C library directly, so Python needs no extension build or extra runtime
-package. The wrapper supplies signatures, immutable dataclasses and exceptions. The Rust
-core performs all solar calculations; the wrapper contains no solar formulas.
+```sh
+pip install pyrmsolar
+```
+
+```python
+import pyrmsolar
+```
+
+To build the wheel (needs Rust and maturin): `cd python && maturin build --release --locked`.
+The build backend in `python/pyproject.toml` is maturin with `bindings = "pyo3"`,
+`module-name = "pyrmsolar._native_pyo3"` and the pyo3 feature `abi3-py311`.
+`.github/workflows/wheels.yml` builds the wheels with maturin-action for Linux (x86_64,
+aarch64; manylinux and musllinux), macOS (x86_64, arm64) and Windows (AMD64), and runs the
+replay test on each. It has no publish step. The gate (`tools/python/wheel_step.sh`) builds the
+wheel, installs it into a fresh virtual environment, checks that `import pyrmsolar` uses
+`pyrmsolar._native_pyo3`, and replays the fixture results through it with equal bits.
+
+## Compiled module and ctypes layer
+
+Both layers give the same public names, signatures, dataclasses and error classes, and the
+Rust core performs all solar calculations; neither layer contains solar formulas. The ctypes
+layer calls the C library directly and needs no extension build.
+
+Call overhead: a ctypes call converts each argument through its `argtypes`, builds the C
+call frame with libffi and converts the result back, which costs some microseconds per call.
+The pyo3 module is a direct CPython extension call with no libffi step, and typically costs a
+fraction of that. For a scalar function such as `julian_day` the solar arithmetic is small,
+so the call overhead dominates, and the compiled module is several times faster per call. For
+the SPA position calls the arithmetic dominates, and the two layers differ less.
 
 ## Setup
 
@@ -20,8 +52,8 @@ cargo build --offline --locked --release -j 2 -p ricemath-solar-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-`PYTHONPATH=python` makes the package importable. By default it loads the platform library
-from `target/release/`: `libricemath_solar_capi.so` on Linux,
+`PYTHONPATH=python` makes the package importable. The loader tries `RICEMATH_SOLAR_LIB`, then
+`_lib/` next to `_native.py` (an installed wheel), then `target/release/`: `libricemath_solar_capi.so` on Linux,
 `libricemath_solar_capi.dylib` on macOS, or `ricemath_solar_capi.dll` on Windows.
 Set `RICEMATH_SOLAR_LIB` before import to use a different build:
 
@@ -30,11 +62,12 @@ PYTHONPATH=python RICEMATH_SOLAR_LIB=/absolute/path/libricemath_solar_capi.so py
 ```
 
 The override selects the native library, not the Python import path. An unavailable library
-raises `LibraryNotFoundError`, with the override and repository path in the message.
+raises `LibraryNotFoundError`, with the override, the wheel path and the repository path in
+the message.
 
 ## API
 
-Import with `import ricemath_solar as solar`. Functions accept positional or keyword
+Import with `import pyrmsolar as solar`. Functions accept positional or keyword
 arguments. The table lists every public export; C calls also take output and detail pointers,
 which the wrapper supplies. Python omits array lengths and derives them from the sequences.
 `b` in `sapm_iam` must contain six coefficients; `angles` and `values` in `table_iam`

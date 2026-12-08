@@ -592,6 +592,31 @@ fn fresh_points_header_and_non_overlap() {
     }
 }
 
+/// F4 (D1.15, D2.17): every fresh SPA row carries the fluids 1.3.1 route X value, within the
+/// route X bound of the solar position (1e-6, `X_TOL_SPA` of the generator) of the oracle.
+#[test]
+fn spa_fresh_points_agree_with_fluids() {
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    let note = text.lines().nth(3).unwrap();
+    assert!(note.contains("fluids 1.3.1") && note.contains("(bound 1e-06)"));
+    let table = common::Table::read_file("../sverif/generated/fresh_points.tsv");
+    let mut compared = 0;
+    for name in ["spa_geocentric", "spa_topocentric", "solar_position"] {
+        for row in rows_of(&table, name) {
+            let field = &row[table.col("field")];
+            let oracle = common::num(&row[table.col("o")]);
+            let upstream = common::opt(&row[table.col("x")])
+                .unwrap_or_else(|| panic!("{name} {field}: no fluids value"));
+            assert!(
+                (upstream - oracle).abs() <= 1e-6,
+                "{name} {field}: fluids {upstream} vs oracle {oracle}"
+            );
+            compared += 1;
+        }
+    }
+    assert_eq!(compared, 500);
+}
+
 /// Every checklist statement has a verdict/evidence row and the report has its grade footer.
 #[test]
 fn report_covers_checklist_and_followups() {
@@ -614,7 +639,7 @@ fn report_covers_checklist_and_followups() {
     assert_eq!(last[2].len(), 10);
     assert!(last[3].len() == 40 && last[3].bytes().all(|b| b.is_ascii_hexdigit()));
     let followups = include_str!("../docs/sverif/followups.md");
-    let blocks = followups.matches("KEY_TAIL: SVERIF-FIX-R3-").count();
+    let blocks = followups.matches("KEY_TAIL: SVERIF-FIX-R4-").count();
     if last[1] == "A" {
         assert_eq!(followups.trim_end(), "No follow-up rows: grade A.");
     } else {

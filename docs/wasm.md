@@ -150,10 +150,13 @@ For `table_iam`, N is half the remaining count: an odd remainder gives 100; fewe
 (the frozen C status kinds and `BAD_CALL: 100`), `SolarError`, and `load`.
 `wasm/js/solar.d.ts` provides hand-written declarations and type-only result interfaces:
 `Components`, `Geocentric`, `Topocentric`, and `SunTimes`, plus the input `Site`.
-The private package `@ricemath/solar` has no dependencies and is not published.
+The npm package `@ricemath/solar` (`npm install @ricemath/solar`) has no dependencies. It ships
+`solar.wasm` next to `solar.js`; `wasm/build-npm.sh` builds and copies it (with the licence files),
+and `.github/workflows/npm.yml` publishes the package with npm trusted publishing on a tag `npm-v*`.
 
-`await load(source)` accepts an `ArrayBuffer`, a typed array (only its viewed bytes), or a
-compiled `WebAssembly.Module`. It instantiates without imports or network access and returns
+`await load()` with no argument loads the packaged `solar.wasm` (from the file system in Node,
+with `fetch` in a browser). `await load(source)` accepts an `ArrayBuffer`, a typed array (only its
+viewed bytes), or a compiled `WebAssembly.Module`. It instantiates without imports or network access and returns
 exactly `version`, `exports` (the raw module exports), `functionNames` (in module order),
 `f64`, and `f32`. Each precision object has the same members. Function numbers are resolved
 from `functionNames`, never from a second numeric table.

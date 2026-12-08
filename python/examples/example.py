@@ -2,7 +2,7 @@
 
 import sys
 
-import ricemath_solar as solar
+import pyrmsolar as solar
 
 site = solar.Site(39.742476, -105.1786, 1830.14, 820, 11, 0.5667)
 jd = solar.julian_day(2003, 10, 17 + 70230 / 86400.0)
