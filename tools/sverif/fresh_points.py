@@ -16,6 +16,7 @@ import argparse
 import csv
 import datetime as dt
 import importlib
+import importlib.util
 import sys
 import types
 from pathlib import Path
@@ -27,10 +28,13 @@ sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 F: Any = importlib.import_module("formulas")
 mp: Any = importlib.import_module("mpmath")
 np: Any = importlib.import_module("numpy")
-# The extended generators import fluids for their route X columns only; this script draws route O
-# values, so a stand-in module is used when fluids is absent (its code is never called here).
-for _mod in ("fluids", "fluids.optional", "fluids.optional.spa"):
-    sys.modules.setdefault(_mod, types.ModuleType(_mod))
+# Route X of the SPA calls the functions of fluids.optional.spa (values only; source not read).
+# When fluids is absent, a stand-in module lets the extended generators import, and the SPA x
+# column is '-' (SKIPPED).
+HAS_FLUIDS = importlib.util.find_spec("fluids") is not None
+if not HAS_FLUIDS:
+    for _mod in ("fluids", "fluids.optional", "fluids.optional.spa"):
+        sys.modules.setdefault(_mod, types.ModuleType(_mod))
 CT: Any = importlib.import_module("gen_cell_temperature_more")
 CL: Any = importlib.import_module("gen_closure")
 DM: Any = importlib.import_module("gen_decomposition_more")
@@ -538,10 +542,20 @@ def main() -> None:
             "(SPA: at least the field floor of gen_fixtures.py), sun times 1; "
             "k64 and k32 are the largest k of the fixture files\n"
         )
+        if HAS_FLUIDS:
+            fluids: Any = importlib.import_module("fluids")
+            spa_x = (
+                f"route X of spa_geocentric, spa_topocentric and solar_position: fluids "
+                f"{fluids.__version__} (fluids.optional.spa, called for values only), "
+                f"largest |x - o| {X_SPA_MAX[0]:.3e} (bound {GF.X_TOL_SPA:g})"
+            )
+        else:
+            spa_x = (
+                "route X of spa_geocentric, spa_topocentric and solar_position: fluids is not "
+                f"installed ({FLUIDS}), so x is '-' (SKIPPED)"
+            )
         f.write(
-            "# route X of spa_geocentric, spa_topocentric and solar_position: fluids is not "
-            f"installed ({FLUIDS}), so x is '-' (SKIPPED); julian_day x is route S "
-            "(formulas.julian_day_s, calendar day count)\n"
+            f"# {spa_x}; julian_day x is route S (formulas.julian_day_s, calendar day count)\n"
         )
         w = csv.writer(f, delimiter="\t", lineterminator="\n")
         w.writerow(
@@ -554,6 +568,21 @@ def main() -> None:
 # D2.8, D2.10, D2.11, D2.13, D2.15, D2.16: at least 15 new points per function.
 SPEC_COUNT = 16
 FLUIDS = "importlib.util.find_spec('fluids') is None"
+X_SPA_MAX = [0.0]
+
+
+def spa_x(route: object) -> object:
+    """Return the route X (fluids) function of an SPA row, or None when fluids is absent."""
+    return route if HAS_FLUIDS else None
+
+
+def spa_x_value(name: str, field: str, x: dict, o: object) -> float:
+    """Return the fluids value of one SPA field; stop when it is beyond the spec bound."""
+    d = abs(float(x[field]) - float(o))
+    X_SPA_MAX[0] = max(X_SPA_MAX[0], d)
+    if d > GF.X_TOL_SPA:
+        raise SystemExit(f"{name} {field}: route X (fluids) differs from route O by {d}")
+    return float(x[field])
 
 
 def fresh_inputs(rng: object, fixed: list, draw: object, keys: set, want: tuple) -> list:
@@ -685,7 +714,7 @@ ORIGINAL = {
         [],
         instant,
         geo_dict,
-        None,
+        spa_x(lambda a: F.fluids_geocentric(a[0], a[1])),
         GF.GEO_FLOOR,
     ),
     "spa_topocentric": (
@@ -695,7 +724,7 @@ ORIGINAL = {
         [],
         None,
         lambda a: F.spa_topocentric(F.MP, a[:4], a[4:]),
-        None,
+        spa_x(lambda a: F.fluids_topocentric(a[:4], a[4:])),
         GF.TOPO_FLOOR,
     ),
     "solar_position": (
@@ -705,7 +734,7 @@ ORIGINAL = {
         [],
         None,
         lambda a: GF.solar_position_o(F.MP, *a),
-        None,
+        spa_x(lambda a: GF.solar_position_x(*a)),
         GF.TOPO_FLOOR,
     ),
     "ineichen_perez": (
@@ -824,7 +853,10 @@ def original_rows(rng: object, keys: dict, limits: dict) -> list:
                     scale = max(float(floor[field]), diff_scale(f, p, o))
                 else:
                     scale = point_scale(f, p, o)
-                xv = None if x is None or abs(float(x) - float(o)) > 1e-6 * scale else x
+                if isinstance(x, dict):
+                    xv = spa_x_value(name, field, x, o)
+                else:
+                    xv = None if x is None or abs(float(x) - float(o)) > 1e-6 * scale else x
                 rows.append(out_row(name, field, p, (o, xv), (lim, scale)))
     return rows
 
