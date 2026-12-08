@@ -1421,3 +1421,15 @@ all doctests ran in 0.73s; merged doctests compilation took 0.70s
    Compiling libm v0.2.16
    Compiling ricemath-solar v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109918-7c488ad9bb8346b5990e64ffb4520977/demand-bda9cba2f3454e61bab48d123e983ec0-20261208-144219/work)
    Compiling ricemath-solar-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109918-7c488ad9bb8346b5990e64ffb4520977/demand-bda9cba2f3454e61bab48d123e983ec0-20261208-144219/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.61s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
