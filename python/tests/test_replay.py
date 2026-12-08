@@ -7,7 +7,7 @@ from collections.abc import Callable
 from dataclasses import astuple, dataclass, is_dataclass, replace
 from pathlib import Path
 
-import pyrmsolar as solar
+import pyrmathsolar as solar
 import pytest
 
 # Each entry identifies the public function and its integer argument positions.
@@ -190,10 +190,10 @@ def test_replay_backend() -> None:
     """Given RICEMATH_SOLAR_REQUIRE_PYO3=1, when replaying, then the calls go through pyo3."""
     backend = vars(solar)["_backend"]
     if os.environ.get("RICEMATH_SOLAR_REQUIRE_PYO3") != "1":
-        assert backend is None or backend.__name__ == "pyrmsolar._native_pyo3"
+        assert backend is None or backend.__name__ == "pyrmathsolar._native_pyo3"
         return
-    assert backend is not None, "pyrmsolar fell back to the ctypes layer"
-    assert backend.__name__ == "pyrmsolar._native_pyo3", backend.__name__
+    assert backend is not None, "pyrmathsolar fell back to the ctypes layer"
+    assert backend.__name__ == "pyrmathsolar._native_pyo3", backend.__name__
     for name, (function, _) in FUNCTIONS.items():
         assert function is getattr(backend, name), name
 

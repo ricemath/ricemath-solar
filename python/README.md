@@ -1,4 +1,4 @@
-# pyrmsolar
+# pyrmathsolar
 
 Python package of the `ricemath-solar` Rust crate: solar position (Reda-Andreas SPA), clear-sky
 irradiance, decomposition, transposition, incidence angle modifiers and photovoltaic cell
@@ -6,11 +6,11 @@ temperature. Each platform wheel holds the C library of the crate and calls it t
 standard-library ctypes; the package has no runtime dependency.
 
 ```sh
-pip install pyrmsolar
+pip install pyrmathsolar
 ```
 
 ```python
-import pyrmsolar as solar
+import pyrmathsolar as solar
 
 print(solar.__version__)
 ```

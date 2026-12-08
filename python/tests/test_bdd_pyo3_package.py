@@ -17,13 +17,13 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from pyrmsolar import _errors
-from pyrmsolar._native import ErrorDetail
+from pyrmathsolar import _errors
+from pyrmathsolar._native import ErrorDetail
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyo3"
 FEATURE = Path(__file__).with_name("features") / "pyo3_package.feature"
-NAME = "pyrmsolar._native_pyo3"
+NAME = "pyrmathsolar._native_pyo3"
 CLASSES = (
     "SolarError",
     "InvalidInputError",
@@ -67,7 +67,7 @@ def run(*args: str) -> str:
 
 @pytest.fixture(scope="module")
 def native() -> ModuleType:
-    """Build python/pyo3 with cargo and import it as pyrmsolar._native_pyo3."""
+    """Build python/pyo3 with cargo and import it as pyrmathsolar._native_pyo3."""
     target = ROOT / "target" / "pyo3"
     manifest = str(PACKAGE / "Cargo.toml")
     # The committed Cargo.lock pins every crate; a first build without it writes it.
