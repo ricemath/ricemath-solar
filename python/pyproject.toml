@@ -3,9 +3,9 @@ requires = ["maturin>=1.7,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmsolar"
+name = "pyrmathsolar"
 version = "0.1.0"
-description = "Solar position, clear-sky irradiance, transposition and PV cell temperature through the compiled pyo3 module, with a ctypes layer over the ricemath-solar C library."
+description = "Solar position, clear-sky irradiance, transposition and PV cell temperature for Python."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
@@ -26,15 +26,18 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-solar-rust"
+Homepage = "https://github.com/ricemath/ricemath-solar"
+Documentation = "https://github.com/ricemath/ricemath-solar/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-solar"
+Issues = "https://github.com/ricemath/ricemath-solar/issues"
 
-# The wheel holds the compiled module pyrmsolar._native_pyo3 (pyo3, stable ABI abi3 for
-# CPython >= 3.11) and the pure Python package pyrmsolar/, which includes the ctypes layer
+# The wheel holds the compiled module pyrmathsolar._native_pyo3 (pyo3, stable ABI abi3 for
+# CPython >= 3.11) and the pure Python package pyrmathsolar/, which includes the ctypes layer
 # (_native.py, _functions.py, _errors.py) as the fallback over the C library.
 [tool.maturin]
 bindings = "pyo3"
 manifest-path = "pyo3/Cargo.toml"
-module-name = "pyrmsolar._native_pyo3"
+module-name = "pyrmathsolar._native_pyo3"
 python-source = "."
 features = ["pyo3/abi3-py311", "pyo3/extension-module"]
 locked = true

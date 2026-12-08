@@ -13,16 +13,16 @@ import tomllib
 import zipfile
 from pathlib import Path
 
-import pyrmsolar
+import pyrmathsolar
 import pytest
 import test_replay
-from pyrmsolar import _errors, _functions
-from pyrmsolar._names import FUNCTION_NAMES
+from pyrmathsolar import _errors, _functions
+from pyrmathsolar._names import FUNCTION_NAMES
 
 ROOT = Path(__file__).resolve().parents[2]
 FEATURE = Path(__file__).with_name("features") / "pyo3_wheel.feature"
 WHEEL = os.environ.get("RICEMATH_SOLAR_WHEEL", "")
-NAME = "pyrmsolar._native_pyo3"
+NAME = "pyrmathsolar._native_pyo3"
 SCENARIOS = {
     "wheel uses the pyo3 module": "test_wheel_uses_the_pyo3_module",
     "replay through pyo3 has equal bits": "test_replay_through_pyo3_has_equal_bits",
@@ -31,7 +31,9 @@ SCENARIOS = {
         "test_installed_layers_have_the_same_public_names"
     ),
     "pyproject uses maturin": "test_pyproject_uses_maturin",
-    "workflow builds without publishing": "test_workflow_builds_without_publishing",
+    "workflow builds and publishes only on a py-v tag": (
+        "test_workflow_builds_and_publishes_only_on_py_tag"
+    ),
     "docs describe the compiled module": "test_docs_describe_the_compiled_module",
 }
 # The platforms of wheels.yml before the maturin change (cibuildwheel: manylinux and musllinux).
@@ -58,13 +60,13 @@ def test_feature_lists_every_scenario() -> None:
 
 @installed
 def test_wheel_uses_the_pyo3_module() -> None:
-    """Given the installed wheel, when pyrmsolar is imported, then _native_pyo3 is in use."""
-    backend = vars(pyrmsolar)["_backend"]
-    assert backend is not None, "pyrmsolar fell back to the ctypes layer"
+    """Given the installed wheel, when pyrmathsolar is imported, then _native_pyo3 is in use."""
+    backend = vars(pyrmathsolar)["_backend"]
+    assert backend is not None, "pyrmathsolar fell back to the ctypes layer"
     assert backend.__name__ == NAME
     assert Path(backend.__file__).suffix in {".so", ".pyd"}, backend.__file__
     assert not Path(backend.__file__).is_relative_to(ROOT / "python"), backend.__file__
-    assert pyrmsolar.julian_day is backend.julian_day
+    assert pyrmathsolar.julian_day is backend.julian_day
 
 
 @installed
@@ -74,7 +76,7 @@ def test_replay_through_pyo3_has_equal_bits() -> None:
     assert len(records) == end
     assert {record.kind for record in records} == {"f32", "f64"}
     backend = vars(test_replay.solar)["_backend"]
-    assert backend is not None, "pyrmsolar fell back to the ctypes layer"
+    assert backend is not None, "pyrmathsolar fell back to the ctypes layer"
     for name, (function, _) in test_replay.FUNCTIONS.items():
         assert function is getattr(backend, name), name
     differences = [d for d in map(test_replay.compare_call, records) if d is not None]
@@ -85,20 +87,20 @@ def test_replay_through_pyo3_has_equal_bits() -> None:
 def test_wheel_holds_both_layers() -> None:
     """Given the wheel, when its file list is read, then it holds the pyo3 and ctypes layers."""
     names = set(zipfile.ZipFile(WHEEL).namelist())
-    native = [n for n in names if re.fullmatch(r"pyrmsolar/_native_pyo3\.(abi3\.so|pyd)", n)]
+    native = [n for n in names if re.fullmatch(r"pyrmathsolar/_native_pyo3\.(abi3\.so|pyd)", n)]
     assert native, sorted(names)
     for layer in ("_native.py", "_functions.py", "_errors.py", "_names.py", "__init__.py"):
-        assert f"pyrmsolar/{layer}" in names, layer
-    assert "pyrmsolar/py.typed" in names
-    assert "pyrmsolar/__init__.pyi" in names
+        assert f"pyrmathsolar/{layer}" in names, layer
+    assert "pyrmathsolar/py.typed" in names
+    assert "pyrmathsolar/__init__.pyi" in names
     assert re.search(r"-cp311-abi3-", Path(WHEEL).name), WHEEL
 
 
 @installed
 def test_installed_layers_have_the_same_public_names() -> None:
     """Given both installed layers, when compared, then names, signatures and errors match."""
-    native = vars(pyrmsolar)["_backend"]
-    assert native is not None, "pyrmsolar fell back to the ctypes layer"
+    native = vars(pyrmathsolar)["_backend"]
+    assert native is not None, "pyrmathsolar fell back to the ctypes layer"
 
     def shape(function: object) -> list[tuple]:
         parameters = inspect.signature(function).parameters.values()  # type: ignore[arg-type]
@@ -127,23 +129,27 @@ def test_pyproject_uses_maturin() -> None:
     assert not (ROOT / "python" / "setup.py").exists()
 
 
-def test_workflow_builds_without_publishing() -> None:
-    """Given wheels.yml, when read, then maturin-action builds every platform, no publish."""
+def test_workflow_builds_and_publishes_only_on_py_tag() -> None:
+    """Given wheels.yml, when read, then maturin builds every platform and publish is tag-gated."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
     assert "cibuildwheel" not in text
     assert set(re.findall(r"name: ([a-z0-9_-]+), os:", text)) == PLATFORMS
-    lowered = text.lower()
-    for word in ("secrets.", "publish", "upload-pypi", "twine", "gh-action-pypi", "id-token"):
-        assert word not in lowered.replace("no publish step", ""), word
     assert "--release --locked" in text
+    # Publishing is allowed only through the tag-gated publish job with PyPI trusted publishing.
+    assert 'tags: ["py-v*"]' in text
+    assert "startsWith(github.ref, 'refs/tags/py-v')" in text
+    assert "https://pypi.org/p/pyrmathsolar" in text
+    assert "secrets." not in text
+    assert text.count("id-token: write") == 1
+    assert text.index("id-token: write") > text.index("  publish:")
 
 
 def test_docs_describe_the_compiled_module() -> None:
     """Given docs/python.md, when read, then it names the compiled module and the overhead."""
     text = " ".join((ROOT / "docs" / "python.md").read_text(encoding="utf-8").split())
     assert "The wheel uses the compiled module" in text
-    assert "`pyrmsolar._native_pyo3`" in text
+    assert "`pyrmathsolar._native_pyo3`" in text
     assert "Call overhead:" in text
     assert "ctypes" in text
     assert "pyo3" in text

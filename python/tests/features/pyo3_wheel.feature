@@ -1,9 +1,9 @@
-Feature: the pyrmsolar wheel holds and uses the compiled pyo3 module
+Feature: the pyrmathsolar wheel holds and uses the compiled pyo3 module
 
   Scenario: wheel uses the pyo3 module
     Given the wheel built from the head and installed in a fresh virtual environment
-    When import pyrmsolar runs
-    Then pyrmsolar._native_pyo3 is the compiled module in use
+    When import pyrmathsolar runs
+    Then pyrmathsolar._native_pyo3 is the compiled module in use
 
   Scenario: replay through pyo3 has equal bits
     Given the installed wheel
@@ -23,12 +23,12 @@ Feature: the pyrmsolar wheel holds and uses the compiled pyo3 module
   Scenario: pyproject uses maturin
     Given python/pyproject.toml
     When it is read
-    Then the build backend is maturin with bindings pyo3, module-name pyrmsolar._native_pyo3 and abi3
+    Then the build backend is maturin with bindings pyo3, module-name pyrmathsolar._native_pyo3 and abi3
 
-  Scenario: workflow builds without publishing
+  Scenario: workflow builds and publishes only on a py-v tag
     Given .github/workflows/wheels.yml
     When it is read
-    Then it builds with maturin-action for the same platforms as before and has no publish step and no secret reference
+    Then it builds with maturin-action for the same platforms as before, publishes only from the py-v tag job with trusted publishing, and has no secret reference
 
   Scenario: docs describe the compiled module
     Given docs/python.md

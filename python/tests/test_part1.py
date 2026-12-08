@@ -11,10 +11,10 @@ import sys
 from dataclasses import FrozenInstanceError, astuple
 from pathlib import Path
 
-import pyrmsolar as solar
+import pyrmathsolar as solar
 import pytest
-from pyrmsolar import _errors, _native
-from pyrmsolar._functions import FUNCTIONS
+from pyrmathsolar import _errors, _native
+from pyrmathsolar._functions import FUNCTIONS
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text().split("];", 1)[0])
@@ -79,7 +79,7 @@ def test_native_bits_and_errors(case: tuple) -> None:
 
 def test_interface() -> None:
     """Given declarations, when inspected, then exports, signatures and version agree."""
-    stub = ast.parse((ROOT / "python/pyrmsolar/__init__.pyi").read_text())
+    stub = ast.parse((ROOT / "python/pyrmathsolar/__init__.pyi").read_text())
     declared = {
         node.name: node for node in stub.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
     }
@@ -114,7 +114,7 @@ def test_missing_library(tmp_path: Path) -> None:
     missing = tmp_path / "missing.so"
     env = dict(os.environ, RICEMATH_SOLAR_LIB=str(missing))
     result = subprocess.run(
-        [sys.executable, "-c", "import pyrmsolar"],
+        [sys.executable, "-c", "import pyrmathsolar"],
         env=env,
         capture_output=True,
         text=True,

@@ -167,7 +167,7 @@ and the limits of each route.
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (`pyrmsolar`).
+The repository of this crate also contains a binding over the C library for Python (`pyrmathsolar`).
 Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C
@@ -195,6 +195,11 @@ Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
 The repository of this crate also contains a binding over the C library for Excel (Office.js add-in).
 Status: complete, not yet published. See this document:
 
+The Python package `pyrmathsolar` in `python/` uses standard-library ctypes over the C library; see [docs/python.md](docs/python.md) for setup and the checked example.
+The PyPI package is `pyrmathsolar` (`pip install pyrmathsolar`): platform wheels with the C library inside.
+At run time the package loads the C shared library with `ctypes.CDLL`, from `target/release/` or from the
+path in `RICEMATH_SOLAR_LIB`. This is the only file it opens, and it uses no network.
+The Perl binding `Math::RiceMath::Solar` in `perl/` uses FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md) for setup and the checked example.
 - [Excel add-in](docs/excel.md)
 
 ### Excel (XLL add-in)

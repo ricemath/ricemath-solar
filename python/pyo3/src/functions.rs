@@ -1,7 +1,7 @@
-//! The public functions of `pyrmsolar._native_pyo3`, grouped by source module.
+//! The public functions of `pyrmathsolar._native_pyo3`, grouped by source module.
 //!
 //! Each function has the name, the parameter names and the order of the function of the ctypes
-//! layer (`python/pyrmsolar/_functions.py`), and it raises the same exception class with the same
+//! layer (`python/pyrmathsolar/_functions.py`), and it raises the same exception class with the same
 //! status (kind and argument position). The pure math runs with the GIL released. Slice inputs
 //! are read through the buffer protocol, else as a sequence of numbers.
 

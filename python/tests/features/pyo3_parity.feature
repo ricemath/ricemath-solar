@@ -27,7 +27,7 @@ Feature: the pyo3 module has the public functions of the ctypes layer
 
   Scenario: import switch
     Given the pyo3 module is importable or blocked
-    When import pyrmsolar runs
+    When import pyrmathsolar runs
     Then the public functions come from the pyo3 module or from the ctypes layer
 
   Scenario: stubs match

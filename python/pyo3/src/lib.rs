@@ -1,7 +1,7 @@
-//! The compiled module `pyrmsolar._native_pyo3`.
+//! The compiled module `pyrmathsolar._native_pyo3`.
 //!
 //! This row gives the module its exception classes. They have the names, the base classes, the
-//! fields and the status numbers of `python/pyrmsolar/_errors.py` (the ctypes layer), so code that
+//! fields and the status numbers of `python/pyrmathsolar/_errors.py` (the ctypes layer), so code that
 //! catches an error of one layer also catches the error of the other. The module `functions`
 //! gives every public function of the ctypes layer.
 
@@ -141,7 +141,7 @@ static NAMESPACE: PyOnceLock<Py<PyDict>> = PyOnceLock::new();
 fn namespace(py: Python<'_>) -> PyResult<&Bound<'_, PyDict>> {
     let ns = NAMESPACE.get_or_try_init(py, || -> PyResult<Py<PyDict>> {
         let globals = PyDict::new(py);
-        globals.set_item("__name__", "pyrmsolar._native_pyo3")?;
+        globals.set_item("__name__", "pyrmathsolar._native_pyo3")?;
         globals.set_item("__builtins__", py.import("builtins")?)?;
         py.run(CLASSES, Some(&globals), None)?;
         Ok(globals.unbind())
@@ -233,7 +233,7 @@ fn _raise_core_error(py: Python<'_>, kind: &str) -> PyResult<()> {
     Err(core_error(py, &e))
 }
 
-/// The module `pyrmsolar._native_pyo3`.
+/// The module `pyrmathsolar._native_pyo3`.
 #[pymodule]
 fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let ns = namespace(m.py())?;
