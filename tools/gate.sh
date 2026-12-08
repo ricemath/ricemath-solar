@@ -105,6 +105,44 @@ if (existsSync(folder)) {
 }
 WORKFLOW_PINS
 
+step "wheels.yml: py-v* trigger, publish job to PyPI, pinned actions, id-token only in publish"
+node --input-type=module <<'WHEELS_PUBLISH'
+import { readFileSync } from 'node:fs';
+const text = readFileSync('.github/workflows/wheels.yml', 'utf8');
+const lines = text.split('\n');
+const fail = msg => { console.error(`.github/workflows/wheels.yml: ${msg}`); process.exitCode = 1; };
+// Top-level "on:" block: the tags list must be py-v* only, and no v* tag trigger.
+const tagLine = lines.find(l => /^\s+tags:/.test(l)) || '';
+if (!/tags:\s*\["py-v\*"\]/.test(tagLine)) fail('the tag trigger must be exactly py-v*');
+if (!/^\s+workflow_dispatch:/m.test(text)) fail('workflow_dispatch trigger is missing');
+// Split jobs at two-space "name:" keys under "jobs:".
+const jobsStart = lines.indexOf('jobs:');
+const jobs = {};
+let current = null;
+for (const line of lines.slice(jobsStart + 1)) {
+  const m = /^  ([A-Za-z0-9_-]+):\s*$/.exec(line);
+  if (m) { current = m[1]; jobs[current] = []; continue; }
+  if (current) jobs[current].push(line);
+}
+if (!jobs.publish) fail('job publish is missing');
+else {
+  const body = jobs.publish.join('\n');
+  if (!/needs:\s*wheels\s*$/m.test(body)) fail('publish must need the build job wheels');
+  if (!/runs-on:\s*ubuntu-24\.04\s*$/m.test(body)) fail('publish must run on ubuntu-24.04');
+  if (!/startsWith\(github\.ref, 'refs\/tags\/py-v'\)/.test(body)) fail('publish must run only on refs/tags/py-v*');
+  if (!/name:\s*pypi\s*$/m.test(body) || !/url:\s*https:\/\/pypi\.org\/p\/pyrmathsolar\s*$/m.test(body)) fail('publish environment must be pypi with url https://pypi.org/p/pyrmathsolar');
+  if (!/pypa\/gh-action-pypi-publish@/.test(body)) fail('publish must use pypa/gh-action-pypi-publish');
+  if (!/packages-dir:\s*dist/.test(body)) fail('publish must set packages-dir: dist');
+  if (!/pattern:\s*wheels-\*/.test(body) || !/merge-multiple:\s*true/.test(body)) fail('publish must download wheels-* with merge-multiple');
+  if (!/pyproject\.toml/.test(body)) fail('publish must check the version in python/pyproject.toml');
+  if (!/pyrmathsolar-\*/.test(body)) fail('publish must check that dist files start with pyrmathsolar-');
+}
+// id-token: write only in publish.
+for (const [name, body] of Object.entries(jobs)) {
+  const has = body.some(l => /id-token:\s*write/.test(l));
+  if (has !== (name === 'publish')) fail(`job ${name}: id-token: write must appear only in publish`);
+}
+WHEELS_PUBLISH
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'RELEASE_FILES'
 import json
