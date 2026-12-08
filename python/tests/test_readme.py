@@ -67,7 +67,8 @@ def test_links_are_absolute() -> None:
 def test_no_repository_work_text() -> None:
     """Given the README, when searched, then no text about the repository work occurs."""
     for text in ("factory-progress", "dev-0", "owner", "path/to/"):
-        assert text not in README.lower()
+        # Case matters: the class name UnknownError holds "ownEr".
+        assert text not in README
 
 
 def test_every_function_is_named() -> None:

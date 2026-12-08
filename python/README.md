@@ -52,6 +52,8 @@ except solar.NoValueError as error:
 Output:
 
 ```text
+zenith 50.1116 azimuth 194.3402
+the zenith angle is above 90 degrees
 ```
 
 ## What you can calculate
