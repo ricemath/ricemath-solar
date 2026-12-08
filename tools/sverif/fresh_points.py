@@ -544,18 +544,18 @@ def main() -> None:
         )
         if HAS_FLUIDS:
             fluids: Any = importlib.import_module("fluids")
-            spa_x = (
+            spa_note = (
                 f"route X of spa_geocentric, spa_topocentric and solar_position: fluids "
                 f"{fluids.__version__} (fluids.optional.spa, called for values only), "
                 f"largest |x - o| {X_SPA_MAX[0]:.3e} (bound {GF.X_TOL_SPA:g})"
             )
         else:
-            spa_x = (
+            spa_note = (
                 "route X of spa_geocentric, spa_topocentric and solar_position: fluids is not "
                 f"installed ({FLUIDS}), so x is '-' (SKIPPED)"
             )
         f.write(
-            f"# {spa_x}; julian_day x is route S (formulas.julian_day_s, calendar day count)\n"
+            f"# {spa_note}; julian_day x is route S (formulas.julian_day_s, calendar day count)\n"
         )
         w = csv.writer(f, delimiter="\t", lineterminator="\n")
         w.writerow(

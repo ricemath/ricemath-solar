@@ -5,3 +5,4 @@ Plan: check if fluids is installed in the oracle env; if yes, compare fresh SPA 
 - try: venv .venv (gitignored) + pip download fluids==1.3.1 --no-deps to get its sha256
 - fluids 1.3.1 wheel sha256 d9097efe...e361 installed by hash into gitignored .venv (system site pkgs); next: wire SPA route X in fresh_points.py
 - plan: route X of 3 SPA fns = F.fluids_geocentric / fluids_topocentric / GF.solar_position_x, per field; regenerate with .venv python
+- regenerating fresh_points.tsv with .venv python (fluids 1.3.1)
