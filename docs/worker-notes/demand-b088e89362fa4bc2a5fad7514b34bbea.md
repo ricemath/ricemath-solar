@@ -3,3 +3,4 @@
 Task: F4 SPA source evidence (D1.14, D1.15, D2.17) via pinned fluids (owner option 2).
 Plan: check if fluids is installed in the oracle env; if yes, compare fresh SPA points and record version+hash; if not, stop with owner question and write no unread locator.
 - try: venv .venv (gitignored) + pip download fluids==1.3.1 --no-deps to get its sha256
+- fluids 1.3.1 wheel sha256 d9097efe...e361 installed by hash into gitignored .venv (system site pkgs); next: wire SPA route X in fresh_points.py
