@@ -23,6 +23,8 @@ The wheels are for these platforms:
 A wheel has no runtime dependency.
 The wheel holds a compiled module over the Rust core.
 
+Read the [install guide](https://github.com/ricemath/ricemath-solar/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-solar/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-solar/blob/main/docs/python-notes.md).
+
 ## Example
 
 This example calculates the sun position for one time and one site.
