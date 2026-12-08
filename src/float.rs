@@ -312,6 +312,32 @@ mod tests {
     }
 
     #[test]
+    fn narrowing_keeps_the_high_nan_payload_bits_and_quiets() {
+        // The f32 NaN keeps the 23 high fraction bits of the f64 NaN with the quiet bit set;
+        // the 29 low fraction bits are dropped. Expected bits are exact bit arithmetic.
+        for (input, expected) in [
+            // The quiet NaN with no payload: the quiet bit is set in both operands.
+            (0x7ff8_0000_0000_0000_u64, 0x7fc0_0000_u32),
+            (0xfff8_0000_0000_0000, 0xffc0_0000),
+            // Only the lowest fraction bits set: they are dropped, not moved up.
+            (0x7ff0_0000_0000_0001, 0x7fc0_0000),
+            (0x7ff8_0000_0000_0007, 0x7fc0_0000),
+            (0x7ff0_0000_1fff_ffff, 0x7fc0_0000),
+            // The lowest retained payload bit (fraction bit 29).
+            (0x7ff0_0000_2000_0000, 0x7fc0_0001),
+            // A full quiet payload.
+            (0x7fff_ffff_ffff_ffff, 0x7fff_ffff),
+            (0xffff_ffff_e000_0000, 0xffff_ffff),
+            // A signaling payload gets the quiet bit.
+            (0x7ff4_0000_0000_0000, 0x7fe0_0000),
+        ] {
+            let actual = <f32 as Float>::from_f64(f64::from_bits(input));
+            assert!(actual.is_nan(), "{input:#018x}");
+            assert_eq!(actual.to_bits(), expected, "{input:#018x}");
+        }
+    }
+
+    #[test]
     fn narrowing_preserves_special_values_and_overflow() {
         let overflow_tie = f64::from(f32::MAX) + f64::from(f32::from_bits(230 << 23));
         for (input, expected) in [
