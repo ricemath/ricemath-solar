@@ -1433,3 +1433,21 @@ all doctests ran in 0.73s; merged doctests compilation took 0.70s
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-solar-rust/go	3.812s
+ok  	github.com/ricemath/ricemath-solar-rust/go/cgo	4.152s
+?   	github.com/ricemath/ricemath-solar-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-solar-rust/go	0.009s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-solar-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkSolarPositionGo-88               	       1	     47518 ns/op
+BenchmarkSolarPositionCgo-88              	       1	     62023 ns/op
+BenchmarkSandiaModuleTemperatureGo-88     	       1	      3303 ns/op
+BenchmarkSandiaModuleTemperatureCgo-88    	       1	      6402 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-solar-rust/go/cgo	0.083s
+?   	github.com/ricemath/ricemath-solar-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
