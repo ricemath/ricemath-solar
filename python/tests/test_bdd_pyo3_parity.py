@@ -17,12 +17,12 @@ from types import ModuleType
 
 import pytest
 import test_bdd_pyo3_package
-from pyrmsolar import _errors, _functions
-from pyrmsolar._names import FUNCTION_NAMES
+from pyrmathsolar import _errors, _functions
+from pyrmathsolar._names import FUNCTION_NAMES
 from test_bdd_pyo3_package import CLASSES
 
 FEATURE = Path(__file__).with_name("features") / "pyo3_parity.feature"
-STUBS = Path(__file__).resolve().parents[1] / "pyrmsolar" / "__init__.pyi"
+STUBS = Path(__file__).resolve().parents[1] / "pyrmathsolar" / "__init__.pyi"
 SCENARIOS = {
     "public names and signatures match": "test_public_names_and_signatures_match",
     "f64 and f32 forms match": "test_f64_and_f32_forms_match",
@@ -179,16 +179,16 @@ def test_gil_is_released_around_pure_math(native: ModuleType) -> None:
 
 
 def test_import_switch(native: ModuleType) -> None:
-    """Given pyo3 present or blocked, when pyrmsolar is imported, then the source follows."""
-    saved = {k: sys.modules[k] for k in ("pyrmsolar", "pyrmsolar._native_pyo3")}
+    """Given pyo3 present or blocked, when pyrmathsolar is imported, then the source follows."""
+    saved = {k: sys.modules[k] for k in ("pyrmathsolar", "pyrmathsolar._native_pyo3")}
     try:
-        del sys.modules["pyrmsolar"]
-        package = importlib.import_module("pyrmsolar")
+        del sys.modules["pyrmathsolar"]
+        package = importlib.import_module("pyrmathsolar")
         assert package.erbs is native.erbs
         assert package.SolarError is native.SolarError
-        del sys.modules["pyrmsolar"]
-        sys.modules["pyrmsolar._native_pyo3"] = None  # type: ignore[assignment]
-        package = importlib.import_module("pyrmsolar")
+        del sys.modules["pyrmathsolar"]
+        sys.modules["pyrmathsolar._native_pyo3"] = None  # type: ignore[assignment]
+        package = importlib.import_module("pyrmathsolar")
         assert package.erbs is _functions.erbs
         assert package.SolarError is _errors.SolarError
         assert sorted(package.__all__) == sorted(set(package.__all__))

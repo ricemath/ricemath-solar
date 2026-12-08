@@ -1,4 +1,4 @@
-# Platform wheels of the Python package pyrmsolar (python/), built with maturin (pyo3, abi3).
+# Platform wheels of the Python package pyrmathsolar (python/), built with maturin (pyo3, abi3).
 # Builds and tests only: no publish step and no secret. The wheels are uploaded as workflow
 # artifacts.
 # One build per platform: the wheel is tagged cp311-abi3-<platform> (stable ABI), so one build
@@ -47,12 +47,12 @@ jobs:
           mkdir -p target
           cargo run --locked --release --quiet -p ricemath-solar-wasm --example fixture_results > target/fixture_results.tsv
           python -m pip install pytest
-          python -m pip install --no-deps --no-index --find-links wheelhouse pyrmsolar
+          python -m pip install --no-deps --no-index --find-links wheelhouse pyrmathsolar
           cd target
           RICEMATH_SOLAR_RESULTS="$PWD/fixture_results.tsv" RICEMATH_SOLAR_REQUIRE_PYO3=1 \
             python -m pytest -q -p no:cacheprovider ../python/tests/test_replay.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: pyrmsolar-${{ matrix.name }}
+          name: pyrmathsolar-${{ matrix.name }}
           path: wheelhouse/*.whl
           if-no-files-found: error

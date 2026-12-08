@@ -2,11 +2,11 @@
 
 ## Status
 
-The package `python/pyrmsolar` is built with maturin as platform wheels named `pyrmsolar`
+The package `python/pyrmathsolar` is built with maturin as platform wheels named `pyrmathsolar`
 (`cp311-abi3-<platform>`: one wheel per platform for every CPython 3.11 or later). The wheel
-uses the compiled module: it holds the pyo3 module `pyrmsolar._native_pyo3`, built from
+uses the compiled module: it holds the pyo3 module `pyrmathsolar._native_pyo3`, built from
 `python/pyo3` over the Rust crate, and the ctypes layer (`_native.py`, `_functions.py`,
-`_errors.py`). `import pyrmsolar` uses `pyrmsolar._native_pyo3` when it imports; only when
+`_errors.py`). `import pyrmathsolar` uses `pyrmathsolar._native_pyo3` when it imports; only when
 the compiled module is absent (a source checkout on `PYTHONPATH`) does the package fall back
 to the ctypes layer over the C library of `capi/`. It needs no runtime dependency outside the
 Python standard library. Tests use pytest; lint checks use ruff.
@@ -14,21 +14,21 @@ Python standard library. Tests use pytest; lint checks use ruff.
 ## Install
 
 ```sh
-pip install pyrmsolar
+pip install pyrmathsolar
 ```
 
 ```python
-import pyrmsolar
+import pyrmathsolar
 ```
 
 To build the wheel (needs Rust and maturin): `cd python && maturin build --release --locked`.
 The build backend in `python/pyproject.toml` is maturin with `bindings = "pyo3"`,
-`module-name = "pyrmsolar._native_pyo3"` and the pyo3 feature `abi3-py311`.
+`module-name = "pyrmathsolar._native_pyo3"` and the pyo3 feature `abi3-py311`.
 `.github/workflows/wheels.yml` builds the wheels with maturin-action for Linux (x86_64,
 aarch64; manylinux and musllinux), macOS (x86_64, arm64) and Windows (AMD64), and runs the
 replay test on each. It has no publish step. The gate (`tools/python/wheel_step.sh`) builds the
-wheel, installs it into a fresh virtual environment, checks that `import pyrmsolar` uses
-`pyrmsolar._native_pyo3`, and replays the fixture results through it with equal bits.
+wheel, installs it into a fresh virtual environment, checks that `import pyrmathsolar` uses
+`pyrmathsolar._native_pyo3`, and replays the fixture results through it with equal bits.
 
 ## Compiled module and ctypes layer
 
@@ -67,7 +67,7 @@ the message.
 
 ## API
 
-Import with `import pyrmsolar as solar`. Functions accept positional or keyword
+Import with `import pyrmathsolar as solar`. Functions accept positional or keyword
 arguments. The table lists every public export; C calls also take output and detail pointers,
 which the wrapper supplies. Python omits array lengths and derives them from the sequences.
 `b` in `sapm_iam` must contain six coefficients; `angles` and `values` in `table_iam`

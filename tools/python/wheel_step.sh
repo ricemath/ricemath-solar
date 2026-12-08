@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Gate wheel step: build the pyrmsolar wheel with maturin (pyo3, abi3), install it into a fresh
-# virtual environment, check that `import pyrmsolar` uses pyrmsolar._native_pyo3, check the file
+# Gate wheel step: build the pyrmathsolar wheel with maturin (pyo3, abi3), install it into a fresh
+# virtual environment, check that `import pyrmathsolar` uses pyrmathsolar._native_pyo3, check the file
 # list (pyo3 module and ctypes layer) and replay the Rust fixture results through the pyo3 module.
 # The step does not skip: a missing tool fails it.
 set -euo pipefail
@@ -27,9 +27,9 @@ lib="$PWD/target/release/libricemath_solar_capi.so"
     --out ../target/wheels
 )
 shopt -s nullglob
-wheels=(target/wheels/pyrmsolar-0.1.0-cp311-abi3-*.whl)
+wheels=(target/wheels/pyrmathsolar-0.1.0-cp311-abi3-*.whl)
 shopt -u nullglob
-[ "${#wheels[@]}" -eq 1 ] || fail "expected one pyrmsolar-0.1.0-cp311-abi3-*.whl, found ${#wheels[@]}"
+[ "${#wheels[@]}" -eq 1 ] || fail "expected one pyrmathsolar-0.1.0-cp311-abi3-*.whl, found ${#wheels[@]}"
 wheel="$PWD/${wheels[0]}"
 
 python3 -m venv --system-site-packages target/wheel-venv
@@ -43,12 +43,12 @@ target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$wheel"
     ../python/tests/test_replay.py ../python/tests/test_bdd_pyo3_wheel.py
   wheel-venv/bin/python -I -c '
 import sys
-import pyrmsolar
-backend = pyrmsolar._backend
-assert backend is not None, "pyrmsolar fell back to the ctypes layer"
-assert backend.__name__ == "pyrmsolar._native_pyo3", backend.__name__
+import pyrmathsolar
+backend = pyrmathsolar._backend
+assert backend is not None, "pyrmathsolar fell back to the ctypes layer"
+assert backend.__name__ == "pyrmathsolar._native_pyo3", backend.__name__
 assert "wheel-venv" in backend.__file__, backend.__file__
-print("import pyrmsolar uses", backend.__name__, "from", backend.__file__)
+print("import pyrmathsolar uses", backend.__name__, "from", backend.__file__)
 '
 )
-echo "wheel step: $(basename "$wheel") built, installed and replayed through pyrmsolar._native_pyo3"
+echo "wheel step: $(basename "$wheel") built, installed and replayed through pyrmathsolar._native_pyo3"

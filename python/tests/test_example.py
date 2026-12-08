@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmsolar as solar
+import pyrmathsolar as solar
 
 ROOT = Path(__file__).resolve().parents[2]
 

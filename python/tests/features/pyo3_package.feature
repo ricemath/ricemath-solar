@@ -1,10 +1,10 @@
 Feature: pyo3 package
-  The compiled module pyrmsolar._native_pyo3 and its exception classes.
+  The compiled module pyrmathsolar._native_pyo3 and its exception classes.
   Each scenario is proved by the test of the same name in python/tests/test_bdd_pyo3_package.py.
 
   Scenario: native module imports
     Given python/pyo3 is built into the test environment
-    When import pyrmsolar._native_pyo3 runs
+    When import pyrmathsolar._native_pyo3 runs
     Then the import succeeds and the module is a compiled extension
 
   Scenario: workspace excludes python/pyo3
@@ -20,8 +20,8 @@ Feature: pyo3 package
     And a path dependency on the crate, its own Cargo.lock, and no numpy dependency
 
   Scenario: error classes match the ctypes layer
-    Given python/pyrmsolar/_errors.py
-    When each of its exception classes is compared with the class of the same name in pyrmsolar._native_pyo3
+    Given python/pyrmathsolar/_errors.py
+    When each of its exception classes is compared with the class of the same name in pyrmathsolar._native_pyo3
     Then the name, the base classes, the fields and the status number are equal
 
   Scenario: status maps to the same class
