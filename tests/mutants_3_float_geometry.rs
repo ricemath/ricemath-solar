@@ -13,13 +13,16 @@ fn flat_tracker_surface_has_zero_tilt_and_an_in_range_azimuth() -> Result<(), Er
         for axis_azimuth in [0.0_f64, -0.0, 360.0, -360.0] {
             let (tilt, azimuth) = tracker_surface(rotation, 0.0, axis_azimuth)?;
             assert_eq!(tilt.to_bits(), 0, "{rotation:?} {axis_azimuth:?}");
-            assert!(azimuth == 0.0 || azimuth == 180.0, "{azimuth:?}");
+            // `abs` maps -0.0 to 0.0, so either sign of a zero azimuth is accepted.
+            let bits = azimuth.abs().to_bits();
+            assert!(bits == 0 || bits == 180.0_f64.to_bits(), "{azimuth:?}");
         }
     }
     for rotation in [0.0_f32, -0.0] {
         let (tilt, azimuth) = tracker_surface(rotation, 0.0, 0.0)?;
         assert_eq!(tilt.to_bits(), 0, "{rotation:?}");
-        assert!(azimuth == 0.0 || azimuth == 180.0, "{azimuth:?}");
+        let bits = azimuth.abs().to_bits();
+        assert!(bits == 0 || bits == 180.0_f32.to_bits(), "{azimuth:?}");
     }
     Ok(())
 }
