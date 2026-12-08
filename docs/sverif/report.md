@@ -1,6 +1,6 @@
 # SVERIF report
 
-Audit date: 2026-12-06, recheck 1 on 2026-12-07. Base of recheck 1: `e7e1f9c3260c913f2dfd368b28f6acf37acdecc4`. Grade: **B** (F2, F3, F4; F1 closed; F5 closed by fix r2-2).
+Audit date: 2026-12-06, recheck 1 on 2026-12-07. Base of recheck 1: `e7e1f9c3260c913f2dfd368b28f6acf37acdecc4`. Grade: **B** (F2, F3, F4; F1 closed; F5 closed by fix r2-2). After recheck 3 (2026-12-07): grade **B**, only F4 open (see the last section).
 This checks the statements in `dod.md`; a passing gate alone does not establish every statement.
 The base contains 19 specs and 54 functions, rather than the 29 specs named in parts of the checklist.
 `yes` means the cited evidence supports the statement; `no` identifies a counterexample or a missing required test; `SKIPPED` means the stated check lacks evidence. Every SKIPPED item belongs to F4.
