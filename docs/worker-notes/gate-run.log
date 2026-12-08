@@ -1517,3 +1517,102 @@ MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 55 file(s) ex
 MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 55 file(s) excluded from analysis
 
 == MATLAB: MEX gateway C lint
+2043 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.03s
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-109918-7c488ad9bb8346b5990e64ffb4520977/demand-bda9cba2f3454e61bab48d123e983ec0-20261208-144219/work/matlab/tests/test_docs.m
+***** test
+ % Given the published example, running it must match both fenced blocks.
+ test_docs();
+***** test
+ % Given an edited output line, the check must fail with its document line number.
+ document = fileread('docs/matlab.md');
+ changed = strrep(document, 'julian_day 246', 'julian_day changed246');
+ assert(!strcmp(document, changed));
+ fail('test_docs(changed)', 'docs/matlab.md line [0-9]+: expected');
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-109918-7c488ad9bb8346b5990e64ffb4520977/demand-bda9cba2f3454e61bab48d123e983ec0-20261208-144219/work/matlab/tests/test_errors.m
+***** test
+ % Given invalid input, both output forms preserve the core error detail.
+ [r, e] = ricemath.solar.haurwitz_ghi(-1);
+ assert(isempty(r));
+ assert(e.status, 257);
+ assert(e.kind_name, "invalid_input");
+ assert(e.position, 0);
+ assert(e.field, "zenith");
+ assert(e.set, 0);
+ assert(e.reason, "must be finite and in its stated interval");
+ assert(e.message, ["invalid input zenith: " e.reason]);
+ assert(!isfield(e, "found_value"));
+ try
+   r = ricemath.solar.haurwitz_ghi(-1);
+   error("test:missing", "missing error");
+ catch caught
+   assert(caught.identifier, "ricemath:solar:invalid_input");
+   assert(!isempty(strfind(caught.message, e.message)));
+ end
+***** test
+ % Given no finite value, both forms preserve the reason without an argument.
+ [r, e] = ricemath.solar.relative_air_mass(91);
+ assert(isempty(r));
+ assert(e.status, 2);
+ assert(e.kind_name, "no_value");
+ assert(!isfield(e, "position"));
+ assert(e.field, "");
+ assert(e.set, 0);
+ assert(e.reason, "the zenith angle is above 90 degrees");
+ assert(e.message, ["no value: " e.reason]);
+ try
+   r = ricemath.solar.relative_air_mass(91);
+   error("test:missing", "missing error");
+ catch caught
+   assert(caught.identifier, "ricemath:solar:no_value");
+   assert(!isempty(strfind(caught.message, e.message)));
+ end
+***** test
+ % Given a successful call, the error output is empty and values keep their type.
+ [r, e] = ricemath.solar.haurwitz_ghi(single(0));
+ assert(isempty(e));
+ assert(isa(r, "single"));
+ [r, e] = ricemath.solar.haurwitz_ghi([0, -1]);
+ assert(isempty(r));
+ assert(e.status, 257);
+ [r, e] = ricemath.solar.haurwitz_ghi([]);
+ assert(isempty(r) && isempty(e));
+***** test
+ % Given invalid table values, both forms use the C argument position after angles_len.
+ for precision = {"double", "single"}
+   cast = str2func(precision{1});
+   args = {cast(30), cast([0, 90]), cast([1, -1])};
+   [r, e] = ricemath.solar.table_iam(args{:});
+   assert(isempty(r));
+   assert(e.status, 1025);
+   assert(e.position, 3);
+   assert(e.field, "values");
+   assert(e.set, 0);
+   assert(e.message, ["invalid input values: " e.reason]);
+   fail("ricemath.solar.table_iam(args{:})", e.message);
+ end
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-109918-7c488ad9bb8346b5990e64ffb4520977/demand-bda9cba2f3454e61bab48d123e983ec0-20261208-144219/work/matlab/tests/test_part1.m
+***** test
+ test_part1();
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-109918-7c488ad9bb8346b5990e64ffb4520977/demand-bda9cba2f3454e61bab48d123e983ec0-20261208-144219/work/matlab/tests/test_pkg.m
+***** test
+ % Given a built MEX file, a temporary package must install, load and call the library.
+ test_pkg();
+warning: doc_cache_create: unusable help text found in file 'ricemath_solar_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg at line 48 column 5
+
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-109918-7c488ad9bb8346b5990e64ffb4520977/demand-bda9cba2f3454e61bab48d123e983ec0-20261208-144219/work/matlab/tests/test_replay.m
+***** test
+ % Given native records, every wrapper must reproduce status, bits and field.
+ test_replay();
