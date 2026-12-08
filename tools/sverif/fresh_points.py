@@ -581,7 +581,8 @@ def spa_x_value(name: str, field: str, x: dict, o: object) -> float:
     d = abs(float(x[field]) - float(o))
     X_SPA_MAX[0] = max(X_SPA_MAX[0], d)
     if d > GF.X_TOL_SPA:
-        raise SystemExit(f"{name} {field}: route X (fluids) differs from route O by {d}")
+        msg = f"{name} {field}: route X (fluids) differs from route O by {d}"
+        raise SystemExit(msg)
     return float(x[field])
 
 
