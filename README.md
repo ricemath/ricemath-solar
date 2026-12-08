@@ -167,7 +167,7 @@ and the limits of each route.
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (`pyrmsolar`).
+The repository of this crate also contains a binding over the C library for Python (`pyrmathsolar`).
 Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C
