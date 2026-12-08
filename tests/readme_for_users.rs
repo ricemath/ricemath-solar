@@ -71,12 +71,19 @@ fn each_language_has_a_header_status_and_link() {
         let at = heading(section, title).unwrap_or_else(|| panic!("missing {title}"));
         assert!(at > last || last == 0, "{title} is out of order");
         last = at;
-        let body = section[at + title.len()..].split("\n###").next().unwrap_or_default();
+        let body = section[at + title.len()..]
+            .split("\n###")
+            .next()
+            .unwrap_or_default();
         assert!(
-            body.contains("Status: complete, not yet published.") || body.contains("Status: partial."),
+            body.contains("Status: complete, not yet published.")
+                || body.contains("Status: partial."),
             "{title} has no status"
         );
-        assert!(body.contains(&format!("]({document})")), "{title} has no link");
+        assert!(
+            body.contains(&format!("]({document})")),
+            "{title} has no link"
+        );
         assert!(
             body.contains("The repository of this crate also contains"),
             "{title} has no description"
