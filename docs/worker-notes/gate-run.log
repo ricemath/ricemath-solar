@@ -1442,4 +1442,27 @@ All checks passed!
 16 files already formatted
 
 == Python: package tests under pytest (ctypes over the C library)
-.
+...............Fssss.................................................... [ 15%]
+........................................................................ [ 31%]
+........................................................................ [ 47%]
+........................................................................ [ 63%]
+........................................................................ [ 79%]
+........................................................................ [ 94%]
+.......................                                                  [100%]
+=================================== FAILURES ===================================
+______________________ test_feature_lists_every_scenario _______________________
+
+    def test_feature_lists_every_scenario() -> None:
+        """Given the feature file, when it is read, then each scenario has its test here."""
+        text = FEATURE.read_text(encoding="utf-8")
+        names = re.findall(r"^\s*Scenario: (.+?)\s*$", text, re.MULTILINE)
+        assert sorted(names) == sorted(SCENARIOS)
+        for test in SCENARIOS.values():
+>           assert callable(globals()[test])
+                            ^^^^^^^^^^^^^^^
+E           KeyError: 'test_workflow_builds_without_publishing'
+
+python/tests/test_bdd_pyo3_wheel.py:56: KeyError
+=========================== short test summary info ============================
+FAILED python/tests/test_bdd_pyo3_wheel.py::test_feature_lists_every_scenario
+1 failed, 450 passed, 4 skipped in 32.76s
