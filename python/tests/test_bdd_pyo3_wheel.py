@@ -128,7 +128,7 @@ def test_pyproject_uses_maturin() -> None:
 
 
 def test_workflow_builds_and_publishes_only_on_py_tag() -> None:
-    """Given wheels.yml, when read, then maturin-action builds every platform and publish is tag-gated."""
+    """Given wheels.yml, when read, then maturin builds every platform and publish is tag-gated."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
     assert "cibuildwheel" not in text
