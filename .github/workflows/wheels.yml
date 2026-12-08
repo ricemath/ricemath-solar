@@ -1,12 +1,12 @@
 # Platform wheels of the Python package pyrmathsolar (python/), built with maturin (pyo3, abi3).
-# Builds and tests only: no publish step and no secret. The wheels are uploaded as workflow
-# artifacts.
+# It builds the wheels and publishes them on a `py-v*` tag, to PyPI with trusted publishing
+# (OIDC, no token secret). Pushes of other tags, such as the Rust tag v*, do not start it.
 # One build per platform: the wheel is tagged cp311-abi3-<platform> (stable ABI), so one build
 # covers every CPython version >= 3.11.
 name: wheels
 on:
   push:
-    tags: ["v*"]
+    tags: ["py-v*"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -53,6 +53,48 @@ jobs:
             python -m pytest -q -p no:cacheprovider ../python/tests/test_replay.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: pyrmathsolar-${{ matrix.name }}
+          name: wheels-${{ matrix.name }}
           path: wheelhouse/*.whl
           if-no-files-found: error
+  publish:
+    name: publish to PyPI
+    needs: wheels
+    if: ${{ startsWith(github.ref, 'refs/tags/py-v') }}
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/p/pyrmathsolar
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+          path: dist
+      - name: the tag matches the version of python/pyproject.toml
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          want="${TAG#py-v}"
+          have=$(python3 -c 'import tomllib; print(tomllib.load(open("python/pyproject.toml", "rb"))["project"]["version"])')
+          if [ "$want" != "$have" ]; then
+            echo "tag $TAG is version $want but python/pyproject.toml says $have" >&2
+            exit 1
+          fi
+      - name: every file is a pyrmathsolar distribution
+        shell: bash
+        run: |
+          test -n "$(ls dist)" || { echo "no files in dist" >&2; exit 1; }
+          for f in dist/*; do
+            case "$(basename "$f")" in
+              pyrmathsolar-*) ;;
+              *) echo "unexpected file $f" >&2; exit 1 ;;
+            esac
+          done
+      - uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+        with:
+          packages-dir: dist

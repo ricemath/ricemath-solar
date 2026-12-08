@@ -25,10 +25,10 @@ Feature: the pyrmathsolar wheel holds and uses the compiled pyo3 module
     When it is read
     Then the build backend is maturin with bindings pyo3, module-name pyrmathsolar._native_pyo3 and abi3
 
-  Scenario: workflow builds without publishing
+  Scenario: workflow builds and publishes only on a py-v tag
     Given .github/workflows/wheels.yml
     When it is read
-    Then it builds with maturin-action for the same platforms as before and has no publish step and no secret reference
+    Then it builds with maturin-action for the same platforms as before, publishes only from the py-v tag job with trusted publishing, and has no secret reference
 
   Scenario: docs describe the compiled module
     Given docs/python.md

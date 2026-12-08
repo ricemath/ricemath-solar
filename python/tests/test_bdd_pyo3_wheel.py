@@ -31,7 +31,9 @@ SCENARIOS = {
         "test_installed_layers_have_the_same_public_names"
     ),
     "pyproject uses maturin": "test_pyproject_uses_maturin",
-    "workflow builds without publishing": "test_workflow_builds_without_publishing",
+    "workflow builds and publishes only on a py-v tag": (
+        "test_workflow_builds_and_publishes_only_on_py_tag"
+    ),
     "docs describe the compiled module": "test_docs_describe_the_compiled_module",
 }
 # The platforms of wheels.yml before the maturin change (cibuildwheel: manylinux and musllinux).
@@ -127,16 +129,20 @@ def test_pyproject_uses_maturin() -> None:
     assert not (ROOT / "python" / "setup.py").exists()
 
 
-def test_workflow_builds_without_publishing() -> None:
-    """Given wheels.yml, when read, then maturin-action builds every platform, no publish."""
+def test_workflow_builds_and_publishes_only_on_py_tag() -> None:
+    """Given wheels.yml, when read, then maturin builds every platform and publish is tag-gated."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
     assert "cibuildwheel" not in text
     assert set(re.findall(r"name: ([a-z0-9_-]+), os:", text)) == PLATFORMS
-    lowered = text.lower()
-    for word in ("secrets.", "publish", "upload-pypi", "twine", "gh-action-pypi", "id-token"):
-        assert word not in lowered.replace("no publish step", ""), word
     assert "--release --locked" in text
+    # Publishing is allowed only through the tag-gated publish job with PyPI trusted publishing.
+    assert 'tags: ["py-v*"]' in text
+    assert "startsWith(github.ref, 'refs/tags/py-v')" in text
+    assert "https://pypi.org/p/pyrmathsolar" in text
+    assert "secrets." not in text
+    assert text.count("id-token: write") == 1
+    assert text.index("id-token: write") > text.index("  publish:")
 
 
 def test_docs_describe_the_compiled_module() -> None:
