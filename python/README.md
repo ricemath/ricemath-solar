@@ -86,7 +86,9 @@ Daily extraterrestrial horizontal irradiation is in Wh/m².
 - Trackers and row shading: `tracker_ideal_rotation`, `tracker_rotation`, `tracker_surface`,
   `profile_angle`, `masking_angle`, `row_shaded_fraction`, `masked_sky_view_factor`.
 
-Many functions also have a form with the suffix `_f32`.
+Most functions also have a form with the suffix `_f32`.
+These functions have no `_f32` form: `julian_day`, `unix_to_julian_day`, `solar_position`,
+`spa_geocentric`, `spa_topocentric` and `sun_rise_transit_set`.
 `__version__` gives the version string.
 The [Python document](https://github.com/ricemath/ricemath-solar/blob/main/docs/python.md)
 gives the arguments and the results of each function.
@@ -109,6 +111,7 @@ A Python argument conversion can raise `TypeError`, `ValueError` or `OverflowErr
 `LibraryNotFoundError` is an `OSError`.
 The package raises it when it cannot load the C library.
 
+You can give a Python `int` or `float` as a number.
 A function without a suffix uses 64-bit floating point numbers (f64).
 A `_f32` function converts its inputs to 32-bit numbers (f32).
 It returns its f32 result as a Python `float`.
