@@ -497,3 +497,6 @@ All checks passed!
 
 == cargo test
    Compiling libm v0.2.16
+   Compiling ricemath-solar v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109918-7c488ad9bb8346b5990e64ffb4520977/demand-bda9cba2f3454e61bab48d123e983ec0-20261208-144219/work)
+   Compiling ricemath-solar-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109918-7c488ad9bb8346b5990e64ffb4520977/demand-bda9cba2f3454e61bab48d123e983ec0-20261208-144219/work/capi)
+   Compiling ricemath-solar-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109918-7c488ad9bb8346b5990e64ffb4520977/demand-bda9cba2f3454e61bab48d123e983ec0-20261208-144219/work/wasm)
