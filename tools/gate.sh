@@ -104,6 +104,8 @@ if (existsSync(folder)) {
   }
 }
 WORKFLOW_PINS
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
 
 step "wheels.yml: py-v* trigger, publish job to PyPI, pinned actions, id-token only in publish"
 node --input-type=module <<'WHEELS_PUBLISH'
