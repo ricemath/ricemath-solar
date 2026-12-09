@@ -23,7 +23,7 @@ console.log(solar.f64.solarPosition(2452930.312847, 67, site).zenith);
 
 `load(bytes)` still takes an `ArrayBuffer`, a typed array or a compiled `WebAssembly.Module`.
 The functions, arguments, units and errors are described in
-[docs/wasm.md](https://github.com/ricemath/ricemath-solar-rust/blob/main/docs/wasm.md).
+[docs/wasm.md](https://github.com/ricemath/ricemath-solar/blob/HEAD/docs/wasm.md).
 
 ## Licence
 
