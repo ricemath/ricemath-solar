@@ -2,7 +2,7 @@
 
 ## Status
 
-`Math::RiceMath::Solar` in `perl/` is version 0.1.0 and is not on CPAN.
+`Math::RiceMath::Solar` in `perl/` is version 0.1.1 and is not on CPAN.
 Nothing is published by the gate. The distribution uses Perl 5.20 or later;
 FFI::Platypus 2.00 or later is its only runtime dependency. Tests use Test2::V0.
 The distribution is licensed MIT OR Apache-2.0.

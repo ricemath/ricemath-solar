@@ -301,6 +301,17 @@ for (const [name, mutate] of [
   });
 }
 
+test("gate rejects retired macOS runners in workflow files", () => {
+  // The gate must scan .github/workflows for macos-13 and macos-14 and fail on them.
+  const gate = readFileSync(join(import.meta.dirname, "..", "..", "tools", "gate.sh"), "utf8");
+  assert.match(gate, /RETIRED_RUNNERS/);
+  assert.match(gate, /\\bmacos-1\[34\]\\b/);
+  for (const name of ["wheels.yml", "ci.yml"]) {
+    const workflow = readFileSync(join(import.meta.dirname, name), "utf8");
+    assert.doesNotMatch(workflow, /\bmacos-1[34]\b/, name);
+  }
+});
+
 test("release workflow runs setup, prerequisite tests and the gate", (t) => {
   const workflow = readFileSync(join(import.meta.dirname, "ci.yml"), "utf8");
   const pins = checkWorkflow(t, workflow);

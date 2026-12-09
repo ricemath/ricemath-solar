@@ -87,6 +87,14 @@ require_tool prettier
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "action pins: no known-bad publish pin, every uses: line has a full commit hash (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py .github/workflows
+
+step "npm workflow: publish only on tag npm-v*, manual run is a dry run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "workflow actions are pinned by full commit hash"
 node --input-type=module <<'WORKFLOW_PINS'
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -104,6 +112,24 @@ if (existsSync(folder)) {
   }
 }
 WORKFLOW_PINS
+
+step "workflows: no retired macOS runner (macos-13, macos-14)"
+node --input-type=module <<'RETIRED_RUNNERS'
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+const folder = '.github/workflows';
+const retired = /\bmacos-1[34]\b/;
+if (existsSync(folder)) {
+  for (const name of readdirSync(folder).filter(name => name.endsWith('.yml'))) {
+    const lines = readFileSync(`${folder}/${name}`, 'utf8').split('\n');
+    for (const [index, line] of lines.entries()) {
+      if (retired.test(line)) {
+        console.error(`${folder}/${name}:${index + 1}: retired runner macos-13 or macos-14; use macos-15-intel or macos-15`);
+        process.exitCode = 1;
+      }
+    }
+  }
+}
+RETIRED_RUNNERS
 
 step "wheels.yml: py-v* trigger, publish job to PyPI, pinned actions, id-token only in publish"
 node --input-type=module <<'WHEELS_PUBLISH'
@@ -392,6 +418,9 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" RICEMATH_SOLAR_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+
+step "Python version equals the crate version"
+bash tools/python/version_check.sh
 
 step "Python: pyo3 module and wheel (maturin, abi3): build, install in a fresh venv, replay through pyo3"
 # Not skipped: a missing maturin, venv or pytest fails the step.

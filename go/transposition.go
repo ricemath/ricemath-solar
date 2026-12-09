@@ -35,7 +35,7 @@ func HayDaviesSkyDiffuse[T Float](surfaceTilt, surfaceAzimuth, solarZenith, sola
 // ReindlSkyDiffuse returns the Hay-Davies form with horizon factor 1+sqrt(dni*cos(z)/ghi)*sin³(tilt/2), in W/m², clamped to zero. The factor is 1 at ghi=0. InvalidInputError checks degree angles as BeamComponent, then nonnegative finite dni, ghi, dhi, then positive finite dni_extra. NoValueError reports nonfinite arithmetic, including a negative root.
 func ReindlSkyDiffuse[T Float](surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth, dni, ghi, dhi, dniExtra T) (T, error) {
 	ca, err := CosAngleOfIncidence(surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth)
-	if err = geometryInputs(err, checkRange("dni", dni, 0, T(math.Inf(1))), checkRange("ghi", ghi, 0, T(math.Inf(1))), checkRange("dhi", dhi, 0, T(math.Inf(1))), checkPositive("dni_extra", dniExtra)); err != nil {
+	if err := geometryInputs(err, checkRange("dni", dni, 0, T(math.Inf(1))), checkRange("ghi", ghi, 0, T(math.Inf(1))), checkRange("dhi", dhi, 0, T(math.Inf(1))), checkPositive("dni_extra", dniExtra)); err != nil {
 		return 0, err
 	}
 	ai, err := value(dni / dniExtra)
@@ -61,7 +61,7 @@ func ReindlSkyDiffuse[T Float](surfaceTilt, surfaceAzimuth, solarZenith, solarAz
 // KlucherSkyDiffuse returns dhi*cos²(b/2)*(1+F*sin³(b/2))* (1+F*cos²(aoi)*sin³(z)) in W/m², clamped to zero; F=1-(dhi/ghi)², or zero at ghi=0. InvalidInputError checks degree angles as BeamComponent, then nonnegative finite ghi and dhi. NoValueError reports nonfinite arithmetic.
 func KlucherSkyDiffuse[T Float](surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth, ghi, dhi T) (T, error) {
 	ca, err := CosAngleOfIncidence(surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth)
-	if err = geometryInputs(err, checkRange("ghi", ghi, 0, T(math.Inf(1))), checkRange("dhi", dhi, 0, T(math.Inf(1)))); err != nil {
+	if err := geometryInputs(err, checkRange("ghi", ghi, 0, T(math.Inf(1))), checkRange("dhi", dhi, 0, T(math.Inf(1)))); err != nil {
 		return 0, err
 	}
 	ratio := T(1)
