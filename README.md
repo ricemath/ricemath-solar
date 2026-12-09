@@ -178,7 +178,7 @@ the C boundary. Status: complete, not yet published. See [docs/c-api.md](docs/c-
 ### WebAssembly and JavaScript
 
 The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript.
-Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+Status: complete, not yet published. This status line is for the Rust crate. The JavaScript package is on npm: install it with `npm install @ricemath/solar`. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 

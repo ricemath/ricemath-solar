@@ -38,7 +38,7 @@ and different result bits, status codes or error fields. It compares NaNs by the
 bits, prints at most 20 differences, and checks named scalar, record and tuple
 members against `call`. The types check compares JavaScript value exports with
 runtime exports and declarations, compares `Functions` with both precision
-objects, and verifies that the package is private and has no dependencies.
+objects, and verifies that the package is publishable and has no dependencies.
 
 Run these checks independently after building the module:
 
@@ -237,6 +237,17 @@ and `reason` (its text). An encoded status such as 257 has kind `STATUS.INVALID_
 in its low byte. Wrong argument counts and unknown names have status `STATUS.BAD_CALL`.
 Core errors retain the field name, including a field inside a struct argument.
 
+## Install from npm
+
+The package `@ricemath/solar` is on npm. Install it with this command:
+
+```sh
+npm install @ricemath/solar
+```
+
+Use Node 22 or later. The package is an ES module only. Read the npm page at
+https://www.npmjs.com/package/@ricemath/solar. The source is at https://github.com/ricemath/ricemath-solar.
+
 ## Build
 
 The owner installs the target once with `rustup target add wasm32-unknown-unknown`.
@@ -280,8 +291,8 @@ node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_solar_wa
   (`bad_call`); this limit also applies to the flat arrays used by `tableIam`.
 - A panic traps as a `WebAssembly.RuntimeError`. Input and domain errors are
   `SolarError` values with `status`, `code`, `input`, and `reason`.
-- The package `@ricemath/solar` is private and is not published. Use the local wrapper
-  and its declarations with the module built from this repository.
+- The package `@ricemath/solar` is on npm. To use the wrapper from this repository, build the
+  module as shown in the Build section.
 
 ## Example
 
