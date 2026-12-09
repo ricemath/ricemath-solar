@@ -29,7 +29,7 @@ def check_text(name: str, text: str) -> list[str]:
         if BAD_PYPI_PIN in action:
             problems.append(f"{name}:{number}: pins a commit that does not exist: {action}")
         elif "@" in action and not FULL_SHA.fullmatch(action.rsplit("@", 1)[1]):
-            problems.append(f"{name}:{number}: action ref is not a 40-character lowercase sha: {action}")
+            problems.append(f"{name}:{number}: ref is not a 40-character lowercase sha: {action}")
     return problems
 
 
@@ -55,8 +55,8 @@ def self_test() -> None:
             path.write_text(text, encoding="utf-8")
             found = check_text(str(path), path.read_text(encoding="utf-8"))
             if len(found) != expected:
-                sys.exit(f"check_action_pins self-test: {name} gave {len(found)} problems, expected {expected}")
-            if expected and f"{path}:4:" not in found[0]:
+                sys.exit(f"check_action_pins self-test: {name} count {len(found)} != {expected}")
+            if expected and not found[0].startswith(f"{path}:3:"):
                 sys.exit(f"check_action_pins self-test: {name} does not name the file and line")
     print("check_action_pins self-test: 3 cases passed")
 
