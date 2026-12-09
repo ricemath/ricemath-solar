@@ -66,8 +66,9 @@ def check_version(name: str, lines: list[str]) -> list[str]:
     if any(VERSION_READ.search(line) for line in lines) and any(
             TAG_CHECK.search(line) for line in lines):
         return []
-    return [f"{name}:1: tag/version check is missing "
-            "(tag must equal npm-v plus the version in wasm/js/package.json)"]
+    message = ("tag/version check is missing "
+               "(tag must equal npm-v plus the version in wasm/js/package.json)")
+    return [f"{name}:1: {message}"]
 
 
 def check_publish(name: str, lines: list[str]) -> list[str]:
@@ -82,8 +83,9 @@ def check_publish(name: str, lines: list[str]) -> list[str]:
             if "environment: npm" not in job_text:
                 errors.append(f"{name}:{number}: publish in job '{job}' has no environment: npm")
             if TAG_GUARD not in job_text or PREFIX_GUARD not in job_text:
+                detail = f"job '{job}' is not limited to a tag npm-v*"
                 errors.append(f"{name}:{number}: npm publish without --dry-run can run on "
-                              f"workflow_dispatch (job '{job}' is not limited to a tag npm-v*)")
+                              + f"workflow_dispatch ({detail})")
     return errors
 
 
