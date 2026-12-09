@@ -50,6 +50,31 @@ test("package.json is publishable and matches the root crate version", async () 
     ["LICENSE-APACHE", "LICENSE-MIT", "NOTICE", "README.md", "solar.d.ts", "solar.js", "solar.wasm"]);
 });
 
+// Given the root Cargo.toml, when package.json is read, then repository, homepage, bugs and keywords name the
+// repository of the root Cargo.toml, and the version equals the root Cargo.toml version.
+test("package.json names the repository of the root Cargo.toml", async () => {
+  const cargo = await readFile(join(root, "Cargo.toml"), "utf8");
+  const repository = /^repository = "([^"]+)"$/mu.exec(cargo)?.[1];
+  assert(repository, "root Cargo.toml has a repository field");
+  assert.equal(manifest.repository?.url, `git+${repository}.git`, "repository.url must be git+ root Cargo.toml repository + .git");
+  assert.equal(manifest.repository?.directory, "wasm/js", "repository.directory must be wasm/js");
+  assert(manifest.homepage?.startsWith(repository), "homepage must start with the root Cargo.toml repository");
+  assert(manifest.bugs?.url?.startsWith(repository), "bugs.url must start with the root Cargo.toml repository");
+  assert(Array.isArray(manifest.keywords) && manifest.keywords.length > 0, "keywords must be a non-empty list");
+  assert.equal(manifest.version, /^version = "([^"]+)"$/mu.exec(cargo)?.[1], "version must equal the root Cargo.toml version");
+});
+
+// Given the packed tarball, when its files are read, then no file contains the text ricemath-solar-rust.
+test("no packed file contains the text ricemath-solar-rust", async () => {
+  const extract = join(work, "extract");
+  await mkdir(extract);
+  run("tar", ["-xzf", join(work, packed.filename), "-C", extract], work);
+  for (const file of packed.files) {
+    const text = await readFile(join(extract, "package", file.path), "utf8").catch(() => "");
+    assert(!text.includes("ricemath-solar-rust"), `${file.path} must not name ricemath-solar-rust`);
+  }
+});
+
 test("the tarball lists the .wasm file and nothing outside the files list", () => {
   const paths = packed.files.map((file) => file.path).sort();
   assert(paths.includes("solar.wasm"), "tarball has solar.wasm");
