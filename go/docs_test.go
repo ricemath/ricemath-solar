@@ -9,7 +9,7 @@ import (
 const docsMarker = "<!-- expected output of go/example_test.go -->"
 
 // docsMarked returns the code between each docs:start and docs:end line, and the Output lines of the examples that have them.
-func docsMarked(t *testing.T, src string) (parts []string, outputs []string) {
+func docsMarked(t *testing.T, src string) (parts, outputs []string) {
 	t.Helper()
 	code := make([]string, 0)
 	inCode, inOutput := false, false

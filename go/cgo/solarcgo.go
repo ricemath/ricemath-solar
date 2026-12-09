@@ -110,7 +110,11 @@ func bind[T solar.Float, F any](model C.model, prototype F) F {
 	case func(T, T, T, T, T, T, T) (T, error):
 		result = func(a T, b T, c T, d T, e T, f T, g T) (T, error) { return scalar(model, a, b, c, d, e, f, g) }
 	}
-	return result.(F)
+	typed, ok := result.(F)
+	if !ok {
+		panic("solarcgo: model type mismatch")
+	}
+	return typed
 }
 
 // Numerical functions call the corresponding Rust models through C; F32 selects float32.

@@ -15,7 +15,7 @@ func Position(jd, deltaT float64, site *Site) (Topocentric, error) {
 }
 func signedAngle(a float64) float64 { return a - 360*floor((a+180)/360) }
 
-// SunRiseTransitSet uses one-step SPA interpolation and event corrections. jd0hUt is midnight UT, deltaT is TT minus UT in seconds. Results are UT day fractions with a fixed -0.8333 degree horizon, without refraction or parallax. InvalidInputError checks jd_0h_ut, midnight alignment, delta_t, site fields, then neighbouring days. NoValueError reports polar day/night, tangency, or nonfinite arithmetic. Neighbouring days must remain in the SPA date range.
+// SunRiseTransitSet uses one-step SPA interpolation and event corrections. jd0hUt is midnight UT, deltaT is TT minus UT in seconds. Results are UT day fractions with a fixed -0.8333 degree horizon, without refraction or parallax. InvalidInputError checks jd_0h_ut, midnight alignment, delta_t, site fields, then neighboring days. NoValueError reports polar day/night, tangency, or nonfinite arithmetic. Neighbouring days must remain in the SPA date range.
 func SunRiseTransitSet(jd0hUt, deltaT float64, site *Site) (SunTimes, error) {
 	if err := checkRange("jd_0h_ut", jd0hUt, 990557.5, 3912880.5); err != nil {
 		return SunTimes{}, err
@@ -79,7 +79,7 @@ func HourAngle[T Float](hoursUt, longitude, equationOfTime T) (T, error) {
 }
 
 // AnalyticSunPosition returns geometric zenith=acos(sin(p)*sin(d)+cos(p)*cos(d)*cos(h)) and SPA-convention azimuth, in degrees. InvalidInputError checks finite latitude [-90,90], declination [-24,24], then hour_angle [-180,180], all in degrees.
-func AnalyticSunPosition[T Float](latitude, declination, hourAngle T) (T, T, error) {
+func AnalyticSunPosition[T Float](latitude, declination, hourAngle T) (zenith, azimuth T, err error) {
 	if err := geometryInputs(checkRange("latitude", latitude, -90, 90), checkRange("declination", declination, -24, 24), checkRange("hour_angle", hourAngle, -180, 180)); err != nil {
 		return 0, 0, err
 	}

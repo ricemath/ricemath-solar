@@ -35,7 +35,8 @@ func portEval[T Float](name string, a []T) (T, error) {
 	}
 	out := f.Call(inputs)
 	if e := out[len(out)-1].Interface(); e != nil {
-		return 0, e.(error)
+		err, _ := e.(error)
+		return 0, err
 	}
 	return out[map[string]int{"azimuth": 1}[name]].Interface().(T), nil
 }
