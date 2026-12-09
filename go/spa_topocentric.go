@@ -13,7 +13,7 @@ func spaTopoChecks(g *Geocentric, s *Site) error {
 }
 
 // SpaTopocentric applies SPA parallax and refraction=(P/1010)*(283/(273+T))*1.02/(60*tan(e0+10.3/(e0+5.11))) in degrees.
-// Units: degrees, AU, metres, millibars, Celsius; azimuth eastward from north. InvalidInputError names nil pointers, geocentric then site inputs; NoValueError means nonfinite output.
+// Units: degrees, AU, meters, millibars, Celsius; azimuth eastward from north. InvalidInputError names nil pointers, geocentric then site inputs; NoValueError means nonfinite output.
 func SpaTopocentric(geocentric *Geocentric, site *Site) (Topocentric, error) {
 	if err := spaTopoChecks(geocentric, site); err != nil {
 		return Topocentric{}, err
