@@ -1,2 +1,3 @@
 - start: fix review finding (ruff ISC004 in check_npm_workflow.py) and verify npm.yml/gate
 - fixed implicit string concatenation (ISC004) in check_npm_workflow.py; running checker, actionlint, gate
+- checker, ruff, lint ok; running gate

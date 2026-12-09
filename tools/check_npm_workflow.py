@@ -84,8 +84,8 @@ def check_publish(name: str, lines: list[str]) -> list[str]:
                 errors.append(f"{name}:{number}: publish in job '{job}' has no environment: npm")
             if TAG_GUARD not in job_text or PREFIX_GUARD not in job_text:
                 detail = f"job '{job}' is not limited to a tag npm-v*"
-                errors.append(f"{name}:{number}: npm publish without --dry-run can run on "
-                              + f"workflow_dispatch ({detail})")
+                reason = f"npm publish without --dry-run can run on workflow_dispatch ({detail})"
+                errors.append(f"{name}:{number}: {reason}")
     return errors
 
 
