@@ -49,41 +49,59 @@ def jobs_of(lines: list[str]) -> dict[str, tuple[int, list[str]]]:
     return found
 
 
-def check_text(name: str, text: str) -> list[str]:
-    """Return the error strings for the text of one workflow file."""
-    errors: list[str] = []
-    lines = text.splitlines()
-
+def check_tags(name: str, lines: list[str]) -> list[str]:
+    """Return the errors of the tag patterns: each must be npm-v*."""
     tag_lines = [n for n, line in enumerate(lines, 1) if TAGS.match(line)]
     if not tag_lines:
-        errors.append(f"{name}:1: tag pattern is missing (expected npm-v*)")
-    for number in tag_lines:
-        if "npm-v*" not in lines[number - 1]:
-            errors.append(f"{name}:{number}: tag pattern is not npm-v*")
+        return [f"{name}:1: tag pattern is missing (expected npm-v*)"]
+    return [
+        f"{name}:{number}: tag pattern is not npm-v*"
+        for number in tag_lines
+        if "npm-v*" not in lines[number - 1]
+    ]
 
-    if not any(VERSION_READ.search(line) for line in lines) or not any(
+
+def check_version(name: str, lines: list[str]) -> list[str]:
+    """Return the error when the tag is not checked against the package version."""
+    if any(VERSION_READ.search(line) for line in lines) and any(
             TAG_CHECK.search(line) for line in lines):
-        errors.append(f"{name}:1: tag/version check is missing "
-                      "(tag must equal npm-v plus the version in wasm/js/package.json)")
+        return []
+    return [f"{name}:1: tag/version check is missing "
+            "(tag must equal npm-v plus the version in wasm/js/package.json)"]
 
-    jobs = jobs_of(lines)
-    for job, (start, body) in jobs.items():
-        text_of_job = "\n".join(body)
+
+def check_publish(name: str, lines: list[str]) -> list[str]:
+    """Return the errors of each npm publish line that is not a dry run."""
+    errors: list[str] = []
+    for job, (start, body) in jobs_of(lines).items():
+        job_text = "\n".join(body)
         for offset, line in enumerate(body):
             if not PUBLISH.search(line) or "--dry-run" in line:
                 continue
             number = start + offset
-            if "environment: npm" not in text_of_job:
+            if "environment: npm" not in job_text:
                 errors.append(f"{name}:{number}: publish in job '{job}' has no environment: npm")
-            if TAG_GUARD not in text_of_job or PREFIX_GUARD not in text_of_job:
+            if TAG_GUARD not in job_text or PREFIX_GUARD not in job_text:
                 errors.append(f"{name}:{number}: npm publish without --dry-run can run on "
                               f"workflow_dispatch (job '{job}' is not limited to a tag npm-v*)")
+    return errors
 
+
+def check_pins(name: str, lines: list[str]) -> list[str]:
+    """Return the errors of each uses: line that is not pinned by a full commit sha."""
+    errors: list[str] = []
     for number, line in enumerate(lines, 1):
         match = USES.match(line)
         if match and not FULL_SHA.match(match.group(1).split("@")[-1]):
             errors.append(f"{name}:{number}: action is not pinned by a 40-character commit sha")
     return errors
+
+
+def check_text(name: str, text: str) -> list[str]:
+    """Return the error strings for the text of one workflow file."""
+    lines = text.splitlines()
+    return (check_tags(name, lines) + check_version(name, lines)
+            + check_publish(name, lines) + check_pins(name, lines))
 
 
 GOOD = """name: npm
@@ -121,44 +139,45 @@ jobs:
         run: npm publish --provenance --access public
 """
 
+CASES = {
+    "good file passes": (GOOD, None),
+    "publish on dispatch without dry-run": (
+        GOOD.replace("npm publish --provenance --access public", "npm publish --access public")
+        .replace("    environment: npm\n", "")
+        .replace("    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n", ""),
+        "workflow_dispatch"),
+    "publish without environment npm": (
+        GOOD.replace("    environment: npm\n", ""), "has no environment: npm"),
+    "tag pattern not npm-v*": (
+        GOOD.replace("tags: ['npm-v*']", "tags: ['v*']"), "tag pattern is not npm-v*"),
+    "tag/version check missing": (
+        GOOD.replace('if [ "${GITHUB_REF_NAME}" != "npm-v${pkg}" ]; then exit 1; fi', "true"),
+        "tag/version check is missing"),
+    "action not pinned by sha": (
+        GOOD.replace("11bd71901bbe5b1630ceea73d27597364c9af683", "v4"),
+        "not pinned by a 40-character commit sha"),
+}
+
 
 def self_test() -> None:
     """Each failure is caught with its rule; the good file passes."""
-    cases = {
-        "good file passes": (GOOD, None),
-        "publish on dispatch without dry-run": (
-            GOOD.replace("npm publish --provenance --access public",
-                         "npm publish --access public").replace(
-                "    environment: npm\n", "").replace(
-                "    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n", ""),
-            "workflow_dispatch"),
-        "publish without environment npm": (
-            GOOD.replace("    environment: npm\n", ""), "has no environment: npm"),
-        "tag pattern not npm-v*": (
-            GOOD.replace("tags: ['npm-v*']", "tags: ['v*']"), "tag pattern is not npm-v*"),
-        "tag/version check missing": (
-            GOOD.replace('if [ "${GITHUB_REF_NAME}" != "npm-v${pkg}" ]; then exit 1; fi', "true"),
-            "tag/version check is missing"),
-        "action not pinned by sha": (
-            GOOD.replace("11bd71901bbe5b1630ceea73d27597364c9af683", "v4"),
-            "not pinned by a 40-character commit sha"),
-    }
     with tempfile.TemporaryDirectory() as tmp:
-        for label, (text, expected) in cases.items():
+        for label, (text, expected) in CASES.items():
             path = pathlib.Path(tmp) / "npm.yml"
             path.write_text(text, encoding="utf-8")
             errors = check_text(str(path), text)
             if expected is None:
-                if errors:
-                    raise SystemExit(f"self-test FAILED ({label}): {errors}")
-            elif not any(expected in error for error in errors):
-                raise SystemExit(f"self-test FAILED ({label}): no error containing {expected!r} in {errors}")
-            elif not any(re.search(r":\d+:", error) for error in errors):
-                raise SystemExit(f"self-test FAILED ({label}): error names no line")
+                ok = not errors
+            else:
+                ok = any(expected in error and re.search(r":\d+:", error) for error in errors)
+            if not ok:
+                message = f"self-test FAILED ({label}): {errors}"
+                raise AssertionError(message)
     print("self-test OK")
 
 
 def main(argv: list[str]) -> int:
+    """Run the self-test, or check the file named in argv; return the exit status."""
     if argv[1:] == ["--self-test"]:
         self_test()
         return 0
