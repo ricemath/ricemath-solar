@@ -128,7 +128,13 @@ def test_workspace_excludes_python_pyo3() -> None:
         # the headers and the version row (which bumps it) are not changes
         and not line.startswith(("+++", "---", '-version = "', '+version = "'))
     ]
-    assert set(changed) <= {'+exclude = ["python/pyo3"]'}, changed
+    # The repository line moved to the renamed GitHub repository (decision D60); nothing else may change.
+    allowed = {
+        '+exclude = ["python/pyo3"]',
+        '-repository = "https://github.com/ricemath/ricemath-solar-rust"',
+        '+repository = "https://github.com/ricemath/ricemath-solar"',
+    }
+    assert set(changed) <= allowed, changed
     metadata = json.loads(
         run(cargo(), "metadata", "--offline", "--locked", "--no-deps", "--format-version", "1")
     )
