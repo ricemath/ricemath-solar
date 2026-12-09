@@ -419,6 +419,9 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" RICEMATH_SOLAR_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python version equals the crate version"
+bash tools/python/version_check.sh
+
 step "Python: pyo3 module and wheel (maturin, abi3): build, install in a fresh venv, replay through pyo3"
 # Not skipped: a missing maturin, venv or pytest fails the step.
 bash tools/python/wheel_step.sh
