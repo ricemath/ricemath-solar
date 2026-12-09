@@ -1479,3 +1479,23 @@ ok  	github.com/ricemath/ricemath-solar-rust/go/cgo	0.025s
 ?   	github.com/ricemath/ricemath-solar-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.03s
+types check: 3 value exports, 55 Functions members
+wasm replay: 11107 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+18 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+..F.............ssss.................................................... [ 15%]
+........................................................................ [ 30%]
+........................................................................ [ 45%]
+........................................................................ [ 60%]
+........................................................................ [ 75%]
+........................................................................ [ 90%]
+................................
