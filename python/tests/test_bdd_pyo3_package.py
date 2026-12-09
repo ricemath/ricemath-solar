@@ -124,7 +124,9 @@ def test_workspace_excludes_python_pyo3() -> None:
     changed = [
         line
         for line in diff.splitlines()
-        if line[:1] in "+-" and not line.startswith(("+++", "---"))
+        if line[:1] in "+-"
+        and not line.startswith(("+++", "---"))
+        and not line.startswith(('-version = "', '+version = "'))  # the version row bumps it
     ]
     assert set(changed) <= {'+exclude = ["python/pyo3"]'}, changed
     metadata = json.loads(
