@@ -87,6 +87,14 @@ require_tool prettier
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "action pins: no known-bad publish pin, every uses: line has a full commit hash (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py .github/workflows
+
+step "npm workflow: publish only on tag npm-v*, manual run is a dry run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "workflow actions are pinned by full commit hash"
 node --input-type=module <<'WORKFLOW_PINS'
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
