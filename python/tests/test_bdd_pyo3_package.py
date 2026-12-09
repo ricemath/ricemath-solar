@@ -128,7 +128,7 @@ def test_workspace_excludes_python_pyo3() -> None:
         # the headers and the version row (which bumps it) are not changes
         and not line.startswith(("+++", "---", '-version = "', '+version = "'))
     ]
-    # The repository line moved to the renamed GitHub repository (decision D60); nothing else may change.
+    # The repository line moved to the renamed GitHub repository (D60); nothing else may change.
     allowed = {
         '+exclude = ["python/pyo3"]',
         '-repository = "https://github.com/ricemath/ricemath-solar-rust"',
