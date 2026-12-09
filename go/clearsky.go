@@ -47,7 +47,7 @@ func componentsValue[T Float](ghi, dni, dhi T) (Components[T], error) {
 // ghi = (5.09e-5*altitude+0.868)*dniExtra*cz*exp(-(cg2*airMass*(fh1+fh2*tl1))), with cg2 = 3.92e-5*altitude+0.0387;
 // dni is the smaller of ghi*(1-q)/cz and (0.664+0.163/fh1)*dniExtra*exp(-0.09*airMass*tl1);
 // dhi is ghi*q for the first, else ghi-dni*cz. Zenith >= 90 gives zero components.
-// Units: zenith degrees in [0, 180], airMass > 0 (absolute), linkeTurbidity >= 1, altitude metres in [-1000, 10000], dniExtra W/m² > 0.
+// Units: zenith degrees in [0, 180], airMass > 0 (absolute), linkeTurbidity >= 1, altitude meters in [-1000, 10000], dniExtra W/m² > 0.
 // It returns InvalidInputError for the first bad input in argument order, and NoValueError for a nonfinite component.
 func IneichenPerez[T Float](zenith, airMass, linkeTurbidity, altitude, dniExtra T) (Components[T], error) {
 	if err := ineichenInputs(zenith, airMass, linkeTurbidity, altitude, dniExtra); err != nil {
