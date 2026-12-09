@@ -83,7 +83,8 @@ func evaluate(f any, name, variant string, a []float64) (float64, error) {
 	}
 	out := fn.Call(in)
 	if !out[1].IsNil() {
-		return 0, out[1].Interface().(error)
+		err, _ := out[1].Interface().(error)
+		return 0, err
 	}
 	result := out[0]
 	if result.Kind() == reflect.Struct {
@@ -166,7 +167,7 @@ var pendingExpansion = []string{
 // statusHelpers decode every status; each error row of TestFixtureAgreement goes through them.
 var statusHelpers = []string{"error_kind", "error_kind_name"}
 
-func exportFamilies(t *testing.T, path string, pattern string) map[string]bool {
+func exportFamilies(t *testing.T, path, pattern string) map[string]bool {
 	t.Helper()
 	text, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
