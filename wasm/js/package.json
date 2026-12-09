@@ -8,7 +8,10 @@
   "exports": {".": {"types": "./solar.d.ts", "default": "./solar.js"}},
   "files": ["solar.js", "solar.d.ts", "solar.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
   "publishConfig": {"access": "public"},
-  "repository": {"type": "git", "url": "git+https://github.com/ricemath/ricemath-solar-rust.git", "directory": "wasm/js"},
+  "repository": {"type": "git", "url": "git+https://github.com/ricemath/ricemath-solar.git", "directory": "wasm/js"},
+  "homepage": "https://github.com/ricemath/ricemath-solar/blob/HEAD/docs/wasm.md",
+  "bugs": {"url": "https://github.com/ricemath/ricemath-solar/issues"},
+  "keywords": ["solar", "irradiance", "photovoltaic", "sun-position", "no-std", "webassembly", "wasm"],
   "engines": {"node": ">=22"},
   "license": "MIT OR Apache-2.0"
 }

@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["solar", "irradiance", "photovoltaic", "sun-position", "no-std"]
 categories = ["science", "mathematics", "no-std"]
-repository = "https://github.com/ricemath/ricemath-solar-rust"
+repository = "https://github.com/ricemath/ricemath-solar"
 # Files of the crates.io package. The docs/ paths are read by tests/doc_examples.rs, tests/sverif.rs
 # and examples/validation_report.rs; tools/gate.sh checks the list (tuple EXTRA).
 include = [
