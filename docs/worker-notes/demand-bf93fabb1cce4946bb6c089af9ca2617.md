@@ -5,3 +5,4 @@ Allow version-line bump in test_workspace_excludes_python_pyo3 diff; rerun gate.
 - 2026-12-09T12:14:11Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-bf93fabb1cce4946bb6c089af9ca2617.md, python/tests/test_bdd_pyo3_package.py.
 - 2026-12-09T12:15:11Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: docs/worker-notes/demand-bf93fabb1cce4946bb6c089af9ca2617.md, python/tests/test_bdd_pyo3_package.py.
 - 2026-12-09T12:16:12Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: docs/worker-notes/demand-bf93fabb1cce4946bb6c089af9ca2617.md, python/tests/test_bdd_pyo3_package.py.
+- 2026-12-09T12:17:12Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: docs/worker-notes/demand-bf93fabb1cce4946bb6c089af9ca2617.md, python/tests/test_bdd_pyo3_package.py.
