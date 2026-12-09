@@ -65,7 +65,7 @@ await test("Given a manifest, when validated, then wrong namespace, missing reso
     ["functions.html", "missing.html"],
     ["</Hosts>", "</Wrong>"],
     ['Name="Workbook"', "Name=Workbook"],
-    ["0.1.0.0", "0.2.0.0"],
+    ["0.1.1.0", "0.2.0.0"],
   ]) {
     assert.ok(from && to);
     const root = sandbox();
