@@ -1,0 +1,512 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: missing tool c++ fails before cargo
+ok 1 - missing tool c++ fails before cargo
+  ---
+  duration_ms: 24.373195
+  type: 'test'
+  ...
+# Subtest: missing tool cargo fails before cargo
+ok 2 - missing tool cargo fails before cargo
+  ---
+  duration_ms: 12.821253
+  type: 'test'
+  ...
+# Subtest: missing tool cc fails before cargo
+ok 3 - missing tool cc fails before cargo
+  ---
+  duration_ms: 16.099715
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy fails before cargo
+ok 4 - missing tool clang-tidy fails before cargo
+  ---
+  duration_ms: 12.009296
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck fails before cargo
+ok 5 - missing tool cppcheck fails before cargo
+  ---
+  duration_ms: 12.544233
+  type: 'test'
+  ...
+# Subtest: missing tool g++ fails before cargo
+ok 6 - missing tool g++ fails before cargo
+  ---
+  duration_ms: 12.128588
+  type: 'test'
+  ...
+# Subtest: missing tool gcc fails before cargo
+ok 7 - missing tool gcc fails before cargo
+  ---
+  duration_ms: 19.151313
+  type: 'test'
+  ...
+# Subtest: missing tool go fails before cargo
+ok 8 - missing tool go fails before cargo
+  ---
+  duration_ms: 14.769008
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt fails before cargo
+ok 9 - missing tool gofumpt fails before cargo
+  ---
+  duration_ms: 14.836619
+  type: 'test'
+  ...
+# Subtest: missing tool goimports fails before cargo
+ok 10 - missing tool goimports fails before cargo
+  ---
+  duration_ms: 13.905871
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint fails before cargo
+ok 11 - missing tool golangci-lint fails before cargo
+  ---
+  duration_ms: 13.441599
+  type: 'test'
+  ...
+# Subtest: missing tool mh_lint fails before cargo
+ok 12 - missing tool mh_lint fails before cargo
+  ---
+  duration_ms: 12.971569
+  type: 'test'
+  ...
+# Subtest: missing tool mh_metric fails before cargo
+ok 13 - missing tool mh_metric fails before cargo
+  ---
+  duration_ms: 15.612488
+  type: 'test'
+  ...
+# Subtest: missing tool mh_style fails before cargo
+ok 14 - missing tool mh_style fails before cargo
+  ---
+  duration_ms: 14.416773
+  type: 'test'
+  ...
+# Subtest: missing tool mkoctfile fails before cargo
+ok 15 - missing tool mkoctfile fails before cargo
+  ---
+  duration_ms: 18.805373
+  type: 'test'
+  ...
+# Subtest: missing tool node fails before cargo
+ok 16 - missing tool node fails before cargo
+  ---
+  duration_ms: 16.469142
+  type: 'test'
+  ...
+# Subtest: missing tool octave fails before cargo
+ok 17 - missing tool octave fails before cargo
+  ---
+  duration_ms: 15.855487
+  type: 'test'
+  ...
+# Subtest: missing tool perl fails before cargo
+ok 18 - missing tool perl fails before cargo
+  ---
+  duration_ms: 15.469314
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic fails before cargo
+ok 19 - missing tool perlcritic fails before cargo
+  ---
+  duration_ms: 19.475008
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy fails before cargo
+ok 20 - missing tool perltidy fails before cargo
+  ---
+  duration_ms: 15.742339
+  type: 'test'
+  ...
+# Subtest: missing tool podchecker fails before cargo
+ok 21 - missing tool podchecker fails before cargo
+  ---
+  duration_ms: 14.669461
+  type: 'test'
+  ...
+# Subtest: missing tool prove fails before cargo
+ok 22 - missing tool prove fails before cargo
+  ---
+  duration_ms: 15.677349
+  type: 'test'
+  ...
+# Subtest: missing tool python3 fails before cargo
+ok 23 - missing tool python3 fails before cargo
+  ---
+  duration_ms: 13.455902
+  type: 'test'
+  ...
+# Subtest: missing tool ruff fails before cargo
+ok 24 - missing tool ruff fails before cargo
+  ---
+  duration_ms: 12.560366
+  type: 'test'
+  ...
+# Subtest: missing tool rustup fails before cargo
+ok 25 - missing tool rustup fails before cargo
+  ---
+  duration_ms: 13.842906
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck fails before cargo
+ok 26 - missing tool staticcheck fails before cargo
+  ---
+  duration_ms: 16.036784
+  type: 'test'
+  ...
+# Subtest: missing tool tsc fails before cargo
+ok 27 - missing tool tsc fails before cargo
+  ---
+  duration_ms: 14.718475
+  type: 'test'
+  ...
+# Subtest: missing tool wine fails before cargo
+ok 28 - missing tool wine fails before cargo
+  ---
+  duration_ms: 13.854803
+  type: 'test'
+  ...
+# Subtest: missing tool x86_64-w64-mingw32-gcc fails before cargo
+ok 29 - missing tool x86_64-w64-mingw32-gcc fails before cargo
+  ---
+  duration_ms: 13.888978
+  type: 'test'
+  ...
+# Subtest: missing tool eslint fails before cargo
+ok 30 - missing tool eslint fails before cargo
+  ---
+  duration_ms: 20.285843
+  type: 'test'
+  ...
+# Subtest: missing tool prettier fails before cargo
+ok 31 - missing tool prettier fails before cargo
+  ---
+  duration_ms: 29.497943
+  type: 'test'
+  ...
+# Subtest: missing target thumbv7em-none-eabihf fails before cargo
+ok 32 - missing target thumbv7em-none-eabihf fails before cargo
+  ---
+  duration_ms: 17.21176
+  type: 'test'
+  ...
+# Subtest: missing target wasm32-unknown-unknown fails before cargo
+ok 33 - missing target wasm32-unknown-unknown fails before cargo
+  ---
+  duration_ms: 21.191595
+  type: 'test'
+  ...
+# Subtest: missing target x86_64-pc-windows-gnu fails before cargo
+ok 34 - missing target x86_64-pc-windows-gnu fails before cargo
+  ---
+  duration_ms: 18.008579
+  type: 'test'
+  ...
+# Subtest: rustup failure is diagnosed
+ok 35 - rustup failure is diagnosed
+  ---
+  duration_ms: 15.87234
+  type: 'test'
+  ...
+# Subtest: required Perl module FFI::Platypus is missing
+ok 36 - required Perl module FFI::Platypus is missing
+  ---
+  duration_ms: 16.792393
+  type: 'test'
+  ...
+# Subtest: required Perl module Test2::V0 is missing
+ok 37 - required Perl module Test2::V0 is missing
+  ---
+  duration_ms: 21.659646
+  type: 'test'
+  ...
+# Subtest: required Python module pytest is missing
+ok 38 - required Python module pytest is missing
+  ---
+  duration_ms: 20.179027
+  type: 'test'
+  ...
+# Subtest: required Rust component rustfmt is not installed
+ok 39 - required Rust component rustfmt is not installed
+  ---
+  duration_ms: 25.712641
+  type: 'test'
+  ...
+# Subtest: required Rust component clippy is not installed
+ok 40 - required Rust component clippy is not installed
+  ---
+  duration_ms: 21.514909
+  type: 'test'
+  ...
+# Subtest: missing JavaScript package @types/node fails
+ok 41 - missing JavaScript package @types/node fails
+  ---
+  duration_ms: 22.144511
+  type: 'test'
+  ...
+# Subtest: missing JavaScript package typescript-eslint fails
+ok 42 - missing JavaScript package typescript-eslint fails
+  ---
+  duration_ms: 23.217233
+  type: 'test'
+  ...
+# Subtest: gate has valid Bash syntax
+ok 43 - gate has valid Bash syntax
+  ---
+  duration_ms: 7.381474
+  type: 'test'
+  ...
+# Subtest: complete prerequisites reach the normal gate
+ok 44 - complete prerequisites reach the normal gate
+  ---
+  duration_ms: 56.683443
+  type: 'test'
+  ...
+# Subtest: workflow pins: no workflow directory
+ok 45 - workflow pins: no workflow directory
+  ---
+  duration_ms: 57.18553
+  type: 'test'
+  ...
+# Subtest: workflow pins: no workflow files
+ok 46 - workflow pins: no workflow files
+  ---
+  duration_ms: 47.013443
+  type: 'test'
+  ...
+# Subtest: workflow pins: unpinned action
+ok 47 - workflow pins: unpinned action
+  ---
+  duration_ms: 65.528672
+  type: 'test'
+  ...
+# Subtest: workflow pins: pinned action
+ok 48 - workflow pins: pinned action
+  ---
+  duration_ms: 45.898314
+  type: 'test'
+  ...
+# Subtest: workflow pins: pinned nested action
+ok 49 - workflow pins: pinned nested action
+  ---
+  duration_ms: 59.612503
+  type: 'test'
+  ...
+# Subtest: workflow pins: missing tag comment
+ok 50 - workflow pins: missing tag comment
+  ---
+  duration_ms: 49.390329
+  type: 'test'
+  ...
+# Subtest: workflow pins: long hash
+ok 51 - workflow pins: long hash
+  ---
+  duration_ms: 59.599693
+  type: 'test'
+  ...
+# Subtest: workflow pins: short hash
+ok 52 - workflow pins: short hash
+  ---
+  duration_ms: 69.684876
+  type: 'test'
+  ...
+# Subtest: tool and target skips are absent from the gate body
+ok 53 - tool and target skips are absent from the gate body
+  ---
+  duration_ms: 1.377039
+  type: 'test'
+  ...
+# Subtest: release files: real metadata passes with empty owner fields
+ok 54 - release files: real metadata passes with empty owner fields
+  ---
+  duration_ms: 77.775855
+  type: 'test'
+  ...
+# Subtest: release files reject CITATION.cff doi
+ok 55 - release files reject CITATION.cff doi
+  ---
+  duration_ms: 53.660419
+  type: 'test'
+  ...
+# Subtest: release files reject CITATION.cff orcid
+ok 56 - release files reject CITATION.cff orcid
+  ---
+  duration_ms: 50.310063
+  type: 'test'
+  ...
+# Subtest: release files reject CITATION.cff date-released
+ok 57 - release files reject CITATION.cff date-released
+  ---
+  duration_ms: 53.786302
+  type: 'test'
+  ...
+# Subtest: release files reject .zenodo.json doi
+ok 58 - release files reject .zenodo.json doi
+  ---
+  duration_ms: 78.906609
+  type: 'test'
+  ...
+# Subtest: release files reject .zenodo.json publication_date
+ok 59 - release files reject .zenodo.json publication_date
+  ---
+  duration_ms: 50.246229
+  type: 'test'
+  ...
+# Subtest: release files reject .zenodo.json orcid
+ok 60 - release files reject .zenodo.json orcid
+  ---
+  duration_ms: 57.155015
+  type: 'test'
+  ...
+# Subtest: release files reject .zenodo.json title
+ok 61 - release files reject .zenodo.json title
+  ---
+  duration_ms: 46.737955
+  type: 'test'
+  ...
+# Subtest: release files reject .zenodo.json license
+ok 62 - release files reject .zenodo.json license
+  ---
+  duration_ms: 83.378723
+  type: 'test'
+  ...
+# Subtest: release files reject invalid JSON
+ok 63 - release files reject invalid JSON
+  ---
+  duration_ms: 54.01154
+  type: 'test'
+  ...
+# Subtest: release files reject CITATION.cff version
+ok 64 - release files reject CITATION.cff version
+  ---
+  duration_ms: 48.873545
+  type: 'test'
+  ...
+# Subtest: gate rejects retired macOS runners in workflow files
+ok 65 - gate rejects retired macOS runners in workflow files
+  ---
+  duration_ms: 0.616711
+  type: 'test'
+  ...
+# Subtest: release workflow runs setup, prerequisite tests and the gate
+ok 66 - release workflow runs setup, prerequisite tests and the gate
+  ---
+  duration_ms: 50.943032
+  type: 'test'
+  ...
+# Subtest: crates.io package: the list of this repository passes
+ok 67 - crates.io package: the list of this repository passes
+  ---
+  duration_ms: 216.324084
+  type: 'test'
+  ...
+# Subtest: crates.io package: an extra path fails and is named
+ok 68 - crates.io package: an extra path fails and is named
+  ---
+  duration_ms: 66.276795
+  type: 'test'
+  ...
+# Subtest: crates.io package: a list without LICENSE-MIT fails
+ok 69 - crates.io package: a list without LICENSE-MIT fails
+  ---
+  duration_ms: 98.843863
+  type: 'test'
+  ...
+# Subtest: crates.io package: a failing cargo fails
+ok 70 - crates.io package: a failing cargo fails
+  ---
+  duration_ms: 102.372001
+  type: 'test'
+  ...
+# Subtest: release.yml publishes from a v tag with trusted publishing only
+ok 71 - release.yml publishes from a v tag with trusted publishing only
+  ---
+  duration_ms: 52.297796
+  type: 'test'
+  ...
+# Subtest: runner setup has valid Bash syntax
+ok 72 - runner setup has valid Bash syntax
+  ---
+  duration_ms: 5.398105
+  type: 'test'
+  ...
+# Subtest: release files allow explicitly empty CFF owner fields
+ok 73 - release files allow explicitly empty CFF owner fields
+  ---
+  duration_ms: 51.011151
+  type: 'test'
+  ...
+1..73
+# tests 73
+# suites 0
+# pass 73
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2744.09143
+
+== action pins: no known-bad publish pin, every uses: line has a full commit hash (standard-library check)
+
+== npm workflow: publish only on tag npm-v*, manual run is a dry run (standard-library check)
+self-test OK
+
+== workflow actions are pinned by full commit hash
+
+== workflows: no retired macOS runner (macos-13, macos-14)
+
+== wheels.yml: py-v* trigger, publish job to PyPI, pinned actions, id-token only in publish
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 92 files, archive 398473 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 6 files match tests/fixtures/MANIFEST; 17 tests/data files pass (sha256 MANIFEST and shape)
+check_fixtures --self-test: 27 edits found, clean copy passes
+gen_data_manifest: tests/data/MANIFEST is current
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 19 specs, 54 functions, 54 implemented, all consistent
+
+== every public function has Usage, Examples and See also (and Errors) sections
+self-test ok
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Checking libm v0.2.16
+    Checking ricemath-solar v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-118965-532876dc05fd4da29466304e18751674/demand-230a61381bdf4581bb60fa69d73b578f-20261209-064100/work)
+    Checking ricemath-solar-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-118965-532876dc05fd4da29466304e18751674/demand-230a61381bdf4581bb60fa69d73b578f-20261209-064100/work/capi)
+    Checking ricemath-solar-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-118965-532876dc05fd4da29466304e18751674/demand-230a61381bdf4581bb60fa69d73b578f-20261209-064100/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.63s
+
+== lint standard v1
+lint standard v1: ok, 1 baseline exceptions
+lint standard v1: self-test ok
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-solar v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-118965-532876dc05fd4da29466304e18751674/demand-230a61381bdf4581bb60fa69d73b578f-20261209-064100/work)
+   Compiling ricemath-solar-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-118965-532876dc05fd4da29466304e18751674/demand-230a61381bdf4581bb60fa69d73b578f-20261209-064100/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.05s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-118965-532876dc05fd4da29466304e18751674/demand-230a61381bdf4581bb60fa69d73b578f-20261209-064100/work/capi/examples/example.c.
+1452 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-118965-532876dc05fd4da29466304e18751674/demand-230a61381bdf4581bb60fa69d73b578f-20261209-064100/work/capi/tests/smoke.c.
+5551 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling ricemath-solar-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-118965-532876dc05fd4da29466304e18751674/demand-230a61381bdf4581bb60fa69d73b578f-20261209-064100/work/capi)
