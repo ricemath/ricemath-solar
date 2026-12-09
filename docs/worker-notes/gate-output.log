@@ -1498,4 +1498,37 @@ All checks passed!
 ........................................................................ [ 60%]
 ........................................................................ [ 75%]
 ........................................................................ [ 90%]
-................................
+............................................                             [100%]
+=================================== FAILURES ===================================
+_____________________ test_workspace_excludes_python_pyo3 ______________________
+
+    def test_workspace_excludes_python_pyo3() -> None:
+        """Given the root Cargo.toml, when compared with the base, then only the exclude is new."""
+        manifest = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
+        assert manifest["workspace"]["exclude"] == ["python/pyo3"]
+        git = shutil.which("git")
+        assert git is not None
+        # The base: the parent of the commit that added the exclude line (a local branch name can be
+        # stale, so no branch is named).
+        added = run(git, "log", "-1", "--format=%H", "-S", "python/pyo3", "--", "Cargo.toml").strip()
+        base = f"{added}^" if added else "HEAD"
+        diff = run(git, "diff", "--unified=0", base, "--", "Cargo.toml")
+        changed = [
+            line
+            for line in diff.splitlines()
+            if line[:1] in "+-"
+            # the headers and the version row (which bumps it) are not changes
+            and not line.startswith(("+++", "---", '-version = "', '+version = "'))
+        ]
+>       assert set(changed) <= {'+exclude = ["python/pyo3"]'}, changed
+E       AssertionError: ['-repository = "https://github.com/ricemath/ricemath-solar-rust"', '+repository = "https://github.com/ricemath/ricemath-solar"', '+exclude = ["python/pyo3"]']
+E       assert {'+exclude = ...-solar-rust"'} <= {'+exclude = ["python/pyo3"]'}
+E         
+E         Extra items in the left set:
+E         '+repository = "https://github.com/ricemath/ricemath-solar"'
+E         '-repository = "https://github.com/ricemath/ricemath-solar-rust"'
+
+python/tests/test_bdd_pyo3_package.py:131: AssertionError
+=========================== short test summary info ============================
+FAILED python/tests/test_bdd_pyo3_package.py::test_workspace_excludes_python_pyo3
+1 failed, 471 passed, 4 skipped in 26.10s
