@@ -1,0 +1,7 @@
+wheels: use macos-15-intel and macos-15 runners; gate rejects macos-13/macos-14
+
+macos-13 and macos-14 are retired on GitHub. Replace them in wheels.yml and
+docs/python-wheels.md, add a gate step that fails on retired macOS runners in
+.github/workflows/*.yml, and add a test for that step.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
