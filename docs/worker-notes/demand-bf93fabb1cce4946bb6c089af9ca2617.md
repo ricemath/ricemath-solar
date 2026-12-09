@@ -13,3 +13,4 @@ Allow version-line bump in test_workspace_excludes_python_pyo3 diff; rerun gate.
 - 2026-12-09T12:22:14Z launcher: no commit for 60 s; 754 s elapsed. Files changed so far: docs/worker-notes/demand-bf93fabb1cce4946bb6c089af9ca2617.md, python/tests/test_bdd_pyo3_package.py.
 - 2026-12-09T12:23:45Z launcher: no commit for 60 s; 845 s elapsed. Files changed so far: docs/worker-notes/demand-bf93fabb1cce4946bb6c089af9ca2617.md, excel/tests/addin.test.ts, python/tests/test_bdd_pyo3_package.py.
 - 2026-12-09T12:24:45Z launcher: no commit for 60 s; 905 s elapsed. Files changed so far: docs/worker-notes/demand-bf93fabb1cce4946bb6c089af9ca2617.md, excel/tests/addin.test.ts, python/tests/test_bdd_pyo3_package.py.
+Fixed excel addin test manifest version 0.1.1.0; gate green.
