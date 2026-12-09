@@ -411,6 +411,9 @@ awk 'f==1 && $0=="```" {exit} f==1 {print} f==0 && m==1 && $0=="```text" {f=1} /
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.out
 
+step "WebAssembly: npm page wasm/js/README.md, example output and links"
+node --test wasm/tests/readme.mjs
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
