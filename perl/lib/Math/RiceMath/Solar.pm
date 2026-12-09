@@ -6,7 +6,7 @@ use warnings;
 
 use Exporter qw(import);
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 use Math::RiceMath::Solar::FFI;
 our @EXPORT_OK;
 my @table = map { [ split /\s+/xms, $_ ] } split /\n/xms, <<'FUNCTIONS';

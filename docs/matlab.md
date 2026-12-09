@@ -3,7 +3,7 @@
 ## Status
 
 The `ricemath.solar` functions are not published. They call the Rust core through one MEX gateway and the C library. The local Octave binary package is
-`ricemath-solar`, version 0.1.0, licensed MIT OR Apache-2.0.
+`ricemath-solar`, version 0.1.1, licensed MIT OR Apache-2.0.
 
 ## Build with Octave
 

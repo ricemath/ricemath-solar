@@ -280,5 +280,5 @@ extraterrestrial_irradiance 1408.7030500000001
 ineichen_perez ghi 766.47585039745752 dni 873.97770160075299 dhi 96.970088676304385
 erbs_f32 ghi 500 dni 192.588348 dhi 352.46875
 relative_air_mass(90.5): code 2 kind no_value reason the zenith angle is above 90 degrees
-version 0.1.0
+version 0.1.1
 ```

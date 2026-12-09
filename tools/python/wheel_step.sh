@@ -27,9 +27,9 @@ lib="$PWD/target/release/libricemath_solar_capi.so"
     --out ../target/wheels
 )
 shopt -s nullglob
-wheels=(target/wheels/pyrmathsolar-0.1.0-cp311-abi3-*.whl)
+wheels=(target/wheels/pyrmathsolar-0.1.1-cp311-abi3-*.whl)
 shopt -u nullglob
-[ "${#wheels[@]}" -eq 1 ] || fail "expected one pyrmathsolar-0.1.0-cp311-abi3-*.whl, found ${#wheels[@]}"
+[ "${#wheels[@]}" -eq 1 ] || fail "expected one pyrmathsolar-0.1.1-cp311-abi3-*.whl, found ${#wheels[@]}"
 wheel="$PWD/${wheels[0]}"
 
 python3 -m venv --system-site-packages target/wheel-venv

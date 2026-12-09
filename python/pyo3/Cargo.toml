@@ -1,6 +1,6 @@
 [package]
 name = "pyrmathsolar-native-pyo3"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "The compiled Python module pyrmathsolar._native_pyo3 over the ricemath-solar crate."

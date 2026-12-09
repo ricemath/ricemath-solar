@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/solar",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Solar position, irradiance and PV module temperature models of ricemath-solar as a WebAssembly module with an ES module wrapper.",
   "type": "module",
   "main": "./solar.js",
