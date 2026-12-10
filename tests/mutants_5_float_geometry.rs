@@ -1,3 +1,5 @@
+//! Tests for mutants of `src/float.rs` and `src/geometry.rs` (see `docs/mutants/5-float-geometry.md`).
+
 use ricemath_solar::geometry::tracker_rotation;
 
 #[test]
