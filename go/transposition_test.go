@@ -1,6 +1,7 @@
 package solar
 
 import (
+	"errors"
 	"io/fs"
 	"os"
 	"reflect"
@@ -27,6 +28,8 @@ func ports[T Float]() map[string]any {
 	}
 }
 
+var errNotError = errors.New("unexpected port result")
+
 func portEval[T Float](name string, a []T) (T, error) {
 	f := reflect.ValueOf(ports[T]()[strings.Replace(name, "azimuth", "analytic_sun_position", 1)])
 	inputs := make([]reflect.Value, f.Type().NumIn())
@@ -35,10 +38,16 @@ func portEval[T Float](name string, a []T) (T, error) {
 	}
 	out := f.Call(inputs)
 	if e := out[len(out)-1].Interface(); e != nil {
-		err, _ := e.(error)
-		return 0, err
+		if err, ok := e.(error); ok {
+			return 0, err
+		}
+		return 0, errNotError
 	}
-	return out[map[string]int{"azimuth": 1}[name]].Interface().(T), nil
+	v, ok := out[map[string]int{"azimuth": 1}[name]].Interface().(T)
+	if !ok {
+		return 0, errNotError
+	}
+	return v, nil
 }
 
 func replayExtra[T Float](t *testing.T, file string, want int, eval func(string, []T) (T, error)) {

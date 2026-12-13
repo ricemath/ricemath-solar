@@ -22,7 +22,7 @@ func spaSeries(jme float64, tables [][]float64) float64 {
 	return t / 1e8
 }
 
-func spaNutation(jce float64) (float64, float64) {
+func spaNutation(jce float64) (nutLon, nutObl float64) {
 	coefficients := [5][]float64{{297.85036, 445267.111480, -0.0019142, 1.0 / 189474.0}, {357.52772, 35999.050340, -0.0001603, -(1.0 / 300000.0)}, {134.96298, 477198.867398, 0.0086972, 1.0 / 56250.0}, {93.27191, 483202.017538, -0.0036825, 1.0 / 327270.0}, {125.04452, -1934.136261, 0.0020708, 1.0 / 450000.0}}
 	var arguments [5]float64
 	for i, c := range coefficients {
