@@ -83,8 +83,10 @@ func evaluate(f any, name, variant string, a []float64) (float64, error) {
 	}
 	out := fn.Call(in)
 	if !out[1].IsNil() {
-		err, _ := out[1].Interface().(error)
-		return 0, err
+		if err, ok := out[1].Interface().(error); ok {
+			return 0, err
+		}
+		return 0, errors.New("non-error result")
 	}
 	result := out[0]
 	if result.Kind() == reflect.Struct {

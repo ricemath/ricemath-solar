@@ -134,7 +134,7 @@ func TestGeocentricTopocentricComponentsFixtureReplay(t *testing.T) {
 			}
 			name := strings.ReplaceAll(strings.ToLower(row[table.Col("variant")]), "_", "")
 			fields := reflect.ValueOf(result).Elem()
-			field := fields.FieldByNameFunc(func(s string) bool { return strings.ToLower(s) == name })
+			field := fields.FieldByNameFunc(func(s string) bool { return strings.EqualFold(s, name) })
 			if !field.IsValid() {
 				t.Fatalf("missing %T field %s", result, name)
 			}
