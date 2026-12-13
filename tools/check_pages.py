@@ -6,65 +6,65 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-BASE = 'https://github.com/ricemath/ricemath-solar/blob/main/'
-LANGUAGES = '**Languages:** ' + ' | '.join(
-    f'[{name}]({BASE}{target})' for name, target in (
-        ('Rust', 'README.md'), ('Go', 'go/README.md'), ('Python', 'python/README.md'),
-        ('JavaScript and TypeScript', 'wasm/js/README.md'), ('C', 'docs/c-api.md'),
-        ('R (under construction)', 'docs/pages/under-construction.md#r'),
-        ('Perl', 'docs/perl.md'),
-        ('Java (under construction)', 'docs/pages/under-construction.md#java'),
-        ('Ada (under construction)', 'docs/pages/under-construction.md#ada'),
-        ('Kotlin (under construction)', 'docs/pages/under-construction.md#kotlin'),
-        ('Fortran (under construction)', 'docs/pages/under-construction.md#fortran'),
-        ('MATLAB and Octave', 'docs/matlab.md'),
-        ('C# and .NET (under construction)', 'docs/pages/under-construction.md#csharp'),
-        ('Excel', 'docs/excel.md'),
-        ('PHP (under construction)', 'docs/pages/under-construction.md#php'),
-        ('Swift (under construction)', 'docs/pages/under-construction.md#swift'),
-        ('Visual Basic (under construction)', 'docs/pages/under-construction.md#vb'),
+BASE = "https://github.com/ricemath/ricemath-solar/blob/main/"
+LANGUAGES = "**Languages:** " + " | ".join(
+    f"[{name}]({BASE}{target})" for name, target in (
+        ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
+        ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
+        ("R (under construction)", "docs/pages/under-construction.md#r"),
+        ("Perl", "docs/perl.md"),
+        ("Java (under construction)", "docs/pages/under-construction.md#java"),
+        ("Ada (under construction)", "docs/pages/under-construction.md#ada"),
+        ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
+        ("Fortran (under construction)", "docs/pages/under-construction.md#fortran"),
+        ("MATLAB and Octave", "docs/matlab.md"),
+        ("C# and .NET (under construction)", "docs/pages/under-construction.md#csharp"),
+        ("Excel", "docs/excel.md"),
+        ("PHP (under construction)", "docs/pages/under-construction.md#php"),
+        ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
+        ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
     )
 )
-FOOTER = '''---
+FOOTER = """---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-APACHE), at your option.
 
-<!-- user-page -->'''
-BANNED = ('factory-progress', 'dev-0', 'PLAN.md', 'mutants', 'lint standard', 'fixture',
-          'route O', 'route X', 'not yet published', 'names no overlap')
-FIELDS = ('In plain words', 'Inputs', 'Result', 'It fails when', 'Method')
+<!-- user-page -->"""
+BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
+          "route O", "route X", "not yet published", "names no overlap")
+FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 
 def normal(name: str) -> str:
     """Compare exported spellings, including Go constructors."""
-    return name.replace('_', '').casefold()
+    return name.replace("_", "").casefold()
 
 
 def public_names(root: pathlib.Path) -> set[str]:
     """Read public modules and the root-exported Float trait, without private helpers."""
-    lib = (root / 'src/lib.rs').read_text(encoding='utf-8')
-    modules = re.findall(r'^pub mod (\w+);', lib, re.M)
-    names = set(re.findall(r'^pub fn (\w+)', lib, re.M))
+    lib = (root / "src/lib.rs").read_text(encoding="utf-8")
+    modules = re.findall(r"^pub mod (\w+);", lib, re.MULTILINE)
+    names = set(re.findall(r"^pub fn (\w+)", lib, re.MULTILINE))
     for module in modules:
-        text = (root / f'src/{module}.rs').read_text(encoding='utf-8')
-        names.update(re.findall(r'^pub fn (\w+)', text, re.M))
-    trait = (root / 'src/float.rs').read_text(encoding='utf-8').split('pub trait Float:', 1)[1]
-    names.update(re.findall(r'^    fn (\w+)\([^;]+;', trait.split('\n}', 1)[0], re.M))
+        text = (root / f"src/{module}.rs").read_text(encoding="utf-8")
+        names.update(re.findall(r"^pub fn (\w+)", text, re.MULTILINE))
+    trait = (root / "src/float.rs").read_text(encoding="utf-8").split("pub trait Float:", 1)[1]
+    names.update(re.findall(r"^    fn (\w+)\([^;]+;", trait.split("\n}", 1)[0], re.MULTILINE))
     return names
 
 
 def sections(text: str) -> list[tuple[str, str]]:
     """Read function headings outside fenced examples."""
-    text = re.sub(r'^(`{3,}|~{3,}).*?^\1\s*$', '', text, flags=re.M | re.S)
-    return [(m[1].strip('` '), m[2]) for m in re.finditer(
-        r'^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)', text, re.M | re.S)]
+    text = re.sub(r"^(`{3,}|~{3,}).*?^\1\s*$", "", text, flags=re.MULTILINE | re.DOTALL)
+    return [(m[1].strip("` "), m[2]) for m in re.finditer(
+        r"^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)", text, re.MULTILINE | re.DOTALL)]
 
 
 def plain(body: str) -> str:
     """Extract one paragraph, preserving its exact words and Markdown."""
-    match = re.search(r'\*\*In plain words:\*\*[ \t]*\n?([^\n]*(?:\n(?!\n|\*\*)[^\n]+)*)', body)
-    return match[1].strip() if match else ''
+    match = re.search(r"\*\*In plain words:\*\*[ \t]*\n?([^\n]*(?:\n(?!\n|\*\*)[^\n]+)*)", body)
+    return match[1].strip() if match else ""
 
 
 def page_faults(text: str, canonical: dict[str, str], *, catalog: bool = False,
@@ -72,108 +72,108 @@ def page_faults(text: str, canonical: dict[str, str], *, catalog: bool = False,
     """Return observable faults for one marked page."""
     faults = []
     if LANGUAGES not in text.splitlines():
-        faults.append('missing Languages line')
+        faults.append("missing Languages line")
     if not text.rstrip().endswith(FOOTER):
-        faults.append('missing exact footer')
-    if not catalog and not placeholder and '## Release notes' not in text.splitlines():
-        faults.append('missing Release notes section')
-    front, marker, notes = text.partition('\n## Technical notes\n')
-    if marker and re.search(r'^## ', notes, re.M):
-        faults.append('Technical notes must be the last section')
-    faults.extend(f'banned text: {word}' for word in BANNED if word.casefold() in front.casefold())
+        faults.append("missing exact footer")
+    if not catalog and not placeholder and "## Release notes" not in text.splitlines():
+        faults.append("missing Release notes section")
+    front, marker, notes = text.partition("\n## Technical notes\n")
+    if marker and re.search(r"^## ", notes, re.MULTILINE):
+        faults.append("Technical notes must be the last section")
+    faults.extend(f"banned text: {word}" for word in BANNED if word.casefold() in front.casefold())
     if placeholder:
         return faults
     omitted = set()
-    for line in re.findall(r'^Not in this language: (.+)$', front, re.M):
-        omitted.update(normal(n) for n in re.findall(r'\w+', line))
-    faults.extend(f'unknown omitted function: {n}' for n in sorted(omitted - canonical.keys()))
+    for line in re.findall(r"^Not in this language: (.+)$", front, re.MULTILINE):
+        omitted.update(normal(n) for n in re.findall(r"\w+", line))
+    faults.extend(f"unknown omitted function: {n}" for n in sorted(omitted - canonical.keys()))
     seen = set()
     for name, body in sections(front):
         key = normal(name)
-        if key not in canonical and key.startswith('new'):
+        if key not in canonical and key.startswith("new"):
             key = key[3:]
         if key not in canonical:
             continue
         if key in seen:
-            faults.append(f'duplicate function: {name}')
+            faults.append(f"duplicate function: {name}")
         seen.add(key)
         if not plain(body) or plain(body) != canonical[key]:
-            faults.append(f'{name}: missing or changed In plain words paragraph')
+            faults.append(f"{name}: missing or changed In plain words paragraph")
         if catalog:
-            faults.extend(f'{name}: missing {field}' for field in FIELDS
-                          if f'**{field}:**' not in body)
-    faults.extend(f'missing function: {n}' for n in sorted(canonical.keys() - seen - omitted))
+            faults.extend(f"{name}: missing {field}" for field in FIELDS
+                          if f"**{field}:**" not in body)
+    faults.extend(f"missing function: {n}" for n in sorted(canonical.keys() - seen - omitted))
     if catalog and omitted:
-        faults.append('catalog cannot omit functions')
+        faults.append("catalog cannot omit functions")
     return faults
 
 
 def check(root: pathlib.Path) -> list[str]:
     """Check the catalog and each opted-in user page."""
-    path = root / 'docs/pages/functions.md'
+    path = root / "docs/pages/functions.md"
     if not path.is_file():
-        return ['docs/pages/functions.md: missing catalog']
-    text = path.read_text(encoding='utf-8')
+        return ["docs/pages/functions.md: missing catalog"]
+    text = path.read_text(encoding="utf-8")
     entries = {normal(n): plain(b) for n, b in sections(text)}
-    canonical = {normal(n): entries.get(normal(n), '') for n in public_names(root)}
-    paths = {root / p for p in ('README.md', 'python/README.md', 'wasm/js/README.md',
-                               'go/README.md')}
-    paths.update((root / 'docs').glob('*.md'))
-    paths.update((root / 'docs/pages').glob('*.md'))
+    canonical = {normal(n): entries.get(normal(n), "") for n in public_names(root)}
+    paths = {root / p for p in ("README.md", "python/README.md", "wasm/js/README.md",
+                               "go/README.md")}
+    paths.update((root / "docs").glob("*.md"))
+    paths.update((root / "docs/pages").glob("*.md"))
     faults = []
     for page in sorted(paths):
         if not page.is_file():
             continue
-        content = page.read_text(encoding='utf-8')
-        if page == path or '<!-- user-page -->' in content.splitlines():
-            faults.extend(f'{page.relative_to(root)}: {fault}' for fault in page_faults(
+        content = page.read_text(encoding="utf-8")
+        if page == path or "<!-- user-page -->" in content.splitlines():
+            faults.extend(f"{page.relative_to(root)}: {fault}" for fault in page_faults(
                 content, canonical, catalog=page == path,
-                placeholder=page.name == 'under-construction.md'))
+                placeholder=page.name == "under-construction.md"))
     return faults
 
 
 def self_test() -> None:
     """Given broken pages, when checked, then identify every required fault."""
-    body = '**In plain words:** Tells you where the Sun is.\n\n'
-    page = f'# Example\n{LANGUAGES}\n\n## Release notes\n\n### solar_position\n{body}\n{FOOTER}'
-    canonical = {'solarposition': 'Tells you where the Sun is.'}
+    body = "**In plain words:** Tells you where the Sun is.\n\n"
+    page = f"# Example\n{LANGUAGES}\n\n## Release notes\n\n### solar_position\n{body}\n{FOOTER}"
+    canonical = {"solarposition": "Tells you where the Sun is."}
     assert not page_faults(page, canonical)
     for changed, fault in (
-        (page.replace('### solar_position', '### other'), 'missing function'),
-        (page.replace('where the Sun is', 'something else'), 'changed In plain words'),
-        (page.replace(FOOTER, '<!-- user-page -->'), 'footer'),
-        (page.replace(LANGUAGES, ''), 'Languages'),
-        (page.replace('## Release notes', '## Changes'), 'Release notes'),
-        (page + '\n## Technical notes\nx\n## Later\n', 'last section'),
+        (page.replace("### solar_position", "### other"), "missing function"),
+        (page.replace("where the Sun is", "something else"), "changed In plain words"),
+        (page.replace(FOOTER, "<!-- user-page -->"), "footer"),
+        (page.replace(LANGUAGES, ""), "Languages"),
+        (page.replace("## Release notes", "## Changes"), "Release notes"),
+        (page + "\n## Technical notes\nx\n## Later\n", "last section"),
     ):
         assert any(fault in f for f in page_faults(changed, canonical)), fault
     for word in BANNED:
-        assert any('banned text' in f for f in page_faults(word + '\n' + page, canonical))
-        allowed = page.replace(FOOTER, f'## Technical notes\n{word}\n\n{FOOTER}')
+        assert any("banned text" in f for f in page_faults(word + "\n" + page, canonical))
+        allowed = page.replace(FOOTER, f"## Technical notes\n{word}\n\n{FOOTER}")
         assert not page_faults(allowed, canonical)
-    for spelling in ('SolarPosition', 'solarPosition', 'NewSolarPosition', '`solar_position`'):
-        assert not page_faults(page.replace('solar_position', spelling), canonical)
-    omitted = page.replace('### solar_position\n' + body, 'Not in this language: solar_position\n')
+    for spelling in ("SolarPosition", "solarPosition", "NewSolarPosition", "`solar_position`"):
+        assert not page_faults(page.replace("solar_position", spelling), canonical)
+    omitted = page.replace("### solar_position\n" + body, "Not in this language: solar_position\n")
     assert not page_faults(omitted, canonical)
-    assert page_faults(page.replace(body, ''), canonical)
-    assert page_faults(page + '\n### solar_position\n' + body, canonical)
+    assert page_faults(page.replace(body, ""), canonical)
+    assert page_faults(page + "\n### solar_position\n" + body, canonical)
     assert page_faults(page, canonical, catalog=True)
-    assert not page_faults(f'{LANGUAGES}\n{FOOTER}', canonical, placeholder=True)
+    assert not page_faults(f"{LANGUAGES}\n{FOOTER}", canonical, placeholder=True)
 
 
 def main() -> None:
     """Run the page checks or their regression tests."""
-    if sys.argv[1:] == ['--self-test']:
+    if sys.argv[1:] == ["--self-test"]:
         self_test()
-        print('check_pages: self-test ok')
+        print("check_pages: self-test ok")
         return
     faults = check(ROOT)
     for fault in faults:
-        print(f'check_pages: {fault}')
+        print(f"check_pages: {fault}")
     if faults:
         sys.exit(1)
-    print('check_pages: ok')
+    print("check_pages: ok")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
