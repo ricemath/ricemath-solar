@@ -17,9 +17,11 @@ For example, you can compare a flat panel with one that slopes toward the south.
 - A module is a solar panel made of cells that turn light into electricity.
 - A model is a calculation that estimates a real process from given inputs.
 - A coefficient is a number that adjusts a model to a panel or site.
+- A logarithm reverses an exponential calculation, which describes repeated growth or decay.
 - Zenith is the angle from straight up to the Sun.
 - Azimuth is direction around the horizon, measured eastward from north.
 - Tilt is the angle of a surface above a horizontal plane.
+- Elevation is height above sea level for a site, or angle above the horizon for the Sun.
 - A normal is a line at a right angle to a surface.
 - Angle of incidence (AOI) is the angle between incoming light and the surface normal.
 - Plane of array (POA) means the plane of the solar panels.
@@ -62,10 +64,14 @@ For example, you can compare a flat panel with one that slopes toward the south.
 - A dimensionless number has no physical unit.
 - A radian is an angle unit; one full turn is 2π radians or 360 degrees.
 - A cosine is a number that describes the alignment of two directions.
+- A polynomial adds powers of an input, each multiplied by a coefficient.
 - A floating-point number stores an approximate number as `f32` or `f64`.
 - Finite means neither infinite nor NaN, the marker for an undefined number.
 
 All model inputs must be finite.
+`T::MIN_POSITIVE` is the smallest positive normal value of the selected number type.
+A normal value uses the full precision of that type.
+The smaller positive values have less precision.
 Ranges written as [a, b] include both ends; (a, b) excludes both ends.
 A mixed bracket excludes only the end next to the parenthesis.
 Use `f64` for time and SPA, the solar position algorithm of Reda and Andreas.
@@ -141,7 +147,13 @@ Module: `spa_topocentric`.
 **Inputs:**
 
 - `geocentric`: `Geocentric`; right_ascension and apparent_sidereal_time: any finite degrees; declination: [-90, 90] degrees; radius_vector: greater than 0 AU; other fields are unused.
-- `site`: `Site`; observer location and air conditions: latitude [-90, 90] degrees north, longitude [-180, 180] degrees east, elevation at least -6500000 m, pressure (0, 5000] millibar (hPa), temperature [-273, 6000] °C, atmospheric_refraction [-5, 5] degrees.
+- `site`: `Site`, the observer location and air conditions:
+  - `latitude`: degrees north; site latitude; [-90, 90].
+  - `longitude`: degrees east; site longitude; [-180, 180].
+  - `elevation`: m above sea level; site height; at least -6500000.
+  - `pressure`: millibar (hPa); local air pressure; (0, 5000].
+  - `temperature`: °C; local air temperature; [-273, 6000].
+  - `atmospheric_refraction`: degrees; air bending at sunrise and sunset; [-5, 5].
 
 **Result:** `Topocentric`: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith and azimuth in degrees; azimuth runs eastward from north.
 
@@ -161,7 +173,13 @@ Module: `position`.
 
 - `jd`: UT days; Julian day; [990557.5, 3912880.5].
 - `delta_t`: seconds; TT minus UT; [-8000, 8000].
-- `site`: `Site`; observer location and air conditions: latitude [-90, 90] degrees north, longitude [-180, 180] degrees east, elevation at least -6500000 m, pressure (0, 5000] millibar (hPa), temperature [-273, 6000] °C, atmospheric_refraction [-5, 5] degrees.
+- `site`: `Site`, the observer location and air conditions:
+  - `latitude`: degrees north; site latitude; [-90, 90].
+  - `longitude`: degrees east; site longitude; [-180, 180].
+  - `elevation`: m above sea level; site height; at least -6500000.
+  - `pressure`: millibar (hPa); local air pressure; (0, 5000].
+  - `temperature`: °C; local air temperature; [-273, 6000].
+  - `atmospheric_refraction`: degrees; air bending at sunrise and sunset; [-5, 5].
 
 **Result:** `Topocentric`: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith and azimuth in degrees.
 
@@ -177,7 +195,13 @@ Module: `position`.
 
 - `jd_0h_ut`: UT days; Julian day at midnight, ending in .5; [990557.5, 3912880.5], with both neighbouring days in that range.
 - `delta_t`: seconds; TT minus UT; [-8000, 8000].
-- `site`: `Site`; observer location and air conditions: latitude [-90, 90] degrees north, longitude [-180, 180] degrees east, elevation at least -6500000 m, pressure (0, 5000] millibar (hPa), temperature [-273, 6000] °C, atmospheric_refraction [-5, 5] degrees.
+- `site`: `Site`, the observer location and air conditions:
+  - `latitude`: degrees north; site latitude; [-90, 90].
+  - `longitude`: degrees east; site longitude; [-180, 180].
+  - `elevation`: m above sea level; site height; at least -6500000.
+  - `pressure`: millibar (hPa); local air pressure; (0, 5000].
+  - `temperature`: °C; local air temperature; [-273, 6000].
+  - `atmospheric_refraction`: degrees; air bending at sunrise and sunset; [-5, 5].
 
 **Result:** `SunTimes`: sunrise, transit and sunset as UT day fractions relative to the supplied midnight; corrections may move events outside [0, 1), and events can cross midnight.
 
@@ -790,7 +814,7 @@ Module: `iam`.
 
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
-**Method:** Uses the ASHRAE angle-loss model.
+**Method:** Uses the ASHRAE light-entry fit based on the incidence angle cosine.
 
 ### martin_ruiz_iam
 
@@ -822,7 +846,7 @@ Module: `iam`.
 
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
-**Method:** Uses the physical glass angle-loss model.
+**Method:** Combines Fresnel reflection at glass surfaces with Beer–Lambert absorption within the glass.
 
 ### schlick_iam
 
@@ -851,7 +875,7 @@ Module: `iam`.
 
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
-**Method:** Uses the Sandia polynomial angle-loss model.
+**Method:** Evaluates the six supplied Sandia coefficients as a polynomial in the incidence angle.
 
 ### table_iam
 
@@ -1007,7 +1031,6 @@ Module: `cell_temperature`.
 These methods support custom calculations with `f32` and `f64`.
 They return values directly and do not return the model error type.
 They accept NaN and infinity; the domain notes below describe useful real-number results.
-`T::MIN_POSITIVE` is the smallest positive normal value of the selected type.
 
 ### from_f64
 
