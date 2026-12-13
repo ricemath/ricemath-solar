@@ -25,12 +25,14 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
     )
 )
-FOOTER = """---
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->"""
+FOOTER = (
+    "---\n"
+    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
+    "who makes this library.\n\n"
+    "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence]("
+    + BASE + "LICENSE-MIT) or the [Apache Licence 2.0](" + BASE
+    + "LICENSE-APACHE), at your option.\n\n<!-- user-page -->"
+)
 BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap")
 FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
@@ -83,6 +85,12 @@ def page_faults(text: str, canonical: dict[str, str], *, catalog: bool = False,
     faults.extend(f"banned text: {word}" for word in BANNED if word.casefold() in front.casefold())
     if placeholder:
         return faults
+    return faults + coverage_faults(front, canonical, catalog=catalog)
+
+
+def coverage_faults(front: str, canonical: dict[str, str], *, catalog: bool) -> list[str]:
+    """Check function sections and explicit omissions against the shared text."""
+    faults = []
     omitted = set()
     for line in re.findall(r"^Not in this language: (.+)$", front, re.MULTILINE):
         omitted.update(normal(n) for n in re.findall(r"\w+", line))
@@ -159,6 +167,19 @@ def self_test() -> None:
     assert page_faults(page + "\n### solar_position\n" + body, canonical)
     assert page_faults(page, canonical, catalog=True)
     assert not page_faults(f"{LANGUAGES}\n{FOOTER}", canonical, placeholder=True)
+    catalog = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
+    assert catalog.startswith("# ricemath-solar\n" + LANGUAGES)
+    intro = catalog.split("## In plain words\n", 1)[1].split("## Words to know", 1)[0]
+    assert 3 <= len(re.findall(r"[.!?](?:\s|$)", intro)) <= 8 and "For example" in intro
+    pending = (ROOT / "docs/pages/under-construction.md").read_text(encoding="utf-8")
+    for anchor in ("r", "java", "ada", "kotlin", "fortran", "csharp", "php", "swift", "vb"):
+        section = pending.split(f'<a id="{anchor}"></a>', 1)[1].split('<a id=', 1)[0]
+        assert "Under construction" in section and not re.search(r"\b20\d{2}-\d{2}-\d{2}\b", section)
+    releases = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    for release in ("Rust 0.1.0 — 2026-12-08", "Rust 0.1.1 — 2026-12-08",
+                    "Python 0.1.1 — 2026-12-11", "JavaScript 0.1.1 — 2026-12-10"):
+        assert f"## {release}\n" in releases
+    assert "not yet published" not in releases.casefold()
 
 
 def main() -> None:
