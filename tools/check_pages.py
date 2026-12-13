@@ -1,6 +1,4 @@
-#!/usr/bin/env python3
 """Check shared user-page text and public API coverage without dependencies."""
-
 import pathlib
 import re
 import sys
@@ -170,11 +168,13 @@ def self_test() -> None:
     catalog = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
     assert catalog.startswith("# ricemath-solar\n" + LANGUAGES)
     intro = catalog.split("## In plain words\n", 1)[1].split("## Words to know", 1)[0]
-    assert 3 <= len(re.findall(r"[.!?](?:\s|$)", intro)) <= 8 and "For example" in intro
+    assert 3 <= len(re.findall(r"[.!?](?:\s|$)", intro)) <= 8
+    assert "For example" in intro
     pending = (ROOT / "docs/pages/under-construction.md").read_text(encoding="utf-8")
     for anchor in ("r", "java", "ada", "kotlin", "fortran", "csharp", "php", "swift", "vb"):
-        section = pending.split(f'<a id="{anchor}"></a>', 1)[1].split('<a id=', 1)[0]
-        assert "Under construction" in section and not re.search(r"\b20\d{2}-\d{2}-\d{2}\b", section)
+        section = pending.split(f'<a id="{anchor}"></a>', 1)[1].split("<a id=", 1)[0]
+        assert "Under construction" in section
+        assert not re.search(r"\b20\d{2}-\d{2}-\d{2}\b", section)
     releases = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     for release in ("Rust 0.1.0 — 2026-12-08", "Rust 0.1.1 — 2026-12-08",
                     "Python 0.1.1 — 2026-12-11", "JavaScript 0.1.1 — 2026-12-10"):
