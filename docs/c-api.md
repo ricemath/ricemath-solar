@@ -201,6 +201,7 @@ Helpers (no `out` and no `detail`):
 ### `julian_day`
 
 - **In plain words:** Turns a calendar date into a continuous day count. Use it to supply a time to a Sun position calculation.
+
 - **Call:**
 
   ```c
@@ -237,6 +238,7 @@ code 0 result 2452930
 ### `unix_to_julian_day`
 
 - **In plain words:** Turns a computer time stamp into a continuous day count. Use it when your time is in seconds since 1970.
+
 - **Call:**
 
   ```c
@@ -271,6 +273,7 @@ code 0 result 2452929.47917
 ### `spa_geocentric`
 
 - **In plain words:** Finds the Sun position as seen from the centre of Earth. Calculate it once when several sites need the position at the same time.
+
 - **Call:**
 
   ```c
@@ -306,6 +309,7 @@ code 0 heliocentric_longitude 24.0182616917 heliocentric_latitude -0.00010112192
 ### `spa_topocentric`
 
 - **In plain words:** Finds where the Sun appears in the sky at your site. Use it after you calculate the position from the centre of Earth.
+
 - **Call:**
 
   ```c
@@ -344,6 +348,7 @@ code 0 hour_angle 11.1062705489 right_ascension 202.227039292 declination -9.316
 ### `solar_position`
 
 - **In plain words:** Finds where the Sun appears in the sky at a place and time. Use it to choose the direction of a panel.
+
 - **Call:**
 
   ```c
@@ -381,6 +386,7 @@ code 0 hour_angle 11.1062705489 right_ascension 202.227039292 declination -9.316
 ### `sun_rise_transit_set`
 
 - **In plain words:** Estimates sunrise, local solar noon and sunset for one day. Use it to find the hours with daylight.
+
 - **Call:**
 
   ```c
@@ -418,6 +424,7 @@ code 0 transit 0.782001876226 sunrise 0.55050303346 sunset 0.014110847366
 ### `hour_angle`
 
 - **In plain words:** Tells you how far the Sun is from local solar noon. Use it before a simple Sun direction calculation.
+
 - **Call:**
 
   ```c
@@ -455,6 +462,7 @@ code 0 result -101.5536
 ### `analytic_sun_position`
 
 - **In plain words:** Finds a simple Sun direction from its seasonal position and time of day. Use it when you do not need air bending or observer-distance corrections.
+
 - **Call:**
 
   ```c
@@ -492,6 +500,7 @@ code 0 zenith 51.8966539095 azimuth 198.899747141
 ### `sunset_hour_angle`
 
 - **In plain words:** Finds how far after solar noon sunset occurs. Use it to estimate day length without air bending.
+
 - **Call:**
 
   ```c
@@ -528,6 +537,7 @@ code 0 result 98.5084867634
 ### `daily_extraterrestrial_horizontal`
 
 - **In plain words:** Estimates the sunlight energy for a whole day before air weakens it. Use it as a reference for daily sunlight on level ground.
+
 - **Call:**
 
   ```c
@@ -565,6 +575,7 @@ code 0 result 9795.73772597
 ### `cos_angle_of_incidence`
 
 - **In plain words:** Tells you how directly sunlight strikes a surface. Use it to compare panel directions.
+
 - **Call:**
 
   ```c
@@ -603,6 +614,7 @@ code 0 result 0.979925058949
 ### `relative_air_mass`
 
 - **In plain words:** Estimates how much air sunlight passes through. Use it to estimate how strongly the air weakens sunlight.
+
 - **Call:**
 
   ```c
@@ -638,6 +650,7 @@ code 0 result 1.99429285253
 ### `absolute_air_mass`
 
 - **In plain words:** Adjusts the sunlight path through air for local pressure. Use it at a site above or below sea level.
+
 - **Call:**
 
   ```c
@@ -674,6 +687,7 @@ code 0 result 1.63010115963
 ### `extraterrestrial_irradiance`
 
 - **In plain words:** Estimates sunlight power outside the air around Earth for a day of the year. Use it as the starting light level for a sunlight model.
+
 - **Call:**
 
   ```c
@@ -710,6 +724,7 @@ code 0 result 1355.70961593
 ### `tracker_ideal_rotation`
 
 - **In plain words:** Finds the turn that points a panel toward the Sun around one axis. Use it before you apply movement limits or row shade control.
+
 - **Call:**
 
   ```c
@@ -748,6 +763,7 @@ code 0 result -39.5686869552
 ### `tracker_rotation`
 
 - **In plain words:** Finds a panel turn within its movement limits. You can also reduce shade between rows.
+
 - **Call:**
 
   ```c
@@ -789,6 +805,7 @@ code 0 result -39.5686869552
 ### `tracker_surface`
 
 - **In plain words:** Tells you the slope and direction of a panel after a tracker turns it. Use these angles to calculate light on the panel.
+
 - **Call:**
 
   ```c
@@ -826,6 +843,7 @@ code 0 surface_tilt 25 surface_azimuth 270
 ### `profile_angle`
 
 - **In plain words:** Finds the Sun height in a vertical slice across a panel row. Use it to calculate shade from the row in front.
+
 - **Call:**
 
   ```c
@@ -863,6 +881,7 @@ code 0 result 81.7098798494
 ### `masking_angle`
 
 - **In plain words:** Finds how high the next row blocks the sky from a point on a panel. Use it to estimate lost sky light.
+
 - **Call:**
 
   ```c
@@ -900,6 +919,7 @@ code 0 result 0
 ### `row_shaded_fraction`
 
 - **In plain words:** Estimates what part of a panel row is shaded by the row in front. Use it for long rows on flat ground.
+
 - **Call:**
 
   ```c
@@ -937,6 +957,7 @@ code 0 result 0
 ### `masked_sky_view_factor`
 
 - **In plain words:** Estimates how much sky light remains after another row blocks part of the view. Use it to reduce sky light on a fixed row.
+
 - **Call:**
 
   ```c
@@ -973,6 +994,7 @@ code 0 result 0.821393804843
 ### `haurwitz_ghi`
 
 - **In plain words:** Estimates sunlight on level ground when the sky is clear. Use it when only the Sun height is available.
+
 - **Call:**
 
   ```c
@@ -1008,6 +1030,7 @@ code 0 result 778.766689344
 ### `ineichen_perez`
 
 - **In plain words:** Estimates direct and scattered sunlight under a clear sky. Use it when you know the site height and air clarity.
+
 - **Call:**
 
   ```c
@@ -1047,6 +1070,7 @@ code 0 ghi 766.475850397 dni 873.977701601 dhi 96.9700886763
 ### `clearness_index`
 
 - **In plain words:** Compares sunlight on level ground with sunlight before it enters the air. Use it to estimate the share of scattered light.
+
 - **Call:**
 
   ```c
@@ -1084,6 +1108,7 @@ code 0 result 0.477471576201
 ### `erbs_diffuse_fraction`
 
 - **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Erbs model.
+
 - **Call:**
 
   ```c
@@ -1119,6 +1144,7 @@ code 0 result 0.65915
 ### `erbs`
 
 - **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Erbs model.
+
 - **Call:**
 
   ```c
@@ -1156,6 +1182,7 @@ code 0 ghi 500 dni 192.588223743 dhi 352.468861392
 ### `boland_diffuse_fraction`
 
 - **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Boland model.
+
 - **Call:**
 
   ```c
@@ -1193,6 +1220,7 @@ code 0 result 0.297339345655
 ### `boland`
 
 - **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Boland model.
+
 - **Call:**
 
   ```c
@@ -1232,6 +1260,7 @@ code 0 ghi 500 dni 294.835918556 dhi 274.142582959
 ### `orgill_hollands_diffuse_fraction`
 
 - **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Orgill and Hollands model.
+
 - **Call:**
 
   ```c
@@ -1267,6 +1296,7 @@ code 0 result 0.637
 ### `orgill_hollands`
 
 - **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Orgill and Hollands model.
+
 - **Call:**
 
   ```c
@@ -1304,6 +1334,7 @@ code 0 ghi 500 dni 209.87535586 dhi 339.226149896
 ### `closure_dni`
 
 - **In plain words:** Finds direct sunlight when total and scattered sunlight are known. Use it to fill a missing measurement.
+
 - **Call:**
 
   ```c
@@ -1341,6 +1372,7 @@ code 0 result 522.162915733
 ### `closure_ghi`
 
 - **In plain words:** Finds total sunlight on level ground from direct and scattered light. Use it to combine the two measured parts.
+
 - **Call:**
 
   ```c
@@ -1378,6 +1410,7 @@ code 0 result 559.626665871
 ### `closure_dhi`
 
 - **In plain words:** Finds scattered sunlight when total and direct sunlight are known. Use it to fill a missing measurement.
+
 - **Call:**
 
   ```c
@@ -1415,6 +1448,7 @@ code 0 result 40.3733341286
 ### `clearsky_index`
 
 - **In plain words:** Compares measured sunlight with a clear-sky estimate. Use it to see how much clouds reduce sunlight.
+
 - **Call:**
 
   ```c
@@ -1452,6 +1486,7 @@ code 0 result 0.714285714286
 ### `isotropic_sky_diffuse`
 
 - **In plain words:** Estimates scattered sky light on a sloped panel. Use it when you assume the sky is equally bright in every direction.
+
 - **Call:**
 
   ```c
@@ -1488,6 +1523,7 @@ code 0 result 93.3012701892
 ### `ground_diffuse`
 
 - **In plain words:** Estimates light that reflects from the ground onto a panel. Add it to the direct and sky light on the panel.
+
 - **Call:**
 
   ```c
@@ -1525,6 +1561,7 @@ code 0 result 8.03847577293
 ### `beam_component`
 
 - **In plain words:** Finds direct sunlight power on a panel with a given slope and direction. Use it to account for light that strikes at an angle.
+
 - **Call:**
 
   ```c
@@ -1564,6 +1601,7 @@ code 0 result 783.940047159
 ### `hay_davies_sky_diffuse`
 
 - **In plain words:** Estimates scattered sky light on a sloped panel with extra brightness around the Sun. Use it as the Hay and Davies alternative to a uniformly bright sky.
+
 - **Call:**
 
   ```c
@@ -1605,6 +1643,7 @@ code 0 result 113.561028086
 ### `reindl_sky_diffuse`
 
 - **In plain words:** Estimates scattered sky light on a sloped panel with extra brightness near the Sun and horizon. Use it as the Reindl alternative to a uniformly bright sky.
+
 - **Call:**
 
   ```c
@@ -1647,6 +1686,7 @@ code 0 result 114.303838129
 ### `klucher_sky_diffuse`
 
 - **In plain words:** Estimates scattered sky light on a sloped panel with uneven sky brightness. Use it as the Klucher alternative to a uniformly bright sky.
+
 - **Call:**
 
   ```c
@@ -1687,6 +1727,7 @@ code 0 result 118.077057353
 ### `king_sky_diffuse`
 
 - **In plain words:** Estimates scattered sky light on a sloped panel with a correction based on Sun height. Use it as the King alternative to a uniformly bright sky.
+
 - **Call:**
 
   ```c
@@ -1725,6 +1766,7 @@ code 0 result 108.038475773
 ### `ashrae_iam`
 
 - **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the ASHRAE model to adjust direct light for this loss.
+
 - **Call:**
 
   ```c
@@ -1761,6 +1803,7 @@ code 0 result 0.95
 ### `martin_ruiz_iam`
 
 - **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Martin and Ruiz model to adjust direct light for this loss.
+
 - **Call:**
 
   ```c
@@ -1797,6 +1840,7 @@ code 0 result 0.957912272084
 ### `physical_iam`
 
 - **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the physical glass model to adjust direct light for this loss.
+
 - **Call:**
 
   ```c
@@ -1835,6 +1879,7 @@ code 0 result 0.946002914223
 ### `schlick_iam`
 
 - **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Schlick model to adjust direct light for this loss.
+
 - **Call:**
 
   ```c
@@ -1870,6 +1915,7 @@ code 0 result 0.96875
 ### `sapm_iam`
 
 - **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Sandia polynomial model to adjust direct light for this loss.
+
 - **Call:**
 
   ```c
@@ -1907,6 +1953,7 @@ code 0 result 0.90496
 ### `table_iam`
 
 - **In plain words:** Finds an angle loss factor from your own measurements. Use it when you have a table for the panel instead of model coefficients.
+
 - **Call:**
 
   ```c
@@ -1948,6 +1995,7 @@ code 0 result 0.94
 ### `sandia_module_temperature`
 
 - **In plain words:** Estimates how hot the panel back will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
 - **Call:**
 
   ```c
@@ -1987,6 +2035,7 @@ code 0 result 42.1051746388
 ### `sandia_cell_temperature`
 
 - **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
 - **Call:**
 
   ```c
@@ -2027,6 +2076,7 @@ code 0 result 44.5051746388
 ### `faiman_temperature`
 
 - **In plain words:** Estimates how hot the panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
 - **Call:**
 
   ```c
@@ -2066,6 +2116,7 @@ code 0 result 40.6825232678
 ### `pvsyst_temperature`
 
 - **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
 - **Call:**
 
   ```c
@@ -2107,6 +2158,7 @@ code 0 result 40.3586206897
 ### `ross_temperature`
 
 - **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
+
 - **Call:**
 
   ```c
@@ -2144,6 +2196,7 @@ code 0 result 45
 ### `noct_simple_temperature`
 
 - **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
+
 - **Call:**
 
   ```c
@@ -2183,6 +2236,7 @@ code 0 result 40
 ### `generic_linear_temperature`
 
 - **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
 - **Call:**
 
   ```c
