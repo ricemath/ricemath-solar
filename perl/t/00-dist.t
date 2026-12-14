@@ -16,8 +16,7 @@ my $build     = qr/Makefile(?:\.old)?|pm_to_blib|blib\/.* /xms;
 my $generated = qr{/(?:$metadata|$build)\z}xms;
 my @files;
 find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
             return if $File::Find::name =~ $generated;
@@ -32,17 +31,14 @@ find(
 ok( -f "$dist/MANIFEST", 'MANIFEST exists' );
 if ( -f "$dist/MANIFEST" ) {
     open my $manifest, '<', "$dist/MANIFEST"
-      or croak "Cannot read MANIFEST: $!";
+        or croak "Cannot read MANIFEST: $!";
     my @manifest = <$manifest>;
     close $manifest or croak "Cannot close MANIFEST: $!";
     chomp @manifest;
     s/\s{2,}.*\z//xms for @manifest;
     @manifest = grep { "/$_" !~ $generated } @manifest;
-    is(
-        [ sort @manifest ],
-        [ sort @files ],
-        'MANIFEST lists every distribution file exactly once'
-    );
+    is( [ sort @manifest ], [ sort @files ],
+        'MANIFEST lists every distribution file exactly once' );
     for my $file (@manifest) {
         ok( -f "$dist/$file", "MANIFEST entry exists: $file" );
     }
@@ -51,7 +47,7 @@ if ( -f "$dist/MANIFEST" ) {
 ok( lives { require Math::RiceMath::Solar; }, 'module loads' );
 if ( -f "$dist/../Cargo.toml" ) {
     open my $cargo, '<', "$dist/../Cargo.toml"
-      or croak "Cannot read Cargo.toml: $!";
+        or croak "Cannot read Cargo.toml: $!";
     my $version;
     while ( my $line = <$cargo> ) {
         if ( $line =~ /\Aversion\s*=\s*"([^"]+)"/xms ) {
@@ -64,8 +60,7 @@ if ( -f "$dist/../Cargo.toml" ) {
     ( my $perl_version = $Math::RiceMath::Solar::VERSION ) =~ s/\Av//xms;
     is( $perl_version, $version, 'Perl and Cargo versions agree' );
 }
-ok( version::is_strict($Math::RiceMath::Solar::VERSION),
-    'VERSION is a strict CPAN version' );
+ok( version::is_strict($Math::RiceMath::Solar::VERSION), 'VERSION is a strict CPAN version' );
 
 my $workflow = "$dist/../.github/workflows/cpan.yml";
 ok( -f $workflow, 'CPAN publish workflow exists' );
@@ -73,12 +68,10 @@ if ( -f $workflow ) {
     open my $wf, '<', $workflow or croak "Cannot read $workflow: $!";
     my $yaml = do { local $/ = undef; <$wf> };
     close $wf or croak "Cannot close $workflow: $!";
-    like( $yaml, qr/["']v\*["']/xms,      'workflow triggers on v* tags' );
-    like( $yaml, qr/["']perl-v\*["']/xms, 'workflow triggers on perl-v* tags' );
-    like( $yaml, qr/^\s*workflow_dispatch:/xms,
-        'workflow has workflow_dispatch' );
-    like( $yaml, qr/environment:\s*cpan\b/xms,
-        'publish job uses environment cpan' );
+    like( $yaml, qr/["']v\*["']/xms,            'workflow triggers on v* tags' );
+    like( $yaml, qr/["']perl-v\*["']/xms,       'workflow triggers on perl-v* tags' );
+    like( $yaml, qr/^\s*workflow_dispatch:/xms, 'workflow has workflow_dispatch' );
+    like( $yaml, qr/environment:\s*cpan\b/xms,  'publish job uses environment cpan' );
     like(
         $yaml,
         qr{fastapi\.metacpan\.org/v1/release/}xms,
@@ -90,13 +83,8 @@ if ( -f $workflow ) {
         qr/startsWith\(github\.ref,\s*'refs\/tags\/v'\)/xms,
         'upload is gated on v tag pushes'
     );
-    like(
-        $yaml,
-        qr/github\.event_name\s*==\s*'push'/xms,
-        'upload is gated on push events'
-    );
-    like( $yaml, qr/ricemath-solar-capi/xms,
-        'workflow builds ricemath-solar-capi' );
+    like( $yaml, qr/github\.event_name\s*==\s*'push'/xms, 'upload is gated on push events' );
+    like( $yaml, qr/ricemath-solar-capi/xms,              'workflow builds ricemath-solar-capi' );
 }
 
 done_testing;
