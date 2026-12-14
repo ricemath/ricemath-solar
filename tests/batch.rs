@@ -46,29 +46,27 @@ fn fixtures<T: Float>() {
 }
 
 fn sizes<T: Float>() {
-    let mut out = [Ok(T::ZERO); 2];
-    absolute_air_mass_batch(&[T::MAX, T::ONE], &[T::MAX, T::ONE], &mut out).unwrap();
-    same(out[0], absolute_air_mass(T::MAX, T::MAX));
-    same(out[1], absolute_air_mass(T::ONE, T::ONE));
-    assert!(matches!(out[0], Err(Error::NoValue { .. })));
-    faiman_temperature_batch(
-        &[T::MAX, T::ONE],
-        &[T::MAX, T::ONE],
-        &[T::ZERO; 2],
-        &[T::ONE; 2],
-        &[T::ZERO; 2],
-        &mut out,
-    )
-    .unwrap();
-    same(
-        out[0],
-        faiman_temperature(T::MAX, T::MAX, T::ZERO, T::ONE, T::ZERO),
-    );
-    same(
-        out[1],
-        faiman_temperature(T::ONE, T::ONE, T::ZERO, T::ONE, T::ZERO),
-    );
-    assert!(matches!(out[0], Err(Error::NoValue { .. })));
+    for thermal in [false, true] {
+        let a = [T::MAX, T::ONE];
+        let mut out = [Ok(T::ZERO); 2];
+        if thermal {
+            faiman_temperature_batch(&a, &a, &[T::ZERO; 2], &[T::ONE; 2], &[T::ZERO; 2], &mut out)
+                .unwrap();
+        } else {
+            absolute_air_mass_batch(&a, &a, &mut out).unwrap();
+        }
+        for (&got, v) in out.iter().zip(a) {
+            same(
+                got,
+                if thermal {
+                    faiman_temperature(v, v, T::ZERO, T::ONE, T::ZERO)
+                } else {
+                    absolute_air_mass(v, v)
+                },
+            );
+        }
+        assert!(matches!(out[0], Err(Error::NoValue { .. })));
+    }
     for n in [0, 1, 63, 64, 65, 200] {
         let mut input = vec![T::from_f64(0.5); n];
         let pressure = vec![T::from_f64(101_325.0); n];
@@ -98,6 +96,17 @@ fn sizes<T: Float>() {
     }
 }
 
+fn length_error(got: Result<(), BatchError>, name: &'static str, actual: usize) {
+    assert_eq!(
+        got,
+        Err(BatchError {
+            name,
+            expected: 2,
+            actual
+        })
+    );
+}
+
 fn lengths<T: Float>() {
     let a = [T::ONE; 2];
     let short = [T::ONE];
@@ -118,14 +127,7 @@ fn lengths<T: Float>() {
                     &mut out,
                 )
             };
-            assert_eq!(
-                got,
-                Err(BatchError {
-                    name: field,
-                    expected: 2,
-                    actual
-                })
-            );
+            length_error(got, field, actual);
             assert_eq!(out, [sentinel; 2]);
         }
         for function in 0..3 {
@@ -135,14 +137,7 @@ fn lengths<T: Float>() {
                 1 => erbs_diffuse_fraction_batch(&a, &mut out),
                 _ => faiman_temperature_batch(&a, &a, &a, &a, &a, &mut out),
             };
-            assert_eq!(
-                got,
-                Err(BatchError {
-                    name: "out",
-                    expected: 2,
-                    actual
-                })
-            );
+            length_error(got, "out", actual);
             assert_eq!(out, vec![sentinel; actual]);
         }
     }

@@ -2587,21 +2587,25 @@ Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](https://github.com/ricem
 ### absolute_air_mass_batch
 
 **In plain words:** Corrects a series of air masses for air pressure.
+
 See the [inputs, results and errors](docs/pages/functions.md#absolute_air_mass_batch).
 
 ### erbs_diffuse_fraction_batch
 
 **In plain words:** Finds the diffuse fraction for a series of clearness indices.
+
 See the [inputs, results and errors](docs/pages/functions.md#erbs_diffuse_fraction_batch).
 
 ### faiman_temperature_batch
 
 **In plain words:** Estimates module temperatures for a series of weather inputs.
+
 See the [inputs, results and errors](docs/pages/functions.md#faiman_temperature_batch).
 
 ### batch_kernel
 
 **In plain words:** Names the batch calculation method in use.
+
 See the [inputs, results and errors](docs/pages/functions.md#batch_kernel).
 
 ## Release notes

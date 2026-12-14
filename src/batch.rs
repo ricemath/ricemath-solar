@@ -50,7 +50,6 @@ fn lengths(expected: usize, inputs: &[(&'static str, usize)]) -> Result<(), Batc
 /// # Errors
 /// Returns [`BatchError`] for unequal lengths, without writes. Input errors
 /// and nonfinite results are stored per lane as [`Error`].
-///
 /// # Examples
 /// ```
 /// use ricemath_solar::absolute_air_mass_batch;
@@ -86,7 +85,6 @@ pub fn absolute_air_mass_batch<T: Float>(
 /// # Errors
 /// Returns [`BatchError`] for unequal lengths, without writes. Invalid inputs
 /// are stored per lane as [`Error`].
-///
 /// # Examples
 /// ```
 /// use ricemath_solar::erbs_diffuse_fraction_batch;
@@ -117,7 +115,6 @@ pub fn erbs_diffuse_fraction_batch<T: Float>(
 /// # Errors
 /// Returns [`BatchError`] for unequal lengths, without writes. Input errors
 /// and nonfinite results are stored per lane as [`Error`].
-///
 /// # Examples
 /// ```
 /// use ricemath_solar::faiman_temperature_batch;

@@ -2833,7 +2833,6 @@ The tests of the Go package replay a set of reference values. A reference value 
 - The Go tests compare each result with the reference value, row by row, with the limit of that row.
 
 The batch functions are available in the Rust library only.
-
 Not in this language: absolute_air_mass_batch, erbs_diffuse_fraction_batch, faiman_temperature_batch, batch_kernel
 
 ## Release notes
