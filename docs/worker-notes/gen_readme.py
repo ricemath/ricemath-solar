@@ -105,7 +105,7 @@ def build_code(name, extra, body):
     lines = ["use ricemath_solar::{" + ", ".join(head) + "};"]
     for m, ns in sorted(mods.items()):
         lines.append(f"use ricemath_solar::{m}::" + (ns[0] if len(ns) == 1 else "{" + ", ".join(sorted(ns)) + "}") + ";")
-    return lines + list(body) + ["Ok::<(), Error>(())"]
+    return lines + [x for b in body for x in b.split("\n")] + ["Ok::<(), Error>(())"]
 
 
 QUICK = ["use ricemath_solar::{Error, Site, julian_day, solar_position};",
@@ -119,8 +119,12 @@ QERR = ["use ricemath_solar::{Error, julian_day};",
         "match julian_day(2003, 13, 1.0) {",
         '    Ok(jd) => println!("Julian day: {jd}"),',
         '    Err(error) => println!("Error: {error}"),', "}", "Ok::<(), Error>(())"]
-examples.append(("quick_start", QUICK))
-examples.append(("quick_start_error", QERR))
+
+
+def formatted(name, code):
+    m = re.search(r"    fn ex_%s\(\) -> Result<\(\), Error> \{\n(.*?)\n    \}\n" % re.escape(name),
+                  pathlib.Path("tests/doc_examples.rs").read_text(), re.S)
+    return [l[8:] if l.strip() else "" for l in m[1].split("\n")] if m else code
 
 
 def block(code, idx):
@@ -152,17 +156,21 @@ def func_section(name, f, sig, idx, code):
     return "\n".join(s)
 
 
+QUICK = formatted("quick_start", QUICK)
+QERR = formatted("quick_start_error", QERR)
+examples.append(("quick_start", QUICK))
+examples.append(("quick_start_error", QERR))
 funcs = []
 for n in order:
     if n not in SIG or SIG[n][0] == "Float":
         continue
     extra, body = EX[n]
-    code = build_code(n, extra, body)
+    code = formatted(n, build_code(n, extra, body))
     examples.append((n, code))
     funcs.append((n, code))
 float_names = [n for n in order if n in SIG and SIG[n][0] == "Float"]
 for n in float_names:
-    code = ["use ricemath_solar::{Error, Float};", f'println!("{{}}", {FL[n]});', "Ok::<(), Error>(())"]
+    code = formatted(n, ["use ricemath_solar::{Error, Float};", f'println!("{{}}", {FL[n]});', "Ok::<(), Error>(())"])
     examples.append((n, code))
     funcs.append((n, code))
 

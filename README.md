@@ -56,14 +56,17 @@ let site = Site {
 };
 let jd = julian_day(2003, 10, 17.0 + 70_230.0 / 86_400.0)?;
 let sun = solar_position(jd, 67.0, &site)?;
-println!("Zenith: {:.3} deg, azimuth: {:.3} deg", sun.zenith, sun.azimuth);
+println!(
+    "Zenith: {:.3} deg, azimuth: {:.3} deg",
+    sun.zenith, sun.azimuth
+);
 Ok::<(), Error>(())
 ```
 
 Printed result:
 
 ```text
-PENDING
+Zenith: 50.111 deg, azimuth: 194.340 deg
 ```
 
 This program shows an error. Month 13 does not exist, so the call returns `Error::InvalidInput`.
@@ -80,7 +83,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Error: invalid input month: must be in [1, 12]
 ```
 
 The [guide index](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/index.md) maps common questions to functions and runnable examples.
@@ -183,7 +186,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Julian day: 2451545
 ```
 
 - **Method:** Uses the Julian calendar before 1582-10-15 and the Gregorian calendar from that date.
@@ -222,7 +225,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Julian day: 2452161.574074074
 ```
 
 - **Method:** Converts Unix seconds to days and adds the epoch offset.
@@ -266,7 +269,8 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Distance: 0.996542 AU
+Equation of time: 14.642 min
 ```
 
 - **Method:** Uses the geocentric part of the Reda and Andreas solar position algorithm.
@@ -318,7 +322,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Zenith: 50.111 deg, azimuth: 194.340 deg
 ```
 
 - **Method:** Applies SPA parallax and air refraction corrections.
@@ -366,7 +370,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Zenith: 50.111 deg, azimuth: 194.340 deg
 ```
 
 - **Method:** Runs both parts of the Reda and Andreas solar position algorithm.
@@ -400,8 +404,8 @@ pub fn sun_rise_transit_set(jd_0h_ut: f64, delta_t: f64, site: &Site)-> Result<S
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error, Site, julian_day};
 use ricemath_solar::position::sun_rise_transit_set;
+use ricemath_solar::{Error, Site, julian_day};
 let jd = julian_day(2003, 10, 17.0)?;
 let site = Site {
     latitude: 39.742_476,
@@ -419,9 +423,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-Sunrise: 0.551
-Transit: 0.782
-Sunset: 0.014
+PENDING
 ```
 
 - **Method:** Interpolates three SPA days and applies one event correction at a fixed -0.8333 degree horizon.
@@ -453,7 +455,7 @@ pub fn hour_angle<T: Float>(hours_ut: T, longitude: T, equation_of_time: T)-> Re
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::position::hour_angle;
 let h = hour_angle(18.0_f64, -105.0, 14.2)?;
 println!("Hour angle: {h} deg");
@@ -463,7 +465,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Hour angle: -11.45 deg
 ```
 
 - **Method:** Adjusts UT for longitude and the equation of time.
@@ -495,7 +497,7 @@ pub fn analytic_sun_position<T: Float>(latitude: T, declination: T, hour_angle: 
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::position::analytic_sun_position;
 let (zenith, azimuth) = analytic_sun_position(40.0_f64, 10.0, 30.0)?;
 println!("Zenith: {zenith:.3} deg, azimuth: {azimuth:.3} deg");
@@ -505,7 +507,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Zenith: 40.097 deg, azimuth: 229.863 deg
 ```
 
 - **Method:** Rotates equatorial coordinates into the local sky.
@@ -536,7 +538,7 @@ pub fn sunset_hour_angle<T: Float>(latitude: T, declination: T)-> Result<T, Erro
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::position::sunset_hour_angle;
 let h = sunset_hour_angle(40.0_f64, 10.0)?;
 println!("Sunset hour angle: {h:.3} deg");
@@ -546,7 +548,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Sunset hour angle: 98.508 deg
 ```
 
 - **Method:** Uses the geometric horizon with polar limits.
@@ -578,7 +580,7 @@ pub fn daily_extraterrestrial_horizontal<T: Float>(latitude: T, declination: T, 
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::position::daily_extraterrestrial_horizontal;
 let h = daily_extraterrestrial_horizontal(40.0_f64, 10.0, 1361.0)?;
 println!("Daily energy: {h:.1} Wh/m2");
@@ -588,7 +590,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Daily energy: 9752.7 Wh/m2
 ```
 
 - **Method:** Integrates geometric sunlight from sunrise to sunset.
@@ -630,7 +632,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Cosine of AOI: 0.9799
 ```
 
 - **Method:** Takes the dot product of the Sun direction and the surface normal.
@@ -669,7 +671,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Relative air mass: 1.9943
 ```
 
 - **Method:** Uses the Kasten and Young model.
@@ -709,7 +711,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Absolute air mass: 2.0000
 ```
 
 - **Method:** Scales relative air mass by pressure relative to 101325 Pa.
@@ -749,7 +751,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Irradiance: 1316.69 W/m2
 ```
 
 - **Method:** Uses the Spencer seasonal series.
@@ -782,7 +784,7 @@ pub fn tracker_ideal_rotation<T: Float>(solar_zenith: T, solar_azimuth: T, axis_
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::geometry::tracker_ideal_rotation;
 let r = tracker_ideal_rotation(40.0_f64, 100.0, 0.0, 180.0)?;
 println!("Rotation: {r:.3} deg");
@@ -792,7 +794,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Rotation: -39.569 deg
 ```
 
 - **Method:** Projects the Sun direction into the tracker frame.
@@ -828,7 +830,7 @@ pub fn tracker_rotation<T: Float>(solar_zenith: T, solar_azimuth: T, axis_tilt: 
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::geometry::tracker_rotation;
 let r = tracker_rotation(40.0_f64, 100.0, 0.0, 180.0, 60.0, 0.4, true)?;
 println!("Rotation: {r:.3} deg");
@@ -838,7 +840,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Rotation: -39.569 deg
 ```
 
 - **Method:** Applies optional backtracking to the ideal turn, then limits the movement.
@@ -870,7 +872,7 @@ pub fn tracker_surface<T: Float>(rotation: T, axis_tilt: T, axis_azimuth: T,)-> 
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::geometry::tracker_surface;
 let (tilt, azimuth) = tracker_surface(20.0_f64, 0.0, 180.0)?;
 println!("Tilt: {tilt:.3} deg, azimuth: {azimuth:.3} deg");
@@ -880,7 +882,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Tilt: 20.000 deg, azimuth: 270.000 deg
 ```
 
 - **Method:** Rotates the panel normal around the tracker axis.
@@ -912,7 +914,7 @@ pub fn profile_angle<T: Float>(solar_zenith: T, solar_azimuth: T, surface_azimut
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::geometry::profile_angle;
 let p = profile_angle(40.0_f64, 100.0, 180.0)?;
 println!("Profile angle: {p:.3} deg");
@@ -922,7 +924,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Profile angle: 81.710 deg
 ```
 
 - **Method:** Projects the Sun direction onto the vertical plane across the row.
@@ -954,7 +956,7 @@ pub fn masking_angle<T: Float>(surface_tilt: T, gcr: T, slant_height: T)-> Resul
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::geometry::masking_angle;
 let m = masking_angle(30.0_f64, 0.4, 1.0)?;
 println!("Masking angle: {m:.3} deg");
@@ -964,7 +966,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Masking angle: 0.000 deg
 ```
 
 - **Method:** Uses the line from the panel point to the neighbouring row edge.
@@ -996,7 +998,7 @@ pub fn row_shaded_fraction<T: Float>(profile_angle: T, surface_tilt: T, gcr: T,)
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::geometry::row_shaded_fraction;
 let f = row_shaded_fraction(30.0_f64, 30.0, 0.4)?;
 println!("Shaded fraction: {f:.4}");
@@ -1006,7 +1008,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Shaded fraction: 0.0000
 ```
 
 - **Method:** Intersects the Sun ray with the next row in a vertical slice.
@@ -1037,7 +1039,7 @@ pub fn masked_sky_view_factor<T: Float>(surface_tilt: T, masking_angle: T)-> Res
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::geometry::masked_sky_view_factor;
 let f = masked_sky_view_factor(30.0_f64, 10.0)?;
 println!("Sky view factor: {f:.4}");
@@ -1047,7 +1049,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Sky view factor: 0.8830
 ```
 
 - **Method:** Uses the cosine half-angle form for the visible sky.
@@ -1086,7 +1088,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+GHI: 778.8 W/m2
 ```
 
 - **Method:** Uses the Haurwitz clear-sky model.
@@ -1124,14 +1126,17 @@ pub fn ineichen_perez<T: Float>(zenith: T, air_mass: T, linke_turbidity: T, alti
 ```rust
 use ricemath_solar::{Error, ineichen_perez};
 let c = ineichen_perez(40.0_f64, 1.3, 3.0, 0.0, 1361.0)?;
-println!("GHI: {:.1}, DNI: {:.1}, DHI: {:.1} W/m2", c.ghi, c.dni, c.dhi);
+println!(
+    "GHI: {:.1}, DNI: {:.1}, DHI: {:.1} W/m2",
+    c.ghi, c.dni, c.dhi
+);
 Ok::<(), Error>(())
 ```
 
 Printed result:
 
 ```text
-PENDING
+GHI: 778.2, DNI: 890.7, DHI: 95.9 W/m2
 ```
 
 - **Method:** Uses Ineichen and Perez without the Perez enhancement factor.
@@ -1172,7 +1177,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Clearness index: 0.7348
 ```
 
 - **Method:** Uses a zenith cosine floor of 0.065 and caps the ratio.
@@ -1211,7 +1216,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Diffuse fraction: 0.8400
 ```
 
 - **Method:** Uses the Erbs diffuse-fraction fit.
@@ -1245,14 +1250,17 @@ pub fn erbs<T: Float>(ghi: T, zenith: T, dni_extra: T)-> Result<Components<T>, E
 ```rust
 use ricemath_solar::{Error, erbs};
 let c = erbs(500.0_f64, 60.0, 1361.0)?;
-println!("GHI: {:.1}, DNI: {:.1}, DHI: {:.1} W/m2", c.ghi, c.dni, c.dhi);
+println!(
+    "GHI: {:.1}, DNI: {:.1}, DHI: {:.1} W/m2",
+    c.ghi, c.dni, c.dhi
+);
 Ok::<(), Error>(())
 ```
 
 Printed result:
 
 ```text
-PENDING
+GHI: 500.0, DNI: 802.2, DHI: 98.9 W/m2
 ```
 
 - **Method:** Applies the Erbs diffuse fraction and the 87-degree direct-light cutoff.
@@ -1284,7 +1292,7 @@ pub fn boland_diffuse_fraction<T: Float>(clearness_index: T, a: T, b: T)-> Resul
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::decomposition::boland_diffuse_fraction;
 let f = boland_diffuse_fraction(0.4_f64, 8.6, 0.6)?;
 println!("Diffuse fraction: {f:.4}");
@@ -1294,7 +1302,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Diffuse fraction: 0.8481
 ```
 
 - **Method:** Uses the Boland diffuse-fraction fit.
@@ -1328,17 +1336,20 @@ pub fn boland<T: Float>(ghi: T, zenith: T, dni_extra: T, a: T, b: T,)-> Result<C
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::decomposition::boland;
 let c = boland(500.0_f64, 60.0, 1361.0, 8.6, 0.6)?;
-println!("GHI: {:.1}, DNI: {:.1}, DHI: {:.1} W/m2", c.ghi, c.dni, c.dhi);
+println!(
+    "GHI: {:.1}, DNI: {:.1}, DHI: {:.1} W/m2",
+    c.ghi, c.dni, c.dhi
+);
 Ok::<(), Error>(())
 ```
 
 Printed result:
 
 ```text
-PENDING
+GHI: 500.0, DNI: 761.1, DHI: 119.4 W/m2
 ```
 
 - **Method:** Applies the Boland diffuse fraction and the 87-degree direct-light cutoff.
@@ -1368,7 +1379,7 @@ pub fn orgill_hollands_diffuse_fraction<T: Float>(clearness_index: T)-> Result<T
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::decomposition::orgill_hollands_diffuse_fraction;
 let f = orgill_hollands_diffuse_fraction(0.4_f64)?;
 println!("Diffuse fraction: {f:.4}");
@@ -1378,7 +1389,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Diffuse fraction: 0.8210
 ```
 
 - **Method:** Uses the Orgill and Hollands diffuse-fraction fit.
@@ -1410,17 +1421,20 @@ pub fn orgill_hollands<T: Float>(ghi: T, zenith: T, dni_extra: T)-> Result<Compo
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::decomposition::orgill_hollands;
 let c = orgill_hollands(500.0_f64, 60.0, 1361.0)?;
-println!("GHI: {:.1}, DNI: {:.1}, DHI: {:.1} W/m2", c.ghi, c.dni, c.dhi);
+println!(
+    "GHI: {:.1}, DNI: {:.1}, DHI: {:.1} W/m2",
+    c.ghi, c.dni, c.dhi
+);
 Ok::<(), Error>(())
 ```
 
 Printed result:
 
 ```text
-PENDING
+GHI: 500.0, DNI: 794.9, DHI: 102.5 W/m2
 ```
 
 - **Method:** Applies the Orgill and Hollands diffuse fraction and the 87-degree direct-light cutoff.
@@ -1452,7 +1466,7 @@ pub fn closure_dni<T: Float>(ghi: T, dhi: T, zenith: T)-> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::decomposition::closure_dni;
 let dni = closure_dni(500.0_f64, 150.0, 60.0)?;
 println!("DNI: {dni:.1} W/m2");
@@ -1462,7 +1476,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+DNI: 700.0 W/m2
 ```
 
 - **Method:** Solves the horizontal light balance for direct normal light.
@@ -1494,7 +1508,7 @@ pub fn closure_ghi<T: Float>(dni: T, dhi: T, zenith: T)-> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::decomposition::closure_ghi;
 let ghi = closure_ghi(700.0_f64, 150.0, 60.0)?;
 println!("GHI: {ghi:.1} W/m2");
@@ -1504,7 +1518,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+GHI: 500.0 W/m2
 ```
 
 - **Method:** Adds scattered light to the nonnegative horizontal projection of direct light.
@@ -1536,7 +1550,7 @@ pub fn closure_dhi<T: Float>(ghi: T, dni: T, zenith: T)-> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::decomposition::closure_dhi;
 let dhi = closure_dhi(500.0_f64, 700.0, 60.0)?;
 println!("DHI: {dhi:.1} W/m2");
@@ -1546,7 +1560,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+DHI: 150.0 W/m2
 ```
 
 - **Method:** Subtracts the nonnegative horizontal projection of direct light from total light.
@@ -1578,7 +1592,7 @@ pub fn clearsky_index<T: Float>(ghi: T, clearsky_ghi: T, max_index: T)-> Result<
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::decomposition::clearsky_index;
 let k = clearsky_index(450.0_f64, 600.0, 1.1)?;
 println!("Clear-sky index: {k:.4}");
@@ -1588,7 +1602,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Clear-sky index: 0.7500
 ```
 
 - **Method:** Divides measured GHI by clear-sky GHI and caps the ratio.
@@ -1628,7 +1642,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Sky diffuse: 139.95 W/m2
 ```
 
 - **Method:** Uses the visible-sky share of a uniformly bright sky.
@@ -1669,7 +1683,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Ground diffuse: 6.70 W/m2
 ```
 
 - **Method:** Uses ground reflection and the surface view of the ground.
@@ -1712,7 +1726,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Beam: 685.95 W/m2
 ```
 
 - **Method:** Projects direct normal light onto the front of the panel.
@@ -1757,7 +1771,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Sky diffuse: 166.66 W/m2
 ```
 
 - **Method:** Uses the Hay and Davies sky-light model.
@@ -1794,7 +1808,7 @@ pub fn reindl_sky_diffuse<T: Float>(surface_tilt: T, surface_azimuth: T, solar_z
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::transposition::reindl_sky_diffuse;
 let d = reindl_sky_diffuse(30.0_f64, 180.0, 40.0, 170.0, 700.0, 690.0, 150.0, 1361.0)?;
 println!("Sky diffuse: {d:.2} W/m2");
@@ -1804,7 +1818,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Sky diffuse: 167.70 W/m2
 ```
 
 - **Method:** Uses the Reindl sky-light model.
@@ -1839,7 +1853,7 @@ pub fn klucher_sky_diffuse<T: Float>(surface_tilt: T, surface_azimuth: T, solar_
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::transposition::klucher_sky_diffuse;
 let d = klucher_sky_diffuse(30.0_f64, 180.0, 40.0, 170.0, 690.0, 150.0)?;
 println!("Sky diffuse: {d:.2} W/m2");
@@ -1849,7 +1863,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Sky diffuse: 176.83 W/m2
 ```
 
 - **Method:** Uses the Klucher sky-light model.
@@ -1882,7 +1896,7 @@ pub fn king_sky_diffuse<T: Float>(surface_tilt: T, solar_zenith: T, ghi: T, dhi:
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::transposition::king_sky_diffuse;
 let d = king_sky_diffuse(30.0_f64, 40.0, 690.0, 150.0)?;
 println!("Sky diffuse: {d:.2} W/m2");
@@ -1892,7 +1906,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Sky diffuse: 160.29 W/m2
 ```
 
 - **Method:** Uses the King sky-light model.
@@ -1932,7 +1946,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+IAM: 0.9847
 ```
 
 - **Method:** Uses the ASHRAE light-entry fit based on the incidence angle cosine.
@@ -1972,7 +1986,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+IAM: 0.9936
 ```
 
 - **Method:** Uses the Martin and Ruiz angle-loss model.
@@ -2014,7 +2028,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+IAM: 0.9930
 ```
 
 - **Method:** Combines Fresnel reflection at glass surfaces with Beer–Lambert absorption within the glass.
@@ -2044,7 +2058,7 @@ pub fn schlick_iam<T: Float>(aoi: T)-> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::iam::schlick_iam;
 let m = schlick_iam(40.0_f64)?;
 println!("IAM: {m:.4}");
@@ -2054,7 +2068,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+IAM: 0.9993
 ```
 
 - **Method:** Uses the Schlick angle-loss model.
@@ -2085,7 +2099,7 @@ pub fn sapm_iam<T: Float>(aoi: T, b: &[T; 6])-> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::iam::sapm_iam;
 let b = [1.0_f64, -0.002, 3.0e-4, -1.2e-5, 2.0e-7, -1.3e-9];
 let m = sapm_iam(40.0_f64, &b)?;
@@ -2096,7 +2110,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+IAM: 1.0109
 ```
 
 - **Method:** Evaluates the six supplied Sandia coefficients as a polynomial in the incidence angle.
@@ -2128,7 +2142,7 @@ pub fn table_iam<T: Float>(aoi: T, angles: &[T], values: &[T])-> Result<T, Error
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::iam::table_iam;
 let angles = [0.0_f64, 30.0, 60.0, 90.0];
 let values = [1.0_f64, 0.99, 0.9, 0.0];
@@ -2140,7 +2154,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+IAM: 0.9450
 ```
 
 - **Method:** Uses straight-line interpolation between adjacent table points.
@@ -2183,7 +2197,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Module: 42.11 C
 ```
 
 - **Method:** Uses the Sandia module model.
@@ -2227,7 +2241,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Cell: 44.51 C
 ```
 
 - **Method:** Uses the Sandia module model with the cell temperature offset.
@@ -2270,7 +2284,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Module: 40.68 C
 ```
 
 - **Method:** Uses the Faiman heat-loss model.
@@ -2315,7 +2329,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Cell: 41.10 C
 ```
 
 - **Method:** Uses the PVsyst heat balance.
@@ -2347,7 +2361,7 @@ pub fn ross_temperature<T: Float>(poa_global: T, temp_air: T, noct: T)-> Result<
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::cell_temperature::ross_temperature;
 let t = ross_temperature(800.0_f64, 20.0, 45.0)?;
 println!("Cell: {t:.2} C");
@@ -2357,7 +2371,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Cell: 45.00 C
 ```
 
 - **Method:** Uses the Ross NOCT model.
@@ -2391,7 +2405,7 @@ pub fn noct_simple_temperature<T: Float>(poa_global: T, temp_air: T, noct: T, mo
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::cell_temperature::noct_simple_temperature;
 let t = noct_simple_temperature(800.0_f64, 20.0, 45.0, 0.15, 0.9)?;
 println!("Cell: {t:.2} C");
@@ -2401,7 +2415,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Cell: 40.83 C
 ```
 
 - **Method:** Uses the simple NOCT heat balance.
@@ -2437,7 +2451,7 @@ pub fn generic_linear_temperature<T: Float>(poa_global: T, temp_air: T, wind_spe
 - **Example:**
 
 ```rust
-use ricemath_solar::{Error};
+use ricemath_solar::Error;
 use ricemath_solar::cell_temperature::generic_linear_temperature;
 let t = generic_linear_temperature(800.0_f64, 20.0, 2.0, 25.0, 6.84, 0.15, 0.9)?;
 println!("Cell: {t:.2} C");
@@ -2447,7 +2461,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Cell: 35.51 C
 ```
 
 - **Method:** Uses the linear absorbed-power heat balance.
@@ -2483,7 +2497,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+16777216
 ```
 
 - **Method:** Rounds to nearest, with ties to even.
@@ -2519,7 +2533,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+0.5
 ```
 
 - **Method:** Widens f32 or keeps f64.
@@ -2555,7 +2569,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+2.5
 ```
 
 - **Method:** Uses the libm absolute-value operation.
@@ -2591,7 +2605,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+2
 ```
 
 - **Method:** Compares the two values.
@@ -2627,7 +2641,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+3
 ```
 
 - **Method:** Compares the two values.
@@ -2663,7 +2677,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+2
 ```
 
 - **Method:** Uses libm floor.
@@ -2699,7 +2713,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+1.4142135623730951
 ```
 
 - **Method:** Uses libm square root.
@@ -2736,7 +2750,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+1024
 ```
 
 - **Method:** Uses libm power.
@@ -2772,7 +2786,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+2.7182818284590455
 ```
 
 - **Method:** Uses libm exponential.
@@ -2808,7 +2822,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+0.000000000100000000005
 ```
 
 - **Method:** Uses libm expm1.
@@ -2844,7 +2858,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+2.302585092994046
 ```
 
 - **Method:** Uses libm natural logarithm.
@@ -2880,7 +2894,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+0.00000000009999999999500001
 ```
 
 - **Method:** Uses libm log1p.
@@ -2916,7 +2930,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+0.479425538604203
 ```
 
 - **Method:** Uses libm sine.
@@ -2952,7 +2966,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+0.8775825618903728
 ```
 
 - **Method:** Uses libm cosine.
@@ -2988,7 +3002,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+0.5463024898437905
 ```
 
 - **Method:** Uses libm tangent.
@@ -3024,7 +3038,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+0.5235987755982989
 ```
 
 - **Method:** Uses libm inverse sine.
@@ -3060,7 +3074,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+1.0471975511965979
 ```
 
 - **Method:** Uses libm inverse cosine.
@@ -3096,7 +3110,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+0.7853981633974483
 ```
 
 - **Method:** Uses libm inverse tangent.
@@ -3133,7 +3147,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+2.356194490192345
 ```
 
 - **Method:** Uses libm two-argument inverse tangent.
@@ -3169,7 +3183,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+3.141592653589793
 ```
 
 - **Method:** Multiplies by the degrees-to-radians constant.
@@ -3205,7 +3219,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+57.29577951308232
 ```
 
 - **Method:** Multiplies by the radians-to-degrees constant.
@@ -3241,7 +3255,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+true
 ```
 
 - **Method:** Uses the floating-point NaN test.
@@ -3277,7 +3291,7 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+true
 ```
 
 - **Method:** Uses the floating-point finiteness test.

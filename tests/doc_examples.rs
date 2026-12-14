@@ -186,6 +186,12 @@ fn readme_and_guide_links_resolve() {
     }
     for page in pages {
         let text = std::fs::read_to_string(&page).unwrap();
+        // The Languages line links to the pages of other languages, which other rows own.
+        let text: String = text
+            .lines()
+            .filter(|line| !line.starts_with("**Languages:**"))
+            .collect::<Vec<_>>()
+            .join("\n");
         for link in text.split("](").skip(1) {
             let target = link.split(')').next().unwrap();
             let file = target.split('#').next().unwrap();
@@ -490,7 +496,10 @@ mod readme_examples {
         };
         let jd = julian_day(2003, 10, 17.0 + 70_230.0 / 86_400.0)?;
         let sun = solar_position(jd, 67.0, &site)?;
-        println!("Zenith: {:.3} deg, azimuth: {:.3} deg", sun.zenith, sun.azimuth);
+        println!(
+            "Zenith: {:.3} deg, azimuth: {:.3} deg",
+            sun.zenith, sun.azimuth
+        );
         Ok::<(), Error>(())
     }
 
@@ -535,11 +544,11 @@ mod readme_examples {
         use ricemath_solar::{Error, Site, julian_day, spa_geocentric, spa_topocentric};
         let jd = julian_day(2003, 10, 17.0 + 70_230.0 / 86_400.0)?;
         let site = Site {
-    latitude: 39.742_476,
-    longitude: -105.1786,
-    pressure: 820.0,
-    ..Site::default()
-};
+            latitude: 39.742_476,
+            longitude: -105.1786,
+            pressure: 820.0,
+            ..Site::default()
+        };
         let g = spa_geocentric(jd, 67.0)?;
         let t = spa_topocentric(&g, &site)?;
         println!("Zenith: {:.3} deg, azimuth: {:.3} deg", t.zenith, t.azimuth);
@@ -551,11 +560,11 @@ mod readme_examples {
         use ricemath_solar::{Error, Site, julian_day, solar_position};
         let jd = julian_day(2003, 10, 17.0 + 70_230.0 / 86_400.0)?;
         let site = Site {
-    latitude: 39.742_476,
-    longitude: -105.1786,
-    pressure: 820.0,
-    ..Site::default()
-};
+            latitude: 39.742_476,
+            longitude: -105.1786,
+            pressure: 820.0,
+            ..Site::default()
+        };
         let t = solar_position(jd, 67.0, &site)?;
         println!("Zenith: {:.3} deg, azimuth: {:.3} deg", t.zenith, t.azimuth);
         Ok::<(), Error>(())
@@ -563,15 +572,15 @@ mod readme_examples {
 
     /// README example for `sun_rise_transit_set`.
     fn ex_sun_rise_transit_set() -> Result<(), Error> {
-        use ricemath_solar::{Error, Site, julian_day};
         use ricemath_solar::position::sun_rise_transit_set;
+        use ricemath_solar::{Error, Site, julian_day};
         let jd = julian_day(2003, 10, 17.0)?;
         let site = Site {
-    latitude: 39.742_476,
-    longitude: -105.1786,
-    pressure: 820.0,
-    ..Site::default()
-};
+            latitude: 39.742_476,
+            longitude: -105.1786,
+            pressure: 820.0,
+            ..Site::default()
+        };
         let times = sun_rise_transit_set(jd, 67.0, &site)?;
         println!("Sunrise: {:.3}", times.sunrise);
         println!("Transit: {:.3}", times.transit);
@@ -581,7 +590,7 @@ mod readme_examples {
 
     /// README example for `hour_angle`.
     fn ex_hour_angle() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::position::hour_angle;
         let h = hour_angle(18.0_f64, -105.0, 14.2)?;
         println!("Hour angle: {h} deg");
@@ -590,7 +599,7 @@ mod readme_examples {
 
     /// README example for `analytic_sun_position`.
     fn ex_analytic_sun_position() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::position::analytic_sun_position;
         let (zenith, azimuth) = analytic_sun_position(40.0_f64, 10.0, 30.0)?;
         println!("Zenith: {zenith:.3} deg, azimuth: {azimuth:.3} deg");
@@ -599,7 +608,7 @@ mod readme_examples {
 
     /// README example for `sunset_hour_angle`.
     fn ex_sunset_hour_angle() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::position::sunset_hour_angle;
         let h = sunset_hour_angle(40.0_f64, 10.0)?;
         println!("Sunset hour angle: {h:.3} deg");
@@ -608,7 +617,7 @@ mod readme_examples {
 
     /// README example for `daily_extraterrestrial_horizontal`.
     fn ex_daily_extraterrestrial_horizontal() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::position::daily_extraterrestrial_horizontal;
         let h = daily_extraterrestrial_horizontal(40.0_f64, 10.0, 1361.0)?;
         println!("Daily energy: {h:.1} Wh/m2");
@@ -649,7 +658,7 @@ mod readme_examples {
 
     /// README example for `tracker_ideal_rotation`.
     fn ex_tracker_ideal_rotation() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::geometry::tracker_ideal_rotation;
         let r = tracker_ideal_rotation(40.0_f64, 100.0, 0.0, 180.0)?;
         println!("Rotation: {r:.3} deg");
@@ -658,7 +667,7 @@ mod readme_examples {
 
     /// README example for `tracker_rotation`.
     fn ex_tracker_rotation() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::geometry::tracker_rotation;
         let r = tracker_rotation(40.0_f64, 100.0, 0.0, 180.0, 60.0, 0.4, true)?;
         println!("Rotation: {r:.3} deg");
@@ -667,7 +676,7 @@ mod readme_examples {
 
     /// README example for `tracker_surface`.
     fn ex_tracker_surface() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::geometry::tracker_surface;
         let (tilt, azimuth) = tracker_surface(20.0_f64, 0.0, 180.0)?;
         println!("Tilt: {tilt:.3} deg, azimuth: {azimuth:.3} deg");
@@ -676,7 +685,7 @@ mod readme_examples {
 
     /// README example for `profile_angle`.
     fn ex_profile_angle() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::geometry::profile_angle;
         let p = profile_angle(40.0_f64, 100.0, 180.0)?;
         println!("Profile angle: {p:.3} deg");
@@ -685,7 +694,7 @@ mod readme_examples {
 
     /// README example for `masking_angle`.
     fn ex_masking_angle() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::geometry::masking_angle;
         let m = masking_angle(30.0_f64, 0.4, 1.0)?;
         println!("Masking angle: {m:.3} deg");
@@ -694,7 +703,7 @@ mod readme_examples {
 
     /// README example for `row_shaded_fraction`.
     fn ex_row_shaded_fraction() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::geometry::row_shaded_fraction;
         let f = row_shaded_fraction(30.0_f64, 30.0, 0.4)?;
         println!("Shaded fraction: {f:.4}");
@@ -703,7 +712,7 @@ mod readme_examples {
 
     /// README example for `masked_sky_view_factor`.
     fn ex_masked_sky_view_factor() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::geometry::masked_sky_view_factor;
         let f = masked_sky_view_factor(30.0_f64, 10.0)?;
         println!("Sky view factor: {f:.4}");
@@ -722,7 +731,10 @@ mod readme_examples {
     fn ex_ineichen_perez() -> Result<(), Error> {
         use ricemath_solar::{Error, ineichen_perez};
         let c = ineichen_perez(40.0_f64, 1.3, 3.0, 0.0, 1361.0)?;
-        println!("GHI: {:.1}, DNI: {:.1}, DHI: {:.1} W/m2", c.ghi, c.dni, c.dhi);
+        println!(
+            "GHI: {:.1}, DNI: {:.1}, DHI: {:.1} W/m2",
+            c.ghi, c.dni, c.dhi
+        );
         Ok::<(), Error>(())
     }
 
@@ -746,13 +758,16 @@ mod readme_examples {
     fn ex_erbs() -> Result<(), Error> {
         use ricemath_solar::{Error, erbs};
         let c = erbs(500.0_f64, 60.0, 1361.0)?;
-        println!("GHI: {:.1}, DNI: {:.1}, DHI: {:.1} W/m2", c.ghi, c.dni, c.dhi);
+        println!(
+            "GHI: {:.1}, DNI: {:.1}, DHI: {:.1} W/m2",
+            c.ghi, c.dni, c.dhi
+        );
         Ok::<(), Error>(())
     }
 
     /// README example for `boland_diffuse_fraction`.
     fn ex_boland_diffuse_fraction() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::decomposition::boland_diffuse_fraction;
         let f = boland_diffuse_fraction(0.4_f64, 8.6, 0.6)?;
         println!("Diffuse fraction: {f:.4}");
@@ -761,16 +776,19 @@ mod readme_examples {
 
     /// README example for `boland`.
     fn ex_boland() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::decomposition::boland;
         let c = boland(500.0_f64, 60.0, 1361.0, 8.6, 0.6)?;
-        println!("GHI: {:.1}, DNI: {:.1}, DHI: {:.1} W/m2", c.ghi, c.dni, c.dhi);
+        println!(
+            "GHI: {:.1}, DNI: {:.1}, DHI: {:.1} W/m2",
+            c.ghi, c.dni, c.dhi
+        );
         Ok::<(), Error>(())
     }
 
     /// README example for `orgill_hollands_diffuse_fraction`.
     fn ex_orgill_hollands_diffuse_fraction() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::decomposition::orgill_hollands_diffuse_fraction;
         let f = orgill_hollands_diffuse_fraction(0.4_f64)?;
         println!("Diffuse fraction: {f:.4}");
@@ -779,16 +797,19 @@ mod readme_examples {
 
     /// README example for `orgill_hollands`.
     fn ex_orgill_hollands() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::decomposition::orgill_hollands;
         let c = orgill_hollands(500.0_f64, 60.0, 1361.0)?;
-        println!("GHI: {:.1}, DNI: {:.1}, DHI: {:.1} W/m2", c.ghi, c.dni, c.dhi);
+        println!(
+            "GHI: {:.1}, DNI: {:.1}, DHI: {:.1} W/m2",
+            c.ghi, c.dni, c.dhi
+        );
         Ok::<(), Error>(())
     }
 
     /// README example for `closure_dni`.
     fn ex_closure_dni() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::decomposition::closure_dni;
         let dni = closure_dni(500.0_f64, 150.0, 60.0)?;
         println!("DNI: {dni:.1} W/m2");
@@ -797,7 +818,7 @@ mod readme_examples {
 
     /// README example for `closure_ghi`.
     fn ex_closure_ghi() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::decomposition::closure_ghi;
         let ghi = closure_ghi(700.0_f64, 150.0, 60.0)?;
         println!("GHI: {ghi:.1} W/m2");
@@ -806,7 +827,7 @@ mod readme_examples {
 
     /// README example for `closure_dhi`.
     fn ex_closure_dhi() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::decomposition::closure_dhi;
         let dhi = closure_dhi(500.0_f64, 700.0, 60.0)?;
         println!("DHI: {dhi:.1} W/m2");
@@ -815,7 +836,7 @@ mod readme_examples {
 
     /// README example for `clearsky_index`.
     fn ex_clearsky_index() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::decomposition::clearsky_index;
         let k = clearsky_index(450.0_f64, 600.0, 1.1)?;
         println!("Clear-sky index: {k:.4}");
@@ -856,7 +877,7 @@ mod readme_examples {
 
     /// README example for `reindl_sky_diffuse`.
     fn ex_reindl_sky_diffuse() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::transposition::reindl_sky_diffuse;
         let d = reindl_sky_diffuse(30.0_f64, 180.0, 40.0, 170.0, 700.0, 690.0, 150.0, 1361.0)?;
         println!("Sky diffuse: {d:.2} W/m2");
@@ -865,7 +886,7 @@ mod readme_examples {
 
     /// README example for `klucher_sky_diffuse`.
     fn ex_klucher_sky_diffuse() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::transposition::klucher_sky_diffuse;
         let d = klucher_sky_diffuse(30.0_f64, 180.0, 40.0, 170.0, 690.0, 150.0)?;
         println!("Sky diffuse: {d:.2} W/m2");
@@ -874,7 +895,7 @@ mod readme_examples {
 
     /// README example for `king_sky_diffuse`.
     fn ex_king_sky_diffuse() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::transposition::king_sky_diffuse;
         let d = king_sky_diffuse(30.0_f64, 40.0, 690.0, 150.0)?;
         println!("Sky diffuse: {d:.2} W/m2");
@@ -907,7 +928,7 @@ mod readme_examples {
 
     /// README example for `schlick_iam`.
     fn ex_schlick_iam() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::iam::schlick_iam;
         let m = schlick_iam(40.0_f64)?;
         println!("IAM: {m:.4}");
@@ -916,7 +937,7 @@ mod readme_examples {
 
     /// README example for `sapm_iam`.
     fn ex_sapm_iam() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::iam::sapm_iam;
         let b = [1.0_f64, -0.002, 3.0e-4, -1.2e-5, 2.0e-7, -1.3e-9];
         let m = sapm_iam(40.0_f64, &b)?;
@@ -926,7 +947,7 @@ mod readme_examples {
 
     /// README example for `table_iam`.
     fn ex_table_iam() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::iam::table_iam;
         let angles = [0.0_f64, 30.0, 60.0, 90.0];
         let values = [1.0_f64, 0.99, 0.9, 0.0];
@@ -969,7 +990,7 @@ mod readme_examples {
 
     /// README example for `ross_temperature`.
     fn ex_ross_temperature() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::cell_temperature::ross_temperature;
         let t = ross_temperature(800.0_f64, 20.0, 45.0)?;
         println!("Cell: {t:.2} C");
@@ -978,7 +999,7 @@ mod readme_examples {
 
     /// README example for `noct_simple_temperature`.
     fn ex_noct_simple_temperature() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::cell_temperature::noct_simple_temperature;
         let t = noct_simple_temperature(800.0_f64, 20.0, 45.0, 0.15, 0.9)?;
         println!("Cell: {t:.2} C");
@@ -987,7 +1008,7 @@ mod readme_examples {
 
     /// README example for `generic_linear_temperature`.
     fn ex_generic_linear_temperature() -> Result<(), Error> {
-        use ricemath_solar::{Error};
+        use ricemath_solar::Error;
         use ricemath_solar::cell_temperature::generic_linear_temperature;
         let t = generic_linear_temperature(800.0_f64, 20.0, 2.0, 25.0, 6.84, 0.15, 0.9)?;
         println!("Cell: {t:.2} C");
