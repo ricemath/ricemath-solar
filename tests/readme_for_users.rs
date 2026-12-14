@@ -15,8 +15,13 @@ fn heading(text: &str, title: &str) -> Option<usize> {
 #[test]
 fn first_line_is_the_crate_name() {
     assert_eq!(README.lines().next(), Some("# ricemath-solar"));
-    let intro = README.lines().nth(2).unwrap_or_default();
-    assert!(intro.contains("calculates"), "intro: {intro}");
+    let languages = README.lines().nth(1).unwrap_or_default();
+    assert!(
+        languages.starts_with("**Languages:**"),
+        "line 2: {languages}"
+    );
+    let intro = README.lines().nth(3).unwrap_or_default();
+    assert!(intro.contains("helps you estimate"), "intro: {intro}");
 }
 
 /// Given the README, when its headings are read, then they come in the user page order.
