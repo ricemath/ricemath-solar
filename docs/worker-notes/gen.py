@@ -14,7 +14,7 @@ fl_start = cat.index('## Number operations (`Float`)')
 fn_part = cat[:fl_start] + '\n## end\n'
 float_names = [m[1] for m in re.finditer(r'^### (\w+)\n', cat[fl_start:], re.M)]
 intro = cat.split('## In plain words\n', 1)[1].split('## Words to know', 1)[0].strip()
-words = '\n'.join(l.replace('as `f32` or `f64`', 'in single precision (32 bits) or double precision (64 bits)') for l l in cat.split('## Words to know\n', 1)[1].strip().split('\n\n', 1)[0].split('\n'))
+words = '\n'.join(l.replace('as `f32` or `f64`', 'in single precision (32 bits) or double precision (64 bits)') for l in cat.split('## Words to know\n', 1)[1].strip().split('\n\n', 1)[0].split('\n'))
 
 SITE = "{ latitude => 40, longitude => -105, elevation => 1600, pressure => 835, temperature => 15, atmospheric_refraction => 0.5667 }"
 pysite = p.Site(latitude=40, longitude=-105, elevation=1600, pressure=835, temperature=15, atmospheric_refraction=0.5667)

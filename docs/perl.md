@@ -83,12 +83,12 @@ use Math::RiceMath::Solar qw(relative_air_mass);
 my $ok = eval { relative_air_mass(-1); 1 };
 if ( !$ok ) {
     my $error = $@;
-    printf "%s: %s\n", ref $error, $error->field;
+    printf "%s (%s)\n", $error->field, $error->kind_name;
 }
 ```
 
 ```text
-Math::RiceMath::Solar::Error::InvalidInput: zenith
+zenith (invalid_input)
 ```
 
 ## Functions
@@ -156,7 +156,7 @@ The Perl module has no call for the number operations above. Use the operators a
 - A radian is an angle unit; one full turn is 2π radians or 360 degrees.
 - A cosine is a number that describes the alignment of two directions.
 - A polynomial adds powers of an input, each multiplied by a coefficient.
-- A floating-point number stores an approximate number as `f32` or `f64`.
+- A floating-point number stores an approximate number in single precision (32 bits) or double precision (64 bits).
 - Finite means neither infinite nor NaN, the marker for an undefined number.
 
 ### Index
@@ -2681,6 +2681,13 @@ distribution to a temporary directory outside the checkout, checks the manifest,
 runs `perl Makefile.PL`, `make distcheck`, and `make dist`, and checks for a
 nonempty tarball. It skips with a reason when make is missing. Temporary build
 products are cleaned automatically. These tests run in under one minute.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
