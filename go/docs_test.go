@@ -36,10 +36,7 @@ func docsMarked(t *testing.T, src string) (parts, outputs []string) {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	data, err := os.ReadFile(repoPath(t, "docs/go.md"))
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "docs/go.md")
 	doc := string(data)
 	src, err := os.ReadFile("example_test.go")
 	if err != nil {
@@ -78,10 +75,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	data, err := os.ReadFile(repoPath(t, "docs/go.md"))
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "docs/go.md")
 	doc := string(data)
 	for name := range ports[float64]() {
 		var goName strings.Builder
