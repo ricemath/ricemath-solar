@@ -30,3 +30,18 @@ validation:
     what: "df in [0.1645, 1]; DNI cos z + DHI = GHI below zenith 87; kt in [0, 1]; f32 agrees with f64"
     test: tests/decomposition.rs
 types: [f32, f64]
+
+batch_api:
+  name: erbs_diffuse_fraction_batch
+  status: implemented
+  signature: "pub fn erbs_diffuse_fraction_batch<T: Float>(clearness_index: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>"
+  summary: "Slice form of erbs_diffuse_fraction; units and ranges are unchanged."
+  method: "Call the scalar piecewise polynomial in lane order, using stack chunks of at most 64 results. No allocation or arithmetic reordering."
+  lengths: "All slices must match clearness_index. Report the first mismatch in argument order as BatchError { name, expected, actual }, before any output write. Empty slices are valid."
+  lane_errors: "Store the exact scalar Error in the affected output lane and continue."
+  types: [f32, f64]
+  validation:
+    O: "tests/batch.rs::fixture_bits_and_routes replays the scalar fixture rows through tests/common."
+    X: "tests/batch.rs::fixture_bits_and_routes checks the existing independent x values through tests/common."
+    P: "tests/batch.rs::chunk_sizes_and_isolated_errors checks exact scalar bits and errors at 0, 1, 63, 64, 65 and 200 lanes."
+    lengths: "tests/batch.rs::length_errors_write_nothing checks every slice mismatch and unchanged outputs."

@@ -2195,6 +2195,10 @@ Units: angles in degrees (azimuth eastward from north, zenith from vertical), ir
 
 The library was compared with independent calculations at high precision, with textbook forms and with property checks. The validation report ([validation-report.json](https://github.com/ricemath/ricemath-solar/blob/main/docs/validation-report.json)) gives the error of each function. The largest value in it is 82.17. That value is the error divided by the rounding step of the result and its scale. It is not in degrees. The MATLAB and Octave calls return the same bits as the Rust core. The tests replay stored results and compare each bit.
 
+The batch functions are available in the Rust library only.
+
+Not in this language: absolute_air_mass_batch, erbs_diffuse_fraction_batch, faiman_temperature_batch, batch_kernel
+
 ## Release notes
 
 Newest first. This list shows only what a MATLAB or Octave user can see. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-solar/blob/main/CHANGELOG.md) has all releases.

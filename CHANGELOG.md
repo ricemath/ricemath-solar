@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add Rust slice APIs for absolute air mass, Erbs diffuse fraction and Faiman temperature. Each lane preserves the scalar bits and error. Length errors leave outputs unchanged.
+
+## Unreleased
+
 - More Rust functions are available through their module paths. These calculate sunrise and sunset,
   simple Sun directions, daily sunlight energy, tracker movement and shade between panel rows.
 - More models split sunlight into direct and scattered parts. New helpers combine measured sunlight

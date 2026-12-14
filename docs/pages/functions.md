@@ -1308,6 +1308,56 @@ They accept NaN and infinity; the domain notes below describe useful real-number
 
 **Method:** Uses the floating-point finiteness test.
 
+## Rust batch functions
+
+### absolute_air_mass_batch
+
+**In plain words:** Corrects a series of air masses for air pressure.
+
+**Inputs:** Slices of the inputs to `absolute_air_mass`, in the same units and ranges. A mutable output slice holds one `Result` per input lane.
+
+**Result:** Each lane has the same bits or error as `absolute_air_mass` for `f32` and `f64`. Empty slices are valid.
+
+**It fails when:** Slice lengths differ. `BatchError` gives the argument name, expected length and actual length. No output is written on a length error. Scalar errors stay in their lanes.
+
+**Method:** Runs the scalar calculation in chunks of at most 64 lanes on the stack.
+
+### erbs_diffuse_fraction_batch
+
+**In plain words:** Finds the diffuse fraction for a series of clearness indices.
+
+**Inputs:** Slices of the inputs to `erbs_diffuse_fraction`, in the same units and ranges. A mutable output slice holds one `Result` per input lane.
+
+**Result:** Each lane has the same bits or error as `erbs_diffuse_fraction` for `f32` and `f64`. Empty slices are valid.
+
+**It fails when:** Slice lengths differ. `BatchError` gives the argument name, expected length and actual length. No output is written on a length error. Scalar errors stay in their lanes.
+
+**Method:** Runs the scalar calculation in chunks of at most 64 lanes on the stack.
+
+### faiman_temperature_batch
+
+**In plain words:** Estimates module temperatures for a series of weather inputs.
+
+**Inputs:** Slices of the inputs to `faiman_temperature`, in the same units and ranges. A mutable output slice holds one `Result` per input lane.
+
+**Result:** Each lane has the same bits or error as `faiman_temperature` for `f32` and `f64`. Empty slices are valid.
+
+**It fails when:** Slice lengths differ. `BatchError` gives the argument name, expected length and actual length. No output is written on a length error. Scalar errors stay in their lanes.
+
+**Method:** Runs the scalar calculation in chunks of at most 64 lanes on the stack.
+
+### batch_kernel
+
+**In plain words:** Names the batch calculation method in use.
+
+**Inputs:** None.
+
+**Result:** The string `"scalar"`.
+
+**It fails when:** It does not fail.
+
+**Method:** Reports the active batch backend.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

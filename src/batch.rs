@@ -45,6 +45,16 @@ fn lengths(expected: usize, inputs: &[(&'static str, usize)]) -> Result<(), Batc
 /// Compute pressure-corrected air mass for each lane.
 /// Each output has the same bits or error as [`crate::absolute_air_mass`].
 ///
+/// # Usage
+/// Pass equally sized input slices and a result slice. Units and ranges match
+/// [`crate::absolute_air_mass`]. Empty slices are valid.
+///
+/// # f32 rule
+/// Computes each lane in the caller's type, in the scalar operation order.
+///
+/// # See also
+/// [`crate::absolute_air_mass`] evaluates one lane; [`batch_kernel`] names the backend.
+///
 /// # Errors
 /// Returns [`BatchError`] for unequal lengths, without writes. Input errors
 /// and nonfinite results are stored per lane as [`Error`].
@@ -79,6 +89,16 @@ pub fn absolute_air_mass_batch<T: Float>(
 /// Compute the Erbs diffuse fraction for each lane.
 /// Each output has the same bits or error as [`crate::erbs_diffuse_fraction`].
 ///
+/// # Usage
+/// Pass equally sized input slices and a result slice. Units and ranges match
+/// [`crate::erbs_diffuse_fraction`]. Empty slices are valid.
+///
+/// # f32 rule
+/// Computes each lane in the caller's type, in the scalar operation order.
+///
+/// # See also
+/// [`crate::erbs_diffuse_fraction`] evaluates one lane; [`batch_kernel`] names the backend.
+///
 /// # Errors
 /// Returns [`BatchError`] for unequal lengths, without writes. Invalid inputs
 /// are stored per lane as [`Error`].
@@ -107,6 +127,16 @@ pub fn erbs_diffuse_fraction_batch<T: Float>(
 
 /// Compute Faiman temperature for each lane.
 /// Each output has the same bits or error as [`crate::faiman_temperature`].
+///
+/// # Usage
+/// Pass equally sized input slices and a result slice. Units and ranges match
+/// [`crate::faiman_temperature`]. Empty slices are valid.
+///
+/// # f32 rule
+/// Computes each lane in the caller's type, in the scalar operation order.
+///
+/// # See also
+/// [`crate::faiman_temperature`] evaluates one lane; [`batch_kernel`] names the backend.
 ///
 /// # Errors
 /// Returns [`BatchError`] for unequal lengths, without writes. Input errors
@@ -150,6 +180,12 @@ pub fn faiman_temperature_batch<T: Float>(
 }
 
 /// Return the active batch kernel name.
+///
+/// # Usage
+/// Use to identify the backend. This version always returns `"scalar"`.
+///
+/// # See also
+/// [`absolute_air_mass_batch`] evaluates slices with this backend.
 ///
 /// # Examples
 /// ```

@@ -2497,6 +2497,10 @@ The Rust core does all calculations. The Perl results keep the exact bits of the
 
 The validation report of the core compares 2941 double-precision rows and 1994 single-precision rows with reference values. The references come from independent calculations, for example the mpmath library at 70 digits. The report covers 25 functions. It gives the error of each row as a multiple of the machine epsilon (the size of the smallest relative step of the number type) times the size of the values. The largest such error is 82.17 for double precision and 70.56 for single precision. This is not an error in degrees. It is not one bound for all inputs. Read the [validation report](https://github.com/ricemath/ricemath-solar/blob/main/docs/validation-report.json).
 
+The batch functions are available in the Rust library only.
+
+Not in this language: absolute_air_mass_batch, erbs_diffuse_fraction_batch, faiman_temperature_batch, batch_kernel
+
 ## Release notes
 
 Newest first. These notes list only what a Perl user can see.

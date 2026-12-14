@@ -2832,6 +2832,10 @@ The tests of the Go package replay a set of reference values. A reference value 
 - The validation report of the library covers 45 groups of results. Its largest value is 82.17 for `erbs` with `float64`. The report gives the error divided by (machine epsilon × the size of the value). So 82.17 means about 82 times the smallest step of the type. It is not a number of degrees.
 - The Go tests compare each result with the reference value, row by row, with the limit of that row.
 
+The batch functions are available in the Rust library only.
+
+Not in this language: absolute_air_mass_batch, erbs_diffuse_fraction_batch, faiman_temperature_batch, batch_kernel
+
 ## Release notes
 
 The Go package has no release yet. These are the changes that a Go user can see, newest first.
