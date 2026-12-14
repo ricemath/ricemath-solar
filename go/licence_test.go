@@ -2,6 +2,7 @@ package solar
 
 import (
 	"bytes"
+	"io/fs"
 	"os"
 	"testing"
 )
@@ -9,7 +10,7 @@ import (
 func TestLicenceFiles(t *testing.T) {
 	for _, name := range []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"} {
 		t.Run(name, func(t *testing.T) {
-			data, err := os.ReadFile(name)
+			data, err := fs.ReadFile(os.DirFS("."), name)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -24,7 +25,7 @@ func TestLicenceCopiesMatchRoot(t *testing.T) {
 	for _, name := range []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"} {
 		t.Run(name, func(t *testing.T) {
 			root := repoFile(t, name)
-			data, err := os.ReadFile(name)
+			data, err := fs.ReadFile(os.DirFS("."), name)
 			if err != nil {
 				t.Fatal(err)
 			}
