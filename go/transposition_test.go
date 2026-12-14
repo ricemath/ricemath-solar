@@ -3,7 +3,6 @@ package solar
 import (
 	"errors"
 	"io/fs"
-	"os"
 	"reflect"
 	"regexp"
 	"strings"
