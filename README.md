@@ -41,9 +41,9 @@ ricemath-solar = "0.1"
 use ricemath_solar::{Error, Site, julian_day, solar_position};
 ```
 
-The crate has two more kinds of functions. Some are reached by module path, for example
-`ricemath_solar::position::sun_rise_transit_set`. Release 0.1.0 on crates.io has the 25 functions at the
-crate root. Release 0.1.1 has the same functions.
+Releases 0.1.0 and 0.1.1 on crates.io have the 25 functions at the crate root.
+The other 29 functions are reached by module path, for example `ricemath_solar::position::sun_rise_transit_set`.
+They are in the next release.
 
 ## Quick start
 
@@ -94,14 +94,14 @@ error: invalid input zenith: must be finite and in its stated interval
 
 ## Functions
 
-This table lists every function that [the crate root](src/lib.rs) re-exports. All return `Result<_, Error>`.
+All functions return `Result<_, Error>`.
 Angles are in degrees. Zenith is from vertical. Azimuth is eastward from north. Irradiance is in W/m².
 `Components` holds global horizontal (GHI), direct normal (DNI) and diffuse horizontal (DHI) irradiance.
 Decomposition and transposition keep the input irradiance unit when all inputs use the same unit.
 AOI means angle of incidence. POA means plane of array. The caller supplies the coefficients.
 
 The crate has 54 public functions. The 25 functions that [the crate root](https://github.com/ricemath/ricemath-solar/blob/main/src/lib.rs) re-exports
-are in the first group of the index. The other 29 are reached by their module path only, for example
+have `crate root` in the Where column of the index. The other 29 are reached by their module path only, for example
 `ricemath_solar::position::sun_rise_transit_set`. Each name in the index links to its section.
 The `Float` trait methods (`from_f64`, `to_f64`, `abs`, `min`, `max`, `floor`, `sqrt`, `powf`, `exp`, `exp_m1`,
 `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `radians`, `degrees`, `is_nan`, `is_finite`)
@@ -195,6 +195,7 @@ Every example uses `f64`. Use `f32` by writing `_f32` on the number literals; th
 ### julian_day
 
 - **In plain words:** Turns a calendar date into a continuous day count. Use it to supply a time to a Sun position calculation.
+
 - **Call:** `ricemath_solar::julian_day`. `T` is `f32` or `f64`.
 
 ```rust
@@ -235,6 +236,7 @@ Ok(2452930.0)
 ### unix_to_julian_day
 
 - **In plain words:** Turns a computer time stamp into a continuous day count. Use it when your time is in seconds since 1970.
+
 - **Call:** `ricemath_solar::unix_to_julian_day`. `T` is `f32` or `f64`.
 
 ```rust
@@ -269,6 +271,7 @@ Ok(2452161.574074074)
 ### spa_geocentric
 
 - **In plain words:** Finds the Sun position as seen from the centre of Earth. Calculate it once when several sites need the position at the same time.
+
 - **Call:** `ricemath_solar::spa_geocentric`. `T` is `f32` or `f64`.
 
 ```rust
@@ -323,6 +326,7 @@ Ok(Geocentric { heliocentric_longitude: 24.018261471265532, heliocentric_latitud
 ### spa_topocentric
 
 - **In plain words:** Finds where the Sun appears in the sky at your site. Use it after you calculate the position from the centre of Earth.
+
 - **Call:** `ricemath_solar::spa_topocentric`. `T` is `f32` or `f64`.
 
 ```rust
@@ -390,6 +394,7 @@ Ok(Topocentric { hour_angle: 11.106190466130146, right_ascension: 202.2270391927
 ### solar_position
 
 - **In plain words:** Finds where the Sun appears in the sky at a place and time. Use it to choose the direction of a panel.
+
 - **Call:** `ricemath_solar::solar_position`. `T` is `f32` or `f64`.
 
 ```rust
@@ -436,6 +441,7 @@ Ok(Topocentric { hour_angle: 11.106190466130146, right_ascension: 202.2270391927
 ### sun_rise_transit_set
 
 - **In plain words:** Estimates sunrise, local solar noon and sunset for one day. Use it to find the hours with daylight.
+
 - **Call:** `ricemath_solar::position::sun_rise_transit_set`. `T` is `f32` or `f64`.
 
 ```rust
@@ -490,6 +496,7 @@ Ok(SunTimes { transit: 0.7820018762263464, sunrise: 0.5505030334595941, sunset: 
 ### hour_angle
 
 - **In plain words:** Tells you how far the Sun is from local solar noon. Use it before a simple Sun direction calculation.
+
 - **Call:** `ricemath_solar::position::hour_angle`. `T` is `f32` or `f64`.
 
 ```rust
@@ -530,6 +537,7 @@ Ok(-11.628600000000002)
 ### analytic_sun_position
 
 - **In plain words:** Finds a simple Sun direction from its seasonal position and time of day. Use it when you do not need air bending or observer-distance corrections.
+
 - **Call:** `ricemath_solar::position::analytic_sun_position`. `T` is `f32` or `f64`.
 
 ```rust
@@ -570,6 +578,7 @@ Ok((32.59685025654432, 208.23769955373487))
 ### sunset_hour_angle
 
 - **In plain words:** Finds how far after solar noon sunset occurs. Use it to estimate day length without air bending.
+
 - **Call:** `ricemath_solar::position::sunset_hour_angle`. `T` is `f32` or `f64`.
 
 ```rust
@@ -608,6 +617,7 @@ Ok(98.4298005740329)
 ### daily_extraterrestrial_horizontal
 
 - **In plain words:** Estimates the sunlight energy for a whole day before air weakens it. Use it as a reference for daily sunlight on level ground.
+
 - **Call:** `ricemath_solar::position::daily_extraterrestrial_horizontal`. `T` is `f32` or `f64`.
 
 ```rust
@@ -648,6 +658,7 @@ Ok(9771.396921054926)
 ### cos_angle_of_incidence
 
 - **In plain words:** Tells you how directly sunlight strikes a surface. Use it to compare panel directions.
+
 - **Call:** `ricemath_solar::cos_angle_of_incidence`. `T` is `f32` or `f64`.
 
 ```rust
@@ -690,6 +701,7 @@ Ok(0.9799250589486828)
 ### relative_air_mass
 
 - **In plain words:** Estimates how much air sunlight passes through. Use it to estimate how strongly the air weakens sunlight.
+
 - **Call:** `ricemath_solar::relative_air_mass`. `T` is `f32` or `f64`.
 
 ```rust
@@ -724,6 +736,7 @@ Ok(1.9942928525292494)
 ### absolute_air_mass
 
 - **In plain words:** Adjusts the sunlight path through air for local pressure. Use it at a site above or below sea level.
+
 - **Call:** `ricemath_solar::absolute_air_mass`. `T` is `f32` or `f64`.
 
 ```rust
@@ -762,6 +775,7 @@ Ok(1.618554157414261)
 ### extraterrestrial_irradiance
 
 - **In plain words:** Estimates sunlight power outside the air around Earth for a day of the year. Use it as the starting light level for a sunlight model.
+
 - **Call:** `ricemath_solar::extraterrestrial_irradiance`. `T` is `f32` or `f64`.
 
 ```rust
@@ -800,6 +814,7 @@ Ok(1316.6896343530445)
 ### tracker_ideal_rotation
 
 - **In plain words:** Finds the turn that points a panel toward the Sun around one axis. Use it before you apply movement limits or row shade control.
+
 - **Call:** `ricemath_solar::geometry::tracker_ideal_rotation`. `T` is `f32` or `f64`.
 
 ```rust
@@ -842,6 +857,7 @@ Ok(-39.568686955154966)
 ### tracker_rotation
 
 - **In plain words:** Finds a panel turn within its movement limits. You can also reduce shade between rows.
+
 - **Call:** `ricemath_solar::geometry::tracker_rotation`. `T` is `f32` or `f64`.
 
 ```rust
@@ -890,6 +906,7 @@ Ok(-39.568686955154966)
 ### tracker_surface
 
 - **In plain words:** Tells you the slope and direction of a panel after a tracker turns it. Use these angles to calculate light on the panel.
+
 - **Call:** `ricemath_solar::geometry::tracker_surface`. `T` is `f32` or `f64`.
 
 ```rust
@@ -930,6 +947,7 @@ Ok((20.0, 270.0))
 ### profile_angle
 
 - **In plain words:** Finds the Sun height in a vertical slice across a panel row. Use it to calculate shade from the row in front.
+
 - **Call:** `ricemath_solar::geometry::profile_angle`. `T` is `f32` or `f64`.
 
 ```rust
@@ -970,6 +988,7 @@ Ok(81.70987984943734)
 ### masking_angle
 
 - **In plain words:** Finds how high the next row blocks the sky from a point on a panel. Use it to estimate lost sky light.
+
 - **Call:** `ricemath_solar::geometry::masking_angle`. `T` is `f32` or `f64`.
 
 ```rust
@@ -1010,6 +1029,7 @@ Ok(0.0)
 ### row_shaded_fraction
 
 - **In plain words:** Estimates what part of a panel row is shaded by the row in front. Use it for long rows on flat ground.
+
 - **Call:** `ricemath_solar::geometry::row_shaded_fraction`. `T` is `f32` or `f64`.
 
 ```rust
@@ -1050,6 +1070,7 @@ Ok(0.0)
 ### masked_sky_view_factor
 
 - **In plain words:** Estimates how much sky light remains after another row blocks part of the view. Use it to reduce sky light on a fixed row.
+
 - **Call:** `ricemath_solar::geometry::masked_sky_view_factor`. `T` is `f32` or `f64`.
 
 ```rust
@@ -1088,6 +1109,7 @@ Ok(0.9330127018922194)
 ### haurwitz_ghi
 
 - **In plain words:** Estimates sunlight on level ground when the sky is clear. Use it when only the Sun height is available.
+
 - **Call:** `ricemath_solar::haurwitz_ghi`. `T` is `f32` or `f64`.
 
 ```rust
@@ -1122,6 +1144,7 @@ Ok(778.7666893443626)
 ### ineichen_perez
 
 - **In plain words:** Estimates direct and scattered sunlight under a clear sky. Use it when you know the site height and air clarity.
+
 - **Call:** `ricemath_solar::ineichen_perez`. `T` is `f32` or `f64`.
 
 ```rust
@@ -1174,6 +1197,7 @@ Ok(Components { ghi: 778.1866046413165, dni: 890.7149177958268, dhi: 95.85939146
 ### clearness_index
 
 - **In plain words:** Compares sunlight on level ground with sunlight before it enters the air. Use it to estimate the share of scattered light.
+
 - **Call:** `ricemath_solar::clearness_index`. `T` is `f32` or `f64`.
 
 ```rust
@@ -1214,6 +1238,7 @@ Ok(0.5754918248342153)
 ### erbs_diffuse_fraction
 
 - **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Erbs model.
+
 - **Call:** `ricemath_solar::erbs_diffuse_fraction`. `T` is `f32` or `f64`.
 
 ```rust
@@ -1248,6 +1273,7 @@ Ok(0.6591499999999997)
 ### erbs
 
 - **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Erbs model.
+
 - **Call:** `ricemath_solar::erbs`. `T` is `f32` or `f64`.
 
 ```rust
@@ -1288,6 +1314,7 @@ Ok(Components { ghi: 600.0, dni: 396.32421462614025, dhi: 296.3980377121521 })
 ### boland_diffuse_fraction
 
 - **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Boland model.
+
 - **Call:** `ricemath_solar::decomposition::boland_diffuse_fraction`. `T` is `f32` or `f64`.
 
 ```rust
@@ -1328,6 +1355,7 @@ Ok(0.7026606543447315)
 ### boland
 
 - **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Boland model.
+
 - **Call:** `ricemath_solar::decomposition::boland`. `T` is `f32` or `f64`.
 
 ```rust
@@ -1372,6 +1400,7 @@ Ok(Components { ghi: 600.0, dni: 350.5031332096606, dhi: 331.4990225089486 })
 ### orgill_hollands_diffuse_fraction
 
 - **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Orgill and Hollands model.
+
 - **Call:** `ricemath_solar::decomposition::orgill_hollands_diffuse_fraction`. `T` is `f32` or `f64`.
 
 ```rust
@@ -1406,6 +1435,7 @@ Ok(0.6369999999999999)
 ### orgill_hollands
 
 - **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Orgill and Hollands model.
+
 - **Call:** `ricemath_solar::decomposition::orgill_hollands`. `T` is `f32` or `f64`.
 
 ```rust
@@ -1446,6 +1476,7 @@ Ok(Components { ghi: 600.0, dni: 393.114234196203, dhi: 298.8570253830262 })
 ### closure_dni
 
 - **In plain words:** Finds direct sunlight when total and scattered sunlight are known. Use it to fill a missing measurement.
+
 - **Call:** `ricemath_solar::decomposition::closure_dni`. `T` is `f32` or `f64`.
 
 ```rust
@@ -1486,6 +1517,7 @@ Ok(587.4332801995254)
 ### closure_ghi
 
 - **In plain words:** Finds total sunlight on level ground from direct and scattered light. Use it to combine the two measured parts.
+
 - **Call:** `ricemath_solar::decomposition::closure_ghi`. `T` is `f32` or `f64`.
 
 ```rust
@@ -1526,6 +1558,7 @@ Ok(533.022221559489)
 ### closure_dhi
 
 - **In plain words:** Finds scattered sunlight when total and direct sunlight are known. Use it to fill a missing measurement.
+
 - **Call:** `ricemath_solar::decomposition::closure_dhi`. `T` is `f32` or `f64`.
 
 ```rust
@@ -1566,6 +1599,7 @@ Ok(216.97777844051097)
 ### clearsky_index
 
 - **In plain words:** Compares measured sunlight with a clear-sky estimate. Use it to see how much clouds reduce sunlight.
+
 - **Call:** `ricemath_solar::decomposition::clearsky_index`. `T` is `f32` or `f64`.
 
 ```rust
@@ -1606,6 +1640,7 @@ Ok(0.625)
 ### isotropic_sky_diffuse
 
 - **In plain words:** Estimates scattered sky light on a sloped panel. Use it when you assume the sky is equally bright in every direction.
+
 - **Call:** `ricemath_solar::isotropic_sky_diffuse`. `T` is `f32` or `f64`.
 
 ```rust
@@ -1644,6 +1679,7 @@ Ok(139.9519052838329)
 ### ground_diffuse
 
 - **In plain words:** Estimates light that reflects from the ground onto a panel. Add it to the direct and sky light on the panel.
+
 - **Call:** `ricemath_solar::ground_diffuse`. `T` is `f32` or `f64`.
 
 ```rust
@@ -1684,6 +1720,7 @@ Ok(8.03847577293368)
 ### beam_component
 
 - **In plain words:** Finds direct sunlight power on a panel with a given slope and direction. Use it to account for light that strikes at an angle.
+
 - **Call:** `ricemath_solar::beam_component`. `T` is `f32` or `f64`.
 
 ```rust
@@ -1728,6 +1765,7 @@ Ok(685.9475412640779)
 ### hay_davies_sky_diffuse
 
 - **In plain words:** Estimates scattered sky light on a sloped panel with extra brightness around the Sun. Use it as the Hay and Davies alternative to a uniformly bright sky.
+
 - **Call:** `ricemath_solar::hay_davies_sky_diffuse`. `T` is `f32` or `f64`.
 
 ```rust
@@ -1776,6 +1814,7 @@ Ok(166.6600642633841)
 ### reindl_sky_diffuse
 
 - **In plain words:** Estimates scattered sky light on a sloped panel with extra brightness near the Sun and horizon. Use it as the Reindl alternative to a uniformly bright sky.
+
 - **Call:** `ricemath_solar::transposition::reindl_sky_diffuse`. `T` is `f32` or `f64`.
 
 ```rust
@@ -1826,6 +1865,7 @@ Ok(167.774131030579)
 ### klucher_sky_diffuse
 
 - **In plain words:** Estimates scattered sky light on a sloped panel with uneven sky brightness. Use it as the Klucher alternative to a uniformly bright sky.
+
 - **Call:** `ricemath_solar::transposition::klucher_sky_diffuse`. `T` is `f32` or `f64`.
 
 ```rust
@@ -1872,6 +1912,7 @@ Ok(176.2315092870248)
 ### king_sky_diffuse
 
 - **In plain words:** Estimates scattered sky light on a sloped panel with a correction based on Sun height. Use it as the King alternative to a uniformly bright sky.
+
 - **Call:** `ricemath_solar::transposition::king_sky_diffuse`. `T` is `f32` or `f64`.
 
 ```rust
@@ -1914,6 +1955,7 @@ Ok(157.636551984287)
 ### ashrae_iam
 
 - **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the ASHRAE model to adjust direct light for this loss.
+
 - **Call:** `ricemath_solar::ashrae_iam`. `T` is `f32` or `f64`.
 
 ```rust
@@ -1952,6 +1994,7 @@ Ok(0.9847296355333861)
 ### martin_ruiz_iam
 
 - **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Martin and Ruiz model to adjust direct light for this loss.
+
 - **Call:** `ricemath_solar::martin_ruiz_iam`. `T` is `f32` or `f64`.
 
 ```rust
@@ -1990,6 +2033,7 @@ Ok(0.9935871242554701)
 ### physical_iam
 
 - **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the physical glass model to adjust direct light for this loss.
+
 - **Call:** `ricemath_solar::physical_iam`. `T` is `f32` or `f64`.
 
 ```rust
@@ -2032,6 +2076,7 @@ Ok(0.9930072428819005)
 ### schlick_iam
 
 - **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Schlick model to adjust direct light for this loss.
+
 - **Call:** `ricemath_solar::iam::schlick_iam`. `T` is `f32` or `f64`.
 
 ```rust
@@ -2066,6 +2111,7 @@ Ok(0.9992990826266825)
 ### sapm_iam
 
 - **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Sandia polynomial model to adjust direct light for this loss.
+
 - **Call:** `ricemath_solar::iam::sapm_iam`. `T` is `f32` or `f64`.
 
 ```rust
@@ -2104,6 +2150,7 @@ Ok(1.0030304)
 ### table_iam
 
 - **In plain words:** Finds an angle loss factor from your own measurements. Use it when you have a table for the panel instead of model coefficients.
+
 - **Call:** `ricemath_solar::iam::table_iam`. `T` is `f32` or `f64`.
 
 ```rust
@@ -2144,6 +2191,7 @@ Ok(0.9533333333333334)
 ### sandia_module_temperature
 
 - **In plain words:** Estimates how hot the panel back will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
 - **Call:** `ricemath_solar::sandia_module_temperature`. `T` is `f32` or `f64`.
 
 ```rust
@@ -2188,6 +2236,7 @@ Ok(45.83036395316837)
 ### sandia_cell_temperature
 
 - **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
 - **Call:** `ricemath_solar::sandia_cell_temperature`. `T` is `f32` or `f64`.
 
 ```rust
@@ -2234,6 +2283,7 @@ Ok(48.23036395316837)
 ### faiman_temperature
 
 - **In plain words:** Estimates how hot the panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
 - **Call:** `ricemath_solar::faiman_temperature`. `T` is `f32` or `f64`.
 
 ```rust
@@ -2278,6 +2328,7 @@ Ok(42.57469244288225)
 ### pvsyst_temperature
 
 - **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
 - **Call:** `ricemath_solar::pvsyst_temperature`. `T` is `f32` or `f64`.
 
 ```rust
@@ -2326,6 +2377,7 @@ Ok(45.358620689655176)
 ### ross_temperature
 
 - **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
+
 - **Call:** `ricemath_solar::cell_temperature::ross_temperature`. `T` is `f32` or `f64`.
 
 ```rust
@@ -2366,6 +2418,7 @@ Ok(50.0)
 ### noct_simple_temperature
 
 - **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
+
 - **Call:** `ricemath_solar::cell_temperature::noct_simple_temperature`. `T` is `f32` or `f64`.
 
 ```rust
@@ -2410,6 +2463,7 @@ Ok(45.0)
 ### generic_linear_temperature
 
 - **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
 - **Call:** `ricemath_solar::cell_temperature::generic_linear_temperature`. `T` is `f32` or `f64`.
 
 ```rust
