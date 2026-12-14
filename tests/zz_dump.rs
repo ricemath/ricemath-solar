@@ -48,7 +48,7 @@ fn dump() {
     out.push_str(&format!("{}|{:?}\n", "martin_ruiz_iam", ricemath_solar::martin_ruiz_iam(40.0_f64, 0.16)));
     out.push_str(&format!("{}|{:?}\n", "physical_iam", ricemath_solar::physical_iam(40.0_f64, 1.526, 4.0, 0.002)));
     out.push_str(&format!("{}|{:?}\n", "schlick_iam", ricemath_solar::iam::schlick_iam(40.0_f64)));
-    out.push_str(&format!("{}|{:?}\n", "sapm_iam", ricemath_solar::iam::sapm_iam(40.0_f64, &[1.0, -0.002, 0.0003, -0.00001, 0.0, 0.0])));
+    out.push_str(&format!("{}|{:?}\n", "sapm_iam", ricemath_solar::iam::sapm_iam(40.0_f64, &[1.0, -0.002438, 0.0003103, -0.00001246, 0.0000002112, -0.000000001359])));
     out.push_str(&format!("{}|{:?}\n", "table_iam", ricemath_solar::iam::table_iam(40.0_f64, &[0.0, 30.0, 60.0, 90.0], &[1.0, 0.98, 0.9, 0.0])));
     out.push_str(&format!("{}|{:?}\n", "sandia_module_temperature", ricemath_solar::sandia_module_temperature(800.0_f64, 25.0, 3.0, -3.47, -0.0594)));
     out.push_str(&format!("{}|{:?}\n", "sandia_cell_temperature", ricemath_solar::sandia_cell_temperature(800.0_f64, 25.0, 3.0, -3.47, -0.0594, 3.0)));
@@ -58,4 +58,10 @@ fn dump() {
     out.push_str(&format!("{}|{:?}\n", "noct_simple_temperature", ricemath_solar::cell_temperature::noct_simple_temperature(800.0_f64, 25.0, 45.0, 0.18, 0.9)));
     out.push_str(&format!("{}|{:?}\n", "generic_linear_temperature", ricemath_solar::cell_temperature::generic_linear_temperature(800.0_f64, 25.0, 3.0, 29.0, 0.0, 0.18, 0.9)));
     std::fs::write("/tmp/solar-pages-2/out.txt", out).unwrap();
+    let site = ricemath_solar::Site { latitude: 39.742_476, longitude: -105.1786, pressure: 820.0, ..ricemath_solar::Site::default() };
+    let jd = ricemath_solar::julian_day(2003, 10, 17.0 + 70_230.0 / 86_400.0).unwrap();
+    let sun = ricemath_solar::solar_position(jd, 67.0, &site).unwrap();
+    let q1 = format!("qs1|zenith {:.4} azimuth {:.4}\n", sun.zenith, sun.azimuth);
+    let q2 = match ricemath_solar::haurwitz_ghi(200.0_f64) { Ok(ghi) => format!("qs2|GHI {ghi} W/m²\n"), Err(error) => format!("qs2|error: {error}\n") };
+    std::fs::write("/tmp/solar-pages-2/qs_out.txt", format!("{q1}{q2}")).unwrap();
 }
