@@ -58,6 +58,10 @@
 7. Start with the failing test. A new test must fail without the code of its row.
 8. Unit tests inside `src/` also run in the no_std mode: they use the `Float` trait or `libm`, not the
    float methods of `std` (`powi`, `sqrt`, `abs` of a concrete float). Test files in `tests/` may use `std`.
+9. An Ada row edits only its own files under `ada/src/` and `ada/tests/src/`; it does not edit `tools/gate.sh`,
+   `ada/*.gpr`, `ada/alire.toml` or `ada/gnatcheck.rules`. A lint exception in Ada is a `pragma Annotate` or
+   `SPARK_Mode => Off` on the unit, with a one-line reason in the same line or the line above. A bare switch
+   off, with no reason, fails review.
 
 ## 4. Citation rule
 
