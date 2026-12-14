@@ -60,6 +60,23 @@ if ( -f "$dist/../Cargo.toml" ) {
 }
 ok( version::is_strict($Math::RiceMath::Solar::VERSION), 'VERSION is a strict CPAN version' );
 
+my $workflow = "$dist/../.github/workflows/cpan.yml";
+ok( -f $workflow, 'CPAN publish workflow exists' );
+if ( -f $workflow ) {
+    open my $wf, '<', $workflow or croak "Cannot read $workflow: $!";
+    my $yaml = do { local $/; <$wf> };
+    close $wf or croak "Cannot close $workflow: $!";
+    like( $yaml, qr/["']v\*["']/xms, 'workflow triggers on v* tags' );
+    like( $yaml, qr/["']perl-v\*["']/xms, 'workflow triggers on perl-v* tags' );
+    like( $yaml, qr/^\s*workflow_dispatch:/xms, 'workflow has workflow_dispatch' );
+    like( $yaml, qr/environment:\s*cpan\b/xms, 'publish job uses environment cpan' );
+    like( $yaml, qr{fastapi\.metacpan\.org/v1/release/}xms, 'workflow checks MetaCPAN for duplicates' );
+    like( $yaml, qr/cpan-upload/xms, 'workflow uploads with cpan-upload' );
+    like( $yaml, qr/startsWith\(github\.ref,\s*'refs\/tags\/v'\)/xms, 'upload is gated on v tag pushes' );
+    like( $yaml, qr/github\.event_name\s*==\s*'push'/xms, 'upload is gated on push events' );
+    like( $yaml, qr/ricemath-solar-capi/xms, 'workflow builds ricemath-solar-capi' );
+}
+
 done_testing;
 
 1;
