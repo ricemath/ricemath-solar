@@ -14,18 +14,14 @@ use Math::RiceMath::Solar::FFI;
 my $releases = 'https://github.com/ricemath/ricemath-solar/releases';
 
 # Given each platform, when names are asked, then the filename matches the platform.
-is( [ Math::RiceMath::Solar::FFI::library_names('MSWin32') ],
-    [qw(ricemath_solar_capi.dll libricemath_solar_capi.dll)],
-    'Windows names'
-);
-is( [ Math::RiceMath::Solar::FFI::library_names('darwin') ],
-    ['libricemath_solar_capi.dylib'],
-    'macOS name'
-);
-is( [ Math::RiceMath::Solar::FFI::library_names('linux') ],
-    ['libricemath_solar_capi.so'],
-    'Linux name'
-);
+for my $case (
+    [ MSWin32 => [qw(ricemath_solar_capi.dll libricemath_solar_capi.dll)] ],
+    [ darwin  => ['libricemath_solar_capi.dylib'] ],
+    [ linux   => ['libricemath_solar_capi.so'] ],
+    )
+{
+    is( [ Math::RiceMath::Solar::FFI::library_names( $case->[0] ) ], $case->[1], $case->[0] );
+}
 
 # Given a missing RICEMATH_SOLAR_LIB path, when discovery runs, then it throws LibraryNotFound.
 {
