@@ -14,6 +14,9 @@ package body Fixture_Reader is
    function To_Float is new
      Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
 
+   function Image (N : Natural) return String;
+   procedure Split (Line : String; Into : out Field_Vectors.Vector);
+
    function Image (N : Natural) return String is
       S : constant String := Natural'Image (N);
    begin
@@ -38,6 +41,8 @@ package body Fixture_Reader is
       Fields  : Field_Vectors.Vector;
       Start   : Positive := Text'First;
       Line_No : Natural := 0;
+
+      procedure Take (Line : String);
 
       procedure Take (Line : String) is
       begin

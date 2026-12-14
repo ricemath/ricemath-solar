@@ -1,10 +1,12 @@
-with Ada.Strings.Unbounded;
-
 package body Replay_Helper is
    use Ada.Strings.Unbounded;
    use Fixture_Reader;
 
    Invalid_Prefix : constant String := "InvalidInput:";
+
+   function Args_Of
+     (T : Table; Row : Field_Vectors.Vector) return Arg_Vectors.Vector;
+   function Error_Failure (Want : String; Got : Outcome) return Boolean;
 
    function Args_Of
      (T : Table; Row : Field_Vectors.Vector) return Arg_Vectors.Vector
@@ -13,8 +15,9 @@ package body Replay_Helper is
    begin
       for I in 1 .. 10 loop
          declare
+            Img   : constant String := Integer'Image (I);
             Field : constant String :=
-              Row (Column (T, "a" & Integer'Image (I) (2 .. Integer'Image (I)'Last)));
+              Row (Column (T, "a" & Img (Img'First + 1 .. Img'Last)));
          begin
             if not Is_Absent (Field) then
                Result.Append (Number (Field));
@@ -56,6 +59,9 @@ package body Replay_Helper is
       Result     : Counts;
       Failures   : Unbounded_String;
       Failed     : Natural := 0;
+
+      procedure Fail (Text : String);
+      procedure Check_Row (Row : Field_Vectors.Vector);
 
       procedure Fail (Text : String) is
       begin

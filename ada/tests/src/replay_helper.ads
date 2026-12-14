@@ -2,9 +2,10 @@ with Ada.Containers.Vectors;
 with Ada.Strings.Unbounded;
 with Fixture_Reader;
 
---  The replay helper (rules of tests/common/mod.rs): route O is
---  |y - o| <= k * eps * scale, route X is |y - x| <= k * eps * scale + |x - o|,
---  an error row names InvalidInput:NAME or NoValue. Route P (column mono) is
+--  The replay helper (rules of tests/common/mod.rs).
+--  Route O: |y - o| <= k * eps * scale.
+--  Route X: |y - x| <= k * eps * scale + |x - o|.
+--  An error row names InvalidInput:NAME or NoValue. Route P (column mono) is
 --  not yet done.
 package Replay_Helper is
 

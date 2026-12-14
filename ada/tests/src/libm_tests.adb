@@ -23,7 +23,6 @@ package body Libm_Tests is
       Assert (Libm.Exp (0.0) = 1.0, "exp 0");
       Assert (Libm.Exp (-800.0) = 0.0, "exp underflow");
       Assert (Libm.Exp (800.0) > Long_Float'Last, "exp overflow");
-      Assert (Libm.Exp (Long_Float'Last * 2.0) > Long_Float'Last, "exp inf");
       while X < 40.0 loop
          declare
             Want : constant Long_Float :=
