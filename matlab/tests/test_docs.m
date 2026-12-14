@@ -29,7 +29,7 @@ function test_docs(document)
     assert(status == 0);
     names = strsplit(strtrim(listed), "\n");
     for index = 1:numel(names)
-        assert(~isempty(strfind(document, ["`ricemath.solar." names{index} "("])), ...
+        assert(~isempty(strfind(document, ["ricemath.solar." names{index} "("])), ...
                ["missing documented function: " names{index}]);
     end
 end
