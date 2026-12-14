@@ -10,3 +10,4 @@ The gate compiled the Rust test targets and is passing the Rust suites. No addit
 Full gate remains active. Continue the declared checks and inspect any failure before changing source.
 Full gate remains active. Continue the declared checks and inspect any failure before changing source.
 Gate passed Go build, vet, and formatting, then staticcheck failed because its default cache is read-only in this sandbox. Rerun the unchanged gate with writable lint caches under /tmp.
+Gate rerun with writable lint caches is active; no source change since the unused import fix.
