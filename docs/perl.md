@@ -386,6 +386,7 @@ use warnings;
 use Math::RiceMath::Solar ();
 
 my $site = { latitude => 40, longitude => -105, elevation => 1600, pressure => 835, temperature => 15, atmospheric_refraction => 0.5667 };
+my $jd = Math::RiceMath::Solar::julian_day( 2024, 6, 21.5 );
 my $geo = Math::RiceMath::Solar::spa_geocentric( $jd, 69 );
 my $result = Math::RiceMath::Solar::spa_topocentric($geo, $site);
 printf "hour_angle: %.6f\n", $result->{hour_angle};
