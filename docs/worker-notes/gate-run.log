@@ -517,3 +517,228 @@ All checks passed!
    Compiling ricemath-solar v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126705-f5ada8c258c94f4081e15e1cb07fbd29/demand-510a24d359644227bc8c21eab6fcbd36-20261214-152402/work)
    Compiling ricemath-solar-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126705-f5ada8c258c94f4081e15e1cb07fbd29/demand-510a24d359644227bc8c21eab6fcbd36-20261214-152402/work/capi)
    Compiling ricemath-solar-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126705-f5ada8c258c94f4081e15e1cb07fbd29/demand-510a24d359644227bc8c21eab6fcbd36-20261214-152402/work/wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 47.10s
+     Running unittests src/lib.rs (target/debug/build/ricemath-solar/53a6c4c66f887d39/out/ricemath_solar-53a6c4c66f887d39)
+
+running 11 tests
+test float::tests::narrowing_keeps_the_high_nan_payload_bits_and_quiets ... ok
+test float::tests::narrowing_preserves_special_values_and_overflow ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test spa_geocentric::tests::equation_of_time_wraps_only_outside_closed_limits ... ok
+test time::tests::calendar_reform_and_errors ... ok
+test float::tests::libm_functions_are_used ... ok
+test tests::version_is_set ... ok
+test error::tests::checks ... ok
+test error::tests::errors_display ... ok
+test geometry::tests::limits_and_errors ... ok
+test float::tests::narrowing_rounds_boundaries_to_nearest_even ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/cell_temperature.rs (target/debug/build/ricemath-solar/6d8915a12228e541/out/cell_temperature-6d8915a12228e541)
+
+running 8 tests
+test cell_module_difference ... ok
+test monotonic_temperature ... ok
+test error_names ... ok
+test overflowing_results ... ok
+test zero_irradiance ... ok
+test validation_before_calculation ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/cell_temperature_more.rs (target/debug/build/ricemath-solar/e243ea807a6085da/out/cell_temperature_more-e243ea807a6085da)
+
+running 5 tests
+test input_checks ... ok
+test route_p_both_types ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test common_data_routes_both_types ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/clearsky.rs (target/debug/build/ricemath-solar/a9e8c5c0b0c8b552/out/clearsky-a9e8c5c0b0c8b552)
+
+running 8 tests
+test components_conserve_irradiance ... ok
+test horizon_and_night_are_zero ... ok
+test haurwitz_falls_with_zenith ... ok
+test ghi_falls_with_turbidity ... ok
+test f32_agrees_with_f64 ... ok
+test inputs_are_checked_in_order_even_at_night ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/closure.rs (target/debug/build/ricemath-solar/312029fff05355f1/out/closure-312029fff05355f1)
+
+running 2 tests
+test common_data_routes_both_types ... ok
+test closure_both_types ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/decomposition.rs (target/debug/build/ricemath-solar/a186fd2232909a02/out/decomposition-a186fd2232909a02)
+
+running 7 tests
+test clearness_bounds_and_cosine_clamp ... ok
+test components_conserve_irradiance ... ok
+test f32_agrees_with_f64 ... ok
+test diffuse_fraction_bounds_and_limits ... ok
+test inputs_are_checked_in_order ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/decomposition_more.rs (target/debug/build/ricemath-solar/06917b58bc97401f/out/decomposition_more-06917b58bc97401f)
+
+running 3 tests
+test route_p_both_types ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-solar/2a737dfa2bbaa6b0/out/doc_examples-2a737dfa2bbaa6b0)
+
+running 17 tests
+test air_mass_and_extraterrestrial_irradiance_block_1 ... ok
+test clear_sky_irradiance_block_1 ... ok
+test docs_name_the_six_f64_only_functions ... ok
+test erbs_irradiance_decomposition_block_1 ... ok
+test julian_day_from_calendar_date_block_1 ... ok
+test guide_pages_have_sections_and_matching_tests ... ok
+test module_path_function_is_reachable ... ok
+test guide_index_covers_readme_tasks ... ok
+test photovoltaic_cell_temperature_block_1 ... ok
+test readme_quick_start_block_1 ... ok
+test incidence_angle_modifiers_block_1 ... ok
+test readme_indexes_every_root_function ... ok
+test irradiance_on_a_tilted_plane_block_1 ... ok
+test solar_position_spa_block_1 ... ok
+test readme_scope_matches_root_and_module_functions ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_rust_blocks_match_tests ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.44s
+
+     Running tests/geometry.rs (target/debug/build/ricemath-solar/c443f88b30d3f45a/out/geometry-c443f88b30d3f45a)
+
+running 7 tests
+test f32_agrees_with_f64 ... ok
+test air_mass_and_extraterrestrial_properties ... ok
+test incidence_properties ... ok
+test inputs_are_checked_in_order ... ok
+test relative_air_mass_f32_is_f64_rounded_once ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/iam.rs (target/debug/build/ricemath-solar/7d64604f8666c863/out/iam-7d64604f8666c863)
+
+running 7 tests
+test input_checks_f32 ... ok
+test input_checks_f64 ... ok
+test limits_and_monotonicity_f64 ... ok
+test f32_agrees_with_f64 ... ok
+test limits_and_monotonicity_f32 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/iam_more.rs (target/debug/build/ricemath-solar/7d5061d92e53aba8/out/iam_more-7d5061d92e53aba8)
+
+running 5 tests
+test input_checks ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test route_p_both_types ... ok
+test common_data_routes_both_types ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_spa_geocentric_position.rs (target/debug/build/ricemath-solar/6845ca0c50327293/out/mutants_1_spa_geocentric_position-6845ca0c50327293)
+
+running 10 tests
+test noct_requires_a_temperature_above_twenty ... ok
+test polar_azimuth_retains_the_hour_angle_offset ... ok
+test refraction_is_applied_at_the_exact_cutoff ... ok
+test table_accepts_two_knots_and_preserves_interior_knot_bits ... ok
+test hour_angle_preserves_a_small_noon_offset ... ok
+test north_facing_sun_wraps_to_zero ... ok
+test profile_angle_is_invariant_under_common_azimuth_rotation ... ok
+test backtracking_tangent_keeps_rotation ... ok
+test topocentric_quadrature_azimuth_retains_declination ... ok
+test tracker_north_azimuth_is_zero ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_geometry_spa_geocentric.rs (target/debug/build/ricemath-solar/45f195dddc05e44d/out/mutants_2_geometry_spa_geocentric-45f195dddc05e44d)
+
+running 1 test
+test apparent_longitude_adds_180_then_wraps ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.29s
+
+     Running tests/mutants_3_float_geometry.rs (target/debug/build/ricemath-solar/887de77098900e76/out/mutants_3_float_geometry-887de77098900e76)
+
+running 2 tests
+test flat_tracker_surface_has_zero_tilt_and_an_in_range_azimuth ... ok
+test tracker_surface_azimuth_wraps_into_the_half_open_range ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_geometry_float.rs (target/debug/build/ricemath-solar/ccd60182bb6b1560/out/mutants_4_geometry_float-ccd60182bb6b1560)
+
+running 2 tests
+test tracker_surface_does_not_wrap_a_negative_zero_azimuth_f32 ... ok
+test tracker_surface_does_not_wrap_a_negative_zero_azimuth_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/mutants_5_float_geometry.rs (target/debug/build/ricemath-solar/7fe13442e759718b/out/mutants_5_float_geometry-7fe13442e759718b)
+
+running 1 test
+test backtrack_at_ratio_one_keeps_zero_rotation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/position.rs (target/debug/build/ricemath-solar/7dff0cb4c2431957/out/position-7dff0cb4c2431957)
+
+running 4 tests
+test paper_example_zenith_and_azimuth ... ok
+test jd_out_of_range_before_invalid_site ... ok
+test equals_parts_for_five_instants_and_two_sites ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-solar/7b7d072684198f0e/out/readme_for_users-7b7d072684198f0e)
+
+running 3 tests
+test first_line_is_the_crate_name ... FAILED
+test main_headings_come_in_order ... ok
+test no_repository_work_text ... ok
+
+failures:
+
+---- first_line_is_the_crate_name stdout ----
+
+thread 'first_line_is_the_crate_name' (1197880) panicked at tests/readme_for_users.rs:19:5:
+line 2: **Perl install:** `cpanm Math::RiceMath::Solar`. See [docs/perl.md](https://github.com/ricemath/ricemath-solar/blob/main/docs/perl.md).
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    first_line_is_the_crate_name
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p ricemath-solar --test readme_for_users`
