@@ -1,18 +1,25 @@
 # ricemath-solar
+**Languages:** [Rust](https://github.com/ricemath/ricemath-solar/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-solar/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-solar/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-solar/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-solar/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-solar/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-solar/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-solar/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#vb)
 
-This crate calculates the position of the Sun, solar irradiance and photovoltaic module temperature.
-It is for engineers and scientists who model solar energy in Rust.
-Angles are in degrees, irradiance is in W/m² and temperature is in °C.
-The methods are Reda and Andreas SPA, Haurwitz, Ineichen and Perez, Erbs, Hay-Davies, ASHRAE,
-Martin and Ruiz, Sandia, Faiman and PVsyst.
+This library helps you estimate sunlight on a solar panel.
+It tells you where the Sun will be for a place and time.
+It estimates how much sunlight reaches the panel.
+It also estimates how hot the panel will get.
+Engineers and programmers can use these results to plan a solar energy system.
+For example, you can compare a flat panel with one that slopes toward the south.
 
 - `no_std` when you disable the default `std` feature.
 - No allocation. Transcendental functions use `libm`.
 - No unsafe code in the Rust crate.
 - Most functions accept `f32` or `f64`.
 - Every function returns `Result<_, Error>`.
+- Angles are in degrees, irradiance is in W/m² and temperature is in °C.
+- The methods are Reda and Andreas SPA, Haurwitz, Ineichen and Perez, Erbs, Hay-Davies, ASHRAE,
+  Martin and Ruiz, Sandia, Faiman and PVsyst.
 
 ## Install
+
+Run this command in your project:
 
 ```sh
 cargo add ricemath-solar
@@ -24,41 +31,68 @@ Or add this line to the `[dependencies]` section of your `Cargo.toml`:
 ricemath-solar = "0.1"
 ```
 
-For `no_std`, add `default-features = false` to the dependency entry.
-
-## Example
-
-This example calculates the solar zenith and azimuth at a site. Give the local pressure in millibar (hPa).
-The other site fields use defaults: sea-level elevation, 0 °C and zero atmospheric refraction.
-The block is a test body. In an application, put it in a function that returns `Result<(), Error>`.
+- Rust version: 1.85 or newer (edition 2024).
+- Platforms: any platform that Rust supports. The crate has no system dependency and no C code.
+  Results are the same on every platform, because all transcendental math goes through `libm`.
+- For `no_std`, add `default-features = false` to the dependency entry.
+- Import the items that you use from the crate root, for example:
 
 ```rust
 use ricemath_solar::{Error, Site, julian_day, solar_position};
-let site = Site { latitude: 39.742_476,
-    longitude: -105.1786,
-    pressure: 820.0,
-    ..Site::default()
-};
-let jd = julian_day(2003, 10, 17.0 + 70_230.0 / 86_400.0)?;
-let sun = solar_position(jd, 67.0, &site)?;
-assert!(sun.zenith.is_finite() && (0.0..360.0).contains(&sun.azimuth));
-Ok::<(), Error>(())
 ```
 
-## What you can calculate
+The crate has two more kinds of functions. Some are reached by module path, for example
+`ricemath_solar::position::sun_rise_transit_set`. Release 0.1.0 on crates.io has the 25 functions at the
+crate root. Release 0.1.1 has the same functions.
 
-The [guide index](docs/guide/index.md) maps common questions to functions and runnable examples.
+## Quick start
 
-- [Convert calendar dates and Unix time to Julian day](docs/guide/julian-day-from-calendar-date.md).
-- [Calculate solar zenith, azimuth and equation of time with SPA](docs/guide/solar-position-spa.md).
-- [Calculate incidence angle, air mass and extraterrestrial irradiance](docs/guide/air-mass-and-extraterrestrial-irradiance.md).
-- [Calculate clear-sky GHI, DNI and DHI](docs/guide/clear-sky-irradiance.md).
-- [Decompose global horizontal irradiance with Erbs](docs/guide/erbs-irradiance-decomposition.md).
-- [Transpose irradiance to a tilted plane](docs/guide/irradiance-on-a-tilted-plane.md).
-- [Calculate incidence angle modifiers](docs/guide/incidence-angle-modifiers.md).
-- [Calculate photovoltaic module and cell temperature](docs/guide/photovoltaic-cell-temperature.md).
+This program gets a result. It calculates the solar zenith and azimuth at a site. Give the local pressure
+in millibar (hPa). The other site fields use defaults: sea-level elevation, 0 °C and zero atmospheric refraction.
 
-## Find a function by quantity
+```rust
+use ricemath_solar::{Error, Site, julian_day, solar_position};
+
+fn main() -> Result<(), Error> {
+    let site = Site {
+        latitude: 39.742_476,
+        longitude: -105.1786,
+        pressure: 820.0,
+        ..Site::default()
+    };
+    let jd = julian_day(2003, 10, 17.0 + 70_230.0 / 86_400.0)?;
+    let sun = solar_position(jd, 67.0, &site)?;
+    println!("zenith {:.4} azimuth {:.4}", sun.zenith, sun.azimuth);
+    Ok(())
+}
+```
+
+The program prints:
+
+```text
+zenith 50.1110 azimuth 194.3402
+```
+
+This program shows an error. A zenith of 200° is outside [0, 180]°, so the function returns `InvalidInput`.
+
+```rust
+use ricemath_solar::haurwitz_ghi;
+
+fn main() {
+    match haurwitz_ghi(200.0_f64) {
+        Ok(ghi) => println!("GHI {ghi} W/m²"),
+        Err(error) => println!("error: {error}"),
+    }
+}
+```
+
+The program prints:
+
+```text
+error: invalid input zenith: must be finite and in its stated interval
+```
+
+## Functions
 
 This table lists every function that [the crate root](src/lib.rs) re-exports. All return `Result<_, Error>`.
 Angles are in degrees. Zenith is from vertical. Azimuth is eastward from north. Irradiance is in W/m².
@@ -66,40 +100,84 @@ Angles are in degrees. Zenith is from vertical. Azimuth is eastward from north. 
 Decomposition and transposition keep the input irradiance unit when all inputs use the same unit.
 AOI means angle of incidence. POA means plane of array. The caller supplies the coefficients.
 
-| Function | Returns (units) | Main inputs (units) | Method or input note |
-|---|---|---|---|
-| `julian_day` | Julian day (days) | Year, month, fractional day of month | Julian calendar before 1582-10-15; Gregorian after; astronomical year numbering. |
-| `unix_to_julian_day` | Julian day (days) | Unix time (s since 1970-01-01 UTC) | No leap seconds in the Unix count. |
-| `spa_geocentric` | `Geocentric`: angles (°), Earth–Sun distance (AU), equation of time (min) | Julian day (UT days), delta-T = TT − UT (s) | Reda and Andreas SPA; caller supplies delta-T. |
-| `spa_topocentric` | `Topocentric`: hour angle, right ascension, declination, elevations, zenith, azimuth (°) | `Geocentric`; `Site`: latitude/longitude/refraction (°), elevation (m), pressure (mbar), temperature (°C) | SPA parallax and refraction; elevations with and without correction. |
-| `solar_position` | `Topocentric` angles (°), including zenith and azimuth | Julian day (UT days), delta-T (s), `Site` as above | Both SPA parts in one call; `f64` only. |
-| `cos_angle_of_incidence` | AOI cosine (dimensionless) | Surface tilt/azimuth, solar zenith/azimuth (°) | Negative when the Sun is behind the plane. |
-| `relative_air_mass` | Relative air mass (dimensionless) | Solar zenith (°) | Kasten and Young; `NoValue` above 90°. |
-| `absolute_air_mass` | Pressure-corrected air mass (dimensionless) | Relative air mass (dimensionless), pressure (Pa) | Pressure is in Pa here, unlike SPA. |
-| `extraterrestrial_irradiance` | Direct normal extraterrestrial irradiance (W/m²) | Fractional day of year (days), solar constant (W/m²) | Spencer Fourier series. |
-| `haurwitz_ghi` | Clear-sky GHI (W/m²) | Solar zenith (°) | Haurwitz; zero at zenith ≥ 90°. |
-| `ineichen_perez` | `Components`: GHI, DNI, DHI (W/m²) | Zenith (°), absolute air mass, Linke turbidity (dimensionless), altitude (m), extraterrestrial DNI (W/m²) | Ineichen and Perez; no Perez enhancement factor or turbidity data. |
-| `clearness_index` | Clearness index (dimensionless) | GHI (W/m²), zenith (°), extraterrestrial DNI (W/m²) | Clamped to [0, 1]; denominator cosine floor 0.065. |
-| `erbs_diffuse_fraction` | Diffuse fraction (dimensionless) | Clearness index (dimensionless) | Erbs, Klein and Duffie piecewise correlation. |
-| `erbs` | `Components`: GHI, DNI, DHI (W/m²) | GHI (W/m²), zenith (°), extraterrestrial DNI (W/m²) | Erbs decomposition; DNI set to zero at zenith ≥ 87°. |
-| `isotropic_sky_diffuse` | POA sky diffuse irradiance (W/m²) | Surface tilt (°), DHI (W/m²) | Isotropic sky; stable half-angle form. |
-| `ground_diffuse` | POA ground-reflected irradiance (W/m²) | Tilt (°), GHI (W/m²), albedo (dimensionless) | Stable half-angle form. |
-| `beam_component` | POA beam irradiance (W/m²) | Tilt/azimuth, solar zenith/azimuth (°), DNI (W/m²) | Zero when the Sun is behind the plane. |
-| `hay_davies_sky_diffuse` | POA sky diffuse irradiance (W/m²) | Tilt/azimuth, solar zenith/azimuth (°), DNI, DHI, extraterrestrial DNI (W/m²) | Hay and Davies; denominator cosine floor 0.01745. |
-| `ashrae_iam` | Incidence angle modifier (dimensionless) | AOI (°), b0 (dimensionless) | ASHRAE correlation; zero at AOI ≥ 90°. |
-| `martin_ruiz_iam` | Incidence angle modifier (dimensionless) | AOI (°), a_r (dimensionless) | Martin and Ruiz; zero at AOI ≥ 90°. |
-| `physical_iam` | Incidence angle modifier (dimensionless) | AOI (°), refractive index (dimensionless), extinction (1/m), thickness (m) | Fresnel reflection and Beer–Lambert absorption. |
-| `sandia_module_temperature` | Module temperature (°C) | POA irradiance (W/m²), air temperature (°C), wind (m/s), a, b | Sandia; a + b × wind is dimensionless. |
-| `sandia_cell_temperature` | Cell temperature (°C) | Same as Sandia module, plus cell–module delta-T (°C) | Sandia; delta-T is referenced to 1000 W/m². |
-| `faiman_temperature` | Module temperature (°C) | POA (W/m²), air temperature (°C), wind (m/s), u0 (W/(m²·K)), u1 (W/(m²·K) per m/s) | Faiman heat-loss correlation. |
-| `pvsyst_temperature` | Cell temperature (°C) | POA (W/m²), air temperature (°C), wind (m/s), u_c (W/(m²·K)), u_v (W/(m²·K) per m/s), efficiency/absorption (dimensionless) | PVsyst thermal model. |
+The crate has 54 public functions. The 25 functions that [the crate root](https://github.com/ricemath/ricemath-solar/blob/main/src/lib.rs) re-exports
+are in the first group of the index. The other 29 are reached by their module path only, for example
+`ricemath_solar::position::sun_rise_transit_set`. Each name in the index links to its section.
+The `Float` trait methods (`from_f64`, `to_f64`, `abs`, `min`, `max`, `floor`, `sqrt`, `powf`, `exp`, `exp_m1`,
+`ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `radians`, `degrees`, `is_nan`, `is_finite`)
+are helpers for your own code. They are described in [the function catalog](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/functions.md).
 
-## Reach the other functions by module path
+Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, radians, degrees, is_nan, is_finite
 
-The crate has 54 public functions. The 25 functions in the table above are re-exported at the crate
-root. The other 29 are reached by their module path only, for example
-`ricemath_solar::position::sun_rise_transit_set`. See [PLAN.md](PLAN.md) and [spec/](spec/) for their
-units, ranges and citations.
+The guides map common questions to functions and runnable examples. Start with [the guide index](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/index.md).
+
+- [Convert calendar dates and Unix time to Julian day](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/julian-day-from-calendar-date.md).
+- [Calculate solar zenith, azimuth and equation of time with SPA](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/solar-position-spa.md).
+- [Calculate incidence angle, air mass and extraterrestrial irradiance](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/air-mass-and-extraterrestrial-irradiance.md).
+- [Calculate clear-sky GHI, DNI and DHI](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/clear-sky-irradiance.md).
+- [Decompose global horizontal irradiance with Erbs](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/erbs-irradiance-decomposition.md).
+- [Transpose irradiance to a tilted plane](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/irradiance-on-a-tilted-plane.md).
+- [Calculate incidence angle modifiers](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/incidence-angle-modifiers.md).
+- [Calculate photovoltaic module and cell temperature](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/photovoltaic-cell-temperature.md).
+
+| Function | Where | In plain words |
+|---|---|---|
+| [`julian_day`](#julian_day) | crate root | Turns a calendar date into a continuous day count. |
+| [`unix_to_julian_day`](#unix_to_julian_day) | crate root | Turns a computer time stamp into a continuous day count. |
+| [`spa_geocentric`](#spa_geocentric) | crate root | Finds the Sun position as seen from the centre of Earth. |
+| [`spa_topocentric`](#spa_topocentric) | crate root | Finds where the Sun appears in the sky at your site. |
+| [`solar_position`](#solar_position) | crate root | Finds where the Sun appears in the sky at a place and time. |
+| [`sun_rise_transit_set`](#sun_rise_transit_set) | `position::` | Estimates sunrise, local solar noon and sunset for one day. |
+| [`hour_angle`](#hour_angle) | `position::` | Tells you how far the Sun is from local solar noon. |
+| [`analytic_sun_position`](#analytic_sun_position) | `position::` | Finds a simple Sun direction from its seasonal position and time of day. |
+| [`sunset_hour_angle`](#sunset_hour_angle) | `position::` | Finds how far after solar noon sunset occurs. |
+| [`daily_extraterrestrial_horizontal`](#daily_extraterrestrial_horizontal) | `position::` | Estimates the sunlight energy for a whole day before air weakens it. |
+| [`cos_angle_of_incidence`](#cos_angle_of_incidence) | crate root | Tells you how directly sunlight strikes a surface. |
+| [`relative_air_mass`](#relative_air_mass) | crate root | Estimates how much air sunlight passes through. |
+| [`absolute_air_mass`](#absolute_air_mass) | crate root | Adjusts the sunlight path through air for local pressure. |
+| [`extraterrestrial_irradiance`](#extraterrestrial_irradiance) | crate root | Estimates sunlight power outside the air around Earth for a day of the year. |
+| [`tracker_ideal_rotation`](#tracker_ideal_rotation) | `geometry::` | Finds the turn that points a panel toward the Sun around one axis. |
+| [`tracker_rotation`](#tracker_rotation) | `geometry::` | Finds a panel turn within its movement limits. |
+| [`tracker_surface`](#tracker_surface) | `geometry::` | Tells you the slope and direction of a panel after a tracker turns it. |
+| [`profile_angle`](#profile_angle) | `geometry::` | Finds the Sun height in a vertical slice across a panel row. |
+| [`masking_angle`](#masking_angle) | `geometry::` | Finds how high the next row blocks the sky from a point on a panel. |
+| [`row_shaded_fraction`](#row_shaded_fraction) | `geometry::` | Estimates what part of a panel row is shaded by the row in front. |
+| [`masked_sky_view_factor`](#masked_sky_view_factor) | `geometry::` | Estimates how much sky light remains after another row blocks part of the view. |
+| [`haurwitz_ghi`](#haurwitz_ghi) | crate root | Estimates sunlight on level ground when the sky is clear. |
+| [`ineichen_perez`](#ineichen_perez) | crate root | Estimates direct and scattered sunlight under a clear sky. |
+| [`clearness_index`](#clearness_index) | crate root | Compares sunlight on level ground with sunlight before it enters the air. |
+| [`erbs_diffuse_fraction`](#erbs_diffuse_fraction) | crate root | Estimates the share of sunlight that comes from the sky rather than straight from the Sun. |
+| [`erbs`](#erbs) | crate root | Splits measured sunlight on level ground into direct and scattered parts. |
+| [`boland_diffuse_fraction`](#boland_diffuse_fraction) | `decomposition::` | Estimates the share of sunlight that comes from the sky rather than straight from the Sun. |
+| [`boland`](#boland) | `decomposition::` | Splits measured sunlight on level ground into direct and scattered parts. |
+| [`orgill_hollands_diffuse_fraction`](#orgill_hollands_diffuse_fraction) | `decomposition::` | Estimates the share of sunlight that comes from the sky rather than straight from the Sun. |
+| [`orgill_hollands`](#orgill_hollands) | `decomposition::` | Splits measured sunlight on level ground into direct and scattered parts. |
+| [`closure_dni`](#closure_dni) | `decomposition::` | Finds direct sunlight when total and scattered sunlight are known. |
+| [`closure_ghi`](#closure_ghi) | `decomposition::` | Finds total sunlight on level ground from direct and scattered light. |
+| [`closure_dhi`](#closure_dhi) | `decomposition::` | Finds scattered sunlight when total and direct sunlight are known. |
+| [`clearsky_index`](#clearsky_index) | `decomposition::` | Compares measured sunlight with a clear-sky estimate. |
+| [`isotropic_sky_diffuse`](#isotropic_sky_diffuse) | crate root | Estimates scattered sky light on a sloped panel. |
+| [`ground_diffuse`](#ground_diffuse) | crate root | Estimates light that reflects from the ground onto a panel. |
+| [`beam_component`](#beam_component) | crate root | Finds direct sunlight power on a panel with a given slope and direction. |
+| [`hay_davies_sky_diffuse`](#hay_davies_sky_diffuse) | crate root | Estimates scattered sky light on a sloped panel with extra brightness around the Sun. |
+| [`reindl_sky_diffuse`](#reindl_sky_diffuse) | `transposition::` | Estimates scattered sky light on a sloped panel with extra brightness near the Sun and horizon. |
+| [`klucher_sky_diffuse`](#klucher_sky_diffuse) | `transposition::` | Estimates scattered sky light on a sloped panel with uneven sky brightness. |
+| [`king_sky_diffuse`](#king_sky_diffuse) | `transposition::` | Estimates scattered sky light on a sloped panel with a correction based on Sun height. |
+| [`ashrae_iam`](#ashrae_iam) | crate root | Estimates how much light enters a panel when sunlight strikes at an angle. |
+| [`martin_ruiz_iam`](#martin_ruiz_iam) | crate root | Estimates how much light enters a panel when sunlight strikes at an angle. |
+| [`physical_iam`](#physical_iam) | crate root | Estimates how much light enters a panel when sunlight strikes at an angle. |
+| [`schlick_iam`](#schlick_iam) | `iam::` | Estimates how much light enters a panel when sunlight strikes at an angle. |
+| [`sapm_iam`](#sapm_iam) | `iam::` | Estimates how much light enters a panel when sunlight strikes at an angle. |
+| [`table_iam`](#table_iam) | `iam::` | Finds an angle loss factor from your own measurements. |
+| [`sandia_module_temperature`](#sandia_module_temperature) | crate root | Estimates how hot the panel back will get in sunlight. |
+| [`sandia_cell_temperature`](#sandia_cell_temperature) | crate root | Estimates how hot the cells inside a panel will get in sunlight. |
+| [`faiman_temperature`](#faiman_temperature) | crate root | Estimates how hot the panel will get in sunlight. |
+| [`pvsyst_temperature`](#pvsyst_temperature) | crate root | Estimates how hot the cells inside a panel will get in sunlight. |
+| [`ross_temperature`](#ross_temperature) | `cell_temperature::` | Estimates how hot the cells inside a panel will get in sunlight. |
+| [`noct_simple_temperature`](#noct_simple_temperature) | `cell_temperature::` | Estimates how hot the cells inside a panel will get in sunlight. |
+| [`generic_linear_temperature`](#generic_linear_temperature) | `cell_temperature::` | Estimates how hot the cells inside a panel will get in sunlight. |
+
+### Reach the other functions by module path
 
 | Module | Functions reached by module path only |
 |---|---|
@@ -109,6 +187,2273 @@ units, ranges and citations.
 | `transposition` | `king_sky_diffuse`, `klucher_sky_diffuse`, `reindl_sky_diffuse` |
 | `iam` | `sapm_iam`, `schlick_iam`, `table_iam` |
 | `cell_temperature` | `generic_linear_temperature`, `noct_simple_temperature`, `ross_temperature` |
+
+Each example below runs `println!("{:?}", ...)` on a call. The line after it is the real printed result.
+Every example uses `f64`. Use `f32` by writing `_f32` on the number literals; the call is the same.
+`Ok(...)` shows a `Result` that holds a value.
+
+### julian_day
+
+- **In plain words:** Turns a calendar date into a continuous day count. Use it to supply a time to a Sun position calculation.
+- **Call:** `ricemath_solar::julian_day`. `T` is `f32` or `f64`.
+
+```rust
+pub fn julian_day(
+    year: i32,
+    month: u32,
+    day: f64,
+) -> Result<f64, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `year` | `i32` | year number | calendar year | integer [-2000, 6000] |
+| `month` | `u32` | month number | January is 1 | integer [1, 12] |
+| `day` | `f64` | days | day of month with a fraction for time | [1, 32) |
+
+- **Result:** `Ok` holds `f64`. Julian day in days. Year 0 means 1 BCE. Days after the end of a month roll into the next month.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::julian_day(2003, 10, 17.5));
+```
+
+The program prints:
+
+```text
+Ok(2452930.0)
+```
+
+- **Method:** Uses the Julian calendar before 1582-10-15 and the Gregorian calendar from that date.
+
+### unix_to_julian_day
+
+- **In plain words:** Turns a computer time stamp into a continuous day count. Use it when your time is in seconds since 1970.
+- **Call:** `ricemath_solar::unix_to_julian_day`. `T` is `f32` or `f64`.
+
+```rust
+pub fn unix_to_julian_day(seconds: f64) -> Result<f64, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `seconds` | `f64` | seconds since 1970-01-01 00:00 UTC | any finite value | leap seconds are not counted |
+
+- **Result:** `Ok` holds `f64`. Julian day in days.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::unix_to_julian_day(1_000_000_000.0));
+```
+
+The program prints:
+
+```text
+Ok(2452161.574074074)
+```
+
+- **Method:** Converts Unix seconds to days and adds the epoch offset.
+
+### spa_geocentric
+
+- **In plain words:** Finds the Sun position as seen from the centre of Earth. Calculate it once when several sites need the position at the same time.
+- **Call:** `ricemath_solar::spa_geocentric`. `T` is `f32` or `f64`.
+
+```rust
+pub fn spa_geocentric(
+    jd: f64,
+    delta_t: f64,
+) -> Result<Geocentric, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd` | `f64` | UT days | Julian day | [990557.5, 3912880.5] |
+| `delta_t` | `f64` | seconds | TT minus UT | [-8000, 8000] |
+
+- **Result:** `Ok` holds `Geocentric`. `Geocentric`: heliocentric_longitude, heliocentric_latitude, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension and declination in degrees; radius_vector in AU; equation_of_time in minutes.
+
+  `Geocentric` holds `f64` fields. Angles are in degrees.
+
+| Field | Unit |
+|---|---|
+| `heliocentric_longitude` | degrees |
+| `heliocentric_latitude` | degrees |
+| `radius_vector` | AU, the Earth–Sun distance |
+| `nutation_longitude` | degrees |
+| `nutation_obliquity` | degrees |
+| `true_obliquity` | degrees |
+| `apparent_longitude` | degrees |
+| `apparent_sidereal_time` | degrees |
+| `right_ascension` | degrees |
+| `declination` | degrees |
+| `equation_of_time` | minutes |
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::spa_geocentric(2_452_930.312_847, 67.0));
+```
+
+The program prints:
+
+```text
+Ok(Geocentric { heliocentric_longitude: 24.018261471265532, heliocentric_latitude: -0.00010112192066819765, radius_vector: 0.9965422974152249, nutation_longitude: -0.003998404307243907, nutation_obliquity: 0.0016665681766600254, true_obliquity: 23.440464519617016, apparent_longitude: 204.0085517076654, apparent_sidereal_time: 318.51182965888, right_ascension: 202.22740761953847, declination: -9.314340009687205, equation_of_time: 14.641510725751447 })
+```
+
+- **Method:** Uses the geocentric part of the Reda and Andreas solar position algorithm.
+
+### spa_topocentric
+
+- **In plain words:** Finds where the Sun appears in the sky at your site. Use it after you calculate the position from the centre of Earth.
+- **Call:** `ricemath_solar::spa_topocentric`. `T` is `f32` or `f64`.
+
+```rust
+pub fn spa_topocentric(
+    geocentric: &Geocentric,
+    site: &Site,
+) -> Result<Topocentric, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `geocentric` | `&Geocentric` | `Geocentric` | right_ascension and apparent_sidereal_time: any finite degrees | declination: [-90, 90] degrees; radius_vector: greater than 0 AU; other fields are unused |
+| `site` | `&Site` | see fields | `Site`, the observer location and air conditions | see fields |
+| `site.latitude` | `f64` | degrees north | site latitude | [-90, 90] |
+| `site.longitude` | `f64` | degrees east | site longitude | [-180, 180] |
+| `site.elevation` | `f64` | m above sea level | site height | at least -6500000 |
+| `site.pressure` | `f64` | millibar (hPa) | local air pressure | (0, 5000] |
+| `site.temperature` | `f64` | °C | local air temperature | [-273, 6000] |
+| `site.atmospheric_refraction` | `f64` | degrees | air bending at sunrise and sunset | [-5, 5] |
+
+- **Result:** `Ok` holds `f32` or `f64opocentric`. `Topocentric`: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith and azimuth in degrees; azimuth runs eastward from north.
+
+  `Topocentric` holds `f64` fields in degrees. Azimuth runs eastward from north. Zenith is the angle from vertical.
+
+| Field | Unit |
+|---|---|
+| `hour_angle` | degrees |
+| `right_ascension` | degrees |
+| `declination` | degrees |
+| `elevation_uncorrected` | degrees, without air refraction |
+| `elevation` | degrees, with air refraction |
+| `zenith` | degrees |
+| `azimuth` | degrees |
+
+  `Site` is the observer type. The place of the observer and the air there. `Default` gives sea level, 0 °C, no refraction, and zero latitude, longitude and pressure.
+
+| Field | Unit |
+|---|---|
+| `latitude` | degrees north |
+| `longitude` | degrees east |
+| `elevation` | m above sea level |
+| `pressure` | millibar (hPa) |
+| `temperature` | °C |
+| `atmospheric_refraction` | degrees |
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::spa_geocentric(2_452_930.312_847, 67.0).and_then(|g| ricemath_solar::spa_topocentric(&g, &ricemath_solar::Site { latitude: 39.742_476, longitude: -105.1786, pressure: 820.0, ..ricemath_solar::Site::default() })));
+```
+
+The program prints:
+
+```text
+Ok(Topocentric { hour_angle: 11.106190466130146, right_ascension: 202.22703919274983, declination: -9.316178088952304, elevation_uncorrected: 39.872061754611714, elevation: 39.88905188608378, zenith: 50.11094811391622, azimuth: 194.34013963050342 })
+```
+
+- **Method:** Applies SPA parallax and air refraction corrections.
+
+### solar_position
+
+- **In plain words:** Finds where the Sun appears in the sky at a place and time. Use it to choose the direction of a panel.
+- **Call:** `ricemath_solar::solar_position`. `T` is `f32` or `f64`.
+
+```rust
+pub fn solar_position(
+    jd: f64,
+    delta_t: f64,
+    site: &Site,
+) -> Result<Topocentric, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd` | `f64` | UT days | Julian day | [990557.5, 3912880.5] |
+| `delta_t` | `f64` | seconds | TT minus UT | [-8000, 8000] |
+| `site` | `&Site` | see fields | `Site`, the observer location and air conditions | see fields |
+| `site.latitude` | `f64` | degrees north | site latitude | [-90, 90] |
+| `site.longitude` | `f64` | degrees east | site longitude | [-180, 180] |
+| `site.elevation` | `f64` | m above sea level | site height | at least -6500000 |
+| `site.pressure` | `f64` | millibar (hPa) | local air pressure | (0, 5000] |
+| `site.temperature` | `f64` | °C | local air temperature | [-273, 6000] |
+| `site.atmospheric_refraction` | `f64` | degrees | air bending at sunrise and sunset | [-5, 5] |
+
+- **Result:** `Ok` holds `f32` or `f64opocentric`. `Topocentric`: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith and azimuth in degrees.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::solar_position(2_452_930.312_847, 67.0, &ricemath_solar::Site { latitude: 39.742_476, longitude: -105.1786, pressure: 820.0, ..ricemath_solar::Site::default() }));
+```
+
+The program prints:
+
+```text
+Ok(Topocentric { hour_angle: 11.106190466130146, right_ascension: 202.22703919274983, declination: -9.316178088952304, elevation_uncorrected: 39.872061754611714, elevation: 39.88905188608378, zenith: 50.11094811391622, azimuth: 194.34013963050342 })
+```
+
+- **Method:** Runs both parts of the Reda and Andreas solar position algorithm.
+
+### sun_rise_transit_set
+
+- **In plain words:** Estimates sunrise, local solar noon and sunset for one day. Use it to find the hours with daylight.
+- **Call:** `ricemath_solar::position::sun_rise_transit_set`. `T` is `f32` or `f64`.
+
+```rust
+pub fn sun_rise_transit_set(
+    jd_0h_ut: f64,
+    delta_t: f64,
+    site: &Site,
+) -> Result<SunTimes, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_0h_ut` | `f64` | UT days | Julian day at midnight, ending in .5 | [990557.5, 3912880.5], with both neighbouring days in that range |
+| `delta_t` | `f64` | seconds | TT minus UT | [-8000, 8000] |
+| `site` | `&Site` | see fields | `Site`, the observer location and air conditions | see fields |
+| `site.latitude` | `f64` | degrees north | site latitude | [-90, 90] |
+| `site.longitude` | `f64` | degrees east | site longitude | [-180, 180] |
+| `site.elevation` | `f64` | m above sea level | site height | at least -6500000 |
+| `site.pressure` | `f64` | millibar (hPa) | local air pressure | (0, 5000] |
+| `site.temperature` | `f64` | °C | local air temperature | [-273, 6000] |
+| `site.atmospheric_refraction` | `f64` | degrees | air bending at sunrise and sunset | [-5, 5] |
+
+- **Result:** `Ok` holds `Sunf32` or `f64imes`. `SunTimes`: sunrise, transit and sunset as UT day fractions relative to the supplied midnight; corrections may move events outside [0, 1), and events can cross midnight.
+
+  `SunTimes` holds `f64` fields. Each is a fraction of a day (UT) after the midnight that you give.
+
+| Field | Unit |
+|---|---|
+| `transit` | day fraction, local solar noon |
+| `sunrise` | day fraction |
+| `sunset` | day fraction |
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: the model gives no value. The cause, in the words of the model: an input breaks its stated rule, a neighbouring day is outside the SPA range, no sunrise or sunset crossing exists (including polar day, polar night or tangency), or a result is not finite. Change the inputs so that this does not happen.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::position::sun_rise_transit_set(2_452_929.5, 67.0, &ricemath_solar::Site { latitude: 39.742_476, longitude: -105.1786, pressure: 820.0, ..ricemath_solar::Site::default() }));
+```
+
+The program prints:
+
+```text
+Ok(SunTimes { transit: 0.7820018762263464, sunrise: 0.5505030334595941, sunset: 0.014110847366029347 })
+```
+
+- **Method:** Interpolates three SPA days and applies one event correction at a fixed -0.8333 degree horizon.
+
+### hour_angle
+
+- **In plain words:** Tells you how far the Sun is from local solar noon. Use it before a simple Sun direction calculation.
+- **Call:** `ricemath_solar::position::hour_angle`. `T` is `f32` or `f64`.
+
+```rust
+pub fn hour_angle<T: Float>(
+    hours_ut: T,
+    longitude: T,
+    equation_of_time: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `hours_ut` | `f32` or `f64` | UT hours since midnight | [0, 24] |  |
+| `longitude` | `f32` or `f64` | degrees east | site longitude | [-180, 180] |
+| `equation_of_time` | `f32` or `f64` | minutes | apparent minus mean solar time | [-30, 30] |
+
+- **Result:** `Ok` holds `f32` or `f64`. Hour angle in degrees, [-180, 180).
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::position::hour_angle(18.0_f64, -105.1786, 14.2));
+```
+
+The program prints:
+
+```text
+Ok(-11.628600000000002)
+```
+
+- **Method:** Adjusts UT for longitude and the equation of time.
+
+### analytic_sun_position
+
+- **In plain words:** Finds a simple Sun direction from its seasonal position and time of day. Use it when you do not need air bending or observer-distance corrections.
+- **Call:** `ricemath_solar::position::analytic_sun_position`. `T` is `f32` or `f64`.
+
+```rust
+pub fn analytic_sun_position<T: Float>(
+    latitude: T,
+    declination: T,
+    hour_angle: T,
+) -> Result<(T, T), Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `latitude` | `f32` or `f64` | degrees north | site latitude | [-90, 90] |
+| `declination` | `f32` or `f64` | degrees | Sun angle north of the equator | [-24, 24] |
+| `hour_angle` | `f32` or `f64` | degrees | Sun angle relative to local noon | [-180, 180] |
+
+- **Result:** `Ok` holds `(f32` or `f64, f32` or `f64)`. Pair (zenith, azimuth) in degrees; azimuth [0, 360), using the SPA direction convention at straight up or straight down.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::position::analytic_sun_position(39.74_f64, 10.0, 15.0));
+```
+
+The program prints:
+
+```text
+Ok((32.59685025654432, 208.23769955373487))
+```
+
+- **Method:** Rotates equatorial coordinates into the local sky.
+
+### sunset_hour_angle
+
+- **In plain words:** Finds how far after solar noon sunset occurs. Use it to estimate day length without air bending.
+- **Call:** `ricemath_solar::position::sunset_hour_angle`. `T` is `f32` or `f64`.
+
+```rust
+pub fn sunset_hour_angle<T: Float>(
+    latitude: T,
+    declination: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `latitude` | `f32` or `f64` | degrees north | site latitude | [-90, 90] |
+| `declination` | `f32` or `f64` | degrees | Sun angle north of the equator | [-24, 24] |
+
+- **Result:** `Ok` holds `f32` or `f64`. Sunset hour angle in degrees; 180 for polar day and 0 for polar night.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::position::sunset_hour_angle(39.74_f64, 10.0));
+```
+
+The program prints:
+
+```text
+Ok(98.4298005740329)
+```
+
+- **Method:** Uses the geometric horizon with polar limits.
+
+### daily_extraterrestrial_horizontal
+
+- **In plain words:** Estimates the sunlight energy for a whole day before air weakens it. Use it as a reference for daily sunlight on level ground.
+- **Call:** `ricemath_solar::position::daily_extraterrestrial_horizontal`. `T` is `f32` or `f64`.
+
+```rust
+pub fn daily_extraterrestrial_horizontal<T: Float>(
+    latitude: T,
+    declination: T,
+    dni_extra: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `latitude` | `f32` or `f64` | degrees north | site latitude | [-90, 90] |
+| `declination` | `f32` or `f64` | degrees | Sun angle north of the equator | [-24, 24] |
+| `dni_extra` | `f32` or `f64` | W/m² | sunlight outside the atmosphere, held constant for the day | at least 0 |
+
+- **Result:** `Ok` holds `f32` or `f64`. Daily horizontal irradiation in Wh/m².
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::position::daily_extraterrestrial_horizontal(39.74_f64, 10.0, 1361.0));
+```
+
+The program prints:
+
+```text
+Ok(9771.396921054926)
+```
+
+- **Method:** Integrates geometric sunlight from sunrise to sunset.
+
+### cos_angle_of_incidence
+
+- **In plain words:** Tells you how directly sunlight strikes a surface. Use it to compare panel directions.
+- **Call:** `ricemath_solar::cos_angle_of_incidence`. `T` is `f32` or `f64`.
+
+```rust
+pub fn cos_angle_of_incidence<T: Float>(
+    surface_tilt: T,
+    surface_azimuth: T,
+    solar_zenith: T,
+    solar_azimuth: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_tilt` | `f32` or `f64` | degrees | surface slope | [0, 180] |
+| `surface_azimuth` | `f32` or `f64` | degrees eastward from north | surface direction | [-360, 360] |
+| `solar_zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
+| `solar_azimuth` | `f32` or `f64` | degrees eastward from north | Sun direction | [-360, 360] |
+
+- **Result:** `Ok` holds `f32` or `f64`. Dimensionless cosine in [-1, 1]; negative means the Sun is behind the surface.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::cos_angle_of_incidence(30.0_f64, 180.0, 40.0, 170.0));
+```
+
+The program prints:
+
+```text
+Ok(0.9799250589486828)
+```
+
+- **Method:** Takes the dot product of the Sun direction and the surface normal.
+
+### relative_air_mass
+
+- **In plain words:** Estimates how much air sunlight passes through. Use it to estimate how strongly the air weakens sunlight.
+- **Call:** `ricemath_solar::relative_air_mass`. `T` is `f32` or `f64`.
+
+```rust
+pub fn relative_air_mass<T: Float>(zenith: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
+
+- **Result:** `Ok` holds `f32` or `f64`. Relative air mass, dimensionless.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: the model gives no value. The cause, in the words of the model: zenith is not finite or outside [0, 180], or the Sun is below the horizon (zenith greater than 90 degrees). Change the inputs so that this does not happen.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::relative_air_mass(60.0_f64));
+```
+
+The program prints:
+
+```text
+Ok(1.9942928525292494)
+```
+
+- **Method:** Uses the Kasten and Young model.
+
+### absolute_air_mass
+
+- **In plain words:** Adjusts the sunlight path through air for local pressure. Use it at a site above or below sea level.
+- **Call:** `ricemath_solar::absolute_air_mass`. `T` is `f32` or `f64`.
+
+```rust
+pub fn absolute_air_mass<T: Float>(
+    relative_air_mass: T,
+    pressure: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `relative_air_mass` | `f32` or `f64` | dimensionless | uncorrected air mass | greater than 0 |
+| `pressure` | `f32` or `f64` | Pa | local air pressure | greater than 0 |
+
+- **Result:** `Ok` holds `f32` or `f64`. Pressure-corrected air mass, dimensionless.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::absolute_air_mass(2.0_f64, 82_000.0));
+```
+
+The program prints:
+
+```text
+Ok(1.618554157414261)
+```
+
+- **Method:** Scales relative air mass by pressure relative to 101325 Pa.
+
+### extraterrestrial_irradiance
+
+- **In plain words:** Estimates sunlight power outside the air around Earth for a day of the year. Use it as the starting light level for a sunlight model.
+- **Call:** `ricemath_solar::extraterrestrial_irradiance`. `T` is `f32` or `f64`.
+
+```rust
+pub fn extraterrestrial_irradiance<T: Float>(
+    day_of_year: T,
+    solar_constant: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `day_of_year` | `f32` or `f64` | days | January 1 at midnight is 1 | [1, 367) |
+| `solar_constant` | `f32` or `f64` | W/m² | reference sunlight power | greater than 0 |
+
+- **Result:** `Ok` holds `f32` or `f64`. Direct normal irradiance in W/m².
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::extraterrestrial_irradiance(172.0_f64, 1361.0));
+```
+
+The program prints:
+
+```text
+Ok(1316.6896343530445)
+```
+
+- **Method:** Uses the Spencer seasonal series.
+
+### tracker_ideal_rotation
+
+- **In plain words:** Finds the turn that points a panel toward the Sun around one axis. Use it before you apply movement limits or row shade control.
+- **Call:** `ricemath_solar::geometry::tracker_ideal_rotation`. `T` is `f32` or `f64`.
+
+```rust
+pub fn tracker_ideal_rotation<T: Float>(
+    solar_zenith: T,
+    solar_azimuth: T,
+    axis_tilt: T,
+    axis_azimuth: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `solar_zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
+| `solar_azimuth` | `f32` or `f64` | degrees eastward from north | Sun direction | [-360, 360] |
+| `axis_tilt` | `f32` or `f64` | degrees | axis slope above horizontal | [0, 90) |
+| `axis_azimuth` | `f32` or `f64` | degrees eastward from north | direction in which axis rises | [-360, 360] |
+
+- **Result:** `Ok` holds `f32` or `f64`. Rotation in degrees; positive is clockwise when looking along the axis azimuth.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::geometry::tracker_ideal_rotation(40.0_f64, 100.0, 0.0, 180.0));
+```
+
+The program prints:
+
+```text
+Ok(-39.568686955154966)
+```
+
+- **Method:** Projects the Sun direction into the tracker frame.
+
+### tracker_rotation
+
+- **In plain words:** Finds a panel turn within its movement limits. You can also reduce shade between rows.
+- **Call:** `ricemath_solar::geometry::tracker_rotation`. `T` is `f32` or `f64`.
+
+```rust
+pub fn tracker_rotation<T: Float>(
+    solar_zenith: T,
+    solar_azimuth: T,
+    axis_tilt: T,
+    axis_azimuth: T,
+    max_angle: T,
+    gcr: T,
+    backtrack: bool,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `solar_zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
+| `solar_azimuth` | `f32` or `f64` | degrees eastward from north | Sun direction | [-360, 360] |
+| `axis_tilt` | `f32` or `f64` | degrees | axis slope above horizontal | [0, 90) |
+| `axis_azimuth` | `f32` or `f64` | degrees eastward from north | direction in which axis rises | [-360, 360] |
+| `max_angle` | `f32` or `f64` | degrees | maximum movement each way | (0, 90] |
+| `gcr` | `f32` or `f64` | dimensionless | row width divided by row spacing | (0, 1] |
+| `backtrack` | `bool` | boolean, no unit | true enables row shade control, false disables it |  |
+
+- **Result:** `Ok` holds `f32` or `f64`. Rotation in degrees, within ±max_angle.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: the model gives no value. The cause, in the words of the model: an input breaks its stated rule, solar_zenith is at least 90 degrees, or a result is not finite. Change the inputs so that this does not happen.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::geometry::tracker_rotation(40.0_f64, 100.0, 0.0, 180.0, 60.0, 0.35, true));
+```
+
+The program prints:
+
+```text
+Ok(-39.568686955154966)
+```
+
+- **Method:** Applies optional backtracking to the ideal turn, then limits the movement.
+
+### tracker_surface
+
+- **In plain words:** Tells you the slope and direction of a panel after a tracker turns it. Use these angles to calculate light on the panel.
+- **Call:** `ricemath_solar::geometry::tracker_surface`. `T` is `f32` or `f64`.
+
+```rust
+pub fn tracker_surface<T: Float>(
+    rotation: T,
+    axis_tilt: T,
+    axis_azimuth: T,
+) -> Result<(T, T), Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `rotation` | `f32` or `f64` | degrees | tracker turn | [-180, 180] |
+| `axis_tilt` | `f32` or `f64` | degrees | axis slope above horizontal | [0, 90) |
+| `axis_azimuth` | `f32` or `f64` | degrees eastward from north | direction in which axis rises | [-360, 360] |
+
+- **Result:** `Ok` holds `(f32` or `f64, f32` or `f64)`. Pair (tilt, azimuth) in degrees; azimuth [0, 360).
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::geometry::tracker_surface(20.0_f64, 0.0, 180.0));
+```
+
+The program prints:
+
+```text
+Ok((20.0, 270.0))
+```
+
+- **Method:** Rotates the panel normal around the tracker axis.
+
+### profile_angle
+
+- **In plain words:** Finds the Sun height in a vertical slice across a panel row. Use it to calculate shade from the row in front.
+- **Call:** `ricemath_solar::geometry::profile_angle`. `T` is `f32` or `f64`.
+
+```rust
+pub fn profile_angle<T: Float>(
+    solar_zenith: T,
+    solar_azimuth: T,
+    surface_azimuth: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `solar_zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
+| `solar_azimuth` | `f32` or `f64` | degrees eastward from north | Sun direction | [-360, 360] |
+| `surface_azimuth` | `f32` or `f64` | degrees eastward from north | surface direction | [-360, 360] |
+
+- **Result:** `Ok` holds `f32` or `f64`. Profile angle in degrees.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: the model gives no value. The cause, in the words of the model: an input breaks its stated rule, zenith is greater than 90 degrees, or a result is not finite. Change the inputs so that this does not happen.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::geometry::profile_angle(40.0_f64, 100.0, 180.0));
+```
+
+The program prints:
+
+```text
+Ok(81.70987984943734)
+```
+
+- **Method:** Projects the Sun direction onto the vertical plane across the row.
+
+### masking_angle
+
+- **In plain words:** Finds how high the next row blocks the sky from a point on a panel. Use it to estimate lost sky light.
+- **Call:** `ricemath_solar::geometry::masking_angle`. `T` is `f32` or `f64`.
+
+```rust
+pub fn masking_angle<T: Float>(
+    surface_tilt: T,
+    gcr: T,
+    slant_height: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_tilt` | `f32` or `f64` | degrees | row slope | [0, 90] |
+| `gcr` | `f32` or `f64` | dimensionless | row width divided by row spacing | (0, 1] |
+| `slant_height` | `f32` or `f64` | dimensionless | point height along the panel, 0 at bottom and 1 at top | [0, 1] |
+
+- **Result:** `Ok` holds `f32` or `f64`. Masking angle in degrees.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::geometry::masking_angle(20.0_f64, 0.4, 1.0));
+```
+
+The program prints:
+
+```text
+Ok(0.0)
+```
+
+- **Method:** Uses the line from the panel point to the neighbouring row edge.
+
+### row_shaded_fraction
+
+- **In plain words:** Estimates what part of a panel row is shaded by the row in front. Use it for long rows on flat ground.
+- **Call:** `ricemath_solar::geometry::row_shaded_fraction`. `T` is `f32` or `f64`.
+
+```rust
+pub fn row_shaded_fraction<T: Float>(
+    profile_angle: T,
+    surface_tilt: T,
+    gcr: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `profile_angle` | `f32` or `f64` | degrees | Sun height in the row slice | [0, 180] |
+| `surface_tilt` | `f32` or `f64` | degrees | row slope | [0, 90] |
+| `gcr` | `f32` or `f64` | dimensionless | row width divided by row spacing | (0, 1] |
+
+- **Result:** `Ok` holds `f32` or `f64`. Shaded fraction, dimensionless, [0, 1].
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: the model gives no value. The cause, in the words of the model: an input breaks its stated rule, profile_angle plus surface_tilt is zero or at least 180 degrees, or no front-side light exists. Change the inputs so that this does not happen.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::geometry::row_shaded_fraction(30.0_f64, 20.0, 0.4));
+```
+
+The program prints:
+
+```text
+Ok(0.0)
+```
+
+- **Method:** Intersects the Sun ray with the next row in a vertical slice.
+
+### masked_sky_view_factor
+
+- **In plain words:** Estimates how much sky light remains after another row blocks part of the view. Use it to reduce sky light on a fixed row.
+- **Call:** `ricemath_solar::geometry::masked_sky_view_factor`. `T` is `f32` or `f64`.
+
+```rust
+pub fn masked_sky_view_factor<T: Float>(
+    surface_tilt: T,
+    masking_angle: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_tilt` | `f32` or `f64` | degrees | row slope | [0, 90] |
+| `masking_angle` | `f32` or `f64` | degrees | obstruction height | [0, 90] |
+
+- **Result:** `Ok` holds `f32` or `f64`. Sky view factor, dimensionless.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::geometry::masked_sky_view_factor(20.0_f64, 10.0));
+```
+
+The program prints:
+
+```text
+Ok(0.9330127018922194)
+```
+
+- **Method:** Uses the cosine half-angle form for the visible sky.
+
+### haurwitz_ghi
+
+- **In plain words:** Estimates sunlight on level ground when the sky is clear. Use it when only the Sun height is available.
+- **Call:** `ricemath_solar::haurwitz_ghi`. `T` is `f32` or `f64`.
+
+```rust
+pub fn haurwitz_ghi<T: Float>(zenith: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
+
+- **Result:** `Ok` holds `f32` or `f64`. GHI in W/m²; zero at zenith at least 90 degrees.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::haurwitz_ghi(40.0_f64));
+```
+
+The program prints:
+
+```text
+Ok(778.7666893443626)
+```
+
+- **Method:** Uses the Haurwitz clear-sky model.
+
+### ineichen_perez
+
+- **In plain words:** Estimates direct and scattered sunlight under a clear sky. Use it when you know the site height and air clarity.
+- **Call:** `ricemath_solar::ineichen_perez`. `T` is `f32` or `f64`.
+
+```rust
+pub fn ineichen_perez<T: Float>(
+    zenith: T,
+    air_mass: T,
+    linke_turbidity: T,
+    altitude: T,
+    dni_extra: T,
+) -> Result<Components<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
+| `air_mass` | `f32` or `f64` | dimensionless | pressure-corrected air mass | greater than 0 |
+| `linke_turbidity` | `f32` or `f64` | dimensionless | air weakening factor | at least 1 |
+| `altitude` | `f32` or `f64` | m above sea level | site height | [-1000, 10000] |
+| `dni_extra` | `f32` or `f64` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+
+- **Result:** `Ok` holds `Components<f32` or `f64>`. `Components` with ghi, dni and dhi in W/m²; all zero at zenith at least 90 degrees.
+
+  `Components<T>` holds three irradiances in W/m². GHI is global horizontal, DNI is direct normal, DHI is diffuse horizontal.
+
+| Field | Unit |
+|---|---|
+| `ghi` | W/m² |
+| `dni` | W/m² |
+| `dhi` | W/m² |
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::ineichen_perez(40.0_f64, 1.3, 3.0, 0.0, 1361.0));
+```
+
+The program prints:
+
+```text
+Ok(Components { ghi: 778.1866046413165, dni: 890.7149177958268, dhi: 95.85939146064618 })
+```
+
+- **Method:** Uses Ineichen and Perez without the Perez enhancement factor.
+
+### clearness_index
+
+- **In plain words:** Compares sunlight on level ground with sunlight before it enters the air. Use it to estimate the share of scattered light.
+- **Call:** `ricemath_solar::clearness_index`. `T` is `f32` or `f64`.
+
+```rust
+pub fn clearness_index<T: Float>(
+    ghi: T,
+    zenith: T,
+    dni_extra: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ghi` | `f32` or `f64` | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
+| `dni_extra` | `f32` or `f64` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+
+- **Result:** `Ok` holds `f32` or `f64`. Clearness index, dimensionless, capped at 1.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::clearness_index(600.0_f64, 40.0, 1361.0));
+```
+
+The program prints:
+
+```text
+Ok(0.5754918248342153)
+```
+
+- **Method:** Uses a zenith cosine floor of 0.065 and caps the ratio.
+
+### erbs_diffuse_fraction
+
+- **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Erbs model.
+- **Call:** `ricemath_solar::erbs_diffuse_fraction`. `T` is `f32` or `f64`.
+
+```rust
+pub fn erbs_diffuse_fraction<T: Float>(clearness_index: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `clearness_index` | `f32` or `f64` | dimensionless | sunlight fraction relative to outside the atmosphere | [0, 1] |
+
+- **Result:** `Ok` holds `f32` or `f64`. Diffuse fraction, dimensionless.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::erbs_diffuse_fraction(0.5_f64));
+```
+
+The program prints:
+
+```text
+Ok(0.6591499999999997)
+```
+
+- **Method:** Uses the Erbs diffuse-fraction fit.
+
+### erbs
+
+- **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Erbs model.
+- **Call:** `ricemath_solar::erbs`. `T` is `f32` or `f64`.
+
+```rust
+pub fn erbs<T: Float>(
+    ghi: T,
+    zenith: T,
+    dni_extra: T,
+) -> Result<Components<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ghi` | `f32` or `f64` | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
+| `dni_extra` | `f32` or `f64` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+
+- **Result:** `Ok` holds `Components<f32` or `f64>`. `Components` with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::erbs(600.0_f64, 40.0, 1361.0));
+```
+
+The program prints:
+
+```text
+Ok(Components { ghi: 600.0, dni: 396.32421462614025, dhi: 296.3980377121521 })
+```
+
+- **Method:** Applies the Erbs diffuse fraction and the 87-degree direct-light cutoff.
+
+### boland_diffuse_fraction
+
+- **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Boland model.
+- **Call:** `ricemath_solar::decomposition::boland_diffuse_fraction`. `T` is `f32` or `f64`.
+
+```rust
+pub fn boland_diffuse_fraction<T: Float>(
+    clearness_index: T,
+    a: T,
+    b: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `clearness_index` | `f32` or `f64` | dimensionless | sunlight fraction relative to outside the atmosphere | [0, 1] |
+| `a` | `f32` or `f64` | dimensionless | model fit coefficient | any finite value |
+| `b` | `f32` or `f64` | dimensionless | model fit coefficient | any finite value |
+
+- **Result:** `Ok` holds `f32` or `f64`. Diffuse fraction, dimensionless.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::decomposition::boland_diffuse_fraction(0.5_f64, 8.6, 0.6));
+```
+
+The program prints:
+
+```text
+Ok(0.7026606543447315)
+```
+
+- **Method:** Uses the Boland diffuse-fraction fit.
+
+### boland
+
+- **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Boland model.
+- **Call:** `ricemath_solar::decomposition::boland`. `T` is `f32` or `f64`.
+
+```rust
+pub fn boland<T: Float>(
+    ghi: T,
+    zenith: T,
+    dni_extra: T,
+    a: T,
+    b: T,
+) -> Result<Components<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ghi` | `f32` or `f64` | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
+| `dni_extra` | `f32` or `f64` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+| `a` | `f32` or `f64` | dimensionless | model fit coefficient | any finite value |
+| `b` | `f32` or `f64` | dimensionless | model fit coefficient | any finite value |
+
+- **Result:** `Ok` holds `Components<f32` or `f64>`. `Components` with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::decomposition::boland(600.0_f64, 40.0, 1361.0, 8.6, 0.6));
+```
+
+The program prints:
+
+```text
+Ok(Components { ghi: 600.0, dni: 350.5031332096606, dhi: 331.4990225089486 })
+```
+
+- **Method:** Applies the Boland diffuse fraction and the 87-degree direct-light cutoff.
+
+### orgill_hollands_diffuse_fraction
+
+- **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Orgill and Hollands model.
+- **Call:** `ricemath_solar::decomposition::orgill_hollands_diffuse_fraction`. `T` is `f32` or `f64`.
+
+```rust
+pub fn orgill_hollands_diffuse_fraction<T: Float>(clearness_index: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `clearness_index` | `f32` or `f64` | dimensionless | sunlight fraction relative to outside the atmosphere | [0, 1] |
+
+- **Result:** `Ok` holds `f32` or `f64`. Diffuse fraction, dimensionless.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::decomposition::orgill_hollands_diffuse_fraction(0.5_f64));
+```
+
+The program prints:
+
+```text
+Ok(0.6369999999999999)
+```
+
+- **Method:** Uses the Orgill and Hollands diffuse-fraction fit.
+
+### orgill_hollands
+
+- **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Orgill and Hollands model.
+- **Call:** `ricemath_solar::decomposition::orgill_hollands`. `T` is `f32` or `f64`.
+
+```rust
+pub fn orgill_hollands<T: Float>(
+    ghi: T,
+    zenith: T,
+    dni_extra: T,
+) -> Result<Components<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ghi` | `f32` or `f64` | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
+| `dni_extra` | `f32` or `f64` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+
+- **Result:** `Ok` holds `Components<f32` or `f64>`. `Components` with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::decomposition::orgill_hollands(600.0_f64, 40.0, 1361.0));
+```
+
+The program prints:
+
+```text
+Ok(Components { ghi: 600.0, dni: 393.114234196203, dhi: 298.8570253830262 })
+```
+
+- **Method:** Applies the Orgill and Hollands diffuse fraction and the 87-degree direct-light cutoff.
+
+### closure_dni
+
+- **In plain words:** Finds direct sunlight when total and scattered sunlight are known. Use it to fill a missing measurement.
+- **Call:** `ricemath_solar::decomposition::closure_dni`. `T` is `f32` or `f64`.
+
+```rust
+pub fn closure_dni<T: Float>(
+    ghi: T,
+    dhi: T,
+    zenith: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ghi` | `f32` or `f64` | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `dhi` | `f32` or `f64` | W/m² | scattered horizontal sunlight | [0, ghi] |
+| `zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
+
+- **Result:** `Ok` holds `f32` or `f64`. DNI in the input irradiance unit.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: the model gives no value. The cause, in the words of the model: an input breaks its stated rule, zenith is at least 90 degrees, or the result is not finite. Change the inputs so that this does not happen.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::decomposition::closure_dni(600.0_f64, 150.0, 40.0));
+```
+
+The program prints:
+
+```text
+Ok(587.4332801995254)
+```
+
+- **Method:** Solves the horizontal light balance for direct normal light.
+
+### closure_ghi
+
+- **In plain words:** Finds total sunlight on level ground from direct and scattered light. Use it to combine the two measured parts.
+- **Call:** `ricemath_solar::decomposition::closure_ghi`. `T` is `f32` or `f64`.
+
+```rust
+pub fn closure_ghi<T: Float>(
+    dni: T,
+    dhi: T,
+    zenith: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `dni` | `f32` or `f64` | W/m² | direct sunlight on a surface facing the Sun | at least 0 |
+| `dhi` | `f32` or `f64` | W/m² | scattered sunlight on a horizontal surface | at least 0 |
+| `zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
+
+- **Result:** `Ok` holds `f32` or `f64`. GHI in the input irradiance unit.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::decomposition::closure_ghi(500.0_f64, 150.0, 40.0));
+```
+
+The program prints:
+
+```text
+Ok(533.022221559489)
+```
+
+- **Method:** Adds scattered light to the nonnegative horizontal projection of direct light.
+
+### closure_dhi
+
+- **In plain words:** Finds scattered sunlight when total and direct sunlight are known. Use it to fill a missing measurement.
+- **Call:** `ricemath_solar::decomposition::closure_dhi`. `T` is `f32` or `f64`.
+
+```rust
+pub fn closure_dhi<T: Float>(
+    ghi: T,
+    dni: T,
+    zenith: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ghi` | `f32` or `f64` | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `dni` | `f32` or `f64` | W/m² | direct sunlight on a surface facing the Sun | at least 0 |
+| `zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
+
+- **Result:** `Ok` holds `f32` or `f64`. DHI in the input irradiance unit.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: the model gives no value. The cause, in the words of the model: an input breaks its stated rule, the calculated scattered light is negative, or the result is not finite. Change the inputs so that this does not happen.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::decomposition::closure_dhi(600.0_f64, 500.0, 40.0));
+```
+
+The program prints:
+
+```text
+Ok(216.97777844051097)
+```
+
+- **Method:** Subtracts the nonnegative horizontal projection of direct light from total light.
+
+### clearsky_index
+
+- **In plain words:** Compares measured sunlight with a clear-sky estimate. Use it to see how much clouds reduce sunlight.
+- **Call:** `ricemath_solar::decomposition::clearsky_index`. `T` is `f32` or `f64`.
+
+```rust
+pub fn clearsky_index<T: Float>(
+    ghi: T,
+    clearsky_ghi: T,
+    max_index: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ghi` | `f32` or `f64` | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `clearsky_ghi` | `f32` or `f64` | W/m² | modelled clear-sky horizontal sunlight | at least 0 |
+| `max_index` | `f32` or `f64` | dimensionless | upper limit for the returned ratio | greater than 0 |
+
+- **Result:** `Ok` holds `f32` or `f64`. Dimensionless ratio capped at max_index; zero if clearsky_ghi is zero.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::decomposition::clearsky_index(500.0_f64, 800.0, 2.0));
+```
+
+The program prints:
+
+```text
+Ok(0.625)
+```
+
+- **Method:** Divides measured GHI by clear-sky GHI and caps the ratio.
+
+### isotropic_sky_diffuse
+
+- **In plain words:** Estimates scattered sky light on a sloped panel. Use it when you assume the sky is equally bright in every direction.
+- **Call:** `ricemath_solar::isotropic_sky_diffuse`. `T` is `f32` or `f64`.
+
+```rust
+pub fn isotropic_sky_diffuse<T: Float>(
+    surface_tilt: T,
+    dhi: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_tilt` | `f32` or `f64` | degrees | surface slope | [0, 180] |
+| `dhi` | `f32` or `f64` | W/m² | scattered sunlight on a horizontal surface | at least 0 |
+
+- **Result:** `Ok` holds `f32` or `f64`. Sky diffuse irradiance on the panel, in the input irradiance unit.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::isotropic_sky_diffuse(30.0_f64, 150.0));
+```
+
+The program prints:
+
+```text
+Ok(139.9519052838329)
+```
+
+- **Method:** Uses the visible-sky share of a uniformly bright sky.
+
+### ground_diffuse
+
+- **In plain words:** Estimates light that reflects from the ground onto a panel. Add it to the direct and sky light on the panel.
+- **Call:** `ricemath_solar::ground_diffuse`. `T` is `f32` or `f64`.
+
+```rust
+pub fn ground_diffuse<T: Float>(
+    surface_tilt: T,
+    ghi: T,
+    albedo: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_tilt` | `f32` or `f64` | degrees | surface slope | [0, 180] |
+| `ghi` | `f32` or `f64` | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `albedo` | `f32` or `f64` | dimensionless | fraction reflected by the ground | [0, 1] |
+
+- **Result:** `Ok` holds `f32` or `f64`. Ground-reflected irradiance on the panel, in the input irradiance unit.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::ground_diffuse(30.0_f64, 600.0, 0.2));
+```
+
+The program prints:
+
+```text
+Ok(8.03847577293368)
+```
+
+- **Method:** Uses ground reflection and the surface view of the ground.
+
+### beam_component
+
+- **In plain words:** Finds direct sunlight power on a panel with a given slope and direction. Use it to account for light that strikes at an angle.
+- **Call:** `ricemath_solar::beam_component`. `T` is `f32` or `f64`.
+
+```rust
+pub fn beam_component<T: Float>(
+    surface_tilt: T,
+    surface_azimuth: T,
+    solar_zenith: T,
+    solar_azimuth: T,
+    dni: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_tilt` | `f32` or `f64` | degrees | surface slope | [0, 180] |
+| `surface_azimuth` | `f32` or `f64` | degrees eastward from north | surface direction | [-360, 360] |
+| `solar_zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
+| `solar_azimuth` | `f32` or `f64` | degrees eastward from north | Sun direction | [-360, 360] |
+| `dni` | `f32` or `f64` | W/m² | direct sunlight on a surface facing the Sun | at least 0 |
+
+- **Result:** `Ok` holds `f32` or `f64`. Beam irradiance on the panel, in the input irradiance unit; zero for light from behind.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::beam_component(30.0_f64, 180.0, 40.0, 170.0, 700.0));
+```
+
+The program prints:
+
+```text
+Ok(685.9475412640779)
+```
+
+- **Method:** Projects direct normal light onto the front of the panel.
+
+### hay_davies_sky_diffuse
+
+- **In plain words:** Estimates scattered sky light on a sloped panel with extra brightness around the Sun. Use it as the Hay and Davies alternative to a uniformly bright sky.
+- **Call:** `ricemath_solar::hay_davies_sky_diffuse`. `T` is `f32` or `f64`.
+
+```rust
+pub fn hay_davies_sky_diffuse<T: Float>(
+    surface_tilt: T,
+    surface_azimuth: T,
+    solar_zenith: T,
+    solar_azimuth: T,
+    dni: T,
+    dhi: T,
+    dni_extra: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_tilt` | `f32` or `f64` | degrees | surface slope | [0, 180] |
+| `surface_azimuth` | `f32` or `f64` | degrees eastward from north | surface direction | [-360, 360] |
+| `solar_zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
+| `solar_azimuth` | `f32` or `f64` | degrees eastward from north | Sun direction | [-360, 360] |
+| `dni` | `f32` or `f64` | W/m² | direct sunlight on a surface facing the Sun | at least 0 |
+| `dhi` | `f32` or `f64` | W/m² | scattered sunlight on a horizontal surface | at least 0 |
+| `dni_extra` | `f32` or `f64` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+
+- **Result:** `Ok` holds `f32` or `f64`. Sky diffuse irradiance on the panel, in the input irradiance unit.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::hay_davies_sky_diffuse(30.0_f64, 180.0, 40.0, 170.0, 700.0, 150.0, 1361.0));
+```
+
+The program prints:
+
+```text
+Ok(166.6600642633841)
+```
+
+- **Method:** Uses the Hay and Davies sky-light model.
+
+### reindl_sky_diffuse
+
+- **In plain words:** Estimates scattered sky light on a sloped panel with extra brightness near the Sun and horizon. Use it as the Reindl alternative to a uniformly bright sky.
+- **Call:** `ricemath_solar::transposition::reindl_sky_diffuse`. `T` is `f32` or `f64`.
+
+```rust
+pub fn reindl_sky_diffuse<T: Float>(
+    surface_tilt: T,
+    surface_azimuth: T,
+    solar_zenith: T,
+    solar_azimuth: T,
+    dni: T,
+    ghi: T,
+    dhi: T,
+    dni_extra: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_tilt` | `f32` or `f64` | degrees | surface slope | [0, 180] |
+| `surface_azimuth` | `f32` or `f64` | degrees eastward from north | surface direction | [-360, 360] |
+| `solar_zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
+| `solar_azimuth` | `f32` or `f64` | degrees eastward from north | Sun direction | [-360, 360] |
+| `dni` | `f32` or `f64` | W/m² | direct sunlight on a surface facing the Sun | at least 0 |
+| `ghi` | `f32` or `f64` | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `dhi` | `f32` or `f64` | W/m² | scattered sunlight on a horizontal surface | at least 0 |
+| `dni_extra` | `f32` or `f64` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+
+- **Result:** `Ok` holds `f32` or `f64`. Sky diffuse irradiance on the panel, in the input irradiance unit.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::transposition::reindl_sky_diffuse(30.0_f64, 180.0, 40.0, 170.0, 700.0, 600.0, 150.0, 1361.0));
+```
+
+The program prints:
+
+```text
+Ok(167.774131030579)
+```
+
+- **Method:** Uses the Reindl sky-light model.
+
+### klucher_sky_diffuse
+
+- **In plain words:** Estimates scattered sky light on a sloped panel with uneven sky brightness. Use it as the Klucher alternative to a uniformly bright sky.
+- **Call:** `ricemath_solar::transposition::klucher_sky_diffuse`. `T` is `f32` or `f64`.
+
+```rust
+pub fn klucher_sky_diffuse<T: Float>(
+    surface_tilt: T,
+    surface_azimuth: T,
+    solar_zenith: T,
+    solar_azimuth: T,
+    ghi: T,
+    dhi: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_tilt` | `f32` or `f64` | degrees | surface slope | [0, 180] |
+| `surface_azimuth` | `f32` or `f64` | degrees eastward from north | surface direction | [-360, 360] |
+| `solar_zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
+| `solar_azimuth` | `f32` or `f64` | degrees eastward from north | Sun direction | [-360, 360] |
+| `ghi` | `f32` or `f64` | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `dhi` | `f32` or `f64` | W/m² | scattered sunlight on a horizontal surface | at least 0 |
+
+- **Result:** `Ok` holds `f32` or `f64`. Sky diffuse irradiance on the panel, in the input irradiance unit.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::transposition::klucher_sky_diffuse(30.0_f64, 180.0, 40.0, 170.0, 600.0, 150.0));
+```
+
+The program prints:
+
+```text
+Ok(176.2315092870248)
+```
+
+- **Method:** Uses the Klucher sky-light model.
+
+### king_sky_diffuse
+
+- **In plain words:** Estimates scattered sky light on a sloped panel with a correction based on Sun height. Use it as the King alternative to a uniformly bright sky.
+- **Call:** `ricemath_solar::transposition::king_sky_diffuse`. `T` is `f32` or `f64`.
+
+```rust
+pub fn king_sky_diffuse<T: Float>(
+    surface_tilt: T,
+    solar_zenith: T,
+    ghi: T,
+    dhi: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_tilt` | `f32` or `f64` | degrees | surface slope | [0, 180] |
+| `solar_zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
+| `ghi` | `f32` or `f64` | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `dhi` | `f32` or `f64` | W/m² | scattered sunlight on a horizontal surface | at least 0 |
+
+- **Result:** `Ok` holds `f32` or `f64`. Sky diffuse irradiance on the panel, in the input irradiance unit.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::transposition::king_sky_diffuse(30.0_f64, 40.0, 600.0, 150.0));
+```
+
+The program prints:
+
+```text
+Ok(157.636551984287)
+```
+
+- **Method:** Uses the King sky-light model.
+
+### ashrae_iam
+
+- **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the ASHRAE model to adjust direct light for this loss.
+- **Call:** `ricemath_solar::ashrae_iam`. `T` is `f32` or `f64`.
+
+```rust
+pub fn ashrae_iam<T: Float>(
+    aoi: T,
+    b0: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `aoi` | `f32` or `f64` | degrees from the surface normal | light entry angle | [0, 180] |
+| `b0` | `f32` or `f64` | dimensionless | angle-loss coefficient | at least 0 |
+
+- **Result:** `Ok` holds `f32` or `f64`. IAM, dimensionless; zero at AOI at least 90 degrees.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::ashrae_iam(40.0_f64, 0.05));
+```
+
+The program prints:
+
+```text
+Ok(0.9847296355333861)
+```
+
+- **Method:** Uses the ASHRAE light-entry fit based on the incidence angle cosine.
+
+### martin_ruiz_iam
+
+- **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Martin and Ruiz model to adjust direct light for this loss.
+- **Call:** `ricemath_solar::martin_ruiz_iam`. `T` is `f32` or `f64`.
+
+```rust
+pub fn martin_ruiz_iam<T: Float>(
+    aoi: T,
+    a_r: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `aoi` | `f32` or `f64` | degrees from the surface normal | light entry angle | [0, 180] |
+| `a_r` | `f32` or `f64` | dimensionless | angle-loss coefficient | greater than 0 |
+
+- **Result:** `Ok` holds `f32` or `f64`. IAM, dimensionless; zero at AOI at least 90 degrees.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::martin_ruiz_iam(40.0_f64, 0.16));
+```
+
+The program prints:
+
+```text
+Ok(0.9935871242554701)
+```
+
+- **Method:** Uses the Martin and Ruiz angle-loss model.
+
+### physical_iam
+
+- **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the physical glass model to adjust direct light for this loss.
+- **Call:** `ricemath_solar::physical_iam`. `T` is `f32` or `f64`.
+
+```rust
+pub fn physical_iam<T: Float>(
+    aoi: T,
+    n: T,
+    extinction: T,
+    thickness: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `aoi` | `f32` or `f64` | degrees from the surface normal | light entry angle | [0, 180] |
+| `n` | `f32` or `f64` | dimensionless | glass refractive index | at least 1 |
+| `extinction` | `f32` or `f64` | 1/m | glass light absorption rate | at least 0 |
+| `thickness` | `f32` or `f64` | m | glass thickness | at least 0 |
+
+- **Result:** `Ok` holds `f32` or `f64`. IAM, dimensionless; zero at AOI at least 90 degrees.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::physical_iam(40.0_f64, 1.526, 4.0, 0.002));
+```
+
+The program prints:
+
+```text
+Ok(0.9930072428819005)
+```
+
+- **Method:** Combines Fresnel reflection at glass surfaces with Beer–Lambert absorption within the glass.
+
+### schlick_iam
+
+- **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Schlick model to adjust direct light for this loss.
+- **Call:** `ricemath_solar::iam::schlick_iam`. `T` is `f32` or `f64`.
+
+```rust
+pub fn schlick_iam<T: Float>(aoi: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `aoi` | `f32` or `f64` | degrees from the surface normal | light entry angle | [0, 180] |
+
+- **Result:** `Ok` holds `f32` or `f64`. IAM, dimensionless; zero at AOI at least 90 degrees.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::iam::schlick_iam(40.0_f64));
+```
+
+The program prints:
+
+```text
+Ok(0.9992990826266825)
+```
+
+- **Method:** Uses the Schlick angle-loss model.
+
+### sapm_iam
+
+- **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Sandia polynomial model to adjust direct light for this loss.
+- **Call:** `ricemath_solar::iam::sapm_iam`. `T` is `f32` or `f64`.
+
+```rust
+pub fn sapm_iam<T: Float>(
+    aoi: T,
+    b: &[T; 6],
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `aoi` | `f32` or `f64` | degrees from the surface normal | light entry angle | [0, 180] |
+| `b` | `&[f32` or `f64; 6]` | six coefficients, all finite | coefficient i has units degrees raised to -i |  |
+
+- **Result:** `Ok` holds `f32` or `f64`. IAM, dimensionless; zero at AOI at least 90 degrees.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::iam::sapm_iam(40.0_f64, &[1.0, -0.002438, 0.0003103, -0.00001246, 0.0000002112, -0.000000001359]));
+```
+
+The program prints:
+
+```text
+Ok(1.0030304)
+```
+
+- **Method:** Evaluates the six supplied Sandia coefficients as a polynomial in the incidence angle.
+
+### table_iam
+
+- **In plain words:** Finds an angle loss factor from your own measurements. Use it when you have a table for the panel instead of model coefficients.
+- **Call:** `ricemath_solar::iam::table_iam`. `T` is `f32` or `f64`.
+
+```rust
+pub fn table_iam<T: Float>(
+    aoi: T,
+    angles: &[T],
+    values: &[T],
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `aoi` | `f32` or `f64` | degrees from the surface normal | light entry angle | [0, 180] |
+| `angles` | `&[f32` or `f64]` | degrees | at least two strictly increasing table angles in [0, 90] |  |
+| `values` | `&[f32` or `f64]` | dimensionless | one finite nonnegative loss factor per angle |  |
+
+- **Result:** `Ok` holds `f32` or `f64`. IAM, dimensionless; uses the first or last value outside the table angle span, including beyond 90 degrees.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::iam::table_iam(40.0_f64, &[0.0, 30.0, 60.0, 90.0], &[1.0, 0.98, 0.9, 0.0]));
+```
+
+The program prints:
+
+```text
+Ok(0.9533333333333334)
+```
+
+- **Method:** Uses straight-line interpolation between adjacent table points.
+
+### sandia_module_temperature
+
+- **In plain words:** Estimates how hot the panel back will get in sunlight. Use it to account for sunlight heating and wind cooling.
+- **Call:** `ricemath_solar::sandia_module_temperature`. `T` is `f32` or `f64`.
+
+```rust
+pub fn sandia_module_temperature<T: Float>(
+    poa_global: T,
+    temp_air: T,
+    wind_speed: T,
+    a: T,
+    b: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `poa_global` | `f32` or `f64` | W/m² | all sunlight on the panel | at least 0 |
+| `temp_air` | `f32` or `f64` | °C | surrounding air temperature | any finite value |
+| `wind_speed` | `f32` or `f64` | m/s | wind speed | at least 0 |
+| `a` | `f32` or `f64` | logarithmic fit coefficient | any finite value | a + b × wind_speed is dimensionless |
+| `b` | `f32` or `f64` | s/m | wind fit coefficient | any finite value |
+
+- **Result:** `Ok` holds `f32` or `f64`. Temperature in °C.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::sandia_module_temperature(800.0_f64, 25.0, 3.0, -3.47, -0.0594));
+```
+
+The program prints:
+
+```text
+Ok(45.83036395316837)
+```
+
+- **Method:** Uses the Sandia module model.
+
+### sandia_cell_temperature
+
+- **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+- **Call:** `ricemath_solar::sandia_cell_temperature`. `T` is `f32` or `f64`.
+
+```rust
+pub fn sandia_cell_temperature<T: Float>(
+    poa_global: T,
+    temp_air: T,
+    wind_speed: T,
+    a: T,
+    b: T,
+    delta_t: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `poa_global` | `f32` or `f64` | W/m² | all sunlight on the panel | at least 0 |
+| `temp_air` | `f32` or `f64` | °C | surrounding air temperature | any finite value |
+| `wind_speed` | `f32` or `f64` | m/s | wind speed | at least 0 |
+| `a` | `f32` or `f64` | logarithmic fit coefficient | any finite value | a + b × wind_speed is dimensionless |
+| `b` | `f32` or `f64` | s/m | wind fit coefficient | any finite value |
+| `delta_t` | `f32` or `f64` | °C | cell minus module temperature at 1000 W/m² | any finite value |
+
+- **Result:** `Ok` holds `f32` or `f64`. Temperature in °C.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::sandia_cell_temperature(800.0_f64, 25.0, 3.0, -3.47, -0.0594, 3.0));
+```
+
+The program prints:
+
+```text
+Ok(48.23036395316837)
+```
+
+- **Method:** Uses the Sandia module model with the cell temperature offset.
+
+### faiman_temperature
+
+- **In plain words:** Estimates how hot the panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+- **Call:** `ricemath_solar::faiman_temperature`. `T` is `f32` or `f64`.
+
+```rust
+pub fn faiman_temperature<T: Float>(
+    poa_global: T,
+    temp_air: T,
+    wind_speed: T,
+    u0: T,
+    u1: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `poa_global` | `f32` or `f64` | W/m² | all sunlight on the panel | at least 0 |
+| `temp_air` | `f32` or `f64` | °C | surrounding air temperature | any finite value |
+| `wind_speed` | `f32` or `f64` | m/s | wind speed | at least 0 |
+| `u0` | `f32` or `f64` | W/(m²·K) | heat loss without wind | greater than 0 |
+| `u1` | `f32` or `f64` | W/(m²·K) per m/s | added heat loss from wind | at least 0 |
+
+- **Result:** `Ok` holds `f32` or `f64`. Temperature in °C.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::faiman_temperature(800.0_f64, 25.0, 3.0, 25.0, 6.84));
+```
+
+The program prints:
+
+```text
+Ok(42.57469244288225)
+```
+
+- **Method:** Uses the Faiman heat-loss model.
+
+### pvsyst_temperature
+
+- **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+- **Call:** `ricemath_solar::pvsyst_temperature`. `T` is `f32` or `f64`.
+
+```rust
+pub fn pvsyst_temperature<T: Float>(
+    poa_global: T,
+    temp_air: T,
+    wind_speed: T,
+    u_c: T,
+    u_v: T,
+    module_efficiency: T,
+    alpha_absorption: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `poa_global` | `f32` or `f64` | W/m² | all sunlight on the panel | at least 0 |
+| `temp_air` | `f32` or `f64` | °C | surrounding air temperature | any finite value |
+| `wind_speed` | `f32` or `f64` | m/s | wind speed | at least 0 |
+| `u_c` | `f32` or `f64` | W/(m²·K) | heat loss without wind | greater than 0 |
+| `u_v` | `f32` or `f64` | W/(m²·K) per m/s | added heat loss from wind | at least 0 |
+| `module_efficiency` | `f32` or `f64` | dimensionless | fraction converted to electricity | [0, 1) |
+| `alpha_absorption` | `f32` or `f64` | dimensionless | fraction of light absorbed | [0, 1] |
+
+- **Result:** `Ok` holds `f32` or `f64`. Temperature in °C.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::pvsyst_temperature(800.0_f64, 25.0, 3.0, 29.0, 0.0, 0.18, 0.9));
+```
+
+The program prints:
+
+```text
+Ok(45.358620689655176)
+```
+
+- **Method:** Uses the PVsyst heat balance.
+
+### ross_temperature
+
+- **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
+- **Call:** `ricemath_solar::cell_temperature::ross_temperature`. `T` is `f32` or `f64`.
+
+```rust
+pub fn ross_temperature<T: Float>(
+    poa_global: T,
+    temp_air: T,
+    noct: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `poa_global` | `f32` or `f64` | W/m² | all sunlight on the panel | at least 0 |
+| `temp_air` | `f32` or `f64` | °C | surrounding air temperature | any finite value |
+| `noct` | `f32` or `f64` | °C | nominal operating cell temperature | greater than 20, with a finite difference from 20 |
+
+- **Result:** `Ok` holds `f32` or `f64`. Temperature in °C.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::cell_temperature::ross_temperature(800.0_f64, 25.0, 45.0));
+```
+
+The program prints:
+
+```text
+Ok(50.0)
+```
+
+- **Method:** Uses the Ross NOCT model.
+
+### noct_simple_temperature
+
+- **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
+- **Call:** `ricemath_solar::cell_temperature::noct_simple_temperature`. `T` is `f32` or `f64`.
+
+```rust
+pub fn noct_simple_temperature<T: Float>(
+    poa_global: T,
+    temp_air: T,
+    noct: T,
+    module_efficiency: T,
+    transmittance_absorptance: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `poa_global` | `f32` or `f64` | W/m² | all sunlight on the panel | at least 0 |
+| `temp_air` | `f32` or `f64` | °C | surrounding air temperature | any finite value |
+| `noct` | `f32` or `f64` | °C | nominal operating cell temperature | greater than 20, with a finite difference from 20 |
+| `module_efficiency` | `f32` or `f64` | dimensionless | fraction converted to electricity | [0, 1) |
+| `transmittance_absorptance` | `f32` or `f64` | dimensionless | combined glass transmission and cell absorption | [T::MIN_POSITIVE, 1] |
+
+- **Result:** `Ok` holds `f32` or `f64`. Temperature in °C.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::cell_temperature::noct_simple_temperature(800.0_f64, 25.0, 45.0, 0.18, 0.9));
+```
+
+The program prints:
+
+```text
+Ok(45.0)
+```
+
+- **Method:** Uses the simple NOCT heat balance.
+
+### generic_linear_temperature
+
+- **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+- **Call:** `ricemath_solar::cell_temperature::generic_linear_temperature`. `T` is `f32` or `f64`.
+
+```rust
+pub fn generic_linear_temperature<T: Float>(
+    poa_global: T,
+    temp_air: T,
+    wind_speed: T,
+    u_const: T,
+    du_wind: T,
+    module_efficiency: T,
+    absorptance: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `poa_global` | `f32` or `f64` | W/m² | all sunlight on the panel | at least 0 |
+| `temp_air` | `f32` or `f64` | °C | surrounding air temperature | any finite value |
+| `wind_speed` | `f32` or `f64` | m/s | wind speed | at least 0 |
+| `u_const` | `f32` or `f64` | W/(m²·K) | heat loss without wind | greater than 0 |
+| `du_wind` | `f32` or `f64` | W/(m²·K) per m/s | added heat loss from wind | at least 0 |
+| `module_efficiency` | `f32` or `f64` | dimensionless | fraction converted to electricity | [0, 1) |
+| `absorptance` | `f32` or `f64` | dimensionless | fraction absorbed | [T::MIN_POSITIVE, 1] |
+
+- **Result:** `Ok` holds `f32` or `f64`. Temperature in °C.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::cell_temperature::generic_linear_temperature(800.0_f64, 25.0, 3.0, 29.0, 0.0, 0.18, 0.9));
+```
+
+The program prints:
+
+```text
+Ok(44.86206896551724)
+```
+
+- **Method:** Uses the linear absorbed-power heat balance.
 
 ## Errors
 
@@ -123,14 +2468,14 @@ and `core::error::Error`.
 Tilt, zenith and AOI accept [0, 180]°. Surface and solar azimuth inputs accept [−360, 360]°.
 Irradiance and wind speed must be nonnegative. Pressure, relative air mass and extraterrestrial DNI
 must be positive. Albedo accepts [0, 1]. The linked specs give the coefficient rules of each model:
-[geometry](spec/geometry.yaml), [clear sky](spec/clearsky.yaml), [decomposition](spec/decomposition.yaml),
-[transposition](spec/transposition.yaml), [IAM](spec/iam.yaml) and [temperature](spec/cell_temperature.yaml).
+[geometry](https://github.com/ricemath/ricemath-solar/blob/main/spec/geometry.yaml), [clear sky](https://github.com/ricemath/ricemath-solar/blob/main/spec/clearsky.yaml), [decomposition](https://github.com/ricemath/ricemath-solar/blob/main/spec/decomposition.yaml),
+[transposition](https://github.com/ricemath/ricemath-solar/blob/main/spec/transposition.yaml), [IAM](https://github.com/ricemath/ricemath-solar/blob/main/spec/iam.yaml) and [temperature](https://github.com/ricemath/ricemath-solar/blob/main/spec/cell_temperature.yaml).
 At night, clear-sky irradiance is zero, not an error. The input checks still run first.
 
-[Calendar conversion](spec/time.yaml) accepts years [−2000, 6000], months [1, 12] and days [1, 32).
+[Calendar conversion](https://github.com/ricemath/ricemath-solar/blob/main/spec/time.yaml) accepts years [−2000, 6000], months [1, 12] and days [1, 32).
 A day after the end of the month rolls into the next month. This is not a civil-date validator.
-[SPA](spec/spa_geocentric.yaml) accepts JD [990557.5, 3912880.5] and delta-T [−8000, 8000] s.
-The [site rules](spec/spa_topocentric.yaml) include latitude [−90, 90]°, longitude [−180, 180]°,
+[SPA](https://github.com/ricemath/ricemath-solar/blob/main/spec/spa_geocentric.yaml) accepts JD [990557.5, 3912880.5] and delta-T [−8000, 8000] s.
+The [site rules](https://github.com/ricemath/ricemath-solar/blob/main/spec/spa_topocentric.yaml) include latitude [−90, 90]°, longitude [−180, 180]°,
 elevation ≥ −6500000 m, pressure (0, 5000] mbar, temperature [−273, 6000] °C and refraction [−5, 5]°.
 
 ## Number types
@@ -143,98 +2488,92 @@ Some functions evaluate a published `f64` coefficient set (decision D45). They c
 round the result once to the type of the caller. A general algorithm calculates in the type of the caller.
 `relative_air_mass`, `extraterrestrial_irradiance`, `haurwitz_ghi` and
 `transposition::king_sky_diffuse` follow this rule (finding F3 in
-[docs/sverif/report.md](docs/sverif/report.md)). Known gap: `ineichen_perez`, `erbs`,
+[docs/sverif/report.md](https://github.com/ricemath/ricemath-solar/blob/main/docs/sverif/report.md)). Known gap: `ineichen_perez`, `erbs`,
 `erbs_diffuse_fraction` and the two Orgill and Hollands functions still calculate in the type of the
 caller, because they compare their breakpoints in that type. The documentation of each function has an
 `f32 rule` section. This section states its rule, or says that the function is `f64` only.
 
-## Accuracy and validation
+## Accuracy
 
-The [validation report](docs/validation-report.json) covers 25 root functions.
+This section says what was compared, and how large the largest error is.
+The [validation report](https://github.com/ricemath/ricemath-solar/blob/main/docs/validation-report.json) covers 25 functions at the crate root.
 It has 2941 `f64` rows (350 of them are error rows) and 1994 `f32` rows (264 of them are error rows).
+A row is one set of inputs. An error row checks that the function returns the right error.
 Struct fields count separately.
 
-- Route O compares with mpmath at 70 digits.
-- Route S cross-checks with independent forms or higher precision.
-- Route X uses fluids SPA values or NumPy textbook forms where they are available.
-- Route P checks properties and limits.
+- Each result is compared with a second calculation with a very high number of digits (70 digits).
+- Some results are also compared with an independent form of the same formula, or with another program.
+- Some checks test properties and limits, for example that a result is zero at night.
 
-The `worst` value of the report is the error divided by `eps × scale`. It is not in degrees, and it is
-not a universal relative-error bound. [PLAN.md](PLAN.md) and [spec/](spec/) give the bounds of each row
-and the limits of each route.
+The report gives each error as `worst`. This is the error divided by `eps × scale`, where `eps` is the
+smallest step of the number type and `scale` is the size of the value. It is not in degrees, and it is not a
+universal relative-error bound. The largest `worst` value in the report is 82.17, for `erbs` (f64).
+The [specs](https://github.com/ricemath/ricemath-solar/blob/main/spec/) give the bounds of each function.
 
-## Other languages
+## Sources
 
-### Python
+The methods are published models. The code is new: no code of another program was ported.
 
-The repository of this crate also contains a binding over the C library for Python (`pyrmathsolar`).
-Status: complete, not yet published. See [docs/python.md](docs/python.md).
+- Sun position: the solar position algorithm of Reda and Andreas (2004).
+- Air mass: Kasten and Young. Extraterrestrial irradiance: Spencer.
+- Clear sky: Haurwitz, and Ineichen and Perez.
+- Splitting sunlight: Erbs, Klein and Duffie; Boland; Orgill and Hollands.
+- Sloped panels: Hay and Davies; Reindl; Klucher; King.
+- Light entry losses: ASHRAE; Martin and Ruiz; Fresnel and Beer–Lambert; Schlick; Sandia.
+- Temperature: Sandia (King, Boyson and Kratochvil), Faiman, PVsyst, Ross and NOCT.
 
-### C
+[PROVENANCE.md](https://github.com/ricemath/ricemath-solar/blob/main/PROVENANCE.md) gives the sources in detail, with the list of papers and the state of
+each one (the "Read" column). The papers were not read for the first release, so this page gives no equation
+number or page number. The [release checklist](https://github.com/ricemath/ricemath-solar/blob/main/docs/release-checklist-0.1.md) gives the release checks and the remaining limits.
 
-The repository of this crate also contains a C library over this crate for C. It uses `unsafe` only at
-the C boundary. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
+Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](https://github.com/ricemath/ricemath-solar/blob/main/Cargo.toml).
 
-### WebAssembly and JavaScript
+## Release notes
 
-The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript.
-Status: complete, not yet published. This status line is for the Rust crate. The JavaScript package is on npm: install it with `npm install @ricemath/solar`. See [docs/wasm.md](docs/wasm.md).
+The newest release is first. [The full release notes](https://github.com/ricemath/ricemath-solar/blob/main/CHANGELOG.md) list the other languages.
 
-### Go
+### Next release (not on crates.io yet)
 
-The repository of this crate also contains a complete port for Go (package `solar`).
-Status: complete, not yet published. See [docs/go.md](docs/go.md).
+- More Rust functions are available through their module paths. These calculate sunrise and sunset,
+  simple Sun directions, daily sunlight energy, tracker movement and shade between panel rows.
+- More models split sunlight into direct and scattered parts. New helpers combine measured sunlight
+  parts or calculate a missing part.
+- More models estimate scattered light on sloped panels, light entry losses and cell temperature.
 
-### Perl
+### Rust 0.1.1 — 2026-12-08
 
-The repository of this crate also contains a binding over the C library for Perl (`Math::RiceMath::Solar`).
-Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+- Available on crates.io as `ricemath-solar` 0.1.1.
+- Provides the Sun position, sunlight and temperature functions that this page describes.
 
-### Excel (Office add-in)
+### Rust 0.1.0 — 2026-12-08
 
-The repository of this crate also contains a binding over the C library for Excel (Office.js add-in).
-Status: complete, not yet published. See this document:
+The first Rust release provides 25 functions at the crate root:
 
-The Python package `pyrmathsolar` in `python/` uses standard-library ctypes over the C library; see [docs/python.md](docs/python.md) for setup and the checked example.
-The PyPI package is `pyrmathsolar` (`pip install pyrmathsolar`): platform wheels with the C library inside.
-At run time the package loads the C shared library with `ctypes.CDLL`, from `target/release/` or from the
-path in `RICEMATH_SOLAR_LIB`. This is the only file it opens, and it uses no network.
-The Perl binding `Math::RiceMath::Solar` in `perl/` uses FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md) for setup and the checked example.
-- [Excel add-in](docs/excel.md)
+- Convert dates and Unix time with `julian_day` and `unix_to_julian_day`.
+- Find the Sun position with `spa_geocentric`, `spa_topocentric` and `solar_position`.
+- Calculate panel alignment, air path and sunlight outside the atmosphere with
+  `cos_angle_of_incidence`, `relative_air_mass`, `absolute_air_mass`
+  and `extraterrestrial_irradiance`.
+- Estimate clear-sky sunlight with `haurwitz_ghi` and `ineichen_perez`.
+- Split sunlight into direct and scattered light with `clearness_index`,
+  `erbs_diffuse_fraction` and `erbs`.
+- Calculate sunlight on a sloped panel with `isotropic_sky_diffuse`, `ground_diffuse`,
+  `beam_component` and `hay_davies_sky_diffuse`.
+- Estimate light entry losses with `ashrae_iam`, `martin_ruiz_iam` and `physical_iam`.
+- Estimate panel and cell temperature with `sandia_module_temperature`,
+  `sandia_cell_temperature`, `faiman_temperature` and `pvsyst_temperature`.
 
-### Excel (XLL add-in)
+Sun position and time use `f64`. The other functions accept `f32` or `f64`.
+Errors identify invalid inputs or a result that has no finite value.
+The library can run without the Rust standard library. It allocates no memory.
 
-The repository of this crate also contains a binding over the C library for Excel (XLL add-in).
-Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+## Help
 
-### MATLAB and Octave
+Report a problem or ask a question on [the issues page](https://github.com/ricemath/ricemath-solar/issues).
 
-The repository of this crate also contains a binding over the C library for MATLAB and Octave.
-Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-## Citations and licence
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-APACHE), at your option.
 
-The [specs](spec/) record these sources. Every citation has `read: none`: the source text was not read.
-Paper and documentation locators are `missing`. This README asserts no equation or page reference.
-
-| Source | Used for | Read state |
-|---|---|---|
-| Reda and Andreas, *Solar position algorithm for solar radiation applications* (2004) | SPA and Julian day | none |
-| Kasten and Young, *Revised optical air mass tables and approximation formula* (1989) | Relative air mass | none |
-| Spencer, *Fourier series representation of the position of the sun* (1971) | Extraterrestrial irradiance | none |
-| Haurwitz, *Insolation in relation to cloudiness and cloud density* (1945) | Clear-sky GHI | none |
-| Ineichen and Perez, *A new airmass independent formulation for the Linke turbidity coefficient* (2002) | Clear-sky components | none |
-| Erbs, Klein and Duffie, *Estimation of the diffuse radiation fraction for hourly, daily and monthly-average global radiation* (1982) | Erbs decomposition | none |
-| Hay and Davies, *Calculation of the solar radiation incident on an inclined surface* (1980) | Tilted-plane sky diffuse | none |
-| Martin and Ruiz, *Calculation of the PV modules angular losses under field conditions by means of an analytical model* (2001) | Angular losses | none |
-| Fresnel equations and Beer–Lambert law (no specific text recorded) | Physical IAM | none |
-| King, Boyson and Kratochvil, *Photovoltaic array performance model*, SAND2004-3535 (2004) | Sandia temperatures | none |
-| Faiman, *Assessing the outdoor operating temperature of photovoltaic modules* (2008) | Faiman temperature | none |
-| PVsyst user documentation of the thermal model | PVsyst temperature | none |
-| Boland, Ridley and Brown (2008); Orgill and Hollands (1977) | Additional module-level decomposition models; see [spec](spec/decomposition_more.yaml) | none |
-| NumPy 2.5.5; fluids 1.3.1 (`fluids.optional.spa`) | Route X values; fluids functions called, source not read | none |
-
-[PROVENANCE.md](PROVENANCE.md) also records mpmath 1.4.1 for oracle calculations. No upstream code was
-ported. The [release checklist](docs/release-checklist-0.1.md) gives the release checks and the remaining limits.
-
-Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml).
+<!-- user-page -->
