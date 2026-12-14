@@ -53,4 +53,4 @@ batch_api:
     signature: "pub const fn batch_kernel() -> &'static str"
     result: "scalar"
     errors: "none"
-    test: tests/batch.rs::scalar_backend
+    check: tests/batch.rs::scalar_backend

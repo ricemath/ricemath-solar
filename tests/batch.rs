@@ -7,6 +7,7 @@ use ricemath_solar::{
     faiman_temperature_batch,
 };
 
+// Widening f32 to f64 is exact and preserves signed zero, so these bits also prove f32 equality.
 fn same<T: Float>(got: Result<T, Error>, want: Result<T, Error>) {
     match (got, want) {
         (Ok(got), Ok(want)) => assert_eq!(got.to_f64().to_bits(), want.to_f64().to_bits()),
@@ -45,6 +46,29 @@ fn fixtures<T: Float>() {
 }
 
 fn sizes<T: Float>() {
+    let mut out = [Ok(T::ZERO); 2];
+    absolute_air_mass_batch(&[T::MAX, T::ONE], &[T::MAX, T::ONE], &mut out).unwrap();
+    same(out[0], absolute_air_mass(T::MAX, T::MAX));
+    same(out[1], absolute_air_mass(T::ONE, T::ONE));
+    assert!(matches!(out[0], Err(Error::NoValue { .. })));
+    faiman_temperature_batch(
+        &[T::MAX, T::ONE],
+        &[T::MAX, T::ONE],
+        &[T::ZERO; 2],
+        &[T::ONE; 2],
+        &[T::ZERO; 2],
+        &mut out,
+    )
+    .unwrap();
+    same(
+        out[0],
+        faiman_temperature(T::MAX, T::MAX, T::ZERO, T::ONE, T::ZERO),
+    );
+    same(
+        out[1],
+        faiman_temperature(T::ONE, T::ONE, T::ZERO, T::ONE, T::ZERO),
+    );
+    assert!(matches!(out[0], Err(Error::NoValue { .. })));
     for n in [0, 1, 63, 64, 65, 200] {
         let mut input = vec![T::from_f64(0.5); n];
         let pressure = vec![T::from_f64(101_325.0); n];

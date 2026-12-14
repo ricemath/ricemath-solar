@@ -47,10 +47,10 @@ def public_names(root: pathlib.Path) -> set[str]:
     """Read public modules and the root-exported Float trait, without private helpers."""
     lib = (root / "src/lib.rs").read_text(encoding="utf-8")
     modules = re.findall(r"^pub mod (\w+);", lib, re.MULTILINE)
-    names = set(re.findall(r"^pub fn (\w+)", lib, re.MULTILINE))
+    names = set(re.findall(r"^pub (?:const )?fn (\w+)", lib, re.MULTILINE))
     for module in modules:
         text = (root / f"src/{module}.rs").read_text(encoding="utf-8")
-        names.update(re.findall(r"^pub fn (\w+)", text, re.MULTILINE))
+        names.update(re.findall(r"^pub (?:const )?fn (\w+)", text, re.MULTILINE))
     trait = (root / "src/float.rs").read_text(encoding="utf-8").split("pub trait Float:", 1)[1]
     names.update(re.findall(r"^    fn (\w+)\([^;]+;", trait.split("\n}", 1)[0], re.MULTILINE))
     return names
@@ -168,6 +168,7 @@ def self_test() -> None:
     assert page_faults(page + "\n### solar_position\n" + body, canonical)
     assert page_faults(page, canonical, catalog=True)
     assert not page_faults(f"{LANGUAGES}\n{FOOTER}", canonical, placeholder=True)
+    assert "batch_kernel" in public_names(ROOT)
     catalog = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
     assert catalog.startswith("# ricemath-solar\n" + LANGUAGES)
     intro = catalog.split("## In plain words\n", 1)[1].split("## Words to know", 1)[0]
