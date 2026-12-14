@@ -61,7 +61,8 @@ my $success  = eval {
     is( $data->{'meta-spec'}{version},  2,        'meta-spec 2' );
     is( $data->{version},               'v0.1.1', 'strict distribution version' );
     is( $data->{author},                ['Kevin J. Rice <info@ricemath.com>'], 'author metadata' );
-    is( [ sort @{ $data->{license} } ], [qw(apache_2_0 mit)], 'dual licence metadata' );
+    my %licenses = map { $_ => 1 } @{ $data->{license} };
+    is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'dual licence metadata' );
     my $repository = 'https://github.com/ricemath/ricemath-solar';
     is( $data->{resources},
         {   homepage   => "$repository/blob/HEAD/docs/perl.md",
