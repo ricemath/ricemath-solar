@@ -3,7 +3,6 @@ package solar
 import (
 	"errors"
 	"math"
-	"os"
 	"strings"
 	"testing"
 )
