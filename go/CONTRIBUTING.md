@@ -1,45 +1,31 @@
 # Contribute to solar
 
-The Go code is a port of the Rust crate in this repository.
-The Rust crate and `spec/` define its behaviour.
-Start a behaviour change there. Then update the Go port.
-Read the repository rules before you change code.
+The Go code ports the Rust crate. That crate and `spec/` define its behaviour.
+Read the repository rules first. Start behaviour changes in Rust, then update Go.
 
 ## Test
 
-Run the Go tests from the module folder:
+From the repository root, run the Go tests and then all checks:
 
 ```sh
-cd go
-go test ./...
-```
-
-Run all checks from the repository root:
-
-```sh
+(cd go && go test ./...)
 nice -n 10 tools/gate.sh
 ```
 
-The gate uses `gofumpt` and `goimports` for formatting.
-It runs `go vet`, `staticcheck` and `golangci-lint`.
-The lint settings are in [`.golangci.yml`](.golangci.yml).
-The gate also runs tests with the race detector, benchmarks once and cross builds.
-It builds the C library before it tests the optional cgo package with
-`-tags ricemath_capi`.
+The gate formats with `gofumpt` and `goimports`. It runs `go vet`, `staticcheck`
+and `golangci-lint`, with settings in [`.golangci.yml`](.golangci.yml).
+It runs race tests, benchmarks once and cross builds. It builds the C library
+before testing the optional cgo package with `-tags ricemath_capi`.
 
-Keep the pure Go package on the standard library only.
-Do not add module dependencies or a `go.sum` file.
-Write `T(x*y) + z` where a product feeds a sum.
-This prevents a fused multiply-add from changing the rounding.
+Use only the standard library, with no module dependencies or `go.sum` file.
+Write `T(x*y) + z` where a product feeds a sum to prevent fused multiply-add rounding.
 
 ## Reference values
 
 Files in `go/testdata/fixtures` are copies of `tests/fixtures` in the repository.
-The gate checks that each copy is equal to the original.
-Do not edit a reference value by hand.
-The generators in `tools/oracle` make the reference values.
-The module-local tests run without the rest of the repository.
-Repository-only tests need a clone.
+The gate checks that each copy equals the original. Never edit these values by hand.
+The generators in `tools/oracle` make them. Module-local tests need only `go/`;
+repository-only tests need a clone.
 
 ## Report a problem
 

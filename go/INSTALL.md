@@ -2,24 +2,19 @@
 
 ## Requirements
 
-Use Go 1.24 or newer. The pure Go package needs only the standard library.
-It needs no C compiler and no cgo.
+Use Go 1.24 or newer. Only the standard library is needed, with no C compiler or cgo.
 
 ## Add the module
 
-Run this command in your Go project:
+In your Go project, select the latest release or a fixed version:
 
 ```sh
 go get ricemath.com/solar@latest
-```
-
-To select version 0.1.1, use this command:
-
-```sh
+# Or select a fixed version:
 go get ricemath.com/solar@v0.1.1
 ```
 
-Use `@v<version>` to select another release. Import the package with this line:
+Use `@v<version>` for another release. Import the package:
 
 ```go
 import "ricemath.com/solar"
@@ -40,15 +35,12 @@ func main() {
 }
 ```
 
-Run `go run .`. The program prints `-20 <nil>`.
-Read [README.md](README.md) for more examples.
+Run `go run .` to print `-20 <nil>`. See [README.md](README.md) for more examples.
 
 ## Direct downloads
 
-Use Go 1.25 or newer with `GOPROXY=direct`.
-The ricemath.com go-import page names the `go/` folder of the repository.
-Go reads this folder field from version 1.25.
-The default module proxy install needs Go 1.24 or newer.
+With `GOPROXY=direct`, use Go 1.25 or newer to read the `go/` folder field
+in the ricemath.com go-import page. The default proxy needs Go 1.24 or newer.
 
 ## Offline builds
 
@@ -64,14 +56,12 @@ cd ricemath-solar/go
 go test ./...
 ```
 
-The repository-only tests run only in this clone.
-The module-local tests also run from a module copy or the module cache.
+Repository-only tests need this clone. Module-local tests also run from the module cache.
 
 ## Maintainers: cgo
 
-The optional `ricemath.com/solar/cgo` package calls the Rust C library.
-It needs a C compiler, cgo and the `ricemath_capi` build tag.
-Build the C library from the repository root first:
+The optional `ricemath.com/solar/cgo` package needs a C compiler, cgo and the
+`ricemath_capi` tag. Build the Rust C library from the repository root first:
 
 ```sh
 cargo build --release -p ricemath-solar-capi
@@ -79,5 +69,4 @@ cd go
 go test -tags ricemath_capi -race ./cgo/...
 ```
 
-This package links the clone's `target/release/libricemath_solar_capi.a`.
-It does not work from the module cache.
+It links the clone's `target/release/libricemath_solar_capi.a`, so it needs a clone.
