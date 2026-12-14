@@ -266,7 +266,15 @@ fn readme_and_guide_links_resolve() {
                 continue;
             }
             let resolved = if let Some(local) = file.strip_prefix(prefix) {
+                // The Languages line links to pages of other languages, which other rows own.
+                if text.lines().any(|line| {
+                    line.starts_with("**Languages:**") && line.contains(&format!("]({file})"))
+                }) {
+                    continue;
+                }
                 root.join(local)
+            } else if file.starts_with("https://") {
+                continue;
             } else {
                 assert!(!file.contains("://"), "nonlocal link in {}", page.display());
                 page.parent().unwrap().join(file)

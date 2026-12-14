@@ -19,18 +19,30 @@ fn first_line_is_the_crate_name() {
     assert!(intro.contains("calculates"), "intro: {intro}");
 }
 
-/// Given the README, when its headings are read, then Install, Example and Citations come in this order.
+/// Given the README, when its headings are read, then they come in the user page order.
 #[test]
 fn main_headings_come_in_order() {
-    let install = heading(README, "## Install").expect("## Install");
-    let example = heading(README, "## Example").expect("## Example");
-    let citations = heading(README, "## Citations and licence").expect("## Citations and licence");
-    assert!(install < example && example < citations);
-    let cargo_add = README.find("cargo add ricemath-solar").expect("cargo add");
-    assert!(install < cargo_add && cargo_add < example);
-    if let Some(languages) = heading(README, "## Other languages") {
-        assert!(example < languages);
+    let mut last = 0;
+    for title in [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ] {
+        let at = heading(README, title).unwrap_or_else(|| panic!("missing {title}"));
+        assert!(at > last, "{title} is out of order");
+        last = at;
     }
+    assert!(heading(README, "## Other languages").is_none());
+    let languages = README.find("**Languages:**").expect("Languages line");
+    assert!(languages < heading(README, "## Install").unwrap());
+    let cargo_add = README.find("cargo add ricemath-solar").expect("cargo add");
+    assert!(heading(README, "## Install").unwrap() < cargo_add);
 }
 
 /// Given the README, when it is searched, then it has no text about the work on the repository.
@@ -48,45 +60,5 @@ fn no_repository_work_text() {
         "ready for the",
     ] {
         assert!(!README.contains(text), "README contains {text:?}");
-    }
-}
-
-/// Given the README, when Other languages is read, then each language has a header, a status and a link.
-#[test]
-fn each_language_has_a_header_status_and_link() {
-    let start = heading(README, "## Other languages").expect("## Other languages");
-    let section = &README[start..];
-    let section = section[3..].split("\n## ").next().unwrap_or_default();
-    let mut last = 0;
-    for (title, document) in [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ] {
-        let at = heading(section, title).unwrap_or_else(|| panic!("missing {title}"));
-        assert!(at > last || last == 0, "{title} is out of order");
-        last = at;
-        let body = section[at + title.len()..]
-            .split("\n###")
-            .next()
-            .unwrap_or_default();
-        assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: partial."),
-            "{title} has no status"
-        );
-        assert!(
-            body.contains(&format!("]({document})")),
-            "{title} has no link"
-        );
-        assert!(
-            body.contains("The repository of this crate also contains"),
-            "{title} has no description"
-        );
     }
 }
