@@ -7,6 +7,10 @@ use Test2::V0;
 use Cwd                   qw(abs_path);
 use Carp                  qw(croak);
 use FindBin               qw($Bin);
+
+BEGIN {
+    plan( skip_all => 'repository checkout required' ) if !-e "$Bin/../../.git";
+}
 use Math::RiceMath::Solar ();
 
 sub read_text {

@@ -24,6 +24,8 @@ for my $status ( 0, 1, 2, 257, 513, 1025 ) {
 is( Replay::c_status( 'solar_position', 769 ), 769, 'other functions keep their positions' );
 
 # Given the native results, when public Perl subs replay them, then all rows agree.
+plan( skip_all => 'RICEMATH_SOLAR_RESULTS is unset outside a repository checkout' )
+    if !defined $ENV{RICEMATH_SOLAR_RESULTS} && !-e "$Bin/../../.git";
 my $results = $ENV{RICEMATH_SOLAR_RESULTS}
     // die "RICEMATH_SOLAR_RESULTS must name the native fixture results file\n";
 

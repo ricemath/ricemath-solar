@@ -14,7 +14,7 @@ Set `RICEMATH_SOLAR_LIB` to the full path of the library file.
 ## Example
 
     use Math::RiceMath::Solar qw(relative_air_mass);
-    print relative_air_mass( zenith => 60 ), "\n";
+    print relative_air_mass(60), "\n";
 
 See [docs/perl.md](https://github.com/ricemath/ricemath-solar/blob/HEAD/docs/perl.md).
 

@@ -5,6 +5,7 @@ use strict;
 use warnings;
 
 use Test2::V0;
+use version ();
 use Carp       qw(croak);
 use File::Find qw(find);
 use FindBin    qw($Bin);
@@ -15,6 +16,7 @@ find(
     {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
+            return if $File::Find::name =~ m{/(?:META\.(?:yml|json)|MYMETA\.[^/]+)\z}xms;
             my $path = $File::Find::name;
             $path =~ s{\A\Q$dist\E/}{}xms;
             push @files, $path;
@@ -37,17 +39,21 @@ if ( -f "$dist/MANIFEST" ) {
 }
 
 ok( lives { require Math::RiceMath::Solar; }, 'module loads' );
-open my $cargo, '<', "$dist/../Cargo.toml" or croak "Cannot read Cargo.toml: $!";
-my $version;
-while ( my $line = <$cargo> ) {
-    if ( $line =~ /\Aversion\s*=\s*"([^"]+)"/xms ) {
-        $version = $1;
-        last;
+if ( -f "$dist/../Cargo.toml" ) {
+    open my $cargo, '<', "$dist/../Cargo.toml" or croak "Cannot read Cargo.toml: $!";
+    my $version;
+    while ( my $line = <$cargo> ) {
+        if ( $line =~ /\Aversion\s*=\s*"([^"]+)"/xms ) {
+            $version = $1;
+            last;
+        }
     }
+    close $cargo or croak "Cannot close Cargo.toml: $!";
+    ok( defined $version, 'Cargo.toml declares a version' );
+    ( my $perl_version = $Math::RiceMath::Solar::VERSION ) =~ s/\Av//xms;
+    is( $perl_version, $version, 'Perl and Cargo versions agree' );
 }
-close $cargo or croak "Cannot close Cargo.toml: $!";
-ok( defined $version, 'Cargo.toml declares a version' );
-is( $Math::RiceMath::Solar::VERSION, $version, 'Perl and Cargo versions agree' );
+ok( version::is_strict($Math::RiceMath::Solar::VERSION), 'VERSION is a strict CPAN version' );
 
 done_testing;
 

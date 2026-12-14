@@ -12,6 +12,10 @@ use File::Path qw(make_path);
 use File::Spec;
 use File::Temp         qw(tempdir);
 use FindBin            qw($Bin);
+
+BEGIN {
+    plan( skip_all => 'repository checkout required' ) if !-e "$Bin/../../.git";
+}
 use ExtUtils::Manifest qw(fullcheck maniread);
 
 my ($make) = grep { -f $_ && -x $_ }
@@ -39,7 +43,7 @@ my $original = getcwd();
 my $success  = eval {
     chdir $temporary or croak "Cannot enter temporary copy: $!";
     my $manifest = maniread();
-    for my $file (qw(examples/example.pl t/20-docs.t t/21-dist.t)) {
+    for my $file (qw(examples/example.pl t/20-docs.t t/21-dist.t t/01-smoke.t)) {
         ok( exists $manifest->{$file} && -f $file, "distribution includes $file" );
     }
     my ( $missing, $extra ) = fullcheck();
@@ -49,8 +53,8 @@ my $success  = eval {
     is( system( $^X, 'Makefile.PL' ), 0, 'perl Makefile.PL succeeds' );
     is( system( 'nice', '-n', '10', $make, '-j', '2', 'distcheck' ), 0, 'make distcheck succeeds' );
     is( system( 'nice', '-n', '10', $make, '-j', '2', 'dist' ),      0, 'make dist succeeds' );
-    my @archives = glob 'Math-RiceMath-Solar-*.tar.gz';
-    is( scalar @archives, 1, 'one distribution tarball created' );
+    my @archives = glob 'Math-RiceMath-Solar-v0.1.1.tar.gz';
+    is( \@archives, [q{Math-RiceMath-Solar-v0.1.1.tar.gz}], q{tarball is Math-RiceMath-Solar-v0.1.1.tar.gz} );
     ok( @archives && -s $archives[0], 'distribution tarball is not empty' );
     1;
 };
