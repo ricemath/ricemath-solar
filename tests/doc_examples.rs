@@ -19,6 +19,7 @@ fn readme_quick_start_block_1() -> Result<(), ricemath_solar::Error> {
 /// Given every README example with a printed result, when it is built and run, then its output equals the text block after it.
 #[test]
 fn readme_rust_blocks_match_tests() {
+    use core::fmt::Write as _;
     let readme = include_str!("../README.md");
     let mut code = String::new();
     let mut expected: Vec<String> = Vec::new();
@@ -31,16 +32,16 @@ fn readme_rust_blocks_match_tests() {
         expected.push(rest.split("```").next().unwrap().trim_end().to_string());
         if body.contains("fn main") {
             let body = body.replace("fn main", "pub fn main");
-            code.push_str(&format!("mod m{n} {{\n{body}\n}}\n"));
-            code.push_str(&format!("fn e{n}() {{ let _ = m{n}::main(); }}\n"));
+            let _ = writeln!(code, "mod m{n} {{\n{body}\n}}");
+            let _ = writeln!(code, "fn e{n}() {{ let _ = m{n}::main(); }}");
         } else {
-            code.push_str(&format!("fn e{n}() {{\n{body}\n}}\n"));
+            let _ = writeln!(code, "fn e{n}() {{\n{body}\n}}");
         }
     }
     assert!(expected.len() > 50, "too few examples: {}", expected.len());
     code.push_str("fn main() {\n");
     for n in 0..expected.len() {
-        code.push_str(&format!("println!(\"@@{n}\"); e{n}();\n"));
+        let _ = writeln!(code, "println!(\"@@{n}\"); e{n}();");
     }
     code.push_str("}\n");
 
