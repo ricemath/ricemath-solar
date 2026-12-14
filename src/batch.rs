@@ -29,19 +29,6 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
-fn lengths(expected: usize, inputs: &[(&'static str, usize)]) -> Result<(), BatchError> {
-    for &(name, actual) in inputs {
-        if actual != expected {
-            return Err(BatchError {
-                name,
-                expected,
-                actual,
-            });
-        }
-    }
-    Ok(())
-}
-
 /// Compute pressure-corrected air mass for each lane.
 /// Units, ranges, bits and lane errors match [`crate::absolute_air_mass`].
 /// Empty slices are valid. See [`batch_kernel`] for the backend.
@@ -63,18 +50,14 @@ pub fn absolute_air_mass_batch<T: Float>(
     pressure: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    lengths(
-        relative_air_mass.len(),
-        &[("pressure", pressure.len()), ("out", out.len())],
-    )?;
     kernel::run(
+        [
+            ("relative_air_mass", relative_air_mass),
+            ("pressure", pressure),
+        ],
         out,
-        relative_air_mass
-            .iter()
-            .zip(pressure)
-            .map(|(&a, &p)| crate::absolute_air_mass(a, p)),
-    );
-    Ok(())
+        |[a, p]| crate::absolute_air_mass(a, p),
+    )
 }
 
 /// Compute the Erbs diffuse fraction for each lane.
@@ -97,14 +80,9 @@ pub fn erbs_diffuse_fraction_batch<T: Float>(
     clearness_index: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    lengths(clearness_index.len(), &[("out", out.len())])?;
-    kernel::run(
-        out,
-        clearness_index
-            .iter()
-            .map(|&a| crate::erbs_diffuse_fraction(a)),
-    );
-    Ok(())
+    kernel::run([("clearness_index", clearness_index)], out, |[a]| {
+        crate::erbs_diffuse_fraction(a)
+    })
 }
 
 /// Compute Faiman temperature for each lane.
@@ -131,25 +109,17 @@ pub fn faiman_temperature_batch<T: Float>(
     u1: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    lengths(
-        poa_global.len(),
-        &[
-            ("temp_air", temp_air.len()),
-            ("wind_speed", wind_speed.len()),
-            ("u0", u0.len()),
-            ("u1", u1.len()),
-            ("out", out.len()),
+    kernel::run(
+        [
+            ("poa_global", poa_global),
+            ("temp_air", temp_air),
+            ("wind_speed", wind_speed),
+            ("u0", u0),
+            ("u1", u1),
         ],
-    )?;
-    let lanes = poa_global
-        .iter()
-        .zip(temp_air)
-        .zip(wind_speed)
-        .zip(u0)
-        .zip(u1)
-        .map(|((((&p, &t), &w), &u0), &u1)| crate::faiman_temperature(p, t, w, u0, u1));
-    kernel::run(out, lanes);
-    Ok(())
+        out,
+        |[p, t, w, u0, u1]| crate::faiman_temperature(p, t, w, u0, u1),
+    )
 }
 
 /// Return the active batch kernel name.

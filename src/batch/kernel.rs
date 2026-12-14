@@ -1,17 +1,34 @@
 //! Bounded stack storage for scalar lane evaluation.
+use super::BatchError;
 use crate::{Error, Float};
 
-pub(super) fn run<T: Float>(
+pub(super) fn run<T: Float, const N: usize>(
+    inputs: [(&'static str, &[T]); N],
     out: &mut [Result<T, Error>],
-    mut lanes: impl Iterator<Item = Result<T, Error>>,
-) {
-    let mut scratch = [Ok(T::ZERO); 64];
-    for chunk in out.chunks_mut(64) {
-        for (slot, lane) in scratch.iter_mut().zip(lanes.by_ref().take(chunk.len())) {
-            *slot = lane;
-        }
-        for (slot, &lane) in chunk.iter_mut().zip(&scratch) {
-            *slot = lane;
+    scalar: impl Fn([T; N]) -> Result<T, Error>,
+) -> Result<(), BatchError> {
+    let expected = inputs.first().map_or(0, |(_, a)| a.len());
+    for (name, actual) in inputs
+        .iter()
+        .map(|&(name, a)| (name, a.len()))
+        .chain(core::iter::once(("out", out.len())))
+    {
+        if actual != expected {
+            return Err(BatchError {
+                name,
+                expected,
+                actual,
+            });
         }
     }
+    let mut lanes = inputs.map(|(_, a)| a.iter().copied());
+    let mut scratch = [Ok(T::ZERO); 64];
+    for chunk in out.chunks_mut(64) {
+        for slot in scratch.iter_mut().take(chunk.len()) {
+            // Validated lengths ensure that every iterator has a value here.
+            *slot = scalar(lanes.each_mut().map(|lane| lane.next().unwrap_or(T::ZERO)));
+        }
+        chunk.copy_from_slice(scratch.get(..chunk.len()).unwrap_or_default());
+    }
+    Ok(())
 }
