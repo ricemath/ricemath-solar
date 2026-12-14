@@ -4,10 +4,10 @@ use 5.020;
 use strict;
 use warnings;
 use Test2::V0;
-use Cwd      qw(abs_path);
-use Carp     qw(croak);
-use FindBin  qw($Bin);
-use File::Temp qw(tempfile);
+use Cwd                   qw(abs_path);
+use Carp                  qw(croak);
+use FindBin               qw($Bin);
+use File::Temp            qw(tempfile);
 use Math::RiceMath::Solar ();
 
 sub read_text {
@@ -23,15 +23,15 @@ sub read_text {
 my $document = read_text("$Bin/../../docs/perl.md");
 my $library  = abs_path("$Bin/../lib");
 my $count    = 0;
-my $fence   = qr/^```/xms;
-my $gap     = qr/\n\n(?:<!--[^\n]*-->\n\n)?/xms;
-my $example = qr/${fence}perl\n(.*?)${fence}${gap}${fence}text\n(.*?)${fence}/xms;
+my $fence    = qr/^```/xms;
+my $gap      = qr/\n\n(?:<!--[^\n]*-->\n\n)?/xms;
+my $example  = qr/${fence}perl\n(.*?)${fence}${gap}${fence}text\n(.*?)${fence}/xms;
 while ( $document =~ /$example/xmsg ) {
     my ( $code, $expected ) = ( $1, $2 );
     my $line = 1 + ( substr( $document, 0, $-[0] ) =~ tr/\n/\n/ );
     my ( $handle, $name ) = tempfile( 'page-example-XXXXXX', TMPDIR => 1, UNLINK => 1 );
     print {$handle} $code or croak "Cannot write $name: $!";
-    close $handle or croak "Cannot close $name: $!";
+    close $handle         or croak "Cannot close $name: $!";
     open my $run, '-|', $^X, "-I$library", $name or croak "Cannot run example: $!";
     my $actual = do { local $/ = undef; <$run> };
     ok( close $run, "example at docs/perl.md line $line exits successfully" );
