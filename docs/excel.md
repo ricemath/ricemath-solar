@@ -155,6 +155,10 @@ The caller gives delta-T (TT minus UT, in seconds). The add-in has no delta-T mo
 `UNIX_TO_JULIAN_DAY` counts seconds since 1970-01-01 UTC, without leap seconds.
 `DAILY_EXTRATERRESTRIAL_HORIZONTAL` gives daily energy in Wh/m².
 
+Not in this language: abs, acos, asin, atan, atan2, cos, degrees, exp, expm1, floor, fromf64, isfinite, isnan, ln, ln1p, max, min, powf, radians, sin, sqrt, tan, tof64
+
+Excel has its own versions of these basic math helpers, so this add-in does not repeat them.
+
 Each example is two lines: the formula, then `->` and the cell values at 12 significant digits.
 
 | Excel name | Details | What it does |
@@ -217,6 +221,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `SANDIA_MODULE_TEMPERATURE`
 
 - **In plain words:** Estimates how hot the panel back will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
 - **Call:** `=SOLAR.SANDIA_MODULE_TEMPERATURE(poa_global, temp_air, wind_speed, a, b)`
 - **Inputs:**
 
@@ -244,6 +249,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `SANDIA_CELL_TEMPERATURE`
 
 - **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
 - **Call:** `=SOLAR.SANDIA_CELL_TEMPERATURE(poa_global, temp_air, wind_speed, a, b, delta_t)`
 - **Inputs:**
 
@@ -272,6 +278,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `FAIMAN_TEMPERATURE`
 
 - **In plain words:** Estimates how hot the panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
 - **Call:** `=SOLAR.FAIMAN_TEMPERATURE(poa_global, temp_air, wind_speed, u0, u1)`
 - **Inputs:**
 
@@ -298,6 +305,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `PVSYST_TEMPERATURE`
 
 - **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
 - **Call:** `=SOLAR.PVSYST_TEMPERATURE(poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption)`
 - **Inputs:**
 
@@ -326,6 +334,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `ROSS_TEMPERATURE`
 
 - **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
+
 - **Call:** `=SOLAR.ROSS_TEMPERATURE(poa_global, temp_air, noct)`
 - **Inputs:**
 
@@ -350,6 +359,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `NOCT_SIMPLE_TEMPERATURE`
 
 - **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
+
 - **Call:** `=SOLAR.NOCT_SIMPLE_TEMPERATURE(poa_global, temp_air, noct, module_efficiency, transmittance_absorptance)`
 - **Inputs:**
 
@@ -376,6 +386,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `GENERIC_LINEAR_TEMPERATURE`
 
 - **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
 - **Call:** `=SOLAR.GENERIC_LINEAR_TEMPERATURE(poa_global, temp_air, wind_speed, u_const, du_wind, module_efficiency, absorptance)`
 - **Inputs:**
 
@@ -404,6 +415,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `HAURWITZ_GHI`
 
 - **In plain words:** Estimates sunlight on level ground when the sky is clear. Use it when only the Sun height is available.
+
 - **Call:** `=SOLAR.HAURWITZ_GHI(zenith)`
 - **Inputs:**
 
@@ -426,6 +438,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `INEICHEN_PEREZ`
 
 - **In plain words:** Estimates direct and scattered sunlight under a clear sky. Use it when you know the site height and air clarity.
+
 - **Call:** `=SOLAR.INEICHEN_PEREZ(zenith, air_mass, linke_turbidity, altitude, dni_extra)`
 - **Inputs:**
 
@@ -452,6 +465,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `CLEARNESS_INDEX`
 
 - **In plain words:** Compares sunlight on level ground with sunlight before it enters the air. Use it to estimate the share of scattered light.
+
 - **Call:** `=SOLAR.CLEARNESS_INDEX(ghi, zenith, dni_extra)`
 - **Inputs:**
 
@@ -476,6 +490,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `ERBS_DIFFUSE_FRACTION`
 
 - **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Erbs model.
+
 - **Call:** `=SOLAR.ERBS_DIFFUSE_FRACTION(clearness_index)`
 - **Inputs:**
 
@@ -498,6 +513,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `ERBS`
 
 - **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Erbs model.
+
 - **Call:** `=SOLAR.ERBS(ghi, zenith, dni_extra)`
 - **Inputs:**
 
@@ -522,6 +538,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `BOLAND_DIFFUSE_FRACTION`
 
 - **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Boland model.
+
 - **Call:** `=SOLAR.BOLAND_DIFFUSE_FRACTION(clearness_index, a, b)`
 - **Inputs:**
 
@@ -547,6 +564,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `BOLAND`
 
 - **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Boland model.
+
 - **Call:** `=SOLAR.BOLAND(ghi, zenith, dni_extra, a, b)`
 - **Inputs:**
 
@@ -574,6 +592,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `ORGILL_HOLLANDS_DIFFUSE_FRACTION`
 
 - **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Orgill and Hollands model.
+
 - **Call:** `=SOLAR.ORGILL_HOLLANDS_DIFFUSE_FRACTION(clearness_index)`
 - **Inputs:**
 
@@ -596,6 +615,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `ORGILL_HOLLANDS`
 
 - **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Orgill and Hollands model.
+
 - **Call:** `=SOLAR.ORGILL_HOLLANDS(ghi, zenith, dni_extra)`
 - **Inputs:**
 
@@ -620,6 +640,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `CLOSURE_DNI`
 
 - **In plain words:** Finds direct sunlight when total and scattered sunlight are known. Use it to fill a missing measurement.
+
 - **Call:** `=SOLAR.CLOSURE_DNI(ghi, dhi, zenith)`
 - **Inputs:**
 
@@ -644,6 +665,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `CLOSURE_GHI`
 
 - **In plain words:** Finds total sunlight on level ground from direct and scattered light. Use it to combine the two measured parts.
+
 - **Call:** `=SOLAR.CLOSURE_GHI(dni, dhi, zenith)`
 - **Inputs:**
 
@@ -668,6 +690,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `CLOSURE_DHI`
 
 - **In plain words:** Finds scattered sunlight when total and direct sunlight are known. Use it to fill a missing measurement.
+
 - **Call:** `=SOLAR.CLOSURE_DHI(ghi, dni, zenith)`
 - **Inputs:**
 
@@ -692,6 +715,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `CLEARSKY_INDEX`
 
 - **In plain words:** Compares measured sunlight with a clear-sky estimate. Use it to see how much clouds reduce sunlight.
+
 - **Call:** `=SOLAR.CLEARSKY_INDEX(ghi, clearsky_ghi, max_index)`
 - **Inputs:**
 
@@ -716,6 +740,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `COS_ANGLE_OF_INCIDENCE`
 
 - **In plain words:** Tells you how directly sunlight strikes a surface. Use it to compare panel directions.
+
 - **Call:** `=SOLAR.COS_ANGLE_OF_INCIDENCE(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth)`
 - **Inputs:**
 
@@ -741,6 +766,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `RELATIVE_AIR_MASS`
 
 - **In plain words:** Estimates how much air sunlight passes through. Use it to estimate how strongly the air weakens sunlight.
+
 - **Call:** `=SOLAR.RELATIVE_AIR_MASS(zenith)`
 - **Inputs:**
 
@@ -764,6 +790,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `ABSOLUTE_AIR_MASS`
 
 - **In plain words:** Adjusts the sunlight path through air for local pressure. Use it at a site above or below sea level.
+
 - **Call:** `=SOLAR.ABSOLUTE_AIR_MASS(relative_air_mass, pressure)`
 - **Inputs:**
 
@@ -787,6 +814,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `EXTRATERRESTRIAL_IRRADIANCE`
 
 - **In plain words:** Estimates sunlight power outside the air around Earth for a day of the year. Use it as the starting light level for a sunlight model.
+
 - **Call:** `=SOLAR.EXTRATERRESTRIAL_IRRADIANCE(day_of_year, solar_constant)`
 - **Inputs:**
 
@@ -810,6 +838,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `TRACKER_IDEAL_ROTATION`
 
 - **In plain words:** Finds the turn that points a panel toward the Sun around one axis. Use it before you apply movement limits or row shade control.
+
 - **Call:** `=SOLAR.TRACKER_IDEAL_ROTATION(solar_zenith, solar_azimuth, axis_tilt, axis_azimuth)`
 - **Inputs:**
 
@@ -835,6 +864,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `TRACKER_ROTATION`
 
 - **In plain words:** Finds a panel turn within its movement limits. You can also reduce shade between rows.
+
 - **Call:** `=SOLAR.TRACKER_ROTATION(solar_zenith, solar_azimuth, axis_tilt, axis_azimuth, max_angle, gcr, backtrack)`
 - **Inputs:**
 
@@ -863,6 +893,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `TRACKER_SURFACE`
 
 - **In plain words:** Tells you the slope and direction of a panel after a tracker turns it. Use these angles to calculate light on the panel.
+
 - **Call:** `=SOLAR.TRACKER_SURFACE(rotation, axis_tilt, axis_azimuth)`
 - **Inputs:**
 
@@ -887,6 +918,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `PROFILE_ANGLE`
 
 - **In plain words:** Finds the Sun height in a vertical slice across a panel row. Use it to calculate shade from the row in front.
+
 - **Call:** `=SOLAR.PROFILE_ANGLE(solar_zenith, solar_azimuth, surface_azimuth)`
 - **Inputs:**
 
@@ -911,6 +943,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `MASKING_ANGLE`
 
 - **In plain words:** Finds how high the next row blocks the sky from a point on a panel. Use it to estimate lost sky light.
+
 - **Call:** `=SOLAR.MASKING_ANGLE(surface_tilt, gcr, slant_height)`
 - **Inputs:**
 
@@ -935,6 +968,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `ROW_SHADED_FRACTION`
 
 - **In plain words:** Estimates what part of a panel row is shaded by the row in front. Use it for long rows on flat ground.
+
 - **Call:** `=SOLAR.ROW_SHADED_FRACTION(profile_angle, surface_tilt, gcr)`
 - **Inputs:**
 
@@ -959,6 +993,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `MASKED_SKY_VIEW_FACTOR`
 
 - **In plain words:** Estimates how much sky light remains after another row blocks part of the view. Use it to reduce sky light on a fixed row.
+
 - **Call:** `=SOLAR.MASKED_SKY_VIEW_FACTOR(surface_tilt, masking_angle)`
 - **Inputs:**
 
@@ -982,6 +1017,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `ASHRAE_IAM`
 
 - **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the ASHRAE model to adjust direct light for this loss.
+
 - **Call:** `=SOLAR.ASHRAE_IAM(aoi, b0)`
 - **Inputs:**
 
@@ -1005,6 +1041,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `MARTIN_RUIZ_IAM`
 
 - **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Martin and Ruiz model to adjust direct light for this loss.
+
 - **Call:** `=SOLAR.MARTIN_RUIZ_IAM(aoi, a_r)`
 - **Inputs:**
 
@@ -1028,6 +1065,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `PHYSICAL_IAM`
 
 - **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the physical glass model to adjust direct light for this loss.
+
 - **Call:** `=SOLAR.PHYSICAL_IAM(aoi, n, extinction, thickness)`
 - **Inputs:**
 
@@ -1053,6 +1091,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `SCHLICK_IAM`
 
 - **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Schlick model to adjust direct light for this loss.
+
 - **Call:** `=SOLAR.SCHLICK_IAM(aoi)`
 - **Inputs:**
 
@@ -1075,6 +1114,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `SAPM_IAM`
 
 - **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Sandia polynomial model to adjust direct light for this loss.
+
 - **Call:** `=SOLAR.SAPM_IAM(aoi, b)`
 - **Inputs:**
 
@@ -1099,6 +1139,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `TABLE_IAM`
 
 - **In plain words:** Finds an angle loss factor from your own measurements. Use it when you have a table for the panel instead of model coefficients.
+
 - **Call:** `=SOLAR.TABLE_IAM(aoi, angles, values)`
 - **Inputs:**
 
@@ -1124,6 +1165,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `SPA_GEOCENTRIC`
 
 - **In plain words:** Finds the Sun position as seen from the centre of Earth. Calculate it once when several sites need the position at the same time.
+
 - **Call:** `=SOLAR.SPA_GEOCENTRIC(jd, delta_t)`
 - **Inputs:**
 
@@ -1147,6 +1189,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `SPA_TOPOCENTRIC`
 
 - **In plain words:** Finds where the Sun appears in the sky at your site. Use it after you calculate the position from the centre of Earth.
+
 - **Call:** `=SOLAR.SPA_TOPOCENTRIC(geocentric, site)`
 - **Inputs:**
 
@@ -1171,6 +1214,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `SOLAR_POSITION`
 
 - **In plain words:** Finds where the Sun appears in the sky at a place and time. Use it to choose the direction of a panel.
+
 - **Call:** `=SOLAR.SOLAR_POSITION(jd, delta_t, site)`
 - **Inputs:**
 
@@ -1196,6 +1240,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `SUN_RISE_TRANSIT_SET`
 
 - **In plain words:** Estimates sunrise, local solar noon and sunset for one day. Use it to find the hours with daylight.
+
 - **Call:** `=SOLAR.SUN_RISE_TRANSIT_SET(jd_0h_ut, delta_t, site)`
 - **Inputs:**
 
@@ -1221,6 +1266,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `HOUR_ANGLE`
 
 - **In plain words:** Tells you how far the Sun is from local solar noon. Use it before a simple Sun direction calculation.
+
 - **Call:** `=SOLAR.HOUR_ANGLE(hours_ut, longitude, equation_of_time)`
 - **Inputs:**
 
@@ -1245,6 +1291,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `ANALYTIC_SUN_POSITION`
 
 - **In plain words:** Finds a simple Sun direction from its seasonal position and time of day. Use it when you do not need air bending or observer-distance corrections.
+
 - **Call:** `=SOLAR.ANALYTIC_SUN_POSITION(latitude, declination, hour_angle)`
 - **Inputs:**
 
@@ -1269,6 +1316,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `SUNSET_HOUR_ANGLE`
 
 - **In plain words:** Finds how far after solar noon sunset occurs. Use it to estimate day length without air bending.
+
 - **Call:** `=SOLAR.SUNSET_HOUR_ANGLE(latitude, declination)`
 - **Inputs:**
 
@@ -1292,6 +1340,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `DAILY_EXTRATERRESTRIAL_HORIZONTAL`
 
 - **In plain words:** Estimates the sunlight energy for a whole day before air weakens it. Use it as a reference for daily sunlight on level ground.
+
 - **Call:** `=SOLAR.DAILY_EXTRATERRESTRIAL_HORIZONTAL(latitude, declination, dni_extra)`
 - **Inputs:**
 
@@ -1316,6 +1365,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `JULIAN_DAY`
 
 - **In plain words:** Turns a calendar date into a continuous day count. Use it to supply a time to a Sun position calculation.
+
 - **Call:** `=SOLAR.JULIAN_DAY(year, month, day)`
 - **Inputs:**
 
@@ -1340,6 +1390,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `UNIX_TO_JULIAN_DAY`
 
 - **In plain words:** Turns a computer time stamp into a continuous day count. Use it when your time is in seconds since 1970.
+
 - **Call:** `=SOLAR.UNIX_TO_JULIAN_DAY(seconds)`
 - **Inputs:**
 
@@ -1362,6 +1413,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `ISOTROPIC_SKY_DIFFUSE`
 
 - **In plain words:** Estimates scattered sky light on a sloped panel. Use it when you assume the sky is equally bright in every direction.
+
 - **Call:** `=SOLAR.ISOTROPIC_SKY_DIFFUSE(surface_tilt, dhi)`
 - **Inputs:**
 
@@ -1385,6 +1437,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `GROUND_DIFFUSE`
 
 - **In plain words:** Estimates light that reflects from the ground onto a panel. Add it to the direct and sky light on the panel.
+
 - **Call:** `=SOLAR.GROUND_DIFFUSE(surface_tilt, ghi, albedo)`
 - **Inputs:**
 
@@ -1409,6 +1462,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `BEAM_COMPONENT`
 
 - **In plain words:** Finds direct sunlight power on a panel with a given slope and direction. Use it to account for light that strikes at an angle.
+
 - **Call:** `=SOLAR.BEAM_COMPONENT(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni)`
 - **Inputs:**
 
@@ -1435,6 +1489,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `HAY_DAVIES_SKY_DIFFUSE`
 
 - **In plain words:** Estimates scattered sky light on a sloped panel with extra brightness around the Sun. Use it as the Hay and Davies alternative to a uniformly bright sky.
+
 - **Call:** `=SOLAR.HAY_DAVIES_SKY_DIFFUSE(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra)`
 - **Inputs:**
 
@@ -1463,6 +1518,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `REINDL_SKY_DIFFUSE`
 
 - **In plain words:** Estimates scattered sky light on a sloped panel with extra brightness near the Sun and horizon. Use it as the Reindl alternative to a uniformly bright sky.
+
 - **Call:** `=SOLAR.REINDL_SKY_DIFFUSE(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra)`
 - **Inputs:**
 
@@ -1492,6 +1548,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `KLUCHER_SKY_DIFFUSE`
 
 - **In plain words:** Estimates scattered sky light on a sloped panel with uneven sky brightness. Use it as the Klucher alternative to a uniformly bright sky.
+
 - **Call:** `=SOLAR.KLUCHER_SKY_DIFFUSE(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi)`
 - **Inputs:**
 
@@ -1519,6 +1576,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 ### `KING_SKY_DIFFUSE`
 
 - **In plain words:** Estimates scattered sky light on a sloped panel with a correction based on Sun height. Use it as the King alternative to a uniformly bright sky.
+
 - **Call:** `=SOLAR.KING_SKY_DIFFUSE(surface_tilt, solar_zenith, ghi, dhi)`
 - **Inputs:**
 
