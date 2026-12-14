@@ -7,6 +7,7 @@ use Test2::V0;
 use Carp qw(croak);
 use Cwd  qw(getcwd);
 use CPAN::Meta;
+use CPAN::Meta::Validator;
 use File::Copy qw(copy);
 use File::Find qw(find);
 use File::Path qw(make_path);
@@ -53,10 +54,10 @@ my $success  = eval {
     local $ENV{MAKEFLAGS} = '-j2';
     is( system( $^X, 'Makefile.PL' ), 0, 'perl Makefile.PL succeeds' );
     is( system( 'nice', '-n', '10', $make, '-j', '2', 'distcheck' ), 0, 'make distcheck succeeds' );
-    is( system( 'nice', '-n', '10', $make, '-j', '2', 'dist' ),      0, 'make dist succeeds' );
+    is( system( 'nice', '-n', '10', $make, '-j', '2', 'distmeta' ),  0, 'make distmeta succeeds' );
     my $metadata = CPAN::Meta->load_file('Math-RiceMath-Solar-v0.1.1/META.json');
-    ok( $metadata->validate, 'generated CPAN metadata validates' );
-    my $data = $metadata->as_struct;
+    my $data     = $metadata->as_struct;
+    ok( CPAN::Meta::Validator->new($data)->is_valid, 'generated CPAN metadata validates' );
     is( $data->{'meta-spec'}{version}, 2,                        'meta-spec 2' );
     is( $data->{version},              'v0.1.1',                 'strict distribution version' );
     is( $data->{author},  ['Kevin J. Rice <info@ricemath.com>'], 'author metadata' );
@@ -72,6 +73,7 @@ my $success  = eval {
         },
         'homepage, repository and bugtracker metadata'
     );
+    is( system( 'nice', '-n', '10', $make, '-j', '2', 'dist' ), 0, 'make dist succeeds' );
     my @archives = glob 'Math-RiceMath-Solar-v0.1.1.tar.gz';
     is( \@archives,
         [q{Math-RiceMath-Solar-v0.1.1.tar.gz}],

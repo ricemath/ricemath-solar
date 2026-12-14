@@ -10,9 +10,10 @@ use Carp       qw(croak);
 use File::Find qw(find);
 use FindBin    qw($Bin);
 
-my $dist = "$Bin/..";
-my $generated
-    = qr{/(?:META\.(?:yml|json)|MYMETA\.[^/]+|Makefile|Makefile\.old|pm_to_blib|blib/.*)\z}xms;
+my $dist      = "$Bin/..";
+my $metadata  = qr/META\.(?:yml|json)|MYMETA\.[^\/]+/xms;
+my $build     = qr/Makefile(?:\.old)?|pm_to_blib|blib\/.* /xms;
+my $generated = qr{/(?:$metadata|$build)\z}xms;
 my @files;
 find(
     {   no_chdir => 1,

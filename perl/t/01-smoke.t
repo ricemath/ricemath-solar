@@ -51,7 +51,7 @@ is( [ Math::RiceMath::Solar::FFI::library_names('linux') ],
     {
         local *Math::RiceMath::Solar::FFI::alien_library = sub { return $paths[1] };
         is( Math::RiceMath::Solar::FFI::find_library(), $paths[0], 'override precedes Alien' );
-        $ENV{RICEMATH_SOLAR_LIB} = q{};
+        local $ENV{RICEMATH_SOLAR_LIB} = q{};
         is( Math::RiceMath::Solar::FFI::find_library(), $paths[1], 'empty override permits Alien' );
         {
             local *Math::RiceMath::Solar::FFI::alien_library    = sub {return};
