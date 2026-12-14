@@ -21,3 +21,4 @@ Isolated go/ copy passes CGO_ENABLED=0 build, vet, tests, and go mod tidy -diff 
 Full gate continues after the fixture path fix; waiting for all project checks to finish.
 Full gate continues after the fixture path fix; waiting for all project checks to finish.
 Full gate continues after the fixture path fix; waiting for all project checks to finish.
+Full gate continues after the fixture path fix; waiting for all project checks to finish.
