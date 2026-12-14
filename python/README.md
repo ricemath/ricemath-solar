@@ -1164,7 +1164,9 @@ Output:
 ```python
 import pyrmathsolar as solar
 
-result = solar.ineichen_perez(zenith=40, air_mass=1.3, linke_turbidity=3.0, altitude=1830, dni_extra=1361)
+result = solar.ineichen_perez(
+    zenith=40, air_mass=1.3, linke_turbidity=3.0, altitude=1830, dni_extra=1361
+)
 print(result)
 ```
 
@@ -2277,7 +2279,9 @@ Output:
 ```python
 import pyrmathsolar as solar
 
-result = solar.pvsyst_temperature(800, 20, 3, u_c=29, u_v=0, module_efficiency=0.15, alpha_absorption=0.9)
+result = solar.pvsyst_temperature(
+    800, 20, 3, u_c=29, u_v=0, module_efficiency=0.15, alpha_absorption=0.9
+)
 print(result)
 ```
 
@@ -2357,7 +2361,9 @@ Output:
 ```python
 import pyrmathsolar as solar
 
-result = solar.noct_simple_temperature(800, 20, noct=45, module_efficiency=0.15, transmittance_absorptance=0.9)
+result = solar.noct_simple_temperature(
+    800, 20, noct=45, module_efficiency=0.15, transmittance_absorptance=0.9
+)
 print(result)
 ```
 
@@ -2400,7 +2406,9 @@ Output:
 ```python
 import pyrmathsolar as solar
 
-result = solar.generic_linear_temperature(800, 20, 3, u_const=25, du_wind=6.8, module_efficiency=0.15, absorptance=0.9)
+result = solar.generic_linear_temperature(
+    800, 20, 3, u_const=25, du_wind=6.8, module_efficiency=0.15, absorptance=0.9
+)
 print(result)
 ```
 
