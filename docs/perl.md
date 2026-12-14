@@ -15,7 +15,7 @@ For example, you can compare a flat panel with one that slopes toward the south.
 This module is in this repository only. It is not on CPAN. Build it from a checkout.
 
 - **Needs:** Perl 5.20 or later, and the CPAN module FFI::Platypus 2.00 or later. The tests also need Test2::V0.
-- **Platforms:** Linux and macOS. The Windows loader is not supported.
+- **Platforms:** Linux (`.so`), macOS (`.dylib`), and Windows (`.dll`).
 - **Build the C library** from the repository root:
 
 ```sh
@@ -28,7 +28,9 @@ cargo build --release -p ricemath-solar-capi
 perl -Iperl/lib perl/examples/example.pl
 ```
 
-- **Choose another library file.** The loader looks for `target/release/libricemath_solar_capi.so` on Linux and `target/release/libricemath_solar_capi.dylib` on macOS. To use another file, set `RICEMATH_SOLAR_LIB` to its absolute path before the first call.
+- **Choose another library file.** Set `RICEMATH_SOLAR_LIB` to its full path before you run Perl. A missing explicit path raises `LibraryNotFound`.
+- Without an override, the loader checks `Alien::RiceMath`, installed share directories, `FFI::CheckLib`, system library paths, and `target/release`, in that order. The helper modules are optional.
+- Get a prebuilt C archive from [GitHub Releases](https://github.com/ricemath/ricemath-solar/releases). Use `ricemath_solar_capi.dll` or `libricemath_solar_capi.dll` on Windows. Use `libricemath_solar_capi.dylib` on macOS. Use `libricemath_solar_capi.so` on Linux.
 - **Import line:** `use Math::RiceMath::Solar qw(erbs);`. The module exports nothing by default. Some functions are not exportable. Call them by their full name, for example `Math::RiceMath::Solar::julian_day( 2024, 6, 21.5 )`. Each section below shows the right form.
 
 ## Quick start

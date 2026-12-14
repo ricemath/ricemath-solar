@@ -58,10 +58,11 @@ my $success  = eval {
     my $metadata = CPAN::Meta->load_file('Math-RiceMath-Solar-v0.1.1/META.json');
     my $data     = $metadata->as_struct;
     ok( CPAN::Meta::Validator->new($data)->is_valid, 'generated CPAN metadata validates' );
-    is( $data->{'meta-spec'}{version}, 2,                        'meta-spec 2' );
-    is( $data->{version},              'v0.1.1',                 'strict distribution version' );
-    is( $data->{author},  ['Kevin J. Rice <info@ricemath.com>'], 'author metadata' );
-    is( $data->{license}, [qw(mit apache_2_0)],                  'dual licence metadata' );
+    is( $data->{'meta-spec'}{version}, 2,        'meta-spec 2' );
+    is( $data->{version},              'v0.1.1', 'strict distribution version' );
+    is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author metadata' );
+    my %licenses = map { $_ => 1 } @{ $data->{license} };
+    is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'dual licence metadata' );
     is( $data->{resources},
         {   homepage   => 'https://github.com/ricemath/ricemath-solar/blob/HEAD/docs/perl.md',
             repository => {
