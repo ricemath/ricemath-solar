@@ -423,7 +423,9 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Sunrise: 0.551
+Transit: 0.782
+Sunset: 0.014
 ```
 
 - **Method:** Interpolates three SPA days and applies one event correction at a fixed -0.8333 degree horizon.
