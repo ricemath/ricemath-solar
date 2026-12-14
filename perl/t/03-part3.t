@@ -4,8 +4,11 @@ use 5.020;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp                  qw(croak);
-use FindBin               qw($Bin);
+use Carp    qw(croak);
+use FindBin qw($Bin);
+
+plan( skip_all => 'repository checkout required' )
+    if !defined $ENV{RICEMATH_SOLAR_RESULTS} && !-e "$Bin/../../.git";
 use Math::RiceMath::Solar ();
 
 # Number in the function list of the native replay file, and the shape of its flat arguments.
