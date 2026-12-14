@@ -170,11 +170,14 @@ Angles are in degrees, irradiance is in W/m², temperature is in °C, wind speed
 | [`KlucherSkyDiffuse`](#klucherskydiffuse) | `klucher_sky_diffuse` | Estimates scattered sky light on a sloped panel with uneven sky brightness. |
 | [`KingSkyDiffuse`](#kingskydiffuse) | `king_sky_diffuse` | Estimates scattered sky light on a sloped panel with a correction based on Sun height. |
 
-Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, radians, degrees, is_nan, is_finite. Use the Go `math` package for these number operations.
+Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, radians, degrees, is_nan, is_finite
+
+Use the Go `math` package for these number operations.
 
 ### `SandiaModuleTemperature`
 
 - **In plain words:** Estimates how hot the panel back will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
 - **Call:**
 
   ```go
@@ -223,6 +226,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `SandiaCellTemperature`
 
 - **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
 - **Call:**
 
   ```go
@@ -272,6 +276,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `FaimanTemperature`
 
 - **In plain words:** Estimates how hot the panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
 - **Call:**
 
   ```go
@@ -320,6 +325,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `PvsystTemperature`
 
 - **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
 - **Call:**
 
   ```go
@@ -337,8 +343,8 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
   | `poaGlobal` | `T` | W/m² | all sunlight on the panel | at least 0 |
   | `tempAir` | `T` | °C | surrounding air temperature | any finite value |
   | `windSpeed` | `T` | m/s | wind speed | at least 0 |
-  | `uC` | `?` | W/(m²·K) | heat loss without wind | greater than 0 |
-  | `uV` | `?` | W/(m²·K) per m/s | added heat loss from wind | at least 0 |
+  | `uc` | `T` | W/(m²·K) | heat loss without wind | greater than 0 |
+  | `uv` | `T` | W/(m²·K) per m/s | added heat loss from wind | at least 0 |
   | `moduleEfficiency` | `T` | dimensionless | fraction converted to electricity | [0, 1) |
   | `alphaAbsorption` | `T` | dimensionless | fraction of light absorbed | [0, 1] |
 
@@ -370,6 +376,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `RossTemperature`
 
 - **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
+
 - **Call:**
 
   ```go
@@ -416,6 +423,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `NoctSimpleTemperature`
 
 - **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
+
 - **Call:**
 
   ```go
@@ -464,6 +472,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `GenericLinearTemperature`
 
 - **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
 - **Call:**
 
   ```go
@@ -514,6 +523,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `HaurwitzGhi`
 
 - **In plain words:** Estimates sunlight on level ground when the sky is clear. Use it when only the Sun height is available.
+
 - **Call:**
 
   ```go
@@ -558,6 +568,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `IneichenPerez`
 
 - **In plain words:** Estimates direct and scattered sunlight under a clear sky. Use it when you know the site height and air clarity.
+
 - **Call:**
 
   ```go
@@ -612,6 +623,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `ClearnessIndex`
 
 - **In plain words:** Compares sunlight on level ground with sunlight before it enters the air. Use it to estimate the share of scattered light.
+
 - **Call:**
 
   ```go
@@ -658,6 +670,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `ErbsDiffuseFraction`
 
 - **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Erbs model.
+
 - **Call:**
 
   ```go
@@ -702,6 +715,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `Erbs`
 
 - **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Erbs model.
+
 - **Call:**
 
   ```go
@@ -754,6 +768,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `BolandDiffuseFraction`
 
 - **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Boland model.
+
 - **Call:**
 
   ```go
@@ -800,6 +815,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `Boland`
 
 - **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Boland model.
+
 - **Call:**
 
   ```go
@@ -854,6 +870,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `OrgillHollandsDiffuseFraction`
 
 - **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Orgill and Hollands model.
+
 - **Call:**
 
   ```go
@@ -898,6 +915,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `OrgillHollands`
 
 - **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Orgill and Hollands model.
+
 - **Call:**
 
   ```go
@@ -950,6 +968,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `ClosureDni`
 
 - **In plain words:** Finds direct sunlight when total and scattered sunlight are known. Use it to fill a missing measurement.
+
 - **Call:**
 
   ```go
@@ -996,6 +1015,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `ClosureGhi`
 
 - **In plain words:** Finds total sunlight on level ground from direct and scattered light. Use it to combine the two measured parts.
+
 - **Call:**
 
   ```go
@@ -1042,6 +1062,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `ClosureDhi`
 
 - **In plain words:** Finds scattered sunlight when total and direct sunlight are known. Use it to fill a missing measurement.
+
 - **Call:**
 
   ```go
@@ -1088,6 +1109,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `ClearskyIndex`
 
 - **In plain words:** Compares measured sunlight with a clear-sky estimate. Use it to see how much clouds reduce sunlight.
+
 - **Call:**
 
   ```go
@@ -1134,6 +1156,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `CosAngleOfIncidence`
 
 - **In plain words:** Tells you how directly sunlight strikes a surface. Use it to compare panel directions.
+
 - **Call:**
 
   ```go
@@ -1181,6 +1204,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `RelativeAirMass`
 
 - **In plain words:** Estimates how much air sunlight passes through. Use it to estimate how strongly the air weakens sunlight.
+
 - **Call:**
 
   ```go
@@ -1225,6 +1249,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `AbsoluteAirMass`
 
 - **In plain words:** Adjusts the sunlight path through air for local pressure. Use it at a site above or below sea level.
+
 - **Call:**
 
   ```go
@@ -1270,6 +1295,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `ExtraterrestrialIrradiance`
 
 - **In plain words:** Estimates sunlight power outside the air around Earth for a day of the year. Use it as the starting light level for a sunlight model.
+
 - **Call:**
 
   ```go
@@ -1315,6 +1341,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `TrackerIdealRotation`
 
 - **In plain words:** Finds the turn that points a panel toward the Sun around one axis. Use it before you apply movement limits or row shade control.
+
 - **Call:**
 
   ```go
@@ -1362,6 +1389,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `TrackerRotation`
 
 - **In plain words:** Finds a panel turn within its movement limits. You can also reduce shade between rows.
+
 - **Call:**
 
   ```go
@@ -1412,6 +1440,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `TrackerSurface`
 
 - **In plain words:** Tells you the slope and direction of a panel after a tracker turns it. Use these angles to calculate light on the panel.
+
 - **Call:**
 
   ```go
@@ -1458,6 +1487,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `ProfileAngle`
 
 - **In plain words:** Finds the Sun height in a vertical slice across a panel row. Use it to calculate shade from the row in front.
+
 - **Call:**
 
   ```go
@@ -1504,6 +1534,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `MaskingAngle`
 
 - **In plain words:** Finds how high the next row blocks the sky from a point on a panel. Use it to estimate lost sky light.
+
 - **Call:**
 
   ```go
@@ -1550,6 +1581,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `RowShadedFraction`
 
 - **In plain words:** Estimates what part of a panel row is shaded by the row in front. Use it for long rows on flat ground.
+
 - **Call:**
 
   ```go
@@ -1595,6 +1627,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `MaskedSkyViewFactor`
 
 - **In plain words:** Estimates how much sky light remains after another row blocks part of the view. Use it to reduce sky light on a fixed row.
+
 - **Call:**
 
   ```go
@@ -1640,6 +1673,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `AshraeIam`
 
 - **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the ASHRAE model to adjust direct light for this loss.
+
 - **Call:**
 
   ```go
@@ -1685,6 +1719,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `MartinRuizIam`
 
 - **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Martin and Ruiz model to adjust direct light for this loss.
+
 - **Call:**
 
   ```go
@@ -1700,7 +1735,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
   | `aoi` | `T` | none | degrees from the surface normal | light entry angle; [0, 180] |
-  | `aR` | `?` | dimensionless | angle-loss coefficient | greater than 0 |
+  | `ar` | `T` | dimensionless | angle-loss coefficient | greater than 0 |
 
 - **Result:** Go return type `(T, error)`. IAM, dimensionless; zero at AOI at least 90 degrees.
 
@@ -1730,6 +1765,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `PhysicalIam`
 
 - **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the physical glass model to adjust direct light for this loss.
+
 - **Call:**
 
   ```go
@@ -1777,6 +1813,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `SchlickIam`
 
 - **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Schlick model to adjust direct light for this loss.
+
 - **Call:**
 
   ```go
@@ -1821,6 +1858,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `SapmIam`
 
 - **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Sandia polynomial model to adjust direct light for this loss.
+
 - **Call:**
 
   ```go
@@ -1866,6 +1904,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `TableIam`
 
 - **In plain words:** Finds an angle loss factor from your own measurements. Use it when you have a table for the panel instead of model coefficients.
+
 - **Call:**
 
   ```go
@@ -1912,6 +1951,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `Position`
 
 - **In plain words:** Finds where the Sun appears in the sky at a place and time. Use it to choose the direction of a panel.
+
 - **Call:**
 
   ```go
@@ -1971,6 +2011,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `SunRiseTransitSet`
 
 - **In plain words:** Estimates sunrise, local solar noon and sunset for one day. Use it to find the hours with daylight.
+
 - **Call:**
 
   ```go
@@ -2026,6 +2067,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `HourAngle`
 
 - **In plain words:** Tells you how far the Sun is from local solar noon. Use it before a simple Sun direction calculation.
+
 - **Call:**
 
   ```go
@@ -2072,6 +2114,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `AnalyticSunPosition`
 
 - **In plain words:** Finds a simple Sun direction from its seasonal position and time of day. Use it when you do not need air bending or observer-distance corrections.
+
 - **Call:**
 
   ```go
@@ -2118,6 +2161,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `SunsetHourAngle`
 
 - **In plain words:** Finds how far after solar noon sunset occurs. Use it to estimate day length without air bending.
+
 - **Call:**
 
   ```go
@@ -2163,6 +2207,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `DailyExtraterrestrialHorizontal`
 
 - **In plain words:** Estimates the sunlight energy for a whole day before air weakens it. Use it as a reference for daily sunlight on level ground.
+
 - **Call:**
 
   ```go
@@ -2209,6 +2254,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `SpaGeocentric`
 
 - **In plain words:** Finds the Sun position as seen from the centre of Earth. Calculate it once when several sites need the position at the same time.
+
 - **Call:**
 
   ```go
@@ -2264,6 +2310,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `SpaTopocentric`
 
 - **In plain words:** Finds where the Sun appears in the sky at your site. Use it after you calculate the position from the centre of Earth.
+
 - **Call:**
 
   ```go
@@ -2327,6 +2374,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `JulianDay`
 
 - **In plain words:** Turns a calendar date into a continuous day count. Use it to supply a time to a Sun position calculation.
+
 - **Call:**
 
   ```go
@@ -2369,6 +2417,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `UnixToJulianDay`
 
 - **In plain words:** Turns a computer time stamp into a continuous day count. Use it when your time is in seconds since 1970.
+
 - **Call:**
 
   ```go
@@ -2409,6 +2458,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `IsotropicSkyDiffuse`
 
 - **In plain words:** Estimates scattered sky light on a sloped panel. Use it when you assume the sky is equally bright in every direction.
+
 - **Call:**
 
   ```go
@@ -2454,6 +2504,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `GroundDiffuse`
 
 - **In plain words:** Estimates light that reflects from the ground onto a panel. Add it to the direct and sky light on the panel.
+
 - **Call:**
 
   ```go
@@ -2500,6 +2551,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `BeamComponent`
 
 - **In plain words:** Finds direct sunlight power on a panel with a given slope and direction. Use it to account for light that strikes at an angle.
+
 - **Call:**
 
   ```go
@@ -2548,6 +2600,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `HayDaviesSkyDiffuse`
 
 - **In plain words:** Estimates scattered sky light on a sloped panel with extra brightness around the Sun. Use it as the Hay and Davies alternative to a uniformly bright sky.
+
 - **Call:**
 
   ```go
@@ -2598,6 +2651,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `ReindlSkyDiffuse`
 
 - **In plain words:** Estimates scattered sky light on a sloped panel with extra brightness near the Sun and horizon. Use it as the Reindl alternative to a uniformly bright sky.
+
 - **Call:**
 
   ```go
@@ -2649,6 +2703,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `KlucherSkyDiffuse`
 
 - **In plain words:** Estimates scattered sky light on a sloped panel with uneven sky brightness. Use it as the Klucher alternative to a uniformly bright sky.
+
 - **Call:**
 
   ```go
@@ -2698,6 +2753,7 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 ### `KingSkyDiffuse`
 
 - **In plain words:** Estimates scattered sky light on a sloped panel with a correction based on Sun height. Use it as the King alternative to a uniformly bright sky.
+
 - **Call:**
 
   ```go
