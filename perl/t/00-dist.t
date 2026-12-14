@@ -11,12 +11,14 @@ use File::Find qw(find);
 use FindBin    qw($Bin);
 
 my $dist = "$Bin/..";
+my $generated
+    = qr{/(?:META\.(?:yml|json)|MYMETA\.[^/]+|Makefile|Makefile\.old|pm_to_blib|blib/.*)\z}xms;
 my @files;
 find(
     {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
-            return if $File::Find::name =~ m{/(?:META\.(?:yml|json)|MYMETA\.[^/]+)\z}xms;
+            return if $File::Find::name =~ $generated;
             my $path = $File::Find::name;
             $path =~ s{\A\Q$dist\E/}{}xms;
             push @files, $path;
@@ -31,6 +33,8 @@ if ( -f "$dist/MANIFEST" ) {
     my @manifest = <$manifest>;
     close $manifest or croak "Cannot close MANIFEST: $!";
     chomp @manifest;
+    s/\s{2,}.*\z//xms for @manifest;
+    @manifest = grep { "/$_" !~ $generated } @manifest;
     is( [ sort @manifest ], [ sort @files ],
         'MANIFEST lists every distribution file exactly once' );
     for my $file (@manifest) {
