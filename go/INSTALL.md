@@ -1,10 +1,6 @@
 # Install solar
 
-## Requirements
-
 Use Go 1.24 or newer. Only the standard library is needed, with no C compiler or cgo.
-
-## Add the module
 
 In your Go project, select the latest release or a fixed version:
 
