@@ -105,18 +105,84 @@ sub special_names { my @names = sort keys %special; return @names }
 my $root = File::Spec->rel2abs(__FILE__);
 $root = dirname($root) for 1 .. 6;
 
-sub library {
-    my $suffix   = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $default  = File::Spec->rel2abs("$root/target/release/libricemath_solar_capi.$suffix");
+sub library_names {
+    my ($os) = @_;
+    $os //= $^O;
+    return qw(ricemath_solar_capi.dll libricemath_solar_capi.dll) if $os eq 'MSWin32';
+    return 'libricemath_solar_capi.dylib'                         if $os eq 'darwin';
+    return 'libricemath_solar_capi.so';
+}
+
+sub search_directories {
+    my ($os) = @_;
+    $os //= $^O;
+    my $separator = $os eq 'MSWin32' ? q{;} : q{:};
+    my @variables = $os eq 'MSWin32' ? qw(PATH) : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
+    my @directories
+        = grep { length } map { split /\Q$separator\E/xms, $ENV{$_} // q{} } @variables;
+    push @directories, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) if $os ne 'MSWin32';
+    return @directories;
+}
+
+sub first_file {
+    my ( $directories, $names ) = @_;
+    for my $directory ( @{$directories} ) {
+        for my $name ( @{$names} ) {
+            my $path = File::Spec->catfile( $directory, $name );
+            return $path if -f $path;
+        }
+    }
+    return;
+}
+
+sub alien_library {
+    my $path = eval {
+        require Alien::RiceMath;
+        my @dirs = Alien::RiceMath->dynamic_libs;
+        $dirs[0];
+    };
+    return defined $path && -f $path ? $path : undef;
+}
+
+sub checklib_library {
+    my $path = eval {
+        require FFI::CheckLib;
+        FFI::CheckLib::find_lib( lib => 'ricemath_solar_capi' );
+    };
+    return defined $path && -f $path ? $path : undef;
+}
+
+sub find_library {
+    my ($os) = @_;
+    $os //= $^O;
+    my @names    = library_names($os);
     my $override = $ENV{RICEMATH_SOLAR_LIB};
-    my $path     = $override // $default;
-    return $path if -f $path;
+    if ( defined $override && length $override ) {
+        return $override if -f $override;
+        return Math::RiceMath::Solar::Error::LibraryNotFound->throw(
+            { message => "Cannot find RiceMath library: RICEMATH_SOLAR_LIB=$override does not exist; "
+                . 'get a prebuilt archive from https://github.com/ricemath/ricemath-solar/releases'
+        } );
+    }
+    my $found = alien_library();
+    return $found if defined $found;
+    my @share = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Solar' ) }
+        grep { !ref } @INC;
+    $found = first_file( \@share, \@names );
+    return $found if defined $found;
+    $found = checklib_library() // first_file( [ search_directories($os) ], \@names );
+    return $found if defined $found;
+    $found = first_file( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
+    return $found if defined $found;
     my $message
-        = 'Cannot find RiceMath library: RICEMATH_SOLAR_LIB='
-        . ( $override // '(unset)' )
-        . "; default=$default";
+        = 'Cannot find RiceMath library '
+        . join( q{ or }, @names )
+        . '. Set RICEMATH_SOLAR_LIB to the full path, or get a prebuilt archive from '
+        . 'https://github.com/ricemath/ricemath-solar/releases';
     return Math::RiceMath::Solar::Error::LibraryNotFound->throw( { message => $message } );
 }
+
+sub library { return find_library() }
 
 sub platypus {
     $ffi //= FFI::Platypus->new( api => 2, lib => library() );
