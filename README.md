@@ -45,6 +45,17 @@ Releases 0.1.0 and 0.1.1 on crates.io have the 25 functions at the crate root.
 The other 29 functions are reached by module path, for example `ricemath_solar::position::sun_rise_transit_set`.
 They are in the next release.
 
+### Go
+
+Install the pure Go module in your project:
+
+```sh
+go get ricemath.com/solar@latest
+```
+
+Read the [Go reference](https://pkg.go.dev/ricemath.com/solar) and the
+[Go module README](https://github.com/ricemath/ricemath-solar/blob/HEAD/go/README.md).
+
 ## Quick start
 
 This program gets a result. It calculates the solar zenith and azimuth at a site. Give the local pressure
