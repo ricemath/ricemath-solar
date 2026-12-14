@@ -6,7 +6,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/ricemath/ricemath-solar-rust/go/internal/fixture"
+	"ricemath.com/solar/internal/fixture"
 )
 
 // num parses decimals and nan/inf; opt treats '-' as absent.

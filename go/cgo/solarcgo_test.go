@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package solarcgo
 
@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	solar "github.com/ricemath/ricemath-solar-rust/go"
-	"github.com/ricemath/ricemath-solar-rust/go/internal/fixture"
+	solar "ricemath.com/solar"
+	"ricemath.com/solar/internal/fixture"
 )
 
 var agreements = []struct {
@@ -118,7 +118,7 @@ func fixtureAgreement(t *testing.T, offset, stride int) {
 				continue
 			}
 			path, eps := []string{"values.tsv", "values_f32.tsv"}[i], []float64{0x1p-52, 0x1p-23}[i]
-			table := mustFixture(fixture.Read("../../tests/fixtures/" + path))
+			table := mustFixture(fixture.Read("../testdata/fixtures/" + path))
 			rows, equal, values := 0, 0, 0
 			for index, row := range table.Rows {
 				if index%stride != offset {
@@ -184,7 +184,7 @@ func exportFamilies(t *testing.T, path, pattern string) map[string]bool {
 
 // Each C export is replayed through cgo, is a status helper, or is named as pending expansion.
 func TestEveryExportReplayedOrPending(t *testing.T) {
-	header := exportFamilies(t, "../../capi/include/ricemath_solar.h", `\brm_solar_([a-z0-9_]+)\(`)
+	header := exportFamilies(t, repoPath(t, "capi/include/ricemath_solar.h"), `\brm_solar_([a-z0-9_]+)\(`)
 	// A binding names a C function as C.rm_solar_x(...) or as C.model(C.rm_solar_x).
 	wrapped := exportFamilies(t, "solarcgo.go", `\bC\.rm_solar_([a-z0-9_]+)[()]`)
 	replayed, pending, helper := map[string]bool{}, map[string]bool{}, map[string]bool{}
@@ -255,7 +255,7 @@ func TestConcurrentCallDetails(t *testing.T) {
 }
 
 func firstGood(b *testing.B, function string) []float64 {
-	table := mustFixture(fixture.Read("../../tests/fixtures/values.tsv"))
+	table := mustFixture(fixture.Read("../testdata/fixtures/values.tsv"))
 	for _, row := range table.Rows {
 		if row[table.Col("function")] == function && row[table.Col("error")] == "-" {
 			return fixtureArgs(table, row)
@@ -290,4 +290,31 @@ func BenchmarkSandiaModuleTemperatureGo(b *testing.B) {
 
 func BenchmarkSandiaModuleTemperatureCgo(b *testing.B) {
 	benchmark(b, "sandia_module_temperature", SandiaModuleTemperature)
+}
+
+// repoPath returns the path of rel from the repository root, found upward from go.mod. A missing path fails when RICEMATH_REPO_TESTS is 1, else it skips.
+func repoPath(t *testing.T, rel string) string {
+	t.Helper()
+	dir, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for {
+		if _, e := os.Stat(filepath.Join(dir, "go.mod")); e == nil {
+			break
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			t.Fatal("go.mod not found above the test folder")
+		}
+		dir = parent
+	}
+	path := filepath.Join(filepath.Dir(dir), filepath.FromSlash(rel))
+	if _, e := os.Stat(path); e != nil {
+		if os.Getenv("RICEMATH_REPO_TESTS") == "1" {
+			t.Fatalf("%s: not found", path)
+		}
+		t.Skipf("%s: not in a clone of the repository", rel)
+	}
+	return path
 }

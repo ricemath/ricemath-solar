@@ -23,7 +23,7 @@ func suffix[T Float]() string {
 }
 
 func replayErbs[T Float](t *testing.T) {
-	path := "../tests/fixtures/values" + suffix[T]() + ".tsv"
+	path := "testdata/fixtures/values" + suffix[T]() + ".tsv"
 	for _, c := range []struct {
 		name         string
 		f            func(string, []T) (T, error)
@@ -44,7 +44,7 @@ func TestReplayErbsF64(t *testing.T) { replayErbs[float64](t) }
 func TestReplayErbsF32(t *testing.T) { replayErbs[float32](t) }
 
 func replayBolandOrgill[T Float](t *testing.T) {
-	path := "../tests/data/decomposition_more" + suffix[T]() + ".tsv"
+	path := repoPath(t, "tests/data/decomposition_more"+suffix[T]()+".tsv")
 	for _, c := range []struct {
 		name string
 		f    func(string, []T) (T, error)
@@ -70,7 +70,7 @@ func closureCall[T Float](name string, a, b, c T) (T, error) {
 }
 
 func replayClosure[T Float](t *testing.T) {
-	data, err := os.ReadFile("../tests/data/closure" + suffix[T]() + ".tsv")
+	data, err := os.ReadFile(repoPath(t, "tests/data/closure"+suffix[T]()+".tsv"))
 	if err != nil {
 		t.Fatal(err)
 	}

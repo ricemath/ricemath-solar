@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-solar-rust/go/internal/fixture"
+	"ricemath.com/solar/internal/fixture"
 )
 
 func TestSiteFloatHelpers(t *testing.T) {
@@ -104,7 +104,7 @@ func TestSiteChecks(t *testing.T) {
 // not the solar algorithms that will consume and produce these structs.
 func TestGeocentricTopocentricComponentsFixtureReplay(t *testing.T) {
 	for _, file := range []string{"values.tsv", "values_f32.tsv"} {
-		table, err := fixture.Read("../tests/fixtures/" + file)
+		table, err := fixture.Read("testdata/fixtures/" + file)
 		if err != nil {
 			t.Fatal(err)
 		}

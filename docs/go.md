@@ -19,13 +19,13 @@ The Go package `solar` in `go/` is a pure Go port of every public function of th
 
 ## Use
 
-Module path: `github.com/ricemath/ricemath-solar-rust/go`. Package name: `solar`. It needs Go 1.24 or
+Module path: `ricemath.com/solar`. Package name: `solar`. It needs Go 1.24 or
 newer and the standard library only. It is not published. Use it from a clone with a `replace` line in your
 `go.mod`:
 
 ```text
-require github.com/ricemath/ricemath-solar-rust/go v0.0.0
-replace github.com/ricemath/ricemath-solar-rust/go => ../ricemath-solar-rust/go
+require ricemath.com/solar v0.0.0
+replace ricemath.com/solar => ../ricemath-solar-rust/go
 ```
 
 ## API
@@ -172,7 +172,7 @@ name day: must be finite and in its stated half-open interval
 ## cgo package
 
 The optional package `solarcgo` has import path
-`github.com/ricemath/ricemath-solar-rust/go/cgo`. It returns the Rust results through the C
+`ricemath.com/solar/cgo`. It returns the Rust results through the C
 library. Build the static library before building or testing the Go package:
 
 ```sh

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math"
 
-	solar "github.com/ricemath/ricemath-solar-rust/go"
+	solar "ricemath.com/solar"
 )
 
 func ExampleSandiaModuleTemperature() {

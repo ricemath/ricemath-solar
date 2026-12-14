@@ -14,9 +14,9 @@ func pickComponent[T Float](f func(a, b, c, d, e T) (Components[T], error)) func
 }
 
 func replayClearsky[T Float](t *testing.T) {
-	path := "../tests/fixtures/values.tsv"
+	path := "testdata/fixtures/values.tsv"
 	if is32[T]() {
-		path = "../tests/fixtures/values_f32.tsv"
+		path = "testdata/fixtures/values_f32.tsv"
 	}
 	haurwitz := func(_ string, a []T) (T, error) { return HaurwitzGhi(a[0]) }
 	for _, c := range []struct {
