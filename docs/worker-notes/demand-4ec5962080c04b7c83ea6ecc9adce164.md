@@ -23,3 +23,4 @@ Full gate continues after the fixture path fix; waiting for all project checks t
 Full gate continues after the fixture path fix; waiting for all project checks to finish.
 Full gate continues after the fixture path fix; waiting for all project checks to finish.
 Full gate continues after the fixture path fix; waiting for all project checks to finish.
+All Go and standalone checks passed, as did Python, Perl, MATLAB, Excel and XLL compilation/lint. Wine could not create its runtime server directory under read-only /run/user/1000. Retry with XDG_RUNTIME_DIR in /tmp; no code change is needed.
