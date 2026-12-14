@@ -64,7 +64,7 @@ my $workflow = "$dist/../.github/workflows/cpan.yml";
 ok( -f $workflow, 'CPAN publish workflow exists' );
 if ( -f $workflow ) {
     open my $wf, '<', $workflow or croak "Cannot read $workflow: $!";
-    my $yaml = do { local $/; <$wf> };
+    my $yaml = do { local $/ = undef; <$wf> };
     close $wf or croak "Cannot close $workflow: $!";
     like( $yaml, qr/["']v\*["']/xms, 'workflow triggers on v* tags' );
     like( $yaml, qr/["']perl-v\*["']/xms, 'workflow triggers on perl-v* tags' );
