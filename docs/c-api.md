@@ -2420,7 +2420,6 @@ Read the
 [validation report](https://github.com/ricemath/ricemath-solar/blob/main/docs/validation-report.json)
 for the numbers. The C tests also compare the C result with the Rust result bit by bit.
 
-The batch functions are available in the Rust library only.
 Not in this language: absolute_air_mass_batch, erbs_diffuse_fraction_batch, faiman_temperature_batch, batch_kernel
 
 ## Release notes

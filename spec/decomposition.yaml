@@ -31,9 +31,7 @@ validation:
     test: tests/decomposition.rs
 types: [f32, f64]
 
-batch_api:
-  status: implemented
-  signature: "pub fn erbs_diffuse_fraction_batch<T: Float>(clearness_index: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>"
-  method: "Call the scalar piecewise polynomial in lane order, using stack chunks of at most 64 results. No allocation or arithmetic reordering. Supports f32 and f64; stores exact scalar Error per lane and continues."
-  lengths: "All slices must match clearness_index. Report the first mismatch in argument order as BatchError { name, expected, actual }, before any output write. Empty slices are valid."
-  validation: {O: "tests/batch.rs::fixture_bits_and_routes via tests/common", X: "tests/batch.rs::fixture_bits_and_routes via tests/common", P: "tests/batch.rs::chunk_sizes_and_isolated_errors", lengths: "tests/batch.rs::length_errors_write_nothing"}
+batch_api: {
+  status: implemented, signature: "pub fn erbs_diffuse_fraction_batch<T: Float>(clearness_index: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>",
+  method: "Call the scalar piecewise polynomial in lane order, using stack chunks of at most 64 results. No allocation or arithmetic reordering. Supports f32 and f64; stores exact scalar Error per lane and continues.", lengths: "All slices must match clearness_index. Report the first mismatch in argument order as BatchError { name, expected, actual }, before any output write. Empty slices are valid.",
+  validation: {O: "tests/batch.rs::fixture_bits_and_routes via tests/common", X: "tests/batch.rs::fixture_bits_and_routes via tests/common", P: "tests/batch.rs::chunk_sizes_and_isolated_errors", lengths: "tests/batch.rs::length_errors_write_nothing"}}

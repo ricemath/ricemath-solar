@@ -16,33 +16,20 @@ fn same<T: Float>(got: Result<T, Error>, want: Result<T, Error>) {
 }
 
 fn fixtures<T: Float>() {
-    for name in [
-        "absolute_air_mass",
-        "erbs_diffuse_fraction",
-        "faiman_temperature",
-    ] {
-        let (rows, _, _) = common::replay::<T, _>(name, |_, a| {
-            let mut out = [Ok(T::ZERO)];
-            let want = match name {
-                "absolute_air_mass" => {
-                    absolute_air_mass_batch(&[a[0]], &[a[1]], &mut out).unwrap();
-                    absolute_air_mass(a[0], a[1])
-                }
-                "erbs_diffuse_fraction" => {
-                    erbs_diffuse_fraction_batch(&[a[0]], &mut out).unwrap();
-                    erbs_diffuse_fraction(a[0])
-                }
-                _ => {
-                    faiman_temperature_batch(&[a[0]], &[a[1]], &[a[2]], &[a[3]], &[a[4]], &mut out)
-                        .unwrap();
-                    faiman_temperature(a[0], a[1], a[2], a[3], a[4])
-                }
-            };
-            same(out[0], want);
-            out[0]
-        });
-        assert!(rows > 0);
+    macro_rules! replay {
+        ($scalar:ident, $batch:ident, $($i:literal),+) => {
+            let (rows, _, _) = common::replay::<T, _>(stringify!($scalar), |_, a| {
+                let mut out = [Ok(T::ZERO)];
+                $batch($(&[a[$i]],)+ &mut out).unwrap();
+                same(out[0], $scalar($(a[$i]),+));
+                out[0]
+            });
+            assert!(rows > 0);
+        };
     }
+    replay!(absolute_air_mass, absolute_air_mass_batch, 0, 1);
+    replay!(erbs_diffuse_fraction, erbs_diffuse_fraction_batch, 0);
+    replay!(faiman_temperature, faiman_temperature_batch, 0, 1, 2, 3, 4);
 }
 
 fn sizes<T: Float>() {
@@ -78,12 +65,8 @@ fn sizes<T: Float>() {
 
 fn length_error(got: Result<(), BatchError>, name: &'static str, actual: usize) {
     assert_eq!(
-        got,
-        Err(BatchError {
-            name,
-            expected: 2,
-            actual
-        })
+        got.map_err(|e| (e.name, e.expected, e.actual)),
+        Err((name, 2, actual))
     );
 }
 

@@ -2040,7 +2040,6 @@ The team compared the `f64` results of the WebAssembly module with the results o
 
 The model formulas and their limits are the same as in the Rust crate. The Example blocks on this page are run by a test, and the printed values come from that run.
 
-The batch functions are available in the Rust library only.
 Not in this language: absolute_air_mass_batch, erbs_diffuse_fraction_batch, faiman_temperature_batch, batch_kernel
 
 ## Release notes

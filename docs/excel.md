@@ -1624,7 +1624,6 @@ The tests replay the results of the core through the add-in code and compare the
 The core is compared with independent references, for example a high-precision calculation (mpmath at 70 digits).
 The largest error is in the `worst` value of the [validation report](https://github.com/ricemath/ricemath-solar/blob/main/docs/validation-report.json). It is the error divided by the machine precision times a scale. It is not a size in degrees.
 
-The batch functions are available in the Rust library only.
 Not in this language: absolute_air_mass_batch, erbs_diffuse_fraction_batch, faiman_temperature_batch, batch_kernel
 
 ## Release notes

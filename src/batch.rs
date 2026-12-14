@@ -30,8 +30,11 @@ impl fmt::Display for BatchError {
 impl core::error::Error for BatchError {}
 
 /// Compute pressure-corrected air mass for each lane.
+/// # Usage
 /// Units, ranges, bits and lane errors match [`crate::absolute_air_mass`].
-/// Empty slices are valid. See [`batch_kernel`] for the backend.
+/// Empty slices are valid.
+/// # See also
+/// [`batch_kernel`] reports the backend.
 /// # f32 rule
 /// Uses the scalar operation order in the caller's type.
 /// # Errors
@@ -58,8 +61,11 @@ pub fn absolute_air_mass_batch<T: Float>(
 }
 
 /// Compute the Erbs diffuse fraction for each lane.
+/// # Usage
 /// Units, ranges, bits and lane errors match [`crate::erbs_diffuse_fraction`].
-/// Empty slices are valid. See [`batch_kernel`] for the backend.
+/// Empty slices are valid.
+/// # See also
+/// [`batch_kernel`] reports the backend.
 /// # f32 rule
 /// Uses the scalar operation order in the caller's type.
 /// # Errors
@@ -80,8 +86,11 @@ pub fn erbs_diffuse_fraction_batch<T: Float>(
 }
 
 /// Compute Faiman temperature for each lane.
+/// # Usage
 /// Units, ranges, bits and lane errors match [`crate::faiman_temperature`].
-/// Empty slices are valid. See [`batch_kernel`] for the backend.
+/// Empty slices are valid.
+/// # See also
+/// [`batch_kernel`] reports the backend.
 /// # f32 rule
 /// Uses the scalar operation order in the caller's type.
 /// # Errors
@@ -114,7 +123,10 @@ pub fn faiman_temperature_batch<T: Float>(
 }
 
 /// Return the active batch kernel name.
-/// This version always returns `"scalar"`. See [`absolute_air_mass_batch`].
+/// # Usage
+/// Identify the backend; this version returns `"scalar"`.
+/// # See also
+/// [`absolute_air_mass_batch`] evaluates slices.
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_solar::batch_kernel(), "scalar");
