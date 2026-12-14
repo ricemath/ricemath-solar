@@ -159,21 +159,6 @@ The Perl module has no call for the number operations above. Use the operators a
 - A floating-point number stores an approximate number as `f32` or `f64`.
 - Finite means neither infinite nor NaN, the marker for an undefined number.
 
-All model inputs must be finite.
-`T::MIN_POSITIVE` is the smallest positive normal value of the selected number type.
-A normal value uses the full precision of that type.
-The smaller positive values have less precision.
-Ranges written as [a, b] include both ends; (a, b) excludes both ends.
-A mixed bracket excludes only the end next to the parenthesis.
-Use `f64` for time and SPA, the solar position algorithm of Reda and Andreas.
-Other model functions accept `f32` or `f64`.
-A model returns `Ok(value)` on success.
-`InvalidInput` identifies the first invalid argument or field.
-`NoValue` means that valid inputs cannot give a finite result.
-Use W/m² consistently for irradiance; decomposition and surface projection also preserve a shared input unit.
-Each group below gives the Rust module path.
-The 25 functions also available at the crate root use the same names.
-
 ### Index
 
 - [`julian_day`](#julian_day)
@@ -229,10 +214,12 @@ The 25 functions also available at the crate root use the same names.
 - [`pvsyst_temperature`](#pvsyst_temperature)
 - [`ross_temperature`](#ross_temperature)
 - [`noct_simple_temperature`](#noct_simple_temperature)
+- [`generic_linear_temperature`](#generic_linear_temperature)
 
 ### `julian_day`
 
 - **In plain words:** Turns a calendar date into a continuous day count. Use it to supply a time to a Sun position calculation.
+
 - **Call:**
 
   ```perl
@@ -249,7 +236,7 @@ The 25 functions also available at the crate root use the same names.
 | `day` | Number | days | day of month with a fraction for time | [1, 32). |
 
 - **Result:** Julian day in days. Year 0 means 1 BCE. Days after the end of a month roll into the next month.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -271,6 +258,7 @@ printf "%.6f\n", $result;
 ### `unix_to_julian_day`
 
 - **In plain words:** Turns a computer time stamp into a continuous day count. Use it when your time is in seconds since 1970.
+
 - **Call:**
 
   ```perl
@@ -285,7 +273,7 @@ printf "%.6f\n", $result;
 | `seconds` | Number | seconds since 1970-01-01 00:00 UTC | any finite value | leap seconds are not counted. |
 
 - **Result:** Julian day in days.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -307,6 +295,7 @@ printf "%.6f\n", $result;
 ### `spa_geocentric`
 
 - **In plain words:** Finds the Sun position as seen from the centre of Earth. Calculate it once when several sites need the position at the same time.
+
 - **Call:**
 
   ```perl
@@ -322,7 +311,7 @@ printf "%.6f\n", $result;
 | `delta_t` | Number | seconds | TT minus UT | [-8000, 8000]. |
 
 - **Result:** `Geocentric`: heliocentric_longitude, heliocentric_latitude, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension and declination in degrees; radius_vector in AU; equation_of_time in minutes.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -365,6 +354,7 @@ equation_of_time: -1.918449
 ### `spa_topocentric`
 
 - **In plain words:** Finds where the Sun appears in the sky at your site. Use it after you calculate the position from the centre of Earth.
+
 - **Call:**
 
   ```perl
@@ -386,7 +376,7 @@ equation_of_time: -1.918449
 | `site.atmospheric_refraction` | Number | degrees | air bending at sunrise and sunset | [-5, 5]. |
 
 - **Result:** `Topocentric`: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith and azimuth in degrees; azimuth runs eastward from north.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -422,6 +412,7 @@ azimuth: 62.408077
 ### `solar_position`
 
 - **In plain words:** Finds where the Sun appears in the sky at a place and time. Use it to choose the direction of a panel.
+
 - **Call:**
 
   ```perl
@@ -444,7 +435,7 @@ azimuth: 62.408077
 | `site.atmospheric_refraction` | Number | degrees | air bending at sunrise and sunset | [-5, 5]. |
 
 - **Result:** `Topocentric`: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith and azimuth in degrees.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -480,6 +471,7 @@ azimuth: 62.408077
 ### `sun_rise_transit_set`
 
 - **In plain words:** Estimates sunrise, local solar noon and sunset for one day. Use it to find the hours with daylight.
+
 - **Call:**
 
   ```perl
@@ -502,7 +494,7 @@ azimuth: 62.408077
 | `site.atmospheric_refraction` | Number | degrees | air bending at sunrise and sunset | [-5, 5]. |
 
 - **Result:** `SunTimes`: sunrise, transit and sunset as UT day fractions relative to the supplied midnight; corrections may move events outside [0, 1), and events can cross midnight.
-- **Errors:** An input breaks its stated rule, a neighbouring day is outside the SPA range, no sunrise or sunset crossing exists (including polar day, polar night or tangency), or a result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, a neighbouring day is outside the SPA range, no sunrise or sunset crossing exists (including polar day, polar night or tangency), or a result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -530,6 +522,7 @@ sunset: 0.105749
 ### `hour_angle`
 
 - **In plain words:** Tells you how far the Sun is from local solar noon. Use it before a simple Sun direction calculation.
+
 - **Call:**
 
   ```perl
@@ -546,7 +539,7 @@ sunset: 0.105749
 | `equation_of_time` | Number | minutes | apparent minus mean solar time | [-30, 30]. |
 
 - **Result:** Hour angle in degrees, [-180, 180).
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -568,6 +561,7 @@ printf "%.6f\n", $result;
 ### `analytic_sun_position`
 
 - **In plain words:** Finds a simple Sun direction from its seasonal position and time of day. Use it when you do not need air bending or observer-distance corrections.
+
 - **Call:**
 
   ```perl
@@ -584,7 +578,7 @@ printf "%.6f\n", $result;
 | `hour_angle` | Number | degrees | Sun angle relative to local noon | [-180, 180]. |
 
 - **Result:** Pair (zenith, azimuth) in degrees; azimuth [0, 360), using the SPA direction convention at straight up or straight down.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -608,6 +602,7 @@ azimuth: 221.808383
 ### `sunset_hour_angle`
 
 - **In plain words:** Finds how far after solar noon sunset occurs. Use it to estimate day length without air bending.
+
 - **Call:**
 
   ```perl
@@ -623,7 +618,7 @@ azimuth: 221.808383
 | `declination` | Number | degrees | Sun angle north of the equator | [-24, 24]. |
 
 - **Result:** Sunset hour angle in degrees; 180 for polar day and 0 for polar night.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -645,6 +640,7 @@ printf "%.6f\n", $result;
 ### `daily_extraterrestrial_horizontal`
 
 - **In plain words:** Estimates the sunlight energy for a whole day before air weakens it. Use it as a reference for daily sunlight on level ground.
+
 - **Call:**
 
   ```perl
@@ -661,7 +657,7 @@ printf "%.6f\n", $result;
 | `dni_extra` | Number | W/m² | sunlight outside the atmosphere, held constant for the day | at least 0. |
 
 - **Result:** Daily horizontal irradiation in Wh/m².
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -683,6 +679,7 @@ printf "%.6f\n", $result;
 ### `cos_angle_of_incidence`
 
 - **In plain words:** Tells you how directly sunlight strikes a surface. Use it to compare panel directions.
+
 - **Call:**
 
   ```perl
@@ -700,7 +697,7 @@ printf "%.6f\n", $result;
 | `solar_azimuth` | Number | degrees eastward from north | Sun direction | [-360, 360]. |
 
 - **Result:** Dimensionless cosine in [-1, 1]; negative means the Sun is behind the surface.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -722,6 +719,7 @@ printf "%.6f\n", $result;
 ### `relative_air_mass`
 
 - **In plain words:** Estimates how much air sunlight passes through. Use it to estimate how strongly the air weakens sunlight.
+
 - **Call:**
 
   ```perl
@@ -736,7 +734,7 @@ printf "%.6f\n", $result;
 | `zenith` | Number | degrees from vertical | Sun position | [0, 180]. |
 
 - **Result:** Relative air mass, dimensionless.
-- **Errors:** Zenith is not finite or outside [0, 180], or the Sun is below the horizon (zenith greater than 90 degrees). Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** Zenith is not finite or outside [0, 180], or the Sun is below the horizon (zenith greater than 90 degrees). Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -758,6 +756,7 @@ printf "%.6f\n", $result;
 ### `absolute_air_mass`
 
 - **In plain words:** Adjusts the sunlight path through air for local pressure. Use it at a site above or below sea level.
+
 - **Call:**
 
   ```perl
@@ -773,7 +772,7 @@ printf "%.6f\n", $result;
 | `pressure` | Number | Pa | local air pressure | greater than 0. |
 
 - **Result:** Pressure-corrected air mass, dimensionless.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -795,6 +794,7 @@ printf "%.6f\n", $result;
 ### `extraterrestrial_irradiance`
 
 - **In plain words:** Estimates sunlight power outside the air around Earth for a day of the year. Use it as the starting light level for a sunlight model.
+
 - **Call:**
 
   ```perl
@@ -810,7 +810,7 @@ printf "%.6f\n", $result;
 | `solar_constant` | Number | W/m² | reference sunlight power | greater than 0. |
 
 - **Result:** Direct normal irradiance in W/m².
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -832,6 +832,7 @@ printf "%.6f\n", $result;
 ### `tracker_ideal_rotation`
 
 - **In plain words:** Finds the turn that points a panel toward the Sun around one axis. Use it before you apply movement limits or row shade control.
+
 - **Call:**
 
   ```perl
@@ -849,7 +850,7 @@ printf "%.6f\n", $result;
 | `axis_azimuth` | Number | degrees eastward from north | direction in which axis rises | [-360, 360]. |
 
 - **Result:** Rotation in degrees; positive is clockwise when looking along the axis azimuth.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -871,6 +872,7 @@ printf "%.6f\n", $result;
 ### `tracker_rotation`
 
 - **In plain words:** Finds a panel turn within its movement limits. You can also reduce shade between rows.
+
 - **Call:**
 
   ```perl
@@ -891,7 +893,7 @@ printf "%.6f\n", $result;
 | `backtrack` | Number (0 or 1) | boolean, no unit | true enables row shade control, false disables it. |  |
 
 - **Result:** Rotation in degrees, within ±max_angle.
-- **Errors:** An input breaks its stated rule, solar_zenith is at least 90 degrees, or a result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, solar_zenith is at least 90 degrees, or a result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -913,6 +915,7 @@ printf "%.6f\n", $result;
 ### `tracker_surface`
 
 - **In plain words:** Tells you the slope and direction of a panel after a tracker turns it. Use these angles to calculate light on the panel.
+
 - **Call:**
 
   ```perl
@@ -929,7 +932,7 @@ printf "%.6f\n", $result;
 | `axis_azimuth` | Number | degrees eastward from north | direction in which axis rises | [-360, 360]. |
 
 - **Result:** Pair (tilt, azimuth) in degrees; azimuth [0, 360).
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -953,6 +956,7 @@ surface_azimuth: 270.000000
 ### `profile_angle`
 
 - **In plain words:** Finds the Sun height in a vertical slice across a panel row. Use it to calculate shade from the row in front.
+
 - **Call:**
 
   ```perl
@@ -969,7 +973,7 @@ surface_azimuth: 270.000000
 | `surface_azimuth` | Number | degrees eastward from north | surface direction | [-360, 360]. |
 
 - **Result:** Profile angle in degrees.
-- **Errors:** An input breaks its stated rule, zenith is greater than 90 degrees, or a result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, zenith is greater than 90 degrees, or a result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -991,6 +995,7 @@ printf "%.6f\n", $result;
 ### `masking_angle`
 
 - **In plain words:** Finds how high the next row blocks the sky from a point on a panel. Use it to estimate lost sky light.
+
 - **Call:**
 
   ```perl
@@ -1007,7 +1012,7 @@ printf "%.6f\n", $result;
 | `slant_height` | Number | dimensionless | point height along the panel, 0 at bottom and 1 at top | [0, 1]. |
 
 - **Result:** Masking angle in degrees.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -1029,6 +1034,7 @@ printf "%.6f\n", $result;
 ### `row_shaded_fraction`
 
 - **In plain words:** Estimates what part of a panel row is shaded by the row in front. Use it for long rows on flat ground.
+
 - **Call:**
 
   ```perl
@@ -1045,7 +1051,7 @@ printf "%.6f\n", $result;
 | `gcr` | Number | dimensionless | row width divided by row spacing | (0, 1]. |
 
 - **Result:** Shaded fraction, dimensionless, [0, 1].
-- **Errors:** An input breaks its stated rule, profile_angle plus surface_tilt is zero or at least 180 degrees, or no front-side light exists. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, profile_angle plus surface_tilt is zero or at least 180 degrees, or no front-side light exists. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -1067,6 +1073,7 @@ printf "%.6f\n", $result;
 ### `masked_sky_view_factor`
 
 - **In plain words:** Estimates how much sky light remains after another row blocks part of the view. Use it to reduce sky light on a fixed row.
+
 - **Call:**
 
   ```perl
@@ -1082,7 +1089,7 @@ printf "%.6f\n", $result;
 | `masking_angle` | Number | degrees | obstruction height | [0, 90]. |
 
 - **Result:** Sky view factor, dimensionless.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -1104,6 +1111,7 @@ printf "%.6f\n", $result;
 ### `haurwitz_ghi`
 
 - **In plain words:** Estimates sunlight on level ground when the sky is clear. Use it when only the Sun height is available.
+
 - **Call:**
 
   ```perl
@@ -1118,7 +1126,7 @@ printf "%.6f\n", $result;
 | `zenith` | Number | degrees from vertical | Sun position | [0, 180]. |
 
 - **Result:** GHI in W/m²; zero at zenith at least 90 degrees.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -1140,6 +1148,7 @@ printf "%.6f\n", $result;
 ### `ineichen_perez`
 
 - **In plain words:** Estimates direct and scattered sunlight under a clear sky. Use it when you know the site height and air clarity.
+
 - **Call:**
 
   ```perl
@@ -1158,7 +1167,7 @@ printf "%.6f\n", $result;
 | `dni_extra` | Number | W/m² | direct sunlight outside the atmosphere | greater than 0. |
 
 - **Result:** `Components` with ghi, dni and dhi in W/m²; all zero at zenith at least 90 degrees.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -1184,6 +1193,7 @@ dhi: 101.615271
 ### `clearness_index`
 
 - **In plain words:** Compares sunlight on level ground with sunlight before it enters the air. Use it to estimate the share of scattered light.
+
 - **Call:**
 
   ```perl
@@ -1200,7 +1210,7 @@ dhi: 101.615271
 | `dni_extra` | Number | W/m² | direct sunlight outside the atmosphere | greater than 0. |
 
 - **Result:** Clearness index, dimensionless, capped at 1.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -1222,6 +1232,7 @@ printf "%.6f\n", $result;
 ### `erbs_diffuse_fraction`
 
 - **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Erbs model.
+
 - **Call:**
 
   ```perl
@@ -1236,7 +1247,7 @@ printf "%.6f\n", $result;
 | `clearness_index` | Number | dimensionless | sunlight fraction relative to outside the atmosphere | [0, 1]. |
 
 - **Result:** Diffuse fraction, dimensionless.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -1258,6 +1269,7 @@ printf "%.6f\n", $result;
 ### `erbs`
 
 - **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Erbs model.
+
 - **Call:**
 
   ```perl
@@ -1274,7 +1286,7 @@ printf "%.6f\n", $result;
 | `dni_extra` | Number | W/m² | direct sunlight outside the atmosphere | greater than 0. |
 
 - **Result:** `Components` with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -1300,6 +1312,7 @@ dhi: 227.732578
 ### `boland_diffuse_fraction`
 
 - **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Boland model.
+
 - **Call:**
 
   ```perl
@@ -1316,7 +1329,7 @@ dhi: 227.732578
 | `b` | Number | dimensionless | model fit coefficient | any finite value. |
 
 - **Result:** Diffuse fraction, dimensionless.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -1338,6 +1351,7 @@ printf "%.6f\n", $result;
 ### `boland`
 
 - **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Boland model.
+
 - **Call:**
 
   ```perl
@@ -1356,7 +1370,7 @@ printf "%.6f\n", $result;
 | `b` | Number | dimensionless | model fit coefficient | any finite value. |
 
 - **Result:** `Components` with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -1382,6 +1396,7 @@ dhi: 800.000000
 ### `orgill_hollands_diffuse_fraction`
 
 - **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Orgill and Hollands model.
+
 - **Call:**
 
   ```perl
@@ -1396,7 +1411,7 @@ dhi: 800.000000
 | `clearness_index` | Number | dimensionless | sunlight fraction relative to outside the atmosphere | [0, 1]. |
 
 - **Result:** Diffuse fraction, dimensionless.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -1418,6 +1433,7 @@ printf "%.6f\n", $result;
 ### `orgill_hollands`
 
 - **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Orgill and Hollands model.
+
 - **Call:**
 
   ```perl
@@ -1434,7 +1450,7 @@ printf "%.6f\n", $result;
 | `dni_extra` | Number | W/m² | direct sunlight outside the atmosphere | greater than 0. |
 
 - **Result:** `Components` with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -1460,6 +1476,7 @@ dhi: 250.885037
 ### `closure_dni`
 
 - **In plain words:** Finds direct sunlight when total and scattered sunlight are known. Use it to fill a missing measurement.
+
 - **Call:**
 
   ```perl
@@ -1476,7 +1493,7 @@ dhi: 250.885037
 | `zenith` | Number | degrees from vertical | Sun position | [0, 180]. |
 
 - **Result:** DNI in the input irradiance unit.
-- **Errors:** An input breaks its stated rule, zenith is at least 90 degrees, or the result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, zenith is at least 90 degrees, or the result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -1498,6 +1515,7 @@ printf "%.6f\n", $result;
 ### `closure_ghi`
 
 - **In plain words:** Finds total sunlight on level ground from direct and scattered light. Use it to combine the two measured parts.
+
 - **Call:**
 
   ```perl
@@ -1514,7 +1532,7 @@ printf "%.6f\n", $result;
 | `zenith` | Number | degrees from vertical | Sun position | [0, 180]. |
 
 - **Result:** GHI in the input irradiance unit.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -1536,6 +1554,7 @@ printf "%.6f\n", $result;
 ### `closure_dhi`
 
 - **In plain words:** Finds scattered sunlight when total and direct sunlight are known. Use it to fill a missing measurement.
+
 - **Call:**
 
   ```perl
@@ -1552,7 +1571,7 @@ printf "%.6f\n", $result;
 | `zenith` | Number | degrees from vertical | Sun position | [0, 180]. |
 
 - **Result:** DHI in the input irradiance unit.
-- **Errors:** An input breaks its stated rule, the calculated scattered light is negative, or the result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, the calculated scattered light is negative, or the result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -1574,6 +1593,7 @@ printf "%.6f\n", $result;
 ### `clearsky_index`
 
 - **In plain words:** Compares measured sunlight with a clear-sky estimate. Use it to see how much clouds reduce sunlight.
+
 - **Call:**
 
   ```perl
@@ -1590,7 +1610,7 @@ printf "%.6f\n", $result;
 | `max_index` | Number | dimensionless | upper limit for the returned ratio | greater than 0. |
 
 - **Result:** Dimensionless ratio capped at max_index; zero if clearsky_ghi is zero.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -1612,6 +1632,7 @@ printf "%.6f\n", $result;
 ### `isotropic_sky_diffuse`
 
 - **In plain words:** Estimates scattered sky light on a sloped panel. Use it when you assume the sky is equally bright in every direction.
+
 - **Call:**
 
   ```perl
@@ -1627,7 +1648,7 @@ printf "%.6f\n", $result;
 | `dhi` | Number | W/m² | scattered sunlight on a horizontal surface | at least 0. |
 
 - **Result:** Sky diffuse irradiance on the panel, in the input irradiance unit.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -1649,6 +1670,7 @@ printf "%.6f\n", $result;
 ### `ground_diffuse`
 
 - **In plain words:** Estimates light that reflects from the ground onto a panel. Add it to the direct and sky light on the panel.
+
 - **Call:**
 
   ```perl
@@ -1665,7 +1687,7 @@ printf "%.6f\n", $result;
 | `albedo` | Number | dimensionless | fraction reflected by the ground | [0, 1]. |
 
 - **Result:** Ground-reflected irradiance on the panel, in the input irradiance unit.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -1687,6 +1709,7 @@ printf "%.6f\n", $result;
 ### `beam_component`
 
 - **In plain words:** Finds direct sunlight power on a panel with a given slope and direction. Use it to account for light that strikes at an angle.
+
 - **Call:**
 
   ```perl
@@ -1705,7 +1728,7 @@ printf "%.6f\n", $result;
 | `dni` | Number | W/m² | direct sunlight on a surface facing the Sun | at least 0. |
 
 - **Result:** Beam irradiance on the panel, in the input irradiance unit; zero for light from behind.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -1727,6 +1750,7 @@ printf "%.6f\n", $result;
 ### `hay_davies_sky_diffuse`
 
 - **In plain words:** Estimates scattered sky light on a sloped panel with extra brightness around the Sun. Use it as the Hay and Davies alternative to a uniformly bright sky.
+
 - **Call:**
 
   ```perl
@@ -1747,7 +1771,7 @@ printf "%.6f\n", $result;
 | `dni_extra` | Number | W/m² | direct sunlight outside the atmosphere | greater than 0. |
 
 - **Result:** Sky diffuse irradiance on the panel, in the input irradiance unit.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -1769,6 +1793,7 @@ printf "%.6f\n", $result;
 ### `reindl_sky_diffuse`
 
 - **In plain words:** Estimates scattered sky light on a sloped panel with extra brightness near the Sun and horizon. Use it as the Reindl alternative to a uniformly bright sky.
+
 - **Call:**
 
   ```perl
@@ -1790,7 +1815,7 @@ printf "%.6f\n", $result;
 | `dni_extra` | Number | W/m² | direct sunlight outside the atmosphere | greater than 0. |
 
 - **Result:** Sky diffuse irradiance on the panel, in the input irradiance unit.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -1812,6 +1837,7 @@ printf "%.6f\n", $result;
 ### `klucher_sky_diffuse`
 
 - **In plain words:** Estimates scattered sky light on a sloped panel with uneven sky brightness. Use it as the Klucher alternative to a uniformly bright sky.
+
 - **Call:**
 
   ```perl
@@ -1831,7 +1857,7 @@ printf "%.6f\n", $result;
 | `dhi` | Number | W/m² | scattered sunlight on a horizontal surface | at least 0. |
 
 - **Result:** Sky diffuse irradiance on the panel, in the input irradiance unit.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -1853,6 +1879,7 @@ printf "%.6f\n", $result;
 ### `king_sky_diffuse`
 
 - **In plain words:** Estimates scattered sky light on a sloped panel with a correction based on Sun height. Use it as the King alternative to a uniformly bright sky.
+
 - **Call:**
 
   ```perl
@@ -1870,7 +1897,7 @@ printf "%.6f\n", $result;
 | `dhi` | Number | W/m² | scattered sunlight on a horizontal surface | at least 0. |
 
 - **Result:** Sky diffuse irradiance on the panel, in the input irradiance unit.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -1892,6 +1919,7 @@ printf "%.6f\n", $result;
 ### `ashrae_iam`
 
 - **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the ASHRAE model to adjust direct light for this loss.
+
 - **Call:**
 
   ```perl
@@ -1907,7 +1935,7 @@ printf "%.6f\n", $result;
 | `b0` | Number | dimensionless | angle-loss coefficient | at least 0. |
 
 - **Result:** IAM, dimensionless; zero at AOI at least 90 degrees.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -1929,6 +1957,7 @@ printf "%.6f\n", $result;
 ### `martin_ruiz_iam`
 
 - **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Martin and Ruiz model to adjust direct light for this loss.
+
 - **Call:**
 
   ```perl
@@ -1944,7 +1973,7 @@ printf "%.6f\n", $result;
 | `a_r` | Number | dimensionless | angle-loss coefficient | greater than 0. |
 
 - **Result:** IAM, dimensionless; zero at AOI at least 90 degrees.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -1966,6 +1995,7 @@ printf "%.6f\n", $result;
 ### `physical_iam`
 
 - **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the physical glass model to adjust direct light for this loss.
+
 - **Call:**
 
   ```perl
@@ -1983,7 +2013,7 @@ printf "%.6f\n", $result;
 | `thickness` | Number | m | glass thickness | at least 0. |
 
 - **Result:** IAM, dimensionless; zero at AOI at least 90 degrees.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -2005,6 +2035,7 @@ printf "%.6f\n", $result;
 ### `schlick_iam`
 
 - **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Schlick model to adjust direct light for this loss.
+
 - **Call:**
 
   ```perl
@@ -2019,7 +2050,7 @@ printf "%.6f\n", $result;
 | `aoi` | Number | degrees from the surface normal | light entry angle | [0, 180]. |
 
 - **Result:** IAM, dimensionless; zero at AOI at least 90 degrees.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -2041,6 +2072,7 @@ printf "%.6f\n", $result;
 ### `sapm_iam`
 
 - **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Sandia polynomial model to adjust direct light for this loss.
+
 - **Call:**
 
   ```perl
@@ -2056,7 +2088,7 @@ printf "%.6f\n", $result;
 | `b` | Array reference of numbers | six coefficients, all finite | coefficient i has units degrees raised to -i. |  |
 
 - **Result:** IAM, dimensionless; zero at AOI at least 90 degrees.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -2078,6 +2110,7 @@ printf "%.6f\n", $result;
 ### `table_iam`
 
 - **In plain words:** Finds an angle loss factor from your own measurements. Use it when you have a table for the panel instead of model coefficients.
+
 - **Call:**
 
   ```perl
@@ -2094,7 +2127,7 @@ printf "%.6f\n", $result;
 | `values` | Array reference of numbers | dimensionless | one finite nonnegative loss factor per angle. |  |
 
 - **Result:** IAM, dimensionless; uses the first or last value outside the table angle span, including beyond 90 degrees.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -2116,6 +2149,7 @@ printf "%.6f\n", $result;
 ### `sandia_module_temperature`
 
 - **In plain words:** Estimates how hot the panel back will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
 - **Call:**
 
   ```perl
@@ -2134,7 +2168,7 @@ printf "%.6f\n", $result;
 | `b` | Number | s/m | wind fit coefficient | any finite value. |
 
 - **Result:** Temperature in °C.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -2156,6 +2190,7 @@ printf "%.6f\n", $result;
 ### `sandia_cell_temperature`
 
 - **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
 - **Call:**
 
   ```perl
@@ -2175,7 +2210,7 @@ printf "%.6f\n", $result;
 | `delta_t` | Number | °C | cell minus module temperature at 1000 W/m² | any finite value. |
 
 - **Result:** Temperature in °C.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -2197,6 +2232,7 @@ printf "%.6f\n", $result;
 ### `faiman_temperature`
 
 - **In plain words:** Estimates how hot the panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
 - **Call:**
 
   ```perl
@@ -2215,7 +2251,7 @@ printf "%.6f\n", $result;
 | `u1` | Number | W/(m²·K) per m/s | added heat loss from wind | at least 0. |
 
 - **Result:** Temperature in °C.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -2237,6 +2273,7 @@ printf "%.6f\n", $result;
 ### `pvsyst_temperature`
 
 - **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
 - **Call:**
 
   ```perl
@@ -2257,7 +2294,7 @@ printf "%.6f\n", $result;
 | `alpha_absorption` | Number | dimensionless | fraction of light absorbed | [0, 1]. |
 
 - **Result:** Temperature in °C.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -2279,6 +2316,7 @@ printf "%.6f\n", $result;
 ### `ross_temperature`
 
 - **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
+
 - **Call:**
 
   ```perl
@@ -2295,7 +2333,7 @@ printf "%.6f\n", $result;
 | `noct` | Number | °C | nominal operating cell temperature | greater than 20, with a finite difference from 20. |
 
 - **Result:** Temperature in °C.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -2317,6 +2355,7 @@ printf "%.6f\n", $result;
 ### `noct_simple_temperature`
 
 - **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
+
 - **Call:**
 
   ```perl
@@ -2335,7 +2374,7 @@ printf "%.6f\n", $result;
 | `transmittance_absorptance` | Number | dimensionless | combined glass transmission and cell absorption | [T::MIN_POSITIVE, 1]. |
 
 - **Result:** Temperature in °C.
-- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -2353,6 +2392,49 @@ printf "%.6f\n", $result;
 ```
 
 - **Method:** Uses the simple NOCT heat balance.
+
+### `generic_linear_temperature`
+
+- **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
+- **Call:**
+
+  ```perl
+  my $result = generic_linear_temperature( $poa_global, $temp_air, $wind_speed, $u_const, $du_wind, $module_efficiency, $absorptance );
+  ```
+
+  `generic_linear_temperature_f32` takes the same arguments, rounds them to single precision and returns single-precision numbers.
+- **Inputs:** Perl numbers, in this order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `poa_global` | Number | W/m² | all sunlight on the panel | at least 0. |
+| `temp_air` | Number | °C | surrounding air temperature | any finite value. |
+| `wind_speed` | Number | m/s | wind speed | at least 0. |
+| `u_const` | Number | W/(m²·K) | heat loss without wind | greater than 0. |
+| `du_wind` | Number | W/(m²·K) per m/s | added heat loss from wind | at least 0. |
+| `module_efficiency` | Number | dimensionless | fraction converted to electricity | [0, 1). |
+| `absorptance` | Number | dimensionless | fraction absorbed | [T::MIN_POSITIVE, 1]. |
+
+- **Result:** Temperature in °C.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Solar qw(generic_linear_temperature);
+
+my $result = generic_linear_temperature(800, 20, 2, 25, 6.84, 0.15, 0.9);
+printf "%.6f\n", $result;
+```
+
+```text
+35.511892
+```
+
+- **Method:** Uses the linear absorbed-power heat balance.
 
 ## Errors
 
@@ -2380,9 +2462,9 @@ To catch an error, use `eval`. Copy `$@` at once. Check the class with `isa`. Th
 use 5.020;
 use strict;
 use warnings;
-use Math::RiceMath::Solar qw(haurwitz_ghi);
+use Math::RiceMath::Solar qw(masking_angle);
 
-my $value = eval { haurwitz_ghi(95) };
+my $value = eval { masking_angle( 20, 2, 0.5 ) };
 if ( !defined $value ) {
     my $error = $@;
     die $error if !ref $error || !$error->isa('Math::RiceMath::Solar::Error');
@@ -2394,7 +2476,7 @@ else {
 ```
 
 ```text
-INVALID-OUTPUT-PLACEHOLDER
+invalid_input, gcr
 ```
 
 ## Number types
@@ -2476,7 +2558,7 @@ Perl numbers, including fields of hash references. Time and SPA calls use f64
 only. Angles are degrees, irradiance W/m², temperatures °C, wind speed m/s,
 altitude and elevation metres. Pressure is Pa in `absolute_air_mass` and mbar
 in a site. Daily irradiation is Wh/m²; sun times are UT day fractions.
-See [C API](c-api.md) and [specs](../spec/) for input ranges and coefficient units.
+See [C API](https://github.com/ricemath/ricemath-solar/blob/main/docs/c-api.md) and [specs](https://github.com/ricemath/ricemath-solar/blob/main/spec/) for input ranges and coefficient units.
 `backtrack` is numeric: zero is false, nonzero true.
 
 Scalar results are numbers. Records are hash references:
@@ -2599,6 +2681,20 @@ distribution to a temporary directory outside the checkout, checks the manifest,
 runs `perl Makefile.PL`, `make distcheck`, and `make dist`, and checks for a
 nonempty tarball. It skips with a reason when make is missing. Temporary build
 products are cleaned automatically. These tests run in under one minute.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

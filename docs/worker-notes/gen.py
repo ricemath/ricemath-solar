@@ -11,10 +11,10 @@ solar_pm = pathlib.Path('perl/lib/Math/RiceMath/Solar.pm').read_text()
 exportable = set(re.findall(r'^(\w+) rm_solar_', solar_pm.split('our @EXPORT_PART3')[0], re.M))
 
 fl_start = cat.index('## Number operations (`Float`)')
-fn_part = cat[:fl_start]
+fn_part = cat[:fl_start] + '\n## end\n'
 float_names = [m[1] for m in re.finditer(r'^### (\w+)\n', cat[fl_start:], re.M)]
 intro = cat.split('## In plain words\n', 1)[1].split('## Words to know', 1)[0].strip()
-words = cat.split('## Words to know\n', 1)[1].split('\n## ', 1)[0].strip()
+words = '\n'.join(l.replace('as `f32` or `f64`', 'in single precision (32 bits) or double precision (64 bits)') for l l in cat.split('## Words to know\n', 1)[1].strip().split('\n\n', 1)[0].split('\n'))
 
 SITE = "{ latitude => 40, longitude => -105, elevation => 1600, pressure => 835, temperature => 15, atmospheric_refraction => 0.5667 }"
 pysite = p.Site(latitude=40, longitude=-105, elevation=1600, pressure=835, temperature=15, atmospheric_refraction=0.5667)
@@ -150,6 +150,7 @@ for m in re.finditer(r'^### (\w+)\n(.*?)(?=^#{1,3} )', fn_part, re.M | re.S):
     sec = f"""### `{name}`
 
 - **In plain words:** {plain}
+
 - **Call:**
 
   ```perl
@@ -162,7 +163,7 @@ for m in re.finditer(r'^### (\w+)\n(.*?)(?=^#{1,3} )', fn_part, re.M | re.S):
 {table}
 
 - **Result:** {d['Result']}
-- **Errors:** {d['It fails when']} Perl throws a `Math::RiceMath::Solar::Error::InvalidInput` object for a bad input, and its `field` method names that input. A `Math::RiceMath::Solar::Error::NoValue` object means that the inputs are valid but no finite result exists. Correct the input that `field` names, then call again.
+- **Errors:** {d['It fails when']} Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
 ```perl
@@ -192,6 +193,7 @@ tech = '## Why this route' + tech
 tech = re.sub(r'^## ', '### ', tech, flags=re.M)
 # drop the old example (now in Quick start)
 tech = tech.split('### Example')[0].rstrip() + '\n'
+tech = tech.replace('](c-api.md)', '](' + BASE + 'docs/c-api.md)').replace('](../spec/)', '](' + BASE + 'spec/)')
 tech = tech.replace('### API', '### Argument and result notes')
 
 example_pl = pathlib.Path('perl/examples/example.pl').read_text()
@@ -248,12 +250,12 @@ use Math::RiceMath::Solar qw(relative_air_mass);
 my $ok = eval {{ relative_air_mass(-1); 1 }};
 if ( !$ok ) {{
     my $error = $@;
-    printf "%s: %s\\n", ref $error, $error->field;
+    printf "%s (%s)\\n", $error->field, $error->kind_name;
 }}
 ```
 
 ```text
-Math::RiceMath::Solar::Error::InvalidInput: zenith
+zenith (invalid_input)
 ```
 
 ## Functions
@@ -301,9 +303,9 @@ To catch an error, use `eval`. Copy `$@` at once. Check the class with `isa`. Th
 use 5.020;
 use strict;
 use warnings;
-use Math::RiceMath::Solar qw(haurwitz_ghi);
+use Math::RiceMath::Solar qw(masking_angle);
 
-my $value = eval {{ haurwitz_ghi(95) }};
+my $value = eval {{ masking_angle( 20, 2, 0.5 ) }};
 if ( !defined $value ) {{
     my $error = $@;
     die $error if !ref $error || !$error->isa('Math::RiceMath::Solar::Error');
@@ -315,7 +317,7 @@ else {{
 ```
 
 ```text
-INVALID-OUTPUT-PLACEHOLDER
+invalid_input, gcr
 ```
 
 ## Number types
@@ -353,6 +355,6 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 pathlib.Path('docs/perl.md').write_text(page)
 print(len(page))
 try:
-    p.haurwitz_ghi(95); print('NOERR')
+    p.masking_angle( 20, 2, 0.5 ); print('NOERR')
 except Exception as e:
     print(type(e), getattr(e,'field',None), getattr(e,'kind',None))
