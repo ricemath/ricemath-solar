@@ -265,3 +265,13 @@ func TestModuleHasNoLocalInstall(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestDocsGoModuleInstall(t *testing.T) {
+	doc := string(repoFile(t, "docs/go.md"))
+	if !strings.Contains(doc, "go get ricemath.com/solar@latest") || strings.Contains(doc, "replace ") {
+		t.Fatal("docs/go.md must install from the module proxy without a local override")
+	}
+	if !strings.Contains(doc, "/go/README.md") {
+		t.Fatal("docs/go.md must link to the module README")
+	}
+}
