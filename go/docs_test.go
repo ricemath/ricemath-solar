@@ -191,7 +191,7 @@ func TestModuleReadmeExample(t *testing.T) {
 		t.Fatal("README.md main body differs from the first marked example")
 	}
 	// The first example has one output block, ending at the next function.
-	first, _, _ := strings.Cut(moduleDoc(t, "example_test.go"), "\nfunc ExampleHaurwitzGhi")
+	first, _, _ := strings.Cut(moduleDoc(t, "example_test.go"), "\n}\n")
 	_, firstOutputs := docsMarked(t, first)
 	if err := outputDifference(docFence(t, doc, "text"), strings.Join(firstOutputs, "\n")); err != nil {
 		t.Fatal(err)
