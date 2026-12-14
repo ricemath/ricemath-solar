@@ -8,439 +8,439 @@ TAP version 13
 # Subtest: missing tool c++ fails before cargo
 ok 1 - missing tool c++ fails before cargo
   ---
-  duration_ms: 34.547028
+  duration_ms: 31.50949
   type: 'test'
   ...
 # Subtest: missing tool cargo fails before cargo
 ok 2 - missing tool cargo fails before cargo
   ---
-  duration_ms: 14.46555
+  duration_ms: 18.008396
   type: 'test'
   ...
 # Subtest: missing tool cc fails before cargo
 ok 3 - missing tool cc fails before cargo
   ---
-  duration_ms: 18.317289
+  duration_ms: 28.238002
   type: 'test'
   ...
 # Subtest: missing tool clang-tidy fails before cargo
 ok 4 - missing tool clang-tidy fails before cargo
   ---
-  duration_ms: 21.345344
+  duration_ms: 29.222742
   type: 'test'
   ...
 # Subtest: missing tool cppcheck fails before cargo
 ok 5 - missing tool cppcheck fails before cargo
   ---
-  duration_ms: 20.869403
+  duration_ms: 28.806161
   type: 'test'
   ...
 # Subtest: missing tool g++ fails before cargo
 ok 6 - missing tool g++ fails before cargo
   ---
-  duration_ms: 21.374451
+  duration_ms: 24.757496
   type: 'test'
   ...
 # Subtest: missing tool gcc fails before cargo
 ok 7 - missing tool gcc fails before cargo
   ---
-  duration_ms: 24.788482
+  duration_ms: 23.871586
   type: 'test'
   ...
 # Subtest: missing tool go fails before cargo
 ok 8 - missing tool go fails before cargo
   ---
-  duration_ms: 25.478707
+  duration_ms: 26.481511
   type: 'test'
   ...
 # Subtest: missing tool gofumpt fails before cargo
 ok 9 - missing tool gofumpt fails before cargo
   ---
-  duration_ms: 21.555076
+  duration_ms: 28.892059
   type: 'test'
   ...
 # Subtest: missing tool goimports fails before cargo
 ok 10 - missing tool goimports fails before cargo
   ---
-  duration_ms: 18.705392
+  duration_ms: 16.465557
   type: 'test'
   ...
 # Subtest: missing tool golangci-lint fails before cargo
 ok 11 - missing tool golangci-lint fails before cargo
   ---
-  duration_ms: 26.030604
+  duration_ms: 17.889856
   type: 'test'
   ...
 # Subtest: missing tool mh_lint fails before cargo
 ok 12 - missing tool mh_lint fails before cargo
   ---
-  duration_ms: 22.06544
+  duration_ms: 15.268531
   type: 'test'
   ...
 # Subtest: missing tool mh_metric fails before cargo
 ok 13 - missing tool mh_metric fails before cargo
   ---
-  duration_ms: 26.588605
+  duration_ms: 16.174442
   type: 'test'
   ...
 # Subtest: missing tool mh_style fails before cargo
 ok 14 - missing tool mh_style fails before cargo
   ---
-  duration_ms: 27.374228
+  duration_ms: 18.279998
   type: 'test'
   ...
 # Subtest: missing tool mkoctfile fails before cargo
 ok 15 - missing tool mkoctfile fails before cargo
   ---
-  duration_ms: 14.682438
+  duration_ms: 17.287393
   type: 'test'
   ...
 # Subtest: missing tool node fails before cargo
 ok 16 - missing tool node fails before cargo
   ---
-  duration_ms: 17.808498
+  duration_ms: 21.107288
   type: 'test'
   ...
 # Subtest: missing tool octave fails before cargo
 ok 17 - missing tool octave fails before cargo
   ---
-  duration_ms: 19.342119
+  duration_ms: 31.800361
   type: 'test'
   ...
 # Subtest: missing tool perl fails before cargo
 ok 18 - missing tool perl fails before cargo
   ---
-  duration_ms: 22.318829
+  duration_ms: 26.234676
   type: 'test'
   ...
 # Subtest: missing tool perlcritic fails before cargo
 ok 19 - missing tool perlcritic fails before cargo
   ---
-  duration_ms: 20.14891
+  duration_ms: 24.221953
   type: 'test'
   ...
 # Subtest: missing tool perltidy fails before cargo
 ok 20 - missing tool perltidy fails before cargo
   ---
-  duration_ms: 20.626032
+  duration_ms: 21.307601
   type: 'test'
   ...
 # Subtest: missing tool podchecker fails before cargo
 ok 21 - missing tool podchecker fails before cargo
   ---
-  duration_ms: 18.65004
+  duration_ms: 18.916375
   type: 'test'
   ...
 # Subtest: missing tool prove fails before cargo
 ok 22 - missing tool prove fails before cargo
   ---
-  duration_ms: 20.847472
+  duration_ms: 25.543242
   type: 'test'
   ...
 # Subtest: missing tool python3 fails before cargo
 ok 23 - missing tool python3 fails before cargo
   ---
-  duration_ms: 21.238139
+  duration_ms: 21.109258
   type: 'test'
   ...
 # Subtest: missing tool ruff fails before cargo
 ok 24 - missing tool ruff fails before cargo
   ---
-  duration_ms: 19.367202
+  duration_ms: 22.332512
   type: 'test'
   ...
 # Subtest: missing tool rustup fails before cargo
 ok 25 - missing tool rustup fails before cargo
   ---
-  duration_ms: 21.534671
+  duration_ms: 25.830979
   type: 'test'
   ...
 # Subtest: missing tool staticcheck fails before cargo
 ok 26 - missing tool staticcheck fails before cargo
   ---
-  duration_ms: 18.861716
+  duration_ms: 23.914571
   type: 'test'
   ...
 # Subtest: missing tool tsc fails before cargo
 ok 27 - missing tool tsc fails before cargo
   ---
-  duration_ms: 20.722241
+  duration_ms: 19.55735
   type: 'test'
   ...
 # Subtest: missing tool wine fails before cargo
 ok 28 - missing tool wine fails before cargo
   ---
-  duration_ms: 18.333678
+  duration_ms: 21.634206
   type: 'test'
   ...
 # Subtest: missing tool x86_64-w64-mingw32-gcc fails before cargo
 ok 29 - missing tool x86_64-w64-mingw32-gcc fails before cargo
   ---
-  duration_ms: 16.457405
+  duration_ms: 13.918879
   type: 'test'
   ...
 # Subtest: missing tool eslint fails before cargo
 ok 30 - missing tool eslint fails before cargo
   ---
-  duration_ms: 43.577307
+  duration_ms: 39.261191
   type: 'test'
   ...
 # Subtest: missing tool prettier fails before cargo
 ok 31 - missing tool prettier fails before cargo
   ---
-  duration_ms: 40.49936
+  duration_ms: 44.424974
   type: 'test'
   ...
 # Subtest: missing target thumbv7em-none-eabihf fails before cargo
 ok 32 - missing target thumbv7em-none-eabihf fails before cargo
   ---
-  duration_ms: 27.986907
+  duration_ms: 39.703817
   type: 'test'
   ...
 # Subtest: missing target wasm32-unknown-unknown fails before cargo
 ok 33 - missing target wasm32-unknown-unknown fails before cargo
   ---
-  duration_ms: 32.673167
+  duration_ms: 57.572194
   type: 'test'
   ...
 # Subtest: missing target x86_64-pc-windows-gnu fails before cargo
 ok 34 - missing target x86_64-pc-windows-gnu fails before cargo
   ---
-  duration_ms: 31.353725
+  duration_ms: 31.871135
   type: 'test'
   ...
 # Subtest: rustup failure is diagnosed
 ok 35 - rustup failure is diagnosed
   ---
-  duration_ms: 26.592629
+  duration_ms: 29.515719
   type: 'test'
   ...
 # Subtest: required Perl module FFI::Platypus is missing
 ok 36 - required Perl module FFI::Platypus is missing
   ---
-  duration_ms: 25.718789
+  duration_ms: 29.787702
   type: 'test'
   ...
 # Subtest: required Perl module Test2::V0 is missing
 ok 37 - required Perl module Test2::V0 is missing
   ---
-  duration_ms: 30.306285
+  duration_ms: 29.183571
   type: 'test'
   ...
 # Subtest: required Python module pytest is missing
 ok 38 - required Python module pytest is missing
   ---
-  duration_ms: 31.11336
+  duration_ms: 33.742354
   type: 'test'
   ...
 # Subtest: required Rust component rustfmt is not installed
 ok 39 - required Rust component rustfmt is not installed
   ---
-  duration_ms: 43.933653
+  duration_ms: 39.54734
   type: 'test'
   ...
 # Subtest: required Rust component clippy is not installed
 ok 40 - required Rust component clippy is not installed
   ---
-  duration_ms: 33.84836
+  duration_ms: 62.907151
   type: 'test'
   ...
 # Subtest: missing JavaScript package @types/node fails
 ok 41 - missing JavaScript package @types/node fails
   ---
-  duration_ms: 38.929726
+  duration_ms: 44.905843
   type: 'test'
   ...
 # Subtest: missing JavaScript package typescript-eslint fails
 ok 42 - missing JavaScript package typescript-eslint fails
   ---
-  duration_ms: 41.514894
+  duration_ms: 50.297461
   type: 'test'
   ...
 # Subtest: gate has valid Bash syntax
 ok 43 - gate has valid Bash syntax
   ---
-  duration_ms: 8.336511
+  duration_ms: 9.810997
   type: 'test'
   ...
 # Subtest: complete prerequisites reach the normal gate
 ok 44 - complete prerequisites reach the normal gate
   ---
-  duration_ms: 91.015934
+  duration_ms: 87.728865
   type: 'test'
   ...
 # Subtest: workflow pins: no workflow directory
 ok 45 - workflow pins: no workflow directory
   ---
-  duration_ms: 59.950287
+  duration_ms: 78.130829
   type: 'test'
   ...
 # Subtest: workflow pins: no workflow files
 ok 46 - workflow pins: no workflow files
   ---
-  duration_ms: 82.722885
+  duration_ms: 80.760022
   type: 'test'
   ...
 # Subtest: workflow pins: unpinned action
 ok 47 - workflow pins: unpinned action
   ---
-  duration_ms: 71.510969
+  duration_ms: 86.847402
   type: 'test'
   ...
 # Subtest: workflow pins: pinned action
 ok 48 - workflow pins: pinned action
   ---
-  duration_ms: 71.420143
+  duration_ms: 91.676255
   type: 'test'
   ...
 # Subtest: workflow pins: pinned nested action
 ok 49 - workflow pins: pinned nested action
   ---
-  duration_ms: 63.377265
+  duration_ms: 74.298742
   type: 'test'
   ...
 # Subtest: workflow pins: missing tag comment
 ok 50 - workflow pins: missing tag comment
   ---
-  duration_ms: 92.887294
+  duration_ms: 155.102562
   type: 'test'
   ...
 # Subtest: workflow pins: long hash
 ok 51 - workflow pins: long hash
   ---
-  duration_ms: 64.614272
+  duration_ms: 87.152184
   type: 'test'
   ...
 # Subtest: workflow pins: short hash
 ok 52 - workflow pins: short hash
   ---
-  duration_ms: 62.548569
+  duration_ms: 86.666361
   type: 'test'
   ...
 # Subtest: tool and target skips are absent from the gate body
 ok 53 - tool and target skips are absent from the gate body
   ---
-  duration_ms: 1.08481
+  duration_ms: 1.204221
   type: 'test'
   ...
 # Subtest: release files: real metadata passes with empty owner fields
 ok 54 - release files: real metadata passes with empty owner fields
   ---
-  duration_ms: 53.778983
+  duration_ms: 68.465988
   type: 'test'
   ...
 # Subtest: release files reject CITATION.cff doi
 ok 55 - release files reject CITATION.cff doi
   ---
-  duration_ms: 70.780449
+  duration_ms: 66.983357
   type: 'test'
   ...
 # Subtest: release files reject CITATION.cff orcid
 ok 56 - release files reject CITATION.cff orcid
   ---
-  duration_ms: 76.873467
+  duration_ms: 99.106239
   type: 'test'
   ...
 # Subtest: release files reject CITATION.cff date-released
 ok 57 - release files reject CITATION.cff date-released
   ---
-  duration_ms: 51.822348
+  duration_ms: 80.968784
   type: 'test'
   ...
 # Subtest: release files reject .zenodo.json doi
 ok 58 - release files reject .zenodo.json doi
   ---
-  duration_ms: 76.957721
+  duration_ms: 63.366795
   type: 'test'
   ...
 # Subtest: release files reject .zenodo.json publication_date
 ok 59 - release files reject .zenodo.json publication_date
   ---
-  duration_ms: 53.54735
+  duration_ms: 68.460253
   type: 'test'
   ...
 # Subtest: release files reject .zenodo.json orcid
 ok 60 - release files reject .zenodo.json orcid
   ---
-  duration_ms: 49.235759
+  duration_ms: 77.876786
   type: 'test'
   ...
 # Subtest: release files reject .zenodo.json title
 ok 61 - release files reject .zenodo.json title
   ---
-  duration_ms: 61.062219
+  duration_ms: 83.616485
   type: 'test'
   ...
 # Subtest: release files reject .zenodo.json license
 ok 62 - release files reject .zenodo.json license
   ---
-  duration_ms: 57.368937
+  duration_ms: 54.10454
   type: 'test'
   ...
 # Subtest: release files reject invalid JSON
 ok 63 - release files reject invalid JSON
   ---
-  duration_ms: 66.075201
+  duration_ms: 64.424054
   type: 'test'
   ...
 # Subtest: release files reject CITATION.cff version
 ok 64 - release files reject CITATION.cff version
   ---
-  duration_ms: 63.073141
+  duration_ms: 62.427349
   type: 'test'
   ...
 # Subtest: gate rejects retired macOS runners in workflow files
 ok 65 - gate rejects retired macOS runners in workflow files
   ---
-  duration_ms: 1.139222
+  duration_ms: 0.711009
   type: 'test'
   ...
 # Subtest: release workflow runs setup, prerequisite tests and the gate
 ok 66 - release workflow runs setup, prerequisite tests and the gate
   ---
-  duration_ms: 60.57872
+  duration_ms: 80.850281
   type: 'test'
   ...
 # Subtest: crates.io package: the list of this repository passes
 ok 67 - crates.io package: the list of this repository passes
   ---
-  duration_ms: 255.000945
+  duration_ms: 290.953122
   type: 'test'
   ...
 # Subtest: crates.io package: an extra path fails and is named
 ok 68 - crates.io package: an extra path fails and is named
   ---
-  duration_ms: 102.661188
+  duration_ms: 126.559554
   type: 'test'
   ...
 # Subtest: crates.io package: a list without LICENSE-MIT fails
 ok 69 - crates.io package: a list without LICENSE-MIT fails
   ---
-  duration_ms: 104.802212
+  duration_ms: 125.081971
   type: 'test'
   ...
 # Subtest: crates.io package: a failing cargo fails
 ok 70 - crates.io package: a failing cargo fails
   ---
-  duration_ms: 94.983435
+  duration_ms: 112.859136
   type: 'test'
   ...
 # Subtest: release.yml publishes from a v tag with trusted publishing only
 ok 71 - release.yml publishes from a v tag with trusted publishing only
   ---
-  duration_ms: 56.619637
+  duration_ms: 76.290597
   type: 'test'
   ...
 # Subtest: runner setup has valid Bash syntax
 ok 72 - runner setup has valid Bash syntax
   ---
-  duration_ms: 5.101975
+  duration_ms: 6.539526
   type: 'test'
   ...
 # Subtest: release files allow explicitly empty CFF owner fields
 ok 73 - release files allow explicitly empty CFF owner fields
   ---
-  duration_ms: 84.133855
+  duration_ms: 65.337459
   type: 'test'
   ...
 1..73
@@ -451,7 +451,7 @@ ok 73 - release files allow explicitly empty CFF owner fields
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 3401.864176
+# duration_ms 4082.175541
 
 == action pins: no known-bad publish pin, every uses: line has a full commit hash (standard-library check)
 
@@ -467,7 +467,7 @@ self-test OK
 == release files: CITATION.cff and .zenodo.json
 
 == crates.io package: file list and size
-crates.io package: 93 files, archive 410965 bytes
+crates.io package: 93 files, archive 410971 bytes
 
 == fixtures match tests/fixtures/MANIFEST (standard-library check)
 check_fixtures: 6 files match tests/fixtures/MANIFEST; 17 tests/data files pass (sha256 MANIFEST and shape)
@@ -483,21 +483,15 @@ self-test ok
 == cargo fmt --check
 
 == cargo clippy -D warnings
-   Compiling libm v0.2.16
     Checking ricemath-solar v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126705-f5ada8c258c94f4081e15e1cb07fbd29/demand-510a24d359644227bc8c21eab6fcbd36-20261214-152402/work)
-    Checking ricemath-solar-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126705-f5ada8c258c94f4081e15e1cb07fbd29/demand-510a24d359644227bc8c21eab6fcbd36-20261214-152402/work/capi)
-    Checking ricemath-solar-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126705-f5ada8c258c94f4081e15e1cb07fbd29/demand-510a24d359644227bc8c21eab6fcbd36-20261214-152402/work/wasm)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.81s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.00s
 
 == lint standard v1
 lint standard v1: ok, 1 baseline exceptions
 lint standard v1: self-test ok
 
 == C lint v1
-   Compiling libm v0.2.16
-   Compiling ricemath-solar v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126705-f5ada8c258c94f4081e15e1cb07fbd29/demand-510a24d359644227bc8c21eab6fcbd36-20261214-152402/work)
-   Compiling ricemath-solar-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126705-f5ada8c258c94f4081e15e1cb07fbd29/demand-510a24d359644227bc8c21eab6fcbd36-20261214-152402/work/capi)
-    Finished `release` profile [optimized] target(s) in 7.45s
+    Finished `release` profile [optimized] target(s) in 0.25s
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-126705-f5ada8c258c94f4081e15e1cb07fbd29/demand-510a24d359644227bc8c21eab6fcbd36-20261214-152402/work/capi/examples/example.c.
 1452 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-126705-f5ada8c258c94f4081e15e1cb07fbd29/demand-510a24d359644227bc8c21eab6fcbd36-20261214-152402/work/capi/tests/smoke.c.
@@ -513,48 +507,45 @@ All checks passed!
 == shell lint v1
 
 == cargo test
-   Compiling libm v0.2.16
    Compiling ricemath-solar v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126705-f5ada8c258c94f4081e15e1cb07fbd29/demand-510a24d359644227bc8c21eab6fcbd36-20261214-152402/work)
-   Compiling ricemath-solar-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126705-f5ada8c258c94f4081e15e1cb07fbd29/demand-510a24d359644227bc8c21eab6fcbd36-20261214-152402/work/capi)
-   Compiling ricemath-solar-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126705-f5ada8c258c94f4081e15e1cb07fbd29/demand-510a24d359644227bc8c21eab6fcbd36-20261214-152402/work/wasm)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 47.10s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.46s
      Running unittests src/lib.rs (target/debug/build/ricemath-solar/53a6c4c66f887d39/out/ricemath_solar-53a6c4c66f887d39)
 
 running 11 tests
-test float::tests::narrowing_keeps_the_high_nan_payload_bits_and_quiets ... ok
-test float::tests::narrowing_preserves_special_values_and_overflow ... ok
+test error::tests::errors_display ... ok
+test float::tests::libm_functions_are_used ... ok
 test float::tests::conversions_constants_and_flags ... ok
 test spa_geocentric::tests::equation_of_time_wraps_only_outside_closed_limits ... ok
-test time::tests::calendar_reform_and_errors ... ok
-test float::tests::libm_functions_are_used ... ok
 test tests::version_is_set ... ok
+test time::tests::calendar_reform_and_errors ... ok
+test float::tests::narrowing_preserves_special_values_and_overflow ... ok
 test error::tests::checks ... ok
-test error::tests::errors_display ... ok
+test float::tests::narrowing_keeps_the_high_nan_payload_bits_and_quiets ... ok
 test geometry::tests::limits_and_errors ... ok
 test float::tests::narrowing_rounds_boundaries_to_nearest_even ... ok
 
-test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
 
      Running tests/cell_temperature.rs (target/debug/build/ricemath-solar/6d8915a12228e541/out/cell_temperature-6d8915a12228e541)
 
 running 8 tests
-test cell_module_difference ... ok
-test monotonic_temperature ... ok
 test error_names ... ok
 test overflowing_results ... ok
-test zero_irradiance ... ok
+test monotonic_temperature ... ok
+test cell_module_difference ... ok
 test validation_before_calculation ... ok
+test zero_irradiance ... ok
 test replay_f32 ... ok
 test replay_f64 ... ok
 
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
 
      Running tests/cell_temperature_more.rs (target/debug/build/ricemath-solar/e243ea807a6085da/out/cell_temperature_more-e243ea807a6085da)
 
 running 5 tests
 test input_checks ... ok
-test route_p_both_types ... ok
 test replay_f32 ... ok
+test route_p_both_types ... ok
 test replay_f64 ... ok
 test common_data_routes_both_types ... ok
 
@@ -564,11 +555,11 @@ test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 8 tests
 test components_conserve_irradiance ... ok
+test f32_agrees_with_f64 ... ok
 test horizon_and_night_are_zero ... ok
+test inputs_are_checked_in_order_even_at_night ... ok
 test haurwitz_falls_with_zenith ... ok
 test ghi_falls_with_turbidity ... ok
-test f32_agrees_with_f64 ... ok
-test inputs_are_checked_in_order_even_at_night ... ok
 test replay_f32 ... ok
 test replay_f64 ... ok
 
@@ -577,8 +568,8 @@ test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/closure.rs (target/debug/build/ricemath-solar/312029fff05355f1/out/closure-312029fff05355f1)
 
 running 2 tests
-test common_data_routes_both_types ... ok
 test closure_both_types ... ok
+test common_data_routes_both_types ... ok
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -588,104 +579,104 @@ running 7 tests
 test clearness_bounds_and_cosine_clamp ... ok
 test components_conserve_irradiance ... ok
 test f32_agrees_with_f64 ... ok
-test diffuse_fraction_bounds_and_limits ... ok
 test inputs_are_checked_in_order ... ok
+test diffuse_fraction_bounds_and_limits ... ok
 test replay_f32 ... ok
 test replay_f64 ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
 
      Running tests/decomposition_more.rs (target/debug/build/ricemath-solar/06917b58bc97401f/out/decomposition_more-06917b58bc97401f)
 
 running 3 tests
 test route_p_both_types ... ok
-test replay_f32 ... ok
 test replay_f64 ... ok
+test replay_f32 ... ok
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
      Running tests/doc_examples.rs (target/debug/build/ricemath-solar/2a737dfa2bbaa6b0/out/doc_examples-2a737dfa2bbaa6b0)
 
 running 17 tests
-test air_mass_and_extraterrestrial_irradiance_block_1 ... ok
-test clear_sky_irradiance_block_1 ... ok
-test docs_name_the_six_f64_only_functions ... ok
 test erbs_irradiance_decomposition_block_1 ... ok
-test julian_day_from_calendar_date_block_1 ... ok
-test guide_pages_have_sections_and_matching_tests ... ok
-test module_path_function_is_reachable ... ok
+test incidence_angle_modifiers_block_1 ... ok
+test air_mass_and_extraterrestrial_irradiance_block_1 ... ok
+test docs_name_the_six_f64_only_functions ... ok
+test clear_sky_irradiance_block_1 ... ok
 test guide_index_covers_readme_tasks ... ok
 test photovoltaic_cell_temperature_block_1 ... ok
-test readme_quick_start_block_1 ... ok
-test incidence_angle_modifiers_block_1 ... ok
-test readme_indexes_every_root_function ... ok
+test module_path_function_is_reachable ... ok
 test irradiance_on_a_tilted_plane_block_1 ... ok
+test guide_pages_have_sections_and_matching_tests ... ok
 test solar_position_spa_block_1 ... ok
+test readme_quick_start_block_1 ... ok
+test readme_indexes_every_root_function ... ok
 test readme_scope_matches_root_and_module_functions ... ok
+test julian_day_from_calendar_date_block_1 ... ok
 test readme_and_guide_links_resolve ... ok
 test readme_rust_blocks_match_tests ... ok
 
-test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.44s
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
 
      Running tests/geometry.rs (target/debug/build/ricemath-solar/c443f88b30d3f45a/out/geometry-c443f88b30d3f45a)
 
 running 7 tests
-test f32_agrees_with_f64 ... ok
 test air_mass_and_extraterrestrial_properties ... ok
+test f32_agrees_with_f64 ... ok
 test incidence_properties ... ok
 test inputs_are_checked_in_order ... ok
 test relative_air_mass_f32_is_f64_rounded_once ... ok
 test replay_f32 ... ok
 test replay_f64 ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
 
      Running tests/iam.rs (target/debug/build/ricemath-solar/7d64604f8666c863/out/iam-7d64604f8666c863)
 
 running 7 tests
-test input_checks_f32 ... ok
 test input_checks_f64 ... ok
-test limits_and_monotonicity_f64 ... ok
+test input_checks_f32 ... ok
 test f32_agrees_with_f64 ... ok
 test limits_and_monotonicity_f32 ... ok
-test replay_f32 ... ok
+test limits_and_monotonicity_f64 ... ok
 test replay_f64 ... ok
+test replay_f32 ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
 
      Running tests/iam_more.rs (target/debug/build/ricemath-solar/7d5061d92e53aba8/out/iam_more-7d5061d92e53aba8)
 
 running 5 tests
 test input_checks ... ok
 test replay_f32 ... ok
-test replay_f64 ... ok
 test route_p_both_types ... ok
 test common_data_routes_both_types ... ok
+test replay_f64 ... ok
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running tests/mutants_1_spa_geocentric_position.rs (target/debug/build/ricemath-solar/6845ca0c50327293/out/mutants_1_spa_geocentric_position-6845ca0c50327293)
 
 running 10 tests
+test backtracking_tangent_keeps_rotation ... ok
 test noct_requires_a_temperature_above_twenty ... ok
-test polar_azimuth_retains_the_hour_angle_offset ... ok
+test profile_angle_is_invariant_under_common_azimuth_rotation ... ok
 test refraction_is_applied_at_the_exact_cutoff ... ok
+test north_facing_sun_wraps_to_zero ... ok
 test table_accepts_two_knots_and_preserves_interior_knot_bits ... ok
 test hour_angle_preserves_a_small_noon_offset ... ok
-test north_facing_sun_wraps_to_zero ... ok
-test profile_angle_is_invariant_under_common_azimuth_rotation ... ok
-test backtracking_tangent_keeps_rotation ... ok
-test topocentric_quadrature_azimuth_retains_declination ... ok
+test polar_azimuth_retains_the_hour_angle_offset ... ok
 test tracker_north_azimuth_is_zero ... ok
+test topocentric_quadrature_azimuth_retains_declination ... ok
 
-test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
      Running tests/mutants_2_geometry_spa_geocentric.rs (target/debug/build/ricemath-solar/45f195dddc05e44d/out/mutants_2_geometry_spa_geocentric-45f195dddc05e44d)
 
 running 1 test
 test apparent_longitude_adds_180_then_wraps ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.29s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
 
      Running tests/mutants_3_float_geometry.rs (target/debug/build/ricemath-solar/887de77098900e76/out/mutants_3_float_geometry-887de77098900e76)
 
@@ -701,7 +692,7 @@ running 2 tests
 test tracker_surface_does_not_wrap_a_negative_zero_azimuth_f32 ... ok
 test tracker_surface_does_not_wrap_a_negative_zero_azimuth_f64 ... ok
 
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running tests/mutants_5_float_geometry.rs (target/debug/build/ricemath-solar/7fe13442e759718b/out/mutants_5_float_geometry-7fe13442e759718b)
 
@@ -713,12 +704,12 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/position.rs (target/debug/build/ricemath-solar/7dff0cb4c2431957/out/position-7dff0cb4c2431957)
 
 running 4 tests
-test paper_example_zenith_and_azimuth ... ok
-test jd_out_of_range_before_invalid_site ... ok
 test equals_parts_for_five_instants_and_two_sites ... ok
+test jd_out_of_range_before_invalid_site ... ok
+test paper_example_zenith_and_azimuth ... ok
 test replay_f64 ... ok
 
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
 
      Running tests/readme_for_users.rs (target/debug/build/ricemath-solar/7b7d072684198f0e/out/readme_for_users-7b7d072684198f0e)
 
@@ -731,14 +722,14 @@ failures:
 
 ---- first_line_is_the_crate_name stdout ----
 
-thread 'first_line_is_the_crate_name' (1197880) panicked at tests/readme_for_users.rs:19:5:
-line 2: **Perl install:** `cpanm Math::RiceMath::Solar`. See [docs/perl.md](https://github.com/ricemath/ricemath-solar/blob/main/docs/perl.md).
+thread 'first_line_is_the_crate_name' (1326045) panicked at tests/readme_for_users.rs:24:5:
+intro: Perl users can install the module with `cpanm Math::RiceMath::Solar`. See [docs/perl.md](https://github.com/ricemath/ricemath-solar/blob/main/docs/perl.md).
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
 
 failures:
     first_line_is_the_crate_name
 
-test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
 error: test failed, to rerun pass `-p ricemath-solar --test readme_for_users`
