@@ -1,7 +1,13 @@
 package solar
 
 import (
+	"fmt"
+	"go/parser"
+	"go/token"
+	"io/fs"
 	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -86,5 +92,175 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 		if !strings.Contains(doc, "`"+goName.String()+"`") {
 			t.Errorf("docs/go.md does not name %s (Rust %s)", goName.String(), name)
 		}
+	}
+}
+
+// moduleDoc reads only the module folder, including when it is in the module cache.
+func moduleDoc(t *testing.T, name string) string {
+	t.Helper()
+	data, err := os.ReadFile(name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+func TestPackageDocFile(t *testing.T) {
+	file, err := parser.ParseFile(token.NewFileSet(), "doc.go", nil, parser.ParseComments)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if file.Doc == nil || !strings.HasPrefix(file.Doc.Text(), "Package solar ") || len(file.Decls) != 0 {
+		t.Fatal("doc.go must contain the package comment and package clause only")
+	}
+	old, err := parser.ParseFile(token.NewFileSet(), "solar.go", nil, parser.ParseComments)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if old.Doc != nil {
+		t.Fatal("solar.go still has a package comment")
+	}
+}
+
+func TestModuleReadmeSections(t *testing.T) {
+	doc := moduleDoc(t, "README.md")
+	// The owner-standard page keeps its existing heading names and full function reference.
+	for _, heading := range []string{"## Install", "## Quick start", "## Functions", "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes"} {
+		_, after, found := strings.Cut(doc, "\n"+heading+"\n")
+		if !found {
+			t.Fatalf("README.md: missing or out-of-order heading %s", heading)
+		}
+		doc = after
+	}
+}
+
+func docFence(t *testing.T, doc, language string) string {
+	t.Helper()
+	_, after, found := strings.Cut(doc, "```"+language+"\n")
+	if !found {
+		t.Fatalf("missing %s block", language)
+	}
+	block, _, found := strings.Cut(after, "\n```")
+	if !found {
+		t.Fatal("unclosed code block")
+	}
+	return block
+}
+
+func outputDifference(got, want string) error {
+	gotLines, wantLines := strings.Split(got, "\n"), strings.Split(want, "\n")
+	for i, line := range wantLines {
+		if i >= len(gotLines) {
+			return fmt.Errorf("output line %d missing: want %q", i+1, line)
+		}
+		if gotLines[i] != line {
+			return fmt.Errorf("output line %d differs: README.md has %q, example_test.go has %q", i+1, gotLines[i], line)
+		}
+	}
+	if len(gotLines) != len(wantLines) {
+		return fmt.Errorf("output line %d is extra: %q", len(wantLines)+1, gotLines[len(wantLines)])
+	}
+	return nil
+}
+
+func TestModuleReadmeExample(t *testing.T) {
+	doc := moduleDoc(t, "README.md")
+	_, doc, found := strings.Cut(doc, "\n## Quick start\n")
+	if !found {
+		t.Fatal("missing Quick start")
+	}
+	parts, outputs := docsMarked(t, moduleDoc(t, "example_test.go"))
+	if len(parts) == 0 || len(outputs) == 0 {
+		t.Fatal("missing marked example or output")
+	}
+	program := docFence(t, doc, "go")
+	file, err := parser.ParseFile(token.NewFileSet(), "example.go", program, 0)
+	if err != nil || file.Name.Name != "main" {
+		t.Fatalf("README.md example is not a complete main program: %v", err)
+	}
+	_, body, found := strings.Cut(program, "func main() {\n")
+	if !found {
+		t.Fatal("README.md example has no main function")
+	}
+	body = strings.TrimSuffix(body, "\n}")
+	lines := strings.Split(body, "\n")
+	for i := range lines {
+		lines[i] = strings.TrimPrefix(lines[i], "\t")
+	}
+	if strings.Join(lines, "\n") != parts[0] {
+		t.Fatal("README.md main body differs from the first marked example")
+	}
+	// The first example has one output block, ending at the next function.
+	first, _, _ := strings.Cut(moduleDoc(t, "example_test.go"), "\nfunc ExampleHaurwitzGhi")
+	_, firstOutputs := docsMarked(t, first)
+	if err := outputDifference(docFence(t, doc, "text"), strings.Join(firstOutputs, "\n")); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestModuleReadmeOutputMismatch(t *testing.T) {
+	for _, tc := range []struct{ got, want, line string }{
+		{"changed", "expected", "line 1 differs"},
+		{"one", "one\ntwo", "line 2 missing"},
+		{"one\ntwo", "one", "line 2 is extra"},
+	} {
+		if err := outputDifference(tc.got, tc.want); err == nil || !strings.Contains(err.Error(), tc.line) {
+			t.Fatalf("outputDifference(%q, %q): %v; want %s", tc.got, tc.want, err, tc.line)
+		}
+	}
+}
+
+func TestModuleDocLinks(t *testing.T) {
+	links := regexp.MustCompile(`\]\(([^)]+)\)`)
+	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
+		for _, match := range links.FindAllStringSubmatch(moduleDoc(t, name), -1) {
+			link := match[1]
+			if strings.HasPrefix(link, "https://") {
+				continue
+			}
+			path, _, _ := strings.Cut(link, "#")
+			if path == "" {
+				path = name
+			}
+			if !filepath.IsLocal(path) {
+				t.Errorf("%s: link leaves module: %s", name, link)
+				continue
+			}
+			if _, err := os.Stat(path); err != nil {
+				t.Errorf("%s: link %s: %v", name, link, err)
+			}
+		}
+	}
+}
+
+func TestModuleChangelogVersion(t *testing.T) {
+	doc := moduleDoc(t, "CHANGELOG.md")
+	_, after, found := strings.Cut(doc, "\n## [")
+	if !found || !strings.HasPrefix(after, Version+"]") {
+		t.Fatalf("CHANGELOG.md: first release must be %s", Version)
+	}
+	if !strings.Contains(doc, "go/v"+Version) || !strings.Contains(doc, "go/v<version>") {
+		t.Fatal("CHANGELOG.md: missing release tag or tag form")
+	}
+}
+
+func TestModuleHasNoLocalInstall(t *testing.T) {
+	local := regexp.MustCompile(`(?m)(?:re` + `place|-(?:re` + `place))[^\n]*ricemath\.com/solar`)
+	oldPath := "github.com/ricemath/" + "ricemath-solar-rust/go"
+	err := filepath.WalkDir(".", func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if entry.IsDir() {
+			return nil
+		}
+		text := moduleDoc(t, path)
+		if local.MatchString(text) || strings.Contains(text, oldPath) {
+			t.Errorf("%s: obsolete local install instructions", path)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
 }
