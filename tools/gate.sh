@@ -494,9 +494,14 @@ perl_lib="$PWD/target/release/libricemath_solar_capi.so"
 perl_copy="$(mktemp -d)"
 perl_unpack="$(mktemp -d)"
 cp -R perl/. "$perl_copy/"
-(cd "$perl_copy" && perl Makefile.PL && make distcheck && make dist)
+(cd "$perl_copy" && perl Makefile.PL && nice -n 10 make -j 2 distcheck && nice -n 10 make -j 2 dist)
 tar -xzf "$perl_copy/Math-RiceMath-Solar-v0.1.1.tar.gz" -C "$perl_unpack"
-(cd "$perl_unpack/Math-RiceMath-Solar-v0.1.1" && perl Makefile.PL && RICEMATH_SOLAR_LIB="$perl_lib" make test)
+(
+  unset RICEMATH_SOLAR_RESULTS
+  cd "$perl_unpack/Math-RiceMath-Solar-v0.1.1"
+  perl Makefile.PL
+  RICEMATH_SOLAR_LIB="$perl_lib" nice -n 10 make -j 2 test
+)
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

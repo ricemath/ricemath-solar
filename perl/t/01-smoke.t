@@ -76,6 +76,7 @@ is( [ Math::RiceMath::Solar::FFI::library_names('linux') ],
     # Given optional helpers, when their first result is missing, then later existing files work.
     {
         local $INC{'Alien/RiceMath.pm'} = __FILE__;
+        ok(!Alien::RiceMath->can('dynamic_libs'), 'Alien is optional');
         local *Alien::RiceMath::dynamic_libs = sub { return ('/missing/native/library', $paths[0]) };
         is(Math::RiceMath::Solar::FFI::alien_library(), $paths[0], 'Alien finds first existing result');
     }

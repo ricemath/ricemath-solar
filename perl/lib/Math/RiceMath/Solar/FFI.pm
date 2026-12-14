@@ -136,12 +136,14 @@ sub first_file {
 }
 
 sub alien_library {
-    my $path = eval {
+    my @paths = eval {
         require Alien::RiceMath;
-        my @dirs = Alien::RiceMath->dynamic_libs;
-        $dirs[0];
+        Alien::RiceMath->dynamic_libs;
     };
-    return defined $path && -f $path ? $path : undef;
+    for my $path (@paths) {
+        return $path if defined $path && -f $path;
+    }
+    return;
 }
 
 sub checklib_library {
@@ -162,6 +164,7 @@ sub find_library {
         return Math::RiceMath::Solar::Error::LibraryNotFound->throw(
             {   message =>
                     "Cannot find RiceMath library: RICEMATH_SOLAR_LIB=$override does not exist; "
+                    . 'expected ' . join( q{ or }, @names ) . '; '
                     . 'get a prebuilt archive from https://github.com/ricemath/ricemath-solar/releases'
             }
         );
