@@ -81,16 +81,16 @@ await test("Given function metadata, when the document is checked, then every Ex
 
 await test("Given the guide, when checked, then required sections and owner sideload steps exist without placeholders for unfinished work", (): void => {
   const doc = document();
+  for (const section of ["Install", "Quick start", "Functions", "Errors", "Technical notes"]) {
+    assert.ok(doc.includes(`\n## ${section}\n`), `Missing ${section} section`);
+  }
   for (const section of [
-    "Status",
-    "Functions",
-    "Errors",
     "How it works",
-    "Build and sideload",
+    "Build and sideload (owner steps)",
     "Lint and tests",
     "Example",
   ]) {
-    assert.ok(doc.includes(`\n## ${section}\n`), `Missing ${section} section`);
+    assert.ok(doc.includes(`\n### ${section}\n`), `Missing ${section} section`);
   }
   assert.doesNotMatch(doc, /\bTODO\b/);
   assert.match(doc, /Owner steps/);
