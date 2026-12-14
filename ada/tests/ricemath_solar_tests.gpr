@@ -13,7 +13,7 @@ project Ricemath_Solar_Tests is
 
    package Compiler is
       for Default_Switches ("Ada") use
-        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnatw_A", "-gnata", "-gnatVa", "-gnatVF",
          "-ffp-contract=off", "-O1", "-gnaty");
    end Compiler;
 

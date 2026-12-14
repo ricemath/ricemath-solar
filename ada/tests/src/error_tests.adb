@@ -17,6 +17,8 @@ package body Error_Tests is
    procedure Test_Result_Both_Types
      (T : in out AUnit.Test_Cases.Test_Case'Class);
 
+   function Cargo_Version return String;
+
    function Cargo_Version return String is
       File : Ada.Text_IO.File_Type;
    begin

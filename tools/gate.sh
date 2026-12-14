@@ -417,6 +417,39 @@ tar -xf "$tmp/go.tar" -C "$tmp"
   test "$(go list -m)" = ricemath.com/solar && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
 
+# Ada (ada/): the build writes only under target/ada. A missing tool prints one SKIPPED line.
+export ADA_OBJ_DIR="$PWD/target/ada"
+ada_have() { command -v "$1" >/dev/null 2>&1; }
+ada_aunit() {
+  mkdir -p target/ada/probe
+  printf 'with "aunit"; project Probe is for Source_Dirs use (); for Object_Dir use "."; end Probe;\n' > target/ada/probe/probe.gpr
+  gprls -P target/ada/probe/probe.gpr >/dev/null 2>&1
+}
+step "Ada: build with warnings as errors (ada/)"
+if ada_have gprbuild; then
+  gprbuild -P ada/ricemath_solar.gpr -p -q
+else echo "SKIPPED: gprbuild"; fi
+step "Ada: gnatformat --check"
+if ada_have gnatformat; then
+  gnatformat --check -P ada/ricemath_solar.gpr
+else echo "SKIPPED: gnatformat"; fi
+step "Ada: gnatcheck"
+if ada_have gnatcheck; then
+  gnatcheck -P ada/ricemath_solar.gpr -rules -from=ada/gnatcheck.rules
+else echo "SKIPPED: gnatcheck"; fi
+step "Ada: gnatprove level 2, silver, on the SPARK units"
+if ada_have gnatprove; then
+  # The units of the first Ada row are SPARK_Mode Off; later rows add SPARK units.
+  gnatprove -P ada/ricemath_solar.gpr --level=2 --mode=silver --warnings=error -j2 --output-dir="$PWD/target/ada/prove"
+else echo "SKIPPED: gnatprove"; fi
+step "Ada: AUnit tests (Float and Long_Float)"
+if ada_have gprbuild && ada_aunit; then
+  gprbuild -P ada/tests/ricemath_solar_tests.gpr -p -q
+  (cd ada && "$ADA_OBJ_DIR/bin/test_runner")
+else echo "SKIPPED: aunit"; fi
+step "Ada: the build left no file under ada/"
+test -z "$(git ls-files --others --exclude-standard -- ada)"
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-solar-wasm --target wasm32-unknown-unknown
 mkdir -p target/wasm
