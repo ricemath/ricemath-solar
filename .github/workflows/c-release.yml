@@ -170,6 +170,7 @@ jobs:
             suffix=tar.gz
             if [ "$target" = x86_64-pc-windows-msvc ]; then suffix=zip; fi
             test -s "ricemath-solar-capi-$version-$target.$suffix"
+            test -s "ricemath-solar-capi-$version-$target.$suffix.sha256"
           done
       - name: Verify build checksums and generate SHA256SUMS.txt
         working-directory: dist

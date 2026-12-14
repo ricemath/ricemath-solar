@@ -140,3 +140,71 @@ fn page_documents_archives_and_verification() -> std::io::Result<()> {
     }
     Ok(())
 }
+
+/// Given staged files, when the workflow packs twice, then tar and zip bytes, layout,
+/// and recorded checksums match on both runs.
+#[test]
+fn archive_script_is_repeatable_and_preserves_contents() -> std::io::Result<()> {
+    let workflow = read(".github/workflows/c-release.yml")?;
+    let script: String = workflow
+        .split_once("          python3 - <<'PY'\n")
+        .and_then(|(_, body)| body.split_once("\n          PY"))
+        .ok_or_else(|| std::io::Error::other("archive script missing"))?
+        .0
+        .lines()
+        .map(|line| format!("{}\n", line.strip_prefix("          ").unwrap_or(line)))
+        .collect();
+    let output = std::process::Command::new("python3")
+        .args([
+            "-I",
+            "-c",
+            r#"
+import hashlib
+import os
+from pathlib import Path
+import tarfile
+import tempfile
+import zipfile
+
+script = os.environ['PACK_SCRIPT']
+with tempfile.TemporaryDirectory(prefix='c-release-check-') as directory:
+    os.chdir(directory)
+    for system, extension in [('Linux', '.tar.gz'), ('Windows', '.zip')]:
+        package = 'ricemath-solar-capi-test-' + system
+        os.environ.update(PACKAGE=package, RUNNER_OS=system, SOURCE_DATE_EPOCH='1700000000')
+        root = Path('stage') / package
+        paths = ['include/ricemath_solar.h', 'lib/shared', 'lib/static',
+                 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']
+        for name in reversed(paths):
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(name.encode('ascii'))
+        exec(compile(script, '<workflow archive script>', 'exec'), {})
+        archive = Path('dist') / (package + extension)
+        first = archive.read_bytes()
+        # Creation order and file timestamps must not affect archive bytes.
+        for name in paths:
+            os.utime(root / name, (1800000000, 1800000000))
+        exec(compile(script, '<workflow archive script>', 'exec'), {})
+        assert archive.read_bytes() == first
+        checksum = archive.with_name(archive.name + '.sha256').read_text()
+        assert checksum == hashlib.sha256(first).hexdigest() + '  ' + archive.name + '\n'
+        expected = {package + '/' + name: name.encode('ascii') for name in paths}
+        if system == 'Windows':
+            with zipfile.ZipFile(archive) as source:
+                actual = {name: source.read(name) for name in source.namelist()}
+        else:
+            with tarfile.open(archive) as source:
+                actual = {info.name: source.extractfile(info).read() for info in source}
+        assert actual == expected
+"#,
+        ])
+        .env("PACK_SCRIPT", script)
+        .output()?;
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    Ok(())
+}

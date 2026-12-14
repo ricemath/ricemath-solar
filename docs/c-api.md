@@ -14,7 +14,8 @@ Each result has the same bits as the Rust result. The header `ricemath_solar.h` 
 
 ## Install
 
-The C library is in this repository. It is not in a package registry. Build it from a checkout.
+The C library is in this repository. It is not in a package registry.
+Use a prebuilt archive or build it from a checkout.
 
 You need:
 
