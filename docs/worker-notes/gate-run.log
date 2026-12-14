@@ -516,3 +516,4 @@ All checks passed!
    Compiling libm v0.2.16
    Compiling ricemath-solar v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126705-f5ada8c258c94f4081e15e1cb07fbd29/demand-510a24d359644227bc8c21eab6fcbd36-20261214-152402/work)
    Compiling ricemath-solar-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126705-f5ada8c258c94f4081e15e1cb07fbd29/demand-510a24d359644227bc8c21eab6fcbd36-20261214-152402/work/capi)
+   Compiling ricemath-solar-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126705-f5ada8c258c94f4081e15e1cb07fbd29/demand-510a24d359644227bc8c21eab6fcbd36-20261214-152402/work/wasm)
