@@ -84,6 +84,10 @@ require_tool prettier
 [ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required JavaScript package @types/node is not installed"
 [ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required JavaScript package typescript-eslint is not installed"
 
+step "user pages: shared text and public function coverage"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
