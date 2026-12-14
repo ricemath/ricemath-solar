@@ -445,6 +445,53 @@ test("runner setup has valid Bash syntax", () => {
   assert.equal(result.status, 0, result.stderr);
 });
 
+const setup = readFileSync(join(import.meta.dirname, "gate-setup.sh"), "utf8");
+const imageTools = new Set([
+  "c++", "cargo", "cc", "g++", "gcc", "go", "node", "perl", "podchecker",
+  "prove", "python3", "rustup", "tsc",
+]);
+const installedBy = {
+  "clang-tidy": "clang-tidy",
+  cppcheck: "cppcheck",
+  gofumpt: "gofumpt@v",
+  goimports: "goimports@v",
+  "golangci-lint": "golangci-lint/v2/cmd/golangci-lint@v",
+  mh_lint: "miss_hit==",
+  mh_metric: "miss_hit==",
+  mh_style: "miss_hit==",
+  mkoctfile: "octave-dev",
+  octave: "octave",
+  perlcritic: "libperl-critic-perl",
+  perltidy: "perltidy",
+  ruff: "ruff==",
+  staticcheck: "staticcheck@v",
+  wine: "wine",
+  "x86_64-w64-mingw32-gcc": "gcc-mingw-w64-x86-64",
+  maturin: "maturin==",
+  venv: "python3-venv",
+  pytest: "pytest==",
+};
+
+for (const [name, marker] of Object.entries(installedBy)) {
+  test(`setup installs ${name}`, () => {
+    assert.ok(setup.includes(marker), `gate-setup.sh does not install ${name}`);
+  });
+}
+test("every tool of the gate is installed or in the runner image", () => {
+  for (const name of tools)
+    assert.ok(
+      imageTools.has(name) || name in installedBy,
+      `no setup for ${name}`,
+    );
+});
+test("setup fetches every Cargo.lock of the repository", () => {
+  for (const manifest of ["capi/Cargo.toml", "python/pyo3/Cargo.toml"])
+    assert.ok(
+      setup.includes(`cargo fetch --locked --manifest-path ${manifest}`),
+      `gate-setup.sh does not fetch ${manifest}`,
+    );
+});
+
 test("release files allow explicitly empty CFF owner fields", (t) => {
   const result = checkRelease(t, (files) => {
     files["CITATION.cff"] += 'orcid: ""\ndoi: ""\ndate-released: ""\n';
