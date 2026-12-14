@@ -15,7 +15,11 @@ fn same<T: Float>(got: Result<T, Error>, want: Result<T, Error>) {
 }
 
 fn fixtures<T: Float>() {
-    for name in ["absolute_air_mass", "erbs_diffuse_fraction", "faiman_temperature"] {
+    for name in [
+        "absolute_air_mass",
+        "erbs_diffuse_fraction",
+        "faiman_temperature",
+    ] {
         let (rows, _, _) = common::replay::<T, _>(name, |_, a| {
             let mut out = [Ok(T::ZERO)];
             let want = match name {
@@ -28,7 +32,8 @@ fn fixtures<T: Float>() {
                     erbs_diffuse_fraction(a[0])
                 }
                 _ => {
-                    faiman_temperature_batch(&[a[0]], &[a[1]], &[a[2]], &[a[3]], &[a[4]], &mut out).unwrap();
+                    faiman_temperature_batch(&[a[0]], &[a[1]], &[a[2]], &[a[3]], &[a[4]], &mut out)
+                        .unwrap();
                     faiman_temperature(a[0], a[1], a[2], a[3], a[4])
                 }
             };
@@ -44,14 +49,23 @@ fn sizes<T: Float>() {
         let mut input = vec![T::from_f64(0.5); n];
         let pressure = vec![T::from_f64(101_325.0); n];
         let mut out = vec![Ok(T::ZERO); n];
-        for bad in [T::NAN, T::from_f64(f64::INFINITY), -T::ONE, T::from_f64(0.5)] {
-            if let Some(lane) = input.get_mut(n / 2) { *lane = bad; }
+        for bad in [
+            T::NAN,
+            T::from_f64(f64::INFINITY),
+            -T::ONE,
+            T::from_f64(0.5),
+        ] {
+            if let Some(lane) = input.get_mut(n / 2) {
+                *lane = bad;
+            }
             absolute_air_mass_batch(&input, &pressure, &mut out).unwrap();
             for ((&a, &p), &got) in input.iter().zip(&pressure).zip(&out) {
                 same(got, absolute_air_mass(a, p));
             }
             erbs_diffuse_fraction_batch(&input, &mut out).unwrap();
-            for (&a, &got) in input.iter().zip(&out) { same(got, erbs_diffuse_fraction(a)); }
+            for (&a, &got) in input.iter().zip(&out) {
+                same(got, erbs_diffuse_fraction(a));
+            }
             faiman_temperature_batch(&input, &input, &input, &pressure, &input, &mut out).unwrap();
             for ((&a, &p), &got) in input.iter().zip(&pressure).zip(&out) {
                 same(got, faiman_temperature(a, a, a, p, a));
@@ -71,13 +85,23 @@ fn lengths<T: Float>() {
             let got = if field == "pressure" {
                 absolute_air_mass_batch(&a, &wrong, &mut out)
             } else {
-                faiman_temperature_batch(&a,
+                faiman_temperature_batch(
+                    &a,
                     if field == "temp_air" { &wrong } else { &a },
                     if field == "wind_speed" { &wrong } else { &a },
                     if field == "u0" { &wrong } else { &a },
-                    if field == "u1" { &wrong } else { &a }, &mut out)
+                    if field == "u1" { &wrong } else { &a },
+                    &mut out,
+                )
             };
-            assert_eq!(got, Err(BatchError { name: field, expected: 2, actual }));
+            assert_eq!(
+                got,
+                Err(BatchError {
+                    name: field,
+                    expected: 2,
+                    actual
+                })
+            );
             assert_eq!(out, [sentinel; 2]);
         }
         for function in 0..3 {
@@ -87,7 +111,14 @@ fn lengths<T: Float>() {
                 1 => erbs_diffuse_fraction_batch(&a, &mut out),
                 _ => faiman_temperature_batch(&a, &a, &a, &a, &a, &mut out),
             };
-            assert_eq!(got, Err(BatchError { name: "out", expected: 2, actual }));
+            assert_eq!(
+                got,
+                Err(BatchError {
+                    name: "out",
+                    expected: 2,
+                    actual
+                })
+            );
             assert_eq!(out, vec![sentinel; actual]);
         }
     }
@@ -99,10 +130,21 @@ fn lengths<T: Float>() {
 }
 
 #[test]
-fn fixture_bits_and_routes() { fixtures::<f64>(); fixtures::<f32>(); }
+fn fixture_bits_and_routes() {
+    fixtures::<f64>();
+    fixtures::<f32>();
+}
 #[test]
-fn chunk_sizes_and_isolated_errors() { sizes::<f64>(); sizes::<f32>(); }
+fn chunk_sizes_and_isolated_errors() {
+    sizes::<f64>();
+    sizes::<f32>();
+}
 #[test]
-fn length_errors_write_nothing() { lengths::<f64>(); lengths::<f32>(); }
+fn length_errors_write_nothing() {
+    lengths::<f64>();
+    lengths::<f32>();
+}
 #[test]
-fn scalar_backend() { assert_eq!(batch_kernel(), "scalar"); }
+fn scalar_backend() {
+    assert_eq!(batch_kernel(), "scalar");
+}

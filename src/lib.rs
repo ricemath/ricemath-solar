@@ -14,7 +14,7 @@
 //! models). The solar position functions take and give `f64` only (design point C2 of
 //! `PLAN.md`); the other functions are generic over the sealed trait [`Float`].
 //!
-//! The crate has 54 public functions, each in a public module. The 25 functions of the
+//! The scalar API has 54 public functions, each in a public module. The 25 functions of the
 //! example below are also re-exported at the crate root. The other 29 are reached by their
 //! module path only, for example `ricemath_solar::position::sun_rise_transit_set`; the README
 //! lists them by module.
@@ -68,6 +68,7 @@ mod error;
 mod float;
 mod types;
 
+pub mod batch;
 pub mod cell_temperature;
 pub mod clearsky;
 pub mod decomposition;
@@ -79,6 +80,10 @@ pub mod spa_topocentric;
 pub mod time;
 pub mod transposition;
 
+pub use batch::{
+    BatchError, absolute_air_mass_batch, batch_kernel, erbs_diffuse_fraction_batch,
+    faiman_temperature_batch,
+};
 pub use error::Error;
 pub use float::Float;
 pub use types::{Components, Geocentric, Site, Topocentric};
