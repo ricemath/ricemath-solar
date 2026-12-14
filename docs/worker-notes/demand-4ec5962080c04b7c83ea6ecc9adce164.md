@@ -20,3 +20,4 @@ The standalone gate exposed TestFixtureTables still joining .. / tests / fixture
 Isolated go/ copy passes CGO_ENABLED=0 build, vet, tests, and go mod tidy -diff with repository tests unset. The full gate is running again with both retained Go failures fixed.
 Full gate continues after the fixture path fix; waiting for all project checks to finish.
 Full gate continues after the fixture path fix; waiting for all project checks to finish.
+Full gate continues after the fixture path fix; waiting for all project checks to finish.
