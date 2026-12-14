@@ -79,14 +79,23 @@ package body Error_Tests is
    is
       pragma Unreferenced (T);
       use Ricemath_Solar;
-      F : constant Float_Types.Result :=
+      F       : constant Float_Types.Result :=
         (Ok => False, Failure => No_Value_Error ("a"));
-      L : constant Long_Float_Types.Result := (Ok => True, Value => 1.5);
+      L       : constant Long_Float_Types.Result := (Ok => True, Value => 1.5);
+      F_Value : constant Float_Types.Result := (Ok => True, Value => 1.5);
+      L_Error : constant Long_Float_Types.Result :=
+        (Ok => False, Failure => Invalid ("latitude", "must be finite"));
    begin
       Assert
         (not F.Ok and then Display (F.Failure) = "no value: a",
          "Float result error differs");
       Assert (L.Ok and then L.Value = 1.5, "Long_Float result differs");
+      Assert (F_Value.Ok and then F_Value.Value = 1.5, "Float value differs");
+      Assert
+        (not L_Error.Ok
+         and then Display (L_Error.Failure)
+                  = "invalid input latitude: must be finite",
+         "Long_Float error differs");
    end Test_Result_Both_Types;
 
    overriding
