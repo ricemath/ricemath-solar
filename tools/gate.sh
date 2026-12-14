@@ -438,8 +438,9 @@ if ada_have gnatcheck; then
   gnatcheck -P ada/ricemath_solar.gpr -rules -from=ada/gnatcheck.rules
 else echo "SKIPPED: gnatcheck"; fi
 step "Ada: gnatprove level 2, silver, on the SPARK units"
-if ada_have gnatprove; then
-  # The units of the first Ada row are SPARK_Mode Off; later rows add SPARK units.
+# Bounded strings put the initial units outside SPARK; later rows add SPARK units.
+if ada_have gnatprove &&
+  grep -Eq 'SPARK_Mode[[:space:]]*(=>[[:space:]]*On|\([[:space:]]*On[[:space:]]*\))' ada/src/*.ad[bs]; then
   gnatprove -P ada/ricemath_solar.gpr --level=2 --mode=silver --warnings=error -j2 --subdirs=prove
 else echo "SKIPPED: gnatprove"; fi
 step "Ada: AUnit tests (Float and Long_Float)"
