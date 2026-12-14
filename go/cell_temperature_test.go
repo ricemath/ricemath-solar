@@ -27,10 +27,10 @@ func replayTemperatures[T Float](t *testing.T) {
 	}
 	total := 0
 	for name, f := range temperatureFunctions[T]() {
-		path := "../tests/fixtures/values" + suffix + ".tsv"
+		path := "testdata/fixtures/values" + suffix + ".tsv"
 		want, errorCount := map[string]int{"sandia_module_temperature": 142, "sandia_cell_temperature": 80, "faiman_temperature": 82, "pvsyst_temperature": 154}[name], map[string]int{"sandia_module_temperature": 14, "sandia_cell_temperature": 16, "faiman_temperature": 18, "pvsyst_temperature": 26}[name]
 		if want == 0 {
-			path, want, errorCount = "../tests/data/cell_temperature_more"+suffix+".tsv", 126, 1
+			path, want, errorCount = repoPath(t, "tests/data/cell_temperature_more"+suffix+".tsv"), 126, 1
 		}
 		rows, bad, worst := replay[T](t, path, name, f)
 		t.Logf("%s %s: rows=%d error rows=%d worst=%g", path, name, rows, bad, worst)
@@ -178,7 +178,7 @@ func TestReplayRejectsWrongValues(t *testing.T) {
 		factor float64
 	}{{"sandia_module_temperature", 1 + 1e-6}, {"sandia_module_temperature", 1 + 0x1p-40}, {"missing", 1}} {
 		c := &replayCapture{}
-		replay[float64](c, "../tests/fixtures/values.tsv", tc.name, shape5(func(a, b, c, d, e float64) (float64, error) {
+		replay[float64](c, "testdata/fixtures/values.tsv", tc.name, shape5(func(a, b, c, d, e float64) (float64, error) {
 			y, err := SandiaModuleTemperature(a, b, c, d, e)
 			return y * tc.factor, err
 		}))

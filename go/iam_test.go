@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-solar-rust/go/internal/fixture"
+	"ricemath.com/solar/internal/fixture"
 )
 
 func iamEval[T Float](name string, a []T) (T, error) {
@@ -21,11 +21,11 @@ func iamEval[T Float](name string, a []T) (T, error) {
 func iamReplay[T Float](t *testing.T, suffix string) {
 	t.Helper()
 	for i, name := range []string{"ashrae_iam", "martin_ruiz_iam", "physical_iam"} {
-		rows, errs, worst := replay(t, "../tests/fixtures/values"+suffix+".tsv", name, func(_ string, a []T) (T, error) { return iamEval(name, a) })
+		rows, errs, worst := replay(t, "testdata/fixtures/values"+suffix+".tsv", name, func(_ string, a []T) (T, error) { return iamEval(name, a) })
 		t.Logf("%s%s rows=%d errors=%d worst=%g", name, suffix, rows, errs, worst)
 		geometryCheck(t, rows == []int{38, 53, 75}[i] && errs == []int{8, 8, 16}[i], "replay coverage", name, rows, errs)
 	}
-	table, err := fixture.Read("../tests/data/iam_more" + suffix + ".tsv")
+	table, err := fixture.Read(repoPath(t, "tests/data/iam_more"+suffix+".tsv"))
 	geometryCheck(t, err == nil, err)
 	for _, row := range table.Rows {
 		a := make([]T, 11)

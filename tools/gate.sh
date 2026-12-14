@@ -378,28 +378,44 @@ step "C library: example of docs/c-api.md, static and shared library, output as 
   LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.out
   diff -u target/capi/example.expected target/capi/example-shared.out
 
-export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
+export RICEMATH_REPO_TESTS=1
+# The tag ricemath_capi builds go/cgo, which links the C library of this clone.
+GO_TAGS="ricemath_capi"
+GO_LINT_TAGS="ricemath_capi"
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod || exit 1
-(cd go && go build ./... && go vet ./...)
+(cd go && go build ./... && go vet ${GO_TAGS:+-tags $GO_TAGS} ./...)
+for fixture in go/testdata/fixtures/*; do
+  original="tests/fixtures/$(basename "$fixture")"
+  cmp -s "$fixture" "$original" || fail "Go fixture copy differs: $fixture and $original"
+done
 step "Go: gofumpt -l and goimports -l print nothing"
 for tool in gofumpt goimports; do
   out=$("$tool" -l go)
   if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
 done
 step "Go: staticcheck and golangci-lint"
-(cd go && staticcheck ./...)
+(cd go && staticcheck ${GO_TAGS:+-tags $GO_TAGS} ./...)
 # Wait for the lock when another worktree runs golangci-lint; every check still runs.
-(cd go && golangci-lint run --allow-serial-runners ./...)
+(cd go && golangci-lint run --allow-serial-runners ${GO_LINT_TAGS:+--build-tags $GO_LINT_TAGS} ./...)
 step "Go: tests with the race detector, benchmarks once"
-(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+(cd go && CGO_ENABLED=1 go test ${GO_TAGS:+-tags $GO_TAGS} -race -count=1 ./... && CGO_ENABLED=1 go test ${GO_TAGS:+-tags $GO_TAGS} -run '^$' -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
 for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
   (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+
+step "Go: the module alone (a copy of go/ outside the repository)"
+tmp=$(mktemp -d)
+git archive --format=tar --output="$tmp/go.tar" HEAD go
+tar -xf "$tmp/go.tar" -C "$tmp"
+(cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 &&
+  test "$(go list -m)" = ricemath.com/solar && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
+rm -rf "$tmp"
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-solar-wasm --target wasm32-unknown-unknown
