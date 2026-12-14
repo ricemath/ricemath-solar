@@ -5,8 +5,6 @@ with AUnit.Run;
 with AUnit.Test_Cases;
 with AUnit.Test_Suites;
 with Ricemath_Solar;
-with Ricemath_Solar.Float_Types;
-with Ricemath_Solar.Long_Float_Types;
 
 procedure Test_Runner is
 

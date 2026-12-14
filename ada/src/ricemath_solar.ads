@@ -2,6 +2,7 @@ with Ada.Strings.Bounded;
 
 --  Solar position and irradiance functions. An error is a value, not an
 --  exception. The texts are the Display texts of the Rust crate.
+
 package Ricemath_Solar
   with SPARK_Mode => Off  --  Bounded strings are not in the SPARK subset.
 is
@@ -18,9 +19,11 @@ is
       case Kind is
          when No_Error =>
             null;
+
          when Invalid_Input =>
             Name   : Texts.Bounded_String;
             Reason : Texts.Bounded_String;
+
          when No_Value =>
             No_Value_Reason : Texts.Bounded_String;
       end case;
@@ -46,6 +49,7 @@ is
          case Ok is
             when True =>
                Value : Real := 0.0;
+
             when False =>
                Failure : Error;
          end case;
