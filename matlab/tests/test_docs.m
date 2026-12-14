@@ -6,24 +6,25 @@ function test_docs(document)
         document = fileread(fullfile(root, "docs", "matlab.md"));
     end
     example = fullfile(root, "matlab", "examples", "example.m");
-    section = regexp(document, '## Example\n([\s\S]*)', 'tokens', 'once');
-    code = regexp(section{1}, '```matlab\n([\s\S]*?)```', 'tokens', 'once');
-    assert(strcmp(code{1}, fileread(example)), "documented MATLAB block differs from example.m");
-    marker = '<!-- expected output of matlab/examples/example.m -->';
-    start = strfind(document, marker);
-    assert(numel(start) == 1, "expected exactly one output marker");
-    output = regexp(document(start:end), '```text\n([\s\S]*?)```', 'tokens', 'once');
-    actual = evalc('eval(fileread(example))');
-    expected_lines = strsplit(output{1}, "\n");
-    actual_lines = strsplit(actual, "\n");
-    assert(numel(actual_lines) == numel(expected_lines), "example output line count differs");
-    first = strfind(document, ["```text" newline output{1}]);
-    line = sum(document(1:first) == newline) + 1;
-    for index = 1:numel(expected_lines)
-        assert(strcmp(actual_lines{index}, expected_lines{index}), ...
-               sprintf("docs/matlab.md line %d: expected <%s>, got <%s>", ...
-                       line + index, expected_lines{index}, actual_lines{index}));
+    pattern = '```matlab\n([^`]*)```\n\n```text\n([^`]*)```';
+    [blocks, starts] = regexp(document, pattern, 'tokens', 'start');
+    assert(numel(blocks) >= 55, "expected an example for every function");
+    found = false;
+    for number = 1:numel(blocks)
+        found = found || strcmp(blocks{number}{1}, fileread(example));
+        line = sum(document(1:starts(number)) == newline) + 1;
+        actual = evalc_block(blocks{number}{1});
+        expected_lines = strsplit(blocks{number}{2}, "\n");
+        actual_lines = strsplit(actual, "\n");
+        assert(numel(actual_lines) == numel(expected_lines), ...
+               sprintf("docs/matlab.md line %d: output line count differs", line));
+        for index = 1:numel(expected_lines)
+            assert(strcmp(actual_lines{index}, expected_lines{index}), ...
+                   sprintf("docs/matlab.md line %d: expected <%s>, got <%s>", ...
+                           line + index, expected_lines{index}, actual_lines{index}));
+        end
     end
+    assert(found, "documented MATLAB block differs from example.m");
     [status, listed] = system("python3 -I tools/matlab/gen_mex.py --list");
     assert(status == 0);
     names = strsplit(strtrim(listed), "\n");
@@ -31,6 +32,11 @@ function test_docs(document)
         assert(~isempty(strfind(document, ["`ricemath.solar." names{index} "("])), ...
                ["missing documented function: " names{index}]);
     end
+end
+
+function actual = evalc_block(code)
+    % EVALC_BLOCK  Run one documented block in its own workspace and return its printed text.
+    actual = evalc(code);
 end
 
 %!test
