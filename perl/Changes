@@ -1,0 +1,6 @@
+Revision history for Math-RiceMath-Solar
+
+v0.1.1
+    - Find the native library on Linux, macOS and Windows.
+    - Use a strict CPAN version.
+    - Add CPAN metadata, LICENSE, README.md and a smoke test.
