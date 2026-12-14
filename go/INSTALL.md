@@ -57,12 +57,6 @@ Only the repository-only tests need this clone.
 ## Maintainers: cgo
 
 The optional `ricemath.com/solar/cgo` package needs a C compiler, cgo and the
-`ricemath_capi` tag. Build the Rust C library from the repository root first:
-
-```sh
-cargo build --release -p ricemath-solar-capi
-cd go
-go test -tags ricemath_capi -race ./cgo/...
-```
-
-It links the clone's `target/release/libricemath_solar_capi.a`, so it needs a clone.
+`ricemath_capi` tag. Build the Rust C library in release mode first.
+From `go/`, run `go test -tags ricemath_capi -race ./cgo/...`.
+It links `target/release/libricemath_solar_capi.a` in the clone.
