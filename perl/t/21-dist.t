@@ -4,8 +4,9 @@ use 5.020;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp       qw(croak);
-use Cwd        qw(getcwd);
+use Carp qw(croak);
+use Cwd  qw(getcwd);
+use CPAN::Meta;
 use File::Copy qw(copy);
 use File::Find qw(find);
 use File::Path qw(make_path);
@@ -53,6 +54,24 @@ my $success  = eval {
     is( system( $^X, 'Makefile.PL' ), 0, 'perl Makefile.PL succeeds' );
     is( system( 'nice', '-n', '10', $make, '-j', '2', 'distcheck' ), 0, 'make distcheck succeeds' );
     is( system( 'nice', '-n', '10', $make, '-j', '2', 'dist' ),      0, 'make dist succeeds' );
+    my $metadata = CPAN::Meta->load_file('Math-RiceMath-Solar-v0.1.1/META.json');
+    ok( $metadata->validate, 'generated CPAN metadata validates' );
+    my $data = $metadata->as_struct;
+    is( $data->{'meta-spec'}{version}, 2,                        'meta-spec 2' );
+    is( $data->{version},              'v0.1.1',                 'strict distribution version' );
+    is( $data->{author},  ['Kevin J. Rice <info@ricemath.com>'], 'author metadata' );
+    is( $data->{license}, [qw(mit apache_2_0)],                  'dual licence metadata' );
+    is( $data->{resources},
+        {   homepage   => 'https://github.com/ricemath/ricemath-solar/blob/HEAD/docs/perl.md',
+            repository => {
+                type => 'git',
+                url  => 'https://github.com/ricemath/ricemath-solar.git',
+                web  => 'https://github.com/ricemath/ricemath-solar',
+            },
+            bugtracker => { web => 'https://github.com/ricemath/ricemath-solar/issues' },
+        },
+        'homepage, repository and bugtracker metadata'
+    );
     my @archives = glob 'Math-RiceMath-Solar-v0.1.1.tar.gz';
     is( \@archives,
         [q{Math-RiceMath-Solar-v0.1.1.tar.gz}],

@@ -164,7 +164,8 @@ sub find_library {
         return Math::RiceMath::Solar::Error::LibraryNotFound->throw(
             {   message =>
                     "Cannot find RiceMath library: RICEMATH_SOLAR_LIB=$override does not exist; "
-                    . 'expected ' . join( q{ or }, @names ) . '; '
+                    . 'expected '
+                    . join( q{ or }, @names ) . '; '
                     . 'get a prebuilt archive from https://github.com/ricemath/ricemath-solar/releases'
             }
         );

@@ -101,7 +101,7 @@ for my $name (@exports) {
     local $ENV{RICEMATH_SOLAR_LIB} = "$Bin/nonexistent-library";
     my $missing = dies { Math::RiceMath::Solar::FFI::library() };
     isa_ok( $missing, ['Math::RiceMath::Solar::Error::LibraryNotFound'] );
-    like( "$missing", qr/nonexistent-library/xms,                     'override path in message' );
+    like( "$missing", qr/nonexistent-library/xms,    'override path in message' );
     like( "$missing", qr/libricemath_solar_capi/xms, 'platform filename in message' );
 }
 {
