@@ -31,9 +31,9 @@ func geometryEval[T Float](name string, a []T) (T, error) {
 }
 
 func replayGeometry[T Float](t *testing.T) {
-	path, incidence := "../tests/fixtures/values.tsv", 576
+	path, incidence := "testdata/fixtures/values.tsv", 576
 	if is32[T]() {
-		path, incidence = "../tests/fixtures/values_f32.tsv", 509
+		path, incidence = "testdata/fixtures/values_f32.tsv", 509
 	}
 	for _, c := range []struct {
 		name      string
@@ -62,7 +62,7 @@ func replayGeometryExtra[T Float](t *testing.T, tracker bool) {
 	if is32[T]() {
 		file += "_f32"
 	}
-	path := "../tests/data/" + file + ".tsv"
+	path := repoPath(t, "tests/data/"+file+".tsv")
 	data, err := os.ReadFile(path)
 	geometryCheck(t, err == nil, err)
 	rows, bad, worst := 0, 0, 0.0

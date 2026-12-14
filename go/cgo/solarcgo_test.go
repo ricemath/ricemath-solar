@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	solar "github.com/ricemath/ricemath-solar-rust/go"
-	"github.com/ricemath/ricemath-solar-rust/go/internal/fixture"
+	solar "ricemath.com/solar"
+	"ricemath.com/solar/internal/fixture"
 )
 
 var agreements = []struct {

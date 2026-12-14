@@ -25,7 +25,7 @@ import "C"
 import (
 	"fmt"
 
-	solar "github.com/ricemath/ricemath-solar-rust/go"
+	solar "ricemath.com/solar"
 )
 
 func call[T, R any](f func(*T, *C.rm_solar_error_detail) C.int32_t, convert func(T) R) (R, error) {

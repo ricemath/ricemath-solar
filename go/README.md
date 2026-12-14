@@ -21,8 +21,8 @@ The Go package has no release today, so `go get` does not work yet. Build it fro
 ```sh
 git clone https://github.com/ricemath/ricemath-solar.git
 cd your-project
-go mod edit -require github.com/ricemath/ricemath-solar-rust/go@v0.0.0
-go mod edit -replace github.com/ricemath/ricemath-solar-rust/go=../ricemath-solar/go
+go mod edit -require ricemath.com/solar@v0.0.0
+go mod edit -replace ricemath.com/solar=../ricemath-solar/go
 ```
 
 These commands add two lines to the `go.mod` file of your project. Use the real path of the checkout in the second one.
@@ -30,7 +30,7 @@ These commands add two lines to the `go.mod` file of your project. Use the real 
 Import line:
 
 ```go
-import solar "github.com/ricemath/ricemath-solar-rust/go"
+import solar "ricemath.com/solar"
 ```
 
 ## Quick start
@@ -43,7 +43,7 @@ package main
 import (
 	"fmt"
 
-	solar "github.com/ricemath/ricemath-solar-rust/go"
+	solar "ricemath.com/solar"
 )
 
 func main() {
@@ -89,7 +89,7 @@ import (
 	"fmt"
 	"math"
 
-	solar "github.com/ricemath/ricemath-solar-rust/go"
+	solar "ricemath.com/solar"
 )
 
 func main() {
@@ -2881,7 +2881,7 @@ windows/amd64, js/wasm and big-endian linux/s390x. `go/docs_test.go` keeps the e
 ### cgo package
 
 The optional package `solarcgo` has import path
-`github.com/ricemath/ricemath-solar-rust/go/cgo`. It returns the Rust results through the C
+`ricemath.com/solar/cgo`. It returns the Rust results through the C
 library. Build the static library before building or testing the Go package:
 
 ```sh
