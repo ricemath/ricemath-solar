@@ -1,3 +1,5 @@
+with Ada.Command_Line;
+with AUnit;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Suites;
@@ -14,8 +16,12 @@ procedure Test_Runner is
       return Result;
    end Suite;
 
-   procedure Run is new AUnit.Run.Test_Runner (Suite);
+   use type AUnit.Status;
+
+   function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
 begin
-   Run (Reporter);
+   if Run (Reporter) /= AUnit.Success then
+      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
+   end if;
 end Test_Runner;
