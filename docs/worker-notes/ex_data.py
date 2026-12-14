@@ -15,7 +15,7 @@ EX = {
     "let t = spa_topocentric(&g, &site)?;", ZA]),
  "solar_position": (["Site"], [JD, SITE, "let t = solar_position(jd, 67.0, &site)?;", ZA]),
  "sun_rise_transit_set": (["Site"], ["let jd = julian_day(2003, 10, 17.0)?;", SITE,
-    "let times = sun_rise_transit_set(jd - 0.5, 67.0, &site)?;",
+    "let times = sun_rise_transit_set(jd, 67.0, &site)?;",
     'println!("Sunrise: {:.3}", times.sunrise);', 'println!("Transit: {:.3}", times.transit);',
     'println!("Sunset: {:.3}", times.sunset);']),
  "hour_angle": ([], ["let h = hour_angle(18.0_f64, -105.0, 14.2)?;", 'println!("Hour angle: {h} deg");']),

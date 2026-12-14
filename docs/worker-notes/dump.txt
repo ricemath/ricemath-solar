@@ -1,0 +1,56 @@
+   Compiling ricemath-solar v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-123261-7b36745c64894d07b3fcdca7a8487192/demand-6cdf7d46c0b84926878f451288cd7aa3-20261213-175820/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.99s
+     Running tests/doc_examples.rs (target/debug/build/ricemath-solar/2a737dfa2bbaa6b0/out/doc_examples-2a737dfa2bbaa6b0)
+
+running 1 test
+test readme_examples::readme_examples_print_their_results ... FAILED
+
+failures:
+
+---- readme_examples::readme_examples_print_their_results stdout ----
+
+thread 'readme_examples::readme_examples_print_their_results' (3329144) panicked at tests/doc_examples.rs:1285:9:
+@@7 code differs @@end
+@@7
+Sunrise: 0.551
+Transit: 0.782
+Sunset: 0.014
+@@end Ok(())
+@@8 code differs @@end
+@@9 code differs @@end
+@@10 code differs @@end
+@@11 code differs @@end
+@@16 code differs @@end
+@@17 code differs @@end
+@@18 code differs @@end
+@@19 code differs @@end
+@@20 code differs @@end
+@@21 code differs @@end
+@@22 code differs @@end
+@@28 code differs @@end
+@@29 code differs @@end
+@@30 code differs @@end
+@@31 code differs @@end
+@@32 code differs @@end
+@@33 code differs @@end
+@@34 code differs @@end
+@@35 code differs @@end
+@@40 code differs @@end
+@@41 code differs @@end
+@@42 code differs @@end
+@@46 code differs @@end
+@@47 code differs @@end
+@@48 code differs @@end
+@@53 code differs @@end
+@@54 code differs @@end
+@@55 code differs @@end
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    readme_examples::readme_examples_print_their_results
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--test doc_examples`

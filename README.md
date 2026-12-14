@@ -409,7 +409,7 @@ let site = Site {
     pressure: 820.0,
     ..Site::default()
 };
-let times = sun_rise_transit_set(jd - 0.5, 67.0, &site)?;
+let times = sun_rise_transit_set(jd, 67.0, &site)?;
 println!("Sunrise: {:.3}", times.sunrise);
 println!("Transit: {:.3}", times.transit);
 println!("Sunset: {:.3}", times.sunset);
@@ -419,7 +419,9 @@ Ok::<(), Error>(())
 Printed result:
 
 ```text
-PENDING
+Sunrise: 0.551
+Transit: 0.782
+Sunset: 0.014
 ```
 
 - **Method:** Interpolates three SPA days and applies one event correction at a fixed -0.8333 degree horizon.

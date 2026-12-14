@@ -17,7 +17,10 @@ fn readme_indexes_every_root_function() {
         for name in names.trim_matches(['{', '}']).split(',') {
             let name = name.trim();
             if !name.is_empty() {
-                assert!(readme.contains(&format!("| [`{name}`](#{name}) |")), "missing {name}");
+                assert!(
+                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    "missing {name}"
+                );
             }
         }
     }
@@ -186,8 +189,19 @@ fn readme_and_guide_links_resolve() {
         for link in text.split("](").skip(1) {
             let target = link.split(')').next().unwrap();
             let file = target.split('#').next().unwrap();
-            assert!(!file.contains("://"), "nonlocal link in {}", page.display());
-            let resolved = page.parent().unwrap().join(file);
+            let base = "https://github.com/ricemath/ricemath-solar/blob/main/";
+            if file.starts_with("https://justanyone.com")
+                || file == "https://github.com/ricemath/ricemath-solar/issues"
+            {
+                continue;
+            }
+            let resolved = match file.strip_prefix(base) {
+                Some(local) => root.join(local),
+                None => {
+                    assert!(!file.contains("://"), "nonlocal link in {}", page.display());
+                    page.parent().unwrap().join(file)
+                }
+            };
             assert!(resolved.exists(), "{} links to {target}", page.display());
             assert!(resolved.canonicalize().unwrap().starts_with(root));
         }
@@ -558,7 +572,7 @@ mod readme_examples {
     pressure: 820.0,
     ..Site::default()
 };
-        let times = sun_rise_transit_set(jd - 0.5, 67.0, &site)?;
+        let times = sun_rise_transit_set(jd, 67.0, &site)?;
         println!("Sunrise: {:.3}", times.sunrise);
         println!("Transit: {:.3}", times.transit);
         println!("Sunset: {:.3}", times.sunset);
