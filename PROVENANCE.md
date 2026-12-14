@@ -34,3 +34,25 @@ may not be read or copied.
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 Numerical Recipes, of the NREL SPA code, of pvlib or of fluids while writing this repository. Nothing was
 downloaded.
+
+## Citations
+
+The [specs](https://github.com/ricemath/ricemath-solar/blob/main/spec/) record these sources. Every citation has `read: none`: the source text was not read.
+Paper and documentation locators are `missing`. No page asserts an equation or page reference.
+
+| Source | Used for | Read |
+|---|---|---|
+| Reda and Andreas, *Solar position algorithm for solar radiation applications* (2004) | SPA and Julian day | none |
+| Kasten and Young, *Revised optical air mass tables and approximation formula* (1989) | Relative air mass | none |
+| Spencer, *Fourier series representation of the position of the sun* (1971) | Extraterrestrial irradiance | none |
+| Haurwitz, *Insolation in relation to cloudiness and cloud density* (1945) | Clear-sky GHI | none |
+| Ineichen and Perez, *A new airmass independent formulation for the Linke turbidity coefficient* (2002) | Clear-sky components | none |
+| Erbs, Klein and Duffie, *Estimation of the diffuse radiation fraction for hourly, daily and monthly-average global radiation* (1982) | Erbs decomposition | none |
+| Hay and Davies, *Calculation of the solar radiation incident on an inclined surface* (1980) | Tilted-plane sky diffuse | none |
+| Martin and Ruiz, *Calculation of the PV modules angular losses under field conditions by means of an analytical model* (2001) | Angular losses | none |
+| Fresnel equations and Beer–Lambert law (no specific text recorded) | Physical IAM | none |
+| King, Boyson and Kratochvil, *Photovoltaic array performance model*, SAND2004-3535 (2004) | Sandia temperatures | none |
+| Faiman, *Assessing the outdoor operating temperature of photovoltaic modules* (2008) | Faiman temperature | none |
+| PVsyst user documentation of the thermal model | PVsyst temperature | none |
+| Boland, Ridley and Brown (2008); Orgill and Hollands (1977) | Additional module-level decomposition models; see [spec](spec/decomposition_more.yaml) | none |
+| NumPy 2.5.5; fluids 1.3.1 (`fluids.optional.spa`) | Route X values; fluids functions called, source not read | none |

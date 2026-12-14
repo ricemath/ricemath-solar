@@ -97,5 +97,6 @@ await test("Given the guide, when checked, then required sections and owner side
   assert.match(doc, /Insert > Add-ins > Upload My Add-in/);
   assert.match(doc, /office-addin-manifest validate/);
   const readme = readFileSync("README.md", "utf8");
-  assert.equal(readme.split("- [Excel add-in](docs/excel.md)").length - 1, 1);
+  const link = "[Excel](https://github.com/ricemath/ricemath-solar/blob/main/docs/excel.md)";
+  assert.equal(readme.split(link).length - 1, 1);
 });
