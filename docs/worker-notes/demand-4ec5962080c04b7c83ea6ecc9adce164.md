@@ -13,3 +13,4 @@ Gate passed Go build, vet, and formatting, then staticcheck failed because its d
 Gate rerun with writable lint caches is active; no source change since the unused import fix.
 Gate rerun with writable lint caches is active; no source change since the unused import fix.
 Gate rerun with writable lint caches is active; no source change since the unused import fix.
+Gate rerun with writable lint caches is active; no source change since the unused import fix.
