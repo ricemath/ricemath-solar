@@ -12,21 +12,25 @@ PYTHON = Path(__file__).resolve().parents[1]
 README = (PYTHON / "README.md").read_text(encoding="utf-8")
 
 
+EXAMPLE = re.compile(r"```python\n(.*?)```\n\nOutput:\n\n```text\n(.*?)```", re.DOTALL)
+
+
 def test_example_prints_the_output_block() -> None:
-    """Given the first Python block, when run, then it prints the block that follows it."""
-    match = re.search(r"```python\n(.*?)```\n.*?```text\n(.*?)```", README, re.DOTALL)
-    assert match is not None, "missing example or output block"
-    result = subprocess.run(
-        [sys.executable, "-"],
-        input=match[1],
-        cwd=PYTHON.parent,
-        capture_output=True,
-        text=True,
-        check=True,
-        timeout=10,
-    )
-    assert result.stderr == ""
-    assert result.stdout == match[2]
+    """Given each Python block with an output block, when run, then it prints that output."""
+    examples = EXAMPLE.findall(README)
+    assert len(examples) > 20
+    for code, expected in examples:
+        result = subprocess.run(
+            [sys.executable, "-"],
+            input=code,
+            cwd=PYTHON.parent,
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=10,
+        )
+        assert result.stderr == ""
+        assert result.stdout == expected, code
 
 
 def test_project_metadata() -> None:
@@ -44,12 +48,13 @@ def test_sections() -> None:
     assert README.splitlines()[0] == "# pyrmathsolar"
     assert re.findall(r"^## (.+)$", README, re.MULTILINE) == [
         "Install",
-        "Example",
-        "What you can calculate",
-        "Errors and number types",
+        "Quick start",
+        "Functions",
+        "Errors",
+        "Number types",
         "Accuracy",
-        "Rust core",
-        "Licence",
+        "Release notes",
+        "Help",
     ]
     assert "pip install pyrmathsolar" in README
 
@@ -61,7 +66,7 @@ def test_links_are_absolute() -> None:
     automatic = re.findall(r"<([a-z]+:[^>\s]*)>", README)
     links = inline + reference + automatic
     assert links
-    assert all(link.startswith("https://") for link in links), links
+    assert all(link.startswith(("https://", "#")) for link in links), links
 
 
 def test_no_repository_work_text() -> None:
