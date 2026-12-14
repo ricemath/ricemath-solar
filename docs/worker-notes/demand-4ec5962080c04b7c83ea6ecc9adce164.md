@@ -19,3 +19,4 @@ Gate rerun is active after the archive transport fix; inspect completion before 
 The standalone gate exposed TestFixtureTables still joining .. / tests / fixtures. Changed it to testdata/fixtures so fixture format tests run from the module copy. Run standalone checks before the next gate.
 Isolated go/ copy passes CGO_ENABLED=0 build, vet, tests, and go mod tidy -diff with repository tests unset. The full gate is running again with both retained Go failures fixed.
 Full gate continues after the fixture path fix; waiting for all project checks to finish.
+Full gate continues after the fixture path fix; waiting for all project checks to finish.
