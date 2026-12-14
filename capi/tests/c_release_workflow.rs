@@ -11,7 +11,11 @@ const TARGETS: [&str; 5] = [
 ];
 
 fn read(relative: &str) -> std::io::Result<String> {
-    std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(relative))
+    std::fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join(relative),
+    )
 }
 
 fn valid_pins(workflow: &str) -> bool {
@@ -37,7 +41,10 @@ fn guarded_release(workflow: &str) -> bool {
         return false;
     };
     // Reject a changed condition, extra job, or publication command outside this job.
-    let conditions: Vec<_> = release.lines().filter(|line| line.starts_with("    if:")).collect();
+    let conditions: Vec<_> = release
+        .lines()
+        .filter(|line| line.starts_with("    if:"))
+        .collect();
     conditions == [RELEASE_GUARD]
         && !release.lines().any(|line| {
             line.starts_with("  ") && !line.starts_with("   ") && !line.trim().is_empty()
@@ -58,17 +65,30 @@ fn workflow_builds_archives_and_guards_publication() -> std::io::Result<()> {
     assert!(valid_pins(&workflow));
     assert!(guarded_release(&workflow));
     for target in TARGETS {
-        assert!(workflow.contains(&format!("target: {target}\n")), "missing {target}");
+        assert!(
+            workflow.contains(&format!("target: {target}\n")),
+            "missing {target}"
+        );
     }
     for required in [
         "cargo build --offline --locked --release",
         "-p ricemath-solar-capi",
-        "include/ricemath_solar.h", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE",
-        "libricemath_solar_capi.so", "libricemath_solar_capi.dylib",
-        "libricemath_solar_capi.a", "ricemath_solar_capi.dll.lib", "ricemath_solar_capi.lib",
-        "sha256sum", "sha256sum -c SHA256SUMS.txt",
-        "gh release view", "gh release create", "gh release upload",
-        "--clobber", "GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+        "include/ricemath_solar.h",
+        "LICENSE-MIT",
+        "LICENSE-APACHE",
+        "NOTICE",
+        "libricemath_solar_capi.so",
+        "libricemath_solar_capi.dylib",
+        "libricemath_solar_capi.a",
+        "ricemath_solar_capi.dll.lib",
+        "ricemath_solar_capi.lib",
+        "sha256sum",
+        "sha256sum -c SHA256SUMS.txt",
+        "gh release view",
+        "gh release create",
+        "gh release upload",
+        "--clobber",
+        "GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
     ] {
         assert!(workflow.contains(required), "missing {required}");
     }
@@ -85,15 +105,20 @@ fn check_rejects_manual_release_and_unpinned_actions() -> std::io::Result<()> {
         "    if: startsWith(github.ref, 'refs/tags/v')",
         "",
     ] {
-        assert!(!guarded_release(&workflow.replace(RELEASE_GUARD, replacement)));
+        assert!(!guarded_release(
+            &workflow.replace(RELEASE_GUARD, replacement)
+        ));
     }
-    assert!(!guarded_release(&workflow.replace("  release:", "  other:")));
+    assert!(!guarded_release(
+        &workflow.replace("  release:", "  other:")
+    ));
     assert!(!valid_pins(&workflow.replace(
-        "@3d3c42e5aac5ba805825da76410c181273ba90b1", "@v7.0.1"
+        "@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "@v7.0.1"
     )));
-    assert!(!valid_pins(&workflow.replace(
-        "@3d3c42e5aac5ba805825da76410c181273ba90b1", ""
-    )));
+    assert!(!valid_pins(
+        &workflow.replace("@3d3c42e5aac5ba805825da76410c181273ba90b1", "")
+    ));
     Ok(())
 }
 
@@ -102,9 +127,15 @@ fn check_rejects_manual_release_and_unpinned_actions() -> std::io::Result<()> {
 fn page_documents_archives_and_verification() -> std::io::Result<()> {
     let page = read("docs/c-api.md")?;
     for required in [
-        "## Prebuilt archives", "https://github.com/ricemath/ricemath-solar/releases",
-        "ricemath-solar-capi-<version>-<target>", "sha256sum -c SHA256SUMS.txt", ".zip",
-    ].into_iter().chain(TARGETS) {
+        "## Prebuilt archives",
+        "https://github.com/ricemath/ricemath-solar/releases",
+        "ricemath-solar-capi-<version>-<target>",
+        "sha256sum -c SHA256SUMS.txt",
+        ".zip",
+    ]
+    .into_iter()
+    .chain(TARGETS)
+    {
         assert!(page.contains(required), "missing {required}");
     }
     Ok(())

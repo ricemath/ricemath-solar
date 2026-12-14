@@ -50,6 +50,48 @@ Include line in your code:
 #include "ricemath_solar.h"
 ```
 
+## Prebuilt archives
+
+Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-solar/releases).
+The file name is `ricemath-solar-capi-<version>-<target>.tar.gz`.
+Windows uses `ricemath-solar-capi-<version>-<target>.zip`.
+
+Select the target for your system:
+
+| Target | System | Libraries |
+|---|---|---|
+| `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc | `.so` and `.a` |
+| `aarch64-unknown-linux-gnu` | Linux, ARM64, glibc | `.so` and `.a` |
+| `x86_64-apple-darwin` | macOS, Intel | `.dylib` and `.a` |
+| `aarch64-apple-darwin` | macOS, Apple silicon | `.dylib` and `.a` |
+| `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | `.dll`, `.dll.lib`, and `.lib` if built |
+
+Each archive has one folder named `ricemath-solar-capi-<version>-<target>`.
+It contains `include/ricemath_solar.h` and a `lib/` folder.
+It also contains `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
+On Windows, `.dll.lib` is the import library for the DLL.
+The separate `.lib` file is the static library.
+Use the header and libraries from the same archive.
+Use a C99 compiler to build your program.
+
+Download `SHA256SUMS.txt` and the archives to the same folder.
+Run this command with GNU coreutils:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Each archive must show `OK`.
+The command reports missing files if you download only some archives.
+Use `sha256sum --ignore-missing -c SHA256SUMS.txt` to check that subset.
+A checksum checks the file contents.
+It does not verify the source of the download.
+
+A `v<version>` or `c-v<version>` tag builds and attaches these files.
+The tag version must match both Rust package versions.
+A manual workflow run builds workflow artifacts only.
+It does not attach files to a release.
+
 ## Quick start
 
 A program that gets a result. It finds the Sun position for a place in Colorado at one moment:
