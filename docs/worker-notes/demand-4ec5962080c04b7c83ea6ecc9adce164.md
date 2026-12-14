@@ -18,3 +18,4 @@ Go lint and race tests passed. The archive pipe failed because the Git wrapper e
 Gate rerun is active after the archive transport fix; inspect completion before handoff.
 The standalone gate exposed TestFixtureTables still joining .. / tests / fixtures. Changed it to testdata/fixtures so fixture format tests run from the module copy. Run standalone checks before the next gate.
 Isolated go/ copy passes CGO_ENABLED=0 build, vet, tests, and go mod tidy -diff with repository tests unset. The full gate is running again with both retained Go failures fixed.
+Full gate continues after the fixture path fix; waiting for all project checks to finish.
