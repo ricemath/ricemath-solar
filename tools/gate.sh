@@ -427,11 +427,11 @@ ada_aunit() {
 }
 step "Ada: build with warnings as errors (ada/)"
 if ada_have gprbuild; then
-  gprbuild -P ada/ricemath_solar.gpr -p -q
+  gprbuild -j2 -P ada/ricemath_solar.gpr -p -q
 else echo "SKIPPED: gprbuild"; fi
 step "Ada: gnatformat --check"
 if ada_have gnatformat; then
-  gnatformat --check -P ada/ricemath_solar.gpr
+  gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/src/*.ads ada/tests/src/*.adb
 else echo "SKIPPED: gnatformat"; fi
 step "Ada: gnatcheck"
 if ada_have gnatcheck; then
@@ -440,11 +440,11 @@ else echo "SKIPPED: gnatcheck"; fi
 step "Ada: gnatprove level 2, silver, on the SPARK units"
 if ada_have gnatprove; then
   # The units of the first Ada row are SPARK_Mode Off; later rows add SPARK units.
-  gnatprove -P ada/ricemath_solar.gpr --level=2 --mode=silver --warnings=error -j2 --output-dir="$PWD/target/ada/prove"
+  gnatprove -P ada/ricemath_solar.gpr --level=2 --mode=silver --warnings=error -j2 --subdirs=prove
 else echo "SKIPPED: gnatprove"; fi
 step "Ada: AUnit tests (Float and Long_Float)"
 if ada_have gprbuild && ada_aunit; then
-  gprbuild -P ada/tests/ricemath_solar_tests.gpr -p -q
+  gprbuild -j2 -P ada/tests/ricemath_solar_tests.gpr -p -q
   (cd ada && "$ADA_OBJ_DIR/bin/test_runner")
 else echo "SKIPPED: aunit"; fi
 step "Ada: the build left no file under ada/"
