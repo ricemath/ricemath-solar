@@ -68,6 +68,7 @@ is( [ Math::RiceMath::Solar::FFI::library_names('linux') ],
                 $paths[0], 'environment directory scan' );
             is( Math::RiceMath::Solar::FFI::first_file( [ $share, $temporary ], [$name] ),
                 $paths[1], 'directory order is deterministic' );
+            local *Math::RiceMath::Solar::FFI::first_file = sub {return};
             my $error = dies { Math::RiceMath::Solar::FFI::find_library('MSWin32') };
             isa_ok( $error, ['Math::RiceMath::Solar::Error::LibraryNotFound'] );
             like( "$error", qr/ricemath_solar_capi[.]dll/xms, 'failure names platform file' );
