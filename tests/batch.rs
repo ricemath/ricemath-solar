@@ -51,6 +51,7 @@ fn sizes<T: Float>() {
         let pressure = vec![T::from_f64(101_325.0); n];
         let mut out = vec![Ok(T::ZERO); n];
         for bad in [
+            T::MAX,
             T::NAN,
             T::from_f64(f64::INFINITY),
             -T::ONE,

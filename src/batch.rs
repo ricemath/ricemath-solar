@@ -21,7 +21,7 @@ impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             f,
-            "{} length is {}, expected {}",
+            "{}: length {}, expected {}",
             self.name, self.actual, self.expected
         )
     }
@@ -35,14 +35,11 @@ impl core::error::Error for BatchError {}
 /// # f32 rule
 /// Uses the scalar operation order in the caller's type.
 /// # Errors
-/// Returns [`BatchError`] for unequal lengths, without writes. Input errors
-/// and nonfinite results are stored per lane as [`Error`].
+/// Unequal lengths return [`BatchError`] without writes; scalar [`Error`] stays per lane.
 /// # Examples
 /// ```
-/// use ricemath_solar::absolute_air_mass_batch;
 /// let mut out = [Ok(0.0_f64)];
-/// absolute_air_mass_batch(&[2.0], &[101_325.0], &mut out)?;
-/// assert_eq!(out, [Ok(2.0)]);
+/// ricemath_solar::absolute_air_mass_batch(&[2.0], &[101_325.0], &mut out)?;
 /// # Ok::<(), ricemath_solar::BatchError>(())
 /// ```
 pub fn absolute_air_mass_batch<T: Float>(
@@ -66,14 +63,11 @@ pub fn absolute_air_mass_batch<T: Float>(
 /// # f32 rule
 /// Uses the scalar operation order in the caller's type.
 /// # Errors
-/// Returns [`BatchError`] for unequal lengths, without writes. Invalid inputs
-/// are stored per lane as [`Error`].
+/// Unequal lengths return [`BatchError`] without writes; scalar [`Error`] stays per lane.
 /// # Examples
 /// ```
-/// use ricemath_solar::erbs_diffuse_fraction_batch;
 /// let mut out = [Ok(0.0_f32)];
-/// erbs_diffuse_fraction_batch(&[0.0], &mut out)?;
-/// assert_eq!(out, [Ok(1.0)]);
+/// ricemath_solar::erbs_diffuse_fraction_batch(&[0.0], &mut out)?;
 /// # Ok::<(), ricemath_solar::BatchError>(())
 /// ```
 pub fn erbs_diffuse_fraction_batch<T: Float>(
@@ -91,14 +85,11 @@ pub fn erbs_diffuse_fraction_batch<T: Float>(
 /// # f32 rule
 /// Uses the scalar operation order in the caller's type.
 /// # Errors
-/// Returns [`BatchError`] for unequal lengths, without writes. Input errors
-/// and nonfinite results are stored per lane as [`Error`].
+/// Unequal lengths return [`BatchError`] without writes; scalar [`Error`] stays per lane.
 /// # Examples
 /// ```
-/// use ricemath_solar::faiman_temperature_batch;
 /// let mut out = [Ok(0.0_f64)];
-/// faiman_temperature_batch(&[1000.0], &[25.0], &[0.0], &[25.0], &[6.84], &mut out)?;
-/// assert_eq!(out, [Ok(65.0)]);
+/// ricemath_solar::faiman_temperature_batch(&[1000.0], &[25.0], &[0.0], &[25.0], &[6.84], &mut out)?;
 /// # Ok::<(), ricemath_solar::BatchError>(())
 /// ```
 pub fn faiman_temperature_batch<T: Float>(

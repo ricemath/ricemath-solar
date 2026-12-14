@@ -36,11 +36,9 @@ validation:
 types: [f32, f64]
 
 batch_api:
-  name: absolute_air_mass_batch
   status: implemented
   signature: "pub fn absolute_air_mass_batch<T: Float>(relative_air_mass: &[T], pressure: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>"
-  method: "Call the scalar pressure correction in lane order, using stack chunks of at most 64 results. No allocation or arithmetic reordering."
+  method: "Call the scalar pressure correction in lane order, using stack chunks of at most 64 results. No allocation or arithmetic reordering. Supports f32 and f64; stores exact scalar Error per lane and continues."
   lengths: "All slices must match relative_air_mass. Report the first mismatch in argument order as BatchError { name, expected, actual }, before any output write. Empty slices are valid."
-  lane_errors: "Exact scalar Error per lane; continue. Supports f32 and f64."
   validation: {O: "tests/batch.rs::fixture_bits_and_routes via tests/common", X: "tests/batch.rs::fixture_bits_and_routes via tests/common", P: "tests/batch.rs::chunk_sizes_and_isolated_errors", lengths: "tests/batch.rs::length_errors_write_nothing"}
   backend: {signature: "pub const fn batch_kernel() -> &'static str", result: "scalar", errors: "none", check: "tests/batch.rs::scalar_backend"}
