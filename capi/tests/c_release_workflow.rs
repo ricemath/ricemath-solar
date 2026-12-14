@@ -152,13 +152,14 @@ fn archive_script_is_repeatable_and_preserves_contents() -> std::io::Result<()> 
         .ok_or_else(|| std::io::Error::other("archive script missing"))?
         .0
         .lines()
-        .map(|line| format!("{}\n", line.strip_prefix("          ").unwrap_or(line)))
-        .collect();
+        .map(|line| line.strip_prefix("          ").unwrap_or(line))
+        .collect::<Vec<_>>()
+        .join("\n");
     let output = std::process::Command::new("python3")
         .args([
             "-I",
             "-c",
-            r#"
+            r"
 import hashlib
 import os
 from pathlib import Path
@@ -197,7 +198,7 @@ with tempfile.TemporaryDirectory(prefix='c-release-check-') as directory:
             with tarfile.open(archive) as source:
                 actual = {info.name: source.extractfile(info).read() for info in source}
         assert actual == expected
-"#,
+",
         ])
         .env("PACK_SCRIPT", script)
         .output()?;

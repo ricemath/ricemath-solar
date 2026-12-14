@@ -108,7 +108,7 @@ jobs:
           package = os.environ['PACKAGE']
           root = Path('stage') / package
           dist = Path('dist')
-          dist.mkdir()
+          dist.mkdir(exist_ok=True)
           files = sorted(path for path in root.rglob('*') if path.is_file())
           if os.environ['RUNNER_OS'] == 'Windows':
               archive = dist / (package + '.zip')
