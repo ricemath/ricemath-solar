@@ -14,3 +14,4 @@ Gate rerun with writable lint caches is active; no source change since the unuse
 Gate rerun with writable lint caches is active; no source change since the unused import fix.
 Gate rerun with writable lint caches is active; no source change since the unused import fix.
 Gate rerun with writable lint caches is active; no source change since the unused import fix.
+Go lint and race tests passed. The archive pipe failed because the Git wrapper emitted a corrupt 12,288-byte stream; git archive --output produced a valid 993,280-byte archive. Updated only that Go gate step to extract the archive file, preserving HEAD archive semantics.
