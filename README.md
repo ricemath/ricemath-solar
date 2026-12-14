@@ -2587,50 +2587,22 @@ Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](https://github.com/ricem
 ### absolute_air_mass_batch
 
 **In plain words:** Corrects a series of air masses for air pressure.
-
-**Inputs:** Slices of the inputs to `absolute_air_mass`, in the same units and ranges. A mutable output slice holds one `Result` per input lane.
-
-**Result:** Each lane has the same bits or error as `absolute_air_mass` for `f32` and `f64`. Empty slices are valid.
-
-**It fails when:** Slice lengths differ. `BatchError` gives the argument name, expected length and actual length. No output is written on a length error. Scalar errors stay in their lanes.
-
-**Method:** Runs the scalar calculation in chunks of at most 64 lanes on the stack.
+See the [inputs, results and errors](docs/pages/functions.md#absolute_air_mass_batch).
 
 ### erbs_diffuse_fraction_batch
 
 **In plain words:** Finds the diffuse fraction for a series of clearness indices.
-
-**Inputs:** Slices of the inputs to `erbs_diffuse_fraction`, in the same units and ranges. A mutable output slice holds one `Result` per input lane.
-
-**Result:** Each lane has the same bits or error as `erbs_diffuse_fraction` for `f32` and `f64`. Empty slices are valid.
-
-**It fails when:** Slice lengths differ. `BatchError` gives the argument name, expected length and actual length. No output is written on a length error. Scalar errors stay in their lanes.
-
-**Method:** Runs the scalar calculation in chunks of at most 64 lanes on the stack.
+See the [inputs, results and errors](docs/pages/functions.md#erbs_diffuse_fraction_batch).
 
 ### faiman_temperature_batch
 
 **In plain words:** Estimates module temperatures for a series of weather inputs.
-
-**Inputs:** Slices of the inputs to `faiman_temperature`, in the same units and ranges. A mutable output slice holds one `Result` per input lane.
-
-**Result:** Each lane has the same bits or error as `faiman_temperature` for `f32` and `f64`. Empty slices are valid.
-
-**It fails when:** Slice lengths differ. `BatchError` gives the argument name, expected length and actual length. No output is written on a length error. Scalar errors stay in their lanes.
-
-**Method:** Runs the scalar calculation in chunks of at most 64 lanes on the stack.
+See the [inputs, results and errors](docs/pages/functions.md#faiman_temperature_batch).
 
 ### batch_kernel
 
 **In plain words:** Names the batch calculation method in use.
-
-**Inputs:** None.
-
-**Result:** The string `"scalar"`.
-
-**It fails when:** It does not fail.
-
-**Method:** Reports the active batch backend.
+See the [inputs, results and errors](docs/pages/functions.md#batch_kernel).
 
 ## Release notes
 

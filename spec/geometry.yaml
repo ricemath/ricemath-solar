@@ -39,18 +39,8 @@ batch_api:
   name: absolute_air_mass_batch
   status: implemented
   signature: "pub fn absolute_air_mass_batch<T: Float>(relative_air_mass: &[T], pressure: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>"
-  summary: "Slice form of absolute_air_mass; units and ranges are unchanged."
   method: "Call the scalar pressure correction in lane order, using stack chunks of at most 64 results. No allocation or arithmetic reordering."
   lengths: "All slices must match relative_air_mass. Report the first mismatch in argument order as BatchError { name, expected, actual }, before any output write. Empty slices are valid."
-  lane_errors: "Store the exact scalar Error in the affected output lane and continue."
-  types: [f32, f64]
-  validation:
-    O: "tests/batch.rs::fixture_bits_and_routes replays the scalar fixture rows through tests/common."
-    X: "tests/batch.rs::fixture_bits_and_routes checks the existing independent x values through tests/common."
-    P: "tests/batch.rs::chunk_sizes_and_isolated_errors checks exact scalar bits and errors at 0, 1, 63, 64, 65 and 200 lanes."
-    lengths: "tests/batch.rs::length_errors_write_nothing checks every slice mismatch and unchanged outputs."
-  backend:
-    signature: "pub const fn batch_kernel() -> &'static str"
-    result: "scalar"
-    errors: "none"
-    check: tests/batch.rs::scalar_backend
+  lane_errors: "Exact scalar Error per lane; continue. Supports f32 and f64."
+  validation: {O: "tests/batch.rs::fixture_bits_and_routes via tests/common", X: "tests/batch.rs::fixture_bits_and_routes via tests/common", P: "tests/batch.rs::chunk_sizes_and_isolated_errors", lengths: "tests/batch.rs::length_errors_write_nothing"}
+  backend: {signature: "pub const fn batch_kernel() -> &'static str", result: "scalar", errors: "none", check: "tests/batch.rs::scalar_backend"}
