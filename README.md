@@ -196,7 +196,7 @@ Every example uses `f64`. Use `f32` by writing `_f32` on the number literals; th
 
 - **In plain words:** Turns a calendar date into a continuous day count. Use it to supply a time to a Sun position calculation.
 
-- **Call:** `ricemath_solar::julian_day`. `T` is `f32` or `f64`.
+- **Call:** `ricemath_solar::julian_day`. The function uses `f64` only.
 
 ```rust
 pub fn julian_day(
@@ -237,7 +237,7 @@ Ok(2452930.0)
 
 - **In plain words:** Turns a computer time stamp into a continuous day count. Use it when your time is in seconds since 1970.
 
-- **Call:** `ricemath_solar::unix_to_julian_day`. `T` is `f32` or `f64`.
+- **Call:** `ricemath_solar::unix_to_julian_day`. The function uses `f64` only.
 
 ```rust
 pub fn unix_to_julian_day(seconds: f64) -> Result<f64, Error>
@@ -272,7 +272,7 @@ Ok(2452161.574074074)
 
 - **In plain words:** Finds the Sun position as seen from the centre of Earth. Calculate it once when several sites need the position at the same time.
 
-- **Call:** `ricemath_solar::spa_geocentric`. `T` is `f32` or `f64`.
+- **Call:** `ricemath_solar::spa_geocentric`. The function uses `f64` only.
 
 ```rust
 pub fn spa_geocentric(
@@ -327,7 +327,7 @@ Ok(Geocentric { heliocentric_longitude: 24.018261471265532, heliocentric_latitud
 
 - **In plain words:** Finds where the Sun appears in the sky at your site. Use it after you calculate the position from the centre of Earth.
 
-- **Call:** `ricemath_solar::spa_topocentric`. `T` is `f32` or `f64`.
+- **Call:** `ricemath_solar::spa_topocentric`. The function uses `f64` only.
 
 ```rust
 pub fn spa_topocentric(
@@ -340,7 +340,7 @@ pub fn spa_topocentric(
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `geocentric` | `&Geocentric` | `Geocentric` | right_ascension and apparent_sidereal_time: any finite degrees | declination: [-90, 90] degrees; radius_vector: greater than 0 AU; other fields are unused |
+| `geocentric` | `&Geocentric` | per field | `Geocentric` from the previous step | right_ascension and apparent_sidereal_time: any finite degrees; declination: [-90, 90] degrees; radius_vector: greater than 0 AU; other fields are unused |
 | `site` | `&Site` | see fields | `Site`, the observer location and air conditions | see fields |
 | `site.latitude` | `f64` | degrees north | site latitude | [-90, 90] |
 | `site.longitude` | `f64` | degrees east | site longitude | [-180, 180] |
@@ -349,7 +349,7 @@ pub fn spa_topocentric(
 | `site.temperature` | `f64` | °C | local air temperature | [-273, 6000] |
 | `site.atmospheric_refraction` | `f64` | degrees | air bending at sunrise and sunset | [-5, 5] |
 
-- **Result:** `Ok` holds `f32` or `f64opocentric`. `Topocentric`: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith and azimuth in degrees; azimuth runs eastward from north.
+- **Result:** `Ok` holds `Topocentric`. `Topocentric`: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith and azimuth in degrees; azimuth runs eastward from north.
 
   `Topocentric` holds `f64` fields in degrees. Azimuth runs eastward from north. Zenith is the angle from vertical.
 
@@ -363,7 +363,7 @@ pub fn spa_topocentric(
 | `zenith` | degrees |
 | `azimuth` | degrees |
 
-  `Site` is the observer type. The place of the observer and the air there. `Default` gives sea level, 0 °C, no refraction, and zero latitude, longitude and pressure.
+  `Site` is the observer type. The place of the observer and the air there. `Site::default()` sets every field to 0. A pressure of 0 is outside the limit, so always set `pressure`.
 
 | Field | Unit |
 |---|---|
@@ -395,7 +395,7 @@ Ok(Topocentric { hour_angle: 11.106190466130146, right_ascension: 202.2270391927
 
 - **In plain words:** Finds where the Sun appears in the sky at a place and time. Use it to choose the direction of a panel.
 
-- **Call:** `ricemath_solar::solar_position`. `T` is `f32` or `f64`.
+- **Call:** `ricemath_solar::solar_position`. The function uses `f64` only.
 
 ```rust
 pub fn solar_position(
@@ -419,7 +419,7 @@ pub fn solar_position(
 | `site.temperature` | `f64` | °C | local air temperature | [-273, 6000] |
 | `site.atmospheric_refraction` | `f64` | degrees | air bending at sunrise and sunset | [-5, 5] |
 
-- **Result:** `Ok` holds `f32` or `f64opocentric`. `Topocentric`: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith and azimuth in degrees.
+- **Result:** `Ok` holds `Topocentric`. `Topocentric`: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith and azimuth in degrees.
 
 - **Errors:** The function returns `Err(Error)` in two cases.
   - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
@@ -442,7 +442,7 @@ Ok(Topocentric { hour_angle: 11.106190466130146, right_ascension: 202.2270391927
 
 - **In plain words:** Estimates sunrise, local solar noon and sunset for one day. Use it to find the hours with daylight.
 
-- **Call:** `ricemath_solar::position::sun_rise_transit_set`. `T` is `f32` or `f64`.
+- **Call:** `ricemath_solar::position::sun_rise_transit_set`. The function uses `f64` only.
 
 ```rust
 pub fn sun_rise_transit_set(
@@ -466,7 +466,7 @@ pub fn sun_rise_transit_set(
 | `site.temperature` | `f64` | °C | local air temperature | [-273, 6000] |
 | `site.atmospheric_refraction` | `f64` | degrees | air bending at sunrise and sunset | [-5, 5] |
 
-- **Result:** `Ok` holds `Sunf32` or `f64imes`. `SunTimes`: sunrise, transit and sunset as UT day fractions relative to the supplied midnight; corrections may move events outside [0, 1), and events can cross midnight.
+- **Result:** `Ok` holds `SunTimes`. `SunTimes`: sunrise, transit and sunset as UT day fractions relative to the supplied midnight; corrections may move events outside [0, 1), and events can cross midnight.
 
   `SunTimes` holds `f64` fields. Each is a fraction of a day (UT) after the midnight that you give.
 
@@ -556,7 +556,7 @@ pub fn analytic_sun_position<T: Float>(
 | `declination` | `f32` or `f64` | degrees | Sun angle north of the equator | [-24, 24] |
 | `hour_angle` | `f32` or `f64` | degrees | Sun angle relative to local noon | [-180, 180] |
 
-- **Result:** `Ok` holds `(f32` or `f64, f32` or `f64)`. Pair (zenith, azimuth) in degrees; azimuth [0, 360), using the SPA direction convention at straight up or straight down.
+- **Result:** `Ok` holds `(f32, f32)` or `(f64, f64)`. Pair (zenith, azimuth) in degrees; azimuth [0, 360), using the SPA direction convention at straight up or straight down.
 
 - **Errors:** The function returns `Err(Error)` in two cases.
   - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
@@ -925,7 +925,7 @@ pub fn tracker_surface<T: Float>(
 | `axis_tilt` | `f32` or `f64` | degrees | axis slope above horizontal | [0, 90) |
 | `axis_azimuth` | `f32` or `f64` | degrees eastward from north | direction in which axis rises | [-360, 360] |
 
-- **Result:** `Ok` holds `(f32` or `f64, f32` or `f64)`. Pair (tilt, azimuth) in degrees; azimuth [0, 360).
+- **Result:** `Ok` holds `(f32, f32)` or `(f64, f64)`. Pair (tilt, azimuth) in degrees; azimuth [0, 360).
 
 - **Errors:** The function returns `Err(Error)` in two cases.
   - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
@@ -1167,7 +1167,7 @@ pub fn ineichen_perez<T: Float>(
 | `altitude` | `f32` or `f64` | m above sea level | site height | [-1000, 10000] |
 | `dni_extra` | `f32` or `f64` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
 
-- **Result:** `Ok` holds `Components<f32` or `f64>`. `Components` with ghi, dni and dhi in W/m²; all zero at zenith at least 90 degrees.
+- **Result:** `Ok` holds `Components<f32>` or `Components<f64>`. `Components` with ghi, dni and dhi in W/m²; all zero at zenith at least 90 degrees.
 
   `Components<T>` holds three irradiances in W/m². GHI is global horizontal, DNI is direct normal, DHI is diffuse horizontal.
 
@@ -1292,7 +1292,7 @@ pub fn erbs<T: Float>(
 | `zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
 | `dni_extra` | `f32` or `f64` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
 
-- **Result:** `Ok` holds `Components<f32` or `f64>`. `Components` with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi.
+- **Result:** `Ok` holds `Components<f32>` or `Components<f64>`. `Components` with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi.
 
 - **Errors:** The function returns `Err(Error)` in two cases.
   - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
@@ -1378,7 +1378,7 @@ pub fn boland<T: Float>(
 | `a` | `f32` or `f64` | dimensionless | model fit coefficient | any finite value |
 | `b` | `f32` or `f64` | dimensionless | model fit coefficient | any finite value |
 
-- **Result:** `Ok` holds `Components<f32` or `f64>`. `Components` with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi.
+- **Result:** `Ok` holds `Components<f32>` or `Components<f64>`. `Components` with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi.
 
 - **Errors:** The function returns `Err(Error)` in two cases.
   - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
@@ -1454,7 +1454,7 @@ pub fn orgill_hollands<T: Float>(
 | `zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
 | `dni_extra` | `f32` or `f64` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
 
-- **Result:** `Ok` holds `Components<f32` or `f64>`. `Components` with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi.
+- **Result:** `Ok` holds `Components<f32>` or `Components<f64>`. `Components` with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi.
 
 - **Errors:** The function returns `Err(Error)` in two cases.
   - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
@@ -2126,7 +2126,7 @@ pub fn sapm_iam<T: Float>(
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `aoi` | `f32` or `f64` | degrees from the surface normal | light entry angle | [0, 180] |
-| `b` | `&[f32` or `f64; 6]` | six coefficients, all finite | coefficient i has units degrees raised to -i |  |
+| `b` | `&[f32; 6]` or `&[f64; 6]` | six coefficients, all finite | coefficient i has units degrees raised to -i |  |
 
 - **Result:** `Ok` holds `f32` or `f64`. IAM, dimensionless; zero at AOI at least 90 degrees.
 
@@ -2166,8 +2166,8 @@ pub fn table_iam<T: Float>(
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `aoi` | `f32` or `f64` | degrees from the surface normal | light entry angle | [0, 180] |
-| `angles` | `&[f32` or `f64]` | degrees | at least two strictly increasing table angles in [0, 90] |  |
-| `values` | `&[f32` or `f64]` | dimensionless | one finite nonnegative loss factor per angle |  |
+| `angles` | `&[f32]` or `&[f64]` | degrees | at least two strictly increasing table angles in [0, 90] |  |
+| `values` | `&[f32]` or `&[f64]` | dimensionless | one finite nonnegative loss factor per angle |  |
 
 - **Result:** `Ok` holds `f32` or `f64`. IAM, dimensionless; uses the first or last value outside the table angle span, including beyond 90 degrees.
 
