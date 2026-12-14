@@ -41,13 +41,19 @@ mod tests {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
         let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
         let status = Command::new(cargo)
-            .args(["build", "--offline", "--locked", "-p", "ricemath-solar-capi"])
+            .args([
+                "build",
+                "--offline",
+                "--locked",
+                "-p",
+                "ricemath-solar-capi",
+            ])
             .current_dir(&root)
             .status()
             .expect("cargo runs");
         assert!(status.success(), "the library builds");
-        let target = std::env::var_os("CARGO_TARGET_DIR")
-            .map_or_else(|| root.join("target"), PathBuf::from);
+        let target =
+            std::env::var_os("CARGO_TARGET_DIR").map_or_else(|| root.join("target"), PathBuf::from);
         let lib = target.join("debug/libricemath_solar_capi.a");
         assert!(lib.is_file(), "no static library at {}", lib.display());
         lib
@@ -100,7 +106,10 @@ mod tests {
     #[test]
     fn each_header_function_has_a_section() {
         let mut count = 0;
-        for line in HEADER.lines().filter(|l| l.starts_with("int32_t rm_solar_")) {
+        for line in HEADER
+            .lines()
+            .filter(|l| l.starts_with("int32_t rm_solar_"))
+        {
             let name = line["int32_t rm_solar_".len()..]
                 .split('(')
                 .next()
@@ -109,11 +118,17 @@ mod tests {
                 continue;
             }
             if let Some(base) = name.strip_suffix("_f32") {
-                assert!(PAGE.contains(&format!("`rm_solar_{base}_f32`")), "no twin text for {name}");
+                assert!(
+                    PAGE.contains(&format!("`rm_solar_{base}_f32`")),
+                    "no twin text for {name}"
+                );
                 continue;
             }
             count += 1;
-            assert!(PAGE.contains(&format!("### `{name}`\n")), "no section for {name}");
+            assert!(
+                PAGE.contains(&format!("### `{name}`\n")),
+                "no section for {name}"
+            );
         }
         assert!(count >= 54, "only {count} functions");
     }
