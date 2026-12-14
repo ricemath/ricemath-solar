@@ -10,8 +10,8 @@ use File::Copy qw(copy);
 use File::Find qw(find);
 use File::Path qw(make_path);
 use File::Spec;
-use File::Temp         qw(tempdir);
-use FindBin            qw($Bin);
+use File::Temp qw(tempdir);
+use FindBin    qw($Bin);
 
 BEGIN {
     plan( skip_all => 'repository checkout required' ) if !-e "$Bin/../../.git";
@@ -54,7 +54,10 @@ my $success  = eval {
     is( system( 'nice', '-n', '10', $make, '-j', '2', 'distcheck' ), 0, 'make distcheck succeeds' );
     is( system( 'nice', '-n', '10', $make, '-j', '2', 'dist' ),      0, 'make dist succeeds' );
     my @archives = glob 'Math-RiceMath-Solar-v0.1.1.tar.gz';
-    is( \@archives, [q{Math-RiceMath-Solar-v0.1.1.tar.gz}], q{tarball is Math-RiceMath-Solar-v0.1.1.tar.gz} );
+    is( \@archives,
+        [q{Math-RiceMath-Solar-v0.1.1.tar.gz}],
+        q{tarball is Math-RiceMath-Solar-v0.1.1.tar.gz}
+    );
     ok( @archives && -s $archives[0], 'distribution tarball is not empty' );
     1;
 };

@@ -116,10 +116,10 @@ sub library_names {
 sub search_directories {
     my ($os) = @_;
     $os //= $^O;
-    my $separator = $os eq 'MSWin32' ? q{;} : q{:};
+    my $separator = $os eq 'MSWin32' ? q{;}     : q{:};
     my @variables = $os eq 'MSWin32' ? qw(PATH) : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
     my @directories
-        = grep { length } map { split /\Q$separator\E/xms, $ENV{$_} // q{} } @variables;
+        = grep {length} map { split /\Q$separator\E/xms, $ENV{$_} // q{} } @variables;
     push @directories, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) if $os ne 'MSWin32';
     return @directories;
 }
@@ -160,9 +160,11 @@ sub find_library {
     if ( defined $override && length $override ) {
         return $override if -f $override;
         return Math::RiceMath::Solar::Error::LibraryNotFound->throw(
-            { message => "Cannot find RiceMath library: RICEMATH_SOLAR_LIB=$override does not exist; "
-                . 'get a prebuilt archive from https://github.com/ricemath/ricemath-solar/releases'
-        } );
+            {   message =>
+                    "Cannot find RiceMath library: RICEMATH_SOLAR_LIB=$override does not exist; "
+                    . 'get a prebuilt archive from https://github.com/ricemath/ricemath-solar/releases'
+            }
+        );
     }
     my $found = alien_library();
     return $found if defined $found;

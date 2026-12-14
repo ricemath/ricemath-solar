@@ -14,8 +14,14 @@ is( [ Math::RiceMath::Solar::FFI::library_names('MSWin32') ],
     [qw(ricemath_solar_capi.dll libricemath_solar_capi.dll)],
     'Windows names'
 );
-is( [ Math::RiceMath::Solar::FFI::library_names('darwin') ], ['libricemath_solar_capi.dylib'], 'macOS name' );
-is( [ Math::RiceMath::Solar::FFI::library_names('linux') ],  ['libricemath_solar_capi.so'],    'Linux name' );
+is( [ Math::RiceMath::Solar::FFI::library_names('darwin') ],
+    ['libricemath_solar_capi.dylib'],
+    'macOS name'
+);
+is( [ Math::RiceMath::Solar::FFI::library_names('linux') ],
+    ['libricemath_solar_capi.so'],
+    'Linux name'
+);
 
 # Given a missing RICEMATH_SOLAR_LIB path, when discovery runs, then it throws LibraryNotFound.
 {
@@ -29,8 +35,8 @@ is( [ Math::RiceMath::Solar::FFI::library_names('linux') ],  ['libricemath_solar
 # Given a found library, when public functions run, then they return numbers.
 my $path = eval { Math::RiceMath::Solar::FFI::find_library() };
 if ( defined $path ) {
-    ok( Math::RiceMath::Solar::relative_air_mass(30) > 1,    'relative_air_mass' );
-    ok( Math::RiceMath::Solar::haurwitz_ghi(30) > 0,         'haurwitz_ghi' );
+    ok( Math::RiceMath::Solar::relative_air_mass(30) > 1,               'relative_air_mass' );
+    ok( Math::RiceMath::Solar::haurwitz_ghi(30) > 0,                    'haurwitz_ghi' );
     ok( Math::RiceMath::Solar::julian_day( 2024, 6, 21.5 ) > 2_000_000, 'julian_day' );
 }
 else {
