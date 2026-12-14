@@ -11,26 +11,46 @@ fn heading(text: &str, title: &str) -> Option<usize> {
     text.find(&format!("\n{title}\n")).map(|at| at + 1)
 }
 
-/// Given the README, when its first line is read, then it is the crate name only.
+/// Given the README, when its start is read, then the title, the Languages line and a plain description come before Install.
 #[test]
-fn first_line_is_the_crate_name() {
+fn start_has_title_languages_and_description() {
     assert_eq!(README.lines().next(), Some("# ricemath-solar"));
-    let intro = README.lines().nth(2).unwrap_or_default();
-    assert!(intro.contains("calculates"), "intro: {intro}");
+    assert!(
+        README
+            .lines()
+            .nth(1)
+            .is_some_and(|line| line.starts_with("**Languages:**"))
+    );
+    let install = heading(README, "## Install").expect("## Install");
+    let start = &README[..install];
+    assert!(start.contains("estimate sunlight on a solar panel"));
+    assert!(!start.contains("Other languages"));
 }
 
-/// Given the README, when its headings are read, then Install, Example and Citations come in this order.
+/// Given the README, when its headings are read, then they come in the planned order.
 #[test]
 fn main_headings_come_in_order() {
-    let install = heading(README, "## Install").expect("## Install");
-    let example = heading(README, "## Example").expect("## Example");
-    let citations = heading(README, "## Citations and licence").expect("## Citations and licence");
-    assert!(install < example && example < citations);
-    let cargo_add = README.find("cargo add ricemath-solar").expect("cargo add");
-    assert!(install < cargo_add && cargo_add < example);
-    if let Some(languages) = heading(README, "## Other languages") {
-        assert!(example < languages);
+    let mut last = 0;
+    for title in [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ] {
+        let at = heading(README, title).unwrap_or_else(|| panic!("missing {title}"));
+        assert!(at > last, "{title} is out of order");
+        last = at;
     }
+    let install = heading(README, "## Install").expect("## Install");
+    let cargo_add = README.find("cargo add ricemath-solar").expect("cargo add");
+    let quick = heading(README, "## Quick start").expect("## Quick start");
+    assert!(install < cargo_add && cargo_add < quick);
+    assert!(heading(README, "## Other languages").is_none());
 }
 
 /// Given the README, when it is searched, then it has no text about the work on the repository.
@@ -46,47 +66,45 @@ fn no_repository_work_text() {
         "publish = false",
         "path/to/",
         "ready for the",
+        "not yet published",
     ] {
         assert!(!README.contains(text), "README contains {text:?}");
     }
 }
 
-/// Given the README, when Other languages is read, then each language has a header, a status and a link.
+/// Given the README, when it is searched, then it has dated release notes and the footer.
 #[test]
-fn each_language_has_a_header_status_and_link() {
-    let start = heading(README, "## Other languages").expect("## Other languages");
-    let section = &README[start..];
-    let section = section[3..].split("\n## ").next().unwrap_or_default();
-    let mut last = 0;
-    for (title, document) in [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ] {
-        let at = heading(section, title).unwrap_or_else(|| panic!("missing {title}"));
-        assert!(at > last || last == 0, "{title} is out of order");
-        last = at;
-        let body = section[at + title.len()..]
-            .split("\n###")
-            .next()
-            .unwrap_or_default();
-        assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: partial."),
-            "{title} has no status"
-        );
-        assert!(
-            body.contains(&format!("]({document})")),
-            "{title} has no link"
-        );
-        assert!(
-            body.contains("The repository of this crate also contains"),
-            "{title} has no description"
-        );
+fn release_notes_and_footer_exist() {
+    assert!(README.contains("### Rust 0.1.1 — 2026-12-08"));
+    assert!(README.contains("### Rust 0.1.0 — 2026-12-08"));
+    assert!(README.contains("[justanyone.com](https://justanyone.com)"));
+    assert!(README.contains("Copyright (c) 2026 Kevin J. Rice."));
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
+}
+
+/// Given the README, when each function section is read, then it has the seven fields.
+#[test]
+fn each_function_section_has_the_seven_fields() {
+    let functions = README.split("\n### `").skip(1);
+    let mut count = 0;
+    for section in functions {
+        let section = section.split("\n## ").next().unwrap_or_default();
+        for field in [
+            "**In plain words:**",
+            "**Call:**",
+            "**Inputs:**",
+            "**Result:**",
+            "**Errors:**",
+            "**Example:**",
+            "**Method:**",
+        ] {
+            assert!(
+                section.contains(field),
+                "{} has no {field}",
+                section.lines().next().unwrap_or_default()
+            );
+        }
+        count += 1;
     }
+    assert_eq!(count, 54 + 23, "54 model functions and 23 Float methods");
 }
