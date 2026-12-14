@@ -25,6 +25,5 @@
 //
 // # Examples
 //
-// See the examples for [SandiaModuleTemperature], [HaurwitzGhi],
-// [CosAngleOfIncidence] and [AshraeIam]. The README has complete programs.
+// See examples for [SandiaModuleTemperature], [HaurwitzGhi], [CosAngleOfIncidence] and [AshraeIam].
 package solar
