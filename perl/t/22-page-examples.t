@@ -23,7 +23,10 @@ sub read_text {
 my $document = read_text("$Bin/../../docs/perl.md");
 my $library  = abs_path("$Bin/../lib");
 my $count    = 0;
-while ( $document =~ /^```perl\n(.*?)^```\n\n(?:<!--[^\n]*-->\n\n)?```text\n(.*?)^```/xmsg ) {
+my $fence   = qr/^```/xms;
+my $gap     = qr/\n\n(?:<!--[^\n]*-->\n\n)?/xms;
+my $example = qr/${fence}perl\n(.*?)${fence}${gap}${fence}text\n(.*?)${fence}/xms;
+while ( $document =~ /$example/xmsg ) {
     my ( $code, $expected ) = ( $1, $2 );
     my $line = 1 + ( substr( $document, 0, $-[0] ) =~ tr/\n/\n/ );
     my ( $handle, $name ) = tempfile( 'page-example-XXXXXX', TMPDIR => 1, UNLINK => 1 );
