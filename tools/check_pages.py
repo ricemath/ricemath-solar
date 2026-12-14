@@ -33,6 +33,8 @@ FOOTER = (
 )
 BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap")
+# The Go function Position is the port of solar_position.
+GO_NAMES = {"position": "solarposition"}
 FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 
@@ -98,6 +100,7 @@ def coverage_faults(front: str, canonical: dict[str, str], *, catalog: bool) -> 
         key = normal(name)
         if key not in canonical and key.startswith("new"):
             key = key[3:]
+        key = GO_NAMES.get(key, key)
         if key not in canonical:
             continue
         if key in seen:
