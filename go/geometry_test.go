@@ -62,9 +62,8 @@ func replayGeometryExtra[T Float](t *testing.T, tracker bool) {
 	if is32[T]() {
 		file += "_f32"
 	}
-	path := repoPath(t, "tests/data/"+file+".tsv")
-	data, err := os.ReadFile(path)
-	geometryCheck(t, err == nil, err)
+	path := "tests/data/" + file + ".tsv"
+	data := repoFile(t, path)
 	rows, bad, worst := 0, 0, 0.0
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 		if strings.HasPrefix(line, "#") || strings.HasPrefix(line, "function") {
