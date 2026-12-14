@@ -9,3 +9,4 @@ The gate compiled the Rust test targets and is passing the Rust suites. No addit
 - 2026-12-14T19:12:23Z launcher: no commit for 61 s; 244 s elapsed. Files changed so far: docs/worker-notes/demand-4ec5962080c04b7c83ea6ecc9adce164.md, go/geometry_test.go.
 Full gate remains active. Continue the declared checks and inspect any failure before changing source.
 Full gate remains active. Continue the declared checks and inspect any failure before changing source.
+Gate passed Go build, vet, and formatting, then staticcheck failed because its default cache is read-only in this sandbox. Rerun the unchanged gate with writable lint caches under /tmp.
