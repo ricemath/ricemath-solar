@@ -51,7 +51,7 @@ jobs:
         run: nice -n 10 cargo build --offline --locked --release --target "$TARGET" -p ricemath-solar-capi -j 2
       - name: Stage the header, libraries and licenses
         run: |
-          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' capi/Cargo.toml)
+          version=$(sed -n 's/^version = "\([^"]*\)".*/\1/p' capi/Cargo.toml)
           package="ricemath-solar-capi-${version}-${TARGET}"
           echo "PACKAGE=$package" >> "$GITHUB_ENV"
           mkdir -p "stage/$package/include" "stage/$package/lib"
@@ -157,8 +157,8 @@ jobs:
       - name: Check the tag and all five archive names
         shell: bash
         run: |
-          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)
-          capi_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' capi/Cargo.toml)
+          version=$(sed -n 's/^version = "\([^"]*\)".*/\1/p' Cargo.toml)
+          capi_version=$(sed -n 's/^version = "\([^"]*\)".*/\1/p' capi/Cargo.toml)
           tag_version="${GITHUB_REF_NAME#c-}"
           tag_version="${tag_version#v}"
           test "$version" = "$capi_version"
