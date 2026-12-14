@@ -1,7 +1,7 @@
 # Contribute to solar
 
 The Go code ports the Rust crate. That crate and `spec/` define its behaviour.
-Read the repository rules first. Start behaviour changes in Rust, then update Go.
+Read the repository rules first. Change Rust first. Then update Go.
 
 ## Test
 
@@ -27,8 +27,5 @@ The gate checks that each copy equals the original. Never edit these values by h
 The generators in `tools/oracle` make them. Module-local tests need only `go/`;
 repository-only tests need a clone.
 
-## Report a problem
-
 Use the [issues page](https://github.com/ricemath/ricemath-solar/issues).
 Give the Go version, package version, inputs, expected result and actual result.
-Read [README.md](README.md) for the API and [INSTALL.md](INSTALL.md) for setup.

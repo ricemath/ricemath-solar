@@ -35,7 +35,7 @@ func main() {
 }
 ```
 
-Run `go run .` to print `-20 <nil>`. See [README.md](README.md) for more examples.
+Run `go run .` to print `-20 <nil>`.
 
 ## Direct downloads
 
@@ -56,7 +56,7 @@ cd ricemath-solar/go
 go test ./...
 ```
 
-Repository-only tests need this clone. Module-local tests also run from the module cache.
+Only the repository-only tests need this clone.
 
 ## Maintainers: cgo
 
