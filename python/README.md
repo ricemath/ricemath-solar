@@ -47,7 +47,7 @@ site = solar.Site(
     temperature=11,
     atmospheric_refraction=0.5667,
 )
-jd = solar.julian_day(2003, 10, 17.5)
+jd = solar.julian_day(2003, 10, 17 + 70230 / 86400)  # day of month, with the fraction of the day
 position = solar.solar_position(jd, 67, site)
 print(f"zenith {position.zenith:.4f} azimuth {position.azimuth:.4f}")
 ```
@@ -55,7 +55,7 @@ print(f"zenith {position.zenith:.4f} azimuth {position.azimuth:.4f}")
 Output:
 
 ```text
-zenith 104.7167 azimuth 89.8065
+zenith 50.1116 azimuth 194.3402
 ```
 
 This program shows an error.
@@ -142,6 +142,9 @@ Words to know:
 - A floating-point number stores an approximate number as `f32` or `f64`.
 - Finite means neither infinite nor NaN, the marker for an undefined number.
 
+Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, radians, degrees, is_nan, is_finite.
+These are helpers of the Rust number trait. Python has its own numbers and the `math` module.
+
 Index of functions:
 
 - [`julian_day`](#julian_day)
@@ -201,8 +204,9 @@ Index of functions:
 
 ### `julian_day`
 
-- **In plain words:** Turns a calendar date into a continuous day count. Use it to supply a time to a Sun position calculation.
-- **Call:** `def julian_day(year: int, month: int, day: float) -> float: ...`
+**In plain words:** Turns a calendar date into a continuous day count. Use it to supply a time to a Sun position calculation.
+
+**Call:** `def julian_day(year: int, month: int, day: float) -> float: ...`
 
 **Inputs:**
 
@@ -212,8 +216,9 @@ Index of functions:
 | `month` | `int` | none | month number | January is 1; integer [1, 12] |
 | `day` | `float` | days | day of month with a fraction for time | [1, 32) |
 
-- **Result:** `float`. Julian day in days. Year 0 means 1 BCE. Days after the end of a month roll into the next month.
-- **Errors:**
+**Result:** `float`. Julian day in days. Year 0 means 1 BCE. Days after the end of a month roll into the next month.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -232,12 +237,13 @@ Output:
 2452930.0
 ```
 
-- **Method:** Uses the Julian calendar before 1582-10-15 and the Gregorian calendar from that date.
+**Method:** Uses the Julian calendar before 1582-10-15 and the Gregorian calendar from that date.
 
 ### `unix_to_julian_day`
 
-- **In plain words:** Turns a computer time stamp into a continuous day count. Use it when your time is in seconds since 1970.
-- **Call:** `def unix_to_julian_day(seconds: float) -> float: ...`
+**In plain words:** Turns a computer time stamp into a continuous day count. Use it when your time is in seconds since 1970.
+
+**Call:** `def unix_to_julian_day(seconds: float) -> float: ...`
 
 **Inputs:**
 
@@ -245,8 +251,9 @@ Output:
 |---|---|---|---|---|
 | `seconds` | `float` | seconds since 1970-01-01 00:00 UTC | any finite value | leap seconds are not counted |
 
-- **Result:** `float`. Julian day in days.
-- **Errors:**
+**Result:** `float`. Julian day in days.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -265,12 +272,13 @@ Output:
 2460263.425925926
 ```
 
-- **Method:** Converts Unix seconds to days and adds the epoch offset.
+**Method:** Converts Unix seconds to days and adds the epoch offset.
 
 ### `spa_geocentric`
 
-- **In plain words:** Finds the Sun position as seen from the centre of Earth. Calculate it once when several sites need the position at the same time.
-- **Call:** `def spa_geocentric(jd: float, delta_t: float) -> Geocentric: ...`
+**In plain words:** Finds the Sun position as seen from the centre of Earth. Calculate it once when several sites need the position at the same time.
+
+**Call:** `def spa_geocentric(jd: float, delta_t: float) -> Geocentric: ...`
 
 **Inputs:**
 
@@ -279,9 +287,7 @@ Output:
 | `jd` | `float` | UT days | Julian day | [990557.5, 3912880.5] |
 | `delta_t` | `float` | seconds | TT minus UT | [-8000, 8000] |
 
-- **Result:** `Geocentric`. `Geocentric`: heliocentric_longitude, heliocentric_latitude, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension and declination in degrees; radius_vector in AU; equation_of_time in minutes.
-
-`Geocentric` has these fields:
+**Result:** `Geocentric`, an object. It has these fields:
 
 | Field | Type | Unit | Meaning |
 |---|---|---|---|
@@ -296,8 +302,8 @@ Output:
 | `right_ascension` | `float` | degrees | right ascension |
 | `declination` | `float` | degrees | declination |
 | `equation_of_time` | `float` | minutes | equation of time |
+**Errors:**
 
-- **Errors:**
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -306,7 +312,7 @@ Output:
 ```python
 import pyrmathsolar as solar
 
-jd = solar.julian_day(2003, 10, 17.5)
+jd = solar.julian_day(2003, 10, 17 + 70230 / 86400)  # day of month, with the fraction of the day
 result = solar.spa_geocentric(jd, 67)
 print(result)
 ```
@@ -314,15 +320,16 @@ print(result)
 Output:
 
 ```text
-Geocentric(heliocentric_longitude=23.70784888422031, heliocentric_latitude=-9.494469559256151e-05, radius_vector=0.9966286275438839, nutation_longitude=-0.004004054924425802, nutation_obliquity=0.0016659840655759797, true_obliquity=23.44046404687676, apparent_longitude=203.6981339647333, apparent_sidereal_time=205.57854762343538, right_ascension=201.9350392258082, declination=-9.19992000762294, equation_of_time=14.577536283671968)
+Geocentric(heliocentric_longitude=24.0182616916793, heliocentric_latitude=-0.00010112192480034237, radius_vector=0.9965422973539708, nutation_longitude=-0.003998404303332777, nutation_obliquity=0.0016665681772496856, true_obliquity=23.440464519617525, apparent_longitude=204.0085519280827, apparent_sidereal_time=318.5119098411589, right_ascension=202.22740782720712, declination=-9.314340090849058, equation_of_time=14.641510770820009)
 ```
 
-- **Method:** Uses the geocentric part of the Reda and Andreas solar position algorithm.
+**Method:** Uses the geocentric part of the Reda and Andreas solar position algorithm.
 
 ### `spa_topocentric`
 
-- **In plain words:** Finds where the Sun appears in the sky at your site. Use it after you calculate the position from the centre of Earth.
-- **Call:** `def spa_topocentric(geocentric: Geocentric, site: Site) -> Topocentric: ...`
+**In plain words:** Finds where the Sun appears in the sky at your site. Use it after you calculate the position from the centre of Earth.
+
+**Call:** `def spa_topocentric(geocentric: Geocentric, site: Site) -> Topocentric: ...`
 
 **Inputs:**
 
@@ -333,13 +340,11 @@ Geocentric(heliocentric_longitude=23.70784888422031, heliocentric_latitude=-9.49
 | `site.latitude` | `float` | degrees north | site latitude | [-90, 90] |
 | `site.longitude` | `float` | degrees east | site longitude | [-180, 180] |
 | `site.elevation` | `float` | m above sea level | site height | at least -6500000 |
-| `site.pressure` | `float` | none | millibar (hPa) | local air pressure; (0, 5000] |
+| `site.pressure` | `float` | millibar (hPa) | local air pressure | (0, 5000] |
 | `site.temperature` | `float` | °C | local air temperature | [-273, 6000] |
 | `site.atmospheric_refraction` | `float` | degrees | air bending at sunrise and sunset | [-5, 5] |
 
-- **Result:** `Topocentric`. `Topocentric`: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith and azimuth in degrees; azimuth runs eastward from north.
-
-`Topocentric` has these fields:
+**Result:** `Topocentric`, an object. It has these fields:
 
 | Field | Type | Unit | Meaning |
 |---|---|---|---|
@@ -350,8 +355,8 @@ Geocentric(heliocentric_longitude=23.70784888422031, heliocentric_latitude=-9.49
 | `elevation` | `float` | degrees | angle above the horizon, with air refraction |
 | `zenith` | `float` | degrees | angle from straight up to the Sun |
 | `azimuth` | `float` | degrees | direction around the horizon, east of north |
+**Errors:**
 
-- **Errors:**
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -368,7 +373,7 @@ site = solar.Site(
     temperature=11,
     atmospheric_refraction=0.5667,
 )
-jd = solar.julian_day(2003, 10, 17.5)
+jd = solar.julian_day(2003, 10, 17 + 70230 / 86400)  # day of month, with the fraction of the day
 geocentric = solar.spa_geocentric(jd, 67)
 result = solar.spa_topocentric(geocentric, site)
 print(result)
@@ -377,15 +382,16 @@ print(result)
 Output:
 
 ```text
-Topocentric(hour_angle=258.46303464235706, right_ascension=201.93691298107836, declination=-9.201398713492106, elevation_uncorrected=-14.71670337786683, elevation=-14.71670337786683, zenith=104.71670337786684, azimuth=89.8064638912159)
+Topocentric(hour_angle=11.106270548935946, right_ascension=202.22703929222294, declination=-9.316178699714861, elevation_uncorrected=39.872045903839926, elevation=39.88837797596303, zenith=50.11162202403697, azimuth=194.34024051024002)
 ```
 
-- **Method:** Applies SPA parallax and air refraction corrections.
+**Method:** Applies SPA parallax and air refraction corrections.
 
 ### `solar_position`
 
-- **In plain words:** Finds where the Sun appears in the sky at a place and time. Use it to choose the direction of a panel.
-- **Call:** `def solar_position(jd: float, delta_t: float, site: Site) -> Topocentric: ...`
+**In plain words:** Finds where the Sun appears in the sky at a place and time. Use it to choose the direction of a panel.
+
+**Call:** `def solar_position(jd: float, delta_t: float, site: Site) -> Topocentric: ...`
 
 **Inputs:**
 
@@ -397,12 +403,13 @@ Topocentric(hour_angle=258.46303464235706, right_ascension=201.93691298107836, d
 | `site.latitude` | `float` | degrees north | site latitude | [-90, 90] |
 | `site.longitude` | `float` | degrees east | site longitude | [-180, 180] |
 | `site.elevation` | `float` | m above sea level | site height | at least -6500000 |
-| `site.pressure` | `float` | none | millibar (hPa) | local air pressure; (0, 5000] |
+| `site.pressure` | `float` | millibar (hPa) | local air pressure | (0, 5000] |
 | `site.temperature` | `float` | °C | local air temperature | [-273, 6000] |
 | `site.atmospheric_refraction` | `float` | degrees | air bending at sunrise and sunset | [-5, 5] |
 
-- **Result:** `Topocentric`. `Topocentric`: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith and azimuth in degrees.
-- **Errors:**
+**Result:** `Topocentric`, an object. [`spa_topocentric`](#spa_topocentric) describes its fields.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -419,7 +426,7 @@ site = solar.Site(
     temperature=11,
     atmospheric_refraction=0.5667,
 )
-jd = solar.julian_day(2003, 10, 17.5)
+jd = solar.julian_day(2003, 10, 17 + 70230 / 86400)  # day of month, with the fraction of the day
 result = solar.solar_position(jd, 67, site)
 print(result)
 ```
@@ -427,15 +434,16 @@ print(result)
 Output:
 
 ```text
-Topocentric(hour_angle=258.46303464235706, right_ascension=201.93691298107836, declination=-9.201398713492106, elevation_uncorrected=-14.71670337786683, elevation=-14.71670337786683, zenith=104.71670337786684, azimuth=89.8064638912159)
+Topocentric(hour_angle=11.106270548935946, right_ascension=202.22703929222294, declination=-9.316178699714861, elevation_uncorrected=39.872045903839926, elevation=39.88837797596303, zenith=50.11162202403697, azimuth=194.34024051024002)
 ```
 
-- **Method:** Runs both parts of the Reda and Andreas solar position algorithm.
+**Method:** Runs both parts of the Reda and Andreas solar position algorithm.
 
 ### `sun_rise_transit_set`
 
-- **In plain words:** Estimates sunrise, local solar noon and sunset for one day. Use it to find the hours with daylight.
-- **Call:** `def sun_rise_transit_set(jd_0h_ut: float, delta_t: float, site: Site) -> SunTimes: ...`
+**In plain words:** Estimates sunrise, local solar noon and sunset for one day. Use it to find the hours with daylight.
+
+**Call:** `def sun_rise_transit_set(jd_0h_ut: float, delta_t: float, site: Site) -> SunTimes: ...`
 
 **Inputs:**
 
@@ -447,21 +455,19 @@ Topocentric(hour_angle=258.46303464235706, right_ascension=201.93691298107836, d
 | `site.latitude` | `float` | degrees north | site latitude | [-90, 90] |
 | `site.longitude` | `float` | degrees east | site longitude | [-180, 180] |
 | `site.elevation` | `float` | m above sea level | site height | at least -6500000 |
-| `site.pressure` | `float` | none | millibar (hPa) | local air pressure; (0, 5000] |
+| `site.pressure` | `float` | millibar (hPa) | local air pressure | (0, 5000] |
 | `site.temperature` | `float` | °C | local air temperature | [-273, 6000] |
 | `site.atmospheric_refraction` | `float` | degrees | air bending at sunrise and sunset | [-5, 5] |
 
-- **Result:** `SunTimes`. `SunTimes`: sunrise, transit and sunset as UT day fractions relative to the supplied midnight; corrections may move events outside [0, 1), and events can cross midnight.
-
-`SunTimes` has these fields:
+**Result:** `SunTimes`, an object. It has these fields:
 
 | Field | Type | Unit | Meaning |
 |---|---|---|---|
 | `transit` | `float` | UT day fraction | time of Sun transit |
 | `sunrise` | `float` | UT day fraction | time of sunrise |
 | `sunset` | `float` | UT day fraction | time of sunset |
+**Errors:**
 
-- **Errors:**
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, a neighbouring day is outside the SPA range, no sunrise or sunset crossing exists (including polar day, polar night or tangency), or a result is not finite.
 
@@ -489,13 +495,15 @@ Output:
 SunTimes(transit=0.7820018762263464, sunrise=0.5505030334595941, sunset=0.014110847366029347)
 ```
 
-- **Method:** Interpolates three SPA days and applies one event correction at a fixed -0.8333 degree horizon.
+**Method:** Interpolates three SPA days and applies one event correction at a fixed -0.8333 degree horizon.
 
 ### `hour_angle`
 
-- **In plain words:** Tells you how far the Sun is from local solar noon. Use it before a simple Sun direction calculation.
-- **Call:** `def hour_angle(hours_ut: float, longitude: float, equation_of_time: float) -> float: ...`
-- **32-bit form:** `hour_angle_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Tells you how far the Sun is from local solar noon. Use it before a simple Sun direction calculation.
+
+**Call:** `def hour_angle(hours_ut: float, longitude: float, equation_of_time: float) -> float: ...`
+
+**32-bit form:** `hour_angle_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -505,8 +513,9 @@ SunTimes(transit=0.7820018762263464, sunrise=0.5505030334595941, sunset=0.014110
 | `longitude` | `float` | degrees east | site longitude | [-180, 180] |
 | `equation_of_time` | `float` | minutes | apparent minus mean solar time | [-30, 30] |
 
-- **Result:** `float`. Hour angle in degrees, [-180, 180).
-- **Errors:**
+**Result:** `float`. Hour angle in degrees, [-180, 180).
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -525,13 +534,15 @@ Output:
 -11.605000000000008
 ```
 
-- **Method:** Adjusts UT for longitude and the equation of time.
+**Method:** Adjusts UT for longitude and the equation of time.
 
 ### `analytic_sun_position`
 
-- **In plain words:** Finds a simple Sun direction from its seasonal position and time of day. Use it when you do not need air bending or observer-distance corrections.
-- **Call:** `def analytic_sun_position(latitude: float, declination: float, hour_angle: float) -> AnalyticPosition: ...`
-- **32-bit form:** `analytic_sun_position_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Finds a simple Sun direction from its seasonal position and time of day. Use it when you do not need air bending or observer-distance corrections.
+
+**Call:** `def analytic_sun_position(latitude: float, declination: float, hour_angle: float) -> AnalyticPosition: ...`
+
+**32-bit form:** `analytic_sun_position_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -541,16 +552,14 @@ Output:
 | `declination` | `float` | degrees | Sun angle north of the equator | [-24, 24] |
 | `hour_angle` | `float` | degrees | Sun angle relative to local noon | [-180, 180] |
 
-- **Result:** `AnalyticPosition`. Pair (zenith, azimuth) in degrees; azimuth [0, 360), using the SPA direction convention at straight up or straight down.
-
-`AnalyticPosition` has these fields:
+**Result:** `AnalyticPosition`, an object. It has these fields:
 
 | Field | Type | Unit | Meaning |
 |---|---|---|---|
 | `zenith` | `float` | degrees | angle from straight up to the Sun |
 | `azimuth` | `float` | degrees | direction around the horizon, east of north |
+**Errors:**
 
-- **Errors:**
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -569,13 +578,15 @@ Output:
 AnalyticPosition(zenith=50.973856522714314, azimuth=199.1948557606421)
 ```
 
-- **Method:** Rotates equatorial coordinates into the local sky.
+**Method:** Rotates equatorial coordinates into the local sky.
 
 ### `sunset_hour_angle`
 
-- **In plain words:** Finds how far after solar noon sunset occurs. Use it to estimate day length without air bending.
-- **Call:** `def sunset_hour_angle(latitude: float, declination: float) -> float: ...`
-- **32-bit form:** `sunset_hour_angle_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Finds how far after solar noon sunset occurs. Use it to estimate day length without air bending.
+
+**Call:** `def sunset_hour_angle(latitude: float, declination: float) -> float: ...`
+
+**32-bit form:** `sunset_hour_angle_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -584,8 +595,9 @@ AnalyticPosition(zenith=50.973856522714314, azimuth=199.1948557606421)
 | `latitude` | `float` | degrees north | site latitude | [-90, 90] |
 | `declination` | `float` | degrees | Sun angle north of the equator | [-24, 24] |
 
-- **Result:** `float`. Sunset hour angle in degrees; 180 for polar day and 0 for polar night.
-- **Errors:**
+**Result:** `float`. Sunset hour angle in degrees; 180 for polar day and 0 for polar night.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -604,13 +616,15 @@ Output:
 82.17508893796189
 ```
 
-- **Method:** Uses the geometric horizon with polar limits.
+**Method:** Uses the geometric horizon with polar limits.
 
 ### `daily_extraterrestrial_horizontal`
 
-- **In plain words:** Estimates the sunlight energy for a whole day before air weakens it. Use it as a reference for daily sunlight on level ground.
-- **Call:** `def daily_extraterrestrial_horizontal(latitude: float, declination: float, dni_extra: float) -> float: ...`
-- **32-bit form:** `daily_extraterrestrial_horizontal_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates the sunlight energy for a whole day before air weakens it. Use it as a reference for daily sunlight on level ground.
+
+**Call:** `def daily_extraterrestrial_horizontal(latitude: float, declination: float, dni_extra: float) -> float: ...`
+
+**32-bit form:** `daily_extraterrestrial_horizontal_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -620,8 +634,9 @@ Output:
 | `declination` | `float` | degrees | Sun angle north of the equator | [-24, 24] |
 | `dni_extra` | `float` | W/m² | sunlight outside the atmosphere, held constant for the day | at least 0 |
 
-- **Result:** `float`. Daily horizontal irradiation in Wh/m².
-- **Errors:**
+**Result:** `float`. Daily horizontal irradiation in Wh/m².
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -640,13 +655,15 @@ Output:
 6271.230410526292
 ```
 
-- **Method:** Integrates geometric sunlight from sunrise to sunset.
+**Method:** Integrates geometric sunlight from sunrise to sunset.
 
 ### `cos_angle_of_incidence`
 
-- **In plain words:** Tells you how directly sunlight strikes a surface. Use it to compare panel directions.
-- **Call:** `def cos_angle_of_incidence(surface_tilt: float, surface_azimuth: float, solar_zenith: float, solar_azimuth: float) -> float: ...`
-- **32-bit form:** `cos_angle_of_incidence_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Tells you how directly sunlight strikes a surface. Use it to compare panel directions.
+
+**Call:** `def cos_angle_of_incidence(surface_tilt: float, surface_azimuth: float, solar_zenith: float, solar_azimuth: float) -> float: ...`
+
+**32-bit form:** `cos_angle_of_incidence_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -657,8 +674,9 @@ Output:
 | `solar_zenith` | `float` | degrees from vertical | Sun position | [0, 180] |
 | `solar_azimuth` | `float` | degrees eastward from north | Sun direction | [-360, 360] |
 
-- **Result:** `float`. Dimensionless cosine in [-1, 1]; negative means the Sun is behind the surface.
-- **Errors:**
+**Result:** `float`. Dimensionless cosine in [-1, 1]; negative means the Sun is behind the surface.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -677,13 +695,15 @@ Output:
 0.9799250589486828
 ```
 
-- **Method:** Takes the dot product of the Sun direction and the surface normal.
+**Method:** Takes the dot product of the Sun direction and the surface normal.
 
 ### `relative_air_mass`
 
-- **In plain words:** Estimates how much air sunlight passes through. Use it to estimate how strongly the air weakens sunlight.
-- **Call:** `def relative_air_mass(zenith: float) -> float: ...`
-- **32-bit form:** `relative_air_mass_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates how much air sunlight passes through. Use it to estimate how strongly the air weakens sunlight.
+
+**Call:** `def relative_air_mass(zenith: float) -> float: ...`
+
+**32-bit form:** `relative_air_mass_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -691,8 +711,9 @@ Output:
 |---|---|---|---|---|
 | `zenith` | `float` | degrees from vertical | Sun position | [0, 180] |
 
-- **Result:** `float`. Relative air mass, dimensionless.
-- **Errors:**
+**Result:** `float`. Relative air mass, dimensionless.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: Zenith is not finite or outside [0, 180], or the Sun is below the horizon (zenith greater than 90 degrees).
 
@@ -711,13 +732,15 @@ Output:
 1.304223540913535
 ```
 
-- **Method:** Uses the Kasten and Young model.
+**Method:** Uses the Kasten and Young model.
 
 ### `absolute_air_mass`
 
-- **In plain words:** Adjusts the sunlight path through air for local pressure. Use it at a site above or below sea level.
-- **Call:** `def absolute_air_mass(relative_air_mass: float, pressure: float) -> float: ...`
-- **32-bit form:** `absolute_air_mass_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Adjusts the sunlight path through air for local pressure. Use it at a site above or below sea level.
+
+**Call:** `def absolute_air_mass(relative_air_mass: float, pressure: float) -> float: ...`
+
+**32-bit form:** `absolute_air_mass_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -726,8 +749,9 @@ Output:
 | `relative_air_mass` | `float` | dimensionless | uncorrected air mass | greater than 0 |
 | `pressure` | `float` | Pa | local air pressure | greater than 0 |
 
-- **Result:** `float`. Pressure-corrected air mass, dimensionless.
-- **Errors:**
+**Result:** `float`. Pressure-corrected air mass, dimensionless.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -746,13 +770,15 @@ Output:
 1.0520602023192698
 ```
 
-- **Method:** Scales relative air mass by pressure relative to 101325 Pa.
+**Method:** Scales relative air mass by pressure relative to 101325 Pa.
 
 ### `extraterrestrial_irradiance`
 
-- **In plain words:** Estimates sunlight power outside the air around Earth for a day of the year. Use it as the starting light level for a sunlight model.
-- **Call:** `def extraterrestrial_irradiance(day_of_year: float, solar_constant: float) -> float: ...`
-- **32-bit form:** `extraterrestrial_irradiance_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates sunlight power outside the air around Earth for a day of the year. Use it as the starting light level for a sunlight model.
+
+**Call:** `def extraterrestrial_irradiance(day_of_year: float, solar_constant: float) -> float: ...`
+
+**32-bit form:** `extraterrestrial_irradiance_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -761,8 +787,9 @@ Output:
 | `day_of_year` | `float` | days | January 1 at midnight is 1 | [1, 367) |
 | `solar_constant` | `float` | W/m² | reference sunlight power | greater than 0 |
 
-- **Result:** `float`. Direct normal irradiance in W/m².
-- **Errors:**
+**Result:** `float`. Direct normal irradiance in W/m².
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -781,13 +808,15 @@ Output:
 1370.6547360450065
 ```
 
-- **Method:** Uses the Spencer seasonal series.
+**Method:** Uses the Spencer seasonal series.
 
 ### `tracker_ideal_rotation`
 
-- **In plain words:** Finds the turn that points a panel toward the Sun around one axis. Use it before you apply movement limits or row shade control.
-- **Call:** `def tracker_ideal_rotation(solar_zenith: float, solar_azimuth: float, axis_tilt: float, axis_azimuth: float) -> float: ...`
-- **32-bit form:** `tracker_ideal_rotation_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Finds the turn that points a panel toward the Sun around one axis. Use it before you apply movement limits or row shade control.
+
+**Call:** `def tracker_ideal_rotation(solar_zenith: float, solar_azimuth: float, axis_tilt: float, axis_azimuth: float) -> float: ...`
+
+**32-bit form:** `tracker_ideal_rotation_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -798,8 +827,9 @@ Output:
 | `axis_tilt` | `float` | degrees | axis slope above horizontal | [0, 90) |
 | `axis_azimuth` | `float` | degrees eastward from north | direction in which axis rises | [-360, 360] |
 
-- **Result:** `float`. Rotation in degrees; positive is clockwise when looking along the axis azimuth.
-- **Errors:**
+**Result:** `float`. Rotation in degrees; positive is clockwise when looking along the axis azimuth.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -818,13 +848,15 @@ Output:
 -39.568686955154966
 ```
 
-- **Method:** Projects the Sun direction into the tracker frame.
+**Method:** Projects the Sun direction into the tracker frame.
 
 ### `tracker_rotation`
 
-- **In plain words:** Finds a panel turn within its movement limits. You can also reduce shade between rows.
-- **Call:** `def tracker_rotation(solar_zenith: float, solar_azimuth: float, axis_tilt: float, axis_azimuth: float, max_angle: float, gcr: float, backtrack: bool) -> float: ...`
-- **32-bit form:** `tracker_rotation_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Finds a panel turn within its movement limits. You can also reduce shade between rows.
+
+**Call:** `def tracker_rotation(solar_zenith: float, solar_azimuth: float, axis_tilt: float, axis_azimuth: float, max_angle: float, gcr: float, backtrack: bool) -> float: ...`
+
+**32-bit form:** `tracker_rotation_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -838,8 +870,9 @@ Output:
 | `gcr` | `float` | dimensionless | row width divided by row spacing | (0, 1] |
 | `backtrack` | `bool` | boolean, no unit | true enables row shade control, false disables it | any finite value |
 
-- **Result:** `float`. Rotation in degrees, within ±max_angle.
-- **Errors:**
+**Result:** `float`. Rotation in degrees, within ±max_angle.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, solar_zenith is at least 90 degrees, or a result is not finite.
 
@@ -858,13 +891,15 @@ Output:
 -39.568686955154966
 ```
 
-- **Method:** Applies optional backtracking to the ideal turn, then limits the movement.
+**Method:** Applies optional backtracking to the ideal turn, then limits the movement.
 
 ### `tracker_surface`
 
-- **In plain words:** Tells you the slope and direction of a panel after a tracker turns it. Use these angles to calculate light on the panel.
-- **Call:** `def tracker_surface(rotation: float, axis_tilt: float, axis_azimuth: float) -> TrackerSurface: ...`
-- **32-bit form:** `tracker_surface_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Tells you the slope and direction of a panel after a tracker turns it. Use these angles to calculate light on the panel.
+
+**Call:** `def tracker_surface(rotation: float, axis_tilt: float, axis_azimuth: float) -> TrackerSurface: ...`
+
+**32-bit form:** `tracker_surface_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -874,16 +909,14 @@ Output:
 | `axis_tilt` | `float` | degrees | axis slope above horizontal | [0, 90) |
 | `axis_azimuth` | `float` | degrees eastward from north | direction in which axis rises | [-360, 360] |
 
-- **Result:** `TrackerSurface`. Pair (tilt, azimuth) in degrees; azimuth [0, 360).
-
-`TrackerSurface` has these fields:
+**Result:** `TrackerSurface`, an object. It has these fields:
 
 | Field | Type | Unit | Meaning |
 |---|---|---|---|
 | `surface_tilt` | `float` | degrees | tilt of the panel surface |
 | `surface_azimuth` | `float` | degrees | azimuth of the panel surface |
+**Errors:**
 
-- **Errors:**
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -902,13 +935,15 @@ Output:
 TrackerSurface(surface_tilt=20.0, surface_azimuth=270.0)
 ```
 
-- **Method:** Rotates the panel normal around the tracker axis.
+**Method:** Rotates the panel normal around the tracker axis.
 
 ### `profile_angle`
 
-- **In plain words:** Finds the Sun height in a vertical slice across a panel row. Use it to calculate shade from the row in front.
-- **Call:** `def profile_angle(solar_zenith: float, solar_azimuth: float, surface_azimuth: float) -> float: ...`
-- **32-bit form:** `profile_angle_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Finds the Sun height in a vertical slice across a panel row. Use it to calculate shade from the row in front.
+
+**Call:** `def profile_angle(solar_zenith: float, solar_azimuth: float, surface_azimuth: float) -> float: ...`
+
+**32-bit form:** `profile_angle_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -918,8 +953,9 @@ TrackerSurface(surface_tilt=20.0, surface_azimuth=270.0)
 | `solar_azimuth` | `float` | degrees eastward from north | Sun direction | [-360, 360] |
 | `surface_azimuth` | `float` | degrees eastward from north | surface direction | [-360, 360] |
 
-- **Result:** `float`. Profile angle in degrees.
-- **Errors:**
+**Result:** `float`. Profile angle in degrees.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, zenith is greater than 90 degrees, or a result is not finite.
 
@@ -938,13 +974,15 @@ Output:
 81.70987984943734
 ```
 
-- **Method:** Projects the Sun direction onto the vertical plane across the row.
+**Method:** Projects the Sun direction onto the vertical plane across the row.
 
 ### `masking_angle`
 
-- **In plain words:** Finds how high the next row blocks the sky from a point on a panel. Use it to estimate lost sky light.
-- **Call:** `def masking_angle(surface_tilt: float, gcr: float, slant_height: float) -> float: ...`
-- **32-bit form:** `masking_angle_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Finds how high the next row blocks the sky from a point on a panel. Use it to estimate lost sky light.
+
+**Call:** `def masking_angle(surface_tilt: float, gcr: float, slant_height: float) -> float: ...`
+
+**32-bit form:** `masking_angle_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -954,8 +992,9 @@ Output:
 | `gcr` | `float` | dimensionless | row width divided by row spacing | (0, 1] |
 | `slant_height` | `float` | dimensionless | point height along the panel, 0 at bottom and 1 at top | [0, 1] |
 
-- **Result:** `float`. Masking angle in degrees.
-- **Errors:**
+**Result:** `float`. Masking angle in degrees.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -974,13 +1013,15 @@ Output:
 6.896367932228822
 ```
 
-- **Method:** Uses the line from the panel point to the neighbouring row edge.
+**Method:** Uses the line from the panel point to the neighbouring row edge.
 
 ### `row_shaded_fraction`
 
-- **In plain words:** Estimates what part of a panel row is shaded by the row in front. Use it for long rows on flat ground.
-- **Call:** `def row_shaded_fraction(profile_angle: float, surface_tilt: float, gcr: float) -> float: ...`
-- **32-bit form:** `row_shaded_fraction_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates what part of a panel row is shaded by the row in front. Use it for long rows on flat ground.
+
+**Call:** `def row_shaded_fraction(profile_angle: float, surface_tilt: float, gcr: float) -> float: ...`
+
+**32-bit form:** `row_shaded_fraction_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -990,8 +1031,9 @@ Output:
 | `surface_tilt` | `float` | degrees | row slope | [0, 90] |
 | `gcr` | `float` | dimensionless | row width divided by row spacing | (0, 1] |
 
-- **Result:** `float`. Shaded fraction, dimensionless, [0, 1].
-- **Errors:**
+**Result:** `float`. Shaded fraction, dimensionless, [0, 1].
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, profile_angle plus surface_tilt is zero or at least 180 degrees, or no front-side light exists.
 
@@ -1010,13 +1052,15 @@ Output:
 0.0
 ```
 
-- **Method:** Intersects the Sun ray with the next row in a vertical slice.
+**Method:** Intersects the Sun ray with the next row in a vertical slice.
 
 ### `masked_sky_view_factor`
 
-- **In plain words:** Estimates how much sky light remains after another row blocks part of the view. Use it to reduce sky light on a fixed row.
-- **Call:** `def masked_sky_view_factor(surface_tilt: float, masking_angle: float) -> float: ...`
-- **32-bit form:** `masked_sky_view_factor_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates how much sky light remains after another row blocks part of the view. Use it to reduce sky light on a fixed row.
+
+**Call:** `def masked_sky_view_factor(surface_tilt: float, masking_angle: float) -> float: ...`
+
+**32-bit form:** `masked_sky_view_factor_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1025,8 +1069,9 @@ Output:
 | `surface_tilt` | `float` | degrees | row slope | [0, 90] |
 | `masking_angle` | `float` | degrees | obstruction height | [0, 90] |
 
-- **Result:** `float`. Sky view factor, dimensionless.
-- **Errors:**
+**Result:** `float`. Sky view factor, dimensionless.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -1045,13 +1090,15 @@ Output:
 0.8830222215594891
 ```
 
-- **Method:** Uses the cosine half-angle form for the visible sky.
+**Method:** Uses the cosine half-angle form for the visible sky.
 
 ### `haurwitz_ghi`
 
-- **In plain words:** Estimates sunlight on level ground when the sky is clear. Use it when only the Sun height is available.
-- **Call:** `def haurwitz_ghi(zenith: float) -> float: ...`
-- **32-bit form:** `haurwitz_ghi_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates sunlight on level ground when the sky is clear. Use it when only the Sun height is available.
+
+**Call:** `def haurwitz_ghi(zenith: float) -> float: ...`
+
+**32-bit form:** `haurwitz_ghi_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1059,8 +1106,9 @@ Output:
 |---|---|---|---|---|
 | `zenith` | `float` | degrees from vertical | Sun position | [0, 180] |
 
-- **Result:** `float`. GHI in W/m²; zero at zenith at least 90 degrees.
-- **Errors:**
+**Result:** `float`. GHI in W/m²; zero at zenith at least 90 degrees.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -1079,13 +1127,15 @@ Output:
 778.7666893443626
 ```
 
-- **Method:** Uses the Haurwitz clear-sky model.
+**Method:** Uses the Haurwitz clear-sky model.
 
 ### `ineichen_perez`
 
-- **In plain words:** Estimates direct and scattered sunlight under a clear sky. Use it when you know the site height and air clarity.
-- **Call:** `def ineichen_perez(zenith: float, air_mass: float, linke_turbidity: float, altitude: float, dni_extra: float) -> Components: ...`
-- **32-bit form:** `ineichen_perez_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates direct and scattered sunlight under a clear sky. Use it when you know the site height and air clarity.
+
+**Call:** `def ineichen_perez(zenith: float, air_mass: float, linke_turbidity: float, altitude: float, dni_extra: float) -> Components: ...`
+
+**32-bit form:** `ineichen_perez_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1097,17 +1147,15 @@ Output:
 | `altitude` | `float` | m above sea level | site height | [-1000, 10000] |
 | `dni_extra` | `float` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
 
-- **Result:** `Components`. `Components` with ghi, dni and dhi in W/m²; all zero at zenith at least 90 degrees.
-
-`Components` has these fields:
+**Result:** `Components`, an object. It has these fields:
 
 | Field | Type | Unit | Meaning |
 |---|---|---|---|
 | `ghi` | `float` | W/m² | global horizontal irradiance |
 | `dni` | `float` | W/m² | direct normal irradiance |
 | `dhi` | `float` | W/m² | diffuse horizontal irradiance |
+**Errors:**
 
-- **Errors:**
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -1126,13 +1174,15 @@ Output:
 Components(ghi=836.4811908459025, dni=935.838214652732, dhi=119.58752685279183)
 ```
 
-- **Method:** Uses Ineichen and Perez without the Perez enhancement factor.
+**Method:** Uses Ineichen and Perez without the Perez enhancement factor.
 
 ### `clearness_index`
 
-- **In plain words:** Compares sunlight on level ground with sunlight before it enters the air. Use it to estimate the share of scattered light.
-- **Call:** `def clearness_index(ghi: float, zenith: float, dni_extra: float) -> float: ...`
-- **32-bit form:** `clearness_index_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Compares sunlight on level ground with sunlight before it enters the air. Use it to estimate the share of scattered light.
+
+**Call:** `def clearness_index(ghi: float, zenith: float, dni_extra: float) -> float: ...`
+
+**32-bit form:** `clearness_index_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1142,8 +1192,9 @@ Components(ghi=836.4811908459025, dni=935.838214652732, dhi=119.58752685279183)
 | `zenith` | `float` | degrees from vertical | Sun position | [0, 180] |
 | `dni_extra` | `float` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
 
-- **Result:** `float`. Clearness index, dimensionless, capped at 1.
-- **Errors:**
+**Result:** `float`. Clearness index, dimensionless, capped at 1.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -1162,13 +1213,15 @@ Output:
 0.5889055440596745
 ```
 
-- **Method:** Uses a zenith cosine floor of 0.065 and caps the ratio.
+**Method:** Uses a zenith cosine floor of 0.065 and caps the ratio.
 
 ### `erbs_diffuse_fraction`
 
-- **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Erbs model.
-- **Call:** `def erbs_diffuse_fraction(clearness_index: float) -> float: ...`
-- **32-bit form:** `erbs_diffuse_fraction_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Erbs model.
+
+**Call:** `def erbs_diffuse_fraction(clearness_index: float) -> float: ...`
+
+**32-bit form:** `erbs_diffuse_fraction_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1176,8 +1229,9 @@ Output:
 |---|---|---|---|---|
 | `clearness_index` | `float` | dimensionless | sunlight fraction relative to outside the atmosphere | [0, 1] |
 
-- **Result:** `float`. Diffuse fraction, dimensionless.
-- **Errors:**
+**Result:** `float`. Diffuse fraction, dimensionless.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -1196,13 +1250,15 @@ Output:
 0.6591499999999997
 ```
 
-- **Method:** Uses the Erbs diffuse-fraction fit.
+**Method:** Uses the Erbs diffuse-fraction fit.
 
 ### `erbs`
 
-- **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Erbs model.
-- **Call:** `def erbs(ghi: float, zenith: float, dni_extra: float) -> Components: ...`
-- **32-bit form:** `erbs_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Erbs model.
+
+**Call:** `def erbs(ghi: float, zenith: float, dni_extra: float) -> Components: ...`
+
+**32-bit form:** `erbs_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1212,8 +1268,9 @@ Output:
 | `zenith` | `float` | degrees from vertical | Sun position | [0, 180] |
 | `dni_extra` | `float` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
 
-- **Result:** `Components`. `Components` with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi.
-- **Errors:**
+**Result:** `Components`, an object. [`ineichen_perez`](#ineichen_perez) describes its fields.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -1232,13 +1289,15 @@ Output:
 Components(ghi=600.0, dni=419.76972357990917, dhi=278.4377358620211)
 ```
 
-- **Method:** Applies the Erbs diffuse fraction and the 87-degree direct-light cutoff.
+**Method:** Applies the Erbs diffuse fraction and the 87-degree direct-light cutoff.
 
 ### `boland_diffuse_fraction`
 
-- **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Boland model.
-- **Call:** `def boland_diffuse_fraction(clearness_index: float, a: float, b: float) -> float: ...`
-- **32-bit form:** `boland_diffuse_fraction_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Boland model.
+
+**Call:** `def boland_diffuse_fraction(clearness_index: float, a: float, b: float) -> float: ...`
+
+**32-bit form:** `boland_diffuse_fraction_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1248,8 +1307,9 @@ Components(ghi=600.0, dni=419.76972357990917, dhi=278.4377358620211)
 | `a` | `float` | dimensionless | model fit coefficient | any finite value |
 | `b` | `float` | dimensionless | model fit coefficient | any finite value |
 
-- **Result:** `float`. Diffuse fraction, dimensionless.
-- **Errors:**
+**Result:** `float`. Diffuse fraction, dimensionless.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -1268,13 +1328,15 @@ Output:
 0.5
 ```
 
-- **Method:** Uses the Boland diffuse-fraction fit.
+**Method:** Uses the Boland diffuse-fraction fit.
 
 ### `boland`
 
-- **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Boland model.
-- **Call:** `def boland(ghi: float, zenith: float, dni_extra: float, a: float, b: float) -> Components: ...`
-- **32-bit form:** `boland_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Boland model.
+
+**Call:** `def boland(ghi: float, zenith: float, dni_extra: float, a: float, b: float) -> Components: ...`
+
+**32-bit form:** `boland_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1286,8 +1348,9 @@ Output:
 | `a` | `float` | dimensionless | model fit coefficient | any finite value |
 | `b` | `float` | dimensionless | model fit coefficient | any finite value |
 
-- **Result:** `Components`. `Components` with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi.
-- **Errors:**
+**Result:** `Components`, an object. [`ineichen_perez`](#ineichen_perez) describes its fields.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -1306,13 +1369,15 @@ Output:
 Components(ghi=600.0, dni=525.3032488533763, dhi=197.59436526352548)
 ```
 
-- **Method:** Applies the Boland diffuse fraction and the 87-degree direct-light cutoff.
+**Method:** Applies the Boland diffuse fraction and the 87-degree direct-light cutoff.
 
 ### `orgill_hollands_diffuse_fraction`
 
-- **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Orgill and Hollands model.
-- **Call:** `def orgill_hollands_diffuse_fraction(clearness_index: float) -> float: ...`
-- **32-bit form:** `orgill_hollands_diffuse_fraction_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Orgill and Hollands model.
+
+**Call:** `def orgill_hollands_diffuse_fraction(clearness_index: float) -> float: ...`
+
+**32-bit form:** `orgill_hollands_diffuse_fraction_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1320,8 +1385,9 @@ Components(ghi=600.0, dni=525.3032488533763, dhi=197.59436526352548)
 |---|---|---|---|---|
 | `clearness_index` | `float` | dimensionless | sunlight fraction relative to outside the atmosphere | [0, 1] |
 
-- **Result:** `float`. Diffuse fraction, dimensionless.
-- **Errors:**
+**Result:** `float`. Diffuse fraction, dimensionless.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -1340,13 +1406,15 @@ Output:
 0.6369999999999999
 ```
 
-- **Method:** Uses the Orgill and Hollands diffuse-fraction fit.
+**Method:** Uses the Orgill and Hollands diffuse-fraction fit.
 
 ### `orgill_hollands`
 
-- **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Orgill and Hollands model.
-- **Call:** `def orgill_hollands(ghi: float, zenith: float, dni_extra: float) -> Components: ...`
-- **32-bit form:** `orgill_hollands_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Orgill and Hollands model.
+
+**Call:** `def orgill_hollands(ghi: float, zenith: float, dni_extra: float) -> Components: ...`
+
+**32-bit form:** `orgill_hollands_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1356,8 +1424,9 @@ Output:
 | `zenith` | `float` | degrees from vertical | Sun position | [0, 180] |
 | `dni_extra` | `float` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
 
-- **Result:** `Components`. `Components` with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi.
-- **Errors:**
+**Result:** `Components`, an object. [`ineichen_perez`](#ineichen_perez) describes its fields.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -1376,13 +1445,15 @@ Output:
 Components(ghi=600.0, dni=412.44567920298687, dhi=284.04827935811926)
 ```
 
-- **Method:** Applies the Orgill and Hollands diffuse fraction and the 87-degree direct-light cutoff.
+**Method:** Applies the Orgill and Hollands diffuse fraction and the 87-degree direct-light cutoff.
 
 ### `closure_dni`
 
-- **In plain words:** Finds direct sunlight when total and scattered sunlight are known. Use it to fill a missing measurement.
-- **Call:** `def closure_dni(ghi: float, dhi: float, zenith: float) -> float: ...`
-- **32-bit form:** `closure_dni_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Finds direct sunlight when total and scattered sunlight are known. Use it to fill a missing measurement.
+
+**Call:** `def closure_dni(ghi: float, dhi: float, zenith: float) -> float: ...`
+
+**32-bit form:** `closure_dni_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1392,8 +1463,9 @@ Components(ghi=600.0, dni=412.44567920298687, dhi=284.04827935811926)
 | `dhi` | `float` | W/m² | scattered horizontal sunlight | [0, ghi] |
 | `zenith` | `float` | degrees from vertical | Sun position | [0, 180] |
 
-- **Result:** `float`. DNI in the input irradiance unit.
-- **Errors:**
+**Result:** `float`. DNI in the input irradiance unit.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, zenith is at least 90 degrees, or the result is not finite.
 
@@ -1412,13 +1484,15 @@ Output:
 652.7036446661393
 ```
 
-- **Method:** Solves the horizontal light balance for direct normal light.
+**Method:** Solves the horizontal light balance for direct normal light.
 
 ### `closure_ghi`
 
-- **In plain words:** Finds total sunlight on level ground from direct and scattered light. Use it to combine the two measured parts.
-- **Call:** `def closure_ghi(dni: float, dhi: float, zenith: float) -> float: ...`
-- **32-bit form:** `closure_ghi_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Finds total sunlight on level ground from direct and scattered light. Use it to combine the two measured parts.
+
+**Call:** `def closure_ghi(dni: float, dhi: float, zenith: float) -> float: ...`
+
+**32-bit form:** `closure_ghi_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1428,8 +1502,9 @@ Output:
 | `dhi` | `float` | W/m² | scattered sunlight on a horizontal surface | at least 0 |
 | `zenith` | `float` | degrees from vertical | Sun position | [0, 180] |
 
-- **Result:** `float`. GHI in the input irradiance unit.
-- **Errors:**
+**Result:** `float`. GHI in the input irradiance unit.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -1448,13 +1523,15 @@ Output:
 483.022221559489
 ```
 
-- **Method:** Adds scattered light to the nonnegative horizontal projection of direct light.
+**Method:** Adds scattered light to the nonnegative horizontal projection of direct light.
 
 ### `closure_dhi`
 
-- **In plain words:** Finds scattered sunlight when total and direct sunlight are known. Use it to fill a missing measurement.
-- **Call:** `def closure_dhi(ghi: float, dni: float, zenith: float) -> float: ...`
-- **32-bit form:** `closure_dhi_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Finds scattered sunlight when total and direct sunlight are known. Use it to fill a missing measurement.
+
+**Call:** `def closure_dhi(ghi: float, dni: float, zenith: float) -> float: ...`
+
+**32-bit form:** `closure_dhi_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1464,8 +1541,9 @@ Output:
 | `dni` | `float` | W/m² | direct sunlight on a surface facing the Sun | at least 0 |
 | `zenith` | `float` | degrees from vertical | Sun position | [0, 180] |
 
-- **Result:** `float`. DHI in the input irradiance unit.
-- **Errors:**
+**Result:** `float`. DHI in the input irradiance unit.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, the calculated scattered light is negative, or the result is not finite.
 
@@ -1484,13 +1562,15 @@ Output:
 216.97777844051097
 ```
 
-- **Method:** Subtracts the nonnegative horizontal projection of direct light from total light.
+**Method:** Subtracts the nonnegative horizontal projection of direct light from total light.
 
 ### `clearsky_index`
 
-- **In plain words:** Compares measured sunlight with a clear-sky estimate. Use it to see how much clouds reduce sunlight.
-- **Call:** `def clearsky_index(ghi: float, clearsky_ghi: float, max_index: float) -> float: ...`
-- **32-bit form:** `clearsky_index_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Compares measured sunlight with a clear-sky estimate. Use it to see how much clouds reduce sunlight.
+
+**Call:** `def clearsky_index(ghi: float, clearsky_ghi: float, max_index: float) -> float: ...`
+
+**32-bit form:** `clearsky_index_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1500,8 +1580,9 @@ Output:
 | `clearsky_ghi` | `float` | W/m² | modelled clear-sky horizontal sunlight | at least 0 |
 | `max_index` | `float` | dimensionless | upper limit for the returned ratio | greater than 0 |
 
-- **Result:** `float`. Dimensionless ratio capped at max_index; zero if clearsky_ghi is zero.
-- **Errors:**
+**Result:** `float`. Dimensionless ratio capped at max_index; zero if clearsky_ghi is zero.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -1520,13 +1601,15 @@ Output:
 0.75
 ```
 
-- **Method:** Divides measured GHI by clear-sky GHI and caps the ratio.
+**Method:** Divides measured GHI by clear-sky GHI and caps the ratio.
 
 ### `isotropic_sky_diffuse`
 
-- **In plain words:** Estimates scattered sky light on a sloped panel. Use it when you assume the sky is equally bright in every direction.
-- **Call:** `def isotropic_sky_diffuse(surface_tilt: float, dhi: float) -> float: ...`
-- **32-bit form:** `isotropic_sky_diffuse_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates scattered sky light on a sloped panel. Use it when you assume the sky is equally bright in every direction.
+
+**Call:** `def isotropic_sky_diffuse(surface_tilt: float, dhi: float) -> float: ...`
+
+**32-bit form:** `isotropic_sky_diffuse_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1535,8 +1618,9 @@ Output:
 | `surface_tilt` | `float` | degrees | surface slope | [0, 180] |
 | `dhi` | `float` | W/m² | scattered sunlight on a horizontal surface | at least 0 |
 
-- **Result:** `float`. Sky diffuse irradiance on the panel, in the input irradiance unit.
-- **Errors:**
+**Result:** `float`. Sky diffuse irradiance on the panel, in the input irradiance unit.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -1555,13 +1639,15 @@ Output:
 93.30127018922194
 ```
 
-- **Method:** Uses the visible-sky share of a uniformly bright sky.
+**Method:** Uses the visible-sky share of a uniformly bright sky.
 
 ### `ground_diffuse`
 
-- **In plain words:** Estimates light that reflects from the ground onto a panel. Add it to the direct and sky light on the panel.
-- **Call:** `def ground_diffuse(surface_tilt: float, ghi: float, albedo: float) -> float: ...`
-- **32-bit form:** `ground_diffuse_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates light that reflects from the ground onto a panel. Add it to the direct and sky light on the panel.
+
+**Call:** `def ground_diffuse(surface_tilt: float, ghi: float, albedo: float) -> float: ...`
+
+**32-bit form:** `ground_diffuse_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1571,8 +1657,9 @@ Output:
 | `ghi` | `float` | W/m² | all sunlight on a horizontal surface | at least 0 |
 | `albedo` | `float` | dimensionless | fraction reflected by the ground | [0, 1] |
 
-- **Result:** `float`. Ground-reflected irradiance on the panel, in the input irradiance unit.
-- **Errors:**
+**Result:** `float`. Ground-reflected irradiance on the panel, in the input irradiance unit.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -1591,13 +1678,15 @@ Output:
 8.03847577293368
 ```
 
-- **Method:** Uses ground reflection and the surface view of the ground.
+**Method:** Uses ground reflection and the surface view of the ground.
 
 ### `beam_component`
 
-- **In plain words:** Finds direct sunlight power on a panel with a given slope and direction. Use it to account for light that strikes at an angle.
-- **Call:** `def beam_component(surface_tilt: float, surface_azimuth: float, solar_zenith: float, solar_azimuth: float, dni: float) -> float: ...`
-- **32-bit form:** `beam_component_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Finds direct sunlight power on a panel with a given slope and direction. Use it to account for light that strikes at an angle.
+
+**Call:** `def beam_component(surface_tilt: float, surface_azimuth: float, solar_zenith: float, solar_azimuth: float, dni: float) -> float: ...`
+
+**32-bit form:** `beam_component_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1609,8 +1698,9 @@ Output:
 | `solar_azimuth` | `float` | degrees eastward from north | Sun direction | [-360, 360] |
 | `dni` | `float` | W/m² | direct sunlight on a surface facing the Sun | at least 0 |
 
-- **Result:** `float`. Beam irradiance on the panel, in the input irradiance unit; zero for light from behind.
-- **Errors:**
+**Result:** `float`. Beam irradiance on the panel, in the input irradiance unit; zero for light from behind.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -1629,13 +1719,15 @@ Output:
 489.96252947434135
 ```
 
-- **Method:** Projects direct normal light onto the front of the panel.
+**Method:** Projects direct normal light onto the front of the panel.
 
 ### `hay_davies_sky_diffuse`
 
-- **In plain words:** Estimates scattered sky light on a sloped panel with extra brightness around the Sun. Use it as the Hay and Davies alternative to a uniformly bright sky.
-- **Call:** `def hay_davies_sky_diffuse(surface_tilt: float, surface_azimuth: float, solar_zenith: float, solar_azimuth: float, dni: float, dhi: float, dni_extra: float) -> float: ...`
-- **32-bit form:** `hay_davies_sky_diffuse_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates scattered sky light on a sloped panel with extra brightness around the Sun. Use it as the Hay and Davies alternative to a uniformly bright sky.
+
+**Call:** `def hay_davies_sky_diffuse(surface_tilt: float, surface_azimuth: float, solar_zenith: float, solar_azimuth: float, dni: float, dhi: float, dni_extra: float) -> float: ...`
+
+**32-bit form:** `hay_davies_sky_diffuse_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1649,8 +1741,9 @@ Output:
 | `dhi` | `float` | W/m² | scattered sunlight on a horizontal surface | at least 0 |
 | `dni_extra` | `float` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
 
-- **Result:** `float`. Sky diffuse irradiance on the panel, in the input irradiance unit.
-- **Errors:**
+**Result:** `float`. Sky diffuse irradiance on the panel, in the input irradiance unit.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -1669,13 +1762,15 @@ Output:
 106.31587970270893
 ```
 
-- **Method:** Uses the Hay and Davies sky-light model.
+**Method:** Uses the Hay and Davies sky-light model.
 
 ### `reindl_sky_diffuse`
 
-- **In plain words:** Estimates scattered sky light on a sloped panel with extra brightness near the Sun and horizon. Use it as the Reindl alternative to a uniformly bright sky.
-- **Call:** `def reindl_sky_diffuse(surface_tilt: float, surface_azimuth: float, solar_zenith: float, solar_azimuth: float, dni: float, ghi: float, dhi: float, dni_extra: float) -> float: ...`
-- **32-bit form:** `reindl_sky_diffuse_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates scattered sky light on a sloped panel with extra brightness near the Sun and horizon. Use it as the Reindl alternative to a uniformly bright sky.
+
+**Call:** `def reindl_sky_diffuse(surface_tilt: float, surface_azimuth: float, solar_zenith: float, solar_azimuth: float, dni: float, ghi: float, dhi: float, dni_extra: float) -> float: ...`
+
+**32-bit form:** `reindl_sky_diffuse_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1690,8 +1785,9 @@ Output:
 | `dhi` | `float` | W/m² | scattered sunlight on a horizontal surface | at least 0 |
 | `dni_extra` | `float` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
 
-- **Result:** `float`. Sky diffuse irradiance on the panel, in the input irradiance unit.
-- **Errors:**
+**Result:** `float`. Sky diffuse irradiance on the panel, in the input irradiance unit.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -1710,13 +1806,15 @@ Output:
 107.12244412182947
 ```
 
-- **Method:** Uses the Reindl sky-light model.
+**Method:** Uses the Reindl sky-light model.
 
 ### `klucher_sky_diffuse`
 
-- **In plain words:** Estimates scattered sky light on a sloped panel with uneven sky brightness. Use it as the Klucher alternative to a uniformly bright sky.
-- **Call:** `def klucher_sky_diffuse(surface_tilt: float, surface_azimuth: float, solar_zenith: float, solar_azimuth: float, ghi: float, dhi: float) -> float: ...`
-- **32-bit form:** `klucher_sky_diffuse_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates scattered sky light on a sloped panel with uneven sky brightness. Use it as the Klucher alternative to a uniformly bright sky.
+
+**Call:** `def klucher_sky_diffuse(surface_tilt: float, surface_azimuth: float, solar_zenith: float, solar_azimuth: float, ghi: float, dhi: float) -> float: ...`
+
+**32-bit form:** `klucher_sky_diffuse_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1729,8 +1827,9 @@ Output:
 | `ghi` | `float` | W/m² | all sunlight on a horizontal surface | at least 0 |
 | `dhi` | `float` | W/m² | scattered sunlight on a horizontal surface | at least 0 |
 
-- **Result:** `float`. Sky diffuse irradiance on the panel, in the input irradiance unit.
-- **Errors:**
+**Result:** `float`. Sky diffuse irradiance on the panel, in the input irradiance unit.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -1749,13 +1848,15 @@ Output:
 118.39739190636963
 ```
 
-- **Method:** Uses the Klucher sky-light model.
+**Method:** Uses the Klucher sky-light model.
 
 ### `king_sky_diffuse`
 
-- **In plain words:** Estimates scattered sky light on a sloped panel with a correction based on Sun height. Use it as the King alternative to a uniformly bright sky.
-- **Call:** `def king_sky_diffuse(surface_tilt: float, solar_zenith: float, ghi: float, dhi: float) -> float: ...`
-- **32-bit form:** `king_sky_diffuse_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates scattered sky light on a sloped panel with a correction based on Sun height. Use it as the King alternative to a uniformly bright sky.
+
+**Call:** `def king_sky_diffuse(surface_tilt: float, solar_zenith: float, ghi: float, dhi: float) -> float: ...`
+
+**32-bit form:** `king_sky_diffuse_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1766,8 +1867,9 @@ Output:
 | `ghi` | `float` | W/m² | all sunlight on a horizontal surface | at least 0 |
 | `dhi` | `float` | W/m² | scattered sunlight on a horizontal surface | at least 0 |
 
-- **Result:** `float`. Sky diffuse irradiance on the panel, in the input irradiance unit.
-- **Errors:**
+**Result:** `float`. Sky diffuse irradiance on the panel, in the input irradiance unit.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -1786,13 +1888,15 @@ Output:
 110.98591688967603
 ```
 
-- **Method:** Uses the King sky-light model.
+**Method:** Uses the King sky-light model.
 
 ### `ashrae_iam`
 
-- **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the ASHRAE model to adjust direct light for this loss.
-- **Call:** `def ashrae_iam(aoi: float, b0: float) -> float: ...`
-- **32-bit form:** `ashrae_iam_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the ASHRAE model to adjust direct light for this loss.
+
+**Call:** `def ashrae_iam(aoi: float, b0: float) -> float: ...`
+
+**32-bit form:** `ashrae_iam_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1801,8 +1905,9 @@ Output:
 | `aoi` | `float` | degrees from the surface normal | light entry angle | [0, 180] |
 | `b0` | `float` | dimensionless | angle-loss coefficient | at least 0 |
 
-- **Result:** `float`. IAM, dimensionless; zero at AOI at least 90 degrees.
-- **Errors:**
+**Result:** `float`. IAM, dimensionless; zero at AOI at least 90 degrees.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -1821,13 +1926,15 @@ Output:
 0.9722138086569794
 ```
 
-- **Method:** Uses the ASHRAE light-entry fit based on the incidence angle cosine.
+**Method:** Uses the ASHRAE light-entry fit based on the incidence angle cosine.
 
 ### `martin_ruiz_iam`
 
-- **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Martin and Ruiz model to adjust direct light for this loss.
-- **Call:** `def martin_ruiz_iam(aoi: float, a_r: float) -> float: ...`
-- **32-bit form:** `martin_ruiz_iam_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Martin and Ruiz model to adjust direct light for this loss.
+
+**Call:** `def martin_ruiz_iam(aoi: float, a_r: float) -> float: ...`
+
+**32-bit form:** `martin_ruiz_iam_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1836,8 +1943,9 @@ Output:
 | `aoi` | `float` | degrees from the surface normal | light entry angle | [0, 180] |
 | `a_r` | `float` | dimensionless | angle-loss coefficient | greater than 0 |
 
-- **Result:** `float`. IAM, dimensionless; zero at AOI at least 90 degrees.
-- **Errors:**
+**Result:** `float`. IAM, dimensionless; zero at AOI at least 90 degrees.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -1856,13 +1964,15 @@ Output:
 0.9839000766691123
 ```
 
-- **Method:** Uses the Martin and Ruiz angle-loss model.
+**Method:** Uses the Martin and Ruiz angle-loss model.
 
 ### `physical_iam`
 
-- **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the physical glass model to adjust direct light for this loss.
-- **Call:** `def physical_iam(aoi: float, n: float, extinction: float, thickness: float) -> float: ...`
-- **32-bit form:** `physical_iam_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the physical glass model to adjust direct light for this loss.
+
+**Call:** `def physical_iam(aoi: float, n: float, extinction: float, thickness: float) -> float: ...`
+
+**32-bit form:** `physical_iam_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1873,8 +1983,9 @@ Output:
 | `extinction` | `float` | 1/m | glass light absorption rate | at least 0 |
 | `thickness` | `float` | m | glass thickness | at least 0 |
 
-- **Result:** `float`. IAM, dimensionless; zero at AOI at least 90 degrees.
-- **Errors:**
+**Result:** `float`. IAM, dimensionless; zero at AOI at least 90 degrees.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -1893,13 +2004,15 @@ Output:
 0.9803210340454365
 ```
 
-- **Method:** Combines Fresnel reflection at glass surfaces with Beer–Lambert absorption within the glass.
+**Method:** Combines Fresnel reflection at glass surfaces with Beer–Lambert absorption within the glass.
 
 ### `schlick_iam`
 
-- **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Schlick model to adjust direct light for this loss.
-- **Call:** `def schlick_iam(aoi: float) -> float: ...`
-- **32-bit form:** `schlick_iam_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Schlick model to adjust direct light for this loss.
+
+**Call:** `def schlick_iam(aoi: float) -> float: ...`
+
+**32-bit form:** `schlick_iam_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1907,8 +2020,9 @@ Output:
 |---|---|---|---|---|
 | `aoi` | `float` | degrees from the surface normal | light entry angle | [0, 180] |
 
-- **Result:** `float`. IAM, dimensionless; zero at AOI at least 90 degrees.
-- **Errors:**
+**Result:** `float`. IAM, dimensionless; zero at AOI at least 90 degrees.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -1927,13 +2041,15 @@ Output:
 0.9941838905274111
 ```
 
-- **Method:** Uses the Schlick angle-loss model.
+**Method:** Uses the Schlick angle-loss model.
 
 ### `sapm_iam`
 
-- **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Sandia polynomial model to adjust direct light for this loss.
-- **Call:** `def sapm_iam(aoi: float, b: list[float]) -> float: ...`
-- **32-bit form:** `sapm_iam_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Sandia polynomial model to adjust direct light for this loss.
+
+**Call:** `def sapm_iam(aoi: float, b: list[float]) -> float: ...`
+
+**32-bit form:** `sapm_iam_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1942,8 +2058,9 @@ Output:
 | `aoi` | `float` | degrees from the surface normal | light entry angle | [0, 180] |
 | `b` | `list[float]` | none | six coefficients, all finite | coefficient i has units degrees raised to -i |
 
-- **Result:** `float`. IAM, dimensionless; zero at AOI at least 90 degrees.
-- **Errors:**
+**Result:** `float`. IAM, dimensionless; zero at AOI at least 90 degrees.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 - `TypeError`: the list holds a value that is not a number.
@@ -1963,13 +2080,15 @@ Output:
 1.3374999999999997
 ```
 
-- **Method:** Evaluates the six supplied Sandia coefficients as a polynomial in the incidence angle.
+**Method:** Evaluates the six supplied Sandia coefficients as a polynomial in the incidence angle.
 
 ### `table_iam`
 
-- **In plain words:** Finds an angle loss factor from your own measurements. Use it when you have a table for the panel instead of model coefficients.
-- **Call:** `def table_iam(aoi: float, angles: list[float], values: list[float]) -> float: ...`
-- **32-bit form:** `table_iam_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Finds an angle loss factor from your own measurements. Use it when you have a table for the panel instead of model coefficients.
+
+**Call:** `def table_iam(aoi: float, angles: list[float], values: list[float]) -> float: ...`
+
+**32-bit form:** `table_iam_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -1979,8 +2098,9 @@ Output:
 | `angles` | `list[float]` | degrees | at least two strictly increasing table angles in [0, 90] | any finite value |
 | `values` | `list[float]` | dimensionless | one finite nonnegative loss factor per angle | any finite value |
 
-- **Result:** `float`. IAM, dimensionless; uses the first or last value outside the table angle span, including beyond 90 degrees.
-- **Errors:**
+**Result:** `float`. IAM, dimensionless; uses the first or last value outside the table angle span, including beyond 90 degrees.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 - `TypeError`: the list holds a value that is not a number.
@@ -2000,13 +2120,15 @@ Output:
 0.9500000000000001
 ```
 
-- **Method:** Uses straight-line interpolation between adjacent table points.
+**Method:** Uses straight-line interpolation between adjacent table points.
 
 ### `sandia_module_temperature`
 
-- **In plain words:** Estimates how hot the panel back will get in sunlight. Use it to account for sunlight heating and wind cooling.
-- **Call:** `def sandia_module_temperature(poa_global: float, temp_air: float, wind_speed: float, a: float, b: float) -> float: ...`
-- **32-bit form:** `sandia_module_temperature_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates how hot the panel back will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
+**Call:** `def sandia_module_temperature(poa_global: float, temp_air: float, wind_speed: float, a: float, b: float) -> float: ...`
+
+**32-bit form:** `sandia_module_temperature_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -2018,8 +2140,9 @@ Output:
 | `a` | `float` | none | logarithmic fit coefficient | any finite value; a + b × wind_speed is dimensionless |
 | `b` | `float` | s/m | wind fit coefficient | any finite value |
 
-- **Result:** `float`. Temperature in °C.
-- **Errors:**
+**Result:** `float`. Temperature in °C.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -2038,13 +2161,15 @@ Output:
 39.29048034145349
 ```
 
-- **Method:** Uses the Sandia module model.
+**Method:** Uses the Sandia module model.
 
 ### `sandia_cell_temperature`
 
-- **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
-- **Call:** `def sandia_cell_temperature(poa_global: float, temp_air: float, wind_speed: float, a: float, b: float, delta_t: float) -> float: ...`
-- **32-bit form:** `sandia_cell_temperature_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
+**Call:** `def sandia_cell_temperature(poa_global: float, temp_air: float, wind_speed: float, a: float, b: float, delta_t: float) -> float: ...`
+
+**32-bit form:** `sandia_cell_temperature_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -2057,8 +2182,9 @@ Output:
 | `b` | `float` | s/m | wind fit coefficient | any finite value |
 | `delta_t` | `float` | °C | cell minus module temperature at 1000 W/m² | any finite value |
 
-- **Result:** `float`. Temperature in °C.
-- **Errors:**
+**Result:** `float`. Temperature in °C.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -2077,13 +2203,15 @@ Output:
 41.69048034145349
 ```
 
-- **Method:** Uses the Sandia module model with the cell temperature offset.
+**Method:** Uses the Sandia module model with the cell temperature offset.
 
 ### `faiman_temperature`
 
-- **In plain words:** Estimates how hot the panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
-- **Call:** `def faiman_temperature(poa_global: float, temp_air: float, wind_speed: float, u0: float, u1: float) -> float: ...`
-- **32-bit form:** `faiman_temperature_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates how hot the panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
+**Call:** `def faiman_temperature(poa_global: float, temp_air: float, wind_speed: float, u0: float, u1: float) -> float: ...`
+
+**32-bit form:** `faiman_temperature_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -2095,8 +2223,9 @@ Output:
 | `u0` | `float` | W/(m²·K) | heat loss without wind | greater than 0 |
 | `u1` | `float` | W/(m²·K) per m/s | added heat loss from wind | at least 0 |
 
-- **Result:** `float`. Temperature in °C.
-- **Errors:**
+**Result:** `float`. Temperature in °C.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -2115,13 +2244,15 @@ Output:
 37.62114537444934
 ```
 
-- **Method:** Uses the Faiman heat-loss model.
+**Method:** Uses the Faiman heat-loss model.
 
 ### `pvsyst_temperature`
 
-- **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
-- **Call:** `def pvsyst_temperature(poa_global: float, temp_air: float, wind_speed: float, u_c: float, u_v: float, module_efficiency: float, alpha_absorption: float) -> float: ...`
-- **32-bit form:** `pvsyst_temperature_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
+**Call:** `def pvsyst_temperature(poa_global: float, temp_air: float, wind_speed: float, u_c: float, u_v: float, module_efficiency: float, alpha_absorption: float) -> float: ...`
+
+**32-bit form:** `pvsyst_temperature_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -2135,8 +2266,9 @@ Output:
 | `module_efficiency` | `float` | dimensionless | fraction converted to electricity | [0, 1) |
 | `alpha_absorption` | `float` | dimensionless | fraction of light absorbed | [0, 1] |
 
-- **Result:** `float`. Temperature in °C.
-- **Errors:**
+**Result:** `float`. Temperature in °C.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -2155,13 +2287,15 @@ Output:
 41.103448275862064
 ```
 
-- **Method:** Uses the PVsyst heat balance.
+**Method:** Uses the PVsyst heat balance.
 
 ### `ross_temperature`
 
-- **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
-- **Call:** `def ross_temperature(poa_global: float, temp_air: float, noct: float) -> float: ...`
-- **32-bit form:** `ross_temperature_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
+
+**Call:** `def ross_temperature(poa_global: float, temp_air: float, noct: float) -> float: ...`
+
+**32-bit form:** `ross_temperature_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -2171,8 +2305,9 @@ Output:
 | `temp_air` | `float` | °C | surrounding air temperature | any finite value |
 | `noct` | `float` | °C | nominal operating cell temperature | greater than 20, with a finite difference from 20 |
 
-- **Result:** `float`. Temperature in °C.
-- **Errors:**
+**Result:** `float`. Temperature in °C.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -2191,13 +2326,15 @@ Output:
 45.0
 ```
 
-- **Method:** Uses the Ross NOCT model.
+**Method:** Uses the Ross NOCT model.
 
 ### `noct_simple_temperature`
 
-- **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
-- **Call:** `def noct_simple_temperature(poa_global: float, temp_air: float, noct: float, module_efficiency: float, transmittance_absorptance: float) -> float: ...`
-- **32-bit form:** `noct_simple_temperature_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
+
+**Call:** `def noct_simple_temperature(poa_global: float, temp_air: float, noct: float, module_efficiency: float, transmittance_absorptance: float) -> float: ...`
+
+**32-bit form:** `noct_simple_temperature_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -2209,8 +2346,9 @@ Output:
 | `module_efficiency` | `float` | dimensionless | fraction converted to electricity | [0, 1) |
 | `transmittance_absorptance` | `float` | dimensionless | combined glass transmission and cell absorption | [T::MIN_POSITIVE, 1] |
 
-- **Result:** `float`. Temperature in °C.
-- **Errors:**
+**Result:** `float`. Temperature in °C.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -2229,13 +2367,15 @@ Output:
 40.833333333333336
 ```
 
-- **Method:** Uses the simple NOCT heat balance.
+**Method:** Uses the simple NOCT heat balance.
 
 ### `generic_linear_temperature`
 
-- **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
-- **Call:** `def generic_linear_temperature(poa_global: float, temp_air: float, wind_speed: float, u_const: float, du_wind: float, module_efficiency: float, absorptance: float) -> float: ...`
-- **32-bit form:** `generic_linear_temperature_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+**In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
+**Call:** `def generic_linear_temperature(poa_global: float, temp_air: float, wind_speed: float, u_const: float, du_wind: float, module_efficiency: float, absorptance: float) -> float: ...`
+
+**32-bit form:** `generic_linear_temperature_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
 
 **Inputs:**
 
@@ -2249,8 +2389,9 @@ Output:
 | `module_efficiency` | `float` | dimensionless | fraction converted to electricity | [0, 1) |
 | `absorptance` | `float` | dimensionless | fraction absorbed | [T::MIN_POSITIVE, 1] |
 
-- **Result:** `float`. Temperature in °C.
-- **Errors:**
+**Result:** `float`. Temperature in °C.
+**Errors:**
+
 - `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
 - `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs. Detail: An input breaks its stated rule, or a calculated result is not finite.
 
@@ -2269,7 +2410,7 @@ Output:
 33.215859030837
 ```
 
-- **Method:** Uses the linear absorbed-power heat balance.
+**Method:** Uses the linear absorbed-power heat balance.
 
 ## Errors
 
