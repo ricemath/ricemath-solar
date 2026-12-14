@@ -380,7 +380,6 @@ step "C library: example of docs/c-api.md, static and shared library, output as 
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
-have_go() { command -v go >/dev/null 2>&1; }
 # The tag ricemath_capi builds go/cgo, which links the C library of this clone.
 GO_TAGS="ricemath_capi"
 GO_LINT_TAGS="ricemath_capi"
@@ -411,13 +410,11 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 
 step "Go: the module alone (a copy of go/ outside the repository)"
-if have_go; then
-  tmp=$(mktemp -d)
-  git archive --format=tar HEAD go | tar -xf - -C "$tmp"
-  (cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 &&
-    test "$(go list -m)" = ricemath.com/solar && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
-  rm -rf "$tmp"
-fi
+tmp=$(mktemp -d)
+git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+(cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 &&
+  test "$(go list -m)" = ricemath.com/solar && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
+rm -rf "$tmp"
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-solar-wasm --target wasm32-unknown-unknown
