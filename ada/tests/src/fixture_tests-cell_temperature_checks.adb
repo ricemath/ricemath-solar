@@ -20,6 +20,8 @@ package body Cell_Temperature_Checks is
       package C is new Clearsky.Generic_Models (Real);
       package D is new Decomposition.Generic_Models (Real);
       package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
+      use type Real;
+      use Math;
       subtype Result is M.Result;
       type Args is array (1 .. 7) of Real;
       type Counts is array (1 .. 20) of Natural;
@@ -343,7 +345,9 @@ package body Cell_Temperature_Checks is
             Input, Output : Ada.Text_IO.File_Type;
          begin
             Ada.Text_IO.Open
-              (Input, Ada.Text_IO.In_File, "../tests/data/closure" & Suffix);
+              (Input,
+               Ada.Text_IO.In_File,
+               "../tests/data/" & "closure" & Suffix);
             Ada.Text_IO.Create
               (Output, Ada.Text_IO.Out_File, "../target/ada/closure.tsv");
             Ada.Text_IO.Put_Line
