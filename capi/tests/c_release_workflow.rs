@@ -1,0 +1,211 @@
+//! Offline checks of the C release workflow and its publication boundary.
+use std::path::Path;
+
+const RELEASE_GUARD: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
+const TARGETS: [&str; 5] = [
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-apple-darwin",
+    "aarch64-apple-darwin",
+    "x86_64-pc-windows-msvc",
+];
+
+fn read(relative: &str) -> std::io::Result<String> {
+    std::fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join(relative),
+    )
+}
+
+fn valid_pins(workflow: &str) -> bool {
+    let mut count = 0;
+    for line in workflow.lines() {
+        let line = line.trim().trim_start_matches("- ");
+        if let Some(action) = line.strip_prefix("uses:") {
+            count += 1;
+            let Some((_, revision)) = action.trim().split_once('@') else {
+                return false;
+            };
+            let sha = revision.split_whitespace().next().unwrap_or_default();
+            if sha.len() != 40 || !sha.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+                return false;
+            }
+        }
+    }
+    count >= 3
+}
+
+fn guarded_release(workflow: &str) -> bool {
+    let Some((before, release)) = workflow.split_once("\n  release:\n") else {
+        return false;
+    };
+    // Reject a changed condition, extra job, or publication command outside this job.
+    let conditions: Vec<_> = release
+        .lines()
+        .filter(|line| line.starts_with("    if:"))
+        .collect();
+    conditions == [RELEASE_GUARD]
+        && !release.lines().any(|line| {
+            line.starts_with("  ") && !line.starts_with("   ") && !line.trim().is_empty()
+        })
+        && !before.contains("gh release")
+        && release.contains("    needs: build\n")
+}
+
+/// Given the workflow, when checked, then tags and manual runs build five pinned targets,
+/// and only tag pushes can reach publication.
+#[test]
+fn workflow_builds_archives_and_guards_publication() -> std::io::Result<()> {
+    let workflow = read(".github/workflows/c-release.yml")?;
+    assert!(workflow.contains("    tags: ['v*', 'c-v*']\n"));
+    assert!(workflow.contains("  workflow_dispatch:\n"));
+    assert!(workflow.contains("\npermissions:\n  contents: read\n"));
+    assert!(workflow.contains("      fail-fast: false\n"));
+    assert!(valid_pins(&workflow));
+    assert!(guarded_release(&workflow));
+    for target in TARGETS {
+        assert!(
+            workflow.contains(&format!("target: {target}\n")),
+            "missing {target}"
+        );
+    }
+    for required in [
+        "cargo build --offline --locked --release",
+        "-p ricemath-solar-capi",
+        "include/ricemath_solar.h",
+        "LICENSE-MIT",
+        "LICENSE-APACHE",
+        "NOTICE",
+        "libricemath_solar_capi.so",
+        "libricemath_solar_capi.dylib",
+        "libricemath_solar_capi.a",
+        "ricemath_solar_capi.dll.lib",
+        "ricemath_solar_capi.lib",
+        "sha256sum",
+        "sha256sum -c SHA256SUMS.txt",
+        "gh release view",
+        "gh release create",
+        "gh release upload",
+        "--clobber",
+        "GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+    ] {
+        assert!(workflow.contains(required), "missing {required}");
+    }
+    Ok(())
+}
+
+/// Given weakened copies, when checked, then manual publication and missing pins fail.
+#[test]
+fn check_rejects_manual_release_and_unpinned_actions() -> std::io::Result<()> {
+    let workflow = read(".github/workflows/c-release.yml")?;
+    for replacement in [
+        "    if: github.event_name == 'workflow_dispatch'",
+        "    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'",
+        "    if: startsWith(github.ref, 'refs/tags/v')",
+        "",
+    ] {
+        assert!(!guarded_release(
+            &workflow.replace(RELEASE_GUARD, replacement)
+        ));
+    }
+    assert!(!guarded_release(
+        &workflow.replace("  release:", "  other:")
+    ));
+    assert!(!valid_pins(&workflow.replace(
+        "@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "@v7.0.1"
+    )));
+    assert!(!valid_pins(
+        &workflow.replace("@3d3c42e5aac5ba805825da76410c181273ba90b1", "")
+    ));
+    Ok(())
+}
+
+/// Given the C page, when read, then it explains the archives and checksum verification.
+#[test]
+fn page_documents_archives_and_verification() -> std::io::Result<()> {
+    let page = read("docs/c-api.md")?;
+    for required in [
+        "## Prebuilt archives",
+        "https://github.com/ricemath/ricemath-solar/releases",
+        "ricemath-solar-capi-<version>-<target>",
+        "sha256sum -c SHA256SUMS.txt",
+        ".zip",
+    ]
+    .into_iter()
+    .chain(TARGETS)
+    {
+        assert!(page.contains(required), "missing {required}");
+    }
+    Ok(())
+}
+
+/// Given staged files, when the workflow packs twice, then tar and zip bytes, layout,
+/// and recorded checksums match on both runs.
+#[test]
+fn archive_script_is_repeatable_and_preserves_contents() -> std::io::Result<()> {
+    let workflow = read(".github/workflows/c-release.yml")?;
+    let script: String = workflow
+        .split_once("          python3 - <<'PY'\n")
+        .and_then(|(_, body)| body.split_once("\n          PY"))
+        .ok_or_else(|| std::io::Error::other("archive script missing"))?
+        .0
+        .lines()
+        .map(|line| line.strip_prefix("          ").unwrap_or(line))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let output = std::process::Command::new("python3")
+        .args([
+            "-I",
+            "-c",
+            r"
+import hashlib
+import os
+from pathlib import Path
+import tarfile
+import tempfile
+import zipfile
+
+script = os.environ['PACK_SCRIPT']
+with tempfile.TemporaryDirectory(prefix='c-release-check-') as directory:
+    os.chdir(directory)
+    for system, extension in [('Linux', '.tar.gz'), ('Windows', '.zip')]:
+        package = 'ricemath-solar-capi-test-' + system
+        os.environ.update(PACKAGE=package, RUNNER_OS=system, SOURCE_DATE_EPOCH='1700000000')
+        root = Path('stage') / package
+        paths = ['include/ricemath_solar.h', 'lib/shared', 'lib/static',
+                 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']
+        for name in reversed(paths):
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(name.encode('ascii'))
+        exec(compile(script, '<workflow archive script>', 'exec'), {})
+        archive = Path('dist') / (package + extension)
+        first = archive.read_bytes()
+        # Creation order and file timestamps must not affect archive bytes.
+        for name in paths:
+            os.utime(root / name, (1800000000, 1800000000))
+        exec(compile(script, '<workflow archive script>', 'exec'), {})
+        assert archive.read_bytes() == first
+        checksum = archive.with_name(archive.name + '.sha256').read_text()
+        assert checksum == hashlib.sha256(first).hexdigest() + '  ' + archive.name + '\n'
+        expected = {package + '/' + name: name.encode('ascii') for name in paths}
+        if system == 'Windows':
+            with zipfile.ZipFile(archive) as source:
+                actual = {name: source.read(name) for name in source.namelist()}
+        else:
+            with tarfile.open(archive) as source:
+                actual = {info.name: source.extractfile(info).read() for info in source}
+        assert actual == expected
+",
+        ])
+        .env("PACK_SCRIPT", script)
+        .output()?;
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    Ok(())
+}

@@ -6,7 +6,7 @@ import (
 )
 
 func TestPositionReplay(t *testing.T) {
-	r, e, w := replay(t, "../tests/fixtures/values.tsv", "solar_position", func(v string, a []float64) (float64, error) {
+	r, e, w := replay(t, "testdata/fixtures/values.tsv", "solar_position", func(v string, a []float64) (float64, error) {
 		s := Site{a[2], a[3], a[4], a[5], a[6], a[7]}
 		p, e := Position(a[0], a[1], &s)
 		return map[string]float64{"hour_angle": p.HourAngle, "right_ascension": p.RightAscension, "declination": p.Declination, "elevation_uncorrected": p.ElevationUncorrected, "elevation": p.Elevation, "zenith": p.Zenith, "azimuth": p.Azimuth}[v], e

@@ -16,22 +16,60 @@ fn readme_quick_start_block_1() -> Result<(), ricemath_solar::Error> {
     Ok::<(), Error>(())
 }
 
-/// Given the documented block, when compared with its test, then both contain the same Rust body.
+/// Given every README example with a printed result, when it is built and run, then its output equals the text block after it.
 #[test]
 fn readme_rust_blocks_match_tests() {
+    use core::fmt::Write as _;
     let readme = include_str!("../README.md");
-    let tests = include_str!("doc_examples.rs");
-    let blocks: Vec<_> = readme.split("```rust\n").skip(1).collect();
-    assert_eq!(blocks.len(), 1);
-    for block in blocks {
-        let body = block.split("```").next().unwrap();
-        let normalized = body.split_whitespace().collect::<String>();
-        assert!(
-            tests
-                .split_whitespace()
-                .collect::<String>()
-                .contains(&normalized)
-        );
+    let mut code = String::new();
+    let mut expected: Vec<String> = Vec::new();
+    for block in readme.split("```rust\n").skip(1) {
+        let (body, rest) = block.split_once("```").unwrap();
+        let Some(rest) = rest.strip_prefix("\n\nThe program prints:\n\n```text\n") else {
+            continue;
+        };
+        let n = expected.len();
+        expected.push(rest.split("```").next().unwrap().trim_end().to_string());
+        if body.contains("fn main") {
+            let body = body.replace("fn main", "pub fn main");
+            let _ = writeln!(code, "mod m{n} {{\n{body}\n}}");
+            let _ = writeln!(code, "fn e{n}() {{ let _ = m{n}::main(); }}");
+        } else {
+            let _ = writeln!(code, "fn e{n}() {{\n{body}\n}}");
+        }
+    }
+    assert!(expected.len() > 50, "too few examples: {}", expected.len());
+    code.push_str("fn main() {\n");
+    for n in 0..expected.len() {
+        let _ = writeln!(code, "println!(\"@@{n}\"); e{n}();");
+    }
+    code.push_str("}\n");
+
+    let root = env!("CARGO_MANIFEST_DIR");
+    let dir = std::path::Path::new(root).join("target/readme-examples");
+    std::fs::create_dir_all(dir.join("src")).unwrap();
+    let manifest = format!(
+        "[package]\nname = \"readme-examples\"\nversion = \"0.0.0\"\nedition = \"2024\"\npublish = false\n\n[dependencies]\nricemath-solar = {{ path = \"{root}\" }}\n\n[workspace]\n"
+    );
+    std::fs::write(dir.join("Cargo.toml"), manifest).unwrap();
+    std::fs::write(dir.join("src/main.rs"), code).unwrap();
+    let output = std::process::Command::new(env!("CARGO"))
+        .args(["run", "--quiet", "--offline"])
+        .current_dir(&dir)
+        .env("CARGO_TARGET_DIR", dir.join("out"))
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    let parts: Vec<&str> = stdout.split("@@").skip(1).collect();
+    assert_eq!(parts.len(), expected.len());
+    for (n, part) in parts.iter().enumerate() {
+        let got = part.split_once('\n').unwrap().1.trim_end();
+        assert_eq!(got, expected[n], "example {n}");
     }
 }
 
@@ -52,7 +90,10 @@ fn readme_indexes_every_root_function() {
         for name in names.trim_matches(['{', '}']).split(',') {
             let name = name.trim();
             if !name.is_empty() {
-                assert!(readme.contains(&format!("| `{name}` |")), "missing {name}");
+                assert!(
+                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    "missing {name}"
+                );
             }
         }
     }
@@ -221,8 +262,24 @@ fn readme_and_guide_links_resolve() {
         for link in text.split("](").skip(1) {
             let target = link.split(')').next().unwrap();
             let file = target.split('#').next().unwrap();
-            assert!(!file.contains("://"), "nonlocal link in {}", page.display());
-            let resolved = page.parent().unwrap().join(file);
+            let prefix = "https://github.com/ricemath/ricemath-solar/blob/main/";
+            if file.is_empty() {
+                continue;
+            }
+            let resolved = if let Some(local) = file.strip_prefix(prefix) {
+                // The Languages line links to pages of other languages, which other rows own.
+                if text.lines().any(|line| {
+                    line.starts_with("**Languages:**") && line.contains(&format!("]({file})"))
+                }) {
+                    continue;
+                }
+                root.join(local)
+            } else if file.starts_with("https://") {
+                continue;
+            } else {
+                assert!(!file.contains("://"), "nonlocal link in {}", page.display());
+                page.parent().unwrap().join(file)
+            };
             assert!(resolved.exists(), "{} links to {target}", page.display());
             assert!(resolved.canonicalize().unwrap().starts_with(root));
         }

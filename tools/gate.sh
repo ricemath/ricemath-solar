@@ -84,6 +84,10 @@ require_tool prettier
 [ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required JavaScript package @types/node is not installed"
 [ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required JavaScript package typescript-eslint is not installed"
 
+step "user pages: shared text and public function coverage"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
@@ -374,28 +378,78 @@ step "C library: example of docs/c-api.md, static and shared library, output as 
   LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.out
   diff -u target/capi/example.expected target/capi/example-shared.out
 
-export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
+export RICEMATH_REPO_TESTS=1
+# The tag ricemath_capi builds go/cgo, which links the C library of this clone.
+GO_TAGS="ricemath_capi"
+GO_LINT_TAGS="ricemath_capi"
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod || exit 1
-(cd go && go build ./... && go vet ./...)
+(cd go && go build ./... && go vet ${GO_TAGS:+-tags $GO_TAGS} ./...)
+for fixture in go/testdata/fixtures/*; do
+  original="tests/fixtures/$(basename "$fixture")"
+  cmp -s "$fixture" "$original" || fail "Go fixture copy differs: $fixture and $original"
+done
 step "Go: gofumpt -l and goimports -l print nothing"
 for tool in gofumpt goimports; do
   out=$("$tool" -l go)
   if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
 done
 step "Go: staticcheck and golangci-lint"
-(cd go && staticcheck ./...)
+(cd go && staticcheck ${GO_TAGS:+-tags $GO_TAGS} ./...)
 # Wait for the lock when another worktree runs golangci-lint; every check still runs.
-(cd go && golangci-lint run --allow-serial-runners ./...)
+(cd go && golangci-lint run --allow-serial-runners ${GO_LINT_TAGS:+--build-tags $GO_LINT_TAGS} ./...)
 step "Go: tests with the race detector, benchmarks once"
-(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+(cd go && CGO_ENABLED=1 go test ${GO_TAGS:+-tags $GO_TAGS} -race -count=1 ./... && CGO_ENABLED=1 go test ${GO_TAGS:+-tags $GO_TAGS} -run '^$' -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
 for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
   (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+
+step "Go: the module alone (a copy of go/ outside the repository)"
+tmp=$(mktemp -d)
+git archive --format=tar --output="$tmp/go.tar" HEAD go
+tar -xf "$tmp/go.tar" -C "$tmp"
+(cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 &&
+  test "$(go list -m)" = ricemath.com/solar && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
+rm -rf "$tmp"
+
+# Ada (ada/): the build writes only under target/ada. A missing tool prints one SKIPPED line.
+export ADA_OBJ_DIR="$PWD/target/ada"
+ada_have() { command -v "$1" >/dev/null 2>&1; }
+ada_aunit() {
+  mkdir -p target/ada/probe
+  printf 'with "aunit"; project Probe is for Source_Dirs use (); for Object_Dir use "."; end Probe;\n' > target/ada/probe/probe.gpr
+  gprls -P target/ada/probe/probe.gpr >/dev/null 2>&1
+}
+step "Ada: build with warnings as errors (ada/)"
+if ada_have gprbuild; then
+  gprbuild -j2 -P ada/ricemath_solar.gpr -p -q
+else echo "SKIPPED: gprbuild"; fi
+step "Ada: gnatformat --check"
+if ada_have gnatformat; then
+  gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/src/*.ads ada/tests/src/*.adb
+else echo "SKIPPED: gnatformat"; fi
+step "Ada: gnatcheck"
+if ada_have gnatcheck; then
+  gnatcheck -P ada/ricemath_solar.gpr -rules -from=ada/gnatcheck.rules
+else echo "SKIPPED: gnatcheck"; fi
+step "Ada: gnatprove level 2, silver, on the SPARK units"
+# Bounded strings put the initial units outside SPARK; later rows add SPARK units.
+if ada_have gnatprove &&
+  grep -Eq 'SPARK_Mode[[:space:]]*(=>[[:space:]]*On|\([[:space:]]*On[[:space:]]*\))' ada/src/*.ad[bs]; then
+  gnatprove -P ada/ricemath_solar.gpr --level=2 --mode=silver --warnings=error -j2 --subdirs=prove
+else echo "SKIPPED: gnatprove"; fi
+step "Ada: AUnit tests (Float and Long_Float)"
+if ada_have gprbuild && ada_aunit; then
+  gprbuild -j2 -P ada/tests/ricemath_solar_tests.gpr -p -q
+  (cd ada && "$ADA_OBJ_DIR/bin/test_runner")
+else echo "SKIPPED: aunit"; fi
+step "Ada: the build left no file under ada/"
+test -z "$(git ls-files --others --exclude-standard -- ada)"
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-solar-wasm --target wasm32-unknown-unknown
@@ -468,6 +522,20 @@ cargo build --offline --locked $J --release -p ricemath-solar-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" RICEMATH_SOLAR_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball smoke check"
+perl_lib="$PWD/target/release/libricemath_solar_capi.so"
+perl_copy="$(mktemp -d)"
+perl_unpack="$(mktemp -d)"
+cp -R perl/. "$perl_copy/"
+(cd "$perl_copy" && perl Makefile.PL && nice -n 10 make -j 2 distcheck && nice -n 10 make -j 2 dist)
+tar -xzf "$perl_copy/Math-RiceMath-Solar-v0.1.2.tar.gz" -C "$perl_unpack"
+(
+  unset RICEMATH_SOLAR_RESULTS
+  cd "$perl_unpack/Math-RiceMath-Solar-v0.1.2"
+  perl Makefile.PL
+  RICEMATH_SOLAR_LIB="$perl_lib" nice -n 10 make -j 2 test
+)
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

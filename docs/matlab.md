@@ -1,11 +1,27 @@
-# MATLAB and Octave
+# ricemath.solar, for MATLAB and Octave
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-solar/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-solar/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-solar/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-solar/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-solar/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-solar/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-solar/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-solar/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#vb)
 
-The `ricemath.solar` functions are not published. They call the Rust core through one MEX gateway and the C library. The local Octave binary package is
-`ricemath-solar`, version 0.1.1, licensed MIT OR Apache-2.0.
+This library helps you estimate sunlight on a solar panel.
+It tells you where the Sun will be for a place and time.
+It estimates how much sunlight reaches the panel.
+It also estimates how hot the panel will get.
+Engineers and programmers can use these results to plan a solar energy system.
+For example, you can compare a flat panel with one that slopes toward the south.
 
-## Build with Octave
+The MATLAB and Octave package is `ricemath.solar`. Octave also names its binary package `ricemath-solar`. It is version 0.1.2. The calls run the same Rust core as the other languages.
+
+## Install
+
+This package is in this repository only. No package registry has it. Build it from a checkout.
+
+- Octave 8 or newer on Linux. The gate builds and tests it there.
+- MATLAB: build the MEX file with your own C compiler. The gate has no MATLAB licence and does not run MATLAB.
+- You need Rust and Cargo, a C compiler, Python 3 and tar.
+
+Import line: in Octave, run `pkg load ricemath-solar` after you install the archive. In a checkout, run `addpath` for the folders as shown below. In MATLAB and Octave, call each function as `ricemath.solar.<name>(...)`.
+
+### Build with Octave
 
 Use Octave 8 or newer, its development tools (`mkoctfile`), a C compiler, Rust/Cargo, Python 3 and tar. From the repository root on Linux, build as the gate
 does:
@@ -32,7 +48,7 @@ For direct use, `addpath` is sufficient; a fresh installed session needs only `p
 outside the checkout. It stages the wrappers, helper, MEX, generated INDEX and both licences there, then removes staging. No compilation or downloads occur. The
 binary archive requires the same Octave ABI, architecture and operating system.
 
-## Build with MATLAB
+### Build with MATLAB
 
 First build the same C static library. On Linux, run this from the repository root in MATLAB with a configured C compiler:
 
@@ -48,107 +64,30 @@ addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
 Adapt library names for other platforms. The gate has no MATLAB licence and does not run MATLAB; compilation and `checkcode` remain an owner step (D54). The
 Octave package builder is not a MATLAB installer.
 
-## API
+### Differences between MATLAB and Octave
 
-Numeric calls return `r`, or `[r, err]` in the two-output form. `version()` returns only a character vector. Inputs must be full, real `double` or `single`
-arrays. Scalars broadcast; nonscalars must share a shape. Outputs retain that shape, including empty arrays; struct results contain arrays in each field. A
-`single` input selects `_f32` and single output when available, converting mixed inputs to single. Time and SPA always use double. `[_f32]` below denotes both C
-exports; MATLAB names omit the suffix. The gateway supplies pointers and lengths.
+- Octave builds an installable package archive with `build_pkg`. MATLAB uses `addpath` only.
+- Octave builds the MEX file with `mkoctfile --mex`. MATLAB builds it with `mex`.
+- The gate runs every test in Octave. The gate does not run MATLAB.
+- Error structs and error identifiers are the same in both.
 
-`site` is `[latitude, longitude, elevation, pressure, temperature, atmospheric_refraction]`. `geocentric` follows the eleven fields of `spa_geocentric` below.
-Both are vectors. Shared coefficient/table vectors may be rows or columns: `b` has six elements; `angles` and `values` have equal lengths, at least two. Numeric
-`backtrack` uses zero for false, nonzero for true. Angles use degrees, azimuth eastward from north, zenith from vertical. Irradiance uses W/m², temperature °C,
-wind m/s; pressure uses Pa for `absolute_air_mass`, mbar for SPA. Julian days and sun-time day fractions use UT; `delta_t` is TT−UT seconds. Daily horizontal
-irradiation uses Wh/m². Parameter domains and coefficient units: [C API](c-api.md), [specs](../spec/).
+## Quick start
 
-| C export | MATLAB call | Arguments in order | Result fields or value |
-|---|---|---|---|
-| `rm_solar_absolute_air_mass[_f32]` | `ricemath.solar.absolute_air_mass(...)` | `relative_air_mass, pressure` | numeric array |
-| `rm_solar_analytic_sun_position[_f32]` | `ricemath.solar.analytic_sun_position(...)` | `latitude, declination, hour_angle` | zenith, azimuth |
-| `rm_solar_ashrae_iam[_f32]` | `ricemath.solar.ashrae_iam(...)` | `aoi, b0` | numeric array |
-| `rm_solar_beam_component[_f32]` | `ricemath.solar.beam_component(...)` | `surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni` | numeric array |
-| `rm_solar_boland[_f32]` | `ricemath.solar.boland(...)` | `ghi, zenith, dni_extra, a, b` | ghi, dni, dhi |
-| `rm_solar_boland_diffuse_fraction[_f32]` | `ricemath.solar.boland_diffuse_fraction(...)` | `clearness_index, a, b` | numeric array |
-| `rm_solar_clearness_index[_f32]` | `ricemath.solar.clearness_index(...)` | `ghi, zenith, dni_extra` | numeric array |
-| `rm_solar_clearsky_index[_f32]` | `ricemath.solar.clearsky_index(...)` | `ghi, clearsky_ghi, max_index` | numeric array |
-| `rm_solar_closure_dhi[_f32]` | `ricemath.solar.closure_dhi(...)` | `ghi, dni, zenith` | numeric array |
-| `rm_solar_closure_dni[_f32]` | `ricemath.solar.closure_dni(...)` | `ghi, dhi, zenith` | numeric array |
-| `rm_solar_closure_ghi[_f32]` | `ricemath.solar.closure_ghi(...)` | `dni, dhi, zenith` | numeric array |
-| `rm_solar_cos_angle_of_incidence[_f32]` | `ricemath.solar.cos_angle_of_incidence(...)` | `surface_tilt, surface_azimuth, solar_zenith, solar_azimuth` | numeric array |
-| `rm_solar_daily_extraterrestrial_horizontal[_f32]` | `ricemath.solar.daily_extraterrestrial_horizontal(...)` | `latitude, declination, dni_extra` | numeric array |
-| `rm_solar_erbs[_f32]` | `ricemath.solar.erbs(...)` | `ghi, zenith, dni_extra` | ghi, dni, dhi |
-| `rm_solar_erbs_diffuse_fraction[_f32]` | `ricemath.solar.erbs_diffuse_fraction(...)` | `clearness_index` | numeric array |
-| `rm_solar_extraterrestrial_irradiance[_f32]` | `ricemath.solar.extraterrestrial_irradiance(...)` | `day_of_year, solar_constant` | numeric array |
-| `rm_solar_faiman_temperature[_f32]` | `ricemath.solar.faiman_temperature(...)` | `poa_global, temp_air, wind_speed, u0, u1` | numeric array |
-| `rm_solar_generic_linear_temperature[_f32]` | `ricemath.solar.generic_linear_temperature(...)` | `poa_global, temp_air, wind_speed, u_const, du_wind, module_efficiency, absorptance` | numeric array |
-| `rm_solar_ground_diffuse[_f32]` | `ricemath.solar.ground_diffuse(...)` | `surface_tilt, ghi, albedo` | numeric array |
-| `rm_solar_haurwitz_ghi[_f32]` | `ricemath.solar.haurwitz_ghi(...)` | `zenith` | numeric array |
-| `rm_solar_hay_davies_sky_diffuse[_f32]` | `ricemath.solar.hay_davies_sky_diffuse(...)` | `surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra` | numeric array |
-| `rm_solar_hour_angle[_f32]` | `ricemath.solar.hour_angle(...)` | `hours_ut, longitude, equation_of_time` | numeric array |
-| `rm_solar_ineichen_perez[_f32]` | `ricemath.solar.ineichen_perez(...)` | `zenith, air_mass, linke_turbidity, altitude, dni_extra` | ghi, dni, dhi |
-| `rm_solar_isotropic_sky_diffuse[_f32]` | `ricemath.solar.isotropic_sky_diffuse(...)` | `surface_tilt, dhi` | numeric array |
-| `rm_solar_julian_day` | `ricemath.solar.julian_day(...)` | `year, month, day` | numeric array |
-| `rm_solar_king_sky_diffuse[_f32]` | `ricemath.solar.king_sky_diffuse(...)` | `surface_tilt, solar_zenith, ghi, dhi` | numeric array |
-| `rm_solar_klucher_sky_diffuse[_f32]` | `ricemath.solar.klucher_sky_diffuse(...)` | `surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi` | numeric array |
-| `rm_solar_martin_ruiz_iam[_f32]` | `ricemath.solar.martin_ruiz_iam(...)` | `aoi, a_r` | numeric array |
-| `rm_solar_masked_sky_view_factor[_f32]` | `ricemath.solar.masked_sky_view_factor(...)` | `surface_tilt, masking_angle` | numeric array |
-| `rm_solar_masking_angle[_f32]` | `ricemath.solar.masking_angle(...)` | `surface_tilt, gcr, slant_height` | numeric array |
-| `rm_solar_noct_simple_temperature[_f32]` | `ricemath.solar.noct_simple_temperature(...)` | `poa_global, temp_air, noct, module_efficiency, transmittance_absorptance` | numeric array |
-| `rm_solar_orgill_hollands[_f32]` | `ricemath.solar.orgill_hollands(...)` | `ghi, zenith, dni_extra` | ghi, dni, dhi |
-| `rm_solar_orgill_hollands_diffuse_fraction[_f32]` | `ricemath.solar.orgill_hollands_diffuse_fraction(...)` | `clearness_index` | numeric array |
-| `rm_solar_physical_iam[_f32]` | `ricemath.solar.physical_iam(...)` | `aoi, n, extinction, thickness` | numeric array |
-| `rm_solar_profile_angle[_f32]` | `ricemath.solar.profile_angle(...)` | `solar_zenith, solar_azimuth, surface_azimuth` | numeric array |
-| `rm_solar_pvsyst_temperature[_f32]` | `ricemath.solar.pvsyst_temperature(...)` | `poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption` | numeric array |
-| `rm_solar_reindl_sky_diffuse[_f32]` | `ricemath.solar.reindl_sky_diffuse(...)` | `surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra` | numeric array |
-| `rm_solar_relative_air_mass[_f32]` | `ricemath.solar.relative_air_mass(...)` | `zenith` | numeric array |
-| `rm_solar_ross_temperature[_f32]` | `ricemath.solar.ross_temperature(...)` | `poa_global, temp_air, noct` | numeric array |
-| `rm_solar_row_shaded_fraction[_f32]` | `ricemath.solar.row_shaded_fraction(...)` | `profile_angle, surface_tilt, gcr` | numeric array |
-| `rm_solar_sandia_cell_temperature[_f32]` | `ricemath.solar.sandia_cell_temperature(...)` | `poa_global, temp_air, wind_speed, a, b, delta_t` | numeric array |
-| `rm_solar_sandia_module_temperature[_f32]` | `ricemath.solar.sandia_module_temperature(...)` | `poa_global, temp_air, wind_speed, a, b` | numeric array |
-| `rm_solar_sapm_iam[_f32]` | `ricemath.solar.sapm_iam(...)` | `aoi, b` | numeric array |
-| `rm_solar_schlick_iam[_f32]` | `ricemath.solar.schlick_iam(...)` | `aoi` | numeric array |
-| `rm_solar_solar_position` | `ricemath.solar.solar_position(...)` | `jd, delta_t, site` | hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth |
-| `rm_solar_spa_geocentric` | `ricemath.solar.spa_geocentric(...)` | `jd, delta_t` | heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time |
-| `rm_solar_spa_topocentric` | `ricemath.solar.spa_topocentric(...)` | `geocentric, site` | hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth |
-| `rm_solar_sun_rise_transit_set` | `ricemath.solar.sun_rise_transit_set(...)` | `jd_0h_ut, delta_t, site` | transit, sunrise, sunset |
-| `rm_solar_sunset_hour_angle[_f32]` | `ricemath.solar.sunset_hour_angle(...)` | `latitude, declination` | numeric array |
-| `rm_solar_table_iam[_f32]` | `ricemath.solar.table_iam(...)` | `aoi, angles, values` | numeric array |
-| `rm_solar_tracker_ideal_rotation[_f32]` | `ricemath.solar.tracker_ideal_rotation(...)` | `solar_zenith, solar_azimuth, axis_tilt, axis_azimuth` | numeric array |
-| `rm_solar_tracker_rotation[_f32]` | `ricemath.solar.tracker_rotation(...)` | `solar_zenith, solar_azimuth, axis_tilt, axis_azimuth, max_angle, gcr, backtrack` | numeric array |
-| `rm_solar_tracker_surface[_f32]` | `ricemath.solar.tracker_surface(...)` | `rotation, axis_tilt, axis_azimuth` | surface_tilt, surface_azimuth |
-| `rm_solar_unix_to_julian_day` | `ricemath.solar.unix_to_julian_day(...)` | `seconds` | numeric array |
-| `rm_solar_version` | `ricemath.solar.version()` | none | version character vector |
+The first program gets results. Run it from the repository root after the `addpath` setup.
 
-The C helpers `rm_solar_error_kind` and `rm_solar_error_kind_name` serve the gateway's error conversion; they have no public MATLAB wrapper.
+```matlab
+jd = ricemath.solar.julian_day(2024, 6, 21.5);
+fprintf('julian_day %.12g\n', jd);
+ghi = ricemath.solar.haurwitz_ghi(40);
+fprintf('haurwitz_ghi %.12g\n', ghi);
+```
 
-With one output, a core failure throws `ricemath:solar:<kind_name>`: `invalid_input`, `no_value`, `null_pointer`, `panic`, or `unknown_error`. With two outputs,
-success returns `r` and `err = []`; failure returns `r = []` and an error struct. It contains `status`, `kind_name`, `field`, `reason`, `set` and `message`;
-`position` is present only for a C argument error and is zero based. Numeric detail fields `expected`, `found`, `index`, `expected_value`, `found_value` are
-present only when their corresponding bit in `set` is set. The code encodes `kind + 256 * (position + 1)` or only `kind` when there is no argument. An array
-call stops at the first failure and discards all results.
+```text
+julian_day 2460483
+haurwitz_ghi 778.766689344
+```
 
-Gateway checks throw even in the two-output form: `ricemath:solar:type` for unsupported arrays, `ricemath:solar:size` for incompatible shapes or fixed-vector
-lengths, `ricemath:solar:nargin` for argument count. The gateway uses `ricemath:solar:nargout` for too many outputs and `ricemath:solar:unknown` for an unknown
-dispatch function.
-
-## Bits
-
-The gateway copies C ABI values, preserving Rust f64/f32 bits without recomputation. Core transcendental functions use libm. Native Rust fixture replay checks
-result bits, status codes and detail fields. Example `%.12g` output complements these checks and the oracle's per-row accuracy bounds.
-
-## Lint and tests
-
-Run `tools/gate.sh`; success ends with `GATE GREEN`. MATLAB steps check generated files (`python3 -I tools/matlab/gen_mex.py --check`), run installed MISS_HIT
-tools (`mh_style`, `mh_lint`, `mh_metric --ci`), and lint the gateway with available GCC, clang-tidy and cppcheck. Generated wrappers must never be edited
-manually. Exceptions use `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`. MATLAB `checkcode` remains the owner step
-above. The gate builds the MEX and runs every `test_*.m` via `matlab/tests/run_tests.m`. Fixture replay uses native Rust results from `RICEMATH_SOLAR_RESULTS`.
-`test_docs.m` checks both example blocks, reports changed output line numbers, and checks every `--list` function. `test_pkg.m` builds, installs, loads, calls
-and uninstalls the archive in an isolated Octave process with temporary prefixes and list files. It removes checkout binding paths before calling the installed
-MEX; `onCleanup` removes temporary folders on failure. User package state is untouched. The focused tests finish within one minute.
-
-## Example
-
-The script is [example.m](../matlab/examples/example.m). After the `addpath` setup, run `eval(fileread('matlab/examples/example.m'))` from the repository root.
+The second program is [example.m](https://github.com/ricemath/ricemath-solar/blob/main/matlab/examples/example.m). It shows one recoverable error at the end. Run it with `eval(fileread('matlab/examples/example.m'))`.
 
 ```matlab
 % Solar calculations through the C library, with one recoverable error.
@@ -167,7 +106,6 @@ fprintf('faiman_temperature %.12g\n', temperature);
 fprintf('relative_air_mass status %.12g %s: %s\n', err.status, err.kind_name, err.reason);
 ```
 
-<!-- expected output of matlab/examples/example.m -->
 ```text
 julian_day 2460483
 haurwitz_ghi 778.766689344
@@ -176,3 +114,2124 @@ isotropic_sky_diffuse 93.3012701892
 faiman_temperature 45.1256281407
 relative_air_mass status 2 no_value: the zenith angle is above 90 degrees
 ```
+
+To catch an error with `try`, use one output:
+
+```matlab
+try
+    ricemath.solar.relative_air_mass(91);
+catch e
+    disp(e.identifier);
+end
+```
+
+```text
+ricemath:solar:no_value
+```
+
+## Functions
+
+Click a name to go to its section. All numeric inputs are `double` or `single` arrays unless the section says otherwise.
+
+| Function | What it does |
+|---|---|
+| [`absolute_air_mass`](#absolute_air_mass) | Adjusts the sunlight path through air for local pressure. |
+| [`analytic_sun_position`](#analytic_sun_position) | Finds a simple Sun direction from its seasonal position and time of day. |
+| [`ashrae_iam`](#ashrae_iam) | Estimates how much light enters a panel when sunlight strikes at an angle. |
+| [`beam_component`](#beam_component) | Finds direct sunlight power on a panel with a given slope and direction. |
+| [`boland`](#boland) | Splits measured sunlight on level ground into direct and scattered parts. |
+| [`boland_diffuse_fraction`](#boland_diffuse_fraction) | Estimates the share of sunlight that comes from the sky rather than straight from the Sun. |
+| [`clearness_index`](#clearness_index) | Compares sunlight on level ground with sunlight before it enters the air. |
+| [`clearsky_index`](#clearsky_index) | Compares measured sunlight with a clear-sky estimate. |
+| [`closure_dhi`](#closure_dhi) | Finds scattered sunlight when total and direct sunlight are known. |
+| [`closure_dni`](#closure_dni) | Finds direct sunlight when total and scattered sunlight are known. |
+| [`closure_ghi`](#closure_ghi) | Finds total sunlight on level ground from direct and scattered light. |
+| [`cos_angle_of_incidence`](#cos_angle_of_incidence) | Tells you how directly sunlight strikes a surface. |
+| [`daily_extraterrestrial_horizontal`](#daily_extraterrestrial_horizontal) | Estimates the sunlight energy for a whole day before air weakens it. |
+| [`erbs`](#erbs) | Splits measured sunlight on level ground into direct and scattered parts. |
+| [`erbs_diffuse_fraction`](#erbs_diffuse_fraction) | Estimates the share of sunlight that comes from the sky rather than straight from the Sun. |
+| [`extraterrestrial_irradiance`](#extraterrestrial_irradiance) | Estimates sunlight power outside the air around Earth for a day of the year. |
+| [`faiman_temperature`](#faiman_temperature) | Estimates how hot the panel will get in sunlight. |
+| [`generic_linear_temperature`](#generic_linear_temperature) | Estimates how hot the cells inside a panel will get in sunlight. |
+| [`ground_diffuse`](#ground_diffuse) | Estimates light that reflects from the ground onto a panel. |
+| [`haurwitz_ghi`](#haurwitz_ghi) | Estimates sunlight on level ground when the sky is clear. |
+| [`hay_davies_sky_diffuse`](#hay_davies_sky_diffuse) | Estimates scattered sky light on a sloped panel with extra brightness around the Sun. |
+| [`hour_angle`](#hour_angle) | Tells you how far the Sun is from local solar noon. |
+| [`ineichen_perez`](#ineichen_perez) | Estimates direct and scattered sunlight under a clear sky. |
+| [`isotropic_sky_diffuse`](#isotropic_sky_diffuse) | Estimates scattered sky light on a sloped panel. |
+| [`julian_day`](#julian_day) | Turns a calendar date into a continuous day count. |
+| [`king_sky_diffuse`](#king_sky_diffuse) | Estimates scattered sky light on a sloped panel with a correction based on Sun height. |
+| [`klucher_sky_diffuse`](#klucher_sky_diffuse) | Estimates scattered sky light on a sloped panel with uneven sky brightness. |
+| [`martin_ruiz_iam`](#martin_ruiz_iam) | Estimates how much light enters a panel when sunlight strikes at an angle. |
+| [`masked_sky_view_factor`](#masked_sky_view_factor) | Estimates how much sky light remains after another row blocks part of the view. |
+| [`masking_angle`](#masking_angle) | Finds how high the next row blocks the sky from a point on a panel. |
+| [`noct_simple_temperature`](#noct_simple_temperature) | Estimates how hot the cells inside a panel will get in sunlight. |
+| [`orgill_hollands`](#orgill_hollands) | Splits measured sunlight on level ground into direct and scattered parts. |
+| [`orgill_hollands_diffuse_fraction`](#orgill_hollands_diffuse_fraction) | Estimates the share of sunlight that comes from the sky rather than straight from the Sun. |
+| [`physical_iam`](#physical_iam) | Estimates how much light enters a panel when sunlight strikes at an angle. |
+| [`profile_angle`](#profile_angle) | Finds the Sun height in a vertical slice across a panel row. |
+| [`pvsyst_temperature`](#pvsyst_temperature) | Estimates how hot the cells inside a panel will get in sunlight. |
+| [`reindl_sky_diffuse`](#reindl_sky_diffuse) | Estimates scattered sky light on a sloped panel with extra brightness near the Sun and horizon. |
+| [`relative_air_mass`](#relative_air_mass) | Estimates how much air sunlight passes through. |
+| [`ross_temperature`](#ross_temperature) | Estimates how hot the cells inside a panel will get in sunlight. |
+| [`row_shaded_fraction`](#row_shaded_fraction) | Estimates what part of a panel row is shaded by the row in front. |
+| [`sandia_cell_temperature`](#sandia_cell_temperature) | Estimates how hot the cells inside a panel will get in sunlight. |
+| [`sandia_module_temperature`](#sandia_module_temperature) | Estimates how hot the panel back will get in sunlight. |
+| [`sapm_iam`](#sapm_iam) | Estimates how much light enters a panel when sunlight strikes at an angle. |
+| [`schlick_iam`](#schlick_iam) | Estimates how much light enters a panel when sunlight strikes at an angle. |
+| [`solar_position`](#solar_position) | Finds where the Sun appears in the sky at a place and time. |
+| [`spa_geocentric`](#spa_geocentric) | Finds the Sun position as seen from the centre of Earth. |
+| [`spa_topocentric`](#spa_topocentric) | Finds where the Sun appears in the sky at your site. |
+| [`sun_rise_transit_set`](#sun_rise_transit_set) | Estimates sunrise, local solar noon and sunset for one day. |
+| [`sunset_hour_angle`](#sunset_hour_angle) | Finds how far after solar noon sunset occurs. |
+| [`table_iam`](#table_iam) | Finds an angle loss factor from your own measurements. |
+| [`tracker_ideal_rotation`](#tracker_ideal_rotation) | Finds the turn that points a panel toward the Sun around one axis. |
+| [`tracker_rotation`](#tracker_rotation) | Finds a panel turn within its movement limits. |
+| [`tracker_surface`](#tracker_surface) | Tells you the slope and direction of a panel after a tracker turns it. |
+| [`unix_to_julian_day`](#unix_to_julian_day) | Turns a computer time stamp into a continuous day count. |
+| [`version`](#version) | Returns the version of the library. |
+
+Not in this language: abs, acos, asin, atan, atan2, cos, degrees, exp, exp_m1, floor, from_f64, is_finite, is_nan, ln, ln_1p, max, min, powf, radians, sin, sqrt, tan, to_f64
+
+### `absolute_air_mass`
+
+- **In plain words:** Adjusts the sunlight path through air for local pressure. Use it at a site above or below sea level.
+
+- **Call:** `r = ricemath.solar.absolute_air_mass(relative_air_mass, pressure)`. Use `[r, err] = ricemath.solar.absolute_air_mass(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `relative_air_mass` | `double` or `single` array | dimensionless | uncorrected air mass | greater than 0 |
+| `pressure` | `double` or `single` array | Pa | local air pressure | greater than 0 |
+
+- **Result:** A numeric array of the input shape. Pressure-corrected air mass, dimensionless.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.absolute_air_mass(1.3, 83500);
+fprintf('%.12g\n', r);
+```
+
+```text
+1.07130520602
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Scales relative air mass by pressure relative to 101325 Pa.
+
+### `analytic_sun_position`
+
+- **In plain words:** Finds a simple Sun direction from its seasonal position and time of day. Use it when you do not need air bending or observer-distance corrections.
+
+- **Call:** `r = ricemath.solar.analytic_sun_position(latitude, declination, hour_angle)`. Use `[r, err] = ricemath.solar.analytic_sun_position(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `latitude` | `double` or `single` array | degrees north | site latitude | [-90, 90] |
+| `declination` | `double` or `single` array | degrees | Sun angle north of the equator | [-24, 24] |
+| `hour_angle` | `double` or `single` array | degrees | Sun angle relative to local noon | [-180, 180] |
+
+- **Result:** A struct. Each field is a numeric array of the input shape. Fields, in order: zenith, azimuth. Pair (zenith, azimuth) in degrees; azimuth [0, 360), using the SPA direction convention at straight up or straight down.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.analytic_sun_position(40, 23.4, -30);
+fprintf('zenith %.12g\n', r.zenith);
+fprintf('azimuth %.12g\n', r.azimuth);
+```
+
+```text
+zenith 30.2161520563
+azimuth 114.244264085
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Rotates equatorial coordinates into the local sky.
+
+### `ashrae_iam`
+
+- **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the ASHRAE model to adjust direct light for this loss.
+
+- **Call:** `r = ricemath.solar.ashrae_iam(aoi, b0)`. Use `[r, err] = ricemath.solar.ashrae_iam(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `aoi` | `double` or `single` array | degrees from the surface normal | light entry angle | [0, 180] |
+| `b0` | `double` or `single` array | dimensionless | angle-loss coefficient | at least 0 |
+
+- **Result:** A numeric array of the input shape. IAM, dimensionless; zero at AOI at least 90 degrees.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.ashrae_iam(40, 0.05);
+fprintf('%.12g\n', r);
+```
+
+```text
+0.984729635533
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the ASHRAE light-entry fit based on the incidence angle cosine.
+
+### `beam_component`
+
+- **In plain words:** Finds direct sunlight power on a panel with a given slope and direction. Use it to account for light that strikes at an angle.
+
+- **Call:** `r = ricemath.solar.beam_component(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni)`. Use `[r, err] = ricemath.solar.beam_component(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_tilt` | `double` or `single` array | degrees | surface slope | [0, 180] |
+| `surface_azimuth` | `double` or `single` array | degrees eastward from north | surface direction | [-360, 360] |
+| `solar_zenith` | `double` or `single` array | degrees from vertical | Sun position | [0, 180] |
+| `solar_azimuth` | `double` or `single` array | degrees eastward from north | Sun direction | [-360, 360] |
+| `dni` | `double` or `single` array | W/m² | direct sunlight on a surface facing the Sun | at least 0 |
+
+- **Result:** A numeric array of the input shape. Beam irradiance on the panel, in the input irradiance unit; zero for light from behind.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.beam_component(30, 180, 40, 170, 700);
+fprintf('%.12g\n', r);
+```
+
+```text
+685.947541264
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Projects direct normal light onto the front of the panel.
+
+### `boland`
+
+- **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Boland model.
+
+- **Call:** `r = ricemath.solar.boland(ghi, zenith, dni_extra, a, b)`. Use `[r, err] = ricemath.solar.boland(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ghi` | `double` or `single` array | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `zenith` | `double` or `single` array | degrees from vertical | Sun position | [0, 180] |
+| `dni_extra` | `double` or `single` array | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+| `a` | `double` or `single` array | dimensionless | model fit coefficient | any finite value |
+| `b` | `double` or `single` array | dimensionless | model fit coefficient | any finite value |
+
+- **Result:** A struct. Each field is a numeric array of the input shape. Fields, in order: ghi, dni, dhi. `Components` with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.boland(600, 40, 1361, 8.6, 0.0);
+fprintf('ghi %.12g\n', r.ghi);
+fprintf('dni %.12g\n', r.dni);
+fprintf('dhi %.12g\n', r.dhi);
+```
+
+```text
+ghi 600
+dni 777.73114065
+dhi 4.22338146464
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Applies the Boland diffuse fraction and the 87-degree direct-light cutoff.
+
+### `boland_diffuse_fraction`
+
+- **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Boland model.
+
+- **Call:** `r = ricemath.solar.boland_diffuse_fraction(clearness_index, a, b)`. Use `[r, err] = ricemath.solar.boland_diffuse_fraction(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `clearness_index` | `double` or `single` array | dimensionless | sunlight fraction relative to outside the atmosphere | [0, 1] |
+| `a` | `double` or `single` array | dimensionless | model fit coefficient | any finite value |
+| `b` | `double` or `single` array | dimensionless | model fit coefficient | any finite value |
+
+- **Result:** A numeric array of the input shape. Diffuse fraction, dimensionless.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.boland_diffuse_fraction(0.5, 8.6, 0.0);
+fprintf('%.12g\n', r);
+```
+
+```text
+0.0133869178277
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the Boland diffuse-fraction fit.
+
+### `clearness_index`
+
+- **In plain words:** Compares sunlight on level ground with sunlight before it enters the air. Use it to estimate the share of scattered light.
+
+- **Call:** `r = ricemath.solar.clearness_index(ghi, zenith, dni_extra)`. Use `[r, err] = ricemath.solar.clearness_index(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ghi` | `double` or `single` array | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `zenith` | `double` or `single` array | degrees from vertical | Sun position | [0, 180] |
+| `dni_extra` | `double` or `single` array | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+
+- **Result:** A numeric array of the input shape. Clearness index, dimensionless, capped at 1.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.clearness_index(600, 40, 1361);
+fprintf('%.12g\n', r);
+```
+
+```text
+0.575491824834
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses a zenith cosine floor of 0.065 and caps the ratio.
+
+### `clearsky_index`
+
+- **In plain words:** Compares measured sunlight with a clear-sky estimate. Use it to see how much clouds reduce sunlight.
+
+- **Call:** `r = ricemath.solar.clearsky_index(ghi, clearsky_ghi, max_index)`. Use `[r, err] = ricemath.solar.clearsky_index(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ghi` | `double` or `single` array | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `clearsky_ghi` | `double` or `single` array | W/m² | modelled clear-sky horizontal sunlight | at least 0 |
+| `max_index` | `double` or `single` array | dimensionless | upper limit for the returned ratio | greater than 0 |
+
+- **Result:** A numeric array of the input shape. Dimensionless ratio capped at max_index; zero if clearsky_ghi is zero.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.clearsky_index(600, 800, 2);
+fprintf('%.12g\n', r);
+```
+
+```text
+0.75
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Divides measured GHI by clear-sky GHI and caps the ratio.
+
+### `closure_dhi`
+
+- **In plain words:** Finds scattered sunlight when total and direct sunlight are known. Use it to fill a missing measurement.
+
+- **Call:** `r = ricemath.solar.closure_dhi(ghi, dni, zenith)`. Use `[r, err] = ricemath.solar.closure_dhi(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ghi` | `double` or `single` array | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `dni` | `double` or `single` array | W/m² | direct sunlight on a surface facing the Sun | at least 0 |
+| `zenith` | `double` or `single` array | degrees from vertical | Sun position | [0, 180] |
+
+- **Result:** A numeric array of the input shape. DHI in the input irradiance unit.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, the calculated scattered light is negative, or the result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.closure_dhi(600, 700, 40);
+fprintf('%.12g\n', r);
+```
+
+```text
+63.7688898167
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Subtracts the nonnegative horizontal projection of direct light from total light.
+
+### `closure_dni`
+
+- **In plain words:** Finds direct sunlight when total and scattered sunlight are known. Use it to fill a missing measurement.
+
+- **Call:** `r = ricemath.solar.closure_dni(ghi, dhi, zenith)`. Use `[r, err] = ricemath.solar.closure_dni(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ghi` | `double` or `single` array | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `dhi` | `double` or `single` array | W/m² | scattered horizontal sunlight | [0, ghi] |
+| `zenith` | `double` or `single` array | degrees from vertical | Sun position | [0, 180] |
+
+- **Result:** A numeric array of the input shape. DNI in the input irradiance unit.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, zenith is at least 90 degrees, or the result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.closure_dni(600, 100, 40);
+fprintf('%.12g\n', r);
+```
+
+```text
+652.703644666
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Solves the horizontal light balance for direct normal light.
+
+### `closure_ghi`
+
+- **In plain words:** Finds total sunlight on level ground from direct and scattered light. Use it to combine the two measured parts.
+
+- **Call:** `r = ricemath.solar.closure_ghi(dni, dhi, zenith)`. Use `[r, err] = ricemath.solar.closure_ghi(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `dni` | `double` or `single` array | W/m² | direct sunlight on a surface facing the Sun | at least 0 |
+| `dhi` | `double` or `single` array | W/m² | scattered sunlight on a horizontal surface | at least 0 |
+| `zenith` | `double` or `single` array | degrees from vertical | Sun position | [0, 180] |
+
+- **Result:** A numeric array of the input shape. GHI in the input irradiance unit.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.closure_ghi(700, 100, 40);
+fprintf('%.12g\n', r);
+```
+
+```text
+636.231110183
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Adds scattered light to the nonnegative horizontal projection of direct light.
+
+### `cos_angle_of_incidence`
+
+- **In plain words:** Tells you how directly sunlight strikes a surface. Use it to compare panel directions.
+
+- **Call:** `r = ricemath.solar.cos_angle_of_incidence(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth)`. Use `[r, err] = ricemath.solar.cos_angle_of_incidence(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_tilt` | `double` or `single` array | degrees | surface slope | [0, 180] |
+| `surface_azimuth` | `double` or `single` array | degrees eastward from north | surface direction | [-360, 360] |
+| `solar_zenith` | `double` or `single` array | degrees from vertical | Sun position | [0, 180] |
+| `solar_azimuth` | `double` or `single` array | degrees eastward from north | Sun direction | [-360, 360] |
+
+- **Result:** A numeric array of the input shape. Dimensionless cosine in [-1, 1]; negative means the Sun is behind the surface.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.cos_angle_of_incidence(30, 180, 40, 170);
+fprintf('%.12g\n', r);
+```
+
+```text
+0.979925058949
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Takes the dot product of the Sun direction and the surface normal.
+
+### `daily_extraterrestrial_horizontal`
+
+- **In plain words:** Estimates the sunlight energy for a whole day before air weakens it. Use it as a reference for daily sunlight on level ground.
+
+- **Call:** `r = ricemath.solar.daily_extraterrestrial_horizontal(latitude, declination, dni_extra)`. Use `[r, err] = ricemath.solar.daily_extraterrestrial_horizontal(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `latitude` | `double` or `single` array | degrees north | site latitude | [-90, 90] |
+| `declination` | `double` or `single` array | degrees | Sun angle north of the equator | [-24, 24] |
+| `dni_extra` | `double` or `single` array | W/m² | sunlight outside the atmosphere, held constant for the day | at least 0 |
+
+- **Result:** A numeric array of the input shape. Daily horizontal irradiation in Wh/m².
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.daily_extraterrestrial_horizontal(40, 23.4, 1361);
+fprintf('%.12g\n', r);
+```
+
+```text
+11966.3777587
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Integrates geometric sunlight from sunrise to sunset.
+
+### `erbs`
+
+- **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Erbs model.
+
+- **Call:** `r = ricemath.solar.erbs(ghi, zenith, dni_extra)`. Use `[r, err] = ricemath.solar.erbs(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ghi` | `double` or `single` array | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `zenith` | `double` or `single` array | degrees from vertical | Sun position | [0, 180] |
+| `dni_extra` | `double` or `single` array | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+
+- **Result:** A struct. Each field is a numeric array of the input shape. Fields, in order: ghi, dni, dhi. `Components` with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.erbs(600, 40, 1361);
+fprintf('ghi %.12g\n', r.ghi);
+fprintf('dni %.12g\n', r.dni);
+fprintf('dhi %.12g\n', r.dhi);
+```
+
+```text
+ghi 600
+dni 396.324214626
+dhi 296.398037712
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Applies the Erbs diffuse fraction and the 87-degree direct-light cutoff.
+
+### `erbs_diffuse_fraction`
+
+- **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Erbs model.
+
+- **Call:** `r = ricemath.solar.erbs_diffuse_fraction(clearness_index)`. Use `[r, err] = ricemath.solar.erbs_diffuse_fraction(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `clearness_index` | `double` or `single` array | dimensionless | sunlight fraction relative to outside the atmosphere | [0, 1] |
+
+- **Result:** A numeric array of the input shape. Diffuse fraction, dimensionless.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.erbs_diffuse_fraction(0.5);
+fprintf('%.12g\n', r);
+```
+
+```text
+0.65915
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the Erbs diffuse-fraction fit.
+
+### `extraterrestrial_irradiance`
+
+- **In plain words:** Estimates sunlight power outside the air around Earth for a day of the year. Use it as the starting light level for a sunlight model.
+
+- **Call:** `r = ricemath.solar.extraterrestrial_irradiance(day_of_year, solar_constant)`. Use `[r, err] = ricemath.solar.extraterrestrial_irradiance(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `day_of_year` | `double` or `single` array | days | January 1 at midnight is 1 | [1, 367) |
+| `solar_constant` | `double` or `single` array | W/m² | reference sunlight power | greater than 0 |
+
+- **Result:** A numeric array of the input shape. Direct normal irradiance in W/m².
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.extraterrestrial_irradiance(172, 1361);
+fprintf('%.12g\n', r);
+```
+
+```text
+1316.68963435
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the Spencer seasonal series.
+
+### `faiman_temperature`
+
+- **In plain words:** Estimates how hot the panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
+- **Call:** `r = ricemath.solar.faiman_temperature(poa_global, temp_air, wind_speed, u0, u1)`. Use `[r, err] = ricemath.solar.faiman_temperature(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `poa_global` | `double` or `single` array | W/m² | all sunlight on the panel | at least 0 |
+| `temp_air` | `double` or `single` array | °C | surrounding air temperature | any finite value |
+| `wind_speed` | `double` or `single` array | m/s | wind speed | at least 0 |
+| `u0` | `double` or `single` array | W/(m²·K) | heat loss without wind | greater than 0 |
+| `u1` | `double` or `single` array | W/(m²·K) per m/s | added heat loss from wind | at least 0 |
+
+- **Result:** A numeric array of the input shape. Temperature in °C.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.faiman_temperature(800, 20, 1, 25, 6.84);
+fprintf('%.12g\n', r);
+```
+
+```text
+45.1256281407
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the Faiman heat-loss model.
+
+### `generic_linear_temperature`
+
+- **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
+- **Call:** `r = ricemath.solar.generic_linear_temperature(poa_global, temp_air, wind_speed, u_const, du_wind, module_efficiency, absorptance)`. Use `[r, err] = ricemath.solar.generic_linear_temperature(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `poa_global` | `double` or `single` array | W/m² | all sunlight on the panel | at least 0 |
+| `temp_air` | `double` or `single` array | °C | surrounding air temperature | any finite value |
+| `wind_speed` | `double` or `single` array | m/s | wind speed | at least 0 |
+| `u_const` | `double` or `single` array | W/(m²·K) | heat loss without wind | greater than 0 |
+| `du_wind` | `double` or `single` array | W/(m²·K) per m/s | added heat loss from wind | at least 0 |
+| `module_efficiency` | `double` or `single` array | dimensionless | fraction converted to electricity | [0, 1) |
+| `absorptance` | `double` or `single` array | dimensionless | fraction absorbed | [T::MIN_POSITIVE, 1] |
+
+- **Result:** A numeric array of the input shape. Temperature in °C.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.generic_linear_temperature(800, 20, 1, 25, 6.84, 0.15, 0.9);
+fprintf('%.12g\n', r);
+```
+
+```text
+38.8442211055
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the linear absorbed-power heat balance.
+
+### `ground_diffuse`
+
+- **In plain words:** Estimates light that reflects from the ground onto a panel. Add it to the direct and sky light on the panel.
+
+- **Call:** `r = ricemath.solar.ground_diffuse(surface_tilt, ghi, albedo)`. Use `[r, err] = ricemath.solar.ground_diffuse(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_tilt` | `double` or `single` array | degrees | surface slope | [0, 180] |
+| `ghi` | `double` or `single` array | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `albedo` | `double` or `single` array | dimensionless | fraction reflected by the ground | [0, 1] |
+
+- **Result:** A numeric array of the input shape. Ground-reflected irradiance on the panel, in the input irradiance unit.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.ground_diffuse(30, 600, 0.25);
+fprintf('%.12g\n', r);
+```
+
+```text
+10.0480947162
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses ground reflection and the surface view of the ground.
+
+### `haurwitz_ghi`
+
+- **In plain words:** Estimates sunlight on level ground when the sky is clear. Use it when only the Sun height is available.
+
+- **Call:** `r = ricemath.solar.haurwitz_ghi(zenith)`. Use `[r, err] = ricemath.solar.haurwitz_ghi(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `double` or `single` array | degrees from vertical | Sun position | [0, 180] |
+
+- **Result:** A numeric array of the input shape. GHI in W/m²; zero at zenith at least 90 degrees.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.haurwitz_ghi(40);
+fprintf('%.12g\n', r);
+```
+
+```text
+778.766689344
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the Haurwitz clear-sky model.
+
+### `hay_davies_sky_diffuse`
+
+- **In plain words:** Estimates scattered sky light on a sloped panel with extra brightness around the Sun. Use it as the Hay and Davies alternative to a uniformly bright sky.
+
+- **Call:** `r = ricemath.solar.hay_davies_sky_diffuse(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra)`. Use `[r, err] = ricemath.solar.hay_davies_sky_diffuse(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_tilt` | `double` or `single` array | degrees | surface slope | [0, 180] |
+| `surface_azimuth` | `double` or `single` array | degrees eastward from north | surface direction | [-360, 360] |
+| `solar_zenith` | `double` or `single` array | degrees from vertical | Sun position | [0, 180] |
+| `solar_azimuth` | `double` or `single` array | degrees eastward from north | Sun direction | [-360, 360] |
+| `dni` | `double` or `single` array | W/m² | direct sunlight on a surface facing the Sun | at least 0 |
+| `dhi` | `double` or `single` array | W/m² | scattered sunlight on a horizontal surface | at least 0 |
+| `dni_extra` | `double` or `single` array | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+
+- **Result:** A numeric array of the input shape. Sky diffuse irradiance on the panel, in the input irradiance unit.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.hay_davies_sky_diffuse(30, 180, 40, 170, 700, 100, 1361);
+fprintf('%.12g\n', r);
+```
+
+```text
+111.106709509
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the Hay and Davies sky-light model.
+
+### `hour_angle`
+
+- **In plain words:** Tells you how far the Sun is from local solar noon. Use it before a simple Sun direction calculation.
+
+- **Call:** `r = ricemath.solar.hour_angle(hours_ut, longitude, equation_of_time)`. Use `[r, err] = ricemath.solar.hour_angle(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `hours_ut` | `double` or `single` array | UT hours since midnight | [0, 24] | any finite value |
+| `longitude` | `double` or `single` array | degrees east | site longitude | [-180, 180] |
+| `equation_of_time` | `double` or `single` array | minutes | apparent minus mean solar time | [-30, 30] |
+
+- **Result:** A numeric array of the input shape. Hour angle in degrees, [-180, 180).
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.hour_angle(10.5, -105, 1.5);
+fprintf('%.12g\n', r);
+```
+
+```text
+-127.125
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Adjusts UT for longitude and the equation of time.
+
+### `ineichen_perez`
+
+- **In plain words:** Estimates direct and scattered sunlight under a clear sky. Use it when you know the site height and air clarity.
+
+- **Call:** `r = ricemath.solar.ineichen_perez(zenith, air_mass, linke_turbidity, altitude, dni_extra)`. Use `[r, err] = ricemath.solar.ineichen_perez(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `double` or `single` array | degrees from vertical | Sun position | [0, 180] |
+| `air_mass` | `double` or `single` array | dimensionless | pressure-corrected air mass | greater than 0 |
+| `linke_turbidity` | `double` or `single` array | dimensionless | air weakening factor | at least 1 |
+| `altitude` | `double` or `single` array | m above sea level | site height | [-1000, 10000] |
+| `dni_extra` | `double` or `single` array | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+
+- **Result:** A struct. Each field is a numeric array of the input shape. Fields, in order: ghi, dni, dhi. `Components` with ghi, dni and dhi in W/m²; all zero at zenith at least 90 degrees.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.ineichen_perez(40, 1.3, 3, 1655, 1361);
+fprintf('ghi %.12g\n', r.ghi);
+fprintf('dni %.12g\n', r.dni);
+fprintf('dhi %.12g\n', r.dhi);
+```
+
+```text
+ghi 828.306861405
+dni 931.06322639
+dhi 115.071050637
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses Ineichen and Perez without the Perez enhancement factor.
+
+### `isotropic_sky_diffuse`
+
+- **In plain words:** Estimates scattered sky light on a sloped panel. Use it when you assume the sky is equally bright in every direction.
+
+- **Call:** `r = ricemath.solar.isotropic_sky_diffuse(surface_tilt, dhi)`. Use `[r, err] = ricemath.solar.isotropic_sky_diffuse(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_tilt` | `double` or `single` array | degrees | surface slope | [0, 180] |
+| `dhi` | `double` or `single` array | W/m² | scattered sunlight on a horizontal surface | at least 0 |
+
+- **Result:** A numeric array of the input shape. Sky diffuse irradiance on the panel, in the input irradiance unit.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.isotropic_sky_diffuse(30, 100);
+fprintf('%.12g\n', r);
+```
+
+```text
+93.3012701892
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the visible-sky share of a uniformly bright sky.
+
+### `julian_day`
+
+- **In plain words:** Turns a calendar date into a continuous day count. Use it to supply a time to a Sun position calculation.
+
+- **Call:** `r = ricemath.solar.julian_day(year, month, day)`. Use `[r, err] = ricemath.solar.julian_day(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `year` | `double` array | year number | calendar year | integer [-2000, 6000] |
+| `month` | `double` array | month number | January is 1 | integer [1, 12] |
+| `day` | `double` array | days | day of month with a fraction for time | [1, 32) |
+
+- **Result:** A numeric array of the input shape. Julian day in days. Year 0 means 1 BCE. Days after the end of a month roll into the next month.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.julian_day(2024, 6, 21.5);
+fprintf('%.12g\n', r);
+```
+
+```text
+2460483
+```
+
+  This function always uses `double`.
+
+- **Method:** Uses the Julian calendar before 1582-10-15 and the Gregorian calendar from that date.
+
+### `king_sky_diffuse`
+
+- **In plain words:** Estimates scattered sky light on a sloped panel with a correction based on Sun height. Use it as the King alternative to a uniformly bright sky.
+
+- **Call:** `r = ricemath.solar.king_sky_diffuse(surface_tilt, solar_zenith, ghi, dhi)`. Use `[r, err] = ricemath.solar.king_sky_diffuse(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_tilt` | `double` or `single` array | degrees | surface slope | [0, 180] |
+| `solar_zenith` | `double` or `single` array | degrees from vertical | Sun position | [0, 180] |
+| `ghi` | `double` or `single` array | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `dhi` | `double` or `single` array | W/m² | scattered sunlight on a horizontal surface | at least 0 |
+
+- **Result:** A numeric array of the input shape. Sky diffuse irradiance on the panel, in the input irradiance unit.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.king_sky_diffuse(30, 40, 600, 100);
+fprintf('%.12g\n', r);
+```
+
+```text
+110.98591689
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the King sky-light model.
+
+### `klucher_sky_diffuse`
+
+- **In plain words:** Estimates scattered sky light on a sloped panel with uneven sky brightness. Use it as the Klucher alternative to a uniformly bright sky.
+
+- **Call:** `r = ricemath.solar.klucher_sky_diffuse(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi)`. Use `[r, err] = ricemath.solar.klucher_sky_diffuse(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_tilt` | `double` or `single` array | degrees | surface slope | [0, 180] |
+| `surface_azimuth` | `double` or `single` array | degrees eastward from north | surface direction | [-360, 360] |
+| `solar_zenith` | `double` or `single` array | degrees from vertical | Sun position | [0, 180] |
+| `solar_azimuth` | `double` or `single` array | degrees eastward from north | Sun direction | [-360, 360] |
+| `ghi` | `double` or `single` array | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `dhi` | `double` or `single` array | W/m² | scattered sunlight on a horizontal surface | at least 0 |
+
+- **Result:** A numeric array of the input shape. Sky diffuse irradiance on the panel, in the input irradiance unit.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.klucher_sky_diffuse(30, 180, 40, 170, 600, 100);
+fprintf('%.12g\n', r);
+```
+
+```text
+118.397391906
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the Klucher sky-light model.
+
+### `martin_ruiz_iam`
+
+- **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Martin and Ruiz model to adjust direct light for this loss.
+
+- **Call:** `r = ricemath.solar.martin_ruiz_iam(aoi, a_r)`. Use `[r, err] = ricemath.solar.martin_ruiz_iam(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `aoi` | `double` or `single` array | degrees from the surface normal | light entry angle | [0, 180] |
+| `a_r` | `double` or `single` array | dimensionless | angle-loss coefficient | greater than 0 |
+
+- **Result:** A numeric array of the input shape. IAM, dimensionless; zero at AOI at least 90 degrees.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.martin_ruiz_iam(40, 0.16);
+fprintf('%.12g\n', r);
+```
+
+```text
+0.993587124255
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the Martin and Ruiz angle-loss model.
+
+### `masked_sky_view_factor`
+
+- **In plain words:** Estimates how much sky light remains after another row blocks part of the view. Use it to reduce sky light on a fixed row.
+
+- **Call:** `r = ricemath.solar.masked_sky_view_factor(surface_tilt, masking_angle)`. Use `[r, err] = ricemath.solar.masked_sky_view_factor(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_tilt` | `double` or `single` array | degrees | row slope | [0, 90] |
+| `masking_angle` | `double` or `single` array | degrees | obstruction height | [0, 90] |
+
+- **Result:** A numeric array of the input shape. Sky view factor, dimensionless.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.masked_sky_view_factor(30, 20);
+fprintf('%.12g\n', r);
+```
+
+```text
+0.821393804843
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the cosine half-angle form for the visible sky.
+
+### `masking_angle`
+
+- **In plain words:** Finds how high the next row blocks the sky from a point on a panel. Use it to estimate lost sky light.
+
+- **Call:** `r = ricemath.solar.masking_angle(surface_tilt, gcr, slant_height)`. Use `[r, err] = ricemath.solar.masking_angle(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_tilt` | `double` or `single` array | degrees | row slope | [0, 90] |
+| `gcr` | `double` or `single` array | dimensionless | row width divided by row spacing | (0, 1] |
+| `slant_height` | `double` or `single` array | dimensionless | point height along the panel, 0 at bottom and 1 at top | [0, 1] |
+
+- **Result:** A numeric array of the input shape. Masking angle in degrees.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.masking_angle(30, 0.4, 0.5);
+fprintf('%.12g\n', r);
+```
+
+```text
+6.89636793223
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the line from the panel point to the neighbouring row edge.
+
+### `noct_simple_temperature`
+
+- **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
+
+- **Call:** `r = ricemath.solar.noct_simple_temperature(poa_global, temp_air, noct, module_efficiency, transmittance_absorptance)`. Use `[r, err] = ricemath.solar.noct_simple_temperature(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `poa_global` | `double` or `single` array | W/m² | all sunlight on the panel | at least 0 |
+| `temp_air` | `double` or `single` array | °C | surrounding air temperature | any finite value |
+| `noct` | `double` or `single` array | °C | nominal operating cell temperature | greater than 20, with a finite difference from 20 |
+| `module_efficiency` | `double` or `single` array | dimensionless | fraction converted to electricity | [0, 1) |
+| `transmittance_absorptance` | `double` or `single` array | dimensionless | combined glass transmission and cell absorption | [T::MIN_POSITIVE, 1] |
+
+- **Result:** A numeric array of the input shape. Temperature in °C.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.noct_simple_temperature(800, 20, 45, 0.15, 0.9);
+fprintf('%.12g\n', r);
+```
+
+```text
+40.8333333333
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the simple NOCT heat balance.
+
+### `orgill_hollands`
+
+- **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Orgill and Hollands model.
+
+- **Call:** `r = ricemath.solar.orgill_hollands(ghi, zenith, dni_extra)`. Use `[r, err] = ricemath.solar.orgill_hollands(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ghi` | `double` or `single` array | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `zenith` | `double` or `single` array | degrees from vertical | Sun position | [0, 180] |
+| `dni_extra` | `double` or `single` array | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+
+- **Result:** A struct. Each field is a numeric array of the input shape. Fields, in order: ghi, dni, dhi. `Components` with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.orgill_hollands(600, 40, 1361);
+fprintf('ghi %.12g\n', r.ghi);
+fprintf('dni %.12g\n', r.dni);
+fprintf('dhi %.12g\n', r.dhi);
+```
+
+```text
+ghi 600
+dni 393.114234196
+dhi 298.857025383
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Applies the Orgill and Hollands diffuse fraction and the 87-degree direct-light cutoff.
+
+### `orgill_hollands_diffuse_fraction`
+
+- **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Orgill and Hollands model.
+
+- **Call:** `r = ricemath.solar.orgill_hollands_diffuse_fraction(clearness_index)`. Use `[r, err] = ricemath.solar.orgill_hollands_diffuse_fraction(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `clearness_index` | `double` or `single` array | dimensionless | sunlight fraction relative to outside the atmosphere | [0, 1] |
+
+- **Result:** A numeric array of the input shape. Diffuse fraction, dimensionless.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.orgill_hollands_diffuse_fraction(0.5);
+fprintf('%.12g\n', r);
+```
+
+```text
+0.637
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the Orgill and Hollands diffuse-fraction fit.
+
+### `physical_iam`
+
+- **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the physical glass model to adjust direct light for this loss.
+
+- **Call:** `r = ricemath.solar.physical_iam(aoi, n, extinction, thickness)`. Use `[r, err] = ricemath.solar.physical_iam(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `aoi` | `double` or `single` array | degrees from the surface normal | light entry angle | [0, 180] |
+| `n` | `double` or `single` array | dimensionless | glass refractive index | at least 1 |
+| `extinction` | `double` or `single` array | 1/m | glass light absorption rate | at least 0 |
+| `thickness` | `double` or `single` array | m | glass thickness | at least 0 |
+
+- **Result:** A numeric array of the input shape. IAM, dimensionless; zero at AOI at least 90 degrees.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.physical_iam(40, 1.526, 4, 0.002);
+fprintf('%.12g\n', r);
+```
+
+```text
+0.993007242882
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Combines Fresnel reflection at glass surfaces with Beer–Lambert absorption within the glass.
+
+### `profile_angle`
+
+- **In plain words:** Finds the Sun height in a vertical slice across a panel row. Use it to calculate shade from the row in front.
+
+- **Call:** `r = ricemath.solar.profile_angle(solar_zenith, solar_azimuth, surface_azimuth)`. Use `[r, err] = ricemath.solar.profile_angle(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `solar_zenith` | `double` or `single` array | degrees from vertical | Sun position | [0, 180] |
+| `solar_azimuth` | `double` or `single` array | degrees eastward from north | Sun direction | [-360, 360] |
+| `surface_azimuth` | `double` or `single` array | degrees eastward from north | surface direction | [-360, 360] |
+
+- **Result:** A numeric array of the input shape. Profile angle in degrees.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, zenith is greater than 90 degrees, or a result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.profile_angle(50, 120, 180);
+fprintf('%.12g\n', r);
+```
+
+```text
+59.2102669712
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Projects the Sun direction onto the vertical plane across the row.
+
+### `pvsyst_temperature`
+
+- **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
+- **Call:** `r = ricemath.solar.pvsyst_temperature(poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption)`. Use `[r, err] = ricemath.solar.pvsyst_temperature(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `poa_global` | `double` or `single` array | W/m² | all sunlight on the panel | at least 0 |
+| `temp_air` | `double` or `single` array | °C | surrounding air temperature | any finite value |
+| `wind_speed` | `double` or `single` array | m/s | wind speed | at least 0 |
+| `u_c` | `double` or `single` array | W/(m²·K) | heat loss without wind | greater than 0 |
+| `u_v` | `double` or `single` array | W/(m²·K) per m/s | added heat loss from wind | at least 0 |
+| `module_efficiency` | `double` or `single` array | dimensionless | fraction converted to electricity | [0, 1) |
+| `alpha_absorption` | `double` or `single` array | dimensionless | fraction of light absorbed | [0, 1] |
+
+- **Result:** A numeric array of the input shape. Temperature in °C.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.pvsyst_temperature(800, 20, 1, 29, 0, 0.1, 0.9);
+fprintf('%.12g\n', r);
+```
+
+```text
+42.3448275862
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the PVsyst heat balance.
+
+### `reindl_sky_diffuse`
+
+- **In plain words:** Estimates scattered sky light on a sloped panel with extra brightness near the Sun and horizon. Use it as the Reindl alternative to a uniformly bright sky.
+
+- **Call:** `r = ricemath.solar.reindl_sky_diffuse(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra)`. Use `[r, err] = ricemath.solar.reindl_sky_diffuse(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_tilt` | `double` or `single` array | degrees | surface slope | [0, 180] |
+| `surface_azimuth` | `double` or `single` array | degrees eastward from north | surface direction | [-360, 360] |
+| `solar_zenith` | `double` or `single` array | degrees from vertical | Sun position | [0, 180] |
+| `solar_azimuth` | `double` or `single` array | degrees eastward from north | Sun direction | [-360, 360] |
+| `dni` | `double` or `single` array | W/m² | direct sunlight on a surface facing the Sun | at least 0 |
+| `ghi` | `double` or `single` array | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `dhi` | `double` or `single` array | W/m² | scattered sunlight on a horizontal surface | at least 0 |
+| `dni_extra` | `double` or `single` array | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+
+- **Result:** A numeric array of the input shape. Sky diffuse irradiance on the panel, in the input irradiance unit.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.reindl_sky_diffuse(30, 180, 40, 170, 700, 600, 100, 1361);
+fprintf('%.12g\n', r);
+```
+
+```text
+111.849420687
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the Reindl sky-light model.
+
+### `relative_air_mass`
+
+- **In plain words:** Estimates how much air sunlight passes through. Use it to estimate how strongly the air weakens sunlight.
+
+- **Call:** `r = ricemath.solar.relative_air_mass(zenith)`. Use `[r, err] = ricemath.solar.relative_air_mass(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `double` or `single` array | degrees from vertical | Sun position | [0, 180] |
+
+- **Result:** A numeric array of the input shape. Relative air mass, dimensionless.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: Zenith is not finite or outside [0, 180], or the Sun is below the horizon (zenith greater than 90 degrees). Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.relative_air_mass(40);
+fprintf('%.12g\n', r);
+```
+
+```text
+1.30422354091
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the Kasten and Young model.
+
+### `ross_temperature`
+
+- **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
+
+- **Call:** `r = ricemath.solar.ross_temperature(poa_global, temp_air, noct)`. Use `[r, err] = ricemath.solar.ross_temperature(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `poa_global` | `double` or `single` array | W/m² | all sunlight on the panel | at least 0 |
+| `temp_air` | `double` or `single` array | °C | surrounding air temperature | any finite value |
+| `noct` | `double` or `single` array | °C | nominal operating cell temperature | greater than 20, with a finite difference from 20 |
+
+- **Result:** A numeric array of the input shape. Temperature in °C.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.ross_temperature(800, 20, 45);
+fprintf('%.12g\n', r);
+```
+
+```text
+45
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the Ross NOCT model.
+
+### `row_shaded_fraction`
+
+- **In plain words:** Estimates what part of a panel row is shaded by the row in front. Use it for long rows on flat ground.
+
+- **Call:** `r = ricemath.solar.row_shaded_fraction(profile_angle, surface_tilt, gcr)`. Use `[r, err] = ricemath.solar.row_shaded_fraction(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `profile_angle` | `double` or `single` array | degrees | Sun height in the row slice | [0, 180] |
+| `surface_tilt` | `double` or `single` array | degrees | row slope | [0, 90] |
+| `gcr` | `double` or `single` array | dimensionless | row width divided by row spacing | (0, 1] |
+
+- **Result:** A numeric array of the input shape. Shaded fraction, dimensionless, [0, 1].
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, profile_angle plus surface_tilt is zero or at least 180 degrees, or no front-side light exists. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.row_shaded_fraction(40, 30, 0.4);
+fprintf('%.12g\n', r);
+```
+
+```text
+0
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Intersects the Sun ray with the next row in a vertical slice.
+
+### `sandia_cell_temperature`
+
+- **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
+- **Call:** `r = ricemath.solar.sandia_cell_temperature(poa_global, temp_air, wind_speed, a, b, delta_t)`. Use `[r, err] = ricemath.solar.sandia_cell_temperature(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `poa_global` | `double` or `single` array | W/m² | all sunlight on the panel | at least 0 |
+| `temp_air` | `double` or `single` array | °C | surrounding air temperature | any finite value |
+| `wind_speed` | `double` or `single` array | m/s | wind speed | at least 0 |
+| `a` | `double` or `single` array | logarithmic fit coefficient | any finite value | a + b × wind_speed is dimensionless |
+| `b` | `double` or `single` array | s/m | wind fit coefficient | any finite value |
+| `delta_t` | `double` or `single` array | °C | cell minus module temperature at 1000 W/m² | any finite value |
+
+- **Result:** A numeric array of the input shape. Temperature in °C.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.sandia_cell_temperature(800, 20, 1, -3.47, -0.0594, 3);
+fprintf('%.12g\n', r);
+```
+
+```text
+45.858003274
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the Sandia module model with the cell temperature offset.
+
+### `sandia_module_temperature`
+
+- **In plain words:** Estimates how hot the panel back will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
+- **Call:** `r = ricemath.solar.sandia_module_temperature(poa_global, temp_air, wind_speed, a, b)`. Use `[r, err] = ricemath.solar.sandia_module_temperature(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `poa_global` | `double` or `single` array | W/m² | all sunlight on the panel | at least 0 |
+| `temp_air` | `double` or `single` array | °C | surrounding air temperature | any finite value |
+| `wind_speed` | `double` or `single` array | m/s | wind speed | at least 0 |
+| `a` | `double` or `single` array | logarithmic fit coefficient | any finite value | a + b × wind_speed is dimensionless |
+| `b` | `double` or `single` array | s/m | wind fit coefficient | any finite value |
+
+- **Result:** A numeric array of the input shape. Temperature in °C.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.sandia_module_temperature(800, 20, 1, -3.47, -0.0594);
+fprintf('%.12g\n', r);
+```
+
+```text
+43.458003274
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the Sandia module model.
+
+### `sapm_iam`
+
+- **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Sandia polynomial model to adjust direct light for this loss.
+
+- **Call:** `r = ricemath.solar.sapm_iam(aoi, b)`. Use `[r, err] = ricemath.solar.sapm_iam(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `aoi` | `double` or `single` array | degrees from the surface normal | light entry angle | [0, 180] |
+| `b` | vector of 6 `double` | six coefficients, all finite | coefficient i has units degrees raised to -i | any finite value |
+
+- **Result:** A numeric array of the input shape. IAM, dimensionless; zero at AOI at least 90 degrees.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.sapm_iam(40, [1, -0.002438, 0.0003103, -1.246e-05, 2.112e-07, -1.359e-09]);
+fprintf('%.12g\n', r);
+```
+
+```text
+1.0030304
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Evaluates the six supplied Sandia coefficients as a polynomial in the incidence angle.
+
+### `schlick_iam`
+
+- **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Schlick model to adjust direct light for this loss.
+
+- **Call:** `r = ricemath.solar.schlick_iam(aoi)`. Use `[r, err] = ricemath.solar.schlick_iam(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `aoi` | `double` or `single` array | degrees from the surface normal | light entry angle | [0, 180] |
+
+- **Result:** A numeric array of the input shape. IAM, dimensionless; zero at AOI at least 90 degrees.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.schlick_iam(40);
+fprintf('%.12g\n', r);
+```
+
+```text
+0.999299082627
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the Schlick angle-loss model.
+
+### `solar_position`
+
+- **In plain words:** Finds where the Sun appears in the sky at a place and time. Use it to choose the direction of a panel.
+
+- **Call:** `r = ricemath.solar.solar_position(jd, delta_t, site)`. Use `[r, err] = ricemath.solar.solar_position(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd` | `double` array | UT days | Julian day | [990557.5, 3912880.5] |
+| `delta_t` | `double` array | seconds | TT minus UT | [-8000, 8000] |
+| `site` | vector of 6 `double` | see list | `Site`, the observer location and air conditions: | see list |
+
+  Elements of `site`, in order:
+
+  - `latitude`: degrees north; site latitude; [-90, 90].
+  - `longitude`: degrees east; site longitude; [-180, 180].
+  - `elevation`: m above sea level; site height; at least -6500000.
+  - `pressure`: millibar (hPa); local air pressure; (0, 5000].
+  - `temperature`: °C; local air temperature; [-273, 6000].
+  - `atmospheric_refraction`: degrees; air bending at sunrise and sunset; [-5, 5].
+
+- **Result:** A struct. Each field is a numeric array of the input shape. Fields, in order: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth. `Topocentric`: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith and azimuth in degrees.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+site = [40, -105, 1655, 835, 15, 0.5667];
+r = ricemath.solar.solar_position(2460483, 69, site);
+fprintf('hour_angle %.12g\n', r.hour_angle);
+fprintf('right_ascension %.12g\n', r.right_ascension);
+fprintf('declination %.12g\n', r.declination);
+fprintf('elevation_uncorrected %.12g\n', r.elevation_uncorrected);
+fprintf('elevation %.12g\n', r.elevation);
+fprintf('zenith %.12g\n', r.zenith);
+fprintf('azimuth %.12g\n', r.azimuth);
+```
+
+```text
+hour_angle 254.517603604
+right_ascension 90.658309888
+declination 23.4352395513
+elevation_uncorrected 3.90045276728
+elevation 4.05693636063
+zenith 85.9430636394
+azimuth 62.4080765747
+```
+
+  This function always uses `double`.
+
+- **Method:** Runs both parts of the Reda and Andreas solar position algorithm.
+
+### `spa_geocentric`
+
+- **In plain words:** Finds the Sun position as seen from the centre of Earth. Calculate it once when several sites need the position at the same time.
+
+- **Call:** `r = ricemath.solar.spa_geocentric(jd, delta_t)`. Use `[r, err] = ricemath.solar.spa_geocentric(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd` | `double` array | UT days | Julian day | [990557.5, 3912880.5] |
+| `delta_t` | `double` array | seconds | TT minus UT | [-8000, 8000] |
+
+- **Result:** A struct. Each field is a numeric array of the input shape. Fields, in order: heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time. `Geocentric`: heliocentric_longitude, heliocentric_latitude, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension and declination in degrees; radius_vector in AU; equation_of_time in minutes.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.spa_geocentric(2460483, 69);
+fprintf('heliocentric_longitude %.12g\n', r.heliocentric_longitude);
+fprintf('heliocentric_latitude %.12g\n', r.heliocentric_latitude);
+fprintf('radius_vector %.12g\n', r.radius_vector);
+fprintf('nutation_longitude %.12g\n', r.nutation_longitude);
+fprintf('nutation_obliquity %.12g\n', r.nutation_obliquity);
+fprintf('true_obliquity %.12g\n', r.true_obliquity);
+fprintf('apparent_longitude %.12g\n', r.apparent_longitude);
+fprintf('apparent_sidereal_time %.12g\n', r.apparent_sidereal_time);
+fprintf('right_ascension %.12g\n', r.right_ascension);
+fprintf('declination %.12g\n', r.declination);
+fprintf('equation_of_time %.12g\n', r.equation_of_time);
+```
+
+```text
+heliocentric_longitude 270.608787674
+heliocentric_latitude 0.000182328294942
+radius_vector 1.01623536995
+nutation_longitude -0.000967868469781
+nutation_obliquity 0.00229095256734
+true_obliquity 23.4384002184
+apparent_longitude 90.6022191233
+apparent_sidereal_time 90.175913492
+right_ascension 90.6563725764
+declination 23.4368458293
+equation_of_time -1.91844908521
+```
+
+  This function always uses `double`.
+
+- **Method:** Uses the geocentric part of the Reda and Andreas solar position algorithm.
+
+### `spa_topocentric`
+
+- **In plain words:** Finds where the Sun appears in the sky at your site. Use it after you calculate the position from the centre of Earth.
+
+- **Call:** `r = ricemath.solar.spa_topocentric(geocentric, site)`. Use `[r, err] = ricemath.solar.spa_topocentric(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `geocentric` | vector of 11 `double` | see list | `Geocentric` | see list |
+| `site` | vector of 6 `double` | see list | `Site`, the observer location and air conditions: | see list |
+
+  Elements of `site`, in order:
+
+  - `latitude`: degrees north; site latitude; [-90, 90].
+  - `longitude`: degrees east; site longitude; [-180, 180].
+  - `elevation`: m above sea level; site height; at least -6500000.
+  - `pressure`: millibar (hPa); local air pressure; (0, 5000].
+  - `temperature`: °C; local air temperature; [-273, 6000].
+  - `atmospheric_refraction`: degrees; air bending at sunrise and sunset; [-5, 5].
+
+- **Result:** A struct. Each field is a numeric array of the input shape. Fields, in order: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth. `Topocentric`: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith and azimuth in degrees; azimuth runs eastward from north.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+site = [40, -105, 1655, 835, 15, 0.5667];
+g = ricemath.solar.spa_geocentric(2460483, 69);
+geo = cell2mat(struct2cell(g))';
+r = ricemath.solar.spa_topocentric(geo, site);
+fprintf('hour_angle %.12g\n', r.hour_angle);
+fprintf('right_ascension %.12g\n', r.right_ascension);
+fprintf('declination %.12g\n', r.declination);
+fprintf('elevation_uncorrected %.12g\n', r.elevation_uncorrected);
+fprintf('elevation %.12g\n', r.elevation);
+fprintf('zenith %.12g\n', r.zenith);
+fprintf('azimuth %.12g\n', r.azimuth);
+```
+
+```text
+hour_angle 254.517603604
+right_ascension 90.658309888
+declination 23.4352395513
+elevation_uncorrected 3.90045276728
+elevation 4.05693636063
+zenith 85.9430636394
+azimuth 62.4080765747
+```
+
+  This function always uses `double`.
+
+- **Method:** Applies SPA parallax and air refraction corrections.
+
+### `sun_rise_transit_set`
+
+- **In plain words:** Estimates sunrise, local solar noon and sunset for one day. Use it to find the hours with daylight.
+
+- **Call:** `r = ricemath.solar.sun_rise_transit_set(jd_0h_ut, delta_t, site)`. Use `[r, err] = ricemath.solar.sun_rise_transit_set(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `jd_0h_ut` | `double` array | UT days | Julian day at midnight, ending in .5 | [990557.5, 3912880.5], with both neighbouring days in that range |
+| `delta_t` | `double` array | seconds | TT minus UT | [-8000, 8000] |
+| `site` | vector of 6 `double` | see list | `Site`, the observer location and air conditions: | see list |
+
+  Elements of `site`, in order:
+
+  - `latitude`: degrees north; site latitude; [-90, 90].
+  - `longitude`: degrees east; site longitude; [-180, 180].
+  - `elevation`: m above sea level; site height; at least -6500000.
+  - `pressure`: millibar (hPa); local air pressure; (0, 5000].
+  - `temperature`: °C; local air temperature; [-273, 6000].
+  - `atmospheric_refraction`: degrees; air bending at sunrise and sunset; [-5, 5].
+
+- **Result:** A struct. Each field is a numeric array of the input shape. Fields, in order: transit, sunrise, sunset. `SunTimes`: sunrise, transit and sunset as UT day fractions relative to the supplied midnight; corrections may move events outside [0, 1), and events can cross midnight.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, a neighbouring day is outside the SPA range, no sunrise or sunset crossing exists (including polar day, polar night or tangency), or a result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+site = [40, -105, 1655, 835, 15, 0.5667];
+r = ricemath.solar.sun_rise_transit_set(2460482.5, 69, site);
+fprintf('transit %.12g\n', r.transit);
+fprintf('sunrise %.12g\n', r.sunrise);
+fprintf('sunset %.12g\n', r.sunset);
+```
+
+```text
+transit 0.793045241727
+sunrise 0.48019473113
+sunset 0.105749094061
+```
+
+  This function always uses `double`.
+
+- **Method:** Interpolates three SPA days and applies one event correction at a fixed -0.8333 degree horizon.
+
+### `sunset_hour_angle`
+
+- **In plain words:** Finds how far after solar noon sunset occurs. Use it to estimate day length without air bending.
+
+- **Call:** `r = ricemath.solar.sunset_hour_angle(latitude, declination)`. Use `[r, err] = ricemath.solar.sunset_hour_angle(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `latitude` | `double` or `single` array | degrees north | site latitude | [-90, 90] |
+| `declination` | `double` or `single` array | degrees | Sun angle north of the equator | [-24, 24] |
+
+- **Result:** A numeric array of the input shape. Sunset hour angle in degrees; 180 for polar day and 0 for polar night.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.sunset_hour_angle(40, 23.4);
+fprintf('%.12g\n', r);
+```
+
+```text
+111.291366425
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the geometric horizon with polar limits.
+
+### `table_iam`
+
+- **In plain words:** Finds an angle loss factor from your own measurements. Use it when you have a table for the panel instead of model coefficients.
+
+- **Call:** `r = ricemath.solar.table_iam(aoi, angles, values)`. Use `[r, err] = ricemath.solar.table_iam(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `aoi` | `double` or `single` array | degrees from the surface normal | light entry angle | [0, 180] |
+| `angles` | vector, 2 elements or more, same length as `angles` | degrees | at least two strictly increasing table angles in [0, 90] | any finite value |
+| `values` | vector, 2 elements or more, same length as `angles` | dimensionless | one finite nonnegative loss factor per angle | any finite value |
+
+- **Result:** A numeric array of the input shape. IAM, dimensionless; uses the first or last value outside the table angle span, including beyond 90 degrees.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.table_iam(40, [0, 30, 60, 90], [1, 0.99, 0.9, 0]);
+fprintf('%.12g\n', r);
+```
+
+```text
+0.96
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses straight-line interpolation between adjacent table points.
+
+### `tracker_ideal_rotation`
+
+- **In plain words:** Finds the turn that points a panel toward the Sun around one axis. Use it before you apply movement limits or row shade control.
+
+- **Call:** `r = ricemath.solar.tracker_ideal_rotation(solar_zenith, solar_azimuth, axis_tilt, axis_azimuth)`. Use `[r, err] = ricemath.solar.tracker_ideal_rotation(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `solar_zenith` | `double` or `single` array | degrees from vertical | Sun position | [0, 180] |
+| `solar_azimuth` | `double` or `single` array | degrees eastward from north | Sun direction | [-360, 360] |
+| `axis_tilt` | `double` or `single` array | degrees | axis slope above horizontal | [0, 90) |
+| `axis_azimuth` | `double` or `single` array | degrees eastward from north | direction in which axis rises | [-360, 360] |
+
+- **Result:** A numeric array of the input shape. Rotation in degrees; positive is clockwise when looking along the axis azimuth.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.tracker_ideal_rotation(50, 120, 0, 180);
+fprintf('%.12g\n', r);
+```
+
+```text
+-45.9046872733
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Projects the Sun direction into the tracker frame.
+
+### `tracker_rotation`
+
+- **In plain words:** Finds a panel turn within its movement limits. You can also reduce shade between rows.
+
+- **Call:** `r = ricemath.solar.tracker_rotation(solar_zenith, solar_azimuth, axis_tilt, axis_azimuth, max_angle, gcr, backtrack)`. Use `[r, err] = ricemath.solar.tracker_rotation(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `solar_zenith` | `double` or `single` array | degrees from vertical | Sun position | [0, 180] |
+| `solar_azimuth` | `double` or `single` array | degrees eastward from north | Sun direction | [-360, 360] |
+| `axis_tilt` | `double` or `single` array | degrees | axis slope above horizontal | [0, 90) |
+| `axis_azimuth` | `double` or `single` array | degrees eastward from north | direction in which axis rises | [-360, 360] |
+| `max_angle` | `double` or `single` array | degrees | maximum movement each way | (0, 90] |
+| `gcr` | `double` or `single` array | dimensionless | row width divided by row spacing | (0, 1] |
+| `backtrack` | logical or numeric array (0 is false) | boolean, no unit | true enables row shade control, false disables it | any finite value |
+
+- **Result:** A numeric array of the input shape. Rotation in degrees, within ±max_angle.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, solar_zenith is at least 90 degrees, or a result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.tracker_rotation(50, 120, 0, 180, 60, 0.4, 1);
+fprintf('%.12g\n', r);
+```
+
+```text
+-45.9046872733
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Applies optional backtracking to the ideal turn, then limits the movement.
+
+### `tracker_surface`
+
+- **In plain words:** Tells you the slope and direction of a panel after a tracker turns it. Use these angles to calculate light on the panel.
+
+- **Call:** `r = ricemath.solar.tracker_surface(rotation, axis_tilt, axis_azimuth)`. Use `[r, err] = ricemath.solar.tracker_surface(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `rotation` | `double` or `single` array | degrees | tracker turn | [-180, 180] |
+| `axis_tilt` | `double` or `single` array | degrees | axis slope above horizontal | [0, 90) |
+| `axis_azimuth` | `double` or `single` array | degrees eastward from north | direction in which axis rises | [-360, 360] |
+
+- **Result:** A struct. Each field is a numeric array of the input shape. Fields, in order: surface_tilt, surface_azimuth. Pair (tilt, azimuth) in degrees; azimuth [0, 360).
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.tracker_surface(25, 0, 180);
+fprintf('surface_tilt %.12g\n', r.surface_tilt);
+fprintf('surface_azimuth %.12g\n', r.surface_azimuth);
+```
+
+```text
+surface_tilt 25
+surface_azimuth 270
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Rotates the panel normal around the tracker axis.
+
+### `unix_to_julian_day`
+
+- **In plain words:** Turns a computer time stamp into a continuous day count. Use it when your time is in seconds since 1970.
+
+- **Call:** `r = ricemath.solar.unix_to_julian_day(seconds)`. Use `[r, err] = ricemath.solar.unix_to_julian_day(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `seconds` | `double` array | seconds since 1970-01-01 00:00 UTC | any finite value | leap seconds are not counted |
+
+- **Result:** A numeric array of the input shape. Julian day in days.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.unix_to_julian_day(1718928000);
+fprintf('%.12g\n', r);
+```
+
+```text
+2460482.5
+```
+
+  This function always uses `double`.
+
+- **Method:** Converts Unix seconds to days and adds the epoch offset.
+
+### `version`
+
+- **In plain words:** Returns the version of the library as text.
+
+- **Call:** `v = ricemath.solar.version()`
+- **Inputs:** none.
+- **Result:** A character vector.
+- **Errors:** `ricemath:solar:nargin` if you give an argument.
+- **Example:**
+
+```matlab
+disp(ricemath.solar.version());
+```
+
+```text
+0.1.2
+```
+
+- **Method:** Returns the version text of the C library.
+
+## Errors
+
+With one output, a core failure throws `ricemath:solar:<kind_name>`: `invalid_input`, `no_value`, `null_pointer`, `panic`, or `unknown_error`. With two outputs,
+success returns `r` and `err = []`; failure returns `r = []` and an error struct. It contains `status`, `kind_name`, `field`, `reason`, `set` and `message`;
+`position` is present only for a C argument error and is zero based. Numeric detail fields `expected`, `found`, `index`, `expected_value`, `found_value` are
+present only when their corresponding bit in `set` is set. The code encodes `kind + 256 * (position + 1)` or only `kind` when there is no argument. An array
+call stops at the first failure and discards all results.
+
+Gateway checks throw even in the two-output form: `ricemath:solar:type` for unsupported arrays, `ricemath:solar:size` for incompatible shapes or fixed-vector
+lengths, `ricemath:solar:nargin` for argument count. The gateway uses `ricemath:solar:nargout` for too many outputs and `ricemath:solar:unknown` for an unknown
+dispatch function.
+
+- To catch an error, put the call in `try ... catch e` and read `e.identifier`.
+- With two outputs, test `isempty(err)`. An empty `err` means success.
+
+## Number types
+
+Inputs must be full, real `double` or `single` arrays. Scalars broadcast. Arrays must share one shape. The output keeps that shape, including empty arrays. A `single` input selects the single-precision core function and a `single` result when it exists. Mixed inputs convert to `single`. Time and Sun position functions always use `double`. Sparse, complex and integer arrays give `ricemath:solar:type`.
+
+Units: angles in degrees (azimuth eastward from north, zenith from vertical), irradiance in W/m², temperature in °C, wind in m/s. Pressure is in Pa for `absolute_air_mass` and in mbar for the Sun position functions. Julian days use UT. `delta_t` is TT minus UT in seconds. Daily horizontal irradiation is in Wh/m².
+
+## Accuracy
+
+The library was compared with independent calculations at high precision, with textbook forms and with property checks. The validation report ([validation-report.json](https://github.com/ricemath/ricemath-solar/blob/main/docs/validation-report.json)) gives the error of each function. The largest value in it is 82.17. That value is the error divided by the rounding step of the result and its scale. It is not in degrees. The MATLAB and Octave calls return the same bits as the Rust core. The tests replay stored results and compare each bit.
+
+## Release notes
+
+Newest first. This list shows only what a MATLAB or Octave user can see. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-solar/blob/main/CHANGELOG.md) has all releases.
+
+### Unreleased
+
+- You can build the MATLAB and Octave functions from a checkout. They have no release in a package registry.
+- More models are available: sunrise and sunset, simple Sun directions, daily sunlight energy, tracker movement, shade between rows, sunlight splitting, scattered light on sloped panels, light entry losses and cell temperature.
+
+## Help
+
+Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-solar/issues).
+
+## Technical notes
+
+The `ricemath.solar` functions call the Rust core through one MEX gateway and the C library. Each function is a generated wrapper in `matlab/generated/`. Do not edit those files by hand.
+
+### Bits
+
+The gateway copies C ABI values, preserving Rust f64/f32 bits without recomputation. Core transcendental functions use libm. Native Rust fixture replay checks
+result bits, status codes and detail fields. Example `%.12g` output complements these checks and the oracle's per-row accuracy bounds.
+
+
+### Lint and tests
+Run `tools/gate.sh`; success ends with `GATE GREEN`. MATLAB steps check generated files (`python3 -I tools/matlab/gen_mex.py --check`), run installed MISS_HIT
+tools (`mh_style`, `mh_lint`, `mh_metric --ci`), and lint the gateway with available GCC, clang-tidy and cppcheck. Generated wrappers must never be edited
+manually. Exceptions use `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`. MATLAB `checkcode` remains the owner step
+above. The gate builds the MEX and runs every `test_*.m` via `matlab/tests/run_tests.m`. Fixture replay uses native Rust results from `RICEMATH_SOLAR_RESULTS`.
+`test_docs.m` checks both example blocks, reports changed output line numbers, and checks every `--list` function. `test_pkg.m` builds, installs, loads, calls
+and uninstalls the archive in an isolated Octave process with temporary prefixes and list files. It removes checkout binding paths before calling the installed
+MEX; `onCleanup` removes temporary folders on failure. User package state is untouched. The focused tests finish within one minute.
+
+The C helpers `rm_solar_error_kind` and `rm_solar_error_kind_name` serve the gateway's error conversion. They have no public MATLAB wrapper.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

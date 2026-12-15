@@ -128,11 +128,17 @@ def test_workspace_excludes_python_pyo3() -> None:
         # the headers and the version row (which bumps it) are not changes
         and not line.startswith(("+++", "---", '-version = "', '+version = "'))
     ]
-    # The repository line moved to the renamed GitHub repository (D60); nothing else may change.
+    # The repository line moved to the renamed GitHub repository (D60), and the crates.io release
+    # removed the publish guard and its comment; nothing else may change.
     allowed = {
         '+exclude = ["python/pyo3"]',
         '-repository = "https://github.com/ricemath/ricemath-solar-rust"',
         '+repository = "https://github.com/ricemath/ricemath-solar"',
+        (
+            "-# Guard: refuses `cargo publish`. "
+            "The owner removes it for the first publish of the name."
+        ),
+        "-publish = false",
     }
     assert set(changed) <= allowed, changed
     metadata = json.loads(

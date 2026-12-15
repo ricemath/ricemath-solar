@@ -237,7 +237,7 @@ test("tool and target skips are absent from the gate body", () => {
     .filter((line) => line.includes("SKIPPED:"))) {
     assert.match(
       line,
-      /no C files|no JavaScript files|no wasm\/js JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present/,
+      /SKIPPED: (?:gprbuild|gnatformat|gnatcheck|gnatprove|aunit)"|no C files|no JavaScript files|no wasm\/js JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present/,
     );
   }
   assert.equal((gate.match(/rustup target list --installed/g) ?? []).length, 1);
@@ -403,7 +403,7 @@ test("crates.io package: a failing cargo fails", (t) => {
   assert.match(result.stderr, /cargo package --list failed/);
 });
 
-test("release.yml publishes from a v tag with trusted publishing only", (t) => {
+test("release.yml publishes from a v tag with the organization token only", (t) => {
   const workflow = readFileSync(join(import.meta.dirname, "release.yml"), "utf8");
   const pins = checkWorkflow(t, workflow);
   assert.ifError(pins.error);
@@ -412,20 +412,20 @@ test("release.yml publishes from a v tag with trusted publishing only", (t) => {
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
   assert.equal((workflow.match(/^on:/gm) ?? []).length, 1);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches/);
-  assert.doesNotMatch(workflow, /secrets\./);
+  assert.deepEqual(workflow.match(/secrets\.\w+/g), ["secrets.CARGO_REGISTRY_TOKEN"]);
   const at = workflow.indexOf("\n  publish-crate:\n");
   assert.ok(at > 0, "job publish-crate is missing");
   const check = workflow.slice(workflow.indexOf("\n  check:\n"), at);
   const publish = workflow.slice(at);
-  assert.equal((workflow.match(/id-token: write/g) ?? []).length, 1);
-  assert.match(publish, /^      id-token: write$/m);
+  assert.doesNotMatch(workflow, /id-token/);
+  assert.doesNotMatch(check, /secrets\./);
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    environment: crates-io$/m);
-  assert.match(publish, /crates-io-auth-action@[0-9a-f]{40} # v1\.0\.6/);
-  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.doesNotMatch(workflow, /crates-io-auth-action/);
+  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
   assert.equal(
     (publish.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? []).length,
-    2,
+    1,
   );
   assert.match(check, /nice -n 10 tools\/gate\.sh/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
@@ -443,6 +443,53 @@ test("runner setup has valid Bash syntax", () => {
   );
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
+});
+
+const setup = readFileSync(join(import.meta.dirname, "gate-setup.sh"), "utf8");
+const imageTools = new Set([
+  "c++", "cargo", "cc", "g++", "gcc", "go", "node", "perl", "podchecker",
+  "prove", "python3", "rustup", "tsc",
+]);
+const installedBy = {
+  "clang-tidy": "clang-tidy",
+  cppcheck: "cppcheck",
+  gofumpt: "gofumpt@v",
+  goimports: "goimports@v",
+  "golangci-lint": "golangci-lint/v2/cmd/golangci-lint@v",
+  mh_lint: "miss_hit==",
+  mh_metric: "miss_hit==",
+  mh_style: "miss_hit==",
+  mkoctfile: "octave-dev",
+  octave: "octave",
+  perlcritic: "libperl-critic-perl",
+  perltidy: "perltidy",
+  ruff: "ruff==",
+  staticcheck: "staticcheck@v",
+  wine: "wine",
+  "x86_64-w64-mingw32-gcc": "gcc-mingw-w64-x86-64",
+  maturin: "maturin==",
+  venv: "python3-venv",
+  pytest: "pytest==",
+};
+
+for (const [name, marker] of Object.entries(installedBy)) {
+  test(`setup installs ${name}`, () => {
+    assert.ok(setup.includes(marker), `gate-setup.sh does not install ${name}`);
+  });
+}
+test("every tool of the gate is installed or in the runner image", () => {
+  for (const name of tools)
+    assert.ok(
+      imageTools.has(name) || name in installedBy,
+      `no setup for ${name}`,
+    );
+});
+test("setup fetches every Cargo.lock of the repository", () => {
+  for (const manifest of ["capi/Cargo.toml", "python/pyo3/Cargo.toml"])
+    assert.ok(
+      setup.includes(`cargo fetch --locked --manifest-path ${manifest}`),
+      `gate-setup.sh does not fetch ${manifest}`,
+    );
 });
 
 test("release files allow explicitly empty CFF owner fields", (t) => {

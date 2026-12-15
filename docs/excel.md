@@ -1,121 +1,1649 @@
-# Excel Office.js add-in
+# ricemath-solar, for Excel
+**Languages:** [Rust](https://github.com/ricemath/ricemath-solar/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-solar/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-solar/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-solar/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-solar/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-solar/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-solar/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-solar/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#vb)
 
-## Status
+This library helps you estimate sunlight on a solar panel.
+It tells you where the Sun will be for a place and time.
+It estimates how much sunlight reaches the panel.
+It also estimates how hot the panel will get.
+Engineers and programmers can use these results to plan a solar energy system.
+For example, you can compare a flat panel with one that slopes toward the south.
 
-The private `excel/` add-in provides Office.js functions over Rust WebAssembly; nothing is
-published to AppSource or npm. The separate C XLL chain follows this Office.js chain.
+This page is for people who type formulas in Excel cells. Each function is a formula such as `=SOLAR.JULIAN_DAY(2000,1,1.5)`.
+There are two add-ins. Both give the same formulas.
+
+- The **Office add-in** (this page) runs in Excel on the web, on Mac and on Windows. It uses Office.js, a web technology that Excel hosts.
+- The **XLL add-in** is a native file for Excel on 64-bit Windows. It needs no web server. Read the [XLL page](https://github.com/ricemath/ricemath-solar/blob/main/docs/excel-xll.md) for its steps.
+
+Choose the XLL add-in for Windows desktop Excel with large sheets. Choose the Office add-in for any other Excel. Load only one of them in a workbook session.
+Neither add-in is in a store or a package registry. You build it from a checkout of the repository.
+
+## Install
+
+1. Install Rust with the `wasm32-unknown-unknown` target, and Node 22 or later. Get a checkout of the repository.
+2. From the repository root, build the WebAssembly module (the library compiled to run in a browser engine):
+
+   ```sh
+   cargo build --offline --locked --release -p ricemath-solar-wasm --target wasm32-unknown-unknown
+   mkdir -p target/wasm
+   cp target/wasm32-unknown-unknown/release/ricemath_solar_wasm.wasm target/wasm/solar.wasm
+   ```
+
+3. Build the add-in files. Install the JavaScript tools once, outside the checkout:
+
+   ```sh
+   npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
+   export PATH="$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$PATH"
+   node excel/tools/addin.mjs build target/excel/dist
+   ```
+
+4. Serve `target/excel/dist` as the web root over HTTPS on `localhost:3000`. Use a certificate that your Excel trusts. Keep the folder structure.
+5. In Excel choose Insert > Add-ins > Upload My Add-in. Select `target/excel/dist/excel/manifest.xml`. Your organisation can block this upload.
+6. Type a formula from the examples below in a cell.
+
+Supported: Excel hosts that support Office.js custom functions with a shared runtime (CustomFunctionsRuntime 1.1 and SharedRuntime 1.1), on the web, Mac and Windows.
+There is no import line. The functions are in the namespace `SOLAR`.
+For the XLL add-in (64-bit Windows only), see [the XLL page](https://github.com/ricemath/ricemath-solar/blob/main/docs/excel-xll.md).
+
+## Quick start
+
+A formula that gets a result. The first line is the cell formula. The second line is the cell value.
+
+```text
+=SOLAR.RELATIVE_AIR_MASS(30)
+-> 1.15399223336
+```
+
+A formula that shows an error. The cell shows `#NUM!`. Hover over the cell to read the message.
+
+```text
+=SOLAR.RELATIVE_AIR_MASS(-1)
+-> #NUM! | invalid_input (zenith): must be finite and in its stated interval
+```
+
+A formula with a wrong coefficient range shows `#VALUE!`:
+
+```text
+=SOLAR.SAPM_IAM(30,{1,0})
+-> #VALUE! | bad_call
+```
+
+## Words to know
+
+- Irradiance is the power of sunlight on each square metre, in watts per square metre (W/m²).
+- Irradiation is the energy received over a time, here in watt-hours per square metre (Wh/m²).
+- A module is a solar panel made of cells that turn light into electricity.
+- A model is a calculation that estimates a real process from given inputs.
+- A coefficient is a number that adjusts a model to a panel or site.
+- A logarithm reverses an exponential calculation, which describes repeated growth or decay.
+- Zenith is the angle from straight up to the Sun.
+- Azimuth is direction around the horizon, measured eastward from north.
+- Tilt is the angle of a surface above a horizontal plane.
+- Elevation is height above sea level for a site, or angle above the horizon for the Sun.
+- A normal is a line at a right angle to a surface.
+- Angle of incidence (AOI) is the angle between incoming light and the surface normal.
+- Plane of array (POA) means the plane of the solar panels.
+- Global horizontal irradiance (GHI) is all sunlight power on a horizontal surface.
+- Direct normal irradiance (DNI) is sunlight power from the Sun on a surface that faces it.
+- Diffuse horizontal irradiance (DHI) is scattered sunlight power on a horizontal surface.
+- Extraterrestrial irradiance is sunlight power before it enters the air around Earth.
+- Air mass compares the path of sunlight through air with a vertical path at sea level.
+- Linke turbidity is a number that describes how much the air weakens sunlight.
+- Albedo is the fraction of light that a surface reflects.
+- An incidence angle modifier (IAM) compares light entry at an angle with light entry straight on.
+- Refraction is the bending of light as it passes through air or glass.
+- A refractive index describes how much a material bends light.
+- Extinction describes how much light a material absorbs per metre of travel.
+- Parallax is the change in apparent direction when the observer moves.
+- A Julian day (JD) is a continuous count of days, with the integer boundary at noon.
+- Universal Time (UT) follows Earth's rotation; supply it for solar position calculations.
+- UTC is the civil time reference used by Unix time.
+- Terrestrial Time (TT) is a uniform time reference used for Earth's orbit.
+- Delta-T is TT minus UT, in seconds.
+- An astronomical unit (AU) is a distance unit based on the distance from Earth to the Sun.
+- Geocentric means viewed from the centre of Earth.
+- Heliocentric means viewed from the centre of the Sun.
+- Topocentric means viewed from the observer's site.
+- Right ascension and declination locate the Sun relative to Earth's equator.
+- Nutation is a small wobble in the direction of Earth's axis.
+- Obliquity is the tilt of Earth's equator relative to its orbit.
+- The ecliptic is the plane of Earth's orbit.
+- Sidereal time measures Earth's turn relative to distant stars.
+- The equation of time is the difference between apparent solar time and mean solar time.
+- Hour angle measures the Sun's position before or after local solar noon.
+- Transit is the time when the Sun crosses the site's north-south sky line.
+- A tracker turns panels around an axis to follow the Sun.
+- Backtracking turns a tracker away from the Sun to reduce shade from nearby rows.
+- Ground coverage ratio (GCR) is row width divided by row spacing.
+- A profile angle is the Sun's height in a vertical slice across a row.
+- A masking angle is the height of a nearby row above a point's horizon.
+- A sky view factor is the fraction of sky contribution that reaches a surface.
+- Nominal operating cell temperature (NOCT) is a panel rating used by temperature models.
+- A dimensionless number has no physical unit.
+- A radian is an angle unit; one full turn is 2π radians or 360 degrees.
+- A cosine is a number that describes the alignment of two directions.
+- A polynomial adds powers of an input, each multiplied by a coefficient.
+- A floating-point number stores an approximate number as `f32` or `f64`.
+- Finite means neither infinite nor NaN, the marker for an undefined number.
+
+All model inputs must be finite.
+`T::MIN_POSITIVE` is the smallest positive normal value of the selected number type.
+A normal value uses the full precision of that type.
+The smaller positive values have less precision.
+Ranges written as [a, b] include both ends; (a, b) excludes both ends.
+A mixed bracket excludes only the end next to the parenthesis.
+Use `f64` for time and SPA, the solar position algorithm of Reda and Andreas.
+Other model functions accept `f32` or `f64`.
+A model returns `Ok(value)` on success.
+`InvalidInput` identifies the first invalid argument or field.
+`NoValue` means that valid inputs cannot give a finite result.
+Use W/m² consistently for irradiance; decomposition and surface projection also preserve a shared input unit.
+Each group below gives the Rust module path.
+The 25 functions also available at the crate root use the same names.
 
 ## Functions
 
-The namespace is `SOLAR`: enter `=SOLAR.<ID>(...)` in a cell. All calculations use double
-precision (`f64`) only. Arguments below are positional and required. Square brackets include
-endpoints; parentheses exclude them. Numeric arguments must be finite unless stated otherwise.
-Angles use degrees; azimuth is eastward from north. Coefficients come from the caller.
+All inputs are plain numbers or cell ranges. Angles use degrees. Azimuth is the direction east of north. Square brackets include the end values; round brackets exclude them.
+Enter `=SOLAR.<NAME>(...)` in a cell. Arguments are positional and all are required.
+Range arguments are read row by row, whether you give a row, a column or a rectangle.
+Pressure in `site` is in mbar (hPa). `ABSOLUTE_AIR_MASS` uses Pa.
+A function with several results fills adjacent cells to the right. Leave those cells empty.
+`site` has six cells: latitude, longitude, elevation, pressure, temperature, atmospheric_refraction.
+`geocentric` has eleven cells: heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time.
+The unit of each is degrees, except radius_vector (AU) and equation_of_time (minutes).
+The caller gives delta-T (TT minus UT, in seconds). The add-in has no delta-T model.
+`JULIAN_DAY` uses the Julian calendar before 1582-10-15 and the Gregorian calendar after. Days past the end of a month roll into the next month.
+`UNIX_TO_JULIAN_DAY` counts seconds since 1970-01-01 UTC, without leap seconds.
+`DAILY_EXTRATERRESTRIAL_HORIZONTAL` gives daily energy in Wh/m².
 
-Names and parameters match `excel/generated/functions.json`, generated from `excel/src/functions.ts` JSDoc.
+Not in this language: abs, acos, asin, atan, atan2, cos, degrees, exp, expm1, floor, fromf64, isfinite, isnan, ln, ln1p, max, min, powf, radians, sin, sqrt, tan, tof64
 
-| Excel name | Arguments in order, units and ranges | Rust function |
+Excel has its own versions of these basic math helpers, so this add-in does not repeat them.
+
+Each example is two lines: the formula, then `->` and the cell values at 12 significant digits.
+
+| Excel name | Details | What it does |
 | --- | --- | --- |
-| `SOLAR.SANDIA_MODULE_TEMPERATURE` | `poa_global`: Plane-of-array irradiance in W/m², finite and >= 0.<br>`temp_air`: Air temperature in °C, finite.<br>`wind_speed`: Wind speed in m/s, finite and >= 0.<br>`a`: Dimensionless empirical coefficient, finite.<br>`b`: Empirical coefficient in s/m, finite. | `sandia_module_temperature` |
-| `SOLAR.SANDIA_CELL_TEMPERATURE` | `poa_global`: Plane-of-array irradiance in W/m², finite and >= 0.<br>`temp_air`: Air temperature in °C, finite.<br>`wind_speed`: Wind speed in m/s, finite and >= 0.<br>`a`: Dimensionless empirical coefficient, finite.<br>`b`: Empirical coefficient in s/m, finite.<br>`delta_t`: Cell-minus-module temperature at 1000 W/m² in °C, finite. | `sandia_cell_temperature` |
-| `SOLAR.FAIMAN_TEMPERATURE` | `poa_global`: Plane-of-array irradiance in W/m², finite and >= 0.<br>`temp_air`: Air temperature in °C, finite.<br>`wind_speed`: Wind speed in m/s, finite and >= 0.<br>`u0`: Still-air heat-loss coefficient in W/(m²·K), finite and > 0.<br>`u1`: Wind heat-loss coefficient in W/(m²·K) per m/s, finite and >= 0. | `faiman_temperature` |
-| `SOLAR.PVSYST_TEMPERATURE` | `poa_global`: Plane-of-array irradiance in W/m², finite and >= 0.<br>`temp_air`: Air temperature in °C, finite.<br>`wind_speed`: Wind speed in m/s, finite and >= 0.<br>`u_c`: Still-air heat-loss coefficient in W/(m²·K), finite and > 0.<br>`u_v`: Wind heat-loss coefficient in W/(m²·K) per m/s, finite and >= 0.<br>`module_efficiency`: Dimensionless electrical efficiency, finite in [0, 1).<br>`alpha_absorption`: Dimensionless absorption fraction, finite in [0, 1]. | `pvsyst_temperature` |
-| `SOLAR.ROSS_TEMPERATURE` | `poa_global`: Irradiance in W/m², finite >= 0.<br>`temp_air`: Air temperature in °C, finite.<br>`noct`: Nominal cell temperature in °C, finite > 20. | `ross_temperature` |
-| `SOLAR.NOCT_SIMPLE_TEMPERATURE` | `poa_global`: Irradiance in W/m², finite >= 0.<br>`temp_air`: Air temperature in °C, finite.<br>`noct`: Nominal cell temperature in °C, finite > 20.<br>`module_efficiency`: Efficiency fraction, finite in [0, 1).<br>`transmittance_absorptance`: Optical fraction, finite in [2^-1022, 1]. | `noct_simple_temperature` |
-| `SOLAR.GENERIC_LINEAR_TEMPERATURE` | `poa_global`: Irradiance in W/m², finite >= 0.<br>`temp_air`: Air temperature in °C, finite.<br>`wind_speed`: Wind speed in m/s, finite >= 0.<br>`u_const`: Heat loss in W/(m²·K), finite > 0.<br>`du_wind`: Wind heat loss in W/(m²·K) per m/s, finite >= 0.<br>`module_efficiency`: Efficiency fraction, finite in [0, 1).<br>`absorptance`: Absorption fraction, finite in [2^-1022, 1]. | `generic_linear_temperature` |
-| `SOLAR.HAURWITZ_GHI` | `zenith`: Zenith in degrees, finite in [0, 180]. | `haurwitz_ghi` |
-| `SOLAR.INEICHEN_PEREZ` | `zenith`: Zenith in degrees, finite in [0, 180].<br>`air_mass`: Absolute air mass, dimensionless, finite > 0.<br>`linke_turbidity`: Turbidity, dimensionless, finite >= 1.<br>`altitude`: Altitude in metres, finite in [-1000, 10000].<br>`dni_extra`: Normal irradiance in W/m², finite > 0. | `ineichen_perez` |
-| `SOLAR.CLEARNESS_INDEX` | `ghi`: Global irradiance in W/m², finite >= 0.<br>`zenith`: Zenith in degrees, finite in [0, 180].<br>`dni_extra`: Normal irradiance in W/m², finite > 0. | `clearness_index` |
-| `SOLAR.ERBS_DIFFUSE_FRACTION` | `clearness_index`: Index, dimensionless, finite in [0, 1]. | `erbs_diffuse_fraction` |
-| `SOLAR.ERBS` | `ghi`: Global irradiance in W/m², finite >= 0.<br>`zenith`: Zenith in degrees, finite in [0, 180].<br>`dni_extra`: Normal irradiance in W/m², finite > 0. | `erbs` |
-| `SOLAR.BOLAND_DIFFUSE_FRACTION` | `clearness_index`: Index, dimensionless, finite in [0, 1].<br>`a`: Fit coefficient, dimensionless, finite.<br>`b`: Fit coefficient, dimensionless, finite. | `boland_diffuse_fraction` |
-| `SOLAR.BOLAND` | `ghi`: Global irradiance in W/m², finite >= 0.<br>`zenith`: Zenith in degrees, finite in [0, 180].<br>`dni_extra`: Normal irradiance in W/m², finite > 0.<br>`a`: Fit coefficient, dimensionless, finite.<br>`b`: Fit coefficient, dimensionless, finite. | `boland` |
-| `SOLAR.ORGILL_HOLLANDS_DIFFUSE_FRACTION` | `clearness_index`: Index, dimensionless, finite in [0, 1]. | `orgill_hollands_diffuse_fraction` |
-| `SOLAR.ORGILL_HOLLANDS` | `ghi`: Global irradiance in W/m², finite >= 0.<br>`zenith`: Zenith in degrees, finite in [0, 180].<br>`dni_extra`: Normal irradiance in W/m², finite > 0. | `orgill_hollands` |
-| `SOLAR.CLOSURE_DNI` | `ghi`: Global irradiance in W/m², finite >= 0.<br>`dhi`: Diffuse irradiance in W/m², finite in [0, ghi].<br>`zenith`: Zenith in degrees, finite in [0, 180]. | `closure_dni` |
-| `SOLAR.CLOSURE_GHI` | `dni`: Direct normal irradiance in W/m², finite >= 0.<br>`dhi`: Diffuse irradiance in W/m², finite >= 0.<br>`zenith`: Zenith in degrees, finite in [0, 180]. | `closure_ghi` |
-| `SOLAR.CLOSURE_DHI` | `ghi`: Global irradiance in W/m², finite >= 0.<br>`dni`: Direct normal irradiance in W/m², finite >= 0.<br>`zenith`: Zenith in degrees, finite in [0, 180]. | `closure_dhi` |
-| `SOLAR.CLEARSKY_INDEX` | `ghi`: Global irradiance in W/m², finite >= 0.<br>`clearsky_ghi`: Clear-sky irradiance in W/m², finite >= 0.<br>`max_index`: Index cap, dimensionless, finite > 0. | `clearsky_index` |
-| `SOLAR.COS_ANGLE_OF_INCIDENCE` | `surface_tilt`: Tilt in degrees, finite in [0, 180].<br>`surface_azimuth`: Azimuth in degrees east of north, finite in [-360, 360].<br>`solar_zenith`: Zenith in degrees, finite in [0, 180].<br>`solar_azimuth`: Azimuth in degrees east of north, finite in [-360, 360]. | `cos_angle_of_incidence` |
-| `SOLAR.RELATIVE_AIR_MASS` | `zenith`: Zenith in degrees, finite in [0, 180]. | `relative_air_mass` |
-| `SOLAR.ABSOLUTE_AIR_MASS` | `relative_air_mass`: Relative air mass, dimensionless, finite > 0.<br>`pressure`: Pressure in Pa, finite > 0. | `absolute_air_mass` |
-| `SOLAR.EXTRATERRESTRIAL_IRRADIANCE` | `day_of_year`: Day of year, finite in [1, 367); fractions allowed.<br>`solar_constant`: Solar constant in W/m², finite > 0. | `extraterrestrial_irradiance` |
-| `SOLAR.TRACKER_IDEAL_ROTATION` | `solar_zenith`: Zenith in degrees, finite in [0, 180].<br>`solar_azimuth`: Azimuth in degrees east of north, finite in [-360, 360].<br>`axis_tilt`: Axis tilt in degrees, finite in [0, 90).<br>`axis_azimuth`: Axis azimuth in degrees east of north, finite in [-360, 360]. | `tracker_ideal_rotation` |
-| `SOLAR.TRACKER_ROTATION` | `solar_zenith`: Zenith in degrees, finite in [0, 180].<br>`solar_azimuth`: Azimuth in degrees east of north, finite in [-360, 360].<br>`axis_tilt`: Axis tilt in degrees, finite in [0, 90).<br>`axis_azimuth`: Axis azimuth in degrees east of north, finite in [-360, 360].<br>`max_angle`: Travel limit in degrees, finite in (0, 90].<br>`gcr`: Ground coverage fraction, finite in (0, 1].<br>`backtrack`: TRUE or nonzero enables backtracking; FALSE or zero disables it. | `tracker_rotation` |
-| `SOLAR.TRACKER_SURFACE` | `rotation`: Rotation in degrees, finite in [-180, 180].<br>`axis_tilt`: Axis tilt in degrees, finite in [0, 90).<br>`axis_azimuth`: Axis azimuth in degrees east of north, finite in [-360, 360]. | `tracker_surface` |
-| `SOLAR.PROFILE_ANGLE` | `solar_zenith`: Zenith in degrees, finite in [0, 180].<br>`solar_azimuth`: Azimuth in degrees east of north, finite in [-360, 360].<br>`surface_azimuth`: Azimuth in degrees east of north, finite in [-360, 360]. | `profile_angle` |
-| `SOLAR.MASKING_ANGLE` | `surface_tilt`: Tilt in degrees, finite in [0, 90].<br>`gcr`: Ground coverage fraction, finite in (0, 1].<br>`slant_height`: Fractional slant height, finite in [0, 1]. | `masking_angle` |
-| `SOLAR.ROW_SHADED_FRACTION` | `profile_angle`: Profile angle in degrees, finite in [0, 180].<br>`surface_tilt`: Tilt in degrees, finite in [0, 90].<br>`gcr`: Ground coverage ratio, finite in (0, 1]. | `row_shaded_fraction` |
-| `SOLAR.MASKED_SKY_VIEW_FACTOR` | `surface_tilt`: Tilt in degrees, finite in [0, 90].<br>`masking_angle`: Masking angle in degrees, finite in [0, 90]. | `masked_sky_view_factor` |
-| `SOLAR.ASHRAE_IAM` | `aoi`: Incidence angle in degrees, finite in [0, 180].<br>`b0`: Dimensionless coefficient, finite >= 0. | `ashrae_iam` |
-| `SOLAR.MARTIN_RUIZ_IAM` | `aoi`: Incidence angle in degrees, finite in [0, 180].<br>`a_r`: Dimensionless coefficient, finite > 0. | `martin_ruiz_iam` |
-| `SOLAR.PHYSICAL_IAM` | `aoi`: Incidence angle in degrees, finite in [0, 180].<br>`n`: Refractive index, finite >= 1.<br>`extinction`: Extinction in 1/m, finite >= 0.<br>`thickness`: Thickness in metres, finite >= 0. | `physical_iam` |
-| `SOLAR.SCHLICK_IAM` | `aoi`: Incidence angle in degrees, finite in [0, 180]. | `schlick_iam` |
-| `SOLAR.SAPM_IAM` | `aoi`: Incidence angle in degrees, finite in [0, 180].<br>`b`: Six finite coefficients b0 to b5, row by row, units degree^-i. | `sapm_iam` |
-| `SOLAR.TABLE_IAM` | `aoi`: Incidence angle in degrees, finite in [0, 180].<br>`angles`: At least two strictly rising finite degrees in [0, 90], row by row.<br>`values`: Matching finite dimensionless values >= 0, row by row. | `table_iam` |
-| `SOLAR.SPA_GEOCENTRIC` | `jd`: UT Julian day in days, finite in [990557.5, 3912880.5].<br>`delta_t`: TT minus UT in seconds, finite in [-8000, 8000]. | `spa_geocentric` |
-| `SOLAR.SPA_TOPOCENTRIC` | `geocentric`: Eleven cells in SPA field order: heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time; right_ascension and apparent_sidereal_time finite degrees, declination [-90,90] degrees, radius_vector > 0 AU; other fields unused.<br>`site`: Six finite cells: latitude [-90,90] degrees, longitude [-180,180] degrees, elevation >= -6500000 m, pressure (0,5000] mbar, temperature [-273,6000] °C, atmospheric_refraction [-5,5] degrees. | `spa_topocentric` |
-| `SOLAR.SOLAR_POSITION` | `jd`: UT Julian day in days, finite in [990557.5, 3912880.5].<br>`delta_t`: TT minus UT in seconds, finite in [-8000, 8000].<br>`site`: Six finite cells: latitude [-90,90] degrees, longitude [-180,180] degrees, elevation >= -6500000 m, pressure (0,5000] mbar, temperature [-273,6000] °C, atmospheric_refraction [-5,5] degrees. | `solar_position` |
-| `SOLAR.SUN_RISE_TRANSIT_SET` | `jd_0h_ut`: Midnight UT Julian day ending in .5; neighbouring TT midnights in SPA range.<br>`delta_t`: TT minus UT in seconds, finite in [-8000, 8000].<br>`site`: Six finite cells: latitude [-90,90] degrees, longitude [-180,180] degrees, elevation >= -6500000 m, pressure (0,5000] mbar, temperature [-273,6000] °C, atmospheric_refraction [-5,5] degrees. | `sun_rise_transit_set` |
-| `SOLAR.HOUR_ANGLE` | `hours_ut`: UT hours, finite in [0, 24].<br>`longitude`: East longitude in degrees, finite in [-180, 180].<br>`equation_of_time`: Equation of time in minutes, finite in [-30, 30]. | `hour_angle` |
-| `SOLAR.ANALYTIC_SUN_POSITION` | `latitude`: Latitude in degrees, finite in [-90, 90].<br>`declination`: Declination in degrees, finite in [-24, 24].<br>`hour_angle`: Hour angle in degrees, finite in [-180, 180]. | `analytic_sun_position` |
-| `SOLAR.SUNSET_HOUR_ANGLE` | `latitude`: Latitude in degrees, finite in [-90, 90].<br>`declination`: Declination in degrees, finite in [-24, 24]. | `sunset_hour_angle` |
-| `SOLAR.DAILY_EXTRATERRESTRIAL_HORIZONTAL` | `latitude`: Latitude in degrees, finite in [-90, 90].<br>`declination`: Declination in degrees, finite in [-24, 24].<br>`dni_extra`: Extraterrestrial normal irradiance in W/m², finite >= 0. | `daily_extraterrestrial_horizontal` |
-| `SOLAR.JULIAN_DAY` | `year`: Astronomical integer year in [-2000, 6000].<br>`month`: Integer month in [1, 12].<br>`day`: Day of month including fraction, finite in [1, 32). | `julian_day` |
-| `SOLAR.UNIX_TO_JULIAN_DAY` | `seconds`: Seconds since Unix epoch UTC, finite. | `unix_to_julian_day` |
-| `SOLAR.ISOTROPIC_SKY_DIFFUSE` | `surface_tilt`: Tilt in degrees, finite in [0, 180].<br>`dhi`: Diffuse horizontal irradiance in W/m², finite >= 0. | `isotropic_sky_diffuse` |
-| `SOLAR.GROUND_DIFFUSE` | `surface_tilt`: Tilt in degrees, finite in [0, 180].<br>`ghi`: Global horizontal irradiance in W/m², finite >= 0.<br>`albedo`: Dimensionless ground reflectance, finite in [0, 1]. | `ground_diffuse` |
-| `SOLAR.BEAM_COMPONENT` | `surface_tilt`: Tilt in degrees, finite in [0, 180].<br>`surface_azimuth`: Azimuth east of north in degrees, finite in [-360, 360].<br>`solar_zenith`: Zenith in degrees, finite in [0, 180].<br>`solar_azimuth`: Azimuth east of north in degrees, finite in [-360, 360].<br>`dni`: Direct normal irradiance in W/m², finite >= 0. | `beam_component` |
-| `SOLAR.HAY_DAVIES_SKY_DIFFUSE` | `surface_tilt`: Tilt in degrees, finite in [0, 180].<br>`surface_azimuth`: Azimuth east of north in degrees, finite in [-360, 360].<br>`solar_zenith`: Zenith in degrees, finite in [0, 180].<br>`solar_azimuth`: Azimuth east of north in degrees, finite in [-360, 360].<br>`dni`: Direct normal irradiance in W/m², finite >= 0.<br>`dhi`: Diffuse horizontal irradiance in W/m², finite >= 0.<br>`dni_extra`: Extraterrestrial normal irradiance in W/m², finite > 0. | `hay_davies_sky_diffuse` |
-| `SOLAR.REINDL_SKY_DIFFUSE` | `surface_tilt`: Tilt in degrees, finite in [0, 180].<br>`surface_azimuth`: Azimuth east of north in degrees, finite in [-360, 360].<br>`solar_zenith`: Zenith in degrees, finite in [0, 180].<br>`solar_azimuth`: Azimuth east of north in degrees, finite in [-360, 360].<br>`dni`: Direct normal irradiance in W/m², finite >= 0.<br>`ghi`: Global horizontal irradiance in W/m², finite >= 0.<br>`dhi`: Diffuse horizontal irradiance in W/m², finite >= 0.<br>`dni_extra`: Extraterrestrial normal irradiance in W/m², finite > 0. | `reindl_sky_diffuse` |
-| `SOLAR.KLUCHER_SKY_DIFFUSE` | `surface_tilt`: Tilt in degrees, finite in [0, 180].<br>`surface_azimuth`: Azimuth east of north in degrees, finite in [-360, 360].<br>`solar_zenith`: Zenith in degrees, finite in [0, 180].<br>`solar_azimuth`: Azimuth east of north in degrees, finite in [-360, 360].<br>`ghi`: Global horizontal irradiance in W/m², finite >= 0.<br>`dhi`: Diffuse horizontal irradiance in W/m², finite >= 0. | `klucher_sky_diffuse` |
-| `SOLAR.KING_SKY_DIFFUSE` | `surface_tilt`: Tilt in degrees, finite in [0, 180].<br>`solar_zenith`: Zenith in degrees, finite in [0, 180].<br>`ghi`: Global horizontal irradiance in W/m², finite >= 0.<br>`dhi`: Diffuse horizontal irradiance in W/m², finite >= 0. | `king_sky_diffuse` |
+| `SOLAR.SANDIA_MODULE_TEMPERATURE` | [details](#sandia_module_temperature) | Estimates how hot the panel back will get in sunlight. |
+| `SOLAR.SANDIA_CELL_TEMPERATURE` | [details](#sandia_cell_temperature) | Estimates how hot the cells inside a panel will get in sunlight. |
+| `SOLAR.FAIMAN_TEMPERATURE` | [details](#faiman_temperature) | Estimates how hot the panel will get in sunlight. |
+| `SOLAR.PVSYST_TEMPERATURE` | [details](#pvsyst_temperature) | Estimates how hot the cells inside a panel will get in sunlight. |
+| `SOLAR.ROSS_TEMPERATURE` | [details](#ross_temperature) | Estimates how hot the cells inside a panel will get in sunlight. |
+| `SOLAR.NOCT_SIMPLE_TEMPERATURE` | [details](#noct_simple_temperature) | Estimates how hot the cells inside a panel will get in sunlight. |
+| `SOLAR.GENERIC_LINEAR_TEMPERATURE` | [details](#generic_linear_temperature) | Estimates how hot the cells inside a panel will get in sunlight. |
+| `SOLAR.HAURWITZ_GHI` | [details](#haurwitz_ghi) | Estimates sunlight on level ground when the sky is clear. |
+| `SOLAR.INEICHEN_PEREZ` | [details](#ineichen_perez) | Estimates direct and scattered sunlight under a clear sky. |
+| `SOLAR.CLEARNESS_INDEX` | [details](#clearness_index) | Compares sunlight on level ground with sunlight before it enters the air. |
+| `SOLAR.ERBS_DIFFUSE_FRACTION` | [details](#erbs_diffuse_fraction) | Estimates the share of sunlight that comes from the sky rather than straight from the Sun. |
+| `SOLAR.ERBS` | [details](#erbs) | Splits measured sunlight on level ground into direct and scattered parts. |
+| `SOLAR.BOLAND_DIFFUSE_FRACTION` | [details](#boland_diffuse_fraction) | Estimates the share of sunlight that comes from the sky rather than straight from the Sun. |
+| `SOLAR.BOLAND` | [details](#boland) | Splits measured sunlight on level ground into direct and scattered parts. |
+| `SOLAR.ORGILL_HOLLANDS_DIFFUSE_FRACTION` | [details](#orgill_hollands_diffuse_fraction) | Estimates the share of sunlight that comes from the sky rather than straight from the Sun. |
+| `SOLAR.ORGILL_HOLLANDS` | [details](#orgill_hollands) | Splits measured sunlight on level ground into direct and scattered parts. |
+| `SOLAR.CLOSURE_DNI` | [details](#closure_dni) | Finds direct sunlight when total and scattered sunlight are known. |
+| `SOLAR.CLOSURE_GHI` | [details](#closure_ghi) | Finds total sunlight on level ground from direct and scattered light. |
+| `SOLAR.CLOSURE_DHI` | [details](#closure_dhi) | Finds scattered sunlight when total and direct sunlight are known. |
+| `SOLAR.CLEARSKY_INDEX` | [details](#clearsky_index) | Compares measured sunlight with a clear-sky estimate. |
+| `SOLAR.COS_ANGLE_OF_INCIDENCE` | [details](#cos_angle_of_incidence) | Tells you how directly sunlight strikes a surface. |
+| `SOLAR.RELATIVE_AIR_MASS` | [details](#relative_air_mass) | Estimates how much air sunlight passes through. |
+| `SOLAR.ABSOLUTE_AIR_MASS` | [details](#absolute_air_mass) | Adjusts the sunlight path through air for local pressure. |
+| `SOLAR.EXTRATERRESTRIAL_IRRADIANCE` | [details](#extraterrestrial_irradiance) | Estimates sunlight power outside the air around Earth for a day of the year. |
+| `SOLAR.TRACKER_IDEAL_ROTATION` | [details](#tracker_ideal_rotation) | Finds the turn that points a panel toward the Sun around one axis. |
+| `SOLAR.TRACKER_ROTATION` | [details](#tracker_rotation) | Finds a panel turn within its movement limits. |
+| `SOLAR.TRACKER_SURFACE` | [details](#tracker_surface) | Tells you the slope and direction of a panel after a tracker turns it. |
+| `SOLAR.PROFILE_ANGLE` | [details](#profile_angle) | Finds the Sun height in a vertical slice across a panel row. |
+| `SOLAR.MASKING_ANGLE` | [details](#masking_angle) | Finds how high the next row blocks the sky from a point on a panel. |
+| `SOLAR.ROW_SHADED_FRACTION` | [details](#row_shaded_fraction) | Estimates what part of a panel row is shaded by the row in front. |
+| `SOLAR.MASKED_SKY_VIEW_FACTOR` | [details](#masked_sky_view_factor) | Estimates how much sky light remains after another row blocks part of the view. |
+| `SOLAR.ASHRAE_IAM` | [details](#ashrae_iam) | Estimates how much light enters a panel when sunlight strikes at an angle. |
+| `SOLAR.MARTIN_RUIZ_IAM` | [details](#martin_ruiz_iam) | Estimates how much light enters a panel when sunlight strikes at an angle. |
+| `SOLAR.PHYSICAL_IAM` | [details](#physical_iam) | Estimates how much light enters a panel when sunlight strikes at an angle. |
+| `SOLAR.SCHLICK_IAM` | [details](#schlick_iam) | Estimates how much light enters a panel when sunlight strikes at an angle. |
+| `SOLAR.SAPM_IAM` | [details](#sapm_iam) | Estimates how much light enters a panel when sunlight strikes at an angle. |
+| `SOLAR.TABLE_IAM` | [details](#table_iam) | Finds an angle loss factor from your own measurements. |
+| `SOLAR.SPA_GEOCENTRIC` | [details](#spa_geocentric) | Finds the Sun position as seen from the centre of Earth. |
+| `SOLAR.SPA_TOPOCENTRIC` | [details](#spa_topocentric) | Finds where the Sun appears in the sky at your site. |
+| `SOLAR.SOLAR_POSITION` | [details](#solar_position) | Finds where the Sun appears in the sky at a place and time. |
+| `SOLAR.SUN_RISE_TRANSIT_SET` | [details](#sun_rise_transit_set) | Estimates sunrise, local solar noon and sunset for one day. |
+| `SOLAR.HOUR_ANGLE` | [details](#hour_angle) | Tells you how far the Sun is from local solar noon. |
+| `SOLAR.ANALYTIC_SUN_POSITION` | [details](#analytic_sun_position) | Finds a simple Sun direction from its seasonal position and time of day. |
+| `SOLAR.SUNSET_HOUR_ANGLE` | [details](#sunset_hour_angle) | Finds how far after solar noon sunset occurs. |
+| `SOLAR.DAILY_EXTRATERRESTRIAL_HORIZONTAL` | [details](#daily_extraterrestrial_horizontal) | Estimates the sunlight energy for a whole day before air weakens it. |
+| `SOLAR.JULIAN_DAY` | [details](#julian_day) | Turns a calendar date into a continuous day count. |
+| `SOLAR.UNIX_TO_JULIAN_DAY` | [details](#unix_to_julian_day) | Turns a computer time stamp into a continuous day count. |
+| `SOLAR.ISOTROPIC_SKY_DIFFUSE` | [details](#isotropic_sky_diffuse) | Estimates scattered sky light on a sloped panel. |
+| `SOLAR.GROUND_DIFFUSE` | [details](#ground_diffuse) | Estimates light that reflects from the ground onto a panel. |
+| `SOLAR.BEAM_COMPONENT` | [details](#beam_component) | Finds direct sunlight power on a panel with a given slope and direction. |
+| `SOLAR.HAY_DAVIES_SKY_DIFFUSE` | [details](#hay_davies_sky_diffuse) | Estimates scattered sky light on a sloped panel with extra brightness around the Sun. |
+| `SOLAR.REINDL_SKY_DIFFUSE` | [details](#reindl_sky_diffuse) | Estimates scattered sky light on a sloped panel with extra brightness near the Sun and horizon. |
+| `SOLAR.KLUCHER_SKY_DIFFUSE` | [details](#klucher_sky_diffuse) | Estimates scattered sky light on a sloped panel with uneven sky brightness. |
+| `SOLAR.KING_SKY_DIFFUSE` | [details](#king_sky_diffuse) | Estimates scattered sky light on a sloped panel with a correction based on Sun height. |
 
-Range arguments are read row by row, whether supplied as a row, column, or rectangle.
-`site` contains six cells in this order: latitude, longitude, elevation, pressure,
-temperature, atmospheric_refraction. Pressure here is in mbar (hPa); `ABSOLUTE_AIR_MASS`
-uses Pa. `geocentric` contains eleven cells in this order: heliocentric_longitude,
-heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity,
-true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension,
-declination, equation_of_time. Their units are degrees, except radius_vector (AU)
-and equation_of_time (minutes). Unused geocentric fields are not validated by the core.
-`SAPM_IAM` takes six coefficients. `TABLE_IAM` takes equal-length angle and value ranges.
+### `SANDIA_MODULE_TEMPERATURE`
 
-Matrix results spill horizontally into adjacent cells; leave those cells empty:
+- **In plain words:** Estimates how hot the panel back will get in sunlight. Use it to account for sunlight heating and wind cooling.
 
-| Functions | Result columns in order |
-| --- | --- |
-| `INEICHEN_PEREZ`, `ERBS`, `BOLAND`, `ORGILL_HOLLANDS` | ghi, dni, dhi (W/m²) |
-| `SPA_GEOCENTRIC` | The eleven geocentric fields above |
-| `SPA_TOPOCENTRIC`, `SOLAR_POSITION` | hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth (degrees) |
-| `TRACKER_SURFACE` | surface tilt, surface azimuth (degrees) |
-| `ANALYTIC_SUN_POSITION` | zenith, azimuth (degrees) |
-| `SUN_RISE_TRANSIT_SET` | transit, sunrise, sunset (fractions of a UT day) |
+- **Call:** `=SOLAR.SANDIA_MODULE_TEMPERATURE(poa_global, temp_air, wind_speed, a, b)`
+- **Inputs:**
 
-Other functions return one number: temperature in °C, irradiance in W/m², angles in degrees,
-Julian day in days, or a dimensionless fraction, index, cosine, modifier, or air mass.
-`DAILY_EXTRATERRESTRIAL_HORIZONTAL` returns daily irradiation in Wh/m².
-`JULIAN_DAY` uses the Julian calendar before 1582-10-15 and Gregorian thereafter, with
-astronomical year numbering. Days past a month's end roll forward; this is not civil-date
-validation. `UNIX_TO_JULIAN_DAY` counts seconds since 1970-01-01 UTC without leap seconds.
-The caller supplies delta-T (TT minus UT); the add-in has no delta-T model.
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `poa_global` | number | W/m² | all sunlight on the panel | at least 0. |
+  | `temp_air` | number | °C | surrounding air temperature | any finite value. |
+  | `wind_speed` | number | m/s | wind speed | at least 0. |
+  | `a` | number | logarithmic fit coefficient | any finite value | a + b × wind_speed is dimensionless. |
+  | `b` | range of 6 cells | see meaning | Empirical coefficient in s/m, finite. | see meaning |
+
+- **Result:** Temperature in °C. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+  - `#VALUE!`: a range has the wrong number of cells. Give the range the cell count in the Inputs table.
+- **Example:**
+
+  ```text
+  =SOLAR.SANDIA_MODULE_TEMPERATURE(800,25,2,-3.47,-0.0594)
+  -> 47.1051746388
+  ```
+
+- **Method:** Uses the Sandia module model.
+
+### `SANDIA_CELL_TEMPERATURE`
+
+- **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
+- **Call:** `=SOLAR.SANDIA_CELL_TEMPERATURE(poa_global, temp_air, wind_speed, a, b, delta_t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `poa_global` | number | W/m² | all sunlight on the panel | at least 0. |
+  | `temp_air` | number | °C | surrounding air temperature | any finite value. |
+  | `wind_speed` | number | m/s | wind speed | at least 0. |
+  | `a` | number | logarithmic fit coefficient | any finite value | a + b × wind_speed is dimensionless. |
+  | `b` | range of 6 cells | see meaning | Empirical coefficient in s/m, finite. | see meaning |
+  | `delta_t` | number | °C | cell minus module temperature at 1000 W/m² | any finite value. |
+
+- **Result:** Temperature in °C. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+  - `#VALUE!`: a range has the wrong number of cells. Give the range the cell count in the Inputs table.
+- **Example:**
+
+  ```text
+  =SOLAR.SANDIA_CELL_TEMPERATURE(800,25,2,-3.47,-0.0594,3)
+  -> 49.5051746388
+  ```
+
+- **Method:** Uses the Sandia module model with the cell temperature offset.
+
+### `FAIMAN_TEMPERATURE`
+
+- **In plain words:** Estimates how hot the panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
+- **Call:** `=SOLAR.FAIMAN_TEMPERATURE(poa_global, temp_air, wind_speed, u0, u1)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `poa_global` | number | W/m² | all sunlight on the panel | at least 0. |
+  | `temp_air` | number | °C | surrounding air temperature | any finite value. |
+  | `wind_speed` | number | m/s | wind speed | at least 0. |
+  | `u0` | number | W/(m²·K) | heat loss without wind | greater than 0. |
+  | `u1` | number | W/(m²·K) per m/s | added heat loss from wind | at least 0. |
+
+- **Result:** Temperature in °C. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.FAIMAN_TEMPERATURE(800,25,2,25,6.84)
+  -> 45.6825232678
+  ```
+
+- **Method:** Uses the Faiman heat-loss model.
+
+### `PVSYST_TEMPERATURE`
+
+- **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
+- **Call:** `=SOLAR.PVSYST_TEMPERATURE(poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `poa_global` | number | W/m² | all sunlight on the panel | at least 0. |
+  | `temp_air` | number | °C | surrounding air temperature | any finite value. |
+  | `wind_speed` | number | m/s | wind speed | at least 0. |
+  | `u_c` | number | W/(m²·K) | heat loss without wind | greater than 0. |
+  | `u_v` | number | W/(m²·K) per m/s | added heat loss from wind | at least 0. |
+  | `module_efficiency` | number | dimensionless | fraction converted to electricity | [0, 1). |
+  | `alpha_absorption` | number | dimensionless | fraction of light absorbed | [0, 1]. |
+
+- **Result:** Temperature in °C. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.PVSYST_TEMPERATURE(800,25,2,29,0,0.1,0.9)
+  -> 47.3448275862
+  ```
+
+- **Method:** Uses the PVsyst heat balance.
+
+### `ROSS_TEMPERATURE`
+
+- **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
+
+- **Call:** `=SOLAR.ROSS_TEMPERATURE(poa_global, temp_air, noct)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `poa_global` | number | W/m² | all sunlight on the panel | at least 0. |
+  | `temp_air` | number | °C | surrounding air temperature | any finite value. |
+  | `noct` | number | °C | nominal operating cell temperature | greater than 20, with a finite difference from 20. |
+
+- **Result:** Temperature in °C. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.ROSS_TEMPERATURE(800,25,45)
+  -> 50.0000000000
+  ```
+
+- **Method:** Uses the Ross NOCT model.
+
+### `NOCT_SIMPLE_TEMPERATURE`
+
+- **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
+
+- **Call:** `=SOLAR.NOCT_SIMPLE_TEMPERATURE(poa_global, temp_air, noct, module_efficiency, transmittance_absorptance)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `poa_global` | number | W/m² | all sunlight on the panel | at least 0. |
+  | `temp_air` | number | °C | surrounding air temperature | any finite value. |
+  | `noct` | number | °C | nominal operating cell temperature | greater than 20, with a finite difference from 20. |
+  | `module_efficiency` | number | dimensionless | fraction converted to electricity | [0, 1). |
+  | `transmittance_absorptance` | number | dimensionless | combined glass transmission and cell absorption | [T::MIN_POSITIVE, 1]. |
+
+- **Result:** Temperature in °C. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.NOCT_SIMPLE_TEMPERATURE(800,25,45,0.15,0.9)
+  -> 45.8333333333
+  ```
+
+- **Method:** Uses the simple NOCT heat balance.
+
+### `GENERIC_LINEAR_TEMPERATURE`
+
+- **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
+- **Call:** `=SOLAR.GENERIC_LINEAR_TEMPERATURE(poa_global, temp_air, wind_speed, u_const, du_wind, module_efficiency, absorptance)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `poa_global` | number | W/m² | all sunlight on the panel | at least 0. |
+  | `temp_air` | number | °C | surrounding air temperature | any finite value. |
+  | `wind_speed` | number | m/s | wind speed | at least 0. |
+  | `u_const` | number | W/(m²·K) | heat loss without wind | greater than 0. |
+  | `du_wind` | number | W/(m²·K) per m/s | added heat loss from wind | at least 0. |
+  | `module_efficiency` | number | dimensionless | fraction converted to electricity | [0, 1). |
+  | `absorptance` | number | dimensionless | fraction absorbed | [T::MIN_POSITIVE, 1]. |
+
+- **Result:** Temperature in °C. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.GENERIC_LINEAR_TEMPERATURE(800,25,2,25,6.84,0.15,0.9)
+  -> 40.5118924509
+  ```
+
+- **Method:** Uses the linear absorbed-power heat balance.
+
+### `HAURWITZ_GHI`
+
+- **In plain words:** Estimates sunlight on level ground when the sky is clear. Use it when only the Sun height is available.
+
+- **Call:** `=SOLAR.HAURWITZ_GHI(zenith)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `zenith` | number | degrees from vertical | Sun position | [0, 180]. |
+
+- **Result:** GHI in W/m²; zero at zenith at least 90 degrees. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.HAURWITZ_GHI(30)
+  -> 888.271335291
+  ```
+
+- **Method:** Uses the Haurwitz clear-sky model.
+
+### `INEICHEN_PEREZ`
+
+- **In plain words:** Estimates direct and scattered sunlight under a clear sky. Use it when you know the site height and air clarity.
+
+- **Call:** `=SOLAR.INEICHEN_PEREZ(zenith, air_mass, linke_turbidity, altitude, dni_extra)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `zenith` | number | degrees from vertical | Sun position | [0, 180]. |
+  | `air_mass` | number | dimensionless | pressure-corrected air mass | greater than 0. |
+  | `linke_turbidity` | number | dimensionless | air weakening factor | at least 1. |
+  | `altitude` | number | m above sea level | site height | [-1000, 10000]. |
+  | `dni_extra` | number | W/m² | direct sunlight outside the atmosphere | greater than 0. |
+
+- **Result:** `Components` with ghi, dni and dhi in W/m²; all zero at zenith at least 90 degrees. In Excel the result fills a row of adjacent cells: ghi, dni, dhi (W/m²). Leave the cells to the right empty.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.INEICHEN_PEREZ(30,1.15,3,100,1361)
+  -> 895.626771963, 917.360511695, 101.169264407
+  ```
+
+- **Method:** Uses Ineichen and Perez without the Perez enhancement factor.
+
+### `CLEARNESS_INDEX`
+
+- **In plain words:** Compares sunlight on level ground with sunlight before it enters the air. Use it to estimate the share of scattered light.
+
+- **Call:** `=SOLAR.CLEARNESS_INDEX(ghi, zenith, dni_extra)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ghi` | number | W/m² | all sunlight on a horizontal surface | at least 0. |
+  | `zenith` | number | degrees from vertical | Sun position | [0, 180]. |
+  | `dni_extra` | number | W/m² | direct sunlight outside the atmosphere | greater than 0. |
+
+- **Result:** Clearness index, dimensionless, capped at 1. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.CLEARNESS_INDEX(600,30,1361)
+  -> 0.509052404870
+  ```
+
+- **Method:** Uses a zenith cosine floor of 0.065 and caps the ratio.
+
+### `ERBS_DIFFUSE_FRACTION`
+
+- **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Erbs model.
+
+- **Call:** `=SOLAR.ERBS_DIFFUSE_FRACTION(clearness_index)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `clearness_index` | number | dimensionless | sunlight fraction relative to outside the atmosphere | [0, 1]. |
+
+- **Result:** Diffuse fraction, dimensionless. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.ERBS_DIFFUSE_FRACTION(0.5)
+  -> 0.659150000000
+  ```
+
+- **Method:** Uses the Erbs diffuse-fraction fit.
+
+### `ERBS`
+
+- **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Erbs model.
+
+- **Call:** `=SOLAR.ERBS(ghi, zenith, dni_extra)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ghi` | number | W/m² | all sunlight on a horizontal surface | at least 0. |
+  | `zenith` | number | degrees from vertical | Sun position | [0, 180]. |
+  | `dni_extra` | number | W/m² | direct sunlight outside the atmosphere | greater than 0. |
+
+- **Result:** `Components` with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi. In Excel the result fills a row of adjacent cells: ghi, dni, dhi (W/m²). Leave the cells to the right empty.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.ERBS(600,30,1361)
+  -> 600.000000000, 249.324162013, 384.078941920
+  ```
+
+- **Method:** Applies the Erbs diffuse fraction and the 87-degree direct-light cutoff.
+
+### `BOLAND_DIFFUSE_FRACTION`
+
+- **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Boland model.
+
+- **Call:** `=SOLAR.BOLAND_DIFFUSE_FRACTION(clearness_index, a, b)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `clearness_index` | number | dimensionless | sunlight fraction relative to outside the atmosphere | [0, 1]. |
+  | `a` | number | dimensionless | model fit coefficient | any finite value. |
+  | `b` | range of 6 cells | see meaning | Fit coefficient, dimensionless, finite. | see meaning |
+
+- **Result:** Diffuse fraction, dimensionless. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+  - `#VALUE!`: a range has the wrong number of cells. Give the range the cell count in the Inputs table.
+- **Example:**
+
+  ```text
+  =SOLAR.BOLAND_DIFFUSE_FRACTION(0.5,8.645,0.613)
+  -> 0.726489695185
+  ```
+
+- **Method:** Uses the Boland diffuse-fraction fit.
+
+### `BOLAND`
+
+- **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Boland model.
+
+- **Call:** `=SOLAR.BOLAND(ghi, zenith, dni_extra, a, b)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ghi` | number | W/m² | all sunlight on a horizontal surface | at least 0. |
+  | `zenith` | number | degrees from vertical | Sun position | [0, 180]. |
+  | `dni_extra` | number | W/m² | direct sunlight outside the atmosphere | greater than 0. |
+  | `a` | number | dimensionless | model fit coefficient | any finite value. |
+  | `b` | range of 6 cells | see meaning | Fit coefficient, dimensionless, finite. | see meaning |
+
+- **Result:** `Components` with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi. In Excel the result fills a row of adjacent cells: ghi, dni, dhi (W/m²). Leave the cells to the right empty.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+  - `#VALUE!`: a range has the wrong number of cells. Give the range the cell count in the Inputs table.
+- **Example:**
+
+  ```text
+  =SOLAR.BOLAND(600,30,1361,8.645,0.613)
+  -> 600.000000000, 200.455601864, 426.400356455
+  ```
+
+- **Method:** Applies the Boland diffuse fraction and the 87-degree direct-light cutoff.
+
+### `ORGILL_HOLLANDS_DIFFUSE_FRACTION`
+
+- **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Orgill and Hollands model.
+
+- **Call:** `=SOLAR.ORGILL_HOLLANDS_DIFFUSE_FRACTION(clearness_index)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `clearness_index` | number | dimensionless | sunlight fraction relative to outside the atmosphere | [0, 1]. |
+
+- **Result:** Diffuse fraction, dimensionless. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.ORGILL_HOLLANDS_DIFFUSE_FRACTION(0.5)
+  -> 0.637000000000
+  ```
+
+- **Method:** Uses the Orgill and Hollands diffuse-fraction fit.
+
+### `ORGILL_HOLLANDS`
+
+- **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Orgill and Hollands model.
+
+- **Call:** `=SOLAR.ORGILL_HOLLANDS(ghi, zenith, dni_extra)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ghi` | number | W/m² | all sunlight on a horizontal surface | at least 0. |
+  | `zenith` | number | degrees from vertical | Sun position | [0, 180]. |
+  | `dni_extra` | number | W/m² | direct sunlight outside the atmosphere | greater than 0. |
+
+- **Result:** `Components` with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi. In Excel the result fills a row of adjacent cells: ghi, dni, dhi (W/m²). Leave the cells to the right empty.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.ORGILL_HOLLANDS(600,30,1361)
+  -> 600.000000000, 263.033686980, 372.206145024
+  ```
+
+- **Method:** Applies the Orgill and Hollands diffuse fraction and the 87-degree direct-light cutoff.
+
+### `CLOSURE_DNI`
+
+- **In plain words:** Finds direct sunlight when total and scattered sunlight are known. Use it to fill a missing measurement.
+
+- **Call:** `=SOLAR.CLOSURE_DNI(ghi, dhi, zenith)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ghi` | number | W/m² | all sunlight on a horizontal surface | at least 0. |
+  | `dhi` | number | W/m² | scattered horizontal sunlight | [0, ghi]. |
+  | `zenith` | number | degrees from vertical | Sun position | [0, 180]. |
+
+- **Result:** DNI in the input irradiance unit. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.CLOSURE_DNI(600,100,30)
+  -> 577.350269190
+  ```
+
+- **Method:** Solves the horizontal light balance for direct normal light.
+
+### `CLOSURE_GHI`
+
+- **In plain words:** Finds total sunlight on level ground from direct and scattered light. Use it to combine the two measured parts.
+
+- **Call:** `=SOLAR.CLOSURE_GHI(dni, dhi, zenith)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `dni` | number | W/m² | direct sunlight on a surface facing the Sun | at least 0. |
+  | `dhi` | number | W/m² | scattered sunlight on a horizontal surface | at least 0. |
+  | `zenith` | number | degrees from vertical | Sun position | [0, 180]. |
+
+- **Result:** GHI in the input irradiance unit. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.CLOSURE_GHI(500,100,30)
+  -> 533.012701892
+  ```
+
+- **Method:** Adds scattered light to the nonnegative horizontal projection of direct light.
+
+### `CLOSURE_DHI`
+
+- **In plain words:** Finds scattered sunlight when total and direct sunlight are known. Use it to fill a missing measurement.
+
+- **Call:** `=SOLAR.CLOSURE_DHI(ghi, dni, zenith)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ghi` | number | W/m² | all sunlight on a horizontal surface | at least 0. |
+  | `dni` | number | W/m² | direct sunlight on a surface facing the Sun | at least 0. |
+  | `zenith` | number | degrees from vertical | Sun position | [0, 180]. |
+
+- **Result:** DHI in the input irradiance unit. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.CLOSURE_DHI(600,500,30)
+  -> 166.987298108
+  ```
+
+- **Method:** Subtracts the nonnegative horizontal projection of direct light from total light.
+
+### `CLEARSKY_INDEX`
+
+- **In plain words:** Compares measured sunlight with a clear-sky estimate. Use it to see how much clouds reduce sunlight.
+
+- **Call:** `=SOLAR.CLEARSKY_INDEX(ghi, clearsky_ghi, max_index)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ghi` | number | W/m² | all sunlight on a horizontal surface | at least 0. |
+  | `clearsky_ghi` | number | W/m² | modelled clear-sky horizontal sunlight | at least 0. |
+  | `max_index` | number | dimensionless | upper limit for the returned ratio | greater than 0. |
+
+- **Result:** Dimensionless ratio capped at max_index; zero if clearsky_ghi is zero. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.CLEARSKY_INDEX(600,800,2)
+  -> 0.750000000000
+  ```
+
+- **Method:** Divides measured GHI by clear-sky GHI and caps the ratio.
+
+### `COS_ANGLE_OF_INCIDENCE`
+
+- **In plain words:** Tells you how directly sunlight strikes a surface. Use it to compare panel directions.
+
+- **Call:** `=SOLAR.COS_ANGLE_OF_INCIDENCE(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `surface_tilt` | number | degrees | surface slope | [0, 180]. |
+  | `surface_azimuth` | number | degrees eastward from north | surface direction | [-360, 360]. |
+  | `solar_zenith` | number | degrees from vertical | Sun position | [0, 180]. |
+  | `solar_azimuth` | number | degrees eastward from north | Sun direction | [-360, 360]. |
+
+- **Result:** Dimensionless cosine in [-1, 1]; negative means the Sun is behind the surface. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.COS_ANGLE_OF_INCIDENCE(30,180,40,170)
+  -> 0.979925058949
+  ```
+
+- **Method:** Takes the dot product of the Sun direction and the surface normal.
+
+### `RELATIVE_AIR_MASS`
+
+- **In plain words:** Estimates how much air sunlight passes through. Use it to estimate how strongly the air weakens sunlight.
+
+- **Call:** `=SOLAR.RELATIVE_AIR_MASS(zenith)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `zenith` | number | degrees from vertical | Sun position | [0, 180]. |
+
+- **Result:** Relative air mass, dimensionless. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+  - Note from the library: Zenith is not finite or outside [0, 180], or the Sun is below the horizon (zenith greater than 90 degrees).
+- **Example:**
+
+  ```text
+  =SOLAR.RELATIVE_AIR_MASS(30)
+  -> 1.15399223336
+  ```
+
+- **Method:** Uses the Kasten and Young model.
+
+### `ABSOLUTE_AIR_MASS`
+
+- **In plain words:** Adjusts the sunlight path through air for local pressure. Use it at a site above or below sea level.
+
+- **Call:** `=SOLAR.ABSOLUTE_AIR_MASS(relative_air_mass, pressure)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `relative_air_mass` | number | dimensionless | uncorrected air mass | greater than 0. |
+  | `pressure` | number | Pa | local air pressure | greater than 0. |
+
+- **Result:** Pressure-corrected air mass, dimensionless. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.ABSOLUTE_AIR_MASS(1.15,101325)
+  -> 1.15000000000
+  ```
+
+- **Method:** Scales relative air mass by pressure relative to 101325 Pa.
+
+### `EXTRATERRESTRIAL_IRRADIANCE`
+
+- **In plain words:** Estimates sunlight power outside the air around Earth for a day of the year. Use it as the starting light level for a sunlight model.
+
+- **Call:** `=SOLAR.EXTRATERRESTRIAL_IRRADIANCE(day_of_year, solar_constant)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `day_of_year` | number | days | January 1 at midnight is 1 | [1, 367). |
+  | `solar_constant` | number | W/m² | reference sunlight power | greater than 0. |
+
+- **Result:** Direct normal irradiance in W/m². In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.EXTRATERRESTRIAL_IRRADIANCE(172,1361)
+  -> 1316.68963435
+  ```
+
+- **Method:** Uses the Spencer seasonal series.
+
+### `TRACKER_IDEAL_ROTATION`
+
+- **In plain words:** Finds the turn that points a panel toward the Sun around one axis. Use it before you apply movement limits or row shade control.
+
+- **Call:** `=SOLAR.TRACKER_IDEAL_ROTATION(solar_zenith, solar_azimuth, axis_tilt, axis_azimuth)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `solar_zenith` | number | degrees from vertical | Sun position | [0, 180]. |
+  | `solar_azimuth` | number | degrees eastward from north | Sun direction | [-360, 360]. |
+  | `axis_tilt` | number | degrees | axis slope above horizontal | [0, 90). |
+  | `axis_azimuth` | number | degrees eastward from north | direction in which axis rises | [-360, 360]. |
+
+- **Result:** Rotation in degrees; positive is clockwise when looking along the axis azimuth. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.TRACKER_IDEAL_ROTATION(40,100,0,180)
+  -> -39.5686869552
+  ```
+
+- **Method:** Projects the Sun direction into the tracker frame.
+
+### `TRACKER_ROTATION`
+
+- **In plain words:** Finds a panel turn within its movement limits. You can also reduce shade between rows.
+
+- **Call:** `=SOLAR.TRACKER_ROTATION(solar_zenith, solar_azimuth, axis_tilt, axis_azimuth, max_angle, gcr, backtrack)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `solar_zenith` | number | degrees from vertical | Sun position | [0, 180]. |
+  | `solar_azimuth` | number | degrees eastward from north | Sun direction | [-360, 360]. |
+  | `axis_tilt` | number | degrees | axis slope above horizontal | [0, 90). |
+  | `axis_azimuth` | number | degrees eastward from north | direction in which axis rises | [-360, 360]. |
+  | `max_angle` | number | degrees | maximum movement each way | (0, 90]. |
+  | `gcr` | number | dimensionless | row width divided by row spacing | (0, 1]. |
+  | `backtrack` | TRUE, FALSE or number | boolean, no unit | TRUE or nonzero enables backtracking; FALSE or zero disables it | true enables row shade control, false disables it. |
+
+- **Result:** Rotation in degrees, within ±max_angle. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.TRACKER_ROTATION(40,100,0,180,60,0.35,TRUE)
+  -> -39.5686869552
+  ```
+
+- **Method:** Applies optional backtracking to the ideal turn, then limits the movement.
+
+### `TRACKER_SURFACE`
+
+- **In plain words:** Tells you the slope and direction of a panel after a tracker turns it. Use these angles to calculate light on the panel.
+
+- **Call:** `=SOLAR.TRACKER_SURFACE(rotation, axis_tilt, axis_azimuth)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `rotation` | number | degrees | tracker turn | [-180, 180]. |
+  | `axis_tilt` | number | degrees | axis slope above horizontal | [0, 90). |
+  | `axis_azimuth` | number | degrees eastward from north | direction in which axis rises | [-360, 360]. |
+
+- **Result:** Pair (tilt, azimuth) in degrees; azimuth [0, 360). In Excel the result fills a row of adjacent cells: surface tilt, surface azimuth (degrees). Leave the cells to the right empty.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.TRACKER_SURFACE(20,0,180)
+  -> 20.0000000000, 270.000000000
+  ```
+
+- **Method:** Rotates the panel normal around the tracker axis.
+
+### `PROFILE_ANGLE`
+
+- **In plain words:** Finds the Sun height in a vertical slice across a panel row. Use it to calculate shade from the row in front.
+
+- **Call:** `=SOLAR.PROFILE_ANGLE(solar_zenith, solar_azimuth, surface_azimuth)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `solar_zenith` | number | degrees from vertical | Sun position | [0, 180]. |
+  | `solar_azimuth` | number | degrees eastward from north | Sun direction | [-360, 360]. |
+  | `surface_azimuth` | number | degrees eastward from north | surface direction | [-360, 360]. |
+
+- **Result:** Profile angle in degrees. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.PROFILE_ANGLE(40,100,180)
+  -> 81.7098798494
+  ```
+
+- **Method:** Projects the Sun direction onto the vertical plane across the row.
+
+### `MASKING_ANGLE`
+
+- **In plain words:** Finds how high the next row blocks the sky from a point on a panel. Use it to estimate lost sky light.
+
+- **Call:** `=SOLAR.MASKING_ANGLE(surface_tilt, gcr, slant_height)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `surface_tilt` | number | degrees | row slope | [0, 90]. |
+  | `gcr` | number | dimensionless | row width divided by row spacing | (0, 1]. |
+  | `slant_height` | number | dimensionless | point height along the panel, 0 at bottom and 1 at top | [0, 1]. |
+
+- **Result:** Masking angle in degrees. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.MASKING_ANGLE(30,0.4,0.5)
+  -> 6.89636793223
+  ```
+
+- **Method:** Uses the line from the panel point to the neighbouring row edge.
+
+### `ROW_SHADED_FRACTION`
+
+- **In plain words:** Estimates what part of a panel row is shaded by the row in front. Use it for long rows on flat ground.
+
+- **Call:** `=SOLAR.ROW_SHADED_FRACTION(profile_angle, surface_tilt, gcr)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `profile_angle` | number | degrees | Sun height in the row slice | [0, 180]. |
+  | `surface_tilt` | number | degrees | row slope | [0, 90]. |
+  | `gcr` | number | dimensionless | row width divided by row spacing | (0, 1]. |
+
+- **Result:** Shaded fraction, dimensionless, [0, 1]. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.ROW_SHADED_FRACTION(40,30,0.4)
+  -> 0.00000000000
+  ```
+
+- **Method:** Intersects the Sun ray with the next row in a vertical slice.
+
+### `MASKED_SKY_VIEW_FACTOR`
+
+- **In plain words:** Estimates how much sky light remains after another row blocks part of the view. Use it to reduce sky light on a fixed row.
+
+- **Call:** `=SOLAR.MASKED_SKY_VIEW_FACTOR(surface_tilt, masking_angle)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `surface_tilt` | number | degrees | row slope | [0, 90]. |
+  | `masking_angle` | number | degrees | obstruction height | [0, 90]. |
+
+- **Result:** Sky view factor, dimensionless. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.MASKED_SKY_VIEW_FACTOR(30,10)
+  -> 0.883022221559
+  ```
+
+- **Method:** Uses the cosine half-angle form for the visible sky.
+
+### `ASHRAE_IAM`
+
+- **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the ASHRAE model to adjust direct light for this loss.
+
+- **Call:** `=SOLAR.ASHRAE_IAM(aoi, b0)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `aoi` | number | degrees from the surface normal | light entry angle | [0, 180]. |
+  | `b0` | number | dimensionless | angle-loss coefficient | at least 0. |
+
+- **Result:** IAM, dimensionless; zero at AOI at least 90 degrees. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.ASHRAE_IAM(40,0.05)
+  -> 0.984729635533
+  ```
+
+- **Method:** Uses the ASHRAE light-entry fit based on the incidence angle cosine.
+
+### `MARTIN_RUIZ_IAM`
+
+- **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Martin and Ruiz model to adjust direct light for this loss.
+
+- **Call:** `=SOLAR.MARTIN_RUIZ_IAM(aoi, a_r)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `aoi` | number | degrees from the surface normal | light entry angle | [0, 180]. |
+  | `a_r` | number | dimensionless | angle-loss coefficient | greater than 0. |
+
+- **Result:** IAM, dimensionless; zero at AOI at least 90 degrees. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.MARTIN_RUIZ_IAM(40,0.16)
+  -> 0.993587124255
+  ```
+
+- **Method:** Uses the Martin and Ruiz angle-loss model.
+
+### `PHYSICAL_IAM`
+
+- **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the physical glass model to adjust direct light for this loss.
+
+- **Call:** `=SOLAR.PHYSICAL_IAM(aoi, n, extinction, thickness)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `aoi` | number | degrees from the surface normal | light entry angle | [0, 180]. |
+  | `n` | number | dimensionless | glass refractive index | at least 1. |
+  | `extinction` | number | 1/m | glass light absorption rate | at least 0. |
+  | `thickness` | number | m | glass thickness | at least 0. |
+
+- **Result:** IAM, dimensionless; zero at AOI at least 90 degrees. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.PHYSICAL_IAM(40,1.526,4,0.002)
+  -> 0.993007242882
+  ```
+
+- **Method:** Combines Fresnel reflection at glass surfaces with Beer–Lambert absorption within the glass.
+
+### `SCHLICK_IAM`
+
+- **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Schlick model to adjust direct light for this loss.
+
+- **Call:** `=SOLAR.SCHLICK_IAM(aoi)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `aoi` | number | degrees from the surface normal | light entry angle | [0, 180]. |
+
+- **Result:** IAM, dimensionless; zero at AOI at least 90 degrees. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.SCHLICK_IAM(40)
+  -> 0.999299082627
+  ```
+
+- **Method:** Uses the Schlick angle-loss model.
+
+### `SAPM_IAM`
+
+- **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Sandia polynomial model to adjust direct light for this loss.
+
+- **Call:** `=SOLAR.SAPM_IAM(aoi, b)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `aoi` | number | degrees from the surface normal | light entry angle | [0, 180]. |
+  | `b` | range of 6 cells | see meaning | Six finite coefficients b0 to b5, row by row, units degree^-i. | see meaning |
+
+- **Result:** IAM, dimensionless; zero at AOI at least 90 degrees. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+  - `#VALUE!`: a range has the wrong number of cells. Give the range the cell count in the Inputs table.
+- **Example:**
+
+  ```text
+  =SOLAR.SAPM_IAM(30,{1,-0.002438,0.0003103,-0.00001246,0.0000002112,-0.000000001359})
+  -> 1.00775830000
+  ```
+
+- **Method:** Evaluates the six supplied Sandia coefficients as a polynomial in the incidence angle.
+
+### `TABLE_IAM`
+
+- **In plain words:** Finds an angle loss factor from your own measurements. Use it when you have a table for the panel instead of model coefficients.
+
+- **Call:** `=SOLAR.TABLE_IAM(aoi, angles, values)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `aoi` | number | degrees from the surface normal | light entry angle | [0, 180]. |
+  | `angles` | range of 2 or more cells | see meaning | At least two strictly rising finite degrees in [0, 90], row by row. | see meaning |
+  | `values` | range of the same size as angles | see meaning | Matching finite dimensionless values >= 0, row by row. | see meaning |
+
+- **Result:** IAM, dimensionless; uses the first or last value outside the table angle span, including beyond 90 degrees. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+  - `#VALUE!`: a range has the wrong number of cells. Give the range the cell count in the Inputs table.
+- **Example:**
+
+  ```text
+  =SOLAR.TABLE_IAM(30,{0,30,60,90},{1,0.99,0.93,0.6})
+  -> 0.990000000000
+  ```
+
+- **Method:** Uses straight-line interpolation between adjacent table points.
+
+### `SPA_GEOCENTRIC`
+
+- **In plain words:** Finds the Sun position as seen from the centre of Earth. Calculate it once when several sites need the position at the same time.
+
+- **Call:** `=SOLAR.SPA_GEOCENTRIC(jd, delta_t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `jd` | number | UT days | Julian day | [990557.5, 3912880.5]. |
+  | `delta_t` | number | seconds | TT minus UT | [-8000, 8000]. |
+
+- **Result:** `Geocentric`: heliocentric_longitude, heliocentric_latitude, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension and declination in degrees; radius_vector in AU; equation_of_time in minutes. In Excel the result fills a row of adjacent cells: the eleven geocentric fields in the order of the geocentric range. Leave the cells to the right empty.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.SPA_GEOCENTRIC(2451545,64)
+  -> 100.378531828, -0.000189347502954, 0.983327576780, -0.00386754090186, -0.00160386799339, 23.4376872429, 280.368876174, 280.457069928, 281.278343630, -23.0324819243, -3.28169425103
+  ```
+
+- **Method:** Uses the geocentric part of the Reda and Andreas solar position algorithm.
+
+### `SPA_TOPOCENTRIC`
+
+- **In plain words:** Finds where the Sun appears in the sky at your site. Use it after you calculate the position from the centre of Earth.
+
+- **Call:** `=SOLAR.SPA_TOPOCENTRIC(geocentric, site)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `geocentric` | range of 11 cells | see meaning | Eleven cells in SPA field order: heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time; right_ascension and apparent_sidereal_time finite degrees, declination [-90,90] degrees, radius_vector > 0 AU; other fields unused. | see meaning |
+  | `site` | range of 6 cells | see meaning | Six finite cells: latitude [-90,90] degrees, longitude [-180,180] degrees, elevation >= -6500000 m, pressure (0,5000] mbar, temperature [-273,6000] °C, atmospheric_refraction [-5,5] degrees. | see meaning |
+
+- **Result:** `Topocentric`: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith and azimuth in degrees; azimuth runs eastward from north. In Excel the result fills a row of adjacent cells: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth (degrees). Leave the cells to the right empty.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+  - `#VALUE!`: a range has the wrong number of cells. Give the range the cell count in the Inputs table.
+- **Example:**
+
+  ```text
+  =SOLAR.SPA_TOPOCENTRIC({100.378531828, -0.000189347502954, 0.983327576780, -0.00386754090186, -0.00160386799339, 23.4376872429, 280.368876174, 280.457069928, 281.278343630, -23.0324819243, -3.28169425103},{40,-105,1600,835,15,0.5667})
+  -> 254.176733552, 281.280336376, -23.0337406330, -26.3421582402, -26.3421582402, 116.342158240, 98.8864906129
+  ```
+
+- **Method:** Applies SPA parallax and air refraction corrections.
+
+### `SOLAR_POSITION`
+
+- **In plain words:** Finds where the Sun appears in the sky at a place and time. Use it to choose the direction of a panel.
+
+- **Call:** `=SOLAR.SOLAR_POSITION(jd, delta_t, site)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `jd` | number | UT days | Julian day | [990557.5, 3912880.5]. |
+  | `delta_t` | number | seconds | TT minus UT | [-8000, 8000]. |
+  | `site` | range of 6 cells | see meaning | Six finite cells: latitude [-90,90] degrees, longitude [-180,180] degrees, elevation >= -6500000 m, pressure (0,5000] mbar, temperature [-273,6000] °C, atmospheric_refraction [-5,5] degrees. | see meaning |
+
+- **Result:** `Topocentric`: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith and azimuth in degrees. In Excel the result fills a row of adjacent cells: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth (degrees). Leave the cells to the right empty.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+  - `#VALUE!`: a range has the wrong number of cells. Give the range the cell count in the Inputs table.
+- **Example:**
+
+  ```text
+  =SOLAR.SOLAR_POSITION(2451545,64,{40,-105,1600,835,15,0.5667})
+  -> 254.176733552, 281.280336376, -23.0337406330, -26.3421582403, -26.3421582403, 116.342158240, 98.8864906129
+  ```
+
+- **Method:** Runs both parts of the Reda and Andreas solar position algorithm.
+
+### `SUN_RISE_TRANSIT_SET`
+
+- **In plain words:** Estimates sunrise, local solar noon and sunset for one day. Use it to find the hours with daylight.
+
+- **Call:** `=SOLAR.SUN_RISE_TRANSIT_SET(jd_0h_ut, delta_t, site)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `jd_0h_ut` | number | UT days | Julian day at midnight, ending in .5 | [990557.5, 3912880.5], with both neighbouring days in that range. |
+  | `delta_t` | number | seconds | TT minus UT | [-8000, 8000]. |
+  | `site` | range of 6 cells | see meaning | Six finite cells: latitude [-90,90] degrees, longitude [-180,180] degrees, elevation >= -6500000 m, pressure (0,5000] mbar, temperature [-273,6000] °C, atmospheric_refraction [-5,5] degrees. | see meaning |
+
+- **Result:** `SunTimes`: sunrise, transit and sunset as UT day fractions relative to the supplied midnight; corrections may move events outside [0, 1), and events can cross midnight. In Excel the result fills a row of adjacent cells: transit, sunrise, sunset (fractions of a UT day). Leave the cells to the right empty.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+  - `#VALUE!`: a range has the wrong number of cells. Give the range the cell count in the Inputs table.
+- **Example:**
+
+  ```text
+  =SOLAR.SUN_RISE_TRANSIT_SET(2451544.5,64,{40,-105,1600,835,15,0.5667})
+  -> 0.794044713942, 0.598513186796, 0.989668759219
+  ```
+
+- **Method:** Interpolates three SPA days and applies one event correction at a fixed -0.8333 degree horizon.
+
+### `HOUR_ANGLE`
+
+- **In plain words:** Tells you how far the Sun is from local solar noon. Use it before a simple Sun direction calculation.
+
+- **Call:** `=SOLAR.HOUR_ANGLE(hours_ut, longitude, equation_of_time)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `hours_ut` | number | UT hours since midnight | UT hours, finite in [0, 24] | [0, 24]. |
+  | `longitude` | number | degrees east | site longitude | [-180, 180]. |
+  | `equation_of_time` | number | minutes | apparent minus mean solar time | [-30, 30]. |
+
+- **Result:** Hour angle in degrees, [-180, 180). In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.HOUR_ANGLE(12,-105,-3.5)
+  -> -105.875000000
+  ```
+
+- **Method:** Adjusts UT for longitude and the equation of time.
+
+### `ANALYTIC_SUN_POSITION`
+
+- **In plain words:** Finds a simple Sun direction from its seasonal position and time of day. Use it when you do not need air bending or observer-distance corrections.
+
+- **Call:** `=SOLAR.ANALYTIC_SUN_POSITION(latitude, declination, hour_angle)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `latitude` | number | degrees north | site latitude | [-90, 90]. |
+  | `declination` | number | degrees | Sun angle north of the equator | [-24, 24]. |
+  | `hour_angle` | number | degrees | Sun angle relative to local noon | [-180, 180]. |
+
+- **Result:** Pair (zenith, azimuth) in degrees; azimuth [0, 360), using the SPA direction convention at straight up or straight down. In Excel the result fills a row of adjacent cells: zenith, azimuth (degrees). Leave the cells to the right empty.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.ANALYTIC_SUN_POSITION(40,10,15)
+  -> 32.8261133195, 208.046764172
+  ```
+
+- **Method:** Rotates equatorial coordinates into the local sky.
+
+### `SUNSET_HOUR_ANGLE`
+
+- **In plain words:** Finds how far after solar noon sunset occurs. Use it to estimate day length without air bending.
+
+- **Call:** `=SOLAR.SUNSET_HOUR_ANGLE(latitude, declination)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `latitude` | number | degrees north | site latitude | [-90, 90]. |
+  | `declination` | number | degrees | Sun angle north of the equator | [-24, 24]. |
+
+- **Result:** Sunset hour angle in degrees; 180 for polar day and 0 for polar night. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.SUNSET_HOUR_ANGLE(40,10)
+  -> 98.5084867634
+  ```
+
+- **Method:** Uses the geometric horizon with polar limits.
+
+### `DAILY_EXTRATERRESTRIAL_HORIZONTAL`
+
+- **In plain words:** Estimates the sunlight energy for a whole day before air weakens it. Use it as a reference for daily sunlight on level ground.
+
+- **Call:** `=SOLAR.DAILY_EXTRATERRESTRIAL_HORIZONTAL(latitude, declination, dni_extra)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `latitude` | number | degrees north | site latitude | [-90, 90]. |
+  | `declination` | number | degrees | Sun angle north of the equator | [-24, 24]. |
+  | `dni_extra` | number | W/m² | sunlight outside the atmosphere, held constant for the day | at least 0. |
+
+- **Result:** Daily horizontal irradiation in Wh/m². In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.DAILY_EXTRATERRESTRIAL_HORIZONTAL(40,10,1361)
+  -> 9752.74253478
+  ```
+
+- **Method:** Integrates geometric sunlight from sunrise to sunset.
+
+### `JULIAN_DAY`
+
+- **In plain words:** Turns a calendar date into a continuous day count. Use it to supply a time to a Sun position calculation.
+
+- **Call:** `=SOLAR.JULIAN_DAY(year, month, day)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `year` | number | year number | calendar year | integer [-2000, 6000]. |
+  | `month` | number | month number | January is 1 | integer [1, 12]. |
+  | `day` | number | days | day of month with a fraction for time | [1, 32). |
+
+- **Result:** Julian day in days. Year 0 means 1 BCE. Days after the end of a month roll into the next month. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.JULIAN_DAY(2000,1,1.5)
+  -> 2451545.00000
+  ```
+
+- **Method:** Uses the Julian calendar before 1582-10-15 and the Gregorian calendar from that date.
+
+### `UNIX_TO_JULIAN_DAY`
+
+- **In plain words:** Turns a computer time stamp into a continuous day count. Use it when your time is in seconds since 1970.
+
+- **Call:** `=SOLAR.UNIX_TO_JULIAN_DAY(seconds)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `seconds` | number | seconds since 1970-01-01 00:00 UTC | any finite value | leap seconds are not counted. |
+
+- **Result:** Julian day in days. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.UNIX_TO_JULIAN_DAY(946728000)
+  -> 2451545.00000
+  ```
+
+- **Method:** Converts Unix seconds to days and adds the epoch offset.
+
+### `ISOTROPIC_SKY_DIFFUSE`
+
+- **In plain words:** Estimates scattered sky light on a sloped panel. Use it when you assume the sky is equally bright in every direction.
+
+- **Call:** `=SOLAR.ISOTROPIC_SKY_DIFFUSE(surface_tilt, dhi)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `surface_tilt` | number | degrees | surface slope | [0, 180]. |
+  | `dhi` | number | W/m² | scattered sunlight on a horizontal surface | at least 0. |
+
+- **Result:** Sky diffuse irradiance on the panel, in the input irradiance unit. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.ISOTROPIC_SKY_DIFFUSE(30,100)
+  -> 93.3012701892
+  ```
+
+- **Method:** Uses the visible-sky share of a uniformly bright sky.
+
+### `GROUND_DIFFUSE`
+
+- **In plain words:** Estimates light that reflects from the ground onto a panel. Add it to the direct and sky light on the panel.
+
+- **Call:** `=SOLAR.GROUND_DIFFUSE(surface_tilt, ghi, albedo)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `surface_tilt` | number | degrees | surface slope | [0, 180]. |
+  | `ghi` | number | W/m² | all sunlight on a horizontal surface | at least 0. |
+  | `albedo` | number | dimensionless | fraction reflected by the ground | [0, 1]. |
+
+- **Result:** Ground-reflected irradiance on the panel, in the input irradiance unit. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.GROUND_DIFFUSE(30,800,0.25)
+  -> 13.3974596216
+  ```
+
+- **Method:** Uses ground reflection and the surface view of the ground.
+
+### `BEAM_COMPONENT`
+
+- **In plain words:** Finds direct sunlight power on a panel with a given slope and direction. Use it to account for light that strikes at an angle.
+
+- **Call:** `=SOLAR.BEAM_COMPONENT(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `surface_tilt` | number | degrees | surface slope | [0, 180]. |
+  | `surface_azimuth` | number | degrees eastward from north | surface direction | [-360, 360]. |
+  | `solar_zenith` | number | degrees from vertical | Sun position | [0, 180]. |
+  | `solar_azimuth` | number | degrees eastward from north | Sun direction | [-360, 360]. |
+  | `dni` | number | W/m² | direct sunlight on a surface facing the Sun | at least 0. |
+
+- **Result:** Beam irradiance on the panel, in the input irradiance unit; zero for light from behind. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.BEAM_COMPONENT(30,180,40,170,700)
+  -> 685.947541264
+  ```
+
+- **Method:** Projects direct normal light onto the front of the panel.
+
+### `HAY_DAVIES_SKY_DIFFUSE`
+
+- **In plain words:** Estimates scattered sky light on a sloped panel with extra brightness around the Sun. Use it as the Hay and Davies alternative to a uniformly bright sky.
+
+- **Call:** `=SOLAR.HAY_DAVIES_SKY_DIFFUSE(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `surface_tilt` | number | degrees | surface slope | [0, 180]. |
+  | `surface_azimuth` | number | degrees eastward from north | surface direction | [-360, 360]. |
+  | `solar_zenith` | number | degrees from vertical | Sun position | [0, 180]. |
+  | `solar_azimuth` | number | degrees eastward from north | Sun direction | [-360, 360]. |
+  | `dni` | number | W/m² | direct sunlight on a surface facing the Sun | at least 0. |
+  | `dhi` | number | W/m² | scattered sunlight on a horizontal surface | at least 0. |
+  | `dni_extra` | number | W/m² | direct sunlight outside the atmosphere | greater than 0. |
+
+- **Result:** Sky diffuse irradiance on the panel, in the input irradiance unit. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.HAY_DAVIES_SKY_DIFFUSE(30,180,40,170,700,100,1361)
+  -> 111.106709509
+  ```
+
+- **Method:** Uses the Hay and Davies sky-light model.
+
+### `REINDL_SKY_DIFFUSE`
+
+- **In plain words:** Estimates scattered sky light on a sloped panel with extra brightness near the Sun and horizon. Use it as the Reindl alternative to a uniformly bright sky.
+
+- **Call:** `=SOLAR.REINDL_SKY_DIFFUSE(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `surface_tilt` | number | degrees | surface slope | [0, 180]. |
+  | `surface_azimuth` | number | degrees eastward from north | surface direction | [-360, 360]. |
+  | `solar_zenith` | number | degrees from vertical | Sun position | [0, 180]. |
+  | `solar_azimuth` | number | degrees eastward from north | Sun direction | [-360, 360]. |
+  | `dni` | number | W/m² | direct sunlight on a surface facing the Sun | at least 0. |
+  | `ghi` | number | W/m² | all sunlight on a horizontal surface | at least 0. |
+  | `dhi` | number | W/m² | scattered sunlight on a horizontal surface | at least 0. |
+  | `dni_extra` | number | W/m² | direct sunlight outside the atmosphere | greater than 0. |
+
+- **Result:** Sky diffuse irradiance on the panel, in the input irradiance unit. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.REINDL_SKY_DIFFUSE(30,180,40,170,700,600,100,1361)
+  -> 111.849420687
+  ```
+
+- **Method:** Uses the Reindl sky-light model.
+
+### `KLUCHER_SKY_DIFFUSE`
+
+- **In plain words:** Estimates scattered sky light on a sloped panel with uneven sky brightness. Use it as the Klucher alternative to a uniformly bright sky.
+
+- **Call:** `=SOLAR.KLUCHER_SKY_DIFFUSE(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `surface_tilt` | number | degrees | surface slope | [0, 180]. |
+  | `surface_azimuth` | number | degrees eastward from north | surface direction | [-360, 360]. |
+  | `solar_zenith` | number | degrees from vertical | Sun position | [0, 180]. |
+  | `solar_azimuth` | number | degrees eastward from north | Sun direction | [-360, 360]. |
+  | `ghi` | number | W/m² | all sunlight on a horizontal surface | at least 0. |
+  | `dhi` | number | W/m² | scattered sunlight on a horizontal surface | at least 0. |
+
+- **Result:** Sky diffuse irradiance on the panel, in the input irradiance unit. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.KLUCHER_SKY_DIFFUSE(30,180,40,170,600,100)
+  -> 118.397391906
+  ```
+
+- **Method:** Uses the Klucher sky-light model.
+
+### `KING_SKY_DIFFUSE`
+
+- **In plain words:** Estimates scattered sky light on a sloped panel with a correction based on Sun height. Use it as the King alternative to a uniformly bright sky.
+
+- **Call:** `=SOLAR.KING_SKY_DIFFUSE(surface_tilt, solar_zenith, ghi, dhi)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `surface_tilt` | number | degrees | surface slope | [0, 180]. |
+  | `solar_zenith` | number | degrees from vertical | Sun position | [0, 180]. |
+  | `ghi` | number | W/m² | all sunlight on a horizontal surface | at least 0. |
+  | `dhi` | number | W/m² | scattered sunlight on a horizontal surface | at least 0. |
+
+- **Result:** Sky diffuse irradiance on the panel, in the input irradiance unit. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.KING_SKY_DIFFUSE(30,40,600,100)
+  -> 110.985916890
+  ```
+
+- **Method:** Uses the King sky-light model.
 
 ## Errors
 
 | Failure | Cell | Hover message |
 | --- | --- | --- |
-| Core `invalid_input` | `#NUM!` | Original wrapper message, including the input name and reason |
-| Core `no_value` (valid input with no finite result) | `#NUM!` | Original reason, such as overflow or no horizon crossing |
-| Other `SolarError` status, including `bad_call`, a wrong range size, or an ABI failure | `#VALUE!` | Original wrapper message |
+| An input is outside its limits (`invalid_input`) | `#NUM!` | The input name and the reason |
+| The input is valid but the result has no finite value (`no_value`), for example overflow or no sunrise | `#NUM!` | The reason |
+| Any other failure, such as a wrong range size (`bad_call`) | `#VALUE!` | The message of the library |
 
-Hover over an error cell to see its message. Details belong to each call; no error state
-is retained. No current status maps to `#N/A`. Exceptions other than `SolarError`, including
-an uninitialized engine, pass through unchanged.
+Hover over an error cell to read its message. Each call is separate: the add-in keeps no error state. No failure gives `#N/A`.
+`RELATIVE_AIR_MASS` accepts a zenith in [0, 180] degrees but gives `#NUM!` above 90 degrees, because the Sun is below the horizon.
+`HAURWITZ_GHI` gives zero at night.
 
-`RELATIVE_AIR_MASS` accepts zenith in [0, 180] degrees but returns `#NUM!` above 90 degrees
-(no value below the horizon). Haurwitz irradiance is zero at night.
+## Number types
 
-## How it works
+All calculations use double precision (64-bit floating point, `f64`). The add-in has no single-precision functions.
+Excel may show fewer digits than the cell holds. Widen the cell or use a number format with more decimals to see more digits.
+`backtrack` accepts `TRUE` or `FALSE`. Every other argument is a number or a range of numbers.
+
+## Accuracy
+
+The Rust core does all the calculations. The add-in calls it through WebAssembly and keeps the bits of its results.
+The tests replay the results of the core through the add-in code and compare the bits.
+The core is compared with independent references, for example a high-precision calculation (mpmath at 70 digits).
+The largest error is in the `worst` value of the [validation report](https://github.com/ricemath/ricemath-solar/blob/main/docs/validation-report.json). It is the error divided by the machine precision times a scale. It is not a size in degrees.
+
+## Release notes
+
+Newest first. The Excel add-ins have no registry release. You build them from a checkout.
+
+### Unreleased
+
+- Excel users can build the Office add-in and the XLL add-in from a checkout. See this page and the [XLL page](https://github.com/ricemath/ricemath-solar/blob/main/docs/excel-xll.md).
+- More functions are available: sunrise and sunset, simple Sun directions, daily sunlight energy, tracker movement, row shade, more models to split sunlight into direct and scattered parts, more models for scattered light on sloped panels, light entry losses and cell temperature.
+
+Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-solar/blob/main/CHANGELOG.md).
+
+## Help
+
+Ask a question or report a problem on the [issues page](https://github.com/ricemath/ricemath-solar/issues).
+
+## Technical notes
+
+These notes are for people who maintain the add-in.
+
+### How it works
 
 Excel opens the shared runtime page `excel/src/functions.html`. It loads Office.js and
 `register.js`. After `Office.onReady`, the runtime fetches `solar.wasm`, passes its bytes
@@ -129,7 +1657,7 @@ The manifest requests CustomFunctionsRuntime 1.1, SharedRuntime 1.1 and a long-l
 Wrappers call Rust `f64` through the wasm ABI. Rust checks inputs and uses `libm`, preserving
 result bits in JavaScript; worksheet formatting can show fewer digits.
 
-## Build and sideload
+### Build and sideload (owner steps)
 
 Owner steps (not run by the gate):
 
@@ -166,7 +1694,7 @@ Owner steps (not run by the gate):
    check requiring a separately installed validator and network access. The gate only
    checks the manifest offline; it performs no sideload or publication.
 
-## Lint and tests
+### Lint and tests
 
 Install the JavaScript tools on the host, outside the repository, when needed (owner step):
 
@@ -196,7 +1724,7 @@ Lint exceptions, if needed, use exactly
 `// eslint-disable-next-line <rule> -- <reason>` on the smallest applicable line.
 Keep TypeScript erasable and every file under `excel/` prettier clean.
 
-## Example
+### Example
 
 Run this example from the repository root with the wasm module as its first argument:
 
@@ -256,3 +1784,10 @@ cell("=SOLAR.FAIMAN_TEMPERATURE(800,25,2,25,6.84)", (): number =>
 cell("=SOLAR.RELATIVE_AIR_MASS(-1)", (): number => solar.relative_air_mass(-1));
 cell("=SOLAR.SAPM_IAM(30,{1,0})", (): number => solar.sapm_iam(30, [[1, 0]]));
 ```
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

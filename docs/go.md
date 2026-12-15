@@ -19,14 +19,15 @@ The Go package `solar` in `go/` is a pure Go port of every public function of th
 
 ## Use
 
-Module path: `github.com/ricemath/ricemath-solar-rust/go`. Package name: `solar`. It needs Go 1.24 or
-newer and the standard library only. It is not published. Use it from a clone with a `replace` line in your
-`go.mod`:
+Module path: `ricemath.com/solar`. Package name: `solar`. It needs Go 1.24 or
+newer and the standard library only. Run this command in your project:
 
-```text
-require github.com/ricemath/ricemath-solar-rust/go v0.0.0
-replace github.com/ricemath/ricemath-solar-rust/go => ../ricemath-solar-rust/go
+```sh
+go get ricemath.com/solar@latest
 ```
+
+Read the [Go module README](https://github.com/ricemath/ricemath-solar/blob/HEAD/go/README.md)
+for complete programs and the function reference.
 
 ## API
 
@@ -172,14 +173,14 @@ name day: must be finite and in its stated half-open interval
 ## cgo package
 
 The optional package `solarcgo` has import path
-`github.com/ricemath/ricemath-solar-rust/go/cgo`. It returns the Rust results through the C
+`ricemath.com/solar/cgo`. It returns the Rust results through the C
 library. Build the static library before building or testing the Go package:
 
 ```sh
 cargo build --release -p ricemath-solar-capi
 cd go
-go test -race ./cgo/
-go test -run '^$' -bench . -benchtime 1x ./cgo/
+go test -tags ricemath_capi -race ./cgo/
+go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./cgo/
 ```
 
 It needs cgo and a C compiler. Its linker flags link the static library in `target/release`

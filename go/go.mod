@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-solar-rust/go
+module ricemath.com/solar
 
 go 1.24

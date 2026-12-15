@@ -6,7 +6,7 @@ import (
 )
 
 func TestSpaTopocentricReplay(t *testing.T) {
-	rows, errs, worst := replay(t, "../tests/fixtures/values.tsv", "spa_topocentric", func(v string, a []float64) (float64, error) {
+	rows, errs, worst := replay(t, "testdata/fixtures/values.tsv", "spa_topocentric", func(v string, a []float64) (float64, error) {
 		g := Geocentric{RightAscension: a[0], Declination: a[1], RadiusVector: a[2], ApparentSiderealTime: a[3]}
 		s := Site{Latitude: a[4], Longitude: a[5], Elevation: a[6], Pressure: a[7], Temperature: a[8], AtmosphericRefraction: a[9]}
 		p, e := SpaTopocentric(&g, &s)

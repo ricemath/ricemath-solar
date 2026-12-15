@@ -4,7 +4,10 @@ use 5.020;
 use strict;
 use warnings;
 use Test2::V0;
-use FindBin    qw($Bin);
+use FindBin qw($Bin);
+
+plan( skip_all => 'RICEMATH_SOLAR_RESULTS is unset outside a repository checkout' )
+    if !defined $ENV{RICEMATH_SOLAR_RESULTS} && !-e "$Bin/../../.git";
 use IPC::Open3 qw(open3);
 use Symbol     qw(gensym);
 use Carp       qw(croak);

@@ -1,14 +1,14 @@
 package solar
 
 import (
+	"errors"
 	"io/fs"
-	"os"
 	"reflect"
 	"regexp"
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-solar-rust/go/internal/fixture"
+	"ricemath.com/solar/internal/fixture"
 )
 
 func ports[T Float]() map[string]any {
@@ -27,6 +27,8 @@ func ports[T Float]() map[string]any {
 	}
 }
 
+var errNotError = errors.New("unexpected port result")
+
 func portEval[T Float](name string, a []T) (T, error) {
 	f := reflect.ValueOf(ports[T]()[strings.Replace(name, "azimuth", "analytic_sun_position", 1)])
 	inputs := make([]reflect.Value, f.Type().NumIn())
@@ -35,17 +37,23 @@ func portEval[T Float](name string, a []T) (T, error) {
 	}
 	out := f.Call(inputs)
 	if e := out[len(out)-1].Interface(); e != nil {
-		err, _ := e.(error)
-		return 0, err
+		if err, ok := e.(error); ok {
+			return 0, err
+		}
+		return 0, errNotError
 	}
-	return out[map[string]int{"azimuth": 1}[name]].Interface().(T), nil
+	v, ok := out[map[string]int{"azimuth": 1}[name]].Interface().(T)
+	if !ok {
+		return 0, errNotError
+	}
+	return v, nil
 }
 
 func replayExtra[T Float](t *testing.T, file string, want int, eval func(string, []T) (T, error)) {
 	if is32[T]() {
 		file += "_f32"
 	}
-	table, e := fixture.Read("../tests/data/" + file + ".tsv")
+	table, e := fixture.Read(repoPath(t, "tests/data/"+file+".tsv"))
 	geometryCheck(t, e == nil, e)
 	for _, row := range table.Rows {
 		f := rowField(table, row)
@@ -70,9 +78,9 @@ func replayExtra[T Float](t *testing.T, file string, want int, eval func(string,
 }
 
 func replayTransposition[T Float](t *testing.T) {
-	path, iso := "../tests/fixtures/values.tsv", 32
+	path, iso := "testdata/fixtures/values.tsv", 32
 	if is32[T]() {
-		path, iso = "../tests/fixtures/values_f32.tsv", 30
+		path, iso = "testdata/fixtures/values_f32.tsv", 30
 	}
 	for i, name := range strings.Fields("isotropic_sky_diffuse ground_diffuse beam_component hay_davies_sky_diffuse") {
 		r, e, w := replay(t, path, name, func(_ string, a []T) (T, error) { return portEval(name, a) })
@@ -91,7 +99,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range strings.Fields("cell_temperature clearsky decomposition geometry iam position spa_geocentric spa_topocentric time transposition") {
-		data, e := fs.ReadFile(os.DirFS("../src"), module+".rs")
+		data, e := fs.ReadFile(repoDir(t, "src"), module+".rs")
 		geometryCheck(t, e == nil, e)
 		source := strings.SplitN(string(data), "#[cfg(test)]", 2)[0]
 		for _, m := range pattern.FindAllStringSubmatch(source, -1) {

@@ -6,7 +6,7 @@ use warnings;
 
 use Exporter qw(import);
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 use Math::RiceMath::Solar::FFI;
 our @EXPORT_OK;
 my @table = map { [ split /\s+/xms, $_ ] } split /\n/xms, <<'FUNCTIONS';
@@ -130,8 +130,13 @@ irradiance W/m^2, temperatures degrees Celsius, wind m/s and pressure Pa.
 The _f32 functions round inputs and results to single precision. Component
 results are hash references (ghi, dni, dhi); tracker_surface returns
 surface_tilt and surface_azimuth. All other results are numbers.
-RICEMATH_SOLAR_LIB selects the shared library; otherwise the repository
-target/release library is used.
+Set RICEMATH_SOLAR_LIB to the full path of a shared library.
+A missing explicit path raises LibraryNotFound.
+Without an override, the loader checks Alien::RiceMath, installed share directories,
+FFI::CheckLib, system library paths, and the repository target/release directory,
+in that order. The optional helper modules are not required.
+Linux uses .so files. macOS uses .dylib files. Windows uses .dll files.
+Get a prebuilt C archive from L<https://github.com/ricemath/ricemath-solar/releases>.
 
 
 =head1 FUNCTIONS

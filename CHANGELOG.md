@@ -1,37 +1,55 @@
-# Changelog
+# Release notes
 
 ## Unreleased
 
-- Python package `python/ricemath_solar` using ctypes, with fixture replay, thread checks and a checked example; see [docs/python.md](docs/python.md).
+- Go users can build the standard-library package from a checkout. See [the Go guide](docs/go.md).
+  The Go package has no release yet; `go get` does not work yet.
+- C users can build static and shared libraries from a checkout. See [the C guide](docs/c-api.md).
+- Perl, MATLAB and Octave, and Excel users can build the bindings from a checkout.
+  See the [Perl](docs/perl.md), [MATLAB and Octave](docs/matlab.md),
+  and [Excel](docs/excel.md) guides. These bindings have no package-registry release.
 
-- WebAssembly module `wasm/` and private JavaScript wrapper, with declarations, fixture replay and a checked Node example; see [docs/wasm.md](docs/wasm.md).
+## Rust 0.1.2 and Python 0.1.2 — 2026-12-14
 
-- C library `capi/` (static and shared library, generated header `capi/include/ricemath_solar.h`, every function in f64 and the 20 generic ones also in f32, not published).
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
 
-## 0.1.0 (not yet published)
+## Python 0.1.1 — 2026-12-11
 
-Functions of release 0.1 (25), each in its module and re-exported at the crate root:
+- Install `pyrmathsolar` from PyPI to calculate Sun position, sunlight and panel temperature in Python.
+- The Python interface provides the solar models with named inputs and errors.
+  See [the Python guide](docs/python.md).
 
-- Time and geometry: `julian_day`, `unix_to_julian_day`, `cos_angle_of_incidence`, `relative_air_mass`,
-  `absolute_air_mass`, `extraterrestrial_irradiance`.
-- Solar position (`f64`): `spa_geocentric`, `spa_topocentric`, `solar_position`.
-- Clear sky and decomposition: `haurwitz_ghi`, `ineichen_perez`, `clearness_index`,
-  `erbs_diffuse_fraction`, `erbs`.
-- Transposition: `isotropic_sky_diffuse`, `ground_diffuse`, `beam_component`, `hay_davies_sky_diffuse`.
-- Incidence angle modifiers: `ashrae_iam`, `martin_ruiz_iam`, `physical_iam`.
-- Temperature: `sandia_module_temperature`, `sandia_cell_temperature`, `faiman_temperature`,
-  `pvsyst_temperature`.
+## JavaScript 0.1.1 — 2026-12-10
 
-Validation report: `examples/validation_report.rs` writes the rows, error rows and largest route O error
-of each function and type to `docs/validation-report.json`; the gate compares the committed file.
+- Install `@ricemath/solar` from npm to use the solar models in JavaScript or TypeScript.
+- The package includes WebAssembly calculations and TypeScript declarations.
+  See [the JavaScript guide](wasm/js/README.md).
 
-History:
+## Rust 0.1.1 — 2026-12-08
 
-- Repository seeded from the ricemath-ht-hx seed (gate, rules, licences) with lint standard v1.
-- Shared API: the sealed `Float` trait (f32, f64, libm), `Error` with the input checks, `Site`,
-  `Geocentric`, `Topocentric` and `Components`.
-- `julian_day`, `unix_to_julian_day`, `cos_angle_of_incidence`, `relative_air_mass`, `absolute_air_mass`
-  and `extraterrestrial_irradiance`, with unit tests and the replay of every fixture row (f64 and f32).
-- Stub modules and specs for the other 19 functions; the generated SPA term tables; fixtures for all
-  functions with an mpmath oracle, an independent mpmath route and fluids or numpy values; fixture,
-  spec and lint checks in the gate.
+- Available on crates.io as `ricemath-solar` 0.1.1.
+- Provides the Sun position, sunlight and temperature API described below.
+  See [the Rust page](README.md) for installation and use.
+
+## Rust 0.1.0 — 2026-12-08
+
+The first Rust release provides 25 functions at the crate root:
+
+- Convert dates and Unix time with `julian_day` and `unix_to_julian_day`.
+- Find the Sun position with `spa_geocentric`, `spa_topocentric` and `solar_position`.
+- Calculate panel alignment, air path and sunlight outside the atmosphere with
+  `cos_angle_of_incidence`, `relative_air_mass`, `absolute_air_mass`
+  and `extraterrestrial_irradiance`.
+- Estimate clear-sky sunlight with `haurwitz_ghi` and `ineichen_perez`.
+- Split sunlight into direct and scattered light with `clearness_index`,
+  `erbs_diffuse_fraction` and `erbs`.
+- Calculate sunlight on a sloped panel with `isotropic_sky_diffuse`, `ground_diffuse`,
+  `beam_component` and `hay_davies_sky_diffuse`.
+- Estimate light entry losses with `ashrae_iam`, `martin_ruiz_iam` and `physical_iam`.
+- Estimate panel and cell temperature with `sandia_module_temperature`,
+  `sandia_cell_temperature`, `faiman_temperature` and `pvsyst_temperature`.
+
+Sun position and time use `f64`. The other functions accept `f32` or `f64`.
+Errors identify invalid inputs or a result that has no finite value.
+The library can run without the Rust standard library. It allocates no memory.
