@@ -141,9 +141,33 @@ fn thermal_edges<T: ricemath_solar::Float>() {
         T::from_f64(73.125),
     ];
     for n in 0..18 {
-        let p: Vec<T> = (0..n).map(|i| values[i % values.len()]).collect();
-        let a: Vec<T> = (0..n).map(|i| values[(i + 3) % values.len()]).collect();
-        let w: Vec<T> = (0..n).map(|i| values[(i + 6) % values.len()]).collect();
+        let p: Vec<T> = (0..n)
+            .map(|i| {
+                if n % 2 == 0 {
+                    values[i % values.len()]
+                } else {
+                    T::from_f64(f64::from(u16::try_from(i).unwrap()) * 71.31)
+                }
+            })
+            .collect();
+        let a: Vec<T> = (0..n)
+            .map(|i| {
+                if n % 2 == 0 {
+                    values[(i + 3) % values.len()]
+                } else {
+                    T::from_f64(f64::from(u16::try_from(i).unwrap()) - 12.34)
+                }
+            })
+            .collect();
+        let w: Vec<T> = (0..n)
+            .map(|i| {
+                if n % 2 == 0 {
+                    values[(i + 6) % values.len()]
+                } else {
+                    T::from_f64(f64::from(u16::try_from(i).unwrap()) * 0.17)
+                }
+            })
+            .collect();
         let mut out = vec![Ok(T::ZERO); n];
         let bits = |v: T| v.to_f64().to_bits();
         for k in [

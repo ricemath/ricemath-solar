@@ -159,7 +159,7 @@ def r1(root: pathlib.Path) -> list[str]:
         if re.search(r"^\[lints\.", t, re.MULTILINE):
             errors.append(f"{rel}: has its own [lints.*] table")
     lib = (root / "src" / "lib.rs").read_text(encoding="utf-8")
-    if UNSAFE_POLICY not in lib:
+    if UNSAFE_POLICY not in lib or "#![deny(unsafe_code)]" in lib:
         errors.append("src/lib.rs: needs the feature-gated unsafe policy")
     if re.sub(r"\s+", "", SIMD_MODULE) not in re.sub(r"\s+", "", lib):
         errors.append("src/lib.rs: needs the gated SIMD module exception")
@@ -312,10 +312,12 @@ def self_test() -> list[str]:
         shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(*SKIP))
         if check(copy)[0]:
             errors.append("self-test: the copy of the repository does not pass")
-        for rel, change in faults:
+        for index, (rel, change) in enumerate(faults):
             path = copy / rel
             original = path.read_text(encoding="utf-8")
             path.write_text(change(original), encoding="utf-8")
+            if index < 4 and not r1(copy):
+                errors.append(f"self-test: unsafe policy fault in {rel} is not found by R1")
             if not check(copy)[0]:
                 errors.append(f"self-test: a fault in {rel} is not found")
             path.write_text(original, encoding="utf-8")
