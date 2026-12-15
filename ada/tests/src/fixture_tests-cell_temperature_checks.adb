@@ -109,14 +109,16 @@ package body Cell_Temperature_Checks is
                         <= Bound + abs (Number (S + 2) - O),
                         Context & " route X");
                   end if;
-
                end if;
             end if;
          end loop;
       end Row;
       function Replay is new Read (Row);
       procedure Require
-        (Condition : Boolean; Message : String := "temperature property")
+        (Condition : Boolean;
+         Message   : String := "temperature property";
+         Source    : String := "";
+         Line      : Natural := 0)
       renames Assert;
       procedure Properties;
       procedure Properties is
@@ -163,8 +165,10 @@ package body Cell_Temperature_Checks is
            (M.Noct_Simple_Temperature (800.0, 25.0, 45.0, 0.0, 1.0).Value
             = 50.0);
       end Properties;
-      procedure Invalid_Is (R : Result; Name, Reason : String);
-      procedure Invalid_Is (R : Result; Name, Reason : String) is
+      procedure Invalid_Is
+        (R : Result; Name : String; Reason : String := "must be finite");
+      procedure Invalid_Is
+        (R : Result; Name : String; Reason : String := "must be finite") is
       begin
          Assert (not R.Ok and then R.Failure = Invalid (Name, Reason), Name);
       end Invalid_Is;
@@ -185,12 +189,9 @@ package body Cell_Temperature_Checks is
       Properties;
       Invalid_Is
         (M.Sandia_Cell_Temperature (Real'Last, 25.0, 0.0, 1000.0, 0.0, Nan),
-         "delta_t",
-         "must be finite");
+         "delta_t");
       Invalid_Is
-        (M.Sandia_Cell_Temperature (600.0, 25.0, 2.0, Nan, 0.0, Nan),
-         "a",
-         "must be finite");
+        (M.Sandia_Cell_Temperature (600.0, 25.0, 2.0, Nan, 0.0, Nan), "a");
       Invalid_Is
         (M.Pvsyst_Temperature (-1.0, Nan, -1.0, 0.0, -1.0, 1.0, 2.0),
          "poa_global",

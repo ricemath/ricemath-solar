@@ -8,9 +8,9 @@ is
    pragma Suppress (Validity_Check);
    pragma Suppress (Range_Check);
    package body Generic_Models is
-      C20        : constant Long_Float := 20.0;
-      C800       : constant Long_Float := 800.0;
-      C1000      : constant Long_Float := 1000.0;
+      C20        : constant Real := Real (Long_Float'(20.0));
+      C800       : constant Real := Real (Long_Float'(800.0));
+      C1000      : constant Real := Real (Long_Float'(1000.0));
       Min_Normal : constant Real := Real'Scaling (1.0, Real'Machine_Emin - 1);
       function Finite (V : Real) return Boolean
       is (V >= -Real'Last and then V <= Real'Last);
@@ -77,7 +77,7 @@ is
          if not Module.Ok then
             return Module;
          end if;
-         return Value (Module.Value + Poa / Real (C1000) * Delta_T);
+         return Value (Module.Value + Poa / C1000 * Delta_T);
       end Sandia_Cell_Temperature;
       function Faiman_Temperature (Poa, Air, Wind, U0, U1 : Real) return Result
       is (declare
@@ -106,18 +106,17 @@ is
       function Ross_Temperature (Poa, Air, Noct : Real) return Result
       is (declare
             E : constant Error :=
-              (Inputs (Poa, Air)
-               or Positive_Value ("noct", Noct - Real (C20)));
+              (Inputs (Poa, Air) or Positive_Value ("noct", Noct - C20));
           begin
             (if E.Kind /= No_Error
              then (Ok => False, Failure => E)
-             else Value (Air + (Noct - Real (C20)) / Real (C800) * Poa)));
+             else Value (Air + (Noct - C20) / C800 * Poa)));
       function Noct_Simple_Temperature
         (Poa, Air, Noct, Eff, Tau : Real) return Result
       is (declare
             E : constant Error :=
               (Inputs (Poa, Air)
-               or Positive_Value ("noct", Noct - Real (C20))
+               or Positive_Value ("noct", Noct - C20)
                or Efficiency (Eff)
                or Positive_Value ("transmittance_absorptance", Tau)
                or Check_Range
@@ -126,12 +125,7 @@ is
             (if E.Kind /= No_Error
              then (Ok => False, Failure => E)
              else
-               Value
-                 (Air
-                  + Poa
-                    / Real (C800)
-                    * (Noct - Real (C20))
-                    * (1.0 - Eff / Tau))));
+               Value (Air + Poa / C800 * (Noct - C20) * (1.0 - Eff / Tau))));
       function Generic_Linear_Temperature
         (Poa, Air, Wind, U0, U1, Eff, Absorp : Real) return Result
       is (declare
