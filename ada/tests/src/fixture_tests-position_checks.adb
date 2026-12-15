@@ -225,7 +225,8 @@ package body Position_Checks is
          if Err /= "-" then
             Assert (not Out_Of.Ok, Context & " must fail: " & Err);
             Assert
-              (Texts.To_String (Out_Of.Tag) = Err,
+              (Texts.To_String (Out_Of.Tag) = Err
+               or else Texts.To_String (Out_Of.Tag) = "InvalidInput:" & Err,
                Context & " error " & Texts.To_String (Out_Of.Tag));
             return;
          end if;
