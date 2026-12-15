@@ -5,13 +5,14 @@ use strict;
 use warnings;
 use Test2::V0;
 use Carp       qw(croak);
+use Cwd        qw(abs_path);
 use File::Find qw(find);
 use File::Spec;
 use File::Temp qw(tempfile);
 use FindBin    qw($Bin);
 use Pod::Checker;
 
-my $root = File::Spec->rel2abs("$Bin/..");
+my $root = abs_path("$Bin/..");
 my $lib  = File::Spec->catdir( $root, 'lib' );
 my $main = File::Spec->catfile( $lib, 'Math', 'RiceMath', 'Solar.pm' );
 
