@@ -113,7 +113,14 @@ fn bad(e: Result<(), BatchError>) -> &'static str {
 #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
 fn runtime_dispatch_and_forced_scalar() {
     use ricemath_solar::batch::{batch_kernel, force_scalar_kernel};
-    assert_eq!(batch_kernel(), if std::is_x86_feature_detected!("avx2") { "avx2" } else { "scalar" });
+    assert_eq!(
+        batch_kernel(),
+        if std::is_x86_feature_detected!("avx2") {
+            "avx2"
+        } else {
+            "scalar"
+        }
+    );
     force_scalar_kernel(true);
     assert_eq!(batch_kernel(), "scalar");
     faiman_lanes_match_scalar_f64();
