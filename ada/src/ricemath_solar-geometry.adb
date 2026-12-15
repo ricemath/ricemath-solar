@@ -12,18 +12,17 @@ is
       use Types;
       function C (V : Long_Float) return Real
       is (Real (V));
-      Pi64     : constant Long_Float := 3.141592653589793;
-      Pi_R     : constant Real := C (Pi64);
-      Deg_Rad  : constant Real := Pi_R / 180.0;
-      Rad_Deg  : constant Real := 180.0 / Pi_R;
-      No_Val   : constant String :=
+      Pi64    : constant Long_Float := 3.141592653589793;
+      Pi_R    : constant Real := C (Pi64);
+      Deg_Rad : constant Real := Pi_R / 180.0;
+      Rad_Deg : constant Real := 180.0 / Pi_R;
+      No_Val  : constant String :=
         "the result is not a finite value of the type";
       function Radians (V : Real) return Real
       is (V * Deg_Rad);
       function Degrees (V : Real) return Real
       is (V * Rad_Deg);
-      function Check
-        (Name : String; V, Lo, Hi : Real) return Error
+      function Check (Name : String; V, Lo, Hi : Real) return Error
       renames Types.Check_Range;
       function Half_Open (Name : String; V, Lo, Hi : Real) return Error
       is (if Finite (V) and then V >= Lo and then V < Hi
@@ -37,7 +36,7 @@ is
       is (False, No_Value_Error (Reason));
       function Atan2 (Y, X : Real) return Real;
       function Atan2 (Y, X : Real) return Real is
-      --  Rust atan2 accepts (0, 0); the Ada Arctan raises on it.
+         --  Rust atan2 accepts (0, 0); the Ada Arctan raises on it.
       begin
          if Y = 0.0 and then X = 0.0 then
             return
@@ -53,7 +52,7 @@ is
         (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Real)
          return Result
       is
-         E : constant Error :=
+         E          : constant Error :=
            Check ("surface_tilt", Surface_Tilt, 0.0, 180.0)
            or Check ("surface_azimuth", Surface_Azimuth, -360.0, 360.0)
            or Check ("solar_zenith", Solar_Zenith, 0.0, 180.0)
@@ -67,7 +66,8 @@ is
          Z := Radians (Solar_Zenith);
          D := Radians (Solar_Azimuth - Surface_Azimuth);
          V :=
-           Math.Cos (B) * Math.Cos (Z)
+           Math.Cos (B)
+           * Math.Cos (Z)
            + Math.Sin (B) * Math.Sin (Z) * Math.Cos (D);
          return (True, Clamp (V, -1.0, 1.0));
       end Cos_Angle_Of_Incidence;
@@ -84,8 +84,7 @@ is
          --  The published coefficients are evaluated in Long_Float.
          Tail := Wide."**" (96.07995 - Z, -1.6364);
          return
-           Value
-             (C (1.0 / (Wide.Cos (Z * (Pi64 / 180.0)) + 0.50572 * Tail)));
+           Value (C (1.0 / (Wide.Cos (Z * (Pi64 / 180.0)) + 0.50572 * Tail)));
       end Relative_Air_Mass;
       function Absolute_Air_Mass
         (Relative_Air_Mass, Pressure : Real) return Result
@@ -146,7 +145,8 @@ is
          B      : constant Real := Radians (Tilt);
          Across : constant Real := Math.Sin (Z) * Math.Sin (D);
          Normal : constant Real :=
-           Math.Cos (B) * Math.Cos (Z)
+           Math.Cos (B)
+           * Math.Cos (Z)
            - Math.Sin (B) * Math.Sin (Z) * Math.Cos (D);
       begin
          return Degrees (Atan2 (Across, Normal));
@@ -172,7 +172,7 @@ is
          Backtrack                                            : Boolean)
          return Result
       is
-         E : constant Error :=
+         E                  : constant Error :=
            Frame_Error (Solar_Zenith, Solar_Azimuth, Axis_Tilt, Axis_Azimuth)
            or Positive_Value ("max_angle", Max_Angle)
            or Check ("max_angle", Max_Angle, 0.0, 90.0)
@@ -198,24 +198,25 @@ is
       function Tracker_Surface
         (Rotation, Axis_Tilt, Axis_Azimuth : Real) return Surface_Result
       is
-         E : constant Error :=
+         E                                       : constant Error :=
            Check ("rotation", Rotation, -180.0, 180.0)
            or Half_Open ("axis_tilt", Axis_Tilt, 0.0, 90.0)
            or Check ("axis_azimuth", Axis_Azimuth, -360.0, 360.0);
-         Sb    : constant Real := Math.Sin (Radians (Axis_Tilt));
-         Cb    : constant Real := Math.Cos (Radians (Axis_Tilt));
-         Sg    : constant Real := Math.Sin (Radians (Axis_Azimuth));
-         Cg    : constant Real := Math.Cos (Radians (Axis_Azimuth));
-         St    : constant Real := Math.Sin (Radians (Rotation));
-         Ct    : constant Real := Math.Cos (Radians (Rotation));
-         East  : constant Real := Cg * St - Sb * Sg * Ct;
-         North : constant Real := -(Sb * Cg * Ct) - Sg * St;
-         Up    : constant Real := Cb * Ct;
-         Tilt, Azimuth : Real;
+         Sb, Cb, Sg, Cg, St, Ct, East, North, Up : Real;
+         Tilt, Azimuth                           : Real;
       begin
          if E.Kind /= No_Error then
             return (False, E);
          end if;
+         Sb := Math.Sin (Radians (Axis_Tilt));
+         Cb := Math.Cos (Radians (Axis_Tilt));
+         Sg := Math.Sin (Radians (Axis_Azimuth));
+         Cg := Math.Cos (Radians (Axis_Azimuth));
+         St := Math.Sin (Radians (Rotation));
+         Ct := Math.Cos (Radians (Rotation));
+         East := Cg * St - Sb * Sg * Ct;
+         North := -(Sb * Cg * Ct) - Sg * St;
+         Up := Cb * Ct;
          Tilt := Degrees (Atan2 (Math.Sqrt (East * East + North * North), Up));
          Azimuth := Degrees (Atan2 (East, North));
          if Azimuth < 0.0 then
@@ -251,8 +252,9 @@ is
          return
            Value
              (Degrees
-                (Atan2 ((if Math.Cos (Z) > 0.0 then Math.Cos (Z) else 0.0),
-                        Across)));
+                (Atan2
+                   ((if Math.Cos (Z) > 0.0 then Math.Cos (Z) else 0.0),
+                    Across)));
       end Profile_Angle;
       function Masking_Angle
         (Surface_Tilt, Gcr, Slant_Height : Real) return Result
@@ -304,7 +306,7 @@ is
       function Masked_Sky_View_Factor
         (Surface_Tilt, Masking_Angle : Real) return Result
       is
-         E : constant Error :=
+         E  : constant Error :=
            Check ("surface_tilt", Surface_Tilt, 0.0, 90.0)
            or Check ("masking_angle", Masking_Angle, 0.0, 90.0);
          Cs : Real;
