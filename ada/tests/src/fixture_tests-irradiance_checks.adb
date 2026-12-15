@@ -144,33 +144,19 @@ package body Irradiance_Checks is
       function Replay is new Read (Row);
       procedure Replay_Closure (Path : String);
       procedure Replay_Closure (Path : String) is
-         File : Ada.Text_IO.File_Type;
-         Num  : Natural := 0;
+         Input, Output : Ada.Text_IO.File_Type;
+         Temp : constant String := "../target/ada/closure.tsv";
       begin
-         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
-         while not Ada.Text_IO.End_Of_File (File) loop
-            declare
-               Line  : constant String := Ada.Text_IO.Get_Line (File);
-               F     : Field_Array;
-               Start : Positive := Line'First;
-               Cols  : Natural := 0;
-            begin
-               Num := Num + 1;
-               if Line'Length > 0 and then Line (Line'First) /= '#' then
-                  for I in Line'First .. Line'Last + 1 loop
-                     if I > Line'Last or else Line (I) = ASCII.HT then
-                        Cols := Cols + 1;
-                        Assert (Cols <= F'Last, "closure column count");
-                        F (Cols) := (Start, I - 1);
-                        Start := I + 1;
-                     end if;
-                  end loop;
-                  Assert (Cols = 9, "closure columns");
-                  Row (Line, F, Cols, Num);
-               end if;
-            end;
+         Ada.Text_IO.Open (Input, Ada.Text_IO.In_File, Path);
+         Ada.Text_IO.Create (Output, Ada.Text_IO.Out_File, Temp);
+         Ada.Text_IO.Put_Line
+           (Output, "function" & (1 .. 8 => ASCII.HT));
+         while not Ada.Text_IO.End_Of_File (Input) loop
+            Ada.Text_IO.Put_Line (Output, Ada.Text_IO.Get_Line (Input));
          end loop;
-         Ada.Text_IO.Close (File);
+         Ada.Text_IO.Close (Input);
+         Ada.Text_IO.Close (Output);
+         Assert (Replay (Temp).Ok, "closure replay");
       end Replay_Closure;
       procedure Fractions;
       procedure Fractions is
