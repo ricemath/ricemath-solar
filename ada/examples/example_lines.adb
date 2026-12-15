@@ -8,6 +8,8 @@ package body Example_Lines is
    package Temperature is new
      Ricemath_Solar.Cell_Temperature.Generic_Models (Long_Float);
 
+   function Image (V : Long_Float) return String;
+
    function Image (V : Long_Float) return String is
       Buffer : String (1 .. 24);
    begin
