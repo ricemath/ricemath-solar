@@ -30,6 +30,8 @@ is
            Fields  : Field_Array;
            Columns : Positive;
            Line_No : Positive);
+      Default_Columns : Natural := 0;
    function Read (Path : String) return Status;
    --  Calls Row for each data row. A bad row gives an error with its line.
+   --  Default_Columns permits tables without a column header; zero requires it.
 end Ricemath_Solar.Fixtures;

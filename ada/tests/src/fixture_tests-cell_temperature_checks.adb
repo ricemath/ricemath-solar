@@ -23,7 +23,6 @@ package body Cell_Temperature_Checks is
       package C is new Clearsky.Generic_Models (Real);
       package D is new Decomposition.Generic_Models (Real);
       package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
-      use Math;
       use type D.Types.Components;
       subtype Result is M.Result;
       type Args is array (1 .. 7) of Real;
@@ -185,6 +184,7 @@ package body Cell_Temperature_Checks is
          end loop;
       end Row;
       function Replay is new Read (Row);
+      function Replay_Closure is new Read (Row, Default_Columns => 9);
       procedure Properties;
       procedure Properties is
          type Values is array (Positive range <>) of Real;
@@ -345,24 +345,8 @@ package body Cell_Temperature_Checks is
          Assert
            (Replay ("../tests/data/decomposition_more" & Suffix).Ok,
             "decomposition");
-         declare
-            Input, Output : Ada.Text_IO.File_Type;
-         begin
-            Ada.Text_IO.Open
-              (Input,
-               Ada.Text_IO.In_File,
-               "../tests/data/" & ("closure" & Suffix));
-            Ada.Text_IO.Create
-              (Output, Ada.Text_IO.Out_File, "../target/ada/" & "closure.tsv");
-            Ada.Text_IO.Put_Line
-              (Output, "function" & String'([1 .. 8 => ASCII.HT]));
-            while not Ada.Text_IO.End_Of_File (Input) loop
-               Ada.Text_IO.Put_Line (Output, Ada.Text_IO.Get_Line (Input));
-            end loop;
-            Ada.Text_IO.Close (Input);
-            Ada.Text_IO.Close (Output);
-         end;
-         Assert (Replay ("../target/ada/" & "closure.tsv").Ok, "closure");
+         Assert
+           (Replay_Closure ("../tests/data/closure" & Suffix).Ok, "closure");
          Assert (Rows (8 .. 12) = [19, 272, 82, 15, 92], "irradiance rows");
          Assert (Errors (8 .. 12) = [4, 20, 12, 4, 12], "irradiance errors");
          for I in 13 .. 20 loop
