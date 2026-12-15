@@ -203,3 +203,23 @@ fn all_models_both_precisions_and_tails() {
     thermal_edges::<f32>();
     thermal_edges::<f64>();
 }
+
+/// Given ARM64 SIMD, when dispatch runs, then NEON preserves scalar bits and errors.
+#[test]
+#[cfg(all(feature = "simd", target_arch = "aarch64"))]
+fn neon_dispatch_and_scalar_parity() {
+    use ricemath_solar::batch::batch_kernel;
+    assert_eq!(batch_kernel(), "neon");
+    all_models_both_precisions_and_tails();
+    faiman_lanes_match_scalar_f64();
+    pvsyst_and_ross_lanes_match_scalar_f32();
+    #[cfg(feature = "std")]
+    {
+        use ricemath_solar::batch::force_scalar_kernel;
+        force_scalar_kernel(true);
+        assert_eq!(batch_kernel(), "scalar");
+        all_models_both_precisions_and_tails();
+        force_scalar_kernel(false);
+        assert_eq!(batch_kernel(), "neon");
+    }
+}
