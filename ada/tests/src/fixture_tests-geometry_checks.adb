@@ -349,7 +349,6 @@ package body Geometry_Checks is
          Tol                                   : constant Real :=
            64.0 * Real'Model_Epsilon;
          Ideal, Theta, Cutoff, Previous, Shade : Real;
-         Surface                               : G.Surface_Result;
          type Pair is array (1 .. 2) of Real;
          type Pairs is array (Positive range <>) of Pair;
       begin
@@ -396,6 +395,11 @@ package body Geometry_Checks is
                   "open sky");
             end loop;
          end loop;
+      end Shading_Properties;
+      procedure Seam_Properties;
+      procedure Seam_Properties is
+         Surface : G.Surface_Result;
+      begin
          for R of
            Reals'
              ([0.0,
@@ -431,7 +435,7 @@ package body Geometry_Checks is
                end loop;
             end loop;
          end loop;
-      end Shading_Properties;
+      end Seam_Properties;
       procedure Check is
          Suffix : constant String :=
            (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
@@ -457,6 +461,7 @@ package body Geometry_Checks is
          Tracker_Tests;
          Properties;
          Shading_Properties;
+         Seam_Properties;
       end Check;
    end Precision_Checks;
    package Float_Checks is new Precision_Checks (Float);
