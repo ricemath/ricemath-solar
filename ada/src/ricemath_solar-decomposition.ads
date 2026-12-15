@@ -1,3 +1,4 @@
+with Ricemath_Solar.Cell_Temperature;
 --  Irradiances are W/m2 and zenith is degrees. Indices have no units.
 --  Invalid_Input: nonfinite inputs or stated domain violations, checked
 --  in signature order. No_Value: nonfinite output, unless stated below.
@@ -8,17 +9,10 @@ is
    generic
       type Real is digits <>;
    package Generic_Models is
-      package Types is new Generic_Types (Real);
+      package Shared is new Cell_Temperature.Generic_Models (Real);
+      package Types renames Shared.Types;
       subtype Result is Types.Result;
-      type Components_Result (Ok : Boolean := False) is record
-         case Ok is
-            when True =>
-               Value : Types.Components;
-
-            when False =>
-               Failure : Error;
-         end case;
-      end record;
+      subtype Components_Result is Types.Components_Result;
       --  min(ghi/(extra*max(cos(z),0.065)),1). Dimensionless.
       --  Errors: ghi < 0, z outside [0,180], extra <= 0; common errors.
       function Clearness_Index (Ghi, Zenith, Dni_Extra : Real) return Result;

@@ -12,19 +12,9 @@ is
       function C (V : Long_Float) return Real
       is (Real (V));
       Rad   : constant Long_Float := 0.017453292519943295;
-      Clear : constant Error := (Kind => No_Error);
-      function Finite (V : Real) return Boolean
-      is (V >= -Real'Last and then V <= Real'Last);
+      use Shared;
       function Check (Name : String; V, Lo, Hi : Real) return Error
-      is (if Finite (V) and then V >= Lo and then V <= Hi
-          then Clear
-          else Invalid (Name, "must be finite and in its stated interval"));
-      function Positive_Value (Name : String; V : Real) return Error
-      is (if Finite (V) and then V > 0.0
-          then Clear
-          else Invalid (Name, "must be finite and greater than 0"));
-      function "or" (L, R : Error) return Error
-      is (if L.Kind /= No_Error then L else R);
+        renames Shared.Check_Range;
       function Haurwitz_Ghi (Zenith : Real) return Result is
          E  : constant Error := Check ("zenith", Zenith, 0.0, 180.0);
          Cz : Long_Float;

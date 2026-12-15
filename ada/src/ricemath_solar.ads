@@ -102,6 +102,13 @@ is
          Dhi : Real := 0.0;
       end record;
 
+      type Components_Result (Ok : Boolean := False) is record
+         case Ok is
+            when True => Value : Components;
+            when False => Failure : Error;
+         end case;
+      end record;
+
    end Generic_Types;
 
    package Float_Types is new Generic_Types (Real => Float);

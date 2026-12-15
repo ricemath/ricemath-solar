@@ -1,3 +1,4 @@
+with Ricemath_Solar.Cell_Temperature;
 --  Clear-sky irradiance in W/m2. Zenith is degrees, altitude is metres.
 --  Inputs are checked in signature order, including at night.
 --  No_Value: a nonfinite output.
@@ -8,17 +9,10 @@ is
    generic
       type Real is digits <>;
    package Generic_Models is
-      package Types is new Generic_Types (Real);
+      package Shared is new Cell_Temperature.Generic_Models (Real);
+      package Types renames Shared.Types;
       subtype Result is Types.Result;
-      type Components_Result (Ok : Boolean := False) is record
-         case Ok is
-            when True =>
-               Value : Types.Components;
-
-            when False =>
-               Failure : Error;
-         end case;
-      end record;
+      subtype Components_Result is Types.Components_Result;
       --  1098*cos(z)*exp(-0.059/cos(z)), zero at z >= 90 degrees.
       --  Evaluate in Long_Float, then round once. Output: W/m2.
       --  Invalid_Input: nonfinite zenith or outside [0,180].

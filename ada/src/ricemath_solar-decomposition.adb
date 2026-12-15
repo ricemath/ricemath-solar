@@ -10,27 +10,9 @@ is
       function C (V : Long_Float) return Real
       is (Real (V));
       Rad   : constant Real := C (0.017453292519943295);
-      Clear : constant Error := (Kind => No_Error);
-      function Finite (V : Real) return Boolean
-      is (V >= -Real'Last and then V <= Real'Last);
+      use Shared;
       function Check (Name : String; V, Lo, Hi : Real) return Error
-      is (if Finite (V) and then V >= Lo and then V <= Hi
-          then Clear
-          else Invalid (Name, "must be finite and in its stated interval"));
-      function Check_Finite (Name : String; V : Real) return Error
-      is (if Finite (V) then Clear else Invalid (Name, "must be finite"));
-      function Positive_Value (Name : String; V : Real) return Error
-      is (if Finite (V) and then V > 0.0
-          then Clear
-          else Invalid (Name, "must be finite and greater than 0"));
-      function "or" (L, R : Error) return Error
-      is (if L.Kind /= No_Error then L else R);
-      function Value (V : Real) return Result
-      is (if Finite (V)
-          then (True, V)
-          else
-            (False,
-             No_Value_Error ("the result is not a finite value of the type")));
+        renames Shared.Check_Range;
       function Clearness_Index (Ghi, Zenith, Dni_Extra : Real) return Result is
          E  : constant Error :=
            Check ("ghi", Ghi, 0.0, Real'Last)
@@ -64,8 +46,6 @@ is
          end if;
          return Value (C (0.165));
       end Erbs_Diffuse_Fraction;
-      function Components
-        (Ghi, Zenith : Real; F : Result) return Components_Result;
       function Components
         (Ghi, Zenith : Real; F : Result) return Components_Result
       is
@@ -113,11 +93,6 @@ is
          return Value (C (0.177));
       end Orgill_Hollands_Diffuse_Fraction;
       type Fraction_Model is (Erbs_Model, Boland_Model, Orgill_Model);
-      function Decompose
-        (Ghi, Zenith, Extra : Real;
-         Model              : Fraction_Model;
-         A                  : Real := 0.0;
-         B                  : Real := 0.0) return Components_Result;
       function Decompose
         (Ghi, Zenith, Extra : Real;
          Model              : Fraction_Model;
