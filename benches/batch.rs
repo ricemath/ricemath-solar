@@ -1,7 +1,8 @@
 //! Benchmark of the batch functions. Run: `cargo bench --features simd --bench batch`.
 //! It prints a Markdown table: nanoseconds for each element, best of seven runs.
 
-use std::hint::black_box;
+use core::hint::black_box;
+use std::io::Write;
 use std::time::Instant;
 
 use ricemath_solar::Error;
@@ -24,9 +25,17 @@ fn best(n: usize, run: &mut dyn FnMut()) -> f64 {
             run();
         }
         let ns = start.elapsed().as_secs_f64() * 1e9;
-        least = least.min(ns / (reps * n) as f64);
+        least = least.min(ns / as_f64(reps * n));
     }
     least
+}
+
+fn as_f64(x: usize) -> f64 {
+    f64::from(u32::try_from(x).unwrap_or(u32::MAX))
+}
+
+fn say(line: &str) {
+    writeln!(std::io::stdout(), "{line}").ok();
 }
 
 fn set_scalar(force: bool) {
@@ -42,23 +51,31 @@ fn row(name: &str, n: usize, scalar: &mut dyn FnMut(), batch: &mut dyn FnMut()) 
     let kernel_ns = best(n, batch);
     set_scalar(false);
     let simd_ns = best(n, batch);
-    println!("| {name} | {n} | {loop_ns:.2} | {kernel_ns:.2} | {simd_ns:.2} |");
+    say(&format!(
+        "| {name} | {n} | {loop_ns:.2} | {kernel_ns:.2} | {simd_ns:.2} |"
+    ));
 }
 
 fn main() {
-    println!("kernel: {}", ricemath_solar::batch::batch_kernel());
-    println!("| function | elements | scalar loop (ns) | scalar kernel (ns) | simd kernel (ns) |");
-    println!("|---|---|---|---|---|");
+    say(&format!(
+        "kernel: {}",
+        ricemath_solar::batch::batch_kernel()
+    ));
+    say("| function | elements | scalar loop (ns) | scalar kernel (ns) | simd kernel (ns) |");
+    say("|---|---|---|---|---|");
     for n in SIZES {
-        let poa: Vec<f64> = (0..n).map(|i| (i % 1200) as f64 + 1.0).collect();
-        let air: Vec<f64> = (0..n).map(|i| 5.0 + (i % 35) as f64).collect();
-        let wind: Vec<f64> = (0..n).map(|i| (i % 17) as f64 * 0.5).collect();
+        let poa: Vec<f64> = (0_u32..)
+            .take(n)
+            .map(|i| f64::from(i % 1200) + 1.0)
+            .collect();
+        let air: Vec<f64> = (0_u32..).take(n).map(|i| 5.0 + f64::from(i % 35)).collect();
+        let wind: Vec<f64> = (0_u32..).take(n).map(|i| f64::from(i % 17) * 0.5).collect();
 
         let mut out: Out = vec![Ok(0.0); n];
         let mut loop_out: Out = vec![Ok(0.0); n];
         let mut a = || {
-            for (i, slot) in loop_out.iter_mut().enumerate() {
-                *slot = faiman_temperature(poa[i], air[i], wind[i], 25.0, 6.84);
+            for (slot, ((p, t), w)) in loop_out.iter_mut().zip(poa.iter().zip(&air).zip(&wind)) {
+                *slot = faiman_temperature(*p, *t, *w, 25.0, 6.84);
             }
             black_box(&loop_out);
         };
@@ -71,8 +88,8 @@ fn main() {
         let mut out: Out = vec![Ok(0.0); n];
         let mut loop_out: Out = vec![Ok(0.0); n];
         let mut a = || {
-            for (i, slot) in loop_out.iter_mut().enumerate() {
-                *slot = pvsyst_temperature(poa[i], air[i], wind[i], 29.0, 0.0, 0.1, 0.9);
+            for (slot, ((p, t), w)) in loop_out.iter_mut().zip(poa.iter().zip(&air).zip(&wind)) {
+                *slot = pvsyst_temperature(*p, *t, *w, 29.0, 0.0, 0.1, 0.9);
             }
             black_box(&loop_out);
         };
@@ -85,8 +102,8 @@ fn main() {
         let mut out: Out = vec![Ok(0.0); n];
         let mut loop_out: Out = vec![Ok(0.0); n];
         let mut a = || {
-            for (i, slot) in loop_out.iter_mut().enumerate() {
-                *slot = ross_temperature(poa[i], air[i], 45.0);
+            for (slot, (p, t)) in loop_out.iter_mut().zip(poa.iter().zip(&air)) {
+                *slot = ross_temperature(*p, *t, 45.0);
             }
             black_box(&loop_out);
         };
