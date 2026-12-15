@@ -36,80 +36,53 @@ package body Irradiance_Checks is
       type Args is array (1 .. 5) of Real;
       type Counts is array (Model) of Natural;
       Rows, Errors : Counts := [others => 0];
-      function Eval (N : Model; A : Args; Field : String) return Result;
-      function Eval (N : Model; A : Args; Field : String) return Result is
-         P : D.Components_Result;
-      begin
-         case N is
+      function Pick (R : D.Components_Result; Field : String) return Result
+      is (if not R.Ok
+          then (False, R.Failure)
+          else
+            (True,
+             (if Field = "ghi"
+              then R.Value.Ghi
+              elsif Field = "dni"
+              then R.Value.Dni
+              else R.Value.Dhi)));
+      function Convert (R : C.Components_Result) return D.Components_Result
+      is (if R.Ok
+          then (True, (R.Value.Ghi, R.Value.Dni, R.Value.Dhi))
+          else (False, R.Failure));
+      function Convert (R : C.Result) return Result
+      is (if R.Ok then (True, R.Value) else (False, R.Failure));
+      function Eval (N : Model; A : Args; Field : String) return Result
+      is (case N is
             when Haurwitz_Ghi                     =>
-               declare
-                  R : constant C.Result := C.Haurwitz_Ghi (A (1));
-               begin
-                  return
-                    (if R.Ok then (True, R.Value) else (False, R.Failure));
-               end;
-
+              Convert (C.Haurwitz_Ghi (A (1))),
             when Ineichen_Perez                   =>
-               declare
-                  R : constant C.Components_Result :=
-                    C.Ineichen_Perez (A (1), A (2), A (3), A (4), A (5));
-               begin
-                  if not R.Ok then
-                     return (False, R.Failure);
-                  end if;
-                  return
-                    (True,
-                     (if Field = "ghi"
-                      then R.Value.Ghi
-                      elsif Field = "dni"
-                      then R.Value.Dni
-                      else R.Value.Dhi));
-               end;
-
+              Pick
+                (Convert
+                   (C.Ineichen_Perez (A (1), A (2), A (3), A (4), A (5))),
+                 Field),
             when Clearness_Index                  =>
-               return D.Clearness_Index (A (1), A (2), A (3));
-
+              D.Clearness_Index (A (1), A (2), A (3)),
             when Erbs_Diffuse_Fraction            =>
-               return D.Erbs_Diffuse_Fraction (A (1));
-
+              D.Erbs_Diffuse_Fraction (A (1)),
             when Boland_Diffuse_Fraction          =>
-               return D.Boland_Diffuse_Fraction (A (1), A (2), A (3));
-
+              D.Boland_Diffuse_Fraction (A (1), A (2), A (3)),
             when Orgill_Hollands_Diffuse_Fraction =>
-               return D.Orgill_Hollands_Diffuse_Fraction (A (1));
-
+              D.Orgill_Hollands_Diffuse_Fraction (A (1)),
             when Closure_Dni                      =>
-               return D.Closure_Dni (A (1), A (2), A (3));
-
+              D.Closure_Dni (A (1), A (2), A (3)),
             when Closure_Ghi                      =>
-               return D.Closure_Ghi (A (1), A (2), A (3));
-
+              D.Closure_Ghi (A (1), A (2), A (3)),
             when Closure_Dhi                      =>
-               return D.Closure_Dhi (A (1), A (2), A (3));
-
+              D.Closure_Dhi (A (1), A (2), A (3)),
             when Clearsky_Index                   =>
-               return D.Clearsky_Index (A (1), A (2), A (3));
-
+              D.Clearsky_Index (A (1), A (2), A (3)),
             when Erbs                             =>
-               P := D.Erbs (A (1), A (2), A (3));
-
+              Pick (D.Erbs (A (1), A (2), A (3)), Field),
             when Boland                           =>
-               P := D.Boland (A (1), A (2), A (3), A (4), A (5));
-
+              Pick (D.Boland (A (1), A (2), A (3), A (4), A (5)), Field),
             when Orgill_Hollands                  =>
-               P := D.Orgill_Hollands (A (1), A (2), A (3));
-         end case;
-         return
-           (if not P.Ok
-            then (False, P.Failure)
-            else
-              (True,
-               (if Field = "ghi"
-                then P.Value.Ghi
-                elsif Field = "dni"
-                then P.Value.Dni
-                else P.Value.Dhi)));
-      end Eval;
+              Pick (D.Orgill_Hollands (A (1), A (2), A (3)), Field));
       function Tag (R : Result) return String
       is (if R.Ok
           then "-"
