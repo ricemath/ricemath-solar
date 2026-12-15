@@ -7,7 +7,7 @@ Each value is the best of seven runs.
 - Scalar kernel: the batch function with the scalar kernel.
 - Simd kernel: the batch function with the SIMD kernel (feature `simd`).
 
-Processor family: x86-64 with AVX2 (the kernel was `avx2`).
+Processor family: Intel Xeon E5 v4, x86-64 with AVX2 (the kernel was `avx2`).
 Compiler: rustc 1.100.1 (20ddd0171 2026-11-25), release profile.
 
 To repeat the measurement:
@@ -18,15 +18,15 @@ cargo bench --features simd --bench batch
 
 | function | elements | scalar loop (ns) | scalar kernel (ns) | simd kernel (ns) |
 |---|---|---|---|---|
-| faiman_temperature | 64 | 15.96 | 15.38 | 28.40 |
-| pvsyst_temperature | 64 | 39.94 | 26.16 | 43.85 |
-| ross_temperature | 64 | 10.05 | 10.05 | 22.06 |
-| faiman_temperature | 1000 | 18.40 | 16.12 | 23.44 |
-| pvsyst_temperature | 1000 | 30.96 | 33.48 | 53.62 |
-| ross_temperature | 1000 | 6.61 | 7.62 | 18.69 |
-| faiman_temperature | 100000 | 15.08 | 15.37 | 24.50 |
-| pvsyst_temperature | 100000 | 34.54 | 28.09 | 41.23 |
-| ross_temperature | 100000 | 6.64 | 8.27 | 20.45 |
+| faiman_temperature | 64 | 15.75 | 16.12 | 32.72 |
+| pvsyst_temperature | 64 | 14.17 | 22.31 | 48.86 |
+| ross_temperature | 64 | 6.87 | 8.90 | 23.70 |
+| faiman_temperature | 1000 | 11.88 | 14.04 | 22.28 |
+| pvsyst_temperature | 1000 | 9.92 | 22.58 | 43.05 |
+| ross_temperature | 1000 | 8.51 | 9.77 | 16.15 |
+| faiman_temperature | 100000 | 10.28 | 16.01 | 24.61 |
+| pvsyst_temperature | 100000 | 9.86 | 22.32 | 39.75 |
+| ross_temperature | 100000 | 4.52 | 5.59 | 17.06 |
 
 ## Result
 
