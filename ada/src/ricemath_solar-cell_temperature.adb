@@ -47,38 +47,32 @@ is
              Failure =>
                No_Value_Error
                  ("the result is not a finite value of the type")));
+      function Sandia
+        (Poa, Air, Wind, A, B, Delta_T : Real; Cell : Boolean) return Result
+      is (declare
+            E      : constant Error :=
+              Inputs (Poa, Air, Wind)
+              or Check_Finite ("a", A)
+              or Check_Finite ("b", B)
+              or (if Cell
+                  then Check_Finite ("delta_t", Delta_T)
+                  else (Kind => No_Error));
+            Module : constant Result :=
+              (if E.Kind /= No_Error
+               then (Ok => False, Failure => E)
+               else
+                 Value
+                   (Poa * Real (Libm.Exp (Long_Float (A + B * Wind))) + Air));
+          begin
+            (if not Module.Ok or else not Cell
+             then Module
+             else Value (Module.Value + Poa / C1000 * Delta_T)));
       function Sandia_Module_Temperature
         (Poa, Air, Wind, A, B : Real) return Result
-      is (declare
-            E : constant Error :=
-              (Inputs (Poa, Air, Wind)
-               or Check_Finite ("a", A)
-               or Check_Finite ("b", B));
-          begin
-            (if E.Kind /= No_Error
-             then (Ok => False, Failure => E)
-             else
-               Value
-                 (Poa * Real (Libm.Exp (Long_Float (A + B * Wind))) + Air)));
+      is (Sandia (Poa, Air, Wind, A, B, 0.0, False));
       function Sandia_Cell_Temperature
         (Poa, Air, Wind, A, B, Delta_T : Real) return Result
-      is
-         E      : constant Error :=
-           (Inputs (Poa, Air, Wind)
-            or Check_Finite ("a", A)
-            or Check_Finite ("b", B)
-            or Check_Finite ("delta_t", Delta_T));
-         Module : Result;
-      begin
-         if E.Kind /= No_Error then
-            return (Ok => False, Failure => E);
-         end if;
-         Module := Sandia_Module_Temperature (Poa, Air, Wind, A, B);
-         if not Module.Ok then
-            return Module;
-         end if;
-         return Value (Module.Value + Poa / C1000 * Delta_T);
-      end Sandia_Cell_Temperature;
+      is (Sandia (Poa, Air, Wind, A, B, Delta_T, True));
       function Faiman_Temperature (Poa, Air, Wind, U0, U1 : Real) return Result
       is (declare
             E : constant Error :=

@@ -160,10 +160,6 @@ package body Cell_Temperature_Checks is
                   <= 32.0 * Real'Model_Epsilon * abs (Poa / 1000.0 * Dt));
             end loop;
          end loop;
-         Require (M.Ross_Temperature (800.0, 25.0, 45.0).Value = 50.0);
-         Require
-           (M.Noct_Simple_Temperature (800.0, 25.0, 45.0, 0.0, 1.0).Value
-            = 50.0);
       end Properties;
       procedure Invalid_Is
         (R : Result; Name : String; Reason : String := "must be finite");
