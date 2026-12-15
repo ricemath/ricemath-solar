@@ -89,15 +89,30 @@ package body Fixture_Tests is
 
    procedure Test_Parse (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      V1, V2, V3, V4, V5, V6, V7 : Long_Float;
+
+      function Value (Text : String) return Long_Float;
+      function Accepted (Text : String) return Boolean;
+
+      function Value (Text : String) return Long_Float is
+         V  : Long_Float;
+         Ok : constant Boolean := Parse (Text, V);
+      begin
+         return (if Ok then V else 0.0);
+      end Value;
+
+      function Accepted (Text : String) return Boolean is
+         V : Long_Float;
+      begin
+         return Parse (Text, V);
+      end Accepted;
    begin
-      Assert (Parse ("1.5e3", V1) and then V1 = 1500.0, "1.5e3");
-      Assert (Parse ("2e-1", V2) and then V2 = 0.2, "2e-1");
-      Assert (Parse ("NaN", V3) and then V3 /= V3, "NaN");
-      Assert (Parse ("inf", V4) and then V4 > Long_Float'Last, "inf");
-      Assert (Parse ("-inf", V5) and then V5 < -Long_Float'Last, "-inf");
-      Assert (not Parse ("", V6), "empty field");
-      Assert (not Parse ("x1", V7), "bad field");
+      Assert (Value ("1.5e3") = 1500.0, "1.5e3");
+      Assert (Value ("2e-1") = 0.2, "2e-1");
+      Assert (Value ("NaN") /= Value ("NaN"), "NaN");
+      Assert (Value ("inf") > Long_Float'Last, "inf");
+      Assert (Value ("-inf") < -Long_Float'Last, "-inf");
+      Assert (not Accepted (""), "empty field");
+      Assert (not Accepted ("x1"), "bad field");
    end Test_Parse;
 
    procedure Test_Exp (T : in out AUnit.Test_Cases.Test_Case'Class) is
