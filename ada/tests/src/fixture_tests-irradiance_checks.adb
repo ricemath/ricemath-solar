@@ -19,6 +19,8 @@ package body Irradiance_Checks is
       package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
       use Math;
       subtype Result is D.Result;
+      function R (V : Long_Float) return Real
+      is (Real (V));
       type Model is
         (Haurwitz_Ghi,
          Ineichen_Perez,
@@ -179,13 +181,9 @@ package body Irradiance_Checks is
             K := Real (I) / 100.0;
             F := D.Erbs_Diffuse_Fraction (K).Value;
             B :=
-              D.Boland_Diffuse_Fraction
-                (K, Real (Long_Float'(6.63)), Real (Long_Float'(5.38 / 6.63)))
-                .Value;
+              D.Boland_Diffuse_Fraction (K, R (6.63), R (5.38 / 6.63)).Value;
             O := D.Orgill_Hollands_Diffuse_Fraction (K).Value;
-            Assert
-              (F >= Real (Long_Float'(0.1645)) and F <= 1.0,
-               "Erbs fraction bounds");
+            Assert (F >= R (0.1645) and F <= 1.0, "Erbs fraction bounds");
             Assert
               (B >= 0.0 and B <= Previous and O >= 0.0 and O <= 1.0,
                "other fractions");
@@ -198,7 +196,7 @@ package body Irradiance_Checks is
          P        : D.Components_Result;
          Q        : C.Components_Result;
          Z, F, Am : Real;
-         Rad      : constant Real := Real (Long_Float'(0.017453292519943295));
+         Rad      : constant Real := R (0.017453292519943295);
       begin
          for I in 0 .. 89 loop
             Z := Real (I);
@@ -208,19 +206,14 @@ package body Irradiance_Checks is
             if I <= 85 then
                Am :=
                  1.0
-                 / (Math.Cos (Z * Rad)
-                    + Real (Long_Float'(0.50572))
-                      * (Real (Long_Float'(96.07995)) - Z)
-                        **Real (Long_Float'(-1.6364)));
+                 / (Cos (Z * Rad)
+                    + R (0.50572) * (R (96.07995) - Z)**R (-1.6364));
                Q := C.Ineichen_Perez (Z, Am, 3.0, 0.0, 1361.0);
                Assert
                  (Q.Ok and then Q.Value.Dni >= 0.0 and then Q.Value.Dhi >= 0.0,
                   "clear sky components");
                Assert
-                 (abs (Q.Value.Dni
-                       * Math.Cos (Z * Rad)
-                       + Q.Value.Dhi
-                       - Q.Value.Ghi)
+                 (abs (Q.Value.Dni * Cos (Z * Rad) + Q.Value.Dhi - Q.Value.Ghi)
                   <= 32.0 * Real'Model_Epsilon * Q.Value.Ghi,
                   "clear sky conservation");
                Assert
@@ -267,8 +260,7 @@ package body Irradiance_Checks is
          Assert (Tag (Eval (Erbs, A, "ghi")) = "InvalidInput:ghi", "order");
          Assert (D.Erbs_Diffuse_Fraction (0.0).Value = 1.0, "zero index");
          Assert
-           (D.Erbs_Diffuse_Fraction (Real (Long_Float'(0.79223))).Value
-            < Real (Long_Float'(0.165)),
+           (D.Erbs_Diffuse_Fraction (R (0.79223)).Value < R (0.165),
             "quartic minimum");
          Assert
            (D.Clearsky_Index (Real'Last, Real'Model_Small, 1.0).Value = 1.0,
@@ -284,12 +276,11 @@ package body Irradiance_Checks is
            (D.Boland_Diffuse_Fraction (1.0, Real'Last, -1.0).Value = 0.0,
             "logistic overflow limit");
          Assert
-           (D.Erbs_Diffuse_Fraction (Real (Long_Float'(0.22))).Value
-            = 1.0 - Real (Long_Float'(0.09)) * Real (Long_Float'(0.22)),
+           (D.Erbs_Diffuse_Fraction (R (0.22)).Value
+            = 1.0 - R (0.09) * R (0.22),
             "Erbs low breakpoint");
          Assert
-           (D.Erbs_Diffuse_Fraction (Real (Long_Float'(0.8))).Value
-            > Real (Long_Float'(0.165)),
+           (D.Erbs_Diffuse_Fraction (R (0.8)).Value > R (0.165),
             "Erbs middle breakpoint");
          A := [100.0, 0.0, 0.5, -1001.0, 0.0];
          Assert
