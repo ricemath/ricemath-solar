@@ -15,4 +15,7 @@ is
    --  e to the power X (libm exp). Also the base of the Float instance:
    --  the Float variant of Rust uses expf, which is not yet ported.
 
+   function Log (X : Long_Float) return Long_Float;
+   --  Natural logarithm (libm log).
+
 end Ricemath_Solar.Libm;

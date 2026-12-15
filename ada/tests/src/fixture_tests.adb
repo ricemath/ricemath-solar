@@ -14,6 +14,7 @@ package body Fixture_Tests is
      (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Parse (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Exp (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Log (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    procedure Ignore_Row
      (Line    : String;
@@ -137,6 +138,29 @@ package body Fixture_Tests is
       end loop;
    end Test_Exp;
 
+   procedure Test_Log (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package EF renames Ada.Numerics.Long_Elementary_Functions;
+      X : Long_Float := 1.0E-300;
+   begin
+      Assert (Ricemath_Solar.Libm.Log (1.0) = 0.0, "log 1");
+      Assert (Ricemath_Solar.Libm.Log (0.0) < -Long_Float'Last, "log 0");
+      Assert (Ricemath_Solar.Libm.Log (-1.0) /= Ricemath_Solar.Libm.Log (-1.0),
+              "log of a negative number is NaN");
+      while X < 1.0E300 loop
+         declare
+            A : constant Long_Float := Ricemath_Solar.Libm.Log (X);
+            B : constant Long_Float := EF.Log (X);
+         begin
+            Assert
+              (abs (A - B) <= 4.0 * Long_Float'Epsilon * abs (B)
+               or else abs (B) < 1.0E-3 and then abs (A - B) < 1.0E-15,
+               "log at" & X'Image);
+         end;
+         X := X * 1.7;
+      end loop;
+   end Test_Log;
+
    overriding
    function Name (T : Fixture_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -154,5 +178,6 @@ package body Fixture_Tests is
         (T, Test_Bad_Row_Names_Line'Access, "bad row names its line");
       Register_Routine (T, Test_Parse'Access, "field parser");
       Register_Routine (T, Test_Exp'Access, "libm exp");
+      Register_Routine (T, Test_Log'Access, "libm log");
    end Register_Tests;
 end Fixture_Tests;
