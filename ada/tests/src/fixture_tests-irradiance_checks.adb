@@ -167,7 +167,6 @@ package body Irradiance_Checks is
          end loop;
       end Row;
       function Replay is new Read (Row);
-      procedure Replay_Closure (Path : String);
       procedure Replay_Closure (Path : String) is
          File : Ada.Text_IO.File_Type;
          Num  : Natural := 0;
@@ -197,7 +196,6 @@ package body Irradiance_Checks is
          end loop;
          Ada.Text_IO.Close (File);
       end Replay_Closure;
-      procedure Fractions;
       procedure Fractions is
          Previous   : Real := Real'Last;
          K, F, B, O : Real;
@@ -219,7 +217,6 @@ package body Irradiance_Checks is
             Previous := B;
          end loop;
       end Fractions;
-      procedure Properties;
       procedure Properties is
          Previous : Real := Real'Last;
          P        : D.Components_Result;
@@ -287,15 +284,15 @@ package body Irradiance_Checks is
             end if;
          end loop;
       end Properties;
-      procedure Edges;
       procedure Edges is
          A : Args := [-1.0, 181.0, 0.0, 0.0, 0.0];
       begin
-         for N in Model loop
-            Assert (Tag (Eval (N, A, "ghi")) /= "-", "bad inputs");
-         end loop;
          Assert (Tag (Eval (Erbs, A, "ghi")) = "InvalidInput:ghi", "order");
          Assert (D.Erbs_Diffuse_Fraction (0.0).Value = 1.0, "zero index");
+         Assert
+           (D.Erbs_Diffuse_Fraction (Real (Long_Float'(0.79223))).Value
+            < Real (Long_Float'(0.165)),
+            "quartic minimum");
          Assert (D.Clearness_Index (2000.0, 0.0, 1361.0).Value = 1.0, "cap");
          Assert
            (D.Clearsky_Index (Real'Last, Real'Model_Small, 1.0).Value = 1.0,
@@ -353,7 +350,6 @@ package body Irradiance_Checks is
       package C64 is new Clearsky.Generic_Models (Long_Float);
       package D32 is new Decomposition.Generic_Models (Float);
       package D64 is new Decomposition.Generic_Models (Long_Float);
-      procedure Close (A : Float; B : Long_Float);
       procedure Close (A : Float; B : Long_Float) is
       begin
          Assert

@@ -1,5 +1,6 @@
 --  Clear-sky irradiance in W/m2. Zenith is degrees, altitude is metres.
 --  Inputs are checked in signature order, including at night.
+--  No_Value: a nonfinite output.
 
 package Ricemath_Solar.Clearsky
   with SPARK_Mode => Off --  Models use floating arithmetic and error strings.
@@ -21,7 +22,6 @@ is
       --  1098*cos(z)*exp(-0.059/cos(z)), zero at z >= 90 degrees.
       --  Evaluate in Long_Float, then round once. Output: W/m2.
       --  Invalid_Input: nonfinite zenith or outside [0,180].
-      --  No_Value: nonfinite output.
       function Haurwitz_Ghi (Zenith : Real) return Result;
       --  GHI = cg1*extra*cos(z)*exp(-cg2*am*(fh1+fh2*(tl-1))).
       --  DNI = min(b*extra*exp(-0.09*am*(tl-1)), GHI*(1-q)/cos(z)).
@@ -32,7 +32,6 @@ is
       --  Output: W/m2. Air mass and turbidity have no units.
       --  Invalid_Input: z outside [0,180], am <= 0, tl < 1,
       --  alt outside [-1000,10000], extra <= 0, or nonfinite input.
-      --  No_Value: nonfinite component.
       function Ineichen_Perez
         (Zenith, Air_Mass, Linke_Turbidity, Altitude, Dni_Extra : Real)
          return Components_Result;
