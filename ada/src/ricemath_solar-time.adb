@@ -31,7 +31,8 @@ is
       Gregorian :=
         Year > 1582
         or else (Year = 1582
-                 and then (Month > 10 or else (Month = 10 and then Day >= 15.0)));
+                 and then (Month > 10
+                           or else (Month = 10 and then Day >= 15.0)));
       if Gregorian then
          A := Y / 100;
          N0 := N0 + 2 - A + A / 4;
