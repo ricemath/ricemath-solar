@@ -112,6 +112,14 @@ is
          end case;
       end record;
 
+      --  Shared input checks and finite-result conversion for model packages.
+      function Finite (V : Real) return Boolean;
+      function Check_Finite (Name : String; V : Real) return Error;
+      function Check_Range (Name : String; V, Lo, Hi : Real) return Error;
+      function Positive_Value (Name : String; V : Real) return Error;
+      function "or" (Left, Right : Error) return Error;
+      function Value (V : Real) return Result;
+
    end Generic_Types;
 
    package Float_Types is new Generic_Types (Real => Float);

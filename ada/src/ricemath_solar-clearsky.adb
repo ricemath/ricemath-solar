@@ -12,9 +12,9 @@ is
       function C (V : Long_Float) return Real
       is (Real (V));
       Rad : constant Long_Float := 0.017453292519943295;
-      use Shared;
+      use Types;
       function Check (Name : String; V, Lo, Hi : Real) return Error
-      renames Shared.Check_Range;
+      renames Types.Check_Range;
       function Haurwitz_Ghi (Zenith : Real) return Result is
          E  : constant Error := Check ("zenith", Zenith, 0.0, 180.0);
          Cz : Long_Float;

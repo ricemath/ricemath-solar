@@ -12,13 +12,6 @@ is
    package Generic_Models is
       package Types is new Generic_Types (Real);
       subtype Result is Types.Result;
-      --  Shared input checks and finite-result conversion for model packages.
-      function Finite (V : Real) return Boolean;
-      function Check_Finite (Name : String; V : Real) return Error;
-      function Check_Range (Name : String; V, Lo, Hi : Real) return Error;
-      function Positive_Value (Name : String; V : Real) return Error;
-      function "or" (Left, Right : Error) return Error;
-      function Value (V : Real) return Result;
       --  poa*exp(a + b*wind) + air; a and b*wind have no units. Common errors.
       function Sandia_Module_Temperature
         (Poa, Air, Wind, A, B : Real) return Result;

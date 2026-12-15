@@ -10,9 +10,9 @@ is
       function C (V : Long_Float) return Real
       is (Real (V));
       Rad : constant Real := C (0.017453292519943295);
-      use Shared;
+      use Types;
       function Check (Name : String; V, Lo, Hi : Real) return Error
-      renames Shared.Check_Range;
+      renames Types.Check_Range;
       function Clearness_Index (Ghi, Zenith, Dni_Extra : Real) return Result is
          E  : constant Error :=
            Check ("ghi", Ghi, 0.0, Real'Last)
@@ -46,6 +46,8 @@ is
          end if;
          return Value (C (0.165));
       end Erbs_Diffuse_Fraction;
+      function Components
+        (Ghi, Zenith : Real; F : Result) return Components_Result;
       function Components
         (Ghi, Zenith : Real; F : Result) return Components_Result
       is
@@ -93,6 +95,10 @@ is
          return Value (C (0.177));
       end Orgill_Hollands_Diffuse_Fraction;
       type Fraction_Model is (Erbs_Model, Boland_Model, Orgill_Model);
+      function Decompose
+        (Ghi, Zenith, Extra : Real;
+         Model : Fraction_Model;
+         A : Real := 0.0; B : Real := 0.0) return Components_Result;
       function Decompose
         (Ghi, Zenith, Extra : Real;
          Model              : Fraction_Model;

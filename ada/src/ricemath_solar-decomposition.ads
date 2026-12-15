@@ -1,4 +1,3 @@
-with Ricemath_Solar.Cell_Temperature;
 --  Irradiances are W/m2 and zenith is degrees. Indices have no units.
 --  Invalid_Input: nonfinite inputs or stated domain violations, checked
 --  in signature order. No_Value: nonfinite output, unless stated below.
@@ -9,8 +8,7 @@ is
    generic
       type Real is digits <>;
    package Generic_Models is
-      package Shared is new Cell_Temperature.Generic_Models (Real);
-      package Types renames Shared.Types;
+      package Types is new Generic_Types (Real);
       subtype Result is Types.Result;
       subtype Components_Result is Types.Components_Result;
       --  min(ghi/(extra*max(cos(z),0.065)),1). Dimensionless.
