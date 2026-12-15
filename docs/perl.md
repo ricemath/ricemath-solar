@@ -107,7 +107,9 @@ Every function takes positional arguments. Angles are in degrees. Irradiance is 
 
 Most functions also have a single-precision call with the suffix `_f32`. It rounds the inputs to single precision (32-bit numbers) and gives a result that Perl shows as an ordinary number. Time and solar position functions work in double precision only.
 
-Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, radians, degrees, is_nan, is_finite
+The batch functions are in the Rust library only.
+
+Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, radians, degrees, is_nan, is_finite, faiman_temperature_batch, pvsyst_temperature_batch, ross_temperature_batch
 
 The Perl module has no call for the number operations above. Use the operators and functions of Perl instead.
 

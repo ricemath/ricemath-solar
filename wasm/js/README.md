@@ -82,7 +82,9 @@ try {
 
 `solar.f64.call(name, args)` calls a function by its name, with a flat list of numbers. It is for tools that build calls at run time.
 
-Not in this language: abs, acos, asin, atan, atan2, cos, degrees, exp, exp_m1, floor, from_f64, is_finite, is_nan, ln, ln_1p, max, min, powf, radians, sin, sqrt, tan, to_f64.
+The batch functions are in the Rust library only.
+
+Not in this language: abs, acos, asin, atan, atan2, cos, degrees, exp, exp_m1, floor, from_f64, is_finite, is_nan, ln, ln_1p, max, min, powf, radians, sin, sqrt, tan, to_f64., faiman_temperature_batch, pvsyst_temperature_batch, ross_temperature_batch
 
 | Group | Functions |
 | --- | --- |

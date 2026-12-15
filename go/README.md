@@ -195,7 +195,9 @@ Angles are in degrees, irradiance is in W/m², temperature is in °C, wind speed
 | [`KlucherSkyDiffuse`](#klucherskydiffuse) | `klucher_sky_diffuse` | Estimates scattered sky light on a sloped panel with uneven sky brightness. |
 | [`KingSkyDiffuse`](#kingskydiffuse) | `king_sky_diffuse` | Estimates scattered sky light on a sloped panel with a correction based on Sun height. |
 
-Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, radians, degrees, is_nan, is_finite
+The batch functions are in the Rust library only.
+
+Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, radians, degrees, is_nan, is_finite, faiman_temperature_batch, pvsyst_temperature_batch, ross_temperature_batch
 
 Use the Go `math` package for these number operations.
 
