@@ -52,24 +52,20 @@ package body Cell_Temperature_Checks is
           elsif R.Failure.Kind = No_Value
           then "NoValue"
           else "InvalidInput:" & Texts.To_String (R.Failure.Name));
+      procedure Row (Line : String; F : Field_Array; Cols, Num : Positive);
       procedure Row
-        (Line : String; Fields : Field_Array; Columns, Line_No : Positive);
-      procedure Row
-        (Line    : String;
-         Fields  : Field_Array;
-         Columns : Positive;
-         Line_No : Positive)
+        (Line : String; F : Field_Array; Cols : Positive; Num : Positive)
       is
          function Field (I : Positive) return String
-         is (Line (Fields (I).First .. Fields (I).Last));
+         is (Line (F (I).First .. F (I).Last));
          function Number (I : Positive) return Long_Float;
          function Number (I : Positive) return Long_Float is
             V : Long_Float;
          begin
-            Assert (Parse (Field (I), V), "bad number" & Line_No'Image);
+            Assert (Parse (Field (I), V), "bad number" & Num'Image);
             return V;
          end Number;
-         Main        : constant Boolean := Columns > 13;
+         Main        : constant Boolean := Cols > 13;
          Offset      : constant Positive := (if Main then 2 else 1);
          E           : constant Positive := (if Main then 13 else 9);
          S           : constant Positive := (if Main then 16 else 11);
@@ -77,7 +73,7 @@ package body Cell_Temperature_Checks is
          R           : Result;
          I           : Positive;
          Y, O, Bound : Long_Float;
-         Context     : constant String := Field (1) & Line_No'Image;
+         Context     : constant String := Field (1) & Num'Image;
       begin
          for N in Model loop
             if Ada.Characters.Handling.To_Lower (N'Image) & "_temperature"
