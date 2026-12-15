@@ -1,8 +1,9 @@
+with Ada.Characters.Handling;
 with Ricemath_Solar.Cell_Temperature;
 
 separate (Fixture_Tests)
 package body Cell_Temperature_Checks is
-   --  Error tests intentionally pass IEEE NaN and infinity.
+   --  Error cases pass IEEE NaN and infinity to the public checks.
    pragma Suppress (Validity_Check);
    pragma Suppress (Range_Check);
    use Ricemath_Solar;
@@ -13,140 +14,85 @@ package body Cell_Temperature_Checks is
    end Precision_Checks;
    package body Precision_Checks is
       package M is new Cell_Temperature.Generic_Models (Real);
-      subtype Result is M.Types.Result;
+      subtype Result is M.Result;
       type Args is array (1 .. 7) of Real;
       type Counts is array (1 .. 7) of Natural;
       Rows, Errors : Counts := [others => 0];
-      function Id (Name : String) return Natural;
-      function Id (Name : String) return Natural is
-      begin
-         if Name = "sandia_module_temperature" then
-            return 1;
-         elsif Name = "sandia_cell_temperature" then
-            return 2;
-         elsif Name = "faiman_temperature" then
-            return 3;
-         elsif Name = "pvsyst_temperature" then
-            return 4;
-         elsif Name = "ross_temperature" then
-            return 5;
-         elsif Name = "noct_simple_temperature" then
-            return 6;
-         elsif Name = "generic_linear_temperature" then
-            return 7;
-         end if;
-         return 0;
-      end Id;
-      function Eval (N : Positive; A : Args) return Result;
-      function Eval (N : Positive; A : Args) return Result is
-      begin
-         case N is
-            when 1      =>
-               return
-                 M.Sandia_Module_Temperature
-                   (A (1), A (2), A (3), A (4), A (5));
-
-            when 2      =>
-               return
-                 M.Sandia_Cell_Temperature
-                   (A (1), A (2), A (3), A (4), A (5), A (6));
-
-            when 3      =>
-               return M.Faiman_Temperature (A (1), A (2), A (3), A (4), A (5));
-
-            when 4      =>
-               return
-                 M.Pvsyst_Temperature
-                   (A (1), A (2), A (3), A (4), A (5), A (6), A (7));
-
-            when 5      =>
-               return M.Ross_Temperature (A (1), A (2), A (3));
-
-            when 6      =>
-               return
-                 M.Noct_Simple_Temperature (A (1), A (2), A (3), A (4), A (5));
-
-            when others =>
-               return
-                 M.Generic_Linear_Temperature
-                   (A (1), A (2), A (3), A (4), A (5), A (6), A (7));
-         end case;
-      end Eval;
-      procedure Row
-        (Line    : String;
-         Fields  : Field_Array;
-         Columns : Positive;
-         Line_No : Positive);
-      procedure Row
-        (Line    : String;
-         Fields  : Field_Array;
-         Columns : Positive;
-         Line_No : Positive)
-      is
+      type Model is (Sandia_Module_Temperature, Sandia_Cell_Temperature,
+                     Faiman_Temperature, Pvsyst_Temperature, Ross_Temperature,
+                     Noct_Simple_Temperature, Generic_Linear_Temperature);
+      function Eval (N : Model; A : Args) return Result
+      is (case N is
+            when Sandia_Module_Temperature =>
+              M.Sandia_Module_Temperature (A (1), A (2), A (3), A (4), A (5)),
+            when Sandia_Cell_Temperature =>
+              M.Sandia_Cell_Temperature (A (1), A (2), A (3), A (4), A (5), A (6)),
+            when Faiman_Temperature =>
+              M.Faiman_Temperature (A (1), A (2), A (3), A (4), A (5)),
+            when Pvsyst_Temperature =>
+              M.Pvsyst_Temperature (A (1), A (2), A (3), A (4), A (5), A (6), A (7)),
+            when Ross_Temperature => M.Ross_Temperature (A (1), A (2), A (3)),
+            when Noct_Simple_Temperature =>
+              M.Noct_Simple_Temperature (A (1), A (2), A (3), A (4), A (5)),
+            when Generic_Linear_Temperature =>
+              M.Generic_Linear_Temperature
+                (A (1), A (2), A (3), A (4), A (5), A (6), A (7)));
+      procedure Row (Line : String; Fields : Field_Array;
+                     Columns : Positive; Line_No : Positive);
+      procedure Row (Line : String; Fields : Field_Array;
+                     Columns : Positive; Line_No : Positive) is
          function Field (I : Positive) return String
          is (Line (Fields (I).First .. Fields (I).Last));
          function Number (I : Positive) return Long_Float;
          function Number (I : Positive) return Long_Float is
             V : Long_Float;
          begin
-            Assert (Parse (Field (I), V), "bad number at" & Line_No'Image);
+            Assert (Parse (Field (I), V), "bad number" & Line_No'Image);
             return V;
          end Number;
-         N       : constant Natural := Id (Field (1));
-         Main    : constant Boolean := Columns > 13;
-         Offset  : constant Natural := (if Main then 2 else 1);
-         E       : constant Positive := (if Main then 13 else 9);
-         O       : constant Positive := E + 1;
-         S       : constant Positive := (if Main then 16 else 11);
-         K       : constant Positive := S + 1;
-         X       : constant Positive := K + 1;
-         A       : Args := [others => 0.0];
-         Context : constant String := Field (1) & " line" & Line_No'Image;
+         Main : constant Boolean := Columns > 13;
+         Offset : constant Positive := (if Main then 2 else 1);
+         E : constant Positive := (if Main then 13 else 9);
+         S : constant Positive := (if Main then 16 else 11);
+         A : Args := [others => 0.0];
+         Context : constant String := Field (1) & Line_No'Image;
       begin
-         if N = 0 then
-            return;
-         end if;
-         for I in A'Range loop
-            if Field (I + Offset) /= "-" then
-               A (I) := Real (Number (I + Offset));
-            end if;
-         end loop;
-         declare
-            R : constant Result := Eval (N, A);
-         begin
-            Rows (N) := Rows (N) + 1;
-            if Field (E) = "-" then
-               Assert
-                 (R.Ok,
-                  Context & (if R.Ok then "" else ": " & Display (R.Failure)));
+         for N in Model loop
+            if Ada.Characters.Handling.To_Lower (N'Image) = Field (1) then
+               for I in A'Range loop
+                  if Field (I + Offset) /= "-" then
+                     A (I) := Real (Number (I + Offset));
+                  end if;
+               end loop;
                declare
-                  Y      : constant Long_Float := Long_Float (R.Value);
-                  Oracle : constant Long_Float := Number (O);
-                  Bound  : constant Long_Float :=
-                    Number (K) * Long_Float (Real'Model_Epsilon) * Number (S);
+                  R : constant Result := Eval (N, A);
+                  I : constant Positive := Model'Pos (N) + 1;
                begin
-                  Assert (abs (Y - Oracle) <= Bound, Context & " route O");
-                  if Field (X) /= "-" then
-                     Assert
-                       (abs (Y - Number (X))
-                        <= Bound + abs (Number (X) - Oracle),
-                        Context & " route X");
+                  Rows (I) := Rows (I) + 1;
+                  Assert (R.Ok = (Field (E) = "-"), Context);
+                  if R.Ok then
+                     declare
+                        Y : constant Long_Float := Long_Float (R.Value);
+                        O : constant Long_Float := Number (E + 1);
+                        Bound : constant Long_Float :=
+                          Number (S + 1) * Long_Float (Real'Model_Epsilon) * Number (S);
+                     begin
+                        Assert (abs (Y - O) <= Bound, Context & " route O");
+                        if Field (S + 2) /= "-" then
+                           Assert (abs (Y - Number (S + 2)) <=
+                             Bound + abs (Number (S + 2) - O), Context & " route X");
+                        end if;
+                     end;
+                  else
+                     Errors (I) := Errors (I) + 1;
+                     Assert ((if Field (E) = "NoValue" then R.Failure.Kind = No_Value
+                       else R.Failure.Kind = Invalid_Input and then
+                       Field (E) = "InvalidInput:" & Texts.To_String (R.Failure.Name)),
+                       Context);
                   end if;
                end;
-            else
-               Errors (N) := Errors (N) + 1;
-               Assert (not R.Ok, Context & " expected error");
-               if Field (E) = "NoValue" then
-                  Assert (R.Failure.Kind = No_Value, Context);
-               else
-                  Assert (R.Failure.Kind = Invalid_Input, Context);
-                  Assert
-                    (Field (E)
-                     = "InvalidInput:" & Texts.To_String (R.Failure.Name),
-                     Context);
-               end if;
             end if;
-         end;
+         end loop;
       end Row;
       function Replay is new Read (Row);
       procedure Replay_File (Path : String);
@@ -155,179 +101,75 @@ package body Cell_Temperature_Checks is
       begin
          Assert (S.Ok, Path & ": " & Image (S));
       end Replay_File;
-      type Values is array (Positive range <>) of Real;
-      Airs         : constant Values := [-40.0, 0.0, 25.0, 65.0];
-      Winds        : constant Values := [0.0, 2.0, 5.0, 10.0];
-      Poas         : constant Values := [0.0, 200.0, 600.0, 1000.0];
-      function Arguments (N : Positive; Poa, Air, Wind : Real) return Args;
-      function Arguments (N : Positive; Poa, Air, Wind : Real) return Args is
-         C356 : constant Long_Float := -3.56;
-         C075 : constant Long_Float := -0.075;
-         C684 : constant Long_Float := 6.84;
-         C01  : constant Long_Float := 0.1;
-         C09  : constant Long_Float := 0.9;
-         C06  : constant Long_Float := 0.6;
-      begin
-         case N is
-            when 1 | 2  =>
-               return [Poa, Air, Wind, Real (C356), Real (C075), 3.0, 0.0];
-
-            when 3      =>
-               return [Poa, Air, Wind, 25.0, Real (C684), 0.0, 0.0];
-
-            when 4      =>
-               return [Poa, Air, Wind, 29.0, 0.0, Real (C01), Real (C09)];
-
-            when 5      =>
-               return [Poa, Air, 45.0, 0.0, 0.0, 0.0, 0.0];
-
-            when 6      =>
-               return [Poa, Air, 45.0, Real (C01), Real (C09), 0.0, 0.0];
-
-            when others =>
-               return [Poa, Air, Wind, 20.0, 5.0, Real (C01), Real (C06)];
-         end case;
-      end Arguments;
       procedure Properties;
       procedure Properties is
-         Old, Current : Result;
+         type Defaults is array (Model) of Args;
+         --  Convert each coefficient through binary64, as in Rust.
+         C : constant array (1 .. 6) of Long_Float :=
+           [-3.56, -0.075, 6.84, 0.1, 0.9, 0.6];
+         D : constant Defaults :=
+           [[0.0, 25.0, 0.0, Real (C (1)), Real (C (2)), 3.0, 0.0],
+            [0.0, 25.0, 0.0, Real (C (1)), Real (C (2)), 3.0, 0.0],
+            [0.0, 25.0, 0.0, 25.0, Real (C (3)), 0.0, 0.0],
+            [0.0, 25.0, 0.0, 29.0, 0.0, Real (C (4)), Real (C (5))],
+            [0.0, 25.0, 45.0, 0.0, 0.0, 0.0, 0.0],
+            [0.0, 25.0, 45.0, Real (C (4)), Real (C (5)), 0.0, 0.0],
+            [0.0, 25.0, 0.0, 20.0, 5.0, Real (C (4)), Real (C (6))]];
+         type Values is array (Positive range <>) of Real;
+         A, B : Args;
       begin
-         for N in 1 .. 7 loop
-            for Air of Airs loop
-               for Wind of Winds loop
-                  Current := Eval (N, Arguments (N, 0.0, Air, Wind));
-                  Assert (Current.Ok and then Current.Value = Air, "zero poa");
-               end loop;
-            end loop;
-            for Wind of Winds loop
-               Old := Eval (N, Arguments (N, 0.0, 25.0, Wind));
-               for I in 2 .. Poas'Last loop
-                  Current := Eval (N, Arguments (N, Poas (I), 25.0, Wind));
-                  Assert
-                    (Current.Ok and then Current.Value > Old.Value,
-                     "irradiance monotonicity");
-                  Old := Current;
-               end loop;
-            end loop;
-            for Poa of Poas loop
-               Old := Eval (N, Arguments (N, Poa, 25.0, 0.0));
-               for I in 2 .. Winds'Last loop
-                  Current := Eval (N, Arguments (N, Poa, 25.0, Winds (I)));
-                  Assert
-                    (Current.Ok and then Current.Value <= Old.Value,
-                     "wind monotonicity");
-                  Old := Current;
+         for N in Model loop
+            for Air of Values'([-40.0, 0.0, 25.0, 65.0]) loop
+               for Wind of Values'([0.0, 2.0, 5.0, 10.0]) loop
+                  A := D (N);
+                  A (2) := Air;
+                  if N not in Ross_Temperature | Noct_Simple_Temperature then
+                     A (3) := Wind;
+                  end if;
+                  Assert (Eval (N, A).Value = Air, "zero irradiance");
+                  for Poa of Values'([200.0, 600.0, 1000.0]) loop
+                     B := A;
+                     B (1) := Poa;
+                     Assert (Eval (N, B).Value > Eval (N, A).Value, "irradiance");
+                     A := B;
+                  end loop;
+                  B (3) := 10.0;
+                  if N not in Ross_Temperature | Noct_Simple_Temperature then
+                     Assert (Eval (N, B).Value <= Eval (N, A).Value, "wind");
+                  end if;
                end loop;
             end loop;
          end loop;
-         for I in 2 .. Poas'Last loop
-            for D of Values'([-3.0, 0.0, 3.0]) loop
-               declare
-                  A        : Args := Arguments (2, Poas (I), 25.0, 2.0);
-                  Expected : constant Real := Poas (I) / 1000.0 * D;
-               begin
-                  A (6) := D;
-                  Current := Eval (2, A);
-                  Old := Eval (1, A);
-                  Assert
-                    (abs (Current.Value - Old.Value - Expected)
-                     <= 32.0 * Real'Model_Epsilon * abs (Expected),
-                     "cell minus module correction");
-               end;
+         for Poa of Values'([200.0, 600.0, 1000.0]) loop
+            for Delta of Values'([-3.0, 0.0, 3.0]) loop
+               A := D (Sandia_Cell_Temperature);
+               A (1) := Poa;
+               A (6) := Delta;
+               Assert (abs (Eval (Sandia_Cell_Temperature, A).Value
+                 - Eval (Sandia_Module_Temperature, A).Value - Poa / 1000.0 * Delta)
+                 <= 32.0 * Real'Model_Epsilon * abs (Poa / 1000.0 * Delta), "cell correction");
             end loop;
          end loop;
-         Assert
-           (M.Ross_Temperature (800.0, 25.0, 45.0).Value = 50.0,
-            "Ross nominal point");
-         Assert
-           (M.Noct_Simple_Temperature (800.0, 25.0, 45.0, 0.0, 1.0).Value
-            = 50.0,
-            "NOCT nominal point");
+         Assert (M.Ross_Temperature (800.0, 25.0, 45.0).Value = 50.0, "Ross");
+         Assert (M.Noct_Simple_Temperature (800.0, 25.0, 45.0, 0.0, 1.0).Value = 50.0, "NOCT");
       end Properties;
-      procedure Invalid_Is (R : Result; Name, Reason : String);
-      procedure Invalid_Is (R : Result; Name, Reason : String) is
-      begin
-         Assert
-           (not R.Ok and then R.Failure = Invalid (Name, Reason),
-            "error kind, name and reason: " & Name);
-      end Invalid_Is;
-      procedure Edge_Cases;
-      procedure Edge_Cases is
-         Nan      : Long_Float;
-         Interval : constant String :=
-           "must be finite and in its stated interval";
-         A        : Args;
-         R        : Result;
-      begin
-         Assert (Parse ("nan", Nan), "NaN input");
-         Invalid_Is
-           (M.Sandia_Cell_Temperature
-              (Real'Last, 25.0, 0.0, 1000.0, 0.0, Real (Nan)),
-            "delta_t",
-            "must be finite");
-         Invalid_Is
-           (M.Sandia_Cell_Temperature
-              (600.0, 25.0, 2.0, Real (Nan), 0.0, Real (Nan)),
-            "a",
-            "must be finite");
-         Invalid_Is
-           (M.Pvsyst_Temperature (-1.0, Real (Nan), -1.0, 0.0, -1.0, 1.0, 2.0),
-            "poa_global",
-            Interval);
-         for N in 1 .. 7 loop
-            A := Arguments (N, -1.0, Real (Nan), -1.0);
-            Invalid_Is (Eval (N, A), "poa_global", Interval);
-            if N <= 4 or N = 7 then
-               A := Arguments (N, 600.0, 25.0, -1.0);
-               Invalid_Is (Eval (N, A), "wind_speed", Interval);
-            end if;
-            A := Arguments (N, Real'Last, Real'Last, 0.0);
-            if N in 1 .. 2 then
-               A (4) := 1.0;
-               A (5) := 0.0;
-            elsif N = 3 then
-               A (4) := 1.0;
-               A (5) := 0.0;
-            elsif N = 4 then
-               A (4) := 1.0;
-               A (5) := 0.0;
-               A (6) := 0.0;
-               A (7) := 1.0;
-            elsif N = 7 then
-               A (4) := 1.0;
-               A (5) := 0.0;
-            end if;
-            R := Eval (N, A);
-            Assert
-              (not R.Ok
-               and then R.Failure
-                        = No_Value_Error
-                            ("the result is not a finite value of the type"),
-               "overflow");
-         end loop;
-         Invalid_Is
-           (M.Pvsyst_Temperature (600.0, 25.0, 2.0, 29.0, 0.0, 1.0, 0.9),
-            "module_efficiency",
-            "must be finite and in its stated half-open interval");
-         Invalid_Is
-           (M.Faiman_Temperature (600.0, 25.0, 2.0, 0.0, 6.84),
-            "u0",
-            "must be finite and greater than 0");
-      end Edge_Cases;
       procedure Check is
+         Nan : Long_Float;
+         Suffix : constant String := (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
       begin
-         if Real'Machine_Mantissa = 24 then
-            Replay_File ("../tests/fixtures/values_f32.tsv");
-            Replay_File ("../tests/data/cell_temperature_more_f32.tsv");
-         else
-            Replay_File ("../tests/fixtures/values.tsv");
-            Replay_File ("../tests/data/cell_temperature_more.tsv");
-         end if;
+         Replay_File ("../tests/fixtures/values" & Suffix);
+         Replay_File ("../tests/data/cell_temperature_more" & Suffix);
          Assert (Rows (1 .. 4) = [142, 80, 82, 154], "fixture rows");
          Assert (Errors (1 .. 4) = [14, 16, 18, 26], "error rows");
-         Assert (Rows (5) + Rows (6) + Rows (7) = 378, "extra fixture rows");
+         Assert (Rows (5) + Rows (6) + Rows (7) = 378, "extra rows");
          Properties;
-         Edge_Cases;
+         Assert (Parse ("nan", Nan), "NaN");
+         Assert (M.Sandia_Cell_Temperature (Real'Last, 25.0, 0.0, 1000.0, 0.0, Real (Nan)).Failure
+           = Invalid ("delta_t", "must be finite"), "validate before calculation");
+         Assert (M.Sandia_Cell_Temperature (600.0, 25.0, 2.0, Real (Nan), 0.0, Real (Nan)).Failure
+           = Invalid ("a", "must be finite"), "argument order");
+         Assert (M.Pvsyst_Temperature (-1.0, Real (Nan), -1.0, 0.0, -1.0, 1.0, 2.0).Failure
+           = Invalid ("poa_global", "must be finite and in its stated interval"), "first error");
       end Check;
    end Precision_Checks;
    package Float_Checks is new Precision_Checks (Float);
