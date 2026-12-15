@@ -24,7 +24,6 @@ package body Cell_Temperature_Checks is
       package D is new Decomposition.Generic_Models (Real);
       package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
       use Math;
-      use type C.Types.Components;
       use type D.Types.Components;
       subtype Result is M.Result;
       type Args is array (1 .. 7) of Real;
@@ -245,19 +244,11 @@ package body Cell_Temperature_Checks is
          begin
             Assert (Condition, "irradiance property");
          end Must;
-         procedure Conserves (Ghi, Dni, Dhi, Cosine : Real);
-         procedure Conserves (Ghi, Dni, Dhi, Cosine : Real) is
-         begin
-            Must (Ghi >= 0.0 and Dni >= 0.0 and Dhi >= 0.0);
-            Must
-              (abs (Dni * Cosine + Dhi - Ghi)
-               <= 32.0 * Real'Model_Epsilon * Ghi);
-         end Conserves;
-         Rad           : constant Real := R (0.017453292519943295);
-         Prev, Prev_Tl : Real := Real'Last;
-         Z, F, Cosine  : Real;
-         P             : C.Components_Result;
-         Q             : D.Components_Result;
+         Rad                         : constant Real :=
+           R (0.017453292519943295);
+         Prev, Prev_Tl               : Real := Real'Last;
+         Z, F, Cosine, Ghi, Dni, Dhi : Real;
+         A                           : Args;
       begin
          for I in 0 .. 180 loop
             Z := Real (I);
@@ -265,34 +256,38 @@ package body Cell_Temperature_Checks is
             Must ((if I < 90 then F < Prev else F = 0.0));
             Prev := F;
             Cosine := Math.Cos (Z * Rad);
-            Q := D.Erbs (500.0, Z, 1361.0);
-            Conserves (Q.Value.Ghi, Q.Value.Dni, Q.Value.Dhi, Cosine);
-            if I < 87 then
-               P :=
-                 C.Ineichen_Perez
-                   (Z,
-                    1.0
-                    / (Cosine + R (0.50572) * (R (96.07995) - Z)**R (-1.6364)),
-                    3.0,
-                    0.0,
-                    1361.0);
-               Conserves (P.Value.Ghi, P.Value.Dni, P.Value.Dhi, Cosine);
-            else
-               Must (Q.Value.Dni = 0.0 and Q.Value.Dhi = 500.0);
-            end if;
-            if I >= 90 then
-               P := C.Ineichen_Perez (Z, 1.0, 3.0, 0.0, 1361.0);
-               Must (P.Value = C.Types.Components'(0.0, 0.0, 0.0));
-            end if;
+            for N in Ineichen_Perez .. Erbs loop
+               if N in Ineichen_Perez | Erbs then
+                  A :=
+                    (if N = Erbs
+                     then [500.0, Z, 1361.0, others => 0.0]
+                     else [Z, 1.0, 3.0, 0.0, 1361.0, others => 0.0]);
+                  Ghi := Eval (N, A, "ghi").Value;
+                  Dni := Eval (N, A, "dni").Value;
+                  Dhi := Eval (N, A, "dhi").Value;
+                  Must (Ghi >= 0.0 and Dni >= 0.0 and Dhi >= 0.0);
+                  Must
+                    (abs (Dni * Cosine + Dhi - Ghi)
+                     <= 32.0 * Real'Model_Epsilon * Ghi);
+                  if N = Erbs then
+                     Must (Ghi = 500.0);
+                     Must (I < 87 or (Dni = 0.0 and Dhi = Ghi));
+                  else
+                     Must (I < 90 or (Ghi = 0.0 and Dni = 0.0 and Dhi = 0.0));
+                  end if;
+               end if;
+            end loop;
+            F := D.Clearness_Index (500.0, Z, 1361.0).Value;
+            Must (F in 0.0 .. 1.0);
          end loop;
          for I in 0 .. 100 loop
             F := D.Erbs_Diffuse_Fraction (Real (I) / 100.0).Value;
             Must (F >= R (0.1645) and F <= 1.0);
          end loop;
          for I in 2 .. 5 loop
-            P := C.Ineichen_Perez (30.0, 1.2, Real (I), 0.0, 1361.0);
-            Must (P.Value.Ghi < Prev_Tl);
-            Prev_Tl := P.Value.Ghi;
+            F := C.Ineichen_Perez (30.0, 1.2, Real (I), 0.0, 1361.0).Value.Ghi;
+            Must (F < Prev_Tl);
+            Prev_Tl := F;
          end loop;
          Must (D.Erbs_Diffuse_Fraction (0.0).Value = 1.0);
          Must (D.Erbs_Diffuse_Fraction (1.0).Value = R (0.165));
@@ -300,7 +295,8 @@ package body Cell_Temperature_Checks is
          Must
            (D.Erbs_Diffuse_Fraction (R (0.22)).Value
             = 1.0 - R (0.09) * R (0.22));
-         Must (D.Erbs_Diffuse_Fraction (R (0.8)).Value > R (0.165));
+         Must
+           (D.Erbs_Diffuse_Fraction (R (0.8)).Value in R (0.165) .. R (0.166));
          Must
            (D.Erbs (0.0, 45.0, 1361.0).Value
             = D.Types.Components'(0.0, 0.0, 0.0));
@@ -423,15 +419,10 @@ package body Cell_Temperature_Checks is
       A, B   : Values;
       Eps    : constant Long_Float := Long_Float (Float'Model_Epsilon);
       Bounds : constant Values :=
-        [1.0E-5,
-         1.0E-5,
-         1.0E-5,
-         1.0E-5,
-         8.0 * Eps,
-         64.0 * Eps,
-         512.0 * Eps,
-         512.0 * Eps,
-         512.0 * Eps];
+        [1 .. 4 => 1.0E-5,
+         5      => 8.0 * Eps,
+         6      => 64.0 * Eps,
+         others => 512.0 * Eps];
    begin
       for Z in 0 .. 90 loop
          A := Float_Checks.Sample (Float (Z));
