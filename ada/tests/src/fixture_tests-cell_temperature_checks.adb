@@ -264,6 +264,13 @@ package body Cell_Temperature_Checks is
                        (if N = Erbs
                         then [500.0, Z, 1361.0, others => 0.0]
                         else [Z, 1.0, 3.0, 0.0, 1361.0, others => 0.0]);
+                     if N = Ineichen_Perez and I < 90 then
+                        A (2) :=
+                          1.0
+                          / (Cosine
+                             + Real (Long_Float'(0.50572))
+                               * Math."**" (R (96.07995) - Z, R (-1.6364)));
+                     end if;
                      Ghi := Eval (N, A, "ghi").Value;
                      Dni := Eval (N, A, "dni").Value;
                      Dhi := Eval (N, A, "dhi").Value;
@@ -301,8 +308,8 @@ package body Cell_Temperature_Checks is
          Must
            (D.Erbs_Diffuse_Fraction (R (0.22)).Value
             = 1.0 - R (0.09) * R (0.22));
-         Must
-           (D.Erbs_Diffuse_Fraction (R (0.8)).Value in R (0.165) .. R (0.166));
+         F := D.Erbs_Diffuse_Fraction (R (0.8)).Value;
+         Must (F > R (0.165) and F < R (0.166));
          Must
            (D.Erbs (0.0, 45.0, 1361.0).Value
             = D.Types.Components'(0.0, 0.0, 0.0));
