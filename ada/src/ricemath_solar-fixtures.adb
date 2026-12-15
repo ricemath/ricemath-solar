@@ -67,7 +67,7 @@ is
    function Read (Path : String) return Status is
       File    : Ada.Text_IO.File_Type;
       Line_No : Natural := 0;
-      Columns : Natural := 0;
+      Columns : Natural := Default_Columns;
       Rows    : Natural := 0;
       function Stop (Reason : String) return Status;
       function Stop (Reason : String) return Status is
