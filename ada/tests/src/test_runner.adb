@@ -28,6 +28,8 @@ procedure Test_Runner is
          Cell_Temperature_Tests'Access,
          "all seven models, both precisions");
    end Register_Tests;
+   Temperature : aliased Temperature_Case;
+
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -36,7 +38,7 @@ procedure Test_Runner is
    begin
       Result.Add_Test (new Error_Tests.Error_Test_Case);
       Result.Add_Test (new Fixture_Tests.Fixture_Test_Case);
-      Result.Add_Test (new Temperature_Case);
+      Result.Add_Test (Temperature'Unchecked_Access);
       return Result;
    end Suite;
 
