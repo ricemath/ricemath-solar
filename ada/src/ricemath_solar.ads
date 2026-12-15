@@ -113,9 +113,7 @@ is
       end record;
 
       --  Shared input checks and finite-result conversion for models.
-      Clear     : constant Error := (Kind => No_Error);
-      Nonfinite : constant Error :=
-        No_Value_Error ("the result is not a finite value of the type");
+      Clear : constant Error := (Kind => No_Error);
       function Finite (V : Real) return Boolean
       is (V >= -Real'Last and then V <= Real'Last);
       function Check_Finite (Name : String; V : Real) return Error
@@ -133,7 +131,11 @@ is
       function Value (V : Real) return Result
       is (if Finite (V)
           then (Ok => True, Value => V)
-          else (Ok => False, Failure => Nonfinite));
+          else
+            (Ok      => False,
+             Failure =>
+               No_Value_Error
+                 ("the result is not a finite value of the type")));
 
    end Generic_Types;
 
