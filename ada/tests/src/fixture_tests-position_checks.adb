@@ -11,6 +11,7 @@ package body Position_Checks is
    pragma Suppress (Range_Check);
    use Ricemath_Solar;
    use type Texts.Bounded_String;
+   subtype Site is Long_Float_Types.Site;
 
    --  One layout of a fixture file: the column of each part of a row.
    type Layout is record
@@ -103,7 +104,9 @@ package body Position_Checks is
          elsif Name = "ground_diffuse" then
             return Done (Tg.Ground_Diffuse (A (1), A (2), A (3)));
          elsif Name = "beam_component" then
-            return Done (Tg.Beam_Component (A (1), A (2), A (3), A (4), A (5)));
+            return
+              Done
+                (Tg.Beam_Component (A (1), A (2), A (3), A (4), A (5)));
          elsif Name = "hay_davies_sky_diffuse" then
             return
               Done
@@ -156,7 +159,8 @@ package body Position_Checks is
             return Done_Wide (Time.Unix_To_Julian_Day (W (1)));
          elsif Name = "solar_position" then
             return
-              Done_Top (Position.Solar_Position (W (1), W (2), Where), Variant);
+              Done_Top
+                (Position.Solar_Position (W (1), W (2), Where), Variant);
          elsif Name = "sun_rise_transit_set" then
             declare
                R : constant Position.Sun_Times_Result :=
@@ -281,7 +285,8 @@ package body Position_Checks is
             B := Real (Tilt) * 60.0;
             Iso := Tg.Isotropic_Sky_Diffuse (B, Dhi);
             R1 :=
-              Tg.Reindl_Sky_Diffuse (B, 180.0, Z, 180.0, 0.0, Dhi, Dhi, 1361.0);
+              Tg.Reindl_Sky_Diffuse
+                (B, 180.0, Z, 180.0, 0.0, Dhi, Dhi, 1361.0);
             Must (abs (R1.Value - Iso.Value) <= Tol, "reindl " & Tag (R1));
             R1 := Tg.Klucher_Sky_Diffuse (B, 180.0, Z, 180.0, Dhi, Dhi);
             Must (abs (R1.Value - Iso.Value) <= Tol, "klucher " & Tag (R1));
@@ -333,11 +338,11 @@ package body Position_Checks is
         (39.742_476, -105.1786, 1830.14, 820.0, 11.0, 0.5667);
       High   : constant Site := (78.2, 15.6, 50.0, 1005.0, -10.0, 0.5667);
       Bad    : constant Site :=
-        (91.0, 200.0, Long_Float'Last * 0.0, 0.0, -300.0, 9.0);
+        (91.0, 200.0, Lm.Log (-1.0), 0.0, -300.0, 9.0);
       Sites : constant array (1 .. 2) of Site := [Paper, High];
       Bad_Jds : constant array (1 .. 4) of Long_Float :=
-        [990_557.0, 3_912_881.0, Long_Float'Last * 0.0,
-         Long_Float'Last * 2.0 * 2.0];
+        [990_557.0, 3_912_881.0, Lm.Log (-1.0),
+         Lm.Exp (1000.0)];
       Months : constant array (1 .. 4) of Natural := [3, 6, 9, 12];
       Polar : constant array (1 .. 2) of Natural := [6, 12];
       type Instant is record
@@ -360,7 +365,7 @@ package body Position_Checks is
       Assert (Name_Of (Julian (6001, 1, 1.0)) = "year", "year");
       Assert (Name_Of (Julian (2000, 0, 1.0)) = "month", "month");
       Assert (Name_Of (Julian (2000, 1, 32.0)) = "day", "day");
-      Assert (not Time.Unix_To_Julian_Day (Long_Float'Last * 0.0).Ok, "nan");
+      Assert (not Time.Unix_To_Julian_Day (Lm.Log (-1.0)).Ok, "nan");
       Assert
         (Time.Unix_To_Julian_Day (946_728_000.0).Value = 2_451_545.0, "J2000");
       --  equals_parts_for_five_instants_and_two_sites
