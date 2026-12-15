@@ -1,0 +1,87 @@
+# CPAN distribution of Math::RiceMath::Solar (perl/).
+# The test job builds the C library, builds the tarball, unpacks it outside the repository and
+# tests it against the built library. Manual runs (workflow_dispatch) run the test job only.
+# The publish job runs only on a push of a v* or perl-v* tag, in the GitHub environment `cpan`.
+# It skips the upload when MetaCPAN already has this release.
+name: cpan
+on:
+  push:
+    tags: ["v*", "perl-v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    name: test tarball
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the C library
+        run: cargo build --locked --release -p ricemath-solar-capi
+      - name: Install Perl test dependencies
+        run: cpanm --notest FFI::Platypus Test2::V0
+      - name: Build the CPAN tarball
+        working-directory: perl
+        run: |
+          perl Makefile.PL
+          make distcheck
+          make dist
+      - name: Unpack and test the tarball
+        env:
+          RICEMATH_SOLAR_LIB: ${{ github.workspace }}/target/release/libricemath_solar_capi.so
+        run: |
+          set -euo pipefail
+          unpack_dir="$(mktemp -d)"
+          tar -xzf perl/Math-RiceMath-Solar-*.tar.gz -C "$unpack_dir"
+          cd "$unpack_dir"/Math-RiceMath-Solar-*/
+          perl Makefile.PL
+          make test
+      - name: Upload the tarball
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4.6.2
+        with:
+          name: cpan-tarball
+          path: perl/Math-RiceMath-Solar-*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    name: publish to CPAN
+    needs: test
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-24.04
+    environment: cpan
+    env:
+      PAUSE_USER: ${{ secrets.PAUSE_USER }}
+      PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Download the tarball
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v4.3.0
+        with:
+          name: cpan-tarball
+          path: dist
+      - name: Verify the tag matches the tarball version
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          ver="${tag#perl-}"
+          ver="${ver#v}"
+          tarball="$(ls dist/Math-RiceMath-Solar-*.tar.gz)"
+          file_ver="$(basename "$tarball" .tar.gz)"
+          file_ver="${file_ver#Math-RiceMath-Solar-}"
+          if [ "$ver" != "$file_ver" ]; then
+            echo "tag version $ver does not match tarball version $file_ver" >&2
+            exit 1
+          fi
+          echo "ver=$ver" >> "$GITHUB_ENV"
+      - name: Install CPAN::Uploader
+        run: cpanm --notest CPAN::Uploader
+      - name: Check MetaCPAN and upload to CPAN
+        run: |
+          set -euo pipefail
+          url="https://fastapi.metacpan.org/v1/release/Math-RiceMath-Solar-${ver}"
+          code="$(curl -s -o /dev/null -w '%{http_code}' "$url" || true)"
+          if [ "$code" = "200" ]; then
+            echo "Math-RiceMath-Solar-${ver} is already on MetaCPAN. Skipping upload."
+            exit 0
+          fi
+          cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" dist/Math-RiceMath-Solar-*.tar.gz

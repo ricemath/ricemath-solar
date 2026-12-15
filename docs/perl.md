@@ -12,8 +12,16 @@ For example, you can compare a flat panel with one that slopes toward the south.
 
 ## Install
 
-This module is in this repository only. It is not on CPAN. Build it from a checkout.
+Install the module from CPAN, or build it from a checkout.
 
+- **Install from CPAN:** run this command:
+
+```sh
+cpanm Math::RiceMath::Solar
+```
+
+- **CPAN page:** [Math::RiceMath::Solar on MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Solar).
+- **Get the C library first.** The module loads the C library at run time. Download a prebuilt archive from [GitHub Releases](https://github.com/ricemath/ricemath-solar/releases). Then set `RICEMATH_SOLAR_LIB` to the full path of the library file. You can also install the library in a system library path.
 - **Needs:** Perl 5.20 or later, and the CPAN module FFI::Platypus 2.00 or later. The tests also need Test2::V0.
 - **Platforms:** Linux (`.so`), macOS (`.dylib`), and Windows (`.dll`).
 - **Build the C library** from the repository root:

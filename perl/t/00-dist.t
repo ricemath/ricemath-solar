@@ -30,7 +30,8 @@ find(
 
 ok( -f "$dist/MANIFEST", 'MANIFEST exists' );
 if ( -f "$dist/MANIFEST" ) {
-    open my $manifest, '<', "$dist/MANIFEST" or croak "Cannot read MANIFEST: $!";
+    open my $manifest, '<', "$dist/MANIFEST"
+        or croak "Cannot read MANIFEST: $!";
     my @manifest = <$manifest>;
     close $manifest or croak "Cannot close MANIFEST: $!";
     chomp @manifest;
@@ -45,7 +46,8 @@ if ( -f "$dist/MANIFEST" ) {
 
 ok( lives { require Math::RiceMath::Solar; }, 'module loads' );
 if ( -f "$dist/../Cargo.toml" ) {
-    open my $cargo, '<', "$dist/../Cargo.toml" or croak "Cannot read Cargo.toml: $!";
+    open my $cargo, '<', "$dist/../Cargo.toml"
+        or croak "Cannot read Cargo.toml: $!";
     my $version;
     while ( my $line = <$cargo> ) {
         if ( $line =~ /\Aversion\s*=\s*"([^"]+)"/xms ) {
@@ -59,6 +61,35 @@ if ( -f "$dist/../Cargo.toml" ) {
     is( $perl_version, $version, 'Perl and Cargo versions agree' );
 }
 ok( version::is_strict($Math::RiceMath::Solar::VERSION), 'VERSION is a strict CPAN version' );
+
+# The workflow lives in the repository. A tarball test run has no checkout.
+my $workflow = "$dist/../.github/workflows/cpan.yml";
+if ( !-f "$dist/../Cargo.toml" ) {
+    pass('CPAN publish workflow check skipped: repository checkout required');
+}
+ok( -f $workflow, 'CPAN publish workflow exists' ) if -f "$dist/../Cargo.toml";
+if ( -f "$dist/../Cargo.toml" && -f $workflow ) {
+    open my $wf, '<', $workflow or croak "Cannot read $workflow: $!";
+    my $yaml = do { local $/ = undef; <$wf> };
+    close $wf or croak "Cannot close $workflow: $!";
+    like( $yaml, qr/["']v\*["']/xms,            'workflow triggers on v* tags' );
+    like( $yaml, qr/["']perl-v\*["']/xms,       'workflow triggers on perl-v* tags' );
+    like( $yaml, qr/^\s*workflow_dispatch:/xms, 'workflow has workflow_dispatch' );
+    like( $yaml, qr/environment:\s*cpan\b/xms,  'publish job uses environment cpan' );
+    like(
+        $yaml,
+        qr{fastapi\.metacpan\.org/v1/release/}xms,
+        'workflow checks MetaCPAN for duplicates'
+    );
+    like( $yaml, qr/cpan-upload/xms, 'workflow uploads with cpan-upload' );
+    like(
+        $yaml,
+        qr/startsWith\(github\.ref,\s*'refs\/tags\/v'\)/xms,
+        'upload is gated on v tag pushes'
+    );
+    like( $yaml, qr/github\.event_name\s*==\s*'push'/xms, 'upload is gated on push events' );
+    like( $yaml, qr/ricemath-solar-capi/xms,              'workflow builds ricemath-solar-capi' );
+}
 
 done_testing;
 
