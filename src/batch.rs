@@ -3,8 +3,6 @@
 //! Each `<name>_batch` function gives, for each lane, the bits or the error of the scalar
 //! function `<name>` on that lane. The functions work in chunks of at most 64 lanes on the
 //! stack and allocate nothing. A wrong slice length gives a [`BatchError`] and writes nothing.
-//!
-//! The batch functions are in the Rust library only.
 
 mod kernel;
 
@@ -33,29 +31,21 @@ pub enum BatchError {
 
 impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::LengthMismatch {
-                name,
-                expected,
-                found,
-            } => {
-                write!(f, "length of {name} is {found}, expected {expected}")
-            }
-        }
+        let Self::LengthMismatch {
+            name,
+            expected,
+            found,
+        } = self;
+        write!(f, "length of {name} is {found}, expected {expected}")
     }
 }
 
 impl core::error::Error for BatchError {}
 
-fn same_len<T, U>(first: &[T], other: &[U], name: &'static str) -> Result<(), BatchError> {
-    if first.len() == other.len() {
-        Ok(())
-    } else {
-        Err(BatchError::LengthMismatch {
-            name,
-            expected: first.len(),
-            found: other.len(),
-        })
+fn same_len(expected: usize, lens: &[(&'static str, usize)]) -> Result<(), BatchError> {
+    match lens.iter().find(|(_, found)| *found != expected) {
+        Some(&(name, found)) => Err(BatchError::LengthMismatch { name, expected, found }),
+        None => Ok(()),
     }
 }
 
@@ -91,9 +81,8 @@ pub fn faiman_temperature_batch<T: Float>(
     (u0, u1): (T, T),
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    same_len(poa_global, temp_air, "temp_air")?;
-    same_len(poa_global, wind_speed, "wind_speed")?;
-    same_len(poa_global, out, "out")?;
+    let lens = [("temp_air", temp_air.len()), ("wind_speed", wind_speed.len()), ("out", out.len())];
+    same_len(poa_global.len(), &lens)?;
     kernel::map3(poa_global, temp_air, wind_speed, out, |p, t, w| {
         faiman_temperature(p, t, w, u0, u1)
     });
@@ -133,9 +122,8 @@ pub fn pvsyst_temperature_batch<T: Float>(
     params: [T; 4],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    same_len(poa_global, temp_air, "temp_air")?;
-    same_len(poa_global, wind_speed, "wind_speed")?;
-    same_len(poa_global, out, "out")?;
+    let lens = [("temp_air", temp_air.len()), ("wind_speed", wind_speed.len()), ("out", out.len())];
+    same_len(poa_global.len(), &lens)?;
     let [u_c, u_v, efficiency, alpha] = params;
     kernel::map3(poa_global, temp_air, wind_speed, out, |p, t, w| {
         pvsyst_temperature(p, t, w, u_c, u_v, efficiency, alpha)
@@ -174,8 +162,7 @@ pub fn ross_temperature_batch<T: Float>(
     noct: T,
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    same_len(poa_global, temp_air, "temp_air")?;
-    same_len(poa_global, out, "out")?;
+    same_len(poa_global.len(), &[("temp_air", temp_air.len()), ("out", out.len())])?;
     kernel::map3(poa_global, temp_air, poa_global, out, |p, t, _| {
         ross_temperature(p, t, noct)
     });
