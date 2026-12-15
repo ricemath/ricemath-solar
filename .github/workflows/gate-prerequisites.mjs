@@ -18,6 +18,8 @@ const gate = readFileSync(
   "utf8",
 );
 const tools = [
+  "aarch64-linux-gnu-gcc",
+  "qemu-aarch64",
   "c++",
   "cargo",
   "cc",
@@ -49,6 +51,7 @@ const tools = [
   "x86_64-w64-mingw32-gcc",
 ];
 const targets = [
+  "aarch64-unknown-linux-gnu",
   "thumbv7em-none-eabihf",
   "wasm32-unknown-unknown",
   "x86_64-pc-windows-gnu",
@@ -478,6 +481,8 @@ const imageTools = new Set([
   "prove", "python3", "rustup", "tsc",
 ]);
 const installedBy = {
+  "aarch64-linux-gnu-gcc": "gcc-aarch64-linux-gnu",
+  "qemu-aarch64": "qemu-user",
   "clang-tidy": "clang-tidy",
   cppcheck: "cppcheck",
   gofumpt: "gofumpt@v",

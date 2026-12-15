@@ -107,3 +107,121 @@ fn bad(e: Result<(), BatchError>) -> &'static str {
     };
     name
 }
+
+/// Given SIMD, dispatch selects AVX2 only when the processor supports it.
+#[test]
+#[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+fn runtime_dispatch_and_forced_scalar() {
+    use ricemath_solar::batch::{batch_kernel, force_scalar_kernel};
+    assert_eq!(
+        batch_kernel(),
+        if std::is_x86_feature_detected!("avx2") {
+            "avx2"
+        } else {
+            "scalar"
+        }
+    );
+    force_scalar_kernel(true);
+    assert_eq!(batch_kernel(), "scalar");
+    faiman_lanes_match_scalar_f64();
+    pvsyst_and_ross_lanes_match_scalar_f32();
+    all_models_both_precisions_and_tails();
+    force_scalar_kernel(false);
+}
+
+fn thermal_edges<T: ricemath_solar::Float>() {
+    let values = [
+        T::ZERO,
+        -T::ZERO,
+        T::MIN_POSITIVE,
+        T::MIN_POSITIVE * T::HALF,
+        T::ONE + T::EPSILON,
+        T::MAX,
+        T::NAN,
+        -T::ONE,
+        T::from_f64(f64::INFINITY),
+        T::from_f64(73.125),
+    ];
+    for n in 0..18 {
+        let p: Vec<T> = (0..n)
+            .map(|i| {
+                if n % 2 == 0 {
+                    values[i % values.len()]
+                } else {
+                    T::from_f64(f64::from(u16::try_from(i).unwrap()) * 71.31)
+                }
+            })
+            .collect();
+        let a: Vec<T> = (0..n)
+            .map(|i| {
+                if n % 2 == 0 {
+                    values[(i + 3) % values.len()]
+                } else {
+                    T::from_f64(f64::from(u16::try_from(i).unwrap()) - 12.34)
+                }
+            })
+            .collect();
+        let w: Vec<T> = (0..n)
+            .map(|i| {
+                if n % 2 == 0 {
+                    values[(i + 6) % values.len()]
+                } else {
+                    T::from_f64(f64::from(u16::try_from(i).unwrap()) * 0.17)
+                }
+            })
+            .collect();
+        let mut out = vec![Ok(T::ZERO); n];
+        let bits = |v: T| v.to_f64().to_bits();
+        for k in [
+            [25.0, 6.84, 0.1, 0.9],
+            [1.0, 0.0, 0.0, 1.0],
+            [f64::MAX, f64::MAX, 0.5, 0.5],
+            [0.0, -1.0, 1.0, f64::NAN],
+        ] {
+            let [uc, uv, efficiency, alpha] = k.map(T::from_f64);
+            faiman_temperature_batch(&p, &a, &w, (uc, uv), &mut out).unwrap();
+            for i in 0..n {
+                same(&out[i], &faiman_temperature(p[i], a[i], w[i], uc, uv), bits);
+            }
+            pvsyst_temperature_batch(&p, &a, &w, [uc, uv, efficiency, alpha], &mut out).unwrap();
+            for i in 0..n {
+                same(
+                    &out[i],
+                    &pvsyst_temperature(p[i], a[i], w[i], uc, uv, efficiency, alpha),
+                    bits,
+                );
+            }
+            ross_temperature_batch(&p, &a, uc, &mut out).unwrap();
+            for i in 0..n {
+                same(&out[i], &ross_temperature(p[i], a[i], uc), bits);
+            }
+        }
+    }
+}
+
+/// Given full vectors and tails, both caller types preserve scalar bits and errors.
+#[test]
+fn all_models_both_precisions_and_tails() {
+    thermal_edges::<f32>();
+    thermal_edges::<f64>();
+}
+
+/// Given ARM64 SIMD, when dispatch runs, then NEON preserves scalar bits and errors.
+#[test]
+#[cfg(all(feature = "simd", target_arch = "aarch64"))]
+fn neon_dispatch_and_scalar_parity() {
+    use ricemath_solar::batch::batch_kernel;
+    assert_eq!(batch_kernel(), "neon");
+    all_models_both_precisions_and_tails();
+    faiman_lanes_match_scalar_f64();
+    pvsyst_and_ross_lanes_match_scalar_f32();
+    #[cfg(feature = "std")]
+    {
+        use ricemath_solar::batch::force_scalar_kernel;
+        force_scalar_kernel(true);
+        assert_eq!(batch_kernel(), "scalar");
+        all_models_both_precisions_and_tails();
+        force_scalar_kernel(false);
+        assert_eq!(batch_kernel(), "neon");
+    }
+}

@@ -63,6 +63,8 @@
    `SPARK_Mode => Off` on the unit, with a one-line reason in the same line or the line above. A bare switch
    off, with no reason, fails review.
 
+SIMD exception: feature `simd` permits documented intrinsics only in `src/simd/` under the exception on `mod simd`.
+
 ## 4. Citation rule
 
 1. A citation has a source, a locator and a `read` value: `direct` (the author of the spec read it), `via`

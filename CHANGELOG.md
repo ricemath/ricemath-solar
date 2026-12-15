@@ -1,5 +1,7 @@
 # Release notes
 
+Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature arithmetic. Scalar bits and errors are preserved.
+
 ## Unreleased
 
 - More Rust functions are available through their module paths. These calculate sunrise and sunset,

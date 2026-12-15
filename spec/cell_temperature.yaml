@@ -37,3 +37,10 @@ validation:
     what: "at poa_global = 0 every model gives temp_air; the temperature rises with poa_global and falls with the wind speed; the cell is warmer than the module by E / 1000 delta_t; f32 agrees with f64"
     test: tests/cell_temperature.rs
 types: [f32, f64]
+
+batch_dispatch:
+  feature: simd (off by default)
+  kernels: scalar; AVX2 with std and run-time processor detection
+  rule: Each lane keeps scalar bits, operation order, and errors. Tails use scalar calls.
+  test_hook: batch::force_scalar_kernel sets a thread-local override with std and simd.
+  tests: tests/batch.rs (all_models_both_precisions_and_tails; runtime_dispatch_and_forced_scalar)
