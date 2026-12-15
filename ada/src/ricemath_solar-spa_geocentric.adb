@@ -151,7 +151,7 @@ is
                     - Math.Tan (B) * Math.Sin (Er),
                     Math.Cos (L))
                  * Deg);
-            Delta  : constant Long_Float :=
+            Decl   : constant Long_Float :=
               Math.Arcsin
                 (Math.Sin (B) * Math.Cos (Er)
                  + Math.Cos (B) * Math.Sin (Er) * Math.Sin (L))
@@ -160,7 +160,7 @@ is
               Equation_Of_Time (Jme, Alpha, Dpsi, Er);
             R : constant Geocentric :=
               (Longitude, Latitude, Radius, Dpsi, Deps, Eps, Lambda, Nu,
-               Alpha, Delta, Minutes);
+               Alpha, Decl, Minutes);
          begin
             for V of [R.Heliocentric_Longitude, R.Heliocentric_Latitude,
                       R.Radius_Vector, R.Nutation_Longitude,
