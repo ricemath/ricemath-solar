@@ -1,8 +1,9 @@
 with Ricemath_Solar.Libm;
 
+--  Models use IEEE float arithmetic and error strings.
+
 package body Ricemath_Solar.Cell_Temperature
-  with
-    SPARK_Mode => Off  --  Models use IEEE float arithmetic and error strings.
+  with SPARK_Mode => Off
 is
    --  IEEE nonfinite values must reach the explicit Rust-compatible checks.
    pragma Suppress (Validity_Check);
@@ -12,23 +13,24 @@ is
       C800       : constant Real := Real (Long_Float'(800.0));
       C1000      : constant Real := Real (Long_Float'(1000.0));
       Min_Normal : constant Real := Real'Scaling (1.0, Real'Machine_Emin - 1);
+      Clear      : constant Error := (Kind => No_Error);
+      Nonfinite  : constant Error :=
+        No_Value_Error ("the result is not a finite value of the type");
       function Finite (V : Real) return Boolean
       is (V >= -Real'Last and then V <= Real'Last);
       function Check_Finite (Name : String; V : Real) return Error
-      is (if Finite (V)
-          then (Kind => No_Error)
-          else Invalid (Name, "must be finite"));
+      is (if Finite (V) then Clear else Invalid (Name, "must be finite"));
       function Check_Range (Name : String; V, Lo, Hi : Real) return Error
       is (if Finite (V) and then V >= Lo and then V <= Hi
-          then (Kind => No_Error)
+          then Clear
           else Invalid (Name, "must be finite and in its stated interval"));
       function Positive_Value (Name : String; V : Real) return Error
       is (if Finite (V) and then V > 0.0
-          then (Kind => No_Error)
+          then Clear
           else Invalid (Name, "must be finite and greater than 0"));
       function Efficiency (V : Real) return Error
       is (if Finite (V) and then V >= 0.0 and then V < 1.0
-          then (Kind => No_Error)
+          then Clear
           else
             Invalid
               ("module_efficiency",
@@ -42,11 +44,7 @@ is
       function Value (V : Real) return Result
       is (if Finite (V)
           then (Ok => True, Value => V)
-          else
-            (Ok      => False,
-             Failure =>
-               No_Value_Error
-                 ("the result is not a finite value of the type")));
+          else (Ok => False, Failure => Nonfinite));
       function Sandia
         (Poa, Air, Wind, A, B, Delta_T : Real; Cell : Boolean) return Result
       is (declare
@@ -54,9 +52,7 @@ is
               Inputs (Poa, Air, Wind)
               or Check_Finite ("a", A)
               or Check_Finite ("b", B)
-              or (if Cell
-                  then Check_Finite ("delta_t", Delta_T)
-                  else (Kind => No_Error));
+              or (if Cell then Check_Finite ("delta_t", Delta_T) else Clear);
             Module : constant Result :=
               (if E.Kind /= No_Error
                then (Ok => False, Failure => E)

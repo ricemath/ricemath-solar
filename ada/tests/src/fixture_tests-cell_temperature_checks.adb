@@ -114,12 +114,6 @@ package body Cell_Temperature_Checks is
          end loop;
       end Row;
       function Replay is new Read (Row);
-      procedure Require
-        (Condition : Boolean;
-         Message   : String := "temperature property";
-         Source    : String := "";
-         Line      : Natural := 0)
-      renames Assert;
       procedure Properties;
       procedure Properties is
          type Values is array (Positive range <>) of Real;
@@ -134,18 +128,24 @@ package body Cell_Temperature_Checks is
                   if N not in Ross | Noct_Simple then
                      A (3) := Wind;
                   end if;
-                  Require (Temp (N, A) = Air);
+                  Assert (Temp (N, A) = Air, "zero poa");
                   A (1) := 600.0;
                   B := A;
                   B (1) := 1000.0;
-                  Require (Temp (N, B) > Temp (N, A));
+                  Assert (Temp (N, B) > Temp (N, A), "poa");
                   if N not in Ross | Noct_Simple then
                      B := A;
                      B (3) := Wind + 2.0;
-                     Require (Temp (N, B) <= Temp (N, A));
+                     Assert (Temp (N, B) <= Temp (N, A), "wind");
                   end if;
                end loop;
             end loop;
+            A := Defaults (N);
+            A (1 .. 2) := [Real'Last, Real'Last];
+            if N not in Ross | Noct_Simple then
+               A (3) := 0.0;
+            end if;
+            Assert (Tag (Eval (N, A)) = "NoValue", "overflow");
          end loop;
          Defaults (Sandia_Module) := Defaults (Sandia_Cell);
          for Poa of Values'([200.0, 600.0, 1000.0]) loop
@@ -153,11 +153,12 @@ package body Cell_Temperature_Checks is
                A := Defaults (Sandia_Cell);
                A (1) := Poa;
                A (6) := Dt;
-               Require
+               Assert
                  (abs (Temp (Sandia_Cell, A)
                        - Temp (Sandia_Module, A)
                        - Poa / 1000.0 * Dt)
-                  <= 32.0 * Real'Model_Epsilon * abs (Poa / 1000.0 * Dt));
+                  <= 32.0 * Real'Model_Epsilon * abs (Poa / 1000.0 * Dt),
+                  "cell correction");
             end loop;
          end loop;
       end Properties;

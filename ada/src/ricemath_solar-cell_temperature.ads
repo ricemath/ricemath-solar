@@ -1,15 +1,15 @@
---  Irradiance is W/m2, temperature is degrees C, and wind is m/s.
---  Optical inputs are fractions. Generic_Models supports both precisions.
+--  Units: W/m2, degrees C, m/s, and optical fractions.
 --  Loss coefficients are W/(m2 K), with wind terms per m/s.
---  Invalid_Input means a nonfinite input, negative poa, or a condition below.
---  Wind models also reject negative wind. No_Value means a nonfinite result.
---  Inputs are checked in argument order. Delta_T is in C at 1000 W/m2.
+--  Invalid_Input: nonfinite inputs, negative poa or wind, or conditions below.
+--  Inputs are checked in argument order. No_Value: a nonfinite result.
+--  Delta_T is in C at 1000 W/m2.
 --  Sandia currently rounds the Long_Float libm Exp helper to Real.
 --  A native Float expf helper is still needed for exact Rust f32 bit parity.
 
+--  Models use IEEE float arithmetic and error strings.
+
 package Ricemath_Solar.Cell_Temperature
-  with
-    SPARK_Mode => Off  --  Models use IEEE float arithmetic and error strings.
+  with SPARK_Mode => Off
 is
    generic
       type Real is digits <>;
