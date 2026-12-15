@@ -11,6 +11,7 @@ package body Cell_Temperature_Checks is
    pragma Suppress (Range_Check);
    use Ricemath_Solar;
    type Values is array (1 .. 9) of Long_Float;
+   Interval : constant String := "must be finite and in its stated interval";
    generic
       type Real is digits <>;
    package Precision_Checks is
@@ -314,11 +315,6 @@ package body Cell_Temperature_Checks is
             <= Real'Model_Epsilon);
          Must (D.Clearness_Index (2000.0, 0.0, 1361.0).Value = 1.0);
          Must (D.Clearness_Index (0.0, 90.0, Real'Succ (0.0)).Value = 1.0);
-         Must
-           (Tag (Convert (D.Closure_Ghi (Real'Last, Real'Last, 0.0)))
-            = "NoValue");
-         Must
-           (Tag (Convert (D.Closure_Dni (Real'Last, 0.0, 89.9))) = "NoValue");
       end Irradiance_Properties;
       function Sample (Z : Real) return Values is
          P : constant C.Components_Result :=
@@ -391,28 +387,28 @@ package body Cell_Temperature_Checks is
             Invalid_Is
               (Pick (C.Ineichen_Perez (Z, 1.0, 0.5, -1001.0, 0.0), "ghi"),
                "linke_turbidity",
-               "must be finite and in its stated interval");
+               Interval);
             Invalid_Is
               (Pick (C.Ineichen_Perez (Z, 1.0, 3.0, -1001.0, 0.0), "ghi"),
                "altitude",
-               "must be finite and in its stated interval");
+               Interval);
             Invalid_Is
               (Pick (C.Ineichen_Perez (Z, 1.0, 3.0, 0.0, 0.0), "ghi"),
                "dni_extra",
                "must be finite and greater than 0");
          end loop;
          Invalid_Is
-           (Convert (D.Clearness_Index (-1.0, Nan, 0.0)),
-            "ghi",
-            "must be finite and in its stated interval");
+           (Convert (D.Clearness_Index (-1.0, Nan, 0.0)), "ghi", Interval);
+         Invalid_Is (Pick (D.Erbs (-1.0, Nan, 0.0), "ghi"), "ghi", Interval);
          Invalid_Is
-           (Pick (D.Erbs (-1.0, Nan, 0.0), "ghi"),
-            "ghi",
-            "must be finite and in its stated interval");
-         Invalid_Is
-           (Pick (D.Erbs (0.0, 181.0, 0.0), "ghi"),
-            "zenith",
-            "must be finite and in its stated interval");
+           (Pick (D.Erbs (0.0, 181.0, 0.0), "ghi"), "zenith", Interval);
+         Assert
+           (Tag (Convert (D.Closure_Ghi (Real'Last, Real'Last, 0.0)))
+            = "NoValue",
+            "overflow");
+         Assert
+           (Tag (Convert (D.Closure_Dni (Real'Last, 0.0, 89.9))) = "NoValue",
+            "overflow");
          Properties;
          Irradiance_Properties;
          Invalid_Is
@@ -423,7 +419,7 @@ package body Cell_Temperature_Checks is
          Invalid_Is
            (M.Pvsyst_Temperature (-1.0, Nan, -1.0, 0.0, -1.0, 1.0, 2.0),
             "poa_global",
-            "must be finite and in its stated interval");
+            Interval);
       end Check;
    end Precision_Checks;
    package Float_Checks is new Precision_Checks (Float);
