@@ -1,17 +1,13 @@
-with AUnit.Assertions;
-with AUnit.Test_Cases;
 with Ricemath_Solar.Cell_Temperature;
-with Ricemath_Solar.Fixtures;
 
+separate (Fixture_Tests)
 procedure Cell_Temperature_Tests (T : in out AUnit.Test_Cases.Test_Case'Class)
 is
    pragma Unreferenced (T);
    --  Error tests intentionally pass IEEE NaN and infinity.
    pragma Suppress (Validity_Check);
    pragma Suppress (Range_Check);
-   use AUnit.Assertions;
    use Ricemath_Solar;
-   use Ricemath_Solar.Fixtures;
    generic
       type Real is digits <>;
    procedure Check;
@@ -21,6 +17,7 @@ is
       type Args is array (1 .. 7) of Real;
       type Counts is array (1 .. 7) of Natural;
       Rows, Errors : Counts := [others => 0];
+      function Id (Name : String) return Natural;
       function Id (Name : String) return Natural is
       begin
          if Name = "sandia_module_temperature" then
@@ -40,6 +37,7 @@ is
          end if;
          return 0;
       end Id;
+      function Eval (N : Positive; A : Args) return Result;
       function Eval (N : Positive; A : Args) return Result is
       begin
          case N is
@@ -78,10 +76,16 @@ is
         (Line    : String;
          Fields  : Field_Array;
          Columns : Positive;
+         Line_No : Positive);
+      procedure Row
+        (Line    : String;
+         Fields  : Field_Array;
+         Columns : Positive;
          Line_No : Positive)
       is
          function Field (I : Positive) return String
          is (Line (Fields (I).First .. Fields (I).Last));
+         function Number (I : Positive) return Long_Float;
          function Number (I : Positive) return Long_Float is
             V : Long_Float;
          begin
@@ -145,6 +149,7 @@ is
          end;
       end Row;
       function Replay is new Read (Row);
+      procedure Replay_File (Path : String);
       procedure Replay_File (Path : String) is
          S : constant Status := Replay (Path);
       begin
@@ -154,6 +159,7 @@ is
       Airs         : constant Values := [-40.0, 0.0, 25.0, 65.0];
       Winds        : constant Values := [0.0, 2.0, 5.0, 10.0];
       Poas         : constant Values := [0.0, 200.0, 600.0, 1000.0];
+      function Arguments (N : Positive; Poa, Air, Wind : Real) return Args;
       function Arguments (N : Positive; Poa, Air, Wind : Real) return Args is
          C356 : constant Long_Float := -3.56;
          C075 : constant Long_Float := -0.075;
@@ -182,6 +188,7 @@ is
                return [Poa, Air, Wind, 20.0, 5.0, Real (C01), Real (C06)];
          end case;
       end Arguments;
+      procedure Properties;
       procedure Properties is
          Old, Current : Result;
       begin
@@ -237,12 +244,14 @@ is
             = 50.0,
             "NOCT nominal point");
       end Properties;
+      procedure Invalid_Is (R : Result; Name, Reason : String);
       procedure Invalid_Is (R : Result; Name, Reason : String) is
       begin
          Assert
            (not R.Ok and then R.Failure = Invalid (Name, Reason),
             "error kind, name and reason: " & Name);
       end Invalid_Is;
+      procedure Edge_Cases;
       procedure Edge_Cases is
          Nan      : Long_Float;
          Interval : constant String :=
