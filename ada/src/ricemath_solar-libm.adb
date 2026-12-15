@@ -27,19 +27,16 @@ is
    function Exp (X : Long_Float) return Long_Float is
       Sign : constant Natural := Natural (Shift_Right (High (X), 31));
       HX   : constant Unsigned_32 := High (X) and 16#7FFF_FFFF#;
-      Arg  : Long_Float := X;
+      Arg, Hi : Long_Float := X;
       K    : Integer := 0;
-      Hi   : Long_Float := X;
       Lo   : Long_Float := 0.0;
       C, XX : Long_Float;
    begin
       if HX >= 16#4086_232B# then
-         if X /= X then
-            return X;
+         if X /= X then return X;
          elsif X > 709.782712893383973096 then
             return To_Real (16#7FF0_0000_0000_0000#);
-         elsif X < -745.13321910194110842 then
-            return 0.0;
+         elsif X < -745.13321910194110842 then return 0.0;
          end if;
       end if;
       if HX > 16#3FD6_2E42# then
@@ -96,8 +93,7 @@ is
            Z * (Lg1 + W * (Lg3 + W * (Lg5 + W * Lg7)));
          DK   : constant Long_Float := Long_Float (K);
       begin
-         return S * (Hfsq + (T2 + T1)) + DK * Ln2_Lo - Hfsq + F
-           + DK * Ln2_Hi;
+         return S * (Hfsq + (T2 + T1)) + DK * Ln2_Lo - Hfsq + F + DK * Ln2_Hi;
       end;
    end Log;
 end Ricemath_Solar.Libm;
