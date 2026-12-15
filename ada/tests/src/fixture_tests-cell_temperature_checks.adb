@@ -71,8 +71,8 @@ package body Cell_Temperature_Checks is
               elsif Field = "dhi"
               then V.Value.Dhi
               else V.Value.Ghi)));
-      function Pick_C is new Pick_C (C.Types);
-      function Pick_D is new Pick_D (D.Types);
+      function Pick_C is new Pick (C.Types);
+      function Pick_D is new Pick (D.Types);
       function Eval
         (N : Model; A : Args; Field : String := "ghi") return Result
       is (case N is
