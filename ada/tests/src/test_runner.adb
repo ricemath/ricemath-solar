@@ -4,6 +4,7 @@ with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Suites;
 with Error_Tests;
+with Fixture_Tests;
 
 procedure Test_Runner is
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
@@ -13,6 +14,7 @@ procedure Test_Runner is
         new AUnit.Test_Suites.Test_Suite;
    begin
       Result.Add_Test (new Error_Tests.Error_Test_Case);
+      Result.Add_Test (new Fixture_Tests.Fixture_Test_Case);
       return Result;
    end Suite;
 
