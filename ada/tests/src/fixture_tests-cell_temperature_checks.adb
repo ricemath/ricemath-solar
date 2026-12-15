@@ -24,6 +24,8 @@ package body Cell_Temperature_Checks is
       package D is new Decomposition.Generic_Models (Real);
       package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
       use Math;
+      use type C.Types.Components;
+      use type D.Types.Components;
       subtype Result is M.Result;
       type Args is array (1 .. 7) of Real;
       type Counts is array (1 .. 20) of Natural;
@@ -51,30 +53,15 @@ package body Cell_Temperature_Checks is
          Clearsky_Index);
       type Samples is array (Model) of Args;
       Defaults     : Samples;
-      function Convert (V : D.Result) return Result
-      is (if V.Ok then (True, V.Value) else (False, V.Failure));
-      function Convert (V : C.Result) return Result
-      is (if V.Ok then (True, V.Value) else (False, V.Failure));
-      function Pick (V : D.Components_Result; Field : String) return Result
-      is (if not V.Ok
-          then (False, V.Failure)
-          else
-            (True,
-             (if Field = "dni"
-              then V.Value.Dni
-              elsif Field = "dhi"
-              then V.Value.Dhi
-              else V.Value.Ghi)));
-      function Pick (V : C.Components_Result; Field : String) return Result
-      is (if not V.Ok
-          then (False, V.Failure)
-          else
-            (True,
-             (if Field = "dni"
-              then V.Value.Dni
-              elsif Field = "dhi"
-              then V.Value.Dhi
-              else V.Value.Ghi)));
+      generic
+         with package Types is new Generic_Types (<>);
+      function Pick (V : Types.Components_Result; Field : String) return Result;
+      function Pick (V : Types.Components_Result; Field : String) return Result
+      is (if not V.Ok then (False, V.Failure) else
+          (True, (if Field = "dni" then V.Value.Dni
+                  elsif Field = "dhi" then V.Value.Dhi else V.Value.Ghi)));
+      function Pick_C is new Pick_C (C.Types);
+      function Pick_D is new Pick_D (D.Types);
       function Eval
         (N : Model; A : Args; Field : String := "ghi") return Result
       is (case N is
@@ -96,32 +83,32 @@ package body Cell_Temperature_Checks is
               M.Generic_Linear_Temperature
                 (A (1), A (2), A (3), A (4), A (5), A (6), A (7)),
             when Haurwitz_Ghi                     =>
-              Convert (C.Haurwitz_Ghi (A (1))),
+              Result (C.Haurwitz_Ghi (A (1))),
             when Ineichen_Perez                   =>
-              Pick
+              Pick_C
                 (C.Ineichen_Perez (A (1), A (2), A (3), A (4), A (5)), Field),
             when Clearness_Index                  =>
-              Convert (D.Clearness_Index (A (1), A (2), A (3))),
+              Result (D.Clearness_Index (A (1), A (2), A (3))),
             when Erbs_Diffuse_Fraction            =>
-              Convert (D.Erbs_Diffuse_Fraction (A (1))),
+              Result (D.Erbs_Diffuse_Fraction (A (1))),
             when Erbs                             =>
-              Pick (D.Erbs (A (1), A (2), A (3)), Field),
+              Pick_D (D.Erbs (A (1), A (2), A (3)), Field),
             when Boland_Diffuse_Fraction          =>
-              Convert (D.Boland_Diffuse_Fraction (A (1), A (2), A (3))),
+              Result (D.Boland_Diffuse_Fraction (A (1), A (2), A (3))),
             when Boland                           =>
-              Pick (D.Boland (A (1), A (2), A (3), A (4), A (5)), Field),
+              Pick_D (D.Boland (A (1), A (2), A (3), A (4), A (5)), Field),
             when Orgill_Hollands_Diffuse_Fraction =>
-              Convert (D.Orgill_Hollands_Diffuse_Fraction (A (1))),
+              Result (D.Orgill_Hollands_Diffuse_Fraction (A (1))),
             when Orgill_Hollands                  =>
-              Pick (D.Orgill_Hollands (A (1), A (2), A (3)), Field),
+              Pick_D (D.Orgill_Hollands (A (1), A (2), A (3)), Field),
             when Closure_Dni                      =>
-              Convert (D.Closure_Dni (A (1), A (2), A (3))),
+              Result (D.Closure_Dni (A (1), A (2), A (3))),
             when Closure_Ghi                      =>
-              Convert (D.Closure_Ghi (A (1), A (2), A (3))),
+              Result (D.Closure_Ghi (A (1), A (2), A (3))),
             when Closure_Dhi                      =>
-              Convert (D.Closure_Dhi (A (1), A (2), A (3))),
+              Result (D.Closure_Dhi (A (1), A (2), A (3))),
             when Clearsky_Index                   =>
-              Convert (D.Clearsky_Index (A (1), A (2), A (3))));
+              Result (D.Clearsky_Index (A (1), A (2), A (3))));
       function Temp (N : Model; A : Args) return Real
       is (Eval (N, A).Value);
       function Tag (R : Result) return String
@@ -240,59 +227,47 @@ package body Cell_Temperature_Checks is
       end Properties;
       procedure Irradiance_Properties;
       procedure Irradiance_Properties is
-         function R (V : Long_Float) return Real
-         is (Real (V));
+         function R (V : Long_Float) return Real is (Real (V));
          procedure Must (Condition : Boolean);
          procedure Must (Condition : Boolean) is
          begin
             Assert (Condition, "irradiance property");
          end Must;
-         Rad           : constant Real := R (0.017453292519943295);
+         procedure Conserves (Ghi, Dni, Dhi, Cosine : Real);
+         procedure Conserves (Ghi, Dni, Dhi, Cosine : Real) is
+         begin
+            Must (Ghi >= 0.0 and Dni >= 0.0 and Dhi >= 0.0);
+            Must (abs (Dni * Cosine + Dhi - Ghi)
+                  <= 32.0 * Real'Model_Epsilon * Ghi);
+         end Conserves;
+         Rad : constant Real := R (0.017453292519943295);
          Prev, Prev_Tl : Real := Real'Last;
-         Z, F, K, Am   : Real;
-         P             : C.Components_Result;
-         Q             : D.Components_Result;
+         Z, F, Cosine : Real;
+         P : C.Components_Result;
+         Q : D.Components_Result;
       begin
          for I in 0 .. 180 loop
             Z := Real (I);
             F := C.Haurwitz_Ghi (Z).Value;
             Must ((if I < 90 then F < Prev else F = 0.0));
             Prev := F;
+            Cosine := Math.Cos (Z * Rad);
             Q := D.Erbs (500.0, Z, 1361.0);
+            Conserves (Q.Value.Ghi, Q.Value.Dni, Q.Value.Dhi, Cosine);
             if I < 87 then
-               Am :=
-                 1.0
-                 / (Math.Cos (Z * Rad)
-                    + R (0.50572) * (R (96.07995) - Z)**R (-1.6364));
-               P := C.Ineichen_Perez (Z, Am, 3.0, 0.0, 1361.0);
-               Must (P.Value.Dni >= 0.0 and P.Value.Dhi >= 0.0);
-               Must
-                 (abs (P.Value.Dni
-                       * Math.Cos (Z * Rad)
-                       + P.Value.Dhi
-                       - P.Value.Ghi)
-                  <= 32.0 * Real'Model_Epsilon * P.Value.Ghi);
-               Must
-                 (Q.Value.Ghi = 500.0
-                  and abs (Q.Value.Dni
-                           * Math.Cos (Z * Rad)
-                           + Q.Value.Dhi
-                           - 500.0)
-                      <= 32.0 * Real'Model_Epsilon * 500.0);
+               P := C.Ineichen_Perez (Z, 1.0 / (Cosine + R (0.50572)
+                    * (R (96.07995) - Z)**R (-1.6364)), 3.0, 0.0, 1361.0);
+               Conserves (P.Value.Ghi, P.Value.Dni, P.Value.Dhi, Cosine);
             else
                Must (Q.Value.Dni = 0.0 and Q.Value.Dhi = 500.0);
             end if;
             if I >= 90 then
                P := C.Ineichen_Perez (Z, 1.0, 3.0, 0.0, 1361.0);
-               Must
-                 (P.Value.Ghi = 0.0
-                  and P.Value.Dni = 0.0
-                  and P.Value.Dhi = 0.0);
+               Must (P.Value = C.Types.Components'(0.0, 0.0, 0.0));
             end if;
          end loop;
          for I in 0 .. 100 loop
-            K := Real (I) / 100.0;
-            F := D.Erbs_Diffuse_Fraction (K).Value;
+            F := D.Erbs_Diffuse_Fraction (Real (I) / 100.0).Value;
             Must (F >= R (0.1645) and F <= 1.0);
          end loop;
          for I in 2 .. 5 loop
@@ -303,16 +278,13 @@ package body Cell_Temperature_Checks is
          Must (D.Erbs_Diffuse_Fraction (0.0).Value = 1.0);
          Must (D.Erbs_Diffuse_Fraction (1.0).Value = R (0.165));
          Must (D.Erbs_Diffuse_Fraction (R (0.79223)).Value < R (0.165));
-         Must
-           (D.Erbs_Diffuse_Fraction (R (0.22)).Value
-            = 1.0 - R (0.09) * R (0.22));
+         Must (D.Erbs_Diffuse_Fraction (R (0.22)).Value =
+               1.0 - R (0.09) * R (0.22));
          Must (D.Erbs_Diffuse_Fraction (R (0.8)).Value > R (0.165));
-         Q := D.Erbs (0.0, 45.0, 1361.0);
-         Must (Q.Value.Ghi = 0.0 and Q.Value.Dni = 0.0 and Q.Value.Dhi = 0.0);
-         Must
-           (abs (D.Clearness_Index (50.0, 90.0, 1361.0).Value
-                 - 50.0 / (1361.0 * R (0.065)))
-            <= Real'Model_Epsilon);
+         Must (D.Erbs (0.0, 45.0, 1361.0).Value =
+               D.Types.Components'(0.0, 0.0, 0.0));
+         Must (abs (D.Clearness_Index (50.0, 90.0, 1361.0).Value
+               - 50.0 / (1361.0 * R (0.065))) <= Real'Model_Epsilon);
          Must (D.Clearness_Index (2000.0, 0.0, 1361.0).Value = 1.0);
          Must (D.Clearness_Index (0.0, 90.0, Real'Succ (0.0)).Value = 1.0);
       end Irradiance_Properties;
@@ -380,33 +352,33 @@ package body Cell_Temperature_Checks is
          end loop;
          for Z of Args'([30.0, 100.0, 90.0, 180.0, 0.0, 60.0, 87.0]) loop
             Invalid_Is
-              (Pick (C.Ineichen_Perez (Z, 0.0, 0.5, -1001.0, 0.0), "ghi"),
+              (Pick_C (C.Ineichen_Perez (Z, 0.0, 0.5, -1001.0, 0.0), "ghi"),
                "air_mass",
                "must be finite and greater than 0");
             Invalid_Is
-              (Pick (C.Ineichen_Perez (Z, 1.0, 0.5, -1001.0, 0.0), "ghi"),
+              (Pick_C (C.Ineichen_Perez (Z, 1.0, 0.5, -1001.0, 0.0), "ghi"),
                "linke_turbidity",
                Interval);
             Invalid_Is
-              (Pick (C.Ineichen_Perez (Z, 1.0, 3.0, -1001.0, 0.0), "ghi"),
+              (Pick_C (C.Ineichen_Perez (Z, 1.0, 3.0, -1001.0, 0.0), "ghi"),
                "altitude",
                Interval);
             Invalid_Is
-              (Pick (C.Ineichen_Perez (Z, 1.0, 3.0, 0.0, 0.0), "ghi"),
+              (Pick_C (C.Ineichen_Perez (Z, 1.0, 3.0, 0.0, 0.0), "ghi"),
                "dni_extra",
                "must be finite and greater than 0");
          end loop;
          Invalid_Is
-           (Convert (D.Clearness_Index (-1.0, Nan, 0.0)), "ghi", Interval);
-         Invalid_Is (Pick (D.Erbs (-1.0, Nan, 0.0), "ghi"), "ghi", Interval);
+           (Result (D.Clearness_Index (-1.0, Nan, 0.0)), "ghi", Interval);
+         Invalid_Is (Pick_D (D.Erbs (-1.0, Nan, 0.0), "ghi"), "ghi", Interval);
          Invalid_Is
-           (Pick (D.Erbs (0.0, 181.0, 0.0), "ghi"), "zenith", Interval);
+           (Pick_D (D.Erbs (0.0, 181.0, 0.0), "ghi"), "zenith", Interval);
          Assert
-           (Tag (Convert (D.Closure_Ghi (Real'Last, Real'Last, 0.0)))
+           (Tag (Result (D.Closure_Ghi (Real'Last, Real'Last, 0.0)))
             = "NoValue",
             "overflow");
          Assert
-           (Tag (Convert (D.Closure_Dni (Real'Last, 0.0, 89.9))) = "NoValue",
+           (Tag (Result (D.Closure_Dni (Real'Last, 0.0, 89.9))) = "NoValue",
             "overflow");
          Properties;
          Irradiance_Properties;
