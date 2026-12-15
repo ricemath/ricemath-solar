@@ -133,6 +133,14 @@ def table(text: str, header: str) -> list[str] | None:
     return out if found else None
 
 
+UNSAFE_POLICY = ('#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
+                 '#![cfg_attr(feature = "simd", deny(unsafe_code))]')
+SIMD_MODULE = ('#[cfg(feature = "simd")]'
+               '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
+               'expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, '
+               'scalar kernels are the reference"))]mod simd;')
+
+
 def r1(root: pathlib.Path) -> list[str]:
     """Return the faults of rule R1."""
     errors = []
@@ -151,8 +159,15 @@ def r1(root: pathlib.Path) -> list[str]:
         if re.search(r"^\[lints\.", t, re.MULTILINE):
             errors.append(f"{rel}: has its own [lints.*] table")
     lib = (root / "src" / "lib.rs").read_text(encoding="utf-8")
-    if "#![forbid(unsafe_code)]" not in lib:
-        errors.append("src/lib.rs: needs #![forbid(unsafe_code)]")
+    if UNSAFE_POLICY not in lib:
+        errors.append("src/lib.rs: needs the feature-gated unsafe policy")
+    if re.sub(r"\s+", "", SIMD_MODULE) not in re.sub(r"\s+", "", lib):
+        errors.append("src/lib.rs: needs the gated SIMD module exception")
+    exceptions = [p for p in files(root / "src", (".rs",))
+                  for body in attributes(p.read_text(encoding="utf-8"))
+                  if "unsafe_code" in body.split("reason", 1)[0]]
+    if exceptions != [root / "src" / "lib.rs"]:
+        errors.append("src/: unsafe_code exception must occur only on mod simd")
     return errors
 
 
@@ -268,6 +283,11 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
 def self_test() -> list[str]:
     """Return the faults of rule R6 (a copy passes, and fails after each injected fault)."""
     faults = [
+        ("src/float.rs", lambda t: t + '\n#[ex' + 'pect(unsafe_code, reason = "x")]\n'),
+        ("src/lib.rs", lambda t: t.replace(UNSAFE_POLICY, "#![deny(unsafe_code)]")),
+        ("src/lib.rs", lambda t: t.replace('#[cfg(feature = "simd")]\n', "")),
+        ("src/lib.rs", lambda t: t.replace(
+            '#![cfg_attr(feature = "simd", deny(unsafe_code))]\n', "")),
         ("src/lib.rs", lambda t: t + "\n#[" + "al" + "low(dead_code)]\nfn probe() {}\n"),
         ("src/lib.rs", lambda t: t + "\n#[cfg_attr(test, derive(Debug), al"
          + "low(dead_code))]\nstruct Probe;\n"),

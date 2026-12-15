@@ -342,6 +342,12 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "cargo test and clippy with simd"
+cargo test --offline --locked $J --features simd
+cargo test --offline --locked $J --no-default-features --features simd --test batch
+cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+cargo clippy --offline --locked $J --no-default-features --features simd -- -D warnings
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 
