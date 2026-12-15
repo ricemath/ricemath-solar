@@ -83,6 +83,7 @@ package body Geometry_Checks is
       begin
          Assert (Condition, Text);
       end Must;
+      type Reals is array (Positive range <>) of Real;
       function Near (A, B, Tol : Real) return Boolean
       is (abs (A - B) <= Tol);
       procedure Invalid_Is (R : Result; Name : String);
@@ -122,7 +123,7 @@ package body Geometry_Checks is
            (G.Extraterrestrial_Irradiance (3.0, 1361.0).Value
             > G.Extraterrestrial_Irradiance (185.0, 1361.0).Value,
             "january");
-         for D of [1.0, 60.0, 120.0, 200.0, 300.0, 366.5] loop
+         for D of Reals'([1.0, 60.0, 120.0, 200.0, 300.0, 366.5]) loop
             Must
               (Near
                  (G.Extraterrestrial_Irradiance (D, 1361.0).Value / 1361.0,
@@ -131,7 +132,7 @@ package body Geometry_Checks is
                "extraterrestrial band");
          end loop;
          --  incidence_properties
-         for Z of [0.0, 10.0, 45.0, 80.0, 120.0] loop
+         for Z of Reals'([0.0, 10.0, 45.0, 80.0, 120.0]) loop
             Must
               (Near
                  (G.Cos_Angle_Of_Incidence (0.0, 180.0, Z, 37.0).Value,
@@ -147,7 +148,7 @@ package body Geometry_Checks is
          R : Result;
       begin
          --  profile angle does not change under a common azimuth rotation
-         for A of [-90.0, 0.0, 45.0, 180.0, 300.0] loop
+         for A of Reals'([-90.0, 0.0, 45.0, 180.0, 300.0]) loop
             Must
               (Near (G.Profile_Angle (45.0, A, A).Value, 45.0, 100.0 * Eight),
                "profile angle rotation");
