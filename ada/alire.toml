@@ -1,0 +1,10 @@
+name = "ricemath_solar"
+version = "0.1.1"
+description = "Solar position and irradiance functions, ported from the ricemath-solar Rust crate"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_solar.gpr"]
+maintainers = ["Kevin J. Rice"]
+maintainers-logins = []
+
+[build-switches]
+"*".ada_version = "Ada2022"
