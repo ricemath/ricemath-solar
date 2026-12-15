@@ -10,21 +10,7 @@ is
       C800       : constant Real := Real (Long_Float'(800.0));
       C1000      : constant Real := Real (Long_Float'(1000.0));
       Min_Normal : constant Real := Real'Scaling (1.0, Real'Machine_Emin - 1);
-      Clear      : constant Error := (Kind => No_Error);
-      Nonfinite  : constant Error :=
-        No_Value_Error ("the result is not a finite value of the type");
-      function Finite (V : Real) return Boolean
-      is (V >= -Real'Last and then V <= Real'Last);
-      function Check_Finite (Name : String; V : Real) return Error
-      is (if Finite (V) then Clear else Invalid (Name, "must be finite"));
-      function Check_Range (Name : String; V, Lo, Hi : Real) return Error
-      is (if Finite (V) and then V >= Lo and then V <= Hi
-          then Clear
-          else Invalid (Name, "must be finite and in its stated interval"));
-      function Positive_Value (Name : String; V : Real) return Error
-      is (if Finite (V) and then V > 0.0
-          then Clear
-          else Invalid (Name, "must be finite and greater than 0"));
+      use Types;
       function Efficiency (V : Real) return Error
       is (if Finite (V) and then V >= 0.0 and then V < 1.0
           then Clear
@@ -32,16 +18,10 @@ is
             Invalid
               ("module_efficiency",
                "must be finite and in its stated half-open interval"));
-      function "or" (Left, Right : Error) return Error
-      is (if Left.Kind /= No_Error then Left else Right);
       function Inputs (Poa, Air : Real; Wind : Real := 0.0) return Error
       is ((Check_Range ("poa_global", Poa, 0.0, Real'Last)
            or Check_Finite ("temp_air", Air)
            or Check_Range ("wind_speed", Wind, 0.0, Real'Last)));
-      function Value (V : Real) return Result
-      is (if Finite (V)
-          then (Ok => True, Value => V)
-          else (Ok => False, Failure => Nonfinite));
       function Sandia
         (Poa, Air, Wind, A, B, Delta_T : Real; Cell : Boolean) return Result
       is (declare
