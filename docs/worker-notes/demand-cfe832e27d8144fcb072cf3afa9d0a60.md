@@ -13,3 +13,4 @@ Gate matrix remains in progress; inspected command output for failures and kept 
 Gate matrix remains in progress; inspected command output for failures and kept task files unchanged.
 Gate stopped at Go staticcheck: its default cache is read-only. Retry with XDG_CACHE_HOME in writable temporary storage; no gate changes.
 Gate retry uses writable temporary caches and is in progress; checking command output for failures.
+Gate retry uses writable temporary caches and is in progress; checking command output for failures.
