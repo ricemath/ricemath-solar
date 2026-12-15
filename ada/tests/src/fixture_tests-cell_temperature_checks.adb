@@ -19,37 +19,31 @@ package body Cell_Temperature_Checks is
       type Counts is array (1 .. 7) of Natural;
       Rows, Errors : Counts := [others => 0];
       type Model is
-        (Sandia_Module_Temperature,
-         Sandia_Cell_Temperature,
-         Faiman_Temperature,
-         Pvsyst_Temperature,
-         Ross_Temperature,
-         Noct_Simple_Temperature,
-         Generic_Linear_Temperature);
+        (Sandia_Module,
+         Sandia_Cell,
+         Faiman,
+         Pvsyst,
+         Ross,
+         Noct_Simple,
+         Generic_Linear);
       function Eval (N : Model; A : Args) return Result
       is (case N is
-            when Sandia_Module_Temperature  =>
+            when Sandia_Module  =>
               M.Sandia_Module_Temperature (A (1), A (2), A (3), A (4), A (5)),
-            when Sandia_Cell_Temperature    =>
+            when Sandia_Cell    =>
               M.Sandia_Cell_Temperature
                 (A (1), A (2), A (3), A (4), A (5), A (6)),
-            when Faiman_Temperature         =>
+            when Faiman         =>
               M.Faiman_Temperature (A (1), A (2), A (3), A (4), A (5)),
-            when Pvsyst_Temperature         =>
+            when Pvsyst         =>
               M.Pvsyst_Temperature
                 (A (1), A (2), A (3), A (4), A (5), A (6), A (7)),
-            when Ross_Temperature           =>
-              M.Ross_Temperature (A (1), A (2), A (3)),
-            when Noct_Simple_Temperature    =>
+            when Ross           => M.Ross_Temperature (A (1), A (2), A (3)),
+            when Noct_Simple    =>
               M.Noct_Simple_Temperature (A (1), A (2), A (3), A (4), A (5)),
-            when Generic_Linear_Temperature =>
+            when Generic_Linear =>
               M.Generic_Linear_Temperature
                 (A (1), A (2), A (3), A (4), A (5), A (6), A (7)));
-      procedure Row
-        (Line    : String;
-         Fields  : Field_Array;
-         Columns : Positive;
-         Line_No : Positive);
       procedure Row
         (Line    : String;
          Fields  : Field_Array;
@@ -58,7 +52,6 @@ package body Cell_Temperature_Checks is
       is
          function Field (I : Positive) return String
          is (Line (Fields (I).First .. Fields (I).Last));
-         function Number (I : Positive) return Long_Float;
          function Number (I : Positive) return Long_Float is
             V : Long_Float;
          begin
@@ -73,7 +66,9 @@ package body Cell_Temperature_Checks is
          Context : constant String := Field (1) & Line_No'Image;
       begin
          for N in Model loop
-            if Ada.Characters.Handling.To_Lower (N'Image) = Field (1) then
+            if Ada.Characters.Handling.To_Lower (N'Image) & "_temperature"
+              = Field (1)
+            then
                for I in A'Range loop
                   if Field (I + Offset) /= "-" then
                      A (I) := Real (Number (I + Offset));
@@ -119,35 +114,34 @@ package body Cell_Temperature_Checks is
          end loop;
       end Row;
       function Replay is new Read (Row);
-      procedure Replay_File (Path : String);
       procedure Replay_File (Path : String) is
          S : constant Status := Replay (Path);
       begin
          Assert (S.Ok, Path & ": " & Image (S));
       end Replay_File;
-      procedure Properties;
       procedure Properties is
-         type Defaults is array (Model) of Args;
+         type Coefficients is array (1 .. 7) of Long_Float;
+         type Defaults is array (Model) of Coefficients;
          --  Convert each coefficient through binary64, as in Rust.
-         C    : constant array (1 .. 6) of Long_Float :=
-           [-3.56, -0.075, 6.84, 0.1, 0.9, 0.6];
          D    : constant Defaults :=
-           [[0.0, 25.0, 0.0, Real (C (1)), Real (C (2)), 3.0, 0.0],
-            [0.0, 25.0, 0.0, Real (C (1)), Real (C (2)), 3.0, 0.0],
-            [0.0, 25.0, 0.0, 25.0, Real (C (3)), 0.0, 0.0],
-            [0.0, 25.0, 0.0, 29.0, 0.0, Real (C (4)), Real (C (5))],
+           [[0.0, 25.0, 0.0, -3.56, -0.075, 3.0, 0.0],
+            [0.0, 25.0, 0.0, -3.56, -0.075, 3.0, 0.0],
+            [0.0, 25.0, 0.0, 25.0, 6.84, 0.0, 0.0],
+            [0.0, 25.0, 0.0, 29.0, 0.0, 0.1, 0.9],
             [0.0, 25.0, 45.0, 0.0, 0.0, 0.0, 0.0],
-            [0.0, 25.0, 45.0, Real (C (4)), Real (C (5)), 0.0, 0.0],
-            [0.0, 25.0, 0.0, 20.0, 5.0, Real (C (4)), Real (C (6))]];
+            [0.0, 25.0, 45.0, 0.1, 0.9, 0.0, 0.0],
+            [0.0, 25.0, 0.0, 20.0, 5.0, 0.1, 0.6]];
+         function Arguments (N : Model) return Args
+         is ([for V of D (N) => Real (V)]);
          type Values is array (Positive range <>) of Real;
          A, B : Args;
       begin
          for N in Model loop
             for Air of Values'([-40.0, 0.0, 25.0, 65.0]) loop
                for Wind of Values'([0.0, 2.0, 5.0, 10.0]) loop
-                  A := D (N);
+                  A := Arguments (N);
                   A (2) := Air;
-                  if N not in Ross_Temperature | Noct_Simple_Temperature then
+                  if N not in Ross | Noct_Simple then
                      A (3) := Wind;
                   end if;
                   Assert (Eval (N, A).Value = Air, "zero irradiance");
@@ -159,7 +153,7 @@ package body Cell_Temperature_Checks is
                      A := B;
                   end loop;
                   B (3) := 10.0;
-                  if N not in Ross_Temperature | Noct_Simple_Temperature then
+                  if N not in Ross | Noct_Simple then
                      Assert (Eval (N, B).Value <= Eval (N, A).Value, "wind");
                   end if;
                end loop;
@@ -167,12 +161,12 @@ package body Cell_Temperature_Checks is
          end loop;
          for Poa of Values'([200.0, 600.0, 1000.0]) loop
             for Dt of Values'([-3.0, 0.0, 3.0]) loop
-               A := D (Sandia_Cell_Temperature);
+               A := Arguments (Sandia_Cell);
                A (1) := Poa;
                A (6) := Dt;
                Assert
-                 (abs (Eval (Sandia_Cell_Temperature, A).Value
-                       - Eval (Sandia_Module_Temperature, A).Value
+                 (abs (Eval (Sandia_Cell, A).Value
+                       - Eval (Sandia_Module, A).Value
                        - Poa / 1000.0 * Dt)
                   <= 32.0 * Real'Model_Epsilon * abs (Poa / 1000.0 * Dt),
                   "cell correction");
