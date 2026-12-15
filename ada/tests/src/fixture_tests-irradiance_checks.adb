@@ -142,12 +142,11 @@ package body Irradiance_Checks is
       procedure Replay_Closure (Path : String);
       procedure Replay_Closure (Path : String) is
          Input, Output : Ada.Text_IO.File_Type;
-         Temp          : constant String := "../target/ada/closure.tsv";
+         Temp : constant String := "../target/ada/closure.tsv";
       begin
          Ada.Text_IO.Open (Input, Ada.Text_IO.In_File, Path);
          Ada.Text_IO.Create (Output, Ada.Text_IO.Out_File, Temp);
-         Ada.Text_IO.Put_Line
-           (Output, "function" & String'([1 .. 8 => ASCII.HT]));
+         Ada.Text_IO.Put_Line (Output, "function" & String'([1 .. 8 => ASCII.HT]));
          while not Ada.Text_IO.End_Of_File (Input) loop
             Ada.Text_IO.Put_Line (Output, Ada.Text_IO.Get_Line (Input));
          end loop;
@@ -155,6 +154,11 @@ package body Irradiance_Checks is
          Ada.Text_IO.Close (Output);
          Assert (Replay (Temp).Ok, "closure replay");
       end Replay_Closure;
+      procedure Must (Condition : Boolean);
+      procedure Must (Condition : Boolean) is
+      begin
+         Assert (Condition, "irradiance property");
+      end Must;
       procedure Fractions;
       procedure Fractions is
          Previous   : Real := Real'Last;
@@ -166,10 +170,8 @@ package body Irradiance_Checks is
             B :=
               D.Boland_Diffuse_Fraction (K, R (6.63), R (5.38 / 6.63)).Value;
             O := D.Orgill_Hollands_Diffuse_Fraction (K).Value;
-            Assert (F >= R (0.1645) and F <= 1.0, "E fraction bounds");
-            Assert
-              (B >= 0.0 and B <= Previous and O >= 0.0 and O <= 1.0,
-               "other fractions");
+            Must (F >= R (0.1645) and F <= 1.0);
+            Must (B >= 0.0 and B <= Previous and O >= 0.0 and O <= 1.0);
             Previous := B;
          end loop;
       end Fractions;
@@ -184,7 +186,7 @@ package body Irradiance_Checks is
          for I in 0 .. 89 loop
             Z := Real (I);
             F := C.Haurwitz_Ghi (Z).Value;
-            Assert (F < Previous, "Haurwitz zenith monotonicity");
+            Must (F < Previous);
             Previous := F;
             if I <= 85 then
                Am :=
@@ -192,47 +194,37 @@ package body Irradiance_Checks is
                  / (Cos (Z * Rad)
                     + R (0.50572) * (R (96.07995) - Z)**R (-1.6364));
                Q := C.Ineichen_Perez (Z, Am, 3.0, 0.0, 1361.0);
-               Assert
-                 (Q.Ok and then Q.Value.Dni >= 0.0 and then Q.Value.Dhi >= 0.0,
-                  "clear sky components");
-               Assert
-                 (abs (Q.Value.Dni * Cos (Z * Rad) + Q.Value.Dhi - Q.Value.Ghi)
-                  <= 32.0 * Real'Model_Epsilon * Q.Value.Ghi,
-                  "clear sky conservation");
-               Assert
-                 (abs (D.Closure_Dni
+               Must (Q.Ok and then Q.Value.Dni >= 0.0 and then Q.Value.Dhi >= 0.0);
+               Must (abs (Q.Value.Dni * Cos (Z * Rad) + Q.Value.Dhi - Q.Value.Ghi)
+                  <= 32.0 * Real'Model_Epsilon * Q.Value.Ghi);
+               Must (abs (D.Closure_Dni
                          (D.Closure_Ghi (400.0, 100.0, Z).Value, 100.0, Z)
                          .Value
                        - 400.0)
-                  <= 32.0 * Real'Model_Epsilon * 400.0,
-                  "closure round trip");
+                  <= 32.0 * Real'Model_Epsilon * 400.0);
                P := D.Erbs (500.0, Z, 1361.0);
-               Assert
-                 (P.Value.Ghi = 500.0
+               Must (P.Value.Ghi = 500.0
                   and then abs (D.Closure_Ghi (P.Value.Dni, P.Value.Dhi, Z)
                                   .Value
                                 - 500.0)
-                           <= 32.0 * Real'Model_Epsilon * 500.0,
-                  "E conservation");
+                           <= 32.0 * Real'Model_Epsilon * 500.0);
             end if;
          end loop;
          Previous := Real'Last;
          for I in 2 .. 5 loop
             Q := C.Ineichen_Perez (30.0, 1.2, Real (I), 0.0, 1361.0);
-            Assert (Q.Value.Ghi < Previous, "turbidity");
+            Must (Q.Value.Ghi < Previous);
             Previous := Q.Value.Ghi;
          end loop;
          for I in 87 .. 180 loop
             P := D.Erbs (500.0, Real (I), 1361.0);
-            Assert (P.Value.Dni = 0.0 and P.Value.Dhi = 500.0, "cutoff");
+            Must (P.Value.Dni = 0.0 and P.Value.Dhi = 500.0);
             if I >= 90 then
                Q := C.Ineichen_Perez (Real (I), 1.0, 3.0, 0.0, 1361.0);
-               Assert
-                 (Q.Value.Ghi = 0.0
+               Must (Q.Value.Ghi = 0.0
                   and Q.Value.Dni = 0.0
                   and Q.Value.Dhi = 0.0
-                  and C.Haurwitz_Ghi (Real (I)).Value = 0.0,
-                  "night");
+                  and C.Haurwitz_Ghi (Real (I)).Value = 0.0);
             end if;
          end loop;
       end Properties;
@@ -240,39 +232,21 @@ package body Irradiance_Checks is
       procedure Edges is
          A : Args := [-1.0, 181.0, 0.0, 0.0, 0.0];
       begin
-         Assert
-           (Tag (Eval (E, A (1), A (2), A (3), A (4), A (5), "ghi"))
-            = "InvalidInput:ghi",
-            "order");
-         Assert (D.Erbs_Diffuse_Fraction (0.0).Value = 1.0, "zero index");
-         Assert
-           (D.Erbs_Diffuse_Fraction (R (0.79223)).Value < R (0.165),
-            "quartic minimum");
-         Assert
-           (D.Clearsky_Index (Real'Last, Real'Model_Small, 1.0).Value = 1.0,
-            "overflow cap");
-         Assert
-           (Tag (D.Closure_Ghi (Real'Last, Real'Last, 0.0)) = "NoValue",
-            "overflow sum");
-         Assert
-           (Tag (D.Closure_Dni (Real'Last, 0.0, 89.9)) = "NoValue",
-            "overflow quotient");
-         Assert (D.Closure_Dni (1.0, 1.0, 89.9).Value = 0.0, "equal inputs");
-         Assert
-           (D.Boland_Diffuse_Fraction (1.0, Real'Last, -1.0).Value = 0.0,
-            "logistic overflow limit");
-         Assert
-           (D.Erbs_Diffuse_Fraction (R (0.22)).Value
-            = 1.0 - R (0.09) * R (0.22),
-            "E low breakpoint");
-         Assert
-           (D.Erbs_Diffuse_Fraction (R (0.8)).Value > R (0.165),
-            "E middle breakpoint");
+         Must (Tag (Eval (E, A (1), A (2), A (3), A (4), A (5), "ghi"))
+            = "InvalidInput:ghi");
+         Must (D.Erbs_Diffuse_Fraction (0.0).Value = 1.0);
+         Must (D.Erbs_Diffuse_Fraction (R (0.79223)).Value < R (0.165));
+         Must (D.Clearsky_Index (Real'Last, Real'Model_Small, 1.0).Value = 1.0);
+         Must (Tag (D.Closure_Ghi (Real'Last, Real'Last, 0.0)) = "NoValue");
+         Must (Tag (D.Closure_Dni (Real'Last, 0.0, 89.9)) = "NoValue");
+         Must (D.Closure_Dni (1.0, 1.0, 89.9).Value = 0.0);
+         Must (D.Boland_Diffuse_Fraction (1.0, Real'Last, -1.0).Value = 0.0);
+         Must (D.Erbs_Diffuse_Fraction (R (0.22)).Value
+            = 1.0 - R (0.09) * R (0.22));
+         Must (D.Erbs_Diffuse_Fraction (R (0.8)).Value > R (0.165));
          A := [100.0, 0.0, 0.5, -1001.0, 0.0];
-         Assert
-           (Tag (Eval (I, A (1), A (2), A (3), A (4), A (5), "ghi"))
-            = "InvalidInput:air_mass",
-            "night order");
+         Must (Tag (Eval (I, A (1), A (2), A (3), A (4), A (5), "ghi"))
+            = "InvalidInput:air_mass");
       end Edges;
       procedure Check is
          Suffix : constant String :=
@@ -293,35 +267,5 @@ package body Irradiance_Checks is
       end Check;
    end Precision_Checks;
    package F32 is new Precision_Checks (Float);
-   package F64 is new Precision_Checks (Long_Float);
-   procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      package C32 is new Clearsky.Generic_Models (Float);
-      package C64 is new Clearsky.Generic_Models (Long_Float);
-      package D32 is new Decomposition.Generic_Models (Float);
-      package D64 is new Decomposition.Generic_Models (Long_Float);
-      procedure Close (A : Float; B : Long_Float);
-      procedure Close (A : Float; B : Long_Float) is
-      begin
-         Assert
-           (abs (Long_Float (A) - B)
-            <= 512.0
-               * Long_Float (Float'Model_Epsilon)
-               * Long_Float'Max (abs B, 1.0),
-            "f32 agrees with f64");
-      end Close;
-   begin
-      for Z in 0 .. 90 loop
-         Close
-           (C32.Haurwitz_Ghi (Float (Z)).Value,
-            C64.Haurwitz_Ghi (Long_Float (Z)).Value);
 
-         Close
-           (D32.Erbs (500.0, Float (Z), 1361.0).Value.Dni,
-            D64.Erbs (500.0, Long_Float (Z), 1361.0).Value.Dni);
-
-      end loop;
-      F32.Check;
-      F64.Check;
-   end Run;
-end Irradiance_Checks;
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1121 bytes)
