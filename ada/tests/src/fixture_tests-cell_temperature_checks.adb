@@ -9,10 +9,8 @@ package body Cell_Temperature_Checks is
    use Ricemath_Solar;
    generic
       type Real is digits <>;
-   package Precision_Checks is
-      procedure Check;
-   end Precision_Checks;
-   package body Precision_Checks is
+   procedure Check;
+   procedure Check is
       package M is new Cell_Temperature.Generic_Models (Real);
       subtype Result is M.Result;
       type Args is array (1 .. 7) of Real;
@@ -26,6 +24,8 @@ package body Cell_Temperature_Checks is
          Ross,
          Noct_Simple,
          Generic_Linear);
+      type Samples is array (Model) of Args;
+      Defaults     : Samples;
       function Eval (N : Model; A : Args) return Result
       is (case N is
             when Sandia_Module  =>
@@ -46,6 +46,12 @@ package body Cell_Temperature_Checks is
                 (A (1), A (2), A (3), A (4), A (5), A (6), A (7)));
       function Temperature (N : Model; A : Args) return Real
       is (Eval (N, A).Value);
+      function Tag (R : Result) return String
+      is (if R.Ok
+          then "-"
+          elsif R.Failure.Kind = No_Value
+          then "NoValue"
+          else "InvalidInput:" & Texts.To_String (R.Failure.Name));
       procedure Row
         (Line    : String;
          Fields  : Field_Array;
@@ -60,12 +66,15 @@ package body Cell_Temperature_Checks is
             Assert (Parse (Field (I), V), "bad number" & Line_No'Image);
             return V;
          end Number;
-         Main    : constant Boolean := Columns > 13;
-         Offset  : constant Positive := (if Main then 2 else 1);
-         E       : constant Positive := (if Main then 13 else 9);
-         S       : constant Positive := (if Main then 16 else 11);
-         A       : Args := [others => 0.0];
-         Context : constant String := Field (1) & Line_No'Image;
+         Main        : constant Boolean := Columns > 13;
+         Offset      : constant Positive := (if Main then 2 else 1);
+         E           : constant Positive := (if Main then 13 else 9);
+         S           : constant Positive := (if Main then 16 else 11);
+         A           : Args := [others => 0.0];
+         R           : Result;
+         I           : Positive;
+         Y, O, Bound : Long_Float;
+         Context     : constant String := Field (1) & Line_No'Image;
       begin
          for N in Model loop
             if Ada.Characters.Handling.To_Lower (N'Image) & "_temperature"
@@ -76,42 +85,30 @@ package body Cell_Temperature_Checks is
                      A (I) := Real (Number (I + Offset));
                   end if;
                end loop;
-               declare
-                  R : constant Result := Eval (N, A);
-                  I : constant Positive := Model'Pos (N) + 1;
-               begin
-                  Rows (I) := Rows (I) + 1;
-                  Assert (R.Ok = (Field (E) = "-"), Context);
-                  if R.Ok then
-                     declare
-                        Y     : constant Long_Float := Long_Float (R.Value);
-                        O     : constant Long_Float := Number (E + 1);
-                        Bound : constant Long_Float :=
-                          Number (S + 1)
-                          * Long_Float (Real'Model_Epsilon)
-                          * Number (S);
-                     begin
-                        Assert (abs (Y - O) <= Bound, Context & " route O");
-                        if Field (S + 2) /= "-" then
-                           Assert
-                             (abs (Y - Number (S + 2))
-                              <= Bound + abs (Number (S + 2) - O),
-                              Context & " route X");
-                        end if;
-                     end;
-                  else
-                     Errors (I) := Errors (I) + 1;
+               R := Eval (N, A);
+               I := Model'Pos (N) + 1;
+               if Rows (I) = 0 then
+                  Defaults (N) := A;
+               end if;
+               Rows (I) := Rows (I) + 1;
+               Assert (Tag (R) = Field (E), Context);
+               if R.Ok then
+                  Y := Long_Float (R.Value);
+                  O := Number (E + 1);
+                  Bound :=
+                    Number (S + 1)
+                    * Long_Float (Real'Model_Epsilon)
+                    * Number (S);
+                  Assert (abs (Y - O) <= Bound, Context & " route O");
+                  if Field (S + 2) /= "-" then
                      Assert
-                       ((if Field (E) = "NoValue"
-                         then R.Failure.Kind = No_Value
-                         else
-                           R.Failure.Kind = Invalid_Input
-                           and then Field (E)
-                                    = "InvalidInput:"
-                                      & Texts.To_String (R.Failure.Name)),
-                        Context);
+                       (abs (Y - Number (S + 2))
+                        <= Bound + abs (Number (S + 2) - O),
+                        Context & " route X");
                   end if;
-               end;
+               else
+                  Errors (I) := Errors (I) + 1;
+               end if;
             end if;
          end loop;
       end Row;
@@ -122,26 +119,14 @@ package body Cell_Temperature_Checks is
          Assert (S.Ok, Path & ": " & Image (S));
       end Replay_File;
       procedure Properties is
-         type Coefficients is array (1 .. 7) of Long_Float;
-         type Defaults is array (Model) of Coefficients;
-         --  Convert each coefficient through binary64, as in Rust.
-         D    : constant Defaults :=
-           [[0.0, 25.0, 0.0, -3.56, -0.075, 3.0, 0.0],
-            [0.0, 25.0, 0.0, -3.56, -0.075, 3.0, 0.0],
-            [0.0, 25.0, 0.0, 25.0, 6.84, 0.0, 0.0],
-            [0.0, 25.0, 0.0, 29.0, 0.0, 0.1, 0.9],
-            [0.0, 25.0, 45.0, 0.0, 0.0, 0.0, 0.0],
-            [0.0, 25.0, 45.0, 0.1, 0.9, 0.0, 0.0],
-            [0.0, 25.0, 0.0, 20.0, 5.0, 0.1, 0.6]];
-         function Arguments (N : Model) return Args
-         is ([for V of D (N) => Real (V)]);
          type Values is array (Positive range <>) of Real;
          A, B : Args;
       begin
          for N in Model loop
             for Air of Values'([-40.0, 0.0, 25.0, 65.0]) loop
                for Wind of Values'([0.0, 2.0, 5.0, 10.0]) loop
-                  A := Arguments (N);
+                  A := Defaults (N);
+                  A (1) := 0.0;
                   A (2) := Air;
                   if N not in Ross | Noct_Simple then
                      A (3) := Wind;
@@ -163,9 +148,10 @@ package body Cell_Temperature_Checks is
                end loop;
             end loop;
          end loop;
+         Defaults (Sandia_Module) := Defaults (Sandia_Cell);
          for Poa of Values'([200.0, 600.0, 1000.0]) loop
             for Dt of Values'([-3.0, 0.0, 3.0]) loop
-               A := Arguments (Sandia_Cell);
+               A := Defaults (Sandia_Cell);
                A (1) := Poa;
                A (6) := Dt;
                Assert
@@ -186,40 +172,38 @@ package body Cell_Temperature_Checks is
       begin
          Assert (not R.Ok and then R.Failure = Invalid (Name, Reason), Name);
       end Invalid_Is;
-      procedure Check is
-         Nan    : Long_Float;
-         Suffix : constant String :=
-           (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
-      begin
-         Replay_File ("../tests/fixtures/values" & Suffix);
-         Replay_File ("../tests/data/cell_temperature_more" & Suffix);
-         Assert (Rows (1 .. 4) = [142, 80, 82, 154], "fixture rows");
-         Assert (Errors (1 .. 4) = [14, 16, 18, 26], "error rows");
-         Assert (Rows (5) + Rows (6) + Rows (7) = 378, "extra rows");
-         Properties;
-         Assert (Parse ("nan", Nan), "NaN");
-         Invalid_Is
-           (M.Sandia_Cell_Temperature
-              (Real'Last, 25.0, 0.0, 1000.0, 0.0, Real (Nan)),
-            "delta_t",
-            "must be finite");
-         Invalid_Is
-           (M.Sandia_Cell_Temperature
-              (600.0, 25.0, 2.0, Real (Nan), 0.0, Real (Nan)),
-            "a",
-            "must be finite");
-         Invalid_Is
-           (M.Pvsyst_Temperature (-1.0, Real (Nan), -1.0, 0.0, -1.0, 1.0, 2.0),
-            "poa_global",
-            "must be finite and in its stated interval");
-      end Check;
-   end Precision_Checks;
-   package Float_Checks is new Precision_Checks (Float);
-   package Long_Float_Checks is new Precision_Checks (Long_Float);
+      Nan          : Long_Float;
+      Suffix       : constant String :=
+        (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
+   begin
+      Replay_File ("../tests/fixtures/values" & Suffix);
+      Replay_File ("../tests/data/cell_temperature_more" & Suffix);
+      Assert (Rows (1 .. 4) = [142, 80, 82, 154], "fixture rows");
+      Assert (Errors (1 .. 4) = [14, 16, 18, 26], "error rows");
+      Assert (Rows (5) + Rows (6) + Rows (7) = 378, "extra rows");
+      Properties;
+      Assert (Parse ("nan", Nan), "NaN");
+      Invalid_Is
+        (M.Sandia_Cell_Temperature
+           (Real'Last, 25.0, 0.0, 1000.0, 0.0, Real (Nan)),
+         "delta_t",
+         "must be finite");
+      Invalid_Is
+        (M.Sandia_Cell_Temperature
+           (600.0, 25.0, 2.0, Real (Nan), 0.0, Real (Nan)),
+         "a",
+         "must be finite");
+      Invalid_Is
+        (M.Pvsyst_Temperature (-1.0, Real (Nan), -1.0, 0.0, -1.0, 1.0, 2.0),
+         "poa_global",
+         "must be finite and in its stated interval");
+   end Check;
+   procedure Float_Checks is new Check (Float);
+   procedure Long_Float_Checks is new Check (Long_Float);
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Float_Checks.Check;
-      Long_Float_Checks.Check;
+      Float_Checks;
+      Long_Float_Checks;
    end Run;
 end Cell_Temperature_Checks;

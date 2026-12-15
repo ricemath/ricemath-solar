@@ -47,19 +47,25 @@ is
              Failure =>
                No_Value_Error
                  ("the result is not a finite value of the type")));
+      function Checked
+        (E : Error; Formula : not null access function return Real)
+         return Result
+      is (if E.Kind /= No_Error
+          then (Ok => False, Failure => E)
+          else Value (Formula.all));
       function Sandia_Module_Temperature
         (Poa, Air, Wind, A, B : Real) return Result
-      is (declare
-            E : constant Error :=
-              (Inputs (Poa, Air, Wind)
+      is
+         function Formula return Real
+         is (Poa * Real (Libm.Exp (Long_Float (A + B * Wind))) + Air);
+      begin
+         return
+           Checked
+             ((Inputs (Poa, Air, Wind)
                or Check_Finite ("a", A)
-               or Check_Finite ("b", B));
-          begin
-            (if E.Kind /= No_Error
-             then (Ok => False, Failure => E)
-             else
-               Value
-                 (Poa * Real (Libm.Exp (Long_Float (A + B * Wind))) + Air)));
+               or Check_Finite ("b", B)),
+              Formula'Access);
+      end Finite;
       function Sandia_Cell_Temperature
         (Poa, Air, Wind, A, B, Delta_T : Real) return Result
       is
@@ -80,75 +86,75 @@ is
          return Value (Module.Value + Poa / Real (C1000) * Delta_T);
       end Sandia_Cell_Temperature;
       function Faiman_Temperature (Poa, Air, Wind, U0, U1 : Real) return Result
-      is (declare
-            E : constant Error :=
-              (Inputs (Poa, Air, Wind)
+      is
+         function Formula return Real
+         is (Air + Poa / (U0 + U1 * Wind));
+      begin
+         return
+           Checked
+             ((Inputs (Poa, Air, Wind)
                or Positive_Value ("u0", U0)
-               or Check_Range ("u1", U1, 0.0, Real'Last));
-          begin
-            (if E.Kind /= No_Error
-             then (Ok => False, Failure => E)
-             else Value (Air + Poa / (U0 + U1 * Wind))));
+               or Check_Range ("u1", U1, 0.0, Real'Last)),
+              Formula'Access);
+      end Sandia_Cell_Temperature;
       function Pvsyst_Temperature
         (Poa, Air, Wind, U_C, U_V, Eff, Alpha : Real) return Result
-      is (declare
-            E : constant Error :=
-              (Inputs (Poa, Air, Wind)
+      is
+         function Formula return Real
+         is (Air + Poa * Alpha * (1.0 - Eff) / (U_C + U_V * Wind));
+      begin
+         return
+           Checked
+             ((Inputs (Poa, Air, Wind)
                or Positive_Value ("u_c", U_C)
                or Check_Range ("u_v", U_V, 0.0, Real'Last)
                or Efficiency (Eff)
-               or Check_Range ("alpha_absorption", Alpha, 0.0, 1.0));
-          begin
-            (if E.Kind /= No_Error
-             then (Ok => False, Failure => E)
-             else
-               Value (Air + Poa * Alpha * (1.0 - Eff) / (U_C + U_V * Wind))));
-      function Ross_Temperature (Poa, Air, Noct : Real) return Result
-      is (declare
-            E : constant Error :=
-              (Inputs (Poa, Air)
-               or Positive_Value ("noct", Noct - Real (C20)));
-          begin
-            (if E.Kind /= No_Error
-             then (Ok => False, Failure => E)
-             else Value (Air + (Noct - Real (C20)) / Real (C800) * Poa)));
+               or Check_Range ("alpha_absorption", Alpha, 0.0, 1.0)),
+              Formula'Access);
+      end Pvsyst_Temperature;
+      function Ross_Temperature (Poa, Air, Noct : Real) return Result is
+         function Formula return Real
+         is (Air + (Noct - Real (C20)) / Real (C800) * Poa);
+      begin
+         return
+           Checked
+             ((Inputs (Poa, Air)
+               or Positive_Value ("noct", Noct - Real (C20))),
+              Formula'Access);
+      end Ross_Temperature;
       function Noct_Simple_Temperature
         (Poa, Air, Noct, Eff, Tau : Real) return Result
-      is (declare
-            E : constant Error :=
-              (Inputs (Poa, Air)
+      is
+         function Formula return Real
+         is (Air
+             + Poa / Real (C800) * (Noct - Real (C20)) * (1.0 - Eff / Tau));
+      begin
+         return
+           Checked
+             ((Inputs (Poa, Air)
                or Positive_Value ("noct", Noct - Real (C20))
                or Efficiency (Eff)
                or Positive_Value ("transmittance_absorptance", Tau)
                or Check_Range
-                    ("transmittance_absorptance", Tau, Min_Normal, 1.0));
-          begin
-            (if E.Kind /= No_Error
-             then (Ok => False, Failure => E)
-             else
-               Value
-                 (Air
-                  + Poa
-                    / Real (C800)
-                    * (Noct - Real (C20))
-                    * (1.0 - Eff / Tau))));
+                    ("transmittance_absorptance", Tau, Min_Normal, 1.0)),
+              Formula'Access);
+      end Noct_Simple_Temperature;
       function Generic_Linear_Temperature
         (Poa, Air, Wind, U_Const, Du_Wind, Eff, Absorptance : Real)
          return Result
-      is (declare
-            E : constant Error :=
-              (Inputs (Poa, Air, Wind)
+      is
+         function Formula return Real
+         is (Air + Poa * (Absorptance - Eff) / (U_Const + Du_Wind * Wind));
+      begin
+         return
+           Checked
+             ((Inputs (Poa, Air, Wind)
                or Positive_Value ("u_const", U_Const)
                or Check_Range ("du_wind", Du_Wind, 0.0, Real'Last)
                or Efficiency (Eff)
                or Positive_Value ("absorptance", Absorptance)
-               or Check_Range ("absorptance", Absorptance, Min_Normal, 1.0));
-          begin
-            (if E.Kind /= No_Error
-             then (Ok => False, Failure => E)
-             else
-               Value
-                 (Air
-                  + Poa * (Absorptance - Eff) / (U_Const + Du_Wind * Wind))));
+               or Check_Range ("absorptance", Absorptance, Min_Normal, 1.0)),
+              Formula'Access);
+      end Generic_Linear_Temperature;
    end Generic_Models;
 end Ricemath_Solar.Cell_Temperature;
