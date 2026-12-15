@@ -1,0 +1,39 @@
+# Benchmarks of the batch functions
+
+The table shows the time for each element, in nanoseconds. Lower is better.
+Each value is the best of seven runs.
+
+- Scalar loop: a loop that calls the scalar function.
+- Scalar kernel: the batch function with the scalar kernel.
+- Simd kernel: the batch function with the SIMD kernel (feature `simd`).
+
+Processor family: Intel Xeon E5 v4, x86-64 with AVX2 (the kernel was `avx2`).
+Compiler: rustc 1.100.1 (20ddd0171 2026-11-25), release profile.
+
+To repeat the measurement:
+
+```sh
+cargo bench --features simd --bench batch
+```
+
+| function | elements | scalar loop (ns) | scalar kernel (ns) | simd kernel (ns) |
+|---|---|---|---|---|
+| faiman_temperature | 64 | 15.75 | 16.12 | 32.72 |
+| pvsyst_temperature | 64 | 14.17 | 22.31 | 48.86 |
+| ross_temperature | 64 | 6.87 | 8.90 | 23.70 |
+| faiman_temperature | 1000 | 11.88 | 14.04 | 22.28 |
+| pvsyst_temperature | 1000 | 9.92 | 22.58 | 43.05 |
+| ross_temperature | 1000 | 8.51 | 9.77 | 16.15 |
+| faiman_temperature | 100000 | 10.28 | 16.01 | 24.61 |
+| pvsyst_temperature | 100000 | 9.86 | 22.32 | 39.75 |
+| ross_temperature | 100000 | 4.52 | 5.59 | 17.06 |
+
+## Result
+
+The gain is smaller than expected. There is no gain. The SIMD kernel is slower than the scalar
+loop for all three functions and all three sizes.
+The reason: each lane must give the same bits and the same error as the scalar function.
+So the batch function runs the scalar function on each lane and also runs the vector kernel.
+The vector work is extra work.
+The feature `simd` is off by default. Use it only if your own measurement shows a gain.
+The ARM64 (NEON) kernel was not measured here.

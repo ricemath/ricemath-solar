@@ -75,3 +75,8 @@ undocumented_unsafe_blocks = "deny"
 unimplemented = "deny"
 unreachable = "deny"
 unwrap_used = "deny"
+
+# The benchmark prints a table and has its own main (no harness, no dependency).
+[[bench]]
+name = "batch"
+harness = false
