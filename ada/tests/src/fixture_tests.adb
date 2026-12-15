@@ -18,6 +18,10 @@ package body Fixture_Tests is
       procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class);
    end Geometry_Checks;
    package body Geometry_Checks is separate;
+   package Position_Checks is
+      procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class);
+   end Position_Checks;
+   package body Position_Checks is separate;
    procedure Ignore_Row
      (Line    : String;
       Fields  : Field_Array;
@@ -151,6 +155,10 @@ package body Fixture_Tests is
          "temperature and irradiance: both precisions");
       Register_Routine
         (T, Geometry_Checks.Run'Access, "geometry: both precisions");
+      Register_Routine
+        (T,
+         Position_Checks.Run'Access,
+         "time, position and transposition: both precisions");
       Register_Routine (T, Test_Row_Counts'Access, "row counts equal header");
       Register_Routine (T, Test_Bad_Row_Names_Line'Access, "bad row line");
       Register_Routine (T, Test_Parse'Access, "field parser");
