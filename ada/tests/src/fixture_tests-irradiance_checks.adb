@@ -250,6 +250,13 @@ package body Irradiance_Checks is
                        - Q.Value.Ghi)
                   <= 32.0 * Real'Model_Epsilon * Q.Value.Ghi,
                   "clear sky conservation");
+               Assert
+                 (abs (D.Closure_Dni
+                         (D.Closure_Ghi (400.0, 100.0, Z).Value, 100.0, Z)
+                         .Value
+                       - 400.0)
+                  <= 32.0 * Real'Model_Epsilon * 400.0,
+                  "closure round trip");
                P := D.Erbs (500.0, Z, 1361.0);
                Assert
                  (P.Value.Ghi = 500.0
@@ -342,7 +349,38 @@ package body Irradiance_Checks is
    package F64 is new Precision_Checks (Long_Float);
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
+      package C32 is new Clearsky.Generic_Models (Float);
+      package C64 is new Clearsky.Generic_Models (Long_Float);
+      package D32 is new Decomposition.Generic_Models (Float);
+      package D64 is new Decomposition.Generic_Models (Long_Float);
+      procedure Close (A : Float; B : Long_Float);
+      procedure Close (A : Float; B : Long_Float) is
+      begin
+         Assert
+           (abs (Long_Float (A) - B)
+            <= 512.0
+               * Long_Float (Float'Model_Epsilon)
+               * Long_Float'Max (abs B, 1.0),
+            "f32 agrees with f64");
+      end Close;
    begin
+      for Z in 0 .. 90 loop
+         Close
+           (C32.Haurwitz_Ghi (Float (Z)).Value,
+            C64.Haurwitz_Ghi (Long_Float (Z)).Value);
+         Close
+           (D32.Clearness_Index (500.0, Float (Z), 1361.0).Value,
+            D64.Clearness_Index (500.0, Long_Float (Z), 1361.0).Value);
+         Close
+           (D32.Erbs (500.0, Float (Z), 1361.0).Value.Dni,
+            D64.Erbs (500.0, Long_Float (Z), 1361.0).Value.Dni);
+         Close
+           (C32.Ineichen_Perez (Float (Z), 1.2, 3.0, 0.0, 1361.0).Value.Ghi,
+            C64.Ineichen_Perez
+              (Long_Float (Z), Long_Float (Float'(1.2)), 3.0, 0.0, 1361.0)
+              .Value
+              .Ghi);
+      end loop;
       F32.Check;
       F64.Check;
    end Run;
