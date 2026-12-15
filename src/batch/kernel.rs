@@ -9,7 +9,7 @@ use crate::{Float, error::Error};
 /// The most lanes in one chunk.
 pub(super) const LANES: usize = 64;
 
-/// The name of the kernel in use: `"avx2"` when enabled and available, otherwise `"scalar"`.
+/// The active kernel: `"avx2"`, `"neon"`, or `"scalar"`.
 ///
 /// # Usage
 ///
@@ -18,7 +18,7 @@ pub(super) const LANES: usize = 64;
 /// # Examples
 ///
 /// ```
-/// assert!(["scalar", "avx2"].contains(&ricemath_solar::batch::batch_kernel()));
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_solar::batch::batch_kernel()));
 /// ```
 ///
 /// # See also
@@ -28,7 +28,11 @@ pub(super) const LANES: usize = 64;
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
     if crate::simd::available() {
-        return "avx2";
+        return if cfg!(target_arch = "aarch64") {
+            "neon"
+        } else {
+            "avx2"
+        };
     }
     "scalar"
 }
@@ -45,10 +49,11 @@ pub(super) fn map3<T: Float>(
 ) {
     #[cfg(not(feature = "simd"))]
     let _ = operation;
-    let lanes = if batch_kernel() == "avx2" {
-        if T::MANTISSA_DIGITS == 53 { 4 } else { 8 }
-    } else {
-        LANES
+    let lanes = match (batch_kernel(), T::MANTISSA_DIGITS) {
+        ("avx2", 53) | ("neon", 24) => 4,
+        ("avx2", _) => 8,
+        ("neon", _) => 2,
+        _ => LANES,
     };
     let chunks = a
         .chunks(lanes)

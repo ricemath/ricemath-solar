@@ -2,6 +2,8 @@
 
 use crate::{Float, batch::Thermal};
 
+#[cfg(target_arch = "aarch64")]
+mod aarch64;
 #[cfg(target_arch = "x86_64")]
 mod x86_64;
 
@@ -35,7 +37,15 @@ pub(crate) fn available() -> bool {
     {
         !FORCE_SCALAR.get() && std::is_x86_feature_detected!("avx2")
     }
-    #[cfg(not(all(feature = "std", target_arch = "x86_64")))]
+    #[cfg(all(feature = "std", target_arch = "aarch64"))]
+    {
+        !FORCE_SCALAR.get()
+    }
+    #[cfg(all(not(feature = "std"), target_arch = "aarch64"))]
+    {
+        true
+    }
+    #[cfg(not(any(target_arch = "aarch64", all(feature = "std", target_arch = "x86_64"))))]
     false
 }
 
@@ -43,6 +53,10 @@ pub(crate) fn evaluate<T: Float>(op: Thermal<T>, a: &[T], b: &[T], c: &[T]) -> [
     #[cfg(target_arch = "x86_64")]
     if available() {
         return x86_64::evaluate(op, a, b, c);
+    }
+    #[cfg(target_arch = "aarch64")]
+    if available() {
+        return aarch64::evaluate(op, a, b, c);
     }
     let _ = (op, a, b, c);
     [T::ZERO; 8]
