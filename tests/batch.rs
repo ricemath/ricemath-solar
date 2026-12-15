@@ -21,14 +21,24 @@ fn same<T: PartialEq + Copy + core::fmt::Debug>(
 }
 
 fn inputs(n: usize) -> (Vec<f64>, Vec<f64>, Vec<f64>) {
-    let poa: Vec<f64> = (0..n).map(|i| i as f64 * 7.3).collect();
-    let mut air: Vec<f64> = (0..n).map(|i| 10.0 + i as f64 * 0.11).collect();
-    let wind: Vec<f64> = (0..n).map(|i| (i % 17) as f64 * 0.5).collect();
+    let n = u16::try_from(n).unwrap();
+    let poa: Vec<f64> = (0..n).map(|i| f64::from(i) * 7.3).collect();
+    let mut air: Vec<f64> = (0..n).map(|i| 10.0 + f64::from(i) * 0.11).collect();
+    let wind: Vec<f64> = (0..n).map(|i| f64::from(i % 17) * 0.5).collect();
     if n > 2 {
         air[1] = f64::NAN;
         air[2] = f64::INFINITY;
     }
     (poa, air, wind)
+}
+
+fn to_f32(v: &[f64]) -> Vec<f32> {
+    v.iter().map(|x| f32::from_bits(f32_bits(*x))).collect()
+}
+
+/// The `f32` nearest to `x`, as bits, through the library's own `Float` trait.
+fn f32_bits(x: f64) -> u32 {
+    <f32 as ricemath_solar::Float>::from_f64(x).to_bits()
 }
 
 #[test]
@@ -51,9 +61,9 @@ fn faiman_lanes_match_scalar_f64() {
 fn pvsyst_and_ross_lanes_match_scalar_f32() {
     for n in COUNTS {
         let (p, a, w) = inputs(n);
-        let p: Vec<f32> = p.iter().map(|v| *v as f32).collect();
-        let a: Vec<f32> = a.iter().map(|v| *v as f32).collect();
-        let w: Vec<f32> = w.iter().map(|v| *v as f32).collect();
+        let p = to_f32(&p);
+        let a = to_f32(&a);
+        let w = to_f32(&w);
         let mut out = vec![Ok(0.0_f32); n];
         pvsyst_temperature_batch(&p, &a, &w, [29.0, 0.0, 0.1, 0.9], &mut out).unwrap();
         for i in 0..n {
