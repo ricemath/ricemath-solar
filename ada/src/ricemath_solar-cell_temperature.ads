@@ -12,8 +12,7 @@ is
    package Generic_Models is
       package Types is new Generic_Types (Real);
       subtype Result is Types.Result;
-      --  poa * exp(a + b * wind) + air, in degrees C.
-      --  a and b*wind are dimensionless. Errors: the common conditions above.
+      --  poa*exp(a + b*wind) + air; a and b*wind have no units. Common errors.
       function Sandia_Module_Temperature
         (Poa, Air, Wind, A, B : Real) return Result;
       --  Module + poa/1000*delta_t; delta_t is C at 1000 W/m2. Common errors.

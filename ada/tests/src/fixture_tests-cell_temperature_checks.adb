@@ -143,6 +143,8 @@ package body Cell_Temperature_Checks is
             end if;
             Assert (Tag (Eval (N, A)) = "NoValue", "overflow");
          end loop;
+         A := [Real'Last, 0.0, 0.0, 0.0, 0.0, 1000.0, 0.0];
+         Assert (Tag (Eval (Sandia_Cell, A)) = "NoValue", "cell overflow");
          Defaults (Sandia_Module) := Defaults (Sandia_Cell);
          for Poa of Values'([200.0, 600.0, 1000.0]) loop
             for Dt of Values'([-3.0, 0.0, 3.0]) loop
@@ -160,8 +162,7 @@ package body Cell_Temperature_Checks is
       end Properties;
       procedure Invalid_Is
         (R : Result; Name : String; Reason : String := "must be finite");
-      procedure Invalid_Is
-        (R : Result; Name : String; Reason : String := "must be finite") is
+      procedure Invalid_Is (R : Result; Name, Reason : String) is
       begin
          Assert (not R.Ok and then R.Failure = Invalid (Name, Reason), Name);
       end Invalid_Is;
