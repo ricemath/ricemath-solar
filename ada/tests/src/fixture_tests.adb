@@ -10,12 +10,16 @@ package body Fixture_Tests is
    use Ricemath_Solar.Fixtures;
 
    procedure Test_Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Test_Bad_Row_Names_Line (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Bad_Row_Names_Line
+     (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Parse (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Exp (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    procedure Ignore_Row
-     (Line : String; Fields : Field_Array; Columns : Positive; Line_No : Positive) is null;
+     (Line    : String;
+      Fields  : Field_Array;
+      Columns : Positive;
+      Line_No : Positive) is null;
 
    function Read_File is new Read (Ignore_Row);
 
@@ -45,6 +49,8 @@ package body Fixture_Tests is
       return 0;
    end Header_Rows;
 
+   procedure Check_File (Path : String);
+
    procedure Check_File (Path : String) is
       S : constant Status := Read_File (Path);
    begin
@@ -60,7 +66,9 @@ package body Fixture_Tests is
       Check_File ("../tests/fixtures/values_f32.tsv");
    end Test_Row_Counts;
 
-   procedure Test_Bad_Row_Names_Line (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   procedure Test_Bad_Row_Names_Line
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
       pragma Unreferenced (T);
       Path : constant String := "../target/ada/bad_rows.tsv";
       File : Ada.Text_IO.File_Type;
@@ -81,15 +89,15 @@ package body Fixture_Tests is
 
    procedure Test_Parse (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      V : Long_Float;
+      V1, V2, V3, V4, V5, V6, V7 : Long_Float;
    begin
-      Assert (Parse ("1.5e3", V) and then V = 1500.0, "1.5e3");
-      Assert (Parse ("2e-1", V) and then V = 0.2, "2e-1");
-      Assert (Parse ("NaN", V) and then V /= V, "NaN");
-      Assert (Parse ("inf", V) and then V > Long_Float'Last, "inf");
-      Assert (Parse ("-inf", V) and then V < -Long_Float'Last, "-inf");
-      Assert (not Parse ("", V), "empty field");
-      Assert (not Parse ("x1", V), "bad field");
+      Assert (Parse ("1.5e3", V1) and then V1 = 1500.0, "1.5e3");
+      Assert (Parse ("2e-1", V2) and then V2 = 0.2, "2e-1");
+      Assert (Parse ("NaN", V3) and then V3 /= V3, "NaN");
+      Assert (Parse ("inf", V4) and then V4 > Long_Float'Last, "inf");
+      Assert (Parse ("-inf", V5) and then V5 < -Long_Float'Last, "-inf");
+      Assert (not Parse ("", V6), "empty field");
+      Assert (not Parse ("x1", V7), "bad field");
    end Test_Parse;
 
    procedure Test_Exp (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -106,7 +114,9 @@ package body Fixture_Tests is
             B : constant Long_Float := EF.Exp (X);
          begin
             --  The libm bound is 1 ulp; the Ada library may differ by 1 more.
-            Assert (abs (A - B) <= 4.0 * Long_Float'Epsilon * abs (B), "exp at" & X'Image);
+            Assert
+              (abs (A - B) <= 4.0 * Long_Float'Epsilon * abs (B),
+               "exp at" & X'Image);
          end;
          X := X + 0.37;
       end loop;
@@ -123,8 +133,10 @@ package body Fixture_Tests is
    procedure Register_Tests (T : in out Fixture_Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Test_Row_Counts'Access, "row counts equal the header");
-      Register_Routine (T, Test_Bad_Row_Names_Line'Access, "bad row names its line");
+      Register_Routine
+        (T, Test_Row_Counts'Access, "row counts equal the header");
+      Register_Routine
+        (T, Test_Bad_Row_Names_Line'Access, "bad row names its line");
       Register_Routine (T, Test_Parse'Access, "field parser");
       Register_Routine (T, Test_Exp'Access, "libm exp");
    end Register_Tests;
