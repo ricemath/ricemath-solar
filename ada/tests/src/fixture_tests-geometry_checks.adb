@@ -6,6 +6,7 @@ package body Geometry_Checks is
    pragma Suppress (Validity_Check);
    pragma Suppress (Range_Check);
    use Ricemath_Solar;
+   use type Texts.Bounded_String;
    generic
       type Real is digits <>;
    package Precision_Checks is
@@ -91,6 +92,7 @@ package body Geometry_Checks is
       begin
          Must (Tag (R) = "InvalidInput:" & Name, Name & " " & Tag (R));
       end Invalid_Is;
+      procedure Rust_Tests;
       procedure Rust_Tests is
          Nan : constant Real := Real (Lm.Log (-1.0));
          Am  : constant Real := G.Relative_Air_Mass (60.0).Value;
@@ -141,11 +143,12 @@ package body Geometry_Checks is
                "horizontal plane");
          end loop;
       end Rust_Tests;
+      procedure Tracker_Tests;
       procedure Tracker_Tests is
-         Nan : constant Real := Real (Lm.Log (-1.0));
+         Nan   : constant Real := Real (Lm.Log (-1.0));
          Eight : constant Real := 8.0 * Real'Model_Epsilon;
-         S : G.Surface_Result;
-         R : Result;
+         S     : G.Surface_Result;
+         R     : Result;
       begin
          --  profile angle does not change under a common azimuth rotation
          for A of Reals'([-90.0, 0.0, 45.0, 180.0, 300.0]) loop
@@ -161,52 +164,147 @@ package body Geometry_Checks is
            (G.Tracker_Surface (200.0, 0.0, 0.0).Failure.Name
             = Texts.To_Bounded_String ("rotation"),
             "rotation range");
-         Must (Tag (G.Tracker_Ideal_Rotation (0.0, 0.0, 0.0, 0.0)) = "-",
-               "overhead sun is finite");
+         Must
+           (Tag (G.Tracker_Ideal_Rotation (0.0, 0.0, 0.0, 0.0)) = "-",
+            "overhead sun is finite");
          R := G.Tracker_Rotation (95.0, 0.0, 0.0, 0.0, 45.0, 0.4, True);
          Must (Tag (R) = "NoValue", "sun below the horizon");
          R := G.Tracker_Rotation (60.0, 90.0, 0.0, 0.0, 45.0, 0.4, False);
-         Must (R.Ok and then R.Value <= 45.0 and then R.Value >= -45.0,
-               "max angle");
+         Must
+           (R.Ok and then R.Value <= 45.0 and then R.Value >= -45.0,
+            "max angle");
          Invalid_Is
            (G.Tracker_Rotation (60.0, 90.0, 0.0, 0.0, 0.0, 0.4, True),
             "max_angle");
          Invalid_Is
-           (G.Tracker_Rotation (60.0, 90.0, 0.0, 0.0, 45.0, 1.5, True),
-            "gcr");
-         Invalid_Is (G.Tracker_Ideal_Rotation (Nan, 0.0, 0.0, 0.0),
-                     "solar_zenith");
+           (G.Tracker_Rotation (60.0, 90.0, 0.0, 0.0, 45.0, 1.5, True), "gcr");
+         Invalid_Is
+           (G.Tracker_Ideal_Rotation (Nan, 0.0, 0.0, 0.0), "solar_zenith");
          Invalid_Is (G.Profile_Angle (10.0, 400.0, 0.0), "solar_azimuth");
-         Must (Tag (G.Profile_Angle (91.0, 0.0, 0.0)) = "NoValue",
-               "profile below horizon");
+         Must
+           (Tag (G.Profile_Angle (91.0, 0.0, 0.0)) = "NoValue",
+            "profile below horizon");
          Must (G.Masking_Angle (0.0, 0.5, 0.5).Value = 0.0, "flat masking");
          Invalid_Is (G.Masking_Angle (10.0, 0.0, 0.5), "gcr");
          Must (G.Row_Shaded_Fraction (30.0, 30.0, 0.5).Ok, "shade ok");
-         Must (G.Row_Shaded_Fraction (30.0, 30.0, 0.5).Value in 0.0 .. 1.0,
-               "shade fraction");
-         Must (Tag (G.Row_Shaded_Fraction (0.0, 0.0, 0.5)) = "NoValue",
-               "parallel plane");
-         Must (Tag (G.Row_Shaded_Fraction (100.0, 80.0, 0.5)) = "NoValue",
-               "behind plane");
-         Must (Near (G.Masked_Sky_View_Factor (0.0, 0.0).Value, 1.0, Eight),
-               "view factor 1");
-         Must (Near (G.Masked_Sky_View_Factor (90.0, 90.0).Value, 0.0, Eight),
-               "view factor 0");
+         Must
+           (G.Row_Shaded_Fraction (30.0, 30.0, 0.5).Value in 0.0 .. 1.0,
+            "shade fraction");
+         Must
+           (Tag (G.Row_Shaded_Fraction (0.0, 0.0, 0.5)) = "NoValue",
+            "parallel plane");
+         Must
+           (Tag (G.Row_Shaded_Fraction (100.0, 80.0, 0.5)) = "NoValue",
+            "behind plane");
+         Must
+           (Near (G.Masked_Sky_View_Factor (0.0, 0.0).Value, 1.0, Eight),
+            "view factor 1");
+         Must
+           (Near (G.Masked_Sky_View_Factor (90.0, 90.0).Value, 0.0, Eight),
+            "view factor 0");
          Invalid_Is (G.Masked_Sky_View_Factor (91.0, 0.0), "surface_tilt");
          Invalid_Is (G.Masked_Sky_View_Factor (0.0, Nan), "masking_angle");
       end Tracker_Tests;
+      --  Given generated tracker and shading rows, replay both routes and errors.
+      procedure Extra_Row
+        (Line : String; F : Field_Array; Cols, Num : Positive);
+      procedure Extra_Row
+        (Line : String; F : Field_Array; Cols, Num : Positive)
+      is
+         function Field (I : Positive) return String
+         is (Line (F (I).First .. F (I).Last));
+         function Number (I : Positive) return Long_Float;
+         function Number (I : Positive) return Long_Float is
+            V : Long_Float;
+         begin
+            Assert (Parse (Field (I), V), "extra number" & Num'Image);
+            return V;
+         end Number;
+         function Arg (I : Positive) return Real
+         is (if Field (I + 1) = "-" then 0.0 else Real (Number (I + 1)));
+         Name           : constant String := Field (1);
+         Context        : constant String := Name & Num'Image;
+         function Gap (A, B : Long_Float) return Long_Float
+         is (if Name = "tracker_surface_azimuth"
+             then Long_Float'Min (abs (A - B), abs (360.0 - abs (A - B)))
+             else abs (A - B));
+         E              : constant Positive := Cols - 4;
+         R              : Result;
+         S              : G.Surface_Result;
+         O, X, Bound, Y : Long_Float;
+      begin
+         if Name = "tracker_ideal_rotation" then
+            R := G.Tracker_Ideal_Rotation (Arg (1), Arg (2), Arg (3), Arg (4));
+         elsif Name = "tracker_rotation" then
+            R :=
+              G.Tracker_Rotation
+                (Arg (1),
+                 Arg (2),
+                 Arg (3),
+                 Arg (4),
+                 Arg (5),
+                 Arg (6),
+                 Arg (7) /= 0.0);
+         elsif Name in "tracker_surface" | "tracker_surface_azimuth" then
+            S := G.Tracker_Surface (Arg (1), Arg (2), Arg (3));
+            R :=
+              (if not S.Ok
+               then (False, S.Failure)
+               else
+                 (True,
+                  (if Name = "tracker_surface"
+                   then S.Value.Tilt
+                   else S.Value.Azimuth)));
+         elsif Name = "profile_angle" then
+            R := G.Profile_Angle (Arg (1), Arg (2), Arg (3));
+         elsif Name = "masking_angle" then
+            R := G.Masking_Angle (Arg (1), Arg (2), Arg (3));
+         elsif Name = "row_shaded_fraction" then
+            R := G.Row_Shaded_Fraction (Arg (1), Arg (2), Arg (3));
+         else
+            Assert (Name = "masked_sky_view_factor", Context);
+            R := G.Masked_Sky_View_Factor (Arg (1), Arg (2));
+         end if;
+         if Field (E) = "-" then
+            Assert (R.Ok, Context & " unexpected error");
+            Y := Long_Float (R.Value);
+            O := Number (E + 1);
+            X := Number (E + 4);
+            Bound := Number (E + 3) * Eps * Number (E + 2);
+            Assert (Gap (Y, O) <= Bound, Context & " route O");
+            Assert (Gap (Y, X) <= Bound + Gap (X, O), Context & " route X");
+         else
+            Assert
+              (Tag (R)
+               = (if Cols = 9 and then Field (E) /= "NoValue"
+                  then "InvalidInput:" & Field (E)
+                  else Field (E)),
+               Context & " " & Tag (R));
+         end if;
+      end Extra_Row;
+      function Tracker_Replay is new Read (Extra_Row, 13);
+      function Shading_Replay is new Read (Extra_Row, 9);
       procedure Check is
          Suffix : constant String :=
            (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
       begin
          Assert (Replay ("../tests/fixtures/values" & Suffix).Ok, "geometry");
          Assert
-           (Rows = (if Real'Machine_Mantissa = 24
-                    then [509, 19, 24, 30]
-                    else [576, 19, 24, 30]),
+           (Rows
+            = (if Real'Machine_Mantissa = 24
+               then [509, 19, 24, 30]
+               else [576, 19, 24, 30]),
             "geometry fixture rows");
-         Assert
-           (Errors = [16, 6, 8, 8], "geometry fixture error rows");
+         Assert (Errors = [16, 6, 8, 8], "geometry fixture error rows");
+         declare
+            Tracker : constant Status :=
+              Tracker_Replay ("../tests/data/tracker" & Suffix);
+            Shading : constant Status :=
+              Shading_Replay ("../tests/data/row_shading" & Suffix);
+         begin
+            Assert (Tracker.Ok and then Tracker.Rows = 1680, Image (Tracker));
+            Assert (Shading.Ok and then Shading.Rows = 28, Image (Shading));
+         end;
          Rust_Tests;
          Tracker_Tests;
       end Check;
