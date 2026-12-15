@@ -129,6 +129,8 @@ def test_workspace_excludes_python_pyo3() -> None:
         and not line.startswith(("+++", "---", '-version = "', '+version = "'))
     ]
     # The repository line moved to the renamed GitHub repository (D60); nothing else may change.
+    # The release removes the publish guard (the two lines below) for the first publish of the
+    # name. The guard stays in Cargo.toml on this branch: it stops a factory run from publishing.
     allowed = {
         '+exclude = ["python/pyo3"]',
         '-repository = "https://github.com/ricemath/ricemath-solar-rust"',
@@ -140,6 +142,12 @@ def test_workspace_excludes_python_pyo3() -> None:
         "+[[bench]]",
         '+name = "batch"',
         "+harness = false",
+        # the publish guard that a release removes
+        (
+            "-# Guard: refuses `cargo publish`. "
+            "The owner removes it for the first publish of the name."
+        ),
+        "-publish = false",
     }
     assert set(changed) <= allowed, changed
     assert manifest["features"] == {"default": ["std"], "std": [], "simd": []}
