@@ -354,7 +354,6 @@ package body Cell_Temperature_Checks is
          Assert
            (Replay ("../tests/data/decomposition_more" & Suffix).Ok,
             "decomposition");
-         --  Supply the missing closure header to the common reader.
          declare
             Input, Output : Ada.Text_IO.File_Type;
          begin
