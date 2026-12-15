@@ -133,8 +133,10 @@ def test_workspace_excludes_python_pyo3() -> None:
         '+exclude = ["python/pyo3"]',
         '-repository = "https://github.com/ricemath/ricemath-solar-rust"',
         '+repository = "https://github.com/ricemath/ricemath-solar"',
+        "+simd = []",
     }
     assert set(changed) <= allowed, changed
+    assert manifest["features"] == {"default": ["std"], "std": [], "simd": []}
     metadata = json.loads(
         run(cargo(), "metadata", "--offline", "--locked", "--no-deps", "--format-version", "1")
     )
