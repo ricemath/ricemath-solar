@@ -1,5 +1,7 @@
 # ricemath-solar, for Go
 
+[![Go Reference](https://pkg.go.dev/badge/ricemath.com/solar.svg)](https://pkg.go.dev/ricemath.com/solar)
+
 **Languages:** [Rust](https://github.com/ricemath/ricemath-solar/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-solar/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-solar/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-solar/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-solar/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-solar/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-solar/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-solar/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#vb)
 
 This library helps you estimate sunlight on a solar panel.
@@ -9,23 +11,19 @@ It also estimates how hot the panel will get.
 Engineers and programmers can use these results to plan a solar energy system.
 For example, you can compare a flat panel with one that slopes toward the south.
 
-The Go package is `solar`. It is written in Go and uses only the standard library. It has one function for each model of the library. Each function returns the result and an `error`.
+The Go package is `solar`. It is a port of the Rust crate in this repository. It is written in Go and uses only the standard library. It has one function for each model of the library. Each function returns the result and an `error`.
 
 ## Install
 
-The Go package has no release today, so `go get` does not work yet. Build it from a checkout:
-
-- You need Go 1.24 or newer. No other tool is needed.
-- The package is plain Go. It builds on every platform that Go supports, for example Linux, macOS, Windows and WebAssembly.
+Run this command in your Go project:
 
 ```sh
-git clone https://github.com/ricemath/ricemath-solar.git
-cd your-project
-go mod edit -require ricemath.com/solar@v0.0.0
-go mod edit -replace ricemath.com/solar=../ricemath-solar/go
+go get ricemath.com/solar@latest
 ```
 
-These commands add two lines to the `go.mod` file of your project. Use the real path of the checkout in the second one.
+You need Go 1.24 or newer. The package needs no cgo, C compiler or other module.
+It builds on platforms that Go supports, including Linux, macOS, Windows and WebAssembly.
+Read [INSTALL.md](INSTALL.md) for fixed versions, direct downloads and offline builds.
 
 Import line:
 
@@ -34,6 +32,33 @@ import solar "ricemath.com/solar"
 ```
 
 ## Quick start
+
+This program calculates module temperature:
+
+```go
+package main
+
+import (
+	"fmt"
+
+	solar "ricemath.com/solar"
+)
+
+func main() {
+	t, err := solar.SandiaModuleTemperature(0.0, -20.0, 0.0, -3.47, -0.0594)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("module temperature: %.10g\n", t)
+}
+```
+
+Output:
+
+```text
+module temperature: -20
+```
 
 This program finds the Sun position for a site and a time, then estimates the clear-sky sunlight:
 
@@ -173,6 +198,19 @@ Angles are in degrees, irradiance is in W/m², temperature is in °C, wind speed
 Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, radians, degrees, is_nan, is_finite
 
 Use the Go `math` package for these number operations.
+
+The exported types hold inputs, results and error details:
+
+| Type | Purpose |
+| --- | --- |
+| `Float` | Permits types with underlying type `float32` or `float64`. |
+| `Site` | Holds observer location and atmospheric inputs. |
+| `Geocentric` | Holds Sun coordinates for one instant. |
+| `Topocentric` | Holds Sun coordinates for one observer. |
+| `Components[T]` | Holds global, direct and diffuse irradiance. |
+| `SunTimes` | Holds sunrise, transit and sunset Julian days. |
+| `InvalidInputError` | Names the input and the rule it breaks. |
+| `NoValueError` | Gives the reason no finite result exists. |
 
 ### `SandiaModuleTemperature`
 
@@ -2834,11 +2872,15 @@ The tests of the Go package replay a set of reference values. A reference value 
 
 ## Release notes
 
-The Go package has no release yet. These are the changes that a Go user can see, newest first.
+The version is the version of the Rust crate, available as `solar.Version`.
+Each Go release uses a git tag of the form `go/vX.Y.Z`, for example `go/v0.1.1`.
+Version v0 makes no stability promise.
+Read the Go [CHANGELOG.md](CHANGELOG.md) for release changes.
+These are the changes that a Go user can see, newest first.
 
 ### Not released yet
 
-- You can build the Go package, which uses only the standard library, from a checkout. `go get` does not work yet.
+- You can install the pure Go package with `go get ricemath.com/solar@latest`.
 - More functions calculate sunrise and sunset, simple Sun directions, daily sunlight energy, tracker movement and shade between panel rows.
 - More models split sunlight into direct and scattered parts. New helpers combine measured sunlight parts or calculate a missing part.
 - More models estimate scattered light on sloped panels, light entry losses and cell temperature.
@@ -2846,6 +2888,12 @@ The Go package has no release yet. These are the changes that a Go user can see,
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-solar/blob/main/CHANGELOG.md).
 
 ## Help
+
+Read the [Go reference](https://pkg.go.dev/ricemath.com/solar) and the
+[Go technical guide](https://github.com/ricemath/ricemath-solar/blob/HEAD/docs/go.md).
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before you change the package.
+The licence is MIT OR Apache-2.0. Choose [LICENSE-MIT](LICENSE-MIT) or
+[LICENSE-APACHE](LICENSE-APACHE) in this folder.
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-solar/issues).
 
@@ -2887,8 +2935,8 @@ library. Build the static library before building or testing the Go package:
 ```sh
 cargo build --release -p ricemath-solar-capi
 cd go
-go test -race ./cgo/
-go test -run '^$' -bench . -benchtime 1x ./cgo/
+go test -tags ricemath_capi -race ./cgo/
+go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./cgo/
 ```
 
 It needs cgo and a C compiler. Its linker flags link the static library in `target/release`
