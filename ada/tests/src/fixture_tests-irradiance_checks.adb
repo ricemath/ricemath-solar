@@ -118,7 +118,10 @@ package body Irradiance_Checks is
           else "InvalidInput:" & Texts.To_String (R.Failure.Name));
       procedure Row (Line : String; F : Field_Array; Cols, Num : Positive);
       procedure Row (Line : String; F : Field_Array; Cols, Num : Positive) is
-         pragma Unreferenced (Cols);
+         Main        : constant Boolean := Cols > 9;
+         Offset      : constant Positive := (if Main then 2 else 1);
+         E           : constant Positive := (if Main then 13 else 5);
+         Scale       : constant Positive := (if Main then 16 else 7);
          function Field (I : Positive) return String
          is (Line (F (I).First .. F (I).Last));
          function Number (I : Positive) return Long_Float;
@@ -135,27 +138,28 @@ package body Irradiance_Checks is
       begin
          for N in Model loop
             if Ada.Characters.Handling.To_Lower (N'Image) = Field (1) then
-               for I in A'Range loop
-                  if Field (I + 2) /= "-" then
-                     A (I) := Real (Number (I + 2));
+               for I in 1 .. (if Main then 5 else 3) loop
+                  if Field (I + Offset) /= "-" then
+                     A (I) := Real (Number (I + Offset));
                   end if;
                end loop;
-               R := Eval (N, A, Field (2));
+               R := Eval (N, A, (if Main then Field (2) else "-"));
                Rows (N) := Rows (N) + 1;
-               Assert (Tag (R) = Field (13), Context & " error " & Tag (R));
+               Assert (Tag (R) = Field (E), Context & " error " & Tag (R));
                if not R.Ok then
                   Errors (N) := Errors (N) + 1;
                else
                   Y := Long_Float (R.Value);
-                  O := Number (14);
+                  O := Number (E + 1);
                   Bound :=
-                    Number (17)
+                    Number (Scale + 1)
                     * Long_Float (Real'Model_Epsilon)
-                    * Number (16);
+                    * Number (Scale);
                   Assert (abs (Y - O) <= Bound, Context & " route O");
-                  if Field (18) /= "-" then
+                  if Field (Scale + 2) /= "-" then
                      Assert
-                       (abs (Y - Number (18)) <= Bound + abs (Number (18) - O),
+                       (abs (Y - Number (Scale + 2))
+                        <= Bound + abs (Number (Scale + 2) - O),
                         Context & " route X");
                   end if;
                end if;
@@ -163,6 +167,36 @@ package body Irradiance_Checks is
          end loop;
       end Row;
       function Replay is new Read (Row);
+      procedure Replay_Closure (Path : String);
+      procedure Replay_Closure (Path : String) is
+         File : Ada.Text_IO.File_Type;
+         Num  : Natural := 0;
+      begin
+         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+         while not Ada.Text_IO.End_Of_File (File) loop
+            declare
+               Line  : constant String := Ada.Text_IO.Get_Line (File);
+               F     : Field_Array;
+               Start : Positive := Line'First;
+               Cols  : Natural := 0;
+            begin
+               Num := Num + 1;
+               if Line'Length > 0 and then Line (Line'First) /= '#' then
+                  for I in Line'First .. Line'Last + 1 loop
+                     if I > Line'Last or else Line (I) = ASCII.HT then
+                        Cols := Cols + 1;
+                        Assert (Cols <= F'Last, "closure column count");
+                        F (Cols) := (Start, I - 1);
+                        Start := I + 1;
+                     end if;
+                  end loop;
+                  Assert (Cols = 9, "closure columns");
+                  Row (Line, F, Cols, Num);
+               end if;
+            end;
+         end loop;
+         Ada.Text_IO.Close (File);
+      end Replay_Closure;
       procedure Properties;
       procedure Properties is
          Previous          : Real := Real'Last;
@@ -274,7 +308,7 @@ package body Irradiance_Checks is
          Assert (Replay ("../tests/fixtures/values" & Suffix).Ok, "main");
          Assert
            (Replay ("../tests/data/decomposition_more" & Suffix).Ok, "extra");
-         Assert (Replay ("../tests/data/closure" & Suffix).Ok, "closure");
+         Replay_Closure ("../tests/data/closure" & Suffix);
          Assert
            (Rows (Haurwitz_Ghi .. Erbs) = [19, 272, 82, 15, 92],
             "main row coverage");
