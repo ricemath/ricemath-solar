@@ -1,9 +1,7 @@
 with Ricemath_Solar.Cell_Temperature;
 
 separate (Fixture_Tests)
-procedure Cell_Temperature_Tests (T : in out AUnit.Test_Cases.Test_Case'Class)
-is
-   pragma Unreferenced (T);
+package body Cell_Temperature_Checks is
    --  Error tests intentionally pass IEEE NaN and infinity.
    pragma Suppress (Validity_Check);
    pragma Suppress (Range_Check);
@@ -319,17 +317,17 @@ is
       procedure Check is
       begin
          if Real'Machine_Mantissa = 24 then
-         Replay_File ("../tests/fixtures/values_f32.tsv");
-         Replay_File ("../tests/data/cell_temperature_more_f32.tsv");
-      else
-         Replay_File ("../tests/fixtures/values.tsv");
-         Replay_File ("../tests/data/cell_temperature_more.tsv");
-      end if;
-      Assert (Rows (1 .. 4) = [142, 80, 82, 154], "fixture rows");
-      Assert (Errors (1 .. 4) = [14, 16, 18, 26], "error rows");
-      Assert (Rows (5) + Rows (6) + Rows (7) = 378, "extra fixture rows");
-      Properties;
-      Edge_Cases;
+            Replay_File ("../tests/fixtures/values_f32.tsv");
+            Replay_File ("../tests/data/cell_temperature_more_f32.tsv");
+         else
+            Replay_File ("../tests/fixtures/values.tsv");
+            Replay_File ("../tests/data/cell_temperature_more.tsv");
+         end if;
+         Assert (Rows (1 .. 4) = [142, 80, 82, 154], "fixture rows");
+         Assert (Errors (1 .. 4) = [14, 16, 18, 26], "error rows");
+         Assert (Rows (5) + Rows (6) + Rows (7) = 378, "extra fixture rows");
+         Properties;
+         Edge_Cases;
       end Check;
    end Precision_Checks;
    package Float_Checks is new Precision_Checks (Float);

@@ -10,11 +10,10 @@ package body Fixture_Tests is
    use Ricemath_Solar.Fixtures;
    package EF renames Ada.Numerics.Long_Elementary_Functions;
    package Lm renames Ricemath_Solar.Libm;
-   procedure Cell_Temperature_Tests
-     (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Cell_Temperature_Tests
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
-   is separate;
+   package Cell_Temperature_Checks is
+      procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class);
+   end Cell_Temperature_Checks;
+   package body Cell_Temperature_Checks is separate;
    procedure Ignore_Row
      (Line    : String;
       Fields  : Field_Array;
