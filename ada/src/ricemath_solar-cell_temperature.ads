@@ -33,7 +33,8 @@ is
 
       --  temp_air + poa_global * alpha_absorption * (1 - module_efficiency)
       --  / (u_c + u_v * wind_speed), in degrees C. Irradiance is W/m2;
-      --  Wind is m/s; loss is W/(m2 K). Efficiency and absorption are fractions.
+      --  Wind is m/s; loss is W/(m2 K).
+      --  Efficiency and absorption are fractions.
       --  Invalid_Input: nonfinite inputs, negative irradiance, wind or u_v,
       --  u_c <= 0, efficiency outside [0,1), or absorption outside [0,1].
       --  No_Value: a nonfinite result.
