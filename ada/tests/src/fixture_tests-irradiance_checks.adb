@@ -197,14 +197,10 @@ package body Irradiance_Checks is
          end loop;
          Ada.Text_IO.Close (File);
       end Replay_Closure;
-      procedure Properties;
-      procedure Properties is
-         Previous          : Real := Real'Last;
-         P                 : D.Components_Result;
-         Q                 : C.Components_Result;
-         Z, K, F, B, O, Am : Real;
-         Rad               : constant Real :=
-           Real (Long_Float'(0.017453292519943295));
+      procedure Fractions;
+      procedure Fractions is
+         Previous   : Real := Real'Last;
+         K, F, B, O : Real;
       begin
          for I in 0 .. 100 loop
             K := Real (I) / 100.0;
@@ -222,7 +218,15 @@ package body Irradiance_Checks is
                "other fractions");
             Previous := B;
          end loop;
-         Previous := Real'Last;
+      end Fractions;
+      procedure Properties;
+      procedure Properties is
+         Previous : Real := Real'Last;
+         P        : D.Components_Result;
+         Q        : C.Components_Result;
+         Z, F, Am : Real;
+         Rad      : constant Real := Real (Long_Float'(0.017453292519943295));
+      begin
          for I in 0 .. 89 loop
             Z := Real (I);
             F := C.Haurwitz_Ghi (Z).Value;
@@ -296,6 +300,17 @@ package body Irradiance_Checks is
            (Tag (D.Closure_Dni (Real'Last, 0.0, 89.9)) = "NoValue",
             "overflow quotient");
          Assert (D.Closure_Dni (1.0, 1.0, 89.9).Value = 0.0, "equal inputs");
+         Assert
+           (D.Boland_Diffuse_Fraction (1.0, Real'Last, -1.0).Value = 0.0,
+            "logistic overflow limit");
+         Assert
+           (D.Erbs_Diffuse_Fraction (Real (Long_Float'(0.22))).Value
+            = 1.0 - Real (Long_Float'(0.09)) * Real (Long_Float'(0.22)),
+            "Erbs low breakpoint");
+         Assert
+           (D.Erbs_Diffuse_Fraction (Real (Long_Float'(0.8))).Value
+            > Real (Long_Float'(0.165)),
+            "Erbs middle breakpoint");
          A := [100.0, 0.0, 0.5, -1001.0, 0.0];
          Assert
            (Tag (Eval (Ineichen_Perez, A, "ghi")) = "InvalidInput:air_mass",
@@ -318,6 +333,7 @@ package body Irradiance_Checks is
          for N in Boland_Diffuse_Fraction .. Clearsky_Index loop
             Assert (Rows (N) > 0 and Errors (N) > 0, N'Image & " coverage");
          end loop;
+         Fractions;
          Properties;
          Edges;
       end Check;
