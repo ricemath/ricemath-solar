@@ -1,7 +1,5 @@
---  Reader for the .tsv fixture files of tests/fixtures/. Test support code.
---  The rules are those of tests/common/data.rs: a line that starts with '#'
---  is a comment, a line that starts with "function" and a tab is the column
---  line, and every other line is a row with one field for each column.
+--  Reader for tests/fixtures/*.tsv, with the rules of tests/common/data.rs:
+--  '#' starts a comment, "function" and a tab start the column line.
 package Ricemath_Solar.Fixtures
   with SPARK_Mode => Off  --  Text_IO and float parsing are not in SPARK.
 is
@@ -22,7 +20,7 @@ is
    end record;
    function Image (S : Status) return String;
    function Parse (Field : String; Value : out Long_Float) return Boolean;
-   --  Reads a field (NaN and infinities in any case). False if bad.
+   --  NaN and infinities in any case. False if bad.
    generic
       with procedure Row
         (Line    : String;
@@ -30,6 +28,5 @@ is
          Columns : Positive;
          Line_No : Positive);
    function Read (Path : String) return Status;
-   --  Calls Row for each data row. A row with a wrong number of fields, or a
-   --  file with no column line, gives an error that names the line.
+   --  Calls Row for each data row. A bad row gives an error with its line.
 end Ricemath_Solar.Fixtures;

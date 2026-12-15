@@ -25,8 +25,7 @@ is
           (Ada.Strings.Fixed.Trim (Field, Ada.Strings.Both));
    begin
       Value := 0.0;
-      if Text'Length = 0 then
-         return False;
+      if Text'Length = 0 then return False;
       elsif Text in "nan" | "+nan" | "-nan" then
          Value := Not_A_Number;
          return True;
@@ -40,9 +39,7 @@ is
       Value := Long_Float'Value (Text);
       return True;
    exception
-      when Constraint_Error =>
-         Value := 0.0;
-         return False;
+      when Constraint_Error => return False;
    end Parse;
    procedure Split
      (Line : String; Fields : out Field_Array; Count : out Natural)

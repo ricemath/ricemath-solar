@@ -57,10 +57,9 @@ package body Fixture_Tests is
       File : Ada.Text_IO.File_Type;
    begin
       Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
-      Ada.Text_IO.Put_Line (File, "# comment");
-      Ada.Text_IO.Put_Line (File, "function" & ASCII.HT & "a1");
-      Ada.Text_IO.Put_Line (File, "f" & ASCII.HT & "1.0");
-      Ada.Text_IO.Put_Line (File, "f");
+      Ada.Text_IO.Put_Line
+        (File, "# c" & ASCII.LF & "function" & ASCII.HT & "a1" & ASCII.LF
+         & "f" & ASCII.HT & "1.0" & ASCII.LF & "f");
       Ada.Text_IO.Close (File);
       declare
          S : constant Status := Read_File (Path);
