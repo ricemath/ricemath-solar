@@ -42,11 +42,9 @@ package body Doc_Tests is
    function Function_Name (Line : String) return String;
    function Is_Fence (Text : String) return Boolean;
    procedure Collect (Line : String);
-   procedure Compare
-     (Label : String; Expected, Actual : Line_Vector);
+   procedure Compare (Label : String; Expected, Actual : Line_Vector);
    procedure Test_Example_Code (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Test_Example_Output
-     (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Example_Output (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Function_Sections
      (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Alire_Fields (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -66,12 +64,11 @@ package body Doc_Tests is
    is (Text'Length >= 3 and then Text (Text'First .. Text'First + 2) = "```");
 
    --  The lines of the fenced block that follows the marker line.
-   function Block_After
-     (Doc : Line_Vector; Marker : String) return Line_Vector
+   function Block_After (Doc : Line_Vector; Marker : String) return Line_Vector
    is
-      Result  : Line_Vector;
-      Found   : Boolean := False;
-      Inside  : Boolean := False;
+      Result : Line_Vector;
+      Found  : Boolean := False;
+      Inside : Boolean := False;
    begin
       for Line of Doc loop
          declare
@@ -97,22 +94,30 @@ package body Doc_Tests is
 
    procedure Compare (Label : String; Expected, Actual : Line_Vector) is
    begin
-      for I in 1 .. Natural'Max (Natural (Expected.Length),
-                                 Natural (Actual.Length))
+      for I in
+        1 .. Natural'Max (Natural (Expected.Length), Natural (Actual.Length))
       loop
          declare
             Left  : constant String :=
               (if I <= Natural (Expected.Length)
-               then To_String (Expected.Element (I)) else "<missing>");
+               then To_String (Expected.Element (I))
+               else "<missing>");
             Right : constant String :=
               (if I <= Natural (Actual.Length)
-               then To_String (Actual.Element (I)) else "<missing>");
+               then To_String (Actual.Element (I))
+               else "<missing>");
          begin
             Assert
               (Left = Right,
-               "docs/ada.md " & Label & " line"
-               & Integer'Image (I) & " differs: page has '" & Left
-               & "', program has '" & Right & "'");
+               "docs/ada.md "
+               & Label
+               & " line"
+               & Integer'Image (I)
+               & " differs: page has '"
+               & Left
+               & "', program has '"
+               & Right
+               & "'");
          end;
       end loop;
    end Compare;
@@ -129,8 +134,7 @@ package body Doc_Tests is
          return "";
       end if;
       declare
-         Rest : constant String :=
-           Text (Text'First + Key'Length .. Text'Last);
+         Rest : constant String := Text (Text'First + Key'Length .. Text'Last);
          Last : Natural := Rest'First;
       begin
          while Last <= Rest'Last
@@ -155,8 +159,7 @@ package body Doc_Tests is
       Compare ("code", Block_After (Doc, "<!-- example-code -->"), Code);
    end Test_Example_Code;
 
-   procedure Test_Example_Output
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   procedure Test_Example_Output (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
       Doc : Line_Vector;
@@ -210,7 +213,7 @@ package body Doc_Tests is
          To_Unbounded_String ("licenses = "),
          To_Unbounded_String ("tags = "),
          To_Unbounded_String ("maintainers-logins = [""justanyone""]")];
-      Toml : Line_Vector;
+      Toml   : Line_Vector;
    begin
       Read_Lines ("alire.toml", Toml);
       for Field of Fields loop
