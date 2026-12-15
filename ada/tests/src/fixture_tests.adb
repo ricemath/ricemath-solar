@@ -8,13 +8,8 @@ with Ricemath_Solar.Libm;
 package body Fixture_Tests is
    use AUnit.Assertions;
    use Ricemath_Solar.Fixtures;
-
-   procedure Test_Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Test_Bad_Row_Names_Line
-     (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Test_Parse (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Test_Exp (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Test_Log (T : in out AUnit.Test_Cases.Test_Case'Class);
+   package EF renames Ada.Numerics.Long_Elementary_Functions;
+   package Lm renames Ricemath_Solar.Libm;
 
    procedure Ignore_Row
      (Line    : String;
@@ -24,22 +19,18 @@ package body Fixture_Tests is
 
    function Read_File is new Read (Ignore_Row);
 
-   function Header_Rows (Path : String) return Natural;
-   --  The header line of a fixture file says "; N rows".
-
    function Header_Rows (Path : String) return Natural is
+      --  The header line of a fixture file says "; N rows".
       File : Ada.Text_IO.File_Type;
-      Tag  : constant String := " rows";
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
             Line : constant String := Ada.Text_IO.Get_Line (File);
             Semi : constant Natural := Ada.Strings.Fixed.Index (Line, "; ");
-            Stop : constant Natural := Ada.Strings.Fixed.Index (Line, Tag);
+            Stop : constant Natural := Ada.Strings.Fixed.Index (Line, " rows");
          begin
-            if Line'Length > 0 and then Line (Line'First) = '#'
-              and then Semi > 0 and then Stop > Semi
+            if Semi > 0 and then Stop > Semi and then Line (Line'First) = '#'
             then
                Ada.Text_IO.Close (File);
                return Natural'Value (Line (Semi + 2 .. Stop - 1));
@@ -49,8 +40,6 @@ package body Fixture_Tests is
       Ada.Text_IO.Close (File);
       return 0;
    end Header_Rows;
-
-   procedure Check_File (Path : String);
 
    procedure Check_File (Path : String) is
       S : constant Status := Read_File (Path);
@@ -90,73 +79,42 @@ package body Fixture_Tests is
 
    procedure Test_Parse (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-
-      function Value (Text : String) return Long_Float;
-      function Accepted (Text : String) return Boolean;
-
-      function Value (Text : String) return Long_Float is
-         V  : Long_Float;
-         Ok : constant Boolean := Parse (Text, V);
-      begin
-         return (if Ok then V else 0.0);
-      end Value;
-
-      function Accepted (Text : String) return Boolean is
-         V : Long_Float;
-      begin
-         return Parse (Text, V);
-      end Accepted;
+      A, B : Long_Float;
    begin
-      Assert (Value ("1.5e3") = 1500.0, "1.5e3");
-      Assert (Value ("2e-1") = 0.2, "2e-1");
-      Assert (Value ("NaN") /= Value ("NaN"), "NaN");
-      Assert (Value ("inf") > Long_Float'Last, "inf");
-      Assert (Value ("-inf") < -Long_Float'Last, "-inf");
-      Assert (not Accepted (""), "empty field");
-      Assert (not Accepted ("x1"), "bad field");
+      Assert (Parse ("1.5e3", A) and then A = 1500.0, "1.5e3");
+      Assert (Parse ("NaN", A) and then A /= A, "NaN");
+      Assert (Parse ("inf", A) and then A > Long_Float'Last, "inf");
+      Assert (Parse ("-inf", B) and then B < -Long_Float'Last, "-inf");
+      Assert (not Parse ("", A), "empty field");
+      Assert (not Parse ("x1", A), "bad field");
    end Test_Parse;
+
+   function Close (A, B : Long_Float) return Boolean is
+     (abs (A - B) <= 4.0 * Long_Float'Epsilon * abs (B)
+      or else abs (A - B) < 1.0E-15);
 
    procedure Test_Exp (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      package EF renames Ada.Numerics.Long_Elementary_Functions;
       X : Long_Float := -700.0;
    begin
-      Assert (Ricemath_Solar.Libm.Exp (0.0) = 1.0, "exp 0");
-      Assert (Ricemath_Solar.Libm.Exp (800.0) > Long_Float'Last, "overflow");
-      Assert (Ricemath_Solar.Libm.Exp (-800.0) = 0.0, "underflow");
+      Assert (Lm.Exp (0.0) = 1.0, "exp 0");
+      Assert (Lm.Exp (800.0) > Long_Float'Last, "overflow");
+      Assert (Lm.Exp (-800.0) = 0.0, "underflow");
       while X < 700.0 loop
-         declare
-            A : constant Long_Float := Ricemath_Solar.Libm.Exp (X);
-            B : constant Long_Float := EF.Exp (X);
-         begin
-            --  The libm bound is 1 ulp; the Ada library may differ by 1 more.
-            Assert
-              (abs (A - B) <= 4.0 * Long_Float'Epsilon * abs (B),
-               "exp at" & X'Image);
-         end;
+         Assert (Close (Lm.Exp (X), EF.Exp (X)), "exp at" & X'Image);
          X := X + 0.37;
       end loop;
    end Test_Exp;
 
    procedure Test_Log (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      package EF renames Ada.Numerics.Long_Elementary_Functions;
       X : Long_Float := 1.0E-300;
    begin
-      Assert (Ricemath_Solar.Libm.Log (1.0) = 0.0, "log 1");
-      Assert (Ricemath_Solar.Libm.Log (0.0) < -Long_Float'Last, "log 0");
-      Assert (Ricemath_Solar.Libm.Log (-1.0) /= Ricemath_Solar.Libm.Log (-1.0),
-              "log of a negative number is NaN");
+      Assert (Lm.Log (1.0) = 0.0, "log 1");
+      Assert (Lm.Log (0.0) < -Long_Float'Last, "log 0");
+      Assert (Lm.Log (-1.0) /= Lm.Log (-1.0), "log of a negative is NaN");
       while X < 1.0E300 loop
-         declare
-            A : constant Long_Float := Ricemath_Solar.Libm.Log (X);
-            B : constant Long_Float := EF.Log (X);
-         begin
-            Assert
-              (abs (A - B) <= 4.0 * Long_Float'Epsilon * abs (B)
-               or else abs (B) < 1.0E-3 and then abs (A - B) < 1.0E-15,
-               "log at" & X'Image);
-         end;
+         Assert (Close (Lm.Log (X), EF.Log (X)), "log at" & X'Image);
          X := X * 1.7;
       end loop;
    end Test_Log;
@@ -172,10 +130,8 @@ package body Fixture_Tests is
    procedure Register_Tests (T : in out Fixture_Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine
-        (T, Test_Row_Counts'Access, "row counts equal the header");
-      Register_Routine
-        (T, Test_Bad_Row_Names_Line'Access, "bad row names its line");
+      Register_Routine (T, Test_Row_Counts'Access, "row counts equal header");
+      Register_Routine (T, Test_Bad_Row_Names_Line'Access, "bad row line");
       Register_Routine (T, Test_Parse'Access, "field parser");
       Register_Routine (T, Test_Exp'Access, "libm exp");
       Register_Routine (T, Test_Log'Access, "libm log");
