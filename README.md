@@ -233,11 +233,9 @@ pub fn julian_day(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `year` | `i32` | year number | calendar year | integer [-2000, 6000] |
-| `month` | `u32` | month number | January is 1 | integer [1, 12] |
-| `day` | `f64` | days | day of month with a fraction for time | [1, 32) |
+- `year`: type `i32`; unit year number; meaning calendar year; limits integer [-2000, 6000].
+- `month`: type `u32`; unit month number; meaning January is 1; limits integer [1, 12].
+- `day`: type `f64`; unit days; meaning day of month with a fraction for time; limits [1, 32).
 
 - **Result:** `Ok` holds `f64`. Julian day in days. Year 0 means 1 BCE. Days after the end of a month roll into the next month.
 
@@ -270,9 +268,7 @@ pub fn unix_to_julian_day(seconds: f64) -> Result<f64, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `seconds` | `f64` | seconds since 1970-01-01 00:00 UTC | any finite value | leap seconds are not counted |
+- `seconds`: type `f64`; unit seconds since 1970-01-01 00:00 UTC; meaning any finite value; limits leap seconds are not counted.
 
 - **Result:** `Ok` holds `f64`. Julian day in days.
 
@@ -308,10 +304,8 @@ pub fn spa_geocentric(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `jd` | `f64` | UT days | Julian day | [990557.5, 3912880.5] |
-| `delta_t` | `f64` | seconds | TT minus UT | [-8000, 8000] |
+- `jd`: type `f64`; unit UT days; meaning Julian day; limits [990557.5, 3912880.5].
+- `delta_t`: type `f64`; unit seconds; meaning TT minus UT; limits [-8000, 8000].
 
 - **Result:** `Ok` holds `Geocentric`. `Geocentric`: heliocentric_longitude, heliocentric_latitude, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension and declination in degrees; radius_vector in AU; equation_of_time in minutes.
 
@@ -337,7 +331,10 @@ pub fn spa_geocentric(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::spa_geocentric(2_452_930.312_847, 67.0));
+println!(
+    "{:?}",
+    ricemath_solar::spa_geocentric(2_452_930.312_847, 67.0)
+);
 ```
 
 The program prints:
@@ -363,16 +360,14 @@ pub fn spa_topocentric(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `geocentric` | `&Geocentric` | per field | `Geocentric` from the previous step | right_ascension and apparent_sidereal_time: any finite degrees; declination: [-90, 90] degrees; radius_vector: greater than 0 AU; other fields are unused |
-| `site` | `&Site` | see fields | `Site`, the observer location and air conditions | see fields |
-| `site.latitude` | `f64` | degrees north | site latitude | [-90, 90] |
-| `site.longitude` | `f64` | degrees east | site longitude | [-180, 180] |
-| `site.elevation` | `f64` | m above sea level | site height | at least -6500000 |
-| `site.pressure` | `f64` | millibar (hPa) | local air pressure | (0, 5000] |
-| `site.temperature` | `f64` | °C | local air temperature | [-273, 6000] |
-| `site.atmospheric_refraction` | `f64` | degrees | air bending at sunrise and sunset | [-5, 5] |
+- `geocentric`: type `&Geocentric`; unit per field; meaning `Geocentric` from the previous step; limits right_ascension and apparent_sidereal_time: any finite degrees; declination: [-90, 90] degrees; radius_vector: greater than 0 AU; other fields are unused.
+- `site`: type `&Site`; unit see fields; meaning `Site`, the observer location and air conditions; limits see fields.
+- `site.latitude`: type `f64`; unit degrees north; meaning site latitude; limits [-90, 90].
+- `site.longitude`: type `f64`; unit degrees east; meaning site longitude; limits [-180, 180].
+- `site.elevation`: type `f64`; unit m above sea level; meaning site height; limits at least -6500000.
+- `site.pressure`: type `f64`; unit millibar (hPa); meaning local air pressure; limits (0, 5000].
+- `site.temperature`: type `f64`; unit °C; meaning local air temperature; limits [-273, 6000].
+- `site.atmospheric_refraction`: type `f64`; unit degrees; meaning air bending at sunrise and sunset; limits [-5, 5].
 
 - **Result:** `Ok` holds `Topocentric`. `Topocentric`: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith and azimuth in degrees; azimuth runs eastward from north.
 
@@ -405,7 +400,21 @@ pub fn spa_topocentric(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::spa_geocentric(2_452_930.312_847, 67.0).and_then(|g| ricemath_solar::spa_topocentric(&g, &ricemath_solar::Site { latitude: 39.742_476, longitude: -105.1786, pressure: 820.0, ..ricemath_solar::Site::default() })));
+println!(
+    "{:?}",
+    ricemath_solar::spa_geocentric(2_452_930.312_847, 67.0)
+        .and_then(|g| {
+            ricemath_solar::spa_topocentric(
+                &g,
+                &ricemath_solar::Site {
+                    latitude: 39.742_476,
+                    longitude: -105.1786,
+                    pressure: 820.0,
+                    ..ricemath_solar::Site::default()
+                },
+            )
+        })
+);
 ```
 
 The program prints:
@@ -432,17 +441,15 @@ pub fn solar_position(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `jd` | `f64` | UT days | Julian day | [990557.5, 3912880.5] |
-| `delta_t` | `f64` | seconds | TT minus UT | [-8000, 8000] |
-| `site` | `&Site` | see fields | `Site`, the observer location and air conditions | see fields |
-| `site.latitude` | `f64` | degrees north | site latitude | [-90, 90] |
-| `site.longitude` | `f64` | degrees east | site longitude | [-180, 180] |
-| `site.elevation` | `f64` | m above sea level | site height | at least -6500000 |
-| `site.pressure` | `f64` | millibar (hPa) | local air pressure | (0, 5000] |
-| `site.temperature` | `f64` | °C | local air temperature | [-273, 6000] |
-| `site.atmospheric_refraction` | `f64` | degrees | air bending at sunrise and sunset | [-5, 5] |
+- `jd`: type `f64`; unit UT days; meaning Julian day; limits [990557.5, 3912880.5].
+- `delta_t`: type `f64`; unit seconds; meaning TT minus UT; limits [-8000, 8000].
+- `site`: type `&Site`; unit see fields; meaning `Site`, the observer location and air conditions; limits see fields.
+- `site.latitude`: type `f64`; unit degrees north; meaning site latitude; limits [-90, 90].
+- `site.longitude`: type `f64`; unit degrees east; meaning site longitude; limits [-180, 180].
+- `site.elevation`: type `f64`; unit m above sea level; meaning site height; limits at least -6500000.
+- `site.pressure`: type `f64`; unit millibar (hPa); meaning local air pressure; limits (0, 5000].
+- `site.temperature`: type `f64`; unit °C; meaning local air temperature; limits [-273, 6000].
+- `site.atmospheric_refraction`: type `f64`; unit degrees; meaning air bending at sunrise and sunset; limits [-5, 5].
 
 - **Result:** `Ok` holds `Topocentric`. `Topocentric`: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith and azimuth in degrees.
 
@@ -452,7 +459,19 @@ pub fn solar_position(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::solar_position(2_452_930.312_847, 67.0, &ricemath_solar::Site { latitude: 39.742_476, longitude: -105.1786, pressure: 820.0, ..ricemath_solar::Site::default() }));
+println!(
+    "{:?}",
+    ricemath_solar::solar_position(
+        2_452_930.312_847,
+        67.0,
+        &ricemath_solar::Site {
+            latitude: 39.742_476,
+            longitude: -105.1786,
+            pressure: 820.0,
+            ..ricemath_solar::Site::default()
+        },
+    )
+);
 ```
 
 The program prints:
@@ -479,17 +498,15 @@ pub fn sun_rise_transit_set(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `jd_0h_ut` | `f64` | UT days | Julian day at midnight, ending in .5 | [990557.5, 3912880.5], with both neighbouring days in that range |
-| `delta_t` | `f64` | seconds | TT minus UT | [-8000, 8000] |
-| `site` | `&Site` | see fields | `Site`, the observer location and air conditions | see fields |
-| `site.latitude` | `f64` | degrees north | site latitude | [-90, 90] |
-| `site.longitude` | `f64` | degrees east | site longitude | [-180, 180] |
-| `site.elevation` | `f64` | m above sea level | site height | at least -6500000 |
-| `site.pressure` | `f64` | millibar (hPa) | local air pressure | (0, 5000] |
-| `site.temperature` | `f64` | °C | local air temperature | [-273, 6000] |
-| `site.atmospheric_refraction` | `f64` | degrees | air bending at sunrise and sunset | [-5, 5] |
+- `jd_0h_ut`: type `f64`; unit UT days; meaning Julian day at midnight, ending in .5; limits [990557.5, 3912880.5], with both neighbouring days in that range.
+- `delta_t`: type `f64`; unit seconds; meaning TT minus UT; limits [-8000, 8000].
+- `site`: type `&Site`; unit see fields; meaning `Site`, the observer location and air conditions; limits see fields.
+- `site.latitude`: type `f64`; unit degrees north; meaning site latitude; limits [-90, 90].
+- `site.longitude`: type `f64`; unit degrees east; meaning site longitude; limits [-180, 180].
+- `site.elevation`: type `f64`; unit m above sea level; meaning site height; limits at least -6500000.
+- `site.pressure`: type `f64`; unit millibar (hPa); meaning local air pressure; limits (0, 5000].
+- `site.temperature`: type `f64`; unit °C; meaning local air temperature; limits [-273, 6000].
+- `site.atmospheric_refraction`: type `f64`; unit degrees; meaning air bending at sunrise and sunset; limits [-5, 5].
 
 - **Result:** `Ok` holds `SunTimes`. `SunTimes`: sunrise, transit and sunset as UT day fractions relative to the supplied midnight; corrections may move events outside [0, 1), and events can cross midnight.
 
@@ -507,7 +524,19 @@ pub fn sun_rise_transit_set(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::position::sun_rise_transit_set(2_452_929.5, 67.0, &ricemath_solar::Site { latitude: 39.742_476, longitude: -105.1786, pressure: 820.0, ..ricemath_solar::Site::default() }));
+println!(
+    "{:?}",
+    ricemath_solar::position::sun_rise_transit_set(
+        2_452_929.5,
+        67.0,
+        &ricemath_solar::Site {
+            latitude: 39.742_476,
+            longitude: -105.1786,
+            pressure: 820.0,
+            ..ricemath_solar::Site::default()
+        },
+    )
+);
 ```
 
 The program prints:
@@ -534,11 +563,9 @@ pub fn hour_angle<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `hours_ut` | `f32` or `f64` | UT hours since midnight | [0, 24] |  |
-| `longitude` | `f32` or `f64` | degrees east | site longitude | [-180, 180] |
-| `equation_of_time` | `f32` or `f64` | minutes | apparent minus mean solar time | [-30, 30] |
+- `hours_ut`: type `f32` or `f64`; unit UT hours since midnight; meaning [0, 24]; limits .
+- `longitude`: type `f32` or `f64`; unit degrees east; meaning site longitude; limits [-180, 180].
+- `equation_of_time`: type `f32` or `f64`; unit minutes; meaning apparent minus mean solar time; limits [-30, 30].
 
 - **Result:** `Ok` holds `f32` or `f64`. Hour angle in degrees, [-180, 180).
 
@@ -548,7 +575,10 @@ pub fn hour_angle<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::position::hour_angle(18.0_f64, -105.1786, 14.2));
+println!(
+    "{:?}",
+    ricemath_solar::position::hour_angle(18.0_f64, -105.1786, 14.2)
+);
 ```
 
 The program prints:
@@ -575,11 +605,9 @@ pub fn analytic_sun_position<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `latitude` | `f32` or `f64` | degrees north | site latitude | [-90, 90] |
-| `declination` | `f32` or `f64` | degrees | Sun angle north of the equator | [-24, 24] |
-| `hour_angle` | `f32` or `f64` | degrees | Sun angle relative to local noon | [-180, 180] |
+- `latitude`: type `f32` or `f64`; unit degrees north; meaning site latitude; limits [-90, 90].
+- `declination`: type `f32` or `f64`; unit degrees; meaning Sun angle north of the equator; limits [-24, 24].
+- `hour_angle`: type `f32` or `f64`; unit degrees; meaning Sun angle relative to local noon; limits [-180, 180].
 
 - **Result:** `Ok` holds `(f32, f32)` or `(f64, f64)`. Pair (zenith, azimuth) in degrees; azimuth [0, 360), using the SPA direction convention at straight up or straight down.
 
@@ -589,7 +617,14 @@ pub fn analytic_sun_position<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::position::analytic_sun_position(39.74_f64, 10.0, 15.0));
+println!(
+    "{:?}",
+    ricemath_solar::position::analytic_sun_position(
+        39.74_f64,
+        10.0,
+        15.0,
+    )
+);
 ```
 
 The program prints:
@@ -615,10 +650,8 @@ pub fn sunset_hour_angle<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `latitude` | `f32` or `f64` | degrees north | site latitude | [-90, 90] |
-| `declination` | `f32` or `f64` | degrees | Sun angle north of the equator | [-24, 24] |
+- `latitude`: type `f32` or `f64`; unit degrees north; meaning site latitude; limits [-90, 90].
+- `declination`: type `f32` or `f64`; unit degrees; meaning Sun angle north of the equator; limits [-24, 24].
 
 - **Result:** `Ok` holds `f32` or `f64`. Sunset hour angle in degrees; 180 for polar day and 0 for polar night.
 
@@ -628,7 +661,10 @@ pub fn sunset_hour_angle<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::position::sunset_hour_angle(39.74_f64, 10.0));
+println!(
+    "{:?}",
+    ricemath_solar::position::sunset_hour_angle(39.74_f64, 10.0)
+);
 ```
 
 The program prints:
@@ -655,11 +691,9 @@ pub fn daily_extraterrestrial_horizontal<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `latitude` | `f32` or `f64` | degrees north | site latitude | [-90, 90] |
-| `declination` | `f32` or `f64` | degrees | Sun angle north of the equator | [-24, 24] |
-| `dni_extra` | `f32` or `f64` | W/m² | sunlight outside the atmosphere, held constant for the day | at least 0 |
+- `latitude`: type `f32` or `f64`; unit degrees north; meaning site latitude; limits [-90, 90].
+- `declination`: type `f32` or `f64`; unit degrees; meaning Sun angle north of the equator; limits [-24, 24].
+- `dni_extra`: type `f32` or `f64`; unit W/m²; meaning sunlight outside the atmosphere, held constant for the day; limits at least 0.
 
 - **Result:** `Ok` holds `f32` or `f64`. Daily horizontal irradiation in Wh/m².
 
@@ -669,7 +703,14 @@ pub fn daily_extraterrestrial_horizontal<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::position::daily_extraterrestrial_horizontal(39.74_f64, 10.0, 1361.0));
+println!(
+    "{:?}",
+    ricemath_solar::position::daily_extraterrestrial_horizontal(
+        39.74_f64,
+        10.0,
+        1361.0,
+    )
+);
 ```
 
 The program prints:
@@ -697,12 +738,10 @@ pub fn cos_angle_of_incidence<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `surface_tilt` | `f32` or `f64` | degrees | surface slope | [0, 180] |
-| `surface_azimuth` | `f32` or `f64` | degrees eastward from north | surface direction | [-360, 360] |
-| `solar_zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
-| `solar_azimuth` | `f32` or `f64` | degrees eastward from north | Sun direction | [-360, 360] |
+- `surface_tilt`: type `f32` or `f64`; unit degrees; meaning surface slope; limits [0, 180].
+- `surface_azimuth`: type `f32` or `f64`; unit degrees eastward from north; meaning surface direction; limits [-360, 360].
+- `solar_zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 180].
+- `solar_azimuth`: type `f32` or `f64`; unit degrees eastward from north; meaning Sun direction; limits [-360, 360].
 
 - **Result:** `Ok` holds `f32` or `f64`. Dimensionless cosine in [-1, 1]; negative means the Sun is behind the surface.
 
@@ -712,7 +751,10 @@ pub fn cos_angle_of_incidence<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::cos_angle_of_incidence(30.0_f64, 180.0, 40.0, 170.0));
+println!(
+    "{:?}",
+    ricemath_solar::cos_angle_of_incidence(30.0_f64, 180.0, 40.0, 170.0)
+);
 ```
 
 The program prints:
@@ -735,9 +777,7 @@ pub fn relative_air_mass<T: Float>(zenith: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
+- `zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 180].
 
 - **Result:** `Ok` holds `f32` or `f64`. Relative air mass, dimensionless.
 
@@ -773,10 +813,8 @@ pub fn absolute_air_mass<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `relative_air_mass` | `f32` or `f64` | dimensionless | uncorrected air mass | greater than 0 |
-| `pressure` | `f32` or `f64` | Pa | local air pressure | greater than 0 |
+- `relative_air_mass`: type `f32` or `f64`; unit dimensionless; meaning uncorrected air mass; limits greater than 0.
+- `pressure`: type `f32` or `f64`; unit Pa; meaning local air pressure; limits greater than 0.
 
 - **Result:** `Ok` holds `f32` or `f64`. Pressure-corrected air mass, dimensionless.
 
@@ -812,10 +850,8 @@ pub fn extraterrestrial_irradiance<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `day_of_year` | `f32` or `f64` | days | January 1 at midnight is 1 | [1, 367) |
-| `solar_constant` | `f32` or `f64` | W/m² | reference sunlight power | greater than 0 |
+- `day_of_year`: type `f32` or `f64`; unit days; meaning January 1 at midnight is 1; limits [1, 367).
+- `solar_constant`: type `f32` or `f64`; unit W/m²; meaning reference sunlight power; limits greater than 0.
 
 - **Result:** `Ok` holds `f32` or `f64`. Direct normal irradiance in W/m².
 
@@ -825,7 +861,10 @@ pub fn extraterrestrial_irradiance<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::extraterrestrial_irradiance(172.0_f64, 1361.0));
+println!(
+    "{:?}",
+    ricemath_solar::extraterrestrial_irradiance(172.0_f64, 1361.0)
+);
 ```
 
 The program prints:
@@ -853,12 +892,10 @@ pub fn tracker_ideal_rotation<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `solar_zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
-| `solar_azimuth` | `f32` or `f64` | degrees eastward from north | Sun direction | [-360, 360] |
-| `axis_tilt` | `f32` or `f64` | degrees | axis slope above horizontal | [0, 90) |
-| `axis_azimuth` | `f32` or `f64` | degrees eastward from north | direction in which axis rises | [-360, 360] |
+- `solar_zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 180].
+- `solar_azimuth`: type `f32` or `f64`; unit degrees eastward from north; meaning Sun direction; limits [-360, 360].
+- `axis_tilt`: type `f32` or `f64`; unit degrees; meaning axis slope above horizontal; limits [0, 90).
+- `axis_azimuth`: type `f32` or `f64`; unit degrees eastward from north; meaning direction in which axis rises; limits [-360, 360].
 
 - **Result:** `Ok` holds `f32` or `f64`. Rotation in degrees; positive is clockwise when looking along the axis azimuth.
 
@@ -868,7 +905,15 @@ pub fn tracker_ideal_rotation<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::geometry::tracker_ideal_rotation(40.0_f64, 100.0, 0.0, 180.0));
+println!(
+    "{:?}",
+    ricemath_solar::geometry::tracker_ideal_rotation(
+        40.0_f64,
+        100.0,
+        0.0,
+        180.0,
+    )
+);
 ```
 
 The program prints:
@@ -899,15 +944,13 @@ pub fn tracker_rotation<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `solar_zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
-| `solar_azimuth` | `f32` or `f64` | degrees eastward from north | Sun direction | [-360, 360] |
-| `axis_tilt` | `f32` or `f64` | degrees | axis slope above horizontal | [0, 90) |
-| `axis_azimuth` | `f32` or `f64` | degrees eastward from north | direction in which axis rises | [-360, 360] |
-| `max_angle` | `f32` or `f64` | degrees | maximum movement each way | (0, 90] |
-| `gcr` | `f32` or `f64` | dimensionless | row width divided by row spacing | (0, 1] |
-| `backtrack` | `bool` | boolean, no unit | true enables row shade control, false disables it |  |
+- `solar_zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 180].
+- `solar_azimuth`: type `f32` or `f64`; unit degrees eastward from north; meaning Sun direction; limits [-360, 360].
+- `axis_tilt`: type `f32` or `f64`; unit degrees; meaning axis slope above horizontal; limits [0, 90).
+- `axis_azimuth`: type `f32` or `f64`; unit degrees eastward from north; meaning direction in which axis rises; limits [-360, 360].
+- `max_angle`: type `f32` or `f64`; unit degrees; meaning maximum movement each way; limits (0, 90].
+- `gcr`: type `f32` or `f64`; unit dimensionless; meaning row width divided by row spacing; limits (0, 1].
+- `backtrack`: type `bool`; unit boolean, no unit; meaning true enables row shade control, false disables it; limits .
 
 - **Result:** `Ok` holds `f32` or `f64`. Rotation in degrees, within ±max_angle.
 
@@ -917,7 +960,18 @@ pub fn tracker_rotation<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::geometry::tracker_rotation(40.0_f64, 100.0, 0.0, 180.0, 60.0, 0.35, true));
+println!(
+    "{:?}",
+    ricemath_solar::geometry::tracker_rotation(
+        40.0_f64,
+        100.0,
+        0.0,
+        180.0,
+        60.0,
+        0.35,
+        true,
+    )
+);
 ```
 
 The program prints:
@@ -944,11 +998,9 @@ pub fn tracker_surface<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `rotation` | `f32` or `f64` | degrees | tracker turn | [-180, 180] |
-| `axis_tilt` | `f32` or `f64` | degrees | axis slope above horizontal | [0, 90) |
-| `axis_azimuth` | `f32` or `f64` | degrees eastward from north | direction in which axis rises | [-360, 360] |
+- `rotation`: type `f32` or `f64`; unit degrees; meaning tracker turn; limits [-180, 180].
+- `axis_tilt`: type `f32` or `f64`; unit degrees; meaning axis slope above horizontal; limits [0, 90).
+- `axis_azimuth`: type `f32` or `f64`; unit degrees eastward from north; meaning direction in which axis rises; limits [-360, 360].
 
 - **Result:** `Ok` holds `(f32, f32)` or `(f64, f64)`. Pair (tilt, azimuth) in degrees; azimuth [0, 360).
 
@@ -958,7 +1010,10 @@ pub fn tracker_surface<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::geometry::tracker_surface(20.0_f64, 0.0, 180.0));
+println!(
+    "{:?}",
+    ricemath_solar::geometry::tracker_surface(20.0_f64, 0.0, 180.0)
+);
 ```
 
 The program prints:
@@ -985,11 +1040,9 @@ pub fn profile_angle<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `solar_zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
-| `solar_azimuth` | `f32` or `f64` | degrees eastward from north | Sun direction | [-360, 360] |
-| `surface_azimuth` | `f32` or `f64` | degrees eastward from north | surface direction | [-360, 360] |
+- `solar_zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 180].
+- `solar_azimuth`: type `f32` or `f64`; unit degrees eastward from north; meaning Sun direction; limits [-360, 360].
+- `surface_azimuth`: type `f32` or `f64`; unit degrees eastward from north; meaning surface direction; limits [-360, 360].
 
 - **Result:** `Ok` holds `f32` or `f64`. Profile angle in degrees.
 
@@ -999,7 +1052,10 @@ pub fn profile_angle<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::geometry::profile_angle(40.0_f64, 100.0, 180.0));
+println!(
+    "{:?}",
+    ricemath_solar::geometry::profile_angle(40.0_f64, 100.0, 180.0)
+);
 ```
 
 The program prints:
@@ -1026,11 +1082,9 @@ pub fn masking_angle<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `surface_tilt` | `f32` or `f64` | degrees | row slope | [0, 90] |
-| `gcr` | `f32` or `f64` | dimensionless | row width divided by row spacing | (0, 1] |
-| `slant_height` | `f32` or `f64` | dimensionless | point height along the panel, 0 at bottom and 1 at top | [0, 1] |
+- `surface_tilt`: type `f32` or `f64`; unit degrees; meaning row slope; limits [0, 90].
+- `gcr`: type `f32` or `f64`; unit dimensionless; meaning row width divided by row spacing; limits (0, 1].
+- `slant_height`: type `f32` or `f64`; unit dimensionless; meaning point height along the panel, 0 at bottom and 1 at top; limits [0, 1].
 
 - **Result:** `Ok` holds `f32` or `f64`. Masking angle in degrees.
 
@@ -1040,7 +1094,10 @@ pub fn masking_angle<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::geometry::masking_angle(20.0_f64, 0.4, 1.0));
+println!(
+    "{:?}",
+    ricemath_solar::geometry::masking_angle(20.0_f64, 0.4, 1.0)
+);
 ```
 
 The program prints:
@@ -1067,11 +1124,9 @@ pub fn row_shaded_fraction<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `profile_angle` | `f32` or `f64` | degrees | Sun height in the row slice | [0, 180] |
-| `surface_tilt` | `f32` or `f64` | degrees | row slope | [0, 90] |
-| `gcr` | `f32` or `f64` | dimensionless | row width divided by row spacing | (0, 1] |
+- `profile_angle`: type `f32` or `f64`; unit degrees; meaning Sun height in the row slice; limits [0, 180].
+- `surface_tilt`: type `f32` or `f64`; unit degrees; meaning row slope; limits [0, 90].
+- `gcr`: type `f32` or `f64`; unit dimensionless; meaning row width divided by row spacing; limits (0, 1].
 
 - **Result:** `Ok` holds `f32` or `f64`. Shaded fraction, dimensionless, [0, 1].
 
@@ -1081,7 +1136,10 @@ pub fn row_shaded_fraction<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::geometry::row_shaded_fraction(30.0_f64, 20.0, 0.4));
+println!(
+    "{:?}",
+    ricemath_solar::geometry::row_shaded_fraction(30.0_f64, 20.0, 0.4)
+);
 ```
 
 The program prints:
@@ -1107,10 +1165,8 @@ pub fn masked_sky_view_factor<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `surface_tilt` | `f32` or `f64` | degrees | row slope | [0, 90] |
-| `masking_angle` | `f32` or `f64` | degrees | obstruction height | [0, 90] |
+- `surface_tilt`: type `f32` or `f64`; unit degrees; meaning row slope; limits [0, 90].
+- `masking_angle`: type `f32` or `f64`; unit degrees; meaning obstruction height; limits [0, 90].
 
 - **Result:** `Ok` holds `f32` or `f64`. Sky view factor, dimensionless.
 
@@ -1120,7 +1176,10 @@ pub fn masked_sky_view_factor<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::geometry::masked_sky_view_factor(20.0_f64, 10.0));
+println!(
+    "{:?}",
+    ricemath_solar::geometry::masked_sky_view_factor(20.0_f64, 10.0)
+);
 ```
 
 The program prints:
@@ -1143,9 +1202,7 @@ pub fn haurwitz_ghi<T: Float>(zenith: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
+- `zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 180].
 
 - **Result:** `Ok` holds `f32` or `f64`. GHI in W/m²; zero at zenith at least 90 degrees.
 
@@ -1184,13 +1241,11 @@ pub fn ineichen_perez<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
-| `air_mass` | `f32` or `f64` | dimensionless | pressure-corrected air mass | greater than 0 |
-| `linke_turbidity` | `f32` or `f64` | dimensionless | air weakening factor | at least 1 |
-| `altitude` | `f32` or `f64` | m above sea level | site height | [-1000, 10000] |
-| `dni_extra` | `f32` or `f64` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+- `zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 180].
+- `air_mass`: type `f32` or `f64`; unit dimensionless; meaning pressure-corrected air mass; limits greater than 0.
+- `linke_turbidity`: type `f32` or `f64`; unit dimensionless; meaning air weakening factor; limits at least 1.
+- `altitude`: type `f32` or `f64`; unit m above sea level; meaning site height; limits [-1000, 10000].
+- `dni_extra`: type `f32` or `f64`; unit W/m²; meaning direct sunlight outside the atmosphere; limits greater than 0.
 
 - **Result:** `Ok` holds `Components<f32>` or `Components<f64>`. `Components` with ghi, dni and dhi in W/m²; all zero at zenith at least 90 degrees.
 
@@ -1208,7 +1263,10 @@ pub fn ineichen_perez<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::ineichen_perez(40.0_f64, 1.3, 3.0, 0.0, 1361.0));
+println!(
+    "{:?}",
+    ricemath_solar::ineichen_perez(40.0_f64, 1.3, 3.0, 0.0, 1361.0)
+);
 ```
 
 The program prints:
@@ -1235,11 +1293,9 @@ pub fn clearness_index<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ghi` | `f32` or `f64` | W/m² | all sunlight on a horizontal surface | at least 0 |
-| `zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
-| `dni_extra` | `f32` or `f64` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+- `ghi`: type `f32` or `f64`; unit W/m²; meaning all sunlight on a horizontal surface; limits at least 0.
+- `zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 180].
+- `dni_extra`: type `f32` or `f64`; unit W/m²; meaning direct sunlight outside the atmosphere; limits greater than 0.
 
 - **Result:** `Ok` holds `f32` or `f64`. Clearness index, dimensionless, capped at 1.
 
@@ -1249,7 +1305,10 @@ pub fn clearness_index<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::clearness_index(600.0_f64, 40.0, 1361.0));
+println!(
+    "{:?}",
+    ricemath_solar::clearness_index(600.0_f64, 40.0, 1361.0)
+);
 ```
 
 The program prints:
@@ -1267,14 +1326,14 @@ Ok(0.5754918248342153)
 - **Call:** `ricemath_solar::erbs_diffuse_fraction`. `T` is `f32` or `f64`.
 
 ```rust
-pub fn erbs_diffuse_fraction<T: Float>(clearness_index: T) -> Result<T, Error>
+pub fn erbs_diffuse_fraction<T: Float>(
+    clearness_index: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `clearness_index` | `f32` or `f64` | dimensionless | sunlight fraction relative to outside the atmosphere | [0, 1] |
+- `clearness_index`: type `f32` or `f64`; unit dimensionless; meaning sunlight fraction relative to outside the atmosphere; limits [0, 1].
 
 - **Result:** `Ok` holds `f32` or `f64`. Diffuse fraction, dimensionless.
 
@@ -1311,11 +1370,9 @@ pub fn erbs<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ghi` | `f32` or `f64` | W/m² | all sunlight on a horizontal surface | at least 0 |
-| `zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
-| `dni_extra` | `f32` or `f64` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+- `ghi`: type `f32` or `f64`; unit W/m²; meaning all sunlight on a horizontal surface; limits at least 0.
+- `zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 180].
+- `dni_extra`: type `f32` or `f64`; unit W/m²; meaning direct sunlight outside the atmosphere; limits greater than 0.
 
 - **Result:** `Ok` holds `Components<f32>` or `Components<f64>`. `Components` with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi.
 
@@ -1352,11 +1409,9 @@ pub fn boland_diffuse_fraction<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `clearness_index` | `f32` or `f64` | dimensionless | sunlight fraction relative to outside the atmosphere | [0, 1] |
-| `a` | `f32` or `f64` | dimensionless | model fit coefficient | any finite value |
-| `b` | `f32` or `f64` | dimensionless | model fit coefficient | any finite value |
+- `clearness_index`: type `f32` or `f64`; unit dimensionless; meaning sunlight fraction relative to outside the atmosphere; limits [0, 1].
+- `a`: type `f32` or `f64`; unit dimensionless; meaning model fit coefficient; limits any finite value.
+- `b`: type `f32` or `f64`; unit dimensionless; meaning model fit coefficient; limits any finite value.
 
 - **Result:** `Ok` holds `f32` or `f64`. Diffuse fraction, dimensionless.
 
@@ -1366,7 +1421,14 @@ pub fn boland_diffuse_fraction<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::decomposition::boland_diffuse_fraction(0.5_f64, 8.6, 0.6));
+println!(
+    "{:?}",
+    ricemath_solar::decomposition::boland_diffuse_fraction(
+        0.5_f64,
+        8.6,
+        0.6,
+    )
+);
 ```
 
 The program prints:
@@ -1395,13 +1457,11 @@ pub fn boland<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ghi` | `f32` or `f64` | W/m² | all sunlight on a horizontal surface | at least 0 |
-| `zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
-| `dni_extra` | `f32` or `f64` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
-| `a` | `f32` or `f64` | dimensionless | model fit coefficient | any finite value |
-| `b` | `f32` or `f64` | dimensionless | model fit coefficient | any finite value |
+- `ghi`: type `f32` or `f64`; unit W/m²; meaning all sunlight on a horizontal surface; limits at least 0.
+- `zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 180].
+- `dni_extra`: type `f32` or `f64`; unit W/m²; meaning direct sunlight outside the atmosphere; limits greater than 0.
+- `a`: type `f32` or `f64`; unit dimensionless; meaning model fit coefficient; limits any finite value.
+- `b`: type `f32` or `f64`; unit dimensionless; meaning model fit coefficient; limits any finite value.
 
 - **Result:** `Ok` holds `Components<f32>` or `Components<f64>`. `Components` with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi.
 
@@ -1411,7 +1471,16 @@ pub fn boland<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::decomposition::boland(600.0_f64, 40.0, 1361.0, 8.6, 0.6));
+println!(
+    "{:?}",
+    ricemath_solar::decomposition::boland(
+        600.0_f64,
+        40.0,
+        1361.0,
+        8.6,
+        0.6,
+    )
+);
 ```
 
 The program prints:
@@ -1429,14 +1498,14 @@ Ok(Components { ghi: 600.0, dni: 350.5031332096606, dhi: 331.4990225089486 })
 - **Call:** `ricemath_solar::decomposition::orgill_hollands_diffuse_fraction`. `T` is `f32` or `f64`.
 
 ```rust
-pub fn orgill_hollands_diffuse_fraction<T: Float>(clearness_index: T) -> Result<T, Error>
+pub fn orgill_hollands_diffuse_fraction<T: Float>(
+    clearness_index: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `clearness_index` | `f32` or `f64` | dimensionless | sunlight fraction relative to outside the atmosphere | [0, 1] |
+- `clearness_index`: type `f32` or `f64`; unit dimensionless; meaning sunlight fraction relative to outside the atmosphere; limits [0, 1].
 
 - **Result:** `Ok` holds `f32` or `f64`. Diffuse fraction, dimensionless.
 
@@ -1446,7 +1515,12 @@ pub fn orgill_hollands_diffuse_fraction<T: Float>(clearness_index: T) -> Result<
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::decomposition::orgill_hollands_diffuse_fraction(0.5_f64));
+println!(
+    "{:?}",
+    ricemath_solar::decomposition::orgill_hollands_diffuse_fraction(
+        0.5_f64,
+    )
+);
 ```
 
 The program prints:
@@ -1473,11 +1547,9 @@ pub fn orgill_hollands<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ghi` | `f32` or `f64` | W/m² | all sunlight on a horizontal surface | at least 0 |
-| `zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
-| `dni_extra` | `f32` or `f64` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+- `ghi`: type `f32` or `f64`; unit W/m²; meaning all sunlight on a horizontal surface; limits at least 0.
+- `zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 180].
+- `dni_extra`: type `f32` or `f64`; unit W/m²; meaning direct sunlight outside the atmosphere; limits greater than 0.
 
 - **Result:** `Ok` holds `Components<f32>` or `Components<f64>`. `Components` with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi.
 
@@ -1487,7 +1559,14 @@ pub fn orgill_hollands<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::decomposition::orgill_hollands(600.0_f64, 40.0, 1361.0));
+println!(
+    "{:?}",
+    ricemath_solar::decomposition::orgill_hollands(
+        600.0_f64,
+        40.0,
+        1361.0,
+    )
+);
 ```
 
 The program prints:
@@ -1514,11 +1593,9 @@ pub fn closure_dni<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ghi` | `f32` or `f64` | W/m² | all sunlight on a horizontal surface | at least 0 |
-| `dhi` | `f32` or `f64` | W/m² | scattered horizontal sunlight | [0, ghi] |
-| `zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
+- `ghi`: type `f32` or `f64`; unit W/m²; meaning all sunlight on a horizontal surface; limits at least 0.
+- `dhi`: type `f32` or `f64`; unit W/m²; meaning scattered horizontal sunlight; limits [0, ghi].
+- `zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 180].
 
 - **Result:** `Ok` holds `f32` or `f64`. DNI in the input irradiance unit.
 
@@ -1528,7 +1605,10 @@ pub fn closure_dni<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::decomposition::closure_dni(600.0_f64, 150.0, 40.0));
+println!(
+    "{:?}",
+    ricemath_solar::decomposition::closure_dni(600.0_f64, 150.0, 40.0)
+);
 ```
 
 The program prints:
@@ -1555,11 +1635,9 @@ pub fn closure_ghi<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `dni` | `f32` or `f64` | W/m² | direct sunlight on a surface facing the Sun | at least 0 |
-| `dhi` | `f32` or `f64` | W/m² | scattered sunlight on a horizontal surface | at least 0 |
-| `zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
+- `dni`: type `f32` or `f64`; unit W/m²; meaning direct sunlight on a surface facing the Sun; limits at least 0.
+- `dhi`: type `f32` or `f64`; unit W/m²; meaning scattered sunlight on a horizontal surface; limits at least 0.
+- `zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 180].
 
 - **Result:** `Ok` holds `f32` or `f64`. GHI in the input irradiance unit.
 
@@ -1569,7 +1647,10 @@ pub fn closure_ghi<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::decomposition::closure_ghi(500.0_f64, 150.0, 40.0));
+println!(
+    "{:?}",
+    ricemath_solar::decomposition::closure_ghi(500.0_f64, 150.0, 40.0)
+);
 ```
 
 The program prints:
@@ -1596,11 +1677,9 @@ pub fn closure_dhi<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ghi` | `f32` or `f64` | W/m² | all sunlight on a horizontal surface | at least 0 |
-| `dni` | `f32` or `f64` | W/m² | direct sunlight on a surface facing the Sun | at least 0 |
-| `zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
+- `ghi`: type `f32` or `f64`; unit W/m²; meaning all sunlight on a horizontal surface; limits at least 0.
+- `dni`: type `f32` or `f64`; unit W/m²; meaning direct sunlight on a surface facing the Sun; limits at least 0.
+- `zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 180].
 
 - **Result:** `Ok` holds `f32` or `f64`. DHI in the input irradiance unit.
 
@@ -1610,7 +1689,10 @@ pub fn closure_dhi<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::decomposition::closure_dhi(600.0_f64, 500.0, 40.0));
+println!(
+    "{:?}",
+    ricemath_solar::decomposition::closure_dhi(600.0_f64, 500.0, 40.0)
+);
 ```
 
 The program prints:
@@ -1637,11 +1719,9 @@ pub fn clearsky_index<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ghi` | `f32` or `f64` | W/m² | all sunlight on a horizontal surface | at least 0 |
-| `clearsky_ghi` | `f32` or `f64` | W/m² | modelled clear-sky horizontal sunlight | at least 0 |
-| `max_index` | `f32` or `f64` | dimensionless | upper limit for the returned ratio | greater than 0 |
+- `ghi`: type `f32` or `f64`; unit W/m²; meaning all sunlight on a horizontal surface; limits at least 0.
+- `clearsky_ghi`: type `f32` or `f64`; unit W/m²; meaning modelled clear-sky horizontal sunlight; limits at least 0.
+- `max_index`: type `f32` or `f64`; unit dimensionless; meaning upper limit for the returned ratio; limits greater than 0.
 
 - **Result:** `Ok` holds `f32` or `f64`. Dimensionless ratio capped at max_index; zero if clearsky_ghi is zero.
 
@@ -1651,7 +1731,10 @@ pub fn clearsky_index<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::decomposition::clearsky_index(500.0_f64, 800.0, 2.0));
+println!(
+    "{:?}",
+    ricemath_solar::decomposition::clearsky_index(500.0_f64, 800.0, 2.0)
+);
 ```
 
 The program prints:
@@ -1677,10 +1760,8 @@ pub fn isotropic_sky_diffuse<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `surface_tilt` | `f32` or `f64` | degrees | surface slope | [0, 180] |
-| `dhi` | `f32` or `f64` | W/m² | scattered sunlight on a horizontal surface | at least 0 |
+- `surface_tilt`: type `f32` or `f64`; unit degrees; meaning surface slope; limits [0, 180].
+- `dhi`: type `f32` or `f64`; unit W/m²; meaning scattered sunlight on a horizontal surface; limits at least 0.
 
 - **Result:** `Ok` holds `f32` or `f64`. Sky diffuse irradiance on the panel, in the input irradiance unit.
 
@@ -1690,7 +1771,10 @@ pub fn isotropic_sky_diffuse<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::isotropic_sky_diffuse(30.0_f64, 150.0));
+println!(
+    "{:?}",
+    ricemath_solar::isotropic_sky_diffuse(30.0_f64, 150.0)
+);
 ```
 
 The program prints:
@@ -1717,11 +1801,9 @@ pub fn ground_diffuse<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `surface_tilt` | `f32` or `f64` | degrees | surface slope | [0, 180] |
-| `ghi` | `f32` or `f64` | W/m² | all sunlight on a horizontal surface | at least 0 |
-| `albedo` | `f32` or `f64` | dimensionless | fraction reflected by the ground | [0, 1] |
+- `surface_tilt`: type `f32` or `f64`; unit degrees; meaning surface slope; limits [0, 180].
+- `ghi`: type `f32` or `f64`; unit W/m²; meaning all sunlight on a horizontal surface; limits at least 0.
+- `albedo`: type `f32` or `f64`; unit dimensionless; meaning fraction reflected by the ground; limits [0, 1].
 
 - **Result:** `Ok` holds `f32` or `f64`. Ground-reflected irradiance on the panel, in the input irradiance unit.
 
@@ -1760,13 +1842,11 @@ pub fn beam_component<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `surface_tilt` | `f32` or `f64` | degrees | surface slope | [0, 180] |
-| `surface_azimuth` | `f32` or `f64` | degrees eastward from north | surface direction | [-360, 360] |
-| `solar_zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
-| `solar_azimuth` | `f32` or `f64` | degrees eastward from north | Sun direction | [-360, 360] |
-| `dni` | `f32` or `f64` | W/m² | direct sunlight on a surface facing the Sun | at least 0 |
+- `surface_tilt`: type `f32` or `f64`; unit degrees; meaning surface slope; limits [0, 180].
+- `surface_azimuth`: type `f32` or `f64`; unit degrees eastward from north; meaning surface direction; limits [-360, 360].
+- `solar_zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 180].
+- `solar_azimuth`: type `f32` or `f64`; unit degrees eastward from north; meaning Sun direction; limits [-360, 360].
+- `dni`: type `f32` or `f64`; unit W/m²; meaning direct sunlight on a surface facing the Sun; limits at least 0.
 
 - **Result:** `Ok` holds `f32` or `f64`. Beam irradiance on the panel, in the input irradiance unit; zero for light from behind.
 
@@ -1776,7 +1856,10 @@ pub fn beam_component<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::beam_component(30.0_f64, 180.0, 40.0, 170.0, 700.0));
+println!(
+    "{:?}",
+    ricemath_solar::beam_component(30.0_f64, 180.0, 40.0, 170.0, 700.0)
+);
 ```
 
 The program prints:
@@ -1807,15 +1890,13 @@ pub fn hay_davies_sky_diffuse<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `surface_tilt` | `f32` or `f64` | degrees | surface slope | [0, 180] |
-| `surface_azimuth` | `f32` or `f64` | degrees eastward from north | surface direction | [-360, 360] |
-| `solar_zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
-| `solar_azimuth` | `f32` or `f64` | degrees eastward from north | Sun direction | [-360, 360] |
-| `dni` | `f32` or `f64` | W/m² | direct sunlight on a surface facing the Sun | at least 0 |
-| `dhi` | `f32` or `f64` | W/m² | scattered sunlight on a horizontal surface | at least 0 |
-| `dni_extra` | `f32` or `f64` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+- `surface_tilt`: type `f32` or `f64`; unit degrees; meaning surface slope; limits [0, 180].
+- `surface_azimuth`: type `f32` or `f64`; unit degrees eastward from north; meaning surface direction; limits [-360, 360].
+- `solar_zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 180].
+- `solar_azimuth`: type `f32` or `f64`; unit degrees eastward from north; meaning Sun direction; limits [-360, 360].
+- `dni`: type `f32` or `f64`; unit W/m²; meaning direct sunlight on a surface facing the Sun; limits at least 0.
+- `dhi`: type `f32` or `f64`; unit W/m²; meaning scattered sunlight on a horizontal surface; limits at least 0.
+- `dni_extra`: type `f32` or `f64`; unit W/m²; meaning direct sunlight outside the atmosphere; limits greater than 0.
 
 - **Result:** `Ok` holds `f32` or `f64`. Sky diffuse irradiance on the panel, in the input irradiance unit.
 
@@ -1825,7 +1906,18 @@ pub fn hay_davies_sky_diffuse<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::hay_davies_sky_diffuse(30.0_f64, 180.0, 40.0, 170.0, 700.0, 150.0, 1361.0));
+println!(
+    "{:?}",
+    ricemath_solar::hay_davies_sky_diffuse(
+        30.0_f64,
+        180.0,
+        40.0,
+        170.0,
+        700.0,
+        150.0,
+        1361.0,
+    )
+);
 ```
 
 The program prints:
@@ -1857,16 +1949,14 @@ pub fn reindl_sky_diffuse<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `surface_tilt` | `f32` or `f64` | degrees | surface slope | [0, 180] |
-| `surface_azimuth` | `f32` or `f64` | degrees eastward from north | surface direction | [-360, 360] |
-| `solar_zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
-| `solar_azimuth` | `f32` or `f64` | degrees eastward from north | Sun direction | [-360, 360] |
-| `dni` | `f32` or `f64` | W/m² | direct sunlight on a surface facing the Sun | at least 0 |
-| `ghi` | `f32` or `f64` | W/m² | all sunlight on a horizontal surface | at least 0 |
-| `dhi` | `f32` or `f64` | W/m² | scattered sunlight on a horizontal surface | at least 0 |
-| `dni_extra` | `f32` or `f64` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+- `surface_tilt`: type `f32` or `f64`; unit degrees; meaning surface slope; limits [0, 180].
+- `surface_azimuth`: type `f32` or `f64`; unit degrees eastward from north; meaning surface direction; limits [-360, 360].
+- `solar_zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 180].
+- `solar_azimuth`: type `f32` or `f64`; unit degrees eastward from north; meaning Sun direction; limits [-360, 360].
+- `dni`: type `f32` or `f64`; unit W/m²; meaning direct sunlight on a surface facing the Sun; limits at least 0.
+- `ghi`: type `f32` or `f64`; unit W/m²; meaning all sunlight on a horizontal surface; limits at least 0.
+- `dhi`: type `f32` or `f64`; unit W/m²; meaning scattered sunlight on a horizontal surface; limits at least 0.
+- `dni_extra`: type `f32` or `f64`; unit W/m²; meaning direct sunlight outside the atmosphere; limits greater than 0.
 
 - **Result:** `Ok` holds `f32` or `f64`. Sky diffuse irradiance on the panel, in the input irradiance unit.
 
@@ -1876,7 +1966,19 @@ pub fn reindl_sky_diffuse<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::transposition::reindl_sky_diffuse(30.0_f64, 180.0, 40.0, 170.0, 700.0, 600.0, 150.0, 1361.0));
+println!(
+    "{:?}",
+    ricemath_solar::transposition::reindl_sky_diffuse(
+        30.0_f64,
+        180.0,
+        40.0,
+        170.0,
+        700.0,
+        600.0,
+        150.0,
+        1361.0,
+    )
+);
 ```
 
 The program prints:
@@ -1906,14 +2008,12 @@ pub fn klucher_sky_diffuse<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `surface_tilt` | `f32` or `f64` | degrees | surface slope | [0, 180] |
-| `surface_azimuth` | `f32` or `f64` | degrees eastward from north | surface direction | [-360, 360] |
-| `solar_zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
-| `solar_azimuth` | `f32` or `f64` | degrees eastward from north | Sun direction | [-360, 360] |
-| `ghi` | `f32` or `f64` | W/m² | all sunlight on a horizontal surface | at least 0 |
-| `dhi` | `f32` or `f64` | W/m² | scattered sunlight on a horizontal surface | at least 0 |
+- `surface_tilt`: type `f32` or `f64`; unit degrees; meaning surface slope; limits [0, 180].
+- `surface_azimuth`: type `f32` or `f64`; unit degrees eastward from north; meaning surface direction; limits [-360, 360].
+- `solar_zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 180].
+- `solar_azimuth`: type `f32` or `f64`; unit degrees eastward from north; meaning Sun direction; limits [-360, 360].
+- `ghi`: type `f32` or `f64`; unit W/m²; meaning all sunlight on a horizontal surface; limits at least 0.
+- `dhi`: type `f32` or `f64`; unit W/m²; meaning scattered sunlight on a horizontal surface; limits at least 0.
 
 - **Result:** `Ok` holds `f32` or `f64`. Sky diffuse irradiance on the panel, in the input irradiance unit.
 
@@ -1923,7 +2023,17 @@ pub fn klucher_sky_diffuse<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::transposition::klucher_sky_diffuse(30.0_f64, 180.0, 40.0, 170.0, 600.0, 150.0));
+println!(
+    "{:?}",
+    ricemath_solar::transposition::klucher_sky_diffuse(
+        30.0_f64,
+        180.0,
+        40.0,
+        170.0,
+        600.0,
+        150.0,
+    )
+);
 ```
 
 The program prints:
@@ -1951,12 +2061,10 @@ pub fn king_sky_diffuse<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `surface_tilt` | `f32` or `f64` | degrees | surface slope | [0, 180] |
-| `solar_zenith` | `f32` or `f64` | degrees from vertical | Sun position | [0, 180] |
-| `ghi` | `f32` or `f64` | W/m² | all sunlight on a horizontal surface | at least 0 |
-| `dhi` | `f32` or `f64` | W/m² | scattered sunlight on a horizontal surface | at least 0 |
+- `surface_tilt`: type `f32` or `f64`; unit degrees; meaning surface slope; limits [0, 180].
+- `solar_zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 180].
+- `ghi`: type `f32` or `f64`; unit W/m²; meaning all sunlight on a horizontal surface; limits at least 0.
+- `dhi`: type `f32` or `f64`; unit W/m²; meaning scattered sunlight on a horizontal surface; limits at least 0.
 
 - **Result:** `Ok` holds `f32` or `f64`. Sky diffuse irradiance on the panel, in the input irradiance unit.
 
@@ -1966,7 +2074,15 @@ pub fn king_sky_diffuse<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::transposition::king_sky_diffuse(30.0_f64, 40.0, 600.0, 150.0));
+println!(
+    "{:?}",
+    ricemath_solar::transposition::king_sky_diffuse(
+        30.0_f64,
+        40.0,
+        600.0,
+        150.0,
+    )
+);
 ```
 
 The program prints:
@@ -1992,10 +2108,8 @@ pub fn ashrae_iam<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `aoi` | `f32` or `f64` | degrees from the surface normal | light entry angle | [0, 180] |
-| `b0` | `f32` or `f64` | dimensionless | angle-loss coefficient | at least 0 |
+- `aoi`: type `f32` or `f64`; unit degrees from the surface normal; meaning light entry angle; limits [0, 180].
+- `b0`: type `f32` or `f64`; unit dimensionless; meaning angle-loss coefficient; limits at least 0.
 
 - **Result:** `Ok` holds `f32` or `f64`. IAM, dimensionless; zero at AOI at least 90 degrees.
 
@@ -2031,10 +2145,8 @@ pub fn martin_ruiz_iam<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `aoi` | `f32` or `f64` | degrees from the surface normal | light entry angle | [0, 180] |
-| `a_r` | `f32` or `f64` | dimensionless | angle-loss coefficient | greater than 0 |
+- `aoi`: type `f32` or `f64`; unit degrees from the surface normal; meaning light entry angle; limits [0, 180].
+- `a_r`: type `f32` or `f64`; unit dimensionless; meaning angle-loss coefficient; limits greater than 0.
 
 - **Result:** `Ok` holds `f32` or `f64`. IAM, dimensionless; zero at AOI at least 90 degrees.
 
@@ -2072,12 +2184,10 @@ pub fn physical_iam<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `aoi` | `f32` or `f64` | degrees from the surface normal | light entry angle | [0, 180] |
-| `n` | `f32` or `f64` | dimensionless | glass refractive index | at least 1 |
-| `extinction` | `f32` or `f64` | 1/m | glass light absorption rate | at least 0 |
-| `thickness` | `f32` or `f64` | m | glass thickness | at least 0 |
+- `aoi`: type `f32` or `f64`; unit degrees from the surface normal; meaning light entry angle; limits [0, 180].
+- `n`: type `f32` or `f64`; unit dimensionless; meaning glass refractive index; limits at least 1.
+- `extinction`: type `f32` or `f64`; unit 1/m; meaning glass light absorption rate; limits at least 0.
+- `thickness`: type `f32` or `f64`; unit m; meaning glass thickness; limits at least 0.
 
 - **Result:** `Ok` holds `f32` or `f64`. IAM, dimensionless; zero at AOI at least 90 degrees.
 
@@ -2087,7 +2197,10 @@ pub fn physical_iam<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::physical_iam(40.0_f64, 1.526, 4.0, 0.002));
+println!(
+    "{:?}",
+    ricemath_solar::physical_iam(40.0_f64, 1.526, 4.0, 0.002)
+);
 ```
 
 The program prints:
@@ -2110,9 +2223,7 @@ pub fn schlick_iam<T: Float>(aoi: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `aoi` | `f32` or `f64` | degrees from the surface normal | light entry angle | [0, 180] |
+- `aoi`: type `f32` or `f64`; unit degrees from the surface normal; meaning light entry angle; limits [0, 180].
 
 - **Result:** `Ok` holds `f32` or `f64`. IAM, dimensionless; zero at AOI at least 90 degrees.
 
@@ -2148,10 +2259,8 @@ pub fn sapm_iam<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `aoi` | `f32` or `f64` | degrees from the surface normal | light entry angle | [0, 180] |
-| `b` | `&[f32; 6]` or `&[f64; 6]` | six coefficients, all finite | coefficient i has units degrees raised to -i |  |
+- `aoi`: type `f32` or `f64`; unit degrees from the surface normal; meaning light entry angle; limits [0, 180].
+- `b`: type `&[f32; 6]` or `&[f64; 6]`; unit six coefficients, all finite; meaning coefficient i has units degrees raised to -i; limits .
 
 - **Result:** `Ok` holds `f32` or `f64`. IAM, dimensionless; zero at AOI at least 90 degrees.
 
@@ -2161,7 +2270,20 @@ pub fn sapm_iam<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::iam::sapm_iam(40.0_f64, &[1.0, -0.002438, 0.0003103, -0.00001246, 0.0000002112, -0.000000001359]));
+println!(
+    "{:?}",
+    ricemath_solar::iam::sapm_iam(
+        40.0_f64,
+        &[
+            1.0,
+            -0.002438,
+            0.0003103,
+            -0.00001246,
+            0.0000002112,
+            -0.000000001359,
+        ],
+    )
+);
 ```
 
 The program prints:
@@ -2188,11 +2310,9 @@ pub fn table_iam<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `aoi` | `f32` or `f64` | degrees from the surface normal | light entry angle | [0, 180] |
-| `angles` | `&[f32]` or `&[f64]` | degrees | at least two strictly increasing table angles in [0, 90] |  |
-| `values` | `&[f32]` or `&[f64]` | dimensionless | one finite nonnegative loss factor per angle |  |
+- `aoi`: type `f32` or `f64`; unit degrees from the surface normal; meaning light entry angle; limits [0, 180].
+- `angles`: type `&[f32]` or `&[f64]`; unit degrees; meaning at least two strictly increasing table angles in [0, 90]; limits .
+- `values`: type `&[f32]` or `&[f64]`; unit dimensionless; meaning one finite nonnegative loss factor per angle; limits .
 
 - **Result:** `Ok` holds `f32` or `f64`. IAM, dimensionless; uses the first or last value outside the table angle span, including beyond 90 degrees.
 
@@ -2202,7 +2322,14 @@ pub fn table_iam<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::iam::table_iam(40.0_f64, &[0.0, 30.0, 60.0, 90.0], &[1.0, 0.98, 0.9, 0.0]));
+println!(
+    "{:?}",
+    ricemath_solar::iam::table_iam(
+        40.0_f64,
+        &[0.0, 30.0, 60.0, 90.0],
+        &[1.0, 0.98, 0.9, 0.0],
+    )
+);
 ```
 
 The program prints:
@@ -2231,13 +2358,11 @@ pub fn sandia_module_temperature<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `poa_global` | `f32` or `f64` | W/m² | all sunlight on the panel | at least 0 |
-| `temp_air` | `f32` or `f64` | °C | surrounding air temperature | any finite value |
-| `wind_speed` | `f32` or `f64` | m/s | wind speed | at least 0 |
-| `a` | `f32` or `f64` | logarithmic fit coefficient | any finite value | a + b × wind_speed is dimensionless |
-| `b` | `f32` or `f64` | s/m | wind fit coefficient | any finite value |
+- `poa_global`: type `f32` or `f64`; unit W/m²; meaning all sunlight on the panel; limits at least 0.
+- `temp_air`: type `f32` or `f64`; unit °C; meaning surrounding air temperature; limits any finite value.
+- `wind_speed`: type `f32` or `f64`; unit m/s; meaning wind speed; limits at least 0.
+- `a`: type `f32` or `f64`; unit logarithmic fit coefficient; meaning any finite value; limits a + b × wind_speed is dimensionless.
+- `b`: type `f32` or `f64`; unit s/m; meaning wind fit coefficient; limits any finite value.
 
 - **Result:** `Ok` holds `f32` or `f64`. Temperature in °C.
 
@@ -2247,7 +2372,16 @@ pub fn sandia_module_temperature<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::sandia_module_temperature(800.0_f64, 25.0, 3.0, -3.47, -0.0594));
+println!(
+    "{:?}",
+    ricemath_solar::sandia_module_temperature(
+        800.0_f64,
+        25.0,
+        3.0,
+        -3.47,
+        -0.0594,
+    )
+);
 ```
 
 The program prints:
@@ -2277,14 +2411,12 @@ pub fn sandia_cell_temperature<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `poa_global` | `f32` or `f64` | W/m² | all sunlight on the panel | at least 0 |
-| `temp_air` | `f32` or `f64` | °C | surrounding air temperature | any finite value |
-| `wind_speed` | `f32` or `f64` | m/s | wind speed | at least 0 |
-| `a` | `f32` or `f64` | logarithmic fit coefficient | any finite value | a + b × wind_speed is dimensionless |
-| `b` | `f32` or `f64` | s/m | wind fit coefficient | any finite value |
-| `delta_t` | `f32` or `f64` | °C | cell minus module temperature at 1000 W/m² | any finite value |
+- `poa_global`: type `f32` or `f64`; unit W/m²; meaning all sunlight on the panel; limits at least 0.
+- `temp_air`: type `f32` or `f64`; unit °C; meaning surrounding air temperature; limits any finite value.
+- `wind_speed`: type `f32` or `f64`; unit m/s; meaning wind speed; limits at least 0.
+- `a`: type `f32` or `f64`; unit logarithmic fit coefficient; meaning any finite value; limits a + b × wind_speed is dimensionless.
+- `b`: type `f32` or `f64`; unit s/m; meaning wind fit coefficient; limits any finite value.
+- `delta_t`: type `f32` or `f64`; unit °C; meaning cell minus module temperature at 1000 W/m²; limits any finite value.
 
 - **Result:** `Ok` holds `f32` or `f64`. Temperature in °C.
 
@@ -2294,7 +2426,17 @@ pub fn sandia_cell_temperature<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::sandia_cell_temperature(800.0_f64, 25.0, 3.0, -3.47, -0.0594, 3.0));
+println!(
+    "{:?}",
+    ricemath_solar::sandia_cell_temperature(
+        800.0_f64,
+        25.0,
+        3.0,
+        -3.47,
+        -0.0594,
+        3.0,
+    )
+);
 ```
 
 The program prints:
@@ -2323,13 +2465,11 @@ pub fn faiman_temperature<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `poa_global` | `f32` or `f64` | W/m² | all sunlight on the panel | at least 0 |
-| `temp_air` | `f32` or `f64` | °C | surrounding air temperature | any finite value |
-| `wind_speed` | `f32` or `f64` | m/s | wind speed | at least 0 |
-| `u0` | `f32` or `f64` | W/(m²·K) | heat loss without wind | greater than 0 |
-| `u1` | `f32` or `f64` | W/(m²·K) per m/s | added heat loss from wind | at least 0 |
+- `poa_global`: type `f32` or `f64`; unit W/m²; meaning all sunlight on the panel; limits at least 0.
+- `temp_air`: type `f32` or `f64`; unit °C; meaning surrounding air temperature; limits any finite value.
+- `wind_speed`: type `f32` or `f64`; unit m/s; meaning wind speed; limits at least 0.
+- `u0`: type `f32` or `f64`; unit W/(m²·K); meaning heat loss without wind; limits greater than 0.
+- `u1`: type `f32` or `f64`; unit W/(m²·K) per m/s; meaning added heat loss from wind; limits at least 0.
 
 - **Result:** `Ok` holds `f32` or `f64`. Temperature in °C.
 
@@ -2339,7 +2479,10 @@ pub fn faiman_temperature<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::faiman_temperature(800.0_f64, 25.0, 3.0, 25.0, 6.84));
+println!(
+    "{:?}",
+    ricemath_solar::faiman_temperature(800.0_f64, 25.0, 3.0, 25.0, 6.84)
+);
 ```
 
 The program prints:
@@ -2370,15 +2513,13 @@ pub fn pvsyst_temperature<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `poa_global` | `f32` or `f64` | W/m² | all sunlight on the panel | at least 0 |
-| `temp_air` | `f32` or `f64` | °C | surrounding air temperature | any finite value |
-| `wind_speed` | `f32` or `f64` | m/s | wind speed | at least 0 |
-| `u_c` | `f32` or `f64` | W/(m²·K) | heat loss without wind | greater than 0 |
-| `u_v` | `f32` or `f64` | W/(m²·K) per m/s | added heat loss from wind | at least 0 |
-| `module_efficiency` | `f32` or `f64` | dimensionless | fraction converted to electricity | [0, 1) |
-| `alpha_absorption` | `f32` or `f64` | dimensionless | fraction of light absorbed | [0, 1] |
+- `poa_global`: type `f32` or `f64`; unit W/m²; meaning all sunlight on the panel; limits at least 0.
+- `temp_air`: type `f32` or `f64`; unit °C; meaning surrounding air temperature; limits any finite value.
+- `wind_speed`: type `f32` or `f64`; unit m/s; meaning wind speed; limits at least 0.
+- `u_c`: type `f32` or `f64`; unit W/(m²·K); meaning heat loss without wind; limits greater than 0.
+- `u_v`: type `f32` or `f64`; unit W/(m²·K) per m/s; meaning added heat loss from wind; limits at least 0.
+- `module_efficiency`: type `f32` or `f64`; unit dimensionless; meaning fraction converted to electricity; limits [0, 1).
+- `alpha_absorption`: type `f32` or `f64`; unit dimensionless; meaning fraction of light absorbed; limits [0, 1].
 
 - **Result:** `Ok` holds `f32` or `f64`. Temperature in °C.
 
@@ -2388,7 +2529,18 @@ pub fn pvsyst_temperature<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::pvsyst_temperature(800.0_f64, 25.0, 3.0, 29.0, 0.0, 0.18, 0.9));
+println!(
+    "{:?}",
+    ricemath_solar::pvsyst_temperature(
+        800.0_f64,
+        25.0,
+        3.0,
+        29.0,
+        0.0,
+        0.18,
+        0.9,
+    )
+);
 ```
 
 The program prints:
@@ -2415,11 +2567,9 @@ pub fn ross_temperature<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `poa_global` | `f32` or `f64` | W/m² | all sunlight on the panel | at least 0 |
-| `temp_air` | `f32` or `f64` | °C | surrounding air temperature | any finite value |
-| `noct` | `f32` or `f64` | °C | nominal operating cell temperature | greater than 20, with a finite difference from 20 |
+- `poa_global`: type `f32` or `f64`; unit W/m²; meaning all sunlight on the panel; limits at least 0.
+- `temp_air`: type `f32` or `f64`; unit °C; meaning surrounding air temperature; limits any finite value.
+- `noct`: type `f32` or `f64`; unit °C; meaning nominal operating cell temperature; limits greater than 20, with a finite difference from 20.
 
 - **Result:** `Ok` holds `f32` or `f64`. Temperature in °C.
 
@@ -2429,7 +2579,14 @@ pub fn ross_temperature<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::cell_temperature::ross_temperature(800.0_f64, 25.0, 45.0));
+println!(
+    "{:?}",
+    ricemath_solar::cell_temperature::ross_temperature(
+        800.0_f64,
+        25.0,
+        45.0,
+    )
+);
 ```
 
 The program prints:
@@ -2458,13 +2615,11 @@ pub fn noct_simple_temperature<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `poa_global` | `f32` or `f64` | W/m² | all sunlight on the panel | at least 0 |
-| `temp_air` | `f32` or `f64` | °C | surrounding air temperature | any finite value |
-| `noct` | `f32` or `f64` | °C | nominal operating cell temperature | greater than 20, with a finite difference from 20 |
-| `module_efficiency` | `f32` or `f64` | dimensionless | fraction converted to electricity | [0, 1) |
-| `transmittance_absorptance` | `f32` or `f64` | dimensionless | combined glass transmission and cell absorption | [T::MIN_POSITIVE, 1] |
+- `poa_global`: type `f32` or `f64`; unit W/m²; meaning all sunlight on the panel; limits at least 0.
+- `temp_air`: type `f32` or `f64`; unit °C; meaning surrounding air temperature; limits any finite value.
+- `noct`: type `f32` or `f64`; unit °C; meaning nominal operating cell temperature; limits greater than 20, with a finite difference from 20.
+- `module_efficiency`: type `f32` or `f64`; unit dimensionless; meaning fraction converted to electricity; limits [0, 1).
+- `transmittance_absorptance`: type `f32` or `f64`; unit dimensionless; meaning combined glass transmission and cell absorption; limits [T::MIN_POSITIVE, 1].
 
 - **Result:** `Ok` holds `f32` or `f64`. Temperature in °C.
 
@@ -2474,7 +2629,16 @@ pub fn noct_simple_temperature<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::cell_temperature::noct_simple_temperature(800.0_f64, 25.0, 45.0, 0.18, 0.9));
+println!(
+    "{:?}",
+    ricemath_solar::cell_temperature::noct_simple_temperature(
+        800.0_f64,
+        25.0,
+        45.0,
+        0.18,
+        0.9,
+    )
+);
 ```
 
 The program prints:
@@ -2505,15 +2669,13 @@ pub fn generic_linear_temperature<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `poa_global` | `f32` or `f64` | W/m² | all sunlight on the panel | at least 0 |
-| `temp_air` | `f32` or `f64` | °C | surrounding air temperature | any finite value |
-| `wind_speed` | `f32` or `f64` | m/s | wind speed | at least 0 |
-| `u_const` | `f32` or `f64` | W/(m²·K) | heat loss without wind | greater than 0 |
-| `du_wind` | `f32` or `f64` | W/(m²·K) per m/s | added heat loss from wind | at least 0 |
-| `module_efficiency` | `f32` or `f64` | dimensionless | fraction converted to electricity | [0, 1) |
-| `absorptance` | `f32` or `f64` | dimensionless | fraction absorbed | [T::MIN_POSITIVE, 1] |
+- `poa_global`: type `f32` or `f64`; unit W/m²; meaning all sunlight on the panel; limits at least 0.
+- `temp_air`: type `f32` or `f64`; unit °C; meaning surrounding air temperature; limits any finite value.
+- `wind_speed`: type `f32` or `f64`; unit m/s; meaning wind speed; limits at least 0.
+- `u_const`: type `f32` or `f64`; unit W/(m²·K); meaning heat loss without wind; limits greater than 0.
+- `du_wind`: type `f32` or `f64`; unit W/(m²·K) per m/s; meaning added heat loss from wind; limits at least 0.
+- `module_efficiency`: type `f32` or `f64`; unit dimensionless; meaning fraction converted to electricity; limits [0, 1).
+- `absorptance`: type `f32` or `f64`; unit dimensionless; meaning fraction absorbed; limits [T::MIN_POSITIVE, 1].
 
 - **Result:** `Ok` holds `f32` or `f64`. Temperature in °C.
 
@@ -2523,7 +2685,18 @@ pub fn generic_linear_temperature<T: Float>(
 - **Example:**
 
 ```rust
-println!("{:?}", ricemath_solar::cell_temperature::generic_linear_temperature(800.0_f64, 25.0, 3.0, 29.0, 0.0, 0.18, 0.9));
+println!(
+    "{:?}",
+    ricemath_solar::cell_temperature::generic_linear_temperature(
+        800.0_f64,
+        25.0,
+        3.0,
+        29.0,
+        0.0,
+        0.18,
+        0.9,
+    )
+);
 ```
 
 The program prints:
