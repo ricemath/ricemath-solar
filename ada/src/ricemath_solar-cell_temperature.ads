@@ -1,4 +1,7 @@
 --  Photovoltaic temperature models. Parameters come from the caller.
+--  Generic_Models supports Float and Long_Float; tests instantiate both.
+--  Sandia currently rounds the Long_Float libm Exp helper to Real.
+--  A native Float expf helper is still needed for exact Rust f32 bit parity.
 
 package Ricemath_Solar.Cell_Temperature
   with
