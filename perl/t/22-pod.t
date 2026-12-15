@@ -7,7 +7,7 @@ use Test2::V0;
 use File::Find qw(find);
 use File::Spec;
 use File::Temp qw(tempfile);
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
 use Pod::Checker;
 
 my $root = File::Spec->rel2abs("$Bin/..");
@@ -29,26 +29,29 @@ find( { no_chdir => 1, wanted => sub { push @modules, $File::Find::name if /[.]p
 ok( scalar @modules, 'found modules under lib/' );
 for my $path ( sort @modules ) {
     my $checker = Pod::Checker->new( -warnings => 2 );
-    my $report = q{};
+    my $report  = q{};
     open my $log, '>', \$report or die "Cannot open report buffer: $!";
     $checker->parse_from_file( $path, $log );
     close $log or die "Cannot close report buffer: $!";
-    is( [ $checker->num_errors, $checker->num_warnings ], [ 0, 0 ], "Pod::Checker is clean for $path" )
-        or diag($report);
+    is( [ $checker->num_errors, $checker->num_warnings ],
+        [ 0,                    0 ],
+        "Pod::Checker is clean for $path"
+    ) or diag($report);
 }
 
 # The main module has the 13 CPAN sections in order, and the home page link.
 my $source = slurp($main);
 my @heads  = $source =~ /^=head1[ ]+(.+?)[ ]*$/xmsg;
-is(
-    \@heads,
-    [   'NAME',        'VERSION',     'SYNOPSIS', 'DESCRIPTION',
-        'INSTALLATION', 'EXPORTS',     'FUNCTIONS', 'ERRORS',
-        'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT', 'AUTHOR', 'COPYRIGHT AND LICENSE',
+is( \@heads,
+    [   'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+        'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+        'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
+        'COPYRIGHT AND LICENSE',
     ],
     'the 13 =head1 sections are present and in order'
 );
-like( $source, qr{https://justanyone[.]com}xms, 'the license section names https://justanyone.com' );
+like( $source, qr{https://justanyone[.]com}xms,
+    'the license section names https://justanyone.com' );
 
 # Every exportable function has a non-empty =head2 section.
 require Math::RiceMath::Solar;
@@ -84,7 +87,11 @@ subtest 'SYNOPSIS runs' => sub {
     my $closed = close $run;
     ok( $closed, 'SYNOPSIS exits 0' );
     like( $output // q{}, qr/\S/xms, 'SYNOPSIS prints output' );
-    unlike( $output // q{}, qr/\A\s*v?\d+[.]\d+[.]\d+\s*\z/xms, 'SYNOPSIS output is not only a version' );
+    unlike(
+        $output // q{},
+        qr/\A\s*v?\d+[.]\d+[.]\d+\s*\z/xms,
+        'SYNOPSIS output is not only a version'
+    );
     return;
 };
 

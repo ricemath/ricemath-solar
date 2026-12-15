@@ -224,21 +224,11 @@ C<julian_day> has no single-precision call: it works in double precision only.
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<year>. Type: Integer Unit: year number Meaning: calendar year Limits: integer [-2000, 6000].
-
-=item *
 
 C<month>. Type: Integer Unit: month number Meaning: January is 1 Limits: integer [1, 12].
 
-=item *
-
 C<day>. Type: Number Unit: days Meaning: day of month with a fraction for time Limits: [1, 32).
-
-=back
 
 B<Result.> Julian day in days. Year 0 means 1 BCE. Days after the end of a month roll into the next month.
 
@@ -273,13 +263,7 @@ C<unix_to_julian_day> has no single-precision call: it works in double precision
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<seconds>. Type: Number Unit: seconds since 1970-01-01 00:00 UTC Meaning: any finite value Limits: leap seconds are not counted.
-
-=back
 
 B<Result.> Julian day in days.
 
@@ -314,17 +298,9 @@ C<spa_geocentric> has no single-precision call: it works in double precision onl
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<jd>. Type: Number Unit: UT days Meaning: Julian day Limits: [990557.5, 3912880.5].
 
-=item *
-
 C<delta_t>. Type: Number Unit: seconds Meaning: TT minus UT Limits: [-8000, 8000].
-
-=back
 
 B<Result.> C<Geocentric>: heliocentric_longitude, heliocentric_latitude, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension and declination in degrees; radius_vector in AU; equation_of_time in minutes.
 
@@ -380,41 +356,21 @@ C<spa_topocentric> has no single-precision call: it works in double precision on
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<geocentric>. Type: Hash reference Unit: C<Geocentric> Meaning: right_ascension and apparent_sidereal_time: any finite degrees Limits: declination: [-90, 90] degrees; radius_vector: greater than 0 AU; other fields are unused.
-
-=item *
 
 C<site>. Type: Hash reference Unit: C<Site>, the observer location and air conditions:
 
-=item *
-
 C<site.latitude>. Type: Number Unit: degrees north Meaning: site latitude Limits: [-90, 90].
-
-=item *
 
 C<site.longitude>. Type: Number Unit: degrees east Meaning: site longitude Limits: [-180, 180].
 
-=item *
-
 C<site.elevation>. Type: Number Unit: m above sea level Meaning: site height Limits: at least -6500000.
-
-=item *
 
 C<site.pressure>. Type: Number Unit: millibar (hPa) Meaning: local air pressure Limits: (0, 5000].
 
-=item *
-
 C<site.temperature>. Type: Number Unit:  degreesC Meaning: local air temperature Limits: [-273, 6000].
 
-=item *
-
 C<site.atmospheric_refraction>. Type: Number Unit: degrees Meaning: air bending at sunrise and sunset Limits: [-5, 5].
-
-=back
 
 B<Result.> C<Topocentric>: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith and azimuth in degrees; azimuth runs eastward from north.
 
@@ -464,45 +420,23 @@ C<solar_position> has no single-precision call: it works in double precision onl
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<jd>. Type: Number Unit: UT days Meaning: Julian day Limits: [990557.5, 3912880.5].
-
-=item *
 
 C<delta_t>. Type: Number Unit: seconds Meaning: TT minus UT Limits: [-8000, 8000].
 
-=item *
-
 C<site>. Type: Hash reference Unit: C<Site>, the observer location and air conditions:
-
-=item *
 
 C<site.latitude>. Type: Number Unit: degrees north Meaning: site latitude Limits: [-90, 90].
 
-=item *
-
 C<site.longitude>. Type: Number Unit: degrees east Meaning: site longitude Limits: [-180, 180].
-
-=item *
 
 C<site.elevation>. Type: Number Unit: m above sea level Meaning: site height Limits: at least -6500000.
 
-=item *
-
 C<site.pressure>. Type: Number Unit: millibar (hPa) Meaning: local air pressure Limits: (0, 5000].
-
-=item *
 
 C<site.temperature>. Type: Number Unit:  degreesC Meaning: local air temperature Limits: [-273, 6000].
 
-=item *
-
 C<site.atmospheric_refraction>. Type: Number Unit: degrees Meaning: air bending at sunrise and sunset Limits: [-5, 5].
-
-=back
 
 B<Result.> C<Topocentric>: hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith and azimuth in degrees.
 
@@ -551,45 +485,23 @@ C<sun_rise_transit_set> has no single-precision call: it works in double precisi
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<jd_0h_ut>. Type: Number Unit: UT days Meaning: Julian day at midnight, ending in .5 Limits: [990557.5, 3912880.5], with both neighbouring days in that range.
-
-=item *
 
 C<delta_t>. Type: Number Unit: seconds Meaning: TT minus UT Limits: [-8000, 8000].
 
-=item *
-
 C<site>. Type: Hash reference Unit: C<Site>, the observer location and air conditions:
-
-=item *
 
 C<site.latitude>. Type: Number Unit: degrees north Meaning: site latitude Limits: [-90, 90].
 
-=item *
-
 C<site.longitude>. Type: Number Unit: degrees east Meaning: site longitude Limits: [-180, 180].
-
-=item *
 
 C<site.elevation>. Type: Number Unit: m above sea level Meaning: site height Limits: at least -6500000.
 
-=item *
-
 C<site.pressure>. Type: Number Unit: millibar (hPa) Meaning: local air pressure Limits: (0, 5000].
-
-=item *
 
 C<site.temperature>. Type: Number Unit:  degreesC Meaning: local air temperature Limits: [-273, 6000].
 
-=item *
-
 C<site.atmospheric_refraction>. Type: Number Unit: degrees Meaning: air bending at sunrise and sunset Limits: [-5, 5].
-
-=back
 
 B<Result.> C<SunTimes>: sunrise, transit and sunset as UT day fractions relative to the supplied midnight; corrections may move events outside [0, 1), and events can cross midnight.
 
@@ -630,21 +542,11 @@ C<hour_angle_f32> takes the same arguments, rounds them to single precision and 
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<hours_ut>. Type: Number Unit: UT hours since midnight Meaning: [0, 24].
-
-=item *
 
 C<longitude>. Type: Number Unit: degrees east Meaning: site longitude Limits: [-180, 180].
 
-=item *
-
 C<equation_of_time>. Type: Number Unit: minutes Meaning: apparent minus mean solar time Limits: [-30, 30].
-
-=back
 
 B<Result.> Hour angle in degrees, [-180, 180).
 
@@ -679,21 +581,11 @@ C<analytic_sun_position_f32> takes the same arguments, rounds them to single pre
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<latitude>. Type: Number Unit: degrees north Meaning: site latitude Limits: [-90, 90].
-
-=item *
 
 C<declination>. Type: Number Unit: degrees Meaning: Sun angle north of the equator Limits: [-24, 24].
 
-=item *
-
 C<hour_angle>. Type: Number Unit: degrees Meaning: Sun angle relative to local noon Limits: [-180, 180].
-
-=back
 
 B<Result.> Pair (zenith, azimuth) in degrees; azimuth [0, 360), using the SPA direction convention at straight up or straight down.
 
@@ -730,17 +622,9 @@ C<sunset_hour_angle_f32> takes the same arguments, rounds them to single precisi
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<latitude>. Type: Number Unit: degrees north Meaning: site latitude Limits: [-90, 90].
 
-=item *
-
 C<declination>. Type: Number Unit: degrees Meaning: Sun angle north of the equator Limits: [-24, 24].
-
-=back
 
 B<Result.> Sunset hour angle in degrees; 180 for polar day and 0 for polar night.
 
@@ -775,21 +659,11 @@ C<daily_extraterrestrial_horizontal_f32> takes the same arguments, rounds them t
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<latitude>. Type: Number Unit: degrees north Meaning: site latitude Limits: [-90, 90].
-
-=item *
 
 C<declination>. Type: Number Unit: degrees Meaning: Sun angle north of the equator Limits: [-24, 24].
 
-=item *
-
 C<dni_extra>. Type: Number Unit: W/m^2 Meaning: sunlight outside the atmosphere, held constant for the day Limits: at least 0.
-
-=back
 
 B<Result.> Daily horizontal irradiation in Wh/m^2.
 
@@ -824,25 +698,13 @@ C<cos_angle_of_incidence_f32> takes the same arguments, rounds them to single pr
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<surface_tilt>. Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
-
-=item *
 
 C<surface_azimuth>. Type: Number Unit: degrees eastward from north Meaning: surface direction Limits: [-360, 360].
 
-=item *
-
 C<solar_zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
 
-=item *
-
 C<solar_azimuth>. Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
-
-=back
 
 B<Result.> Dimensionless cosine in [-1, 1]; negative means the Sun is behind the surface.
 
@@ -883,13 +745,7 @@ C<relative_air_mass_f32> takes the same arguments, rounds them to single precisi
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
-
-=back
 
 B<Result.> Relative air mass, dimensionless.
 
@@ -930,17 +786,9 @@ C<absolute_air_mass_f32> takes the same arguments, rounds them to single precisi
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<relative_air_mass>. Type: Number Unit: dimensionless Meaning: uncorrected air mass Limits: greater than 0.
 
-=item *
-
 C<pressure>. Type: Number Unit: Pa Meaning: local air pressure Limits: greater than 0.
-
-=back
 
 B<Result.> Pressure-corrected air mass, dimensionless.
 
@@ -981,17 +829,9 @@ C<extraterrestrial_irradiance_f32> takes the same arguments, rounds them to sing
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<day_of_year>. Type: Number Unit: days Meaning: January 1 at midnight is 1 Limits: [1, 367).
 
-=item *
-
 C<solar_constant>. Type: Number Unit: W/m^2 Meaning: reference sunlight power Limits: greater than 0.
-
-=back
 
 B<Result.> Direct normal irradiance in W/m^2.
 
@@ -1032,25 +872,13 @@ C<tracker_ideal_rotation_f32> takes the same arguments, rounds them to single pr
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<solar_zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
-
-=item *
 
 C<solar_azimuth>. Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
 
-=item *
-
 C<axis_tilt>. Type: Number Unit: degrees Meaning: axis slope above horizontal Limits: [0, 90).
 
-=item *
-
 C<axis_azimuth>. Type: Number Unit: degrees eastward from north Meaning: direction in which axis rises Limits: [-360, 360].
-
-=back
 
 B<Result.> Rotation in degrees; positive is clockwise when looking along the axis azimuth.
 
@@ -1091,37 +919,19 @@ C<tracker_rotation_f32> takes the same arguments, rounds them to single precisio
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<solar_zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
-
-=item *
 
 C<solar_azimuth>. Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
 
-=item *
-
 C<axis_tilt>. Type: Number Unit: degrees Meaning: axis slope above horizontal Limits: [0, 90).
-
-=item *
 
 C<axis_azimuth>. Type: Number Unit: degrees eastward from north Meaning: direction in which axis rises Limits: [-360, 360].
 
-=item *
-
 C<max_angle>. Type: Number Unit: degrees Meaning: maximum movement each way Limits: (0, 90].
-
-=item *
 
 C<gcr>. Type: Number Unit: dimensionless Meaning: row width divided by row spacing Limits: (0, 1].
 
-=item *
-
 C<backtrack>. Type: Number (0 or 1) Unit: boolean, no unit Meaning: true enables row shade control, false disables it.
-
-=back
 
 B<Result.> Rotation in degrees, within +/-max_angle.
 
@@ -1162,21 +972,11 @@ C<tracker_surface_f32> takes the same arguments, rounds them to single precision
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<rotation>. Type: Number Unit: degrees Meaning: tracker turn Limits: [-180, 180].
-
-=item *
 
 C<axis_tilt>. Type: Number Unit: degrees Meaning: axis slope above horizontal Limits: [0, 90).
 
-=item *
-
 C<axis_azimuth>. Type: Number Unit: degrees eastward from north Meaning: direction in which axis rises Limits: [-360, 360].
-
-=back
 
 B<Result.> Pair (tilt, azimuth) in degrees; azimuth [0, 360).
 
@@ -1219,21 +1019,11 @@ C<profile_angle_f32> takes the same arguments, rounds them to single precision a
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<solar_zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
-
-=item *
 
 C<solar_azimuth>. Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
 
-=item *
-
 C<surface_azimuth>. Type: Number Unit: degrees eastward from north Meaning: surface direction Limits: [-360, 360].
-
-=back
 
 B<Result.> Profile angle in degrees.
 
@@ -1274,21 +1064,11 @@ C<masking_angle_f32> takes the same arguments, rounds them to single precision a
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<surface_tilt>. Type: Number Unit: degrees Meaning: row slope Limits: [0, 90].
-
-=item *
 
 C<gcr>. Type: Number Unit: dimensionless Meaning: row width divided by row spacing Limits: (0, 1].
 
-=item *
-
 C<slant_height>. Type: Number Unit: dimensionless Meaning: point height along the panel, 0 at bottom and 1 at top Limits: [0, 1].
-
-=back
 
 B<Result.> Masking angle in degrees.
 
@@ -1329,21 +1109,11 @@ C<row_shaded_fraction_f32> takes the same arguments, rounds them to single preci
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<profile_angle>. Type: Number Unit: degrees Meaning: Sun height in the row slice Limits: [0, 180].
-
-=item *
 
 C<surface_tilt>. Type: Number Unit: degrees Meaning: row slope Limits: [0, 90].
 
-=item *
-
 C<gcr>. Type: Number Unit: dimensionless Meaning: row width divided by row spacing Limits: (0, 1].
-
-=back
 
 B<Result.> Shaded fraction, dimensionless, [0, 1].
 
@@ -1384,17 +1154,9 @@ C<masked_sky_view_factor_f32> takes the same arguments, rounds them to single pr
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<surface_tilt>. Type: Number Unit: degrees Meaning: row slope Limits: [0, 90].
 
-=item *
-
 C<masking_angle>. Type: Number Unit: degrees Meaning: obstruction height Limits: [0, 90].
-
-=back
 
 B<Result.> Sky view factor, dimensionless.
 
@@ -1435,13 +1197,7 @@ C<haurwitz_ghi_f32> takes the same arguments, rounds them to single precision an
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
-
-=back
 
 B<Result.> GHI in W/m^2; zero at zenith at least 90 degrees.
 
@@ -1482,29 +1238,15 @@ C<ineichen_perez_f32> takes the same arguments, rounds them to single precision 
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
-
-=item *
 
 C<air_mass>. Type: Number Unit: dimensionless Meaning: pressure-corrected air mass Limits: greater than 0.
 
-=item *
-
 C<linke_turbidity>. Type: Number Unit: dimensionless Meaning: air weakening factor Limits: at least 1.
-
-=item *
 
 C<altitude>. Type: Number Unit: m above sea level Meaning: site height Limits: [-1000, 10000].
 
-=item *
-
 C<dni_extra>. Type: Number Unit: W/m^2 Meaning: direct sunlight outside the atmosphere Limits: greater than 0.
-
-=back
 
 B<Result.> C<Components> with ghi, dni and dhi in W/m^2; all zero at zenith at least 90 degrees.
 
@@ -1549,21 +1291,11 @@ C<clearness_index_f32> takes the same arguments, rounds them to single precision
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<ghi>. Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
-
-=item *
 
 C<zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
 
-=item *
-
 C<dni_extra>. Type: Number Unit: W/m^2 Meaning: direct sunlight outside the atmosphere Limits: greater than 0.
-
-=back
 
 B<Result.> Clearness index, dimensionless, capped at 1.
 
@@ -1604,13 +1336,7 @@ C<erbs_diffuse_fraction_f32> takes the same arguments, rounds them to single pre
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<clearness_index>. Type: Number Unit: dimensionless Meaning: sunlight fraction relative to outside the atmosphere Limits: [0, 1].
-
-=back
 
 B<Result.> Diffuse fraction, dimensionless.
 
@@ -1651,21 +1377,11 @@ C<erbs_f32> takes the same arguments, rounds them to single precision and return
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<ghi>. Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
-
-=item *
 
 C<zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
 
-=item *
-
 C<dni_extra>. Type: Number Unit: W/m^2 Meaning: direct sunlight outside the atmosphere Limits: greater than 0.
-
-=back
 
 B<Result.> C<Components> with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi.
 
@@ -1710,21 +1426,11 @@ C<boland_diffuse_fraction_f32> takes the same arguments, rounds them to single p
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<clearness_index>. Type: Number Unit: dimensionless Meaning: sunlight fraction relative to outside the atmosphere Limits: [0, 1].
-
-=item *
 
 C<a>. Type: Number Unit: dimensionless Meaning: model fit coefficient Limits: any finite value.
 
-=item *
-
 C<b>. Type: Number Unit: dimensionless Meaning: model fit coefficient Limits: any finite value.
-
-=back
 
 B<Result.> Diffuse fraction, dimensionless.
 
@@ -1765,29 +1471,15 @@ C<boland_f32> takes the same arguments, rounds them to single precision and retu
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<ghi>. Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
-
-=item *
 
 C<zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
 
-=item *
-
 C<dni_extra>. Type: Number Unit: W/m^2 Meaning: direct sunlight outside the atmosphere Limits: greater than 0.
-
-=item *
 
 C<a>. Type: Number Unit: dimensionless Meaning: model fit coefficient Limits: any finite value.
 
-=item *
-
 C<b>. Type: Number Unit: dimensionless Meaning: model fit coefficient Limits: any finite value.
-
-=back
 
 B<Result.> C<Components> with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi.
 
@@ -1832,13 +1524,7 @@ C<orgill_hollands_diffuse_fraction_f32> takes the same arguments, rounds them to
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<clearness_index>. Type: Number Unit: dimensionless Meaning: sunlight fraction relative to outside the atmosphere Limits: [0, 1].
-
-=back
 
 B<Result.> Diffuse fraction, dimensionless.
 
@@ -1879,21 +1565,11 @@ C<orgill_hollands_f32> takes the same arguments, rounds them to single precision
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<ghi>. Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
-
-=item *
 
 C<zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
 
-=item *
-
 C<dni_extra>. Type: Number Unit: W/m^2 Meaning: direct sunlight outside the atmosphere Limits: greater than 0.
-
-=back
 
 B<Result.> C<Components> with ghi, dni and dhi in the input irradiance unit; at zenith at least 87 degrees dni is zero and dhi equals ghi.
 
@@ -1938,21 +1614,11 @@ C<closure_dni_f32> takes the same arguments, rounds them to single precision and
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<ghi>. Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
-
-=item *
 
 C<dhi>. Type: Number Unit: W/m^2 Meaning: scattered horizontal sunlight Limits: [0, ghi].
 
-=item *
-
 C<zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
-
-=back
 
 B<Result.> DNI in the input irradiance unit.
 
@@ -1993,21 +1659,11 @@ C<closure_ghi_f32> takes the same arguments, rounds them to single precision and
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<dni>. Type: Number Unit: W/m^2 Meaning: direct sunlight on a surface facing the Sun Limits: at least 0.
-
-=item *
 
 C<dhi>. Type: Number Unit: W/m^2 Meaning: scattered sunlight on a horizontal surface Limits: at least 0.
 
-=item *
-
 C<zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
-
-=back
 
 B<Result.> GHI in the input irradiance unit.
 
@@ -2048,21 +1704,11 @@ C<closure_dhi_f32> takes the same arguments, rounds them to single precision and
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<ghi>. Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
-
-=item *
 
 C<dni>. Type: Number Unit: W/m^2 Meaning: direct sunlight on a surface facing the Sun Limits: at least 0.
 
-=item *
-
 C<zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
-
-=back
 
 B<Result.> DHI in the input irradiance unit.
 
@@ -2103,21 +1749,11 @@ C<clearsky_index_f32> takes the same arguments, rounds them to single precision 
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<ghi>. Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
-
-=item *
 
 C<clearsky_ghi>. Type: Number Unit: W/m^2 Meaning: modelled clear-sky horizontal sunlight Limits: at least 0.
 
-=item *
-
 C<max_index>. Type: Number Unit: dimensionless Meaning: upper limit for the returned ratio Limits: greater than 0.
-
-=back
 
 B<Result.> Dimensionless ratio capped at max_index; zero if clearsky_ghi is zero.
 
@@ -2158,17 +1794,9 @@ C<isotropic_sky_diffuse_f32> takes the same arguments, rounds them to single pre
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<surface_tilt>. Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
 
-=item *
-
 C<dhi>. Type: Number Unit: W/m^2 Meaning: scattered sunlight on a horizontal surface Limits: at least 0.
-
-=back
 
 B<Result.> Sky diffuse irradiance on the panel, in the input irradiance unit.
 
@@ -2203,21 +1831,11 @@ C<ground_diffuse_f32> takes the same arguments, rounds them to single precision 
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<surface_tilt>. Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
-
-=item *
 
 C<ghi>. Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
 
-=item *
-
 C<albedo>. Type: Number Unit: dimensionless Meaning: fraction reflected by the ground Limits: [0, 1].
-
-=back
 
 B<Result.> Ground-reflected irradiance on the panel, in the input irradiance unit.
 
@@ -2252,29 +1870,15 @@ C<beam_component_f32> takes the same arguments, rounds them to single precision 
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<surface_tilt>. Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
-
-=item *
 
 C<surface_azimuth>. Type: Number Unit: degrees eastward from north Meaning: surface direction Limits: [-360, 360].
 
-=item *
-
 C<solar_zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
-
-=item *
 
 C<solar_azimuth>. Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
 
-=item *
-
 C<dni>. Type: Number Unit: W/m^2 Meaning: direct sunlight on a surface facing the Sun Limits: at least 0.
-
-=back
 
 B<Result.> Beam irradiance on the panel, in the input irradiance unit; zero for light from behind.
 
@@ -2309,37 +1913,19 @@ C<hay_davies_sky_diffuse_f32> takes the same arguments, rounds them to single pr
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<surface_tilt>. Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
-
-=item *
 
 C<surface_azimuth>. Type: Number Unit: degrees eastward from north Meaning: surface direction Limits: [-360, 360].
 
-=item *
-
 C<solar_zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
-
-=item *
 
 C<solar_azimuth>. Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
 
-=item *
-
 C<dni>. Type: Number Unit: W/m^2 Meaning: direct sunlight on a surface facing the Sun Limits: at least 0.
-
-=item *
 
 C<dhi>. Type: Number Unit: W/m^2 Meaning: scattered sunlight on a horizontal surface Limits: at least 0.
 
-=item *
-
 C<dni_extra>. Type: Number Unit: W/m^2 Meaning: direct sunlight outside the atmosphere Limits: greater than 0.
-
-=back
 
 B<Result.> Sky diffuse irradiance on the panel, in the input irradiance unit.
 
@@ -2374,41 +1960,21 @@ C<reindl_sky_diffuse_f32> takes the same arguments, rounds them to single precis
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<surface_tilt>. Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
-
-=item *
 
 C<surface_azimuth>. Type: Number Unit: degrees eastward from north Meaning: surface direction Limits: [-360, 360].
 
-=item *
-
 C<solar_zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
-
-=item *
 
 C<solar_azimuth>. Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
 
-=item *
-
 C<dni>. Type: Number Unit: W/m^2 Meaning: direct sunlight on a surface facing the Sun Limits: at least 0.
-
-=item *
 
 C<ghi>. Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
 
-=item *
-
 C<dhi>. Type: Number Unit: W/m^2 Meaning: scattered sunlight on a horizontal surface Limits: at least 0.
 
-=item *
-
 C<dni_extra>. Type: Number Unit: W/m^2 Meaning: direct sunlight outside the atmosphere Limits: greater than 0.
-
-=back
 
 B<Result.> Sky diffuse irradiance on the panel, in the input irradiance unit.
 
@@ -2443,33 +2009,17 @@ C<klucher_sky_diffuse_f32> takes the same arguments, rounds them to single preci
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<surface_tilt>. Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
-
-=item *
 
 C<surface_azimuth>. Type: Number Unit: degrees eastward from north Meaning: surface direction Limits: [-360, 360].
 
-=item *
-
 C<solar_zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
-
-=item *
 
 C<solar_azimuth>. Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
 
-=item *
-
 C<ghi>. Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
 
-=item *
-
 C<dhi>. Type: Number Unit: W/m^2 Meaning: scattered sunlight on a horizontal surface Limits: at least 0.
-
-=back
 
 B<Result.> Sky diffuse irradiance on the panel, in the input irradiance unit.
 
@@ -2504,25 +2054,13 @@ C<king_sky_diffuse_f32> takes the same arguments, rounds them to single precisio
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<surface_tilt>. Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
-
-=item *
 
 C<solar_zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
 
-=item *
-
 C<ghi>. Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
 
-=item *
-
 C<dhi>. Type: Number Unit: W/m^2 Meaning: scattered sunlight on a horizontal surface Limits: at least 0.
-
-=back
 
 B<Result.> Sky diffuse irradiance on the panel, in the input irradiance unit.
 
@@ -2557,17 +2095,9 @@ C<ashrae_iam_f32> takes the same arguments, rounds them to single precision and 
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<aoi>. Type: Number Unit: degrees from the surface normal Meaning: light entry angle Limits: [0, 180].
 
-=item *
-
 C<b0>. Type: Number Unit: dimensionless Meaning: angle-loss coefficient Limits: at least 0.
-
-=back
 
 B<Result.> IAM, dimensionless; zero at AOI at least 90 degrees.
 
@@ -2602,17 +2132,9 @@ C<martin_ruiz_iam_f32> takes the same arguments, rounds them to single precision
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<aoi>. Type: Number Unit: degrees from the surface normal Meaning: light entry angle Limits: [0, 180].
 
-=item *
-
 C<a_r>. Type: Number Unit: dimensionless Meaning: angle-loss coefficient Limits: greater than 0.
-
-=back
 
 B<Result.> IAM, dimensionless; zero at AOI at least 90 degrees.
 
@@ -2647,25 +2169,13 @@ C<physical_iam_f32> takes the same arguments, rounds them to single precision an
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<aoi>. Type: Number Unit: degrees from the surface normal Meaning: light entry angle Limits: [0, 180].
-
-=item *
 
 C<n>. Type: Number Unit: dimensionless Meaning: glass refractive index Limits: at least 1.
 
-=item *
-
 C<extinction>. Type: Number Unit: 1/m Meaning: glass light absorption rate Limits: at least 0.
 
-=item *
-
 C<thickness>. Type: Number Unit: m Meaning: glass thickness Limits: at least 0.
-
-=back
 
 B<Result.> IAM, dimensionless; zero at AOI at least 90 degrees.
 
@@ -2700,13 +2210,7 @@ C<schlick_iam_f32> takes the same arguments, rounds them to single precision and
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<aoi>. Type: Number Unit: degrees from the surface normal Meaning: light entry angle Limits: [0, 180].
-
-=back
 
 B<Result.> IAM, dimensionless; zero at AOI at least 90 degrees.
 
@@ -2741,17 +2245,9 @@ C<sapm_iam_f32> takes the same arguments, rounds them to single precision and re
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<aoi>. Type: Number Unit: degrees from the surface normal Meaning: light entry angle Limits: [0, 180].
 
-=item *
-
 C<b>. Type: Array reference of numbers Unit: six coefficients, all finite Meaning: coefficient i has units degrees raised to -i.
-
-=back
 
 B<Result.> IAM, dimensionless; zero at AOI at least 90 degrees.
 
@@ -2786,21 +2282,11 @@ C<table_iam_f32> takes the same arguments, rounds them to single precision and r
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<aoi>. Type: Number Unit: degrees from the surface normal Meaning: light entry angle Limits: [0, 180].
-
-=item *
 
 C<angles>. Type: Array reference of numbers Unit: degrees Meaning: at least two strictly increasing table angles in [0, 90].
 
-=item *
-
 C<values>. Type: Array reference of numbers Unit: dimensionless Meaning: one finite nonnegative loss factor per angle.
-
-=back
 
 B<Result.> IAM, dimensionless; uses the first or last value outside the table angle span, including beyond 90 degrees.
 
@@ -2835,29 +2321,15 @@ C<sandia_module_temperature_f32> takes the same arguments, rounds them to single
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<poa_global>. Type: Number Unit: W/m^2 Meaning: all sunlight on the panel Limits: at least 0.
-
-=item *
 
 C<temp_air>. Type: Number Unit:  degreesC Meaning: surrounding air temperature Limits: any finite value.
 
-=item *
-
 C<wind_speed>. Type: Number Unit: m/s Meaning: wind speed Limits: at least 0.
-
-=item *
 
 C<a>. Type: Number Unit: logarithmic fit coefficient Meaning: any finite value Limits: a + b  x  wind_speed is dimensionless.
 
-=item *
-
 C<b>. Type: Number Unit: s/m Meaning: wind fit coefficient Limits: any finite value.
-
-=back
 
 B<Result.> Temperature in  degreesC.
 
@@ -2898,33 +2370,17 @@ C<sandia_cell_temperature_f32> takes the same arguments, rounds them to single p
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<poa_global>. Type: Number Unit: W/m^2 Meaning: all sunlight on the panel Limits: at least 0.
-
-=item *
 
 C<temp_air>. Type: Number Unit:  degreesC Meaning: surrounding air temperature Limits: any finite value.
 
-=item *
-
 C<wind_speed>. Type: Number Unit: m/s Meaning: wind speed Limits: at least 0.
-
-=item *
 
 C<a>. Type: Number Unit: logarithmic fit coefficient Meaning: any finite value Limits: a + b  x  wind_speed is dimensionless.
 
-=item *
-
 C<b>. Type: Number Unit: s/m Meaning: wind fit coefficient Limits: any finite value.
 
-=item *
-
 C<delta_t>. Type: Number Unit:  degreesC Meaning: cell minus module temperature at 1000 W/m^2 Limits: any finite value.
-
-=back
 
 B<Result.> Temperature in  degreesC.
 
@@ -2965,29 +2421,15 @@ C<faiman_temperature_f32> takes the same arguments, rounds them to single precis
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<poa_global>. Type: Number Unit: W/m^2 Meaning: all sunlight on the panel Limits: at least 0.
-
-=item *
 
 C<temp_air>. Type: Number Unit:  degreesC Meaning: surrounding air temperature Limits: any finite value.
 
-=item *
-
 C<wind_speed>. Type: Number Unit: m/s Meaning: wind speed Limits: at least 0.
-
-=item *
 
 C<u0>. Type: Number Unit: W/(m^2 * K) Meaning: heat loss without wind Limits: greater than 0.
 
-=item *
-
 C<u1>. Type: Number Unit: W/(m^2 * K) per m/s Meaning: added heat loss from wind Limits: at least 0.
-
-=back
 
 B<Result.> Temperature in  degreesC.
 
@@ -3028,37 +2470,19 @@ C<pvsyst_temperature_f32> takes the same arguments, rounds them to single precis
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<poa_global>. Type: Number Unit: W/m^2 Meaning: all sunlight on the panel Limits: at least 0.
-
-=item *
 
 C<temp_air>. Type: Number Unit:  degreesC Meaning: surrounding air temperature Limits: any finite value.
 
-=item *
-
 C<wind_speed>. Type: Number Unit: m/s Meaning: wind speed Limits: at least 0.
-
-=item *
 
 C<u_c>. Type: Number Unit: W/(m^2 * K) Meaning: heat loss without wind Limits: greater than 0.
 
-=item *
-
 C<u_v>. Type: Number Unit: W/(m^2 * K) per m/s Meaning: added heat loss from wind Limits: at least 0.
-
-=item *
 
 C<module_efficiency>. Type: Number Unit: dimensionless Meaning: fraction converted to electricity Limits: [0, 1).
 
-=item *
-
 C<alpha_absorption>. Type: Number Unit: dimensionless Meaning: fraction of light absorbed Limits: [0, 1].
-
-=back
 
 B<Result.> Temperature in  degreesC.
 
@@ -3099,21 +2523,11 @@ C<ross_temperature_f32> takes the same arguments, rounds them to single precisio
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<poa_global>. Type: Number Unit: W/m^2 Meaning: all sunlight on the panel Limits: at least 0.
-
-=item *
 
 C<temp_air>. Type: Number Unit:  degreesC Meaning: surrounding air temperature Limits: any finite value.
 
-=item *
-
 C<noct>. Type: Number Unit:  degreesC Meaning: nominal operating cell temperature Limits: greater than 20, with a finite difference from 20.
-
-=back
 
 B<Result.> Temperature in  degreesC.
 
@@ -3154,29 +2568,15 @@ C<noct_simple_temperature_f32> takes the same arguments, rounds them to single p
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<poa_global>. Type: Number Unit: W/m^2 Meaning: all sunlight on the panel Limits: at least 0.
-
-=item *
 
 C<temp_air>. Type: Number Unit:  degreesC Meaning: surrounding air temperature Limits: any finite value.
 
-=item *
-
 C<noct>. Type: Number Unit:  degreesC Meaning: nominal operating cell temperature Limits: greater than 20, with a finite difference from 20.
-
-=item *
 
 C<module_efficiency>. Type: Number Unit: dimensionless Meaning: fraction converted to electricity Limits: [0, 1).
 
-=item *
-
 C<transmittance_absorptance>. Type: Number Unit: dimensionless Meaning: combined glass transmission and cell absorption Limits: [T::MIN_POSITIVE, 1].
-
-=back
 
 B<Result.> Temperature in  degreesC.
 
@@ -3217,37 +2617,19 @@ C<generic_linear_temperature_f32> takes the same arguments, rounds them to singl
 
 B<Inputs.> Perl numbers, in this order.
 
-=over 4
-
-=item *
-
 C<poa_global>. Type: Number Unit: W/m^2 Meaning: all sunlight on the panel Limits: at least 0.
-
-=item *
 
 C<temp_air>. Type: Number Unit:  degreesC Meaning: surrounding air temperature Limits: any finite value.
 
-=item *
-
 C<wind_speed>. Type: Number Unit: m/s Meaning: wind speed Limits: at least 0.
-
-=item *
 
 C<u_const>. Type: Number Unit: W/(m^2 * K) Meaning: heat loss without wind Limits: greater than 0.
 
-=item *
-
 C<du_wind>. Type: Number Unit: W/(m^2 * K) per m/s Meaning: added heat loss from wind Limits: at least 0.
-
-=item *
 
 C<module_efficiency>. Type: Number Unit: dimensionless Meaning: fraction converted to electricity Limits: [0, 1).
 
-=item *
-
 C<absorptance>. Type: Number Unit: dimensionless Meaning: fraction absorbed Limits: [T::MIN_POSITIVE, 1].
-
-=back
 
 B<Result.> Temperature in  degreesC.
 
