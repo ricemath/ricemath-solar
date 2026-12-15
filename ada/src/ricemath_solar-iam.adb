@@ -41,7 +41,8 @@ is
          end if;
          T := Aoi * Rad;
          S := Math.Sin (T / 2.0);
-         return Value (Real'Max (1.0 - B0 * (2.0 * (S * S)) / Math.Cos (T), 0.0));
+         return
+           Value (Real'Max (1.0 - B0 * (2.0 * (S * S)) / Math.Cos (T), 0.0));
       end Ashrae_Iam;
 
       function Martin_Ruiz_Iam (Aoi, A_R : Real) return Result is
@@ -85,7 +86,8 @@ is
          Rp := (Tm * Tm) / (Tp * Tp);
          Sh := Math.Sin (Tr / 2.0);
          Absorb :=
-           Math.Exp (-(Extinction * Thickness) * (2.0 * (Sh * Sh)) / Math.Cos (Tr));
+           Math.Exp
+             (-(Extinction * Thickness) * (2.0 * (Sh * Sh)) / Math.Cos (Tr));
          N1 := N + 1.0;
          return
            Value
