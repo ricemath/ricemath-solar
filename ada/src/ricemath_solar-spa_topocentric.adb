@@ -12,7 +12,7 @@ is
 
    type Fields is array (Positive range <>) of Long_Float;
 
-   function Atan2(Y, X : Long_Float) return Long_Float
+   function Atan2 (Y, X : Long_Float) return Long_Float
    is (if Y = 0.0 and then X = 0.0 then 0.0 else Math.Arctan (Y, X));
    --  Rust gives 0 for (0, 0); Ada raises an exception.
 
