@@ -170,11 +170,10 @@ package body Cell_Temperature_Checks is
          Suffix : constant String :=
            (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
       begin
-         Assert
-           (Replay ("../tests/fixtures/values" & Suffix).Ok, "main fixtures");
+         Assert (Replay ("../tests/fixtures/values" & Suffix).Ok, "main");
          Assert
            (Replay ("../tests/data/cell_temperature_more" & Suffix).Ok,
-            "extra fixtures");
+            "extra");
          Assert (Rows (1 .. 4) = [142, 80, 82, 154], "fixture rows");
          Assert (Rows (5) + Rows (6) + Rows (7) = 378, "extra rows");
          Properties;
