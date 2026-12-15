@@ -205,7 +205,7 @@ package body Geometry_Checks is
          Invalid_Is (G.Masked_Sky_View_Factor (91.0, 0.0), "surface_tilt");
          Invalid_Is (G.Masked_Sky_View_Factor (0.0, Nan), "masking_angle");
       end Tracker_Tests;
-      --  Given generated tracker and shading rows, replay both routes and errors.
+      --  Given generated rows, replay both routes and errors.
       procedure Extra_Row
         (Line : String; F : Field_Array; Cols, Num : Positive);
       procedure Extra_Row
