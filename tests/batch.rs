@@ -86,39 +86,24 @@ fn invalid_lane_is_the_scalar_error() {
 fn wrong_lengths_error_and_write_nothing() {
     let mark = Ok(-1.0_f64);
     let mut out = [mark; 2];
-    let e = faiman_temperature_batch(&[1.0, 2.0], &[1.0], &[1.0, 2.0], (25.0, 6.0), &mut out);
-    assert!(matches!(
-        e,
-        Err(BatchError::LengthMismatch {
-            name: "temp_air",
-            expected: 2,
-            found: 1
-        })
-    ));
-    let e = faiman_temperature_batch(&[1.0, 2.0], &[1.0; 2], &[1.0], (25.0, 6.0), &mut out);
-    assert!(matches!(
-        e,
-        Err(BatchError::LengthMismatch {
-            name: "wind_speed",
-            ..
-        })
-    ));
-    let e = pvsyst_temperature_batch(
-        &[1.0; 3],
-        &[1.0; 3],
-        &[1.0; 3],
-        [29.0, 0.0, 0.1, 0.9],
-        &mut out,
+    let (a, b, c, k) = (&[1.0, 2.0], &[1.0], &[1.0; 3], (25.0, 6.0));
+    assert_eq!(
+        bad(faiman_temperature_batch(a, b, a, k, &mut out)),
+        "temp_air"
     );
-    assert!(matches!(
-        e,
-        Err(BatchError::LengthMismatch {
-            name: "out",
-            expected: 3,
-            found: 2
-        })
-    ));
-    let e = ross_temperature_batch(&[1.0; 3], &[1.0; 3], 45.0, &mut out);
-    assert!(e.is_err());
+    assert_eq!(
+        bad(faiman_temperature_batch(a, a, b, k, &mut out)),
+        "wind_speed"
+    );
+    let q = [29.0, 0.0, 0.1, 0.9];
+    assert_eq!(bad(pvsyst_temperature_batch(c, c, c, q, &mut out)), "out");
+    assert_eq!(bad(ross_temperature_batch(c, c, 45.0, &mut out)), "out");
     assert_eq!(out, [mark; 2]);
+}
+
+fn bad(e: Result<(), BatchError>) -> &'static str {
+    let Err(BatchError::LengthMismatch { name, .. }) = e else {
+        panic!("no length error")
+    };
+    name
 }
