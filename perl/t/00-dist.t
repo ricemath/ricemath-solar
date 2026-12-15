@@ -62,9 +62,13 @@ if ( -f "$dist/../Cargo.toml" ) {
 }
 ok( version::is_strict($Math::RiceMath::Solar::VERSION), 'VERSION is a strict CPAN version' );
 
+# The workflow lives in the repository. A tarball test run has no checkout.
 my $workflow = "$dist/../.github/workflows/cpan.yml";
-ok( -f $workflow, 'CPAN publish workflow exists' );
-if ( -f $workflow ) {
+if ( !-f "$dist/../Cargo.toml" ) {
+    pass('CPAN publish workflow check skipped: repository checkout required');
+}
+ok( -f $workflow, 'CPAN publish workflow exists' ) if -f "$dist/../Cargo.toml";
+if ( -f "$dist/../Cargo.toml" && -f $workflow ) {
     open my $wf, '<', $workflow or croak "Cannot read $workflow: $!";
     my $yaml = do { local $/ = undef; <$wf> };
     close $wf or croak "Cannot close $workflow: $!";
