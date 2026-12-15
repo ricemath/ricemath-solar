@@ -337,31 +337,45 @@ package body Irradiance_Checks is
       Q : C64.Components_Result;
       U : D32.Components_Result;
       V : D64.Components_Result;
-      procedure Close (A : Float; B : Long_Float);
-      procedure Close (A : Float; B : Long_Float) is
+      procedure Close
+        (A         : Float;
+         B         : Long_Float;
+         Tolerance : Long_Float := 512.0 * Long_Float (Float'Model_Epsilon));
+      procedure Close
+        (A         : Float;
+         B         : Long_Float;
+         Tolerance : Long_Float := 512.0 * Long_Float (Float'Model_Epsilon)) is
       begin
          Assert
            (abs (Long_Float (A) - B)
-            <= 512.0
-               * Long_Float (Float'Model_Epsilon)
-               * Long_Float'Max (abs B, 1.0),
+            <= Tolerance * Long_Float'Max (abs B, 1.0),
             "f32 agrees with f64");
       end Close;
    begin
       for Z in 0 .. 90 loop
          Close
            (C32.Haurwitz_Ghi (Float (Z)).Value,
-            C64.Haurwitz_Ghi (Long_Float (Z)).Value);
+            C64.Haurwitz_Ghi (Long_Float (Z)).Value,
+            1.0E-5);
          P := C32.Ineichen_Perez (Float (Z), 1.2, 3.0, 0.0, 1361.0);
          Q :=
            C64.Ineichen_Perez
              (Long_Float (Z), Long_Float (Float'(1.2)), 3.0, 0.0, 1361.0);
-         Close (P.Value.Ghi, Q.Value.Ghi);
-         Close (P.Value.Dni, Q.Value.Dni);
-         Close (P.Value.Dhi, Q.Value.Dhi);
+         Close (P.Value.Ghi, Q.Value.Ghi, 1.0E-5);
+         Close (P.Value.Dni, Q.Value.Dni, 1.0E-5);
+         Close (P.Value.Dhi, Q.Value.Dhi, 1.0E-5);
          Close
            (D32.Clearness_Index (500.0, Float (Z), 1361.0).Value,
-            D64.Clearness_Index (500.0, Long_Float (Z), 1361.0).Value);
+            D64.Clearness_Index (500.0, Long_Float (Z), 1361.0).Value,
+            8.0 * Long_Float (Float'Model_Epsilon));
+         Close
+           (D32.Erbs_Diffuse_Fraction
+              (D32.Clearness_Index (500.0, Float (Z), 1361.0).Value)
+              .Value,
+            D64.Erbs_Diffuse_Fraction
+              (D64.Clearness_Index (500.0, Long_Float (Z), 1361.0).Value)
+              .Value,
+            64.0 * Long_Float (Float'Model_Epsilon));
          U := D32.Erbs (500.0, Float (Z), 1361.0);
          V := D64.Erbs (500.0, Long_Float (Z), 1361.0);
          Close (U.Value.Ghi, V.Value.Ghi);
