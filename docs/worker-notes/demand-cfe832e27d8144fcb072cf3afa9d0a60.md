@@ -23,3 +23,4 @@ Gate retry uses writable temporary caches and is in progress; checking command o
 Gate retry uses writable temporary caches and is in progress; checking command output for failures.
 Gate retry uses writable temporary caches and is in progress; checking command output for failures.
 Retry passed Go, WASM, Python, Perl, MATLAB, and Excel; Wine failed at its read-only runtime directory. Use a private temporary XDG_RUNTIME_DIR for the final retry.
+Wine still uses /run/user/1000 despite XDG_RUNTIME_DIR. Checking available Wine executables before the gate reaches the harness again.
