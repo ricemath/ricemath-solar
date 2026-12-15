@@ -283,7 +283,7 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
 def self_test() -> list[str]:
     """Return the faults of rule R6 (a copy passes, and fails after each injected fault)."""
     faults = [
-        ("src/float.rs", lambda t: t + '\n#[ex' + 'pect(unsafe_code, reason = "x")]\n'),
+        ("src/float.rs", lambda t: t + "\n#[ex" + 'pect(unsafe_code, reason = "x")]\n'),
         ("src/lib.rs", lambda t: t.replace(UNSAFE_POLICY, "#![deny(unsafe_code)]")),
         ("src/lib.rs", lambda t: t.replace('#[cfg(feature = "simd")]\n', "")),
         ("src/lib.rs", lambda t: t.replace(

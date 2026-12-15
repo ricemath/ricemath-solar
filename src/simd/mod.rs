@@ -9,6 +9,21 @@ mod x86_64;
 std::thread_local! { static FORCE_SCALAR: core::cell::Cell<bool> = const { core::cell::Cell::new(false) }; }
 
 /// Force scalar batch execution on this thread for testing. Pass false to restore dispatch.
+///
+/// # Usage
+/// Set true before a scalar reference check, then restore false on the same thread.
+///
+/// # Examples
+/// ```
+/// # #[cfg(all(feature = "simd", feature = "std"))] {
+/// ricemath_solar::batch::force_scalar_kernel(true);
+/// assert_eq!(ricemath_solar::batch::batch_kernel(), "scalar");
+/// ricemath_solar::batch::force_scalar_kernel(false);
+/// # }
+/// ```
+///
+/// # See also
+/// [`crate::batch::batch_kernel`] reports the selected kernel.
 #[cfg(feature = "std")]
 #[doc(hidden)]
 pub fn force_scalar_kernel(force: bool) {
@@ -18,7 +33,7 @@ pub fn force_scalar_kernel(force: bool) {
 pub(crate) fn available() -> bool {
     #[cfg(all(feature = "std", target_arch = "x86_64"))]
     {
-        return !FORCE_SCALAR.get() && std::is_x86_feature_detected!("avx2");
+        !FORCE_SCALAR.get() && std::is_x86_feature_detected!("avx2")
     }
     #[cfg(not(all(feature = "std", target_arch = "x86_64")))]
     false
