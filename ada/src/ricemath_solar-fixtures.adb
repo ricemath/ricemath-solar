@@ -55,6 +55,9 @@ is
    end Parse;
 
    procedure Split
+     (Line : String; Fields : out Field_Array; Count : out Natural);
+
+   procedure Split
      (Line : String; Fields : out Field_Array; Count : out Natural)
    is
       Start : Positive := Line'First;
@@ -77,6 +80,8 @@ is
       Line_No : Natural := 0;
       Columns : Natural := 0;
       Rows    : Natural := 0;
+
+      function Stop (Reason : String) return Status;
 
       function Stop (Reason : String) return Status is
       begin
