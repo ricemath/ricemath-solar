@@ -10,6 +10,10 @@ package body Fixture_Tests is
    use Ricemath_Solar.Fixtures;
    package EF renames Ada.Numerics.Long_Elementary_Functions;
    package Lm renames Ricemath_Solar.Libm;
+   package Cell_Temperature_Checks is
+      procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class);
+   end Cell_Temperature_Checks;
+   package body Cell_Temperature_Checks is separate;
    procedure Ignore_Row
      (Line    : String;
       Fields  : Field_Array;
@@ -137,6 +141,10 @@ package body Fixture_Tests is
    procedure Register_Tests (T : in out Fixture_Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine
+        (T,
+         Cell_Temperature_Checks.Run'Access,
+         "cell temperature: both precisions");
       Register_Routine (T, Test_Row_Counts'Access, "row counts equal header");
       Register_Routine (T, Test_Bad_Row_Names_Line'Access, "bad row line");
       Register_Routine (T, Test_Parse'Access, "field parser");
