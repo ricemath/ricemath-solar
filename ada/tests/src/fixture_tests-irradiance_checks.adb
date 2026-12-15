@@ -80,6 +80,8 @@ package body Irradiance_Checks is
           elsif R.Failure.Kind = No_Value
           then "NoValue"
           else "InvalidInput:" & Texts.To_String (R.Failure.Name));
+      function Tag (R : D.Components_Result) return String
+      is (Tag (Pick (R, "ghi")));
       procedure Row (Line : String; F : Field_Array; Cols, Num : Positive);
       procedure Row (Line : String; F : Field_Array; Cols, Num : Positive) is
          Main        : constant Boolean := Cols > 9;
@@ -244,19 +246,24 @@ package body Irradiance_Checks is
            (Tag (Eval (E, A (1), A (2), A (3), A (4), A (5), "ghi"))
             = "InvalidInput:ghi");
          for Z of Args'([30.0, 100.0, 90.0, 180.0, 0.0]) loop
-            Must (Tag (Convert (C.Ineichen_Perez
-                    (Z, 0.0, 0.5, -1001.0, 0.0))) = "InvalidInput:air_mass");
-            Must (Tag (Convert (C.Ineichen_Perez
-                    (Z, 1.0, 0.5, -1001.0, 0.0)))
-                  = "InvalidInput:linke_turbidity");
-            Must (Tag (Convert (C.Ineichen_Perez
-                    (Z, 1.0, 3.0, -1001.0, 0.0))) = "InvalidInput:altitude");
-            Must (Tag (Convert (C.Ineichen_Perez
-                    (Z, 1.0, 3.0, 0.0, 0.0))) = "InvalidInput:dni_extra");
-            Must (Tag (D.Clearness_Index (0.0, 181.0, 0.0))
-                  = "InvalidInput:zenith");
-            Must (Tag (Pick (D.Erbs (500.0, Z, 0.0), "ghi"))
-                  = "InvalidInput:dni_extra");
+            Must
+              (Tag (Convert (C.Ineichen_Perez (Z, 0.0, 0.5, -1001.0, 0.0)))
+               = "InvalidInput:air_mass");
+            Must
+              (Tag (Convert (C.Ineichen_Perez (Z, 1.0, 0.5, -1001.0, 0.0)))
+               = "InvalidInput:linke_turbidity");
+            Must
+              (Tag (Convert (C.Ineichen_Perez (Z, 1.0, 3.0, -1001.0, 0.0)))
+               = "InvalidInput:altitude");
+            Must
+              (Tag (Convert (C.Ineichen_Perez (Z, 1.0, 3.0, 0.0, 0.0)))
+               = "InvalidInput:dni_extra");
+            Must
+              (Tag (D.Clearness_Index (0.0, 181.0, 0.0))
+               = "InvalidInput:zenith");
+            Must
+              (Tag (Pick (D.Erbs (500.0, Z, 0.0), "ghi"))
+               = "InvalidInput:dni_extra");
          end loop;
          Must (D.Erbs_Diffuse_Fraction (0.0).Value = 1.0);
          Must (D.Erbs_Diffuse_Fraction (1.0).Value = R (0.165));
@@ -283,21 +290,21 @@ package body Irradiance_Checks is
          P : constant D.Components_Result := D.Erbs (0.0, 45.0, 1361.0);
          K : Real;
       begin
-         Must (P.Value.Ghi = 0.0 and P.Value.Dni = 0.0
-               and P.Value.Dhi = 0.0);
+         Must (P.Value.Ghi = 0.0 and P.Value.Dni = 0.0 and P.Value.Dhi = 0.0);
          for Z of Args'([0.0, 45.0, 87.0, 90.0, 180.0]) loop
             for G of Args'([0.0, 50.0, 500.0, 2000.0, Real'Last]) loop
                K := D.Clearness_Index (G, Z, 1361.0).Value;
                Must (K >= 0.0 and K <= 1.0);
             end loop;
          end loop;
-         Must (abs (D.Clearness_Index (50.0, 90.0, 1361.0).Value
-                    - 50.0 / (1361.0 * R (0.065))) <= Real'Model_Epsilon);
+         Must
+           (abs (D.Clearness_Index (50.0, 90.0, 1361.0).Value
+                 - 50.0 / (1361.0 * R (0.065)))
+            <= Real'Model_Epsilon);
          Must (D.Clearness_Index (2000.0, 0.0, 1361.0).Value = 1.0);
-         Must (D.Clearness_Index
-                 (0.0, 90.0, Real'Succ (0.0)).Value = 1.0);
-         Must (D.Clearness_Index
-                 (Real'Last, 0.0, Real'Succ (0.0)).Value = 1.0);
+         Must (D.Clearness_Index (0.0, 90.0, Real'Succ (0.0)).Value = 1.0);
+         Must
+           (D.Clearness_Index (Real'Last, 0.0, Real'Succ (0.0)).Value = 1.0);
       end Clamp_Edges;
       procedure Check is
          Suffix : constant String :=
@@ -346,13 +353,15 @@ package body Irradiance_Checks is
            (C32.Haurwitz_Ghi (Float (Z)).Value,
             C64.Haurwitz_Ghi (Long_Float (Z)).Value);
          P := C32.Ineichen_Perez (Float (Z), 1.2, 3.0, 0.0, 1361.0);
-         Q := C64.Ineichen_Perez
-           (Long_Float (Z), Long_Float (Float'(1.2)), 3.0, 0.0, 1361.0);
+         Q :=
+           C64.Ineichen_Perez
+             (Long_Float (Z), Long_Float (Float'(1.2)), 3.0, 0.0, 1361.0);
          Close (P.Value.Ghi, Q.Value.Ghi);
          Close (P.Value.Dni, Q.Value.Dni);
          Close (P.Value.Dhi, Q.Value.Dhi);
-         Close (D32.Clearness_Index (500.0, Float (Z), 1361.0).Value,
-                D64.Clearness_Index (500.0, Long_Float (Z), 1361.0).Value);
+         Close
+           (D32.Clearness_Index (500.0, Float (Z), 1361.0).Value,
+            D64.Clearness_Index (500.0, Long_Float (Z), 1361.0).Value);
          U := D32.Erbs (500.0, Float (Z), 1361.0);
          V := D64.Erbs (500.0, Long_Float (Z), 1361.0);
          Close (U.Value.Ghi, V.Value.Ghi);
