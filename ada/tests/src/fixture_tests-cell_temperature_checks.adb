@@ -44,6 +44,8 @@ package body Cell_Temperature_Checks is
             when Generic_Linear =>
               M.Generic_Linear_Temperature
                 (A (1), A (2), A (3), A (4), A (5), A (6), A (7)));
+      function Temperature (N : Model; A : Args) return Real
+      is (Eval (N, A).Value);
       procedure Row
         (Line    : String;
          Fields  : Field_Array;
@@ -144,18 +146,20 @@ package body Cell_Temperature_Checks is
                   if N not in Ross | Noct_Simple then
                      A (3) := Wind;
                   end if;
-                  Assert (Eval (N, A).Value = Air, "zero irradiance");
-                  for Poa of Values'([200.0, 600.0, 1000.0]) loop
+                  Assert (Temperature (N, A) = Air, "zero irradiance");
+                  for Poa of Values'([0.0, 200.0, 600.0, 1000.0]) loop
+                     A (1) := Poa;
                      B := A;
-                     B (1) := Poa;
+                     B (1) := Poa + 200.0;
                      Assert
-                       (Eval (N, B).Value > Eval (N, A).Value, "irradiance");
-                     A := B;
+                       (Temperature (N, B) > Temperature (N, A), "irradiance");
+                     if N not in Ross | Noct_Simple then
+                        B := A;
+                        B (3) := Wind + 2.0;
+                        Assert
+                          (Temperature (N, B) <= Temperature (N, A), "wind");
+                     end if;
                   end loop;
-                  B (3) := 10.0;
-                  if N not in Ross | Noct_Simple then
-                     Assert (Eval (N, B).Value <= Eval (N, A).Value, "wind");
-                  end if;
                end loop;
             end loop;
          end loop;
@@ -165,8 +169,8 @@ package body Cell_Temperature_Checks is
                A (1) := Poa;
                A (6) := Dt;
                Assert
-                 (abs (Eval (Sandia_Cell, A).Value
-                       - Eval (Sandia_Module, A).Value
+                 (abs (Temperature (Sandia_Cell, A)
+                       - Temperature (Sandia_Module, A)
                        - Poa / 1000.0 * Dt)
                   <= 32.0 * Real'Model_Epsilon * abs (Poa / 1000.0 * Dt),
                   "cell correction");
@@ -178,6 +182,10 @@ package body Cell_Temperature_Checks is
             = 50.0,
             "NOCT");
       end Properties;
+      procedure Invalid_Is (R : Result; Name, Reason : String) is
+      begin
+         Assert (not R.Ok and then R.Failure = Invalid (Name, Reason), Name);
+      end Invalid_Is;
       procedure Check is
          Nan    : Long_Float;
          Suffix : constant String :=
@@ -190,24 +198,20 @@ package body Cell_Temperature_Checks is
          Assert (Rows (5) + Rows (6) + Rows (7) = 378, "extra rows");
          Properties;
          Assert (Parse ("nan", Nan), "NaN");
-         Assert
+         Invalid_Is
            (M.Sandia_Cell_Temperature
-              (Real'Last, 25.0, 0.0, 1000.0, 0.0, Real (Nan))
-              .Failure
-            = Invalid ("delta_t", "must be finite"),
-            "validate before calculation");
-         Assert
+              (Real'Last, 25.0, 0.0, 1000.0, 0.0, Real (Nan)),
+            "delta_t",
+            "must be finite");
+         Invalid_Is
            (M.Sandia_Cell_Temperature
-              (600.0, 25.0, 2.0, Real (Nan), 0.0, Real (Nan))
-              .Failure
-            = Invalid ("a", "must be finite"),
-            "argument order");
-         Assert
-           (M.Pvsyst_Temperature (-1.0, Real (Nan), -1.0, 0.0, -1.0, 1.0, 2.0)
-              .Failure
-            = Invalid
-                ("poa_global", "must be finite and in its stated interval"),
-            "first error");
+              (600.0, 25.0, 2.0, Real (Nan), 0.0, Real (Nan)),
+            "a",
+            "must be finite");
+         Invalid_Is
+           (M.Pvsyst_Temperature (-1.0, Real (Nan), -1.0, 0.0, -1.0, 1.0, 2.0),
+            "poa_global",
+            "must be finite and in its stated interval");
       end Check;
    end Precision_Checks;
    package Float_Checks is new Precision_Checks (Float);

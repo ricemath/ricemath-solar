@@ -35,7 +35,7 @@ is
                "must be finite and in its stated half-open interval"));
       function "or" (Left, Right : Error) return Error
       is (if Left.Kind /= No_Error then Left else Right);
-      function Inputs (Poa, Air, Wind : Real) return Error
+      function Inputs (Poa, Air : Real; Wind : Real := 0.0) return Error
       is ((Check_Range ("poa_global", Poa, 0.0, Real'Last)
            or Check_Finite ("temp_air", Air)
            or Check_Range ("wind_speed", Wind, 0.0, Real'Last)));
@@ -47,7 +47,6 @@ is
              Failure =>
                No_Value_Error
                  ("the result is not a finite value of the type")));
-
       function Sandia_Module_Temperature
         (Poa, Air, Wind, A, B : Real) return Result
       is (declare
@@ -61,7 +60,6 @@ is
              else
                Value
                  (Poa * Real (Libm.Exp (Long_Float (A + B * Wind))) + Air)));
-
       function Sandia_Cell_Temperature
         (Poa, Air, Wind, A, B, Delta_T : Real) return Result
       is
@@ -81,7 +79,6 @@ is
          end if;
          return Value (Module.Value + Poa / Real (C1000) * Delta_T);
       end Sandia_Cell_Temperature;
-
       function Faiman_Temperature (Poa, Air, Wind, U0, U1 : Real) return Result
       is (declare
             E : constant Error :=
@@ -92,7 +89,6 @@ is
             (if E.Kind /= No_Error
              then (Ok => False, Failure => E)
              else Value (Air + Poa / (U0 + U1 * Wind))));
-
       function Pvsyst_Temperature
         (Poa, Air, Wind, U_C, U_V, Eff, Alpha : Real) return Result
       is (declare
@@ -107,24 +103,20 @@ is
              then (Ok => False, Failure => E)
              else
                Value (Air + Poa * Alpha * (1.0 - Eff) / (U_C + U_V * Wind))));
-
       function Ross_Temperature (Poa, Air, Noct : Real) return Result
       is (declare
             E : constant Error :=
-              (Check_Range ("poa_global", Poa, 0.0, Real'Last)
-               or Check_Finite ("temp_air", Air)
+              (Inputs (Poa, Air)
                or Positive_Value ("noct", Noct - Real (C20)));
           begin
             (if E.Kind /= No_Error
              then (Ok => False, Failure => E)
              else Value (Air + (Noct - Real (C20)) / Real (C800) * Poa)));
-
       function Noct_Simple_Temperature
         (Poa, Air, Noct, Eff, Tau : Real) return Result
       is (declare
             E : constant Error :=
-              (Check_Range ("poa_global", Poa, 0.0, Real'Last)
-               or Check_Finite ("temp_air", Air)
+              (Inputs (Poa, Air)
                or Positive_Value ("noct", Noct - Real (C20))
                or Efficiency (Eff)
                or Positive_Value ("transmittance_absorptance", Tau)
@@ -140,7 +132,6 @@ is
                     / Real (C800)
                     * (Noct - Real (C20))
                     * (1.0 - Eff / Tau))));
-
       function Generic_Linear_Temperature
         (Poa, Air, Wind, U_Const, Du_Wind, Eff, Absorptance : Real)
          return Result
