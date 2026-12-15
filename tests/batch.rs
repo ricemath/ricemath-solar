@@ -134,6 +134,8 @@ fn thermal_edges<T: ricemath_solar::Float>() {
         T::ZERO,
         -T::ZERO,
         T::MIN_POSITIVE,
+        T::MIN_POSITIVE * T::HALF,
+        T::ONE + T::EPSILON,
         T::MAX,
         T::NAN,
         -T::ONE,
