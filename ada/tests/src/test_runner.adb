@@ -3,10 +3,25 @@ with AUnit;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Suites;
+with AUnit.Test_Cases;
+with Cell_Temperature_Tests;
 with Error_Tests;
 with Fixture_Tests;
 
 procedure Test_Runner is
+   type Temperature_Case is new AUnit.Test_Cases.Test_Case with null record;
+   overriding function Name (T : Temperature_Case) return AUnit.Message_String;
+   overriding procedure Register_Tests (T : in out Temperature_Case);
+   overriding function Name (T : Temperature_Case) return AUnit.Message_String is
+      pragma Unreferenced (T);
+   begin
+      return AUnit.Format ("Cell temperature: fixtures and Rust properties");
+   end Name;
+   overriding procedure Register_Tests (T : in out Temperature_Case) is
+   begin
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Cell_Temperature_Tests'Access, "all seven models, both precisions");
+   end Register_Tests;
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -15,6 +30,7 @@ procedure Test_Runner is
    begin
       Result.Add_Test (new Error_Tests.Error_Test_Case);
       Result.Add_Test (new Fixture_Tests.Fixture_Test_Case);
+      Result.Add_Test (new Temperature_Case);
       return Result;
    end Suite;
 
