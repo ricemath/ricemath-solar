@@ -1,16 +1,12 @@
 with Interfaces;
 with Ada.Unchecked_Conversion;
-
 package body Ricemath_Solar.Libm
   with SPARK_Mode => Off  --  The ports use float arithmetic and bit casts.
 is
    use Interfaces;
-
    pragma Suppress (Validity_Check);  --  NaN and infinity come from bits.
-
    function To_Bits is new Ada.Unchecked_Conversion (Long_Float, Unsigned_64);
    function To_Real is new Ada.Unchecked_Conversion (Unsigned_64, Long_Float);
-
    Ln2_Hi  : constant Long_Float := 6.93147180369123816490e-01;
    Ln2_Lo  : constant Long_Float := 1.90821492927058770002e-10;
    Inv_Ln2 : constant Long_Float := 1.44269504088896338700e+00;
@@ -26,10 +22,8 @@ is
    Lg5 : constant Long_Float := 1.818357216161805012e-01;
    Lg6 : constant Long_Float := 1.531383769920937332e-01;
    Lg7 : constant Long_Float := 1.479819860511658591e-01;
-
    function High (X : Long_Float) return Unsigned_32 is
      (Unsigned_32 (Shift_Right (To_Bits (X), 32)));
-
    function Exp (X : Long_Float) return Long_Float is
       Sign : constant Natural := Natural (Shift_Right (High (X), 31));
       HX   : constant Unsigned_32 := High (X) and 16#7FFF_FFFF#;
@@ -66,7 +60,6 @@ is
       XX := 1.0 + (Arg * C / (2.0 - C) - Lo + Hi);
       return (if K = 0 then XX else Long_Float'Scaling (XX, K));
    end Exp;
-
    function Log (X : Long_Float) return Long_Float is
       Arg : Long_Float := X;
       UI  : Unsigned_64 := To_Bits (X);
@@ -107,5 +100,4 @@ is
            + DK * Ln2_Hi;
       end;
    end Log;
-
 end Ricemath_Solar.Libm;

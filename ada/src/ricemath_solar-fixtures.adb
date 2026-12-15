@@ -3,31 +3,22 @@ with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Interfaces;
 with Ada.Unchecked_Conversion;
-
 package body Ricemath_Solar.Fixtures
   with SPARK_Mode => Off  --  Text_IO and float parsing are not in SPARK.
 is
-
-   pragma Suppress (Validity_Check);
-   --  Infinity and NaN are built from bits: the checks of -gnatVF stay off.
-
+   pragma Suppress (Validity_Check);  --  NaN and infinity come from bits.
    function To_Real is new
      Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
-
    Plus_Inf : constant Long_Float := To_Real (16#7FF0_0000_0000_0000#);
    Not_A_Number : constant Long_Float := To_Real (16#7FF8_0000_0000_0000#);
-
    Column_Start : constant String := "function" & ASCII.HT;
-
    function Image (S : Status) return String is
      (if S.Ok then "ok" & S.Rows'Image & " rows"
       else "line" & S.Line'Image & ": " & Texts.To_String (S.Reason));
-
    function Is_Column_Line (Line : String) return Boolean is
      (Line'Length >= Column_Start'Length
       and then Line (Line'First .. Line'First + Column_Start'Length - 1)
                = Column_Start);
-
    function Parse (Field : String; Value : out Long_Float) return Boolean is
       Text : constant String :=
         Ada.Characters.Handling.To_Lower
@@ -53,10 +44,6 @@ is
          Value := 0.0;
          return False;
    end Parse;
-
-   procedure Split
-     (Line : String; Fields : out Field_Array; Count : out Natural);
-
    procedure Split
      (Line : String; Fields : out Field_Array; Count : out Natural)
    is
@@ -74,15 +61,11 @@ is
          end if;
       end loop;
    end Split;
-
    function Read (Path : String) return Status is
       File    : Ada.Text_IO.File_Type;
       Line_No : Natural := 0;
       Columns : Natural := 0;
       Rows    : Natural := 0;
-
-      function Stop (Reason : String) return Status;
-
       function Stop (Reason : String) return Status is
       begin
          if Ada.Text_IO.Is_Open (File) then
@@ -131,5 +114,4 @@ is
       return (if Columns = 0 then Stop ("no column line")
               else (Ok => True, Rows => Rows));
    end Read;
-
 end Ricemath_Solar.Fixtures;
