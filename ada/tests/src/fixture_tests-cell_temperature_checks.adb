@@ -1,5 +1,8 @@
 with Ada.Characters.Handling;
 with Ricemath_Solar.Cell_Temperature;
+with Ricemath_Solar.Clearsky;
+with Ricemath_Solar.Decomposition;
+with Ada.Numerics.Generic_Elementary_Functions;
 
 separate (Fixture_Tests)
 package body Cell_Temperature_Checks is
@@ -14,10 +17,13 @@ package body Cell_Temperature_Checks is
    end Precision_Checks;
    package body Precision_Checks is
       package M is new Cell_Temperature.Generic_Models (Real);
+      package C is new Clearsky.Generic_Models (Real);
+      package D is new Decomposition.Generic_Models (Real);
+      package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
       subtype Result is M.Result;
       type Args is array (1 .. 7) of Real;
-      type Counts is array (1 .. 7) of Natural;
-      Rows     : Counts := [others => 0];
+      type Counts is array (1 .. 20) of Natural;
+      Rows, Errors : Counts := [others => 0];
       type Model is
         (Sandia_Module,
          Sandia_Cell,
@@ -25,27 +31,93 @@ package body Cell_Temperature_Checks is
          Pvsyst,
          Ross,
          Noct_Simple,
-         Generic_Linear);
+         Generic_Linear,
+         Haurwitz_Ghi,
+         Ineichen_Perez,
+         Clearness_Index,
+         Erbs_Diffuse_Fraction,
+         Erbs,
+         Boland_Diffuse_Fraction,
+         Boland,
+         Orgill_Hollands_Diffuse_Fraction,
+         Orgill_Hollands,
+         Closure_Dni,
+         Closure_Ghi,
+         Closure_Dhi,
+         Clearsky_Index);
       type Samples is array (Model) of Args;
-      Defaults : Samples;
-      function Eval (N : Model; A : Args) return Result
+      Defaults     : Samples;
+      function Convert (V : D.Result) return Result
+      is (if V.Ok then (True, V.Value) else (False, V.Failure));
+      function Convert (V : C.Result) return Result
+      is (if V.Ok then (True, V.Value) else (False, V.Failure));
+      function Pick (V : D.Components_Result; Field : String) return Result
+      is (if not V.Ok
+          then (False, V.Failure)
+          else
+            (True,
+             (if Field = "dni"
+              then V.Value.Dni
+              elsif Field = "dhi"
+              then V.Value.Dhi
+              else V.Value.Ghi)));
+      function Pick (V : C.Components_Result; Field : String) return Result
+      is (if not V.Ok
+          then (False, V.Failure)
+          else
+            (True,
+             (if Field = "dni"
+              then V.Value.Dni
+              elsif Field = "dhi"
+              then V.Value.Dhi
+              else V.Value.Ghi)));
+      function Eval
+        (N : Model; A : Args; Field : String := "ghi") return Result
       is (case N is
-            when Sandia_Module  =>
+            when Sandia_Module                    =>
               M.Sandia_Module_Temperature (A (1), A (2), A (3), A (4), A (5)),
-            when Sandia_Cell    =>
+            when Sandia_Cell                      =>
               M.Sandia_Cell_Temperature
                 (A (1), A (2), A (3), A (4), A (5), A (6)),
-            when Faiman         =>
+            when Faiman                           =>
               M.Faiman_Temperature (A (1), A (2), A (3), A (4), A (5)),
-            when Pvsyst         =>
+            when Pvsyst                           =>
               M.Pvsyst_Temperature
                 (A (1), A (2), A (3), A (4), A (5), A (6), A (7)),
-            when Ross           => M.Ross_Temperature (A (1), A (2), A (3)),
-            when Noct_Simple    =>
+            when Ross                             =>
+              M.Ross_Temperature (A (1), A (2), A (3)),
+            when Noct_Simple                      =>
               M.Noct_Simple_Temperature (A (1), A (2), A (3), A (4), A (5)),
-            when Generic_Linear =>
+            when Generic_Linear                   =>
               M.Generic_Linear_Temperature
-                (A (1), A (2), A (3), A (4), A (5), A (6), A (7)));
+                (A (1), A (2), A (3), A (4), A (5), A (6), A (7)),
+            when Haurwitz_Ghi                     =>
+              Convert (C.Haurwitz_Ghi (A (1))),
+            when Ineichen_Perez                   =>
+              Pick
+                (C.Ineichen_Perez (A (1), A (2), A (3), A (4), A (5)), Field),
+            when Clearness_Index                  =>
+              Convert (D.Clearness_Index (A (1), A (2), A (3))),
+            when Erbs_Diffuse_Fraction            =>
+              Convert (D.Erbs_Diffuse_Fraction (A (1))),
+            when Erbs                             =>
+              Pick (D.Erbs (A (1), A (2), A (3)), Field),
+            when Boland_Diffuse_Fraction          =>
+              Convert (D.Boland_Diffuse_Fraction (A (1), A (2), A (3))),
+            when Boland                           =>
+              Pick (D.Boland (A (1), A (2), A (3), A (4), A (5)), Field),
+            when Orgill_Hollands_Diffuse_Fraction =>
+              Convert (D.Orgill_Hollands_Diffuse_Fraction (A (1))),
+            when Orgill_Hollands                  =>
+              Pick (D.Orgill_Hollands (A (1), A (2), A (3)), Field),
+            when Closure_Dni                      =>
+              Convert (D.Closure_Dni (A (1), A (2), A (3))),
+            when Closure_Ghi                      =>
+              Convert (D.Closure_Ghi (A (1), A (2), A (3))),
+            when Closure_Dhi                      =>
+              Convert (D.Closure_Dhi (A (1), A (2), A (3))),
+            when Clearsky_Index                   =>
+              Convert (D.Clearsky_Index (A (1), A (2), A (3))));
       function Temp (N : Model; A : Args) return Real
       is (Eval (N, A).Value);
       function Tag (R : Result) return String
@@ -66,9 +138,11 @@ package body Cell_Temperature_Checks is
             return V;
          end Number;
          Main        : constant Boolean := Cols > 13;
+         Closure     : constant Boolean := Cols = 9;
          Offset      : constant Positive := (if Main then 2 else 1);
-         E           : constant Positive := (if Main then 13 else 9);
-         S           : constant Positive := (if Main then 16 else 11);
+         E           : constant Positive :=
+           (if Main then 13 elsif Closure then 5 else 9);
+         S           : constant Positive := E + (if Main then 3 else 2);
          A           : Args := [others => 0.0];
          R           : Result;
          I           : Positive;
@@ -76,19 +150,21 @@ package body Cell_Temperature_Checks is
          Context     : constant String := Field (1) & Num'Image;
       begin
          for N in Model loop
-            if Ada.Characters.Handling.To_Lower (N'Image) & "_temperature"
+            if Ada.Characters.Handling.To_Lower (N'Image)
+              & (if N <= Generic_Linear then "_temperature" else "")
               = Field (1)
             then
-               for I in A'Range loop
+               for I in 1 .. (if Closure then 3 else 7) loop
                   if Field (I + Offset) /= "-" then
                      A (I) := Real (Number (I + Offset));
                   end if;
                end loop;
-               R := Eval (N, A);
+               R := Eval (N, A, (if Main then Field (2) else "ghi"));
                I := Model'Pos (N) + 1;
                Defaults (N) := (if Rows (I) = 0 then A else Defaults (N));
                Rows (I) := Rows (I) + 1;
-               Assert (Tag (R) = Field (E), Context);
+               Assert (Tag (R) = Field (E), Context & " " & Tag (R));
+               Errors (I) := Errors (I) + (if R.Ok then 0 else 1);
                if R.Ok then
                   Y := Long_Float (R.Value);
                   O := Number (E + 1);
@@ -113,7 +189,7 @@ package body Cell_Temperature_Checks is
          type Values is array (Positive range <>) of Real;
          A, B : Args;
       begin
-         for N in Model loop
+         for N in Sandia_Module .. Generic_Linear loop
             for Air of Values'([-40.0, 0.0, 25.0, 65.0]) loop
                for Wind of Values'([0.0, 2.0, 5.0, 10.0]) loop
                   A := Defaults (N);
@@ -158,6 +234,89 @@ package body Cell_Temperature_Checks is
             end loop;
          end loop;
       end Properties;
+      procedure Irradiance_Properties;
+      procedure Irradiance_Properties is
+         function R (V : Long_Float) return Real
+         is (Real (V));
+         procedure Must (Condition : Boolean);
+         procedure Must (Condition : Boolean) is
+         begin
+            Assert (Condition, "irradiance property");
+         end Must;
+         Rad           : constant Real := R (0.017453292519943295);
+         Prev, Prev_Tl : Real := Real'Last;
+         Z, F, K, Am   : Real;
+         P             : C.Components_Result;
+         Q             : D.Components_Result;
+      begin
+         for I in 0 .. 180 loop
+            Z := Real (I);
+            F := C.Haurwitz_Ghi (Z).Value;
+            Must ((if I < 90 then F < Prev else F = 0.0));
+            Prev := F;
+            Q := D.Erbs (500.0, Z, 1361.0);
+            if I < 87 then
+               Am :=
+                 1.0
+                 / (Math.Cos (Z * Rad)
+                    + R (0.50572) * (R (96.07995) - Z)**R (-1.6364));
+               P := C.Ineichen_Perez (Z, Am, 3.0, 0.0, 1361.0);
+               Must (P.Value.Dni >= 0.0 and P.Value.Dhi >= 0.0);
+               Must
+                 (abs (P.Value.Dni
+                       * Math.Cos (Z * Rad)
+                       + P.Value.Dhi
+                       - P.Value.Ghi)
+                  <= 32.0 * Real'Model_Epsilon * P.Value.Ghi);
+               Must
+                 (Q.Value.Ghi = 500.0
+                  and abs (Q.Value.Dni
+                           * Math.Cos (Z * Rad)
+                           + Q.Value.Dhi
+                           - 500.0)
+                      <= 32.0 * Real'Model_Epsilon * 500.0);
+            else
+               Must (Q.Value.Dni = 0.0 and Q.Value.Dhi = 500.0);
+            end if;
+            if I >= 90 then
+               P := C.Ineichen_Perez (Z, 1.0, 3.0, 0.0, 1361.0);
+               Must
+                 (P.Value.Ghi = 0.0
+                  and P.Value.Dni = 0.0
+                  and P.Value.Dhi = 0.0);
+            end if;
+         end loop;
+         for I in 0 .. 100 loop
+            K := Real (I) / 100.0;
+            F := D.Erbs_Diffuse_Fraction (K).Value;
+            Must (F >= R (0.1645) and F <= 1.0);
+         end loop;
+         for I in 2 .. 5 loop
+            P := C.Ineichen_Perez (30.0, 1.2, Real (I), 0.0, 1361.0);
+            Must (P.Value.Ghi < Prev_Tl);
+            Prev_Tl := P.Value.Ghi;
+         end loop;
+         Must (D.Erbs_Diffuse_Fraction (0.0).Value = 1.0);
+         Must (D.Erbs_Diffuse_Fraction (1.0).Value = R (0.165));
+         Must (D.Erbs_Diffuse_Fraction (R (0.79223)).Value < R (0.165));
+         Must
+           (D.Erbs_Diffuse_Fraction (R (0.22)).Value
+            = 1.0 - R (0.09) * R (0.22));
+         Must (D.Erbs_Diffuse_Fraction (R (0.8)).Value > R (0.165));
+         Q := D.Erbs (0.0, 45.0, 1361.0);
+         Must (Q.Value.Ghi = 0.0 and Q.Value.Dni = 0.0 and Q.Value.Dhi = 0.0);
+         Must
+           (abs (D.Clearness_Index (50.0, 90.0, 1361.0).Value
+                 - 50.0 / (1361.0 * R (0.065)))
+            <= Real'Model_Epsilon);
+         Must (D.Clearness_Index (2000.0, 0.0, 1361.0).Value = 1.0);
+         Must (D.Clearness_Index (0.0, 90.0, Real'Succ (0.0)).Value = 1.0);
+         Must
+           (Tag (Convert (D.Closure_Ghi (Real'Last, Real'Last, 0.0)))
+            = "NoValue");
+         Must
+           (Tag (Convert (D.Closure_Dni (Real'Last, 0.0, 89.9))) = "NoValue");
+      end Irradiance_Properties;
       procedure Invalid_Is
         (R : Result; Name : String; Reason : String := "must be finite");
       procedure Invalid_Is
@@ -176,7 +335,34 @@ package body Cell_Temperature_Checks is
             "extra");
          Assert (Rows (1 .. 4) = [142, 80, 82, 154], "fixture rows");
          Assert (Rows (5) + Rows (6) + Rows (7) = 378, "extra rows");
+         Assert
+           (Replay ("../tests/data/decomposition_more" & Suffix).Ok,
+            "decomposition");
+         --  The closure file has no column header; supply one to the common reader.
+         declare
+            Input, Output : Ada.Text_IO.File_Type;
+         begin
+            Ada.Text_IO.Open
+              (Input, Ada.Text_IO.In_File, "../tests/data/closure" & Suffix);
+            Ada.Text_IO.Create
+              (Output, Ada.Text_IO.Out_File, "../target/ada/closure.tsv");
+            Ada.Text_IO.Put_Line
+              (Output, "function" & String'([1 .. 8 => ASCII.HT]));
+            while not Ada.Text_IO.End_Of_File (Input) loop
+               Ada.Text_IO.Put_Line (Output, Ada.Text_IO.Get_Line (Input));
+            end loop;
+            Ada.Text_IO.Close (Input);
+            Ada.Text_IO.Close (Output);
+         end;
+         Assert (Replay ("../target/ada/closure.tsv").Ok, "closure");
+         Assert (Rows (8 .. 12) = [19, 272, 82, 15, 92], "irradiance rows");
+         Assert (Errors (8 .. 12) = [4, 20, 12, 4, 12], "irradiance errors");
+         for I in 13 .. 20 loop
+            Assert
+              (Rows (I) > 0 and Errors (I) > 0, "extra irradiance coverage");
+         end loop;
          Properties;
+         Irradiance_Properties;
          Invalid_Is
            (M.Sandia_Cell_Temperature (Real'Last, 25.0, 0.0, 1000.0, 0.0, Nan),
             "delta_t");

@@ -97,8 +97,9 @@ is
       type Fraction_Model is (Erbs_Model, Boland_Model, Orgill_Model);
       function Decompose
         (Ghi, Zenith, Extra : Real;
-         Model : Fraction_Model;
-         A : Real := 0.0; B : Real := 0.0) return Components_Result;
+         Model              : Fraction_Model;
+         A                  : Real := 0.0;
+         B                  : Real := 0.0) return Components_Result;
       function Decompose
         (Ghi, Zenith, Extra : Real;
          Model              : Fraction_Model;

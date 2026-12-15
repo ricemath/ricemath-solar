@@ -14,10 +14,6 @@ package body Fixture_Tests is
       procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class);
    end Cell_Temperature_Checks;
    package body Cell_Temperature_Checks is separate;
-   package Irradiance_Checks is
-      procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class);
-   end Irradiance_Checks;
-   package body Irradiance_Checks is separate;
    procedure Ignore_Row
      (Line    : String;
       Fields  : Field_Array;
@@ -146,11 +142,9 @@ package body Fixture_Tests is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine
-        (T, Irradiance_Checks.Run'Access, "irradiance: both precisions");
-      Register_Routine
         (T,
          Cell_Temperature_Checks.Run'Access,
-         "cell temperature: both precisions");
+         "temperature and irradiance: both precisions");
       Register_Routine (T, Test_Row_Counts'Access, "row counts equal header");
       Register_Routine (T, Test_Bad_Row_Names_Line'Access, "bad row line");
       Register_Routine (T, Test_Parse'Access, "field parser");

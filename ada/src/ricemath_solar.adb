@@ -37,8 +37,8 @@ is
    end Display;
 
    package body Generic_Types is
-      Clear      : constant Error := (Kind => No_Error);
-      Nonfinite  : constant Error :=
+      Clear     : constant Error := (Kind => No_Error);
+      Nonfinite : constant Error :=
         No_Value_Error ("the result is not a finite value of the type");
       function Finite (V : Real) return Boolean
       is (V >= -Real'Last and then V <= Real'Last);
