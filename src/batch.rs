@@ -1,0 +1,149 @@
+//! Batch functions: slices in, slices out.
+//!
+//! Each `<name>_batch` function gives, for each lane, the bits or the error of the scalar
+//! function `<name>` on that lane. The functions work in chunks of at most 64 lanes on the
+//! stack and allocate nothing. A wrong slice length gives a [`BatchError`] and writes nothing.
+//!
+//! The batch functions are in the Rust library only.
+
+mod kernel;
+
+use core::fmt;
+
+use crate::cell_temperature::{faiman_temperature, pvsyst_temperature, ross_temperature};
+use crate::error::Error;
+use crate::float::Float;
+
+pub use kernel::batch_kernel;
+
+/// Why a batch function did not run.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum BatchError {
+    /// A slice has the wrong length.
+    LengthMismatch {
+        /// The name of the argument.
+        name: &'static str,
+        /// The length of the first input slice.
+        expected: usize,
+        /// The length of the slice in `name`.
+        found: usize,
+    },
+}
+
+impl fmt::Display for BatchError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::LengthMismatch { name, expected, found } => {
+                write!(f, "length of {name} is {found}, expected {expected}")
+            }
+        }
+    }
+}
+
+impl core::error::Error for BatchError {}
+
+fn same_len<T, U>(first: &[T], other: &[U], name: &'static str) -> Result<(), BatchError> {
+    if first.len() == other.len() {
+        Ok(())
+    } else {
+        Err(BatchError::LengthMismatch { name, expected: first.len(), found: other.len() })
+    }
+}
+
+/// Batch of [`faiman_temperature`]: one result for each lane of the three input slices.
+///
+/// # Errors
+///
+/// Returns [`BatchError::LengthMismatch`] if `temp_air`, `wind_speed` or `out` has not the
+/// length of `poa_global`; nothing is written then. A lane that the scalar function rejects
+/// holds its [`Error`] in `out`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_solar::batch::faiman_temperature_batch;
+/// let mut out = [Ok(0.0_f64); 1];
+/// faiman_temperature_batch(&[1000.0], &[25.0], &[0.0], 25.0, 6.84, &mut out)?;
+/// assert_eq!(out[0], Ok(65.0));
+/// # Ok::<(), ricemath_solar::batch::BatchError>(())
+/// ```
+pub fn faiman_temperature_batch<T: Float>(
+    poa_global: &[T],
+    temp_air: &[T],
+    wind_speed: &[T],
+    (u0, u1): (T, T),
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError> {
+    same_len(poa_global, temp_air, "temp_air")?;
+    same_len(poa_global, wind_speed, "wind_speed")?;
+    same_len(poa_global, out, "out")?;
+    kernel::map3(poa_global, temp_air, wind_speed, out, |p, t, w| {
+        faiman_temperature(p, t, w, u0, u1)
+    });
+    Ok(())
+}
+
+/// Batch of [`pvsyst_temperature`]: one result for each lane of the three input slices.
+/// `params` is `[u_c, u_v, module_efficiency, alpha_absorption]`.
+///
+/// # Errors
+///
+/// Returns [`BatchError::LengthMismatch`] if `temp_air`, `wind_speed` or `out` has not the
+/// length of `poa_global`; nothing is written then. A lane that the scalar function rejects
+/// holds its [`Error`] in `out`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_solar::batch::pvsyst_temperature_batch;
+/// let mut out = [Ok(0.0_f64); 1];
+/// pvsyst_temperature_batch(&[0.0], &[25.0], &[2.0], [29.0, 0.0, 0.1, 0.9], &mut out)?;
+/// assert_eq!(out[0], Ok(25.0));
+/// # Ok::<(), ricemath_solar::batch::BatchError>(())
+/// ```
+pub fn pvsyst_temperature_batch<T: Float>(
+    poa_global: &[T],
+    temp_air: &[T],
+    wind_speed: &[T],
+    params: [T; 4],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError> {
+    same_len(poa_global, temp_air, "temp_air")?;
+    same_len(poa_global, wind_speed, "wind_speed")?;
+    same_len(poa_global, out, "out")?;
+    let [u_c, u_v, efficiency, alpha] = params;
+    kernel::map3(poa_global, temp_air, wind_speed, out, |p, t, w| {
+        pvsyst_temperature(p, t, w, u_c, u_v, efficiency, alpha)
+    });
+    Ok(())
+}
+
+/// Batch of [`ross_temperature`]: one result for each lane of the two input slices.
+///
+/// # Errors
+///
+/// Returns [`BatchError::LengthMismatch`] if `temp_air` or `out` has not the length of
+/// `poa_global`; nothing is written then. A lane that the scalar function rejects holds its
+/// [`Error`] in `out`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_solar::batch::ross_temperature_batch;
+/// let mut out = [Ok(0.0_f64); 1];
+/// ross_temperature_batch(&[800.0], &[25.0], 45.0, &mut out)?;
+/// assert_eq!(out[0], Ok(50.0));
+/// # Ok::<(), ricemath_solar::batch::BatchError>(())
+/// ```
+pub fn ross_temperature_batch<T: Float>(
+    poa_global: &[T],
+    temp_air: &[T],
+    noct: T,
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError> {
+    same_len(poa_global, temp_air, "temp_air")?;
+    same_len(poa_global, out, "out")?;
+    kernel::map3(poa_global, temp_air, poa_global, out, |p, t, _| ross_temperature(p, t, noct));
+    Ok(())
+}
