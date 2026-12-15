@@ -53,9 +53,7 @@ package body Cell_Temperature_Checks is
           then "NoValue"
           else "InvalidInput:" & Texts.To_String (R.Failure.Name));
       procedure Row (Line : String; F : Field_Array; Cols, Num : Positive);
-      procedure Row
-        (Line : String; F : Field_Array; Cols : Positive; Num : Positive)
-      is
+      procedure Row (Line : String; F : Field_Array; Cols, Num : Positive) is
          function Field (I : Positive) return String
          is (Line (F (I).First .. F (I).Last));
          function Number (I : Positive) return Long_Float;

@@ -1,11 +1,8 @@
 with Ricemath_Solar.Libm;
 
---  Models use IEEE float arithmetic and error strings.
-
 package body Ricemath_Solar.Cell_Temperature
-  with SPARK_Mode => Off
+  with SPARK_Mode => Off --  Models use IEEE arithmetic and error strings.
 is
-   --  IEEE nonfinite values must reach the explicit Rust-compatible checks.
    pragma Suppress (Validity_Check);
    pragma Suppress (Range_Check);
    package body Generic_Models is

@@ -2,14 +2,10 @@
 --  Loss coefficients are W/(m2 K), with wind terms per m/s.
 --  Invalid_Input: nonfinite inputs, negative poa or wind, or conditions below.
 --  Inputs are checked in argument order. No_Value: a nonfinite result.
---  Delta_T is in C at 1000 W/m2.
---  Sandia currently rounds the Long_Float libm Exp helper to Real.
---  A native Float expf helper is still needed for exact Rust f32 bit parity.
-
---  Models use IEEE float arithmetic and error strings.
+--  Float Sandia rounds binary64 Exp; native expf bit parity is pending.
 
 package Ricemath_Solar.Cell_Temperature
-  with SPARK_Mode => Off
+  with SPARK_Mode => Off --  Models use IEEE arithmetic and error strings.
 is
    generic
       type Real is digits <>;
@@ -20,7 +16,7 @@ is
       --  a and b*wind are dimensionless. Errors: the common conditions above.
       function Sandia_Module_Temperature
         (Poa, Air, Wind, A, B : Real) return Result;
-      --  Module temperature + poa / 1000 * delta_t, in degrees C.
+      --  Module + poa / 1000 * delta_t; delta_t is degrees C at 1000 W/m2.
       --  Errors: the common conditions above.
       function Sandia_Cell_Temperature
         (Poa, Air, Wind, A, B, Delta_T : Real) return Result;
