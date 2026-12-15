@@ -4,6 +4,7 @@ use 5.020;
 use strict;
 use warnings;
 use Test2::V0;
+use Carp       qw(croak);
 use File::Find qw(find);
 use File::Spec;
 use File::Temp qw(tempfile);
@@ -16,10 +17,10 @@ my $main = File::Spec->catfile( $lib, 'Math', 'RiceMath', 'Solar.pm' );
 
 sub slurp {
     my ($path) = @_;
-    open my $handle, '<:encoding(UTF-8)', $path or die "Cannot read $path: $!";
+    open my $handle, '<:encoding(UTF-8)', $path or croak "Cannot read $path: $!";
     local $/ = undef;
     my $text = <$handle>;
-    close $handle or die "Cannot close $path: $!";
+    close $handle or croak "Cannot close $path: $!";
     return $text;
 }
 
@@ -30,9 +31,9 @@ ok( scalar @modules, 'found modules under lib/' );
 for my $path ( sort @modules ) {
     my $checker = Pod::Checker->new( -warnings => 2 );
     my $report  = q{};
-    open my $log, '>', \$report or die "Cannot open report buffer: $!";
+    open my $log, '>', \$report or croak "Cannot open report buffer: $!";
     $checker->parse_from_file( $path, $log );
-    close $log or die "Cannot close report buffer: $!";
+    close $log or croak "Cannot close report buffer: $!";
     is( [ $checker->num_errors, $checker->num_warnings ],
         [ 0,                    0 ],
         "Pod::Checker is clean for $path"
@@ -80,9 +81,9 @@ subtest 'SYNOPSIS runs' => sub {
         plan( skip_all => 'native library is not present' ) if !defined $ENV{RICEMATH_SOLAR_LIB};
     }
     my ( $fh, $script ) = tempfile( 'synopsis-XXXXXX', SUFFIX => '.pl', TMPDIR => 1, UNLINK => 1 );
-    print {$fh} $snippet, "\n" or die "Cannot write $script: $!";
-    close $fh or die "Cannot close $script: $!";
-    open my $run, '-|', $^X, "-I$lib", $script or die "Cannot run $script: $!";
+    print {$fh} $snippet, "\n" or croak "Cannot write $script: $!";
+    close $fh or croak "Cannot close $script: $!";
+    open my $run, '-|', $^X, "-I$lib", $script or croak "Cannot run $script: $!";
     my $output = do { local $/ = undef; <$run> };
     my $closed = close $run;
     ok( $closed, 'SYNOPSIS exits 0' );
@@ -102,3 +103,4 @@ my $version = $Math::RiceMath::Solar::VERSION =~ s/\Av//xmsr;
 like( slurp($changes), qr/^v?\Q$version\E\b/xms, "Changes mentions version $version" );
 
 done_testing;
+1;
