@@ -1,3 +1,6 @@
+with Ada.Numerics.Generic_Elementary_Functions;
+with Ada.Numerics;
+with Interfaces;
 with Ricemath_Solar.Geometry;
 
 separate (Fixture_Tests)
@@ -6,6 +9,7 @@ package body Geometry_Checks is
    pragma Suppress (Validity_Check);
    pragma Suppress (Range_Check);
    use Ricemath_Solar;
+   use Ada.Numerics;
    use type Texts.Bounded_String;
    generic
       type Real is digits <>;
@@ -284,6 +288,104 @@ package body Geometry_Checks is
       end Extra_Row;
       function Tracker_Replay is new Read (Extra_Row, 13);
       function Shading_Replay is new Read (Extra_Row, 9);
+      procedure Properties;
+      procedure Properties is
+         Tol : constant Real := 64.0 * Real'Model_Epsilon;
+         Ideal, Best, P, Q : Real;
+         type Pair is array (1 .. 2) of Real;
+         type Pairs is array (Positive range <>) of Pair;
+         function At_Rotation (R, B, A, Z, Sun : Real) return Real;
+         function At_Rotation (R, B, A, Z, Sun : Real) return Real is
+            S : constant G.Surface_Result := G.Tracker_Surface (R, B, A);
+         begin
+            return G.Cos_Angle_Of_Incidence
+              (S.Value.Tilt, S.Value.Azimuth, Z, Sun).Value;
+         end At_Rotation;
+      begin
+         --  Given a plane and sun, swapping their angles preserves incidence.
+         for Z of Reals'([0.0, 10.0, 45.0, 80.0, 120.0]) loop
+            for A of Pairs'([[30.0, 180.0], [75.0, 90.0]]) loop
+               P := G.Cos_Angle_Of_Incidence (A (1), A (2), Z, 135.0).Value;
+               Q := G.Cos_Angle_Of_Incidence (Z, 135.0, A (1), A (2)).Value;
+               Must (Near (P, Q, 8.0 * Real'Model_Epsilon), "symmetry");
+               Must (P in -1.0 .. 1.0, "incidence range");
+            end loop;
+         end loop;
+         Must (abs G.Tracker_Ideal_Rotation
+           (40.0, 180.0, 0.0, 180.0).Value <= Tol, "noon ideal");
+         Must (abs G.Tracker_Rotation
+           (40.0, 180.0, 0.0, 180.0, 60.0, 0.4, True).Value <= Tol,
+           "noon tracker");
+         for Axis of Pairs'([[0.0, 180.0], [10.0, 180.0], [20.0, 200.0]]) loop
+            for Sun of Pairs'
+              ([[30.0, 100.0], [50.0, 140.0], [70.0, 250.0], [80.0, 290.0]])
+            loop
+               Ideal := G.Tracker_Ideal_Rotation
+                 (Sun (1), Sun (2), Axis (1), Axis (2)).Value;
+               Best := At_Rotation
+                 (Ideal, Axis (1), Axis (2), Sun (1), Sun (2));
+               for D of Reals'([-20.0, -5.0, -0.5, 0.5, 5.0, 20.0]) loop
+                  Must (Best >= At_Rotation
+                    (Ideal + D, Axis (1), Axis (2), Sun (1), Sun (2)) - Tol,
+                    "ideal maximizes incidence");
+               end loop;
+            end loop;
+         end loop;
+      end Properties;
+      procedure Shading_Properties;
+      procedure Shading_Properties is
+         package M is new Ada.Numerics.Generic_Elementary_Functions (Real);
+         Tol : constant Real := 64.0 * Real'Model_Epsilon;
+         Ideal, Theta, Cutoff, Previous, Shade : Real;
+         Surface : G.Surface_Result;
+         type Pair is array (1 .. 2) of Real;
+         type Pairs is array (Positive range <>) of Pair;
+      begin
+         for Gcr of Reals'([0.3, 0.5, 1.0]) loop
+            for Sun of Pairs'
+              ([[20.0, 100.0], [60.0, 110.0], [80.0, 95.0], [75.0, 265.0]])
+            loop
+               Ideal := G.Tracker_Ideal_Rotation
+                 (Sun (1), Sun (2), 0.0, 180.0).Value;
+               Theta := G.Tracker_Rotation
+                 (Sun (1), Sun (2), 0.0, 180.0, 90.0, Gcr, True).Value;
+               Must (Gcr * M.Cos ((Ideal - Theta) * Real (Pi / 180.0))
+                 <= abs M.Cos (Ideal * Real (Pi / 180.0)) + Tol,
+                 "backtracking leaves no shade");
+            end loop;
+            for B of Reals'([0.0, 10.0, 45.0, 90.0]) loop
+               Must (abs G.Masking_Angle (B, Gcr, 1.0).Value <= Tol,
+                     "top has no masking");
+               Cutoff := G.Masking_Angle (B, Gcr, 0.0).Value;
+               if Cutoff > Tol then
+                  Must (G.Row_Shaded_Fraction
+                    (Cutoff / 2.0, B, Gcr).Value > 0.0, "below cutoff");
+               end if;
+               Previous := 1.0;
+               for A in 1 .. 89 loop
+                  Shade := G.Row_Shaded_Fraction (Real (A), B, Gcr).Value;
+                  Must (Shade <= Previous + Tol, "shade decreases");
+                  if Real (A) >= Cutoff then
+                     Must (Shade <= Tol, "above cutoff");
+                  end if;
+                  Previous := Shade;
+               end loop;
+               Must (Near (G.Masked_Sky_View_Factor (B, 0.0).Value,
+                 M.Cos (B * Real (Pi / 360.0)) ** 2, Tol), "open sky");
+            end loop;
+         end loop;
+         for R of Reals'([0.0, 1.0E-12, -1.0E-12, 1.0E-6, -1.0E-6,
+                          1.0E-3, -1.0E-3, 0.5, -0.5]) loop
+            for B of Reals'([0.0, 1.0E-6, 10.0, 30.0, 60.0, 89.0]) loop
+               for A of Reals'([-360.0, -180.0, -1.0E-6, 0.0, 1.0E-6,
+                               179.999, 180.0, 180.001, 359.999, 360.0]) loop
+                  Surface := G.Tracker_Surface (R, B, A);
+                  Must (Surface.Ok and then Surface.Value.Azimuth >= 0.0
+                    and then Surface.Value.Azimuth < 360.0, "azimuth seam");
+               end loop;
+            end loop;
+         end loop;
+      end Shading_Properties;
       procedure Check is
          Suffix : constant String :=
            (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
@@ -307,13 +409,45 @@ package body Geometry_Checks is
          end;
          Rust_Tests;
          Tracker_Tests;
+         Properties;
+         Shading_Properties;
       end Check;
    end Precision_Checks;
    package Float_Checks is new Precision_Checks (Float);
    package Long_Float_Checks is new Precision_Checks (Long_Float);
+   procedure Cross_Precision;
+   procedure Cross_Precision is
+      package F is new Geometry.Generic_Models (Float);
+      package D is new Geometry.Generic_Models (Long_Float);
+      use type Interfaces.Unsigned_64;
+      State : Interfaces.Unsigned_64 := 16#9E37_79B9_7F4A_7C15#;
+      type Float_Array is array (Positive range <>) of Float;
+      Z, A : Float;
+      B : Long_Float;
+   begin
+      for I in 0 .. 199 loop
+         State := State * 6_364_136_223_846_793_005 + 1_442_695_040_888_963_407;
+         Z := (if I = 0 then 90.0 else
+           Float (Interfaces.Shift_Right (State, 48)) / 65_536.0 * 90.0);
+         Assert (F.Relative_Air_Mass (Z).Value =
+           Float (D.Relative_Air_Mass (Long_Float (Z)).Value), "rounded once");
+      end loop;
+      for Zenith of Float_Array'([0.0, 20.0, 50.0, 70.0, 85.0]) loop
+         A := F.Relative_Air_Mass (Zenith).Value;
+         B := D.Relative_Air_Mass (Long_Float (Zenith)).Value;
+         Assert (abs (Long_Float (A) - B) <=
+           64.0 * Long_Float (Float'Model_Epsilon) * B, "air mass precision");
+         A := F.Cos_Angle_Of_Incidence (30.0, 180.0, Zenith, 150.0).Value;
+         B := D.Cos_Angle_Of_Incidence
+           (30.0, 180.0, Long_Float (Zenith), 150.0).Value;
+         Assert (abs (Long_Float (A) - B) <=
+           16.0 * Long_Float (Float'Model_Epsilon), "incidence precision");
+      end loop;
+   end Cross_Precision;
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
+      Cross_Precision;
       Float_Checks.Check;
       Long_Float_Checks.Check;
    end Run;
