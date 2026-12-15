@@ -1,4 +1,5 @@
 with Ada.Numerics.Generic_Elementary_Functions;
+with Ada.Characters.Handling;
 with Ricemath_Solar.Clearsky;
 with Ricemath_Solar.Decomposition;
 
@@ -20,24 +21,11 @@ package body Irradiance_Checks is
       subtype Result is D.Result;
       function R (V : Long_Float) return Real
       is (Real (V));
-      type Model is (H, I, K, F, E, Bf, B, Ofn, O, Dn, Gh, Dh, Ki);
-      type Names is array (Model) of Texts.Bounded_String;
-      function Name (S : String) return Texts.Bounded_String
-      is (Texts.To_Bounded_String (S));
-      Labels       : constant Names :=
-        [Name ("haurwitz_ghi"),
-         Name ("ineichen_perez"),
-         Name ("clearness_index"),
-         Name ("erbs_diffuse_fraction"),
-         Name ("erbs"),
-         Name ("boland_diffuse_fraction"),
-         Name ("boland"),
-         Name ("orgill_hollands_diffuse_fraction"),
-         Name ("orgill_hollands"),
-         Name ("closure_dni"),
-         Name ("closure_ghi"),
-         Name ("closure_dhi"),
-         Name ("clearsky_index")];
+      type Model is
+        (Haurwitz_Ghi, Ineichen_Perez, Clearness_Index,
+         Erbs_Diffuse_Fraction, Erbs, Boland_Diffuse_Fraction, Boland,
+         Orgill_Hollands_Diffuse_Fraction, Orgill_Hollands,
+         Closure_Dni, Closure_Ghi, Closure_Dhi, Clearsky_Index);
       type Args is array (1 .. 5) of Real;
       type Counts is array (Model) of Natural;
       Rows, Errors : Counts := [others => 0];
@@ -60,20 +48,20 @@ package body Irradiance_Checks is
       function Eval
         (N : Model; V, W, X, Y, Z : Real; Field : String) return Result
       is (case N is
-            when H   => Convert (C.Haurwitz_Ghi (V)),
-            when I   =>
+            when Haurwitz_Ghi => Convert (C.Haurwitz_Ghi (V)),
+            when Ineichen_Perez =>
               Pick (Convert (C.Ineichen_Perez (V, W, X, Y, Z)), Field),
-            when K   => D.Clearness_Index (V, W, X),
-            when F   => D.Erbs_Diffuse_Fraction (V),
-            when Bf  => D.Boland_Diffuse_Fraction (V, W, X),
-            when Ofn => D.Orgill_Hollands_Diffuse_Fraction (V),
-            when Dn  => D.Closure_Dni (V, W, X),
-            when Gh  => D.Closure_Ghi (V, W, X),
-            when Dh  => D.Closure_Dhi (V, W, X),
-            when Ki  => D.Clearsky_Index (V, W, X),
-            when E   => Pick (D.Erbs (V, W, X), Field),
-            when B   => Pick (D.Boland (V, W, X, Y, Z), Field),
-            when O   => Pick (D.Orgill_Hollands (V, W, X), Field));
+            when Clearness_Index => D.Clearness_Index (V, W, X),
+            when Erbs_Diffuse_Fraction => D.Erbs_Diffuse_Fraction (V),
+            when Boland_Diffuse_Fraction => D.Boland_Diffuse_Fraction (V, W, X),
+            when Orgill_Hollands_Diffuse_Fraction => D.Orgill_Hollands_Diffuse_Fraction (V),
+            when Closure_Dni => D.Closure_Dni (V, W, X),
+            when Closure_Ghi => D.Closure_Ghi (V, W, X),
+            when Closure_Dhi => D.Closure_Dhi (V, W, X),
+            when Clearsky_Index => D.Clearsky_Index (V, W, X),
+            when Erbs => Pick (D.Erbs (V, W, X), Field),
+            when Boland => Pick (D.Boland (V, W, X, Y, Z), Field),
+            when Orgill_Hollands => Pick (D.Orgill_Hollands (V, W, X), Field));
       function Tag (R : Result) return String
       is (if R.Ok
           then "-"
@@ -103,7 +91,7 @@ package body Irradiance_Checks is
          Context     : constant String := Field (1) & Num'Image;
       begin
          for N in Model loop
-            if Texts.To_String (Labels (N)) = Field (1) then
+            if Ada.Characters.Handling.To_Lower (N'Image) = Field (1) then
                for I in 1 .. (if Main then 5 else 3) loop
                   if Field (I + Offset) /= "-" then
                      A (I) := Real (Number (I + Offset));
@@ -243,7 +231,7 @@ package body Irradiance_Checks is
          A : Args := [-1.0, 181.0, 0.0, 0.0, 0.0];
       begin
          Must
-           (Tag (Eval (E, A (1), A (2), A (3), A (4), A (5), "ghi"))
+           (Tag (Eval (Erbs, A (1), A (2), A (3), A (4), A (5), "ghi"))
             = "InvalidInput:ghi");
          for Z of Args'([30.0, 100.0, 90.0, 180.0, 0.0]) loop
             Must
@@ -280,7 +268,7 @@ package body Irradiance_Checks is
          Must (D.Erbs_Diffuse_Fraction (R (0.8)).Value > R (0.165));
          A := [100.0, 0.0, 0.5, -1001.0, 0.0];
          Must
-           (Tag (Eval (I, A (1), A (2), A (3), A (4), A (5), "ghi"))
+           (Tag (Eval (Ineichen_Perez, A (1), A (2), A (3), A (4), A (5), "ghi"))
             = "InvalidInput:air_mass");
       end Edges;
       --  Given extreme valid inputs, when arithmetic makes NaN before a
@@ -314,9 +302,9 @@ package body Irradiance_Checks is
          Assert
            (Replay ("../tests/data/decomposition_more" & Suffix).Ok, "extra");
          Replay_Closure ("../tests/data/closure" & Suffix);
-         Assert (Rows (H .. E) = [19, 272, 82, 15, 92], "main row coverage");
-         Assert (Errors (H .. E) = [4, 20, 12, 4, 12], "main error coverage");
-         for N in Bf .. Ki loop
+         Assert (Rows (Haurwitz_Ghi .. Erbs) = [19, 272, 82, 15, 92], "main row coverage");
+         Assert (Errors (Haurwitz_Ghi .. Erbs) = [4, 20, 12, 4, 12], "main error coverage");
+         for N in Boland_Diffuse_Fraction .. Clearsky_Index loop
             Assert (Rows (N) > 0 and Errors (N) > 0, N'Image & " coverage");
          end loop;
          Clamp_Edges;
