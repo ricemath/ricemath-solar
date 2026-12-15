@@ -15,3 +15,4 @@ Gate stopped at Go staticcheck: its default cache is read-only. Retry with XDG_C
 Gate retry uses writable temporary caches and is in progress; checking command output for failures.
 Gate retry uses writable temporary caches and is in progress; checking command output for failures.
 Gate retry uses writable temporary caches and is in progress; checking command output for failures.
+Gate retry uses writable temporary caches and is in progress; checking command output for failures.
