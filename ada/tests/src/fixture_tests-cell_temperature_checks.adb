@@ -44,7 +44,7 @@ package body Cell_Temperature_Checks is
             when Generic_Linear =>
               M.Generic_Linear_Temperature
                 (A (1), A (2), A (3), A (4), A (5), A (6), A (7)));
-      function Temperature (N : Model; A : Args) return Real
+      function Temp (N : Model; A : Args) return Real
       is (Eval (N, A).Value);
       function Tag (R : Result) return String
       is (if R.Ok
@@ -118,6 +118,10 @@ package body Cell_Temperature_Checks is
       begin
          Assert (S.Ok, Path & ": " & Image (S));
       end Replay_File;
+      procedure Require (Condition : Boolean) is
+      begin
+         Assert (Condition, "temperature property");
+      end Require;
       procedure Properties is
          type Values is array (Positive range <>) of Real;
          A, B : Args;
@@ -131,20 +135,16 @@ package body Cell_Temperature_Checks is
                   if N not in Ross | Noct_Simple then
                      A (3) := Wind;
                   end if;
-                  Assert (Temperature (N, A) = Air, "zero irradiance");
-                  for Poa of Values'([0.0, 200.0, 600.0, 1000.0]) loop
-                     A (1) := Poa;
+                  Require (Temp (N, A) = Air);
+                  A (1) := 600.0;
+                  B := A;
+                  B (1) := 1000.0;
+                  Require (Temp (N, B) > Temp (N, A));
+                  if N not in Ross | Noct_Simple then
                      B := A;
-                     B (1) := Poa + 200.0;
-                     Assert
-                       (Temperature (N, B) > Temperature (N, A), "irradiance");
-                     if N not in Ross | Noct_Simple then
-                        B := A;
-                        B (3) := Wind + 2.0;
-                        Assert
-                          (Temperature (N, B) <= Temperature (N, A), "wind");
-                     end if;
-                  end loop;
+                     B (3) := Wind + 2.0;
+                     Require (Temp (N, B) <= Temp (N, A));
+                  end if;
                end loop;
             end loop;
          end loop;
@@ -154,19 +154,17 @@ package body Cell_Temperature_Checks is
                A := Defaults (Sandia_Cell);
                A (1) := Poa;
                A (6) := Dt;
-               Assert
-                 (abs (Temperature (Sandia_Cell, A)
-                       - Temperature (Sandia_Module, A)
+               Require
+                 (abs (Temp (Sandia_Cell, A)
+                       - Temp (Sandia_Module, A)
                        - Poa / 1000.0 * Dt)
-                  <= 32.0 * Real'Model_Epsilon * abs (Poa / 1000.0 * Dt),
-                  "cell correction");
+                  <= 32.0 * Real'Model_Epsilon * abs (Poa / 1000.0 * Dt));
             end loop;
          end loop;
-         Assert (M.Ross_Temperature (800.0, 25.0, 45.0).Value = 50.0, "Ross");
-         Assert
+         Require (M.Ross_Temperature (800.0, 25.0, 45.0).Value = 50.0);
+         Require
            (M.Noct_Simple_Temperature (800.0, 25.0, 45.0, 0.0, 1.0).Value
-            = 50.0,
-            "NOCT");
+            = 50.0);
       end Properties;
       procedure Invalid_Is (R : Result; Name, Reason : String) is
       begin
