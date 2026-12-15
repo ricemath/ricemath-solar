@@ -144,7 +144,7 @@ package body Fixture_Tests is
    begin
       Register_Routine
         (T,
-         Cell_Temperature_Tests'Access,
+         Cell_Temperature_Checks.Run'Access,
          "cell temperature: both precisions");
       Register_Routine (T, Test_Row_Counts'Access, "row counts equal header");
       Register_Routine (T, Test_Bad_Row_Names_Line'Access, "bad row line");

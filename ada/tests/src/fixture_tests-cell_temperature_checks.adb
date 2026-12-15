@@ -10,8 +10,10 @@ is
    use Ricemath_Solar;
    generic
       type Real is digits <>;
-   procedure Check;
-   procedure Check is
+   package Precision_Checks is
+      procedure Check;
+   end Precision_Checks;
+   package body Precision_Checks is
       package M is new Cell_Temperature.Generic_Models (Real);
       subtype Result is M.Types.Result;
       type Args is array (1 .. 7) of Real;
@@ -314,8 +316,9 @@ is
             "u0",
             "must be finite and greater than 0");
       end Edge_Cases;
-   begin
-      if Real'Machine_Mantissa = 24 then
+      procedure Check is
+      begin
+         if Real'Machine_Mantissa = 24 then
          Replay_File ("../tests/fixtures/values_f32.tsv");
          Replay_File ("../tests/data/cell_temperature_more_f32.tsv");
       else
@@ -327,10 +330,14 @@ is
       Assert (Rows (5) + Rows (6) + Rows (7) = 378, "extra fixture rows");
       Properties;
       Edge_Cases;
-   end Check;
-   procedure Check_Float is new Check (Float);
-   procedure Check_Long_Float is new Check (Long_Float);
-begin
-   Check_Float;
-   Check_Long_Float;
-end Cell_Temperature_Tests;
+      end Check;
+   end Precision_Checks;
+   package Float_Checks is new Precision_Checks (Float);
+   package Long_Float_Checks is new Precision_Checks (Long_Float);
+   procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Float_Checks.Check;
+      Long_Float_Checks.Check;
+   end Run;
+end Cell_Temperature_Checks;
