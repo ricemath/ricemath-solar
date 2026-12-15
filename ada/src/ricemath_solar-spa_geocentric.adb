@@ -45,13 +45,11 @@ is
         Poly
           (Jce,
            [357.527_72, 35_999.050_340, -0.000_160_3, -(1.0 / 300_000.0)]),
-        Poly
-          (Jce, [134.962_98, 477_198.867_398, 0.008_697_2, 1.0 / 56_250.0]),
+        Poly (Jce, [134.962_98, 477_198.867_398, 0.008_697_2, 1.0 / 56_250.0]),
         Poly
           (Jce, [93.271_91, 483_202.017_538, -0.003_682_5, 1.0 / 327_270.0]),
         Poly
-          (Jce,
-           [125.044_52, -1_934.136_261, 0.002_070_8, 1.0 / 450_000.0])]);
+          (Jce, [125.044_52, -1_934.136_261, 0.002_070_8, 1.0 / 450_000.0])]);
 
    procedure Nutation (Jce : Long_Float; Dpsi, Deps : out Long_Float);
    procedure Nutation (Jce : Long_Float; Dpsi, Deps : out Long_Float) is
@@ -112,63 +110,94 @@ is
          return (False, E);
       end if;
       declare
-         Jde    : constant Long_Float := Jd + Delta_T / 86_400.0;
-         Jc     : constant Long_Float := (Jd - 2_451_545.0) / 36_525.0;
-         Jce    : constant Long_Float := (Jde - 2_451_545.0) / 36_525.0;
-         Jme    : constant Long_Float := Jce / 10.0;
-         Lsum  : constant Long_Float :=
-           (((((0.0 * Jme + Sum (L5, Jme)) * Jme + Sum (L4, Jme)) * Jme
-              + Sum (L3, Jme)) * Jme + Sum (L2, Jme)) * Jme + Sum (L1, Jme))
-           * Jme + Sum (L0, Jme);
-         Bsum   : constant Long_Float :=
+         Jde        : constant Long_Float := Jd + Delta_T / 86_400.0;
+         Jc         : constant Long_Float := (Jd - 2_451_545.0) / 36_525.0;
+         Jce        : constant Long_Float := (Jde - 2_451_545.0) / 36_525.0;
+         Jme        : constant Long_Float := Jce / 10.0;
+         Lsum       : constant Long_Float :=
+           (((((0.0 * Jme + Sum (L5, Jme)) * Jme + Sum (L4, Jme))
+              * Jme
+              + Sum (L3, Jme))
+             * Jme
+             + Sum (L2, Jme))
+            * Jme
+            + Sum (L1, Jme))
+           * Jme
+           + Sum (L0, Jme);
+         Bsum       : constant Long_Float :=
            (0.0 * Jme + Sum (B1, Jme)) * Jme + Sum (B0, Jme);
-         Rsum   : constant Long_Float :=
-           ((((0.0 * Jme + Sum (R4, Jme)) * Jme + Sum (R3, Jme)) * Jme
-             + Sum (R2, Jme)) * Jme + Sum (R1, Jme)) * Jme + Sum (R0, Jme);
-         Longitude : constant Long_Float := Limit ((Lsum / 1.0E8) * Deg);
-         Latitude  : constant Long_Float := (Bsum / 1.0E8) * Deg;
-         Radius    : constant Long_Float := Rsum / 1.0E8;
-         Theta     : constant Long_Float := Limit (Longitude + 180.0);
-         Beta      : constant Long_Float := -Latitude;
+         Rsum       : constant Long_Float :=
+           ((((0.0 * Jme + Sum (R4, Jme)) * Jme + Sum (R3, Jme))
+             * Jme
+             + Sum (R2, Jme))
+            * Jme
+            + Sum (R1, Jme))
+           * Jme
+           + Sum (R0, Jme);
+         Longitude  : constant Long_Float := Limit ((Lsum / 1.0E8) * Deg);
+         Latitude   : constant Long_Float := (Bsum / 1.0E8) * Deg;
+         Radius     : constant Long_Float := Rsum / 1.0E8;
+         Theta      : constant Long_Float := Limit (Longitude + 180.0);
+         Beta       : constant Long_Float := -Latitude;
          Dpsi, Deps : Long_Float;
       begin
          Nutation (Jce, Dpsi, Deps);
          declare
-            Eps    : constant Long_Float :=
+            Eps     : constant Long_Float :=
               Poly
                 (Jme / 10.0,
-                 [84_381.448, -4680.93, -1.55, 1999.25, -51.38, -249.67,
-                  -39.05, 7.12, 27.87, 5.79, 2.45])
+                 [84_381.448,
+                  -4680.93,
+                  -1.55,
+                  1999.25,
+                  -51.38,
+                  -249.67,
+                  -39.05,
+                  7.12,
+                  27.87,
+                  5.79,
+                  2.45])
               / 3600.0
               + Deps;
-            Dtau   : constant Long_Float := -20.4898 / (3600.0 * Radius);
-            Lambda : constant Long_Float := Theta + Dpsi + Dtau;
-            Nu0    : constant Long_Float :=
+            Dtau    : constant Long_Float := -20.4898 / (3600.0 * Radius);
+            Lambda  : constant Long_Float := Theta + Dpsi + Dtau;
+            Nu0     : constant Long_Float :=
               Limit
                 (280.460_618_37
                  + 360.985_647_366_29 * (Jd - 2_451_545.0)
                  + Jc * Jc * (0.000_387_933 - Jc / 38_710_000.0));
-            Er     : constant Long_Float := Eps * Rad;
-            Nu     : constant Long_Float := Nu0 + Dpsi * Math.Cos (Er);
-            L      : constant Long_Float := Lambda * Rad;
-            B      : constant Long_Float := Beta * Rad;
-            Alpha  : constant Long_Float :=
+            Er      : constant Long_Float := Eps * Rad;
+            Nu      : constant Long_Float := Nu0 + Dpsi * Math.Cos (Er);
+            L       : constant Long_Float := Lambda * Rad;
+            B       : constant Long_Float := Beta * Rad;
+            Alpha   : constant Long_Float :=
               Limit
                 (Atan2
-                   (Math.Sin (L) * Math.Cos (Er)
+                   (Math.Sin (L)
+                    * Math.Cos (Er)
                     - Math.Tan (B) * Math.Sin (Er),
                     Math.Cos (L))
                  * Deg);
-            Decl   : constant Long_Float :=
+            Decl    : constant Long_Float :=
               Math.Arcsin
-                (Math.Sin (B) * Math.Cos (Er)
+                (Math.Sin (B)
+                 * Math.Cos (Er)
                  + Math.Cos (B) * Math.Sin (Er) * Math.Sin (L))
               * Deg;
             Minutes : constant Long_Float :=
               Equation_Of_Time (Jme, Alpha, Dpsi, Er);
-            R : constant Geocentric :=
-              (Longitude, Latitude, Radius, Dpsi, Deps, Eps, Lambda, Nu,
-               Alpha, Decl, Minutes);
+            R       : constant Geocentric :=
+              (Longitude,
+               Latitude,
+               Radius,
+               Dpsi,
+               Deps,
+               Eps,
+               Lambda,
+               Nu,
+               Alpha,
+               Decl,
+               Minutes);
          begin
             for V of
               Coefficients'

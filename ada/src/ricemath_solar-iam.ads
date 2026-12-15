@@ -26,8 +26,8 @@ is
       --  extinction is in 1/m, thickness in m.
       --  Invalid_Input: aoi outside [0,180]; n < 1; extinction or
       --  thickness outside [0,Real'Last].
-      function Physical_Iam (Aoi, N, Extinction, Thickness : Real)
-        return Result;
+      function Physical_Iam
+        (Aoi, N, Extinction, Thickness : Real) return Result;
 
       --  1 - (2*sin(t/2)^2)^5. Invalid_Input: aoi outside [0,180].
       function Schlick_Iam (Aoi : Real) return Result;

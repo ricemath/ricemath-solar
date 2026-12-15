@@ -32,44 +32,47 @@ is
         or Check_Range ("pressure", Where.Pressure, 0.0, 5000.0)
         or Check_Range ("temperature", Where.Temperature, -273.0, 6000.0)
         or Check_Range
-             ("atmospheric_refraction", Where.Atmospheric_Refraction,
-              -5.0, 5.0);
+             ("atmospheric_refraction",
+              Where.Atmospheric_Refraction,
+              -5.0,
+              5.0);
    begin
       if E.Kind /= No_Error then
          return (False, E);
       end if;
       declare
          use Spa_Geocentric;
-         H0    : constant Long_Float :=
+         H0        : constant Long_Float :=
            Limit
-             (Sun.Apparent_Sidereal_Time + Where.Longitude
+             (Sun.Apparent_Sidereal_Time
+              + Where.Longitude
               - Sun.Right_Ascension);
-         Xi    : constant Long_Float :=
+         Xi        : constant Long_Float :=
            (8.794 / (3600.0 * Sun.Radius_Vector)) * Rad;
-         Phi   : constant Long_Float := Where.Latitude * Rad;
-         U     : constant Long_Float :=
+         Phi       : constant Long_Float := Where.Latitude * Rad;
+         U         : constant Long_Float :=
            Math.Arctan (0.996_647_19 * Math.Tan (Phi));
-         He    : constant Long_Float := Where.Elevation / 6_378_140.0;
-         X     : constant Long_Float := Math.Cos (U) + He * Math.Cos (Phi);
-         Y     : constant Long_Float :=
+         He        : constant Long_Float := Where.Elevation / 6_378_140.0;
+         X         : constant Long_Float := Math.Cos (U) + He * Math.Cos (Phi);
+         Y         : constant Long_Float :=
            0.996_647_19 * Math.Sin (U) + He * Math.Sin (Phi);
-         H     : constant Long_Float := H0 * Rad;
-         D     : constant Long_Float := Sun.Declination * Rad;
-         Sx    : constant Long_Float := X * Math.Sin (Xi);
-         Den   : constant Long_Float := Math.Cos (D) - Sx * Math.Cos (H);
-         Dalpha : constant Long_Float := Atan2 (-Sx * Math.Sin (H), Den);
-         Dt    : constant Long_Float :=
-           Atan2
-             ((Math.Sin (D) - Y * Math.Sin (Xi)) * Math.Cos (Dalpha), Den);
-         Da    : constant Long_Float := Dalpha * Deg;
-         Ht0   : constant Long_Float := H0 - Da;
-         Ht    : constant Long_Float := Ht0 * Rad;
-         E0    : constant Long_Float :=
+         H         : constant Long_Float := H0 * Rad;
+         D         : constant Long_Float := Sun.Declination * Rad;
+         Sx        : constant Long_Float := X * Math.Sin (Xi);
+         Den       : constant Long_Float := Math.Cos (D) - Sx * Math.Cos (H);
+         Dalpha    : constant Long_Float := Atan2 (-Sx * Math.Sin (H), Den);
+         Dt        : constant Long_Float :=
+           Atan2 ((Math.Sin (D) - Y * Math.Sin (Xi)) * Math.Cos (Dalpha), Den);
+         Da        : constant Long_Float := Dalpha * Deg;
+         Ht0       : constant Long_Float := H0 - Da;
+         Ht        : constant Long_Float := Ht0 * Rad;
+         E0        : constant Long_Float :=
            Math.Arcsin
-             (Math.Sin (Phi) * Math.Sin (Dt)
+             (Math.Sin (Phi)
+              * Math.Sin (Dt)
               + Math.Cos (Phi) * Math.Cos (Dt) * Math.Cos (Ht))
            * Deg;
-         De    : constant Long_Float :=
+         De        : constant Long_Float :=
            (if E0 < -(0.266_67 + Where.Atmospheric_Refraction)
             then 0.0
             else
@@ -81,11 +84,12 @@ is
            Limit
              (Atan2
                 (Math.Sin (Ht),
-                 Math.Cos (Ht) * Math.Sin (Phi)
+                 Math.Cos (Ht)
+                 * Math.Sin (Phi)
                  - Math.Tan (Dt) * Math.Cos (Phi))
               * Deg
               + 180.0);
-         R : constant Topocentric :=
+         R         : constant Topocentric :=
            (Hour_Angle            => Ht0,
             Right_Ascension       => Sun.Right_Ascension + Da,
             Declination           => Dt * Deg,

@@ -30,7 +30,7 @@ is
       end Expm1;
 
       function Ashrae_Iam (Aoi, B0 : Real) return Result is
-         E : constant Error :=
+         E    : constant Error :=
            Check ("aoi", Aoi, 0.0, 180.0) or Check ("b0", B0, 0.0, Real'Last);
          T, S : Real;
       begin
@@ -59,10 +59,10 @@ is
              (Expm1 (-(Math.Cos (Aoi * Rad) / A_R)) / Expm1 (-(1.0 / A_R)));
       end Martin_Ruiz_Iam;
 
-      function Physical_Iam (Aoi, N, Extinction, Thickness : Real)
-        return Result
+      function Physical_Iam
+        (Aoi, N, Extinction, Thickness : Real) return Result
       is
-         E : constant Error :=
+         E                                             : constant Error :=
            Check ("aoi", Aoi, 0.0, 180.0)
            or Check ("n", N, 1.0, Real'Last)
            or Check ("extinction", Extinction, 0.0, Real'Last)
@@ -90,12 +90,11 @@ is
              (-(Extinction * Thickness) * (2.0 * (Sh * Sh)) / Math.Cos (Tr));
          N1 := N + 1.0;
          return
-           Value
-             (Absorb * (1.0 - (Rs + Rp) / 2.0) * ((N1 * N1) / (4.0 * N)));
+           Value (Absorb * (1.0 - (Rs + Rp) / 2.0) * ((N1 * N1) / (4.0 * N)));
       end Physical_Iam;
 
       function Schlick_Iam (Aoi : Real) return Result is
-         E : constant Error := Check ("aoi", Aoi, 0.0, 180.0);
+         E        : constant Error := Check ("aoi", Aoi, 0.0, 180.0);
          S, R, R2 : Real;
       begin
          if E.Kind /= No_Error then
@@ -140,8 +139,7 @@ is
             return Fail (Invalid ("angles", "needs at least 2 knots"));
          elsif Values'Length /= N then
             return
-              Fail
-                (Invalid ("values", "must have the same length as angles"));
+              Fail (Invalid ("values", "must have the same length as angles"));
          end if;
          for A of Angles loop
             E := E or Check ("angles", A, 0.0, 90.0);
@@ -151,8 +149,7 @@ is
          end if;
          for I in 2 .. N loop
             if Angles (A0 + I) <= Angles (A0 + I - 1) then
-               return
-                 Fail (Invalid ("angles", "must be strictly rising"));
+               return Fail (Invalid ("angles", "must be strictly rising"));
             end if;
          end loop;
          for V of Values loop
