@@ -10,10 +10,12 @@ package body Cell_Temperature_Checks is
    pragma Suppress (Validity_Check);
    pragma Suppress (Range_Check);
    use Ricemath_Solar;
+   type Values is array (1 .. 9) of Long_Float;
    generic
       type Real is digits <>;
    package Precision_Checks is
       procedure Check;
+      function Sample (Z : Real) return Values;
    end Precision_Checks;
    package body Precision_Checks is
       package M is new Cell_Temperature.Generic_Models (Real);
@@ -318,6 +320,23 @@ package body Cell_Temperature_Checks is
          Must
            (Tag (Convert (D.Closure_Dni (Real'Last, 0.0, 89.9))) = "NoValue");
       end Irradiance_Properties;
+      function Sample (Z : Real) return Values is
+         P : constant C.Components_Result :=
+           C.Ineichen_Perez (Z, Real (Float'(1.2)), 3.0, 0.0, 1361.0);
+         Q : constant D.Components_Result := D.Erbs (500.0, Z, 1361.0);
+         K : constant Real := D.Clearness_Index (500.0, Z, 1361.0).Value;
+      begin
+         return
+           [Long_Float (C.Haurwitz_Ghi (Z).Value),
+            Long_Float (P.Value.Ghi),
+            Long_Float (P.Value.Dni),
+            Long_Float (P.Value.Dhi),
+            Long_Float (K),
+            Long_Float (D.Erbs_Diffuse_Fraction (K).Value),
+            Long_Float (Q.Value.Ghi),
+            Long_Float (Q.Value.Dni),
+            Long_Float (Q.Value.Dhi)];
+      end Sample;
       procedure Invalid_Is
         (R : Result; Name : String; Reason : String := "must be finite");
       procedure Invalid_Is
@@ -364,6 +383,36 @@ package body Cell_Temperature_Checks is
             Assert
               (Rows (I) > 0 and Errors (I) > 0, "extra irradiance coverage");
          end loop;
+         for Z of Args'([30.0, 100.0, 90.0, 180.0, 0.0, 60.0, 87.0]) loop
+            Invalid_Is
+              (Pick (C.Ineichen_Perez (Z, 0.0, 0.5, -1001.0, 0.0), "ghi"),
+               "air_mass",
+               "must be finite and greater than 0");
+            Invalid_Is
+              (Pick (C.Ineichen_Perez (Z, 1.0, 0.5, -1001.0, 0.0), "ghi"),
+               "linke_turbidity",
+               "must be finite and in its stated interval");
+            Invalid_Is
+              (Pick (C.Ineichen_Perez (Z, 1.0, 3.0, -1001.0, 0.0), "ghi"),
+               "altitude",
+               "must be finite and in its stated interval");
+            Invalid_Is
+              (Pick (C.Ineichen_Perez (Z, 1.0, 3.0, 0.0, 0.0), "ghi"),
+               "dni_extra",
+               "must be finite and greater than 0");
+         end loop;
+         Invalid_Is
+           (Convert (D.Clearness_Index (-1.0, Nan, 0.0)),
+            "ghi",
+            "must be finite and in its stated interval");
+         Invalid_Is
+           (Pick (D.Erbs (-1.0, Nan, 0.0), "ghi"),
+            "ghi",
+            "must be finite and in its stated interval");
+         Invalid_Is
+           (Pick (D.Erbs (0.0, 181.0, 0.0), "ghi"),
+            "zenith",
+            "must be finite and in its stated interval");
          Properties;
          Irradiance_Properties;
          Invalid_Is
@@ -381,7 +430,32 @@ package body Cell_Temperature_Checks is
    package Long_Float_Checks is new Precision_Checks (Long_Float);
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
+      A, B   : Values;
+      Eps    : constant Long_Float := Long_Float (Float'Model_Epsilon);
+      Bounds : constant Values :=
+        [1.0E-5,
+         1.0E-5,
+         1.0E-5,
+         1.0E-5,
+         8.0 * Eps,
+         64.0 * Eps,
+         512.0 * Eps,
+         512.0 * Eps,
+         512.0 * Eps];
    begin
+      for Z in 0 .. 90 loop
+         A := Float_Checks.Sample (Float (Z));
+         B := Long_Float_Checks.Sample (Long_Float (Z));
+         for I in A'Range loop
+            Assert
+              (abs (A (I) - B (I))
+               <= Bounds (I)
+                  * (if I in 5 .. 6
+                     then 1.0
+                     else Long_Float'Max (abs B (I), 1.0)),
+               "irradiance f32 agrees with f64" & I'Image & Z'Image);
+         end loop;
+      end loop;
       Float_Checks.Check;
       Long_Float_Checks.Check;
    end Run;
