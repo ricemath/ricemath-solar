@@ -9,7 +9,11 @@ use ricemath_solar::cell_temperature::{faiman_temperature, pvsyst_temperature, r
 
 const COUNTS: [usize; 6] = [0, 1, 63, 64, 65, 200];
 
-fn same<T: PartialEq + Copy + core::fmt::Debug>(a: &Result<T, Error>, b: &Result<T, Error>, bits: impl Fn(T) -> u64) {
+fn same<T: PartialEq + Copy + core::fmt::Debug>(
+    a: &Result<T, Error>,
+    b: &Result<T, Error>,
+    bits: impl Fn(T) -> u64,
+) {
     match (a, b) {
         (Ok(x), Ok(y)) => assert_eq!(bits(*x), bits(*y)),
         _ => assert_eq!(a, b),
@@ -34,7 +38,11 @@ fn faiman_lanes_match_scalar_f64() {
         let mut out = vec![Ok(0.0); n];
         faiman_temperature_batch(&p, &a, &w, (25.0, 6.84), &mut out).unwrap();
         for i in 0..n {
-            same(&out[i], &faiman_temperature(p[i], a[i], w[i], 25.0, 6.84), f64::to_bits);
+            same(
+                &out[i],
+                &faiman_temperature(p[i], a[i], w[i], 25.0, 6.84),
+                f64::to_bits,
+            );
         }
     }
 }
@@ -54,7 +62,9 @@ fn pvsyst_and_ross_lanes_match_scalar_f32() {
         }
         ross_temperature_batch(&p, &a, 45.0, &mut out).unwrap();
         for i in 0..n {
-            same(&out[i], &ross_temperature(p[i], a[i], 45.0), |v| u64::from(v.to_bits()));
+            same(&out[i], &ross_temperature(p[i], a[i], 45.0), |v| {
+                u64::from(v.to_bits())
+            });
         }
     }
 }
@@ -72,11 +82,38 @@ fn wrong_lengths_error_and_write_nothing() {
     let mark = Ok(-1.0_f64);
     let mut out = [mark; 2];
     let e = faiman_temperature_batch(&[1.0, 2.0], &[1.0], &[1.0, 2.0], (25.0, 6.0), &mut out);
-    assert_eq!(e, Err(BatchError::LengthMismatch { name: "temp_air", expected: 2, found: 1 }));
+    assert_eq!(
+        e,
+        Err(BatchError::LengthMismatch {
+            name: "temp_air",
+            expected: 2,
+            found: 1
+        })
+    );
     let e = faiman_temperature_batch(&[1.0, 2.0], &[1.0; 2], &[1.0], (25.0, 6.0), &mut out);
-    assert_eq!(e, Err(BatchError::LengthMismatch { name: "wind_speed", expected: 2, found: 1 }));
-    let e = pvsyst_temperature_batch(&[1.0; 3], &[1.0; 3], &[1.0; 3], [29.0, 0.0, 0.1, 0.9], &mut out);
-    assert_eq!(e, Err(BatchError::LengthMismatch { name: "out", expected: 3, found: 2 }));
+    assert_eq!(
+        e,
+        Err(BatchError::LengthMismatch {
+            name: "wind_speed",
+            expected: 2,
+            found: 1
+        })
+    );
+    let e = pvsyst_temperature_batch(
+        &[1.0; 3],
+        &[1.0; 3],
+        &[1.0; 3],
+        [29.0, 0.0, 0.1, 0.9],
+        &mut out,
+    );
+    assert_eq!(
+        e,
+        Err(BatchError::LengthMismatch {
+            name: "out",
+            expected: 3,
+            found: 2
+        })
+    );
     let e = ross_temperature_batch(&[1.0; 3], &[1.0; 3], 45.0, &mut out);
     assert!(e.is_err());
     assert_eq!(out, [mark; 2]);

@@ -34,7 +34,11 @@ pub enum BatchError {
 impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::LengthMismatch { name, expected, found } => {
+            Self::LengthMismatch {
+                name,
+                expected,
+                found,
+            } => {
                 write!(f, "length of {name} is {found}, expected {expected}")
             }
         }
@@ -47,7 +51,11 @@ fn same_len<T, U>(first: &[T], other: &[U], name: &'static str) -> Result<(), Ba
     if first.len() == other.len() {
         Ok(())
     } else {
-        Err(BatchError::LengthMismatch { name, expected: first.len(), found: other.len() })
+        Err(BatchError::LengthMismatch {
+            name,
+            expected: first.len(),
+            found: other.len(),
+        })
     }
 }
 
@@ -168,6 +176,8 @@ pub fn ross_temperature_batch<T: Float>(
 ) -> Result<(), BatchError> {
     same_len(poa_global, temp_air, "temp_air")?;
     same_len(poa_global, out, "out")?;
-    kernel::map3(poa_global, temp_air, poa_global, out, |p, t, _| ross_temperature(p, t, noct));
+    kernel::map3(poa_global, temp_air, poa_global, out, |p, t, _| {
+        ross_temperature(p, t, noct)
+    });
     Ok(())
 }
