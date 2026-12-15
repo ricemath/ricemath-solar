@@ -1,6 +1,6 @@
 # Release notes
 
-Optional `simd` uses AVX2 for batch temperature arithmetic when available. Scalar bits and errors are preserved.
+Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature arithmetic. Scalar bits and errors are preserved.
 
 ## Unreleased
 
