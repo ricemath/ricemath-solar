@@ -568,6 +568,9 @@ Output:
 
 B<Method.> Adjusts UT for longitude and the equation of time.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::hour_angle_f32(18, -105, 1.7);
 
 =head2 analytic_sun_position
 
@@ -609,6 +612,9 @@ Output:
 
 B<Method.> Rotates equatorial coordinates into the local sky.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::analytic_sun_position_f32(40, 23.4, 15);
 
 =head2 sunset_hour_angle
 
@@ -646,6 +652,9 @@ Output:
 
 B<Method.> Uses the geometric horizon with polar limits.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::sunset_hour_angle_f32(40, 23.4);
 
 =head2 daily_extraterrestrial_horizontal
 
@@ -685,6 +694,9 @@ Output:
 
 B<Method.> Integrates geometric sunlight from sunrise to sunset.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::daily_extraterrestrial_horizontal_f32(40, 23.4, 1367);
 
 =head2 cos_angle_of_incidence
 
@@ -733,6 +745,10 @@ Single-precision twin of C<cos_angle_of_incidence>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<cos_angle_of_incidence> for the inputs, limits and errors.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::cos_angle_of_incidence_f32(20, 180, 30, 170);
+
 =head2 relative_air_mass
 
 B<In plain words.> Estimates how much air sunlight passes through. Use it to estimate how strongly the air weakens sunlight.
@@ -773,6 +789,10 @@ B<Method.> Uses the Kasten and Young model.
 Single-precision twin of C<relative_air_mass>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<relative_air_mass> for the inputs, limits and errors.
+
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::relative_air_mass_f32(30);
 
 =head2 absolute_air_mass
 
@@ -817,6 +837,10 @@ Single-precision twin of C<absolute_air_mass>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<absolute_air_mass> for the inputs, limits and errors.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::absolute_air_mass_f32(1.15, 101325);
+
 =head2 extraterrestrial_irradiance
 
 B<In plain words.> Estimates sunlight power outside the air around Earth for a day of the year. Use it as the starting light level for a sunlight model.
@@ -859,6 +883,10 @@ B<Method.> Uses the Spencer seasonal series.
 Single-precision twin of C<extraterrestrial_irradiance>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<extraterrestrial_irradiance> for the inputs, limits and errors.
+
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::extraterrestrial_irradiance_f32(172, 1367);
 
 =head2 tracker_ideal_rotation
 
@@ -906,6 +934,10 @@ B<Method.> Projects the Sun direction into the tracker frame.
 Single-precision twin of C<tracker_ideal_rotation>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<tracker_ideal_rotation> for the inputs, limits and errors.
+
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::tracker_ideal_rotation_f32(40, 100, 0, 180);
 
 =head2 tracker_rotation
 
@@ -960,6 +992,10 @@ Single-precision twin of C<tracker_rotation>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<tracker_rotation> for the inputs, limits and errors.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::tracker_rotation_f32(40, 100, 0, 180, 60, 0.4, 1);
+
 =head2 tracker_surface
 
 B<In plain words.> Tells you the slope and direction of a panel after a tracker turns it. Use these angles to calculate light on the panel.
@@ -1007,6 +1043,10 @@ Single-precision twin of C<tracker_surface>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<tracker_surface> for the inputs, limits and errors.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::tracker_surface_f32(25, 0, 180);
+
 =head2 profile_angle
 
 B<In plain words.> Finds the Sun height in a vertical slice across a panel row. Use it to calculate shade from the row in front.
@@ -1051,6 +1091,10 @@ B<Method.> Projects the Sun direction onto the vertical plane across the row.
 Single-precision twin of C<profile_angle>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<profile_angle> for the inputs, limits and errors.
+
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::profile_angle_f32(40, 100, 180);
 
 =head2 masking_angle
 
@@ -1097,6 +1141,10 @@ Single-precision twin of C<masking_angle>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<masking_angle> for the inputs, limits and errors.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::masking_angle_f32(20, 0.4, 0.5);
+
 =head2 row_shaded_fraction
 
 B<In plain words.> Estimates what part of a panel row is shaded by the row in front. Use it for long rows on flat ground.
@@ -1142,6 +1190,10 @@ Single-precision twin of C<row_shaded_fraction>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<row_shaded_fraction> for the inputs, limits and errors.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::row_shaded_fraction_f32(30, 20, 0.4);
+
 =head2 masked_sky_view_factor
 
 B<In plain words.> Estimates how much sky light remains after another row blocks part of the view. Use it to reduce sky light on a fixed row.
@@ -1185,6 +1237,10 @@ Single-precision twin of C<masked_sky_view_factor>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<masked_sky_view_factor> for the inputs, limits and errors.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::masked_sky_view_factor_f32(20, 10);
+
 =head2 haurwitz_ghi
 
 B<In plain words.> Estimates sunlight on level ground when the sky is clear. Use it when only the Sun height is available.
@@ -1225,6 +1281,10 @@ B<Method.> Uses the Haurwitz clear-sky model.
 Single-precision twin of C<haurwitz_ghi>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<haurwitz_ghi> for the inputs, limits and errors.
+
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::haurwitz_ghi_f32(30);
 
 =head2 ineichen_perez
 
@@ -1279,6 +1339,10 @@ Single-precision twin of C<ineichen_perez>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<ineichen_perez> for the inputs, limits and errors.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::ineichen_perez_f32(30, 1.15, 3, 100, 1367);
+
 =head2 clearness_index
 
 B<In plain words.> Compares sunlight on level ground with sunlight before it enters the air. Use it to estimate the share of scattered light.
@@ -1324,6 +1388,10 @@ Single-precision twin of C<clearness_index>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<clearness_index> for the inputs, limits and errors.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::clearness_index_f32(800, 30, 1367);
+
 =head2 erbs_diffuse_fraction
 
 B<In plain words.> Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Erbs model.
@@ -1364,6 +1432,10 @@ B<Method.> Uses the Erbs diffuse-fraction fit.
 Single-precision twin of C<erbs_diffuse_fraction>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<erbs_diffuse_fraction> for the inputs, limits and errors.
+
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::erbs_diffuse_fraction_f32(0.5);
 
 =head2 erbs
 
@@ -1414,6 +1486,10 @@ Single-precision twin of C<erbs>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<erbs> for the inputs, limits and errors.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::erbs_f32(800, 30, 1367);
+
 =head2 boland_diffuse_fraction
 
 B<In plain words.> Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Boland model.
@@ -1458,6 +1534,10 @@ B<Method.> Uses the Boland diffuse-fraction fit.
 Single-precision twin of C<boland_diffuse_fraction>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<boland_diffuse_fraction> for the inputs, limits and errors.
+
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::boland_diffuse_fraction_f32(0.5, 8.6, 6.1);
 
 =head2 boland
 
@@ -1512,6 +1592,10 @@ Single-precision twin of C<boland>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<boland> for the inputs, limits and errors.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::boland_f32(800, 30, 1367, 8.6, 6.1);
+
 =head2 orgill_hollands_diffuse_fraction
 
 B<In plain words.> Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Orgill and Hollands model.
@@ -1552,6 +1636,10 @@ B<Method.> Uses the Orgill and Hollands diffuse-fraction fit.
 Single-precision twin of C<orgill_hollands_diffuse_fraction>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<orgill_hollands_diffuse_fraction> for the inputs, limits and errors.
+
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::orgill_hollands_diffuse_fraction_f32(0.5);
 
 =head2 orgill_hollands
 
@@ -1602,6 +1690,10 @@ Single-precision twin of C<orgill_hollands>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<orgill_hollands> for the inputs, limits and errors.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::orgill_hollands_f32(800, 30, 1367);
+
 =head2 closure_dni
 
 B<In plain words.> Finds direct sunlight when total and scattered sunlight are known. Use it to fill a missing measurement.
@@ -1646,6 +1738,10 @@ B<Method.> Solves the horizontal light balance for direct normal light.
 Single-precision twin of C<closure_dni>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<closure_dni> for the inputs, limits and errors.
+
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::closure_dni_f32(800, 100, 30);
 
 =head2 closure_ghi
 
@@ -1692,6 +1788,10 @@ Single-precision twin of C<closure_ghi>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<closure_ghi> for the inputs, limits and errors.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::closure_ghi_f32(700, 100, 30);
+
 =head2 closure_dhi
 
 B<In plain words.> Finds scattered sunlight when total and direct sunlight are known. Use it to fill a missing measurement.
@@ -1736,6 +1836,10 @@ B<Method.> Subtracts the nonnegative horizontal projection of direct light from 
 Single-precision twin of C<closure_dhi>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<closure_dhi> for the inputs, limits and errors.
+
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::closure_dhi_f32(800, 700, 30);
 
 =head2 clearsky_index
 
@@ -1782,6 +1886,10 @@ Single-precision twin of C<clearsky_index>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<clearsky_index> for the inputs, limits and errors.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::clearsky_index_f32(600, 800, 2);
+
 =head2 isotropic_sky_diffuse
 
 B<In plain words.> Estimates scattered sky light on a sloped panel. Use it when you assume the sky is equally bright in every direction.
@@ -1818,6 +1926,9 @@ Output:
 
 B<Method.> Uses the visible-sky share of a uniformly bright sky.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::isotropic_sky_diffuse_f32(20, 100);
 
 =head2 ground_diffuse
 
@@ -1857,6 +1968,9 @@ Output:
 
 B<Method.> Uses ground reflection and the surface view of the ground.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::ground_diffuse_f32(20, 800, 0.2);
 
 =head2 beam_component
 
@@ -1900,6 +2014,9 @@ Output:
 
 B<Method.> Projects direct normal light onto the front of the panel.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::beam_component_f32(20, 180, 30, 170, 700);
 
 =head2 hay_davies_sky_diffuse
 
@@ -1947,6 +2064,9 @@ Output:
 
 B<Method.> Uses the Hay and Davies sky-light model.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::hay_davies_sky_diffuse_f32(20, 180, 30, 170, 700, 100, 1367);
 
 =head2 reindl_sky_diffuse
 
@@ -1996,6 +2116,9 @@ Output:
 
 B<Method.> Uses the Reindl sky-light model.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::reindl_sky_diffuse_f32(20, 180, 30, 170, 700, 800, 100, 1367);
 
 =head2 klucher_sky_diffuse
 
@@ -2041,6 +2164,9 @@ Output:
 
 B<Method.> Uses the Klucher sky-light model.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::klucher_sky_diffuse_f32(20, 180, 30, 170, 800, 100);
 
 =head2 king_sky_diffuse
 
@@ -2082,6 +2208,9 @@ Output:
 
 B<Method.> Uses the King sky-light model.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::king_sky_diffuse_f32(20, 30, 800, 100);
 
 =head2 ashrae_iam
 
@@ -2119,6 +2248,9 @@ Output:
 
 B<Method.> Uses the ASHRAE light-entry fit based on the incidence angle cosine.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::ashrae_iam_f32(45, 0.05);
 
 =head2 martin_ruiz_iam
 
@@ -2156,6 +2288,9 @@ Output:
 
 B<Method.> Uses the Martin and Ruiz angle-loss model.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::martin_ruiz_iam_f32(45, 0.16);
 
 =head2 physical_iam
 
@@ -2197,6 +2332,9 @@ Output:
 
 B<Method.> Combines Fresnel reflection at glass surfaces with Beer-Lambert absorption within the glass.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::physical_iam_f32(45, 1.526, 4, 0.002);
 
 =head2 schlick_iam
 
@@ -2232,6 +2370,9 @@ Output:
 
 B<Method.> Uses the Schlick angle-loss model.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::schlick_iam_f32(45);
 
 =head2 sapm_iam
 
@@ -2269,6 +2410,9 @@ Output:
 
 B<Method.> Evaluates the six supplied Sandia coefficients as a polynomial in the incidence angle.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::sapm_iam_f32(45, [1, -0.002, 0.0003, -0.00001, 2e-7, -1e-9]);
 
 =head2 table_iam
 
@@ -2308,6 +2452,9 @@ Output:
 
 B<Method.> Uses straight-line interpolation between adjacent table points.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::table_iam_f32(45, [0, 30, 60, 90], [1, 0.98, 0.9, 0]);
 
 =head2 sandia_module_temperature
 
@@ -2357,6 +2504,10 @@ B<Method.> Uses the Sandia module model.
 Single-precision twin of C<sandia_module_temperature>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<sandia_module_temperature> for the inputs, limits and errors.
+
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::sandia_module_temperature_f32(800, 20, 2, -3.47, -0.0594);
 
 =head2 sandia_cell_temperature
 
@@ -2409,6 +2560,10 @@ Single-precision twin of C<sandia_cell_temperature>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<sandia_cell_temperature> for the inputs, limits and errors.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::sandia_cell_temperature_f32(800, 20, 2, -3.47, -0.0594, 3);
+
 =head2 faiman_temperature
 
 B<In plain words.> Estimates how hot the panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
@@ -2457,6 +2612,10 @@ B<Method.> Uses the Faiman heat-loss model.
 Single-precision twin of C<faiman_temperature>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<faiman_temperature> for the inputs, limits and errors.
+
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::faiman_temperature_f32(800, 20, 2, 25, 6.84);
 
 =head2 pvsyst_temperature
 
@@ -2511,6 +2670,10 @@ Single-precision twin of C<pvsyst_temperature>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<pvsyst_temperature> for the inputs, limits and errors.
 
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::pvsyst_temperature_f32(800, 20, 2, 29, 0, 0.15, 0.9);
+
 =head2 ross_temperature
 
 B<In plain words.> Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
@@ -2555,6 +2718,10 @@ B<Method.> Uses the Ross NOCT model.
 Single-precision twin of C<ross_temperature>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<ross_temperature> for the inputs, limits and errors.
+
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::ross_temperature_f32(800, 20, 45);
 
 =head2 noct_simple_temperature
 
@@ -2604,6 +2771,10 @@ B<Method.> Uses the simple NOCT heat balance.
 Single-precision twin of C<noct_simple_temperature>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<noct_simple_temperature> for the inputs, limits and errors.
+
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::noct_simple_temperature_f32(800, 20, 45, 0.15, 0.9);
 
 =head2 generic_linear_temperature
 
@@ -2657,6 +2828,10 @@ B<Method.> Uses the linear absorbed-power heat balance.
 Single-precision twin of C<generic_linear_temperature>.
 It takes the same arguments, rounds them to single precision and returns single-precision numbers.
 See C<generic_linear_temperature> for the inputs, limits and errors.
+
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::generic_linear_temperature_f32(800, 20, 2, 25, 6.84, 0.15, 0.9);
 
 =head1 ERRORS
 
