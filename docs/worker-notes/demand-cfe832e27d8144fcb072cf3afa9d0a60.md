@@ -5,3 +5,5 @@ Run focused checks and the declared gate; fix only gaps in the task scope.
 The merged benchmark and documents cover the requested functions and sizes; checking tests and lint next.
 Both benchmark-document tests and SIMD all-target clippy passed. The gate passed prerequisites, fixture checks, formatting, and initial lint; it is still running.
 - 2026-12-15T07:28:32Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: ada/src/ricemath_solar-cell_temperature.adb, ada/src/ricemath_solar-clearsky.adb, ada/src/ricemath_solar-clearsky.ads, ada/src/ricemath_solar-decomposition.adb, ada/src/ricemath_solar-decomposition.ads, ada/src/ricemath_solar-fixtures.adb, ada/src/ricemath_solar-fixtures.ads, ada/src/ricemath_solar.ads, ada/tests/src/fixture_tests-cell_temperature_checks.adb, ada/tests/src/fixture_tests.adb, docs/worker-notes/demand-cfe832e27d8144fcb072cf3afa9d0a60.md.
+The gate is running the repository test matrix. Compiler version matches the benchmark document; no source changes are needed so far.
+Scalar batch and document tests passed in the gate. Waiting for SIMD, no_std, cross-target, and binding checks.
