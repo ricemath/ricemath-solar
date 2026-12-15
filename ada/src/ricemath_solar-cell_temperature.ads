@@ -33,7 +33,7 @@ is
 
       --  temp_air + poa_global * alpha_absorption * (1 - module_efficiency)
       --  / (u_c + u_v * wind_speed), in degrees C. Irradiance is W/m2;
-      --  wind is m/s; loss is W/(m2 K); efficiency and absorption are fractions.
+      --  Wind is m/s; loss is W/(m2 K). Efficiency and absorption are fractions.
       --  Invalid_Input: nonfinite inputs, negative irradiance, wind or u_v,
       --  u_c <= 0, efficiency outside [0,1), or absorption outside [0,1].
       --  No_Value: a nonfinite result.
@@ -68,8 +68,9 @@ is
 
       --  temp_air + poa_global * (absorptance - module_efficiency)
       --  / (u_const + du_wind * wind_speed), in degrees C.
-      --  Irradiance is W/m2; wind is m/s; loss is W/(m2 K); optics are fractions.
-      --  Invalid_Input: nonfinite inputs, negative irradiance, wind or du_wind,
+      --  Irradiance is W/m2; wind is m/s; loss is W/(m2 K).
+      --  Optical inputs are fractions.
+      --  Invalid_Input: nonfinite inputs, negative irradiance, wind, du_wind,
       --  u_const <= 0, efficiency outside [0,1), absorptance outside (0,1].
       --  No_Value: a nonfinite result.
       function Generic_Linear_Temperature
@@ -82,6 +83,4 @@ is
          Absorptance : Real) return Result;
    end Generic_Models;
 
-   package Float_Models is new Generic_Models (Float);
-   package Long_Float_Models is new Generic_Models (Long_Float);
 end Ricemath_Solar.Cell_Temperature;

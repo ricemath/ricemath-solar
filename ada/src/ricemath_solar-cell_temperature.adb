@@ -34,6 +34,7 @@ is
             Invalid
               ("module_efficiency",
                "must be finite and in its stated half-open interval"));
+      function First_Error (Items : Checks) return Error;
       function First_Error (Items : Checks) return Error is
       begin
          for Item of Items loop
