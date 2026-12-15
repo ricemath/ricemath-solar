@@ -32,7 +32,7 @@ is
       S : Long_Float := 0.0;
    begin
       for K of T loop
-         S := S + K (1) * Math.Cos (K (2) + K (3) * Jme);
+         S := S + K.A * Math.Cos (K.B + K.C * Jme);
       end loop;
       return S;
    end Sum;
@@ -61,13 +61,14 @@ is
       P, E : Long_Float := 0.0;
    begin
       for Row of Spa_Terms.Nutation loop
-         Arg := 0.0;
-         for I in 1 .. 5 loop
-            Arg := Arg + Row (I) * X (I);
-         end loop;
+         Arg := 0.0 + Row.Y0 * X (1);
+         Arg := Arg + Row.Y1 * X (2);
+         Arg := Arg + Row.Y2 * X (3);
+         Arg := Arg + Row.Y3 * X (4);
+         Arg := Arg + Row.Y4 * X (5);
          R := Arg * Rad;
-         P := P + (Row (6) + Row (7) * Jce) * Math.Sin (R);
-         E := E + (Row (8) + Row (9) * Jce) * Math.Cos (R);
+         P := P + (Row.A + Row.B * Jce) * Math.Sin (R);
+         E := E + (Row.C + Row.D * Jce) * Math.Cos (R);
       end loop;
       Dpsi := P / 36_000_000.0;
       Deps := E / 36_000_000.0;
