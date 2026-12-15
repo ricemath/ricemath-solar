@@ -84,14 +84,6 @@ is
          end if;
          return (True, (Ghi, Dni, Dhi));
       end Components;
-      function Erbs (Ghi, Zenith, Dni_Extra : Real) return Components_Result is
-         K : constant Result := Clearness_Index (Ghi, Zenith, Dni_Extra);
-      begin
-         if not K.Ok then
-            return (False, K.Failure);
-         end if;
-         return Components (Ghi, Zenith, Erbs_Diffuse_Fraction (K.Value));
-      end Erbs;
       function Boland_Diffuse_Fraction
         (Clearness_Index, A, B : Real) return Result
       is
@@ -105,17 +97,6 @@ is
          end if;
          return Value (1.0 / (1.0 + Math.Exp (A * (Clearness_Index - B))));
       end Boland_Diffuse_Fraction;
-      function Boland
-        (Ghi, Zenith, Dni_Extra, A, B : Real) return Components_Result
-      is
-         K : constant Result := Clearness_Index (Ghi, Zenith, Dni_Extra);
-      begin
-         if not K.Ok then
-            return (False, K.Failure);
-         end if;
-         return
-           Components (Ghi, Zenith, Boland_Diffuse_Fraction (K.Value, A, B));
-      end Boland;
       function Orgill_Hollands_Diffuse_Fraction
         (Clearness_Index : Real) return Result
       is
@@ -131,18 +112,34 @@ is
          end if;
          return Value (C (0.177));
       end Orgill_Hollands_Diffuse_Fraction;
+      type Fraction_Model is (Erbs_Model, Boland_Model, Orgill_Model);
+      function Decompose
+        (Ghi, Zenith, Dni_Extra : Real;
+         Model                  : Fraction_Model;
+         A, B                   : Real := 0.0) return Components_Result
+      is (declare
+            K : constant Result := Clearness_Index (Ghi, Zenith, Dni_Extra);
+          begin
+            (if not K.Ok
+             then (False, K.Failure)
+             else
+               Components
+                 (Ghi,
+                  Zenith,
+                  (case Model is
+                     when Erbs_Model   => Erbs_Diffuse_Fraction (K.Value),
+                     when Boland_Model =>
+                       Boland_Diffuse_Fraction (K.Value, A, B),
+                     when Orgill_Model =>
+                       Orgill_Hollands_Diffuse_Fraction (K.Value)))));
+      function Erbs (Ghi, Zenith, Dni_Extra : Real) return Components_Result
+      is (Decompose (Ghi, Zenith, Dni_Extra, Erbs_Model));
+      function Boland
+        (Ghi, Zenith, Dni_Extra, A, B : Real) return Components_Result
+      is (Decompose (Ghi, Zenith, Dni_Extra, Boland_Model, A, B));
       function Orgill_Hollands
         (Ghi, Zenith, Dni_Extra : Real) return Components_Result
-      is
-         K : constant Result := Clearness_Index (Ghi, Zenith, Dni_Extra);
-      begin
-         if not K.Ok then
-            return (False, K.Failure);
-         end if;
-         return
-           Components
-             (Ghi, Zenith, Orgill_Hollands_Diffuse_Fraction (K.Value));
-      end Orgill_Hollands;
+      is (Decompose (Ghi, Zenith, Dni_Extra, Orgill_Model));
       function Closure_Dni (Ghi, Dhi, Zenith : Real) return Result is
          E : constant Error :=
            Check ("ghi", Ghi, 0.0, Real'Last)
