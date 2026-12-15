@@ -37,6 +37,11 @@ ricemath-solar = "0.1"
 - Platforms: any platform that Rust supports. The crate has no system dependency and no C code.
   Results are the same on every platform, because all transcendental math goes through `libm`.
 - For `no_std`, add `default-features = false` to the dependency entry.
+- Feature `simd` (off by default): add `features = ["simd"]` to the dependency entry, or build with
+  `cargo build --features simd`. It adds AVX2 (x86-64) and NEON (ARM64) kernels to the three
+  `*_temperature_batch` functions. A batch result has the same bits as the scalar function for each
+  element. Results do not change. The measured speed is in
+  [docs/benchmarks.md](https://github.com/ricemath/ricemath-solar/blob/main/docs/benchmarks.md).
 - Import the items that you use from the crate root, for example:
 
 ```rust

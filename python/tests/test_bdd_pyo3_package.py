@@ -134,6 +134,12 @@ def test_workspace_excludes_python_pyo3() -> None:
         '-repository = "https://github.com/ricemath/ricemath-solar-rust"',
         '+repository = "https://github.com/ricemath/ricemath-solar"',
         "+simd = []",
+        # the benchmark target of benches/batch.rs (no harness, no dependency)
+        "+",
+        "+# The benchmark prints a table and has its own main (no harness, no dependency).",
+        "+[[bench]]",
+        '+name = "batch"',
+        "+harness = false",
     }
     assert set(changed) <= allowed, changed
     assert manifest["features"] == {"default": ["std"], "std": [], "simd": []}
