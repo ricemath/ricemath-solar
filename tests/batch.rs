@@ -32,12 +32,9 @@ fn inputs(n: usize) -> (Vec<f64>, Vec<f64>, Vec<f64>) {
 }
 
 fn to_f32(v: &[f64]) -> Vec<f32> {
-    v.iter().map(|x| f32::from_bits(f32_bits(*x))).collect()
-}
-
-/// The `f32` nearest to `x`, as bits, through the library's own `Float` trait.
-fn f32_bits(x: f64) -> u32 {
-    <f32 as ricemath_solar::Float>::from_f64(x).to_bits()
+    v.iter()
+        .map(|x| <f32 as ricemath_solar::Float>::from_f64(*x))
+        .collect()
 }
 
 #[test]
@@ -90,14 +87,14 @@ fn wrong_lengths_error_and_write_nothing() {
     let mark = Ok(-1.0_f64);
     let mut out = [mark; 2];
     let e = faiman_temperature_batch(&[1.0, 2.0], &[1.0], &[1.0, 2.0], (25.0, 6.0), &mut out);
-    assert_eq!(
+    assert!(matches!(
         e,
         Err(BatchError::LengthMismatch {
             name: "temp_air",
             expected: 2,
             found: 1
         })
-    );
+    ));
     let e = faiman_temperature_batch(&[1.0, 2.0], &[1.0; 2], &[1.0], (25.0, 6.0), &mut out);
     assert!(matches!(
         e,
@@ -113,14 +110,14 @@ fn wrong_lengths_error_and_write_nothing() {
         [29.0, 0.0, 0.1, 0.9],
         &mut out,
     );
-    assert_eq!(
+    assert!(matches!(
         e,
         Err(BatchError::LengthMismatch {
             name: "out",
             expected: 3,
             found: 2
         })
-    );
+    ));
     let e = ross_temperature_batch(&[1.0; 3], &[1.0; 3], 45.0, &mut out);
     assert!(e.is_err());
     assert_eq!(out, [mark; 2]);

@@ -42,11 +42,15 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
-fn same_len(expected: usize, lens: &[(&'static str, usize)]) -> Result<(), BatchError> {
-    match lens.iter().find(|(_, found)| *found != expected) {
-        Some(&(name, found)) => Err(BatchError::LengthMismatch { name, expected, found }),
-        None => Ok(()),
+fn same_len(first: usize, name: &'static str, found: usize) -> Result<(), BatchError> {
+    if first == found {
+        return Ok(());
     }
+    Err(BatchError::LengthMismatch {
+        name,
+        expected: first,
+        found,
+    })
 }
 
 /// Batch of [`faiman_temperature`]: one result for each lane of the three input slices.
@@ -81,8 +85,10 @@ pub fn faiman_temperature_batch<T: Float>(
     (u0, u1): (T, T),
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    let lens = [("temp_air", temp_air.len()), ("wind_speed", wind_speed.len()), ("out", out.len())];
-    same_len(poa_global.len(), &lens)?;
+    let n = poa_global.len();
+    same_len(n, "temp_air", temp_air.len())?;
+    same_len(n, "wind_speed", wind_speed.len())?;
+    same_len(n, "out", out.len())?;
     kernel::map3(poa_global, temp_air, wind_speed, out, |p, t, w| {
         faiman_temperature(p, t, w, u0, u1)
     });
@@ -122,8 +128,10 @@ pub fn pvsyst_temperature_batch<T: Float>(
     params: [T; 4],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    let lens = [("temp_air", temp_air.len()), ("wind_speed", wind_speed.len()), ("out", out.len())];
-    same_len(poa_global.len(), &lens)?;
+    let n = poa_global.len();
+    same_len(n, "temp_air", temp_air.len())?;
+    same_len(n, "wind_speed", wind_speed.len())?;
+    same_len(n, "out", out.len())?;
     let [u_c, u_v, efficiency, alpha] = params;
     kernel::map3(poa_global, temp_air, wind_speed, out, |p, t, w| {
         pvsyst_temperature(p, t, w, u_c, u_v, efficiency, alpha)
@@ -162,7 +170,9 @@ pub fn ross_temperature_batch<T: Float>(
     noct: T,
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    same_len(poa_global.len(), &[("temp_air", temp_air.len()), ("out", out.len())])?;
+    let n = poa_global.len();
+    same_len(n, "temp_air", temp_air.len())?;
+    same_len(n, "out", out.len())?;
     kernel::map3(poa_global, temp_air, poa_global, out, |p, t, _| {
         ross_temperature(p, t, noct)
     });
