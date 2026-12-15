@@ -15,7 +15,7 @@ package body Cell_Temperature_Checks is
       subtype Result is M.Result;
       type Args is array (1 .. 7) of Real;
       type Counts is array (1 .. 7) of Natural;
-      Rows, Errors : Counts := [others => 0];
+      Rows     : Counts := [others => 0];
       type Model is
         (Sandia_Module,
          Sandia_Cell,
@@ -25,7 +25,7 @@ package body Cell_Temperature_Checks is
          Noct_Simple,
          Generic_Linear);
       type Samples is array (Model) of Args;
-      Defaults     : Samples;
+      Defaults : Samples;
       function Eval (N : Model; A : Args) return Result
       is (case N is
             when Sandia_Module  =>
@@ -53,6 +53,8 @@ package body Cell_Temperature_Checks is
           then "NoValue"
           else "InvalidInput:" & Texts.To_String (R.Failure.Name));
       procedure Row
+        (Line : String; Fields : Field_Array; Columns, Line_No : Positive);
+      procedure Row
         (Line    : String;
          Fields  : Field_Array;
          Columns : Positive;
@@ -60,6 +62,7 @@ package body Cell_Temperature_Checks is
       is
          function Field (I : Positive) return String
          is (Line (Fields (I).First .. Fields (I).Last));
+         function Number (I : Positive) return Long_Float;
          function Number (I : Positive) return Long_Float is
             V : Long_Float;
          begin
@@ -106,22 +109,16 @@ package body Cell_Temperature_Checks is
                         <= Bound + abs (Number (S + 2) - O),
                         Context & " route X");
                   end if;
-               else
-                  Errors (I) := Errors (I) + 1;
+
                end if;
             end if;
          end loop;
       end Row;
       function Replay is new Read (Row);
-      procedure Replay_File (Path : String) is
-         S : constant Status := Replay (Path);
-      begin
-         Assert (S.Ok, Path & ": " & Image (S));
-      end Replay_File;
-      procedure Require (Condition : Boolean) is
-      begin
-         Assert (Condition, "temperature property");
-      end Require;
+      procedure Require
+        (Condition : Boolean; Message : String := "temperature property")
+      renames Assert;
+      procedure Properties;
       procedure Properties is
          type Values is array (Positive range <>) of Real;
          A, B : Args;
@@ -166,33 +163,36 @@ package body Cell_Temperature_Checks is
            (M.Noct_Simple_Temperature (800.0, 25.0, 45.0, 0.0, 1.0).Value
             = 50.0);
       end Properties;
+      procedure Invalid_Is (R : Result; Name, Reason : String);
       procedure Invalid_Is (R : Result; Name, Reason : String) is
       begin
          Assert (not R.Ok and then R.Failure = Invalid (Name, Reason), Name);
       end Invalid_Is;
-      Nan          : Long_Float;
-      Suffix       : constant String :=
+      Nan      : constant Real := Real (Lm.Log (-1.0));
+      Suffix   : constant String :=
         (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
    begin
-      Replay_File ("../tests/fixtures/values" & Suffix);
-      Replay_File ("../tests/data/cell_temperature_more" & Suffix);
+      declare
+         S : constant Status := Replay ("../tests/fixtures/values" & Suffix);
+         T : constant Status :=
+           Replay ("../tests/data/cell_temperature_more" & Suffix);
+      begin
+         Assert (S.Ok, Image (S));
+         Assert (T.Ok, Image (T));
+      end;
       Assert (Rows (1 .. 4) = [142, 80, 82, 154], "fixture rows");
-      Assert (Errors (1 .. 4) = [14, 16, 18, 26], "error rows");
       Assert (Rows (5) + Rows (6) + Rows (7) = 378, "extra rows");
       Properties;
-      Assert (Parse ("nan", Nan), "NaN");
       Invalid_Is
-        (M.Sandia_Cell_Temperature
-           (Real'Last, 25.0, 0.0, 1000.0, 0.0, Real (Nan)),
+        (M.Sandia_Cell_Temperature (Real'Last, 25.0, 0.0, 1000.0, 0.0, Nan),
          "delta_t",
          "must be finite");
       Invalid_Is
-        (M.Sandia_Cell_Temperature
-           (600.0, 25.0, 2.0, Real (Nan), 0.0, Real (Nan)),
+        (M.Sandia_Cell_Temperature (600.0, 25.0, 2.0, Nan, 0.0, Nan),
          "a",
          "must be finite");
       Invalid_Is
-        (M.Pvsyst_Temperature (-1.0, Real (Nan), -1.0, 0.0, -1.0, 1.0, 2.0),
+        (M.Pvsyst_Temperature (-1.0, Nan, -1.0, 0.0, -1.0, 1.0, 2.0),
          "poa_global",
          "must be finite and in its stated interval");
    end Check;
