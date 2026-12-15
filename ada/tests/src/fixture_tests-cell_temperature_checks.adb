@@ -249,37 +249,43 @@ package body Cell_Temperature_Checks is
          Prev, Prev_Tl               : Real := Real'Last;
          Z, F, Cosine, Ghi, Dni, Dhi : Real;
          A                           : Args;
-      begin
-         for I in 0 .. 180 loop
-            Z := Real (I);
-            F := C.Haurwitz_Ghi (Z).Value;
-            Must ((if I < 90 then F < Prev else F = 0.0));
-            Prev := F;
-            Cosine := Math.Cos (Z * Rad);
-            for N in Ineichen_Perez .. Erbs loop
-               if N in Ineichen_Perez | Erbs then
-                  A :=
-                    (if N = Erbs
-                     then [500.0, Z, 1361.0, others => 0.0]
-                     else [Z, 1.0, 3.0, 0.0, 1361.0, others => 0.0]);
-                  Ghi := Eval (N, A, "ghi").Value;
-                  Dni := Eval (N, A, "dni").Value;
-                  Dhi := Eval (N, A, "dhi").Value;
-                  Must (Ghi >= 0.0 and Dni >= 0.0 and Dhi >= 0.0);
-                  Must
-                    (abs (Dni * Cosine + Dhi - Ghi)
-                     <= 32.0 * Real'Model_Epsilon * Ghi);
-                  if N = Erbs then
-                     Must (Ghi = 500.0);
-                     Must (I < 87 or (Dni = 0.0 and Dhi = Ghi));
-                  else
-                     Must (I < 90 or (Ghi = 0.0 and Dni = 0.0 and Dhi = 0.0));
+         procedure Check_Balance;
+         procedure Check_Balance is
+         begin
+            for I in 0 .. 180 loop
+               Z := Real (I);
+               F := C.Haurwitz_Ghi (Z).Value;
+               Must ((if I < 90 then F < Prev else F = 0.0));
+               Prev := F;
+               Cosine := Math.Cos (Z * Rad);
+               for N in Ineichen_Perez .. Erbs loop
+                  if N in Ineichen_Perez | Erbs then
+                     A :=
+                       (if N = Erbs
+                        then [500.0, Z, 1361.0, others => 0.0]
+                        else [Z, 1.0, 3.0, 0.0, 1361.0, others => 0.0]);
+                     Ghi := Eval (N, A, "ghi").Value;
+                     Dni := Eval (N, A, "dni").Value;
+                     Dhi := Eval (N, A, "dhi").Value;
+                     Must (Ghi >= 0.0 and Dni >= 0.0 and Dhi >= 0.0);
+                     Must
+                       (abs (Dni * Cosine + Dhi - Ghi)
+                        <= 32.0 * Real'Model_Epsilon * Ghi);
+                     if N = Erbs then
+                        Must (Ghi = 500.0);
+                        Must (I < 87 or (Dni = 0.0 and Dhi = Ghi));
+                     else
+                        Must
+                          (I < 90 or (Ghi = 0.0 and Dni = 0.0 and Dhi = 0.0));
+                     end if;
                   end if;
-               end if;
+               end loop;
+               F := D.Clearness_Index (500.0, Z, 1361.0).Value;
+               Must (F in 0.0 .. 1.0);
             end loop;
-            F := D.Clearness_Index (500.0, Z, 1361.0).Value;
-            Must (F in 0.0 .. 1.0);
-         end loop;
+         end Check_Balance;
+      begin
+         Check_Balance;
          for I in 0 .. 100 loop
             F := D.Erbs_Diffuse_Fraction (Real (I) / 100.0).Value;
             Must (F >= R (0.1645) and F <= 1.0);
