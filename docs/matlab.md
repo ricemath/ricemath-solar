@@ -191,7 +191,9 @@ Click a name to go to its section. All numeric inputs are `double` or `single` a
 | [`unix_to_julian_day`](#unix_to_julian_day) | Turns a computer time stamp into a continuous day count. |
 | [`version`](#version) | Returns the version of the library. |
 
-Not in this language: abs, acos, asin, atan, atan2, cos, degrees, exp, exp_m1, floor, from_f64, is_finite, is_nan, ln, ln_1p, max, min, powf, radians, sin, sqrt, tan, to_f64
+The batch functions are in the Rust library only.
+
+Not in this language: abs, acos, asin, atan, atan2, cos, degrees, exp, exp_m1, floor, from_f64, is_finite, is_nan, ln, ln_1p, max, min, powf, radians, sin, sqrt, tan, to_f64, faiman_temperature_batch, pvsyst_temperature_batch, ross_temperature_batch
 
 ### `absolute_air_mass`
 

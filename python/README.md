@@ -142,7 +142,9 @@ Words to know:
 - A floating-point number stores an approximate number as `f32` or `f64`.
 - Finite means neither infinite nor NaN, the marker for an undefined number.
 
-Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, radians, degrees, is_nan, is_finite.
+The batch functions are in the Rust library only.
+
+Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, radians, degrees, is_nan, is_finite., faiman_temperature_batch, pvsyst_temperature_batch, ross_temperature_batch
 These are helpers of the Rust number trait. Python has its own numbers and the `math` module.
 
 Index of functions:

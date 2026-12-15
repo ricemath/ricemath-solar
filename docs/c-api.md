@@ -174,7 +174,9 @@ How to read the names:
 - Angles are in degrees, irradiance in W/m^2, and temperature in degrees Celsius.
   A pressure is in millibar for `rm_solar_site` and in Pa for `absolute_air_mass`.
 
-Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, radians, degrees, is_nan, is_finite
+The batch functions are in the Rust library only.
+
+Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, radians, degrees, is_nan, is_finite, faiman_temperature_batch, pvsyst_temperature_batch, ross_temperature_batch
 
 Index of the functions:
 

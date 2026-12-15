@@ -155,7 +155,9 @@ The caller gives delta-T (TT minus UT, in seconds). The add-in has no delta-T mo
 `UNIX_TO_JULIAN_DAY` counts seconds since 1970-01-01 UTC, without leap seconds.
 `DAILY_EXTRATERRESTRIAL_HORIZONTAL` gives daily energy in Wh/m².
 
-Not in this language: abs, acos, asin, atan, atan2, cos, degrees, exp, expm1, floor, fromf64, isfinite, isnan, ln, ln1p, max, min, powf, radians, sin, sqrt, tan, tof64
+The batch functions are in the Rust library only.
+
+Not in this language: abs, acos, asin, atan, atan2, cos, degrees, exp, expm1, floor, fromf64, isfinite, isnan, ln, ln1p, max, min, powf, radians, sin, sqrt, tan, tof64, faiman_temperature_batch, pvsyst_temperature_batch, ross_temperature_batch
 
 Excel has its own versions of these basic math helpers, so this add-in does not repeat them.
 

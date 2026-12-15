@@ -68,6 +68,7 @@ mod error;
 mod float;
 mod types;
 
+pub mod batch;
 pub mod cell_temperature;
 pub mod clearsky;
 pub mod decomposition;
