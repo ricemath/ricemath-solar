@@ -17,6 +17,14 @@ package body Fixture_Tests is
       Line_No : Positive)
    is null;
    function Read_File is new Read (Ignore_Row);
+   function Header_Rows (Path : String) return Natural;
+   procedure Check_File (Path : String);
+   procedure Test_Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Bad_Row_Names_Line
+     (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Parse (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Exp (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Log (T : in out AUnit.Test_Cases.Test_Case'Class);
    function Header_Rows (Path : String) return Natural is
       --  The header line of a fixture file says "; N rows".
       File : Ada.Text_IO.File_Type;
@@ -87,8 +95,13 @@ package body Fixture_Tests is
    begin
       Assert (Parse ("1.5e3", A) and then A = 1500.0, "1.5e3");
       Assert (Parse ("NaN", A) and then A /= A, "NaN");
+      Assert (A /= A, "parsed NaN stays NaN");
       Assert (Parse ("-inf", B) and then B < -Long_Float'Last, "-inf");
-      Assert (not Parse ("", A) and not Parse ("x1", A), "bad field");
+      Assert (B < -Long_Float'Last, "parsed infinity stays infinite");
+      Assert (not Parse ("", A) and then A = 0.0, "empty field");
+      Assert (A = 0.0, "empty field resets output");
+      Assert (not Parse ("x1", A) and then A = 0.0, "bad field");
+      Assert (A = 0.0, "bad field resets output");
    end Test_Parse;
    function Close (A, B : Long_Float) return Boolean
    is (abs (A - B) <= 4.0 * Long_Float'Epsilon * abs (B)
