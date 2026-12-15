@@ -212,7 +212,7 @@ func TestModuleReadmeOutputMismatch(t *testing.T) {
 
 func TestModuleDocLinks(t *testing.T) {
 	links := regexp.MustCompile(`\]\(([^)]+)\)`)
-	fences := regexp.MustCompile("(?ms)^ *```[^\n]*\n.*?^ *```[^\n]*$")
+	fences := regexp.MustCompile("(?ms)^ *```[^\n]*\n.*?(?m:^) *```[^\n]*$")
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, match := range links.FindAllStringSubmatch(fences.ReplaceAllString(moduleDoc(t, name), ""), -1) {
 			link := match[1]

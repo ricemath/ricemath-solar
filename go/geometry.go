@@ -95,7 +95,8 @@ func TrackerRotation[T Float](solarZenith, solarAzimuth, axisTilt, axisAzimuth, 
 // TrackerSurface rotates the panel normal about the tracker axis, returning tilt=atan2(hypot(east,north),up) and azimuth=atan2(east,north) in degrees. Azimuth is normalized to [0,360).
 // InvalidInputError checks finite rotation in [-180,180], axisTilt in [0,90), axisAzimuth in [-360,360], in order. NoValueError reports a nonfinite tilt or azimuth.
 func TrackerSurface[T Float](rotation, axisTilt, axisAzimuth T) (outTilt, outAzimuth T, err error) {
-	if err = geometryInputs(checkRange("rotation", rotation, -180, 180), checkHalfOpen("axis_tilt", axisTilt, 0, 90), checkRange("axis_azimuth", axisAzimuth, -360, 360)); err != nil {
+	err = geometryInputs(checkRange("rotation", rotation, -180, 180), checkHalfOpen("axis_tilt", axisTilt, 0, 90), checkRange("axis_azimuth", axisAzimuth, -360, 360))
+	if err != nil {
 		return 0, 0, err
 	}
 	sb, cb := sin(radians(axisTilt)), cos(radians(axisTilt))

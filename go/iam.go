@@ -6,8 +6,8 @@ import (
 )
 
 func iamValue[T Float](aoi T, err error, f func() T) (T, error) {
-	if err := temperatureChecks(checkRange("aoi", aoi, 0, 180), err); err != nil {
-		return 0, err
+	if checkErr := temperatureChecks(checkRange("aoi", aoi, 0, 180), err); checkErr != nil {
+		return 0, checkErr
 	}
 	if aoi >= 90 {
 		return 0, nil
