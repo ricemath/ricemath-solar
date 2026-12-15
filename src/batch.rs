@@ -76,7 +76,7 @@ fn same_len<T, U>(first: &[T], other: &[U], name: &'static str) -> Result<(), Ba
 /// ```
 /// use ricemath_solar::batch::faiman_temperature_batch;
 /// let mut out = [Ok(0.0_f64); 1];
-/// faiman_temperature_batch(&[1000.0], &[25.0], &[0.0], 25.0, 6.84, &mut out)?;
+/// faiman_temperature_batch(&[1000.0], &[25.0], &[0.0], (25.0, 6.84), &mut out)?;
 /// assert_eq!(out[0], Ok(65.0));
 /// # Ok::<(), ricemath_solar::batch::BatchError>(())
 /// ```
