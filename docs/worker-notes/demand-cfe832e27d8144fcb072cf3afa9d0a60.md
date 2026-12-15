@@ -11,3 +11,4 @@ The gate continues without a reported failure; keeping the merged implementation
 Gate matrix remains in progress; inspected command output for failures and kept task files unchanged.
 Gate matrix remains in progress; inspected command output for failures and kept task files unchanged.
 Gate matrix remains in progress; inspected command output for failures and kept task files unchanged.
+Gate stopped at Go staticcheck: its default cache is read-only. Retry with XDG_CACHE_HOME in writable temporary storage; no gate changes.
