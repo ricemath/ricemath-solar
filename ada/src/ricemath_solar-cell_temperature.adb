@@ -44,6 +44,11 @@ is
          end loop;
          return (Kind => No_Error);
       end First_Error;
+      function Inputs (Poa, Air, Wind : Real) return Error
+      is (First_Error
+            ([Check_Range ("poa_global", Poa, 0.0, Real'Last),
+              Check_Finite ("temp_air", Air),
+              Check_Range ("wind_speed", Wind, 0.0, Real'Last)]));
       function Value (V : Real) return Result
       is (if Finite (V)
           then (Ok => True, Value => V)
@@ -53,125 +58,123 @@ is
                No_Value_Error
                  ("the result is not a finite value of the type")));
 
-      type Model is
-        (Module_Model, Cell_Model, Faiman, Pvsyst, Ross, Noct, Linear);
-      type Args is array (Positive range <>) of Real;
-      function Parameters (N : Model; A : Args) return Error
-      is (First_Error
-            ((case N is
-                when Module_Model | Cell_Model =>
-                  [Check_Finite ("a", A (4)),
-                   Check_Finite ("b", A (5)),
-                   (if N = Cell_Model
-                    then Check_Finite ("delta_t", A (6))
-                    else (Kind => No_Error))],
-                when Faiman                    =>
-                  [Positive_Value ("u0", A (4)),
-                   Check_Range ("u1", A (5), 0.0, Real'Last)],
-                when Pvsyst                    =>
-                  [Positive_Value ("u_c", A (4)),
-                   Check_Range ("u_v", A (5), 0.0, Real'Last),
-                   Efficiency (A (6)),
-                   Check_Range ("alpha_absorption", A (7), 0.0, 1.0)],
-                when Ross | Noct               =>
-                  [Positive_Value ("noct", A (3) - Real (C20)),
-                   (if N = Noct
-                    then Efficiency (A (4))
-                    else (Kind => No_Error)),
-                   (if N = Noct
-                    then Positive_Value ("transmittance_absorptance", A (5))
-                    else (Kind => No_Error)),
-                   (if N = Noct
-                    then
-                      Check_Range
-                        ("transmittance_absorptance", A (5), Min_Normal, 1.0)
-                    else (Kind => No_Error))],
-                when Linear                    =>
-                  [Positive_Value ("u_const", A (4)),
-                   Check_Range ("du_wind", A (5), 0.0, Real'Last),
-                   Efficiency (A (6)),
-                   Positive_Value ("absorptance", A (7)),
-                   Check_Range ("absorptance", A (7), Min_Normal, 1.0)])));
-      function Calculate (N : Model; A : Args) return Result;
-      function Calculate (N : Model; A : Args) return Result is
-         Module : Result;
-      begin
-         case N is
-            when Module_Model | Cell_Model =>
-               Module :=
-                 Value
-                   (A (1)
-                    * Real (Libm.Exp (Long_Float (A (4) + A (5) * A (3))))
-                    + A (2));
-               if N = Module_Model or else not Module.Ok then
-                  return Module;
-               end if;
-               return Value (Module.Value + A (1) / Real (C1000) * A (6));
-
-            when Faiman                    =>
-               return Value (A (2) + A (1) / (A (4) + A (5) * A (3)));
-
-            when Pvsyst                    =>
-               return
-                 Value
-                   (A (2)
-                    + A (1) * A (7) * (1.0 - A (6)) / (A (4) + A (5) * A (3)));
-
-            when Ross                      =>
-               return
-                 Value (A (2) + (A (3) - Real (C20)) / Real (C800) * A (1));
-
-            when Noct                      =>
-               return
-                 Value
-                   (A (2)
-                    + A (1)
-                      / Real (C800)
-                      * (A (3) - Real (C20))
-                      * (1.0 - A (4) / A (5)));
-
-            when Linear                    =>
-               return
-                 Value
-                   (A (2) + A (1) * (A (7) - A (6)) / (A (4) + A (5) * A (3)));
-         end case;
-      end Calculate;
-      function Evaluate (N : Model; A : Args) return Result;
-      function Evaluate (N : Model; A : Args) return Result is
-         E : constant Error :=
-           First_Error
-             ([Check_Range ("poa_global", A (1), 0.0, Real'Last),
-               Check_Finite ("temp_air", A (2)),
-               (if N in Ross | Noct
-                then (Kind => No_Error)
-                else Check_Range ("wind_speed", A (3), 0.0, Real'Last)),
-               Parameters (N, A)]);
-      begin
-         return
-           (if E.Kind /= No_Error
-            then (Ok => False, Failure => E)
-            else Calculate (N, A));
-      end Evaluate;
       function Sandia_Module_Temperature
         (Poa, Air, Wind, A, B : Real) return Result
-      is (Evaluate (Module_Model, [Poa, Air, Wind, A, B]));
+      is (declare
+            E : constant Error :=
+              First_Error
+                ([Inputs (Poa, Air, Wind),
+                  Check_Finite ("a", A),
+                  Check_Finite ("b", B)]);
+          begin
+            (if E.Kind /= No_Error
+             then (Ok => False, Failure => E)
+             else
+               Value
+                 (Poa * Real (Libm.Exp (Long_Float (A + B * Wind))) + Air)));
+
       function Sandia_Cell_Temperature
         (Poa, Air, Wind, A, B, Delta_T : Real) return Result
-      is (Evaluate (Cell_Model, [Poa, Air, Wind, A, B, Delta_T]));
+      is
+         E      : constant Error :=
+           First_Error
+             ([Inputs (Poa, Air, Wind),
+               Check_Finite ("a", A),
+               Check_Finite ("b", B),
+               Check_Finite ("delta_t", Delta_T)]);
+         Module : Result;
+      begin
+         if E.Kind /= No_Error then
+            return (Ok => False, Failure => E);
+         end if;
+         Module := Sandia_Module_Temperature (Poa, Air, Wind, A, B);
+         if not Module.Ok then
+            return Module;
+         end if;
+         return Value (Module.Value + Poa / Real (C1000) * Delta_T);
+      end Sandia_Cell_Temperature;
+
       function Faiman_Temperature (Poa, Air, Wind, U0, U1 : Real) return Result
-      is (Evaluate (Faiman, [Poa, Air, Wind, U0, U1]));
+      is (declare
+            E : constant Error :=
+              First_Error
+                ([Inputs (Poa, Air, Wind),
+                  Positive_Value ("u0", U0),
+                  Check_Range ("u1", U1, 0.0, Real'Last)]);
+          begin
+            (if E.Kind /= No_Error
+             then (Ok => False, Failure => E)
+             else Value (Air + Poa / (U0 + U1 * Wind))));
+
       function Pvsyst_Temperature
         (Poa, Air, Wind, U_C, U_V, Eff, Alpha : Real) return Result
-      is (Evaluate (Pvsyst, [Poa, Air, Wind, U_C, U_V, Eff, Alpha]));
+      is (declare
+            E : constant Error :=
+              First_Error
+                ([Inputs (Poa, Air, Wind),
+                  Positive_Value ("u_c", U_C),
+                  Check_Range ("u_v", U_V, 0.0, Real'Last),
+                  Efficiency (Eff),
+                  Check_Range ("alpha_absorption", Alpha, 0.0, 1.0)]);
+          begin
+            (if E.Kind /= No_Error
+             then (Ok => False, Failure => E)
+             else
+               Value (Air + Poa * Alpha * (1.0 - Eff) / (U_C + U_V * Wind))));
+
       function Ross_Temperature (Poa, Air, Noct : Real) return Result
-      is (Evaluate (Ross, [Poa, Air, Noct]));
+      is (declare
+            E : constant Error :=
+              First_Error
+                ([Check_Range ("poa_global", Poa, 0.0, Real'Last),
+                  Check_Finite ("temp_air", Air),
+                  Positive_Value ("noct", Noct - Real (C20))]);
+          begin
+            (if E.Kind /= No_Error
+             then (Ok => False, Failure => E)
+             else Value (Air + (Noct - Real (C20)) / Real (C800) * Poa)));
+
       function Noct_Simple_Temperature
         (Poa, Air, Noct, Eff, Tau : Real) return Result
-      is (Evaluate (Noct, [Poa, Air, Noct, Eff, Tau]));
+      is (declare
+            E : constant Error :=
+              First_Error
+                ([Check_Range ("poa_global", Poa, 0.0, Real'Last),
+                  Check_Finite ("temp_air", Air),
+                  Positive_Value ("noct", Noct - Real (C20)),
+                  Efficiency (Eff),
+                  Positive_Value ("transmittance_absorptance", Tau),
+                  Check_Range
+                    ("transmittance_absorptance", Tau, Min_Normal, 1.0)]);
+          begin
+            (if E.Kind /= No_Error
+             then (Ok => False, Failure => E)
+             else
+               Value
+                 (Air
+                  + Poa
+                    / Real (C800)
+                    * (Noct - Real (C20))
+                    * (1.0 - Eff / Tau))));
+
       function Generic_Linear_Temperature
         (Poa, Air, Wind, U_Const, Du_Wind, Eff, Absorptance : Real)
          return Result
-      is (Evaluate
-            (Linear, [Poa, Air, Wind, U_Const, Du_Wind, Eff, Absorptance]));
+      is (declare
+            E : constant Error :=
+              First_Error
+                ([Inputs (Poa, Air, Wind),
+                  Positive_Value ("u_const", U_Const),
+                  Check_Range ("du_wind", Du_Wind, 0.0, Real'Last),
+                  Efficiency (Eff),
+                  Positive_Value ("absorptance", Absorptance),
+                  Check_Range ("absorptance", Absorptance, Min_Normal, 1.0)]);
+          begin
+            (if E.Kind /= No_Error
+             then (Ok => False, Failure => E)
+             else
+               Value
+                 (Air
+                  + Poa * (Absorptance - Eff) / (U_Const + Du_Wind * Wind))));
    end Generic_Models;
 end Ricemath_Solar.Cell_Temperature;
