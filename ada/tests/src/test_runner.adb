@@ -3,6 +3,7 @@ with AUnit;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Suites;
+with Doc_Tests;
 with Error_Tests;
 with Fixture_Tests;
 
@@ -13,6 +14,7 @@ procedure Test_Runner is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
+      Result.Add_Test (new Doc_Tests.Doc_Test_Case);
       Result.Add_Test (new Error_Tests.Error_Test_Case);
       Result.Add_Test (new Fixture_Tests.Fixture_Test_Case);
       return Result;
