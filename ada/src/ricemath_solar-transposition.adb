@@ -72,7 +72,7 @@ is
       end Ground_Diffuse;
 
       function Beam_Component
-        (Surface_Tilt, Surface_Azimuth : Real;
+        (Surface_Tilt, Surface_Azimuth    : Real;
          Solar_Zenith, Solar_Azimuth, Dni : Real) return Result
       is
          E  : Error;
@@ -182,13 +182,13 @@ is
          Ghi, Dhi                                                   : Real)
          return Result
       is
-         E             : Error;
-         Ca            : constant Real :=
+         E          : Error;
+         Ca         : constant Real :=
            Cos_Aoi
              (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth, E);
-         Ratio, F      : Real;
-         S, Sz, Sky    : Real;
-         V             : Result;
+         Ratio, F   : Real;
+         S, Sz, Sky : Real;
+         V          : Result;
       begin
          if E.Kind /= No_Error then
             return Fail (E);
@@ -248,15 +248,11 @@ is
          Cs := Wide.Cos ((T * Wd) / 2.0);
          Iso := Dh * (Cs * Cs);
          if not Finite (Iso) then
-            return
-              (False,
-               No_Value_Error (No_Val));
+            return (False, No_Value_Error (No_Val));
          end if;
          Y := Iso + Gh * (0.012 * Z - 0.04) * (S * S);
          if not Finite (Y) then
-            return
-              (False,
-               No_Value_Error (No_Val));
+            return (False, No_Value_Error (No_Val));
          end if;
          if not (Y > 0.0) then
             Y := 0.0;

@@ -20,9 +20,9 @@ package body Position_Checks is
       Scale, K  : Positive;
       X         : Positive;
    end record;
-   Values_Layout : constant Layout := (3, 13, 14, 16, 17, 18);
+   Values_Layout   : constant Layout := (3, 13, 14, 16, 17, 18);
    Geometry_Layout : constant Layout := (2, 5, 6, 7, 8, 9);
-   Trans_Layout : constant Layout := (2, 13, 14, 15, 16, 17);
+   Trans_Layout    : constant Layout := (2, 13, 14, 15, 16, 17);
 
    --  The outcome of one function call, the same type for every function.
    type Outcome is record
@@ -35,8 +35,8 @@ package body Position_Checks is
    function Tag_Of (E : Error) return Texts.Bounded_String
    is (if E.Kind = No_Value
        then Texts.To_Bounded_String ("NoValue")
-       else Texts.To_Bounded_String
-              ("InvalidInput:" & Texts.To_String (E.Name)));
+       else
+         Texts.To_Bounded_String ("InvalidInput:" & Texts.To_String (E.Name)));
 
    generic
       type Real is digits <>;
@@ -60,8 +60,7 @@ package body Position_Checks is
       is (if R.Ok
           then (True, True, Long_Float (R.Value), Texts.Null_Bounded_String)
           else (True, False, 0.0, Tag_Of (R.Failure)));
-      function Done_Wide
-        (R : Long_Float_Types.Result) return Outcome
+      function Done_Wide (R : Long_Float_Types.Result) return Outcome
       is (if R.Ok
           then (True, True, R.Value, Texts.Null_Bounded_String)
           else (True, False, 0.0, Tag_Of (R.Failure)));
@@ -78,13 +77,18 @@ package body Position_Checks is
          return
            (True,
             True,
-            (if Variant = "hour_angle" then R.Value.Hour_Angle
-             elsif Variant = "right_ascension" then R.Value.Right_Ascension
-             elsif Variant = "declination" then R.Value.Declination
+            (if Variant = "hour_angle"
+             then R.Value.Hour_Angle
+             elsif Variant = "right_ascension"
+             then R.Value.Right_Ascension
+             elsif Variant = "declination"
+             then R.Value.Declination
              elsif Variant = "elevation_uncorrected"
              then R.Value.Elevation_Uncorrected
-             elsif Variant = "elevation" then R.Value.Elevation
-             elsif Variant = "zenith" then R.Value.Zenith
+             elsif Variant = "elevation"
+             then R.Value.Elevation
+             elsif Variant = "zenith"
+             then R.Value.Zenith
              else R.Value.Azimuth),
             Texts.Null_Bounded_String);
       end Done_Top;
@@ -94,10 +98,8 @@ package body Position_Checks is
       function Eval
         (Name, Variant : String; A : Args; W : Wide_Args) return Outcome
       is
-         Slash : constant Natural :=
-           Ada.Strings.Fixed.Index (Variant, "/");
-         Where : constant Site :=
-           (W (3), W (4), W (5), W (6), W (7), W (8));
+         Slash : constant Natural := Ada.Strings.Fixed.Index (Variant, "/");
+         Where : constant Site := (W (3), W (4), W (5), W (6), W (7), W (8));
       begin
          if Name = "isotropic_sky_diffuse" then
             return Done (Tg.Isotropic_Sky_Diffuse (A (1), A (2)));
@@ -105,8 +107,7 @@ package body Position_Checks is
             return Done (Tg.Ground_Diffuse (A (1), A (2), A (3)));
          elsif Name = "beam_component" then
             return
-              Done
-                (Tg.Beam_Component (A (1), A (2), A (3), A (4), A (5)));
+              Done (Tg.Beam_Component (A (1), A (2), A (3), A (4), A (5)));
          elsif Name = "hay_davies_sky_diffuse" then
             return
               Done
@@ -144,7 +145,8 @@ package body Position_Checks is
                  (True,
                   True,
                   Long_Float
-                    (if Name = "azimuth" then R.Value.Azimuth
+                    (if Name = "azimuth"
+                     then R.Value.Azimuth
                      else R.Value.Zenith),
                   Texts.Null_Bounded_String);
             end;
@@ -174,7 +176,8 @@ package body Position_Checks is
                   True,
                   (if Variant = "transit"
                    then R.Value.Transit
-                   elsif Variant = "sunrise" then R.Value.Sunrise
+                   elsif Variant = "sunrise"
+                   then R.Value.Sunrise
                    else R.Value.Sunset),
                   Texts.Null_Bounded_String);
             end;
@@ -184,8 +187,7 @@ package body Position_Checks is
 
       generic
          L : Layout;
-      procedure Row
-        (Line : String; F : Field_Array; Cols, Num : Positive);
+      procedure Row (Line : String; F : Field_Array; Cols, Num : Positive);
       procedure Row (Line : String; F : Field_Array; Cols, Num : Positive) is
          pragma Unreferenced (Cols);
          function Field (I : Positive) return String
@@ -228,8 +230,7 @@ package body Position_Checks is
                Context & " error " & Texts.To_String (Out_Of.Tag));
             return;
          end if;
-         Assert (Out_Of.Ok, Context & " "
-                 & Texts.To_String (Out_Of.Tag));
+         Assert (Out_Of.Ok, Context & " " & Texts.To_String (Out_Of.Tag));
          Y := Out_Of.Y;
          O := Number (L.O);
          Bound := Number (L.K) * Eps * Number (L.Scale);
@@ -293,12 +294,20 @@ package body Position_Checks is
          end loop;
          R1 := Tg.King_Sky_Diffuse (0.0, Z, Dhi, Dhi);
          Must (abs (R1.Value - Dhi) <= Tol, "king horizontal");
-         Must (Tag (Tg.King_Sky_Diffuse (181.0, Z, Dhi, Dhi))
-               = "InvalidInput:surface_tilt", "king tilt");
-         Must (Tag (Tg.Reindl_Sky_Diffuse (30.0, 180.0, 120.0, 180.0, 800.0,
-                    900.0, 120.0, 1361.0)) = "NoValue", "reindl no value");
-         Must (Tag (Tg.Beam_Component (0.0, 0.0, 0.0, 0.0, -1.0))
-               = "InvalidInput:dni", "dni");
+         Must
+           (Tag (Tg.King_Sky_Diffuse (181.0, Z, Dhi, Dhi))
+            = "InvalidInput:surface_tilt",
+            "king tilt");
+         Must
+           (Tag
+              (Tg.Reindl_Sky_Diffuse
+                 (30.0, 180.0, 120.0, 180.0, 800.0, 900.0, 120.0, 1361.0))
+            = "NoValue",
+            "reindl no value");
+         Must
+           (Tag (Tg.Beam_Component (0.0, 0.0, 0.0, 0.0, -1.0))
+            = "InvalidInput:dni",
+            "dni");
       end Rust_Tests;
 
       procedure Check is
@@ -333,18 +342,17 @@ package body Position_Checks is
       renames Time.Julian_Day;
       function Name_Of (R : Result) return String
       is (Texts.To_String (R.Failure.Name));
-      A, B   : Result;
-      Paper  : constant Site :=
+      A, B     : Result;
+      Paper    : constant Site :=
         (39.742_476, -105.1786, 1830.14, 820.0, 11.0, 0.5667);
-      High   : constant Site := (78.2, 15.6, 50.0, 1005.0, -10.0, 0.5667);
-      Bad    : constant Site :=
+      High     : constant Site := (78.2, 15.6, 50.0, 1005.0, -10.0, 0.5667);
+      Bad      : constant Site :=
         (91.0, 200.0, Lm.Log (-1.0), 0.0, -300.0, 9.0);
-      Sites : constant array (1 .. 2) of Site := [Paper, High];
-      Bad_Jds : constant array (1 .. 4) of Long_Float :=
-        [990_557.0, 3_912_881.0, Lm.Log (-1.0),
-         Lm.Exp (1000.0)];
-      Months : constant array (1 .. 4) of Natural := [3, 6, 9, 12];
-      Polar : constant array (1 .. 2) of Natural := [6, 12];
+      Sites    : constant array (1 .. 2) of Site := [Paper, High];
+      Bad_Jds  : constant array (1 .. 4) of Long_Float :=
+        [990_557.0, 3_912_881.0, Lm.Log (-1.0), Lm.Exp (1000.0)];
+      Months   : constant array (1 .. 4) of Natural := [3, 6, 9, 12];
+      Polar    : constant array (1 .. 2) of Natural := [6, 12];
       type Instant is record
          Y  : Integer;
          M  : Natural;
@@ -407,7 +415,8 @@ package body Position_Checks is
       for Jd of Bad_Jds loop
          Assert
            (Texts.To_String
-              (Position.Solar_Position (Jd, 67.0, Bad).Failure.Name) = "jd",
+              (Position.Solar_Position (Jd, 67.0, Bad).Failure.Name)
+            = "jd",
             "jd first");
       end loop;
       Assert
@@ -451,8 +460,11 @@ package body Position_Checks is
       end loop;
       Assert
         (Name_Of
-           (Result'(False, Position.Sun_Rise_Transit_Set
-                      (2_460_389.0, 69.0, Paper).Failure)) = "jd_0h_ut",
+           (Result'
+              (False,
+               Position.Sun_Rise_Transit_Set (2_460_389.0, 69.0, Paper)
+                 .Failure))
+         = "jd_0h_ut",
          "midnight");
    end Time_And_Position_Tests;
 

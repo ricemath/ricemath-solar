@@ -23,7 +23,7 @@ is
       --  dni max (cos aoi, 0). Errors: the four angles as in
       --  Cos_Angle_Of_Incidence, then dni in [0,Real'Last].
       function Beam_Component
-        (Surface_Tilt, Surface_Azimuth : Real;
+        (Surface_Tilt, Surface_Azimuth    : Real;
          Solar_Zenith, Solar_Azimuth, Dni : Real) return Result;
 
       --  dhi (ai rb + (1 - ai) cos^2 (tilt / 2)), ai = dni / dni_extra,

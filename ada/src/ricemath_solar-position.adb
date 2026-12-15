@@ -153,7 +153,8 @@ is
                         M := M + (-H / 360.0);
                      else
                         S :=
-                          Wide.Sin (Phi) * Wide.Sin (D)
+                          Wide.Sin (Phi)
+                          * Wide.Sin (D)
                           + Wide.Cos (Phi)
                             * Wide.Cos (D)
                             * Wide.Cos (H * Deg_Rad);
@@ -232,7 +233,7 @@ is
       function Analytic_Sun_Position
         (Latitude, Declination, Hour_Angle : Real) return Pair_Result
       is
-         E : constant Error :=
+         E                         : constant Error :=
            Check ("latitude", Latitude, -90.0, 90.0)
            or Check ("declination", Declination, -24.0, 24.0)
            or Check ("hour_angle", Hour_Angle, -180.0, 180.0);
@@ -245,7 +246,8 @@ is
          D := Radians (Declination);
          H := Radians (Hour_Angle);
          Cosine :=
-           Math.Sin (P) * Math.Sin (D)
+           Math.Sin (P)
+           * Math.Sin (D)
            + Math.Cos (P) * Math.Cos (D) * Math.Cos (H);
          South := Math.Cos (H) * Math.Sin (P) - Math.Tan (D) * Math.Cos (P);
          A := Degrees (Atan2 (Math.Sin (H), South)) + 180.0;
@@ -281,7 +283,7 @@ is
       function Daily_Extraterrestrial_Horizontal
         (Latitude, Declination, Dni_Extra : Real) return Result
       is
-         E : constant Error :=
+         E                 : constant Error :=
            Check ("latitude", Latitude, -90.0, 90.0)
            or Check ("declination", Declination, -24.0, 24.0)
            or Check ("dni_extra", Dni_Extra, 0.0, Real'Last);
@@ -296,7 +298,9 @@ is
          Ws := Sunset_Hour_Angle (Latitude, Declination);
          W := Radians (Ws.Value);
          Integral :=
-           Math.Cos (P) * Math.Cos (D) * Math.Sin (W)
+           Math.Cos (P)
+           * Math.Cos (D)
+           * Math.Sin (W)
            + W * Math.Sin (P) * Math.Sin (D);
          if not (Integral > 0.0) then
             Integral := 0.0;
