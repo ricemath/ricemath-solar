@@ -14,7 +14,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = ["time", "geometry", "spa_geocentric", "spa_topocentric", "position", "clearsky",
-           "decomposition", "transposition", "iam", "cell_temperature"]
+           "decomposition", "transposition", "iam", "cell_temperature", "batch"]
 KEYS = ["name", "module", "status", "row", "functions", "signatures", "summary", "fixture",
         "formula", "range_note", "citations", "validation", "types"]
 READ = {"direct", "via", "none"}
