@@ -10,7 +10,6 @@ package body Position_Checks is
    pragma Suppress (Validity_Check);
    pragma Suppress (Range_Check);
    use Ricemath_Solar;
-   use type Texts.Bounded_String;
    subtype Site is Long_Float_Types.Site;
 
    --  One layout of a fixture file: the column of each part of a row.
