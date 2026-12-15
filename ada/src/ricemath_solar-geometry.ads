@@ -60,7 +60,8 @@ is
          return Result;
 
       --  Ideal rotation, backtracked when asked (ratio = |cos theta|/gcr),
-      --  limited to +-max angle. Errors: frame, max angle in (0,90],
+      --  theta -= sign (theta) acos (ratio), in degrees, then clamped.
+      --  Errors: frame, max angle in (0,90],
       --  gcr in (0,1]; No_Value at zenith >= 90.
       function Tracker_Rotation
         (Solar_Zenith, Solar_Azimuth, Axis_Tilt, Axis_Azimuth : Real;
@@ -68,7 +69,10 @@ is
          Backtrack                                            : Boolean)
          return Result;
 
-      --  Surface tilt and azimuth (degrees) of a rotated tracker.
+      --  Panel normal: e = cos a sin r - sin b sin a cos r,
+      --  n = -sin b cos a cos r - sin a sin r, u = cos b cos r.
+      --  Tilt = atan2 (sqrt (e^2 + n^2), u); azimuth = atan2 (e, n),
+      --  reduced to [0,360). Both outputs are degrees.
       --  Errors: rotation in [-180,180], axis tilt in [0,90), axis
       --  azimuth in [-360,360].
       function Tracker_Surface
