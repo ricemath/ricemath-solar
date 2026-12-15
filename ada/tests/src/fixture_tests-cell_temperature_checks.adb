@@ -86,9 +86,7 @@ package body Cell_Temperature_Checks is
                end loop;
                R := Eval (N, A);
                I := Model'Pos (N) + 1;
-               if Rows (I) = 0 then
-                  Defaults (N) := A;
-               end if;
+               Defaults (N) := (if Rows (I) = 0 then A else Defaults (N));
                Rows (I) := Rows (I) + 1;
                Assert (Tag (R) = Field (E), Context);
                if R.Ok then
@@ -162,7 +160,8 @@ package body Cell_Temperature_Checks is
       end Properties;
       procedure Invalid_Is
         (R : Result; Name : String; Reason : String := "must be finite");
-      procedure Invalid_Is (R : Result; Name, Reason : String) is
+      procedure Invalid_Is
+        (R : Result; Name : String; Reason : String := "must be finite") is
       begin
          Assert (not R.Ok and then R.Failure = Invalid (Name, Reason), Name);
       end Invalid_Is;
