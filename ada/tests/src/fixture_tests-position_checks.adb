@@ -334,6 +334,12 @@ package body Position_Checks is
       High   : constant Site := (78.2, 15.6, 50.0, 1005.0, -10.0, 0.5667);
       Bad    : constant Site :=
         (91.0, 200.0, Long_Float'Last * 0.0, 0.0, -300.0, 9.0);
+      Sites : constant array (1 .. 2) of Site := [Paper, High];
+      Bad_Jds : constant array (1 .. 4) of Long_Float :=
+        [990_557.0, 3_912_881.0, Long_Float'Last * 0.0,
+         Long_Float'Last * 2.0 * 2.0];
+      Months : constant array (1 .. 4) of Natural := [3, 6, 9, 12];
+      Polar : constant array (1 .. 2) of Natural := [6, 12];
       type Instant is record
          Y  : Integer;
          M  : Natural;
@@ -364,7 +370,7 @@ package body Position_Checks is
             G  : constant Spa_Geocentric.Geocentric_Result :=
               Spa_Geocentric.Spa_Geocentric (Jd, I.Dt);
          begin
-            for S of [Paper, High] loop
+            for S of Sites loop
                declare
                   Got : constant Spa_Topocentric.Topocentric_Result :=
                     Position.Solar_Position (Jd, I.Dt, S);
@@ -393,9 +399,7 @@ package body Position_Checks is
          Assert (abs (T.Value.Azimuth - 194.340_24) <= 1.0E-5, "paper az");
       end;
       --  jd_out_of_range_before_invalid_site
-      for Jd of [990_557.0, 3_912_881.0, Long_Float'Last * 0.0,
-                 Long_Float'Last * 2.0 * 2.0]
-      loop
+      for Jd of Bad_Jds loop
          Assert
            (Texts.To_String
               (Position.Solar_Position (Jd, 67.0, Bad).Failure.Name) = "jd",
@@ -412,7 +416,7 @@ package body Position_Checks is
          = "latitude",
          "latitude third");
       --  sun_times: midlatitude order and polar no value
-      for M of [3, 6, 9, 12] loop
+      for M of Months loop
          declare
             T : constant Position.Sun_Times_Result :=
               Position.Sun_Rise_Transit_Set
@@ -429,7 +433,7 @@ package body Position_Checks is
                "day order");
          end;
       end loop;
-      for M of [6, 12] loop
+      for M of Polar loop
          Assert
            (Position.Sun_Rise_Transit_Set
               (Julian (2024, M, 21.0).Value,
