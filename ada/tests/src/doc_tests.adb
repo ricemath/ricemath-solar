@@ -49,6 +49,7 @@ package body Doc_Tests is
      (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Function_Sections
      (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Alire_Fields (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    procedure Read_Lines (Path : String; Result : out Line_Vector) is
       File : Ada.Text_IO.File_Type;
@@ -118,7 +119,8 @@ package body Doc_Tests is
 
    --  The name after "function " in a declaration line, or "".
    function Function_Name (Line : String) return String is
-      Text : constant String := Ada.Strings.Fixed.Trim (Line, Ada.Strings.Both);
+      Text : constant String :=
+        Ada.Strings.Fixed.Trim (Line, Ada.Strings.Both);
       Key  : constant String := "function ";
    begin
       if Text'Length <= Key'Length
@@ -179,7 +181,7 @@ package body Doc_Tests is
       Read_Lines (Doc_Path, Doc);
       for Module of Modules loop
          Read_Lines
-           ("src/ricemath_solar-" & Module.all & ".ads", Source);
+           ("src/ricemath_solar-" & To_String (Module) & ".ads", Source);
          for Line of Source loop
             declare
                Name : constant String := Function_Name (To_String (Line));
@@ -195,6 +197,48 @@ package body Doc_Tests is
       end loop;
       Assert (Count >= 50, "too few public functions found");
    end Test_Function_Sections;
+
+   procedure Test_Alire_Fields (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Fields : constant array (1 .. 8) of Unbounded_String :=
+        [To_Unbounded_String ("description = "),
+         To_Unbounded_String ("long-description = "),
+         To_Unbounded_String ("website = "),
+         To_Unbounded_String ("authors = [""Kevin J. Rice""]"),
+         To_Unbounded_String
+           ("maintainers = [""Kevin J. Rice <info@ricemath.com>""]"),
+         To_Unbounded_String ("licenses = "),
+         To_Unbounded_String ("tags = "),
+         To_Unbounded_String ("maintainers-logins = [""justanyone""]")];
+      Toml : Line_Vector;
+   begin
+      Read_Lines ("alire.toml", Toml);
+      for Field of Fields loop
+         declare
+            Key   : constant String := To_String (Field);
+            Found : Boolean := False;
+         begin
+            for Line of Toml loop
+               declare
+                  Text : constant String := To_String (Line);
+               begin
+                  if Text'Length >= Key'Length
+                    and then Text (Text'First .. Text'First + Key'Length - 1)
+                             = Key
+                  then
+                     Found := True;
+                     if Key = "description = " then
+                        Assert
+                          (Text'Length - Key'Length - 2 <= 72,
+                           "alire.toml description is over 72 characters");
+                     end if;
+                  end if;
+               end;
+            end loop;
+            Assert (Found, "alire.toml lacks the field " & Key);
+         end;
+      end loop;
+   end Test_Alire_Fields;
 
    overriding
    function Name (T : Doc_Test_Case) return AUnit.Message_String is
@@ -215,5 +259,7 @@ package body Doc_Tests is
         (T,
          Test_Function_Sections'Access,
          "Every public function has a section");
+      Register_Routine
+        (T, Test_Alire_Fields'Access, "Alire index fields are present");
    end Register_Tests;
 end Doc_Tests;

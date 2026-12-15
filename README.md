@@ -63,6 +63,11 @@ go get ricemath.com/solar@latest
 Read the [Go reference](https://pkg.go.dev/ricemath.com/solar) and the
 [Go module README](https://github.com/ricemath/ricemath-solar/blob/HEAD/go/README.md).
 
+### Ada
+
+Add the Ada port to your Alire crate with `alr with ricemath_solar`. Read the
+[Ada page](https://github.com/ricemath/ricemath-solar/blob/main/docs/ada.md).
+
 ## Quick start
 
 This program gets a result. It calculates the solar zenith and azimuth at a site. Give the local pressure
