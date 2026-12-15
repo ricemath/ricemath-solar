@@ -9,8 +9,10 @@ package body Cell_Temperature_Checks is
    use Ricemath_Solar;
    generic
       type Real is digits <>;
-   procedure Check;
-   procedure Check is
+   package Precision_Checks is
+      procedure Check;
+   end Precision_Checks;
+   package body Precision_Checks is
       package M is new Cell_Temperature.Generic_Models (Real);
       subtype Result is M.Result;
       type Args is array (1 .. 7) of Real;
@@ -163,37 +165,40 @@ package body Cell_Temperature_Checks is
       begin
          Assert (not R.Ok and then R.Failure = Invalid (Name, Reason), Name);
       end Invalid_Is;
-      Nan      : constant Real := Real (Lm.Log (-1.0));
-      Suffix   : constant String :=
-        (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
-   begin
-      declare
-         S : constant Status := Replay ("../tests/fixtures/values" & Suffix);
-         T : constant Status :=
-           Replay ("../tests/data/cell_temperature_more" & Suffix);
+      procedure Check is
+         Nan    : constant Real := Real (Lm.Log (-1.0));
+         Suffix : constant String :=
+           (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
       begin
-         Assert (S.Ok, Image (S));
-         Assert (T.Ok, Image (T));
-      end;
-      Assert (Rows (1 .. 4) = [142, 80, 82, 154], "fixture rows");
-      Assert (Rows (5) + Rows (6) + Rows (7) = 378, "extra rows");
-      Properties;
-      Invalid_Is
-        (M.Sandia_Cell_Temperature (Real'Last, 25.0, 0.0, 1000.0, 0.0, Nan),
-         "delta_t");
-      Invalid_Is
-        (M.Sandia_Cell_Temperature (600.0, 25.0, 2.0, Nan, 0.0, Nan), "a");
-      Invalid_Is
-        (M.Pvsyst_Temperature (-1.0, Nan, -1.0, 0.0, -1.0, 1.0, 2.0),
-         "poa_global",
-         "must be finite and in its stated interval");
-   end Check;
-   procedure Float_Checks is new Check (Float);
-   procedure Long_Float_Checks is new Check (Long_Float);
+         declare
+            S : constant Status :=
+              Replay ("../tests/fixtures/values" & Suffix);
+            T : constant Status :=
+              Replay ("../tests/data/cell_temperature_more" & Suffix);
+         begin
+            Assert (S.Ok, Image (S));
+            Assert (T.Ok, Image (T));
+         end;
+         Assert (Rows (1 .. 4) = [142, 80, 82, 154], "fixture rows");
+         Assert (Rows (5) + Rows (6) + Rows (7) = 378, "extra rows");
+         Properties;
+         Invalid_Is
+           (M.Sandia_Cell_Temperature (Real'Last, 25.0, 0.0, 1000.0, 0.0, Nan),
+            "delta_t");
+         Invalid_Is
+           (M.Sandia_Cell_Temperature (600.0, 25.0, 2.0, Nan, 0.0, Nan), "a");
+         Invalid_Is
+           (M.Pvsyst_Temperature (-1.0, Nan, -1.0, 0.0, -1.0, 1.0, 2.0),
+            "poa_global",
+            "must be finite and in its stated interval");
+      end Check;
+   end Precision_Checks;
+   package Float_Checks is new Precision_Checks (Float);
+   package Long_Float_Checks is new Precision_Checks (Long_Float);
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Float_Checks;
-      Long_Float_Checks;
+      Float_Checks.Check;
+      Long_Float_Checks.Check;
    end Run;
 end Cell_Temperature_Checks;
