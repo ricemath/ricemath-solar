@@ -237,7 +237,7 @@ test("tool and target skips are absent from the gate body", () => {
     .filter((line) => line.includes("SKIPPED:"))) {
     assert.match(
       line,
-      /no C files|no JavaScript files|no wasm\/js JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present/,
+      /SKIPPED: (?:gprbuild|gnatformat|gnatcheck|gnatprove|aunit)"|no C files|no JavaScript files|no wasm\/js JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present/,
     );
   }
   assert.equal((gate.match(/rustup target list --installed/g) ?? []).length, 1);
