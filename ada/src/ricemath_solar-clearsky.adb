@@ -3,8 +3,7 @@ with Ada.Numerics.Generic_Elementary_Functions;
 package body Ricemath_Solar.Clearsky
   with SPARK_Mode => Off --  Models use floating arithmetic and error strings.
 is
-   pragma
-     Suppress (Validity_Check); --  Reject IEEE NaN and infinity as values.
+   pragma Suppress (Validity_Check); --  Handle IEEE inputs.
    pragma Suppress (Range_Check); --  Overflow is returned as No_Value.
    package body Generic_Models is
       package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
