@@ -22,10 +22,19 @@ package body Irradiance_Checks is
       function R (V : Long_Float) return Real
       is (Real (V));
       type Model is
-        (Haurwitz_Ghi, Ineichen_Perez, Clearness_Index,
-         Erbs_Diffuse_Fraction, Erbs, Boland_Diffuse_Fraction, Boland,
-         Orgill_Hollands_Diffuse_Fraction, Orgill_Hollands,
-         Closure_Dni, Closure_Ghi, Closure_Dhi, Clearsky_Index);
+        (Haurwitz_Ghi,
+         Ineichen_Perez,
+         Clearness_Index,
+         Erbs_Diffuse_Fraction,
+         Erbs,
+         Boland_Diffuse_Fraction,
+         Boland,
+         Orgill_Hollands_Diffuse_Fraction,
+         Orgill_Hollands,
+         Closure_Dni,
+         Closure_Ghi,
+         Closure_Dhi,
+         Clearsky_Index);
       type Args is array (1 .. 5) of Real;
       type Counts is array (Model) of Natural;
       Rows, Errors : Counts := [others => 0];
@@ -48,20 +57,29 @@ package body Irradiance_Checks is
       function Eval
         (N : Model; V, W, X, Y, Z : Real; Field : String) return Result
       is (case N is
-            when Haurwitz_Ghi => Convert (C.Haurwitz_Ghi (V)),
-            when Ineichen_Perez =>
+            when Haurwitz_Ghi                     =>
+              Convert (C.Haurwitz_Ghi (V)),
+            when Ineichen_Perez                   =>
               Pick (Convert (C.Ineichen_Perez (V, W, X, Y, Z)), Field),
-            when Clearness_Index => D.Clearness_Index (V, W, X),
-            when Erbs_Diffuse_Fraction => D.Erbs_Diffuse_Fraction (V),
-            when Boland_Diffuse_Fraction => D.Boland_Diffuse_Fraction (V, W, X),
-            when Orgill_Hollands_Diffuse_Fraction => D.Orgill_Hollands_Diffuse_Fraction (V),
-            when Closure_Dni => D.Closure_Dni (V, W, X),
-            when Closure_Ghi => D.Closure_Ghi (V, W, X),
-            when Closure_Dhi => D.Closure_Dhi (V, W, X),
-            when Clearsky_Index => D.Clearsky_Index (V, W, X),
-            when Erbs => Pick (D.Erbs (V, W, X), Field),
-            when Boland => Pick (D.Boland (V, W, X, Y, Z), Field),
-            when Orgill_Hollands => Pick (D.Orgill_Hollands (V, W, X), Field));
+            when Clearness_Index                  =>
+              D.Clearness_Index (V, W, X),
+            when Erbs_Diffuse_Fraction            =>
+              D.Erbs_Diffuse_Fraction (V),
+            when Boland_Diffuse_Fraction          =>
+              D.Boland_Diffuse_Fraction (V, W, X),
+            when Orgill_Hollands_Diffuse_Fraction =>
+              D.Orgill_Hollands_Diffuse_Fraction (V),
+            when Closure_Dni                      => D.Closure_Dni (V, W, X),
+            when Closure_Ghi                      => D.Closure_Ghi (V, W, X),
+            when Closure_Dhi                      => D.Closure_Dhi (V, W, X),
+            when Clearsky_Index                   =>
+              D.Clearsky_Index (V, W, X),
+            when Erbs                             =>
+              Pick (D.Erbs (V, W, X), Field),
+            when Boland                           =>
+              Pick (D.Boland (V, W, X, Y, Z), Field),
+            when Orgill_Hollands                  =>
+              Pick (D.Orgill_Hollands (V, W, X), Field));
       function Tag (R : Result) return String
       is (if R.Ok
           then "-"
@@ -268,7 +286,8 @@ package body Irradiance_Checks is
          Must (D.Erbs_Diffuse_Fraction (R (0.8)).Value > R (0.165));
          A := [100.0, 0.0, 0.5, -1001.0, 0.0];
          Must
-           (Tag (Eval (Ineichen_Perez, A (1), A (2), A (3), A (4), A (5), "ghi"))
+           (Tag
+              (Eval (Ineichen_Perez, A (1), A (2), A (3), A (4), A (5), "ghi"))
             = "InvalidInput:air_mass");
       end Edges;
       --  Given extreme valid inputs, when arithmetic makes NaN before a
@@ -302,8 +321,12 @@ package body Irradiance_Checks is
          Assert
            (Replay ("../tests/data/decomposition_more" & Suffix).Ok, "extra");
          Replay_Closure ("../tests/data/closure" & Suffix);
-         Assert (Rows (Haurwitz_Ghi .. Erbs) = [19, 272, 82, 15, 92], "main row coverage");
-         Assert (Errors (Haurwitz_Ghi .. Erbs) = [4, 20, 12, 4, 12], "main error coverage");
+         Assert
+           (Rows (Haurwitz_Ghi .. Erbs) = [19, 272, 82, 15, 92],
+            "main row coverage");
+         Assert
+           (Errors (Haurwitz_Ghi .. Erbs) = [4, 20, 12, 4, 12],
+            "main error coverage");
          for N in Boland_Diffuse_Fraction .. Clearsky_Index loop
             Assert (Rows (N) > 0 and Errors (N) > 0, N'Image & " coverage");
          end loop;

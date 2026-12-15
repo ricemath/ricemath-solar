@@ -9,10 +9,10 @@ is
       package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
       function C (V : Long_Float) return Real
       is (Real (V));
-      Rad   : constant Real := C (0.017453292519943295);
+      Rad : constant Real := C (0.017453292519943295);
       use Shared;
       function Check (Name : String; V, Lo, Hi : Real) return Error
-        renames Shared.Check_Range;
+      renames Shared.Check_Range;
       function Clearness_Index (Ghi, Zenith, Dni_Extra : Real) return Result is
          E  : constant Error :=
            Check ("ghi", Ghi, 0.0, Real'Last)

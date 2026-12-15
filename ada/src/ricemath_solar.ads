@@ -104,8 +104,11 @@ is
 
       type Components_Result (Ok : Boolean := False) is record
          case Ok is
-            when True => Value : Components;
-            when False => Failure : Error;
+            when True =>
+               Value : Components;
+
+            when False =>
+               Failure : Error;
          end case;
       end record;
 
