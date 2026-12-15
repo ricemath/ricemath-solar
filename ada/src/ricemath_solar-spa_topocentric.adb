@@ -10,7 +10,9 @@ is
    Rad : constant Long_Float := 0.017453292519943295;
    Deg : constant Long_Float := 57.29577951308232;
 
-   function Atan2 (Y, X : Long_Float) return Long_Float
+   type Fields is array (Positive range <>) of Long_Float;
+
+   function Atan2(Y, X : Long_Float) return Long_Float
    is (if Y = 0.0 and then X = 0.0 then 0.0 else Math.Arctan (Y, X));
    --  Rust gives 0 for (0, 0); Ada raises an exception.
 
@@ -92,8 +94,15 @@ is
             Zenith                => 90.0 - Elevation,
             Azimuth               => Azimuth);
       begin
-         for V of [R.Hour_Angle, R.Right_Ascension, R.Declination,
-                   R.Elevation_Uncorrected, R.Elevation, R.Zenith, R.Azimuth]
+         for V of
+           Fields'
+             ([R.Hour_Angle,
+               R.Right_Ascension,
+               R.Declination,
+               R.Elevation_Uncorrected,
+               R.Elevation,
+               R.Zenith,
+               R.Azimuth])
          loop
             if not (V >= -Long_Float'Last and then V <= Long_Float'Last) then
                return

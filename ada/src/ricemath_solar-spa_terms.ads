@@ -4,11 +4,15 @@
 --  A nutation row is (y0 .. y4, a, b, c, d), in 0.0001 arcsecond.
 
 package Ricemath_Solar.Spa_Terms
-  with SPARK_Mode => On, Pure
+  with SPARK_Mode => On
 is
-   type Term is array (1 .. 3) of Long_Float;
+   type Term is record
+      A, B, C : Long_Float;
+   end record;
    type Terms is array (Positive range <>) of Term;
-   type Nutation_Row is array (1 .. 9) of Long_Float;
+   type Nutation_Row is record
+      Y0, Y1, Y2, Y3, Y4, A, B, C, D : Long_Float;
+   end record;
    type Nutation_Rows is array (Positive range <>) of Nutation_Row;
 
    L0 : constant Terms :=

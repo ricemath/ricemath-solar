@@ -40,11 +40,18 @@ is
    function Nutation_Angles (Jce : Long_Float) return Coefficients;
    --  The five fundamental arguments in degrees.
    function Nutation_Angles (Jce : Long_Float) return Coefficients
-   is ([Poly (Jce, [297.850_36, 445_267.111_480, -0.001_914_2, 1.0 / 189_474.0]),
-        Poly (Jce, [357.527_72, 35_999.050_340, -0.000_160_3, -(1.0 / 300_000.0)]),
-        Poly (Jce, [134.962_98, 477_198.867_398, 0.008_697_2, 1.0 / 56_250.0]),
-        Poly (Jce, [93.271_91, 483_202.017_538, -0.003_682_5, 1.0 / 327_270.0]),
-        Poly (Jce, [125.044_52, -1_934.136_261, 0.002_070_8, 1.0 / 450_000.0])]);
+   is ([Poly
+          (Jce, [297.850_36, 445_267.111_480, -0.001_914_2, 1.0 / 189_474.0]),
+        Poly
+          (Jce,
+           [357.527_72, 35_999.050_340, -0.000_160_3, -(1.0 / 300_000.0)]),
+        Poly
+          (Jce, [134.962_98, 477_198.867_398, 0.008_697_2, 1.0 / 56_250.0]),
+        Poly
+          (Jce, [93.271_91, 483_202.017_538, -0.003_682_5, 1.0 / 327_270.0]),
+        Poly
+          (Jce,
+           [125.044_52, -1_934.136_261, 0.002_070_8, 1.0 / 450_000.0])]);
 
    procedure Nutation (Jce : Long_Float; Dpsi, Deps : out Long_Float);
    procedure Nutation (Jce : Long_Float; Dpsi, Deps : out Long_Float) is
@@ -162,11 +169,19 @@ is
               (Longitude, Latitude, Radius, Dpsi, Deps, Eps, Lambda, Nu,
                Alpha, Decl, Minutes);
          begin
-            for V of [R.Heliocentric_Longitude, R.Heliocentric_Latitude,
-                      R.Radius_Vector, R.Nutation_Longitude,
-                      R.Nutation_Obliquity, R.True_Obliquity,
-                      R.Apparent_Longitude, R.Apparent_Sidereal_Time,
-                      R.Right_Ascension, R.Declination, R.Equation_Of_Time]
+            for V of
+              Coefficients'
+                ([R.Heliocentric_Longitude,
+                  R.Heliocentric_Latitude,
+                  R.Radius_Vector,
+                  R.Nutation_Longitude,
+                  R.Nutation_Obliquity,
+                  R.True_Obliquity,
+                  R.Apparent_Longitude,
+                  R.Apparent_Sidereal_Time,
+                  R.Right_Ascension,
+                  R.Declination,
+                  R.Equation_Of_Time])
             loop
                if not (V >= -Long_Float'Last and then V <= Long_Float'Last)
                then
