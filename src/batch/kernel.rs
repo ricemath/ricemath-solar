@@ -9,6 +9,20 @@ use crate::error::Error;
 pub(super) const LANES: usize = 64;
 
 /// The name of the kernel in use: always `"scalar"` in this version.
+///
+/// # Usage
+///
+/// Use it to log or test which kernel runs the batch functions.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!(ricemath_solar::batch::batch_kernel(), "scalar");
+/// ```
+///
+/// # See also
+///
+/// [`crate::batch::faiman_temperature_batch`] runs this kernel.
 #[must_use]
 pub const fn batch_kernel() -> &'static str {
     "scalar"

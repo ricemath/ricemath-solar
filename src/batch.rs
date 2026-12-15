@@ -53,6 +53,10 @@ fn same_len<T, U>(first: &[T], other: &[U], name: &'static str) -> Result<(), Ba
 
 /// Batch of [`faiman_temperature`]: one result for each lane of the three input slices.
 ///
+/// # Usage
+///
+/// Use it to compute many cell temperatures in one call, from slices of equal length.
+///
 /// # Errors
 ///
 /// Returns [`BatchError::LengthMismatch`] if `temp_air`, `wind_speed` or `out` has not the
@@ -68,6 +72,10 @@ fn same_len<T, U>(first: &[T], other: &[U], name: &'static str) -> Result<(), Ba
 /// assert_eq!(out[0], Ok(65.0));
 /// # Ok::<(), ricemath_solar::batch::BatchError>(())
 /// ```
+///
+/// # See also
+///
+/// [`faiman_temperature`] is the scalar function.
 pub fn faiman_temperature_batch<T: Float>(
     poa_global: &[T],
     temp_air: &[T],
@@ -87,6 +95,10 @@ pub fn faiman_temperature_batch<T: Float>(
 /// Batch of [`pvsyst_temperature`]: one result for each lane of the three input slices.
 /// `params` is `[u_c, u_v, module_efficiency, alpha_absorption]`.
 ///
+/// # Usage
+///
+/// Use it to compute many cell temperatures in one call, from slices of equal length.
+///
 /// # Errors
 ///
 /// Returns [`BatchError::LengthMismatch`] if `temp_air`, `wind_speed` or `out` has not the
@@ -102,6 +114,10 @@ pub fn faiman_temperature_batch<T: Float>(
 /// assert_eq!(out[0], Ok(25.0));
 /// # Ok::<(), ricemath_solar::batch::BatchError>(())
 /// ```
+///
+/// # See also
+///
+/// [`pvsyst_temperature`] is the scalar function.
 pub fn pvsyst_temperature_batch<T: Float>(
     poa_global: &[T],
     temp_air: &[T],
@@ -121,6 +137,10 @@ pub fn pvsyst_temperature_batch<T: Float>(
 
 /// Batch of [`ross_temperature`]: one result for each lane of the two input slices.
 ///
+/// # Usage
+///
+/// Use it to compute many cell temperatures in one call, from slices of equal length.
+///
 /// # Errors
 ///
 /// Returns [`BatchError::LengthMismatch`] if `temp_air` or `out` has not the length of
@@ -136,6 +156,10 @@ pub fn pvsyst_temperature_batch<T: Float>(
 /// assert_eq!(out[0], Ok(50.0));
 /// # Ok::<(), ricemath_solar::batch::BatchError>(())
 /// ```
+///
+/// # See also
+///
+/// [`ross_temperature`] is the scalar function.
 pub fn ross_temperature_batch<T: Float>(
     poa_global: &[T],
     temp_air: &[T],

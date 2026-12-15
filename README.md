@@ -120,7 +120,9 @@ The `Float` trait methods (`from_f64`, `to_f64`, `abs`, `min`, `max`, `floor`, `
 `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `radians`, `degrees`, `is_nan`, `is_finite`)
 are helpers for your own code. They are described in [the function catalog](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/functions.md).
 
-Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, radians, degrees, is_nan, is_finite
+The batch functions are in the Rust library only.
+
+Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, radians, degrees, is_nan, is_finite, faiman_temperature_batch, pvsyst_temperature_batch, ross_temperature_batch
 
 The guides map common questions to functions and runnable examples. Start with [the guide index](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/index.md).
 
