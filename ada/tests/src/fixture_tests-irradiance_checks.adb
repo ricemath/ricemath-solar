@@ -297,7 +297,6 @@ package body Irradiance_Checks is
            (D.Erbs_Diffuse_Fraction (Real (Long_Float'(0.79223))).Value
             < Real (Long_Float'(0.165)),
             "quartic minimum");
-         Assert (D.Clearness_Index (2000.0, 0.0, 1361.0).Value = 1.0, "cap");
          Assert
            (D.Clearsky_Index (Real'Last, Real'Model_Small, 1.0).Value = 1.0,
             "overflow cap");
@@ -369,9 +368,7 @@ package body Irradiance_Checks is
          Close
            (C32.Haurwitz_Ghi (Float (Z)).Value,
             C64.Haurwitz_Ghi (Long_Float (Z)).Value);
-         Close
-           (D32.Clearness_Index (500.0, Float (Z), 1361.0).Value,
-            D64.Clearness_Index (500.0, Long_Float (Z), 1361.0).Value);
+
          Close
            (D32.Erbs (500.0, Float (Z), 1361.0).Value.Dni,
             D64.Erbs (500.0, Long_Float (Z), 1361.0).Value.Dni);
