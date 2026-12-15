@@ -481,6 +481,8 @@ const imageTools = new Set([
   "prove", "python3", "rustup", "tsc",
 ]);
 const installedBy = {
+  "aarch64-linux-gnu-gcc": "gcc-aarch64-linux-gnu",
+  "qemu-aarch64": "qemu-user",
   "clang-tidy": "clang-tidy",
   cppcheck: "cppcheck",
   gofumpt: "gofumpt@v",
