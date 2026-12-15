@@ -149,7 +149,7 @@ package body Irradiance_Checks is
       begin
          Ada.Text_IO.Open (Input, Ada.Text_IO.In_File, Path);
          Ada.Text_IO.Create (Output, Ada.Text_IO.Out_File, Temp);
-         Ada.Text_IO.Put_Line (Output, "function" & (1 .. 8 => ASCII.HT));
+         Ada.Text_IO.Put_Line (Output, "function" & String'([1 .. 8 => ASCII.HT]));
          while not Ada.Text_IO.End_Of_File (Input) loop
             Ada.Text_IO.Put_Line (Output, Ada.Text_IO.Get_Line (Input));
          end loop;
