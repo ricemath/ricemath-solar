@@ -28,6 +28,7 @@ is
       function Erbs_Diffuse_Fraction (Clearness_Index : Real) return Result;
       --  DNI=ghi*(1-df)/cos(z), DHI=ghi*df. At z>=87, DNI=0, DHI=ghi.
       --  df is Erbs_Diffuse_Fraction(Clearness_Index). Output: W/m2.
+      --  Errors: Clearness_Index errors, then common output errors.
       function Erbs (Ghi, Zenith, Dni_Extra : Real) return Components_Result;
       --  1/(1+exp(a*(k-b))). Dimensionless; a and b have no units.
       --  Errors: index outside [0,1], nonfinite a or b; common errors.
@@ -42,6 +43,7 @@ is
       function Orgill_Hollands_Diffuse_Fraction
         (Clearness_Index : Real) return Result;
       --  Erbs component formula with Orgill-Hollands df. Output: W/m2.
+      --  Errors: Clearness_Index errors, then common output errors.
       function Orgill_Hollands
         (Ghi, Zenith, Dni_Extra : Real) return Components_Result;
       --  (ghi-dhi)/cos(z), W/m2; ghi>=0, dhi in [0,ghi], z in [0,180].
