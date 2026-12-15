@@ -153,64 +153,25 @@ is
             else Calculate (N, A));
       end Evaluate;
       function Sandia_Module_Temperature
-        (Poa_Global, Temp_Air, Wind_Speed, A, B : Real) return Result
-      is (Evaluate (Module_Model, [Poa_Global, Temp_Air, Wind_Speed, A, B]));
+        (Poa, Air, Wind, A, B : Real) return Result
+      is (Evaluate (Module_Model, [Poa, Air, Wind, A, B]));
       function Sandia_Cell_Temperature
-        (Poa_Global, Temp_Air, Wind_Speed, A, B, Delta_T : Real) return Result
-      is (Evaluate
-            (Cell_Model, [Poa_Global, Temp_Air, Wind_Speed, A, B, Delta_T]));
-      function Faiman_Temperature
-        (Poa_Global, Temp_Air, Wind_Speed, U0, U1 : Real) return Result
-      is (Evaluate (Faiman, [Poa_Global, Temp_Air, Wind_Speed, U0, U1]));
+        (Poa, Air, Wind, A, B, Delta_T : Real) return Result
+      is (Evaluate (Cell_Model, [Poa, Air, Wind, A, B, Delta_T]));
+      function Faiman_Temperature (Poa, Air, Wind, U0, U1 : Real) return Result
+      is (Evaluate (Faiman, [Poa, Air, Wind, U0, U1]));
       function Pvsyst_Temperature
-        (Poa_Global,
-         Temp_Air,
-         Wind_Speed,
-         U_C,
-         U_V,
-         Module_Efficiency,
-         Alpha_Absorption : Real) return Result
-      is (Evaluate
-            (Pvsyst,
-             [Poa_Global,
-              Temp_Air,
-              Wind_Speed,
-              U_C,
-              U_V,
-              Module_Efficiency,
-              Alpha_Absorption]));
-      function Ross_Temperature
-        (Poa_Global, Temp_Air, Noct : Real) return Result
-      is (Evaluate (Ross, [Poa_Global, Temp_Air, Noct]));
+        (Poa, Air, Wind, U_C, U_V, Eff, Alpha : Real) return Result
+      is (Evaluate (Pvsyst, [Poa, Air, Wind, U_C, U_V, Eff, Alpha]));
+      function Ross_Temperature (Poa, Air, Noct : Real) return Result
+      is (Evaluate (Ross, [Poa, Air, Noct]));
       function Noct_Simple_Temperature
-        (Poa_Global,
-         Temp_Air,
-         Noct,
-         Module_Efficiency,
-         Transmittance_Absorptance : Real) return Result
-      is (Evaluate
-            (Noct,
-             [Poa_Global,
-              Temp_Air,
-              Noct,
-              Module_Efficiency,
-              Transmittance_Absorptance]));
+        (Poa, Air, Noct, Eff, Tau : Real) return Result
+      is (Evaluate (Noct, [Poa, Air, Noct, Eff, Tau]));
       function Generic_Linear_Temperature
-        (Poa_Global,
-         Temp_Air,
-         Wind_Speed,
-         U_Const,
-         Du_Wind,
-         Module_Efficiency,
-         Absorptance : Real) return Result
+        (Poa, Air, Wind, U_Const, Du_Wind, Eff, Absorptance : Real)
+         return Result
       is (Evaluate
-            (Linear,
-             [Poa_Global,
-              Temp_Air,
-              Wind_Speed,
-              U_Const,
-              Du_Wind,
-              Module_Efficiency,
-              Absorptance]));
+            (Linear, [Poa, Air, Wind, U_Const, Du_Wind, Eff, Absorptance]));
    end Generic_Models;
 end Ricemath_Solar.Cell_Temperature;
