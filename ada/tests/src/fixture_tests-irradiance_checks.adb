@@ -260,6 +260,16 @@ package body Irradiance_Checks is
            (Tag (Eval (I, A (1), A (2), A (3), A (4), A (5), "ghi"))
             = "InvalidInput:air_mass");
       end Edges;
+      --  Given extreme valid inputs, when arithmetic makes NaN before a
+      --  clamp, then Rust's min semantics still give the finite cap.
+      procedure Clamp_Edges;
+      procedure Clamp_Edges is
+      begin
+         Must (D.Clearness_Index
+                 (0.0, 90.0, Real'Succ (0.0)).Value = 1.0);
+         Must (D.Clearness_Index
+                 (Real'Last, 0.0, Real'Succ (0.0)).Value = 1.0);
+      end Clamp_Edges;
       procedure Check is
          Suffix : constant String :=
            (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
@@ -273,6 +283,7 @@ package body Irradiance_Checks is
          for N in Bf .. Ki loop
             Assert (Rows (N) > 0 and Errors (N) > 0, N'Image & " coverage");
          end loop;
+         Clamp_Edges;
          Fractions;
          Properties;
          Edges;
