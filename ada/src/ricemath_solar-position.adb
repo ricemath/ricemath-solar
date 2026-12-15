@@ -16,6 +16,7 @@ is
    is (A - 360.0 * Long_Float'Floor ((A + 180.0) / 360.0));
 
    --  Quadratic interpolation of the SPA between three days.
+   function Interpolate (Prev, Cur, Next, N : Long_Float) return Long_Float;
    function Interpolate (Prev, Cur, Next, N : Long_Float) return Long_Float is
       A : constant Long_Float := Signed_Angle (Cur - Prev);
       B : constant Long_Float := Signed_Angle (Next - Cur);
@@ -102,7 +103,8 @@ is
                Phi    : constant Long_Float := Where.Latitude * Deg_Rad;
                Delta0 : constant Long_Float := C.Declination * Deg_Rad;
                Arg    : constant Long_Float :=
-                 (Wide.Sin (Horizon * Deg_Rad) - Wide.Sin (Phi) * Wide.Sin (Delta0))
+                 (Wide.Sin (Horizon * Deg_Rad)
+                  - Wide.Sin (Phi) * Wide.Sin (Delta0))
                  / (Wide.Cos (Phi) * Wide.Cos (Delta0));
                Events : array (1 .. 3) of Long_Float;
                H0, M0 : Long_Float;
@@ -140,7 +142,8 @@ is
                           X.Right_Ascension,
                           N);
                      D     : constant Long_Float :=
-                       Interpolate (P.Declination, C.Declination, X.Declination, N)
+                       Interpolate
+                         (P.Declination, C.Declination, X.Declination, N)
                        * Deg_Rad;
                      H     : constant Long_Float :=
                        Signed_Angle (Nu + Where.Longitude - Alpha);
@@ -151,7 +154,9 @@ is
                      else
                         S :=
                           Wide.Sin (Phi) * Wide.Sin (D)
-                          + Wide.Cos (Phi) * Wide.Cos (D) * Wide.Cos (H * Deg_Rad);
+                          + Wide.Cos (Phi)
+                            * Wide.Cos (D)
+                            * Wide.Cos (H * Deg_Rad);
                         if not (abs S <= 1.0) then
                            return (False, No_Value_Error (No_Val));
                         end if;
@@ -189,10 +194,13 @@ is
       is (V * Deg_Rad);
       function Degrees (V : Real) return Real
       is (V * Rad_Deg);
+      function "or" (Left, Right : Error) return Error
+      is (if Left.Kind /= No_Error then Left else Right);
       function Check (Name : String; V, Lo, Hi : Real) return Error
       renames Types.Check_Range;
       function Clamp (V, Lo, Hi : Real) return Real
       is (if V > Hi then Hi elsif V < Lo then Lo else V);
+      function Atan2 (Y, X : Real) return Real;
       function Atan2 (Y, X : Real) return Real is
          --  Rust atan2 accepts (0, 0); the Ada Arctan raises on it.
       begin
