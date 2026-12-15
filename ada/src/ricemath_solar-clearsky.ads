@@ -1,5 +1,6 @@
 --  Clear-sky irradiance in W/m2. Zenith is degrees, altitude is metres.
 --  Inputs are checked in signature order, including at night.
+
 package Ricemath_Solar.Clearsky
   with SPARK_Mode => Off --  Models use floating arithmetic and error strings.
 is
@@ -10,8 +11,11 @@ is
       subtype Result is Types.Result;
       type Components_Result (Ok : Boolean := False) is record
          case Ok is
-            when True => Value : Types.Components;
-            when False => Failure : Error;
+            when True =>
+               Value : Types.Components;
+
+            when False =>
+               Failure : Error;
          end case;
       end record;
       --  1098*cos(z)*exp(-0.059/cos(z)), zero at z >= 90 degrees.

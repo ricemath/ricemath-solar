@@ -17,12 +17,22 @@ package body Irradiance_Checks is
       package C is new Clearsky.Generic_Models (Real);
       package D is new Decomposition.Generic_Models (Real);
       package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
+      use Math;
       subtype Result is D.Result;
       type Model is
-        (Haurwitz_Ghi, Ineichen_Perez, Clearness_Index,
-         Erbs_Diffuse_Fraction, Erbs, Boland_Diffuse_Fraction, Boland,
-         Orgill_Hollands_Diffuse_Fraction, Orgill_Hollands, Closure_Dni,
-         Closure_Ghi, Closure_Dhi, Clearsky_Index);
+        (Haurwitz_Ghi,
+         Ineichen_Perez,
+         Clearness_Index,
+         Erbs_Diffuse_Fraction,
+         Erbs,
+         Boland_Diffuse_Fraction,
+         Boland,
+         Orgill_Hollands_Diffuse_Fraction,
+         Orgill_Hollands,
+         Closure_Dni,
+         Closure_Ghi,
+         Closure_Dhi,
+         Clearsky_Index);
       type Args is array (1 .. 5) of Real;
       type Counts is array (Model) of Natural;
       Rows, Errors : Counts := [others => 0];
@@ -31,53 +41,80 @@ package body Irradiance_Checks is
          P : D.Components_Result;
       begin
          case N is
-            when Haurwitz_Ghi =>
+            when Haurwitz_Ghi                     =>
                declare
                   R : constant C.Result := C.Haurwitz_Ghi (A (1));
                begin
-                  return (if R.Ok then (True, R.Value)
-                          else (False, R.Failure));
+                  return
+                    (if R.Ok then (True, R.Value) else (False, R.Failure));
                end;
-            when Ineichen_Perez =>
+
+            when Ineichen_Perez                   =>
                declare
-                  R : constant C.Components_Result := C.Ineichen_Perez
-                    (A (1), A (2), A (3), A (4), A (5));
+                  R : constant C.Components_Result :=
+                    C.Ineichen_Perez (A (1), A (2), A (3), A (4), A (5));
                begin
                   if not R.Ok then
                      return (False, R.Failure);
                   end if;
-                  return (True, (if Field = "ghi" then R.Value.Ghi
-                          elsif Field = "dni" then R.Value.Dni
-                          else R.Value.Dhi));
+                  return
+                    (True,
+                     (if Field = "ghi"
+                      then R.Value.Ghi
+                      elsif Field = "dni"
+                      then R.Value.Dni
+                      else R.Value.Dhi));
                end;
-            when Clearness_Index =>
+
+            when Clearness_Index                  =>
                return D.Clearness_Index (A (1), A (2), A (3));
-            when Erbs_Diffuse_Fraction =>
+
+            when Erbs_Diffuse_Fraction            =>
                return D.Erbs_Diffuse_Fraction (A (1));
-            when Boland_Diffuse_Fraction =>
+
+            when Boland_Diffuse_Fraction          =>
                return D.Boland_Diffuse_Fraction (A (1), A (2), A (3));
+
             when Orgill_Hollands_Diffuse_Fraction =>
                return D.Orgill_Hollands_Diffuse_Fraction (A (1));
-            when Closure_Dni =>
+
+            when Closure_Dni                      =>
                return D.Closure_Dni (A (1), A (2), A (3));
-            when Closure_Ghi =>
+
+            when Closure_Ghi                      =>
                return D.Closure_Ghi (A (1), A (2), A (3));
-            when Closure_Dhi =>
+
+            when Closure_Dhi                      =>
                return D.Closure_Dhi (A (1), A (2), A (3));
-            when Clearsky_Index =>
+
+            when Clearsky_Index                   =>
                return D.Clearsky_Index (A (1), A (2), A (3));
-            when Erbs => P := D.Erbs (A (1), A (2), A (3));
-            when Boland =>
+
+            when Erbs                             =>
+               P := D.Erbs (A (1), A (2), A (3));
+
+            when Boland                           =>
                P := D.Boland (A (1), A (2), A (3), A (4), A (5));
-            when Orgill_Hollands =>
+
+            when Orgill_Hollands                  =>
                P := D.Orgill_Hollands (A (1), A (2), A (3));
          end case;
-         return (if not P.Ok then (False, P.Failure)
-                 else (True, (if Field = "ghi" then P.Value.Ghi
-                       elsif Field = "dni" then P.Value.Dni else P.Value.Dhi)));
+         return
+           (if not P.Ok
+            then (False, P.Failure)
+            else
+              (True,
+               (if Field = "ghi"
+                then P.Value.Ghi
+                elsif Field = "dni"
+                then P.Value.Dni
+                else P.Value.Dhi)));
       end Eval;
       function Tag (R : Result) return String
-      is (if R.Ok then "-" elsif R.Failure.Kind = No_Value then "NoValue"
+      is (if R.Ok
+          then "-"
+          elsif R.Failure.Kind = No_Value
+          then "NoValue"
           else "InvalidInput:" & Texts.To_String (R.Failure.Name));
       procedure Row (Line : String; F : Field_Array; Cols, Num : Positive);
       procedure Row (Line : String; F : Field_Array; Cols, Num : Positive) is
@@ -91,10 +128,10 @@ package body Irradiance_Checks is
             Assert (Parse (Field (I), V), "bad number" & Num'Image);
             return V;
          end Number;
-         A : Args := [others => 0.0];
-         R : Result;
+         A           : Args := [others => 0.0];
+         R           : Result;
          Y, O, Bound : Long_Float;
-         Context : constant String := Field (1) & Num'Image;
+         Context     : constant String := Field (1) & Num'Image;
       begin
          for N in Model loop
             if Ada.Characters.Handling.To_Lower (N'Image) = Field (1) then
@@ -111,13 +148,15 @@ package body Irradiance_Checks is
                else
                   Y := Long_Float (R.Value);
                   O := Number (14);
-                  Bound := Number (17) * Long_Float (Real'Model_Epsilon)
+                  Bound :=
+                    Number (17)
+                    * Long_Float (Real'Model_Epsilon)
                     * Number (16);
                   Assert (abs (Y - O) <= Bound, Context & " route O");
                   if Field (18) /= "-" then
-                     Assert (abs (Y - Number (18))
-                             <= Bound + abs (Number (18) - O),
-                             Context & " route X");
+                     Assert
+                       (abs (Y - Number (18)) <= Bound + abs (Number (18) - O),
+                        Context & " route X");
                   end if;
                end if;
             end if;
@@ -126,23 +165,27 @@ package body Irradiance_Checks is
       function Replay is new Read (Row);
       procedure Properties;
       procedure Properties is
-         Previous : Real := Real'Last;
-         P : D.Components_Result;
-         Q : C.Components_Result;
+         Previous          : Real := Real'Last;
+         P                 : D.Components_Result;
+         Q                 : C.Components_Result;
          Z, K, F, B, O, Am : Real;
-         Rad : constant Real := Real (Long_Float'(0.017453292519943295));
+         Rad               : constant Real :=
+           Real (Long_Float'(0.017453292519943295));
       begin
          for I in 0 .. 100 loop
             K := Real (I) / 100.0;
             F := D.Erbs_Diffuse_Fraction (K).Value;
-            B := D.Boland_Diffuse_Fraction
-              (K, Real (Long_Float'(6.63)),
-               Real (Long_Float'(5.38 / 6.63))).Value;
+            B :=
+              D.Boland_Diffuse_Fraction
+                (K, Real (Long_Float'(6.63)), Real (Long_Float'(5.38 / 6.63)))
+                .Value;
             O := D.Orgill_Hollands_Diffuse_Fraction (K).Value;
-            Assert (F >= Real (Long_Float'(0.1645)) and F <= 1.0,
-                    "Erbs fraction bounds");
-            Assert (B >= 0.0 and B <= Previous and O >= 0.0 and O <= 1.0,
-                    "other fractions");
+            Assert
+              (F >= Real (Long_Float'(0.1645)) and F <= 1.0,
+               "Erbs fraction bounds");
+            Assert
+              (B >= 0.0 and B <= Previous and O >= 0.0 and O <= 1.0,
+               "other fractions");
             Previous := B;
          end loop;
          Previous := Real'Last;
@@ -152,21 +195,31 @@ package body Irradiance_Checks is
             Assert (F < Previous, "Haurwitz zenith monotonicity");
             Previous := F;
             if I <= 85 then
-               Am := 1.0 / (Math.Cos (Z * Rad)
-                 + Real (Long_Float'(0.50572)) * (Real (Long_Float'(96.07995))
-                 - Z) ** Real (Long_Float'(-1.6364)));
+               Am :=
+                 1.0
+                 / (Math.Cos (Z * Rad)
+                    + Real (Long_Float'(0.50572))
+                      * (Real (Long_Float'(96.07995)) - Z)
+                        **Real (Long_Float'(-1.6364)));
                Q := C.Ineichen_Perez (Z, Am, 3.0, 0.0, 1361.0);
-               Assert (Q.Ok and then Q.Value.Dni >= 0.0
-                       and then Q.Value.Dhi >= 0.0, "clear sky components");
-               Assert (abs (Q.Value.Dni * Math.Cos (Z * Rad)
-                       + Q.Value.Dhi - Q.Value.Ghi)
-                       <= 32.0 * Real'Model_Epsilon * Q.Value.Ghi,
-                       "clear sky conservation");
+               Assert
+                 (Q.Ok and then Q.Value.Dni >= 0.0 and then Q.Value.Dhi >= 0.0,
+                  "clear sky components");
+               Assert
+                 (abs (Q.Value.Dni
+                       * Math.Cos (Z * Rad)
+                       + Q.Value.Dhi
+                       - Q.Value.Ghi)
+                  <= 32.0 * Real'Model_Epsilon * Q.Value.Ghi,
+                  "clear sky conservation");
                P := D.Erbs (500.0, Z, 1361.0);
-               Assert (P.Value.Ghi = 500.0 and then
-                       abs (D.Closure_Ghi (P.Value.Dni, P.Value.Dhi, Z).Value
-                       - 500.0) <= 32.0 * Real'Model_Epsilon * 500.0,
-                       "Erbs conservation");
+               Assert
+                 (P.Value.Ghi = 500.0
+                  and then abs (D.Closure_Ghi (P.Value.Dni, P.Value.Dhi, Z)
+                                  .Value
+                                - 500.0)
+                           <= 32.0 * Real'Model_Epsilon * 500.0,
+                  "Erbs conservation");
             end if;
          end loop;
          Previous := Real'Last;
@@ -180,9 +233,12 @@ package body Irradiance_Checks is
             Assert (P.Value.Dni = 0.0 and P.Value.Dhi = 500.0, "cutoff");
             if I >= 90 then
                Q := C.Ineichen_Perez (Real (I), 1.0, 3.0, 0.0, 1361.0);
-               Assert (Q.Value.Ghi = 0.0 and Q.Value.Dni = 0.0
-                       and Q.Value.Dhi = 0.0
-                       and C.Haurwitz_Ghi (Real (I)).Value = 0.0, "night");
+               Assert
+                 (Q.Value.Ghi = 0.0
+                  and Q.Value.Dni = 0.0
+                  and Q.Value.Dhi = 0.0
+                  and C.Haurwitz_Ghi (Real (I)).Value = 0.0,
+                  "night");
             end if;
          end loop;
       end Properties;
@@ -196,29 +252,35 @@ package body Irradiance_Checks is
          Assert (Tag (Eval (Erbs, A, "ghi")) = "InvalidInput:ghi", "order");
          Assert (D.Erbs_Diffuse_Fraction (0.0).Value = 1.0, "zero index");
          Assert (D.Clearness_Index (2000.0, 0.0, 1361.0).Value = 1.0, "cap");
-         Assert (D.Clearsky_Index (Real'Last, Real'Model_Small, 1.0).Value
-                 = 1.0, "overflow cap");
-         Assert (Tag (D.Closure_Ghi (Real'Last, Real'Last, 0.0)) = "NoValue",
-                 "overflow sum");
-         Assert (Tag (D.Closure_Dni (Real'Last, 0.0, 89.9)) = "NoValue",
-                 "overflow quotient");
+         Assert
+           (D.Clearsky_Index (Real'Last, Real'Model_Small, 1.0).Value = 1.0,
+            "overflow cap");
+         Assert
+           (Tag (D.Closure_Ghi (Real'Last, Real'Last, 0.0)) = "NoValue",
+            "overflow sum");
+         Assert
+           (Tag (D.Closure_Dni (Real'Last, 0.0, 89.9)) = "NoValue",
+            "overflow quotient");
          Assert (D.Closure_Dni (1.0, 1.0, 89.9).Value = 0.0, "equal inputs");
          A := [100.0, 0.0, 0.5, -1001.0, 0.0];
-         Assert (Tag (Eval (Ineichen_Perez, A, "ghi"))
-                 = "InvalidInput:air_mass", "night order");
+         Assert
+           (Tag (Eval (Ineichen_Perez, A, "ghi")) = "InvalidInput:air_mass",
+            "night order");
       end Edges;
       procedure Check is
          Suffix : constant String :=
            (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
       begin
          Assert (Replay ("../tests/fixtures/values" & Suffix).Ok, "main");
-         Assert (Replay ("../tests/data/decomposition_more" & Suffix).Ok,
-                 "extra");
+         Assert
+           (Replay ("../tests/data/decomposition_more" & Suffix).Ok, "extra");
          Assert (Replay ("../tests/data/closure" & Suffix).Ok, "closure");
-         Assert (Rows (Haurwitz_Ghi .. Erbs) = [19, 272, 82, 15, 92],
-                 "main row coverage");
-         Assert (Errors (Haurwitz_Ghi .. Erbs) = [4, 20, 12, 4, 12],
-                 "main error coverage");
+         Assert
+           (Rows (Haurwitz_Ghi .. Erbs) = [19, 272, 82, 15, 92],
+            "main row coverage");
+         Assert
+           (Errors (Haurwitz_Ghi .. Erbs) = [4, 20, 12, 4, 12],
+            "main error coverage");
          for N in Boland_Diffuse_Fraction .. Clearsky_Index loop
             Assert (Rows (N) > 0 and Errors (N) > 0, N'Image & " coverage");
          end loop;
