@@ -235,15 +235,15 @@ package body Cell_Temperature_Checks is
             end loop;
          end loop;
       end Properties;
+      procedure Must (Condition : Boolean);
+      procedure Must (Condition : Boolean) is
+      begin
+         Assert (Condition, "irradiance property");
+      end Must;
       procedure Irradiance_Properties;
       procedure Irradiance_Properties is
          function R (V : Long_Float) return Real
          is (Real (V));
-         procedure Must (Condition : Boolean);
-         procedure Must (Condition : Boolean) is
-         begin
-            Assert (Condition, "irradiance property");
-         end Must;
          Rad                         : constant Real :=
            R (0.017453292519943295);
          Prev, Prev_Tl               : Real := Real'Last;
