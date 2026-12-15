@@ -8,3 +8,4 @@ Both benchmark-document tests and SIMD all-target clippy passed. The gate passed
 The gate is running the repository test matrix. Compiler version matches the benchmark document; no source changes are needed so far.
 Scalar batch and document tests passed in the gate. Waiting for SIMD, no_std, cross-target, and binding checks.
 The gate continues without a reported failure; keeping the merged implementation and measured table intact.
+Gate matrix remains in progress; inspected command output for failures and kept task files unchanged.
