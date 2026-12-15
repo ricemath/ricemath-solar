@@ -23,7 +23,7 @@ package body Irradiance_Checks is
       type Model is (H, I, K, F, E, Bf, B, Ofn, O, Dn, Gh, Dh, Ki);
       type Names is array (Model) of Texts.Bounded_String;
       function Name (S : String) return Texts.Bounded_String
-      renames Texts.To_Bounded_String;
+      is (Texts.To_Bounded_String (S));
       Labels       : constant Names :=
         [Name ("haurwitz_ghi"),
          Name ("ineichen_perez"),
@@ -267,5 +267,29 @@ package body Irradiance_Checks is
       end Check;
    end Precision_Checks;
    package F32 is new Precision_Checks (Float);
-
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1121 bytes)
+   package F64 is new Precision_Checks (Long_Float);
+   procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package C32 is new Clearsky.Generic_Models (Float);
+      package C64 is new Clearsky.Generic_Models (Long_Float);
+      package D32 is new Decomposition.Generic_Models (Float);
+      package D64 is new Decomposition.Generic_Models (Long_Float);
+      procedure Close (A : Float; B : Long_Float);
+      procedure Close (A : Float; B : Long_Float) is
+      begin
+         Assert
+           (abs (Long_Float (A) - B)
+            <= 512.0 * Long_Float (Float'Model_Epsilon)
+               * Long_Float'Max (abs B, 1.0), "f32 agrees with f64");
+      end Close;
+   begin
+      for Z in 0 .. 90 loop
+         Close (C32.Haurwitz_Ghi (Float (Z)).Value,
+                C64.Haurwitz_Ghi (Long_Float (Z)).Value);
+         Close (D32.Erbs (500.0, Float (Z), 1361.0).Value.Dni,
+                D64.Erbs (500.0, Long_Float (Z), 1361.0).Value.Dni);
+      end loop;
+      F32.Check;
+      F64.Check;
+   end Run;
+end Irradiance_Checks;
