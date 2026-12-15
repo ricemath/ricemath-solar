@@ -226,17 +226,17 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `year`
+=item *
 
-Type: Integer Unit: year number Meaning: calendar year Limits: integer [-2000, 6000].
+C<year>. Type: Integer Unit: year number Meaning: calendar year Limits: integer [-2000, 6000].
 
-=item `month`
+=item *
 
-Type: Integer Unit: month number Meaning: January is 1 Limits: integer [1, 12].
+C<month>. Type: Integer Unit: month number Meaning: January is 1 Limits: integer [1, 12].
 
-=item `day`
+=item *
 
-Type: Number Unit: days Meaning: day of month with a fraction for time Limits: [1, 32).
+C<day>. Type: Number Unit: days Meaning: day of month with a fraction for time Limits: [1, 32).
 
 =back
 
@@ -275,9 +275,9 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `seconds`
+=item *
 
-Type: Number Unit: seconds since 1970-01-01 00:00 UTC Meaning: any finite value Limits: leap seconds are not counted.
+C<seconds>. Type: Number Unit: seconds since 1970-01-01 00:00 UTC Meaning: any finite value Limits: leap seconds are not counted.
 
 =back
 
@@ -316,13 +316,13 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `jd`
+=item *
 
-Type: Number Unit: UT days Meaning: Julian day Limits: [990557.5, 3912880.5].
+C<jd>. Type: Number Unit: UT days Meaning: Julian day Limits: [990557.5, 3912880.5].
 
-=item `delta_t`
+=item *
 
-Type: Number Unit: seconds Meaning: TT minus UT Limits: [-8000, 8000].
+C<delta_t>. Type: Number Unit: seconds Meaning: TT minus UT Limits: [-8000, 8000].
 
 =back
 
@@ -382,37 +382,37 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `geocentric`
+=item *
 
-Type: Hash reference Unit: C<Geocentric> Meaning: right_ascension and apparent_sidereal_time: any finite degrees Limits: declination: [-90, 90] degrees; radius_vector: greater than 0 AU; other fields are unused.
+C<geocentric>. Type: Hash reference Unit: C<Geocentric> Meaning: right_ascension and apparent_sidereal_time: any finite degrees Limits: declination: [-90, 90] degrees; radius_vector: greater than 0 AU; other fields are unused.
 
-=item `site`
+=item *
 
-Type: Hash reference Unit: C<Site>, the observer location and air conditions:
+C<site>. Type: Hash reference Unit: C<Site>, the observer location and air conditions:
 
-=item `site.latitude`
+=item *
 
-Type: Number Unit: degrees north Meaning: site latitude Limits: [-90, 90].
+C<site.latitude>. Type: Number Unit: degrees north Meaning: site latitude Limits: [-90, 90].
 
-=item `site.longitude`
+=item *
 
-Type: Number Unit: degrees east Meaning: site longitude Limits: [-180, 180].
+C<site.longitude>. Type: Number Unit: degrees east Meaning: site longitude Limits: [-180, 180].
 
-=item `site.elevation`
+=item *
 
-Type: Number Unit: m above sea level Meaning: site height Limits: at least -6500000.
+C<site.elevation>. Type: Number Unit: m above sea level Meaning: site height Limits: at least -6500000.
 
-=item `site.pressure`
+=item *
 
-Type: Number Unit: millibar (hPa) Meaning: local air pressure Limits: (0, 5000].
+C<site.pressure>. Type: Number Unit: millibar (hPa) Meaning: local air pressure Limits: (0, 5000].
 
-=item `site.temperature`
+=item *
 
-Type: Number Unit:  degreesC Meaning: local air temperature Limits: [-273, 6000].
+C<site.temperature>. Type: Number Unit:  degreesC Meaning: local air temperature Limits: [-273, 6000].
 
-=item `site.atmospheric_refraction`
+=item *
 
-Type: Number Unit: degrees Meaning: air bending at sunrise and sunset Limits: [-5, 5].
+C<site.atmospheric_refraction>. Type: Number Unit: degrees Meaning: air bending at sunrise and sunset Limits: [-5, 5].
 
 =back
 
@@ -466,41 +466,41 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `jd`
+=item *
 
-Type: Number Unit: UT days Meaning: Julian day Limits: [990557.5, 3912880.5].
+C<jd>. Type: Number Unit: UT days Meaning: Julian day Limits: [990557.5, 3912880.5].
 
-=item `delta_t`
+=item *
 
-Type: Number Unit: seconds Meaning: TT minus UT Limits: [-8000, 8000].
+C<delta_t>. Type: Number Unit: seconds Meaning: TT minus UT Limits: [-8000, 8000].
 
-=item `site`
+=item *
 
-Type: Hash reference Unit: C<Site>, the observer location and air conditions:
+C<site>. Type: Hash reference Unit: C<Site>, the observer location and air conditions:
 
-=item `site.latitude`
+=item *
 
-Type: Number Unit: degrees north Meaning: site latitude Limits: [-90, 90].
+C<site.latitude>. Type: Number Unit: degrees north Meaning: site latitude Limits: [-90, 90].
 
-=item `site.longitude`
+=item *
 
-Type: Number Unit: degrees east Meaning: site longitude Limits: [-180, 180].
+C<site.longitude>. Type: Number Unit: degrees east Meaning: site longitude Limits: [-180, 180].
 
-=item `site.elevation`
+=item *
 
-Type: Number Unit: m above sea level Meaning: site height Limits: at least -6500000.
+C<site.elevation>. Type: Number Unit: m above sea level Meaning: site height Limits: at least -6500000.
 
-=item `site.pressure`
+=item *
 
-Type: Number Unit: millibar (hPa) Meaning: local air pressure Limits: (0, 5000].
+C<site.pressure>. Type: Number Unit: millibar (hPa) Meaning: local air pressure Limits: (0, 5000].
 
-=item `site.temperature`
+=item *
 
-Type: Number Unit:  degreesC Meaning: local air temperature Limits: [-273, 6000].
+C<site.temperature>. Type: Number Unit:  degreesC Meaning: local air temperature Limits: [-273, 6000].
 
-=item `site.atmospheric_refraction`
+=item *
 
-Type: Number Unit: degrees Meaning: air bending at sunrise and sunset Limits: [-5, 5].
+C<site.atmospheric_refraction>. Type: Number Unit: degrees Meaning: air bending at sunrise and sunset Limits: [-5, 5].
 
 =back
 
@@ -553,41 +553,41 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `jd_0h_ut`
+=item *
 
-Type: Number Unit: UT days Meaning: Julian day at midnight, ending in .5 Limits: [990557.5, 3912880.5], with both neighbouring days in that range.
+C<jd_0h_ut>. Type: Number Unit: UT days Meaning: Julian day at midnight, ending in .5 Limits: [990557.5, 3912880.5], with both neighbouring days in that range.
 
-=item `delta_t`
+=item *
 
-Type: Number Unit: seconds Meaning: TT minus UT Limits: [-8000, 8000].
+C<delta_t>. Type: Number Unit: seconds Meaning: TT minus UT Limits: [-8000, 8000].
 
-=item `site`
+=item *
 
-Type: Hash reference Unit: C<Site>, the observer location and air conditions:
+C<site>. Type: Hash reference Unit: C<Site>, the observer location and air conditions:
 
-=item `site.latitude`
+=item *
 
-Type: Number Unit: degrees north Meaning: site latitude Limits: [-90, 90].
+C<site.latitude>. Type: Number Unit: degrees north Meaning: site latitude Limits: [-90, 90].
 
-=item `site.longitude`
+=item *
 
-Type: Number Unit: degrees east Meaning: site longitude Limits: [-180, 180].
+C<site.longitude>. Type: Number Unit: degrees east Meaning: site longitude Limits: [-180, 180].
 
-=item `site.elevation`
+=item *
 
-Type: Number Unit: m above sea level Meaning: site height Limits: at least -6500000.
+C<site.elevation>. Type: Number Unit: m above sea level Meaning: site height Limits: at least -6500000.
 
-=item `site.pressure`
+=item *
 
-Type: Number Unit: millibar (hPa) Meaning: local air pressure Limits: (0, 5000].
+C<site.pressure>. Type: Number Unit: millibar (hPa) Meaning: local air pressure Limits: (0, 5000].
 
-=item `site.temperature`
+=item *
 
-Type: Number Unit:  degreesC Meaning: local air temperature Limits: [-273, 6000].
+C<site.temperature>. Type: Number Unit:  degreesC Meaning: local air temperature Limits: [-273, 6000].
 
-=item `site.atmospheric_refraction`
+=item *
 
-Type: Number Unit: degrees Meaning: air bending at sunrise and sunset Limits: [-5, 5].
+C<site.atmospheric_refraction>. Type: Number Unit: degrees Meaning: air bending at sunrise and sunset Limits: [-5, 5].
 
 =back
 
@@ -632,17 +632,17 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `hours_ut`
+=item *
 
-Type: Number Unit: UT hours since midnight Meaning: [0, 24].
+C<hours_ut>. Type: Number Unit: UT hours since midnight Meaning: [0, 24].
 
-=item `longitude`
+=item *
 
-Type: Number Unit: degrees east Meaning: site longitude Limits: [-180, 180].
+C<longitude>. Type: Number Unit: degrees east Meaning: site longitude Limits: [-180, 180].
 
-=item `equation_of_time`
+=item *
 
-Type: Number Unit: minutes Meaning: apparent minus mean solar time Limits: [-30, 30].
+C<equation_of_time>. Type: Number Unit: minutes Meaning: apparent minus mean solar time Limits: [-30, 30].
 
 =back
 
@@ -681,17 +681,17 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `latitude`
+=item *
 
-Type: Number Unit: degrees north Meaning: site latitude Limits: [-90, 90].
+C<latitude>. Type: Number Unit: degrees north Meaning: site latitude Limits: [-90, 90].
 
-=item `declination`
+=item *
 
-Type: Number Unit: degrees Meaning: Sun angle north of the equator Limits: [-24, 24].
+C<declination>. Type: Number Unit: degrees Meaning: Sun angle north of the equator Limits: [-24, 24].
 
-=item `hour_angle`
+=item *
 
-Type: Number Unit: degrees Meaning: Sun angle relative to local noon Limits: [-180, 180].
+C<hour_angle>. Type: Number Unit: degrees Meaning: Sun angle relative to local noon Limits: [-180, 180].
 
 =back
 
@@ -732,13 +732,13 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `latitude`
+=item *
 
-Type: Number Unit: degrees north Meaning: site latitude Limits: [-90, 90].
+C<latitude>. Type: Number Unit: degrees north Meaning: site latitude Limits: [-90, 90].
 
-=item `declination`
+=item *
 
-Type: Number Unit: degrees Meaning: Sun angle north of the equator Limits: [-24, 24].
+C<declination>. Type: Number Unit: degrees Meaning: Sun angle north of the equator Limits: [-24, 24].
 
 =back
 
@@ -777,17 +777,17 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `latitude`
+=item *
 
-Type: Number Unit: degrees north Meaning: site latitude Limits: [-90, 90].
+C<latitude>. Type: Number Unit: degrees north Meaning: site latitude Limits: [-90, 90].
 
-=item `declination`
+=item *
 
-Type: Number Unit: degrees Meaning: Sun angle north of the equator Limits: [-24, 24].
+C<declination>. Type: Number Unit: degrees Meaning: Sun angle north of the equator Limits: [-24, 24].
 
-=item `dni_extra`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: sunlight outside the atmosphere, held constant for the day Limits: at least 0.
+C<dni_extra>. Type: Number Unit: W/m^2 Meaning: sunlight outside the atmosphere, held constant for the day Limits: at least 0.
 
 =back
 
@@ -826,21 +826,21 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `surface_tilt`
+=item *
 
-Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
+C<surface_tilt>. Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
 
-=item `surface_azimuth`
+=item *
 
-Type: Number Unit: degrees eastward from north Meaning: surface direction Limits: [-360, 360].
+C<surface_azimuth>. Type: Number Unit: degrees eastward from north Meaning: surface direction Limits: [-360, 360].
 
-=item `solar_zenith`
+=item *
 
-Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
+C<solar_zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
 
-=item `solar_azimuth`
+=item *
 
-Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
+C<solar_azimuth>. Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
 
 =back
 
@@ -885,9 +885,9 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `zenith`
+=item *
 
-Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
+C<zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
 
 =back
 
@@ -932,13 +932,13 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `relative_air_mass`
+=item *
 
-Type: Number Unit: dimensionless Meaning: uncorrected air mass Limits: greater than 0.
+C<relative_air_mass>. Type: Number Unit: dimensionless Meaning: uncorrected air mass Limits: greater than 0.
 
-=item `pressure`
+=item *
 
-Type: Number Unit: Pa Meaning: local air pressure Limits: greater than 0.
+C<pressure>. Type: Number Unit: Pa Meaning: local air pressure Limits: greater than 0.
 
 =back
 
@@ -983,13 +983,13 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `day_of_year`
+=item *
 
-Type: Number Unit: days Meaning: January 1 at midnight is 1 Limits: [1, 367).
+C<day_of_year>. Type: Number Unit: days Meaning: January 1 at midnight is 1 Limits: [1, 367).
 
-=item `solar_constant`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: reference sunlight power Limits: greater than 0.
+C<solar_constant>. Type: Number Unit: W/m^2 Meaning: reference sunlight power Limits: greater than 0.
 
 =back
 
@@ -1034,21 +1034,21 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `solar_zenith`
+=item *
 
-Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
+C<solar_zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
 
-=item `solar_azimuth`
+=item *
 
-Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
+C<solar_azimuth>. Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
 
-=item `axis_tilt`
+=item *
 
-Type: Number Unit: degrees Meaning: axis slope above horizontal Limits: [0, 90).
+C<axis_tilt>. Type: Number Unit: degrees Meaning: axis slope above horizontal Limits: [0, 90).
 
-=item `axis_azimuth`
+=item *
 
-Type: Number Unit: degrees eastward from north Meaning: direction in which axis rises Limits: [-360, 360].
+C<axis_azimuth>. Type: Number Unit: degrees eastward from north Meaning: direction in which axis rises Limits: [-360, 360].
 
 =back
 
@@ -1093,33 +1093,33 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `solar_zenith`
+=item *
 
-Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
+C<solar_zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
 
-=item `solar_azimuth`
+=item *
 
-Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
+C<solar_azimuth>. Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
 
-=item `axis_tilt`
+=item *
 
-Type: Number Unit: degrees Meaning: axis slope above horizontal Limits: [0, 90).
+C<axis_tilt>. Type: Number Unit: degrees Meaning: axis slope above horizontal Limits: [0, 90).
 
-=item `axis_azimuth`
+=item *
 
-Type: Number Unit: degrees eastward from north Meaning: direction in which axis rises Limits: [-360, 360].
+C<axis_azimuth>. Type: Number Unit: degrees eastward from north Meaning: direction in which axis rises Limits: [-360, 360].
 
-=item `max_angle`
+=item *
 
-Type: Number Unit: degrees Meaning: maximum movement each way Limits: (0, 90].
+C<max_angle>. Type: Number Unit: degrees Meaning: maximum movement each way Limits: (0, 90].
 
-=item `gcr`
+=item *
 
-Type: Number Unit: dimensionless Meaning: row width divided by row spacing Limits: (0, 1].
+C<gcr>. Type: Number Unit: dimensionless Meaning: row width divided by row spacing Limits: (0, 1].
 
-=item `backtrack`
+=item *
 
-Type: Number (0 or 1) Unit: boolean, no unit Meaning: true enables row shade control, false disables it.
+C<backtrack>. Type: Number (0 or 1) Unit: boolean, no unit Meaning: true enables row shade control, false disables it.
 
 =back
 
@@ -1164,17 +1164,17 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `rotation`
+=item *
 
-Type: Number Unit: degrees Meaning: tracker turn Limits: [-180, 180].
+C<rotation>. Type: Number Unit: degrees Meaning: tracker turn Limits: [-180, 180].
 
-=item `axis_tilt`
+=item *
 
-Type: Number Unit: degrees Meaning: axis slope above horizontal Limits: [0, 90).
+C<axis_tilt>. Type: Number Unit: degrees Meaning: axis slope above horizontal Limits: [0, 90).
 
-=item `axis_azimuth`
+=item *
 
-Type: Number Unit: degrees eastward from north Meaning: direction in which axis rises Limits: [-360, 360].
+C<axis_azimuth>. Type: Number Unit: degrees eastward from north Meaning: direction in which axis rises Limits: [-360, 360].
 
 =back
 
@@ -1221,17 +1221,17 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `solar_zenith`
+=item *
 
-Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
+C<solar_zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
 
-=item `solar_azimuth`
+=item *
 
-Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
+C<solar_azimuth>. Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
 
-=item `surface_azimuth`
+=item *
 
-Type: Number Unit: degrees eastward from north Meaning: surface direction Limits: [-360, 360].
+C<surface_azimuth>. Type: Number Unit: degrees eastward from north Meaning: surface direction Limits: [-360, 360].
 
 =back
 
@@ -1276,17 +1276,17 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `surface_tilt`
+=item *
 
-Type: Number Unit: degrees Meaning: row slope Limits: [0, 90].
+C<surface_tilt>. Type: Number Unit: degrees Meaning: row slope Limits: [0, 90].
 
-=item `gcr`
+=item *
 
-Type: Number Unit: dimensionless Meaning: row width divided by row spacing Limits: (0, 1].
+C<gcr>. Type: Number Unit: dimensionless Meaning: row width divided by row spacing Limits: (0, 1].
 
-=item `slant_height`
+=item *
 
-Type: Number Unit: dimensionless Meaning: point height along the panel, 0 at bottom and 1 at top Limits: [0, 1].
+C<slant_height>. Type: Number Unit: dimensionless Meaning: point height along the panel, 0 at bottom and 1 at top Limits: [0, 1].
 
 =back
 
@@ -1331,17 +1331,17 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `profile_angle`
+=item *
 
-Type: Number Unit: degrees Meaning: Sun height in the row slice Limits: [0, 180].
+C<profile_angle>. Type: Number Unit: degrees Meaning: Sun height in the row slice Limits: [0, 180].
 
-=item `surface_tilt`
+=item *
 
-Type: Number Unit: degrees Meaning: row slope Limits: [0, 90].
+C<surface_tilt>. Type: Number Unit: degrees Meaning: row slope Limits: [0, 90].
 
-=item `gcr`
+=item *
 
-Type: Number Unit: dimensionless Meaning: row width divided by row spacing Limits: (0, 1].
+C<gcr>. Type: Number Unit: dimensionless Meaning: row width divided by row spacing Limits: (0, 1].
 
 =back
 
@@ -1386,13 +1386,13 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `surface_tilt`
+=item *
 
-Type: Number Unit: degrees Meaning: row slope Limits: [0, 90].
+C<surface_tilt>. Type: Number Unit: degrees Meaning: row slope Limits: [0, 90].
 
-=item `masking_angle`
+=item *
 
-Type: Number Unit: degrees Meaning: obstruction height Limits: [0, 90].
+C<masking_angle>. Type: Number Unit: degrees Meaning: obstruction height Limits: [0, 90].
 
 =back
 
@@ -1437,9 +1437,9 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `zenith`
+=item *
 
-Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
+C<zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
 
 =back
 
@@ -1484,25 +1484,25 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `zenith`
+=item *
 
-Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
+C<zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
 
-=item `air_mass`
+=item *
 
-Type: Number Unit: dimensionless Meaning: pressure-corrected air mass Limits: greater than 0.
+C<air_mass>. Type: Number Unit: dimensionless Meaning: pressure-corrected air mass Limits: greater than 0.
 
-=item `linke_turbidity`
+=item *
 
-Type: Number Unit: dimensionless Meaning: air weakening factor Limits: at least 1.
+C<linke_turbidity>. Type: Number Unit: dimensionless Meaning: air weakening factor Limits: at least 1.
 
-=item `altitude`
+=item *
 
-Type: Number Unit: m above sea level Meaning: site height Limits: [-1000, 10000].
+C<altitude>. Type: Number Unit: m above sea level Meaning: site height Limits: [-1000, 10000].
 
-=item `dni_extra`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: direct sunlight outside the atmosphere Limits: greater than 0.
+C<dni_extra>. Type: Number Unit: W/m^2 Meaning: direct sunlight outside the atmosphere Limits: greater than 0.
 
 =back
 
@@ -1551,17 +1551,17 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `ghi`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
+C<ghi>. Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
 
-=item `zenith`
+=item *
 
-Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
+C<zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
 
-=item `dni_extra`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: direct sunlight outside the atmosphere Limits: greater than 0.
+C<dni_extra>. Type: Number Unit: W/m^2 Meaning: direct sunlight outside the atmosphere Limits: greater than 0.
 
 =back
 
@@ -1606,9 +1606,9 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `clearness_index`
+=item *
 
-Type: Number Unit: dimensionless Meaning: sunlight fraction relative to outside the atmosphere Limits: [0, 1].
+C<clearness_index>. Type: Number Unit: dimensionless Meaning: sunlight fraction relative to outside the atmosphere Limits: [0, 1].
 
 =back
 
@@ -1653,17 +1653,17 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `ghi`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
+C<ghi>. Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
 
-=item `zenith`
+=item *
 
-Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
+C<zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
 
-=item `dni_extra`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: direct sunlight outside the atmosphere Limits: greater than 0.
+C<dni_extra>. Type: Number Unit: W/m^2 Meaning: direct sunlight outside the atmosphere Limits: greater than 0.
 
 =back
 
@@ -1712,17 +1712,17 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `clearness_index`
+=item *
 
-Type: Number Unit: dimensionless Meaning: sunlight fraction relative to outside the atmosphere Limits: [0, 1].
+C<clearness_index>. Type: Number Unit: dimensionless Meaning: sunlight fraction relative to outside the atmosphere Limits: [0, 1].
 
-=item `a`
+=item *
 
-Type: Number Unit: dimensionless Meaning: model fit coefficient Limits: any finite value.
+C<a>. Type: Number Unit: dimensionless Meaning: model fit coefficient Limits: any finite value.
 
-=item `b`
+=item *
 
-Type: Number Unit: dimensionless Meaning: model fit coefficient Limits: any finite value.
+C<b>. Type: Number Unit: dimensionless Meaning: model fit coefficient Limits: any finite value.
 
 =back
 
@@ -1767,25 +1767,25 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `ghi`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
+C<ghi>. Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
 
-=item `zenith`
+=item *
 
-Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
+C<zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
 
-=item `dni_extra`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: direct sunlight outside the atmosphere Limits: greater than 0.
+C<dni_extra>. Type: Number Unit: W/m^2 Meaning: direct sunlight outside the atmosphere Limits: greater than 0.
 
-=item `a`
+=item *
 
-Type: Number Unit: dimensionless Meaning: model fit coefficient Limits: any finite value.
+C<a>. Type: Number Unit: dimensionless Meaning: model fit coefficient Limits: any finite value.
 
-=item `b`
+=item *
 
-Type: Number Unit: dimensionless Meaning: model fit coefficient Limits: any finite value.
+C<b>. Type: Number Unit: dimensionless Meaning: model fit coefficient Limits: any finite value.
 
 =back
 
@@ -1834,9 +1834,9 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `clearness_index`
+=item *
 
-Type: Number Unit: dimensionless Meaning: sunlight fraction relative to outside the atmosphere Limits: [0, 1].
+C<clearness_index>. Type: Number Unit: dimensionless Meaning: sunlight fraction relative to outside the atmosphere Limits: [0, 1].
 
 =back
 
@@ -1881,17 +1881,17 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `ghi`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
+C<ghi>. Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
 
-=item `zenith`
+=item *
 
-Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
+C<zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
 
-=item `dni_extra`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: direct sunlight outside the atmosphere Limits: greater than 0.
+C<dni_extra>. Type: Number Unit: W/m^2 Meaning: direct sunlight outside the atmosphere Limits: greater than 0.
 
 =back
 
@@ -1940,17 +1940,17 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `ghi`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
+C<ghi>. Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
 
-=item `dhi`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: scattered horizontal sunlight Limits: [0, ghi].
+C<dhi>. Type: Number Unit: W/m^2 Meaning: scattered horizontal sunlight Limits: [0, ghi].
 
-=item `zenith`
+=item *
 
-Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
+C<zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
 
 =back
 
@@ -1995,17 +1995,17 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `dni`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: direct sunlight on a surface facing the Sun Limits: at least 0.
+C<dni>. Type: Number Unit: W/m^2 Meaning: direct sunlight on a surface facing the Sun Limits: at least 0.
 
-=item `dhi`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: scattered sunlight on a horizontal surface Limits: at least 0.
+C<dhi>. Type: Number Unit: W/m^2 Meaning: scattered sunlight on a horizontal surface Limits: at least 0.
 
-=item `zenith`
+=item *
 
-Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
+C<zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
 
 =back
 
@@ -2050,17 +2050,17 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `ghi`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
+C<ghi>. Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
 
-=item `dni`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: direct sunlight on a surface facing the Sun Limits: at least 0.
+C<dni>. Type: Number Unit: W/m^2 Meaning: direct sunlight on a surface facing the Sun Limits: at least 0.
 
-=item `zenith`
+=item *
 
-Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
+C<zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
 
 =back
 
@@ -2105,17 +2105,17 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `ghi`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
+C<ghi>. Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
 
-=item `clearsky_ghi`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: modelled clear-sky horizontal sunlight Limits: at least 0.
+C<clearsky_ghi>. Type: Number Unit: W/m^2 Meaning: modelled clear-sky horizontal sunlight Limits: at least 0.
 
-=item `max_index`
+=item *
 
-Type: Number Unit: dimensionless Meaning: upper limit for the returned ratio Limits: greater than 0.
+C<max_index>. Type: Number Unit: dimensionless Meaning: upper limit for the returned ratio Limits: greater than 0.
 
 =back
 
@@ -2160,13 +2160,13 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `surface_tilt`
+=item *
 
-Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
+C<surface_tilt>. Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
 
-=item `dhi`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: scattered sunlight on a horizontal surface Limits: at least 0.
+C<dhi>. Type: Number Unit: W/m^2 Meaning: scattered sunlight on a horizontal surface Limits: at least 0.
 
 =back
 
@@ -2205,17 +2205,17 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `surface_tilt`
+=item *
 
-Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
+C<surface_tilt>. Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
 
-=item `ghi`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
+C<ghi>. Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
 
-=item `albedo`
+=item *
 
-Type: Number Unit: dimensionless Meaning: fraction reflected by the ground Limits: [0, 1].
+C<albedo>. Type: Number Unit: dimensionless Meaning: fraction reflected by the ground Limits: [0, 1].
 
 =back
 
@@ -2254,25 +2254,25 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `surface_tilt`
+=item *
 
-Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
+C<surface_tilt>. Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
 
-=item `surface_azimuth`
+=item *
 
-Type: Number Unit: degrees eastward from north Meaning: surface direction Limits: [-360, 360].
+C<surface_azimuth>. Type: Number Unit: degrees eastward from north Meaning: surface direction Limits: [-360, 360].
 
-=item `solar_zenith`
+=item *
 
-Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
+C<solar_zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
 
-=item `solar_azimuth`
+=item *
 
-Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
+C<solar_azimuth>. Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
 
-=item `dni`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: direct sunlight on a surface facing the Sun Limits: at least 0.
+C<dni>. Type: Number Unit: W/m^2 Meaning: direct sunlight on a surface facing the Sun Limits: at least 0.
 
 =back
 
@@ -2311,33 +2311,33 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `surface_tilt`
+=item *
 
-Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
+C<surface_tilt>. Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
 
-=item `surface_azimuth`
+=item *
 
-Type: Number Unit: degrees eastward from north Meaning: surface direction Limits: [-360, 360].
+C<surface_azimuth>. Type: Number Unit: degrees eastward from north Meaning: surface direction Limits: [-360, 360].
 
-=item `solar_zenith`
+=item *
 
-Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
+C<solar_zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
 
-=item `solar_azimuth`
+=item *
 
-Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
+C<solar_azimuth>. Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
 
-=item `dni`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: direct sunlight on a surface facing the Sun Limits: at least 0.
+C<dni>. Type: Number Unit: W/m^2 Meaning: direct sunlight on a surface facing the Sun Limits: at least 0.
 
-=item `dhi`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: scattered sunlight on a horizontal surface Limits: at least 0.
+C<dhi>. Type: Number Unit: W/m^2 Meaning: scattered sunlight on a horizontal surface Limits: at least 0.
 
-=item `dni_extra`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: direct sunlight outside the atmosphere Limits: greater than 0.
+C<dni_extra>. Type: Number Unit: W/m^2 Meaning: direct sunlight outside the atmosphere Limits: greater than 0.
 
 =back
 
@@ -2376,37 +2376,37 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `surface_tilt`
+=item *
 
-Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
+C<surface_tilt>. Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
 
-=item `surface_azimuth`
+=item *
 
-Type: Number Unit: degrees eastward from north Meaning: surface direction Limits: [-360, 360].
+C<surface_azimuth>. Type: Number Unit: degrees eastward from north Meaning: surface direction Limits: [-360, 360].
 
-=item `solar_zenith`
+=item *
 
-Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
+C<solar_zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
 
-=item `solar_azimuth`
+=item *
 
-Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
+C<solar_azimuth>. Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
 
-=item `dni`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: direct sunlight on a surface facing the Sun Limits: at least 0.
+C<dni>. Type: Number Unit: W/m^2 Meaning: direct sunlight on a surface facing the Sun Limits: at least 0.
 
-=item `ghi`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
+C<ghi>. Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
 
-=item `dhi`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: scattered sunlight on a horizontal surface Limits: at least 0.
+C<dhi>. Type: Number Unit: W/m^2 Meaning: scattered sunlight on a horizontal surface Limits: at least 0.
 
-=item `dni_extra`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: direct sunlight outside the atmosphere Limits: greater than 0.
+C<dni_extra>. Type: Number Unit: W/m^2 Meaning: direct sunlight outside the atmosphere Limits: greater than 0.
 
 =back
 
@@ -2445,29 +2445,29 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `surface_tilt`
+=item *
 
-Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
+C<surface_tilt>. Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
 
-=item `surface_azimuth`
+=item *
 
-Type: Number Unit: degrees eastward from north Meaning: surface direction Limits: [-360, 360].
+C<surface_azimuth>. Type: Number Unit: degrees eastward from north Meaning: surface direction Limits: [-360, 360].
 
-=item `solar_zenith`
+=item *
 
-Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
+C<solar_zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
 
-=item `solar_azimuth`
+=item *
 
-Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
+C<solar_azimuth>. Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
 
-=item `ghi`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
+C<ghi>. Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
 
-=item `dhi`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: scattered sunlight on a horizontal surface Limits: at least 0.
+C<dhi>. Type: Number Unit: W/m^2 Meaning: scattered sunlight on a horizontal surface Limits: at least 0.
 
 =back
 
@@ -2506,21 +2506,21 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `surface_tilt`
+=item *
 
-Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
+C<surface_tilt>. Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
 
-=item `solar_zenith`
+=item *
 
-Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
+C<solar_zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
 
-=item `ghi`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
+C<ghi>. Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
 
-=item `dhi`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: scattered sunlight on a horizontal surface Limits: at least 0.
+C<dhi>. Type: Number Unit: W/m^2 Meaning: scattered sunlight on a horizontal surface Limits: at least 0.
 
 =back
 
@@ -2559,13 +2559,13 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `aoi`
+=item *
 
-Type: Number Unit: degrees from the surface normal Meaning: light entry angle Limits: [0, 180].
+C<aoi>. Type: Number Unit: degrees from the surface normal Meaning: light entry angle Limits: [0, 180].
 
-=item `b0`
+=item *
 
-Type: Number Unit: dimensionless Meaning: angle-loss coefficient Limits: at least 0.
+C<b0>. Type: Number Unit: dimensionless Meaning: angle-loss coefficient Limits: at least 0.
 
 =back
 
@@ -2604,13 +2604,13 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `aoi`
+=item *
 
-Type: Number Unit: degrees from the surface normal Meaning: light entry angle Limits: [0, 180].
+C<aoi>. Type: Number Unit: degrees from the surface normal Meaning: light entry angle Limits: [0, 180].
 
-=item `a_r`
+=item *
 
-Type: Number Unit: dimensionless Meaning: angle-loss coefficient Limits: greater than 0.
+C<a_r>. Type: Number Unit: dimensionless Meaning: angle-loss coefficient Limits: greater than 0.
 
 =back
 
@@ -2649,21 +2649,21 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `aoi`
+=item *
 
-Type: Number Unit: degrees from the surface normal Meaning: light entry angle Limits: [0, 180].
+C<aoi>. Type: Number Unit: degrees from the surface normal Meaning: light entry angle Limits: [0, 180].
 
-=item `n`
+=item *
 
-Type: Number Unit: dimensionless Meaning: glass refractive index Limits: at least 1.
+C<n>. Type: Number Unit: dimensionless Meaning: glass refractive index Limits: at least 1.
 
-=item `extinction`
+=item *
 
-Type: Number Unit: 1/m Meaning: glass light absorption rate Limits: at least 0.
+C<extinction>. Type: Number Unit: 1/m Meaning: glass light absorption rate Limits: at least 0.
 
-=item `thickness`
+=item *
 
-Type: Number Unit: m Meaning: glass thickness Limits: at least 0.
+C<thickness>. Type: Number Unit: m Meaning: glass thickness Limits: at least 0.
 
 =back
 
@@ -2702,9 +2702,9 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `aoi`
+=item *
 
-Type: Number Unit: degrees from the surface normal Meaning: light entry angle Limits: [0, 180].
+C<aoi>. Type: Number Unit: degrees from the surface normal Meaning: light entry angle Limits: [0, 180].
 
 =back
 
@@ -2743,13 +2743,13 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `aoi`
+=item *
 
-Type: Number Unit: degrees from the surface normal Meaning: light entry angle Limits: [0, 180].
+C<aoi>. Type: Number Unit: degrees from the surface normal Meaning: light entry angle Limits: [0, 180].
 
-=item `b`
+=item *
 
-Type: Array reference of numbers Unit: six coefficients, all finite Meaning: coefficient i has units degrees raised to -i.
+C<b>. Type: Array reference of numbers Unit: six coefficients, all finite Meaning: coefficient i has units degrees raised to -i.
 
 =back
 
@@ -2788,17 +2788,17 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `aoi`
+=item *
 
-Type: Number Unit: degrees from the surface normal Meaning: light entry angle Limits: [0, 180].
+C<aoi>. Type: Number Unit: degrees from the surface normal Meaning: light entry angle Limits: [0, 180].
 
-=item `angles`
+=item *
 
-Type: Array reference of numbers Unit: degrees Meaning: at least two strictly increasing table angles in [0, 90].
+C<angles>. Type: Array reference of numbers Unit: degrees Meaning: at least two strictly increasing table angles in [0, 90].
 
-=item `values`
+=item *
 
-Type: Array reference of numbers Unit: dimensionless Meaning: one finite nonnegative loss factor per angle.
+C<values>. Type: Array reference of numbers Unit: dimensionless Meaning: one finite nonnegative loss factor per angle.
 
 =back
 
@@ -2837,25 +2837,25 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `poa_global`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: all sunlight on the panel Limits: at least 0.
+C<poa_global>. Type: Number Unit: W/m^2 Meaning: all sunlight on the panel Limits: at least 0.
 
-=item `temp_air`
+=item *
 
-Type: Number Unit:  degreesC Meaning: surrounding air temperature Limits: any finite value.
+C<temp_air>. Type: Number Unit:  degreesC Meaning: surrounding air temperature Limits: any finite value.
 
-=item `wind_speed`
+=item *
 
-Type: Number Unit: m/s Meaning: wind speed Limits: at least 0.
+C<wind_speed>. Type: Number Unit: m/s Meaning: wind speed Limits: at least 0.
 
-=item `a`
+=item *
 
-Type: Number Unit: logarithmic fit coefficient Meaning: any finite value Limits: a + b  x  wind_speed is dimensionless.
+C<a>. Type: Number Unit: logarithmic fit coefficient Meaning: any finite value Limits: a + b  x  wind_speed is dimensionless.
 
-=item `b`
+=item *
 
-Type: Number Unit: s/m Meaning: wind fit coefficient Limits: any finite value.
+C<b>. Type: Number Unit: s/m Meaning: wind fit coefficient Limits: any finite value.
 
 =back
 
@@ -2900,29 +2900,29 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `poa_global`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: all sunlight on the panel Limits: at least 0.
+C<poa_global>. Type: Number Unit: W/m^2 Meaning: all sunlight on the panel Limits: at least 0.
 
-=item `temp_air`
+=item *
 
-Type: Number Unit:  degreesC Meaning: surrounding air temperature Limits: any finite value.
+C<temp_air>. Type: Number Unit:  degreesC Meaning: surrounding air temperature Limits: any finite value.
 
-=item `wind_speed`
+=item *
 
-Type: Number Unit: m/s Meaning: wind speed Limits: at least 0.
+C<wind_speed>. Type: Number Unit: m/s Meaning: wind speed Limits: at least 0.
 
-=item `a`
+=item *
 
-Type: Number Unit: logarithmic fit coefficient Meaning: any finite value Limits: a + b  x  wind_speed is dimensionless.
+C<a>. Type: Number Unit: logarithmic fit coefficient Meaning: any finite value Limits: a + b  x  wind_speed is dimensionless.
 
-=item `b`
+=item *
 
-Type: Number Unit: s/m Meaning: wind fit coefficient Limits: any finite value.
+C<b>. Type: Number Unit: s/m Meaning: wind fit coefficient Limits: any finite value.
 
-=item `delta_t`
+=item *
 
-Type: Number Unit:  degreesC Meaning: cell minus module temperature at 1000 W/m^2 Limits: any finite value.
+C<delta_t>. Type: Number Unit:  degreesC Meaning: cell minus module temperature at 1000 W/m^2 Limits: any finite value.
 
 =back
 
@@ -2967,25 +2967,25 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `poa_global`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: all sunlight on the panel Limits: at least 0.
+C<poa_global>. Type: Number Unit: W/m^2 Meaning: all sunlight on the panel Limits: at least 0.
 
-=item `temp_air`
+=item *
 
-Type: Number Unit:  degreesC Meaning: surrounding air temperature Limits: any finite value.
+C<temp_air>. Type: Number Unit:  degreesC Meaning: surrounding air temperature Limits: any finite value.
 
-=item `wind_speed`
+=item *
 
-Type: Number Unit: m/s Meaning: wind speed Limits: at least 0.
+C<wind_speed>. Type: Number Unit: m/s Meaning: wind speed Limits: at least 0.
 
-=item `u0`
+=item *
 
-Type: Number Unit: W/(m^2 * K) Meaning: heat loss without wind Limits: greater than 0.
+C<u0>. Type: Number Unit: W/(m^2 * K) Meaning: heat loss without wind Limits: greater than 0.
 
-=item `u1`
+=item *
 
-Type: Number Unit: W/(m^2 * K) per m/s Meaning: added heat loss from wind Limits: at least 0.
+C<u1>. Type: Number Unit: W/(m^2 * K) per m/s Meaning: added heat loss from wind Limits: at least 0.
 
 =back
 
@@ -3030,33 +3030,33 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `poa_global`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: all sunlight on the panel Limits: at least 0.
+C<poa_global>. Type: Number Unit: W/m^2 Meaning: all sunlight on the panel Limits: at least 0.
 
-=item `temp_air`
+=item *
 
-Type: Number Unit:  degreesC Meaning: surrounding air temperature Limits: any finite value.
+C<temp_air>. Type: Number Unit:  degreesC Meaning: surrounding air temperature Limits: any finite value.
 
-=item `wind_speed`
+=item *
 
-Type: Number Unit: m/s Meaning: wind speed Limits: at least 0.
+C<wind_speed>. Type: Number Unit: m/s Meaning: wind speed Limits: at least 0.
 
-=item `u_c`
+=item *
 
-Type: Number Unit: W/(m^2 * K) Meaning: heat loss without wind Limits: greater than 0.
+C<u_c>. Type: Number Unit: W/(m^2 * K) Meaning: heat loss without wind Limits: greater than 0.
 
-=item `u_v`
+=item *
 
-Type: Number Unit: W/(m^2 * K) per m/s Meaning: added heat loss from wind Limits: at least 0.
+C<u_v>. Type: Number Unit: W/(m^2 * K) per m/s Meaning: added heat loss from wind Limits: at least 0.
 
-=item `module_efficiency`
+=item *
 
-Type: Number Unit: dimensionless Meaning: fraction converted to electricity Limits: [0, 1).
+C<module_efficiency>. Type: Number Unit: dimensionless Meaning: fraction converted to electricity Limits: [0, 1).
 
-=item `alpha_absorption`
+=item *
 
-Type: Number Unit: dimensionless Meaning: fraction of light absorbed Limits: [0, 1].
+C<alpha_absorption>. Type: Number Unit: dimensionless Meaning: fraction of light absorbed Limits: [0, 1].
 
 =back
 
@@ -3101,17 +3101,17 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `poa_global`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: all sunlight on the panel Limits: at least 0.
+C<poa_global>. Type: Number Unit: W/m^2 Meaning: all sunlight on the panel Limits: at least 0.
 
-=item `temp_air`
+=item *
 
-Type: Number Unit:  degreesC Meaning: surrounding air temperature Limits: any finite value.
+C<temp_air>. Type: Number Unit:  degreesC Meaning: surrounding air temperature Limits: any finite value.
 
-=item `noct`
+=item *
 
-Type: Number Unit:  degreesC Meaning: nominal operating cell temperature Limits: greater than 20, with a finite difference from 20.
+C<noct>. Type: Number Unit:  degreesC Meaning: nominal operating cell temperature Limits: greater than 20, with a finite difference from 20.
 
 =back
 
@@ -3156,25 +3156,25 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `poa_global`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: all sunlight on the panel Limits: at least 0.
+C<poa_global>. Type: Number Unit: W/m^2 Meaning: all sunlight on the panel Limits: at least 0.
 
-=item `temp_air`
+=item *
 
-Type: Number Unit:  degreesC Meaning: surrounding air temperature Limits: any finite value.
+C<temp_air>. Type: Number Unit:  degreesC Meaning: surrounding air temperature Limits: any finite value.
 
-=item `noct`
+=item *
 
-Type: Number Unit:  degreesC Meaning: nominal operating cell temperature Limits: greater than 20, with a finite difference from 20.
+C<noct>. Type: Number Unit:  degreesC Meaning: nominal operating cell temperature Limits: greater than 20, with a finite difference from 20.
 
-=item `module_efficiency`
+=item *
 
-Type: Number Unit: dimensionless Meaning: fraction converted to electricity Limits: [0, 1).
+C<module_efficiency>. Type: Number Unit: dimensionless Meaning: fraction converted to electricity Limits: [0, 1).
 
-=item `transmittance_absorptance`
+=item *
 
-Type: Number Unit: dimensionless Meaning: combined glass transmission and cell absorption Limits: [T::MIN_POSITIVE, 1].
+C<transmittance_absorptance>. Type: Number Unit: dimensionless Meaning: combined glass transmission and cell absorption Limits: [T::MIN_POSITIVE, 1].
 
 =back
 
@@ -3219,33 +3219,33 @@ B<Inputs.> Perl numbers, in this order.
 
 =over 4
 
-=item `poa_global`
+=item *
 
-Type: Number Unit: W/m^2 Meaning: all sunlight on the panel Limits: at least 0.
+C<poa_global>. Type: Number Unit: W/m^2 Meaning: all sunlight on the panel Limits: at least 0.
 
-=item `temp_air`
+=item *
 
-Type: Number Unit:  degreesC Meaning: surrounding air temperature Limits: any finite value.
+C<temp_air>. Type: Number Unit:  degreesC Meaning: surrounding air temperature Limits: any finite value.
 
-=item `wind_speed`
+=item *
 
-Type: Number Unit: m/s Meaning: wind speed Limits: at least 0.
+C<wind_speed>. Type: Number Unit: m/s Meaning: wind speed Limits: at least 0.
 
-=item `u_const`
+=item *
 
-Type: Number Unit: W/(m^2 * K) Meaning: heat loss without wind Limits: greater than 0.
+C<u_const>. Type: Number Unit: W/(m^2 * K) Meaning: heat loss without wind Limits: greater than 0.
 
-=item `du_wind`
+=item *
 
-Type: Number Unit: W/(m^2 * K) per m/s Meaning: added heat loss from wind Limits: at least 0.
+C<du_wind>. Type: Number Unit: W/(m^2 * K) per m/s Meaning: added heat loss from wind Limits: at least 0.
 
-=item `module_efficiency`
+=item *
 
-Type: Number Unit: dimensionless Meaning: fraction converted to electricity Limits: [0, 1).
+C<module_efficiency>. Type: Number Unit: dimensionless Meaning: fraction converted to electricity Limits: [0, 1).
 
-=item `absorptance`
+=item *
 
-Type: Number Unit: dimensionless Meaning: fraction absorbed Limits: [T::MIN_POSITIVE, 1].
+C<absorptance>. Type: Number Unit: dimensionless Meaning: fraction absorbed Limits: [T::MIN_POSITIVE, 1].
 
 =back
 
