@@ -1,0 +1,17 @@
+with "../ricemath_solar.gpr";
+
+project Ricemath_Solar_Examples is
+
+   Obj_Dir := external ("ADA_OBJ_DIR", "../../target/ada");
+
+   for Languages use ("Ada");
+   for Source_Dirs use (".");
+   for Object_Dir use Obj_Dir & "/examples";
+   for Exec_Dir use Obj_Dir & "/bin";
+   for Main use ("example.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use ("-gnat2022", "-gnatwa", "-gnatwe");
+   end Compiler;
+
+end Ricemath_Solar_Examples;
