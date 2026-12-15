@@ -4,6 +4,7 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Solar.Fixtures;
 with Ricemath_Solar.Libm;
+
 package body Fixture_Tests is
    use AUnit.Assertions;
    use Ricemath_Solar.Fixtures;
@@ -13,7 +14,8 @@ package body Fixture_Tests is
      (Line    : String;
       Fields  : Field_Array;
       Columns : Positive;
-      Line_No : Positive) is null;
+      Line_No : Positive)
+   is null;
    function Read_File is new Read (Ignore_Row);
    function Header_Rows (Path : String) return Natural is
       --  The header line of a fixture file says "; N rows".
@@ -40,8 +42,9 @@ package body Fixture_Tests is
       S : constant Status := Read_File (Path);
    begin
       Assert (S.Ok, Path & ": " & Image (S));
-      Assert (S.Rows > 0 and then S.Rows = Header_Rows (Path),
-              Path & ": row count differs from the header: " & Image (S));
+      Assert
+        (S.Rows > 0 and then S.Rows = Header_Rows (Path),
+         Path & ": row count differs from the header: " & Image (S));
    end Check_File;
    procedure Test_Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -58,8 +61,18 @@ package body Fixture_Tests is
    begin
       Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
       Ada.Text_IO.Put_Line
-        (File, "# c" & ASCII.LF & "function" & ASCII.HT & "a1" & ASCII.LF
-         & "f" & ASCII.HT & "1.0" & ASCII.LF & "f");
+        (File,
+         "# c"
+         & ASCII.LF
+         & "function"
+         & ASCII.HT
+         & "a1"
+         & ASCII.LF
+         & "f"
+         & ASCII.HT
+         & "1.0"
+         & ASCII.LF
+         & "f");
       Ada.Text_IO.Close (File);
       declare
          S : constant Status := Read_File (Path);
@@ -77,9 +90,9 @@ package body Fixture_Tests is
       Assert (Parse ("-inf", B) and then B < -Long_Float'Last, "-inf");
       Assert (not Parse ("", A) and not Parse ("x1", A), "bad field");
    end Test_Parse;
-   function Close (A, B : Long_Float) return Boolean is
-     (abs (A - B) <= 4.0 * Long_Float'Epsilon * abs (B)
-      or else abs (A - B) < 1.0E-15);
+   function Close (A, B : Long_Float) return Boolean
+   is (abs (A - B) <= 4.0 * Long_Float'Epsilon * abs (B)
+       or else abs (A - B) < 1.0E-15);
    procedure Test_Exp (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       X : Long_Float := -700.0;
@@ -94,8 +107,8 @@ package body Fixture_Tests is
       pragma Unreferenced (T);
       X : Long_Float := 1.0E-300;
    begin
-      Assert (Lm.Log (1.0) = 0.0 and Lm.Log (0.0) < -Long_Float'Last,
-              "log ends");
+      Assert
+        (Lm.Log (1.0) = 0.0 and Lm.Log (0.0) < -Long_Float'Last, "log ends");
       while X < 1.0E300 loop
          Assert (Close (Lm.Log (X), EF.Log (X)), "log at" & X'Image);
          X := X * 1.7;

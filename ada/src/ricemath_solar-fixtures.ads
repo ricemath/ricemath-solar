@@ -1,5 +1,6 @@
 --  Reader for tests/fixtures/*.tsv, with the rules of tests/common/data.rs:
 --  '#' starts a comment, "function" and a tab start the column line.
+
 package Ricemath_Solar.Fixtures
   with SPARK_Mode => Off  --  Text_IO and float parsing are not in SPARK.
 is
@@ -13,6 +14,7 @@ is
       case Ok is
          when True =>
             Rows : Natural := 0;  --  The number of data rows read.
+
          when False =>
             Line   : Positive := 1;  --  The line number of the bad row.
             Reason : Texts.Bounded_String;
@@ -22,11 +24,12 @@ is
    function Parse (Field : String; Value : out Long_Float) return Boolean;
    --  NaN and infinities in any case. False if bad.
    generic
-      with procedure Row
-        (Line    : String;
-         Fields  : Field_Array;
-         Columns : Positive;
-         Line_No : Positive);
+      with
+        procedure Row
+          (Line    : String;
+           Fields  : Field_Array;
+           Columns : Positive;
+           Line_No : Positive);
    function Read (Path : String) return Status;
    --  Calls Row for each data row. A bad row gives an error with its line.
 end Ricemath_Solar.Fixtures;

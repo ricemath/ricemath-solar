@@ -1,5 +1,6 @@
 with Interfaces;
 with Ada.Unchecked_Conversion;
+
 package body Ricemath_Solar.Libm
   with SPARK_Mode => Off  --  The ports use float arithmetic and bit casts.
 is
@@ -10,38 +11,42 @@ is
    Ln2_Hi  : constant Long_Float := 6.93147180369123816490e-01;
    Ln2_Lo  : constant Long_Float := 1.90821492927058770002e-10;
    Inv_Ln2 : constant Long_Float := 1.44269504088896338700e+00;
-   P1 : constant Long_Float := 1.66666666666666019037e-01;
-   P2 : constant Long_Float := -2.77777777770155933842e-03;
-   P3 : constant Long_Float := 6.61375632143793436117e-05;
-   P4 : constant Long_Float := -1.65339022054652515390e-06;
-   P5 : constant Long_Float := 4.13813679705723846039e-08;
-   Lg1 : constant Long_Float := 6.666666666666735130e-01;
-   Lg2 : constant Long_Float := 3.999999999940941908e-01;
-   Lg3 : constant Long_Float := 2.857142874366239149e-01;
-   Lg4 : constant Long_Float := 2.222219843214978396e-01;
-   Lg5 : constant Long_Float := 1.818357216161805012e-01;
-   Lg6 : constant Long_Float := 1.531383769920937332e-01;
-   Lg7 : constant Long_Float := 1.479819860511658591e-01;
-   function High (X : Long_Float) return Unsigned_32 is
-     (Unsigned_32 (Shift_Right (To_Bits (X), 32)));
+   P1      : constant Long_Float := 1.66666666666666019037e-01;
+   P2      : constant Long_Float := -2.77777777770155933842e-03;
+   P3      : constant Long_Float := 6.61375632143793436117e-05;
+   P4      : constant Long_Float := -1.65339022054652515390e-06;
+   P5      : constant Long_Float := 4.13813679705723846039e-08;
+   Lg1     : constant Long_Float := 6.666666666666735130e-01;
+   Lg2     : constant Long_Float := 3.999999999940941908e-01;
+   Lg3     : constant Long_Float := 2.857142874366239149e-01;
+   Lg4     : constant Long_Float := 2.222219843214978396e-01;
+   Lg5     : constant Long_Float := 1.818357216161805012e-01;
+   Lg6     : constant Long_Float := 1.531383769920937332e-01;
+   Lg7     : constant Long_Float := 1.479819860511658591e-01;
+   function High (X : Long_Float) return Unsigned_32
+   is (Unsigned_32 (Shift_Right (To_Bits (X), 32)));
    function Exp (X : Long_Float) return Long_Float is
-      Sign : constant Natural := Natural (Shift_Right (High (X), 31));
-      HX   : constant Unsigned_32 := High (X) and 16#7FFF_FFFF#;
+      Sign    : constant Natural := Natural (Shift_Right (High (X), 31));
+      HX      : constant Unsigned_32 := High (X) and 16#7FFF_FFFF#;
       Arg, Hi : Long_Float := X;
-      K    : Integer := 0;
-      Lo   : Long_Float := 0.0;
-      C, XX : Long_Float;
+      K       : Integer := 0;
+      Lo      : Long_Float := 0.0;
+      C, XX   : Long_Float;
    begin
       if HX >= 16#4086_232B# then
-         if X /= X then return X;
+         if X /= X then
+            return X;
          elsif X > 709.782712893383973096 then
             return To_Real (16#7FF0_0000_0000_0000#);
-         elsif X < -745.13321910194110842 then return 0.0;
+         elsif X < -745.13321910194110842 then
+            return 0.0;
          end if;
       end if;
       if HX > 16#3FD6_2E42# then
          if HX >= 16#3FF0_A2B2# then
-            K := Integer (Long_Float'Truncation
+            K :=
+              Integer
+                (Long_Float'Truncation
                    (Inv_Ln2 * X + (if Sign = 0 then 0.5 else -0.5)));
          else
             K := 1 - Sign - Sign;

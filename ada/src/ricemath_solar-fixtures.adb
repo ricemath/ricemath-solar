@@ -3,29 +3,32 @@ with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Interfaces;
 with Ada.Unchecked_Conversion;
+
 package body Ricemath_Solar.Fixtures
   with SPARK_Mode => Off  --  Text_IO and float parsing are not in SPARK.
 is
    pragma Suppress (Validity_Check);  --  NaN and infinity come from bits.
    function To_Real is new
      Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
-   Plus_Inf : constant Long_Float := To_Real (16#7FF0_0000_0000_0000#);
+   Plus_Inf     : constant Long_Float := To_Real (16#7FF0_0000_0000_0000#);
    Not_A_Number : constant Long_Float := To_Real (16#7FF8_0000_0000_0000#);
    Column_Start : constant String := "function" & ASCII.HT;
-   function Image (S : Status) return String is
-     (if S.Ok then "ok" & S.Rows'Image & " rows"
-      else "line" & S.Line'Image & ": " & Texts.To_String (S.Reason));
-   function Is_Column_Line (Line : String) return Boolean is
-     (Line'Length >= Column_Start'Length
-      and then Line (Line'First .. Line'First + Column_Start'Length - 1)
-               = Column_Start);
+   function Image (S : Status) return String
+   is (if S.Ok
+       then "ok" & S.Rows'Image & " rows"
+       else "line" & S.Line'Image & ": " & Texts.To_String (S.Reason));
+   function Is_Column_Line (Line : String) return Boolean
+   is (Line'Length >= Column_Start'Length
+       and then Line (Line'First .. Line'First + Column_Start'Length - 1)
+                = Column_Start);
    function Parse (Field : String; Value : out Long_Float) return Boolean is
       Text : constant String :=
         Ada.Characters.Handling.To_Lower
           (Ada.Strings.Fixed.Trim (Field, Ada.Strings.Both));
    begin
       Value := 0.0;
-      if Text'Length = 0 then return False;
+      if Text'Length = 0 then
+         return False;
       elsif Text in "nan" | "+nan" | "-nan" then
          Value := Not_A_Number;
          return True;
@@ -39,7 +42,8 @@ is
       Value := Long_Float'Value (Text);
       return True;
    exception
-      when Constraint_Error => return False;
+      when Constraint_Error =>
+         return False;
    end Parse;
    procedure Split
      (Line : String; Fields : out Field_Array; Count : out Natural);
@@ -71,10 +75,10 @@ is
          if Ada.Text_IO.Is_Open (File) then
             Ada.Text_IO.Close (File);
          end if;
-         return (Ok     => False,
-                 Line   => Positive'Max (Line_No, 1),
-                 Reason => Texts.To_Bounded_String
-                             (Reason, Ada.Strings.Right));
+         return
+           (Ok     => False,
+            Line   => Positive'Max (Line_No, 1),
+            Reason => Texts.To_Bounded_String (Reason, Ada.Strings.Right));
       end Stop;
    begin
       begin
@@ -93,16 +97,19 @@ is
             if Line'Length > 0 and then Line (Line'First) /= '#' then
                Split (Line, Fields, Count);
                if Columns = 0 then
-                  if not Is_Column_Line (Line) or else Count > Max_Columns
-                  then
+                  if not Is_Column_Line (Line) or else Count > Max_Columns then
                      return Stop ("no valid column line before the rows");
                   end if;
                   Columns := Count;
                elsif Is_Column_Line (Line) then
                   null;
                elsif Count /= Columns then
-                  return Stop ("bad row: expected" & Columns'Image
-                               & " fields, got" & Count'Image);
+                  return
+                    Stop
+                      ("bad row: expected"
+                       & Columns'Image
+                       & " fields, got"
+                       & Count'Image);
                else
                   Rows := Rows + 1;
                   Row (Line, Fields, Columns, Line_No);
@@ -111,7 +118,9 @@ is
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      return (if Columns = 0 then Stop ("no column line")
-              else (Ok => True, Rows => Rows));
+      return
+        (if Columns = 0
+         then Stop ("no column line")
+         else (Ok => True, Rows => Rows));
    end Read;
 end Ricemath_Solar.Fixtures;
