@@ -14,45 +14,19 @@ is
    function To_Real is new
      Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
 
-   Plus_Infinity  : constant Long_Float := To_Real (16#7FF0_0000_0000_0000#);
-   Minus_Infinity : constant Long_Float := To_Real (16#FFF0_0000_0000_0000#);
-   Not_A_Number   : constant Long_Float := To_Real (16#7FF8_0000_0000_0000#);
+   Plus_Inf : constant Long_Float := To_Real (16#7FF0_0000_0000_0000#);
+   Not_A_Number : constant Long_Float := To_Real (16#7FF8_0000_0000_0000#);
 
    Column_Start : constant String := "function" & ASCII.HT;
 
    function Image (S : Status) return String is
-   begin
-      if S.Ok then
-         return "ok" & S.Rows'Image & " rows";
-      end if;
-      return "line" & S.Line'Image & ": " & Texts.To_String (S.Reason);
-   end Image;
-
-   function Is_Column_Line (Line : String) return Boolean;
-   --  True for the line that starts with "function" and a tab.
+     (if S.Ok then "ok" & S.Rows'Image & " rows"
+      else "line" & S.Line'Image & ": " & Texts.To_String (S.Reason));
 
    function Is_Column_Line (Line : String) return Boolean is
      (Line'Length >= Column_Start'Length
       and then Line (Line'First .. Line'First + Column_Start'Length - 1)
                = Column_Start);
-
-   function Normal (Text : String) return String;
-   --  Adds ".0" to a mantissa with no point, as Ada needs it.
-
-   function Normal (Text : String) return String is
-      Unsigned : constant String :=
-        (if Text (Text'First) = '+'
-         then Text (Text'First + 1 .. Text'Last) else Text);
-      E_At     : constant Natural := Ada.Strings.Fixed.Index (Unsigned, "e");
-   begin
-      if Ada.Strings.Fixed.Index (Unsigned, ".") > 0 then
-         return Unsigned;
-      elsif E_At > 0 then
-         return Unsigned (Unsigned'First .. E_At - 1) & ".0"
-           & Unsigned (E_At .. Unsigned'Last);
-      end if;
-      return Unsigned & ".0";
-   end Normal;
 
    function Parse (Field : String; Value : out Long_Float) return Boolean is
       Text : constant String :=
@@ -66,23 +40,19 @@ is
          Value := Not_A_Number;
          return True;
       elsif Text in "inf" | "+inf" | "infinity" | "+infinity" then
-         Value := Plus_Infinity;
+         Value := Plus_Inf;
          return True;
       elsif Text in "-inf" | "-infinity" then
-         Value := Minus_Infinity;
+         Value := -Plus_Inf;
          return True;
       end if;
-      Value := Long_Float'Value (Normal (Text));
+      Value := Long_Float'Value (Text);
       return True;
    exception
       when Constraint_Error =>
          Value := 0.0;
          return False;
    end Parse;
-
-   procedure Split
-     (Line : String; Fields : out Field_Array; Count : out Natural);
-   --  Cuts a line at the tabs. Count may exceed Max_Columns.
 
    procedure Split
      (Line : String; Fields : out Field_Array; Count : out Natural)
@@ -108,27 +78,23 @@ is
       Columns : Natural := 0;
       Rows    : Natural := 0;
 
-      function Fail (Reason : String) return Status is
-        (Ok     => False,
-         Line   => Positive'Max (Line_No, 1),
-         Reason => Texts.To_Bounded_String (Reason, Ada.Strings.Right));
-
-      function Stop (Reason : String) return Status;
-      --  Closes the file and gives the error.
-
       function Stop (Reason : String) return Status is
       begin
-         Ada.Text_IO.Close (File);
-         return Fail (Reason);
+         if Ada.Text_IO.Is_Open (File) then
+            Ada.Text_IO.Close (File);
+         end if;
+         return (Ok     => False,
+                 Line   => Positive'Max (Line_No, 1),
+                 Reason => Texts.To_Bounded_String
+                             (Reason, Ada.Strings.Right));
       end Stop;
    begin
       begin
          Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       exception
          when Ada.Text_IO.Name_Error | Ada.Text_IO.Use_Error =>
-            return Fail ("cannot open " & Path);
+            return Stop ("cannot open " & Path);
       end;
-
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
             Line   : constant String := Ada.Text_IO.Get_Line (File);
@@ -136,34 +102,29 @@ is
             Count  : Natural;
          begin
             Line_No := Line_No + 1;
-            if Line'Length = 0 or else Line (Line'First) = '#' then
-               null;
-            elsif Columns = 0 then
-               if not Is_Column_Line (Line) then
-                  return Stop ("no column line before the first row");
-               end if;
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
                Split (Line, Fields, Count);
-               if Count > Max_Columns then
-                  return Stop ("too many columns");
+               if Columns = 0 then
+                  if not Is_Column_Line (Line) or else Count > Max_Columns
+                  then
+                     return Stop ("no valid column line before the rows");
+                  end if;
+                  Columns := Count;
+               elsif Is_Column_Line (Line) then
+                  null;
+               elsif Count /= Columns then
+                  return Stop ("bad row: expected" & Columns'Image
+                               & " fields, got" & Count'Image);
+               else
+                  Rows := Rows + 1;
+                  Row (Line, Fields, Columns, Line_No);
                end if;
-               Columns := Count;
-            elsif not Is_Column_Line (Line) then
-               Split (Line, Fields, Count);
-               if Count /= Columns then
-                  return Stop
-                    ("bad row: expected" & Columns'Image
-                     & " fields, got" & Count'Image);
-               end if;
-               Rows := Rows + 1;
-               Row (Line, Fields, Columns, Line_No);
             end if;
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      if Columns = 0 then
-         return Fail ("no column line");
-      end if;
-      return (Ok => True, Rows => Rows);
+      return (if Columns = 0 then Stop ("no column line")
+              else (Ok => True, Rows => Rows));
    end Read;
 
 end Ricemath_Solar.Fixtures;

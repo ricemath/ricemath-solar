@@ -28,11 +28,9 @@ is
    end record;
 
    function Image (S : Status) return String;
-   --  "ok N rows", or "line N: REASON".
 
    function Parse (Field : String; Value : out Long_Float) return Boolean;
-   --  Reads a field. NaN, inf, +inf, -inf and infinity are accepted in any
-   --  case. False for an empty or bad field, with Value set to 0.0.
+   --  Reads a field (NaN and infinities in any case). False if bad.
 
    generic
       with procedure Row

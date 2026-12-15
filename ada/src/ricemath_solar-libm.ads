@@ -12,8 +12,7 @@ package Ricemath_Solar.Libm
 is
 
    function Exp (X : Long_Float) return Long_Float;
-   --  e to the power X (libm exp). Also the base of the Float instance:
-   --  the Float variant of Rust uses expf, which is not yet ported.
+   --  e to the power X (libm exp).
 
    function Log (X : Long_Float) return Long_Float;
    --  Natural logarithm (libm log).
