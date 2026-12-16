@@ -33,3 +33,7 @@ None. Later tasks for other languages have nothing to port from this item.
 ## C ABI and wasm/TypeScript
 
 Date: 2026-12-15. Nothing is built for this item, so `capi/` and `wasm/` get no export for it; no code changed.
+
+## Python
+
+Date: 2026-12-15. Nothing is built for this item, so `python/` (ctypes and pyo3) gets no binding for it; no code changed.
