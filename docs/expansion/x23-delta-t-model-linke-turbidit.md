@@ -29,3 +29,7 @@ and a stub with the signatures. Then the function row can follow the usual one-f
 ## Public functions added
 
 None. Later tasks for other languages have nothing to port from this item.
+
+## C ABI and wasm/TypeScript
+
+Date: 2026-12-15. Nothing is built for this item, so `capi/` and `wasm/` get no export for it; no code changed.
