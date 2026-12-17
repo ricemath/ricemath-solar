@@ -1,0 +1,252 @@
+"""Write the COBOL copybooks and the replay call table from capi/include/ricemath_solar.h.
+
+Use: python3 -I cobol/tools/gen_cobol.py [--check]
+The input is the C header and the list of function names in wasm/src/lib.rs.
+"""
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+HEADER = (ROOT / "capi/include/ricemath_solar.h").read_text(encoding="utf-8")
+LIB = (ROOT / "wasm/src/lib.rs").read_text(encoding="utf-8")
+
+
+def cname(text):
+    """Make a COBOL name from a C name."""
+    text = text.replace("rm_solar_", "RM-", 1) if text.startswith("rm_solar_") else text
+    return text.upper().replace("_", "-")
+
+
+def structs():
+    """Read the typedef structs in header order: name -> [(type, field, size)]."""
+    found = {}
+    for name, body in re.findall(r"typedef struct (\w+) \{(.*?)\} \w+;", HEADER):
+        fields = []
+        for ctype, field, size in re.findall(r"(\w+) (\w+)(?:\[(\d+)\])?;", body):
+            fields.append((ctype, field, size))
+        found[name] = fields
+    return found
+
+
+STRUCTS = structs()
+PIC = {
+    "double": "COMP-2",
+    "float": "COMP-1",
+    "int32_t": "PIC S9(9) COMP-5",
+    "uint32_t": "PIC 9(9) COMP-5",
+    "uint64_t": "PIC 9(18) COMP-5",
+}
+
+
+def record(name):
+    """Return the lines of one record for a C struct."""
+    prefix = "RM-ERROR-DETAIL" if name == "rm_solar_error_detail" else cname(name)
+    lines = [f"01 {prefix}."]
+    for ctype, field, size in STRUCTS[name]:
+        fname = f"{prefix}-{field.upper().replace('_', '-')}"
+        if ctype == "char":
+            lines.append(f"    05 {fname} PIC X({size}).")
+        else:
+            lines.append(f"    05 {fname} {PIC[ctype]}.")
+    return lines, prefix
+
+
+def copybooks():
+    """Return the two copybooks."""
+    consts = [
+        "*> Status kinds, detail bits and sizes of ricemath_solar.h (generated).",
+        "*> A status is 0, or kind + 256 * (position + 1), or kind alone.",
+    ]
+    for name, value in re.findall(r"#define (RM_SOLAR_\w+) (\d+)U?\n", HEADER):
+        consts.append(f"78 {cname(name).replace('RM-SOLAR-', 'RM-')} VALUE {value}.")
+    recs = ["*> Records for the C structs of ricemath_solar.h (generated).",
+            "*> Fields are COMP-2 (double) or COMP-1 (float) with no padding, as in C."]
+    for name in STRUCTS:
+        recs.extend(record(name)[0])
+    return "\n".join(consts) + "\n", "\n".join(recs) + "\n"
+
+
+def prototypes():
+    """Read the functions: name -> (return type, [(ctype, pointer, const, name)])."""
+    result = {}
+    for ret, name, args in re.findall(r"^(\S[^(\n]*?)\s*\*?(rm_solar_\w+)\(([^)]*)\);$", HEADER, re.M):
+        params = []
+        if args.strip() != "void":
+            for arg in args.split(","):
+                match = re.fullmatch(r"\s*(const )?(\w+) (\*?)(\w+)\s*", arg)
+                params.append((match[2], bool(match[3]), bool(match[1]), match[4]))
+        result[name] = (ret, params)
+    return result
+
+
+def function_names():
+    """Read the 54 base names in the order of the replay rows."""
+    block = LIB.split("pub const FUNCTION_NAMES", 1)[1].split("];", 1)[0]
+    return re.findall(r'c"(\w+)"', block)
+
+
+def body(name, f32):
+    """Write the paragraph that calls one C function from the table of numbers."""
+    cfun = "rm_solar_" + name + ("_f32" if f32 else "")
+    params = prototypes()[cfun][1]
+    ft = "float" if f32 else "double"
+    q = "Q" if f32 else "P"
+    out = []
+    call = []
+    k = 0
+    nres = None
+    for ctype, pointer, _const, pname in params:
+        if pname == "detail":
+            call.append("BY REFERENCE RM-ERROR-DETAIL")
+        elif pname == "out":
+            if ctype in ("double", "float"):
+                call.append("BY REFERENCE " + ("O-F" if ctype == "float" else "O-D"))
+                nres = [("O-F" if ctype == "float" else "O-D")]
+            else:
+                pre = record(ctype)[1]
+                call.append(f"BY REFERENCE {pre}")
+                nres = [f"{pre}-{f.upper().replace('_', '-')}" for _t, f, _s in STRUCTS[ctype]]
+        elif pointer and ctype.startswith("rm_solar_"):
+            pre = record(ctype)[1]
+            for _t, field, _s in STRUCTS[ctype]:
+                k += 1
+                out.append(f"MOVE L-ARG({k}) TO {pre}-{field.upper().replace('_', '-')}")
+            call.append(f"BY REFERENCE {pre}")
+        elif pointer:  # array of values
+            if pname == "b":
+                out.append("MOVE 0 TO W-M")
+                out.append("PERFORM VARYING W-J FROM 1 BY 1 UNTIL W-J > L-NARGS - 1")
+                out.append("   MOVE L-ARG(W-J + 1) TO " + ("A-F" if f32 else "A-D") + "(W-J)")
+                out.append("END-PERFORM")
+                call.append("BY REFERENCE " + ("A-F" if f32 else "A-D"))
+            else:
+                src = "angles" if pname == "angles" else "values"
+                arr = "A-F" if pname == "angles" and f32 else "A-D" if pname == "angles" else "B-F" if f32 else "B-D"
+                off = "1" if src == "angles" else "W-M + 1"
+                out.append("COMPUTE W-M = (L-NARGS - 1) / 2")
+                out.append("PERFORM VARYING W-J FROM 1 BY 1 UNTIL W-J > W-M")
+                out.append(f"   MOVE L-ARG(W-J + {off}) TO {arr}(W-J)")
+                out.append("END-PERFORM")
+                call.append(f"BY REFERENCE {arr}")
+        elif ctype in ("int32_t", "uint32_t"):
+            if pname.endswith("_len"):
+                call.append("BY VALUE W-M")
+            else:
+                k += 1
+                var = "I-1" if ctype == "int32_t" else "U-1"
+                out.append(f"MOVE L-ARG({k}) TO {var}")
+                call.append(f"BY VALUE {var}")
+        else:
+            k += 1
+            var = f"{q}-{k}"
+            out.append(f"MOVE L-ARG({k}) TO {var}")
+            call.append(f"BY VALUE {var}")
+    assert ft and nres is not None
+    para = "F-" + name.upper().replace("_", "-") + ("-F32" if f32 else "")
+    lines = [f"{para}.", "    MOVE 0 TO W-M"]
+    lines += ["    " + x for x in out]
+    lines.append(f'    CALL "{cfun}" USING')
+    lines += ["        " + c for c in call]
+    lines.append("        RETURNING L-STATUS")
+    lines.append("    IF L-STATUS = 0")
+    for i, field in enumerate(nres, 1):
+        lines.append(f"        MOVE {field} TO L-RES({i})")
+    lines.append(f"        MOVE {len(nres)} TO L-NRES")
+    lines.append("    END-IF.")
+    return para, lines
+
+
+def calls():
+    """Return the generated replay call program."""
+    names = function_names()
+    head = f"""*> Replay call table for the fixture results (generated by cobol/tools/gen_cobol.py).
+*> Each row gives a function name, its numbers in L-ARG and the results in L-RES.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. RMCALLS.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY RMSOLAR-STRUCTS.
+01 P-AREA.
+{"".join(f"    05 P-{i} COMP-2.{chr(10)}" for i in range(1, 13))}01 Q-AREA.
+{"".join(f"    05 Q-{i} COMP-1.{chr(10)}" for i in range(1, 13))}01 O-D COMP-2.
+01 O-F COMP-1.
+01 I-1 PIC S9(9) COMP-5.
+01 U-1 PIC 9(9) COMP-5.
+01 W-M PIC S9(9) COMP-5.
+01 W-J PIC S9(9) COMP-5.
+01 A-D COMP-2 OCCURS 64.
+01 B-D COMP-2 OCCURS 64.
+01 A-F COMP-1 OCCURS 64.
+01 B-F COMP-1 OCCURS 64.
+LINKAGE SECTION.
+01 L-NAME PIC X(40).
+01 L-NARGS PIC S9(9) COMP-5.
+01 L-ARGS.
+    05 L-ARG COMP-2 OCCURS 64.
+01 L-NRES PIC S9(9) COMP-5.
+01 L-RESULTS.
+    05 L-RES COMP-2 OCCURS 16.
+01 L-STATUS PIC S9(9) COMP-5.
+01 L-FIELD PIC X(32).
+01 L-KNOWN PIC 9.
+PROCEDURE DIVISION USING L-NAME L-NARGS L-ARGS L-NRES L-RESULTS L-STATUS L-FIELD L-KNOWN.
+MAIN-LOGIC.
+    MOVE 1 TO L-KNOWN
+    MOVE 0 TO L-NRES
+    MOVE 0 TO L-STATUS
+    MOVE LOW-VALUES TO RM-ERROR-DETAIL-FIELD
+    EVALUATE L-NAME
+"""
+    whens, paras = [], []
+    for name in names:
+        for f32 in (False, True):
+            if f32 and "rm_solar_" + name + "_f32" not in prototypes():
+                continue
+            para, lines = body(name, f32)
+            suffix = "_f32" if f32 else ""
+            whens.append(f'        WHEN "{name}{suffix}"\n            PERFORM {para}')
+            paras.append("\n".join(lines))
+    tail = """        WHEN OTHER
+            MOVE 0 TO L-KNOWN
+    END-EVALUATE
+    MOVE RM-ERROR-DETAIL-FIELD TO L-FIELD
+    GOBACK.
+
+"""
+    return head + "\n".join(whens) + "\n" + tail + "\n\n".join(paras) + "\n\nEND PROGRAM RMCALLS.\n"
+
+
+def names_copybook():
+    """Return the copybook that maps a function number to its name."""
+    names = function_names()
+    lines = ["*> Function numbers of the fixture result rows (generated).",
+             f"78 RM-NAME-COUNT VALUE {len(names)}.", "01 RM-NAME-VALUES."]
+    lines += [f'    05 FILLER PIC X(40) VALUE "{n}".' for n in names]
+    lines += ["01 RM-NAME-TABLE REDEFINES RM-NAME-VALUES.",
+              f"    05 RM-NAME PIC X(40) OCCURS {len(names)}."]
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    consts, recs = copybooks()
+    files = {
+        "cobol/copy/RMSOLAR-CONSTANTS.cpy": consts,
+        "cobol/copy/RMSOLAR-STRUCTS.cpy": recs,
+        "cobol/copy/RMSOLAR-NAMES.cpy": names_copybook(),
+        "cobol/tests/rmcalls.cob": calls(),
+    }
+    bad = 0
+    for path, text in files.items():
+        target = ROOT / path
+        if "--check" in sys.argv:
+            if not target.exists() or target.read_text(encoding="utf-8") != text:
+                print(f"out of date: {path}")
+                bad = 1
+        else:
+            target.write_text(text, encoding="utf-8")
+    return bad
+
+
+if __name__ == "__main__":
+    sys.exit(main())
