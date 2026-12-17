@@ -7,7 +7,7 @@ package Ricemath_Solar
   with SPARK_Mode => Off  --  Bounded strings are not in the SPARK subset.
 is
 
-   Version : constant String := "0.1.2";
+   Version : constant String := "0.1.1";
    --  Equals the version of Cargo.toml.
 
    package Texts is new Ada.Strings.Bounded.Generic_Bounded_Length (Max => 96);
@@ -101,6 +101,41 @@ is
          Dni : Real := 0.0;
          Dhi : Real := 0.0;
       end record;
+
+      type Components_Result (Ok : Boolean := False) is record
+         case Ok is
+            when True =>
+               Value : Components;
+
+            when False =>
+               Failure : Error;
+         end case;
+      end record;
+
+      --  Shared input checks and finite-result conversion for models.
+      Clear : constant Error := (Kind => No_Error);
+      function Finite (V : Real) return Boolean
+      is (V >= -Real'Last and then V <= Real'Last);
+      function Check_Finite (Name : String; V : Real) return Error
+      is (if Finite (V) then Clear else Invalid (Name, "must be finite"));
+      function Check_Range (Name : String; V, Lo, Hi : Real) return Error
+      is (if Finite (V) and then V >= Lo and then V <= Hi
+          then Clear
+          else Invalid (Name, "must be finite and in its stated interval"));
+      function Positive_Value (Name : String; V : Real) return Error
+      is (if Finite (V) and then V > 0.0
+          then Clear
+          else Invalid (Name, "must be finite and greater than 0"));
+      function "or" (Left, Right : Error) return Error
+      is (if Left.Kind /= No_Error then Left else Right);
+      function Value (V : Real) return Result
+      is (if Finite (V)
+          then (Ok => True, Value => V)
+          else
+            (Ok      => False,
+             Failure =>
+               No_Value_Error
+                 ("the result is not a finite value of the type")));
 
    end Generic_Types;
 

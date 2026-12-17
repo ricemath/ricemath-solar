@@ -1,0 +1,61 @@
+--  Transposition to a tilted plane: sky diffuse, ground-reflected and beam
+--  irradiance. Angles are degrees, irradiances are W/m2. Inputs are checked
+--  in argument order. Invalid_Input names the input; No_Value is a
+--  nonfinite output.
+
+package Ricemath_Solar.Transposition
+  with SPARK_Mode => Off --  Models use floating arithmetic and error strings.
+is
+   generic
+      type Real is digits <>;
+   package Generic_Models is
+      package Types is new Generic_Types (Real);
+      subtype Result is Types.Result;
+
+      --  dhi cos^2 (tilt / 2). Errors: surface_tilt in [0,180]; dhi in
+      --  [0,Real'Last].
+      function Isotropic_Sky_Diffuse (Surface_Tilt, Dhi : Real) return Result;
+
+      --  ghi albedo sin^2 (tilt / 2). Errors: surface_tilt in [0,180];
+      --  ghi in [0,Real'Last]; albedo in [0,1].
+      function Ground_Diffuse (Surface_Tilt, Ghi, Albedo : Real) return Result;
+
+      --  dni max (cos aoi, 0). Errors: the four angles as in
+      --  Cos_Angle_Of_Incidence, then dni in [0,Real'Last].
+      function Beam_Component
+        (Surface_Tilt, Surface_Azimuth    : Real;
+         Solar_Zenith, Solar_Azimuth, Dni : Real) return Result;
+
+      --  dhi (ai rb + (1 - ai) cos^2 (tilt / 2)), ai = dni / dni_extra,
+      --  rb = max (cos aoi, 0) / max (cos z, 0.01745).
+      --  Errors: angles; dni, dhi in [0,Real'Last]; dni_extra > 0.
+      function Hay_Davies_Sky_Diffuse
+        (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Real;
+         Dni, Dhi, Dni_Extra                                        : Real)
+         return Result;
+
+      --  Hay-Davies with the factor 1 + f sin^3 (tilt / 2),
+      --  f = sqrt (dni cos z / ghi), 0 for ghi = 0; at least 0.
+      --  Errors: angles; dni, ghi, dhi in [0,Real'Last]; dni_extra > 0;
+      --  No_Value for a nonfinite ratio.
+      function Reindl_Sky_Diffuse
+        (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Real;
+         Dni, Ghi, Dhi, Dni_Extra                                   : Real)
+         return Result;
+
+      --  dhi cos^2 (tilt / 2) (1 + f s^3) (1 + f cos^2 aoi sin^3 z),
+      --  f = 1 - (dhi / ghi)^2 (1 for ghi = 0); at least 0.
+      --  Errors: angles; ghi, dhi in [0,Real'Last].
+      function Klucher_Sky_Diffuse
+        (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Real;
+         Ghi, Dhi                                                   : Real)
+         return Result;
+
+      --  Isotropic + ghi (0.012 z - 0.04) sin^2 (tilt / 2), at least 0;
+      --  evaluated in Long_Float and rounded once.
+      --  Errors: surface_tilt, solar_zenith in [0,180]; ghi, dhi in
+      --  [0,Real'Last].
+      function King_Sky_Diffuse
+        (Surface_Tilt, Solar_Zenith, Ghi, Dhi : Real) return Result;
+   end Generic_Models;
+end Ricemath_Solar.Transposition;
