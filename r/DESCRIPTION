@@ -1,0 +1,13 @@
+Package: ricemathsolar
+Type: Package
+Title: Sun Position, Clear-Sky Light, Panel Light and Panel Temperature
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", email = "noreply@ricemath.com", role = c("aut", "cre", "cph"))
+Description: Calculates where the Sun is, how much sunlight reaches a solar panel
+    and how hot the panel gets. The calculations are done by the ricemath-solar
+    C library.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+SystemRequirements: the ricemath_solar_capi shared library

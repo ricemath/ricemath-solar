@@ -9,7 +9,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
     f"[{name}]({BASE}{target})" for name, target in (
         ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
         ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
-        ("R (under construction)", "docs/pages/under-construction.md#r"),
+        ("R", "r/README.md"),
         ("Perl", "docs/perl.md"),
         ("Java (under construction)", "docs/pages/under-construction.md#java"),
         ("Ada", "docs/ada.md"),
@@ -126,7 +126,7 @@ def check(root: pathlib.Path) -> list[str]:
     entries = {normal(n): plain(b) for n, b in sections(text)}
     canonical = {normal(n): entries.get(normal(n), "") for n in public_names(root)}
     paths = {root / p for p in ("README.md", "python/README.md", "wasm/js/README.md",
-                               "go/README.md")}
+                               "go/README.md", "r/README.md")}
     paths.update((root / "docs").glob("*.md"))
     paths.update((root / "docs/pages").glob("*.md"))
     faults = []
@@ -174,7 +174,7 @@ def self_test() -> None:
     assert 3 <= len(re.findall(r"[.!?](?:\s|$)", intro)) <= 8
     assert "For example" in intro
     pending = (ROOT / "docs/pages/under-construction.md").read_text(encoding="utf-8")
-    for anchor in ("r", "java", "kotlin", "csharp", "php", "swift", "vb"):
+    for anchor in ("java", "kotlin", "csharp", "php", "swift", "vb"):
         section = pending.split(f'<a id="{anchor}"></a>', 1)[1].split("<a id=", 1)[0]
         assert "Under construction" in section
         assert not re.search(r"\b20\d{2}-\d{2}-\d{2}\b", section)
