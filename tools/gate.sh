@@ -472,7 +472,7 @@ cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture
 (
   cd fortran
   RICEMATH_SOLAR_RESULTS="$PWD/../target/fortran/fixture_results.tsv" fpm test --flag "-Wall -Wextra -std=f2018" \
-    --link-flag "$PWD/../target/release/libricemath_solar_capi.a -ldl -lpthread -lm"
+    --link-flag "-Wl,--whole-archive $PWD/../target/release/libricemath_solar_capi.a -Wl,--no-whole-archive -ldl -lpthread -lm"
 )
 step "Fortran: the build left no file under fortran/ outside the ignore list"
 test -z "$(git ls-files --others --exclude-standard -- fortran)"
