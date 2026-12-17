@@ -5,3 +5,5 @@ The expansion note lists no built function for the delta-T model, Linke turbidit
 Plan: add one line to docs/expansion/x23-delta-t-model-linke-turbidit.md that says so for this part, then run tools/gate.sh and require its last line to be GATE GREEN.
 
 Nothing in src/ implements these four models (the note already records that search). Papers and data tables stay unread; no fixture is typed by hand.
+
+Added the MATLAB/Octave and Excel section to the expansion note. No code under matlab/, excel/, or excel-xll/ changed. Next: run tools/gate.sh.
