@@ -9,6 +9,8 @@ Nothing in src/ implements these four models (the note already records that sear
 Added the MATLAB/Octave and Excel section to the expansion note. No code under matlab/, excel/, or excel-xll/ changed. Next: run tools/gate.sh.
 
 A watcher script was blocked by the session command policy. Next: run tools/gate.sh directly and read its last line.
+
+tools/gate.sh ran until the tool timeout killed it during "cargo doc, warnings are errors", after Rust tests passed. It did not print GATE GREEN. Next: run tools/gate.sh again so cached builds can finish the later language steps.
 - 2026-12-17T05:20:03Z launcher: no commit for 61 s; 217 s elapsed. Files changed so far: docs/expansion/x23-delta-t-model-linke-turbidit.md, docs/worker-notes/demand-e5bf0bd1fd78482aba25f741bb7b4b5d.md.
 - 2026-12-17T05:21:06Z launcher: no commit for 61 s; 280 s elapsed. Files changed so far: docs/expansion/x23-delta-t-model-linke-turbidit.md, docs/worker-notes/demand-e5bf0bd1fd78482aba25f741bb7b4b5d.md.
 - 2026-12-17T05:22:09Z launcher: no commit for 61 s; 343 s elapsed. Files changed so far: docs/expansion/x23-delta-t-model-linke-turbidit.md, docs/worker-notes/demand-e5bf0bd1fd78482aba25f741bb7b4b5d.md.
