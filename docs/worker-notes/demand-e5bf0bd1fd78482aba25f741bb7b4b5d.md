@@ -7,3 +7,5 @@ Plan: add one line to docs/expansion/x23-delta-t-model-linke-turbidit.md that sa
 Nothing in src/ implements these four models (the note already records that search). Papers and data tables stay unread; no fixture is typed by hand.
 
 Added the MATLAB/Octave and Excel section to the expansion note. No code under matlab/, excel/, or excel-xll/ changed. Next: run tools/gate.sh.
+
+A watcher script was blocked by the session command policy. Next: run tools/gate.sh directly and read its last line.
