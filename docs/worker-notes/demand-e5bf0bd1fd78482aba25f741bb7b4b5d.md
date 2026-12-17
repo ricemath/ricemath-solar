@@ -1,0 +1,7 @@
+# SOLAR-X23-DELTA-T-MODEL-LINKE-TURBIDIT-MLXL
+
+The expansion note lists no built function for the delta-T model, Linke turbidity climatology, spectral models, or soiling models. MATLAB/Octave, Office.js, and the XLL therefore have nothing to port, and no binding code will be added.
+
+Plan: add one line to docs/expansion/x23-delta-t-model-linke-turbidit.md that says so for this part, then run tools/gate.sh and require its last line to be GATE GREEN.
+
+Nothing in src/ implements these four models (the note already records that search). Papers and data tables stay unread; no fixture is typed by hand.
