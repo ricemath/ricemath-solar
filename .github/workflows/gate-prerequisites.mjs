@@ -18,6 +18,8 @@ const gate = readFileSync(
   "utf8",
 );
 const tools = [
+  "aarch64-linux-gnu-gcc",
+  "qemu-aarch64",
   "c++",
   "cargo",
   "cc",
@@ -49,6 +51,7 @@ const tools = [
   "x86_64-w64-mingw32-gcc",
 ];
 const targets = [
+  "aarch64-unknown-linux-gnu",
   "thumbv7em-none-eabihf",
   "wasm32-unknown-unknown",
   "x86_64-pc-windows-gnu",
@@ -403,7 +406,20 @@ test("crates.io package: a failing cargo fails", (t) => {
   assert.match(result.stderr, /cargo package --list failed/);
 });
 
-test("release.yml publishes from a v tag with the organization token only", (t) => {
+function checkReleaseTokenForm(workflow) {
+  assert.doesNotMatch(workflow, /id-token/);
+  assert.doesNotMatch(workflow, /crates-io-auth-action/);
+  assert.equal((workflow.match(/secrets\./g) ?? []).length, 1, "secrets. must occur once");
+  const at = workflow.indexOf("\n  publish-crate:\n");
+  assert.ok(at > 0, "job publish-crate is missing");
+  const publish = workflow.slice(at);
+  assert.match(
+    publish,
+    /^      - run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}$/m,
+  );
+}
+
+test("release.yml publishes from a v tag with the organisation token only", (t) => {
   const workflow = readFileSync(join(import.meta.dirname, "release.yml"), "utf8");
   const pins = checkWorkflow(t, workflow);
   assert.ifError(pins.error);
@@ -412,17 +428,14 @@ test("release.yml publishes from a v tag with the organization token only", (t) 
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
   assert.equal((workflow.match(/^on:/gm) ?? []).length, 1);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches/);
-  assert.deepEqual(workflow.match(/secrets\.\w+/g), ["secrets.CARGO_REGISTRY_TOKEN"]);
+  checkReleaseTokenForm(workflow);
   const at = workflow.indexOf("\n  publish-crate:\n");
-  assert.ok(at > 0, "job publish-crate is missing");
   const check = workflow.slice(workflow.indexOf("\n  check:\n"), at);
   const publish = workflow.slice(at);
-  assert.doesNotMatch(workflow, /id-token/);
-  assert.doesNotMatch(check, /secrets\./);
+  assert.match(publish, /^      contents: read$/m);
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    environment: crates-io$/m);
-  assert.doesNotMatch(workflow, /crates-io-auth-action/);
-  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
+  assert.match(publish, /id: exists/);
   assert.equal(
     (publish.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? []).length,
     1,
@@ -430,6 +443,23 @@ test("release.yml publishes from a v tag with the organization token only", (t) 
   assert.match(check, /nice -n 10 tools\/gate\.sh/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /cargo publish --dry-run --locked/);
+});
+
+test("release.yml token at job level or in a second step fails the check", () => {
+  const workflow = readFileSync(join(import.meta.dirname, "release.yml"), "utf8");
+  const tokenLine = "CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}";
+  const jobLevel = workflow.replace(
+    "    environment: crates-io\n",
+    `    environment: crates-io\n    env:\n      ${tokenLine}\n`,
+  );
+  assert.notEqual(jobLevel, workflow);
+  assert.throws(() => checkReleaseTokenForm(jobLevel));
+  const secondStep = workflow.replace(
+    "      - name: Install Rust\n        run: |\n          rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt\n          rustup default 1.100.1\n      - name: Is this",
+    `      - name: Install Rust\n        run: |\n          rustup default 1.100.1\n        env:\n          ${tokenLine}\n      - name: Is this`,
+  );
+  assert.notEqual(secondStep, workflow);
+  assert.throws(() => checkReleaseTokenForm(secondStep));
 });
 
 test("runner setup has valid Bash syntax", () => {
@@ -451,6 +481,8 @@ const imageTools = new Set([
   "prove", "python3", "rustup", "tsc",
 ]);
 const installedBy = {
+  "aarch64-linux-gnu-gcc": "gcc-aarch64-linux-gnu",
+  "qemu-aarch64": "qemu-user",
   "clang-tidy": "clang-tidy",
   cppcheck: "cppcheck",
   gofumpt: "gofumpt@v",

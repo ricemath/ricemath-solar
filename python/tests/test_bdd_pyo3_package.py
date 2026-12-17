@@ -128,12 +128,21 @@ def test_workspace_excludes_python_pyo3() -> None:
         # the headers and the version row (which bumps it) are not changes
         and not line.startswith(("+++", "---", '-version = "', '+version = "'))
     ]
-    # The repository line moved to the renamed GitHub repository (D60), and the crates.io release
-    # removed the publish guard and its comment; nothing else may change.
+    # The repository line moved to the renamed GitHub repository (D60); nothing else may change.
+    # The release removes the publish guard (the two lines below) for the first publish of the
+    # name. The guard stays in Cargo.toml on this branch: it stops a factory run from publishing.
     allowed = {
         '+exclude = ["python/pyo3"]',
         '-repository = "https://github.com/ricemath/ricemath-solar-rust"',
         '+repository = "https://github.com/ricemath/ricemath-solar"',
+        "+simd = []",
+        # the benchmark target of benches/batch.rs (no harness, no dependency)
+        "+",
+        "+# The benchmark prints a table and has its own main (no harness, no dependency).",
+        "+[[bench]]",
+        '+name = "batch"',
+        "+harness = false",
+        # the publish guard that a release removes
         (
             "-# Guard: refuses `cargo publish`. "
             "The owner removes it for the first publish of the name."
@@ -141,6 +150,7 @@ def test_workspace_excludes_python_pyo3() -> None:
         "-publish = false",
     }
     assert set(changed) <= allowed, changed
+    assert manifest["features"] == {"default": ["std"], "std": [], "simd": []}
     metadata = json.loads(
         run(cargo(), "metadata", "--offline", "--locked", "--no-deps", "--format-version", "1")
     )

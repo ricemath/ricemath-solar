@@ -62,12 +62,24 @@
 //! assert!((sun.azimuth - 194.340_24).abs() <= 1e-5);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
+
+#[cfg(feature = "simd")]
+#[cfg_attr(
+    any(target_arch = "x86_64", target_arch = "aarch64"),
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
+mod simd;
 
 mod error;
 mod float;
 mod types;
 
+pub mod batch;
 pub mod cell_temperature;
 pub mod clearsky;
 pub mod decomposition;

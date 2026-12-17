@@ -1,5 +1,5 @@
 # ricemath-solar
-**Languages:** [Rust](https://github.com/ricemath/ricemath-solar/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-solar/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-solar/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-solar/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-solar/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-solar/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-solar/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-solar/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-solar/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-solar/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-solar/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-solar/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-solar/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-solar/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-solar/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-solar/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-solar/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#vb)
 
 ## In plain words
 
@@ -987,6 +987,48 @@ Module: `cell_temperature`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the Ross NOCT model.
+
+### faiman_temperature_batch
+
+**In plain words:** Estimates how hot the cells inside a panel will get in sunlight, for a list of inputs in one call. Use it to account for sunlight heating with a panel temperature rating.
+
+**Inputs:**
+
+- Lists of `poa_global`, `temp_air`, `wind_speed` with the same length, and the fixed values of `faiman_temperature`. The rules are those of the single call.
+
+**Result:** A list of temperatures in °C, or the error of `faiman_temperature` for each entry. A list with a wrong length gives a length error and no result.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Runs `faiman_temperature` on each entry. The Rust library only.
+
+### pvsyst_temperature_batch
+
+**In plain words:** Estimates how hot the cells inside a panel will get in sunlight, for a list of inputs in one call. Use it to account for sunlight heating with a panel temperature rating.
+
+**Inputs:**
+
+- Lists of `poa_global`, `temp_air`, `wind_speed` with the same length, and the fixed values of `pvsyst_temperature`. The rules are those of the single call.
+
+**Result:** A list of temperatures in °C, or the error of `pvsyst_temperature` for each entry. A list with a wrong length gives a length error and no result.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Runs `pvsyst_temperature` on each entry. The Rust library only.
+
+### ross_temperature_batch
+
+**In plain words:** Estimates how hot the cells inside a panel will get in sunlight, for a list of inputs in one call. Use it to account for sunlight heating with a panel temperature rating.
+
+**Inputs:**
+
+- Lists of `poa_global`, `temp_air` with the same length, and the fixed values of `ross_temperature`. The rules are those of the single call.
+
+**Result:** A list of temperatures in °C, or the error of `ross_temperature` for each entry. A list with a wrong length gives a length error and no result.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Runs `ross_temperature` on each entry. The Rust library only.
 
 ### noct_simple_temperature
 

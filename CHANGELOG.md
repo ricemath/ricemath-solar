@@ -1,5 +1,7 @@
 # Release notes
 
+Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature arithmetic. Scalar bits and errors are preserved.
+
 ## Unreleased
 
 - Go users can build the standard-library package from a checkout. See [the Go guide](docs/go.md).
