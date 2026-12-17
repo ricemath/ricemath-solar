@@ -15,6 +15,8 @@ tools/gate.sh ran until the tool timeout killed it during "cargo doc, warnings a
 The second tools/gate.sh stopped in the lint self-test: copytree missed .codegraph/codegraph.db-shm (file vanished mid-copy). The repository check itself had already printed "lint standard v1: ok". Next: run tools/gate.sh again.
 
 The third tools/gate.sh reached Go staticcheck. Writes to /home/kevin/.cache/staticcheck were denied, and staticcheck then reported unused helpers that the tests do call. A fresh XDG_CACHE_HOME makes staticcheck ./... exit 0. Next: run tools/gate.sh with that cache directory.
+
+The fourth tools/gate.sh, with XDG_CACHE_HOME=/tmp/xdg-gate-x23, passed through the Go steps and stopped in gnatprove: "failed to create semaphore: Permission denied". /dev/shm is mode 1777 but rejects new files, so this machine cannot finish the gate. No MATLAB, Office.js, or XLL code was added. Stop.
 - 2026-12-17T05:20:03Z launcher: no commit for 61 s; 217 s elapsed. Files changed so far: docs/expansion/x23-delta-t-model-linke-turbidit.md, docs/worker-notes/demand-e5bf0bd1fd78482aba25f741bb7b4b5d.md.
 - 2026-12-17T05:21:06Z launcher: no commit for 61 s; 280 s elapsed. Files changed so far: docs/expansion/x23-delta-t-model-linke-turbidit.md, docs/worker-notes/demand-e5bf0bd1fd78482aba25f741bb7b4b5d.md.
 - 2026-12-17T05:22:09Z launcher: no commit for 61 s; 343 s elapsed. Files changed so far: docs/expansion/x23-delta-t-model-linke-turbidit.md, docs/worker-notes/demand-e5bf0bd1fd78482aba25f741bb7b4b5d.md.
