@@ -43,6 +43,8 @@ const tools = [
   "podchecker",
   "prove",
   "python3",
+  "R",
+  "Rscript",
   "ruff",
   "rustup",
   "staticcheck",
@@ -149,6 +151,11 @@ for (const [tool, args, message] of [
   ],
   ["perl", "-MTest2::V0 -e1", "required Perl module Test2::V0 is missing"],
   ["python3", "-c import pytest", "required Python module pytest is missing"],
+  [
+    "Rscript",
+    "-e library(testthat)",
+    "required R package testthat is missing",
+  ],
   [
     "cargo",
     "fmt --version",
