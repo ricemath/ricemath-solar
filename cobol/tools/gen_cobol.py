@@ -49,6 +49,11 @@ def record(name):
             lines.append(f"    05 {fname} PIC X({size}).")
         else:
             lines.append(f"    05 {fname} {PIC[ctype]}.")
+    kinds = {c for c, _f, _s in STRUCTS[name]}
+    if kinds <= {"double"} or kinds <= {"float"}:
+        width = 8 if "double" in kinds else 4
+        lines.append(f"01 {prefix}-BYTES REDEFINES {prefix}.")
+        lines.append(f"    05 {prefix}-B PIC X({width}) OCCURS {len(STRUCTS[name])}.")
     return lines, prefix
 
 
@@ -102,22 +107,23 @@ def body(name, f32):
         elif pname == "out":
             if ctype in ("double", "float"):
                 call.append("BY REFERENCE " + ("O-F" if ctype == "float" else "O-D"))
-                nres = [("O-F" if ctype == "float" else "O-D")]
+                nres = [("O-FB" if ctype == "float" else "O-DB")]
             else:
                 pre = record(ctype)[1]
                 call.append(f"BY REFERENCE {pre}")
-                nres = [f"{pre}-{f.upper().replace('_', '-')}" for _t, f, _s in STRUCTS[ctype]]
+                nres = [f"{pre}-B({i})" for i in range(1, len(STRUCTS[ctype]) + 1)]
         elif pointer and ctype.startswith("rm_solar_"):
             pre = record(ctype)[1]
+            base = k
             for _t, field, _s in STRUCTS[ctype]:
                 k += 1
-                out.append(f"MOVE L-ARG({k}) TO {pre}-{field.upper().replace('_', '-')}")
+                out.append(f"MOVE L-ARG-B({k}) TO {pre}-B({k - base})")
             call.append(f"BY REFERENCE {pre}")
         elif pointer:  # array of values
             if pname == "b":
                 out.append("MOVE 0 TO W-M")
                 out.append("PERFORM VARYING W-J FROM 1 BY 1 UNTIL W-J > L-NARGS - 1")
-                out.append("   MOVE L-ARG(W-J + 1) TO " + ("A-F" if f32 else "A-D") + "-ITEM(W-J)")
+                out.append("   MOVE " + ("L-ARGF-B(W-J + 1) TO A-F-B" if f32 else "L-ARG-B(W-J + 1) TO A-D-B") + "(W-J)")
                 out.append("END-PERFORM")
                 call.append("BY REFERENCE " + ("A-F" if f32 else "A-D") + "-TABLE")
             else:
@@ -126,7 +132,8 @@ def body(name, f32):
                 off = "1" if src == "angles" else "W-M + 1"
                 out.append("COMPUTE W-M = (L-NARGS - 1) / 2")
                 out.append("PERFORM VARYING W-J FROM 1 BY 1 UNTIL W-J > W-M")
-                out.append(f"   MOVE L-ARG(W-J + {off}) TO {arr}-ITEM(W-J)")
+                srcb = "L-ARGF-B" if f32 else "L-ARG-B"
+                out.append(f"   MOVE {srcb}(W-J + {off}) TO {arr}-B(W-J)")
                 out.append("END-PERFORM")
                 call.append(f"BY REFERENCE {arr}-TABLE")
         elif ctype in ("int32_t", "uint32_t"):
@@ -135,12 +142,13 @@ def body(name, f32):
             else:
                 k += 1
                 var = "I-1" if ctype == "int32_t" else "U-1"
-                out.append(f"MOVE L-ARG({k}) TO {var}")
+                out.append(f"MOVE L-ARG-B({k}) TO W-DB")
+                out.append(f"MOVE W-DV TO {var}")
                 call.append(f"BY VALUE {var}")
         else:
             k += 1
             var = f"{q}-{k}"
-            out.append(f"MOVE L-ARG({k}) TO {var}")
+            out.append(f"MOVE {'L-ARGF-B' if f32 else 'L-ARG-B'}({k}) TO {q}-B({k})")
             call.append(f"BY VALUE {var}")
     assert ft and nres is not None
     para = "F-" + name.upper().replace("_", "-") + ("-F32" if f32 else "")
@@ -151,7 +159,7 @@ def body(name, f32):
     lines.append("        RETURNING L-STATUS")
     lines.append("    IF L-STATUS = 0")
     for i, field in enumerate(nres, 1):
-        lines.append(f"        MOVE {field} TO L-RES({i})")
+        lines.append(f"        MOVE {field} TO L-RES-B({i})")
     lines.append(f"        MOVE {len(nres)} TO L-NRES")
     lines.append("    END-IF.")
     return para, lines
@@ -168,33 +176,51 @@ DATA DIVISION.
 WORKING-STORAGE SECTION.
 COPY RMSOLAR-STRUCTS.
 01 P-AREA.
-{"".join(f"    05 P-{i} COMP-2.{chr(10)}" for i in range(1, 13))}01 Q-AREA.
-{"".join(f"    05 Q-{i} COMP-1.{chr(10)}" for i in range(1, 13))}01 O-D COMP-2.
+{"".join(f"    05 P-{i} COMP-2.{chr(10)}" for i in range(1, 13))}01 P-AREA-BYTES REDEFINES P-AREA.
+    05 P-B PIC X(8) OCCURS 12.
+01 Q-AREA.
+{"".join(f"    05 Q-{i} COMP-1.{chr(10)}" for i in range(1, 13))}01 Q-AREA-BYTES REDEFINES Q-AREA.
+    05 Q-B PIC X(4) OCCURS 12.
+01 O-D COMP-2.
+01 O-DB REDEFINES O-D PIC X(8).
 01 O-F COMP-1.
+01 O-FB REDEFINES O-F PIC X(4).
+01 W-DV COMP-2.
+01 W-DB REDEFINES W-DV PIC X(8).
 01 I-1 PIC S9(9) COMP-5.
 01 U-1 PIC 9(9) COMP-5.
 01 W-M PIC S9(9) COMP-5.
 01 W-J PIC S9(9) COMP-5.
 01 A-D-TABLE.
     05 A-D-ITEM COMP-2 OCCURS 64.
+01 A-D-BYTES REDEFINES A-D-TABLE.
+    05 A-D-B PIC X(8) OCCURS 64.
 01 B-D-TABLE.
     05 B-D-ITEM COMP-2 OCCURS 64.
+01 B-D-BYTES REDEFINES B-D-TABLE.
+    05 B-D-B PIC X(8) OCCURS 64.
 01 A-F-TABLE.
     05 A-F-ITEM COMP-1 OCCURS 64.
+01 A-F-BYTES REDEFINES A-F-TABLE.
+    05 A-F-B PIC X(4) OCCURS 64.
 01 B-F-TABLE.
     05 B-F-ITEM COMP-1 OCCURS 64.
+01 B-F-BYTES REDEFINES B-F-TABLE.
+    05 B-F-B PIC X(4) OCCURS 64.
 LINKAGE SECTION.
 01 L-NAME PIC X(40).
 01 L-NARGS PIC S9(9) COMP-5.
 01 L-ARGS.
-    05 L-ARG COMP-2 OCCURS 64.
+    05 L-ARG-B PIC X(8) OCCURS 64.
+01 L-ARGSF.
+    05 L-ARGF-B PIC X(4) OCCURS 64.
 01 L-NRES PIC S9(9) COMP-5.
 01 L-RESULTS.
-    05 L-RES COMP-2 OCCURS 16.
+    05 L-RES-B PIC X(8) OCCURS 16.
 01 L-STATUS PIC S9(9) COMP-5.
 01 L-FIELD PIC X(32).
 01 L-KNOWN PIC 9.
-PROCEDURE DIVISION USING L-NAME L-NARGS L-ARGS L-NRES L-RESULTS L-STATUS L-FIELD L-KNOWN.
+PROCEDURE DIVISION USING L-NAME L-NARGS L-ARGS L-ARGSF L-NRES L-RESULTS L-STATUS L-FIELD L-KNOWN.
 MAIN-LOGIC.
     MOVE 1 TO L-KNOWN
     MOVE 0 TO L-NRES
