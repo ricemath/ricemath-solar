@@ -4,7 +4,11 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+<<<<<<< HEAD
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
+=======
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin":$HOME/.local/rlang/bin
+>>>>>>> origin/dev-001
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -38,7 +42,7 @@ $target
   done
 }
 
-for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
   prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
@@ -465,6 +469,18 @@ if ada_have gprbuild && ada_aunit; then
 else echo "SKIPPED: aunit"; fi
 step "Ada: the build left no file under ada/"
 test -z "$(git ls-files --others --exclude-standard -- ada)"
+
+step "Fortran: fpm build and tests, fixture replay and error cases (fortran/)"
+cargo build --offline --locked $J --release -p ricemath-solar-capi
+mkdir -p target/fortran
+cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/fortran/fixture_results.tsv
+(
+  cd fortran
+  RICEMATH_SOLAR_RESULTS="$PWD/../target/fortran/fixture_results.tsv" fpm test --flag "-Wall -Wextra -std=f2018" \
+    --link-flag "-Wl,--whole-archive $PWD/../target/release/libricemath_solar_capi.a -Wl,--no-whole-archive -ldl -lpthread -lm"
+)
+step "Fortran: the build left no file under fortran/ outside the ignore list"
+test -z "$(git ls-files --others --exclude-standard -- fortran)"
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-solar-wasm --target wasm32-unknown-unknown
