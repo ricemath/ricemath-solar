@@ -174,11 +174,7 @@ def self_test() -> None:
     assert 3 <= len(re.findall(r"[.!?](?:\s|$)", intro)) <= 8
     assert "For example" in intro
     pending = (ROOT / "docs/pages/under-construction.md").read_text(encoding="utf-8")
-<<<<<<< HEAD
-    for anchor in ("java", "kotlin", "fortran", "csharp", "php", "swift", "vb"):
-=======
-    for anchor in ("r", "java", "kotlin", "csharp", "php", "swift", "vb"):
->>>>>>> origin/dev-001
+    for anchor in ("java", "kotlin", "csharp", "php", "swift", "vb"):
         section = pending.split(f'<a id="{anchor}"></a>', 1)[1].split("<a id=", 1)[0]
         assert "Under construction" in section
         assert not re.search(r"\b20\d{2}-\d{2}-\d{2}\b", section)
