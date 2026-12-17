@@ -14,7 +14,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Java (under construction)", "docs/pages/under-construction.md#java"),
         ("Ada", "docs/ada.md"),
         ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
-        ("Fortran (under construction)", "docs/pages/under-construction.md#fortran"),
+        ("Fortran", "fortran/README.md"),
         ("MATLAB and Octave", "docs/matlab.md"),
         ("C# and .NET (under construction)", "docs/pages/under-construction.md#csharp"),
         ("Excel", "docs/excel.md"),
@@ -174,7 +174,7 @@ def self_test() -> None:
     assert 3 <= len(re.findall(r"[.!?](?:\s|$)", intro)) <= 8
     assert "For example" in intro
     pending = (ROOT / "docs/pages/under-construction.md").read_text(encoding="utf-8")
-    for anchor in ("r", "java", "kotlin", "fortran", "csharp", "php", "swift", "vb"):
+    for anchor in ("r", "java", "kotlin", "csharp", "php", "swift", "vb"):
         section = pending.split(f'<a id="{anchor}"></a>', 1)[1].split("<a id=", 1)[0]
         assert "Under construction" in section
         assert not re.search(r"\b20\d{2}-\d{2}-\d{2}\b", section)

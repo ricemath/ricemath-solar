@@ -1,5 +1,5 @@
 # More languages
-**Languages:** [Rust](https://github.com/ricemath/ricemath-solar/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-solar/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-solar/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-solar/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-solar/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-solar/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-solar/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-solar/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-solar/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-solar/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-solar/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-solar/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-solar/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-solar/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-solar/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-solar/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-solar/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-solar/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-solar/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#vb)
 
 <a id="r"></a>
 
@@ -23,14 +23,6 @@ Use the [C language page](https://github.com/ricemath/ricemath-solar/blob/main/d
 
 Under construction.
 The planned package will help you add sunlight calculations to an application in Kotlin.
-Use the [C language page](https://github.com/ricemath/ricemath-solar/blob/main/docs/c-api.md) now for the shared library interface and build steps.
-
-<a id="fortran"></a>
-
-## Fortran
-
-Under construction.
-The planned package will help you use sunlight models in engineering calculations in Fortran.
 Use the [C language page](https://github.com/ricemath/ricemath-solar/blob/main/docs/c-api.md) now for the shared library interface and build steps.
 
 <a id="csharp"></a>

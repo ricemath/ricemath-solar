@@ -1,0 +1,13 @@
+name = "ricemath-solar"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+description = "Fortran binding (iso_c_binding) of the ricemath-solar C library"
+homepage = "https://github.com/ricemath/ricemath-solar/tree/main/fortran"
+
+[library]
+source-dir = "src"
+
+[build]
+auto-executables = false
+auto-tests = true
+auto-examples = false
