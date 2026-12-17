@@ -37,3 +37,7 @@ Date: 2026-12-15. Nothing is built for this item, so `capi/` and `wasm/` get no 
 ## Python
 
 Date: 2026-12-15. Nothing is built for this item, so `python/` (ctypes and pyo3) gets no binding for it; no code changed.
+
+## Ada and Perl
+
+Date: 2026-12-16. Nothing is built for this item, so `ada/` and `perl/` get no port or binding for it; no code changed.
