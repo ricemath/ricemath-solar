@@ -28,13 +28,11 @@ COPY RMSOLAR-NAMES.
 01 W-NAME PIC X(40).
 01 W-NARGS PIC S9(9) COMP-5.
 01 W-ARGS.
-    05 W-ARG COMP-2 OCCURS 64.
-01 W-ARG-BYTES REDEFINES W-ARGS.
     05 W-ARG-B PIC X(8) OCCURS 64.
+01 W-ARGSF.
+    05 W-ARGF-B PIC X(4) OCCURS 64.
 01 W-NRES PIC S9(9) COMP-5.
 01 W-RESULTS.
-    05 W-RES COMP-2 OCCURS 16.
-01 W-RES-BYTES REDEFINES W-RESULTS.
     05 W-RES-B PIC X(8) OCCURS 16.
 01 W-STATUS PIC S9(9) COMP-5.
 01 W-FIELD PIC X(32).
@@ -56,6 +54,14 @@ COPY RMSOLAR-NAMES.
 01 W-LO PIC S9(9) COMP-5.
 01 W-CODE PIC S9(9) COMP-5.
 01 W-DIGIT PIC X.
+01 W-FBYTES PIC X(4).
+01 W-SIGN PIC S9(9) COMP-5.
+01 W-EXP PIC S9(9) COMP-5.
+01 W-MANT PIC S9(18) COMP-5.
+01 W-BITS PIC S9(18) COMP-5.
+01 W-SHIFT PIC S9(9) COMP-5.
+01 W-HEAD PIC S9(18) COMP-5.
+01 W-IS-F32 PIC 9 VALUE 0.
 01 W-ACTUAL PIC X(64).
 01 W-EXPECTED-FIELD PIC X(64).
 01 W-SHOWN PIC 9(3) VALUE 0.
@@ -133,6 +139,10 @@ REPLAY-ROW.
         STOP RUN
     END-IF
     ADD 1 TO W-SEEN(W-INDEX + 1)
+    MOVE 0 TO W-IS-F32
+    IF C2 = "f32"
+        MOVE 1 TO W-IS-F32
+    END-IF
     MOVE SPACES TO W-NAME
     IF C2 = "f32"
         STRING FUNCTION TRIM(RM-NAME(W-INDEX + 1)) "_f32" DELIMITED BY SIZE INTO W-NAME
@@ -155,10 +165,12 @@ REPLAY-ROW.
             MOVE C5(W-POS:16) TO W-WORD
             PERFORM HEX-TO-BYTES
             MOVE W-BYTES TO W-ARG-B(W-K)
+            PERFORM WORD-TO-FLOAT
+            MOVE W-FBYTES TO W-ARGF-B(W-K)
         END-PERFORM
     END-IF
 
-    CALL "RMCALLS" USING W-NAME W-NARGS W-ARGS W-NRES W-RESULTS
+    CALL "RMCALLS" USING W-NAME W-NARGS W-ARGS W-ARGSF W-NRES W-RESULTS
         W-STATUS W-FIELD W-KNOWN
     IF W-KNOWN = 0
         DISPLAY "function not in the binding: " FUNCTION TRIM(W-NAME)
@@ -197,9 +209,16 @@ REPLAY-ROW.
         PERFORM VARYING W-K FROM 1 BY 1 UNTIL W-K > W-NRES
             COMPUTE W-POS = (W-K - 1) * 17 + 1
             MOVE C6(W-POS:16) TO W-WORD
-            PERFORM HEX-TO-BYTES
-            IF W-BYTES NOT = W-RES-B(W-K)
-                MOVE 0 TO W-OK
+            IF W-IS-F32 = 1
+                PERFORM WORD-TO-FLOAT
+                IF W-FBYTES NOT = W-RES-B(W-K)(1:4)
+                    MOVE 0 TO W-OK
+                END-IF
+            ELSE
+                PERFORM HEX-TO-BYTES
+                IF W-BYTES NOT = W-RES-B(W-K)
+                    MOVE 0 TO W-OK
+                END-IF
             END-IF
         END-PERFORM
     END-IF
@@ -223,6 +242,46 @@ HEX-TO-BYTES.
         MOVE W-CODE TO W-LO
         COMPUTE W-CODE = W-HI * 16 + W-LO + 1
         MOVE FUNCTION CHAR(W-CODE) TO W-BYTES(8 - W-POS:1)
+    END-PERFORM.
+
+*>  Convert the double in W-WORD, which holds a single precision value, to the four
+*>  bytes of a float. The low 29 bits of the double mantissa are zero for such a value.
+WORD-TO-FLOAT.
+    MOVE 0 TO W-HEAD
+    PERFORM VARYING W-POS FROM 0 BY 1 UNTIL W-POS > 8
+        MOVE W-WORD(W-POS + 1:1) TO W-DIGIT
+        PERFORM DIGIT-VALUE
+        COMPUTE W-HEAD = W-HEAD * 16 + W-CODE
+    END-PERFORM
+*>  W-HEAD holds the sign, the 11 exponent bits and the top 24 bits of the mantissa.
+    COMPUTE W-MANT = FUNCTION MOD(W-HEAD, 16777216)
+    COMPUTE W-EXP = FUNCTION MOD(FUNCTION INTEGER-PART(W-HEAD / 16777216), 2048)
+    COMPUTE W-SIGN = FUNCTION INTEGER-PART(W-HEAD / 34359738368)
+    COMPUTE W-MANT = FUNCTION INTEGER-PART(W-MANT / 2)
+    IF W-EXP = 0
+        COMPUTE W-BITS = W-SIGN * 2147483648
+    ELSE
+        IF W-EXP = 2047
+            COMPUTE W-BITS = W-SIGN * 2147483648 + 255 * 8388608 + W-MANT
+        ELSE
+            COMPUTE W-EXP = W-EXP - 896
+            IF W-EXP >= 255
+                COMPUTE W-BITS = W-SIGN * 2147483648 + 255 * 8388608
+            ELSE
+                IF W-EXP >= 1
+                    COMPUTE W-BITS = W-SIGN * 2147483648 + W-EXP * 8388608 + W-MANT
+                ELSE
+                    COMPUTE W-SHIFT = 1 - W-EXP
+                    COMPUTE W-MANT = FUNCTION INTEGER-PART((8388608 + W-MANT) / (2 ** W-SHIFT))
+                    COMPUTE W-BITS = W-SIGN * 2147483648 + W-MANT
+                END-IF
+            END-IF
+        END-IF
+    END-IF
+    PERFORM VARYING W-POS FROM 1 BY 1 UNTIL W-POS > 4
+        COMPUTE W-CODE = FUNCTION MOD(W-BITS, 256) + 1
+        MOVE FUNCTION CHAR(W-CODE) TO W-FBYTES(W-POS:1)
+        COMPUTE W-BITS = FUNCTION INTEGER-PART(W-BITS / 256)
     END-PERFORM.
 
 DIGIT-VALUE.
