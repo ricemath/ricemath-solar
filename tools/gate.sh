@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -40,7 +40,7 @@ $target
 
 for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
-  prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 installed_targets=$(list_installed_targets) || fail "cannot list installed Rust targets"
@@ -76,6 +76,7 @@ for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unk
 done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
@@ -550,6 +551,16 @@ tar -xzf "$perl_copy/Math-RiceMath-Solar-v0.1.1.tar.gz" -C "$perl_unpack"
   perl Makefile.PL
   RICEMATH_SOLAR_LIB="$perl_lib" nice -n 10 make -j 2 test
 )
+
+step "R: build and test the package in r/ against the C library"
+r_lib="$PWD/target/r-lib"
+rm -rf "$r_lib" r/src/*.o r/src/*.so
+mkdir -p "$r_lib"
+RICEMATH_SOLAR_INCLUDE="$PWD/capi/include" RICEMATH_SOLAR_LIB_DIR="$PWD/target/release" \
+  R CMD INSTALL --no-docs -l "$r_lib" r
+rm -f r/src/*.o r/src/*.so
+(cd r/tests && R_LIBS="$r_lib" RICEMATH_SOLAR_FIXTURES="$PWD/../../tests/fixtures/values.tsv" \
+  Rscript -e 'library(testthat); library(ricemathsolar); res <- as.data.frame(test_dir("testthat", reporter = "summary", stop_on_failure = TRUE))')
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
