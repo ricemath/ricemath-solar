@@ -45,3 +45,7 @@ Date: 2026-12-16. Nothing is built for this item, so `go/` gets no port for it; 
 ## Ada and Perl
 
 Date: 2026-12-16. Nothing is built for this item, so `ada/` and `perl/` get no port or binding for it; no code changed.
+
+## MATLAB/Octave and Excel (Office.js and XLL)
+
+Date: 2026-12-16. Nothing is built for this item, so `matlab/`, `excel/` (Office.js) and `excel-xll/` get no port or binding for it; no code changed.
