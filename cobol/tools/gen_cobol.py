@@ -117,18 +117,18 @@ def body(name, f32):
             if pname == "b":
                 out.append("MOVE 0 TO W-M")
                 out.append("PERFORM VARYING W-J FROM 1 BY 1 UNTIL W-J > L-NARGS - 1")
-                out.append("   MOVE L-ARG(W-J + 1) TO " + ("A-F" if f32 else "A-D") + "(W-J)")
+                out.append("   MOVE L-ARG(W-J + 1) TO " + ("A-F" if f32 else "A-D") + "-ITEM(W-J)")
                 out.append("END-PERFORM")
-                call.append("BY REFERENCE " + ("A-F" if f32 else "A-D"))
+                call.append("BY REFERENCE " + ("A-F" if f32 else "A-D") + "-TABLE")
             else:
                 src = "angles" if pname == "angles" else "values"
                 arr = "A-F" if pname == "angles" and f32 else "A-D" if pname == "angles" else "B-F" if f32 else "B-D"
                 off = "1" if src == "angles" else "W-M + 1"
                 out.append("COMPUTE W-M = (L-NARGS - 1) / 2")
                 out.append("PERFORM VARYING W-J FROM 1 BY 1 UNTIL W-J > W-M")
-                out.append(f"   MOVE L-ARG(W-J + {off}) TO {arr}(W-J)")
+                out.append(f"   MOVE L-ARG(W-J + {off}) TO {arr}-ITEM(W-J)")
                 out.append("END-PERFORM")
-                call.append(f"BY REFERENCE {arr}")
+                call.append(f"BY REFERENCE {arr}-TABLE")
         elif ctype in ("int32_t", "uint32_t"):
             if pname.endswith("_len"):
                 call.append("BY VALUE W-M")
@@ -175,10 +175,14 @@ COPY RMSOLAR-STRUCTS.
 01 U-1 PIC 9(9) COMP-5.
 01 W-M PIC S9(9) COMP-5.
 01 W-J PIC S9(9) COMP-5.
-01 A-D COMP-2 OCCURS 64.
-01 B-D COMP-2 OCCURS 64.
-01 A-F COMP-1 OCCURS 64.
-01 B-F COMP-1 OCCURS 64.
+01 A-D-TABLE.
+    05 A-D-ITEM COMP-2 OCCURS 64.
+01 B-D-TABLE.
+    05 B-D-ITEM COMP-2 OCCURS 64.
+01 A-F-TABLE.
+    05 A-F-ITEM COMP-1 OCCURS 64.
+01 B-F-TABLE.
+    05 B-F-ITEM COMP-1 OCCURS 64.
 LINKAGE SECTION.
 01 L-NAME PIC X(40).
 01 L-NARGS PIC S9(9) COMP-5.
