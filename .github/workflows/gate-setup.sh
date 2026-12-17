@@ -6,7 +6,10 @@ export GOMAXPROCS=2 GOFLAGS=-p=2
 sudo apt-get update
 sudo apt-get install -y gcc-aarch64-linux-gnu qemu-user build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 \
   libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl \
-  octave perltidy python3-venv wine wine64
+  octave perltidy python3-venv wine wine64 gfortran
+mkdir -p "$HOME/.local/bin"
+curl -fsSL -o "$HOME/.local/bin/fpm" https://github.com/fortran-lang/fpm/releases/download/v0.10.1/fpm-0.10.1-linux-x86_64
+chmod +x "$HOME/.local/bin/fpm"
 rustup target add aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 sudo npm install --global typescript@5.9.3
 python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 maturin==1.9.4 miss_hit==0.9.44

@@ -487,6 +487,8 @@ const installedBy = {
   "qemu-aarch64": "qemu-user",
   "clang-tidy": "clang-tidy",
   cppcheck: "cppcheck",
+  fpm: "fpm-0.10.1",
+  gfortran: "gfortran",
   gofumpt: "gofumpt@v",
   goimports: "goimports@v",
   "golangci-lint": "golangci-lint/v2/cmd/golangci-lint@v",
