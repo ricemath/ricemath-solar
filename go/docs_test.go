@@ -210,11 +210,37 @@ func TestModuleReadmeOutputMismatch(t *testing.T) {
 	}
 }
 
+// stripFences removes closed fenced code blocks, keeping the newline after each.
+func stripFences(doc string) string {
+	isFence := func(line string) bool {
+		return strings.HasPrefix(strings.TrimLeft(line, " "), "```")
+	}
+	lines := strings.Split(doc, "\n")
+	var kept []string
+	for i := 0; i < len(lines); i++ {
+		if isFence(lines[i]) {
+			end := -1
+			for j := i + 1; j < len(lines); j++ {
+				if isFence(lines[j]) {
+					end = j
+					break
+				}
+			}
+			if end >= 0 {
+				kept = append(kept, "")
+				i = end
+				continue
+			}
+		}
+		kept = append(kept, lines[i])
+	}
+	return strings.Join(kept, "\n")
+}
+
 func TestModuleDocLinks(t *testing.T) {
 	links := regexp.MustCompile(`\]\(([^)]+)\)`)
-	fences := regexp.MustCompile("(?ms)^ *```[^\n]*\n.*?^ *```[^\n]*$")
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, match := range links.FindAllStringSubmatch(fences.ReplaceAllString(moduleDoc(t, name), ""), -1) {
+		for _, match := range links.FindAllStringSubmatch(stripFences(moduleDoc(t, name)), -1) {
 			link := match[1]
 			if strings.HasPrefix(link, "https://") {
 				continue
