@@ -52,8 +52,10 @@ def record(name: str) -> tuple[list[str], str]:
     kinds = {c for c, _f, _s in STRUCTS[name]}
     if kinds <= {"double"} or kinds <= {"float"}:
         width = 8 if "double" in kinds else 4
-        lines.append(f"01 {prefix}-BYTES REDEFINES {prefix}.")
-        lines.append(f"    05 {prefix}-B PIC X({width}) OCCURS {len(STRUCTS[name])}.")
+        lines.extend((
+            f"01 {prefix}-BYTES REDEFINES {prefix}.",
+            f"    05 {prefix}-B PIC X({width}) OCCURS {len(STRUCTS[name])}.",
+        ))
     return lines, prefix
 
 
@@ -116,21 +118,20 @@ def _struct_in(ctype: str, k: int, out: list[str], call: list[str]) -> int:
 def _array_in(pname: str, *, f32: bool, out: list[str], call: list[str]) -> None:
     """Add an array input argument."""
     if pname == "b":
-        out.append("MOVE 0 TO W-M")
-        out.append("PERFORM VARYING W-J FROM 1 BY 1 UNTIL W-J > L-NARGS - 1")
+        out.extend(("MOVE 0 TO W-M", "PERFORM VARYING W-J FROM 1 BY 1 UNTIL W-J > L-NARGS - 1"))
         move = "L-ARGF-B(W-J + 1) TO A-F-B" if f32 else "L-ARG-B(W-J + 1) TO A-D-B"
-        out.append("   MOVE " + move + "(W-J)")
-        out.append("END-PERFORM")
+        out.extend(("   MOVE " + move + "(W-J)", "END-PERFORM"))
         call.append("BY REFERENCE " + ("A-F" if f32 else "A-D") + "-TABLE")
         return
     src = "angles" if pname == "angles" else "values"
     arr = ("A" if pname == "angles" else "B") + ("-F" if f32 else "-D")
     off = "1" if src == "angles" else "W-M + 1"
-    out.append("COMPUTE W-M = (L-NARGS - 1) / 2")
-    out.append("PERFORM VARYING W-J FROM 1 BY 1 UNTIL W-J > W-M")
+    out.extend((
+        "COMPUTE W-M = (L-NARGS - 1) / 2",
+        "PERFORM VARYING W-J FROM 1 BY 1 UNTIL W-J > W-M",
+    ))
     srcb = "L-ARGF-B" if f32 else "L-ARG-B"
-    out.append(f"   MOVE {srcb}(W-J + {off}) TO {arr}-B(W-J)")
-    out.append("END-PERFORM")
+    out.extend((f"   MOVE {srcb}(W-J + {off}) TO {arr}-B(W-J)", "END-PERFORM"))
     call.append(f"BY REFERENCE {arr}-TABLE")
 
 
@@ -141,8 +142,7 @@ def _int_in(ctype: str, pname: str, k: int, out: list[str], call: list[str]) -> 
         return k
     k += 1
     var = "I-1" if ctype == "int32_t" else "U-1"
-    out.append(f"MOVE L-ARG-B({k}) TO W-DB")
-    out.append(f"MOVE W-DV TO {var}")
+    out.extend((f"MOVE L-ARG-B({k}) TO W-DB", f"MOVE W-DV TO {var}"))
     call.append(f"BY VALUE {var}")
     return k
 
@@ -178,12 +178,10 @@ def body(name: str, *, f32: bool) -> tuple[str, list[str]]:
     lines += ["    " + x for x in out]
     lines.append(f'    CALL "{cfun}" USING')
     lines += ["        " + c for c in call]
-    lines.append("        RETURNING L-STATUS")
-    lines.append("    IF L-STATUS = 0")
+    lines.extend(("        RETURNING L-STATUS", "    IF L-STATUS = 0"))
     for i, field in enumerate(nres, 1):
         lines.append(f"        MOVE {field} TO L-RES-B({i})")
-    lines.append(f"        MOVE {len(nres)} TO L-NRES")
-    lines.append("    END-IF.")
+    lines.extend((f"        MOVE {len(nres)} TO L-NRES", "    END-IF."))
     return para, lines
 
 
