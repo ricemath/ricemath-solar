@@ -1,2 +1,3 @@
 Cleared 24 ruff findings in cobol/tools/gen_cobol.py (helpers split out of body; --check output identical) and the gocritic badRegexp in go/docs_test.go (scoped (?m:^) groups, same match). Baselines held no entries for these files. Gate run next.
 - 2026-12-18T06:17:42Z launcher: no commit for 61 s; 153 s elapsed. Files changed so far: cobol/tools/gen_cobol.py, docs/worker-notes/demand-b77a026196ea41e29ebdd6c9415aece3.md, go/docs_test.go.
+- 2026-12-18T06:18:49Z launcher: no commit for 60 s; 219 s elapsed. Files changed so far: cobol/tools/gen_cobol.py, docs/worker-notes/demand-b77a026196ea41e29ebdd6c9415aece3.md, go/docs_test.go.
