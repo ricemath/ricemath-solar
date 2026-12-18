@@ -1,0 +1,1 @@
+Cleared 24 ruff findings in cobol/tools/gen_cobol.py (helpers split out of body; --check output identical) and the gocritic badRegexp in go/docs_test.go (scoped (?m:^) groups, same match). Baselines held no entries for these files. Gate run next.
