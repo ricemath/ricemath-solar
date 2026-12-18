@@ -113,7 +113,7 @@ def _struct_in(ctype: str, k: int, out: list[str], call: list[str]) -> int:
     return k
 
 
-def _array_in(pname: str, f32: bool, out: list[str], call: list[str]) -> None:  # noqa: FBT001
+def _array_in(pname: str, *, f32: bool, out: list[str], call: list[str]) -> None:
     """Add an array input argument."""
     if pname == "b":
         out.append("MOVE 0 TO W-M")
@@ -147,7 +147,7 @@ def _int_in(ctype: str, pname: str, k: int, out: list[str], call: list[str]) -> 
     return k
 
 
-def body(name: str, f32: bool) -> tuple[str, list[str]]:  # noqa: FBT001
+def body(name: str, *, f32: bool) -> tuple[str, list[str]]:
     """Write the paragraph that calls one C function from the table of numbers."""
     cfun = "rm_solar_" + name + ("_f32" if f32 else "")
     params = prototypes()[cfun][1]
@@ -164,7 +164,7 @@ def body(name: str, f32: bool) -> tuple[str, list[str]]:  # noqa: FBT001
         elif pointer and ctype.startswith("rm_solar_"):
             k = _struct_in(ctype, k, out, call)
         elif pointer:  # array of values
-            _array_in(pname, f32, out, call)
+            _array_in(pname, f32=f32, out=out, call=call)
         elif ctype in ("int32_t", "uint32_t"):
             k = _int_in(ctype, pname, k, out, call)
         else:
@@ -255,7 +255,7 @@ MAIN-LOGIC.
         for f32 in (False, True):
             if f32 and "rm_solar_" + name + "_f32" not in prototypes():
                 continue
-            para, lines = body(name, f32)
+            para, lines = body(name, f32=f32)
             suffix = "_f32" if f32 else ""
             whens.append(f'        WHEN "{name}{suffix}"\n            PERFORM {para}')
             paras.append("\n".join(lines))
