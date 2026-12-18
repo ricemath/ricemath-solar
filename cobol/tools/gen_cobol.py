@@ -12,13 +12,13 @@ HEADER = (ROOT / "capi/include/ricemath_solar.h").read_text(encoding="utf-8")
 LIB = (ROOT / "wasm/src/lib.rs").read_text(encoding="utf-8")
 
 
-def cname(text):
+def cname(text: str) -> str:
     """Make a COBOL name from a C name."""
     text = text.replace("rm_solar_", "RM-", 1) if text.startswith("rm_solar_") else text
     return text.upper().replace("_", "-")
 
 
-def structs():
+def structs() -> dict[str, list[tuple[str, str, str]]]:
     """Read the typedef structs in header order: name -> [(type, field, size)]."""
     found = {}
     for name, body in re.findall(r"typedef struct (\w+) \{(.*?)\} \w+;", HEADER):
@@ -39,7 +39,7 @@ PIC = {
 }
 
 
-def record(name):
+def record(name: str) -> tuple[list[str], str]:
     """Return the lines of one record for a C struct."""
     prefix = "RM-ERROR-DETAIL" if name == "rm_solar_error_detail" else cname(name)
     lines = [f"01 {prefix}."]
@@ -57,7 +57,7 @@ def record(name):
     return lines, prefix
 
 
-def copybooks():
+def copybooks() -> tuple[str, str]:
     """Return the two copybooks."""
     consts = [
         "*> Status kinds, detail bits and sizes of ricemath_solar.h (generated).",
@@ -72,10 +72,11 @@ def copybooks():
     return "\n".join(consts) + "\n", "\n".join(recs) + "\n"
 
 
-def prototypes():
+def prototypes() -> dict[str, tuple[str, list[tuple[str, bool, bool, str]]]]:
     """Read the functions: name -> (return type, [(ctype, pointer, const, name)])."""
     result = {}
-    for ret, name, args in re.findall(r"^(\S[^(\n]*?)\s*\*?(rm_solar_\w+)\(([^)]*)\);$", HEADER, re.M):
+    pattern = r"^(\S[^(\n]*?)\s*\*?(rm_solar_\w+)\(([^)]*)\);$"
+    for ret, name, args in re.findall(pattern, HEADER, re.MULTILINE):
         params = []
         if args.strip() != "void":
             for arg in args.split(","):
@@ -85,72 +86,93 @@ def prototypes():
     return result
 
 
-def function_names():
+def function_names() -> list[str]:
     """Read the 54 base names in the order of the replay rows."""
     block = LIB.split("pub const FUNCTION_NAMES", 1)[1].split("];", 1)[0]
     return re.findall(r'c"(\w+)"', block)
 
 
-def body(name, f32):
+def _out_param(ctype: str, call: list[str]) -> list[str]:
+    """Add the result argument of a call and return the result byte fields."""
+    if ctype in ("double", "float"):
+        call.append("BY REFERENCE " + ("O-F" if ctype == "float" else "O-D"))
+        return ["O-FB" if ctype == "float" else "O-DB"]
+    pre = record(ctype)[1]
+    call.append(f"BY REFERENCE {pre}")
+    return [f"{pre}-B({i})" for i in range(1, len(STRUCTS[ctype]) + 1)]
+
+
+def _struct_in(ctype: str, k: int, out: list[str], call: list[str]) -> int:
+    """Add a struct input argument; return the new argument counter."""
+    pre = record(ctype)[1]
+    base = k
+    for _ in STRUCTS[ctype]:
+        k += 1
+        out.append(f"MOVE L-ARG-B({k}) TO {pre}-B({k - base})")
+    call.append(f"BY REFERENCE {pre}")
+    return k
+
+
+def _array_in(pname: str, f32: bool, out: list[str], call: list[str]) -> None:  # noqa: FBT001
+    """Add an array input argument."""
+    if pname == "b":
+        out.append("MOVE 0 TO W-M")
+        out.append("PERFORM VARYING W-J FROM 1 BY 1 UNTIL W-J > L-NARGS - 1")
+        move = "L-ARGF-B(W-J + 1) TO A-F-B" if f32 else "L-ARG-B(W-J + 1) TO A-D-B"
+        out.append("   MOVE " + move + "(W-J)")
+        out.append("END-PERFORM")
+        call.append("BY REFERENCE " + ("A-F" if f32 else "A-D") + "-TABLE")
+        return
+    src = "angles" if pname == "angles" else "values"
+    arr = ("A" if pname == "angles" else "B") + ("-F" if f32 else "-D")
+    off = "1" if src == "angles" else "W-M + 1"
+    out.append("COMPUTE W-M = (L-NARGS - 1) / 2")
+    out.append("PERFORM VARYING W-J FROM 1 BY 1 UNTIL W-J > W-M")
+    srcb = "L-ARGF-B" if f32 else "L-ARG-B"
+    out.append(f"   MOVE {srcb}(W-J + {off}) TO {arr}-B(W-J)")
+    out.append("END-PERFORM")
+    call.append(f"BY REFERENCE {arr}-TABLE")
+
+
+def _int_in(ctype: str, pname: str, k: int, out: list[str], call: list[str]) -> int:
+    """Add an integer input argument; return the new argument counter."""
+    if pname.endswith("_len"):
+        call.append("BY VALUE W-M")
+        return k
+    k += 1
+    var = "I-1" if ctype == "int32_t" else "U-1"
+    out.append(f"MOVE L-ARG-B({k}) TO W-DB")
+    out.append(f"MOVE W-DV TO {var}")
+    call.append(f"BY VALUE {var}")
+    return k
+
+
+def body(name: str, f32: bool) -> tuple[str, list[str]]:  # noqa: FBT001
     """Write the paragraph that calls one C function from the table of numbers."""
     cfun = "rm_solar_" + name + ("_f32" if f32 else "")
     params = prototypes()[cfun][1]
-    ft = "float" if f32 else "double"
     q = "Q" if f32 else "P"
-    out = []
-    call = []
+    out: list[str] = []
+    call: list[str] = []
     k = 0
     nres = None
     for ctype, pointer, _const, pname in params:
         if pname == "detail":
             call.append("BY REFERENCE RM-ERROR-DETAIL")
         elif pname == "out":
-            if ctype in ("double", "float"):
-                call.append("BY REFERENCE " + ("O-F" if ctype == "float" else "O-D"))
-                nres = [("O-FB" if ctype == "float" else "O-DB")]
-            else:
-                pre = record(ctype)[1]
-                call.append(f"BY REFERENCE {pre}")
-                nres = [f"{pre}-B({i})" for i in range(1, len(STRUCTS[ctype]) + 1)]
+            nres = _out_param(ctype, call)
         elif pointer and ctype.startswith("rm_solar_"):
-            pre = record(ctype)[1]
-            base = k
-            for _t, field, _s in STRUCTS[ctype]:
-                k += 1
-                out.append(f"MOVE L-ARG-B({k}) TO {pre}-B({k - base})")
-            call.append(f"BY REFERENCE {pre}")
+            k = _struct_in(ctype, k, out, call)
         elif pointer:  # array of values
-            if pname == "b":
-                out.append("MOVE 0 TO W-M")
-                out.append("PERFORM VARYING W-J FROM 1 BY 1 UNTIL W-J > L-NARGS - 1")
-                out.append("   MOVE " + ("L-ARGF-B(W-J + 1) TO A-F-B" if f32 else "L-ARG-B(W-J + 1) TO A-D-B") + "(W-J)")
-                out.append("END-PERFORM")
-                call.append("BY REFERENCE " + ("A-F" if f32 else "A-D") + "-TABLE")
-            else:
-                src = "angles" if pname == "angles" else "values"
-                arr = "A-F" if pname == "angles" and f32 else "A-D" if pname == "angles" else "B-F" if f32 else "B-D"
-                off = "1" if src == "angles" else "W-M + 1"
-                out.append("COMPUTE W-M = (L-NARGS - 1) / 2")
-                out.append("PERFORM VARYING W-J FROM 1 BY 1 UNTIL W-J > W-M")
-                srcb = "L-ARGF-B" if f32 else "L-ARG-B"
-                out.append(f"   MOVE {srcb}(W-J + {off}) TO {arr}-B(W-J)")
-                out.append("END-PERFORM")
-                call.append(f"BY REFERENCE {arr}-TABLE")
+            _array_in(pname, f32, out, call)
         elif ctype in ("int32_t", "uint32_t"):
-            if pname.endswith("_len"):
-                call.append("BY VALUE W-M")
-            else:
-                k += 1
-                var = "I-1" if ctype == "int32_t" else "U-1"
-                out.append(f"MOVE L-ARG-B({k}) TO W-DB")
-                out.append(f"MOVE W-DV TO {var}")
-                call.append(f"BY VALUE {var}")
+            k = _int_in(ctype, pname, k, out, call)
         else:
             k += 1
-            var = f"{q}-{k}"
             out.append(f"MOVE {'L-ARGF-B' if f32 else 'L-ARG-B'}({k}) TO {q}-B({k})")
-            call.append(f"BY VALUE {var}")
-    assert ft and nres is not None
+            call.append(f"BY VALUE {q}-{k}")
+    if nres is None:
+        raise ValueError(cfun)
     para = "F-" + name.upper().replace("_", "-") + ("-F32" if f32 else "")
     lines = [f"{para}.", "    MOVE 0 TO W-M"]
     lines += ["    " + x for x in out]
@@ -165,7 +187,7 @@ def body(name, f32):
     return para, lines
 
 
-def calls():
+def calls() -> str:
     """Return the generated replay call program."""
     names = function_names()
     head = f"""*> Replay call table for the fixture results (generated by cobol/tools/gen_cobol.py).
@@ -247,7 +269,7 @@ MAIN-LOGIC.
     return head + "\n".join(whens) + "\n" + tail + "\n\n".join(paras) + "\n\nEND PROGRAM RMCALLS.\n"
 
 
-def names_copybook():
+def names_copybook() -> str:
     """Return the copybook that maps a function number to its name."""
     names = function_names()
     lines = ["*> Function numbers of the fixture result rows (generated).",
@@ -258,7 +280,8 @@ def names_copybook():
     return "\n".join(lines) + "\n"
 
 
-def main():
+def main() -> int:
+    """Write the generated files, or check them with --check."""
     consts, recs = copybooks()
     files = {
         "cobol/copy/RMSOLAR-CONSTANTS.cpy": consts,
