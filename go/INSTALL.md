@@ -7,7 +7,7 @@ In your Go project, select the latest release or a fixed version:
 ```sh
 go get ricemath.com/solar@latest
 # Or select a fixed version:
-go get ricemath.com/solar@v0.1.1
+go get ricemath.com/solar@v0.1.2
 ```
 
 Use `@v<version>` for another release. Import the package:
