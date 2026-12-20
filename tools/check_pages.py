@@ -180,6 +180,7 @@ def self_test() -> None:
         assert not re.search(r"\b20\d{2}-\d{2}-\d{2}\b", section)
     releases = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     for release in ("Rust 0.1.0 — 2026-12-08", "Rust 0.1.1 — 2026-12-08",
+                    "Rust 0.1.2 and Python 0.1.2 — 2026-12-14",
                     "Python 0.1.1 — 2026-12-11", "JavaScript 0.1.1 — 2026-12-10"):
         assert f"## {release}\n" in releases
     assert "not yet published" not in releases.casefold()

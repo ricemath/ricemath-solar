@@ -16,6 +16,11 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
   See the [Perl](docs/perl.md), [MATLAB and Octave](docs/matlab.md),
   and [Excel](docs/excel.md) guides. These bindings have no package-registry release.
 
+## Rust 0.1.2 and Python 0.1.2 — 2026-12-14
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
 ## Python 0.1.1 — 2026-12-11
 
 - Install `pyrmathsolar` from PyPI to calculate Sun position, sunlight and panel temperature in Python.
