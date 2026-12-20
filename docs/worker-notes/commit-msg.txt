@@ -1,0 +1,6 @@
+SOLAR-RELEASE-STATE-OF-MAIN-IS-ON-THE-BASE: bring release 0.1.2 state onto the base
+
+Remove the publish = false guard in Cargo.toml and move the listed
+0.1.1 lines to 0.1.2. All listed lines were found as described.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
