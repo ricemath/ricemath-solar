@@ -55,11 +55,11 @@ my $success  = eval {
     is( system( $^X, 'Makefile.PL' ), 0, 'perl Makefile.PL succeeds' );
     is( system( 'nice', '-n', '10', $make, '-j', '2', 'distcheck' ), 0, 'make distcheck succeeds' );
     is( system( 'nice', '-n', '10', $make, '-j', '2', 'distmeta' ),  0, 'make distmeta succeeds' );
-    my $metadata = CPAN::Meta->load_file('Math-RiceMath-Solar-v0.1.1/META.json');
+    my $metadata = CPAN::Meta->load_file('Math-RiceMath-Solar-v0.1.2/META.json');
     my $data     = $metadata->as_struct;
     ok( CPAN::Meta::Validator->new($data)->is_valid, 'generated CPAN metadata validates' );
     is( $data->{'meta-spec'}{version}, 2,        'meta-spec 2' );
-    is( $data->{version},              'v0.1.1', 'strict distribution version' );
+    is( $data->{version},              'v0.1.2', 'strict distribution version' );
     is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author metadata' );
     my %licenses = map { $_ => 1 } @{ $data->{license} };
     is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'dual licence metadata' );
@@ -72,10 +72,10 @@ my $success  = eval {
         'homepage, repository and bugtracker metadata'
     );
     is( system( 'nice', '-n', '10', $make, '-j', '2', 'dist' ), 0, 'make dist succeeds' );
-    my @archives = glob 'Math-RiceMath-Solar-v0.1.1.tar.gz';
+    my @archives = glob 'Math-RiceMath-Solar-v0.1.2.tar.gz';
     is( \@archives,
-        [q{Math-RiceMath-Solar-v0.1.1.tar.gz}],
-        q{tarball is Math-RiceMath-Solar-v0.1.1.tar.gz}
+        [q{Math-RiceMath-Solar-v0.1.2.tar.gz}],
+        q{tarball is Math-RiceMath-Solar-v0.1.2.tar.gz}
     );
     ok( @archives && -s $archives[0], 'distribution tarball is not empty' );
     1;

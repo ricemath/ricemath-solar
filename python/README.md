@@ -21,7 +21,7 @@ pip install pyrmathsolar
 - One wheel for each platform works with every CPython 3.11 or later.
 - The wheels are for Linux x86_64 and aarch64 (manylinux and musllinux), macOS x86_64 and arm64, and Windows AMD64.
 - A wheel has no runtime dependency.
-- The newest release is 0.1.1, from 2026-12-11.
+- The newest release is 0.1.2, from 2026-12-14.
 
 Import the package like this:
 
@@ -2487,7 +2487,7 @@ Read the [validation report](https://github.com/ricemath/ricemath-solar/blob/mai
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-solar/blob/main/CHANGELOG.md) has all releases.
 
-### Unreleased
+### 0.1.2 (2026-12-14)
 
 - The package gains more models. They split sunlight into direct and scattered parts, and they combine measured sunlight parts or calculate a missing part.
 - More models estimate scattered light on sloped panels, light entry losses and cell temperature.

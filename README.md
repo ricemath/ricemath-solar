@@ -48,7 +48,7 @@ ricemath-solar = "0.1"
 use ricemath_solar::{Error, Site, julian_day, solar_position};
 ```
 
-Releases 0.1.0 and 0.1.1 on crates.io have the 25 functions at the crate root.
+Releases 0.1.0, 0.1.1 and 0.1.2 on crates.io have the 25 functions at the crate root.
 The other 29 functions are reached by module path, for example `ricemath_solar::position::sun_rise_transit_set`.
 They are in the next release.
 
@@ -2784,7 +2784,7 @@ Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](https://github.com/ricem
 
 The newest release is first. [The full release notes](https://github.com/ricemath/ricemath-solar/blob/main/CHANGELOG.md) list the other languages.
 
-### Next release (not on crates.io yet)
+### Rust 0.1.2 — 2026-12-14
 
 - More Rust functions are available through their module paths. These calculate sunrise and sunset,
   simple Sun directions, daily sunlight energy, tracker movement and shade between panel rows.
