@@ -2875,7 +2875,7 @@ The tests of the Go package replay a set of reference values. A reference value 
 ## Release notes
 
 The version is the version of the Rust crate, available as `solar.Version`.
-Each Go release uses a git tag of the form `go/vX.Y.Z`, for example `go/v0.1.1`.
+Each Go release uses a git tag of the form `go/vX.Y.Z`, for example `go/v0.1.2`.
 Version v0 makes no stability promise.
 Read the Go [CHANGELOG.md](CHANGELOG.md) for release changes.
 These are the changes that a Go user can see, newest first.
