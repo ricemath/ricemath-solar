@@ -7,7 +7,7 @@ package Ricemath_Solar
   with SPARK_Mode => Off  --  Bounded strings are not in the SPARK subset.
 is
 
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
    --  Equals the version of Cargo.toml.
 
    package Texts is new Ada.Strings.Bounded.Generic_Bounded_Length (Max => 96);

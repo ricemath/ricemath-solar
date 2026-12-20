@@ -1,5 +1,5 @@
 name = "ricemath_solar"
-version = "0.1.1"
+version = "0.1.2"
 description = "Sun position, sunlight and panel temperature for solar energy"
 long-description = """
 Ricemath_Solar helps you plan a solar energy system. It tells you where the Sun is for a place and time. It estimates how much sunlight reaches a solar panel. It also estimates how hot the panel gets.
