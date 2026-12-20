@@ -556,10 +556,10 @@ perl_copy="$(mktemp -d)"
 perl_unpack="$(mktemp -d)"
 cp -R perl/. "$perl_copy/"
 (cd "$perl_copy" && perl Makefile.PL && nice -n 10 make -j 2 distcheck && nice -n 10 make -j 2 dist)
-tar -xzf "$perl_copy/Math-RiceMath-Solar-v0.1.1.tar.gz" -C "$perl_unpack"
+tar -xzf "$perl_copy/Math-RiceMath-Solar-v0.1.2.tar.gz" -C "$perl_unpack"
 (
   unset RICEMATH_SOLAR_RESULTS
-  cd "$perl_unpack/Math-RiceMath-Solar-v0.1.1"
+  cd "$perl_unpack/Math-RiceMath-Solar-v0.1.2"
   perl Makefile.PL
   RICEMATH_SOLAR_LIB="$perl_lib" nice -n 10 make -j 2 test
 )

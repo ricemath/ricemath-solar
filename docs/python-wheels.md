@@ -26,7 +26,7 @@ A wheel file name has this form: `pyrmathsolar-<version>-cp311-abi3-<platform ta
 
 ## What is inside a wheel
 
-The gate builds a wheel for version 0.1.1 and checks its name.
+The gate builds a wheel for version 0.1.2 and checks its name.
 That wheel holds these parts:
 
 - The compiled pyo3 module `pyrmathsolar._native_pyo3`.

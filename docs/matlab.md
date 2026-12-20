@@ -9,7 +9,7 @@ It also estimates how hot the panel will get.
 Engineers and programmers can use these results to plan a solar energy system.
 For example, you can compare a flat panel with one that slopes toward the south.
 
-The MATLAB and Octave package is `ricemath.solar`. Octave also names its binary package `ricemath-solar`. It is version 0.1.1. The calls run the same Rust core as the other languages.
+The MATLAB and Octave package is `ricemath.solar`. Octave also names its binary package `ricemath-solar`. It is version 0.1.2. The calls run the same Rust core as the other languages.
 
 ## Install
 
@@ -2167,7 +2167,7 @@ disp(ricemath.solar.version());
 ```
 
 ```text
-0.1.1
+0.1.2
 ```
 
 - **Method:** Returns the version text of the C library.
