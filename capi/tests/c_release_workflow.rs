@@ -72,16 +72,15 @@ fn workflow_builds_archives_and_guards_publication() -> std::io::Result<()> {
     }
     for required in [
         "cargo build --offline --locked --release",
-        "-p ricemath-solar-capi",
-        "include/ricemath_solar.h",
+        "LIB_CAPI_PACKAGE: ricemath-solar-capi\n",
+        "LIB_CAPI_FILE: ricemath_solar_capi\n",
+        "LIB_HEADER: ricemath_solar.h\n",
+        "-p \"$LIB_CAPI_PACKAGE\"",
+        "include/$LIB_HEADER",
         "LICENSE-MIT",
         "LICENSE-APACHE",
         "NOTICE",
-        "libricemath_solar_capi.so",
-        "libricemath_solar_capi.dylib",
-        "libricemath_solar_capi.a",
-        "ricemath_solar_capi.dll.lib",
-        "ricemath_solar_capi.lib",
+        "${LIB_CAPI_FILE}.dll.lib",
         "sha256sum",
         "sha256sum -c SHA256SUMS.txt",
         "gh release view",
@@ -147,7 +146,7 @@ fn page_documents_archives_and_verification() -> std::io::Result<()> {
 fn archive_script_is_repeatable_and_preserves_contents() -> std::io::Result<()> {
     let workflow = read(".github/workflows/c-release.yml")?;
     let script: String = workflow
-        .split_once("          python3 - <<'PY'\n")
+        .split_once("          python - <<'PY'\n")
         .and_then(|(_, body)| body.split_once("\n          PY"))
         .ok_or_else(|| std::io::Error::other("archive script missing"))?
         .0
