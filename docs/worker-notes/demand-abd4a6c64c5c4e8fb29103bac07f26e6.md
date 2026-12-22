@@ -25,3 +25,4 @@ The full gate rerun is progressing with writable linter caches. The completed Ja
 The full gate rerun is progressing with writable linter caches. The completed Java sources and user pages have not changed; waiting for the remaining required checks.
 The full gate rerun is progressing with writable linter caches. The completed Java sources and user pages have not changed; waiting for the remaining required checks.
 The full gate rerun is progressing with writable linter caches. The completed Java sources and user pages have not changed; waiting for the remaining required checks.
+Completed: the full offline project gate exited 0 and ended with GATE GREEN using writable linter caches under target/. Java header coverage passed for 105 exports, all 11,107 replay rows matched bit for bit, native error/array/four-thread tests passed, all loader routes passed, and the README example compiled and printed its documented output. No publication or git write was performed.
