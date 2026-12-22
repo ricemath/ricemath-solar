@@ -38,8 +38,8 @@ final class Native {
             System.loadLibrary("ricemath_solar_capi");
             return SymbolLookup.loaderLookup();
         } catch (IOException | UnsatisfiedLinkError | IllegalArgumentException error) {
-            throw new UnsatisfiedLinkError("Cannot load " + file + "; set -Dricemath.solar.lib=/path/" + file
-                + " or RICEMATH_SOLAR_LIB. Cause: " + error);
+            throw new UnsatisfiedLinkError("Cannot load " + file + " on platform " + Platform.current()
+                + ". " + Platform.missing(Platform.current(), file) + " Cause: " + error);
         }
     }
     private static MemoryLayout layout(Object value) {
