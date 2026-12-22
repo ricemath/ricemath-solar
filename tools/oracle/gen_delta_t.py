@@ -11,12 +11,11 @@ import argparse
 import math
 import pathlib
 import sys
-from typing import Any
 
 import mpmath as mp
 import numpy as np
 
-mp.mp.dps = 70  # noqa: vulture
+mp.mp.dps = 70
 R = mp.mpf
 
 # (lower border, centre, divisor, [(coefficient, power)]); t = (y - centre) / divisor.
@@ -49,17 +48,17 @@ SEGMENTS = [
 BORDERS = [s[0] for s in SEGMENTS[1:]]
 
 
-def coefficient(c: str | tuple[int, int]) -> Any:
+def coefficient(c: str | tuple[int, int]) -> mp.mpf:
     """Exact coefficient: decimal string or ratio."""
     return R(c[0]) / R(c[1]) if isinstance(c, tuple) else R(c)
 
 
-def segment_of(y: Any) -> tuple:
+def segment_of(y: mp.mpf) -> tuple:
     """Return the segment whose half-open range holds y."""
     return [s for s in SEGMENTS if y >= s[0]][-1]
 
 
-def terms(y: Any) -> list[Any]:
+def terms(y: mp.mpf) -> list[mp.mpf]:
     """Return the terms of the expression at y (power form)."""
     seg = segment_of(y)
     t = (y - seg[1]) / seg[2]
@@ -69,7 +68,7 @@ def terms(y: Any) -> list[Any]:
     return out
 
 
-def oracle(y: Any) -> Any:
+def oracle(y: mp.mpf) -> mp.mpf:
     """Route O value."""
     return mp.fsum(terms(y))
 
