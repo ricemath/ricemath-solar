@@ -1,0 +1,175 @@
+package com.ricemath.solar;
+
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.Executors;
+import java.util.regex.Pattern;
+
+/** Plain Java acceptance tests; no test framework is required. */
+public final class BindingTest {
+    private BindingTest() {}
+    static void check(boolean condition, String message) {
+        if (!condition) throw new AssertionError(message);
+    }
+    static String camel(String name) {
+        var result = new StringBuilder();
+        boolean upper = false;
+        for (char c : name.toCharArray()) {
+            if (c == '_') upper = true;
+            else { result.append(upper ? Character.toUpperCase(c) : c); upper = false; }
+        }
+        return result.toString();
+    }
+    static void coverage() throws Exception {
+        String header = Files.readString(Path.of("capi/include/ricemath_solar.h"));
+        var names = Pattern.compile("(rm_solar_\\w+)\\(").matcher(header);
+        int count = 0;
+        Set<String> seen = new HashSet<>();
+        while (names.find()) {
+            String symbol = names.group(1);
+            if (!seen.add(symbol)) continue;
+            String name = camel(symbol.substring(9).replaceFirst("_f32$", ""));
+            boolean found = Arrays.stream(Solar.class.getMethods()).anyMatch(m ->
+                m.getName().equals(name) && (!symbol.endsWith("_f32") ||
+                    Arrays.stream(m.getParameterTypes()).anyMatch(t -> t == float.class || t == float[].class)));
+            check(found, "missing Java method for " + symbol);
+            count++;
+        }
+        check(count > 100, "header coverage is empty");
+        System.out.println("coverage: " + count + " C functions");
+    }
+    static double[] numbers(String bits) {
+        if (bits.equals("-")) return new double[0];
+        return Arrays.stream(bits.split(",")).mapToDouble(s ->
+            Double.longBitsToDouble(Long.parseUnsignedLong(s, 16))).toArray();
+    }
+    static Object record(Class<?> type, double[] args, int start) throws Exception {
+        var fields = type.getRecordComponents();
+        Class<?>[] types = new Class<?>[fields.length];
+        Object[] values = new Object[fields.length];
+        Arrays.fill(types, double.class);
+        for (int i = 0; i < values.length; i++) values[i] = args[start + i];
+        return type.getConstructor(types).newInstance(values);
+    }
+    static Object[] arguments(Method method, double[] flat) throws Exception {
+        Class<?>[] types = method.getParameterTypes();
+        Object[] args = new Object[types.length];
+        int offset = 0;
+        for (int i = 0; i < types.length; i++) {
+            Class<?> type = types[i];
+            if (type.isRecord()) {
+                args[i] = record(type, flat, offset);
+                offset += type.getRecordComponents().length;
+            } else if (type.isArray()) {
+                int length = method.getName().equals("sapmIam") ? flat.length - 1 : (flat.length - 1) / 2;
+                if (type == double[].class) args[i] = Arrays.copyOfRange(flat, offset, offset + length);
+                else {
+                    float[] array = new float[length];
+                    for (int j = 0; j < length; j++) array[j] = (float)flat[offset + j];
+                    args[i] = array;
+                }
+                offset += length;
+            } else {
+                if (type == int.class) args[i] = (int)flat[offset];
+                else if (type == float.class) args[i] = (float)flat[offset];
+                else args[i] = flat[offset];
+                offset++;
+            }
+        }
+        check(offset == flat.length, "argument length " + method);
+        return args;
+    }
+    static Method method(String name, boolean single) {
+        return Arrays.stream(Solar.class.getMethods()).filter(m -> m.getName().equals(camel(name)))
+            .filter(m -> (Arrays.stream(m.getParameterTypes()).anyMatch(t -> t == float.class)) == single)
+            .findFirst().orElseThrow();
+    }
+    static void replay() throws Exception {
+        String wasm = Files.readString(Path.of("wasm/src/lib.rs")).split("\\];", 2)[0];
+        var matcher = Pattern.compile("c\"(\\w+)\"").matcher(wasm);
+        List<String> names = new ArrayList<>();
+        while (matcher.find()) names.add(matcher.group(1));
+        int rows = 0;
+        int end = -1;
+        Set<String> covered = new HashSet<>();
+        for (String line : Files.readAllLines(Path.of(System.getenv("RICEMATH_SOLAR_RESULTS")))) {
+            if (line.startsWith("END ")) { end = Integer.parseInt(line.substring(4)); continue; }
+            check(end == -1, "trailing stream data");
+            String[] c = line.split("\\t");
+            check(c.length == 8 && c[0].equals("R"), "bad stream row");
+            String name = names.get(Integer.parseInt(c[2]));
+            boolean single = c[1].equals("f32");
+            Method m = method(name, single);
+            Object[] args = arguments(m, numbers(c[4]));
+            int status = Integer.parseInt(c[6]);
+            if (name.equals("table_iam") && status == 0x301 && c[7].equals("values")) status = 0x401;
+            try {
+                Object result = m.invoke(null, args);
+                check(status == 0, "expected failure " + line);
+                double[] expected = numbers(c[5]);
+                Object[] actual;
+                if (result.getClass().isRecord()) {
+                    var fields = result.getClass().getRecordComponents();
+                    actual = new Object[fields.length];
+                    for (int i = 0; i < fields.length; i++) actual[i] = fields[i].getAccessor().invoke(result);
+                } else actual = new Object[]{result};
+                check(actual.length == expected.length, "output length");
+                for (int i = 0; i < actual.length; i++) check(
+                    Double.doubleToLongBits(((Number)actual[i]).doubleValue()) == Double.doubleToLongBits(expected[i]),
+                    "bits differ " + line + " actual=" + actual[i]);
+            } catch (InvocationTargetException wrapped) {
+                if (!(wrapped.getCause() instanceof SolarException error)) throw wrapped;
+                check(status != 0 && error.kind().ordinal() == (status & 255), "kind " + line);
+                check(error.position() == (status >= 256 ? (status >>> 8) - 1 : -1), "position " + line);
+                check(error.field().equals(c[7].equals("-") ? "" : c[7]), "field " + line);
+                check(error.getMessage().contains(error.kind().name()), "error message");
+            }
+            covered.add(name + c[1]);
+            rows++;
+        }
+        check(rows > 1000 && rows == end, "incomplete stream");
+        check(covered.size() == 105, "missing replay functions: " + covered.size());
+        System.out.println("replay: " + rows + " rows agree bit for bit, including native errors");
+    }
+    static void arraysAndErrors() {
+        try { Solar.sapmIam(20, new double[]{1}); throw new AssertionError("short SAPM"); }
+        catch (IllegalArgumentException expected) { check(expected.getMessage().contains("six"), "SAPM message"); }
+        try { Solar.tableIam(20, new double[]{0,90}, new double[]{1}); throw new AssertionError("length mismatch"); }
+        catch (SolarException expected) {
+            check(expected.kind() == SolarException.Kind.INVALID_INPUT, "error kind");
+            check(expected.field().equals("values"), "error field");
+            check(!expected.reason().isEmpty() && expected.set() != 0, "error details");
+        }
+        check(Solar.tableIam(90, new double[]{0,90}, new double[]{1,0}) == 0, "endpoint");
+        check(Solar.tableIam(0f, new float[]{0,90}, new float[]{1,0}) == 1f, "float endpoint");
+        check(Solar.julianDay(2000,1,1.5) == 2451545, "process continues");
+        System.out.println("arrays and errors: ok");
+    }
+    static void threads() throws Exception {
+        try (var pool = Executors.newFixedThreadPool(4)) {
+            var jobs = new ArrayList<java.util.concurrent.Callable<Void>>();
+            for (int i = 0; i < 4; i++) jobs.add(() -> {
+                for (int j = 0; j < 100; j++) arraysAndErrorsQuiet();
+                return null;
+            });
+            for (var future : pool.invokeAll(jobs)) future.get();
+        }
+        System.out.println("threads: 4 workers passed");
+    }
+    static void arraysAndErrorsQuiet() {
+        check(Solar.julianDay(2000, 1, 1.5) == 2451545, "parallel result");
+        try { Solar.relativeAirMass(-1.0); throw new AssertionError("expected invalid zenith"); }
+        catch (SolarException error) { check(error.field().equals("zenith"), "parallel error isolation"); }
+    }
+    /** Run all acceptance checks. @param args unused @throws Exception on failure */
+    public static void main(String[] args) throws Exception {
+        coverage(); replay(); arraysAndErrors(); threads();
+    }
+}
