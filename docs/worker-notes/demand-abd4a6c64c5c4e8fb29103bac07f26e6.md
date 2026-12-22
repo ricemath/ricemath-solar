@@ -8,3 +8,4 @@ The Java tree now totals 2,939 physical lines (2,502 nonblank). The full gate ha
 Full gate passed Java, then Go staticcheck failed because its default cache is read-only. Retrying with XDG_CACHE_HOME and the Go lint cache under target/; no source or gate changes are needed.
 The full gate retry is running with writable caches; no source changes since the passing Java tests.
 The full gate retry is running with writable caches; no source changes since the passing Java tests.
+The full gate retry is running with writable caches; no source changes since the passing Java tests.
