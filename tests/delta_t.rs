@@ -2,7 +2,8 @@
 //! range borders, the limits of `year`, and the `f32` type.
 #[path = "common/data.rs"]
 mod data;
-use ricemath_solar::{Error, delta_t};
+use ricemath_solar::Error;
+use ricemath_solar::delta_t::delta_t;
 
 const FILE: &str = "delta_t.tsv";
 

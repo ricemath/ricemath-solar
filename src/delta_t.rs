@@ -61,7 +61,7 @@ fn parabola<T: Float>(y: T) -> T {
 /// # Examples
 ///
 /// ```
-/// use ricemath_solar::delta_t;
+/// use ricemath_solar::delta_t::delta_t;
 /// let dt = delta_t(2000.0_f64)?;
 /// assert!((dt - 63.86).abs() < 1e-9);
 /// assert!(delta_t(f64::NAN).is_err());

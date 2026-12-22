@@ -49,7 +49,7 @@ use ricemath_solar::{Error, Site, julian_day, solar_position};
 ```
 
 Releases 0.1.0, 0.1.1 and 0.1.2 on crates.io have the 25 functions at the crate root.
-The other 29 functions are reached by module path, for example `ricemath_solar::position::sun_rise_transit_set`.
+The other 30 functions are reached by module path, for example `ricemath_solar::position::sun_rise_transit_set`.
 They are in the next release.
 
 ### Go
@@ -123,8 +123,8 @@ Angles are in degrees. Zenith is from vertical. Azimuth is eastward from north. 
 Decomposition and transposition keep the input irradiance unit when all inputs use the same unit.
 AOI means angle of incidence. POA means plane of array. The caller supplies the coefficients.
 
-The crate has 54 public functions. The 25 functions that [the crate root](https://github.com/ricemath/ricemath-solar/blob/main/src/lib.rs) re-exports
-have `crate root` in the Where column of the index. The other 29 are reached by their module path only, for example
+The crate has 55 public functions. The 25 functions that [the crate root](https://github.com/ricemath/ricemath-solar/blob/main/src/lib.rs) re-exports
+have `crate root` in the Where column of the index. The other 30 are reached by their module path only, for example
 `ricemath_solar::position::sun_rise_transit_set`. Each name in the index links to its section.
 The `Float` trait methods (`from_f64`, `to_f64`, `abs`, `min`, `max`, `floor`, `sqrt`, `powf`, `exp`, `exp_m1`,
 `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `radians`, `degrees`, `is_nan`, `is_finite`)
@@ -152,6 +152,7 @@ The guides map common questions to functions and runnable examples. Start with [
 | [`spa_geocentric`](#spa_geocentric) | crate root | Finds the Sun position as seen from the centre of Earth. |
 | [`spa_topocentric`](#spa_topocentric) | crate root | Finds where the Sun appears in the sky at your site. |
 | [`solar_position`](#solar_position) | crate root | Finds where the Sun appears in the sky at a place and time. |
+| [`delta_t`](#delta_t) | `delta_t::` | Gives delta-T in seconds for a decimal year. |
 | [`sun_rise_transit_set`](#sun_rise_transit_set) | `position::` | Estimates sunrise, local solar noon and sunset for one day. |
 | [`hour_angle`](#hour_angle) | `position::` | Tells you how far the Sun is from local solar noon. |
 | [`analytic_sun_position`](#analytic_sun_position) | `position::` | Finds a simple Sun direction from its seasonal position and time of day. |
@@ -208,6 +209,7 @@ The guides map common questions to functions and runnable examples. Start with [
 |---|---|
 | `geometry` | `masked_sky_view_factor`, `masking_angle`, `profile_angle`, `row_shaded_fraction`, `tracker_ideal_rotation`, `tracker_rotation`, `tracker_surface` |
 | `position` | `sun_rise_transit_set`, `hour_angle`, `analytic_sun_position`, `sunset_hour_angle`, `daily_extraterrestrial_horizontal` |
+| `delta_t` | `delta_t` |
 | `decomposition` | `boland`, `boland_diffuse_fraction`, `clearsky_index`, `closure_dhi`, `closure_dni`, `closure_ghi`, `orgill_hollands`, `orgill_hollands_diffuse_fraction` |
 | `transposition` | `king_sky_diffuse`, `klucher_sky_diffuse`, `reindl_sky_diffuse` |
 | `iam` | `sapm_iam`, `schlick_iam`, `table_iam` |
@@ -486,7 +488,7 @@ Ok(Topocentric { hour_angle: 11.106190466130146, right_ascension: 202.2270391927
 
 - **In plain words:** Gives the difference between terrestrial time and universal time, in seconds, for a decimal year. Pass the result as `delta_t` to the Sun position functions.
 
-- **Call:** `ricemath_solar::delta_t`.
+- **Call:** `ricemath_solar::delta_t::delta_t`.
 
 ```rust
 pub fn delta_t<T: Float>(year: T) -> Result<T, Error>
@@ -501,7 +503,7 @@ pub fn delta_t<T: Float>(year: T) -> Result<T, Error>
 - **Method:** Polynomial expressions by year range of Espenak and Meeus (NASA eclipse site).
 
 ```rust
-let dt = ricemath_solar::delta_t(2000.0_f64)?; // 63.86
+let dt = ricemath_solar::delta_t::delta_t(2000.0_f64)?; // 63.86
 ```
 
 ### sun_rise_transit_set

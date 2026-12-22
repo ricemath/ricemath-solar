@@ -102,7 +102,6 @@ pub use cell_temperature::{
 };
 pub use clearsky::{haurwitz_ghi, ineichen_perez};
 pub use decomposition::{clearness_index, erbs, erbs_diffuse_fraction};
-pub use delta_t::delta_t;
 pub use geometry::{
     absolute_air_mass, cos_angle_of_incidence, extraterrestrial_irradiance, relative_air_mass,
 };
