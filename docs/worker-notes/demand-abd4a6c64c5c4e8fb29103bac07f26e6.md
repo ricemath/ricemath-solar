@@ -14,3 +14,4 @@ The full offline gate is still running its required build and language checks. N
 The full offline gate is still running its required build and language checks. No source changes were made while it validates the completed Java binding and page integration.
 The full offline gate is still running its required build and language checks. No source changes were made while it validates the completed Java binding and page integration.
 The full offline gate is still running its required build and language checks. No source changes were made while it validates the completed Java binding and page integration.
+The full gate passed all new Java checks, including loader and README programs, then stopped because staticcheck tried to write its read-only default cache. Rerunning with XDG and golangci-lint caches in target/, preserving the existing Go build cache; no source change is needed for this sandbox restriction.
