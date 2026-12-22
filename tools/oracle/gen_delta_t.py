@@ -11,11 +11,12 @@ import argparse
 import math
 import pathlib
 import sys
+from typing import Any
 
 import mpmath as mp
 import numpy as np
 
-mp.mp.dps = 70
+mp.mp.dps = 70  # noqa: vulture
 R = mp.mpf
 
 # (lower border, centre, divisor, [(coefficient, power)]); t = (y - centre) / divisor.
@@ -48,17 +49,17 @@ SEGMENTS = [
 BORDERS = [s[0] for s in SEGMENTS[1:]]
 
 
-def coefficient(c: str | tuple[int, int]) -> mp.mpf:
+def coefficient(c: str | tuple[int, int]) -> Any:
     """Exact coefficient: decimal string or ratio."""
     return R(c[0]) / R(c[1]) if isinstance(c, tuple) else R(c)
 
 
-def segment_of(y: mp.mpf) -> tuple:
+def segment_of(y: Any) -> tuple:
     """Return the segment whose half-open range holds y."""
     return [s for s in SEGMENTS if y >= s[0]][-1]
 
 
-def terms(y: mp.mpf) -> list[mp.mpf]:
+def terms(y: Any) -> list[Any]:
     """Return the terms of the expression at y (power form)."""
     seg = segment_of(y)
     t = (y - seg[1]) / seg[2]
@@ -68,7 +69,7 @@ def terms(y: mp.mpf) -> list[mp.mpf]:
     return out
 
 
-def oracle(y: mp.mpf) -> mp.mpf:
+def oracle(y: Any) -> Any:
     """Route O value."""
     return mp.fsum(terms(y))
 
@@ -100,8 +101,7 @@ def years() -> list[float]:
     for b in BORDERS:
         grid.update({float(b), b - 1e-6, b + 1e-6, b - 0.5, b + 0.5})
     for lo, hi in zip([-2000, *BORDERS], [*BORDERS, 6000], strict=True):
-        for i in range(1, 8):
-            grid.add(lo + (hi - lo) * i / 8)
+        grid.update(lo + (hi - lo) * i / 8 for i in range(1, 8))
     grid.update(1900 + (month - 0.5) / 12 for month in range(1, 13))
     return sorted(grid)
 
@@ -137,7 +137,7 @@ def write(date: str) -> None:
     blank = ["-"] * 9
     for y, o, scale, x in rows:
         lines.append("\t".join(["delta_t", "-", repr(y), *blank, "-", repr(float(o)),
-                                mp.nstr(o, 30), repr(scale), str(k), repr(x), "-"]))
+                                str(mp.nstr(o, 30)), repr(scale), str(k), repr(x), "-"]))
     lines.extend("\t".join(["delta_t", "-", repr(y), *blank, "InvalidInput:year", "-", "-",
                             "-", "-", "-", "-"]) for y in invalid)
     path = pathlib.Path(__file__).resolve().parents[2] / "tests/data/delta_t.tsv"
