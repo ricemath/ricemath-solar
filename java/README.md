@@ -804,7 +804,7 @@ The smallest positive normal value is `Double.MIN_NORMAL` or `Float.MIN_NORMAL`,
 
 ### deltaT
 
-**In plain words:** Gives the difference between Terrestrial Time and Universal Time (TT minus UT) for a decimal year. Call `Solar.deltaT(year)`; pass the result as the delta-T input of the position functions.
+**In plain words:** Gives the difference between terrestrial time and universal time, in seconds, for a decimal year. Pass the result as `delta_t` to the Sun position functions.
 
 **Inputs:**
 
@@ -814,7 +814,7 @@ The smallest positive normal value is `Double.MIN_NORMAL` or `Float.MIN_NORMAL`,
 
 **It fails when:** `year` is not finite or is outside [-2000, 6000]. A `SolarException` names the field `year`.
 
-**Example:** `Solar.deltaT(-2000.0)` returns `46675.68` (the reference value in `tests/data/delta_t.tsv`, checked by `BindingTest`).
+**Example:** `Solar.deltaT(-2000.0)` returns 46675.68 (the reference value in `tests/data/delta_t.tsv`, checked by `BindingTest`).
 
 **Method:** Uses the Espenak and Meeus polynomial expressions by year range.
 
