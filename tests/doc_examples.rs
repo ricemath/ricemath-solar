@@ -381,7 +381,7 @@ fn photovoltaic_cell_temperature_block_1() -> Result<(), ricemath_solar::Error> 
 }
 
 /// Module sources with their public module names, read as text for the scope checks below.
-const MODULE_SOURCES: [(&str, &str); 10] = [
+const MODULE_SOURCES: [(&str, &str); 11] = [
     ("time", include_str!("../src/time.rs")),
     ("spa_geocentric", include_str!("../src/spa_geocentric.rs")),
     ("spa_topocentric", include_str!("../src/spa_topocentric.rs")),
@@ -389,6 +389,7 @@ const MODULE_SOURCES: [(&str, &str); 10] = [
     ("geometry", include_str!("../src/geometry.rs")),
     ("clearsky", include_str!("../src/clearsky.rs")),
     ("decomposition", include_str!("../src/decomposition.rs")),
+    ("delta_t", include_str!("../src/delta_t.rs")),
     ("transposition", include_str!("../src/transposition.rs")),
     ("iam", include_str!("../src/iam.rs")),
     (
@@ -436,17 +437,17 @@ fn root_functions() -> Vec<String> {
     names
 }
 
-/// Given the crate modules, when the README scope is read, then 25 root and 29 module-path functions agree.
+/// Given the crate modules, when the README scope is read, then 25 root and 30 module-path functions agree.
 #[test]
 fn readme_scope_matches_root_and_module_functions() {
     let readme = include_str!("../README.md");
     let lib = include_str!("../src/lib.rs");
     let functions = public_functions();
     let root = root_functions();
-    assert_eq!(functions.len(), 54);
+    assert_eq!(functions.len(), 55);
     assert_eq!(root.len(), 25);
-    assert!(readme.contains("The crate has 54 public functions. The 25 functions"));
-    assert!(readme.contains("The other 29 are reached by their module path only"));
+    assert!(readme.contains("The crate has 55 public functions. The 25 functions"));
+    assert!(readme.contains("The other 30 are reached by their module path only"));
     let table = readme
         .split("## Reach the other functions by module path")
         .nth(1)

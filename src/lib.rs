@@ -83,6 +83,7 @@ pub mod batch;
 pub mod cell_temperature;
 pub mod clearsky;
 pub mod decomposition;
+pub mod delta_t;
 pub mod geometry;
 pub mod iam;
 pub mod position;
