@@ -54,12 +54,12 @@ def coefficient(c: str | tuple[int, int]) -> mp.mpf:
 
 
 def segment_of(y: mp.mpf) -> tuple:
-    """The segment whose half-open range holds y."""
+    """Return the segment whose half-open range holds y."""
     return [s for s in SEGMENTS if y >= s[0]][-1]
 
 
 def terms(y: mp.mpf) -> list[mp.mpf]:
-    """The terms of the expression at y (power form)."""
+    """Return the terms of the expression at y (power form)."""
     seg = segment_of(y)
     t = (y - seg[1]) / seg[2]
     out = [coefficient(c) * t ** p for c, p in seg[3]]
@@ -116,14 +116,15 @@ def write(date: str) -> None:
         rows.append((y, o, scale, numpy_value(y)))
     invalid = [float("nan"), float("inf"), -float("inf"), -2000.0001, 6000.0001]
     k = 2 ** math.ceil(math.log2(max(16, 4 * largest)))
-    lines = [f"# generator: tools/oracle/gen_delta_t.py 1.0; python {sys.version.split()[0]}; "
-             f"mpmath {mp.__version__}; numpy {np.__version__}; date {date}",
+    lines = [(f"# generator: tools/oracle/gen_delta_t.py 1.0; python {sys.version.split()[0]}; "
+              f"mpmath {mp.__version__}; numpy {np.__version__}; date {date}"),
              "# route O: mpmath at 70 digits; C8: |y-o| <= k eps scale; eps=2^-52",
              "# scale: sum of the magnitudes of the terms of the expression",
-             f"# k={k}: power of two >= max(16, 4 * mirror error in eps*scale); error={largest:.6g}",
+             (f"# k={k}: power of two >= max(16, 4 * mirror error in eps*scale); "
+              f"error={largest:.6g}"),
              "# route X: numpy float64 polyval of the same expression",
-             "# border step: <year> <exact value of the range starting there minus the range "
-             "before it, seconds>"]
+             ("# border step: <year> <exact value of the range starting there minus the range "
+              "before it, seconds>")]
     for b in BORDERS:
         before = SEGMENTS[[s[0] for s in SEGMENTS].index(b) - 1]
         old = mp.fsum([coefficient(c) * ((R(b) - before[1]) / before[2]) ** p
@@ -137,9 +138,8 @@ def write(date: str) -> None:
     for y, o, scale, x in rows:
         lines.append("\t".join(["delta_t", "-", repr(y), *blank, "-", repr(float(o)),
                                 mp.nstr(o, 30), repr(scale), str(k), repr(x), "-"]))
-    for y in invalid:
-        lines.append("\t".join(["delta_t", "-", repr(y), *blank, "InvalidInput:year", "-", "-",
-                                "-", "-", "-", "-"]))
+    lines.extend("\t".join(["delta_t", "-", repr(y), *blank, "InvalidInput:year", "-", "-",
+                            "-", "-", "-", "-"]) for y in invalid)
     path = pathlib.Path(__file__).resolve().parents[2] / "tests/data/delta_t.tsv"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
