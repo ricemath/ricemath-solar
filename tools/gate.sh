@@ -406,6 +406,9 @@ javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/javadoc java/sr
 cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/java/fixture_results.tsv
 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" RICEMATH_SOLAR_RESULTS="$PWD/target/java/fixture_results.tsv" java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.solar.BindingTest
 
+java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.solar.LoaderTest
+java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.solar.UserPageTest
+
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod || exit 1
