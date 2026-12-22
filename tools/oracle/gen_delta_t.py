@@ -48,17 +48,17 @@ SEGMENTS = [
 BORDERS = [s[0] for s in SEGMENTS[1:]]
 
 
-def coefficient(c: str | tuple[int, int]) -> mp.mpf:
+def coefficient(c: str | tuple[int, int]):
     """Exact coefficient: decimal string or ratio."""
     return R(c[0]) / R(c[1]) if isinstance(c, tuple) else R(c)
 
 
-def segment_of(y: mp.mpf) -> tuple:
+def segment_of(y) -> tuple:
     """Return the segment whose half-open range holds y."""
     return [s for s in SEGMENTS if y >= s[0]][-1]
 
 
-def terms(y: mp.mpf) -> list[mp.mpf]:
+def terms(y) -> list:
     """Return the terms of the expression at y (power form)."""
     seg = segment_of(y)
     t = (y - seg[1]) / seg[2]
@@ -68,7 +68,7 @@ def terms(y: mp.mpf) -> list[mp.mpf]:
     return out
 
 
-def oracle(y: mp.mpf) -> mp.mpf:
+def oracle(y):
     """Route O value."""
     return mp.fsum(terms(y))
 
@@ -117,7 +117,7 @@ def write(date: str) -> None:
     k = 2 ** math.ceil(math.log2(max(16, 4 * largest)))
     lines = [(f"# generator: tools/oracle/gen_delta_t.py 1.0; python {sys.version.split()[0]}; "
               f"mpmath {mp.__version__}; numpy {np.__version__}; date {date}"),
-             "# route O: mpmath at 70 digits; C8: |y-o| <= k eps scale; eps=2^-52",
+             f"# route O: mpmath at {mp.mp.dps} digits; C8: |y-o| <= k eps scale; eps=2^-52",
              "# scale: sum of the magnitudes of the terms of the expression",
              (f"# k={k}: power of two >= max(16, 4 * mirror error in eps*scale); "
               f"error={largest:.6g}"),
