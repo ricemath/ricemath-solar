@@ -11,9 +11,13 @@ import argparse
 import math
 import pathlib
 import sys
+from typing import Any, TypeAlias
 
 import mpmath as mp
 import numpy as np
+
+# Dynamic mpmath scalar; annotating it as float would misstate the oracle's precision.
+MPFloat: TypeAlias = Any
 
 mp.mp.dps = 70
 R = mp.mpf
@@ -48,17 +52,17 @@ SEGMENTS = [
 BORDERS = [s[0] for s in SEGMENTS[1:]]
 
 
-def coefficient(c: str | tuple[int, int]):
+def coefficient(c: str | tuple[int, int]) -> MPFloat:
     """Exact coefficient: decimal string or ratio."""
     return R(c[0]) / R(c[1]) if isinstance(c, tuple) else R(c)
 
 
-def segment_of(y) -> tuple:
+def segment_of(y: MPFloat) -> tuple:
     """Return the segment whose half-open range holds y."""
     return [s for s in SEGMENTS if y >= s[0]][-1]
 
 
-def terms(y) -> list:
+def terms(y: MPFloat) -> list[MPFloat]:
     """Return the terms of the expression at y (power form)."""
     seg = segment_of(y)
     t = (y - seg[1]) / seg[2]
@@ -68,7 +72,7 @@ def terms(y) -> list:
     return out
 
 
-def oracle(y):
+def oracle(y: MPFloat) -> MPFloat:
     """Route O value."""
     return mp.fsum(terms(y))
 
