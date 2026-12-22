@@ -145,7 +145,9 @@ public final class BindingTest {
         catch (SolarException expected) {
             check(expected.kind() == SolarException.Kind.INVALID_INPUT, "error kind");
             check(expected.field().equals("values"), "error field");
-            check(!expected.reason().isEmpty() && expected.set() != 0, "error details");
+            check(!expected.reason().isEmpty() && expected.set() == 0, "native error has no optional numbers");
+            check(expected.expected() == 0 && expected.found() == 0 && expected.index() == 0
+                && expected.expectedValue() == 0 && expected.foundValue() == 0, "absent numeric fields");
         }
         check(Solar.tableIam(90, new double[]{0,90}, new double[]{1,0}) == 0, "endpoint");
         check(Solar.tableIam(0f, new float[]{0,90}, new float[]{1,0}) == 1f, "float endpoint");
@@ -171,5 +173,8 @@ public final class BindingTest {
     /** Run all acceptance checks. @param args unused @throws Exception on failure */
     public static void main(String[] args) throws Exception {
         coverage(); replay(); arraysAndErrors(); threads();
+        check(!Solar.version().isBlank(), "native version");
+        check(Solar.errorKind(257) == SolarException.Kind.INVALID_INPUT, "status kind");
+        check(Solar.errorKindName(257).equals("invalid_input"), "native error name");
     }
 }
