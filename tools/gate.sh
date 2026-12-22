@@ -38,7 +38,7 @@ $target
   done
 }
 
-for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
+for tool in java javac javadoc jar aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
   prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
@@ -398,6 +398,13 @@ export RICEMATH_REPO_TESTS=1
 # The tag ricemath_capi builds go/cgo, which links the C library of this clone.
 GO_TAGS="ricemath_capi"
 GO_LINT_TAGS="ricemath_capi"
+
+step "Java: Java 22 FFM binding, header coverage, replay, errors and threads"
+mkdir -p target/java/classes
+javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/solar/*.java java/src/test/java/com/ricemath/solar/*.java
+javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/javadoc java/src/main/java/com/ricemath/solar/*.java
+cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/java/fixture_results.tsv
+RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" RICEMATH_SOLAR_RESULTS="$PWD/target/java/fixture_results.tsv" java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.solar.BindingTest
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
