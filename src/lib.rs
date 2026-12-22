@@ -83,6 +83,7 @@ pub mod batch;
 pub mod cell_temperature;
 pub mod clearsky;
 pub mod decomposition;
+pub mod delta_t;
 pub mod geometry;
 pub mod iam;
 pub mod position;
@@ -100,6 +101,7 @@ pub use cell_temperature::{
     faiman_temperature, pvsyst_temperature, sandia_cell_temperature, sandia_module_temperature,
 };
 pub use clearsky::{haurwitz_ghi, ineichen_perez};
+pub use delta_t::delta_t;
 pub use decomposition::{clearness_index, erbs, erbs_diffuse_fraction};
 pub use geometry::{
     absolute_air_mass, cos_angle_of_incidence, extraterrestrial_irradiance, relative_air_mass,
