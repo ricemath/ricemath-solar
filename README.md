@@ -482,6 +482,28 @@ Ok(Topocentric { hour_angle: 11.106190466130146, right_ascension: 202.2270391927
 
 - **Method:** Runs both parts of the Reda and Andreas solar position algorithm.
 
+### delta_t
+
+- **In plain words:** Gives the difference between terrestrial time and universal time, in seconds, for a decimal year. Pass the result as `delta_t` to the Sun position functions.
+
+- **Call:** `ricemath_solar::delta_t`.
+
+```rust
+pub fn delta_t<T: Float>(year: T) -> Result<T, Error>
+```
+
+- **Inputs:** `year`, a decimal year such as 2024.5 (year + (month - 0.5) / 12); finite; [-2000, 6000].
+
+- **Result:** seconds, TT minus UT. Values for years after the present are predictions, not measurements.
+
+- **It fails when:** `year` is not finite or is outside its range, or the result is not finite.
+
+- **Method:** Polynomial expressions by year range of Espenak and Meeus (NASA eclipse site).
+
+```rust
+let dt = ricemath_solar::delta_t(2000.0_f64)?; // 63.86
+```
+
 ### sun_rise_transit_set
 
 - **In plain words:** Estimates sunrise, local solar noon and sunset for one day. Use it to find the hours with daylight.
