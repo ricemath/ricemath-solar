@@ -47,8 +47,8 @@ fn border_steps() {
 fn year_limits() {
     assert!(delta_t(-2000.0_f64).is_ok() && delta_t(6000.0_f64).is_ok());
     for bad in [
-        -2000.000001,
-        6000.000001,
+        -2_000.000_001,
+        6_000.000_001,
         f64::NAN,
         f64::INFINITY,
         f64::NEG_INFINITY,
