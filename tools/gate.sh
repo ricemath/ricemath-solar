@@ -414,6 +414,44 @@ RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" RICEMATH_SOLA
 java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.solar.LoaderTest
 java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.solar.UserPageTest
 
+step "Java: jar with the C library for this platform, replay from the jar, pom.xml and maven.yml"
+java_arch=$(uname -m); [ "$java_arch" = arm64 ] && java_arch=aarch64
+java_platform="linux-$java_arch"
+rm -rf target/java/jar-root
+mkdir -p "target/java/jar-root/native/$java_platform"
+cp -R target/java/classes/. target/java/jar-root/
+cp target/release/libricemath_solar_capi.so "target/java/jar-root/native/$java_platform/"
+jar --create --file target/java/ricemath-solar-gate.jar -C target/java/jar-root .
+(
+  unset RICEMATH_SOLAR_LIB
+  RICEMATH_SOLAR_RESULTS="$PWD/target/java/fixture_results.tsv" java --enable-native-access=ALL-UNNAMED -Djava.library.path=/nonexistent -cp target/java/ricemath-solar-gate.jar com.ricemath.solar.BindingTest
+)
+python3 -I - <<'JAVA_POM'
+import re, sys, pathlib, xml.etree.ElementTree as ET
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+pom = ET.parse("java/pom.xml").getroot()
+text = lambda path: (pom.findtext(path, namespaces=ns) or "").strip()
+cargo = re.search(r'^version = "([^"]+)"', pathlib.Path("Cargo.toml").read_text(), re.M).group(1)
+errors = []
+for field in ("groupId", "artifactId", "version", "name", "description", "url", "scm/url", "scm/connection",
+              "developers/developer/name"):
+    if not text("m:" + field.replace("/", "/m:")): errors.append("pom.xml lacks " + field)
+if text("m:groupId") != "com.ricemath": errors.append("groupId")
+if text("m:artifactId") != "ricemath-solar": errors.append("artifactId")
+if text("m:version") != cargo: errors.append(f"pom.xml version {text('m:version')} differs from Cargo.toml {cargo}")
+if text("m:url") != "https://ricemath.com": errors.append("url")
+names = [e.text for e in pom.findall("m:licenses/m:license/m:name", ns)]
+if len(names) != 2 or not any("MIT" in n for n in names) or not any("Apache" in n for n in names): errors.append("licences")
+if pom.find("m:dependencies", ns) is not None: errors.append("pom.xml must have no dependency")
+plugins = {e.text for e in pom.findall("m:build/m:plugins/m:plugin/m:artifactId", ns)}
+if not {"maven-source-plugin", "maven-javadoc-plugin"} <= plugins: errors.append("source and javadoc jars")
+flow = pathlib.Path(".github/workflows/maven.yml").read_text()
+if "environment: maven-central" not in flow: errors.append("maven.yml environment")
+if re.search(r"uses:\s*ricemath/", flow): errors.append("maven.yml uses a workflow of another repository")
+if len(re.findall(r"startsWith\(github\.ref, 'refs/tags/v'\)", flow)) != 1: errors.append("maven.yml publish condition")
+if errors: sys.exit("java pom or workflow: " + "; ".join(errors))
+JAVA_POM
+
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod || exit 1

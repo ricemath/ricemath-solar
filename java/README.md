@@ -8,6 +8,36 @@ It needs no JNI code or third-party Java package.
 
 ## Install
 
+The jar on Maven Central holds the C library for each platform. You install no C library.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-solar</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle (Groovy or Kotlin script):
+
+```
+implementation("com.ricemath:ricemath-solar:0.1.2")
+```
+
+Platforms in the jar (folder `native/<os>-<arch>/`):
+
+- Linux x86_64 and aarch64
+- macOS x86_64 and aarch64
+- Windows x86_64
+
+The loader writes the library of your platform to a private temporary folder of the process, loads it,
+and removes it when the process ends. On another platform it stops with an error that names the platform
+and the property `ricemath.solar.lib`. Run Java with `--enable-native-access=ALL-UNNAMED`.
+
+To build from the source instead:
+
 Download or clone the [Java source](https://github.com/ricemath/ricemath-solar/tree/main/java).
 Build the C library and Java classes from the repository root:
 
@@ -25,8 +55,8 @@ and `ricemath_solar_capi.dll` on Windows.
 The Java and C libraries must have matching versions and the same machine architecture.
 
 The loader first uses `ricemath.solar.lib`, then `RICEMATH_SOLAR_LIB`.
-If neither is set, it looks for `/native/` followed by the shared library name in the jar.
-A packed library is extracted to a temporary file for loading.
+If neither is set, it looks for `/native/<os>-<arch>/` followed by the shared library name in the jar.
+A packed library is extracted to a private temporary folder for loading and removed at the end.
 If there is no packed library, it uses the system library path (`java.library.path`).
 An explicit path that fails gives an error. It does not silently load a different library.
 
