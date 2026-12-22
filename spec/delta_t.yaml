@@ -1,0 +1,25 @@
+name: delta_t
+module: delta_t
+status: implemented
+row: SOLAR-DELTA-T-RS
+functions: [delta_t]
+signatures: "pub fn delta_t<T: Float>(year: T) -> Result<T, Error>"
+summary: "Delta-T (TT minus UT, seconds) for a decimal year, by the polynomial expressions of Espenak and Meeus; future years are predictions"
+fixture: ../data/delta_t.tsv delta_t
+formula: "Polynomial by year range (parabola before -500 and from 2150; sixth-degree fits to 1600; short polynomials to 2050; parabola with a linear term to 2150)"
+range_note: "year finite in [-2000, 6000]; the source gives -1999 to 3000, the parabola extrapolates beyond; ranges are half-open [lo, hi); the Canon lunar-acceleration correction is not applied"
+citations:
+  - source: "NASA, Polynomial Expressions for Delta T (Espenak and Meeus), https://eclipse.gsfc.nasa.gov/SEhelp/deltatpoly2004.html, fetched 2026-12-22 (docs/sources/nasa-delta-t-polynomials.html)"
+    locator: "section: expressions by year range (the page has no equation numbers)"
+    read: direct
+validation:
+  - route: O
+    what: "70-digit mpmath of each expression in power form, mirror C8 bound, error rows"
+    test: tests/delta_t.rs
+  - route: X
+    what: "numpy float64 polyval of the same expression"
+    test: tests/delta_t.rs
+  - route: P
+    what: "Steps at the range borders equal the generator steps and are under 0.3 s; f32 agrees with f64; limits of year"
+    test: tests/delta_t.rs
+types: [f32, f64]

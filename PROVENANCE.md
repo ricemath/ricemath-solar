@@ -34,3 +34,44 @@ may not be read or copied.
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 Numerical Recipes, of the NREL SPA code, of pvlib or of fluids while writing this repository. Nothing was
 downloaded.
+<<<<<<< HEAD
+=======
+
+## Citations
+
+The [specs](https://github.com/ricemath/ricemath-solar/blob/main/spec/) record these sources. Every citation has `read: none`: the source text was not read.
+Paper and documentation locators are `missing`. No page asserts an equation or page reference.
+
+| Source | Used for | Read |
+|---|---|---|
+| Reda and Andreas, *Solar position algorithm for solar radiation applications* (2004) | SPA and Julian day | none |
+| Kasten and Young, *Revised optical air mass tables and approximation formula* (1989) | Relative air mass | none |
+| Spencer, *Fourier series representation of the position of the sun* (1971) | Extraterrestrial irradiance | none |
+| Haurwitz, *Insolation in relation to cloudiness and cloud density* (1945) | Clear-sky GHI | none |
+| Ineichen and Perez, *A new airmass independent formulation for the Linke turbidity coefficient* (2002) | Clear-sky components | none |
+| Erbs, Klein and Duffie, *Estimation of the diffuse radiation fraction for hourly, daily and monthly-average global radiation* (1982) | Erbs decomposition | none |
+| Hay and Davies, *Calculation of the solar radiation incident on an inclined surface* (1980) | Tilted-plane sky diffuse | none |
+| Martin and Ruiz, *Calculation of the PV modules angular losses under field conditions by means of an analytical model* (2001) | Angular losses | none |
+| Fresnel equations and Beer–Lambert law (no specific text recorded) | Physical IAM | none |
+| King, Boyson and Kratochvil, *Photovoltaic array performance model*, SAND2004-3535 (2004) | Sandia temperatures | none |
+| Faiman, *Assessing the outdoor operating temperature of photovoltaic modules* (2008) | Faiman temperature | none |
+| PVsyst user documentation of the thermal model | PVsyst temperature | none |
+| Boland, Ridley and Brown (2008); Orgill and Hollands (1977) | Additional module-level decomposition models; see [spec](spec/decomposition_more.yaml) | none |
+| NumPy 2.5.5; fluids 1.3.1 (`fluids.optional.spa`) | Route X values; fluids functions called, source not read | none |
+
+## Fetched documents
+
+The polynomial page is retained under `docs/sources/` and is not in the published package
+(`Cargo.toml` `include` lists no `docs/sources` path). The supplemental footer scripts were fetched
+and inspected as inputs, but their copies are not retained in the repository; their URLs and hashes
+below preserve the source record. The NASA eclipse site says that NASA material is not protected by
+copyright unless noted, and asks for a credit line: *NASA, Polynomial Expressions for Delta T, Fred Espenak and Jean Meeus,
+Five Millennium Canon of Solar Eclipses*. Terms read on 2026-12-22; the fetched page carries no other
+restriction.
+
+| Title | Address | Date | sha256 | Terms | Used for |
+|---|---|---|---|---|---|
+| NASA, Polynomial Expressions for Delta T (Espenak and Meeus) | https://eclipse.gsfc.nasa.gov/SEhelp/deltatpoly2004.html | 2026-12-22 | a6ec749c89057f5324da228cad402e3d08661c369519eeaded10de5edeee9687 | NASA material, no copyright unless noted; credit line | Year ranges and coefficients of `delta_t` (`src/delta_t.rs`); read: direct |
+| NASA eclipse site footer script 2 | https://eclipse.gsfc.nasa.gov/style/footer-2.js | 2026-12-22 | 37b18569dad8f9e811de7f9cc0a8e140dcb4f331502d85bec24879951d68650b | same site terms | Read to check the site terms; input copy not retained; nothing used in code |
+| NASA eclipse site footer script 1 | https://eclipse.gsfc.nasa.gov/style/footer-1.js | 2026-12-22 | 510a9219dc71a40eff564382511a63f5d461b1255fbb6e817f0046150cb563c2 | same site terms | Read to check the site terms; input copy not retained; nothing used in code |
+>>>>>>> cb2b69b9ac0f1b110f0a32d0cf0e388c5577fe7c

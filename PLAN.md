@@ -35,7 +35,7 @@ Adjustments to the plan row BUILD-4 (2026-12-01, owner may change):
 3. The single-diode PV model is not in 0.1: it needs a solver for the implicit diode equation and the
    parameter models (De Soto and others). It is a later release (or a crate of its own).
 4. The SPA is `f64` only: a Julian day near 2.45e6 in `f32` has a resolution of 0.25 day. `delta_t` is an
-   input: the crate holds no delta-T model (a later row may add one, with its source).
+   input of the SPA; the function `delta_t(year)` (row SOLAR-DELTA-T-RS) gives a model value.
 5. The Ineichen and Perez model is without the Perez enhancement factor and takes the Linke turbidity as an
    input: there is no Linke turbidity climatology (a data file) in 0.1.
 6. The plan row says "verify spa crates first": no crate registry was searched (no network in the seed
@@ -46,7 +46,7 @@ Adjustments to the plan row BUILD-4 (2026-12-01, owner may change):
    main second route.
 
 Later, not in 0.1: Perez transposition and DISC decomposition (with their tables), the single-diode model
-and the parameter models, a delta-T model, a Linke turbidity climatology,
+and the parameter models, a Linke turbidity climatology,
 spectral and soiling models, the Python package (its own repository), calculator pages, other
 languages, a comparison with pvlib or printed tables, the platform matrix of the owner decision of
 2026-11-28 (a row of its own after 0.1).
