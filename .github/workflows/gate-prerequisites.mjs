@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import {
+  existsSync,
+  readdirSync,
   mkdtempSync,
   mkdirSync,
   readFileSync,
@@ -153,11 +155,7 @@ for (const [tool, args, message] of [
   ],
   ["perl", "-MTest2::V0 -e1", "required Perl module Test2::V0 is missing"],
   ["python3", "-c import pytest", "required Python module pytest is missing"],
-  [
-    "Rscript",
-    "-e library(testthat)",
-    "required R package testthat is missing",
-  ],
+  ["Rscript", "-e library(testthat)", "required R package testthat is missing"],
   [
     "cargo",
     "fmt --version",
@@ -315,7 +313,10 @@ for (const [name, mutate] of [
 
 test("gate rejects retired macOS runners in workflow files", () => {
   // The gate must scan .github/workflows for macos-13 and macos-14 and fail on them.
-  const gate = readFileSync(join(import.meta.dirname, "..", "..", "tools", "gate.sh"), "utf8");
+  const gate = readFileSync(
+    join(import.meta.dirname, "..", "..", "tools", "gate.sh"),
+    "utf8",
+  );
   assert.match(gate, /RETIRED_RUNNERS/);
   assert.match(gate, /\\bmacos-1\[34\]\\b/);
   for (const name of ["wheels.yml", "ci.yml"]) {
@@ -390,7 +391,10 @@ test("crates.io package: the list of this repository passes", (t) => {
   const result = checkPackage(t, packageList());
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, /^crates\.io package: \d+ files, archive \d+ bytes$/m);
+  assert.match(
+    result.stdout,
+    /^crates\.io package: \d+ files, archive \d+ bytes$/m,
+  );
 });
 
 test("crates.io package: an extra path fails and is named", (t) => {
@@ -418,7 +422,11 @@ test("crates.io package: a failing cargo fails", (t) => {
 function checkReleaseTokenForm(workflow) {
   assert.doesNotMatch(workflow, /id-token/);
   assert.doesNotMatch(workflow, /crates-io-auth-action/);
-  assert.equal((workflow.match(/secrets\./g) ?? []).length, 1, "secrets. must occur once");
+  assert.equal(
+    (workflow.match(/secrets\./g) ?? []).length,
+    1,
+    "secrets. must occur once",
+  );
   const at = workflow.indexOf("\n  publish-crate:\n");
   assert.ok(at > 0, "job publish-crate is missing");
   const publish = workflow.slice(at);
@@ -429,14 +437,23 @@ function checkReleaseTokenForm(workflow) {
 }
 
 test("release.yml publishes from a v tag with the organisation token only", (t) => {
-  const workflow = readFileSync(join(import.meta.dirname, "release.yml"), "utf8");
+  const workflow = readFileSync(
+    join(import.meta.dirname, "release.yml"),
+    "utf8",
+  );
   const pins = checkWorkflow(t, workflow);
   assert.ifError(pins.error);
   assert.equal(pins.status, 0, pins.stderr);
   assert.match(workflow, /^name: release$/m);
-  assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
+  assert.match(
+    workflow,
+    /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m,
+  );
   assert.equal((workflow.match(/^on:/gm) ?? []).length, 1);
-  assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches/);
+  assert.doesNotMatch(
+    workflow,
+    /pull_request|workflow_dispatch|schedule|branches/,
+  );
   checkReleaseTokenForm(workflow);
   const at = workflow.indexOf("\n  publish-crate:\n");
   const check = workflow.slice(workflow.indexOf("\n  check:\n"), at);
@@ -446,7 +463,8 @@ test("release.yml publishes from a v tag with the organisation token only", (t) 
   assert.match(publish, /^    environment: crates-io$/m);
   assert.match(publish, /id: exists/);
   assert.equal(
-    (publish.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? []).length,
+    (publish.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? [])
+      .length,
     1,
   );
   assert.match(check, /nice -n 10 tools\/gate\.sh/);
@@ -455,7 +473,10 @@ test("release.yml publishes from a v tag with the organisation token only", (t) 
 });
 
 test("release.yml token at job level or in a second step fails the check", () => {
-  const workflow = readFileSync(join(import.meta.dirname, "release.yml"), "utf8");
+  const workflow = readFileSync(
+    join(import.meta.dirname, "release.yml"),
+    "utf8",
+  );
   const tokenLine = "CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}";
   const jobLevel = workflow.replace(
     "    environment: crates-io\n",
@@ -486,8 +507,19 @@ test("runner setup has valid Bash syntax", () => {
 
 const setup = readFileSync(join(import.meta.dirname, "gate-setup.sh"), "utf8");
 const imageTools = new Set([
-  "c++", "cargo", "cc", "g++", "gcc", "go", "node", "perl", "podchecker",
-  "prove", "python3", "rustup", "tsc",
+  "c++",
+  "cargo",
+  "cc",
+  "g++",
+  "gcc",
+  "go",
+  "node",
+  "perl",
+  "podchecker",
+  "prove",
+  "python3",
+  "rustup",
+  "tsc",
 ]);
 const installedBy = {
   "aarch64-linux-gnu-gcc": "gcc-aarch64-linux-gnu",
@@ -544,4 +576,112 @@ test("release files allow explicitly empty CFF owner fields", (t) => {
   });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test("wheel workflow builds and publishes only on a py-v tag", () => {
+  // Preserve the deleted Python workflow test with the platform template build command.
+  const text = readFileSync(join(import.meta.dirname, "wheels.yml"), "utf8");
+  assert.match(text, /maturin build --release --locked/);
+  assert.doesNotMatch(text, /cibuildwheel|secrets\./);
+  assert.deepEqual(
+    new Set([...text.matchAll(/name: ([a-z0-9_-]+), os:/g)].map((m) => m[1])),
+    new Set([
+      "linux-x86_64",
+      "linux-aarch64",
+      "linux-i686",
+      "musllinux-x86_64",
+      "musllinux-aarch64",
+      "macos-x86_64",
+      "macos-arm64",
+      "windows-x64",
+      "windows-arm64",
+    ]),
+  );
+  assert.ok(text.includes('tags: ["py-v*"]'));
+  assert.ok(text.includes("startsWith(github.ref, 'refs/tags/py-v')"));
+  assert.ok(text.includes("https://pypi.org/p/pyrmathsolar"));
+  assert.equal(text.match(/id-token: write/g)?.length, 1);
+  assert.ok(text.indexOf("id-token: write") > text.indexOf("  publish:"));
+  assert.equal(text.match(/\.\.\/python\/tests\/test_replay\.py/g)?.length, 2);
+  assert.doesNotMatch(text, /catalog|ricemath.roots|pyrmathroots/);
+});
+
+test("Python package uses maturin and documents the compiled module", () => {
+  // Preserve the deleted wheel test's package and documentation checks.
+  const project = readFileSync(
+    join(repository, "python/pyproject.toml"),
+    "utf8",
+  );
+  for (const setting of [
+    'build-backend = "maturin"',
+    'bindings = "pyo3"',
+    'module-name = "pyrmathsolar._native_pyo3"',
+    'manifest-path = "pyo3/Cargo.toml"',
+    '"pyo3/abi3-py311"',
+  ])
+    assert.ok(project.includes(setting), setting);
+  assert.match(project, /requires\s*=\s*\["maturin/);
+  assert.doesNotMatch(project, /\[tool\.setuptools/);
+  assert.ok(!existsSync(join(repository, "python/setup.py")));
+  const docs = readFileSync(join(repository, "docs/python.md"), "utf8").replace(
+    /\s+/g,
+    " ",
+  );
+  for (const text of [
+    "The wheel uses the compiled module",
+    "`pyrmathsolar._native_pyo3`",
+    "Call overhead:",
+    "ctypes",
+    "pyo3",
+  ])
+    assert.ok(docs.includes(text), text);
+});
+
+test("platform workflows remain local and portable", () => {
+  for (const name of readdirSync(import.meta.dirname).filter((n) =>
+    /\.ya?ml$/.test(n),
+  )) {
+    const text = readFileSync(join(import.meta.dirname, name), "utf8");
+    assert.doesNotMatch(text, /uses:\s*[^\s]+\/\.github\/workflows\//, name);
+    assert.doesNotMatch(
+      text,
+      /\bmacos-1[34]\b|-march=native|target-cpu=native/,
+      name,
+    );
+  }
+});
+
+test("wheel feature retains every scenario and its replacement test", () => {
+  // Keep the scenario coverage check after moving the deleted test module's checks.
+  const feature = readFileSync(
+    join(repository, "python/tests/features/pyo3_wheel.feature"),
+    "utf8",
+  );
+  const replay = readFileSync(
+    join(repository, "python/tests/test_replay.py"),
+    "utf8",
+  );
+  const scenarios = [
+    ["wheel uses the pyo3 module", "test_wheel_uses_the_pyo3_module"],
+    [
+      "replay through pyo3 has equal bits",
+      "test_replay_through_pyo3_has_equal_bits",
+    ],
+    ["wheel holds both layers", "test_wheel_holds_both_layers"],
+    [
+      "installed layers have the same public names",
+      "test_installed_layers_have_the_same_public_names",
+    ],
+  ];
+  for (const [, name] of scenarios)
+    assert.ok(replay.includes(`def ${name}()`), name);
+  assert.deepEqual(
+    [...feature.matchAll(/^\s*Scenario: (.+?)\s*$/gm)].map((m) => m[1]).sort(),
+    [
+      ...scenarios.map(([name]) => name),
+      "pyproject uses maturin",
+      "workflow builds and publishes only on a py-v tag",
+      "docs describe the compiled module",
+    ].sort(),
+  );
 });

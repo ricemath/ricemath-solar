@@ -1,14 +1,18 @@
 """Replay every Rust fixture record through the public Python package."""
 
+import inspect
 import os
 import re
 import struct
+import zipfile
 from collections.abc import Callable
 from dataclasses import astuple, dataclass, is_dataclass, replace
 from pathlib import Path
 
 import pyrmathsolar as solar
 import pytest
+from pyrmathsolar import _errors, _functions
+from pyrmathsolar._names import FUNCTION_NAMES
 
 # Each entry identifies the public function and its integer argument positions.
 FUNCTIONS = {
@@ -249,3 +253,66 @@ def test_malformed_stream(damage: str, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(Path, "read_text", lambda _: "\n".join(lines))
     with pytest.raises(AssertionError):
         read_records()
+
+
+# Installed-wheel checks also run in the gate wheel step and platform workflows.
+WHEEL = os.environ.get("RICEMATH_SOLAR_WHEEL", "")
+NAME = "pyrmathsolar._native_pyo3"
+installed = pytest.mark.skipif(not WHEEL, reason="RICEMATH_SOLAR_WHEEL names no installed wheel")
+
+
+@installed
+def test_wheel_uses_the_pyo3_module() -> None:
+    """Given the installed wheel, when pyrmathsolar is imported, then _native_pyo3 is in use."""
+    backend = vars(solar)["_backend"]
+    assert backend is not None, "pyrmathsolar fell back to the ctypes layer"
+    assert backend.__name__ == NAME
+    assert Path(backend.__file__).suffix in {".so", ".pyd"}, backend.__file__
+    assert not Path(backend.__file__).is_relative_to(ROOT / "python"), backend.__file__
+    assert solar.julian_day is backend.julian_day
+
+
+@installed
+def test_replay_through_pyo3_has_equal_bits() -> None:
+    """Given the installed wheel, when replayed, then every record has equal bits (f64, f32)."""
+    records, end = read_records()
+    assert len(records) == end
+    assert {record.kind for record in records} == {"f32", "f64"}
+    backend = vars(solar)["_backend"]
+    assert backend is not None, "pyrmathsolar fell back to the ctypes layer"
+    for name, (function, _) in FUNCTIONS.items():
+        assert function is getattr(backend, name), name
+    differences = [d for d in map(compare_call, records) if d is not None]
+    assert not differences, differences[:10]
+
+
+@installed
+def test_wheel_holds_both_layers() -> None:
+    """Given the wheel, when its file list is read, then it holds the pyo3 and ctypes layers."""
+    names = set(zipfile.ZipFile(WHEEL).namelist())
+    native = [n for n in names if re.fullmatch(r"pyrmathsolar/_native_pyo3\.(abi3\.so|pyd)", n)]
+    assert native, sorted(names)
+    for layer in ("_native.py", "_functions.py", "_errors.py", "_names.py", "__init__.py"):
+        assert f"pyrmathsolar/{layer}" in names, layer
+    assert "pyrmathsolar/py.typed" in names
+    assert "pyrmathsolar/__init__.pyi" in names
+    assert re.search(r"-cp311-abi3-", Path(WHEEL).name), WHEEL
+
+
+@installed
+def test_installed_layers_have_the_same_public_names() -> None:
+    """Given both installed layers, when compared, then names, signatures and errors match."""
+    native = vars(solar)["_backend"]
+    assert native is not None, "pyrmathsolar fell back to the ctypes layer"
+
+    def shape(function: object) -> list[tuple]:
+        parameters = inspect.signature(function).parameters.values()  # type: ignore[arg-type]
+        return [(p.name, p.kind, p.default) for p in parameters]
+
+    for name in FUNCTION_NAMES:
+        assert shape(getattr(_functions, name)) == shape(getattr(native, name)), name
+    for name in ("SolarError", "InvalidInputError", "NoValueError", "NullPointerError"):
+        ctypes_mro = [c.__name__ for c in getattr(_errors, name).__mro__]
+        assert [c.__name__ for c in getattr(native, name).__mro__] == ctypes_mro, name
+    with pytest.raises(native.InvalidInputError):
+        native.relative_air_mass(float("nan"))
