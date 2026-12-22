@@ -442,7 +442,7 @@ if text("m:version") != cargo: errors.append(f"pom.xml version {text('m:version'
 if text("m:url") != "https://ricemath.com": errors.append("url")
 names = [e.text for e in pom.findall("m:licenses/m:license/m:name", ns)]
 if len(names) != 2 or not any("MIT" in n for n in names) or not any("Apache" in n for n in names): errors.append("licences")
-if pom.find("m:dependencies", ns) is not None: errors.append("pom.xml must have no dependency")
+if pom.find("m:dependencies", ns) is not None: errors.append("pom.xml lists a dependency")
 plugins = {e.text for e in pom.findall("m:build/m:plugins/m:plugin/m:artifactId", ns)}
 if not {"maven-source-plugin", "maven-javadoc-plugin"} <= plugins: errors.append("source and javadoc jars")
 flow = pathlib.Path(".github/workflows/maven.yml").read_text()
