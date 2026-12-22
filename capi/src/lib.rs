@@ -435,6 +435,8 @@ scalar!("Sandia cell temperature in degrees Celsius.", rm_solar_sandia_cell_temp
 scalar!("Faiman temperature in degrees Celsius.", rm_solar_faiman_temperature, rm_solar_faiman_temperature_f32, solar::cell_temperature::faiman_temperature, poa_global, temp_air, wind_speed, u0, u1);
 #[rustfmt::skip]
 scalar!("`PVsyst` temperature in degrees Celsius.", rm_solar_pvsyst_temperature, rm_solar_pvsyst_temperature_f32, solar::cell_temperature::pvsyst_temperature, poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption);
+#[rustfmt::skip]
+scalar!("Delta-T (TT minus UT) in seconds.", rm_solar_delta_t, rm_solar_delta_t_f32, solar::delta_t::delta_t, year);
 /// Extract the kind from an encoded status code (unitless).
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_solar_error_kind(code: i32) -> i32 {
@@ -1266,6 +1268,7 @@ mod tests {
         scalar, rm_solar_sandia_cell_temperature, solar::cell_temperature::sandia_cell_temperature, (poa_global, temp_air, wind_speed, a, b, delta_t), [0.0, -20.0, 0.0, -3.56, -0.075, 3.0], [850.0, 25.0, 2.0, -3.47, -0.0594, 3.0];
         scalar, rm_solar_faiman_temperature, solar::cell_temperature::faiman_temperature, (poa_global, temp_air, wind_speed, u0, u1), [0.0, -20.0, 0.0, 25.0, 6.84], [850.0, 25.0, 2.0, 25.0, 6.84];
         scalar, rm_solar_pvsyst_temperature, solar::cell_temperature::pvsyst_temperature, (poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption), [0.0, -20.0, 0.0, 29.0, 0.0, 0.1, 0.9], [850.0, 25.0, 2.0, 29.0, 1.0, 0.2, 0.9];
+        scalar, rm_solar_delta_t, solar::delta_t::delta_t, (year), [-2000.0], [2024.5];
     }
     generic_tests! { generic_bits_f32, generic_edges_f32, f32, (rm_solar_relative_air_mass_f32, rm_solar_absolute_air_mass_f32, rm_solar_hay_davies_sky_diffuse_f32, rm_solar_pvsyst_temperature_f32, rm_solar_erbs_f32, rm_solar_ineichen_perez_f32, rm_solar_haurwitz_ghi_f32);
         scalar, rm_solar_cos_angle_of_incidence_f32, solar::geometry::cos_angle_of_incidence, (surface_tilt, surface_azimuth, solar_zenith, solar_azimuth), [0.0, 180.0, 0.0, 0.0], [25.0, 170.0, 45.0, 190.0];
@@ -1288,5 +1291,6 @@ mod tests {
         scalar, rm_solar_sandia_cell_temperature_f32, solar::cell_temperature::sandia_cell_temperature, (poa_global, temp_air, wind_speed, a, b, delta_t), [0.0, -20.0, 0.0, -3.56, -0.075, 3.0], [850.0, 25.0, 2.0, -3.47, -0.0594, 3.0];
         scalar, rm_solar_faiman_temperature_f32, solar::cell_temperature::faiman_temperature, (poa_global, temp_air, wind_speed, u0, u1), [0.0, -20.0, 0.0, 25.0, 6.84], [850.0, 25.0, 2.0, 25.0, 6.84];
         scalar, rm_solar_pvsyst_temperature_f32, solar::cell_temperature::pvsyst_temperature, (poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption), [0.0, -20.0, 0.0, 29.0, 0.0, 0.1, 0.9], [850.0, 25.0, 2.0, 29.0, 1.0, 0.2, 0.9];
+        scalar, rm_solar_delta_t_f32, solar::delta_t::delta_t, (year), [-2000.0], [2024.5];
     }
 }
