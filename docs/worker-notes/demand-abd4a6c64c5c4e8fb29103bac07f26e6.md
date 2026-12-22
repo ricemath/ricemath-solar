@@ -6,3 +6,4 @@ Focused checks passed: javac and javadoc warnings are errors; 105 C exports cove
 The Java tree now totals 2,939 physical lines (2,502 nonblank). The full gate has passed page checks, prerequisite tests, fixture integrity, specs, formatting, Clippy and lint standard v1; it is still running.
 - 2026-12-22T17:57:54Z launcher: no commit for 60 s; 246 s elapsed. Files changed so far: AGENTS.md, README.md, docs/ada.md, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/perl.md, docs/worker-notes/demand-abd4a6c64c5c4e8fb29103bac07f26e6.md, fortran/README.md, go/README.md.
 Full gate passed Java, then Go staticcheck failed because its default cache is read-only. Retrying with XDG_CACHE_HOME and the Go lint cache under target/; no source or gate changes are needed.
+The full gate retry is running with writable caches; no source changes since the passing Java tests.
