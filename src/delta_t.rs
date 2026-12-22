@@ -17,7 +17,7 @@
 //!
 //! Values for years after the present are predictions, not measurements: the 2005 to 2050 and
 //! 2050 to 2150 expressions come from extrapolated rates, and later years use a parabola.
-//! The Canon correction `c = -0.000012932 (y - 1955)^2` of the page, for the lunar acceleration of
+//! The Canon correction `c = -0.000_012_932 (y - 1955)^2` of the page, for the lunar acceleration of
 //! the Canon, is not applied (`docs/expansion/`).
 
 use crate::error::{check_range, value};
@@ -73,22 +73,30 @@ fn parabola<T: Float>(y: T) -> T {
 /// [`crate::solar_position`] and [`crate::spa_geocentric`] take the result as their `delta_t`.
 pub fn delta_t<T: Float>(year: T) -> Result<T, Error> {
     check_range("year", year, T::from_f64(-2000.0), T::from_f64(6000.0))?;
-    let y = year;
+    value(if year < T::from_f64(1700.0) {
+        before_1700(year)
+    } else {
+        from_1700(year)
+    })
+}
+
+/// Expressions for the years before 1700.
+fn before_1700<T: Float>(y: T) -> T {
     let c = T::from_f64;
     let at = |v: f64| y - c(v);
-    let r = if y < c(-500.0) {
+    if y < c(-500.0) {
         parabola(y)
     } else if y < c(500.0) {
         horner(
             y / c(100.0),
             &[
-                10583.6,
+                10_583.6,
                 -1014.41,
-                33.78311,
-                -5.952053,
-                -0.1798452,
-                0.022174192,
-                0.0090316521,
+                33.783_11,
+                -5.952_053,
+                -0.179_845_2,
+                0.022_174_192,
+                0.009_031_652_1,
             ],
         )
     } else if y < c(1600.0) {
@@ -97,44 +105,53 @@ pub fn delta_t<T: Float>(year: T) -> Result<T, Error> {
             &[
                 1574.2,
                 -556.01,
-                71.23472,
-                0.319781,
-                -0.8503463,
-                -0.005050998,
-                0.0083572073,
+                71.234_72,
+                0.319_781,
+                -0.850_346_3,
+                -0.005_050_998,
+                0.008_357_207_3,
             ],
         )
-    } else if y < c(1700.0) {
+    } else {
         let t = at(1600.0);
-        horner(t, &[120.0, -0.9808, -0.01532]) + t * t * t / c(7129.0)
-    } else if y < c(1800.0) {
+        horner(t, &[120.0, -0.9808, -0.015_32]) + t * t * t / c(7129.0)
+    }
+}
+
+/// Expressions for the years from 1700.
+fn from_1700<T: Float>(y: T) -> T {
+    let c = T::from_f64;
+    let at = |v: f64| y - c(v);
+    if y < c(1800.0) {
         let t = at(1700.0);
-        horner(t, &[8.83, 0.1603, -0.0059285, 0.00013336]) - (t * t) * (t * t) / c(1174000.0)
+        horner(t, &[8.83, 0.1603, -0.005_928_5, 0.000_133_36]) - (t * t) * (t * t) / c(1_174_000.0)
     } else if y < c(1860.0) {
         horner(
             at(1800.0),
             &[
                 13.72,
-                -0.332447,
-                0.0068612,
-                0.0041116,
-                -0.00037436,
-                0.0000121272,
-                -0.0000001699,
-                0.000000000875,
+                -0.332_447,
+                0.006_861_2,
+                0.004_111_6,
+                -0.000_374_36,
+                0.000_012_127_2,
+                -0.000_000_169_9,
+                0.000_000_000_875,
             ],
         )
     } else if y < c(1900.0) {
         let t = at(1860.0);
-        horner(t, &[7.62, 0.5737, -0.251754, 0.01680668, -0.0004473624])
-            + (t * t) * (t * t) * t / c(233174.0)
+        horner(
+            t,
+            &[7.62, 0.5737, -0.251_754, 0.016_806_68, -0.000_447_362_4],
+        ) + (t * t) * (t * t) * t / c(233_174.0)
     } else if y < c(1920.0) {
         horner(
             at(1900.0),
-            &[-2.79, 1.494119, -0.0598939, 0.0061966, -0.000197],
+            &[-2.79, 1.494_119, -0.059_893_9, 0.006_196_6, -0.000_197],
         )
     } else if y < c(1941.0) {
-        horner(at(1920.0), &[21.20, 0.84493, -0.076100, 0.0020936])
+        horner(at(1920.0), &[21.20, 0.844_93, -0.076_100, 0.002_093_6])
     } else if y < c(1961.0) {
         let t = at(1950.0);
         horner(t, &[29.07, 0.407]) - t * t / c(233.0) + t * t * t / c(2547.0)
@@ -147,18 +164,17 @@ pub fn delta_t<T: Float>(year: T) -> Result<T, Error> {
             &[
                 63.86,
                 0.3345,
-                -0.060374,
-                0.0017275,
-                0.000651814,
-                0.00002373599,
+                -0.060_374,
+                0.001_727_5,
+                0.000_651_814,
+                0.000_023_735_99,
             ],
         )
     } else if y < c(2050.0) {
-        horner(at(2000.0), &[62.92, 0.32217, 0.005589])
+        horner(at(2000.0), &[62.92, 0.322_17, 0.005_589])
     } else if y < c(2150.0) {
         parabola(y) - c(0.5628) * (c(2150.0) - y)
     } else {
         parabola(y)
-    };
-    value(r)
+    }
 }
