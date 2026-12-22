@@ -62,6 +62,19 @@ final class Native {
     static String text(String name, Object... args) {
         return ((MemorySegment)invoke(name, true, args)).reinterpret(256).getString(0);
     }
+    // Preserve each boxed argument's C type, including integer arguments in float calls.
+    static Number scalar(String name, boolean single, Object... inputs) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(single ? JAVA_FLOAT : JAVA_DOUBLE);
+            MemorySegment detail = arena.allocate(208, 8);
+            Object[] args = Arrays.copyOf(inputs, inputs.length + 2);
+            args[inputs.length] = out;
+            args[inputs.length + 1] = detail;
+            check(call(name, args), detail);
+            if (single) return out.get(JAVA_FLOAT, 0);
+            return out.get(JAVA_DOUBLE, 0);
+        }
+    }
     static void check(int code, MemorySegment detail) {
         if (code != 0) throw new SolarException(code, detail);
     }
