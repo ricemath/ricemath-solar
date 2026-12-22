@@ -4,6 +4,7 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 
 ## Unreleased
 
+- `delta_t` gives delta-T (TT minus UT, seconds) for a decimal year with the NASA polynomials by year range. Values for future years are predictions.
 - More Rust functions are available through their module paths. These calculate sunrise and sunset,
   simple Sun directions, daily sunlight energy, tracker movement and shade between panel rows.
 - More models split sunlight into direct and scattered parts. New helpers combine measured sunlight
