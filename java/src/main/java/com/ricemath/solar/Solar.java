@@ -1417,6 +1417,24 @@ public final class Solar {
      * @return the native error kind name
      */
     public static String errorKindName(int code) { return Native.text("rm_solar_error_kind_name", code); }
+    /** Calls rm_solar_delta_t.
+     * @param year decimal year in [-2000, 6000]; see the user page
+     *
+     * @return delta-T (TT minus UT) in seconds
+     * @throws SolarException if the year is out of range or not finite
+     */
+    public static double deltaT(double year) {
+        return Native.scalar("rm_solar_delta_t", false, year).doubleValue();
+    }
+    /** Calls rm_solar_delta_t_f32.
+     * @param year decimal year in [-2000, 6000]; see the user page
+     *
+     * @return delta-T (TT minus UT) in seconds
+     * @throws SolarException if the year is out of range or not finite
+     */
+    public static float deltaT(float year) {
+        return Native.scalar("rm_solar_delta_t_f32", true, year).floatValue();
+    }
     /** Return the native library version.
      * @return version string */
     public static String version() { return Native.text("rm_solar_version"); }
