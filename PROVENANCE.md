@@ -34,8 +34,6 @@ may not be read or copied.
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 Numerical Recipes, of the NREL SPA code, of pvlib or of fluids while writing this repository. Nothing was
 downloaded.
-<<<<<<< HEAD
-=======
 
 ## Citations
 
@@ -74,4 +72,7 @@ restriction.
 | NASA, Polynomial Expressions for Delta T (Espenak and Meeus) | https://eclipse.gsfc.nasa.gov/SEhelp/deltatpoly2004.html | 2026-12-22 | a6ec749c89057f5324da228cad402e3d08661c369519eeaded10de5edeee9687 | NASA material, no copyright unless noted; credit line | Year ranges and coefficients of `delta_t` (`src/delta_t.rs`); read: direct |
 | NASA eclipse site footer script 2 | https://eclipse.gsfc.nasa.gov/style/footer-2.js | 2026-12-22 | 37b18569dad8f9e811de7f9cc0a8e140dcb4f331502d85bec24879951d68650b | same site terms | Read to check the site terms; input copy not retained; nothing used in code |
 | NASA eclipse site footer script 1 | https://eclipse.gsfc.nasa.gov/style/footer-1.js | 2026-12-22 | 510a9219dc71a40eff564382511a63f5d461b1255fbb6e817f0046150cb563c2 | same site terms | Read to check the site terms; input copy not retained; nothing used in code |
->>>>>>> cb2b69b9ac0f1b110f0a32d0cf0e388c5577fe7c
+
+## CI template input
+
+| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template. <<cut 4 chars by kit>>
