@@ -1,0 +1,65 @@
+package com.ricemath.solar;
+
+import java.lang.foreign.MemorySegment;
+import static java.lang.foreign.ValueLayout.*;
+
+/** A native failure with a private copy of every C error detail field.
+ * Unsigned C integer fields retain their bit pattern in Java long values.
+ * Numerical details are meaningful only when their corresponding bit in set is present.
+ */
+public final class SolarException extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+    /** Native error categories in their C order. */
+    public enum Kind {
+        /** Success; used only by the status decoder. */ OK,
+        /** An input is invalid. */ INVALID_INPUT,
+        /** Valid inputs have no finite result. */ NO_VALUE,
+        /** A required native pointer was null. */ NULL_POINTER,
+        /** The native library caught a panic. */ PANIC,
+        /** An unrecognized native failure. */ UNKNOWN_ERROR;
+        static Kind fromCode(int code) { return code >= 0 && code < values().length ? values()[code] : UNKNOWN_ERROR; }
+    }
+    private final Kind kind;
+    private final int position;
+    private final int set;
+    private final long expected;
+    private final long found;
+    private final long index;
+    private final double expectedValue;
+    private final double foundValue;
+    private final String field;
+    private final String reason;
+    SolarException(int code, MemorySegment detail) {
+        super(Kind.fromCode(code & 255) + ": " + detail.getString(48) + ": " + detail.getString(80));
+        kind = Kind.fromCode(code & 255);
+        position = code >= 256 ? (code >>> 8) - 1 : -1;
+        set = detail.get(JAVA_INT, 4);
+        expected = detail.get(JAVA_LONG, 8);
+        found = detail.get(JAVA_LONG, 16);
+        index = detail.get(JAVA_LONG, 24);
+        expectedValue = detail.get(JAVA_DOUBLE, 32);
+        foundValue = detail.get(JAVA_DOUBLE, 40);
+        field = detail.getString(48);
+        reason = detail.getString(80);
+    }
+    /** Error category. @return category */
+    public Kind kind() { return kind; }
+    /** Zero based C argument position, or -1. @return position */
+    public int position() { return position; }
+    /** Presence bits: 1 expected, 2 found, 4 index, 8 expectedValue, 16 foundValue. @return mask */
+    public int set() { return set; }
+    /** Expected count, when bit 1 is set. @return unsigned count bits */
+    public long expected() { return expected; }
+    /** Found count, when bit 2 is set. @return unsigned count bits */
+    public long found() { return found; }
+    /** Bad element index, when bit 4 is set. @return unsigned index bits */
+    public long index() { return index; }
+    /** Expected numeric value, when bit 8 is set. @return value */
+    public double expectedValue() { return expectedValue; }
+    /** Found numeric value, when bit 16 is set. @return value */
+    public double foundValue() { return foundValue; }
+    /** Core argument or field name. @return name */
+    public String field() { return field; }
+    /** Native explanation. @return explanation */
+    public String reason() { return reason; }
+}
