@@ -58,3 +58,4 @@ Paper and documentation locators are `missing`. No page asserts an equation or p
 | NumPy 2.5.5; fluids 1.3.1 (`fluids.optional.spa`) | Route X values; fluids functions called, source not read | none |
 | https://eclipse.gsfc.nasa.gov/SEhelp/deltatpoly2004.html | 2026-12-22 | a6ec749c89057f5324da228cad402e3d08661c369519eeaded10de5edeee9687 | docs/sources/nasa-delta-t-polynomials.html |
 | https://eclipse.gsfc.nasa.gov/style/footer-2.js | 2026-12-22 | 37b18569dad8f9e811de7f9cc0a8e140dcb4f331502d85bec24879951d68650b | docs/sources/nasa-eclipse-footer-2.js |
+| https://eclipse.gsfc.nasa.gov/style/footer-1.js | 2026-12-22 | 510a9219dc71a40eff564382511a63f5d461b1255fbb6e817f0046150cb563c2 | docs/sources/nasa-eclipse-footer-1.js |
