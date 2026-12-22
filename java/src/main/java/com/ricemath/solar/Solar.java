@@ -85,6 +85,7 @@ public final class Solar {
      * @param year year; see the user page for units and ranges
      * @param month month; see the user page for units and ranges
      * @param day day; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -99,6 +100,7 @@ public final class Solar {
     }
     /** Calls rm_solar_unix_to_julian_day.
      * @param seconds seconds; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -114,6 +116,7 @@ public final class Solar {
     /** Calls rm_solar_spa_geocentric.
      * @param jd jd; see the user page for units and ranges
      * @param deltaT delta t; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -129,6 +132,7 @@ public final class Solar {
     /** Calls rm_solar_spa_topocentric.
      * @param geocentric geocentric; see the user page for units and ranges
      * @param site site; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -163,6 +167,7 @@ public final class Solar {
      * @param jd jd; see the user page for units and ranges
      * @param deltaT delta t; see the user page for units and ranges
      * @param site site; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -186,6 +191,7 @@ public final class Solar {
      * @param surfaceAzimuth surface azimuth; see the user page for units and ranges
      * @param solarZenith solar zenith; see the user page for units and ranges
      * @param solarAzimuth solar azimuth; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -203,6 +209,7 @@ public final class Solar {
      * @param surfaceAzimuth surface azimuth; see the user page for units and ranges
      * @param solarZenith solar zenith; see the user page for units and ranges
      * @param solarAzimuth solar azimuth; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -217,6 +224,7 @@ public final class Solar {
     }
     /** Calls rm_solar_relative_air_mass.
      * @param zenith zenith; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -231,6 +239,7 @@ public final class Solar {
     }
     /** Calls rm_solar_relative_air_mass_f32.
      * @param zenith zenith; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -246,6 +255,7 @@ public final class Solar {
     /** Calls rm_solar_absolute_air_mass.
      * @param relativeAirMass relative air mass; see the user page for units and ranges
      * @param pressure pressure; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -261,6 +271,7 @@ public final class Solar {
     /** Calls rm_solar_absolute_air_mass_f32.
      * @param relativeAirMass relative air mass; see the user page for units and ranges
      * @param pressure pressure; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -276,6 +287,7 @@ public final class Solar {
     /** Calls rm_solar_extraterrestrial_irradiance.
      * @param dayOfYear day of year; see the user page for units and ranges
      * @param solarConstant solar constant; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -291,6 +303,7 @@ public final class Solar {
     /** Calls rm_solar_extraterrestrial_irradiance_f32.
      * @param dayOfYear day of year; see the user page for units and ranges
      * @param solarConstant solar constant; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -305,6 +318,7 @@ public final class Solar {
     }
     /** Calls rm_solar_haurwitz_ghi.
      * @param zenith zenith; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -319,6 +333,7 @@ public final class Solar {
     }
     /** Calls rm_solar_haurwitz_ghi_f32.
      * @param zenith zenith; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -337,6 +352,7 @@ public final class Solar {
      * @param linkeTurbidity linke turbidity; see the user page for units and ranges
      * @param altitude altitude; see the user page for units and ranges
      * @param dniExtra dni extra; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -355,6 +371,7 @@ public final class Solar {
      * @param linkeTurbidity linke turbidity; see the user page for units and ranges
      * @param altitude altitude; see the user page for units and ranges
      * @param dniExtra dni extra; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -371,6 +388,7 @@ public final class Solar {
      * @param ghi ghi; see the user page for units and ranges
      * @param zenith zenith; see the user page for units and ranges
      * @param dniExtra dni extra; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -387,6 +405,7 @@ public final class Solar {
      * @param ghi ghi; see the user page for units and ranges
      * @param zenith zenith; see the user page for units and ranges
      * @param dniExtra dni extra; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -401,6 +420,7 @@ public final class Solar {
     }
     /** Calls rm_solar_erbs_diffuse_fraction.
      * @param clearnessIndex clearness index; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -415,6 +435,7 @@ public final class Solar {
     }
     /** Calls rm_solar_erbs_diffuse_fraction_f32.
      * @param clearnessIndex clearness index; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -431,6 +452,7 @@ public final class Solar {
      * @param ghi ghi; see the user page for units and ranges
      * @param zenith zenith; see the user page for units and ranges
      * @param dniExtra dni extra; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -447,6 +469,7 @@ public final class Solar {
      * @param ghi ghi; see the user page for units and ranges
      * @param zenith zenith; see the user page for units and ranges
      * @param dniExtra dni extra; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -462,6 +485,7 @@ public final class Solar {
     /** Calls rm_solar_isotropic_sky_diffuse.
      * @param surfaceTilt surface tilt; see the user page for units and ranges
      * @param dhi dhi; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -477,6 +501,7 @@ public final class Solar {
     /** Calls rm_solar_isotropic_sky_diffuse_f32.
      * @param surfaceTilt surface tilt; see the user page for units and ranges
      * @param dhi dhi; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -493,6 +518,7 @@ public final class Solar {
      * @param surfaceTilt surface tilt; see the user page for units and ranges
      * @param ghi ghi; see the user page for units and ranges
      * @param albedo albedo; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -509,6 +535,7 @@ public final class Solar {
      * @param surfaceTilt surface tilt; see the user page for units and ranges
      * @param ghi ghi; see the user page for units and ranges
      * @param albedo albedo; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -527,6 +554,7 @@ public final class Solar {
      * @param solarZenith solar zenith; see the user page for units and ranges
      * @param solarAzimuth solar azimuth; see the user page for units and ranges
      * @param dni dni; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -545,6 +573,7 @@ public final class Solar {
      * @param solarZenith solar zenith; see the user page for units and ranges
      * @param solarAzimuth solar azimuth; see the user page for units and ranges
      * @param dni dni; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -565,6 +594,7 @@ public final class Solar {
      * @param dni dni; see the user page for units and ranges
      * @param dhi dhi; see the user page for units and ranges
      * @param dniExtra dni extra; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -585,6 +615,7 @@ public final class Solar {
      * @param dni dni; see the user page for units and ranges
      * @param dhi dhi; see the user page for units and ranges
      * @param dniExtra dni extra; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -600,6 +631,7 @@ public final class Solar {
     /** Calls rm_solar_ashrae_iam.
      * @param aoi aoi; see the user page for units and ranges
      * @param b0 b0; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -615,6 +647,7 @@ public final class Solar {
     /** Calls rm_solar_ashrae_iam_f32.
      * @param aoi aoi; see the user page for units and ranges
      * @param b0 b0; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -630,6 +663,7 @@ public final class Solar {
     /** Calls rm_solar_martin_ruiz_iam.
      * @param aoi aoi; see the user page for units and ranges
      * @param aR a r; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -645,6 +679,7 @@ public final class Solar {
     /** Calls rm_solar_martin_ruiz_iam_f32.
      * @param aoi aoi; see the user page for units and ranges
      * @param aR a r; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -662,6 +697,7 @@ public final class Solar {
      * @param n n; see the user page for units and ranges
      * @param extinction extinction; see the user page for units and ranges
      * @param thickness thickness; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -679,6 +715,7 @@ public final class Solar {
      * @param n n; see the user page for units and ranges
      * @param extinction extinction; see the user page for units and ranges
      * @param thickness thickness; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -697,6 +734,7 @@ public final class Solar {
      * @param windSpeed wind speed; see the user page for units and ranges
      * @param a a; see the user page for units and ranges
      * @param b b; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -715,6 +753,7 @@ public final class Solar {
      * @param windSpeed wind speed; see the user page for units and ranges
      * @param a a; see the user page for units and ranges
      * @param b b; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -734,6 +773,7 @@ public final class Solar {
      * @param a a; see the user page for units and ranges
      * @param b b; see the user page for units and ranges
      * @param deltaT delta t; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -753,6 +793,7 @@ public final class Solar {
      * @param a a; see the user page for units and ranges
      * @param b b; see the user page for units and ranges
      * @param deltaT delta t; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -771,6 +812,7 @@ public final class Solar {
      * @param windSpeed wind speed; see the user page for units and ranges
      * @param u0 u0; see the user page for units and ranges
      * @param u1 u1; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -789,6 +831,7 @@ public final class Solar {
      * @param windSpeed wind speed; see the user page for units and ranges
      * @param u0 u0; see the user page for units and ranges
      * @param u1 u1; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -809,6 +852,7 @@ public final class Solar {
      * @param uV u v; see the user page for units and ranges
      * @param moduleEfficiency module efficiency; see the user page for units and ranges
      * @param alphaAbsorption alpha absorption; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -829,6 +873,7 @@ public final class Solar {
      * @param uV u v; see the user page for units and ranges
      * @param moduleEfficiency module efficiency; see the user page for units and ranges
      * @param alphaAbsorption alpha absorption; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -845,6 +890,7 @@ public final class Solar {
      * @param poaGlobal poa global; see the user page for units and ranges
      * @param tempAir temp air; see the user page for units and ranges
      * @param noct noct; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -861,6 +907,7 @@ public final class Solar {
      * @param poaGlobal poa global; see the user page for units and ranges
      * @param tempAir temp air; see the user page for units and ranges
      * @param noct noct; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -879,6 +926,7 @@ public final class Solar {
      * @param noct noct; see the user page for units and ranges
      * @param moduleEfficiency module efficiency; see the user page for units and ranges
      * @param transmittanceAbsorptance transmittance absorptance; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -897,6 +945,7 @@ public final class Solar {
      * @param noct noct; see the user page for units and ranges
      * @param moduleEfficiency module efficiency; see the user page for units and ranges
      * @param transmittanceAbsorptance transmittance absorptance; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -917,6 +966,7 @@ public final class Solar {
      * @param duWind du wind; see the user page for units and ranges
      * @param moduleEfficiency module efficiency; see the user page for units and ranges
      * @param absorptance absorptance; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -937,6 +987,7 @@ public final class Solar {
      * @param duWind du wind; see the user page for units and ranges
      * @param moduleEfficiency module efficiency; see the user page for units and ranges
      * @param absorptance absorptance; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -953,6 +1004,7 @@ public final class Solar {
      * @param clearnessIndex clearness index; see the user page for units and ranges
      * @param a a; see the user page for units and ranges
      * @param b b; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -969,6 +1021,7 @@ public final class Solar {
      * @param clearnessIndex clearness index; see the user page for units and ranges
      * @param a a; see the user page for units and ranges
      * @param b b; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -987,6 +1040,7 @@ public final class Solar {
      * @param dniExtra dni extra; see the user page for units and ranges
      * @param a a; see the user page for units and ranges
      * @param b b; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1005,6 +1059,7 @@ public final class Solar {
      * @param dniExtra dni extra; see the user page for units and ranges
      * @param a a; see the user page for units and ranges
      * @param b b; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1019,6 +1074,7 @@ public final class Solar {
     }
     /** Calls rm_solar_orgill_hollands_diffuse_fraction.
      * @param clearnessIndex clearness index; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1033,6 +1089,7 @@ public final class Solar {
     }
     /** Calls rm_solar_orgill_hollands_diffuse_fraction_f32.
      * @param clearnessIndex clearness index; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1049,6 +1106,7 @@ public final class Solar {
      * @param ghi ghi; see the user page for units and ranges
      * @param zenith zenith; see the user page for units and ranges
      * @param dniExtra dni extra; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1065,6 +1123,7 @@ public final class Solar {
      * @param ghi ghi; see the user page for units and ranges
      * @param zenith zenith; see the user page for units and ranges
      * @param dniExtra dni extra; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1081,6 +1140,7 @@ public final class Solar {
      * @param ghi ghi; see the user page for units and ranges
      * @param dhi dhi; see the user page for units and ranges
      * @param zenith zenith; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1097,6 +1157,7 @@ public final class Solar {
      * @param ghi ghi; see the user page for units and ranges
      * @param dhi dhi; see the user page for units and ranges
      * @param zenith zenith; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1113,6 +1174,7 @@ public final class Solar {
      * @param dni dni; see the user page for units and ranges
      * @param dhi dhi; see the user page for units and ranges
      * @param zenith zenith; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1129,6 +1191,7 @@ public final class Solar {
      * @param dni dni; see the user page for units and ranges
      * @param dhi dhi; see the user page for units and ranges
      * @param zenith zenith; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1145,6 +1208,7 @@ public final class Solar {
      * @param ghi ghi; see the user page for units and ranges
      * @param dni dni; see the user page for units and ranges
      * @param zenith zenith; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1161,6 +1225,7 @@ public final class Solar {
      * @param ghi ghi; see the user page for units and ranges
      * @param dni dni; see the user page for units and ranges
      * @param zenith zenith; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1177,6 +1242,7 @@ public final class Solar {
      * @param ghi ghi; see the user page for units and ranges
      * @param clearskyGhi clearsky ghi; see the user page for units and ranges
      * @param maxIndex max index; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1193,6 +1259,7 @@ public final class Solar {
      * @param ghi ghi; see the user page for units and ranges
      * @param clearskyGhi clearsky ghi; see the user page for units and ranges
      * @param maxIndex max index; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1210,6 +1277,7 @@ public final class Solar {
      * @param solarAzimuth solar azimuth; see the user page for units and ranges
      * @param axisTilt axis tilt; see the user page for units and ranges
      * @param axisAzimuth axis azimuth; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1227,6 +1295,7 @@ public final class Solar {
      * @param solarAzimuth solar azimuth; see the user page for units and ranges
      * @param axisTilt axis tilt; see the user page for units and ranges
      * @param axisAzimuth axis azimuth; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1243,6 +1312,7 @@ public final class Solar {
      * @param solarZenith solar zenith; see the user page for units and ranges
      * @param solarAzimuth solar azimuth; see the user page for units and ranges
      * @param surfaceAzimuth surface azimuth; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1259,6 +1329,7 @@ public final class Solar {
      * @param solarZenith solar zenith; see the user page for units and ranges
      * @param solarAzimuth solar azimuth; see the user page for units and ranges
      * @param surfaceAzimuth surface azimuth; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1275,6 +1346,7 @@ public final class Solar {
      * @param surfaceTilt surface tilt; see the user page for units and ranges
      * @param gcr gcr; see the user page for units and ranges
      * @param slantHeight slant height; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1291,6 +1363,7 @@ public final class Solar {
      * @param surfaceTilt surface tilt; see the user page for units and ranges
      * @param gcr gcr; see the user page for units and ranges
      * @param slantHeight slant height; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1307,6 +1380,7 @@ public final class Solar {
      * @param profileAngle profile angle; see the user page for units and ranges
      * @param surfaceTilt surface tilt; see the user page for units and ranges
      * @param gcr gcr; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1323,6 +1397,7 @@ public final class Solar {
      * @param profileAngle profile angle; see the user page for units and ranges
      * @param surfaceTilt surface tilt; see the user page for units and ranges
      * @param gcr gcr; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1338,6 +1413,7 @@ public final class Solar {
     /** Calls rm_solar_masked_sky_view_factor.
      * @param surfaceTilt surface tilt; see the user page for units and ranges
      * @param maskingAngle masking angle; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1353,6 +1429,7 @@ public final class Solar {
     /** Calls rm_solar_masked_sky_view_factor_f32.
      * @param surfaceTilt surface tilt; see the user page for units and ranges
      * @param maskingAngle masking angle; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1373,6 +1450,7 @@ public final class Solar {
      * @param maxAngle max angle; see the user page for units and ranges
      * @param gcr gcr; see the user page for units and ranges
      * @param backtrack backtrack; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1389,6 +1467,7 @@ public final class Solar {
      * @param rotation rotation; see the user page for units and ranges
      * @param axisTilt axis tilt; see the user page for units and ranges
      * @param axisAzimuth axis azimuth; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1409,6 +1488,7 @@ public final class Solar {
      * @param maxAngle max angle; see the user page for units and ranges
      * @param gcr gcr; see the user page for units and ranges
      * @param backtrack backtrack; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1425,6 +1505,7 @@ public final class Solar {
      * @param rotation rotation; see the user page for units and ranges
      * @param axisTilt axis tilt; see the user page for units and ranges
      * @param axisAzimuth axis azimuth; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1439,6 +1520,7 @@ public final class Solar {
     }
     /** Calls rm_solar_schlick_iam.
      * @param aoi aoi; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1453,6 +1535,7 @@ public final class Solar {
     }
     /** Calls rm_solar_schlick_iam_f32.
      * @param aoi aoi; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1469,6 +1552,7 @@ public final class Solar {
      * @param hoursUt hours ut; see the user page for units and ranges
      * @param longitude longitude; see the user page for units and ranges
      * @param equationOfTime equation of time; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1485,6 +1569,7 @@ public final class Solar {
      * @param hoursUt hours ut; see the user page for units and ranges
      * @param longitude longitude; see the user page for units and ranges
      * @param equationOfTime equation of time; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1500,6 +1585,7 @@ public final class Solar {
     /** Calls rm_solar_sunset_hour_angle.
      * @param latitude latitude; see the user page for units and ranges
      * @param declination declination; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1515,6 +1601,7 @@ public final class Solar {
     /** Calls rm_solar_sunset_hour_angle_f32.
      * @param latitude latitude; see the user page for units and ranges
      * @param declination declination; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1531,6 +1618,7 @@ public final class Solar {
      * @param latitude latitude; see the user page for units and ranges
      * @param declination declination; see the user page for units and ranges
      * @param dniExtra dni extra; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1547,6 +1635,7 @@ public final class Solar {
      * @param latitude latitude; see the user page for units and ranges
      * @param declination declination; see the user page for units and ranges
      * @param dniExtra dni extra; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1568,6 +1657,7 @@ public final class Solar {
      * @param ghi ghi; see the user page for units and ranges
      * @param dhi dhi; see the user page for units and ranges
      * @param dniExtra dni extra; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1589,6 +1679,7 @@ public final class Solar {
      * @param ghi ghi; see the user page for units and ranges
      * @param dhi dhi; see the user page for units and ranges
      * @param dniExtra dni extra; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1608,6 +1699,7 @@ public final class Solar {
      * @param solarAzimuth solar azimuth; see the user page for units and ranges
      * @param ghi ghi; see the user page for units and ranges
      * @param dhi dhi; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1627,6 +1719,7 @@ public final class Solar {
      * @param solarAzimuth solar azimuth; see the user page for units and ranges
      * @param ghi ghi; see the user page for units and ranges
      * @param dhi dhi; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1644,6 +1737,7 @@ public final class Solar {
      * @param solarZenith solar zenith; see the user page for units and ranges
      * @param ghi ghi; see the user page for units and ranges
      * @param dhi dhi; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1661,6 +1755,7 @@ public final class Solar {
      * @param solarZenith solar zenith; see the user page for units and ranges
      * @param ghi ghi; see the user page for units and ranges
      * @param dhi dhi; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1677,6 +1772,7 @@ public final class Solar {
      * @param jd0HUt jd 0h ut; see the user page for units and ranges
      * @param deltaT delta t; see the user page for units and ranges
      * @param site site; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1699,6 +1795,7 @@ public final class Solar {
      * @param latitude latitude; see the user page for units and ranges
      * @param declination declination; see the user page for units and ranges
      * @param hourAngle hour angle; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1714,6 +1811,7 @@ public final class Solar {
     /** Calls rm_solar_sapm_iam.
      * @param aoi aoi; see the user page for units and ranges
      * @param b b; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1731,6 +1829,7 @@ public final class Solar {
      * @param aoi aoi; see the user page for units and ranges
      * @param angles angles; see the user page for units and ranges
      * @param values values; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1748,6 +1847,7 @@ public final class Solar {
      * @param latitude latitude; see the user page for units and ranges
      * @param declination declination; see the user page for units and ranges
      * @param hourAngle hour angle; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1763,6 +1863,7 @@ public final class Solar {
     /** Calls rm_solar_sapm_iam_f32.
      * @param aoi aoi; see the user page for units and ranges
      * @param b b; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1780,6 +1881,7 @@ public final class Solar {
      * @param aoi aoi; see the user page for units and ranges
      * @param angles angles; see the user page for units and ranges
      * @param values values; see the user page for units and ranges
+     *
      * @return the calculated value, copied into Java memory
      * @throws SolarException if the native library rejects an input or cannot produce a value
      */
@@ -1795,6 +1897,7 @@ public final class Solar {
     }
     /** Decode an existing C status without returning a numeric status.
      * @param code a C status
+     *
      * @return the error kind
      */
     public static SolarException.Kind errorKind(int code) {
@@ -1802,9 +1905,11 @@ public final class Solar {
     }
     /** Name an existing C status.
      * @param code a C status
+     *
      * @return the native error kind name
      */
     public static String errorKindName(int code) { return Native.text("rm_solar_error_kind_name", code); }
-    /** Return the native library version. @return version string */
+    /** Return the native library version.
+     * @return version string */
     public static String version() { return Native.text("rm_solar_version"); }
 }

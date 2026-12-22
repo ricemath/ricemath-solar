@@ -14,6 +14,8 @@ final class Native {
     private static final Linker LINKER = Linker.nativeLinker();
     private static final SymbolLookup LIBRARY = load();
     private static final ConcurrentHashMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
+    // FFM requires native access; signatures and static string ownership follow the C header.
+    @SuppressWarnings("restricted")
     private static SymbolLookup load() {
         String file = System.mapLibraryName("ricemath_solar_capi");
         String configured = System.getProperty("ricemath.solar.lib");
@@ -43,6 +45,8 @@ final class Native {
         if (value instanceof MemorySegment) return ADDRESS;
         throw new IllegalArgumentException("unsupported native argument");
     }
+    // FFM requires native access; signatures and static string ownership follow the C header.
+    @SuppressWarnings("restricted")
     private static Object invoke(String name, boolean text, Object... args) {
         MethodHandle handle = HANDLES.computeIfAbsent(name, key -> LINKER.downcallHandle(
             LIBRARY.find(key).orElseThrow(() -> new UnsatisfiedLinkError("Missing C function " + key)),
@@ -53,6 +57,8 @@ final class Native {
         catch (Throwable error) { throw new IllegalStateException("Native call failed: " + name, error); }
     }
     static int call(String name, Object... args) { return (Integer)invoke(name, false, args); }
+    // FFM requires native access; signatures and static string ownership follow the C header.
+    @SuppressWarnings("restricted")
     static String text(String name, Object... args) {
         return ((MemorySegment)invoke(name, true, args)).reinterpret(256).getString(0);
     }

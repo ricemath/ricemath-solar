@@ -19,15 +19,25 @@ public final class SolarException extends RuntimeException {
         /** An unrecognized native failure. */ UNKNOWN_ERROR;
         static Kind fromCode(int code) { return code >= 0 && code < values().length ? values()[code] : UNKNOWN_ERROR; }
     }
+    /** Copied native kind detail. */
     private final Kind kind;
+    /** Copied native position detail. */
     private final int position;
+    /** Copied native set detail. */
     private final int set;
+    /** Copied native expected detail. */
     private final long expected;
+    /** Copied native found detail. */
     private final long found;
+    /** Copied native index detail. */
     private final long index;
+    /** Copied native expectedValue detail. */
     private final double expectedValue;
+    /** Copied native foundValue detail. */
     private final double foundValue;
+    /** Copied native field detail. */
     private final String field;
+    /** Copied native reason detail. */
     private final String reason;
     SolarException(int code, MemorySegment detail) {
         super(Kind.fromCode(code & 255) + ": " + detail.getString(48) + ": " + detail.getString(80));
@@ -42,24 +52,34 @@ public final class SolarException extends RuntimeException {
         field = detail.getString(48);
         reason = detail.getString(80);
     }
-    /** Error category. @return category */
+    /** Error category.
+     * @return category */
     public Kind kind() { return kind; }
-    /** Zero based C argument position, or -1. @return position */
+    /** Zero based C argument position, or -1.
+     * @return position */
     public int position() { return position; }
-    /** Presence bits: 1 expected, 2 found, 4 index, 8 expectedValue, 16 foundValue. @return mask */
+    /** Presence bits: 1 expected, 2 found, 4 index, 8 expectedValue, 16 foundValue.
+     * @return mask */
     public int set() { return set; }
-    /** Expected count, when bit 1 is set. @return unsigned count bits */
+    /** Expected count, when bit 1 is set.
+     * @return unsigned count bits */
     public long expected() { return expected; }
-    /** Found count, when bit 2 is set. @return unsigned count bits */
+    /** Found count, when bit 2 is set.
+     * @return unsigned count bits */
     public long found() { return found; }
-    /** Bad element index, when bit 4 is set. @return unsigned index bits */
+    /** Bad element index, when bit 4 is set.
+     * @return unsigned index bits */
     public long index() { return index; }
-    /** Expected numeric value, when bit 8 is set. @return value */
+    /** Expected numeric value, when bit 8 is set.
+     * @return value */
     public double expectedValue() { return expectedValue; }
-    /** Found numeric value, when bit 16 is set. @return value */
+    /** Found numeric value, when bit 16 is set.
+     * @return value */
     public double foundValue() { return foundValue; }
-    /** Core argument or field name. @return name */
+    /** Core argument or field name.
+     * @return name */
     public String field() { return field; }
-    /** Native explanation. @return explanation */
+    /** Native explanation.
+     * @return explanation */
     public String reason() { return reason; }
 }
