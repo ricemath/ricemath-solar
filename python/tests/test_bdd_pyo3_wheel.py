@@ -36,15 +36,17 @@ SCENARIOS = {
     ),
     "docs describe the compiled module": "test_docs_describe_the_compiled_module",
 }
-# The platforms of wheels.yml before the maturin change (cibuildwheel: manylinux and musllinux).
+# The platforms of wheels.yml (from the platform template: manylinux, musllinux, macOS, Windows).
 PLATFORMS = {
     "linux-x86_64",
-    "linux-x86_64-musl",
     "linux-aarch64",
-    "linux-aarch64-musl",
+    "linux-i686",
+    "musllinux-x86_64",
+    "musllinux-aarch64",
     "macos-x86_64",
     "macos-arm64",
-    "windows-amd64",
+    "windows-x64",
+    "windows-arm64",
 }
 installed = pytest.mark.skipif(not WHEEL, reason="RICEMATH_SOLAR_WHEEL names no installed wheel")
 
@@ -132,7 +134,7 @@ def test_pyproject_uses_maturin() -> None:
 def test_workflow_builds_and_publishes_only_on_py_tag() -> None:
     """Given wheels.yml, when read, then maturin builds every platform and publish is tag-gated."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
-    assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
+    assert "maturin build --release --locked" in text
     assert "cibuildwheel" not in text
     assert set(re.findall(r"name: ([a-z0-9_-]+), os:", text)) == PLATFORMS
     assert "--release --locked" in text
