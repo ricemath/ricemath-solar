@@ -57,3 +57,4 @@ Paper and documentation locators are `missing`. No page asserts an equation or p
 | Boland, Ridley and Brown (2008); Orgill and Hollands (1977) | Additional module-level decomposition models; see [spec](spec/decomposition_more.yaml) | none |
 | NumPy 2.5.5; fluids 1.3.1 (`fluids.optional.spa`) | Route X values; fluids functions called, source not read | none |
 | https://eclipse.gsfc.nasa.gov/SEhelp/deltatpoly2004.html | 2026-12-22 | a6ec749c89057f5324da228cad402e3d08661c369519eeaded10de5edeee9687 | docs/sources/nasa-delta-t-polynomials.html |
+| https://eclipse.gsfc.nasa.gov/style/footer-2.js | 2026-12-22 | 37b18569dad8f9e811de7f9cc0a8e140dcb4f331502d85bec24879951d68650b | docs/sources/nasa-eclipse-footer-2.js |
