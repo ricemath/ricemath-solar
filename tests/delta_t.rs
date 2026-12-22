@@ -2,7 +2,7 @@
 //! range borders, the limits of `year`, and the `f32` type.
 #[path = "common/data.rs"]
 mod data;
-use ricemath_solar::{delta_t, Error};
+use ricemath_solar::{Error, delta_t};
 
 const FILE: &str = "delta_t.tsv";
 
@@ -23,7 +23,10 @@ fn replay_f64() {
 fn border_steps() {
     let text = include_str!("data/delta_t.tsv");
     let mut count = 0;
-    for line in text.lines().filter_map(|l| l.strip_prefix("# border step: ")) {
+    for line in text
+        .lines()
+        .filter_map(|l| l.strip_prefix("# border step: "))
+    {
         let Some((year, step)) = line.split_once(' ') else {
             continue;
         };
@@ -43,7 +46,13 @@ fn border_steps() {
 #[test]
 fn year_limits() {
     assert!(delta_t(-2000.0_f64).is_ok() && delta_t(6000.0_f64).is_ok());
-    for bad in [-2000.000001, 6000.000001, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+    for bad in [
+        -2000.000001,
+        6000.000001,
+        f64::NAN,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+    ] {
         assert!(matches!(
             delta_t(bad),
             Err(Error::InvalidInput { name: "year", .. })
@@ -54,7 +63,16 @@ fn year_limits() {
 /// Given an `f32` year, when called, then it agrees with `f64` within the type rounding.
 #[test]
 fn f32_agrees() {
-    for y in [-1000.0_f32, 0.0, 1700.0, 1950.5, 2000.0, 2024.5, 2100.0, 3000.0] {
+    for y in [
+        -1000.0_f32,
+        0.0,
+        1700.0,
+        1950.5,
+        2000.0,
+        2024.5,
+        2100.0,
+        3000.0,
+    ] {
         let a = f64::from(delta_t(y).unwrap());
         let b = delta_t(f64::from(y)).unwrap();
         assert!((a - b).abs() <= 1e-4 * (1.0 + b.abs()), "{y}: {a} vs {b}");

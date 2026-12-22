@@ -49,3 +49,27 @@ Date: 2026-12-16. Nothing is built for this item, so `ada/` and `perl/` get no p
 ## MATLAB/Octave and Excel (Office.js and XLL)
 
 Date: 2026-12-16. Nothing is built for this item, so `matlab/`, `excel/` (Office.js) and `excel-xll/` get no port or binding for it; no code changed.
+
+## Delta-T model built (Rust)
+
+Date: 2026-12-22. Row SOLAR-DELTA-T-RS. The delta-T item above is now built; the Linke turbidity, spectral and soiling items stay left out for the reasons in the table.
+
+Source: NASA, Polynomial Expressions for Delta T (Espenak and Meeus), `docs/sources/nasa-delta-t-polynomials.html`, row in `PROVENANCE.md`. Terms: NASA material is not protected by copyright unless noted; credit line kept.
+
+New signature (module `delta_t`, re-exported at the crate root):
+
+```text
+pub fn delta_t<T: Float>(year: T) -> Result<T, Error>
+```
+
+`year` is a decimal year, finite, in `[-2000, 6000]`; the result is seconds, `TT - UT`. Error: `InvalidInput` naming `year`. Values for future years are predictions. `solar_position` still takes `delta_t` as an input and keeps its results.
+
+Left out, with the reason:
+
+| Item | Reason |
+|---|---|
+| Canon correction `c = -0.000012932 (y - 1955)^2` | It adapts the values to the lunar acceleration of the Canon, not to the observed delta-T; the task asks for the polynomials only. |
+| Helper from year and month to decimal year | The page defines `y = year + (month - 0.5) / 12`; the caller computes it. |
+| Border year rule | The page does not say which range owns a border year; the range that starts there owns it (steps under 0.3 s, listed in `tests/data/delta_t.tsv`). |
+
+C ABI, wasm, Python, Go, Ada, Perl, MATLAB, Excel, Java: not changed in this row; later tasks read the signature above.

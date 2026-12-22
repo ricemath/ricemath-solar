@@ -117,6 +117,26 @@ Module: `time`.
 
 **Method:** Converts Unix seconds to days and adds the epoch offset.
 
+## Delta-T by year
+
+Module: `delta_t`.
+
+### delta_t
+
+**In plain words:** Gives the difference between terrestrial time and universal time, in seconds, for a decimal year. Pass the result as `delta_t` to the Sun position functions.
+
+**Inputs:**
+
+- `year`: decimal year, for example 2024.5 for mid-year (year + (month - 0.5) / 12); finite; [-2000, 6000].
+
+**Result:** seconds, TT minus UT. Values for years after the present are predictions, not measurements.
+
+**It fails when:** `year` is not finite or is outside its range, or the result is not finite.
+
+**Method:** Uses the polynomial expressions by year range of Espenak and Meeus (NASA eclipse site).
+
+**Example:** `delta_t(2000.0)` returns 63.86.
+
 ## Sun position from Earth’s centre
 
 Module: `spa_geocentric`.
