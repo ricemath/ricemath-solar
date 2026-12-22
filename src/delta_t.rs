@@ -70,7 +70,7 @@ fn parabola<T: Float>(y: T) -> T {
 ///
 /// # See also
 ///
-/// [`crate::solar_position`] and [`crate::spa_geocentric`] take the result as their `delta_t`.
+/// [`crate::solar_position`] and [`crate::spa_geocentric()`] take the result as their `delta_t`.
 pub fn delta_t<T: Float>(year: T) -> Result<T, Error> {
     check_range("year", year, T::from_f64(-2000.0), T::from_f64(6000.0))?;
     value(if year < T::from_f64(1700.0) {
