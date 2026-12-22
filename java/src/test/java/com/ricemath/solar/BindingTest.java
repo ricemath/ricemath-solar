@@ -157,10 +157,25 @@ public final class BindingTest {
     static void threads() throws Exception {
         try (var pool = Executors.newFixedThreadPool(4)) {
             var jobs = new ArrayList<java.util.concurrent.Callable<Void>>();
-            for (int i = 0; i < 4; i++) jobs.add(() -> {
-                for (int j = 0; j < 100; j++) arraysAndErrorsQuiet();
-                return null;
-            });
+            var barrier = new java.util.concurrent.CyclicBarrier(4);
+            for (int i = 0; i < 4; i++) {
+                final int worker = i;
+                jobs.add(() -> {
+                    barrier.await();
+                    for (int j = 0; j < 100; j++) {
+                        arraysAndErrorsQuiet();
+                        try {
+                            if (worker % 2 == 0) Solar.absoluteAirMass(1.0, -1.0);
+                            else Solar.julianDay(2000, 0, 1.0);
+                            throw new AssertionError("expected thread-specific error");
+                        } catch (SolarException error) {
+                            check(error.field().equals(worker % 2 == 0 ? "pressure" : "month"),
+                                "thread-specific details leaked");
+                        }
+                    }
+                    return null;
+                });
+            }
             for (var future : pool.invokeAll(jobs)) future.get();
         }
         System.out.println("threads: 4 workers passed");

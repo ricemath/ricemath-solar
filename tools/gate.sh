@@ -38,7 +38,7 @@ $target
   done
 }
 
-for tool in java javac javadoc jar aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
+for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
   prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
@@ -398,6 +398,11 @@ export RICEMATH_REPO_TESTS=1
 # The tag ricemath_capi builds go/cgo, which links the C library of this clone.
 GO_TAGS="ricemath_capi"
 GO_LINT_TAGS="ricemath_capi"
+
+require_tool java
+require_tool javac
+require_tool javadoc
+require_tool jar
 
 step "Java: Java 22 FFM binding, header coverage, replay, errors and threads"
 mkdir -p target/java/classes

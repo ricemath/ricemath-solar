@@ -103,6 +103,7 @@ All angles are degrees unless a method says otherwise.
 Zenith is measured from straight up. Azimuth is measured eastward from north.
 Irradiance is W/m². Temperature is degrees Celsius. Wind speed is m/s.
 All scalar inputs must be finite and satisfy the bounds below.
+The smallest positive normal value is `Double.MIN_NORMAL` or `Float.MIN_NORMAL`, according to the overload.
 
 ### julianDay
 
@@ -979,7 +980,7 @@ All scalar inputs must be finite and satisfy the bounds below.
 - `tempAir`: °C; surrounding air temperature; any finite value.
 - `noct`: °C; nominal operating cell temperature; greater than 20, with a finite difference from 20.
 - `moduleEfficiency`: dimensionless; fraction converted to electricity; [0, 1).
-- `transmittanceAbsorptance`: dimensionless; combined glass transmission and cell absorption; [T::MIN_POSITIVE, 1].
+- `transmittanceAbsorptance`: dimensionless; combined glass transmission and cell absorption; [the smallest positive normal value, 1].
 
 **Result:** Temperature in °C.
 
@@ -999,7 +1000,7 @@ All scalar inputs must be finite and satisfy the bounds below.
 - `uConst`: W/(m²·K); heat loss without wind; greater than 0.
 - `duWind`: W/(m²·K) per m/s; added heat loss from wind; at least 0.
 - `moduleEfficiency`: dimensionless; fraction converted to electricity; [0, 1).
-- `absorptance`: dimensionless; fraction absorbed; [T::MIN_POSITIVE, 1].
+- `absorptance`: dimensionless; fraction absorbed; [the smallest positive normal value, 1].
 
 **Result:** Temperature in °C.
 
