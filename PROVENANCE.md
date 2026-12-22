@@ -62,8 +62,8 @@ Paper and documentation locators are `missing`. No page asserts an equation or p
 The polynomial page is retained under `docs/sources/` and is not in the published package
 (`Cargo.toml` `include` lists no `docs/sources` path). The supplemental footer scripts were fetched
 and inspected as inputs, but their copies are not retained in the repository; their URLs and hashes
-below preserve the source record. The NASA eclipse site says that NASA material is not protected by copyright unless
-noted, and asks for a credit line: *NASA, Polynomial Expressions for Delta T, Fred Espenak and Jean Meeus,
+below preserve the source record. The NASA eclipse site says that NASA material is not protected by
+copyright unless noted, and asks for a credit line: *NASA, Polynomial Expressions for Delta T, Fred Espenak and Jean Meeus,
 Five Millennium Canon of Solar Eclipses*. Terms read on 2026-12-22; the fetched page carries no other
 restriction.
 
