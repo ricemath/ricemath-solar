@@ -56,7 +56,7 @@ Date: 2026-12-22. Row SOLAR-DELTA-T-RS. The delta-T item above is now built; the
 
 Source: NASA, Polynomial Expressions for Delta T (Espenak and Meeus), `docs/sources/nasa-delta-t-polynomials.html`, row in `PROVENANCE.md`. Terms: NASA material is not protected by copyright unless noted; credit line kept.
 
-New signature (module `delta_t`, re-exported at the crate root):
+New signature (module `delta_t`, reached by module path `ricemath_solar::delta_t::delta_t`; not re-exported at the crate root):
 
 ```text
 pub fn delta_t<T: Float>(year: T) -> Result<T, Error>
