@@ -650,3 +650,38 @@ test("platform workflows remain local and portable", () => {
     );
   }
 });
+
+test("wheel feature retains every scenario and its replacement test", () => {
+  // Keep the scenario coverage check after moving the deleted test module's checks.
+  const feature = readFileSync(
+    join(repository, "python/tests/features/pyo3_wheel.feature"),
+    "utf8",
+  );
+  const replay = readFileSync(
+    join(repository, "python/tests/test_replay.py"),
+    "utf8",
+  );
+  const scenarios = [
+    ["wheel uses the pyo3 module", "test_wheel_uses_the_pyo3_module"],
+    [
+      "replay through pyo3 has equal bits",
+      "test_replay_through_pyo3_has_equal_bits",
+    ],
+    ["wheel holds both layers", "test_wheel_holds_both_layers"],
+    [
+      "installed layers have the same public names",
+      "test_installed_layers_have_the_same_public_names",
+    ],
+  ];
+  for (const [, name] of scenarios)
+    assert.ok(replay.includes(`def ${name}()`), name);
+  assert.deepEqual(
+    [...feature.matchAll(/^\s*Scenario: (.+?)\s*$/gm)].map((m) => m[1]).sort(),
+    [
+      ...scenarios.map(([name]) => name),
+      "pyproject uses maturin",
+      "workflow builds and publishes only on a py-v tag",
+      "docs describe the compiled module",
+    ].sort(),
+  );
+});
