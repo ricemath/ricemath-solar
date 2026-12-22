@@ -15,3 +15,5 @@ The full gate retry is running with writable caches; no source changes since the
 The full gate retry is running with writable caches; no source changes since the passing Java tests.
 The full gate retry is running with writable caches; no source changes since the passing Java tests.
 The full gate retry is running with writable caches; no source changes since the passing Java tests.
+The full gate retry is running with writable caches; no source changes since the passing Java tests.
+Finished: the full gate retry exited 0 and ended GATE GREEN. All five acceptance criteria passed; 82 scalar wrappers share one helper, reducing Java source by 479 lines with unchanged public signatures and documentation.
