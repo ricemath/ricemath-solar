@@ -23,11 +23,15 @@ final class Native {
         try {
             if (configured != null && !configured.isBlank())
                 return SymbolLookup.libraryLookup(Path.of(configured).toAbsolutePath(), Arena.global());
-            try (var resource = Native.class.getResourceAsStream("/native/" + file)) {
+            String platform = Platform.current();
+            try (var resource = Native.class.getResourceAsStream(Platform.resource(platform, file))) {
                 if (resource != null) {
-                    Path extracted = Files.createTempFile("ricemath-solar-", file);
-                    Files.copy(resource, extracted, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    Path folder = Files.createTempDirectory("ricemath-solar-");
+                    Path extracted = folder.resolve(file);
+                    // Exit hooks run in reverse order: the file goes first, then its folder.
+                    folder.toFile().deleteOnExit();
                     extracted.toFile().deleteOnExit();
+                    Files.copy(resource, extracted);
                     return SymbolLookup.libraryLookup(extracted, Arena.global());
                 }
             }
