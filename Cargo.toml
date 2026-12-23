@@ -78,3 +78,8 @@ unwrap_used = "deny"
 [[bench]]
 name = "batch"
 harness = false
+
+# Time per call of the plain scalar functions (no harness, no dependency).
+[[bench]]
+name = "plain_calls"
+harness = false
