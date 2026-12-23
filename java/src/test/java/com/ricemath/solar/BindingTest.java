@@ -144,7 +144,7 @@ public final class BindingTest {
         for (String line : Files.readAllLines(Path.of("tests/data/delta_t.tsv"))) {
             if (line.startsWith("#") || line.startsWith("function\t")) continue;
             String[] c = line.split("\t");
-            double year = Double.parseDouble(c[2]);
+            double year = c[2].equalsIgnoreCase("nan") ? Double.NaN : Double.parseDouble(c[2]);
             if (!c[12].equals("-")) {
                 try { Solar.deltaT(year); throw new AssertionError("expected failure " + line); }
                 catch (SolarException e) { check(e.field().equals("year"), "field year"); }
