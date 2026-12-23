@@ -2305,3 +2305,156 @@ threads: 4 workers passed
 ok  	ricemath.com/solar	4.028s
 ok  	ricemath.com/solar/cgo	2.772s
 ?   	ricemath.com/solar/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/solar	0.009s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/solar/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkSolarPositionGo-88               	       1	     40742 ns/op
+BenchmarkSolarPositionCgo-88              	       1	     72805 ns/op
+BenchmarkSandiaModuleTemperatureGo-88     	       1	      3249 ns/op
+BenchmarkSandiaModuleTemperatureCgo-88    	       1	     15147 ns/op
+PASS
+ok  	ricemath.com/solar/cgo	0.034s
+?   	ricemath.com/solar/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/solar	0.324s
+?   	ricemath.com/solar/cgo	[no test files]
+?   	ricemath.com/solar/internal/fixture	[no test files]
+
+== Ada: build with warnings as errors (ada/)
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
+SKIPPED: gnatcheck
+
+== Ada: gnatprove level 2, silver, on the SPARK units
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-146897-c3457e19ee874fb4be711e193e23de3e/demand-84226ce30f104f83810e2c69df1c0923-20261222-203133/work/target/ada/lib/prove/gnatprove/gnatprove.out
+
+== Ada: AUnit tests (Float and Long_Float)
+
+OK Ada user page : Page code equals the example file
+OK Ada user page : Page output equals the example
+OK Ada user page : Every public function has a section
+OK Ada user page : Alire index fields are present
+OK Errors and constants : Version equals Cargo.toml
+OK Errors and constants : InvalidInput text equals the Rust text
+OK Errors and constants : NoValue text equals the Rust text
+OK Errors and constants : Result for Float and Long_Float
+OK Fixture reader and libm ports : temperature and irradiance: both precisions
+OK Fixture reader and libm ports : geometry: both precisions
+OK Fixture reader and libm ports : time, position and transposition: both precisions
+OK Fixture reader and libm ports : row counts equal header
+OK Fixture reader and libm ports : bad row line
+OK Fixture reader and libm ports : field parser
+OK Fixture reader and libm ports : libm exp
+OK Fixture reader and libm ports : libm log
+
+Total Tests Run:   16
+Successful Tests:  16
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== Ada: the build left no file under ada/
+
+== Fortran: fpm build and tests, fixture replay and error cases (fortran/)
+    Finished `release` profile [optimized] target(s) in 0.01s
+[  0%]             ricemath_solar.f90
+[ 14%]             ricemath_solar.f90  done.
+[ 14%]            libricemath-solar.a
+[ 28%]            libricemath-solar.a  done.
+[ 28%]                     errors.f90
+[ 42%]                     errors.f90  done.
+[ 42%]               replay_calls.f90
+[ 57%]               replay_calls.f90  done.
+[ 57%]                         errors
+[ 71%]                         errors  done.
+[ 71%]                     replay.f90
+[ 85%]                     replay.f90  done.
+[ 85%]                         replay
+[100%]                         replay  done.
+[100%] Project compiled successfully.
+Fortran error checks: all passed
+Fortran replay: 11304 rows, 0 differences
+
+== Fortran: the build left no file under fortran/ outside the ignore list
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-solar v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-146897-c3457e19ee874fb4be711e193e23de3e/demand-84226ce30f104f83810e2c69df1c0923-20261222-203133/work)
+   Compiling ricemath-solar-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-146897-c3457e19ee874fb4be711e193e23de3e/demand-84226ce30f104f83810e2c69df1c0923-20261222-203133/work/capi)
+   Compiling ricemath-solar-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-146897-c3457e19ee874fb4be711e193e23de3e/demand-84226ce30f104f83810e2c69df1c0923-20261222-203133/work/wasm)
+    Finished `release` profile [optimized] target(s) in 7.04s
+types check: 3 value exports, 55 Functions members
+wasm replay: 11304 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== WebAssembly: npm page wasm/js/README.md, example output and links
+TAP version 13
+# Subtest: sections are in the agreed order
+ok 1 - sections are in the agreed order
+  ---
+  duration_ms: 3.079262
+  type: 'test'
+  ...
+# Subtest: every link starts with https://
+ok 2 - every link starts with https://
+  ---
+  duration_ms: 0.96164
+  type: 'test'
+  ...
+# Subtest: no line names ricemath-solar-rust
+ok 3 - no line names ricemath-solar-rust
+  ---
+  duration_ms: 1.064041
+  type: 'test'
+  ...
+# Subtest: the checks catch a bad line and a bad link
+ok 4 - the checks catch a bad line and a bad link
+  ---
+  duration_ms: 0.417368
+  type: 'test'
+  ...
+# Subtest: the Node quick start prints the output of its comments
+ok 5 - the Node quick start prints the output of its comments
+  ---
+  duration_ms: 79.214268
+  type: 'test'
+  ...
+# Subtest: the error example prints the output of its comments
+ok 6 - the error example prints the output of its comments
+  ---
+  duration_ms: 74.618252
+  type: 'test'
+  ...
+# Subtest: every function example prints the text block after it
+ok 7 - every function example prints the text block after it
+  ---
+  duration_ms: 86.382836
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 370.797932
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+17 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+.
