@@ -3216,3 +3216,76 @@ Fortran replay: 11304 rows, 0 differences
    Compiling libm v0.2.16
    Compiling ricemath-solar v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work)
    Compiling ricemath-solar-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work/capi)
+   Compiling ricemath-solar-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work/wasm)
+    Finished `release` profile [optimized] target(s) in 7.52s
+types check: 3 value exports, 56 Functions members
+wasm replay: 11304 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== WebAssembly: npm page wasm/js/README.md, example output and links
+TAP version 13
+# Subtest: sections are in the agreed order
+ok 1 - sections are in the agreed order
+  ---
+  duration_ms: 2.767457
+  type: 'test'
+  ...
+# Subtest: every link starts with https://
+ok 2 - every link starts with https://
+  ---
+  duration_ms: 0.888567
+  type: 'test'
+  ...
+# Subtest: no line names ricemath-solar-rust
+ok 3 - no line names ricemath-solar-rust
+  ---
+  duration_ms: 0.987205
+  type: 'test'
+  ...
+# Subtest: the checks catch a bad line and a bad link
+ok 4 - the checks catch a bad line and a bad link
+  ---
+  duration_ms: 0.470077
+  type: 'test'
+  ...
+# Subtest: the Node quick start prints the output of its comments
+ok 5 - the Node quick start prints the output of its comments
+  ---
+  duration_ms: 66.404293
+  type: 'test'
+  ...
+# Subtest: the error example prints the output of its comments
+ok 6 - the error example prints the output of its comments
+  ---
+  duration_ms: 93.037276
+  type: 'test'
+  ...
+# Subtest: every function example prints the text block after it
+ok 7 - every function example prints the text block after it
+  ---
+  duration_ms: 91.170437
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 370.826063
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+18 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 15%]
+........................................................................ [ 30%]
+........................................................................ [ 45%]
+........................................................................ [ 60%]
+........................................................................ [ 75%]
+........................................................................ [ 90%]
+.....................
