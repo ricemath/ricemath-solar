@@ -3144,3 +3144,18 @@ ok  	ricemath.com/solar/cgo	0.031s
 ?   	ricemath.com/solar/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/solar	0.328s
+?   	ricemath.com/solar/cgo	[no test files]
+?   	ricemath.com/solar/internal/fixture	[no test files]
+
+== Ada: build with warnings as errors (ada/)
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
+SKIPPED: gnatcheck
+
+== Ada: gnatprove level 2, silver, on the SPARK units
+Phase 1 of 3: generation of data representation information ...
