@@ -73,3 +73,7 @@ Left out, with the reason:
 | Border year rule | The page does not say which range owns a border year; the range that starts there owns it (steps under 0.3 s, listed in `tests/data/delta_t.tsv`). |
 
 C ABI, wasm, Python, Go, Ada, Perl, MATLAB, Excel, Java: not changed in this row; later tasks read the signature above.
+
+Delta-T language bindings: C, Java and WebAssembly now expose delta-T. Python now exposes
+`delta_t` and `delta_t_f32` in both ctypes and pyo3, with reference replay and error checks.
+The other language ports remain pending.

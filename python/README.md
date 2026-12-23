@@ -149,6 +149,8 @@ These are helpers of the Rust number trait. Python has its own numbers and the `
 
 Index of functions:
 
+- [`delta_t`](#delta_t)
+
 - [`julian_day`](#julian_day)
 - [`unix_to_julian_day`](#unix_to_julian_day)
 - [`spa_geocentric`](#spa_geocentric)
