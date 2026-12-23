@@ -36,7 +36,7 @@ func TestUncertainGradientsMatchFiniteDifferences(t *testing.T) {
 		{"sandia_module", sandiaModuleSpec, sandiaModulePlain[float64], sandiaModuleGrad, []float64{800, 25, 2, -3.56, -0.075}},
 		{"sandia_cell", sandiaCellSpec, sandiaCellPlain[float64], sandiaCellGrad, []float64{800, 25, 2, -3.56, -0.075, 3}},
 		{"faiman", faimanSpec, faimanPlain[float64], faimanGrad, []float64{800, 25, 2, 25, 6.8}},
-		{"pvsyst", pvsystSpec, pvsystPlain[float64], pvsystGrad, []float64{800, 25, 2, 29, 0, 0.1, 0.9}},
+		{"pvsyst", pvsystSpec, pvsystPlain[float64], pvsystGrad, []float64{800, 25, 2, 29, 1.5, 0.1, 0.9}},
 		{"ross", rossSpec, rossPlain[float64], rossGrad, []float64{800, 25, 45}},
 		{"noct", noctSimpleSpec, noctSimplePlain[float64], noctSimpleGrad, []float64{800, 25, 45, 0.15, 0.9}},
 		{"generic", genericLinSpec, genericLinPlain[float64], genericLinGrad, []float64{800, 25, 2, 25, 6, 0.15, 0.9}},
@@ -143,7 +143,7 @@ func TestUncertainRangeWarnings(t *testing.T) {
 	if err != nil || r.Warning == nil || r.Warning.Input != "poa_global" || !strings.Contains(r.String(), "near_limit: poa_global") {
 		t.Fatalf("%v %v", r, err)
 	}
-	if r2, _ := RossTemperatureU(m(0, 0), m(25, 0), m(45, 5)); r2.Warning == nil || r2.Warning.Input != "noct" {
+	if r2, _ := RossTemperatureU(m(0, 0), m(25, 0), m(25, 5)); r2.Warning == nil || r2.Warning.Input != "noct" {
 		t.Fatalf("noct warning %v", r2)
 	}
 	if r3, _ := RossTemperatureU(m(100, 1), m(25, 0), m(45, 1)); r3.Warning != nil {
