@@ -12,3 +12,4 @@ The gate rerun with writable cache paths is progressing through the previously p
 Writable cache paths resolved the environment issue: Go lint reports 0 issues and race tests passed. The full gate is continuing through the remaining bindings.
 Go cross-platform builds and standalone module tests passed. The gate is running Ada formatting and validation next.
 Ada tests (16), Fortran replay (11304 rows), WebAssembly replay, and Python package tests (471 passed, 4 skipped) succeeded. The gate is building and validating the compiled Python wheel next.
+The compiled Python wheel passed all 15 tests, including the restored manifest test. Perl passed 1270 checks and R replay passed. MATLAB lint is green; the gate is finishing MATLAB and Excel validation.
