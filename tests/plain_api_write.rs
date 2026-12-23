@@ -10,8 +10,8 @@ mod plain_api;
 #[ignore = "writes tests/data/plain_api.txt; run it by hand"]
 fn write_plain_api_data() {
     let mut text = String::from(
-        "# Pinned plain API of ricemath-solar: signatures, C declarations and result bits.\n\
-         # Made by: cargo test --test plain_api_write -- --ignored\n",
+        "# generator: tools/oracle/gen_plain_api.py (pinned plain API of ricemath-solar: signatures, C declarations and result bits).\n\
+         # Made by: python3 -I tools/oracle/gen_plain_api.py (runs cargo test --test plain_api_write -- --ignored)\n",
     );
     for l in plain_api::current_lines() {
         text.push_str(&l);
