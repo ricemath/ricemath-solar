@@ -84,7 +84,11 @@ fn decomposition_model<const N: usize>(x: &[f64; N], sel: u32, kind: u8) -> Mode
         _ => {
             let (a, b) = (N - 2, N - 1);
             (
-                boland_df_dual(kt, Dual::var(x[a], a), Dual::var(x[b], b)),
+                boland_df_dual(
+                    kt,
+                    Dual::var(x.get(a).copied().unwrap_or(0.0), a),
+                    Dual::var(x.get(b).copied().unwrap_or(0.0), b),
+                ),
                 [pad, pad],
             )
         }

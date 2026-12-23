@@ -199,6 +199,9 @@ pub fn ineichen_perez<T: Float>(
     })
 }
 
+mod uncertain_forms;
+pub use uncertain_forms::{ineichen_perez_propagate, ineichen_perez_u};
+
 use crate::uncertain::{
     Correlation, Measured, Propagated, Spec, Uncertain, UncertainError, Warning, assemble,
 };

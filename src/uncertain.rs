@@ -354,6 +354,7 @@ impl<const N: usize> core::ops::Sub for Dual<N> {
         }
     }
 }
+#[expect(clippy::suspicious_arithmetic_impl, reason = "the product rule")]
 impl<const N: usize> core::ops::Mul for Dual<N> {
     type Output = Self;
     fn mul(self, o: Self) -> Self {
@@ -363,6 +364,7 @@ impl<const N: usize> core::ops::Mul for Dual<N> {
         }
     }
 }
+#[expect(clippy::suspicious_arithmetic_impl, reason = "the quotient rule")]
 impl<const N: usize> core::ops::Div for Dual<N> {
     type Output = Self;
     fn div(self, o: Self) -> Self {
