@@ -110,14 +110,14 @@ POINTS = {
     ],
     "haurwitz_ghi": [["30"], ["60"]],
     "boland_diffuse_fraction": [["0.5", "6.63", "0.5"], ["0.3", "7", "0.8"]],
-    "erbs_diffuse_fraction": [["0.5"], ["0.1"], ["0.9"]],
-    "orgill_hollands_diffuse_fraction": [["0.5"], ["0.1"], ["0.9"]],
+    "erbs_diffuse_fraction": [["0.5"], ["0.05"], ["0.95"]],
+    "orgill_hollands_diffuse_fraction": [["0.5"], ["0.05"], ["0.95"]],
     "clearness_index": [["500", "30", "1361"], ["200", "60", "1361"]],
     "closure_dni": [["800", "100", "30"], ["500", "50", "60"]],
     "closure_ghi": [["700", "100", "30"], ["300", "40", "50"]],
 }
 for _name in ("erbs.dni", "erbs.dhi", "orgill_hollands.dni", "orgill_hollands.dhi"):
-    POINTS[_name] = [["500", "30", "1361"], ["300", "50", "1361"]]
+    POINTS[_name] = [["500", "30", "1361"], ["400", "50", "1361"]]
 for _name in ("boland.dni", "boland.dhi"):
     POINTS[_name] = [["500", "30", "1361", "6.63", "0.8115"]]
 for _name in ("ineichen_perez.ghi", "ineichen_perez.dni", "ineichen_perez.dhi"):

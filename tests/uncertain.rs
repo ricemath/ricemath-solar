@@ -14,7 +14,10 @@
 )]
 
 use ricemath_solar::cell_temperature as ct;
-use ricemath_solar::uncertain::{Measured, UncertainError, Warning};
+use ricemath_solar::uncertain::{
+    ComponentsP, Measured, OutputP, Propagated, UncertainError, Warning,
+};
+use ricemath_solar::{clearsky as cs, decomposition as dc};
 
 const DATA: &str = include_str!("data/uncertain_reference.tsv");
 
@@ -25,7 +28,7 @@ fn run<const N: usize>(
         &[f64; N],
         &[f64; N],
         Option<&[[f64; N]; N]>,
-    ) -> Result<ricemath_solar::uncertain::Propagated<f64, N>, UncertainError>,
+    ) -> Result<Propagated<f64, N>, UncertainError>,
     v: &[f64; 7],
     u: &[f64; 7],
 ) -> (f64, f64, Vec<f64>) {
@@ -35,8 +38,47 @@ fn run<const N: usize>(
     (r.value, r.std_dev, r.gradient.to_vec())
 }
 
+type CompFn<const N: usize> =
+    fn(&[f64; N], &[f64; N], Option<&[[f64; N]; N]>) -> Result<ComponentsP<f64, N>, UncertainError>;
+
+/// Replays one output (0 ghi, 1 dni, 2 dhi) of a function with three outputs.
+fn run_out<const N: usize>(
+    f: CompFn<N>,
+    which: usize,
+    v: &[f64; 7],
+    u: &[f64; 7],
+) -> (f64, f64, Vec<f64>) {
+    let vv: [f64; N] = core::array::from_fn(|i| v[i]);
+    let uu: [f64; N] = core::array::from_fn(|i| u[i]);
+    let r = f(&vv, &uu, None).unwrap();
+    let o: OutputP<f64, N> = [r.ghi, r.dni, r.dhi][which];
+    let OutputP::Available(p): OutputP<f64, N> = o else {
+        panic!("output {which} unavailable")
+    };
+    let p: Propagated<f64, N> = p;
+    (p.value, p.std_dev, p.gradient.to_vec())
+}
+
 fn dispatch(name: &str) -> Prop {
     match name {
+        "haurwitz_ghi" => |v, u| run::<1>(cs::haurwitz_ghi_propagate, v, u),
+        "boland_diffuse_fraction" => |v, u| run::<3>(dc::boland_diffuse_fraction_propagate, v, u),
+        "erbs_diffuse_fraction" => |v, u| run::<1>(dc::erbs_diffuse_fraction_propagate, v, u),
+        "orgill_hollands_diffuse_fraction" => {
+            |v, u| run::<1>(dc::orgill_hollands_diffuse_fraction_propagate, v, u)
+        }
+        "clearness_index" => |v, u| run::<3>(dc::clearness_index_propagate, v, u),
+        "closure_dni" => |v, u| run::<3>(dc::closure_dni_propagate, v, u),
+        "closure_ghi" => |v, u| run::<3>(dc::closure_ghi_propagate, v, u),
+        "erbs.dni" => |v, u| run_out::<3>(dc::erbs_propagate, 1, v, u),
+        "erbs.dhi" => |v, u| run_out::<3>(dc::erbs_propagate, 2, v, u),
+        "orgill_hollands.dni" => |v, u| run_out::<3>(dc::orgill_hollands_propagate, 1, v, u),
+        "orgill_hollands.dhi" => |v, u| run_out::<3>(dc::orgill_hollands_propagate, 2, v, u),
+        "boland.dni" => |v, u| run_out::<5>(dc::boland_propagate, 1, v, u),
+        "boland.dhi" => |v, u| run_out::<5>(dc::boland_propagate, 2, v, u),
+        "ineichen_perez.ghi" => |v, u| run_out::<5>(cs::ineichen_perez_propagate, 0, v, u),
+        "ineichen_perez.dni" => |v, u| run_out::<5>(cs::ineichen_perez_propagate, 1, v, u),
+        "ineichen_perez.dhi" => |v, u| run_out::<5>(cs::ineichen_perez_propagate, 2, v, u),
         "sandia_module_temperature" => {
             |v, u| run::<5>(ct::sandia_module_temperature_propagate, v, u)
         }
@@ -70,13 +112,20 @@ fn reference_replay_matches_mpmath() {
         let (v, u, d) = (cells(line, 2), cells(line, 9), cells(line, 16));
         let sd: f64 = line.rsplit('\t').next().unwrap().parse().unwrap();
         let (_, got_sd, g) = dispatch(name)(&v, &u);
+        // A derivative that is exactly 0 in theory (the zenith terms of the Ineichen-Perez direct
+        // beam cancel) comes out as round-off of about 1e-17 of the largest derivative.
+        let floor = 1e-12 * d.iter().fold(0.0_f64, |m, x| m.max(x.abs()));
         for (i, gi) in g.iter().enumerate() {
-            assert!(close(*gi, d[i], 1e-9), "{name} d{i}: {gi} vs {}", d[i]);
+            assert!(
+                close(*gi, d[i], 1e-9) || (*gi - d[i]).abs() <= floor,
+                "{name} d{i}: {gi} vs {}",
+                d[i]
+            );
         }
         assert!(close(got_sd, sd, 1e-9), "{name} std_dev {got_sd} vs {sd}");
         rows += 1;
     }
-    assert_eq!(rows, 15);
+    assert_eq!(rows, 47);
 }
 
 #[test]
