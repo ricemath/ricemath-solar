@@ -30,6 +30,20 @@ source line and marked
 | `cell_temperature::ross_temperature` | in scope | poa_global in [T::ZERO, T::MAX]; temp_air finite | none read in src/ (one closed form on the whole domain) | none |
 | `cell_temperature::noct_simple_temperature` | in scope | poa_global in [T::ZERO, T::MAX]; transmittance_absorptance in [T::MIN_POSITIVE, T::ONE,]; temp_air finite | none read in src/ (one closed form on the whole domain) | none |
 | `cell_temperature::generic_linear_temperature` | in scope | poa_global in [T::ZERO, T::MAX]; wind_speed in [T::ZERO, T::MAX]; du_wind in [T::ZERO, T::MAX]; absorptance in [T::MIN_POSITIVE, T::ONE]; temp_air finite | none read in src/ (one closed form on the whole domain) | none |
+| `cell_temperature::sandia_module_temperature_u` | in scope | see the function doc | none read in src/ (one closed form on the whole domain) | none |
+| `cell_temperature::sandia_module_temperature_propagate` | not in scope | takes arrays or slices, or is a batch function | | |
+| `cell_temperature::sandia_cell_temperature_u` | in scope | see the function doc | none read in src/ (one closed form on the whole domain) | none |
+| `cell_temperature::sandia_cell_temperature_propagate` | not in scope | takes arrays or slices, or is a batch function | | |
+| `cell_temperature::faiman_temperature_u` | in scope | see the function doc | none read in src/ (one closed form on the whole domain) | none |
+| `cell_temperature::faiman_temperature_propagate` | not in scope | takes arrays or slices, or is a batch function | | |
+| `cell_temperature::pvsyst_temperature_u` | in scope | see the function doc | none read in src/ (one closed form on the whole domain) | none |
+| `cell_temperature::pvsyst_temperature_propagate` | not in scope | takes arrays or slices, or is a batch function | | |
+| `cell_temperature::ross_temperature_u` | in scope | see the function doc | none read in src/ (one closed form on the whole domain) | none |
+| `cell_temperature::ross_temperature_propagate` | not in scope | takes arrays or slices, or is a batch function | | |
+| `cell_temperature::noct_simple_temperature_u` | in scope | see the function doc | none read in src/ (one closed form on the whole domain) | none |
+| `cell_temperature::noct_simple_temperature_propagate` | not in scope | takes arrays or slices, or is a batch function | | |
+| `cell_temperature::generic_linear_temperature_u` | in scope | see the function doc | none read in src/ (one closed form on the whole domain) | none |
+| `cell_temperature::generic_linear_temperature_propagate` | not in scope | takes arrays or slices, or is a batch function | | |
 | `clearsky::haurwitz_ghi` | in scope | see the function doc | zenith >= 90: the formula to 0 (`src/clearsky.rs:97`) | open: step not yet calculated |
 | `clearsky::ineichen_perez` | in scope | zenith in [T::ZERO, T::from_f64(180.0]; linke_turbidity in [T::ONE, T::MAX]; altitude in [T::from_f64(-1000.0), T::from_f64(10000.0] | zenith >= 90: the formula to 0; dni2 <= dni1 branch (`src/clearsky.rs:171, 190`) | open: step not yet calculated |
 | `decomposition::clearness_index` | in scope | ghi in [T::ZERO, T::MAX]; zenith in [T::ZERO, T::from_f64(180.0] | cos(zenith) floor 0.065; kt capped at 1 (`src/decomposition.rs:89-90`) | open: step not yet calculated |

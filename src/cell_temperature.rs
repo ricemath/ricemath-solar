@@ -448,3 +448,12 @@ pub fn generic_linear_temperature<T: Float>(
             + poa_global * (absorptance - module_efficiency) / (u_const + du_wind * wind_speed),
     )
 }
+
+mod uncertain_forms;
+pub use uncertain_forms::{
+    faiman_temperature_propagate, faiman_temperature_u, generic_linear_temperature_propagate,
+    generic_linear_temperature_u, noct_simple_temperature_propagate, noct_simple_temperature_u,
+    pvsyst_temperature_propagate, pvsyst_temperature_u, ross_temperature_propagate,
+    ross_temperature_u, sandia_cell_temperature_propagate, sandia_cell_temperature_u,
+    sandia_module_temperature_propagate, sandia_module_temperature_u,
+};

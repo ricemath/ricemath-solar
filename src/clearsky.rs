@@ -198,3 +198,8 @@ pub fn ineichen_perez<T: Float>(
         dhi: value(dhi)?,
     })
 }
+
+mod uncertain_forms;
+pub use uncertain_forms::{
+    haurwitz_ghi_propagate, haurwitz_ghi_u, ineichen_perez_propagate, ineichen_perez_u,
+};
