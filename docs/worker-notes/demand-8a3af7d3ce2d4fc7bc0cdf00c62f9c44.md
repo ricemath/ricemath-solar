@@ -5,3 +5,4 @@ I will use the owner-supplied reading-link evidence without fetching article tex
 The base already supplies the overview and drawings; added focused regression checks before fixing stale article titles and missing glossary hover definitions.
 The new tests failed on the original links and missing definitions. Updated final article titles, replaced unsuitable links with plain definitions, and supplied glossary hover text without changing printed scientific definitions.
 All nine focused Rust checks pass, including the unchanged 160 W/m² example and XML parsing of both drawings; the full project gate is now running.
+The gate found an unnecessary Rust raw-string delimiter in the new test; fixed it without a lint exception and added a text-contrast check against the drawings’ light backgrounds.

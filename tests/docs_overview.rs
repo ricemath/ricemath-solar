@@ -58,7 +58,7 @@ fn glossary_hover_definitions() {
 /// accessible and all text has an explicit inherited size of at least 12 px.
 #[test]
 fn drawings_are_safe_xml() {
-    let check = r#"
+    let check = r"
 from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
@@ -84,19 +84,32 @@ for alt, name in refs:
     assert any(node.tag.endswith('rect') and node.get('fill') == '#fff'
                and node.get('width') == svg.get('width')
                and node.get('height') == svg.get('height') for node in svg)
-    def inspect(node, size=0):
+    def luminance(color):
+        color = color.lstrip('#')
+        if len(color) == 3:
+            color = ''.join(channel * 2 for channel in color)
+        rgb = [int(color[i:i+2], 16) / 255 for i in (0, 2, 4)]
+        rgb = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+        return sum(c * weight for c, weight in zip(rgb, (0.2126, 0.7152, 0.0722)))
+    backgrounds = [luminance(node.get('fill')) for node in svg.iter()
+                   if node.get('fill', '').startswith('#')
+                   and luminance(node.get('fill')) > 0.5]
+    def inspect(node, size=0, fill='#000'):
         assert node.tag.rsplit('}', 1)[-1] in allowed
         for key, value in node.attrib.items():
             key = key.rsplit('}', 1)[-1].lower()
             assert not key.startswith('on') and key not in {'href', 'style'}
             assert 'url(' not in value.lower() and '@font' not in value.lower()
         size = float(node.get('font-size', size))
+        fill = node.get('fill', fill)
         if node.tag.rsplit('}', 1)[-1] in {'text', 'tspan'}:
             assert size >= 12
+            foreground = luminance(fill)
+            assert all((bg + 0.05) / (foreground + 0.05) >= 4.5 for bg in backgrounds)
         for child in node:
-            inspect(child, size)
+            inspect(child, size, fill)
     inspect(svg)
-"#;
+";
     let output = std::process::Command::new("python3")
         .args(["-I", "-c", check])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
