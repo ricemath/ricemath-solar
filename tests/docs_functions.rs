@@ -201,4 +201,60 @@ print(f'HTTP 200 after redirects: {len(urls)} English Wikipedia articles')
         "{}",
         String::from_utf8_lossy(&output.stderr)
     );
+    print!("{}", String::from_utf8_lossy(&output.stdout));
+}
+
+#[test]
+fn documented_limits_and_relationships() {
+    // Given documented edge cases, when the models run, then their limits and relationships match the explanations.
+    use ricemath_solar::{Error, Float};
+
+    let site = ricemath_solar::Site {
+        latitude: 35.0,
+        longitude: -105.0,
+        elevation: 1600.0,
+        pressure: 830.0,
+        temperature: 15.0,
+        atmospheric_refraction: 0.5667,
+    };
+    let solar = ricemath_solar::solar_position(2_451_545.0, 64.0, &site).unwrap();
+    let geocentric = ricemath_solar::spa_geocentric(2_451_545.0, 64.0).unwrap();
+    assert_eq!(
+        solar,
+        ricemath_solar::spa_topocentric(&geocentric, &site).unwrap()
+    );
+
+    let low_sun = ricemath_solar::erbs(100.0_f64, 87.0, 1361.0).unwrap();
+    assert_eq!(low_sun.dni, 0.0);
+    assert_eq!(low_sun.dhi, low_sun.ghi);
+    assert!(matches!(
+        ricemath_solar::decomposition::closure_dni(100.0_f64, 50.0, 90.0),
+        Err(Error::NoValue { .. })
+    ));
+
+    let table = ricemath_solar::iam::table_iam(100.0_f64, &[0.0, 90.0], &[1.0, 0.2]).unwrap();
+    assert_eq!(table, 0.2);
+    assert_eq!(ricemath_solar::iam::schlick_iam(100.0_f64).unwrap(), 0.0);
+
+    let air = 25.0;
+    let temperature = ricemath_solar::cell_temperature::generic_linear_temperature(
+        800.0_f64, air, 0.0, 25.0, 0.0, 0.9, 0.5,
+    )
+    .unwrap();
+    assert!(temperature < air);
+    let mut output = [Ok(123.0_f64)];
+    assert!(
+        ricemath_solar::batch::faiman_temperature_batch(
+            &[800.0],
+            &[],
+            &[0.0],
+            (25.0, 6.84),
+            &mut output,
+        )
+        .is_err()
+    );
+    assert_eq!(output, [Ok(123.0)]);
+
+    assert_eq!(Float::min(0.0_f64, -0.0).to_bits(), (-0.0_f64).to_bits());
+    assert!(Float::max(1.0_f64, f64::NAN).is_nan());
 }
