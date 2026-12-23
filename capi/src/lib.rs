@@ -456,7 +456,7 @@ pub extern "C" fn rm_solar_error_kind_name(code: i32) -> *const c_char {
     }
     .as_ptr()
 }
-/// Texts for kind 1 (near_limit) at input positions 0 to 15.
+/// Texts for kind 1 (`near_limit`) at input positions 0 to 15.
 static NEAR_LIMIT_TEXT: [&str; 16] = [
     "near_limit at input position 0\0",
     "near_limit at input position 1\0",
@@ -475,7 +475,7 @@ static NEAR_LIMIT_TEXT: [&str; 16] = [
     "near_limit at input position 14\0",
     "near_limit at input position 15\0",
 ];
-/// Texts for kind 2 (unavailable) at input positions 0 to 15.
+/// Texts for kind 2 (`unavailable`) at input positions 0 to 15.
 static UNAVAILABLE_TEXT: [&str; 16] = [
     "unavailable at input position 0\0",
     "unavailable at input position 1\0",
