@@ -192,6 +192,7 @@ mod tests {
         cell_temperature::sandia_module_temperature, rm_solar_sandia_module_temperature, rm_solar_sandia_module_temperature_f32; poa_global, temp_air, wind_speed, a, b;
         cell_temperature::sandia_cell_temperature, rm_solar_sandia_cell_temperature, rm_solar_sandia_cell_temperature_f32; poa_global, temp_air, wind_speed, a, b, delta_t;
         cell_temperature::faiman_temperature, rm_solar_faiman_temperature, rm_solar_faiman_temperature_f32; poa_global, temp_air, wind_speed, u0, u1;
+        delta_t::delta_t, rm_solar_delta_t, rm_solar_delta_t_f32; year;
         cell_temperature::pvsyst_temperature, rm_solar_pvsyst_temperature, rm_solar_pvsyst_temperature_f32; poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption;
     }
 
@@ -560,6 +561,7 @@ mod tests {
                 concat!($file, "_f32.tsv"), include_str!(concat!("../../tests/data/", $file, "_f32.tsv")))),+]
         };
     }
+    const DELTA_T: &str = include_str!("../../tests/data/delta_t.tsv");
     const SUN_TIMES: &str = include_str!("../../tests/data/sun_times.tsv");
     #[rustfmt::skip]
     const DATA: [(&str, &str, &str, &str); 8] = data!("cell_temperature_more", "closure", "decomposition_more",
@@ -574,6 +576,8 @@ mod tests {
             failures.extend(replay_data(f32_text, f32_name, special_f32));
         }
         failures.extend(replay_data(SUN_TIMES, "sun_times.tsv", sun_times));
+        failures.extend(replay_data(DELTA_T, "delta_t.tsv", generic_f64));
+        failures.extend(replay_data(DELTA_T, "delta_t.tsv (f32 call)", generic_f32));
         let shown = failures[..failures.len().min(20)].join("\n");
         assert!(
             failures.is_empty(),
@@ -597,8 +601,12 @@ mod tests {
                 .filter_map(|l| l.split('\t').next())
                 .collect()
         };
-        let mut f64_texts = vec![include_str!("../../tests/fixtures/values.tsv"), SUN_TIMES];
-        let mut f32_texts = vec![include_str!("../../tests/fixtures/values_f32.tsv")];
+        let mut f64_texts = vec![
+            include_str!("../../tests/fixtures/values.tsv"),
+            SUN_TIMES,
+            DELTA_T,
+        ];
+        let mut f32_texts = vec![include_str!("../../tests/fixtures/values_f32.tsv"), DELTA_T];
         f64_texts.extend(DATA.iter().map(|d| d.1));
         f32_texts.extend(DATA.iter().map(|d| d.3));
         let (have_f64, have_f32) = (names(f64_texts), names(f32_texts));
@@ -628,9 +636,9 @@ mod tests {
             missing_f32.is_empty(),
             "f32 exports with no replay: {missing_f32:?}"
         );
-        // 54 numeric f64 exports plus the three exempt ones; 48 f32 exports.
+        // 55 numeric f64 exports plus the three exempt ones; 49 f32 exports.
         let counts = (f64_names.len(), f32_names.len());
-        assert_eq!(counts, (57, 48), "{f64_names:?} {f32_names:?}");
+        assert_eq!(counts, (58, 49), "{f64_names:?} {f32_names:?}");
     }
 
     #[test]
