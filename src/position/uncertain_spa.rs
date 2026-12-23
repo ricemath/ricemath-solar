@@ -3,6 +3,12 @@
 //! Both run the algorithm of the plain function on numbers with derivatives. The angle wraps, the
 //! refraction switch and the limits of the sunrise equation are the seams.
 
+#![expect(
+    clippy::indexing_slicing,
+    clippy::too_many_lines,
+    reason = "arrays of fixed length indexed by bounded loops; the model of each function is one block"
+)]
+
 use super::{SunTimes, solar_position, sun_rise_transit_set};
 use crate::spa_geocentric::{GEO_SEAMS, geo_seams, geocentric_dual, wrap};
 use crate::uncertain::{
@@ -83,6 +89,7 @@ impl SiteU {
     /// # See also
     ///
     /// [`Site`] is the plain site.
+    #[must_use]
     pub fn exact(site: &Site) -> Self {
         Self {
             latitude: Measured::exact(site.latitude),

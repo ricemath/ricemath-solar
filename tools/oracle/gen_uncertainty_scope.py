@@ -25,17 +25,83 @@ CORNER_LIMIT = mpf("0.01") * STD_DEV_FRACTION
 # wrap itself; the others are continuous). Each entry: function, seam, source line, step, verdict.
 CLOSED = [
     ("hour_angle", "angle wraps at -180 and 180", "src/position.rs:247", "step 360", "jump"),
-    ("analytic_sun_position", "cosine clamped to [-1, 1]", "src/position.rs:294", "step 0, slope infinite at the edge", "corner"),
-    ("analytic_sun_position", "azimuth wraps at north (sin h = 0, south < 0)", "src/position.rs:297", "step 360", "jump"),
-    ("sunset_hour_angle", "polar day and night branches", "src/position.rs:330-332", "step 0 (acos(-1) = 180, acos(1) = 0), slope infinite at the edge", "corner"),
-    ("daily_extraterrestrial_horizontal", "polar day and night branches", "src/position.rs:376", "step 0", "corner"),
-    ("daily_extraterrestrial_horizontal", "integral clamped at 0", "src/position.rs:376", "step 0", "corner"),
-    ("sun_rise_transit_set", "|argument| >= 1: no sunrise or sunset (error edge)", "src/position.rs:179", "step 0, slope infinite at the edge", "corner"),
-    ("sun_rise_transit_set", "event moves to the next or previous day", "src/position.rs:186", "step 1 day", "jump"),
-    ("solar_position", "topocentric hour angle and azimuth wrap", "src/spa_topocentric.rs:limit", "step 360", "jump"),
-    ("solar_position", "refraction switches on at -(0.26667 + refraction)", "src/spa_topocentric.rs:de", "step of the refraction at the horizon, about 0.5 degree", "jump"),
-    ("spa_geocentric", "longitude, right ascension and sidereal time wrap", "src/spa_geocentric.rs:limit", "step 360", "jump"),
-    ("spa_geocentric", "equation of time changes by 1440 minutes beyond +-20", "src/spa_geocentric.rs:equation_of_time", "step 1440", "jump"),
+    (
+        "analytic_sun_position",
+        "cosine clamped to [-1, 1]",
+        "src/position.rs:294",
+        "step 0, slope infinite at the edge",
+        "corner",
+    ),
+    (
+        "analytic_sun_position",
+        "azimuth wraps at north (sin h = 0, south < 0)",
+        "src/position.rs:297",
+        "step 360",
+        "jump",
+    ),
+    (
+        "sunset_hour_angle",
+        "polar day and night branches",
+        "src/position.rs:330-332",
+        "step 0 (acos(-1) = 180, acos(1) = 0), slope infinite at the edge",
+        "corner",
+    ),
+    (
+        "daily_extraterrestrial_horizontal",
+        "polar day and night branches",
+        "src/position.rs:376",
+        "step 0",
+        "corner",
+    ),
+    (
+        "daily_extraterrestrial_horizontal",
+        "integral clamped at 0",
+        "src/position.rs:376",
+        "step 0",
+        "corner",
+    ),
+    (
+        "sun_rise_transit_set",
+        "|argument| >= 1: no sunrise or sunset (error edge)",
+        "src/position.rs:179",
+        "step 0, slope infinite at the edge",
+        "corner",
+    ),
+    (
+        "sun_rise_transit_set",
+        "event moves to the next or previous day",
+        "src/position.rs:186",
+        "step 1 day",
+        "jump",
+    ),
+    (
+        "solar_position",
+        "topocentric hour angle and azimuth wrap",
+        "src/spa_topocentric.rs:limit",
+        "step 360",
+        "jump",
+    ),
+    (
+        "solar_position",
+        "refraction switches on at -(0.26667 + refraction)",
+        "src/spa_topocentric.rs:de",
+        "step of the refraction at the horizon, about 0.5 degree",
+        "jump",
+    ),
+    (
+        "spa_geocentric",
+        "longitude, right ascension and sidereal time wrap",
+        "src/spa_geocentric.rs:limit",
+        "step 360",
+        "jump",
+    ),
+    (
+        "spa_geocentric",
+        "equation of time changes by 1440 minutes beyond +-20",
+        "src/spa_geocentric.rs:equation_of_time",
+        "step 1440",
+        "jump",
+    ),
 ]
 
 
@@ -198,6 +264,14 @@ def limits(body: str) -> str:
     return "; ".join(out) if out else "see the function doc"
 
 
+def closed_rows(mod: str, name: str, lim: str, items: list[tuple[str, str, str, str]]) -> list[str]:
+    """Return the rows of the seams whose step was calculated by hand."""
+    return [
+        f"| `{mod}::{name}` | in scope | {lim} | {text} (`{line}`); {step} | {verdict} |"
+        for text, line, step, verdict in items
+    ]
+
+
 def main() -> None:
     """Write the page."""
     fns = functions()
@@ -218,11 +292,7 @@ def main() -> None:
             rows.append(f"| `{mod}::{name}` | not in scope | {reason} | | |")
             continue
         if name in closed_by:
-            for text, line, step, verdict in closed_by[name]:
-                rows.append(
-                    f"| `{mod}::{name}` | in scope | {limits(body)} | {text} (`{line}`); "
-                    f"{step} | {verdict} |"
-                )
+            rows.extend(closed_rows(mod, name, limits(body), closed_by[name]))
             continue
         s = seams.get(name)
         if not s:

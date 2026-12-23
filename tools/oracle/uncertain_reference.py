@@ -224,8 +224,9 @@ MODELS.update(
             cos(radians(b)) * cos(radians(z))
             + mp.sin(radians(b)) * mp.sin(radians(z)) * cos(radians(za - ba))
         ),
-        "relative_air_mass": lambda z: 1
-        / (cos(radians(z)) + mpf("0.50572") * (mpf("96.07995") - z) ** mpf("-1.6364")),
+        "relative_air_mass": lambda z: (
+            1 / (cos(radians(z)) + mpf("0.50572") * (mpf("96.07995") - z) ** mpf("-1.6364"))
+        ),
         "absolute_air_mass": lambda r, p: r * p / 101325,
         "extraterrestrial_irradiance": extra,
         "tracker_ideal_rotation": ideal_angle,
@@ -344,6 +345,12 @@ POINTS.update(
 )
 
 
+def hour_angle_model(h: Num, lon: Num, eot: Num) -> Num:
+    """Solar hour angle in degrees, wrapped to [-180, 180)."""
+    a = 15 * (h - 12) + lon + eot / 4
+    return a - 360 * mp.floor((a + 180) / 360)
+
+
 def sunset_model(lat: Num, dec: Num) -> Num:
     """Sunset hour angle in degrees away from polar day and night."""
     return mp.degrees(mp.acos(-mp.tan(radians(lat)) * mp.tan(radians(dec))))
@@ -369,9 +376,7 @@ def analytic_model(lat: Num, dec: Num, ha: Num, which: int) -> Num:
 # Part 3, position group: the points are away from the seams (wrap, clamp, polar day and night).
 MODELS.update(
     {
-        "hour_angle": lambda h, lon, eot: (
-            15 * (h - 12) + lon + eot / 4 - 360 * mp.floor((15 * (h - 12) + lon + eot / 4 + 180) / 360)
-        ),
+        "hour_angle": hour_angle_model,
         "sunset_hour_angle": sunset_model,
         "daily_extraterrestrial_horizontal": daily_model,
         "analytic_sun_position.zenith": lambda a, b, c: analytic_model(a, b, c, 0),

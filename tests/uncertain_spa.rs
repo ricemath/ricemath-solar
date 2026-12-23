@@ -1,8 +1,6 @@
 //! The uncertain forms of `spa_geocentric`, `solar_position` and `sun_rise_transit_set`: the
 //! gradient is compared with a central difference of the plain function, the value has the bits of
-//! the plain result and exact inputs give std_dev 0.
-
-#![expect(clippy::float_cmp, reason = "bit equality is the point of the test")]
+//! the plain result and exact inputs give `std_dev` 0.
 
 use ricemath_solar::Site;
 use ricemath_solar::position::{
