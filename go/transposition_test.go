@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"reflect"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -95,6 +96,25 @@ func TestIsotropicSkyDiffuseGroundDiffuseBeamComponentHayDaviesSkyDiffuse(t *tes
 	replayTransposition[float32](t)
 }
 
+// pendingGo lists the Rust functions for uncertain numbers (`_u` and `_propagate`) that Go does not
+// have yet. The Go row for uncertain numbers empties this list.
+var pendingGo = []string{
+	"sandia_module_temperature_u",
+	"sandia_module_temperature_propagate",
+	"sandia_cell_temperature_u",
+	"sandia_cell_temperature_propagate",
+	"faiman_temperature_u",
+	"faiman_temperature_propagate",
+	"pvsyst_temperature_u",
+	"pvsyst_temperature_propagate",
+	"ross_temperature_u",
+	"ross_temperature_propagate",
+	"noct_simple_temperature_u",
+	"noct_simple_temperature_propagate",
+	"generic_linear_temperature_u",
+	"generic_linear_temperature_propagate",
+}
+
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
@@ -104,8 +124,12 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		source := strings.SplitN(string(data), "#[cfg(test)]", 2)[0]
 		for _, m := range pattern.FindAllStringSubmatch(source, -1) {
 			names[m[1]] = true
-			geometryCheck(t, ports[float64]()[m[1]] != nil, "missing Go port", m[1])
+			pending := slices.Contains(pendingGo, m[1])
+			geometryCheck(t, pending == (ports[float64]()[m[1]] == nil), "Go port and pendingGo disagree", m[1])
 		}
 	}
-	geometryCheck(t, len(names) == 54 && len(ports[float64]()) == len(names), len(names), len(ports[float64]()))
+	for _, name := range pendingGo {
+		geometryCheck(t, names[name], "pendingGo name is not in Rust", name)
+	}
+	geometryCheck(t, len(names) == 54+len(pendingGo) && len(ports[float64]()) == 54, len(names), len(ports[float64]()))
 }

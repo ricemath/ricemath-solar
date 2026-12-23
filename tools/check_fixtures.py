@@ -123,7 +123,9 @@ def check_data(root: pathlib.Path) -> tuple[list[str], int, bool]:
     if not data_dir.is_dir():
         return [], 0, False
     errors: list[str] = []
-    files = sorted(p for p in data_dir.iterdir() if p.is_file() and p.name != "MANIFEST")
+    # tests/uncertain.rs replays uncertain_reference.tsv: it is not a plain-result file.
+    files = sorted(p for p in data_dir.iterdir()
+                   if p.is_file() and p.name not in ("MANIFEST", "uncertain_reference.tsv"))
     seen: dict[str, tuple[str, list[str], str]] = {}
     for path in files:
         faults, gen, keys = check_data_shape(root, path)
@@ -202,7 +204,9 @@ def edit_cases(root: pathlib.Path) -> list[tuple[str, str]]:
         ("tests/fixtures/values_f32.tsv", "drop_last_row"),
         ("src/generated/spa_terms.rs", "comment"),
         ("tools/oracle/formulas.py", "comment")]
-    data_files = sorted((root / "tests" / "data").glob("*.tsv"))
+    # tests/uncertain.rs replays uncertain_reference.tsv: it is not a plain-result file.
+    data_files = sorted(p for p in (root / "tests" / "data").glob("*.tsv")
+                        if p.name != "uncertain_reference.tsv")
     if data_files:
         first = data_files[0].relative_to(root).as_posix()
         last = data_files[-1].relative_to(root).as_posix()
