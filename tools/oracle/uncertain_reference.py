@@ -152,7 +152,8 @@ def delta_t_model(y: mpf) -> mpf:
         return horner(y - 2000, ["62.92", "0.32217", "0.005589"])
     if y >= 2150:
         return 32 * ((y - 1820) / 100) ** 2 - 20
-    raise ValueError("year outside the pieces of this oracle")
+    msg = "year outside the pieces of this oracle"
+    raise ValueError(msg)
 
 
 def ideal_angle(z: mpf, a: mpf, t: mpf, ax: mpf) -> mpf:
@@ -163,8 +164,9 @@ def ideal_angle(z: mpf, a: mpf, t: mpf, ax: mpf) -> mpf:
     return mp.degrees(mp.atan2(across, normal))
 
 
-def rotation_model(z: mpf, a: mpf, t: mpf, ax: mpf, mx: mpf, g: mpf) -> mpf:
+def rotation_model(*x: mpf) -> mpf:
     """Return the tracker rotation with backtracking and the clamp."""
+    z, a, t, ax, mx, g = x
     th = ideal_angle(z, a, t, ax)
     ratio = abs(cos(radians(th))) / g
     if ratio < 1:

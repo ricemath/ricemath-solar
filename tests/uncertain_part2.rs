@@ -1,9 +1,8 @@
-//! Uncertain forms of part 2: delta_t, geometry, iam, closure_dhi and clearsky_index. Bit equality
+//! Uncertain forms of part 2: `delta_t`, geometry, iam, `closure_dhi` and `clearsky_index`. Bit equality
 //! with the plain call, exact inputs, near-limit warnings, seams (corner and jump), correlation
 //! checks and fixed-seed Monte Carlo runs. The reference replay is in `tests/uncertain.rs`.
 
 #![expect(
-    clippy::float_cmp,
     clippy::cast_precision_loss,
     clippy::many_single_char_names,
     reason = "test code: bit equality and a sampler"
@@ -36,7 +35,7 @@ impl Normal {
     }
 }
 
-/// The std_dev of the plain function over 40000 fixed-seed draws; inputs `i` and `j` have the
+/// The `std_dev` of the plain function over 40000 fixed-seed draws; inputs `i` and `j` have the
 /// correlation `rho`.
 fn monte_carlo<const N: usize>(
     f: impl Fn(&[f64; N]) -> Option<f64>,
