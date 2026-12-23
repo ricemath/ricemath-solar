@@ -1,5 +1,5 @@
 //! Time per call of three much used scalar functions, with plain (no uncertainty) arguments.
-//! Run: `cargo bench --bench plain_calls`. It prints a Markdown table: nanoseconds for each call,
+//! Run: `cargo test --release --bench plain_calls -- --ignored --nocapture`. It prints a Markdown table: nanoseconds for each call,
 //! best of seven runs.
 
 use core::hint::black_box;
@@ -28,7 +28,9 @@ fn say(line: &str) {
     writeln!(std::io::stdout(), "{line}").ok();
 }
 
-fn main() {
+#[test]
+#[ignore = "manual timing benchmark"]
+fn plain_calls() {
     let site = Site {
         latitude: 39.742,
         longitude: -105.18,

@@ -48,7 +48,7 @@ Processor family: Intel Xeon E5 v4, x86-64. Compiler: rustc 1.100.1 (20ddd0171 2
 release profile.
 
 ```sh
-cargo bench --bench plain_calls
+cargo test --release --bench plain_calls -- --ignored --nocapture
 ```
 
 | function | f64 (ns per call) | f32 (ns per call) |
