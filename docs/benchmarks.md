@@ -37,3 +37,22 @@ So the batch function runs the scalar function on each lane and also runs the ve
 The vector work is extra work.
 The feature `simd` is off by default. Use it only if your own measurement shows a gain.
 The ARM64 (NEON) kernel was not measured here.
+
+## Plain calls (head before uncertain numbers)
+
+Time per call of three much used scalar functions with plain arguments, in nanoseconds. Each value
+is the best of seven runs of 200000 calls. This is the reference for the change that adds
+uncertain numbers: a caller who does not want uncertainty must see no slowdown.
+
+Processor family: Intel Xeon E5 v4, x86-64. Compiler: rustc 1.100.1 (20ddd0171 2026-11-25),
+release profile.
+
+```sh
+cargo bench --bench plain_calls
+```
+
+| function | f64 (ns per call) | f32 (ns per call) |
+|---|---|---|
+| solar_position | 6900.31 | not available |
+| cos_angle_of_incidence | 39.70 | 32.26 |
+| relative_air_mass | 96.58 | 115.86 |
