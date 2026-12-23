@@ -1,0 +1,363 @@
+using System.Globalization;
+using System.Reflection;
+using System.Text.RegularExpressions;
+using RiceMath.Solar;
+
+namespace RiceMath.Solar.Tests;
+
+/// <summary>Plain console tests. The exit code is not zero when a check fails.</summary>
+public static class Program
+{
+    // Functions of the header that have no C# method. Each needs a reason in csharp/README.md.
+    private static readonly string[] Exceptions = [];
+
+    public static int Main(string[] args)
+    {
+        try
+        {
+            if (args.Length > 0 && args[0] == "loader")
+            {
+                LoaderFailure();
+                return 0;
+            }
+
+            Coverage();
+            Replay();
+            DeltaT();
+            ArraysAndErrors();
+            Threads();
+            UserPage();
+            Check(Solar.Version().Length > 0, "native version");
+            Check(Solar.ErrorKind(257) == SolarErrorKind.InvalidInput, "status kind");
+            Check(Solar.ErrorKindName(257) == "invalid_input", "native error name");
+            Console.WriteLine("ALL C# TESTS PASSED");
+            return 0;
+        }
+        catch (Exception error)
+        {
+            Console.Error.WriteLine("FAILED: " + error);
+            return 1;
+        }
+    }
+
+    private static void Check(bool condition, string message)
+    {
+        if (!condition)
+        {
+            throw new InvalidOperationException(message);
+        }
+    }
+
+    private static string Pascal(string name) =>
+        string.Concat(name.Split('_').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
+
+    private static bool IsSingle(MethodInfo m) =>
+        m.GetParameters().Any(p => p.ParameterType == typeof(float) || p.ParameterType == typeof(ReadOnlySpan<float>));
+
+    private static void Coverage()
+    {
+        string header = File.ReadAllText("capi/include/ricemath_solar.h");
+        string page = File.ReadAllText("csharp/README.md");
+        var seen = new HashSet<string>();
+        foreach (Match match in Regex.Matches(header, @"(rm_solar_\w+)\("))
+        {
+            string symbol = match.Groups[1].Value;
+            if (!seen.Add(symbol))
+            {
+                continue;
+            }
+
+            bool single = symbol.EndsWith("_f32", StringComparison.Ordinal);
+            string name = Pascal(symbol[9..].Replace("_f32", string.Empty, StringComparison.Ordinal));
+            bool found = typeof(Solar).GetMethods(BindingFlags.Public | BindingFlags.Static)
+                .Any(m => m.Name == name && (!single || IsSingle(m)));
+            if (!found)
+            {
+                Check(Exceptions.Contains(symbol) && page.Contains(symbol, StringComparison.Ordinal),
+                    "no C# method and no named reason for " + symbol);
+            }
+        }
+
+        Check(seen.Count > 100, "header coverage is empty");
+        Console.WriteLine("coverage: " + seen.Count + " C functions");
+    }
+
+    private static double[] Numbers(string bits) =>
+        bits == "-"
+            ? []
+            : bits.Split(',').Select(s => BitConverter.UInt64BitsToDouble(ulong.Parse(s, NumberStyles.HexNumber, CultureInfo.InvariantCulture))).ToArray();
+
+    private static object Convert(Type type, double value) =>
+        type == typeof(float) ? (float)value :
+        type == typeof(int) ? (int)value :
+        type == typeof(uint) ? (uint)value :
+        type == typeof(bool) ? value != 0 : value;
+
+    private static object[] Arguments(MethodInfo method, double[] flat)
+    {
+        var parameters = method.GetParameters();
+        var args = new object[parameters.Length];
+        int offset = 0;
+        for (int i = 0; i < parameters.Length; i++)
+        {
+            Type type = parameters[i].ParameterType;
+            if (type.IsValueType && type.Namespace == "RiceMath.Solar" && !type.IsEnum)
+            {
+                var ctor = type.GetConstructors().Single();
+                var fields = ctor.GetParameters();
+                args[i] = ctor.Invoke(fields.Select((f, k) => Convert(f.ParameterType, flat[offset + k])).ToArray());
+                offset += fields.Length;
+            }
+            else
+            {
+                args[i] = Convert(type, flat[offset]);
+                offset++;
+            }
+        }
+
+        Check(offset == flat.Length, "argument length " + method.Name);
+        return args;
+    }
+
+    private static double[] Flatten(object result)
+    {
+        Type type = result.GetType();
+        if (type.IsPrimitive)
+        {
+            return [System.Convert.ToDouble(result, CultureInfo.InvariantCulture)];
+        }
+
+        return type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+            .Where(p => p.DeclaringType == type && p.PropertyType != typeof(bool) && p.GetIndexParameters().Length == 0)
+            .Select(p => System.Convert.ToDouble(p.GetValue(result), CultureInfo.InvariantCulture)).ToArray();
+    }
+
+    private static object CallSpan(string name, bool single, double[] flat)
+    {
+        if (name == "sapm_iam")
+        {
+            return single
+                ? Solar.SapmIam((float)flat[0], flat[1..].Select(v => (float)v).ToArray())
+                : Solar.SapmIam(flat[0], flat[1..]);
+        }
+
+        int n = (flat.Length - 1) / 2;
+        return single
+            ? Solar.TableIam((float)flat[0], flat[1..(1 + n)].Select(v => (float)v).ToArray(), flat[(1 + n)..].Select(v => (float)v).ToArray())
+            : Solar.TableIam(flat[0], flat[1..(1 + n)], flat[(1 + n)..]);
+    }
+
+    private static void Replay()
+    {
+        string wasm = File.ReadAllText("wasm/src/lib.rs").Split("];", 2)[0];
+        var names = Regex.Matches(wasm, "c\"(\\w+)\"").Select(m => m.Groups[1].Value).ToList();
+        int rows = 0;
+        int end = -1;
+        var covered = new HashSet<string>();
+        foreach (string line in File.ReadAllLines(Environment.GetEnvironmentVariable("RICEMATH_SOLAR_RESULTS")!))
+        {
+            if (line.StartsWith("END ", StringComparison.Ordinal))
+            {
+                end = int.Parse(line[4..], CultureInfo.InvariantCulture);
+                continue;
+            }
+
+            Check(end == -1, "trailing stream data");
+            string[] c = line.Split('\t');
+            Check(c.Length == 8 && c[0] == "R", "bad stream row");
+            string name = names[int.Parse(c[2], CultureInfo.InvariantCulture)];
+            bool single = c[1] == "f32";
+            int status = int.Parse(c[6], CultureInfo.InvariantCulture);
+            if (name == "table_iam" && status == 0x301 && c[7] == "values")
+            {
+                status = 0x401;
+            }
+
+            double[] flat = Numbers(c[4]);
+            try
+            {
+                object result;
+                if (name is "sapm_iam" or "table_iam")
+                {
+                    result = CallSpan(name, single, flat);
+                }
+                else
+                {
+                    var candidates = typeof(Solar).GetMethods(BindingFlags.Public | BindingFlags.Static)
+                        .Where(m => m.Name == Pascal(name)).ToList();
+                    var method = candidates.FirstOrDefault(m => IsSingle(m) == single) ?? candidates[0];
+                    result = method.Invoke(null, Arguments(method, flat))!;
+                }
+
+                Check(status == 0, "expected failure " + line);
+                double[] expected = Numbers(c[5]);
+                double[] actual = Flatten(result);
+                Check(actual.Length == expected.Length, "output length " + line);
+                for (int i = 0; i < actual.Length; i++)
+                {
+                    Check(BitConverter.DoubleToInt64Bits(actual[i]) == BitConverter.DoubleToInt64Bits(expected[i]),
+                        "bits differ " + line + " actual=" + actual[i].ToString("R", CultureInfo.InvariantCulture));
+                }
+            }
+            catch (Exception error) when (error is SolarException || error is TargetInvocationException { InnerException: SolarException })
+            {
+                var solar = error as SolarException ?? (SolarException)error.InnerException!;
+                Check(status != 0 && (int)solar.Kind == (status & 255), "kind " + line);
+                Check(solar.Position == (status >= 256 ? (status >> 8) - 1 : -1), "position " + line);
+                Check(solar.Field == (c[7] == "-" ? string.Empty : c[7]), "field " + line);
+                Check(solar.Message.Contains(solar.Kind.ToString(), StringComparison.Ordinal), "error message");
+            }
+
+            covered.Add(name + c[1]);
+            rows++;
+        }
+
+        Check(rows > 1000 && rows == end, "incomplete stream");
+        Check(covered.Count == 103, "missing replay functions: " + covered.Count);
+        Console.WriteLine("replay: " + rows + " rows agree bit for bit, including native errors");
+    }
+
+    private static double Number(string text) =>
+        text.ToLowerInvariant() switch
+        {
+            "nan" => double.NaN,
+            "inf" or "+inf" => double.PositiveInfinity,
+            "-inf" => double.NegativeInfinity,
+            _ => double.Parse(text, CultureInfo.InvariantCulture),
+        };
+
+    private static void DeltaT()
+    {
+        int rows = 0;
+        double eps = Math.BitIncrement(1.0) - 1.0;
+        foreach (string line in File.ReadAllLines("tests/data/delta_t.tsv"))
+        {
+            if (line.StartsWith('#') || line.StartsWith("function\t", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            string[] c = line.Split('\t');
+            double year = Number(c[2]);
+            if (c[12] != "-")
+            {
+                var error = Assert.Throws(() => Solar.DeltaT(year));
+                Check(error.Field == "year", "field year");
+            }
+            else
+            {
+                double got = Solar.DeltaT(year);
+                double tolerance = double.Parse(c[16], CultureInfo.InvariantCulture) * eps * double.Parse(c[15], CultureInfo.InvariantCulture);
+                Check(Math.Abs(got - double.Parse(c[13], CultureInfo.InvariantCulture)) <= tolerance, "delta_t differs " + line);
+            }
+
+            rows++;
+        }
+
+        Check(rows > 100, "delta_t rows");
+        Check(Assert.Throws(() => Solar.DeltaT(double.NaN)).Kind == SolarErrorKind.InvalidInput, "nan kind");
+        Check(Math.Abs(Solar.DeltaT(2000.0f) - Solar.DeltaT(2000.0)) < 1e-3, "float agrees");
+        Console.WriteLine("delta_t: " + rows + " reference rows agree");
+    }
+
+    private static void ArraysAndErrors()
+    {
+        bool short6 = false;
+        try
+        {
+            Solar.SapmIam(20.0, new double[] { 1 });
+        }
+        catch (ArgumentException)
+        {
+            short6 = true;
+        }
+
+        Check(short6, "short SAPM");
+        var error = Assert.Throws(() => Solar.TableIam(20.0, new double[] { 0, 90 }, new double[] { 1 }));
+        Check(error.Kind == SolarErrorKind.InvalidInput && error.Field == "values", "error kind and field");
+        Check(error.Reason.Length > 0 && error.Set == 0 && error.Position >= 0, "error reason and position");
+        Check(Solar.TableIam(90.0, new double[] { 0, 90 }, new double[] { 1, 0 }) == 0, "endpoint");
+        Check(Solar.TableIam(0f, new float[] { 0, 90 }, new float[] { 1, 0 }) == 1f, "float endpoint");
+        Check(Solar.JulianDay(2000, 1, 1.5) == 2451545, "process continues");
+        Console.WriteLine("arrays and errors: ok");
+    }
+
+    private static void Quiet()
+    {
+        Check(Solar.JulianDay(2000, 1, 1.5) == 2451545, "parallel result");
+        Check(Assert.Throws(() => Solar.RelativeAirMass(-1.0)).Field == "zenith", "parallel error isolation");
+    }
+
+    private static void Threads()
+    {
+        using var barrier = new Barrier(4);
+        var tasks = Enumerable.Range(0, 4).Select(worker => Task.Factory.StartNew(() =>
+        {
+            barrier.SignalAndWait();
+            for (int j = 0; j < 100; j++)
+            {
+                Quiet();
+                var error = worker % 2 == 0
+                    ? Assert.Throws(() => Solar.AbsoluteAirMass(1.0, -1.0))
+                    : Assert.Throws(() => Solar.JulianDay(2000, 0, 1.0));
+                Check(error.Field == (worker % 2 == 0 ? "pressure" : "month"), "thread-specific details leaked");
+            }
+        }, TaskCreationOptions.LongRunning)).ToArray();
+        Task.WaitAll(tasks);
+        Console.WriteLine("threads: 4 workers passed");
+    }
+
+    private static void UserPage()
+    {
+        string page = File.ReadAllText("csharp/README.md");
+        Check(page.Contains("<!-- user-page -->", StringComparison.Ordinal), "user-page mark");
+        Check(page.Contains("https://github.com/ricemath/ricemath-solar/tree/main/csharp", StringComparison.Ordinal), "source link");
+        Check(page.Contains("## Complete example", StringComparison.Ordinal) && page.Contains("## Errors", StringComparison.Ordinal), "example and errors");
+        Check(page.Contains("F#", StringComparison.Ordinal) && page.Contains("Visual Basic", StringComparison.Ordinal), "F# and VB examples");
+        foreach (string name in typeof(Solar).GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly).Select(m => m.Name).Distinct())
+        {
+            Check(page.Contains("### " + name, StringComparison.Ordinal), "page lacks function " + name);
+        }
+
+        Console.WriteLine("user page: ok");
+    }
+
+    private static void LoaderFailure()
+    {
+        var error = Assert.ThrowsAny(() => Solar.Version());
+        Check(error.Message.Contains("RICEMATH_SOLAR_LIB", StringComparison.Ordinal)
+            && error.Message.Contains("ricemath_solar_capi", StringComparison.Ordinal), "loader message: " + error.Message);
+        Console.WriteLine("loader: message names the variable and the file");
+    }
+
+    private static class Assert
+    {
+        public static SolarException Throws(Action action)
+        {
+            try
+            {
+                action();
+            }
+            catch (SolarException error)
+            {
+                return error;
+            }
+
+            throw new InvalidOperationException("expected a SolarException");
+        }
+
+        public static Exception ThrowsAny(Action action)
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception error)
+            {
+                return error;
+            }
+
+            throw new InvalidOperationException("expected an exception");
+        }
+    }
+}
