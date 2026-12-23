@@ -33,3 +33,4 @@ The final XLL consumer also needed delta-T in its UDF and replay tables. Added t
 XLL replay bounds now derive from its function table instead of the old fixed 54 entries. Excel lint and page coverage are checked directly while the complete gate advances toward the XLL build.
 Final gate rerun continues with all replay consumers updated through Excel and the XLL.
 Final gate rerun continues with all replay consumers updated through Excel and the XLL.
+Final gate rerun continues with all replay consumers updated through Excel and the XLL.
