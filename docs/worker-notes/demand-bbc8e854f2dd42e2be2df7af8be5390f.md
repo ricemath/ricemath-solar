@@ -10,3 +10,4 @@ Focused Python checks now pass: 21 passed, 4 installed-wheel-only skips; ctypes/
 Gate is still running; no further source edits while validating the Python completion.
 Gate is still running; no further source edits while validating the Python completion.
 Gate passed Rust/C/Java, then staticcheck failed because its external cache is read-only. Rerunning with XDG_CACHE_HOME inside target; this changes no tracked configuration or test requirement.
+Gate rerun continues with a writable local cache; monitoring language checks without changing sources.
