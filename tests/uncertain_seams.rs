@@ -2,11 +2,8 @@
 //! exact inputs, near-limit warnings, corners and jumps at each seam, and fixed-seed Monte Carlo
 //! runs (one with linked inputs).
 
-#![allow(
-    clippy::float_cmp,
+#![expect(
     clippy::cast_precision_loss,
-    clippy::indexing_slicing,
-    clippy::cast_possible_truncation,
     reason = "test code: a sampler and exact comparisons of bits"
 )]
 
