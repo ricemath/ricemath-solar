@@ -344,6 +344,51 @@ POINTS.update(
 )
 
 
+def sunset_model(lat: Num, dec: Num) -> Num:
+    """Sunset hour angle in degrees away from polar day and night."""
+    return mp.degrees(mp.acos(-mp.tan(radians(lat)) * mp.tan(radians(dec))))
+
+
+def daily_model(lat: Num, dec: Num, ex: Num) -> Num:
+    """Daily extraterrestrial horizontal irradiation in Wh/m2."""
+    ws = radians(sunset_model(lat, dec))
+    p, d = radians(lat), radians(dec)
+    return ex * 24 / mp.pi * (cos(p) * cos(d) * mp.sin(ws) + ws * mp.sin(p) * mp.sin(d))
+
+
+def analytic_model(lat: Num, dec: Num, ha: Num, which: int) -> Num:
+    """Zenith (0) or azimuth (1) of the analytic Sun position in degrees."""
+    p, d, h = radians(lat), radians(dec), radians(ha)
+    if which == 0:
+        return mp.degrees(mp.acos(mp.sin(p) * mp.sin(d) + cos(p) * cos(d) * cos(h)))
+    south = cos(h) * mp.sin(p) - mp.tan(d) * cos(p)
+    a = mp.degrees(mp.atan2(mp.sin(h), south)) + 180
+    return a - 360 * mp.floor(a / 360)
+
+
+# Part 3, position group: the points are away from the seams (wrap, clamp, polar day and night).
+MODELS.update(
+    {
+        "hour_angle": lambda h, lon, eot: (
+            15 * (h - 12) + lon + eot / 4 - 360 * mp.floor((15 * (h - 12) + lon + eot / 4 + 180) / 360)
+        ),
+        "sunset_hour_angle": sunset_model,
+        "daily_extraterrestrial_horizontal": daily_model,
+        "analytic_sun_position.zenith": lambda a, b, c: analytic_model(a, b, c, 0),
+        "analytic_sun_position.azimuth": lambda a, b, c: analytic_model(a, b, c, 1),
+    }
+)
+POINTS.update(
+    {
+        "hour_angle": [["10", "20", "1"], ["15", "-70", "-5"]],
+        "sunset_hour_angle": [["40", "10"], ["-30", "20"]],
+        "daily_extraterrestrial_horizontal": [["40", "10", "1361"], ["-30", "20", "1300"]],
+        "analytic_sun_position.zenith": [["40", "10", "30"], ["-20", "15", "-60"]],
+        "analytic_sun_position.azimuth": [["40", "10", "30"], ["-20", "15", "-60"]],
+    }
+)
+
+
 def sd_of(value: Num, index: int) -> Num:
     """Return a std_dev for input `index`: a fixed fraction of the value, with a floor."""
     return abs(value) * mpf(index + 1) / 100 + mpf("0.05")
