@@ -138,13 +138,21 @@ public final class BindingTest {
         check(covered.size() == 102, "missing replay functions: " + covered.size());
         System.out.println("replay: " + rows + " rows agree bit for bit, including native errors");
     }
+    static double number(String t) {
+        return switch (t.toLowerCase()) {
+            case "nan" -> Double.NaN;
+            case "inf", "+inf" -> Double.POSITIVE_INFINITY;
+            case "-inf" -> Double.NEGATIVE_INFINITY;
+            default -> Double.parseDouble(t);
+        };
+    }
     static void deltaT() throws Exception {
         int rows = 0;
         double eps = Math.ulp(1.0);
         for (String line : Files.readAllLines(Path.of("tests/data/delta_t.tsv"))) {
             if (line.startsWith("#") || line.startsWith("function\t")) continue;
             String[] c = line.split("\t");
-            double year = c[2].equalsIgnoreCase("nan") ? Double.NaN : Double.parseDouble(c[2]);
+            double year = number(c[2]);
             if (!c[12].equals("-")) {
                 try { Solar.deltaT(year); throw new AssertionError("expected failure " + line); }
                 catch (SolarException e) { check(e.field().equals("year"), "field year"); }
