@@ -456,6 +456,35 @@ pub extern "C" fn rm_solar_error_kind_name(code: i32) -> *const c_char {
     }
     .as_ptr()
 }
+/// Return static NUL-terminated ASCII text for a note of the optional uncertainty header.
+///
+/// Note 0 is no warning. Otherwise the note is kind + 256 * (input position + 1): kind 1 is
+/// near_limit, kind 2 is unavailable. Positions 0 to 15 are named; a larger position or a note
+/// with an unknown kind gives a general text.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_solar_note_text(note: i32) -> *const c_char {
+    macro_rules! texts {
+        ($kind:literal; $($n:literal),+) => {
+            match note.checked_shr(8).unwrap_or(0) {
+                0 => concat!($kind, "\0"),
+                $(x if x == $n + 1 => concat!($kind, " at input position ", $n, "\0"),)+
+                _ => concat!($kind, " at a later input position\0"),
+            }
+        };
+    }
+    let text = if note == 0 {
+        "no warning\0"
+    } else if note < 0 {
+        "unknown note\0"
+    } else {
+        match note & 255 {
+            1 => texts!("near_limit"; 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15),
+            2 => texts!("unavailable"; 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15),
+            _ => "unknown note\0",
+        }
+    };
+    text.as_ptr().cast()
+}
 /// Return the static NUL-terminated UTF-8 core library version.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_solar_version() -> *const c_char {
