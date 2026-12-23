@@ -14,12 +14,13 @@ from mpmath import cos, diff, exp, mp, mpf, radians, sqrt
 mp.dps = 50
 
 
-def kt_of(ghi, zen, ex):
-    """Clearness index (spec/decomposition.yaml): cos floor 0.065, cap 1."""
+def kt_of(ghi: mpf, zen: mpf, ex: mpf) -> mpf:
+    """Return the clearness index (spec/decomposition.yaml): cos floor 0.065, cap 1."""
     return min(ghi / (ex * max(cos(radians(zen)), mpf("0.065"))), mpf(1))
 
 
-def erbs_df(kt):
+def erbs_df(kt: mpf) -> mpf:
+    """Return the Erbs diffuse fraction."""
     if kt <= mpf("0.22"):
         return 1 - mpf("0.09") * kt
     if kt <= mpf("0.8"):
@@ -31,7 +32,8 @@ def erbs_df(kt):
     return mpf("0.165")
 
 
-def oh_df(kt):
+def oh_df(kt: mpf) -> mpf:
+    """Return the Orgill and Hollands diffuse fraction."""
     if kt < mpf("0.35"):
         return 1 - mpf("0.249") * kt
     if kt <= mpf("0.75"):
@@ -39,18 +41,21 @@ def oh_df(kt):
     return mpf("0.177")
 
 
-def boland_df(kt, a, b):
+def boland_df(kt: mpf, a: mpf, b: mpf) -> mpf:
+    """Return the Boland diffuse fraction."""
     return 1 / (1 + exp(a * (kt - b)))
 
 
-def split(ghi, zen, df, which):
+def split(ghi: mpf, zen: mpf, df: mpf, which: int) -> mpf:
+    """Return dni (0) or dhi (1) from ghi, zenith and diffuse fraction."""
     if zen >= 87:
         return (mpf(0), ghi)[which]
     return (ghi * (1 - df) / cos(radians(zen)), ghi * df)[which]
 
 
-def ineichen(zen, am, lt, alt, ex, which):
+def ineichen(*p: mpf, which: int) -> mpf:
     """Ineichen and Perez (spec/clearsky.yaml); `which` 0 ghi, 1 dni, 2 dhi."""
+    zen, am, lt, alt, ex = p
     cz = cos(radians(zen))
     fh1, fh2 = exp(-alt / 8000), exp(-alt / 1250)
     cg1, cg2 = mpf("5.09e-5") * alt + mpf("0.868"), mpf("3.92e-5") * alt + mpf("0.0387")
@@ -61,6 +66,7 @@ def ineichen(zen, am, lt, alt, ex, which):
     dni2 = ghi * (1 - q) / cz
     dni, dhi = (dni2, ghi * q) if dni2 <= dni1 else (dni1, ghi - dni1 * cz)
     return (ghi, dni, dhi)[which]
+
 
 MODELS = {
     "sandia_module_temperature": lambda p, t, w, a, b: p * exp(a + b * w) + t,
@@ -83,9 +89,9 @@ MODELS = {
     "orgill_hollands.dhi": lambda g, z, e: split(g, z, oh_df(kt_of(g, z, e)), 1),
     "boland.dni": lambda g, z, e, a, b: split(g, z, boland_df(kt_of(g, z, e), a, b), 0),
     "boland.dhi": lambda g, z, e, a, b: split(g, z, boland_df(kt_of(g, z, e), a, b), 1),
-    "ineichen_perez.ghi": lambda *x: ineichen(*x, 0),
-    "ineichen_perez.dni": lambda *x: ineichen(*x, 1),
-    "ineichen_perez.dhi": lambda *x: ineichen(*x, 2),
+    "ineichen_perez.ghi": lambda *x: ineichen(*x, which=0),
+    "ineichen_perez.dni": lambda *x: ineichen(*x, which=1),
+    "ineichen_perez.dhi": lambda *x: ineichen(*x, which=2),
 }
 POINTS = {
     "sandia_module_temperature": [
@@ -103,7 +109,10 @@ POINTS = {
         ["600", "15", "4", "25", "1.2", "0.18", "0.85"],
     ],
     "ross_temperature": [["800", "25", "45"], ["300", "0", "47.5"]],
-    "noct_simple_temperature": [["800", "25", "45", "0.1", "0.9"], ["500", "20", "47", "0.2", "0.8"]],
+    "noct_simple_temperature": [
+        ["800", "25", "45", "0.1", "0.9"],
+        ["500", "20", "47", "0.2", "0.8"],
+    ],
     "generic_linear_temperature": [
         ["800", "25", "2", "25", "6.84", "0.1", "0.9"],
         ["200", "5", "6", "30", "3", "0.2", "0.95"],
@@ -125,12 +134,14 @@ for _name in ("ineichen_perez.ghi", "ineichen_perez.dni", "ineichen_perez.dhi"):
 
 
 def sd_of(value: mpf, index: int) -> mpf:
-    """A std_dev for input `index`: a fixed fraction of the value, with a floor."""
+    """Return a std_dev for input `index`: a fixed fraction of the value, with a floor."""
     return abs(value) * mpf(index + 1) / 100 + mpf("0.05")
 
 
 def main() -> None:
-    rows = ["function\tpoint\t" + "\t".join(f"{k}{i}" for k in "vud" for i in range(7)) + "\tstd_dev"]
+    """Write tests/data/uncertain_reference.tsv."""
+    heads = "\t".join(f"{k}{i}" for k in "vud" for i in range(7))
+    rows = ["function\tpoint\t" + heads + "\tstd_dev"]
     for name, model in MODELS.items():
         for number, text in enumerate(POINTS[name]):
             v = [mpf(x) for x in text]
@@ -139,12 +150,12 @@ def main() -> None:
             for i in range(len(v)):
                 order = [1 if j == i else 0 for j in range(len(v))]
                 d.append(diff(model, v, tuple(order)))
-            sd = sqrt(sum((g * s) ** 2 for g, s in zip(d, u)))
+            sd = sqrt(sum((g * s) ** 2 for g, s in zip(d, u, strict=True)))
             pad = ["-"] * (7 - len(v))
             cells = [mp.nstr(x, 40) for x in v] + pad
             cells += [mp.nstr(x, 40) for x in u] + pad
             cells += [mp.nstr(x, 40) for x in d] + pad
-            rows.append("\t".join([name, str(number)] + cells + [mp.nstr(sd, 40)]))
+            rows.append("\t".join([name, str(number), *cells, mp.nstr(sd, 40)]))
     Path("tests/data/uncertain_reference.tsv").write_text("\n".join(rows) + "\n")
 
 

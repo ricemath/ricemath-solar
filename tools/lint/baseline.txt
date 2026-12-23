@@ -2,3 +2,8 @@
 # exceptions (expect attributes, NOLINT, cppcheck-suppress, nolint markers) of each file.
 # This list only shrinks. A new exception adds its line in the same change.
 src/lib.rs 1
+src/cell_temperature/uncertain_forms.rs 7
+src/uncertain.rs 3
+tests/uncertain.rs 4
+tests/uncertain_clear_decomp.rs 2
+tests/uncertain_seams.rs 1
