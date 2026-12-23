@@ -242,7 +242,9 @@ pub(crate) fn assemble<T: Float, const N: usize>(
     for i in 0..N {
         if !g[i].is_finite() {
             if strict || u[i] > 0.0 {
-                return Err(UncertainError::Unavailable { reason: spec.names[i] });
+                return Err(UncertainError::Unavailable {
+                    reason: spec.names[i],
+                });
             }
             g[i] = 0.0;
         }
@@ -269,7 +271,9 @@ pub(crate) fn assemble<T: Float, const N: usize>(
         let low = lo.is_some_and(|lo| v - 2.0 * u[i] < lo);
         let high = hi.is_some_and(|hi| v + 2.0 * u[i] > hi);
         if u[i] > 0.0 && (low || high) {
-            warning = Some(Warning::NearLimit { input: spec.names[i] });
+            warning = Some(Warning::NearLimit {
+                input: spec.names[i],
+            });
             break;
         }
     }
