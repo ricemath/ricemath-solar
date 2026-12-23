@@ -8,16 +8,36 @@ mod plain_api;
 
 use std::collections::HashMap;
 
+/// Key of a pinned line: the text before the first ` | `.
+fn key_of(line: &str) -> &str {
+    line.split_once(" | ").map_or(line, |(k, _)| k).trim_end()
+}
+
+/// Name of the function in a pinned line, for the failure message.
+fn function_of(key: &str) -> String {
+    let w: Vec<&str> = key.split_whitespace().collect();
+    match w.first().copied() {
+        Some("val") => format!(
+            "{} ({})",
+            w.get(2).unwrap_or(&"?"),
+            w.get(1).unwrap_or(&"?")
+        ),
+        _ => w.last().copied().unwrap_or("?").to_string(),
+    }
+}
+
 /// The pinned lines that the current sources do not give back, each named by its function.
 fn differences(pinned: &str, current: &[String]) -> Vec<String> {
-    let now: HashMap<&str, &str> =
-        current.iter().map(|l| (plain_api::key_of(l), l.as_str())).collect();
+    let now: HashMap<&str, &str> = current.iter().map(|l| (key_of(l), l.as_str())).collect();
     let mut bad = Vec::new();
-    for l in pinned.lines().filter(|l| !l.starts_with('#') && !l.is_empty()) {
-        let key = plain_api::key_of(l);
+    for l in pinned
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.is_empty())
+    {
+        let key = key_of(l);
         match now.get(key) {
-            None => bad.push(format!("missing: {}", plain_api::function_of(key))),
-            Some(c) if *c != l => bad.push(format!("changed: {}", plain_api::function_of(key))),
+            None => bad.push(format!("missing: {}", function_of(key))),
+            Some(c) if *c != l => bad.push(format!("changed: {}", function_of(key))),
             Some(_) => {}
         }
     }
@@ -43,8 +63,14 @@ fn pinned_data_has_enough_lines() {
 #[test]
 fn a_changed_signature_or_result_is_found_and_named() {
     let current = plain_api::current_lines();
-    let sig = current.iter().find(|l| l.starts_with("sig geometry::relative_air_mass |")).expect("sig");
-    let value = current.iter().find(|l| l.starts_with("val f32 haurwitz_ghi 1 ")).expect("val");
+    let sig = current
+        .iter()
+        .find(|l| l.starts_with("sig geometry::relative_air_mass |"))
+        .expect("sig");
+    let value = current
+        .iter()
+        .find(|l| l.starts_with("val f32 haurwitz_ghi 1 "))
+        .expect("val");
     let mut pinned = sig.replace("zenith", "zenith_angle");
     pinned.push('\n');
     pinned.push_str(&value.replace("| ", "| 0000000000000001 "));

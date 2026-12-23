@@ -1,0 +1,503 @@
+# Pinned plain API of ricemath-solar: signatures, C declarations and result bits.
+# Made by: cargo test --test plain_api_write -- --ignored
+sig batch::BatchError | pub enum BatchError { LengthMismatch { name: &'static str, expected: usize, found: usize, }, }
+sig batch::faiman_temperature_batch | pub fn faiman_temperature_batch<T: Float>( poa_global: &[T], temp_air: &[T], wind_speed: &[T], (u0, u1): (T, T), out: &mut [Result<T, Error>], ) -> Result<(), BatchError>
+sig batch::pvsyst_temperature_batch | pub fn pvsyst_temperature_batch<T: Float>( poa_global: &[T], temp_air: &[T], wind_speed: &[T], params: [T; 4], out: &mut [Result<T, Error>], ) -> Result<(), BatchError>
+sig batch::ross_temperature_batch | pub fn ross_temperature_batch<T: Float>( poa_global: &[T], temp_air: &[T], noct: T, out: &mut [Result<T, Error>], ) -> Result<(), BatchError>
+sig cell_temperature::sandia_module_temperature | pub fn sandia_module_temperature<T: Float>( poa_global: T, temp_air: T, wind_speed: T, a: T, b: T, ) -> Result<T, Error>
+sig cell_temperature::sandia_cell_temperature | pub fn sandia_cell_temperature<T: Float>( poa_global: T, temp_air: T, wind_speed: T, a: T, b: T, delta_t: T, ) -> Result<T, Error>
+sig cell_temperature::faiman_temperature | pub fn faiman_temperature<T: Float>( poa_global: T, temp_air: T, wind_speed: T, u0: T, u1: T, ) -> Result<T, Error>
+sig cell_temperature::pvsyst_temperature | pub fn pvsyst_temperature<T: Float>( poa_global: T, temp_air: T, wind_speed: T, u_c: T, u_v: T, module_efficiency: T, alpha_absorption: T, ) -> Result<T, Error>
+sig cell_temperature::ross_temperature | pub fn ross_temperature<T: Float>(poa_global: T, temp_air: T, noct: T) -> Result<T, Error>
+sig cell_temperature::noct_simple_temperature | pub fn noct_simple_temperature<T: Float>( poa_global: T, temp_air: T, noct: T, module_efficiency: T, transmittance_absorptance: T, ) -> Result<T, Error>
+sig cell_temperature::generic_linear_temperature | pub fn generic_linear_temperature<T: Float>( poa_global: T, temp_air: T, wind_speed: T, u_const: T, du_wind: T, module_efficiency: T, absorptance: T, ) -> Result<T, Error>
+sig clearsky::haurwitz_ghi | pub fn haurwitz_ghi<T: Float>(zenith: T) -> Result<T, Error>
+sig clearsky::ineichen_perez | pub fn ineichen_perez<T: Float>( zenith: T, air_mass: T, linke_turbidity: T, altitude: T, dni_extra: T, ) -> Result<Components<T>, Error>
+sig decomposition::clearness_index | pub fn clearness_index<T: Float>(ghi: T, zenith: T, dni_extra: T) -> Result<T, Error>
+sig decomposition::erbs_diffuse_fraction | pub fn erbs_diffuse_fraction<T: Float>(clearness_index: T) -> Result<T, Error>
+sig decomposition::erbs | pub fn erbs<T: Float>(ghi: T, zenith: T, dni_extra: T) -> Result<Components<T>, Error>
+sig decomposition::boland_diffuse_fraction | pub fn boland_diffuse_fraction<T: Float>(clearness_index: T, a: T, b: T) -> Result<T, Error>
+sig decomposition::boland | pub fn boland<T: Float>( ghi: T, zenith: T, dni_extra: T, a: T, b: T, ) -> Result<Components<T>, Error>
+sig decomposition::orgill_hollands_diffuse_fraction | pub fn orgill_hollands_diffuse_fraction<T: Float>(clearness_index: T) -> Result<T, Error>
+sig decomposition::orgill_hollands | pub fn orgill_hollands<T: Float>(ghi: T, zenith: T, dni_extra: T) -> Result<Components<T>, Error>
+sig decomposition::closure_dni | pub fn closure_dni<T: Float>(ghi: T, dhi: T, zenith: T) -> Result<T, Error>
+sig decomposition::closure_ghi | pub fn closure_ghi<T: Float>(dni: T, dhi: T, zenith: T) -> Result<T, Error>
+sig decomposition::closure_dhi | pub fn closure_dhi<T: Float>(ghi: T, dni: T, zenith: T) -> Result<T, Error>
+sig decomposition::clearsky_index | pub fn clearsky_index<T: Float>(ghi: T, clearsky_ghi: T, max_index: T) -> Result<T, Error>
+sig delta_t::delta_t | pub fn delta_t<T: Float>(year: T) -> Result<T, Error>
+sig error::Error | pub enum Error { InvalidInput { name: &'static str, reason: &'static str, }, NoValue { reason: &'static str, }, }
+sig geometry::cos_angle_of_incidence | pub fn cos_angle_of_incidence<T: Float>( surface_tilt: T, surface_azimuth: T, solar_zenith: T, solar_azimuth: T, ) -> Result<T, Error>
+sig geometry::relative_air_mass | pub fn relative_air_mass<T: Float>(zenith: T) -> Result<T, Error>
+sig geometry::absolute_air_mass | pub fn absolute_air_mass<T: Float>(relative_air_mass: T, pressure: T) -> Result<T, Error>
+sig geometry::extraterrestrial_irradiance | pub fn extraterrestrial_irradiance<T: Float>( day_of_year: T, solar_constant: T, ) -> Result<T, Error>
+sig geometry::tracker_ideal_rotation | pub fn tracker_ideal_rotation<T: Float>( solar_zenith: T, solar_azimuth: T, axis_tilt: T, axis_azimuth: T, ) -> Result<T, Error>
+sig geometry::tracker_rotation | pub fn tracker_rotation<T: Float>( solar_zenith: T, solar_azimuth: T, axis_tilt: T, axis_azimuth: T, max_angle: T, gcr: T, backtrack: bool, ) -> Result<T, Error>
+sig geometry::tracker_surface | pub fn tracker_surface<T: Float>( rotation: T, axis_tilt: T, axis_azimuth: T, ) -> Result<(T, T), Error>
+sig geometry::profile_angle | pub fn profile_angle<T: Float>( solar_zenith: T, solar_azimuth: T, surface_azimuth: T, ) -> Result<T, Error>
+sig geometry::masking_angle | pub fn masking_angle<T: Float>(surface_tilt: T, gcr: T, slant_height: T) -> Result<T, Error>
+sig geometry::row_shaded_fraction | pub fn row_shaded_fraction<T: Float>( profile_angle: T, surface_tilt: T, gcr: T, ) -> Result<T, Error>
+sig geometry::masked_sky_view_factor | pub fn masked_sky_view_factor<T: Float>(surface_tilt: T, masking_angle: T) -> Result<T, Error>
+sig iam::ashrae_iam | pub fn ashrae_iam<T: Float>(aoi: T, b0: T) -> Result<T, Error>
+sig iam::martin_ruiz_iam | pub fn martin_ruiz_iam<T: Float>(aoi: T, a_r: T) -> Result<T, Error>
+sig iam::physical_iam | pub fn physical_iam<T: Float>(aoi: T, n: T, extinction: T, thickness: T) -> Result<T, Error>
+sig iam::schlick_iam | pub fn schlick_iam<T: Float>(aoi: T) -> Result<T, Error>
+sig iam::sapm_iam | pub fn sapm_iam<T: Float>(aoi: T, b: &[T; 6]) -> Result<T, Error>
+sig iam::table_iam | pub fn table_iam<T: Float>(aoi: T, angles: &[T], values: &[T]) -> Result<T, Error>
+sig position::solar_position | pub fn solar_position(jd: f64, delta_t: f64, site: &Site) -> Result<Topocentric, Error>
+sig position::SunTimes | pub struct SunTimes { pub transit: f64, pub sunrise: f64, pub sunset: f64, }
+sig position::sun_rise_transit_set | pub fn sun_rise_transit_set(jd_0h_ut: f64, delta_t: f64, site: &Site) -> Result<SunTimes, Error>
+sig position::hour_angle | pub fn hour_angle<T: Float>(hours_ut: T, longitude: T, equation_of_time: T) -> Result<T, Error>
+sig position::analytic_sun_position | pub fn analytic_sun_position<T: Float>( latitude: T, declination: T, hour_angle: T, ) -> Result<(T, T), Error>
+sig position::sunset_hour_angle | pub fn sunset_hour_angle<T: Float>(latitude: T, declination: T) -> Result<T, Error>
+sig position::daily_extraterrestrial_horizontal | pub fn daily_extraterrestrial_horizontal<T: Float>( latitude: T, declination: T, dni_extra: T, ) -> Result<T, Error>
+sig spa_geocentric::spa_geocentric | pub fn spa_geocentric(jd: f64, delta_t: f64) -> Result<Geocentric, Error>
+sig spa_topocentric::spa_topocentric | pub fn spa_topocentric(geocentric: &Geocentric, site: &Site) -> Result<Topocentric, Error>
+sig time::julian_day | pub fn julian_day(year: i32, month: u32, day: f64) -> Result<f64, Error>
+sig time::unix_to_julian_day | pub fn unix_to_julian_day(seconds: f64) -> Result<f64, Error>
+sig transposition::isotropic_sky_diffuse | pub fn isotropic_sky_diffuse<T: Float>(surface_tilt: T, dhi: T) -> Result<T, Error>
+sig transposition::ground_diffuse | pub fn ground_diffuse<T: Float>(surface_tilt: T, ghi: T, albedo: T) -> Result<T, Error>
+sig transposition::beam_component | pub fn beam_component<T: Float>( surface_tilt: T, surface_azimuth: T, solar_zenith: T, solar_azimuth: T, dni: T, ) -> Result<T, Error>
+sig transposition::hay_davies_sky_diffuse | pub fn hay_davies_sky_diffuse<T: Float>( surface_tilt: T, surface_azimuth: T, solar_zenith: T, solar_azimuth: T, dni: T, dhi: T, dni_extra: T, ) -> Result<T, Error>
+sig transposition::reindl_sky_diffuse | pub fn reindl_sky_diffuse<T: Float>( surface_tilt: T, surface_azimuth: T, solar_zenith: T, solar_azimuth: T, dni: T, ghi: T, dhi: T, dni_extra: T, ) -> Result<T, Error>
+sig transposition::klucher_sky_diffuse | pub fn klucher_sky_diffuse<T: Float>( surface_tilt: T, surface_azimuth: T, solar_zenith: T, solar_azimuth: T, ghi: T, dhi: T, ) -> Result<T, Error>
+sig transposition::king_sky_diffuse | pub fn king_sky_diffuse<T: Float>( surface_tilt: T, solar_zenith: T, ghi: T, dhi: T, ) -> Result<T, Error>
+sig types::Site | pub struct Site { pub latitude: f64, pub longitude: f64, pub elevation: f64, pub pressure: f64, pub temperature: f64, pub atmospheric_refraction: f64, }
+sig types::Geocentric | pub struct Geocentric { pub heliocentric_longitude: f64, pub heliocentric_latitude: f64, pub radius_vector: f64, pub nutation_longitude: f64, pub nutation_obliquity: f64, pub true_obliquity: f64, pub apparent_longitude: f64, pub apparent_sidereal_time: f64, pub right_ascension: f64, pub declination: f64, pub equation_of_time: f64, }
+sig types::Topocentric | pub struct Topocentric { pub hour_angle: f64, pub right_ascension: f64, pub declination: f64, pub elevation_uncorrected: f64, pub elevation: f64, pub zenith: f64, pub azimuth: f64, }
+sig types::Components | pub struct Components<T> { pub ghi: T, pub dni: T, pub dhi: T, }
+capi rm_solar_site | typedef struct rm_solar_site { double latitude; double longitude; double elevation; double pressure; double temperature; double atmospheric_refraction; } rm_solar_site;
+capi rm_solar_geocentric | typedef struct rm_solar_geocentric { double heliocentric_longitude; double heliocentric_latitude; double radius_vector; double nutation_longitude; double nutation_obliquity; double true_obliquity; double apparent_longitude; double apparent_sidereal_time; double right_ascension; double declination; double equation_of_time; } rm_solar_geocentric;
+capi rm_solar_topocentric | typedef struct rm_solar_topocentric { double hour_angle; double right_ascension; double declination; double elevation_uncorrected; double elevation; double zenith; double azimuth; } rm_solar_topocentric;
+capi rm_solar_components | typedef struct rm_solar_components { double ghi; double dni; double dhi; } rm_solar_components;
+capi rm_solar_components_f32 | typedef struct rm_solar_components_f32 { float ghi; float dni; float dhi; } rm_solar_components_f32;
+capi rm_solar_error_detail | typedef struct rm_solar_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_solar_error_detail;
+capi rm_solar_surface_orientation | typedef struct rm_solar_surface_orientation { double surface_tilt; double surface_azimuth; } rm_solar_surface_orientation;
+capi rm_solar_surface_orientation_f32 | typedef struct rm_solar_surface_orientation_f32 { float surface_tilt; float surface_azimuth; } rm_solar_surface_orientation_f32;
+capi rm_solar_sun_times | typedef struct rm_solar_sun_times { double transit; double sunrise; double sunset; } rm_solar_sun_times;
+capi rm_solar_analytic_position | typedef struct rm_solar_analytic_position { double zenith; double azimuth; } rm_solar_analytic_position;
+capi rm_solar_analytic_position_f32 | typedef struct rm_solar_analytic_position_f32 { float zenith; float azimuth; } rm_solar_analytic_position_f32;
+capi rm_solar_julian_day | int32_t rm_solar_julian_day(int32_t year, uint32_t month, double day, double *out, rm_solar_error_detail *detail);
+capi rm_solar_unix_to_julian_day | int32_t rm_solar_unix_to_julian_day(double seconds, double *out, rm_solar_error_detail *detail);
+capi rm_solar_spa_geocentric | int32_t rm_solar_spa_geocentric(double jd, double delta_t, rm_solar_geocentric *out, rm_solar_error_detail *detail);
+capi rm_solar_spa_topocentric | int32_t rm_solar_spa_topocentric(const rm_solar_geocentric *geocentric, const rm_solar_site *site, rm_solar_topocentric *out, rm_solar_error_detail *detail);
+capi rm_solar_solar_position | int32_t rm_solar_solar_position(double jd, double delta_t, const rm_solar_site *site, rm_solar_topocentric *out, rm_solar_error_detail *detail);
+capi rm_solar_cos_angle_of_incidence | int32_t rm_solar_cos_angle_of_incidence(double surface_tilt, double surface_azimuth, double solar_zenith, double solar_azimuth, double *out, rm_solar_error_detail *detail);
+capi rm_solar_cos_angle_of_incidence_f32 | int32_t rm_solar_cos_angle_of_incidence_f32(float surface_tilt, float surface_azimuth, float solar_zenith, float solar_azimuth, float *out, rm_solar_error_detail *detail);
+capi rm_solar_relative_air_mass | int32_t rm_solar_relative_air_mass(double zenith, double *out, rm_solar_error_detail *detail);
+capi rm_solar_relative_air_mass_f32 | int32_t rm_solar_relative_air_mass_f32(float zenith, float *out, rm_solar_error_detail *detail);
+capi rm_solar_absolute_air_mass | int32_t rm_solar_absolute_air_mass(double relative_air_mass, double pressure, double *out, rm_solar_error_detail *detail);
+capi rm_solar_absolute_air_mass_f32 | int32_t rm_solar_absolute_air_mass_f32(float relative_air_mass, float pressure, float *out, rm_solar_error_detail *detail);
+capi rm_solar_extraterrestrial_irradiance | int32_t rm_solar_extraterrestrial_irradiance(double day_of_year, double solar_constant, double *out, rm_solar_error_detail *detail);
+capi rm_solar_extraterrestrial_irradiance_f32 | int32_t rm_solar_extraterrestrial_irradiance_f32(float day_of_year, float solar_constant, float *out, rm_solar_error_detail *detail);
+capi rm_solar_haurwitz_ghi | int32_t rm_solar_haurwitz_ghi(double zenith, double *out, rm_solar_error_detail *detail);
+capi rm_solar_haurwitz_ghi_f32 | int32_t rm_solar_haurwitz_ghi_f32(float zenith, float *out, rm_solar_error_detail *detail);
+capi rm_solar_ineichen_perez | int32_t rm_solar_ineichen_perez(double zenith, double air_mass, double linke_turbidity, double altitude, double dni_extra, rm_solar_components *out, rm_solar_error_detail *detail);
+capi rm_solar_ineichen_perez_f32 | int32_t rm_solar_ineichen_perez_f32(float zenith, float air_mass, float linke_turbidity, float altitude, float dni_extra, rm_solar_components_f32 *out, rm_solar_error_detail *detail);
+capi rm_solar_clearness_index | int32_t rm_solar_clearness_index(double ghi, double zenith, double dni_extra, double *out, rm_solar_error_detail *detail);
+capi rm_solar_clearness_index_f32 | int32_t rm_solar_clearness_index_f32(float ghi, float zenith, float dni_extra, float *out, rm_solar_error_detail *detail);
+capi rm_solar_erbs_diffuse_fraction | int32_t rm_solar_erbs_diffuse_fraction(double clearness_index, double *out, rm_solar_error_detail *detail);
+capi rm_solar_erbs_diffuse_fraction_f32 | int32_t rm_solar_erbs_diffuse_fraction_f32(float clearness_index, float *out, rm_solar_error_detail *detail);
+capi rm_solar_erbs | int32_t rm_solar_erbs(double ghi, double zenith, double dni_extra, rm_solar_components *out, rm_solar_error_detail *detail);
+capi rm_solar_erbs_f32 | int32_t rm_solar_erbs_f32(float ghi, float zenith, float dni_extra, rm_solar_components_f32 *out, rm_solar_error_detail *detail);
+capi rm_solar_isotropic_sky_diffuse | int32_t rm_solar_isotropic_sky_diffuse(double surface_tilt, double dhi, double *out, rm_solar_error_detail *detail);
+capi rm_solar_isotropic_sky_diffuse_f32 | int32_t rm_solar_isotropic_sky_diffuse_f32(float surface_tilt, float dhi, float *out, rm_solar_error_detail *detail);
+capi rm_solar_ground_diffuse | int32_t rm_solar_ground_diffuse(double surface_tilt, double ghi, double albedo, double *out, rm_solar_error_detail *detail);
+capi rm_solar_ground_diffuse_f32 | int32_t rm_solar_ground_diffuse_f32(float surface_tilt, float ghi, float albedo, float *out, rm_solar_error_detail *detail);
+capi rm_solar_beam_component | int32_t rm_solar_beam_component(double surface_tilt, double surface_azimuth, double solar_zenith, double solar_azimuth, double dni, double *out, rm_solar_error_detail *detail);
+capi rm_solar_beam_component_f32 | int32_t rm_solar_beam_component_f32(float surface_tilt, float surface_azimuth, float solar_zenith, float solar_azimuth, float dni, float *out, rm_solar_error_detail *detail);
+capi rm_solar_hay_davies_sky_diffuse | int32_t rm_solar_hay_davies_sky_diffuse(double surface_tilt, double surface_azimuth, double solar_zenith, double solar_azimuth, double dni, double dhi, double dni_extra, double *out, rm_solar_error_detail *detail);
+capi rm_solar_hay_davies_sky_diffuse_f32 | int32_t rm_solar_hay_davies_sky_diffuse_f32(float surface_tilt, float surface_azimuth, float solar_zenith, float solar_azimuth, float dni, float dhi, float dni_extra, float *out, rm_solar_error_detail *detail);
+capi rm_solar_ashrae_iam | int32_t rm_solar_ashrae_iam(double aoi, double b0, double *out, rm_solar_error_detail *detail);
+capi rm_solar_ashrae_iam_f32 | int32_t rm_solar_ashrae_iam_f32(float aoi, float b0, float *out, rm_solar_error_detail *detail);
+capi rm_solar_martin_ruiz_iam | int32_t rm_solar_martin_ruiz_iam(double aoi, double a_r, double *out, rm_solar_error_detail *detail);
+capi rm_solar_martin_ruiz_iam_f32 | int32_t rm_solar_martin_ruiz_iam_f32(float aoi, float a_r, float *out, rm_solar_error_detail *detail);
+capi rm_solar_physical_iam | int32_t rm_solar_physical_iam(double aoi, double n, double extinction, double thickness, double *out, rm_solar_error_detail *detail);
+capi rm_solar_physical_iam_f32 | int32_t rm_solar_physical_iam_f32(float aoi, float n, float extinction, float thickness, float *out, rm_solar_error_detail *detail);
+capi rm_solar_sandia_module_temperature | int32_t rm_solar_sandia_module_temperature(double poa_global, double temp_air, double wind_speed, double a, double b, double *out, rm_solar_error_detail *detail);
+capi rm_solar_sandia_module_temperature_f32 | int32_t rm_solar_sandia_module_temperature_f32(float poa_global, float temp_air, float wind_speed, float a, float b, float *out, rm_solar_error_detail *detail);
+capi rm_solar_sandia_cell_temperature | int32_t rm_solar_sandia_cell_temperature(double poa_global, double temp_air, double wind_speed, double a, double b, double delta_t, double *out, rm_solar_error_detail *detail);
+capi rm_solar_sandia_cell_temperature_f32 | int32_t rm_solar_sandia_cell_temperature_f32(float poa_global, float temp_air, float wind_speed, float a, float b, float delta_t, float *out, rm_solar_error_detail *detail);
+capi rm_solar_faiman_temperature | int32_t rm_solar_faiman_temperature(double poa_global, double temp_air, double wind_speed, double u0, double u1, double *out, rm_solar_error_detail *detail);
+capi rm_solar_faiman_temperature_f32 | int32_t rm_solar_faiman_temperature_f32(float poa_global, float temp_air, float wind_speed, float u0, float u1, float *out, rm_solar_error_detail *detail);
+capi rm_solar_pvsyst_temperature | int32_t rm_solar_pvsyst_temperature(double poa_global, double temp_air, double wind_speed, double u_c, double u_v, double module_efficiency, double alpha_absorption, double *out, rm_solar_error_detail *detail);
+capi rm_solar_pvsyst_temperature_f32 | int32_t rm_solar_pvsyst_temperature_f32(float poa_global, float temp_air, float wind_speed, float u_c, float u_v, float module_efficiency, float alpha_absorption, float *out, rm_solar_error_detail *detail);
+capi rm_solar_delta_t | int32_t rm_solar_delta_t(double year, double *out, rm_solar_error_detail *detail);
+capi rm_solar_delta_t_f32 | int32_t rm_solar_delta_t_f32(float year, float *out, rm_solar_error_detail *detail);
+capi rm_solar_error_kind | int32_t rm_solar_error_kind(int32_t code);
+capi rm_solar_error_kind_name | const char *rm_solar_error_kind_name(int32_t code);
+capi rm_solar_version | const char *rm_solar_version(void);
+capi rm_solar_ross_temperature | int32_t rm_solar_ross_temperature(double poa_global, double temp_air, double noct, double *out, rm_solar_error_detail *detail);
+capi rm_solar_ross_temperature_f32 | int32_t rm_solar_ross_temperature_f32(float poa_global, float temp_air, float noct, float *out, rm_solar_error_detail *detail);
+capi rm_solar_noct_simple_temperature | int32_t rm_solar_noct_simple_temperature(double poa_global, double temp_air, double noct, double module_efficiency, double transmittance_absorptance, double *out, rm_solar_error_detail *detail);
+capi rm_solar_noct_simple_temperature_f32 | int32_t rm_solar_noct_simple_temperature_f32(float poa_global, float temp_air, float noct, float module_efficiency, float transmittance_absorptance, float *out, rm_solar_error_detail *detail);
+capi rm_solar_generic_linear_temperature | int32_t rm_solar_generic_linear_temperature(double poa_global, double temp_air, double wind_speed, double u_const, double du_wind, double module_efficiency, double absorptance, double *out, rm_solar_error_detail *detail);
+capi rm_solar_generic_linear_temperature_f32 | int32_t rm_solar_generic_linear_temperature_f32(float poa_global, float temp_air, float wind_speed, float u_const, float du_wind, float module_efficiency, float absorptance, float *out, rm_solar_error_detail *detail);
+capi rm_solar_boland_diffuse_fraction | int32_t rm_solar_boland_diffuse_fraction(double clearness_index, double a, double b, double *out, rm_solar_error_detail *detail);
+capi rm_solar_boland_diffuse_fraction_f32 | int32_t rm_solar_boland_diffuse_fraction_f32(float clearness_index, float a, float b, float *out, rm_solar_error_detail *detail);
+capi rm_solar_boland | int32_t rm_solar_boland(double ghi, double zenith, double dni_extra, double a, double b, rm_solar_components *out, rm_solar_error_detail *detail);
+capi rm_solar_boland_f32 | int32_t rm_solar_boland_f32(float ghi, float zenith, float dni_extra, float a, float b, rm_solar_components_f32 *out, rm_solar_error_detail *detail);
+capi rm_solar_orgill_hollands_diffuse_fraction | int32_t rm_solar_orgill_hollands_diffuse_fraction(double clearness_index, double *out, rm_solar_error_detail *detail);
+capi rm_solar_orgill_hollands_diffuse_fraction_f32 | int32_t rm_solar_orgill_hollands_diffuse_fraction_f32(float clearness_index, float *out, rm_solar_error_detail *detail);
+capi rm_solar_orgill_hollands | int32_t rm_solar_orgill_hollands(double ghi, double zenith, double dni_extra, rm_solar_components *out, rm_solar_error_detail *detail);
+capi rm_solar_orgill_hollands_f32 | int32_t rm_solar_orgill_hollands_f32(float ghi, float zenith, float dni_extra, rm_solar_components_f32 *out, rm_solar_error_detail *detail);
+capi rm_solar_closure_dni | int32_t rm_solar_closure_dni(double ghi, double dhi, double zenith, double *out, rm_solar_error_detail *detail);
+capi rm_solar_closure_dni_f32 | int32_t rm_solar_closure_dni_f32(float ghi, float dhi, float zenith, float *out, rm_solar_error_detail *detail);
+capi rm_solar_closure_ghi | int32_t rm_solar_closure_ghi(double dni, double dhi, double zenith, double *out, rm_solar_error_detail *detail);
+capi rm_solar_closure_ghi_f32 | int32_t rm_solar_closure_ghi_f32(float dni, float dhi, float zenith, float *out, rm_solar_error_detail *detail);
+capi rm_solar_closure_dhi | int32_t rm_solar_closure_dhi(double ghi, double dni, double zenith, double *out, rm_solar_error_detail *detail);
+capi rm_solar_closure_dhi_f32 | int32_t rm_solar_closure_dhi_f32(float ghi, float dni, float zenith, float *out, rm_solar_error_detail *detail);
+capi rm_solar_clearsky_index | int32_t rm_solar_clearsky_index(double ghi, double clearsky_ghi, double max_index, double *out, rm_solar_error_detail *detail);
+capi rm_solar_clearsky_index_f32 | int32_t rm_solar_clearsky_index_f32(float ghi, float clearsky_ghi, float max_index, float *out, rm_solar_error_detail *detail);
+capi rm_solar_tracker_ideal_rotation | int32_t rm_solar_tracker_ideal_rotation(double solar_zenith, double solar_azimuth, double axis_tilt, double axis_azimuth, double *out, rm_solar_error_detail *detail);
+capi rm_solar_tracker_ideal_rotation_f32 | int32_t rm_solar_tracker_ideal_rotation_f32(float solar_zenith, float solar_azimuth, float axis_tilt, float axis_azimuth, float *out, rm_solar_error_detail *detail);
+capi rm_solar_profile_angle | int32_t rm_solar_profile_angle(double solar_zenith, double solar_azimuth, double surface_azimuth, double *out, rm_solar_error_detail *detail);
+capi rm_solar_profile_angle_f32 | int32_t rm_solar_profile_angle_f32(float solar_zenith, float solar_azimuth, float surface_azimuth, float *out, rm_solar_error_detail *detail);
+capi rm_solar_masking_angle | int32_t rm_solar_masking_angle(double surface_tilt, double gcr, double slant_height, double *out, rm_solar_error_detail *detail);
+capi rm_solar_masking_angle_f32 | int32_t rm_solar_masking_angle_f32(float surface_tilt, float gcr, float slant_height, float *out, rm_solar_error_detail *detail);
+capi rm_solar_row_shaded_fraction | int32_t rm_solar_row_shaded_fraction(double profile_angle, double surface_tilt, double gcr, double *out, rm_solar_error_detail *detail);
+capi rm_solar_row_shaded_fraction_f32 | int32_t rm_solar_row_shaded_fraction_f32(float profile_angle, float surface_tilt, float gcr, float *out, rm_solar_error_detail *detail);
+capi rm_solar_masked_sky_view_factor | int32_t rm_solar_masked_sky_view_factor(double surface_tilt, double masking_angle, double *out, rm_solar_error_detail *detail);
+capi rm_solar_masked_sky_view_factor_f32 | int32_t rm_solar_masked_sky_view_factor_f32(float surface_tilt, float masking_angle, float *out, rm_solar_error_detail *detail);
+capi rm_solar_tracker_rotation | int32_t rm_solar_tracker_rotation(double solar_zenith, double solar_azimuth, double axis_tilt, double axis_azimuth, double max_angle, double gcr, int32_t backtrack, double *out, rm_solar_error_detail *detail);
+capi rm_solar_tracker_surface | int32_t rm_solar_tracker_surface(double rotation, double axis_tilt, double axis_azimuth, rm_solar_surface_orientation *out, rm_solar_error_detail *detail);
+capi rm_solar_tracker_rotation_f32 | int32_t rm_solar_tracker_rotation_f32(float solar_zenith, float solar_azimuth, float axis_tilt, float axis_azimuth, float max_angle, float gcr, int32_t backtrack, float *out, rm_solar_error_detail *detail);
+capi rm_solar_tracker_surface_f32 | int32_t rm_solar_tracker_surface_f32(float rotation, float axis_tilt, float axis_azimuth, rm_solar_surface_orientation_f32 *out, rm_solar_error_detail *detail);
+capi rm_solar_schlick_iam | int32_t rm_solar_schlick_iam(double aoi, double *out, rm_solar_error_detail *detail);
+capi rm_solar_schlick_iam_f32 | int32_t rm_solar_schlick_iam_f32(float aoi, float *out, rm_solar_error_detail *detail);
+capi rm_solar_hour_angle | int32_t rm_solar_hour_angle(double hours_ut, double longitude, double equation_of_time, double *out, rm_solar_error_detail *detail);
+capi rm_solar_hour_angle_f32 | int32_t rm_solar_hour_angle_f32(float hours_ut, float longitude, float equation_of_time, float *out, rm_solar_error_detail *detail);
+capi rm_solar_sunset_hour_angle | int32_t rm_solar_sunset_hour_angle(double latitude, double declination, double *out, rm_solar_error_detail *detail);
+capi rm_solar_sunset_hour_angle_f32 | int32_t rm_solar_sunset_hour_angle_f32(float latitude, float declination, float *out, rm_solar_error_detail *detail);
+capi rm_solar_daily_extraterrestrial_horizontal | int32_t rm_solar_daily_extraterrestrial_horizontal(double latitude, double declination, double dni_extra, double *out, rm_solar_error_detail *detail);
+capi rm_solar_daily_extraterrestrial_horizontal_f32 | int32_t rm_solar_daily_extraterrestrial_horizontal_f32(float latitude, float declination, float dni_extra, float *out, rm_solar_error_detail *detail);
+capi rm_solar_reindl_sky_diffuse | int32_t rm_solar_reindl_sky_diffuse(double surface_tilt, double surface_azimuth, double solar_zenith, double solar_azimuth, double dni, double ghi, double dhi, double dni_extra, double *out, rm_solar_error_detail *detail);
+capi rm_solar_reindl_sky_diffuse_f32 | int32_t rm_solar_reindl_sky_diffuse_f32(float surface_tilt, float surface_azimuth, float solar_zenith, float solar_azimuth, float dni, float ghi, float dhi, float dni_extra, float *out, rm_solar_error_detail *detail);
+capi rm_solar_klucher_sky_diffuse | int32_t rm_solar_klucher_sky_diffuse(double surface_tilt, double surface_azimuth, double solar_zenith, double solar_azimuth, double ghi, double dhi, double *out, rm_solar_error_detail *detail);
+capi rm_solar_klucher_sky_diffuse_f32 | int32_t rm_solar_klucher_sky_diffuse_f32(float surface_tilt, float surface_azimuth, float solar_zenith, float solar_azimuth, float ghi, float dhi, float *out, rm_solar_error_detail *detail);
+capi rm_solar_king_sky_diffuse | int32_t rm_solar_king_sky_diffuse(double surface_tilt, double solar_zenith, double ghi, double dhi, double *out, rm_solar_error_detail *detail);
+capi rm_solar_king_sky_diffuse_f32 | int32_t rm_solar_king_sky_diffuse_f32(float surface_tilt, float solar_zenith, float ghi, float dhi, float *out, rm_solar_error_detail *detail);
+capi rm_solar_sun_rise_transit_set | int32_t rm_solar_sun_rise_transit_set(double jd_0h_ut, double delta_t, const rm_solar_site *site, rm_solar_sun_times *out, rm_solar_error_detail *detail);
+capi rm_solar_analytic_sun_position | int32_t rm_solar_analytic_sun_position(double latitude, double declination, double hour_angle, rm_solar_analytic_position *out, rm_solar_error_detail *detail);
+capi rm_solar_sapm_iam | int32_t rm_solar_sapm_iam(double aoi, const double *b, double *out, rm_solar_error_detail *detail);
+capi rm_solar_table_iam | int32_t rm_solar_table_iam(double aoi, const double *angles, uint32_t angles_len, const double *values, uint32_t values_len, double *out, rm_solar_error_detail *detail);
+capi rm_solar_analytic_sun_position_f32 | int32_t rm_solar_analytic_sun_position_f32(float latitude, float declination, float hour_angle, rm_solar_analytic_position_f32 *out, rm_solar_error_detail *detail);
+capi rm_solar_sapm_iam_f32 | int32_t rm_solar_sapm_iam_f32(float aoi, const float *b, float *out, rm_solar_error_detail *detail);
+capi rm_solar_table_iam_f32 | int32_t rm_solar_table_iam_f32(float aoi, const float *angles, uint32_t angles_len, const float *values, uint32_t values_len, float *out, rm_solar_error_detail *detail);
+val f64 sandia_module_temperature 0 4079000000000000 4024000000000000 3ff0000000000000 c00bc28f5c28f5c3 bfae69ad42c3c9ef | 4035ba9fd9eda5aa
+val f64 sandia_module_temperature 1 4089000000000000 4039000000000000 4008000000000000 c00c7ae147ae147b bfb3333333333333 | 40459563365e2a46
+val f64 sandia_module_temperature 2 408f400000000000 4041800000000000 4018000000000000 c00c000000000000 bfaeb851eb851eb8 | 404c08b43557cda4
+val f64 sandia_cell_temperature 0 4079000000000000 4024000000000000 3ff0000000000000 c00bc28f5c28f5c3 bfae69ad42c3c9ef 4008000000000000 | 4036edd30d20d8dd
+val f64 sandia_cell_temperature 1 4089000000000000 4039000000000000 4008000000000000 c00c7ae147ae147b bfb3333333333333 4008000000000000 | 4046c89669915d79
+val f64 sandia_cell_temperature 2 408f400000000000 4041800000000000 4018000000000000 c00c000000000000 bfaeb851eb851eb8 4000000000000000 | 404d08b43557cda4
+val f64 faiman_temperature 0 4079000000000000 4024000000000000 3ff0000000000000 4039000000000000 4018000000000000 | 4036e739ce739ce7
+val f64 faiman_temperature 1 4089000000000000 4039000000000000 4008000000000000 403a000000000000 401c000000000000 | 404502b931057262
+val f64 faiman_temperature 2 408f400000000000 4041800000000000 4018000000000000 403e000000000000 4020000000000000 | 4047e90690690690
+val f64 pvsyst_temperature 0 4079000000000000 4024000000000000 3ff0000000000000 403d000000000000 0000000000000000 3fc3333333333333 3feccccccccccccd | 40348d3dcb08d3dc
+val f64 pvsyst_temperature 1 4089000000000000 4039000000000000 4008000000000000 403e000000000000 3ff0000000000000 3fc70a3d70a3d70a 3feb333333333333 | 4044f2cfe72cfe73
+val f64 pvsyst_temperature 2 408f400000000000 4041800000000000 4018000000000000 4040000000000000 4000000000000000 3fc999999999999a 3fee666666666666 | 404a22e8ba2e8ba3
+val f64 ross_temperature 0 4079000000000000 4024000000000000 4046800000000000 | 4036800000000000
+val f64 ross_temperature 1 4089000000000000 4039000000000000 4047800000000000 | 404a000000000000
+val f64 ross_temperature 2 408f400000000000 4041800000000000 4049000000000000 | 4052200000000000
+val f64 noct_simple_temperature 0 4079000000000000 4024000000000000 4046800000000000 3fc3333333333333 3feccccccccccccd | 40346aaaaaaaaaab
+val f64 noct_simple_temperature 1 4089000000000000 4039000000000000 4047800000000000 3fc70a3d70a3d70a 3feb333333333333 | 4047242424242424
+val f64 noct_simple_temperature 2 408f400000000000 4041800000000000 4049000000000000 3fc999999999999a 3fee666666666666 | 405026bca1af286c
+val f64 generic_linear_temperature 0 4079000000000000 4024000000000000 3ff0000000000000 4039000000000000 0000000000000000 3fc3333333333333 3feccccccccccccd | 4036000000000000
+val f64 generic_linear_temperature 1 4089000000000000 4039000000000000 4008000000000000 403d000000000000 3ff0000000000000 3fc70a3d70a3d70a 3feb333333333333 | 4044e00000000000
+val f64 generic_linear_temperature 2 408f400000000000 4041800000000000 4018000000000000 403e000000000000 4000000000000000 3fc999999999999a 3fee666666666666 | 404a6db6db6db6dc
+val f64 haurwitz_ghi 0 403e000000000000 | 408bc22bb1d64df1
+val f64 haurwitz_ghi 1 404b800000000000 | 4081c1cda4450f46
+val f64 haurwitz_ghi 2 4052c00000000000 | 406c4825d6d73c84
+val f64 ineichen_perez 0 403e000000000000 3ff3333333333333 4000000000000000 0000000000000000 4095440000000000 | 408d22aaa97a944f 408f24e033616ccf 40514fa12220c837
+val f64 ineichen_perez 1 404b800000000000 3ffccccccccccccd 4008000000000000 407f400000000000 4094c80000000000 | 4080c44ccf7ca7ec 40892cfad741f005 40529ce44950b5ac
+val f64 ineichen_perez 2 4052c00000000000 4008000000000000 4010000000000000 4097700000000000 4095e00000000000 | 4069c4785038dd3a 4080bff0918029e2 4050da8946dd21f4
+val f64 clearness_index 0 4072c00000000000 403e000000000000 4095440000000000 | 3fd04a2844dbaf6a
+val f64 clearness_index 1 4082c00000000000 404b800000000000 4094c80000000000 | 3fe92b266fc11635
+val f64 clearness_index 2 408c200000000000 4052c00000000000 4095e00000000000 | 3ff0000000000000
+val f64 erbs_diffuse_fraction 0 3fc999999999999a | 3fef6c8b43958106
+val f64 erbs_diffuse_fraction 1 3fe0000000000000 | 3fe517c1bda5119a
+val f64 erbs_diffuse_fraction 2 3fe999999999999a | 3fc5278de382f190
+val f64 erbs 0 4072c00000000000 403e000000000000 4095440000000000 | 4072c00000000000 40236b303d792218 4072397698a0ec67
+val f64 erbs 1 4082c00000000000 404b800000000000 4094c80000000000 | 4082c00000000000 408b4c365f950cfe 4058bdceecb9c46d
+val f64 erbs 2 408c200000000000 4052c00000000000 4095e00000000000 | 408c200000000000 40a6af2564b0833c 4062900000000000
+val f64 boland_diffuse_fraction 0 3fc999999999999a 4020000000000000 bfe3333333333333 | 3f5b2d8418f46d34
+val f64 boland_diffuse_fraction 1 3fe0000000000000 401f99999999999a bfe28f5c28f5c28f | 3f29d2f2e9076a6f
+val f64 boland_diffuse_fraction 2 3fe999999999999a 4020333333333333 bfe3d70a3d70a3d7 | 3ee533a1a8be2c56
+val f64 boland 0 4072c00000000000 403e000000000000 4095440000000000 4020000000000000 bfe3333333333333 | 4072c00000000000 4075a09d8681a35a 3fd49a14d3a1eaeb
+val f64 boland 1 4082c00000000000 404b800000000000 4094c80000000000 401f99999999999a bfe28f5c28f5c28f | 4082c00000000000 4090582fc2ed2474 3f892e05b3e2a9ae
+val f64 boland 2 408c200000000000 4052c00000000000 4095e00000000000 4020333333333333 bfe3d70a3d70a3d7 | 408c200000000000 40ab2aa6ebc2b9be 3f5d8079dad91732
+val f64 orgill_hollands_diffuse_fraction 0 3fc999999999999a | 3fee6809d495182b
+val f64 orgill_hollands_diffuse_fraction 1 3fe0000000000000 | 3fe4624dd2f1a9fb
+val f64 orgill_hollands_diffuse_fraction 2 3fe999999999999a | 3fc6a7ef9db22d0e
+val f64 orgill_hollands 0 4072c00000000000 403e000000000000 4095440000000000 | 4072c00000000000 4035f456864d1ea4 40718fca4ffa12fb
+val f64 orgill_hollands 1 4082c00000000000 404b800000000000 4094c80000000000 | 4082c00000000000 408ae74fedbe3ad2 405a8ccccccccccc
+val f64 orgill_hollands 2 408c200000000000 4052c00000000000 4095e00000000000 | 408c200000000000 40a65bb0a8d67204 4063e99999999999
+val f64 closure_dni 0 4072c00000000000 4054000000000000 403e000000000000 | 406fc1177f8fd7d8
+val f64 closure_dni 1 4082c00000000000 4062c00000000000 404b800000000000 | 40888468911cb701
+val f64 closure_dni 2 408c200000000000 406f400000000000 4052c00000000000 | 40a39ed075bfad4b
+val f64 closure_ghi 0 4069000000000000 4054000000000000 403e000000000000 | 406fa6900584fbe6
+val f64 closure_ghi 1 407f400000000000 4062c00000000000 404b800000000000 | 407b4c9c8aa95fbf
+val f64 closure_ghi 2 4089000000000000 406f400000000000 4052c00000000000 | 407c90e23f3add20
+val f64 closure_dhi 0 4072c00000000000 4069000000000000 403e000000000000 | 405fb2dff4f60834
+val f64 closure_dhi 1 4082c00000000000 407f400000000000 404b800000000000 | 407393637556a041
+val f64 closure_dhi 2 408c200000000000 4089000000000000 4052c00000000000 | 4085a78ee0629170
+val f64 clearsky_index 0 4072c00000000000 4085e00000000000 4000000000000000 | 3fdb6db6db6db6db
+val f64 clearsky_index 1 4082c00000000000 408c200000000000 4000000000000000 | 3fe5555555555555
+val f64 clearsky_index 2 408c200000000000 408f400000000000 4000000000000000 | 3feccccccccccccd
+val f64 delta_t 0 409f1a0000000000 | 404c9cc649f414b9
+val f64 delta_t 1 409f910000000000 | 4051ef170c996b77
+val f64 delta_t 2 409ff70000000000 | 405656dfb43d89cf
+val f64 cos_angle_of_incidence 0 4034000000000000 4066800000000000 403e000000000000 4062c00000000000 | 3feec7dbb031b5f0
+val f64 cos_angle_of_incidence 1 4041800000000000 4062c00000000000 404b800000000000 4066800000000000 | 3fec0e4bd8d8631a
+val f64 cos_angle_of_incidence 2 4049000000000000 4069000000000000 4052c00000000000 406b800000000000 | 3feb92e9f0f65df7
+val f64 relative_air_mass 0 403e000000000000 | 3ff276c08f6228e9
+val f64 relative_air_mass 1 404b800000000000 | 3ffbd6c7f488bee3
+val f64 relative_air_mass 2 4052c00000000000 | 400e80d7f026aaee
+val f64 absolute_air_mass 0 3ff3333333333333 40f8bcd000000000 | 3ff3333333333333
+val f64 absolute_air_mass 1 3ffccccccccccccd 40f5f90000000000 | 3ff994bfc35d0a0b
+val f64 absolute_air_mass 2 4008000000000000 40f3880000000000 | 4002f2ecdc90c512
+val f64 extraterrestrial_irradiance 0 4034000000000000 4095440000000000 | 4095fa9f3057da6b
+val f64 extraterrestrial_irradiance 1 4059000000000000 4095440000000000 | 40952ed6a58eaf03
+val f64 extraterrestrial_irradiance 2 4069000000000000 4095580000000000 | 4094a6affd647a73
+val f64 tracker_ideal_rotation 0 403e000000000000 4062c00000000000 0000000000000000 4066800000000000 | c0301a2420794074
+val f64 tracker_ideal_rotation 1 404b800000000000 4066800000000000 4024000000000000 4065400000000000 | 40328392f7cf6610
+val f64 tracker_ideal_rotation 2 4052c00000000000 406b800000000000 4014000000000000 4066800000000000 | 40522d0440b9bdbc
+val f64 tracker_surface 0 c03e000000000000 0000000000000000 4066800000000000 | 403dfffffffffffe 4056800000000000
+val f64 tracker_surface 1 4024000000000000 4024000000000000 4065400000000000 | 402c364b6eee1f42 407308fbb47a23c2
+val f64 tracker_surface 2 4046800000000000 4014000000000000 4066800000000000 | 40469bdacef0b629 40712fb275d210c8
+val f64 profile_angle 0 403e000000000000 4062c00000000000 4066800000000000 | 404fb7ac672cf11f
+val f64 profile_angle 1 404b800000000000 4066800000000000 4062c00000000000 | 40437a71319cdef7
+val f64 profile_angle 2 4052c00000000000 406b800000000000 4069000000000000 | 402fd49dba344b35
+val f64 masking_angle 0 4034000000000000 3fd6666666666666 4000000000000000 | ffffffffffffffff
+val f64 masking_angle 1 4041800000000000 3fd999999999999a 4000000000000000 | ffffffffffffffff
+val f64 masking_angle 2 4049000000000000 3fd3333333333333 4008000000000000 | ffffffffffffffff
+val f64 row_shaded_fraction 0 4034000000000000 4034000000000000 3fd6666666666666 | 0000000000000000
+val f64 row_shaded_fraction 1 4044000000000000 4041800000000000 3fd999999999999a | 0000000000000000
+val f64 row_shaded_fraction 2 404e000000000000 4049000000000000 3fd3333333333333 | 0000000000000000
+val f64 masked_sky_view_factor 0 4034000000000000 4024000000000000 | 3feddb3d742c2656
+val f64 masked_sky_view_factor 1 4041800000000000 402e000000000000 | 3fea48dba91e0b0e
+val f64 masked_sky_view_factor 2 4049000000000000 4034000000000000 | 3fe578ea1d2282fd
+val f64 ashrae_iam 0 4034000000000000 3fa999999999999a | 3fefe5b67909bcc1
+val f64 ashrae_iam 1 4046800000000000 3fa999999999999a | 3fef56568f59ad38
+val f64 ashrae_iam 2 4051800000000000 3fa47ae147ae147b | 3fed899b97164530
+val f64 martin_ruiz_iam 0 4034000000000000 3fc47ae147ae147b | 3feff8bf1354858e
+val f64 martin_ruiz_iam 1 4046800000000000 3fc47ae147ae147b | 3fefad031efb4819
+val f64 martin_ruiz_iam 2 4051800000000000 3fc5c28f5c28f5c3 | 3febcc4587d79e60
+val f64 physical_iam 0 4034000000000000 3ff86a7ef9db22d1 4010000000000000 3f60624dd2f1a9fc | 3feffbecee147bea
+val f64 physical_iam 1 4046800000000000 3ff8000000000000 4010000000000000 3f60624dd2f1a9fc | 3fef9ff15d730c83
+val f64 physical_iam 2 4051800000000000 3ff6666666666666 4010000000000000 3f689374bc6a7efa | 3febd9fd001b3a86
+val f64 schlick_iam 0 4034000000000000 | 3feffffe53b9be82
+val f64 schlick_iam 1 4046800000000000 | 3fefee579a9824f1
+val f64 schlick_iam 2 4051800000000000 | 3fec0db1a97ab83d
+val f64 hour_angle 0 4018000000000000 c05a400000000000 c014000000000000 | 4064780000000000
+val f64 hour_angle 1 4028000000000000 4024000000000000 4008000000000000 | 4025800000000000
+val f64 hour_angle 2 402e000000000000 405e000000000000 4024000000000000 | 4064f00000000000
+val f64 analytic_sun_position 0 4044000000000000 4034000000000000 c044000000000000 | 4043c3f70c85ce1b 405b185d5c5692c6
+val f64 analytic_sun_position 1 c03e000000000000 c024000000000000 4014000000000000 | 4034896a4a2a3ad1 40759d678dcf4478
+val f64 analytic_sun_position 2 4024000000000000 4014000000000000 404e000000000000 | 404dcff05867868f 4070df4be850f46b
+val f64 sunset_hour_angle 0 4044000000000000 4034000000000000 | 405af217400cbab6
+val f64 sunset_hour_angle 1 c03e000000000000 c024000000000000 | 4057f5f340459e01
+val f64 sunset_hour_angle 2 4024000000000000 4014000000000000 | 4056b8920f715b9c
+val f64 daily_extraterrestrial_horizontal 0 4044000000000000 4034000000000000 4095440000000000 | 40c65167f16f53e0
+val f64 daily_extraterrestrial_horizontal 1 c03e000000000000 c024000000000000 4094c80000000000 | 40c3b8179a461c0d
+val f64 daily_extraterrestrial_horizontal 2 4024000000000000 4014000000000000 4095e00000000000 | 40c4fe13ce3bdb75
+val f64 isotropic_sky_diffuse 0 4034000000000000 4054000000000000 | 4053659cf4b9ae18
+val f64 isotropic_sky_diffuse 1 4041800000000000 4062c00000000000 | 40610df704194ea2
+val f64 isotropic_sky_diffuse 2 4049000000000000 406f400000000000 | 4069ab26832756cc
+val f64 ground_diffuse 0 4034000000000000 4072c00000000000 3fd0000000000000 | 4002179b523d991c
+val f64 ground_diffuse 1 4041800000000000 4082c00000000000 3fc999999999999a | 4025b3a631ef44b6
+val f64 ground_diffuse 2 4049000000000000 408c200000000000 3fd3333333333333 | 40481ca14e89415c
+val f64 beam_component 0 4034000000000000 4066800000000000 403e000000000000 4062c00000000000 4069000000000000 | 40680c23a1a6d624
+val f64 beam_component 1 4041800000000000 4062c00000000000 404b800000000000 4066800000000000 407f400000000000 | 407b65f611c350c7
+val f64 beam_component 2 4049000000000000 4069000000000000 4052c00000000000 406b800000000000 4089000000000000 | 40858ac6c4407969
+val f64 hay_davies_sky_diffuse 0 4034000000000000 4066800000000000 403e000000000000 4062c00000000000 4069000000000000 4054000000000000 4095440000000000 | 4053cf977d2c9754
+val f64 hay_davies_sky_diffuse 1 4041800000000000 4062c00000000000 404b800000000000 4066800000000000 407f400000000000 4062c00000000000 4094c80000000000 | 40656aed0208647a
+val f64 hay_davies_sky_diffuse 2 4049000000000000 4069000000000000 4052c00000000000 406b800000000000 4089000000000000 406f400000000000 4095e00000000000 | 40819cf494856b19
+val f64 reindl_sky_diffuse 0 4034000000000000 4066800000000000 403e000000000000 4062c00000000000 4069000000000000 4072c00000000000 4054000000000000 4095440000000000 | 4053e071dbb5d690
+val f64 reindl_sky_diffuse 1 4041800000000000 4062c00000000000 404b800000000000 4066800000000000 407f400000000000 4082c00000000000 4062c00000000000 4094c80000000000 | 40659e2541139aee
+val f64 reindl_sky_diffuse 2 4049000000000000 4069000000000000 4052c00000000000 406b800000000000 4089000000000000 408c200000000000 406f400000000000 4095e00000000000 | 4081b6720aa98711
+val f64 klucher_sky_diffuse 0 4034000000000000 4066800000000000 403e000000000000 4062c00000000000 4072c00000000000 4054000000000000 | 405595d250415d81
+val f64 klucher_sky_diffuse 1 4041800000000000 4062c00000000000 404b800000000000 4066800000000000 4082c00000000000 4062c00000000000 | 40686abb03a8d603
+val f64 klucher_sky_diffuse 2 4049000000000000 4069000000000000 4052c00000000000 406b800000000000 408c200000000000 406f400000000000 | 407634b111b8492d
+val f64 king_sky_diffuse 0 4034000000000000 403e000000000000 4072c00000000000 4054000000000000 | 40541ee09bdadd2e
+val f64 king_sky_diffuse 1 4041800000000000 404b800000000000 4082c00000000000 4062c00000000000 | 4065425f375faa58
+val f64 king_sky_diffuse 2 4049000000000000 4052c00000000000 408c200000000000 406f400000000000 | 4075796f30eb40b0
+val f64 tracker_rotation 0 403e000000000000 4062c00000000000 0000000000000000 4066800000000000 404e000000000000 3fd6666666666666 | c0301a2420794074
+val f64 tracker_rotation_backtrack 0 403e000000000000 4062c00000000000 0000000000000000 4066800000000000 404e000000000000 3fd6666666666666 | c0301a2420794074
+val f64 sapm_iam 0 4034000000000000 | 3ff04189374bc6a8
+val f64 table_iam 0 4034000000000000 | 3fefc962fc962fc9
+val f64 tracker_rotation 1 404b800000000000 4066800000000000 4024000000000000 4065400000000000 4049000000000000 3fd999999999999a | 40328392f7cf6610
+val f64 tracker_rotation_backtrack 1 404b800000000000 4066800000000000 4024000000000000 4065400000000000 4049000000000000 3fd999999999999a | 40328392f7cf6610
+val f64 sapm_iam 1 4046800000000000 | 3ff042d0e5604188
+val f64 table_iam 1 4046800000000000 | 3fee3d70a3d70a3e
+val f64 tracker_rotation 2 4052c00000000000 406b800000000000 4014000000000000 4066800000000000 4046800000000000 3fd3333333333333 | 4046800000000000
+val f64 tracker_rotation_backtrack 2 4052c00000000000 406b800000000000 4014000000000000 4066800000000000 4046800000000000 3fd3333333333333 | 4046800000000000
+val f64 sapm_iam 2 4051800000000000 | 3ff4d0e560418936
+val f64 table_iam 2 4051800000000000 | 3fe3333333333334
+val f32 sandia_module_temperature 0 4079000000000000 4024000000000000 3ff0000000000000 c00bc28f5c28f5c3 bfae69ad42c3c9ef | 4035ba9fc0000000
+val f32 sandia_module_temperature 1 4089000000000000 4039000000000000 4008000000000000 c00c7ae147ae147b bfb3333333333333 | 4045956340000000
+val f32 sandia_module_temperature 2 408f400000000000 4041800000000000 4018000000000000 c00c000000000000 bfaeb851eb851eb8 | 404c08b440000000
+val f32 sandia_cell_temperature 0 4079000000000000 4024000000000000 3ff0000000000000 c00bc28f5c28f5c3 bfae69ad42c3c9ef 4008000000000000 | 4036edd300000000
+val f32 sandia_cell_temperature 1 4089000000000000 4039000000000000 4008000000000000 c00c7ae147ae147b bfb3333333333333 4008000000000000 | 4046c89680000000
+val f32 sandia_cell_temperature 2 408f400000000000 4041800000000000 4018000000000000 c00c000000000000 bfaeb851eb851eb8 4000000000000000 | 404d08b440000000
+val f32 faiman_temperature 0 4079000000000000 4024000000000000 3ff0000000000000 4039000000000000 4018000000000000 | 4036e739c0000000
+val f32 faiman_temperature 1 4089000000000000 4039000000000000 4008000000000000 403a000000000000 401c000000000000 | 404502b940000000
+val f32 faiman_temperature 2 408f400000000000 4041800000000000 4018000000000000 403e000000000000 4020000000000000 | 4047e90680000000
+val f32 pvsyst_temperature 0 4079000000000000 4024000000000000 3ff0000000000000 403d000000000000 0000000000000000 3fc3333333333333 3feccccccccccccd | 40348d3dc0000000
+val f32 pvsyst_temperature 1 4089000000000000 4039000000000000 4008000000000000 403e000000000000 3ff0000000000000 3fc70a3d70a3d70a 3feb333333333333 | 4044f2cfe0000000
+val f32 pvsyst_temperature 2 408f400000000000 4041800000000000 4018000000000000 4040000000000000 4000000000000000 3fc999999999999a 3fee666666666666 | 404a22e8c0000000
+val f32 ross_temperature 0 4079000000000000 4024000000000000 4046800000000000 | 4036800000000000
+val f32 ross_temperature 1 4089000000000000 4039000000000000 4047800000000000 | 404a000000000000
+val f32 ross_temperature 2 408f400000000000 4041800000000000 4049000000000000 | 4052200000000000
+val f32 noct_simple_temperature 0 4079000000000000 4024000000000000 4046800000000000 3fc3333333333333 3feccccccccccccd | 40346aaaa0000000
+val f32 noct_simple_temperature 1 4089000000000000 4039000000000000 4047800000000000 3fc70a3d70a3d70a 3feb333333333333 | 4047242420000000
+val f32 noct_simple_temperature 2 408f400000000000 4041800000000000 4049000000000000 3fc999999999999a 3fee666666666666 | 405026bca0000000
+val f32 generic_linear_temperature 0 4079000000000000 4024000000000000 3ff0000000000000 4039000000000000 0000000000000000 3fc3333333333333 3feccccccccccccd | 4036000000000000
+val f32 generic_linear_temperature 1 4089000000000000 4039000000000000 4008000000000000 403d000000000000 3ff0000000000000 3fc70a3d70a3d70a 3feb333333333333 | 4044e00000000000
+val f32 generic_linear_temperature 2 408f400000000000 4041800000000000 4018000000000000 403e000000000000 4000000000000000 3fc999999999999a 3fee666666666666 | 404a6db6e0000000
+val f32 haurwitz_ghi 0 403e000000000000 | 408bc22bc0000000
+val f32 haurwitz_ghi 1 404b800000000000 | 4081c1cda0000000
+val f32 haurwitz_ghi 2 4052c00000000000 | 406c4825e0000000
+val f32 ineichen_perez 0 403e000000000000 3ff3333333333333 4000000000000000 0000000000000000 4095440000000000 | 408d22aa80000000 408f24e020000000 40514fa100000000
+val f32 ineichen_perez 1 404b800000000000 3ffccccccccccccd 4008000000000000 407f400000000000 4094c80000000000 | 4080c44ce0000000 40892cfae0000000 40529ce480000000
+val f32 ineichen_perez 2 4052c00000000000 4008000000000000 4010000000000000 4097700000000000 4095e00000000000 | 4069c47880000000 4080bff080000000 4050da8980000000
+val f32 clearness_index 0 4072c00000000000 403e000000000000 4095440000000000 | 3fd04a2860000000
+val f32 clearness_index 1 4082c00000000000 404b800000000000 4094c80000000000 | 3fe92b2660000000
+val f32 clearness_index 2 408c200000000000 4052c00000000000 4095e00000000000 | 3ff0000000000000
+val f32 erbs_diffuse_fraction 0 3fc999999999999a | 3fef6c8b40000000
+val f32 erbs_diffuse_fraction 1 3fe0000000000000 | 3fe517c1a0000000
+val f32 erbs_diffuse_fraction 2 3fe999999999999a | 3fc5278b80000000
+val f32 erbs 0 4072c00000000000 403e000000000000 4095440000000000 | 4072c00000000000 40236b3060000000 40723976a0000000
+val f32 erbs 1 4082c00000000000 404b800000000000 4094c80000000000 | 4082c00000000000 408b4c3640000000 4058bdcf80000000
+val f32 erbs 2 408c200000000000 4052c00000000000 4095e00000000000 | 408c200000000000 40a6af2540000000 4062900000000000
+val f32 boland_diffuse_fraction 0 3fc999999999999a 4020000000000000 bfe3333333333333 | 3f5b2d83e0000000
+val f32 boland_diffuse_fraction 1 3fe0000000000000 401f99999999999a bfe28f5c28f5c28f | 3f29d2f380000000
+val f32 boland_diffuse_fraction 2 3fe999999999999a 4020333333333333 bfe3d70a3d70a3d7 | 3ee533a080000000
+val f32 boland 0 4072c00000000000 403e000000000000 4095440000000000 4020000000000000 bfe3333333333333 | 4072c00000000000 4075a09da0000000 3fd49a1400000000
+val f32 boland 1 4082c00000000000 404b800000000000 4094c80000000000 401f99999999999a bfe28f5c28f5c28f | 4082c00000000000 4090582fa0000000 3f892e06c0000000
+val f32 boland 2 408c200000000000 4052c00000000000 4095e00000000000 4020333333333333 bfe3d70a3d70a3d7 | 408c200000000000 40ab2aa6a0000000 3f5d807880000000
+val f32 orgill_hollands_diffuse_fraction 0 3fc999999999999a | 3fee6809e0000000
+val f32 orgill_hollands_diffuse_fraction 1 3fe0000000000000 | 3fe4624de0000000
+val f32 orgill_hollands_diffuse_fraction 2 3fe999999999999a | 3fc6a7efa0000000
+val f32 orgill_hollands 0 4072c00000000000 403e000000000000 4095440000000000 | 4072c00000000000 4035f45680000000 40718fca60000000
+val f32 orgill_hollands 1 4082c00000000000 404b800000000000 4094c80000000000 | 4082c00000000000 408ae75000000000 405a8cccc0000000
+val f32 orgill_hollands 2 408c200000000000 4052c00000000000 4095e00000000000 | 408c200000000000 40a65bb080000000 4063e999a0000000
+val f32 closure_dni 0 4072c00000000000 4054000000000000 403e000000000000 | 406fc11780000000
+val f32 closure_dni 1 4082c00000000000 4062c00000000000 404b800000000000 | 4088846880000000
+val f32 closure_dni 2 408c200000000000 406f400000000000 4052c00000000000 | 40a39ed060000000
+val f32 closure_ghi 0 4069000000000000 4054000000000000 403e000000000000 | 406fa69000000000
+val f32 closure_ghi 1 407f400000000000 4062c00000000000 404b800000000000 | 407b4c9ca0000000
+val f32 closure_ghi 2 4089000000000000 406f400000000000 4052c00000000000 | 407c90e240000000
+val f32 closure_dhi 0 4072c00000000000 4069000000000000 403e000000000000 | 405fb2e000000000
+val f32 closure_dhi 1 4082c00000000000 407f400000000000 404b800000000000 | 4073936360000000
+val f32 closure_dhi 2 408c200000000000 4089000000000000 4052c00000000000 | 4085a78ee0000000
+val f32 clearsky_index 0 4072c00000000000 4085e00000000000 4000000000000000 | 3fdb6db6e0000000
+val f32 clearsky_index 1 4082c00000000000 408c200000000000 4000000000000000 | 3fe5555560000000
+val f32 clearsky_index 2 408c200000000000 408f400000000000 4000000000000000 | 3fecccccc0000000
+val f32 delta_t 0 409f1a0000000000 | 404c9cc640000000
+val f32 delta_t 1 409f910000000000 | 4051ef1700000000
+val f32 delta_t 2 409ff70000000000 | 405656dfa0000000
+val f32 cos_angle_of_incidence 0 4034000000000000 4066800000000000 403e000000000000 4062c00000000000 | 3feec7dba0000000
+val f32 cos_angle_of_incidence 1 4041800000000000 4062c00000000000 404b800000000000 4066800000000000 | 3fec0e4c00000000
+val f32 cos_angle_of_incidence 2 4049000000000000 4069000000000000 4052c00000000000 406b800000000000 | 3feb92e9e0000000
+val f32 relative_air_mass 0 403e000000000000 | 3ff276c080000000
+val f32 relative_air_mass 1 404b800000000000 | 3ffbd6c800000000
+val f32 relative_air_mass 2 4052c00000000000 | 400e80d800000000
+val f32 absolute_air_mass 0 3ff3333333333333 40f8bcd000000000 | 3ff3333340000000
+val f32 absolute_air_mass 1 3ffccccccccccccd 40f5f90000000000 | 3ff994bfa0000000
+val f32 absolute_air_mass 2 4008000000000000 40f3880000000000 | 4002f2ece0000000
+val f32 extraterrestrial_irradiance 0 4034000000000000 4095440000000000 | 4095fa9f40000000
+val f32 extraterrestrial_irradiance 1 4059000000000000 4095440000000000 | 40952ed6a0000000
+val f32 extraterrestrial_irradiance 2 4069000000000000 4095580000000000 | 4094a6b000000000
+val f32 tracker_ideal_rotation 0 403e000000000000 4062c00000000000 0000000000000000 4066800000000000 | c0301a2400000000
+val f32 tracker_ideal_rotation 1 404b800000000000 4066800000000000 4024000000000000 4065400000000000 | 40328392e0000000
+val f32 tracker_ideal_rotation 2 4052c00000000000 406b800000000000 4014000000000000 4066800000000000 | 40522d0420000000
+val f32 tracker_surface 0 c03e000000000000 0000000000000000 4066800000000000 | 403e000000000000 4056800000000000
+val f32 tracker_surface 1 4024000000000000 4024000000000000 4065400000000000 | 402c364b60000000 407308fba0000000
+val f32 tracker_surface 2 4046800000000000 4014000000000000 4066800000000000 | 40469bdac0000000 40712fb280000000
+val f32 profile_angle 0 403e000000000000 4062c00000000000 4066800000000000 | 404fb7ac60000000
+val f32 profile_angle 1 404b800000000000 4066800000000000 4062c00000000000 | 40437a7120000000
+val f32 profile_angle 2 4052c00000000000 406b800000000000 4069000000000000 | 402fd49de0000000
+val f32 masking_angle 0 4034000000000000 3fd6666666666666 4000000000000000 | ffffffffffffffff
+val f32 masking_angle 1 4041800000000000 3fd999999999999a 4000000000000000 | ffffffffffffffff
+val f32 masking_angle 2 4049000000000000 3fd3333333333333 4008000000000000 | ffffffffffffffff
+val f32 row_shaded_fraction 0 4034000000000000 4034000000000000 3fd6666666666666 | 0000000000000000
+val f32 row_shaded_fraction 1 4044000000000000 4041800000000000 3fd999999999999a | 0000000000000000
+val f32 row_shaded_fraction 2 404e000000000000 4049000000000000 3fd3333333333333 | 0000000000000000
+val f32 masked_sky_view_factor 0 4034000000000000 4024000000000000 | 3feddb3d60000000
+val f32 masked_sky_view_factor 1 4041800000000000 402e000000000000 | 3fea48db80000000
+val f32 masked_sky_view_factor 2 4049000000000000 4034000000000000 | 3fe578ea20000000
+val f32 ashrae_iam 0 4034000000000000 3fa999999999999a | 3fefe5b680000000
+val f32 ashrae_iam 1 4046800000000000 3fa999999999999a | 3fef565680000000
+val f32 ashrae_iam 2 4051800000000000 3fa47ae147ae147b | 3fed899ba0000000
+val f32 martin_ruiz_iam 0 4034000000000000 3fc47ae147ae147b | 3feff8bf20000000
+val f32 martin_ruiz_iam 1 4046800000000000 3fc47ae147ae147b | 3fefad0320000000
+val f32 martin_ruiz_iam 2 4051800000000000 3fc5c28f5c28f5c3 | 3febcc4580000000
+val f32 physical_iam 0 4034000000000000 3ff86a7ef9db22d1 4010000000000000 3f60624dd2f1a9fc | 3feffbed00000000
+val f32 physical_iam 1 4046800000000000 3ff8000000000000 4010000000000000 3f60624dd2f1a9fc | 3fef9ff140000000
+val f32 physical_iam 2 4051800000000000 3ff6666666666666 4010000000000000 3f689374bc6a7efa | 3febd9fd20000000
+val f32 schlick_iam 0 4034000000000000 | 3feffffe60000000
+val f32 schlick_iam 1 4046800000000000 | 3fefee57a0000000
+val f32 schlick_iam 2 4051800000000000 | 3fec0db180000000
+val f32 hour_angle 0 4018000000000000 c05a400000000000 c014000000000000 | 4064780000000000
+val f32 hour_angle 1 4028000000000000 4024000000000000 4008000000000000 | 4025800000000000
+val f32 hour_angle 2 402e000000000000 405e000000000000 4024000000000000 | 4064f00000000000
+val f32 analytic_sun_position 0 4044000000000000 4034000000000000 c044000000000000 | 4043c3f700000000 405b185d80000000
+val f32 analytic_sun_position 1 c03e000000000000 c024000000000000 4014000000000000 | 4034896ae0000000 40759d6780000000
+val f32 analytic_sun_position 2 4024000000000000 4014000000000000 404e000000000000 | 404dcff060000000 4070df4be0000000
+val f32 sunset_hour_angle 0 4044000000000000 4034000000000000 | 405af21720000000
+val f32 sunset_hour_angle 1 c03e000000000000 c024000000000000 | 4057f5f320000000
+val f32 sunset_hour_angle 2 4024000000000000 4014000000000000 | 4056b89200000000
+val f32 daily_extraterrestrial_horizontal 0 4044000000000000 4034000000000000 4095440000000000 | 40c65167e0000000
+val f32 daily_extraterrestrial_horizontal 1 c03e000000000000 c024000000000000 4094c80000000000 | 40c3b817a0000000
+val f32 daily_extraterrestrial_horizontal 2 4024000000000000 4014000000000000 4095e00000000000 | 40c4fe13e0000000
+val f32 isotropic_sky_diffuse 0 4034000000000000 4054000000000000 | 4053659ce0000000
+val f32 isotropic_sky_diffuse 1 4041800000000000 4062c00000000000 | 40610df700000000
+val f32 isotropic_sky_diffuse 2 4049000000000000 406f400000000000 | 4069ab2660000000
+val f32 ground_diffuse 0 4034000000000000 4072c00000000000 3fd0000000000000 | 4002179b60000000
+val f32 ground_diffuse 1 4041800000000000 4082c00000000000 3fc999999999999a | 4025b3a620000000
+val f32 ground_diffuse 2 4049000000000000 408c200000000000 3fd3333333333333 | 40481ca160000000
+val f32 beam_component 0 4034000000000000 4066800000000000 403e000000000000 4062c00000000000 4069000000000000 | 40680c23a0000000
+val f32 beam_component 1 4041800000000000 4062c00000000000 404b800000000000 4066800000000000 407f400000000000 | 407b65f640000000
+val f32 beam_component 2 4049000000000000 4069000000000000 4052c00000000000 406b800000000000 4089000000000000 | 40858ac6c0000000
+val f32 hay_davies_sky_diffuse 0 4034000000000000 4066800000000000 403e000000000000 4062c00000000000 4069000000000000 4054000000000000 4095440000000000 | 4053cf9760000000
+val f32 hay_davies_sky_diffuse 1 4041800000000000 4062c00000000000 404b800000000000 4066800000000000 407f400000000000 4062c00000000000 4094c80000000000 | 40656aed20000000
+val f32 hay_davies_sky_diffuse 2 4049000000000000 4069000000000000 4052c00000000000 406b800000000000 4089000000000000 406f400000000000 4095e00000000000 | 40819cf480000000
+val f32 reindl_sky_diffuse 0 4034000000000000 4066800000000000 403e000000000000 4062c00000000000 4069000000000000 4072c00000000000 4054000000000000 4095440000000000 | 4053e071c0000000
+val f32 reindl_sky_diffuse 1 4041800000000000 4062c00000000000 404b800000000000 4066800000000000 407f400000000000 4082c00000000000 4062c00000000000 4094c80000000000 | 40659e2540000000
+val f32 reindl_sky_diffuse 2 4049000000000000 4069000000000000 4052c00000000000 406b800000000000 4089000000000000 408c200000000000 406f400000000000 4095e00000000000 | 4081b671e0000000
+val f32 klucher_sky_diffuse 0 4034000000000000 4066800000000000 403e000000000000 4062c00000000000 4072c00000000000 4054000000000000 | 405595d220000000
+val f32 klucher_sky_diffuse 1 4041800000000000 4062c00000000000 404b800000000000 4066800000000000 4082c00000000000 4062c00000000000 | 40686abb20000000
+val f32 klucher_sky_diffuse 2 4049000000000000 4069000000000000 4052c00000000000 406b800000000000 408c200000000000 406f400000000000 | 407634b100000000
+val f32 king_sky_diffuse 0 4034000000000000 403e000000000000 4072c00000000000 4054000000000000 | 40541ee0a0000000
+val f32 king_sky_diffuse 1 4041800000000000 404b800000000000 4082c00000000000 4062c00000000000 | 4065425f40000000
+val f32 king_sky_diffuse 2 4049000000000000 4052c00000000000 408c200000000000 406f400000000000 | 4075796f40000000
+val f32 tracker_rotation 0 403e000000000000 4062c00000000000 0000000000000000 4066800000000000 404e000000000000 3fd6666666666666 | c0301a2400000000
+val f32 tracker_rotation_backtrack 0 403e000000000000 4062c00000000000 0000000000000000 4066800000000000 404e000000000000 3fd6666666666666 | c0301a2400000000
+val f32 sapm_iam 0 4034000000000000 | 3ff0418940000000
+val f32 table_iam 0 4034000000000000 | 3fefc96300000000
+val f32 tracker_rotation 1 404b800000000000 4066800000000000 4024000000000000 4065400000000000 4049000000000000 3fd999999999999a | 40328392e0000000
+val f32 tracker_rotation_backtrack 1 404b800000000000 4066800000000000 4024000000000000 4065400000000000 4049000000000000 3fd999999999999a | 40328392e0000000
+val f32 sapm_iam 1 4046800000000000 | 3ff042d0e0000000
+val f32 table_iam 1 4046800000000000 | 3fee3d70a0000000
+val f32 tracker_rotation 2 4052c00000000000 406b800000000000 4014000000000000 4066800000000000 4046800000000000 3fd3333333333333 | 4046800000000000
+val f32 tracker_rotation_backtrack 2 4052c00000000000 406b800000000000 4014000000000000 4066800000000000 4046800000000000 3fd3333333333333 | 4046800000000000
+val f32 sapm_iam 2 4051800000000000 | 3ff4d0e5a0000000
+val f32 table_iam 2 4051800000000000 | 3fe3333320000000
+val f64 spa_geocentric 0 4142b6e1280b5ed9 4050c00000000000 | Ok(Geocentric { heliocentric_longitude: 24.018261471265532, heliocentric_latitude: -0.00010112192066819765, radius_vector: 0.9965422974152249, nutation_longitude: -0.003998404307243907, nutation_obliquity: 0.0016665681766600254, true_obliquity: 23.440464519617016, apparent_longitude: 204.0085517076654, apparent_sidereal_time: 318.51182965888, right_ascension: 202.22740761953847, declination: -9.314340009687205, equation_of_time: 14.641510725751447 })
+val f64 spa_topocentric 0 4142b6e1280b5ed9 4050c00000000000 | Ok(Topocentric { hour_angle: 11.104790528366443, right_ascension: 202.22703913051356, declination: -9.316178606717886, elevation_uncorrected: 39.87278901539607, elevation: 39.88912065979785, zenith: 50.11087934020215, azimuth: 194.33847178370962 })
+val f64 solar_position 0 4142b6e1280b5ed9 4050c00000000000 | Ok(Topocentric { hour_angle: 11.104790528366443, right_ascension: 202.22703913051356, declination: -9.316178606717886, elevation_uncorrected: 39.87278901539607, elevation: 39.88912065979785, zenith: 50.11087934020215, azimuth: 194.33847178370962 })
+val f64 sun_rise_transit_set 0 4142b6e1280b5ed9 4050c00000000000 | Ok(SunTimes { transit: 0.7818682319905367, sunrise: 0.55123660278916, sunset: 0.013102796061708794 })
+val f64 spa_geocentric 1 4142c4b040000000 40514ccccccccccd | Ok(Geocentric { heliocentric_longitude: 156.11528569414986, heliocentric_latitude: 6.085588546842396e-5, radius_vector: 0.9897147872945684, nutation_longitude: -0.00257651917384911, nutation_obliquity: 0.0021490995588100306, true_obliquity: 23.438430130274853, apparent_longitude: 336.1069584160865, apparent_sidereal_time: 154.5995808996212, right_ascension: 337.8811603567997, declination: -9.271173162705809, equation_of_time: -13.122907380645186 })
+val f64 spa_topocentric 1 4142c4b040000000 40514ccccccccccd | Ok(Topocentric { hour_angle: 71.54024759060992, right_ascension: 337.8793333090113, declination: -9.272819655874759, elevation_uncorrected: 7.8900407486595485, elevation: 7.9801050899390615, zenith: 82.01989491006094, azimuth: 250.92610228441475 })
+val f64 solar_position 1 4142c4b040000000 40514ccccccccccd | Ok(Topocentric { hour_angle: 71.54024759060992, right_ascension: 337.8793333090113, declination: -9.272819655874759, elevation_uncorrected: 7.8900407486595485, elevation: 7.9801050899390615, zenith: 82.01989491006094, azimuth: 250.92610228441475 })
+val f64 sun_rise_transit_set 1 4142c4b040000000 40514ccccccccccd | Ok(SunTimes { transit: 0.8011958957124374, sunrise: 0.569311658467293, sunset: 0.032713810573711734 })
+val f64 spa_geocentric 2 4142d875e0000000 4052000000000000 | Ok(Geocentric { heliocentric_longitude: 51.050144208649726, heliocentric_latitude: -4.389595717553174e-5, radius_vector: 0.9897788908991547, nutation_longitude: 0.0027512156330508747, nutation_obliquity: -0.0019555416025677694, true_obliquity: 23.430721757224923, apparent_longitude: 231.0471450378445, apparent_sidereal_time: 142.5592495521135, right_ascension: 228.61755504326945, declination: -18.01279470311796, equation_of_time: 15.769996252106376 })
+val f64 spa_topocentric 2 4142d875e0000000 4052000000000000 | Ok(Topocentric { hour_angle: 168.76208404951882, right_ascension: 228.61716550259467, declination: -18.01371109865394, elevation_uncorrected: -66.19570296477214, elevation: -66.19570296477214, zenith: 156.19570296477212, azimuth: 332.6658993822526 })
+val f64 solar_position 2 4142d875e0000000 4052000000000000 | Ok(Topocentric { hour_angle: 168.76208404951882, right_ascension: 228.61716550259467, declination: -18.01371109865394, elevation_uncorrected: -66.19570296477214, elevation: -66.19570296477214, zenith: 156.19570296477212, azimuth: 332.6658993822526 })
+val f64 sun_rise_transit_set 2 4142d875e0000000 4052000000000000 | Ok(SunTimes { transit: 0.781271129660154, sunrise: 0.5717645781100447, sunset: 0.9904898257671255 })
+val f64 julian_day 0 2000 1 3ff8000000000000 | Ok(2451545.0)
+val f64 julian_day 1 2024 6 4035400000000000 | Ok(2460482.75)
+val f64 julian_day 2 1999 12 403f000000000000 | Ok(2451543.5)
+val f64 unix_to_julian_day 0 0000000000000000 | Ok(2440587.5)
+val f64 unix_to_julian_day 1 41d954fc40000000 | Ok(2460263.425925926)
+val f64 unix_to_julian_day 2 41cc4fecc0000000 | Ok(2451582.8703703703)
