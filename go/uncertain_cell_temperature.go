@@ -58,12 +58,15 @@ func genericLinGrad(v []float64) []float64 {
 func sandiaModulePlain[T Float](v []T) (T, error) {
 	return SandiaModuleTemperature(v[0], v[1], v[2], v[3], v[4])
 }
+
 func sandiaCellPlain[T Float](v []T) (T, error) {
 	return SandiaCellTemperature(v[0], v[1], v[2], v[3], v[4], v[5])
 }
+
 func faimanPlain[T Float](v []T) (T, error) {
 	return FaimanTemperature(v[0], v[1], v[2], v[3], v[4])
 }
+
 func pvsystPlain[T Float](v []T) (T, error) {
 	return PvsystTemperature(v[0], v[1], v[2], v[3], v[4], v[5], v[6])
 }
@@ -71,6 +74,7 @@ func rossPlain[T Float](v []T) (T, error) { return RossTemperature(v[0], v[1], v
 func noctSimplePlain[T Float](v []T) (T, error) {
 	return NoctSimpleTemperature(v[0], v[1], v[2], v[3], v[4])
 }
+
 func genericLinPlain[T Float](v []T) (T, error) {
 	return GenericLinearTemperature(v[0], v[1], v[2], v[3], v[4], v[5], v[6])
 }
