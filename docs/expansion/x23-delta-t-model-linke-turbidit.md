@@ -77,4 +77,5 @@ C ABI, wasm, Python, Go, Ada, Perl, MATLAB, Excel, Java: not changed in this row
 Delta-T language bindings: C, Java and WebAssembly now expose delta-T. Python now exposes
 `delta_t` and `delta_t_f32` in both ctypes and pyo3, with reference replay and error checks.
 Perl also exposes both precisions as qualified calls, with reference and error tests.
-The remaining language ports are pending.
+MATLAB and Octave expose `ricemath.solar.delta_t`, including single precision, through
+the regenerated MEX table and wrapper. The remaining language ports are pending.
