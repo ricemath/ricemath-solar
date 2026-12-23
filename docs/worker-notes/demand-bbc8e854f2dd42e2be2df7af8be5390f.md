@@ -9,3 +9,4 @@ Full Python suite reached its final tests with one failure; inspecting the exact
 Focused Python checks now pass: 21 passed, 4 installed-wheel-only skips; ctypes/pyo3 reference checks and README output pass. The gate passed C invalid-values/null-pointer coverage and continues through workspace checks.
 Gate is still running; no further source edits while validating the Python completion.
 Gate is still running; no further source edits while validating the Python completion.
+Gate passed Rust/C/Java, then staticcheck failed because its external cache is read-only. Rerunning with XDG_CACHE_HOME inside target; this changes no tracked configuration or test requirement.
