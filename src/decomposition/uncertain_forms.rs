@@ -5,12 +5,12 @@
 //! corner or jump, as `docs/uncertainty-scope.md` describes.
 
 use super::{
-    boland, clearness_index, closure_dni, closure_ghi, erbs, erbs_diffuse_fraction,
-    orgill_hollands, orgill_hollands_diffuse_fraction,
+    boland, boland_diffuse_fraction, clearness_index, closure_dni, closure_ghi, erbs,
+    erbs_diffuse_fraction, orgill_hollands, orgill_hollands_diffuse_fraction,
 };
 use crate::uncertain::{
     Call, ComponentsP, ComponentsU, Correlation, Dual, Measured, Model, Propagated, Seam, Spec,
-    Uncertain, UncertainError, Warning, multi, pick, single,
+    Uncertain, UncertainError, Warning, assemble, multi, pick, single,
 };
 use crate::{Components, Error, Float};
 
@@ -1025,4 +1025,107 @@ pub fn closure_ghi_propagate<T: Float>(
     correlation: Correlation<'_, T, 3>,
 ) -> Result<Propagated<T, 3>, UncertainError> {
     closure_ghi_with(values, std_devs, correlation, true)
+}
+
+const BOLAND_DIFFUSE_FRACTION_SPEC: Spec<3> = Spec {
+    names: ["clearness_index", "a", "b"],
+    ranges: [(Some(0.0), Some(1.0)), (None, None), (None, None)],
+};
+
+fn boland_diffuse_fraction_gradient<T: Float>(values: &[T; 3]) -> [f64; 3] {
+    let (k, a, b) = (values[0].to_f64(), values[1].to_f64(), values[2].to_f64());
+    let e = (a * (k - b)).exp();
+    let d = (1.0 + e) * (1.0 + e);
+    [-e * a / d, -e * (k - b) / d, e * a / d]
+}
+
+/// Calculates `boland_diffuse_fraction` for numbers with an uncertainty. Pass one [`Measured`]
+/// for each input, in the order of the plain function.
+///
+/// # Usage
+///
+/// The value has the same bits as the plain call. A nominal `clearness_index` within 2 standard
+/// deviations of 0 or 1 gives the full result with a near-limit warning. This function has no
+/// seam and no jump.
+///
+/// # Errors
+///
+/// Returns [`UncertainError::Plain`] for the errors of [`boland_diffuse_fraction`], and
+/// [`UncertainError::InvalidStdDev`] for a negative, infinite or NaN `std_dev`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_solar::decomposition::{boland_diffuse_fraction, boland_diffuse_fraction_u};
+/// use ricemath_solar::uncertain::Measured;
+/// let plain: f64 = boland_diffuse_fraction(0.5, 6.63, 0.5)?;
+/// let r = boland_diffuse_fraction_u(Measured::new(0.5, 0.01)?, Measured::exact(6.63), Measured::exact(0.5))?;
+/// assert_eq!(f64::to_bits(r.value), plain.to_bits());
+/// assert!(r.std_dev > 0.0);
+/// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// [`boland_diffuse_fraction`] is the plain call; [`boland_diffuse_fraction_propagate`] is the
+/// other uncertain form.
+pub fn boland_diffuse_fraction_u<T: Float>(
+    clearness_index: Measured<T>,
+    a: Measured<T>,
+    b: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    boland_diffuse_fraction_with(
+        &[clearness_index.value, a.value, b.value],
+        &[clearness_index.std_dev, a.std_dev, b.std_dev],
+        None,
+        false,
+    )
+    .map(Propagated::into_uncertain)
+}
+
+/// Calculates `boland_diffuse_fraction` from arrays of values and standard deviations, with an
+/// optional correlation matrix, and gives the full gradient.
+///
+/// # Errors
+///
+/// Returns [`UncertainError::InvalidCorrelation`] for a matrix that is not symmetric, has a
+/// diagonal other than 1, or is not positive semidefinite; [`UncertainError::InvalidStdDev`] for a
+/// bad `std_dev`; and [`UncertainError::Plain`] for the errors of [`boland_diffuse_fraction`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_solar::decomposition::boland_diffuse_fraction_propagate;
+/// let r = boland_diffuse_fraction_propagate(&[0.5, 6.63, 0.5], &[0.01, 0.0, 0.0], None)?;
+/// assert!(r.gradient[0] < 0.0);
+/// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// [`boland_diffuse_fraction`] is the plain call; [`boland_diffuse_fraction_u`] is the other
+/// uncertain form.
+pub fn boland_diffuse_fraction_propagate<T: Float>(
+    values: &[T; 3],
+    std_devs: &[T; 3],
+    correlation: Correlation<'_, T, 3>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    boland_diffuse_fraction_with(values, std_devs, correlation, true)
+}
+
+fn boland_diffuse_fraction_with<T: Float>(
+    values: &[T; 3],
+    std_devs: &[T; 3],
+    correlation: Correlation<'_, T, 3>,
+    strict: bool,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    assemble(
+        &BOLAND_DIFFUSE_FRACTION_SPEC,
+        boland_diffuse_fraction(values[0], values[1], values[2]),
+        values,
+        std_devs,
+        correlation,
+        boland_diffuse_fraction_gradient(values),
+        strict,
+    )
 }
