@@ -223,8 +223,7 @@ fn solar_position_with(
             } else {
                 (pres.scale(1.0 / 1010.0))
                     * (c(283.0) / (c(273.0) + temp))
-                    * (c(1.02)
-                        / (c(60.0) * (e0 + c(10.3) / (e0 + c(5.11))).rad().tan()))
+                    * (c(1.02) / (c(60.0) * (e0 + c(10.3) / (e0 + c(5.11))).rad().tan()))
             };
             let elevation = e0 + de;
             let (az, d9) = wrap(

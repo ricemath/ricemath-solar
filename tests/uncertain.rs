@@ -394,9 +394,16 @@ fn position_forms_keep_bits_and_handle_seams() {
     // bits, an exact input gives std_dev 0, a wrap is a jump and polar day is a corner.
     let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
     let h = po::hour_angle_u(m(10.0, 0.05), m(20.0, 0.1), m(1.0, 0.1)).unwrap();
-    assert_eq!(h.value.to_bits(), po::hour_angle(10.0_f64, 20.0, 1.0).unwrap().to_bits());
-    let e = po::hour_angle_u(Measured::exact(10.0), Measured::exact(20.0), Measured::exact(1.0))
-        .unwrap();
+    assert_eq!(
+        h.value.to_bits(),
+        po::hour_angle(10.0_f64, 20.0, 1.0).unwrap().to_bits()
+    );
+    let e = po::hour_angle_u(
+        Measured::exact(10.0),
+        Measured::exact(20.0),
+        Measured::exact(1.0),
+    )
+    .unwrap();
     assert_eq!(e.std_dev, 0.0);
     // 15 * (24 - 12) + 0 = 180: the wrap.
     assert!(matches!(
@@ -412,8 +419,14 @@ fn position_forms_keep_bits_and_handle_seams() {
     assert!(w.warning.is_some());
     // Azimuth wrap at north: the azimuth is unavailable, the zenith is not.
     let a = po::analytic_sun_position_u(m(10.0, 0.1), m(20.0, 0.1), m(0.0, 0.5)).unwrap();
-    assert!(matches!(a.zenith, ricemath_solar::uncertain::Output::Available(_)));
-    assert!(matches!(a.azimuth, ricemath_solar::uncertain::Output::Unavailable { .. }));
+    assert!(matches!(
+        a.zenith,
+        ricemath_solar::uncertain::Output::Available(_)
+    ));
+    assert!(matches!(
+        a.azimuth,
+        ricemath_solar::uncertain::Output::Unavailable { .. }
+    ));
     let d = po::daily_extraterrestrial_horizontal_u(m(40.0, 0.1), m(10.0, 0.1), m(1361.0, 5.0))
         .unwrap();
     assert_eq!(

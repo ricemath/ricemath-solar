@@ -37,7 +37,10 @@ pub(crate) const GEO_SEAMS: usize = 7;
 
 pub(crate) const fn geo_seams() -> [Seam; GEO_SEAMS] {
     const fn s(reason: &'static str) -> Seam {
-        Seam { input: "jd", reason }
+        Seam {
+            input: "jd",
+            reason,
+        }
     }
     [
         s("the heliocentric longitude wraps by 360 degrees"),
@@ -169,9 +172,7 @@ pub(crate) fn geocentric_dual<const N: usize>(
     let l = lambda.rad();
     let b = beta.rad();
     let (alpha, d3) = wrap(
-        (l.sin() * e.cos() - b.tan() * e.sin())
-            .atan2(l.cos())
-            .deg(),
+        (l.sin() * e.cos() - b.tan() * e.sin()).atan2(l.cos()).deg(),
         sel,
         k0 + 3,
     );

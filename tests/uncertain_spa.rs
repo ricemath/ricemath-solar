@@ -76,16 +76,7 @@ fn spa_geocentric_gradient_matches_central_difference() {
 #[test]
 fn solar_position_gradient_matches_central_difference() {
     // Given a daytime point, when the gradient is compared with a central difference, then they agree.
-    let v = [
-        2_458_000.3,
-        69.0,
-        40.0,
-        -105.0,
-        1800.0,
-        840.0,
-        11.0,
-        0.5667,
-    ];
+    let v = [2_458_000.3, 69.0, 40.0, -105.0, 1800.0, 840.0, 11.0, 0.5667];
     let u = [0.001, 1.0, 0.01, 0.01, 10.0, 5.0, 1.0, 0.1];
     let r = solar_position_propagate(&v, &u, None).unwrap();
     let h = [1e-4, 0.5, 1e-3, 1e-3, 1.0, 1.0, 0.1, 0.01];
