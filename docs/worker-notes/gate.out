@@ -3159,3 +3159,60 @@ SKIPPED: gnatcheck
 
 == Ada: gnatprove level 2, silver, on the SPARK units
 Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work/target/ada/lib/prove/gnatprove/gnatprove.out
+
+== Ada: AUnit tests (Float and Long_Float)
+
+OK Ada user page : Page code equals the example file
+OK Ada user page : Page output equals the example
+OK Ada user page : Every public function has a section
+OK Ada user page : Alire index fields are present
+OK Errors and constants : Version equals Cargo.toml
+OK Errors and constants : InvalidInput text equals the Rust text
+OK Errors and constants : NoValue text equals the Rust text
+OK Errors and constants : Result for Float and Long_Float
+OK Fixture reader and libm ports : temperature and irradiance: both precisions
+OK Fixture reader and libm ports : geometry: both precisions
+OK Fixture reader and libm ports : time, position and transposition: both precisions
+OK Fixture reader and libm ports : row counts equal header
+OK Fixture reader and libm ports : bad row line
+OK Fixture reader and libm ports : field parser
+OK Fixture reader and libm ports : libm exp
+OK Fixture reader and libm ports : libm log
+
+Total Tests Run:   16
+Successful Tests:  16
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== Ada: the build left no file under ada/
+
+== Fortran: fpm build and tests, fixture replay and error cases (fortran/)
+    Finished `release` profile [optimized] target(s) in 0.02s
+ + mkdir -p build/dependencies
+[  0%]             ricemath_solar.f90
+[ 14%]             ricemath_solar.f90  done.
+[ 14%]            libricemath-solar.a
+[ 28%]            libricemath-solar.a  done.
+[ 28%]                     errors.f90
+[ 42%]                     errors.f90  done.
+[ 42%]               replay_calls.f90
+[ 57%]               replay_calls.f90  done.
+[ 57%]                         errors
+[ 71%]                         errors  done.
+[ 71%]                     replay.f90
+[ 85%]                     replay.f90  done.
+[ 85%]                         replay
+[100%]                         replay  done.
+[100%] Project compiled successfully.
+Fortran error checks: all passed
+Fortran replay: 11304 rows, 0 differences
+
+== Fortran: the build left no file under fortran/ outside the ignore list
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-solar v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work)
+   Compiling ricemath-solar-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work/capi)
