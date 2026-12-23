@@ -12,3 +12,4 @@ The full gate has passed Rust workspace tests and is proceeding through SIMD che
 Host and AArch64 SIMD tests passed; the gate is now running no_std tests. No link fetches or article text were needed because the work packet supplies title verification.
 Replaced the affected stroke-only arrows with equivalent filled SVG polygons; their authored routes and directions are unchanged. Focused XML, accessibility and numerical-example checks still pass.
 Visual review confirms arrows and labels on white canvases against a dark surround. The gate stopped at Go staticcheck because its default cache is read-only; rerunning with XDG_CACHE_HOME under target/ addresses the environment failure.
+Compared against the supplied base commit: every function section and every printed glossary definition is unchanged. The final gate rerun uses a writable analyzer cache and the final SVG versions.
