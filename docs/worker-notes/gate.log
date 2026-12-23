@@ -1194,3 +1194,20 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 2 tests
 test tests::each_header_function_has_a_section ... FAILED
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+test tests::each_example_prints_the_text_after_it ... ok
+
+failures:
+
+---- tests::each_header_function_has_a_section stdout ----
+
+thread 'tests::each_header_function_has_a_section' (771107) panicked at capi/tests/page_examples.rs:128:13:
+no section for delta_t
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::each_header_function_has_a_section
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.31s
+
+error: test failed, to rerun pass `-p ricemath-solar-capi --test page_examples`

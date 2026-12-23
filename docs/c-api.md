@@ -231,6 +231,7 @@ Index of the functions:
 | [`table_iam`](#table_iam) | iam | `double` |
 | [`sandia_module_temperature`](#sandia_module_temperature) | cell_temperature | `double` |
 | [`sandia_cell_temperature`](#sandia_cell_temperature) | cell_temperature | `double` |
+| [`delta_t`](#delta_t) | delta_t | `double` |
 | [`faiman_temperature`](#faiman_temperature) | cell_temperature | `double` |
 | [`pvsyst_temperature`](#pvsyst_temperature) | cell_temperature | `double` |
 | [`ross_temperature`](#ross_temperature) | cell_temperature | `double` |
@@ -2117,6 +2118,42 @@ code 0 result 44.5051746388
 ```
 
 - **Method:** Uses the Sandia module model with the cell temperature offset.
+
+### `delta_t`
+
+- **In plain words:** Gives the difference between Terrestrial Time and Universal Time, in seconds, for a decimal year. Use it as the `delta_t` input of the sun position functions.
+
+- **Call:**
+
+  ```c
+  int32_t rm_solar_delta_t(double year, double *out, rm_solar_error_detail *detail);
+  ```
+
+- **Single precision:** `rm_solar_delta_t_f32` has the same arguments, with `float` in place of `double`. Only the number type changes.
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `year` | `double` | year | decimal year, for example 2024.5 | from -2000 to 6000 |
+
+- **Result:** `double`, written to `out`. Terrestrial Time minus Universal Time, in seconds. Values for future years are predictions.
+- **Errors:** the function returns a non-zero code.
+  - Cause: `year` is not finite or is outside the limits. The code has kind 1 (`invalid_input`).
+  - Cause: a required pointer (`out`) is null. The code has kind 3 (`null_pointer`).
+  - Correct: read `detail->field` and `detail->reason`, then change `year` to be inside the limits. `out` is not written on an error.
+- **Example:** the block is the body of `main`. Add `#include <stdio.h>` and `#include "ricemath_solar.h"` before it.
+
+```c
+double result = 0;
+int32_t code = rm_solar_delta_t(2024.5, &result, NULL);
+printf("code %d result %.12g\n", (int)code, result);
+```
+
+```text
+code 0 result 0
+```
+
+- **Method:** Uses the piecewise polynomial fits for delta-T.
 
 ### `faiman_temperature`
 
