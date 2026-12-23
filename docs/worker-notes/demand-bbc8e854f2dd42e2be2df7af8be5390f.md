@@ -36,3 +36,4 @@ Final gate rerun continues with all replay consumers updated through Excel and t
 Final gate rerun continues with all replay consumers updated through Excel and the XLL.
 XLL cross-build/lint and all 6321 f64 replay rows pass with zero differences. Its page checker required the exact standalone function id in addition to the example call; added that id and reran the harness before the last full gate.
 Final full gate is running; focused XLL harness now reports 55 UDFs and zero failures.
+Final full gate is running; focused XLL harness now reports 55 UDFs and zero failures.
