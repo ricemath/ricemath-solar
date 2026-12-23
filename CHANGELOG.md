@@ -4,6 +4,7 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 
 ## Unreleased
 
+- JavaScript/TypeScript expose `deltaT`; the Excel add-in exposes `SOLAR.DELTA_T`.
 - MATLAB and Octave expose `ricemath.solar.delta_t` for double and single inputs.
 - Perl exposes `delta_t` and `delta_t_f32` as qualified calls over the C library.
 - Python exposes `delta_t` and `delta_t_f32` through ctypes and the compiled module.

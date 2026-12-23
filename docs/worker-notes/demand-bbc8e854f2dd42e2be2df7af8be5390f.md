@@ -27,3 +27,5 @@ MATLAB wrapper/MEX table are regenerated. Added double reference O/X checks, sin
 Gate rerun continues with Python, Perl and generated MATLAB delta-T changes in place.
 Gate rerun continues with Python, Perl and generated MATLAB delta-T changes in place.
 Gate rerun continues with Python, Perl and generated MATLAB delta-T changes in place.
+MATLAB checks pass; gate next found missing Excel delta-T dispatch. Added JavaScript/TypeScript named calls, Excel custom function and generated metadata, with invalid-year/precision checks and user pages.
+JavaScript type/README checks and all 48 Excel Node checks pass, including delta-T replay and invalid inputs. A full gate run is underway again; checking the final XLL replay integration in case it also needs function 54.

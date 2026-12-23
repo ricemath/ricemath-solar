@@ -172,6 +172,23 @@ Use W/m² consistently for irradiance; decomposition and surface projection also
 Each group below gives the Rust module path.
 The 25 functions also available at the crate root use the same names.
 
+### deltaT
+
+**Call:** `solar.f64.deltaT(year)`. Use `solar.f32.deltaT(year)` for single precision.
+
+**In plain words:** Gives the difference between terrestrial time and universal time, in seconds, for a decimal year. Pass the result as `delta_t` to the Sun position functions.
+
+**Inputs:** `year` is a decimal year, finite and in `[-2000, 6000]`.
+
+**Result:** TT minus UT in seconds. Future values are predictions.
+
+**It fails when:** Invalid years throw `SolarError` with `input` equal to `year`.
+A nonfinite result reports `no_value`.
+
+**Method:** Uses the polynomial expressions by year range of Espenak and Meeus.
+
+**Example:** `solar.f64.deltaT(2000)` returns `63.86`. The Node delta-T test checks this output.
+
 ### `julianDay`
 
 **In plain words:** Turns a calendar date into a continuous day count. Use it to supply a time to a Sun position calculation.

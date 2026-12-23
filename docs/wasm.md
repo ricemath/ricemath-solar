@@ -128,6 +128,7 @@ functions with no C export (owner decision 2026-12-03). All numbers below are ca
 | 43 | `schlick_iam` | yes | aoi | 1 |
 | 44 | `sapm_iam` | yes | aoi, b (6 coefficients) | 1 |
 | 45 | `table_iam` | yes | aoi, angles (N), values (N) | 1 |
+| 54 | `delta_t` | yes | year | 1 |
 | 46 | `sun_rise_transit_set` | yes | jd_0h_ut, delta_t, Site (6 fields) | transit, sunrise, sunset |
 | 47 | `hour_angle` | yes | hours_ut, longitude, equation_of_time | 1 |
 | 48 | `analytic_sun_position` | yes | latitude, declination, hour_angle | zenith, azimuth |
@@ -217,6 +218,7 @@ core order. The latter tuple holds zenith and azimuth.
 | `schlickIam` | `schlick_iam` | aoi |
 | `sapmIam` | `sapm_iam` | aoi, b |
 | `tableIam` | `table_iam` | aoi, angles, values |
+| `deltaT` | `delta_t` | year |
 | `sunRiseTransitSet` | `sun_rise_transit_set` | jd_0h_ut, delta_t, site |
 | `hourAngle` | `hour_angle` | hours_ut, longitude, equation_of_time |
 | `analyticSunPosition` | `analytic_sun_position` | latitude, declination, hour_angle |
@@ -293,6 +295,14 @@ node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_solar_wa
   `SolarError` values with `status`, `code`, `input`, and `reason`.
 - The package `@ricemath/solar` is on npm. To use the wrapper from this repository, build the
   module as shown in the Build section.
+
+## Delta-T by year
+
+Call `solar.f64.deltaT(year)` for TT minus UT in seconds. The decimal year must be
+finite and in `[-2000, 6000]`. `solar.f32.deltaT(year)` rounds the input and computes
+in single precision. Future values are predictions. Invalid years throw `SolarError`
+with `input` equal to `year`; a nonfinite result reports `no_value`.
+`solar.f64.deltaT(2000)` returns `63.86`, checked by the Node delta-T test.
 
 ## Example
 

@@ -166,6 +166,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 | Excel name | Details | What it does |
 | --- | --- | --- |
 | `SOLAR.SANDIA_MODULE_TEMPERATURE` | [details](#sandia_module_temperature) | Estimates how hot the panel back will get in sunlight. |
+| `SOLAR.DELTA_T` | `year` | TT minus UT in seconds |
 | `SOLAR.SANDIA_CELL_TEMPERATURE` | [details](#sandia_cell_temperature) | Estimates how hot the cells inside a panel will get in sunlight. |
 | `SOLAR.FAIMAN_TEMPERATURE` | [details](#faiman_temperature) | Estimates how hot the panel will get in sunlight. |
 | `SOLAR.PVSYST_TEMPERATURE` | [details](#pvsyst_temperature) | Estimates how hot the cells inside a panel will get in sunlight. |
@@ -219,6 +220,23 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 | `SOLAR.REINDL_SKY_DIFFUSE` | [details](#reindl_sky_diffuse) | Estimates scattered sky light on a sloped panel with extra brightness near the Sun and horizon. |
 | `SOLAR.KLUCHER_SKY_DIFFUSE` | [details](#klucher_sky_diffuse) | Estimates scattered sky light on a sloped panel with uneven sky brightness. |
 | `SOLAR.KING_SKY_DIFFUSE` | [details](#king_sky_diffuse) | Estimates scattered sky light on a sloped panel with a correction based on Sun height. |
+
+### delta_t
+
+**Call:** `=SOLAR.DELTA_T(2000)` returns `63.86`.
+
+**In plain words:** Gives the difference between terrestrial time and universal time, in seconds, for a decimal year. Pass the result as `delta_t` to the Sun position functions.
+
+**Inputs:** `year` is a decimal year, finite and in `[-2000, 6000]`.
+
+**Result:** TT minus UT in seconds. Future values are predictions.
+
+**It fails when:** Invalid years return `#NUM!`, with a message naming `year`.
+A nonfinite result also returns `#NUM!`.
+
+**Method:** Uses the polynomial expressions by year range of Espenak and Meeus.
+
+The Node acceptance test checks the displayed example and replays every reference year.
 
 ### `SANDIA_MODULE_TEMPERATURE`
 

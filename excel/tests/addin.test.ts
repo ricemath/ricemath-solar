@@ -19,13 +19,13 @@ function run(root: string, ...args: string[]): ReturnType<typeof spawnSync> {
     encoding: "utf8",
   });
 }
-await test("Given JSDoc, when checked, then all 54 scalar and matrix functions match", (): void => {
+await test("Given JSDoc, when checked, then all 55 scalar and matrix functions match", (): void => {
   const result = run(process.cwd(), "functions-json", "--check");
   assert.equal(result.status, 0, String(result.stderr));
   const metadata = JSON.parse(readFileSync("excel/generated/functions.json", "utf8")) as {
     functions: { id: string; result: { dimensionality: string } }[];
   };
-  assert.equal(metadata.functions.length, 54);
+  assert.equal(metadata.functions.length, 55);
   assert.ok(metadata.functions.some((fn) => fn.result.dimensionality === "matrix"));
 });
 await test("Given changed param text, when checked, then the function and first line differ", (): void => {
