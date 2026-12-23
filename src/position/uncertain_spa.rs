@@ -357,7 +357,7 @@ pub fn solar_position_propagate(
 }
 
 fn signed<const N: usize>(a: Dual<N>) -> Dual<N> {
-    a - Dual::c(360.0 * ((a.v + 180.0) / 360.0).floor())
+    a - Dual::c(360.0 * crate::float::Float::floor((a.v + 180.0) / 360.0))
 }
 
 fn sun_times_with(
@@ -402,7 +402,7 @@ fn sun_times_with(
             let phi = lat.rad();
             let delta = current[9].rad();
             let horizon = -0.8333_f64;
-            let arg = (c((horizon * (core::f64::consts::PI / 180.0)).sin())
+            let arg = (c(crate::float::Float::sin(horizon * (core::f64::consts::PI / 180.0)))
                 - phi.sin() * delta.sin())
                 / (phi.cos() * delta.cos());
             let hi = c(1.0) - arg;
@@ -419,7 +419,7 @@ fn sun_times_with(
             let mut out = [c(0.0); 3];
             let mut dec = [c(0.0); 5];
             for (index, r) in raw.iter().enumerate() {
-                let kn = r.v.round();
+                let kn = crate::float::Float::floor(r.v + 0.5);
                 let dk = *r - c(kn);
                 let turns = if pick(dk.v >= 0.0, sel, index) {
                     kn

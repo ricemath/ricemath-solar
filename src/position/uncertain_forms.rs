@@ -49,7 +49,7 @@ fn hour_angle_with<T: Float>(
                 + Dual::var(x[1], 1)
                 + Dual::var(x[2], 2).scale(0.25);
             // Distance to the nearest wrap point, and the number of turns on the natural side.
-            let kn = ((a.v + 180.0) / 360.0).round();
+            let kn = Float::floor((a.v + 180.0) / 360.0 + 0.5);
             let dec = a + c(180.0 - 360.0 * kn);
             let turns = if pick(dec.v >= 0.0, sel, 0) {
                 kn

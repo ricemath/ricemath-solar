@@ -55,7 +55,7 @@ pub(crate) const fn geo_seams() -> [Seam; GEO_SEAMS] {
 
 /// A wrap into `[0, 360)`: the value, and the signed distance to the nearest wrap point.
 pub(crate) fn wrap<const N: usize>(x: Dual<N>, sel: u32, k: usize) -> (Dual<N>, Dual<N>) {
-    let kn = (x.v / 360.0).round();
+    let kn = crate::float::Float::floor(x.v / 360.0 + 0.5);
     let dec = x - Dual::c(360.0 * kn);
     let turns = if pick(dec.v >= 0.0, sel, k) {
         kn
