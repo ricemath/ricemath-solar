@@ -7,3 +7,4 @@ The first gate stopped on ANN401 and import sorting in the retained scope genera
 The rerun passed lint standard v1, C/JavaScript/Python lint, and reached workspace Rust tests. A git diff against the declared source head exits 0 for the restored Python test and Cargo manifest; generated fixture registration remains current.
 Workspace Rust tests and all 61 core doctests passed. The gate is now testing the SIMD feature; no additional changes are needed so far.
 SIMD tests and Clippy passed, including both ARM64 NEON batch test runs under QEMU. The gate is continuing into no_std mode and binding checks.
+The gate passed no_std, C, and Java validation, then staticcheck could not write its default cache outside the sandbox. I will rerun with XDG_CACHE_HOME and Go lint caches under target/, without changing gate checks.
