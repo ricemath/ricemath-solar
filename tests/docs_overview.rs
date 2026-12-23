@@ -13,13 +13,20 @@ fn overview_reading_links() {
         "/wiki/Delta_T_(timekeeping))",
         "/wiki/Celestial_coordinate_system)",
     ] {
-        assert!(!PAGE.contains(obsolete), "unresolved reading link: {obsolete}");
+        assert!(
+            !PAGE.contains(obsolete),
+            "unresolved reading link: {obsolete}"
+        );
     }
-    for final_title in ["Solar_irradiance", "%CE%94T_(timekeeping)", "Astronomical_coordinate_systems"] {
+    for final_title in [
+        "Solar_irradiance",
+        "%CE%94T_(timekeeping)",
+        "Astronomical_coordinate_systems",
+    ] {
         assert!(PAGE.contains(&format!("https://en.wikipedia.org/wiki/{final_title}")));
     }
     assert!(PAGE.contains("optional reading aids, not scientific citations"));
-    let citations = PAGE.split_once("## Citations").unwrap().1;
+    let citations = include_str!("../PROVENANCE.md");
     assert!(!citations.contains("wikipedia.org"));
 }
 
@@ -30,12 +37,18 @@ fn glossary_hover_definitions() {
     let words = PAGE.split_once("## Words to know\n").unwrap().1;
     let words = words.split("\n## ").next().unwrap();
     for entry in words.lines().filter(|line| line.starts_with("- ")) {
-        assert!(entry.contains("<abbr title=\""), "missing definition: {entry}");
+        assert!(
+            entry.contains("<abbr title=\""),
+            "missing definition: {entry}"
+        );
         let title = entry.split_once("<abbr title=\"").unwrap().1;
         let title = title.split_once('"').unwrap().0;
         assert!(title.ends_with('.'), "definition needs a sentence: {entry}");
     }
-    for term in ["Linke turbidity", "Nominal operating cell temperature (NOCT)"] {
+    for term in [
+        "Linke turbidity",
+        "Nominal operating cell temperature (NOCT)",
+    ] {
         let entry = words.lines().find(|line| line.contains(term)).unwrap();
         assert!(!entry.contains("wikipedia.org"));
     }
@@ -89,5 +102,9 @@ for alt, name in refs:
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .unwrap();
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }

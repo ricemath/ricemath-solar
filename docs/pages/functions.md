@@ -3,7 +3,7 @@
 
 ## In plain words
 
-This library helps you estimate sunlight on a solar panel.
+This library helps you estimate sunlight on a <abbr title="A module is a solar panel made of cells that turn light into electricity.">solar panel</abbr>.
 It also estimates how hot the panel will get.
 
 ## What you can do with it
@@ -32,65 +32,65 @@ let scattered = sky + ground; // about 160 W/m²
 ```
 
 This uniform-sky <abbr title="A model is a calculation that estimates a real process from given inputs.">model</abbr> gives about 160 W/m² of scattered <abbr title="Irradiance is sunlight power per square metre, measured in W/m².">irradiance</abbr> before light entry losses.
-The sum excludes the [direct beam](#beam_component) from the Sun.
+The sum excludes light that comes straight from the Sun, or the [<abbr title="The direct beam is sunlight that reaches a surface without being scattered.">direct beam</abbr>](#beam_component).
 
 ## Words to know
 
-- [Irradiance](https://en.wikipedia.org/wiki/Irradiance) is the power of sunlight on each square metre, in watts per square metre (W/m²).
-- [Irradiation](https://en.wikipedia.org/wiki/Insolation) is the energy received over a time, here in watt-hours per square metre (Wh/m²).
-- [A module](https://en.wikipedia.org/wiki/Solar_panel) is a solar panel made of cells that turn light into electricity.
-- [A model](https://en.wikipedia.org/wiki/Mathematical_model) is a calculation that estimates a real process from given inputs.
-- [A coefficient](https://en.wikipedia.org/wiki/Coefficient) is a number that adjusts a model to a panel or site.
-- [A logarithm](https://en.wikipedia.org/wiki/Logarithm) reverses an exponential calculation, which describes repeated growth or decay.
-- [Zenith](https://en.wikipedia.org/wiki/Solar_zenith_angle) is the angle from straight up to the Sun.
-- [Azimuth](https://en.wikipedia.org/wiki/Azimuth) is direction around the horizon, measured eastward from north.
-- [Tilt](https://en.wikipedia.org/wiki/Inclined_plane) is the angle of a surface above a horizontal plane.
-- [Elevation](https://en.wikipedia.org/wiki/Elevation) is height above sea level for a site, or angle above the horizon for the Sun.
-- [A normal](https://en.wikipedia.org/wiki/Normal_(geometry)) is a line at a right angle to a surface.
-- [Angle of incidence (AOI)](https://en.wikipedia.org/wiki/Angle_of_incidence_(optics)) is the angle between incoming light and the surface normal.
-- [Plane of array (POA)](https://en.wikipedia.org/wiki/Solar_panel) means the plane of the solar panels.
-- [Global horizontal irradiance (GHI)](https://en.wikipedia.org/wiki/Solar_irradiance) is all sunlight power on a horizontal surface.
-- [Direct normal irradiance (DNI)](https://en.wikipedia.org/wiki/Solar_irradiance) is sunlight power from the Sun on a surface that faces it.
-- [Diffuse horizontal irradiance (DHI)](https://en.wikipedia.org/wiki/Diffuse_sky_radiation) is scattered sunlight power on a horizontal surface.
-- [Extraterrestrial irradiance](https://en.wikipedia.org/wiki/Solar_irradiance) is sunlight power before it enters the air around Earth.
-- [Air mass](https://en.wikipedia.org/wiki/Air_mass_(solar_energy)) compares the path of sunlight through air with a vertical path at sea level.
-- [Linke turbidity](https://en.wikipedia.org/wiki/Atmospheric_turbidity) is a number that describes how much the air weakens sunlight.
-- [Albedo](https://en.wikipedia.org/wiki/Albedo) is the fraction of light that a surface reflects.
-- [An incidence angle modifier (IAM)](https://en.wikipedia.org/wiki/Angle_of_incidence_(optics)) compares light entry at an angle with light entry straight on.
-- [Refraction](https://en.wikipedia.org/wiki/Refraction) is the bending of light as it passes through air or glass.
-- [A refractive index](https://en.wikipedia.org/wiki/Refractive_index) describes how much a material bends light.
-- [Extinction](https://en.wikipedia.org/wiki/Attenuation) describes how much light a material absorbs per metre of travel.
-- [Parallax](https://en.wikipedia.org/wiki/Parallax) is the change in apparent direction when the observer moves.
-- [A Julian day (JD)](https://en.wikipedia.org/wiki/Julian_day) is a continuous count of days, with the integer boundary at noon.
-- [Universal Time (UT)](https://en.wikipedia.org/wiki/Universal_Time) follows Earth's rotation; supply it for solar position calculations.
-- [UTC](https://en.wikipedia.org/wiki/Coordinated_Universal_Time) is the civil time reference used by Unix time.
-- [Terrestrial Time (TT)](https://en.wikipedia.org/wiki/Terrestrial_Time) is a uniform time reference used for Earth's orbit.
-- [Delta-T](https://en.wikipedia.org/wiki/Delta_T_(timekeeping)) is TT minus UT, in seconds.
-- [An astronomical unit (AU)](https://en.wikipedia.org/wiki/Astronomical_unit) is a distance unit based on the distance from Earth to the Sun.
-- [Geocentric](https://en.wikipedia.org/wiki/Celestial_coordinate_system) means viewed from the centre of Earth.
-- [Heliocentric](https://en.wikipedia.org/wiki/Heliocentrism) means viewed from the centre of the Sun.
-- [Topocentric](https://en.wikipedia.org/wiki/Horizontal_coordinate_system) means viewed from the observer's site.
-- [Right ascension and declination](https://en.wikipedia.org/wiki/Equatorial_coordinate_system) locate the Sun relative to Earth's equator.
-- [Nutation](https://en.wikipedia.org/wiki/Astronomical_nutation) is a small wobble in the direction of Earth's axis.
-- [Obliquity](https://en.wikipedia.org/wiki/Axial_tilt) is the tilt of Earth's equator relative to its orbit.
-- [The ecliptic](https://en.wikipedia.org/wiki/Ecliptic) is the plane of Earth's orbit.
-- [Sidereal time](https://en.wikipedia.org/wiki/Sidereal_time) measures Earth's turn relative to distant stars.
-- [The equation of time](https://en.wikipedia.org/wiki/Equation_of_time) is the difference between apparent solar time and mean solar time.
-- [Hour angle](https://en.wikipedia.org/wiki/Hour_angle) measures the Sun's position before or after local solar noon.
-- [Transit](https://en.wikipedia.org/wiki/Culmination) is the time when the Sun crosses the site's north-south sky line.
-- [A tracker](https://en.wikipedia.org/wiki/Solar_tracker) turns panels around an axis to follow the Sun.
-- [Backtracking](https://en.wikipedia.org/wiki/Solar_tracker) turns a tracker away from the Sun to reduce shade from nearby rows.
+- [<abbr title="Irradiance is the power of sunlight on each square metre, in watts per square metre (W/m²).">Irradiance</abbr>](https://en.wikipedia.org/wiki/Irradiance) is the power of sunlight on each square metre, in watts per square metre (W/m²).
+- [<abbr title="Irradiation is the energy received over a time, here in watt-hours per square metre (Wh/m²).">Irradiation</abbr>](https://en.wikipedia.org/wiki/Solar_irradiance) is the energy received over a time, here in watt-hours per square metre (Wh/m²).
+- [<abbr title="A module is a solar panel made of cells that turn light into electricity.">A module</abbr>](https://en.wikipedia.org/wiki/Solar_panel) is a solar panel made of cells that turn light into electricity.
+- [<abbr title="A model is a calculation that estimates a real process from given inputs.">A model</abbr>](https://en.wikipedia.org/wiki/Mathematical_model) is a calculation that estimates a real process from given inputs.
+- [<abbr title="A coefficient is a number that adjusts a model to a panel or site.">A coefficient</abbr>](https://en.wikipedia.org/wiki/Coefficient) is a number that adjusts a model to a panel or site.
+- [<abbr title="A logarithm reverses an exponential calculation, which describes repeated growth or decay.">A logarithm</abbr>](https://en.wikipedia.org/wiki/Logarithm) reverses an exponential calculation, which describes repeated growth or decay.
+- [<abbr title="Zenith is the angle from straight up to the Sun.">Zenith</abbr>](https://en.wikipedia.org/wiki/Solar_zenith_angle) is the angle from straight up to the Sun.
+- [<abbr title="Azimuth is direction around the horizon, measured eastward from north.">Azimuth</abbr>](https://en.wikipedia.org/wiki/Azimuth) is direction around the horizon, measured eastward from north.
+- <abbr title="Tilt is the angle of a surface above a horizontal plane.">Tilt</abbr> is the angle of a surface above a horizontal plane.
+- <abbr title="Elevation is height above sea level for a site, or angle above the horizon for the Sun.">Elevation</abbr> is height above sea level for a site, or angle above the horizon for the Sun.
+- [<abbr title="A normal is a line at a right angle to a surface.">A normal</abbr>](https://en.wikipedia.org/wiki/Normal_(geometry)) is a line at a right angle to a surface.
+- [<abbr title="Angle of incidence (AOI) is the angle between incoming light and the surface normal.">Angle of incidence (AOI)</abbr>](https://en.wikipedia.org/wiki/Angle_of_incidence_(optics)) is the angle between incoming light and the surface normal.
+- [<abbr title="Plane of array (POA) means the plane of the solar panels.">Plane of array (POA)</abbr>](https://en.wikipedia.org/wiki/Solar_panel) means the plane of the solar panels.
+- [<abbr title="Global horizontal irradiance (GHI) is all sunlight power on a horizontal surface.">Global horizontal irradiance (GHI)</abbr>](https://en.wikipedia.org/wiki/Solar_irradiance) is all sunlight power on a horizontal surface.
+- [<abbr title="Direct normal irradiance (DNI) is sunlight power from the Sun on a surface that faces it.">Direct normal irradiance (DNI)</abbr>](https://en.wikipedia.org/wiki/Solar_irradiance) is sunlight power from the Sun on a surface that faces it.
+- [<abbr title="Diffuse horizontal irradiance (DHI) is scattered sunlight power on a horizontal surface.">Diffuse horizontal irradiance (DHI)</abbr>](https://en.wikipedia.org/wiki/Diffuse_sky_radiation) is scattered sunlight power on a horizontal surface.
+- [<abbr title="Extraterrestrial irradiance is sunlight power before it enters the air around Earth.">Extraterrestrial irradiance</abbr>](https://en.wikipedia.org/wiki/Solar_irradiance) is sunlight power before it enters the air around Earth.
+- [<abbr title="Air mass compares the path of sunlight through air with a vertical path at sea level.">Air mass</abbr>](https://en.wikipedia.org/wiki/Air_mass_(solar_energy)) compares the path of sunlight through air with a vertical path at sea level.
+- <abbr title="Linke turbidity is a number that describes how much the air weakens sunlight.">Linke turbidity</abbr> is a number that describes how much the air weakens sunlight.
+- [<abbr title="Albedo is the fraction of light that a surface reflects.">Albedo</abbr>](https://en.wikipedia.org/wiki/Albedo) is the fraction of light that a surface reflects.
+- [<abbr title="An incidence angle modifier (IAM) compares light entry at an angle with light entry straight on.">An incidence angle modifier (IAM)</abbr>](https://en.wikipedia.org/wiki/Angle_of_incidence_(optics)) compares light entry at an angle with light entry straight on.
+- [<abbr title="Refraction is the bending of light as it passes through air or glass.">Refraction</abbr>](https://en.wikipedia.org/wiki/Refraction) is the bending of light as it passes through air or glass.
+- [<abbr title="A refractive index describes how much a material bends light.">A refractive index</abbr>](https://en.wikipedia.org/wiki/Refractive_index) describes how much a material bends light.
+- [<abbr title="Extinction describes how much light a material absorbs per metre of travel.">Extinction</abbr>](https://en.wikipedia.org/wiki/Attenuation) describes how much light a material absorbs per metre of travel.
+- [<abbr title="Parallax is the change in apparent direction when the observer moves.">Parallax</abbr>](https://en.wikipedia.org/wiki/Parallax) is the change in apparent direction when the observer moves.
+- [<abbr title="A Julian day (JD) is a continuous count of days, with the integer boundary at noon.">A Julian day (JD)</abbr>](https://en.wikipedia.org/wiki/Julian_day) is a continuous count of days, with the integer boundary at noon.
+- [<abbr title="Universal Time (UT) follows Earth&#x27;s rotation; supply it for solar position calculations.">Universal Time (UT)</abbr>](https://en.wikipedia.org/wiki/Universal_Time) follows Earth's rotation; supply it for solar position calculations.
+- [<abbr title="UTC is the civil time reference used by Unix time.">UTC</abbr>](https://en.wikipedia.org/wiki/Coordinated_Universal_Time) is the civil time reference used by Unix time.
+- [<abbr title="Terrestrial Time (TT) is a uniform time reference used for Earth&#x27;s orbit.">Terrestrial Time (TT)</abbr>](https://en.wikipedia.org/wiki/Terrestrial_Time) is a uniform time reference used for Earth's orbit.
+- [<abbr title="Delta-T is TT minus UT, in seconds.">Delta-T</abbr>](https://en.wikipedia.org/wiki/%CE%94T_(timekeeping)) is TT minus UT, in seconds.
+- [<abbr title="An astronomical unit (AU) is a distance unit based on the distance from Earth to the Sun.">An astronomical unit (AU)</abbr>](https://en.wikipedia.org/wiki/Astronomical_unit) is a distance unit based on the distance from Earth to the Sun.
+- [<abbr title="Geocentric means viewed from the centre of Earth.">Geocentric</abbr>](https://en.wikipedia.org/wiki/Astronomical_coordinate_systems) means viewed from the centre of Earth.
+- <abbr title="Heliocentric means viewed from the centre of the Sun.">Heliocentric</abbr> means viewed from the centre of the Sun.
+- [<abbr title="Topocentric means viewed from the observer&#x27;s site.">Topocentric</abbr>](https://en.wikipedia.org/wiki/Horizontal_coordinate_system) means viewed from the observer's site.
+- [<abbr title="Right ascension and declination locate the Sun relative to Earth&#x27;s equator.">Right ascension and declination</abbr>](https://en.wikipedia.org/wiki/Equatorial_coordinate_system) locate the Sun relative to Earth's equator.
+- [<abbr title="Nutation is a small wobble in the direction of Earth&#x27;s axis.">Nutation</abbr>](https://en.wikipedia.org/wiki/Astronomical_nutation) is a small wobble in the direction of Earth's axis.
+- [<abbr title="Obliquity is the tilt of Earth&#x27;s equator relative to its orbit.">Obliquity</abbr>](https://en.wikipedia.org/wiki/Axial_tilt) is the tilt of Earth's equator relative to its orbit.
+- [<abbr title="The ecliptic is the plane of Earth&#x27;s orbit.">The ecliptic</abbr>](https://en.wikipedia.org/wiki/Ecliptic) is the plane of Earth's orbit.
+- [<abbr title="Sidereal time measures Earth&#x27;s turn relative to distant stars.">Sidereal time</abbr>](https://en.wikipedia.org/wiki/Sidereal_time) measures Earth's turn relative to distant stars.
+- [<abbr title="The equation of time is the difference between apparent solar time and mean solar time.">The equation of time</abbr>](https://en.wikipedia.org/wiki/Equation_of_time) is the difference between apparent solar time and mean solar time.
+- [<abbr title="Hour angle measures the Sun&#x27;s position before or after local solar noon.">Hour angle</abbr>](https://en.wikipedia.org/wiki/Hour_angle) measures the Sun's position before or after local solar noon.
+- [<abbr title="Transit is the time when the Sun crosses the site&#x27;s north-south sky line.">Transit</abbr>](https://en.wikipedia.org/wiki/Culmination) is the time when the Sun crosses the site's north-south sky line.
+- [<abbr title="A tracker turns panels around an axis to follow the Sun.">A tracker</abbr>](https://en.wikipedia.org/wiki/Solar_tracker) turns panels around an axis to follow the Sun.
+- [<abbr title="Backtracking turns a tracker away from the Sun to reduce shade from nearby rows.">Backtracking</abbr>](https://en.wikipedia.org/wiki/Solar_tracker) turns a tracker away from the Sun to reduce shade from nearby rows.
 - <abbr title="Ground coverage ratio (GCR) is row width divided by row spacing.">Ground coverage ratio (GCR)</abbr> is row width divided by row spacing.
 - <abbr title="A profile angle is the Sun&#x27;s height in a vertical slice across a row.">A profile angle</abbr> is the Sun's height in a vertical slice across a row.
 - <abbr title="A masking angle is the height of a nearby row above a point&#x27;s horizon.">A masking angle</abbr> is the height of a nearby row above a point's horizon.
-- [A sky view factor](https://en.wikipedia.org/wiki/View_factor) is the fraction of sky contribution that reaches a surface.
-- [Nominal operating cell temperature (NOCT)](https://en.wikipedia.org/wiki/Nominal_operating_cell_temperature) is a panel rating used by temperature models.
-- [A dimensionless number](https://en.wikipedia.org/wiki/Dimensionless_quantity) has no physical unit.
-- [A radian](https://en.wikipedia.org/wiki/Radian) is an angle unit; one full turn is 2π radians or 360 degrees.
-- [A cosine](https://en.wikipedia.org/wiki/Sine_and_cosine) is a number that describes the alignment of two directions.
-- [A polynomial](https://en.wikipedia.org/wiki/Polynomial) adds powers of an input, each multiplied by a coefficient.
-- [A floating-point number](https://en.wikipedia.org/wiki/Floating-point_arithmetic) stores an approximate number as `f32` or `f64`.
-- [Finite](https://en.wikipedia.org/wiki/Floating-point_arithmetic) means neither infinite nor NaN, the marker for an undefined number.
+- [<abbr title="A sky view factor is the fraction of sky contribution that reaches a surface.">A sky view factor</abbr>](https://en.wikipedia.org/wiki/View_factor) is the fraction of sky contribution that reaches a surface.
+- <abbr title="Nominal operating cell temperature (NOCT) is a panel rating used by temperature models.">Nominal operating cell temperature (NOCT)</abbr> is a panel rating used by temperature models.
+- [<abbr title="A dimensionless number has no physical unit.">A dimensionless number</abbr>](https://en.wikipedia.org/wiki/Dimensionless_quantity) has no physical unit.
+- [<abbr title="A radian is an angle unit; one full turn is 2π radians or 360 degrees.">A radian</abbr>](https://en.wikipedia.org/wiki/Radian) is an angle unit; one full turn is 2π radians or 360 degrees.
+- [<abbr title="A cosine is a number that describes the alignment of two directions.">A cosine</abbr>](https://en.wikipedia.org/wiki/Sine_and_cosine) is a number that describes the alignment of two directions.
+- [<abbr title="A polynomial adds powers of an input, each multiplied by a coefficient.">A polynomial</abbr>](https://en.wikipedia.org/wiki/Polynomial) adds powers of an input, each multiplied by a coefficient.
+- [<abbr title="A floating-point number stores an approximate number as `f32` or `f64`.">A floating-point number</abbr>](https://en.wikipedia.org/wiki/Floating-point_arithmetic) stores an approximate number as `f32` or `f64`.
+- [<abbr title="Finite means neither infinite nor NaN, the marker for an undefined number.">Finite</abbr>](https://en.wikipedia.org/wiki/Floating-point_arithmetic) means neither infinite nor NaN, the marker for an undefined number.
 
 All model inputs must be finite.
 `T::MIN_POSITIVE` is the smallest positive normal value of the selected number type.
