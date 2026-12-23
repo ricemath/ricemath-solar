@@ -377,7 +377,8 @@ pub fn klucher_sky_diffuse<T: Float>(
 /// the King alternative to a uniformly bright sky.
 ///
 /// King sky diffuse in W/m²: `dhi*cos²(b/2)+ghi*(0.012*z_deg-0.04)*sin²(b/2)`.
-/// Negative results are clamped to zero. Tilt and zenith: finite `[0,180]` degrees; GHI and DHI: finite nonnegative W/m².
+/// Negative results are clamped to zero. Tilt and zenith: finite `[0,180]` degrees; GHI and DHI:
+/// finite nonnegative W/m².
 /// # Usage
 /// Use for an empirical horizon correction without azimuth or DNI inputs.
 /// # Errors
@@ -389,7 +390,8 @@ pub fn klucher_sky_diffuse<T: Float>(
 ///
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_solar::transposition::king_sky_diffuse(0.0_f64, 40.0, 900.0, 120.0).unwrap(), 120.0);
+/// assert_eq!(ricemath_solar::transposition::king_sky_diffuse(0.0_f64, 40.0, 900.0,
+/// 120.0).unwrap(), 120.0);
 /// ```
 /// # See also
 /// [`isotropic_sky_diffuse`], [`klucher_sky_diffuse`].

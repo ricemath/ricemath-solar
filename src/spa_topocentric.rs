@@ -51,7 +51,8 @@
 use crate::error::{check_finite, check_positive, check_range, value};
 use crate::{Error, Float, Geocentric, Site, Topocentric};
 
-/// Finds where the Sun appears in the sky at your site. Use it after you calculate the position from the centre of Earth.
+/// Finds where the Sun appears in the sky at your site. Use it after you calculate the position
+/// from the centre of Earth.
 ///
 /// Computes the topocentric solar position using SPA parallax and atmospheric refraction.
 ///
@@ -115,9 +116,12 @@ use crate::{Error, Float, Geocentric, Site, Topocentric};
 /// - [`solar_position`](crate::solar_position): both halves in one call.
 /// - [`cos_angle_of_incidence`](crate::cos_angle_of_incidence): uses the zenith and azimuth on a tilted plane.
 ///
-/// Supply the output of [`crate::spa_geocentric::spa_geocentric`] here, or use [`crate::position::solar_position`] for both calls together. Feed the returned Sun angles to [`crate::geometry::cos_angle_of_incidence`].
+/// Supply the output of [`crate::spa_geocentric::spa_geocentric`] here, or use
+/// [`crate::position::solar_position`] for both calls together. Feed the returned Sun angles to
+/// [`crate::geometry::cos_angle_of_incidence`].
 ///
-/// Optional reading: [parallax](https://en.wikipedia.org/wiki/Parallax). These articles explain the ideas; they are not scientific citations for this implementation.
+/// Optional reading: [parallax](https://en.wikipedia.org/wiki/Parallax). These articles explain the
+/// ideas; they are not scientific citations for this implementation.
 pub fn spa_topocentric(geocentric: &Geocentric, site: &Site) -> Result<Topocentric, Error> {
     check_finite("right_ascension", geocentric.right_ascension)?;
     check_range("declination", geocentric.declination, -90.0, 90.0)?;

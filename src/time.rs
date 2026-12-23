@@ -10,7 +10,8 @@
 
 use crate::error::{Error, check_finite, check_half_open, value};
 
-/// Turns a calendar date into a continuous day count. Use it to supply a time to a Sun position calculation.
+/// Turns a calendar date into a continuous day count. Use it to supply a time to a Sun position
+/// calculation.
 ///
 /// The Julian day of a calendar date.
 ///
@@ -62,9 +63,12 @@ use crate::error::{Error, check_finite, check_half_open, value};
 /// - [`spa_geocentric`](crate::spa_geocentric::spa_geocentric): takes the Julian day and `delta_t`.
 /// - [`solar_position`](crate::solar_position): the Sun at a site for a Julian day.
 ///
-/// Pass the result to [`crate::position::solar_position`] or [`crate::spa_geocentric::spa_geocentric`]. Use [`crate::time::unix_to_julian_day`] instead when your clock already supplies Unix seconds.
+/// Pass the result to [`crate::position::solar_position`] or
+/// [`crate::spa_geocentric::spa_geocentric`]. Use [`crate::time::unix_to_julian_day`] instead when
+/// your clock already supplies Unix seconds.
 ///
-/// Optional reading: [Julian day](https://en.wikipedia.org/wiki/Julian_day). These articles explain the ideas; they are not scientific citations for this implementation.
+/// Optional reading: [Julian day](https://en.wikipedia.org/wiki/Julian_day). These articles explain
+/// the ideas; they are not scientific citations for this implementation.
 pub fn julian_day(year: i32, month: u32, day: f64) -> Result<f64, Error> {
     if !(-2000..=6000).contains(&year) {
         return Err(Error::InvalidInput {
@@ -96,7 +100,8 @@ pub fn julian_day(year: i32, month: u32, day: f64) -> Result<f64, Error> {
     value((f64::from(n0) + day) - 0.5)
 }
 
-/// Turns a computer time stamp into a continuous day count. Use it when your time is in seconds since 1970.
+/// Turns a computer time stamp into a continuous day count. Use it when your time is in seconds
+/// since 1970.
 ///
 /// The Julian day of a Unix time: `seconds / 86400 + 2440587.5`.
 ///
@@ -134,9 +139,11 @@ pub fn julian_day(year: i32, month: u32, day: f64) -> Result<f64, Error> {
 /// - [`julian_day`]: the same quantity from a calendar date.
 /// - [`solar_position`](crate::solar_position): takes the Julian day, `delta_t` and a site.
 ///
-/// This is the timestamp alternative to [`crate::time::julian_day`]. Check the required UT time reference before passing its result to [`crate::position::solar_position`].
+/// This is the timestamp alternative to [`crate::time::julian_day`]. Check the required UT time
+/// reference before passing its result to [`crate::position::solar_position`].
 ///
-/// Optional reading: [Unix time](https://en.wikipedia.org/wiki/Unix_time). These articles explain the ideas; they are not scientific citations for this implementation.
+/// Optional reading: [Unix time](https://en.wikipedia.org/wiki/Unix_time). These articles explain
+/// the ideas; they are not scientific citations for this implementation.
 pub fn unix_to_julian_day(seconds: f64) -> Result<f64, Error> {
     check_finite("seconds", seconds)?;
     value(seconds / 86400.0 + 2_440_587.5)
