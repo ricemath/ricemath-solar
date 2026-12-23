@@ -4,6 +4,7 @@ import inspect
 import re
 import struct
 from pathlib import Path
+from types import ModuleType
 
 import pyrmathsolar as solar
 import pytest
@@ -14,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 native = test_bdd_pyo3_package.native
 
 
-def check_reference(module: object) -> None:
+def check_reference(module: ModuleType) -> None:
     """Given independent rows, when evaluated, then O/X bounds and error fields agree."""
     function = module.delta_t
     rows = 0
@@ -37,7 +38,7 @@ def check_reference(module: object) -> None:
     assert rows > 100
 
 
-def check_f32(module: object) -> None:
+def check_f32(module: ModuleType) -> None:
     """Given the Rust test's f32 years, when called, then rounding and errors agree."""
     single = module.delta_t_f32
     double = module.delta_t
@@ -58,7 +59,7 @@ def test_ctypes_reference_and_f32() -> None:
     check_f32(solar)
 
 
-def test_pyo3_reference_and_f32(native: object) -> None:
+def test_pyo3_reference_and_f32(native: ModuleType) -> None:
     """Given pyo3 calls, when evaluated, then both precisions agree with ctypes."""
     check_reference(native)
     check_f32(native)
