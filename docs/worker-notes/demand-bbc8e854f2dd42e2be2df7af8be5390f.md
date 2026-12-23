@@ -8,3 +8,4 @@ Python replay and threads pass (12 passed, 4 wheel-only skips); added ctypes/pyo
 Full Python suite reached its final tests with one failure; inspecting the exact assertion while the gate runs its Rust checks. Page coverage and Python lint pass.
 Focused Python checks now pass: 21 passed, 4 installed-wheel-only skips; ctypes/pyo3 reference checks and README output pass. The gate passed C invalid-values/null-pointer coverage and continues through workspace checks.
 Gate is still running; no further source edits while validating the Python completion.
+Gate is still running; no further source edits while validating the Python completion.
