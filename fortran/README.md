@@ -218,6 +218,22 @@ Fortran name: `rm_solar_sunset_hour_angle`. The `_f32` version takes and gives `
 
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
+### delta_t
+
+Fortran name: `rm_solar_delta_t`. The `_f32` version takes and gives `real(c_float)`.
+
+**In plain words:** Finds the difference between Terrestrial Time and Universal Time, in seconds, for a decimal year. Use it as the `delta_t` input of the Sun position functions.
+
+**Inputs:**
+
+- `year`: decimal year; for example 2000.5 is mid 2000; finite.
+
+**Result:** Delta-T in seconds.
+
+**It fails when:** The year is not finite.
+
+**Example:** `status = rm_solar_delta_t(2000.0_c_double, out)` gives `out` = 63.86 (seconds, to 1e-9).
+
 ### daily_extraterrestrial_horizontal
 
 Fortran name: `rm_solar_daily_extraterrestrial_horizontal`. The `_f32` version takes and gives `real(c_float)`.
