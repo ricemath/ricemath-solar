@@ -1,5 +1,5 @@
 # generator: tools/oracle/gen_plain_api.py (pinned plain API of ricemath-solar: signatures, C declarations and result bits).
-# Made by: python3 -I tools/oracle/gen_plain_api.py (runs cargo test --test plain_api_write -- --ignored)
+# Made by: cargo test --test plain_api_write -- --ignored
 sig batch::BatchError | pub enum BatchError { LengthMismatch { name: &'static str, expected: usize, found: usize, }, }
 sig batch::faiman_temperature_batch | pub fn faiman_temperature_batch<T: Float>( poa_global: &[T], temp_air: &[T], wind_speed: &[T], (u0, u1): (T, T), out: &mut [Result<T, Error>], ) -> Result<(), BatchError>
 sig batch::pvsyst_temperature_batch | pub fn pvsyst_temperature_batch<T: Float>( poa_global: &[T], temp_air: &[T], wind_speed: &[T], params: [T; 4], out: &mut [Result<T, Error>], ) -> Result<(), BatchError>
