@@ -2337,3 +2337,70 @@ SKIPPED: gnatcheck
 Phase 1 of 3: generation of data representation information ...
 Phase 2 of 3: generation of Global contracts ...
 Phase 3 of 3: flow analysis and proof ...
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-146897-c3457e19ee874fb4be711e193e23de3e/demand-84226ce30f104f83810e2c69df1c0923-20261222-203133/work/target/ada/lib/prove/gnatprove/gnatprove.out
+
+== Ada: AUnit tests (Float and Long_Float)
+
+OK Ada user page : Page code equals the example file
+OK Ada user page : Page output equals the example
+OK Ada user page : Every public function has a section
+OK Ada user page : Alire index fields are present
+OK Errors and constants : Version equals Cargo.toml
+OK Errors and constants : InvalidInput text equals the Rust text
+OK Errors and constants : NoValue text equals the Rust text
+OK Errors and constants : Result for Float and Long_Float
+OK Fixture reader and libm ports : temperature and irradiance: both precisions
+OK Fixture reader and libm ports : geometry: both precisions
+OK Fixture reader and libm ports : time, position and transposition: both precisions
+OK Fixture reader and libm ports : row counts equal header
+OK Fixture reader and libm ports : bad row line
+OK Fixture reader and libm ports : field parser
+OK Fixture reader and libm ports : libm exp
+OK Fixture reader and libm ports : libm log
+
+Total Tests Run:   16
+Successful Tests:  16
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== Ada: the build left no file under ada/
+
+== Fortran: fpm build and tests, fixture replay and error cases (fortran/)
+    Finished `release` profile [optimized] target(s) in 0.01s
+ + mkdir -p build/dependencies
+[  0%]             ricemath_solar.f90
+[ 14%]             ricemath_solar.f90  done.
+[ 14%]            libricemath-solar.a
+[ 28%]            libricemath-solar.a  done.
+[ 28%]                     errors.f90
+[ 42%]                     errors.f90  done.
+[ 42%]               replay_calls.f90
+[ 57%]               replay_calls.f90  done.
+[ 57%]                         errors
+[ 71%]                         errors  done.
+[ 71%]                     replay.f90
+[ 85%]                     replay.f90  done.
+[ 85%]                         replay
+[100%]                         replay  done.
+[100%] Project compiled successfully.
+Fortran error checks: all passed
+Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_DIVIDE_BY_ZERO IEEE_OVERFLOW_FLAG IEEE_UNDERFLOW_FLAG
+ERROR STOP 1
+
+Error termination. Backtrace:
+#0  0x710bfd22a494 in ???
+#1  0x710bfd22b231 in ???
+#2  0x710bfd22c9ba in ???
+#3  0x624d7b27c874 in ???
+#4  0x624d7b27bfe5 in ???
+#5  0x624d7b27df6b in ???
+#6  0x710bfce2a600 in __libc_start_call_main
+	at ../sysdeps/nptl/libc_start_call_main.h:59
+#7  0x710bfce2a717 in __libc_start_main_impl
+	at ../csu/libc-start.c:360
+#8  0x624d7b1829d4 in ???
+#9  0xffffffffffffffff in ???
+unknown function number: 54
+<ERROR> Execution for object " replay " returned exit code  1
+<ERROR>*cmd_run*:stopping due to failed executions
+STOP 1
