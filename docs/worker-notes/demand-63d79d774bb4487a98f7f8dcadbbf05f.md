@@ -11,3 +11,4 @@ The gate passed no_std, C, and Java validation, then staticcheck could not write
 The gate rerun with writable cache paths is progressing through the previously passing Rust feature suites. No source or gate weakening was needed for the cache failure.
 Writable cache paths resolved the environment issue: Go lint reports 0 issues and race tests passed. The full gate is continuing through the remaining bindings.
 Go cross-platform builds and standalone module tests passed. The gate is running Ada formatting and validation next.
+Ada tests (16), Fortran replay (11304 rows), WebAssembly replay, and Python package tests (471 passed, 4 skipped) succeeded. The gate is building and validating the compiled Python wheel next.
