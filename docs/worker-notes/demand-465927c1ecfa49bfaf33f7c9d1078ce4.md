@@ -14,3 +14,4 @@ The full gate is continuing through its cross-language checks; documentation che
 The gate passed the C smoke test and is running cross-platform builds; waiting for the required GATE GREEN result.
 The gate stopped at Go staticcheck because its default cache is read-only. Retrying with XDG_CACHE_HOME and Go lint caches under /tmp, without changing repository settings.
 The gate retry is active with writable temporary cache directories; no further documentation changes are needed.
+The retry continues through the existing project checks with temporary caches; all task-specific tests and preservation checks remain green.
