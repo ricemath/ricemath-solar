@@ -263,7 +263,8 @@ mod tests {
         assert_eq!(out, c::RmSolarTopocentric::marker());
         let plain = include_str!("../include/ricemath_solar.h");
         let optional = include_str!("../include/ricemath_solar_uncertain.h");
-        let is_declaration = |l: &&str| l.contains("rm_solar_") && l.contains('(') && l.ends_with(';');
+        let is_declaration =
+            |l: &&str| l.contains("rm_solar_") && l.contains('(') && l.ends_with(';');
         let declarations: Vec<_> = plain
             .lines()
             .chain(optional.lines())
@@ -271,7 +272,12 @@ mod tests {
             .collect();
         // The optional header adds one declaration: rm_solar_note_text.
         assert_eq!(table.len() + 59, declarations.len() - 4);
-        assert!(optional.lines().filter(is_declaration).any(|l| l.contains(" *rm_solar_note_text(")));
+        assert!(
+            optional
+                .lines()
+                .filter(is_declaration)
+                .any(|l| l.contains(" *rm_solar_note_text("))
+        );
         for (name, _) in &table {
             let declaration = format!(" {name}(");
             assert!(declarations.iter().any(|l| l.contains(&declaration)));

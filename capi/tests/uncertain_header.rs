@@ -23,14 +23,25 @@ fn compile(compiler: &str, std: &str, lang: &str, source: &str, run: bool) {
     let exe = dir.join("t");
     let inc = Path::new(env!("CARGO_MANIFEST_DIR")).join("include");
     let out = Command::new(compiler)
-        .args([&format!("-std={std}"), "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
+        .args([
+            &format!("-std={std}"),
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+            "-I",
+        ])
         .arg(&inc)
         .arg(&src)
         .arg("-o")
         .arg(&exe)
         .output();
     let Ok(out) = out else { return }; // no compiler on this machine
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     if run {
         assert!(Command::new(&exe).status().unwrap().success());
     }
@@ -83,7 +94,8 @@ typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
         "#include <stdint.h>\n#include \"second.h\"\n#include \"ricemath_solar_uncertain.h\"\n",
         "#include \"ricemath_solar_uncertain.h\"\n#include <stdint.h>\n#include \"second.h\"\n",
     ] {
-        let src = format!("{order}int main(void) {{ static rm_measured_out m; return (int)m.note; }}\n");
+        let src =
+            format!("{order}int main(void) {{ static rm_measured_out m; return (int)m.note; }}\n");
         let inc = format!("#include \"{}\"\n", dir.join("second.h").display());
         let src = src.replace("#include \"second.h\"\n", &inc);
         compile("cc", "c99", "c", &src, true);
@@ -95,7 +107,8 @@ typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
 fn uncertainty_names_are_optional() {
     assert!(!PLAIN.contains("rm_measured") && !PLAIN.contains("note_text"));
     assert!(OPTIONAL.contains("#include \"ricemath_solar.h\""));
-    let plain_only = "#include \"ricemath_solar.h\"\nrm_measured x;\nint main(void) { return 0; }\n";
+    let plain_only =
+        "#include \"ricemath_solar.h\"\nrm_measured x;\nint main(void) { return 0; }\n";
     let dir = std::env::temp_dir().join(format!("rm_unc_plain_{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("p.c"), plain_only).unwrap();
@@ -106,7 +119,10 @@ fn uncertainty_names_are_optional() {
         .arg(dir.join("p.c"))
         .output()
     {
-        assert!(!out.status.success(), "plain header must not define rm_measured");
+        assert!(
+            !out.status.success(),
+            "plain header must not define rm_measured"
+        );
     }
     // Measured structures match the plain structures field by field.
     assert!(OPTIONAL.contains("typedef struct rm_solar_site_measured { rm_measured latitude;"));
