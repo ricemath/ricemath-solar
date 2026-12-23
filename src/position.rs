@@ -383,3 +383,9 @@ pub use uncertain_forms::{
     daily_extraterrestrial_horizontal_propagate, daily_extraterrestrial_horizontal_u,
     hour_angle_propagate, hour_angle_u, sunset_hour_angle_propagate, sunset_hour_angle_u,
 };
+
+mod uncertain_spa;
+pub use uncertain_spa::{
+    SiteU, SunTimesP, SunTimesU, TopocentricP, TopocentricU, solar_position_propagate,
+    solar_position_u, sun_rise_transit_set_propagate, sun_rise_transit_set_u,
+};
