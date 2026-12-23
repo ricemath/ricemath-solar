@@ -561,6 +561,22 @@ mod tests {
                 concat!($file, "_f32.tsv"), include_str!(concat!("../../tests/data/", $file, "_f32.tsv")))),+]
         };
     }
+    // The f64 limit rows 6000.0001 and -2000.0001 round to the valid limits in f32, so
+    // only those rows are skipped in the f32 form.
+    fn delta_t_f32(row: &Row<'_>) -> (bool, bool) {
+        let rounds_in = row.args.first().is_some_and(|y| {
+            #[expect(
+                clippy::cast_possible_truncation,
+                reason = "the f32 rounding is the point"
+            )]
+            let y = f64::from(*y as f32);
+            (-2000.0..=6000.0).contains(&y)
+        });
+        if row.error != "-" && rounds_in {
+            return (false, true);
+        }
+        generic_f32(row)
+    }
     const DELTA_T: &str = include_str!("../../tests/data/delta_t.tsv");
     const SUN_TIMES: &str = include_str!("../../tests/data/sun_times.tsv");
     #[rustfmt::skip]
@@ -577,7 +593,7 @@ mod tests {
         }
         failures.extend(replay_data(SUN_TIMES, "sun_times.tsv", sun_times));
         failures.extend(replay_data(DELTA_T, "delta_t.tsv", generic_f64));
-        failures.extend(replay_data(DELTA_T, "delta_t.tsv (f32 call)", generic_f32));
+        failures.extend(replay_data(DELTA_T, "delta_t.tsv (f32 call)", delta_t_f32));
         let shown = failures[..failures.len().min(20)].join("\n");
         assert!(
             failures.is_empty(),
