@@ -2,18 +2,20 @@
 
 This page is made by `tools/oracle/gen_uncertainty_scope.py`. Do not edit it by hand.
 
-A function is **in scope** when it takes real numbers (f64 or f32) and returns a number or a small
-record of numbers. It is **not in scope** when it is an exact or integer function, takes arrays or
-callbacks, is a batch or SIMD function, or is a helper.
+A function is **in scope** when it takes real numbers (f64 or f32) and returns a number
+or a small record of numbers. It is **not in scope** when it is an exact or integer
+function, takes arrays or callbacks, is a batch or SIMD function, or is a helper.
 
-A **seam** is a place where the formula, a table row, a clamp or a regime changes. At a seam the
-step is the jump of the value; the slopes are the derivatives on both sides. They are calculated
-with mpmath at 50 digits. The result is **corner** when the step is at most 1 % of the std_dev that
-the caller can expect, and **jump** otherwise. For a diffuse fraction a typical std_dev is 0.05,
+A **seam** is a place where the formula, a table row, a clamp or a regime changes.
+At a seam the step is the jump of the value; the slopes are the derivatives on both
+sides. They are calculated with mpmath at 50 digits. The result is **corner** when the
+step is at most 1 % of the std_dev that the caller can expect, and **jump** otherwise.
+For a diffuse fraction a typical std_dev is 0.05,
 so the limit is 0.0005.
 
-Status: the limits come from `src/` for every function. The step and the slopes are calculated for
-the two diffuse-fraction models; the other seams are listed with their source line and marked
+Status: the limits come from `src/` for every function. The step and the slopes are
+calculated for the two diffuse-fraction models; the other seams are listed with their
+source line and marked
 `open: step not yet calculated`. A follow-up row calculates them.
 
 | function | scope | input limits or reason | seams | result |

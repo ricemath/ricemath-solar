@@ -7,25 +7,30 @@ sides are calculated here with mpmath at 50 digits.
 
 Run from the repository root:  python3 -I tools/oracle/gen_uncertainty_scope.py
 """
-import glob
-import re
 
-from mpmath import mp, mpf, diff
+import re
+from collections.abc import Callable
+from pathlib import Path
+
+from mpmath import diff, mp, mpf
 
 mp.dps = 50
 
-STD_DEV_FRACTION = mpf("0.05")  # typical std_dev of a diffuse fraction (assumption, stated in the doc)
+STD_DEV_FRACTION = mpf(
+    "0.05"
+)  # typical std_dev of a diffuse fraction (assumption, stated in the doc)
 CORNER_LIMIT = mpf("0.01") * STD_DEV_FRACTION
 
 
-def horner(cs, x):
+def horner(cs: list[str], x: mpf) -> mpf:
+    """Evaluate the polynomial with the coefficients cs at x."""
     t = mpf(0)
     for c in cs:
         t = t * x + mpf(c)
     return t
 
 
-def two_forms(left, right, at):
+def two_forms(left: Callable, right: Callable, at: str) -> tuple:
     """Step and slopes of two forms at the seam `at`."""
     at = mpf(at)
     step = right(at) - left(at)
@@ -35,39 +40,94 @@ def two_forms(left, right, at):
 ERBS_POLY = ["12.336", "-16.638", "4.388", "-0.1604", "0.9511"]
 # (function, seam text, source line, left form, right form, seam value)
 COMPUTED = [
-    ("erbs_diffuse_fraction", "kt = 0.22: 1 - 0.09 kt to the quartic", "src/decomposition.rs:137",
-     lambda k: 1 - mpf("0.09") * k, lambda k: horner(ERBS_POLY, k), "0.22"),
-    ("erbs_diffuse_fraction", "kt = 0.8: the quartic to the constant 0.165", "src/decomposition.rs:139",
-     lambda k: horner(ERBS_POLY, k), lambda k: mpf("0.165"), "0.8"),
-    ("orgill_hollands_diffuse_fraction", "kt = 0.35: 1 - 0.249 kt to 1.557 - 1.84 kt", "src/decomposition.rs:347",
-     lambda k: 1 - mpf("0.249") * k, lambda k: mpf("1.557") - mpf("1.84") * k, "0.35"),
-    ("orgill_hollands_diffuse_fraction", "kt = 0.75: 1.557 - 1.84 kt to the constant 0.177", "src/decomposition.rs:349",
-     lambda k: mpf("1.557") - mpf("1.84") * k, lambda k: mpf("0.177"), "0.75"),
+    (
+        "erbs_diffuse_fraction",
+        "kt = 0.22: 1 - 0.09 kt to the quartic",
+        "src/decomposition.rs:137",
+        lambda k: 1 - mpf("0.09") * k,
+        lambda k: horner(ERBS_POLY, k),
+        "0.22",
+    ),
+    (
+        "erbs_diffuse_fraction",
+        "kt = 0.8: the quartic to the constant 0.165",
+        "src/decomposition.rs:139",
+        lambda k: horner(ERBS_POLY, k),
+        lambda _k: mpf("0.165"),
+        "0.8",
+    ),
+    (
+        "orgill_hollands_diffuse_fraction",
+        "kt = 0.35: 1 - 0.249 kt to 1.557 - 1.84 kt",
+        "src/decomposition.rs:347",
+        lambda k: 1 - mpf("0.249") * k,
+        lambda k: mpf("1.557") - mpf("1.84") * k,
+        "0.35",
+    ),
+    (
+        "orgill_hollands_diffuse_fraction",
+        "kt = 0.75: 1.557 - 1.84 kt to the constant 0.177",
+        "src/decomposition.rs:349",
+        lambda k: mpf("1.557") - mpf("1.84") * k,
+        lambda _k: mpf("0.177"),
+        "0.75",
+    ),
 ]
 # Seams read from src/ whose step is not yet calculated: (function, seam text, source line).
 OPEN = [
     ("haurwitz_ghi", "zenith >= 90: the formula to 0", "src/clearsky.rs:97"),
-    ("ineichen_perez", "zenith >= 90: the formula to 0; dni2 <= dni1 branch", "src/clearsky.rs:171, 190"),
+    (
+        "ineichen_perez",
+        "zenith >= 90: the formula to 0; dni2 <= dni1 branch",
+        "src/clearsky.rs:171, 190",
+    ),
     ("clearness_index", "cos(zenith) floor 0.065; kt capped at 1", "src/decomposition.rs:89-90"),
     ("erbs", "zenith >= 87: the split to the fraction-only branch", "src/decomposition.rs:206"),
     ("closure_dni", "zenith >= 90 branch", "src/decomposition.rs:434"),
     ("closure_ghi", "cos(zenith) clamped at 0", "src/decomposition.rs:473"),
-    ("closure_dhi", "cos(zenith) clamped at 0; negative dhi branch", "src/decomposition.rs:507-508"),
+    (
+        "closure_dhi",
+        "cos(zenith) clamped at 0; negative dhi branch",
+        "src/decomposition.rs:507-508",
+    ),
     ("clearsky_index", "ratio capped at max_index", "src/decomposition.rs:551"),
-    ("delta_t", "polynomial pieces at the year edges (-500, 500, 1600, 1700, 1800, 1860, 1900, 1920, 1941, 1961, 1986, 2005, 2050, 2150)", "src/delta_t.rs:85-184"),
+    (
+        "delta_t",
+        (
+            "polynomial pieces at the year edges (-500, 500, 1600, 1700, 1800, 1860, 1900, "
+            "1920, 1941, 1961, 1986, 2005, 2050, 2150)"
+        ),
+        "src/delta_t.rs:85-184",
+    ),
     ("cos_angle_of_incidence", "result clamped to [-1, 1]", "src/geometry.rs:72"),
     ("relative_air_mass", "zenith > 90 is an error (the domain edge)", "src/geometry.rs:121"),
-    ("tracker_rotation", "zenith >= 90; backtrack when ratio < 1; clamp at max_angle", "src/geometry.rs:391-406"),
+    (
+        "tracker_rotation",
+        "zenith >= 90; backtrack when ratio < 1; clamp at max_angle",
+        "src/geometry.rs:391-406",
+    ),
     ("tracker_surface", "azimuth wrap at 0 and 360", "src/geometry.rs:470-474"),
     ("profile_angle", "zenith > 90 is an error; cos(z) clamped at 0", "src/geometry.rs:516-523"),
-    ("row_shaded_fraction", "sum >= 180 or 0 branch; result clamped to [0, 1]", "src/geometry.rs:600-608"),
+    (
+        "row_shaded_fraction",
+        "sum >= 180 or 0 branch; result clamped to [0, 1]",
+        "src/geometry.rs:600-608",
+    ),
     ("ashrae_iam", "aoi >= 90 branch; result clamped at 0", "src/iam.rs:96-101"),
     ("martin_ruiz_iam", "aoi >= 90 branch", "src/iam.rs:150"),
     ("physical_iam", "aoi >= 90 branch", "src/iam.rs:207"),
     ("schlick_iam", "aoi >= 90 branch", "src/iam.rs:270"),
     ("beam_component", "cos(aoi) clamped at 0", "src/transposition.rs:187"),
-    ("hay_davies_sky_diffuse", "cos(zenith) floor 0.01745; cos(aoi) clamped at 0", "src/transposition.rs:263-264"),
-    ("reindl_sky_diffuse", "cos(zenith) floor 0.01745; result clamped at 0", "src/transposition.rs:315-323"),
+    (
+        "hay_davies_sky_diffuse",
+        "cos(zenith) floor 0.01745; cos(aoi) clamped at 0",
+        "src/transposition.rs:263-264",
+    ),
+    (
+        "reindl_sky_diffuse",
+        "cos(zenith) floor 0.01745; result clamped at 0",
+        "src/transposition.rs:315-323",
+    ),
     ("klucher_sky_diffuse", "result clamped at 0", "src/transposition.rs:372"),
     ("king_sky_diffuse", "result clamped at 0", "src/transposition.rs:437"),
     ("analytic_sun_position", "cosine clamped to [-1, 1]", "src/position.rs:294"),
@@ -89,31 +149,44 @@ OUT = {
 }
 
 
-def functions():
-    """(module, name, params text, return text, body) of each pub fn of src/."""
+def functions() -> list[tuple]:
+    """Return (module, name, params text, return text, body) of each pub fn of src/."""
     found = []
-    for path in sorted(glob.glob("src/*.rs")):
-        mod = path[4:-3]
+    for path in sorted(Path("src").glob("*.rs")):
+        mod = path.stem
         if mod in ("lib", "float", "error", "types"):
             continue
-        text = open(path).read()
-        for m in re.finditer(r"^pub fn (\w+)(<[^>]*>)?\((.*?)\)\s*(?:->\s*([^{]*?))?\s*\{", text, re.M | re.S):
+        text = path.read_text()
+        for m in re.finditer(
+            r"^pub fn (\w+)(<[^>]*>)?\((.*?)\)\s*(?:->\s*([^{]*?))?\s*\{",
+            text,
+            re.MULTILINE | re.DOTALL,
+        ):
             end = text.find("\n}\n", m.end())
-            found.append((mod, m.group(1), " ".join(m.group(3).split()), (m.group(4) or "").strip(), text[m.end():end]))
+            found.append(
+                (
+                    mod,
+                    m.group(1),
+                    " ".join(m.group(3).split()),
+                    (m.group(4) or "").strip(),
+                    text[m.end() : end],
+                )
+            )
     return found
 
 
-def limits(body):
+def limits(body: str) -> str:
+    """Return the input limits found in the checks of a function body."""
     out = []
     for m in re.finditer(r'check_range\(\s*"(\w+)",\s*\w+,\s*([^,]+?),\s*([^)]+?)\s*\)', body):
         lo, hi = (" ".join(x.split()) for x in (m.group(2), m.group(3)))
         out.append(f"{m.group(1)} in [{lo}, {hi}]")
-    for m in re.finditer(r'check_finite\(\s*"(\w+)"', body):
-        out.append(f"{m.group(1)} finite")
+    out.extend(f"{m.group(1)} finite" for m in re.finditer(r'check_finite\(\s*"(\w+)"', body))
     return "; ".join(out) if out else "see the function doc"
 
 
-def main():
+def main() -> None:
+    """Write the page."""
     fns = functions()
     seams = {}
     for f, text, line in OPEN:
@@ -123,7 +196,7 @@ def main():
         verdict = "corner" if abs(step) <= CORNER_LIMIT else "jump"
         seams.setdefault(f, []).append((text, line, (step, sl, sr, verdict)))
     rows = []
-    for mod, name, params, ret, body in fns:
+    for mod, name, params, _ret, body in fns:
         if name in OUT or "&[" in params or "[T;" in params.replace(" ", "") or mod == "batch":
             reason = OUT.get(name, "takes arrays or slices, or is a batch function")
             rows.append(f"| `{mod}::{name}` | not in scope | {reason} | | |")
@@ -134,11 +207,15 @@ def main():
             continue
         for text, line, calc in s:
             if calc is None:
-                rows.append(f"| `{mod}::{name}` | in scope | {limits(body)} | {text} (`{line}`) | open: step not yet calculated |")
+                rows.append(
+                    f"| `{mod}::{name}` | in scope | {limits(body)} | {text} (`{line}`) "
+                    "| open: step not yet calculated |"
+                )
             else:
                 step, sl, sr, verdict = calc
                 rows.append(
-                    f"| `{mod}::{name}` | in scope | {limits(body)} | {text} (`{line}`); step {mp.nstr(step, 8)}, "
+                    f"| `{mod}::{name}` | in scope | {limits(body)} | {text} (`{line}`); "
+                    f"step {mp.nstr(step, 8)}, "
                     f"slope left {mp.nstr(sl, 8)}, slope right {mp.nstr(sr, 8)} | {verdict} |"
                 )
     doc = [
@@ -146,24 +223,28 @@ def main():
         "",
         "This page is made by `tools/oracle/gen_uncertainty_scope.py`. Do not edit it by hand.",
         "",
-        "A function is **in scope** when it takes real numbers (f64 or f32) and returns a number or a small",
-        "record of numbers. It is **not in scope** when it is an exact or integer function, takes arrays or",
-        "callbacks, is a batch or SIMD function, or is a helper.",
+        "A function is **in scope** when it takes real numbers (f64 or f32) and returns a number",
+        "or a small record of numbers. It is **not in scope** when it is an exact or integer",
+        "function, takes arrays or callbacks, is a batch or SIMD function, or is a helper.",
         "",
-        "A **seam** is a place where the formula, a table row, a clamp or a regime changes. At a seam the",
-        "step is the jump of the value; the slopes are the derivatives on both sides. They are calculated",
-        "with mpmath at 50 digits. The result is **corner** when the step is at most 1 % of the std_dev that",
-        f"the caller can expect, and **jump** otherwise. For a diffuse fraction a typical std_dev is {STD_DEV_FRACTION},",
+        "A **seam** is a place where the formula, a table row, a clamp or a regime changes.",
+        "At a seam the step is the jump of the value; the slopes are the derivatives on both",
+        "sides. They are calculated with mpmath at 50 digits. The result is **corner** when the",
+        "step is at most 1 % of the std_dev that the caller can expect, and **jump** otherwise.",
+        f"For a diffuse fraction a typical std_dev is {STD_DEV_FRACTION},",
         f"so the limit is {mp.nstr(CORNER_LIMIT, 3)}.",
         "",
-        "Status: the limits come from `src/` for every function. The step and the slopes are calculated for",
-        "the two diffuse-fraction models; the other seams are listed with their source line and marked",
+        "Status: the limits come from `src/` for every function. The step and the slopes are",
+        "calculated for the two diffuse-fraction models; the other seams are listed with their",
+        "source line and marked",
         "`open: step not yet calculated`. A follow-up row calculates them.",
         "",
         "| function | scope | input limits or reason | seams | result |",
         "|---|---|---|---|---|",
-    ] + rows + [""]
-    open("docs/uncertainty-scope.md", "w").write("\n".join(doc))
+        *rows,
+        "",
+    ]
+    Path("docs/uncertainty-scope.md").write_text("\n".join(doc))
 
 
 main()

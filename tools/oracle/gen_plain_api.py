@@ -12,4 +12,4 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 CMD = ["cargo", "test", "--test", "plain_api_write", "--", "--ignored"]
 
 if __name__ == "__main__":
-    sys.exit(subprocess.call(CMD, cwd=ROOT))
+    sys.exit(subprocess.call(CMD, cwd=ROOT))  # noqa: S603
