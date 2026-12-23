@@ -269,6 +269,11 @@ fn a_jump_makes_the_output_unavailable_and_the_others_stay() {
     }
     // Far from the seam the same call is normal.
     assert!(dc::erbs_diffuse_fraction_u(m(0.5, 0.01)).is_ok());
+}
+
+#[test]
+fn a_jump_at_the_zenith_limit_makes_dni_unavailable() {
+    // Given a nominal zenith within 2 std_dev of a jump, when the _u function runs, then only the jumping outputs are unavailable with a reason.
     // erbs at zenith 87: dni and dhi jump, ghi is normal.
     let r = dc::erbs_u(m(500.0, 1.0), m(87.0, 0.5), x(1361.0)).unwrap();
     assert!(matches!(r.ghi, Output::Available(_)));
