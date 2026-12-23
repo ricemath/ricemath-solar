@@ -113,6 +113,10 @@ var pendingGo = []string{
 	"noct_simple_temperature_propagate",
 	"generic_linear_temperature_u",
 	"generic_linear_temperature_propagate",
+	"haurwitz_ghi_u",
+	"haurwitz_ghi_propagate",
+	"boland_diffuse_fraction_u",
+	"boland_diffuse_fraction_propagate",
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {

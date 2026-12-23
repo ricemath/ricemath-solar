@@ -209,10 +209,6 @@ const HAURWITZ_GHI_SPEC: Spec<1> = Spec {
 };
 
 /// The partial derivative of [`haurwitz_ghi`] with respect to `zenith` (0 at and above 90 degrees).
-#[expect(
-    clippy::indexing_slicing,
-    reason = "fixed-size array, constant indices"
-)]
 fn haurwitz_ghi_gradient<T: Float>(values: &[T; 1]) -> [f64; 1] {
     let z = values[0].to_f64();
     if z >= 90.0 {
