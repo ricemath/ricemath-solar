@@ -3,7 +3,7 @@ module replay_calls
   use, intrinsic :: iso_c_binding
   use ricemath_solar
   implicit none
-  integer, parameter :: n_names = 54
+  integer, parameter :: n_names = 55
   character(len=40), parameter :: names(n_names) = [character(len=40) :: &
     "julian_day", &
     "unix_to_julian_day", &
@@ -58,7 +58,8 @@ module replay_calls
     "daily_extraterrestrial_horizontal", &
     "reindl_sky_diffuse", &
     "klucher_sky_diffuse", &
-    "king_sky_diffuse"]
+    "king_sky_diffuse", &
+    "delta_t"]
 
 contains
 
@@ -1483,6 +1484,30 @@ contains
           real(a(4), c_float), &
           real(a(5), c_float), &
           real(a(6), c_float), &
+          o_out, &
+          det)
+        if (status == 0) then
+          r(1) = real(o_out, c_double)
+          nres = 1
+        end if
+      end block
+    case ("delta_t")
+      block
+        real(c_double) :: o_out
+        status = rm_solar_delta_t( &
+          a(1), &
+          o_out, &
+          det)
+        if (status == 0) then
+          r(1) = real(o_out, c_double)
+          nres = 1
+        end if
+      end block
+    case ("delta_t_f32")
+      block
+        real(c_float) :: o_out
+        status = rm_solar_delta_t_f32( &
+          real(a(1), c_float), &
           o_out, &
           det)
         if (status == 0) then
