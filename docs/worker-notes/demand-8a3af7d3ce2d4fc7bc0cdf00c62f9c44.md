@@ -10,3 +10,5 @@ Clippy and focused tests pass after the fix. Both SVGs have opaque white canvase
 A raster preview dropped inherited group strokes. Added explicit strokes to both SVGs for portable arrows and reduced call-map secondary labels to 16 px for padding; no scientific values changed.
 The full gate has passed Rust workspace tests and is proceeding through SIMD checks. The raster converter still omits compressed SVG paths, so I am checking the preview with a standards-compliant renderer before final review.
 Host and AArch64 SIMD tests passed; the gate is now running no_std tests. No link fetches or article text were needed because the work packet supplies title verification.
+Replaced the affected stroke-only arrows with equivalent filled SVG polygons; their authored routes and directions are unchanged. Focused XML, accessibility and numerical-example checks still pass.
+Visual review confirms arrows and labels on white canvases against a dark surround. The gate stopped at Go staticcheck because its default cache is read-only; rerunning with XDG_CACHE_HOME under target/ addresses the environment failure.

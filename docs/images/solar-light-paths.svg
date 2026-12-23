@@ -20,7 +20,7 @@
     <text x="40" y="35" font-size="24">Two light paths in the worked example</text>
     <text x="60" y="100">Scattered sky light</text>
     <text x="55" y="235">Light reaches the ground</text>
-    <text x="55" y="320">Reflected light</text>
+    <text x="55" y="345">Reflected light</text>
     <text x="610" y="200">Vertical</text><text x="610" y="227">panel</text>
     <text x="55" y="395">Flat ground</text>
     <text x="40" y="443" font-size="16">Illustration, not to scale. Direct beam light is a separate component.</text>
