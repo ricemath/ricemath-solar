@@ -4,6 +4,7 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 
 ## Unreleased
 
+- Perl exposes `delta_t` and `delta_t_f32` as qualified calls over the C library.
 - Python exposes `delta_t` and `delta_t_f32` through ctypes and the compiled module.
 - `delta_t` gives delta-T (TT minus UT, seconds) for a decimal year with the NASA polynomials by year range. Values for future years are predictions.
 - More Rust functions are available through their module paths. These calculate sunrise and sunset,
