@@ -144,8 +144,10 @@ for my $name ( @Math::RiceMath::Solar::EXPORT_OK, @Math::RiceMath::Solar::EXPORT
     # Given generated values, when delta-T is called, then independent O/X bounds agree.
     open my $input, '<', "$Bin/../../tests/data/delta_t.tsv"
         or croak "Cannot read delta-T data: $!";
+    my @lines = <$input>;
+    close $input or croak "Cannot close delta-T data: $!";
     my $rows = 0;
-    while ( my $line = <$input> ) {
+    for my $line (@lines) {
         next if $line =~ /\A(?:[#]|function)/xms;
         my @c = split /\t/xms, $line;
         next if $c[12] ne '-';
@@ -155,7 +157,6 @@ for my $name ( @Math::RiceMath::Solar::EXPORT_OK, @Math::RiceMath::Solar::EXPORT
         ok( abs( $actual - $c[17] ) <= $bound + abs( $c[17] - $c[13] ), "delta_t X: $c[2]" );
         $rows++;
     }
-    close $input or croak "Cannot close delta-T data: $!";
     ok( $rows > 100, 'reference grid covered' );
 
     # Given the Rust f32 test's years, when called, then the same rounding bound holds.

@@ -113,13 +113,16 @@ for my $name ( Math::RiceMath::Solar::FFI::special_names() ) {
 my ( $delta_t, $delta_t_f32 );
 
 sub delta_t {
+    my @args = @_;
     return ( $delta_t //= Math::RiceMath::Solar::FFI::binding( 'rm_solar_delta_t', ['year'], 0 ) )
-        ->(@_);
+        ->(@args);
 }
 
 sub delta_t_f32 {
+    my @args = @_;
     return ( $delta_t_f32
-            //= Math::RiceMath::Solar::FFI::binding( 'rm_solar_delta_t_f32', ['year'], 1 ) )->(@_);
+            //= Math::RiceMath::Solar::FFI::binding( 'rm_solar_delta_t_f32', ['year'], 1 ) )
+        ->(@args);
 }
 
 1;
