@@ -9,6 +9,9 @@ use crate::{Float, error::Error};
 /// The most lanes in one chunk.
 pub(super) const LANES: usize = 64;
 
+/// Reports which processor kernel will run the batch calculations. Use it to check whether a run
+/// selects scalar or vector operations.
+///
 /// The active kernel: `"avx2"`, `"neon"`, or `"scalar"`.
 ///
 /// # Usage
@@ -24,6 +27,12 @@ pub(super) const LANES: usize = 64;
 /// # See also
 ///
 /// [`crate::batch::faiman_temperature_batch`] runs this kernel.
+///
+/// [`crate::batch::faiman_temperature_batch`] uses the selected kernel for temperature records.
+///
+/// Optional reading: [vector
+/// operations](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]

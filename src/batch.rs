@@ -62,6 +62,9 @@ fn same_len(first: usize, name: &'static str, found: usize) -> Result<(), BatchE
     })
 }
 
+/// Estimates how hot panels get for several sunlight and weather records. Use it to apply the
+/// Faiman heating and wind-cooling model to equal-length input slices.
+///
 /// Batch of [`faiman_temperature`]: one result for each lane of the three input slices.
 ///
 /// # Usage
@@ -87,6 +90,12 @@ fn same_len(first: usize, name: &'static str, found: usize) -> Result<(), BatchE
 /// # See also
 ///
 /// [`faiman_temperature`] is the scalar function.
+///
+/// Use [`crate::cell_temperature::faiman_temperature`] for one record and the coefficient meanings.
+/// [`crate::batch::pvsyst_temperature_batch`] offers another batch temperature model.
+///
+/// Optional reading: [floating-point](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
+/// These articles explain the ideas; they are not scientific citations for this implementation.
 pub fn faiman_temperature_batch<T: Float>(
     poa_global: &[T],
     temp_air: &[T],
@@ -109,6 +118,9 @@ pub fn faiman_temperature_batch<T: Float>(
     Ok(())
 }
 
+/// Estimates cell temperatures for several sunlight and weather records. Use it to apply the `PVsyst`
+/// heat balance with shared coefficients to equal-length input slices.
+///
 /// Batch of [`pvsyst_temperature`]: one result for each lane of the three input slices.
 /// `params` is `[u_c, u_v, module_efficiency, alpha_absorption]`.
 ///
@@ -135,6 +147,12 @@ pub fn faiman_temperature_batch<T: Float>(
 /// # See also
 ///
 /// [`pvsyst_temperature`] is the scalar function.
+///
+/// Use [`crate::cell_temperature::pvsyst_temperature`] for one record and the coefficient meanings.
+/// [`crate::batch::faiman_temperature_batch`] offers another batch temperature model.
+///
+/// Optional reading: [floating-point](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
+/// These articles explain the ideas; they are not scientific citations for this implementation.
 pub fn pvsyst_temperature_batch<T: Float>(
     poa_global: &[T],
     temp_air: &[T],
@@ -158,6 +176,9 @@ pub fn pvsyst_temperature_batch<T: Float>(
     Ok(())
 }
 
+/// Estimates cell temperatures for several sunlight records. Use it to apply the Ross panel
+/// temperature rating to equal-length input slices.
+///
 /// Batch of [`ross_temperature`]: one result for each lane of the two input slices.
 ///
 /// # Usage
@@ -183,6 +204,12 @@ pub fn pvsyst_temperature_batch<T: Float>(
 /// # See also
 ///
 /// [`ross_temperature`] is the scalar function.
+///
+/// Use [`crate::cell_temperature::ross_temperature`] for one record and the coefficient meanings.
+/// [`crate::batch::faiman_temperature_batch`] offers another batch temperature model.
+///
+/// Optional reading: [floating-point](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
+/// These articles explain the ideas; they are not scientific citations for this implementation.
 pub fn ross_temperature_batch<T: Float>(
     poa_global: &[T],
     temp_air: &[T],

@@ -171,6 +171,7 @@ import re
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 page = (Path.cwd() / 'docs/pages/functions.md').read_text()
+page += '\n'.join(path.read_text() for path in (Path.cwd() / 'src').rglob('*.rs'))
 urls = sorted(set(re.findall(r'\]\((https://en\.wikipedia\.org/wiki/(?:[^()\s]|\([^()]*\))+)\)', page)))
 assert urls
 

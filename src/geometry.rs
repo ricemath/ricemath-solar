@@ -12,6 +12,8 @@
 use crate::error::{Error, check_half_open, check_positive, check_range, value};
 use crate::float::Float;
 
+/// Tells you how directly sunlight strikes a surface. Use it to compare panel directions.
+///
 /// The cosine of the angle of incidence of the beam on a tilted plane.
 ///
 /// # Usage
@@ -45,6 +47,13 @@ use crate::float::Float;
 ///
 /// [`crate::beam_component`] projects DNI and clips back-side illumination;
 /// [`crate::solar_position`] supplies solar zenith and azimuth.
+///
+/// Use Sun angles from [`crate::position::solar_position`] and panel angles from
+/// [`crate::geometry::tracker_surface`] if the panel moves.
+/// [`crate::transposition::beam_component`] uses this alignment to project direct light.
+///
+/// Optional reading: [dot product](https://en.wikipedia.org/wiki/Dot_product). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
 pub fn cos_angle_of_incidence<T: Float>(
     surface_tilt: T,
     surface_azimuth: T,
@@ -63,6 +72,9 @@ pub fn cos_angle_of_incidence<T: Float>(
     Ok(v.min(T::ONE).max(-T::ONE))
 }
 
+/// Estimates how much air sunlight passes through. Use it to estimate how strongly the air weakens
+/// sunlight.
+///
 /// The relative optical air mass of Kasten and Young (1989).
 ///
 /// # Usage
@@ -98,6 +110,12 @@ pub fn cos_angle_of_incidence<T: Float>(
 /// [`absolute_air_mass`] applies pressure correction;
 /// [`crate::solar_position`] supplies apparent zenith;
 /// [`crate::ineichen_perez`] consumes absolute air mass.
+///
+/// Adjust this result for pressure with [`crate::geometry::absolute_air_mass`]. That corrected
+/// value supplies the air-mass input of [`crate::clearsky::ineichen_perez`].
+///
+/// Optional reading: [air mass](https://en.wikipedia.org/wiki/Air_mass_(solar_energy)). These
+/// articles explain the ideas; they are not scientific citations for this implementation.
 pub fn relative_air_mass<T: Float>(zenith: T) -> Result<T, Error> {
     check_range("zenith", zenith, T::ZERO, T::from_f64(180.0))?;
     if zenith > T::from_f64(90.0) {
@@ -113,6 +131,9 @@ pub fn relative_air_mass<T: Float>(zenith: T) -> Result<T, Error> {
     value(T::from_f64(am))
 }
 
+/// Adjusts the sunlight path through air for local pressure. Use it at a site above or below sea
+/// level.
+///
 /// The absolute (pressure-corrected) air mass: `relative_air_mass * (pressure / 101325)`.
 ///
 /// # Usage
@@ -144,12 +165,21 @@ pub fn relative_air_mass<T: Float>(zenith: T) -> Result<T, Error> {
 ///
 /// [`relative_air_mass`] estimates air mass without pressure correction;
 /// [`crate::ineichen_perez`] uses the corrected value.
+///
+/// Call [`crate::geometry::relative_air_mass`] first. Pass the corrected amount of air to
+/// [`crate::clearsky::ineichen_perez`].
+///
+/// Optional reading: [air mass](https://en.wikipedia.org/wiki/Air_mass_(solar_energy)). These
+/// articles explain the ideas; they are not scientific citations for this implementation.
 pub fn absolute_air_mass<T: Float>(relative_air_mass: T, pressure: T) -> Result<T, Error> {
     check_positive("relative_air_mass", relative_air_mass)?;
     check_positive("pressure", pressure)?;
     value(relative_air_mass * (pressure / T::from_f64(101_325.0)))
 }
 
+/// Estimates sunlight power outside the air around Earth for a day of the year. Use it as the
+/// starting light level for a sunlight model.
+///
 /// The extraterrestrial normal irradiance of a day of the year (Spencer's Fourier series of
 /// the Earth-Sun distance factor), in the unit of `solar_constant`.
 ///
@@ -186,6 +216,12 @@ pub fn absolute_air_mass<T: Float>(relative_air_mass: T, pressure: T) -> Result<
 ///
 /// [`crate::clearness_index`] normalizes GHI using this normal irradiance;
 /// [`crate::ineichen_perez`] uses it for clear-sky components.
+///
+/// Use this outside-air value in [`crate::decomposition::clearness_index`],
+/// [`crate::clearsky::ineichen_perez`] or [`crate::position::daily_extraterrestrial_horizontal`].
+///
+/// Optional reading: [direct normal irradiance](https://en.wikipedia.org/wiki/Solar_irradiance).
+/// These articles explain the ideas; they are not scientific citations for this implementation.
 pub fn extraterrestrial_irradiance<T: Float>(
     day_of_year: T,
     solar_constant: T,
@@ -239,6 +275,9 @@ fn ideal_angle<T: Float>(solar_zenith: T, solar_azimuth: T, axis_tilt: T, axis_a
     across.atan2(normal).degrees()
 }
 
+/// Finds the turn that points a panel toward the Sun around one axis. Use it before you apply
+/// movement limits or row shade control.
+///
 /// The single-axis tracker rotation that points the panel normal at the sun, in degrees.
 ///
 /// # Usage
@@ -272,6 +311,12 @@ fn ideal_angle<T: Float>(solar_zenith: T, solar_azimuth: T, axis_tilt: T, axis_a
 ///
 /// [`tracker_rotation`] adds backtracking and the travel limit;
 /// [`tracker_surface`] gives the tilt and azimuth of the panel.
+///
+/// [`crate::geometry::tracker_rotation`] adds movement limits and optional shade control. Convert
+/// either turn to panel angles with [`crate::geometry::tracker_surface`].
+///
+/// Optional reading: [solar tracker](https://en.wikipedia.org/wiki/Solar_tracker). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
 pub fn tracker_ideal_rotation<T: Float>(
     solar_zenith: T,
     solar_azimuth: T,
@@ -287,6 +332,8 @@ pub fn tracker_ideal_rotation<T: Float>(
     ))
 }
 
+/// Finds a panel turn within its movement limits. You can also reduce shade between rows.
+///
 /// The single-axis tracker rotation with optional backtracking and a travel limit, in degrees.
 ///
 /// # Usage
@@ -321,6 +368,12 @@ pub fn tracker_ideal_rotation<T: Float>(
 ///
 /// [`tracker_ideal_rotation`] is the rotation without limits;
 /// [`tracker_surface`] converts the rotation to a surface tilt and azimuth.
+///
+/// Use [`crate::geometry::tracker_ideal_rotation`] for the unrestricted turn. Feed the limited turn
+/// into [`crate::geometry::tracker_surface`] before calculating sunlight on the panel.
+///
+/// Optional reading: [backtracking](https://en.wikipedia.org/wiki/Solar_tracker). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
 pub fn tracker_rotation<T: Float>(
     solar_zenith: T,
     solar_azimuth: T,
@@ -353,6 +406,9 @@ pub fn tracker_rotation<T: Float>(
     value(theta.max(-max_angle).min(max_angle))
 }
 
+/// Tells you the slope and direction of a panel after a tracker turns it. Use these angles to
+/// calculate light on the panel.
+///
 /// The tilt and azimuth of the panel normal of a single-axis tracker, in degrees.
 ///
 /// # Usage
@@ -383,6 +439,12 @@ pub fn tracker_rotation<T: Float>(
 /// # See also
 ///
 /// [`tracker_rotation`] supplies the rotation; [`cos_angle_of_incidence`] uses the result.
+///
+/// Supply a turn from [`crate::geometry::tracker_rotation`]. Pass the returned angles to
+/// [`crate::geometry::cos_angle_of_incidence`] or [`crate::transposition::hay_davies_sky_diffuse`].
+///
+/// Optional reading: [solar irradiance](https://en.wikipedia.org/wiki/Solar_irradiance). These
+/// articles explain the ideas; they are not scientific citations for this implementation.
 pub fn tracker_surface<T: Float>(
     rotation: T,
     axis_tilt: T,
@@ -415,6 +477,9 @@ pub fn tracker_surface<T: Float>(
     Ok((value(tilt)?, value(azimuth)?))
 }
 
+/// Finds the Sun height in a vertical slice across a panel row. Use it to calculate shade from the
+/// row in front.
+///
 /// The sun elevation in the vertical plane perpendicular to fixed rows, in degrees.
 ///
 /// # Usage
@@ -433,6 +498,12 @@ pub fn tracker_surface<T: Float>(
 /// ```
 /// # See also
 /// [`row_shaded_fraction`] uses this angle for beam shading.
+///
+/// Use Sun angles from [`crate::position::solar_position`]. Pass the result to
+/// [`crate::geometry::row_shaded_fraction`] with the row slope and spacing.
+///
+/// Optional reading: [projection](https://en.wikipedia.org/wiki/Vector_projection). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
 pub fn profile_angle<T: Float>(
     solar_zenith: T,
     solar_azimuth: T,
@@ -451,6 +522,9 @@ pub fn profile_angle<T: Float>(
     let across = z.sin() * (solar_azimuth - surface_azimuth).radians().cos();
     value(z.cos().max(T::ZERO).atan2(across).degrees())
 }
+/// Finds how high the next row blocks the sky from a point on a panel. Use it to estimate lost sky
+/// light.
+///
 /// The angle to the adjacent row top from a fractional slant height, in degrees.
 ///
 /// # Usage
@@ -469,6 +543,12 @@ pub fn profile_angle<T: Float>(
 /// ```
 /// # See also
 /// [`masked_sky_view_factor`] applies this sky obstruction angle.
+///
+/// Pass this obstruction angle to [`crate::geometry::masked_sky_view_factor`]. Use
+/// [`crate::geometry::row_shaded_fraction`] for direct-beam shade rather than blocked sky light.
+///
+/// Optional reading: [sky view factor](https://en.wikipedia.org/wiki/View_factor). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
 pub fn masking_angle<T: Float>(surface_tilt: T, gcr: T, slant_height: T) -> Result<T, Error> {
     check_range("surface_tilt", surface_tilt, T::ZERO, T::from_f64(90.0))?;
     check_positive("gcr", gcr)?;
@@ -478,6 +558,9 @@ pub fn masking_angle<T: Float>(surface_tilt: T, gcr: T, slant_height: T) -> Resu
     let span = gcr * (T::ONE - slant_height);
     value((span * b.sin()).atan2(T::ONE - span * b.cos()).degrees())
 }
+/// Estimates what part of a panel row is shaded by the row in front. Use it for long rows on flat
+/// ground.
+///
 /// The beam-shaded fraction of a fixed row, clamped to `[0, 1]`.
 ///
 /// # Usage
@@ -497,6 +580,13 @@ pub fn masking_angle<T: Float>(surface_tilt: T, gcr: T, slant_height: T) -> Resu
 /// ```
 /// # See also
 /// [`profile_angle`] projects the sun; [`masking_angle`] gives the shading threshold.
+///
+/// Calculate the slice’s Sun height with [`crate::geometry::profile_angle`] first. For blocked
+/// scattered light, combine [`crate::geometry::masking_angle`] with
+/// [`crate::geometry::masked_sky_view_factor`].
+///
+/// Optional reading: [geometric model](https://en.wikipedia.org/wiki/Mathematical_model). These
+/// articles explain the ideas; they are not scientific citations for this implementation.
 pub fn row_shaded_fraction<T: Float>(
     profile_angle: T,
     surface_tilt: T,
@@ -518,6 +608,9 @@ pub fn row_shaded_fraction<T: Float>(
             .min(T::ONE),
     )
 }
+/// Estimates how much sky light remains after another row blocks part of the view. Use it to reduce
+/// sky light on a fixed row.
+///
 /// The isotropic sky view factor with a masking angle, dimensionless in `[0, 1]`.
 ///
 /// # Usage
@@ -536,6 +629,12 @@ pub fn row_shaded_fraction<T: Float>(
 /// ```
 /// # See also
 /// [`masking_angle`] supplies the obstruction; [`crate::isotropic_sky_diffuse`] assumes open sky.
+///
+/// Calculate the obstruction with [`crate::geometry::masking_angle`]. Multiply DHI by this factor
+/// instead of using the unobstructed sky term from [`crate::transposition::isotropic_sky_diffuse`].
+///
+/// Optional reading: [view factor](https://en.wikipedia.org/wiki/View_factor). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
 pub fn masked_sky_view_factor<T: Float>(surface_tilt: T, masking_angle: T) -> Result<T, Error> {
     check_range("surface_tilt", surface_tilt, T::ZERO, T::from_f64(90.0))?;
     check_range("masking_angle", masking_angle, T::ZERO, T::from_f64(90.0))?;

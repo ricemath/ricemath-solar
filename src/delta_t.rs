@@ -36,6 +36,9 @@ fn parabola<T: Float>(y: T) -> T {
     T::from_f64(32.0) * (u * u) - T::from_f64(20.0)
 }
 
+/// Gives the difference between terrestrial time and universal time, in seconds, for a decimal
+/// year. Pass the result as `delta_t` to the Sun position functions.
+///
 /// Delta-T in seconds, `TT - UT`, for the decimal year `year`.
 ///
 /// `year` is a decimal year (for example `2024.5`), finite and in `[-2000, 6000]`. The page
@@ -71,6 +74,12 @@ fn parabola<T: Float>(y: T) -> T {
 /// # See also
 ///
 /// [`crate::solar_position`] and [`crate::spa_geocentric()`] take the result as their `delta_t`.
+///
+/// Use this estimate as the time correction in [`crate::position::solar_position`],
+/// [`crate::spa_geocentric::spa_geocentric`] or [`crate::position::sun_rise_transit_set`].
+///
+/// Optional reading: [Delta-T](https://en.wikipedia.org/wiki/%CE%94T_(timekeeping)). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
 pub fn delta_t<T: Float>(year: T) -> Result<T, Error> {
     check_range("year", year, T::from_f64(-2000.0), T::from_f64(6000.0))?;
     value(if year < T::from_f64(1700.0) {

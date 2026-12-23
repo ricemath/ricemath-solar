@@ -45,6 +45,9 @@
 use crate::error::{check_positive, check_range, value};
 use crate::{Components, Error, Float};
 
+/// Estimates sunlight on level ground when the sky is clear. Use it when only the Sun height is
+/// available.
+///
 /// Haurwitz global horizontal irradiance in W/m².
 ///
 /// # Usage
@@ -76,6 +79,12 @@ use crate::{Components, Error, Float};
 ///
 /// [`crate::ineichen_perez`] includes turbidity and returns three components;
 /// [`crate::solar_position`] supplies apparent zenith for a site.
+///
+/// Use zenith from [`crate::position::solar_position`]. Choose [`crate::clearsky::ineichen_perez`]
+/// when you have air clarity and need all three light components.
+///
+/// Optional reading: [solar irradiance](https://en.wikipedia.org/wiki/Solar_irradiance). These
+/// articles explain the ideas; they are not scientific citations for this implementation.
 pub fn haurwitz_ghi<T: Float>(zenith: T) -> Result<T, Error> {
     // D45: the published coefficients are evaluated in f64, then the result is
     // rounded once to the caller's type.
@@ -92,6 +101,9 @@ fn haurwitz_ghi_in_f64<T: Float>(zenith: T) -> Result<T, Error> {
     value(T::from_f64(1098.0) * cz * (-T::from_f64(0.059) / cz).exp())
 }
 
+/// Estimates direct and scattered sunlight under a clear sky. Use it when you know the site height
+/// and air clarity.
+///
 /// Ineichen-Perez clear-sky GHI, DNI and DHI in W/m², without Perez enhancement.
 ///
 /// # Usage
@@ -132,6 +144,13 @@ fn haurwitz_ghi_in_f64<T: Float>(zenith: T) -> Result<T, Error> {
 /// [`crate::absolute_air_mass`] corrects relative air mass for pressure;
 /// [`crate::extraterrestrial_irradiance`] supplies normal extraterrestrial irradiance;
 /// [`crate::erbs`] decomposes measured GHI instead.
+///
+/// Provide outside-air sunlight from [`crate::geometry::extraterrestrial_irradiance`] and
+/// pressure-adjusted air mass from [`crate::geometry::absolute_air_mass`]. Use the components in
+/// [`crate::transposition::hay_davies_sky_diffuse`] and [`crate::transposition::beam_component`].
+///
+/// Optional reading: [clear-sky irradiance](https://en.wikipedia.org/wiki/Solar_irradiance). These
+/// articles explain the ideas; they are not scientific citations for this implementation.
 pub fn ineichen_perez<T: Float>(
     zenith: T,
     air_mass: T,
