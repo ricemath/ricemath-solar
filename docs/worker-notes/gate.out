@@ -4028,3 +4028,12 @@ ok 48 - Given native results, when bound functions replay, then bits and Excel e
     Finished `release` profile [optimized] target(s) in 6.78s
 
 == XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work/excel-xll/src/xll.c.
+71738 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work/excel-xll/tests/harness.c.
+147759 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work/target/xll/wine'
