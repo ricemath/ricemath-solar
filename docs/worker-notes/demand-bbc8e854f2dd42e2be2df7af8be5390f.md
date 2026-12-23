@@ -7,3 +7,4 @@ Focused delta-T, replay, and thread tests passed: 15 passed and 4 existing skips
 The full gate passed fixture integrity, page coverage, lint checks, core Rust tests, and the previously failing C invalid-input/null-pointer test; it continues through binding checks.
 The gate passed C and Java coverage/replay but stopped at Go staticcheck because its default cache is outside the writable sandbox. Rerun the unchanged gate with XDG_CACHE_HOME set to a task-specific directory under /tmp.
 The cache-adjusted gate rerun again passed core tests, lint checks, C replay, and generated-header checks; Java and later language checks continue.
+With the cache in /tmp, the gate passed Go, Ada, Java, the full Python suite, and the pyo3 wheel build/install/replay step; Perl checks are in progress.
