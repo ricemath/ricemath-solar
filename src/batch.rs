@@ -118,7 +118,7 @@ pub fn faiman_temperature_batch<T: Float>(
     Ok(())
 }
 
-/// Estimates cell temperatures for several sunlight and weather records. Use it to apply the PVsyst
+/// Estimates cell temperatures for several sunlight and weather records. Use it to apply the `PVsyst`
 /// heat balance with shared coefficients to equal-length input slices.
 ///
 /// Batch of [`pvsyst_temperature`]: one result for each lane of the three input slices.
