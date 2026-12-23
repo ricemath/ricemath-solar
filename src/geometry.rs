@@ -641,6 +641,18 @@ pub fn masked_sky_view_factor<T: Float>(surface_tilt: T, masking_angle: T) -> Re
     let c = ((surface_tilt + masking_angle).radians() * T::HALF).cos();
     Ok(c * c)
 }
+mod uncertain_forms;
+pub use uncertain_forms::{
+    TrackerSurfaceP, TrackerSurfaceU, absolute_air_mass_propagate, absolute_air_mass_u,
+    cos_angle_of_incidence_propagate, cos_angle_of_incidence_u,
+    extraterrestrial_irradiance_propagate, extraterrestrial_irradiance_u,
+    masked_sky_view_factor_propagate, masked_sky_view_factor_u, masking_angle_propagate,
+    masking_angle_u, profile_angle_propagate, profile_angle_u, relative_air_mass_propagate,
+    relative_air_mass_u, row_shaded_fraction_propagate, row_shaded_fraction_u,
+    tracker_ideal_rotation_propagate, tracker_ideal_rotation_u, tracker_rotation_propagate,
+    tracker_rotation_u, tracker_surface_propagate, tracker_surface_u,
+};
+
 #[cfg(test)]
 mod tests {
     use super::{

@@ -137,6 +137,9 @@ pub enum Output<T> {
     },
 }
 
+mod forms_macro;
+pub(crate) use forms_macro::single_forms;
+
 /// The error of an uncertain call.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UncertainError {
