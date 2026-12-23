@@ -159,3 +159,46 @@ fn function_reading_links() {
     }
     assert!(!include_str!("../PROVENANCE.md").contains("wikipedia.org"));
 }
+
+#[test]
+#[ignore = "requires network; run explicitly to verify Wikipedia reading links"]
+fn function_reading_links_http() {
+    // Given the reading links, when fetched, then each reaches an English article with HTTP 200.
+    let check = r#"
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import re
+from urllib.parse import urlsplit
+from urllib.request import Request, urlopen
+page = (Path.cwd() / 'docs/pages/functions.md').read_text()
+urls = sorted(set(re.findall(r'\]\((https://en\.wikipedia\.org/wiki/(?:[^()\s]|\([^()]*\))+)\)', page)))
+assert urls
+
+def verify(url):
+    try:
+        request = Request(url, headers={'User-Agent': 'ricemath-solar-doc-link-check/1.0'}, method='HEAD')
+        with urlopen(request, timeout=4) as response:
+            final = urlsplit(response.url)
+            assert response.status == 200, response.status
+            assert final.hostname == 'en.wikipedia.org', response.url
+            assert final.path.startswith('/wiki/'), response.url
+            assert ':' not in final.path.removeprefix('/wiki/'), response.url
+        return None
+    except Exception as error:
+        return f'{url}: {error}'
+with ThreadPoolExecutor(max_workers=16) as pool:
+    faults = [fault for fault in pool.map(verify, urls) if fault]
+assert not faults, '\n'.join(faults)
+print(f'HTTP 200 after redirects: {len(urls)} English Wikipedia articles')
+"#;
+    let output = std::process::Command::new("python3")
+        .args(["-I", "-c", check])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
