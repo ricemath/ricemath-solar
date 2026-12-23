@@ -3101,3 +3101,28 @@ loader: message names the variable and the file
   Restored /home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work/csharp/src/RiceMath.Solar.csproj (in 317 ms).
   RiceMath.Solar -> /home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work/csharp/src/bin/Release/net10.0/RiceMath.Solar.dll
   Successfully created package '/home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work/target/csharp/pkg/RiceMath.Solar.0.1.2.nupkg'.
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work/csharp/package-tests/RiceMath.Solar.PackageTests.csproj (in 487 ms).
+  RiceMath.Solar.PackageTests -> /home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work/target/csharp/package-out/RiceMath.Solar.PackageTests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.68
+coverage: 107 C functions
+replay: 11304 rows agree bit for bit, including native errors
+delta_t: 197 reference rows agree
+arrays and errors: ok
+threads: 4 workers passed
+user page: ok
+ALL C# TESTS PASSED
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
