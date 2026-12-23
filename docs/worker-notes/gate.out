@@ -2090,3 +2090,238 @@ test every_public_function_is_in_the_table ... ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
    Doc-tests ricemath_solar
+
+running 173 tests
+test src/batch/kernel.rs - batch::kernel::batch_kernel (line 23) ... ok
+test src/batch.rs - batch::pvsyst_temperature_batch (line 139) ... ok
+test src/cell_temperature.rs - cell_temperature::generic_linear_temperature (line 413) ... ok
+test src/batch.rs - batch::faiman_temperature_batch (line 82) ... ok
+test src/cell_temperature.rs - cell_temperature::faiman_temperature (line 189) ... ok
+test src/batch.rs - batch::ross_temperature_batch (line 196) ... ok
+test src/cell_temperature.rs - cell_temperature::pvsyst_temperature (line 250) ... ok
+test src/cell_temperature.rs - cell_temperature::noct_simple_temperature (line 352) ... ok
+test src/cell_temperature.rs - cell_temperature::sandia_cell_temperature (line 128) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::faiman_temperature_propagate (line 405) ... ok
+test src/cell_temperature.rs - cell_temperature::ross_temperature (line 309) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::generic_linear_temperature_propagate (line 988) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::faiman_temperature_u (line 338) ... ok
+test src/cell_temperature.rs - cell_temperature::sandia_module_temperature (line 68) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::noct_simple_temperature_propagate (line 827) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::noct_simple_temperature_u (line 760) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::ross_temperature_propagate (line 680) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::pvsyst_temperature_propagate (line 566) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::pvsyst_temperature_u (line 493) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::generic_linear_temperature_u (line 915) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::sandia_cell_temperature_propagate (line 263) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::ross_temperature_u (line 627) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::sandia_module_temperature_u (line 50) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::sandia_cell_temperature_u (line 193) ... ok
+test src/clearsky.rs - clearsky::ineichen_perez (line 134) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::sandia_module_temperature_propagate (line 117) ... ok
+test src/clearsky.rs - clearsky::haurwitz_ghi (line 72) ... ok
+test src/clearsky/uncertain_forms.rs - clearsky::uncertain_forms::ineichen_perez_propagate (line 173) ... ok
+test src/clearsky/uncertain_forms.rs - clearsky::uncertain_forms::haurwitz_ghi_propagate (line 259) ... ok
+test src/clearsky/uncertain_forms.rs - clearsky::uncertain_forms::haurwitz_ghi_u (line 226) ... ok
+test src/clearsky/uncertain_forms.rs - clearsky::uncertain_forms::ineichen_perez_u (line 116) ... ok
+test src/decomposition.rs - decomposition::clearness_index (line 68) ... ok
+test src/decomposition.rs - decomposition::boland (line 281) ... ok
+test src/decomposition.rs - decomposition::clearsky_index (line 532) ... ok
+test src/decomposition.rs - decomposition::closure_dhi (line 491) ... ok
+test src/decomposition.rs - decomposition::boland_diffuse_fraction (line 239) ... ok
+test src/decomposition.rs - decomposition::erbs (line 180) ... ok
+test src/decomposition.rs - decomposition::closure_ghi (line 457) ... ok
+test src/decomposition.rs - decomposition::closure_dni (line 418) ... ok
+test src/decomposition.rs - decomposition::erbs_diffuse_fraction (line 119) ... ok
+test src/decomposition.rs - decomposition::orgill_hollands (line 380) ... ok
+test src/decomposition.rs - decomposition::orgill_hollands_diffuse_fraction (line 331) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::boland_diffuse_fraction_propagate (line 1133) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::boland_diffuse_fraction_u (line 1090) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::clearness_index_u (line 190) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::boland_u (line 768) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::closure_dni_propagate (line 932) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::boland_propagate (line 817) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::clearness_index_propagate (line 232) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::closure_dni_u (line 891) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::closure_ghi_propagate (line 1044) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::closure_ghi_u (line 1003) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::erbs_diffuse_fraction_propagate (line 349) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::erbs_diffuse_fraction_u (line 308) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::erbs_propagate (line 610) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::erbs_u (line 570) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::orgill_hollands_diffuse_fraction_u (line 416) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::orgill_hollands_diffuse_fraction_propagate (line 457) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::orgill_hollands_propagate (line 711) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::orgill_hollands_u (line 671) ... ok
+test src/delta_t.rs - delta_t::delta_t (line 66) ... ok
+test src/geometry.rs - geometry::cos_angle_of_incidence (line 40) ... ok
+test src/geometry.rs - geometry::absolute_air_mass (line 159) ... ok
+test src/geometry.rs - geometry::extraterrestrial_irradiance (line 208) ... ok
+test src/geometry.rs - geometry::profile_angle (line 495) ... ok
+test src/geometry.rs - geometry::masking_angle (line 540) ... ok
+test src/geometry.rs - geometry::row_shaded_fraction (line 577) ... ok
+test src/geometry.rs - geometry::relative_air_mass (line 101) ... ok
+test src/geometry.rs - geometry::masked_sky_view_factor (line 626) ... ok
+test src/geometry.rs - geometry::tracker_ideal_rotation (line 303) ... ok
+test src/geometry/uncertain_forms.rs - geometry::uncertain_forms::tracker_rotation_propagate (line 513) ... ok
+test src/geometry.rs - geometry::tracker_rotation (line 360) ... ok
+test src/geometry/uncertain_forms.rs - geometry::uncertain_forms::tracker_rotation_u (line 449) ... ok
+test src/geometry.rs - geometry::tracker_surface (line 432) ... ok
+test src/geometry/uncertain_forms.rs - geometry::uncertain_forms::tracker_surface_propagate (line 686) ... ok
+test src/iam.rs - iam::ashrae_iam (line 74) ... ok
+test src/iam.rs - iam::physical_iam (line 184) ... ok
+test src/geometry/uncertain_forms.rs - geometry::uncertain_forms::tracker_surface_u (line 638) ... ok
+test src/iam.rs - iam::martin_ruiz_iam (line 130) ... ok
+test src/iam.rs - iam::schlick_iam (line 251) ... ok
+test src/iam.rs - iam::table_iam (line 367) ... ok
+test src/iam.rs - iam::sapm_iam (line 304) ... ok
+test src/lib.rs - (line 30) ... ok
+test src/position.rs - position::analytic_sun_position (line 268) ... ok
+test src/position.rs - position::hour_angle (line 233) ... ok
+test src/lib.rs - (line 41) ... ok
+test src/position.rs - position::daily_extraterrestrial_horizontal (line 353) ... ok
+test src/position.rs - position::solar_position (line 54) ... ok
+test src/position.rs - position::sun_rise_transit_set (line 140) ... ok
+test src/position/uncertain_forms.rs - position::uncertain_forms::analytic_sun_position_propagate (line 407) ... ok
+test src/position.rs - position::sunset_hour_angle (line 312) ... ok
+test src/position/uncertain_forms.rs - position::uncertain_forms::analytic_sun_position_u (line 363) ... ok
+test src/position/uncertain_spa.rs - position::uncertain_spa::SiteU::exact (line 80) ... ok
+test src/position/uncertain_forms.rs - position::uncertain_forms::AnglesP<T,N>::into_angles (line 258) ... ok
+test src/simd/mod.rs - simd::force_scalar_kernel (line 22) ... ok
+test src/position/uncertain_spa.rs - position::uncertain_spa::solar_position_u (line 295) ... ok
+test src/spa_geocentric/uncertain_forms.rs - spa_geocentric::uncertain_forms::spa_geocentric_propagate (line 319) ... ok
+test src/position/uncertain_spa.rs - position::uncertain_spa::solar_position_propagate (line 338) ... ok
+test src/spa_geocentric.rs - spa_geocentric::spa_geocentric (line 175) ... ok
+test src/spa_geocentric/uncertain_forms.rs - spa_geocentric::uncertain_forms::spa_geocentric_u (line 278) ... ok
+test src/spa_topocentric.rs - spa_topocentric::spa_topocentric (line 93) ... ok
+test src/time.rs - time::unix_to_julian_day (line 128) ... ok
+test src/time.rs - time::julian_day (line 51) ... ok
+test src/transposition.rs - transposition::beam_component (line 154) ... ok
+test src/transposition.rs - transposition::ground_diffuse (line 94) ... ok
+test src/transposition.rs - transposition::hay_davies_sky_diffuse (line 224) ... ok
+test src/transposition.rs - transposition::isotropic_sky_diffuse (line 37) ... ok
+test src/transposition.rs - transposition::klucher_sky_diffuse (line 341) ... ok
+test src/transposition.rs - transposition::king_sky_diffuse (line 392) ... ok
+test src/uncertain.rs - uncertain::ComponentsP<T,N>::into_components (line 797) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::exact (line 68) ... ok
+test src/transposition.rs - transposition::reindl_sky_diffuse (line 285) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::new (line 41) ... ok
+test src/position/uncertain_spa.rs - position::uncertain_spa::sun_rise_transit_set_propagate (line 521) ... ok
+test src/uncertain.rs - uncertain::OutputP<T,N>::into_output (line 659) ... ok
+test src/uncertain/forms_macro.rs - decomposition::uncertain_forms::clearsky_index_propagate (line 58) ... ok
+test src/position/uncertain_spa.rs - position::uncertain_spa::sun_rise_transit_set_u (line 476) ... ok
+test src/uncertain/forms_macro.rs - decomposition::uncertain_forms::clearsky_index_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - delta_t::uncertain_forms::delta_t_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - delta_t::uncertain_forms::delta_t_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - decomposition::uncertain_forms::closure_dhi_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - decomposition::uncertain_forms::closure_dhi_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::absolute_air_mass_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::absolute_air_mass_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::cos_angle_of_incidence_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::cos_angle_of_incidence_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::extraterrestrial_irradiance_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::masked_sky_view_factor_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::masking_angle_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::masking_angle_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::extraterrestrial_irradiance_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::profile_angle_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::profile_angle_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::relative_air_mass_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::relative_air_mass_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::row_shaded_fraction_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::tracker_ideal_rotation_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::masked_sky_view_factor_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::tracker_ideal_rotation_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - iam::uncertain_forms::ashrae_iam_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - iam::uncertain_forms::ashrae_iam_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::row_shaded_fraction_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - iam::uncertain_forms::martin_ruiz_iam_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - iam::uncertain_forms::martin_ruiz_iam_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - position::uncertain_forms::daily_extraterrestrial_horizontal_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - iam::uncertain_forms::physical_iam_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - position::uncertain_forms::daily_extraterrestrial_horizontal_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - iam::uncertain_forms::physical_iam_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - iam::uncertain_forms::schlick_iam_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - iam::uncertain_forms::schlick_iam_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - position::uncertain_forms::hour_angle_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - position::uncertain_forms::sunset_hour_angle_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - position::uncertain_forms::sunset_hour_angle_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - position::uncertain_forms::hour_angle_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - time::uncertain_forms::unix_to_julian_day_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - time::uncertain_forms::unix_to_julian_day_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::beam_component_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - spa_geocentric::uncertain_forms::GeocentricP<N>::into_outputs (line 117) ... ok
+test src/uncertain/forms_macro.rs - position::uncertain_spa::TopocentricP<N>::into_outputs (line 117) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::beam_component_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::ground_diffuse_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::ground_diffuse_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::hay_davies_sky_diffuse_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::hay_davies_sky_diffuse_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::isotropic_sky_diffuse_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::king_sky_diffuse_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::klucher_sky_diffuse_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::isotropic_sky_diffuse_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::reindl_sky_diffuse_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::klucher_sky_diffuse_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::reindl_sky_diffuse_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::king_sky_diffuse_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - position::uncertain_spa::SunTimesP<N>::into_outputs (line 117) ... ok
+
+test result: ok. 173 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+all doctests ran in 2.21s; merged doctests compilation took 2.14s
+   Compiling ricemath-solar v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.50s
+     Running tests/batch.rs (target/debug/build/ricemath-solar/a067f3218b8ccaab/out/batch-a067f3218b8ccaab)
+
+running 5 tests
+test invalid_lane_is_the_scalar_error ... ok
+test faiman_lanes_match_scalar_f64 ... ok
+test wrong_lengths_error_and_write_nothing ... ok
+test pvsyst_and_ross_lanes_match_scalar_f32 ... ok
+test all_models_both_precisions_and_tails ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking ricemath-solar v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.33s
+    Checking ricemath-solar v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.37s
+
+== ARM64 NEON clippy and batch tests under QEMU
+   Compiling libm v0.2.16
+    Checking ricemath-solar v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.76s
+    Checking ricemath-solar v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.02s
+   Compiling libm v0.2.16
+   Compiling ricemath-solar v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.96s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-solar/851fca662c1a2e01/out/batch-851fca662c1a2e01)
+
+running 6 tests
+test invalid_lane_is_the_scalar_error ... ok
+test wrong_lengths_error_and_write_nothing ... ok
+test faiman_lanes_match_scalar_f64 ... ok
+test pvsyst_and_ross_lanes_match_scalar_f32 ... ok
+test all_models_both_precisions_and_tails ... ok
+test neon_dispatch_and_scalar_parity ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+   Compiling ricemath-solar v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.92s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-solar/791283ae55c97273/out/batch-791283ae55c97273)
+
+running 6 tests
+test wrong_lengths_error_and_write_nothing ... ok
+test invalid_lane_is_the_scalar_error ... ok
+test faiman_lanes_match_scalar_f64 ... ok
+test pvsyst_and_ross_lanes_match_scalar_f32 ... ok
+test all_models_both_precisions_and_tails ... ok
+test neon_dispatch_and_scalar_parity ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-solar v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work)
