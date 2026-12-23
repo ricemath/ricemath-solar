@@ -1333,3 +1333,760 @@ test tests::each_header_function_has_a_section ... ok
    Compiling ricemath-solar v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work)
    Compiling ricemath-solar-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work/capi)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.00s
+test tests::each_example_prints_the_text_after_it ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 32.03s
+
+     Running tests/replay.rs (target/debug/build/ricemath-solar-capi/93990c9616700f87/out/replay-93990c9616700f87)
+
+running 4 tests
+test tests::every_numeric_export_has_a_replay_fixture ... ok
+test tests::replay_values_f32 ... ok
+test tests::replay_values_f64 ... ok
+test tests::replay_data_fixtures_both_forms ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/threads.rs (target/debug/build/ricemath-solar-capi/fd8e6de772e2ce3e/out/threads-fd8e6de772e2ce3e)
+
+running 1 test
+test tests::four_threads_match_single_thread ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-solar-wasm/801c2829fa8d3a55/out/ricemath_solar_wasm-801c2829fa8d3a55)
+
+running 15 tests
+test tests::array_and_calendar_edges ... ok
+test tests::closure_bits ... ok
+test tests::core_error_gives_c_code_and_detail ... ok
+test tests::cell_temperature_bits ... ok
+test tests::decomposition_bits ... ok
+test tests::geometry_bits ... ok
+test tests::clearsky_bits ... ok
+test tests::iam_and_position_bits ... ok
+test tests::table_values_use_c_argument_position ... ok
+test tests::new_calls_errors_and_counts ... ok
+test tests::function_names_match_the_c_exports ... ok
+test tests::array_time_and_spa_bits ... ok
+test tests::wrong_call_gives_100_and_empty_result ... ok
+test tests::transposition_bits ... ok
+test tests::tracker_and_shading_bits ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_solar
+
+running 172 tests
+test src/batch.rs - batch::faiman_temperature_batch (line 82) ... ok
+test src/batch.rs - batch::pvsyst_temperature_batch (line 139) ... ok
+test src/batch/kernel.rs - batch::kernel::batch_kernel (line 23) ... ok
+test src/cell_temperature.rs - cell_temperature::faiman_temperature (line 189) ... ok
+test src/batch.rs - batch::ross_temperature_batch (line 196) ... ok
+test src/cell_temperature.rs - cell_temperature::generic_linear_temperature (line 413) ... ok
+test src/cell_temperature.rs - cell_temperature::pvsyst_temperature (line 250) ... ok
+test src/cell_temperature.rs - cell_temperature::ross_temperature (line 309) ... ok
+test src/cell_temperature.rs - cell_temperature::noct_simple_temperature (line 352) ... ok
+test src/cell_temperature.rs - cell_temperature::sandia_cell_temperature (line 128) ... ok
+test src/cell_temperature.rs - cell_temperature::sandia_module_temperature (line 68) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::faiman_temperature_u (line 338) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::faiman_temperature_propagate (line 405) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::generic_linear_temperature_propagate (line 988) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::generic_linear_temperature_u (line 915) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::noct_simple_temperature_propagate (line 827) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::noct_simple_temperature_u (line 760) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::pvsyst_temperature_propagate (line 566) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::pvsyst_temperature_u (line 493) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::ross_temperature_u (line 627) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::ross_temperature_propagate (line 680) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::sandia_cell_temperature_u (line 193) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::sandia_cell_temperature_propagate (line 263) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::sandia_module_temperature_propagate (line 117) ... ok
+test src/cell_temperature/uncertain_forms.rs - cell_temperature::uncertain_forms::sandia_module_temperature_u (line 50) ... ok
+test src/clearsky.rs - clearsky::haurwitz_ghi (line 72) ... ok
+test src/clearsky.rs - clearsky::ineichen_perez (line 134) ... ok
+test src/clearsky/uncertain_forms.rs - clearsky::uncertain_forms::haurwitz_ghi_u (line 226) ... ok
+test src/clearsky/uncertain_forms.rs - clearsky::uncertain_forms::haurwitz_ghi_propagate (line 259) ... ok
+test src/clearsky/uncertain_forms.rs - clearsky::uncertain_forms::ineichen_perez_propagate (line 173) ... ok
+test src/decomposition.rs - decomposition::clearness_index (line 68) ... ok
+test src/decomposition.rs - decomposition::boland (line 281) ... ok
+test src/decomposition.rs - decomposition::boland_diffuse_fraction (line 239) ... ok
+test src/clearsky/uncertain_forms.rs - clearsky::uncertain_forms::ineichen_perez_u (line 116) ... ok
+test src/decomposition.rs - decomposition::closure_dhi (line 491) ... ok
+test src/decomposition.rs - decomposition::clearsky_index (line 532) ... ok
+test src/decomposition.rs - decomposition::closure_ghi (line 457) ... ok
+test src/decomposition.rs - decomposition::closure_dni (line 418) ... ok
+test src/decomposition.rs - decomposition::erbs (line 180) ... ok
+test src/decomposition.rs - decomposition::orgill_hollands (line 380) ... ok
+test src/decomposition.rs - decomposition::erbs_diffuse_fraction (line 119) ... ok
+test src/decomposition.rs - decomposition::orgill_hollands_diffuse_fraction (line 331) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::boland_diffuse_fraction_propagate (line 1133) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::boland_propagate (line 817) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::boland_diffuse_fraction_u (line 1090) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::boland_u (line 768) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::clearness_index_u (line 190) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::closure_dni_u (line 891) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::clearness_index_propagate (line 232) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::closure_ghi_propagate (line 1044) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::closure_dni_propagate (line 932) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::closure_ghi_u (line 1003) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::erbs_diffuse_fraction_u (line 308) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::erbs_diffuse_fraction_propagate (line 349) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::erbs_propagate (line 610) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::orgill_hollands_diffuse_fraction_propagate (line 457) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::orgill_hollands_diffuse_fraction_u (line 416) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::orgill_hollands_propagate (line 711) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::erbs_u (line 570) ... ok
+test src/delta_t.rs - delta_t::delta_t (line 66) ... ok
+test src/geometry.rs - geometry::cos_angle_of_incidence (line 40) ... ok
+test src/decomposition/uncertain_forms.rs - decomposition::uncertain_forms::orgill_hollands_u (line 671) ... ok
+test src/geometry.rs - geometry::absolute_air_mass (line 159) ... ok
+test src/geometry.rs - geometry::masked_sky_view_factor (line 626) ... ok
+test src/geometry.rs - geometry::masking_angle (line 540) ... ok
+test src/geometry.rs - geometry::profile_angle (line 495) ... ok
+test src/geometry.rs - geometry::extraterrestrial_irradiance (line 208) ... ok
+test src/geometry.rs - geometry::row_shaded_fraction (line 577) ... ok
+test src/geometry.rs - geometry::relative_air_mass (line 101) ... ok
+test src/geometry.rs - geometry::tracker_ideal_rotation (line 303) ... ok
+test src/geometry.rs - geometry::tracker_surface (line 432) ... ok
+test src/geometry.rs - geometry::tracker_rotation (line 360) ... ok
+test src/geometry/uncertain_forms.rs - geometry::uncertain_forms::tracker_rotation_propagate (line 513) ... ok
+test src/geometry/uncertain_forms.rs - geometry::uncertain_forms::tracker_surface_propagate (line 686) ... ok
+test src/geometry/uncertain_forms.rs - geometry::uncertain_forms::tracker_rotation_u (line 449) ... ok
+test src/iam.rs - iam::ashrae_iam (line 74) ... ok
+test src/geometry/uncertain_forms.rs - geometry::uncertain_forms::tracker_surface_u (line 638) ... ok
+test src/iam.rs - iam::martin_ruiz_iam (line 130) ... ok
+test src/iam.rs - iam::physical_iam (line 184) ... ok
+test src/iam.rs - iam::sapm_iam (line 304) ... ok
+test src/iam.rs - iam::table_iam (line 367) ... ok
+test src/iam.rs - iam::schlick_iam (line 251) ... ok
+test src/position.rs - position::analytic_sun_position (line 268) ... ok
+test src/lib.rs - (line 41) ... ok
+test src/position.rs - position::daily_extraterrestrial_horizontal (line 353) ... ok
+test src/lib.rs - (line 30) ... ok
+test src/position.rs - position::solar_position (line 54) ... ok
+test src/position.rs - position::sun_rise_transit_set (line 140) ... ok
+test src/position.rs - position::hour_angle (line 233) ... ok
+test src/position.rs - position::sunset_hour_angle (line 312) ... ok
+test src/position/uncertain_forms.rs - position::uncertain_forms::analytic_sun_position_propagate (line 407) ... ok
+test src/position/uncertain_forms.rs - position::uncertain_forms::AnglesP<T,N>::into_angles (line 258) ... ok
+test src/position/uncertain_spa.rs - position::uncertain_spa::SiteU::exact (line 80) ... ok
+test src/position/uncertain_forms.rs - position::uncertain_forms::analytic_sun_position_u (line 363) ... ok
+test src/spa_geocentric.rs - spa_geocentric::spa_geocentric (line 175) ... ok
+test src/spa_geocentric/uncertain_forms.rs - spa_geocentric::uncertain_forms::spa_geocentric_propagate (line 319) ... ok
+test src/position/uncertain_spa.rs - position::uncertain_spa::solar_position_propagate (line 338) ... ok
+test src/spa_topocentric.rs - spa_topocentric::spa_topocentric (line 93) ... ok
+test src/spa_geocentric/uncertain_forms.rs - spa_geocentric::uncertain_forms::spa_geocentric_u (line 278) ... ok
+test src/position/uncertain_spa.rs - position::uncertain_spa::solar_position_u (line 295) ... ok
+test src/time.rs - time::julian_day (line 51) ... ok
+test src/transposition.rs - transposition::beam_component (line 154) ... ok
+test src/time.rs - time::unix_to_julian_day (line 128) ... ok
+test src/transposition.rs - transposition::ground_diffuse (line 94) ... ok
+test src/transposition.rs - transposition::hay_davies_sky_diffuse (line 224) ... ok
+test src/transposition.rs - transposition::isotropic_sky_diffuse (line 37) ... ok
+test src/transposition.rs - transposition::klucher_sky_diffuse (line 341) ... ok
+test src/transposition.rs - transposition::king_sky_diffuse (line 392) ... ok
+test src/uncertain.rs - uncertain::ComponentsP<T,N>::into_components (line 797) ... ok
+test src/transposition.rs - transposition::reindl_sky_diffuse (line 285) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::exact (line 68) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::new (line 41) ... ok
+test src/uncertain.rs - uncertain::OutputP<T,N>::into_output (line 659) ... ok
+test src/position/uncertain_spa.rs - position::uncertain_spa::sun_rise_transit_set_propagate (line 521) ... ok
+test src/uncertain/forms_macro.rs - decomposition::uncertain_forms::clearsky_index_propagate (line 58) ... ok
+test src/position/uncertain_spa.rs - position::uncertain_spa::sun_rise_transit_set_u (line 476) ... ok
+test src/uncertain/forms_macro.rs - decomposition::uncertain_forms::closure_dhi_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - delta_t::uncertain_forms::delta_t_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::absolute_air_mass_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - delta_t::uncertain_forms::delta_t_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - decomposition::uncertain_forms::closure_dhi_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - decomposition::uncertain_forms::clearsky_index_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::cos_angle_of_incidence_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::extraterrestrial_irradiance_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::cos_angle_of_incidence_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::masked_sky_view_factor_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::extraterrestrial_irradiance_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::absolute_air_mass_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::masking_angle_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::masked_sky_view_factor_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::profile_angle_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::masking_angle_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::profile_angle_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::relative_air_mass_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::tracker_ideal_rotation_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::row_shaded_fraction_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::relative_air_mass_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::row_shaded_fraction_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - iam::uncertain_forms::ashrae_iam_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - iam::uncertain_forms::ashrae_iam_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - geometry::uncertain_forms::tracker_ideal_rotation_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - iam::uncertain_forms::martin_ruiz_iam_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - iam::uncertain_forms::schlick_iam_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - iam::uncertain_forms::martin_ruiz_iam_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - iam::uncertain_forms::physical_iam_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - iam::uncertain_forms::physical_iam_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - position::uncertain_forms::daily_extraterrestrial_horizontal_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - iam::uncertain_forms::schlick_iam_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - position::uncertain_forms::daily_extraterrestrial_horizontal_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - position::uncertain_forms::sunset_hour_angle_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - position::uncertain_forms::hour_angle_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - position::uncertain_forms::hour_angle_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - position::uncertain_forms::sunset_hour_angle_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - spa_geocentric::uncertain_forms::GeocentricP<N>::into_outputs (line 117) ... ok
+test src/uncertain/forms_macro.rs - time::uncertain_forms::unix_to_julian_day_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - time::uncertain_forms::unix_to_julian_day_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::ground_diffuse_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::beam_component_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::beam_component_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::ground_diffuse_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::hay_davies_sky_diffuse_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - position::uncertain_spa::TopocentricP<N>::into_outputs (line 117) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::hay_davies_sky_diffuse_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::isotropic_sky_diffuse_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::isotropic_sky_diffuse_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::king_sky_diffuse_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::klucher_sky_diffuse_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::reindl_sky_diffuse_propagate (line 58) ... ok
+test src/uncertain/forms_macro.rs - position::uncertain_spa::SunTimesP<N>::into_outputs (line 117) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::klucher_sky_diffuse_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::reindl_sky_diffuse_u (line 20) ... ok
+test src/uncertain/forms_macro.rs - transposition::uncertain_forms::king_sky_diffuse_propagate (line 58) ... ok
+
+test result: ok. 172 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+all doctests ran in 2.09s; merged doctests compilation took 2.03s
+   Doc-tests ricemath_solar_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_solar_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== cargo test and clippy with simd
+   Compiling ricemath-solar v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.86s
+     Running unittests src/lib.rs (target/debug/build/ricemath-solar/49f4b25d75fa0065/out/ricemath_solar-49f4b25d75fa0065)
+
+running 11 tests
+test error::tests::checks ... ok
+test error::tests::errors_display ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::narrowing_keeps_the_high_nan_payload_bits_and_quiets ... ok
+test float::tests::libm_functions_are_used ... ok
+test float::tests::narrowing_preserves_special_values_and_overflow ... ok
+test geometry::tests::limits_and_errors ... ok
+test spa_geocentric::tests::equation_of_time_wraps_only_outside_closed_limits ... ok
+test time::tests::calendar_reform_and_errors ... ok
+test tests::version_is_set ... ok
+test float::tests::narrowing_rounds_boundaries_to_nearest_even ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/batch.rs (target/debug/build/ricemath-solar/1c4bab2c5b7043cc/out/batch-1c4bab2c5b7043cc)
+
+running 6 tests
+test invalid_lane_is_the_scalar_error ... ok
+test wrong_lengths_error_and_write_nothing ... ok
+test faiman_lanes_match_scalar_f64 ... ok
+test pvsyst_and_ross_lanes_match_scalar_f32 ... ok
+test all_models_both_precisions_and_tails ... ok
+test runtime_dispatch_and_forced_scalar ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/benchmarks_doc.rs (target/debug/build/ricemath-solar/d9bcc2c4ee865efb/out/benchmarks_doc-d9bcc2c4ee865efb)
+
+running 2 tests
+test document_has_the_command ... ok
+test table_has_three_sizes_for_each_function ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cell_temperature.rs (target/debug/build/ricemath-solar/aea303ada995d52d/out/cell_temperature-aea303ada995d52d)
+
+running 8 tests
+test cell_module_difference ... ok
+test error_names ... ok
+test overflowing_results ... ok
+test monotonic_temperature ... ok
+test validation_before_calculation ... ok
+test zero_irradiance ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/cell_temperature_more.rs (target/debug/build/ricemath-solar/e3785e57b59d7614/out/cell_temperature_more-e3785e57b59d7614)
+
+running 5 tests
+test input_checks ... ok
+test route_p_both_types ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+test common_data_routes_both_types ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/clearsky.rs (target/debug/build/ricemath-solar/dc2017be33d9ef3c/out/clearsky-dc2017be33d9ef3c)
+
+running 8 tests
+test components_conserve_irradiance ... ok
+test ghi_falls_with_turbidity ... ok
+test haurwitz_falls_with_zenith ... ok
+test f32_agrees_with_f64 ... ok
+test horizon_and_night_are_zero ... ok
+test inputs_are_checked_in_order_even_at_night ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/closure.rs (target/debug/build/ricemath-solar/11e07acd47d6ee5b/out/closure-11e07acd47d6ee5b)
+
+running 2 tests
+test closure_both_types ... ok
+test common_data_routes_both_types ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/decomposition.rs (target/debug/build/ricemath-solar/c5e0a12f59e58a33/out/decomposition-c5e0a12f59e58a33)
+
+running 7 tests
+test clearness_bounds_and_cosine_clamp ... ok
+test components_conserve_irradiance ... ok
+test f32_agrees_with_f64 ... ok
+test inputs_are_checked_in_order ... ok
+test diffuse_fraction_bounds_and_limits ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/decomposition_more.rs (target/debug/build/ricemath-solar/7e831c1aef168170/out/decomposition_more-7e831c1aef168170)
+
+running 3 tests
+test route_p_both_types ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/delta_t.rs (target/debug/build/ricemath-solar/692f2766648cb653/out/delta_t-692f2766648cb653)
+
+running 4 tests
+test f32_agrees ... ok
+test border_steps ... ok
+test year_limits ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-solar/e11d51f7e8b96b26/out/doc_examples-e11d51f7e8b96b26)
+
+running 17 tests
+test air_mass_and_extraterrestrial_irradiance_block_1 ... ok
+test clear_sky_irradiance_block_1 ... ok
+test erbs_irradiance_decomposition_block_1 ... ok
+test irradiance_on_a_tilted_plane_block_1 ... ok
+test incidence_angle_modifiers_block_1 ... ok
+test julian_day_from_calendar_date_block_1 ... ok
+test photovoltaic_cell_temperature_block_1 ... ok
+test readme_quick_start_block_1 ... ok
+test module_path_function_is_reachable ... ok
+test guide_index_covers_readme_tasks ... ok
+test solar_position_spa_block_1 ... ok
+test docs_name_the_six_f64_only_functions ... ok
+test guide_pages_have_sections_and_matching_tests ... ok
+test readme_indexes_every_root_function ... ok
+test readme_scope_matches_root_and_module_functions ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_rust_blocks_match_tests ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/docs_functions.rs (target/debug/build/ricemath-solar/0430636a868419d3/out/docs_functions-0430636a868419d3)
+
+running 8 tests
+test function_reading_links_http ... ignored, requires network; run explicitly to verify Wikipedia reading links
+test documented_limits_and_relationships ... ok
+test function_reading_links ... ok
+test complete_terminology_coverage ... ok
+test undergraduate_function_details ... ok
+test preserve_function_facts ... ok
+test related_calls_and_alternatives ... ok
+test synchronized_explanations ... ok
+
+test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+     Running tests/docs_overview.rs (target/debug/build/ricemath-solar/fbe31921a7affb6e/out/docs_overview-fbe31921a7affb6e)
+
+running 3 tests
+test glossary_hover_definitions ... ok
+test overview_reading_links ... ok
+test drawings_are_safe_xml ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/docs_rustdoc.rs (target/debug/build/ricemath-solar/9287fa3c6f49eabb/out/docs_rustdoc-9287fa3c6f49eabb)
+
+running 2 tests
+test public_function_introductions ... ok
+test rustdoc_relationships_and_reading_links ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/geometry.rs (target/debug/build/ricemath-solar/d248b2bb4ea650ec/out/geometry-d248b2bb4ea650ec)
+
+running 7 tests
+test air_mass_and_extraterrestrial_properties ... ok
+test f32_agrees_with_f64 ... ok
+test inputs_are_checked_in_order ... ok
+test incidence_properties ... ok
+test relative_air_mass_f32_is_f64_rounded_once ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/iam.rs (target/debug/build/ricemath-solar/8587c6b1976bc6c4/out/iam-8587c6b1976bc6c4)
+
+running 7 tests
+test input_checks_f64 ... ok
+test f32_agrees_with_f64 ... ok
+test input_checks_f32 ... ok
+test limits_and_monotonicity_f64 ... ok
+test limits_and_monotonicity_f32 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/iam_more.rs (target/debug/build/ricemath-solar/7979894bc851c72e/out/iam_more-7979894bc851c72e)
+
+running 5 tests
+test input_checks ... ok
+test route_p_both_types ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+test common_data_routes_both_types ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_spa_geocentric_position.rs (target/debug/build/ricemath-solar/d128ee20151b3755/out/mutants_1_spa_geocentric_position-d128ee20151b3755)
+
+running 10 tests
+test hour_angle_preserves_a_small_noon_offset ... ok
+test backtracking_tangent_keeps_rotation ... ok
+test noct_requires_a_temperature_above_twenty ... ok
+test north_facing_sun_wraps_to_zero ... ok
+test polar_azimuth_retains_the_hour_angle_offset ... ok
+test profile_angle_is_invariant_under_common_azimuth_rotation ... ok
+test refraction_is_applied_at_the_exact_cutoff ... ok
+test table_accepts_two_knots_and_preserves_interior_knot_bits ... ok
+test tracker_north_azimuth_is_zero ... ok
+test topocentric_quadrature_azimuth_retains_declination ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_geometry_spa_geocentric.rs (target/debug/build/ricemath-solar/9cc1e868bf860893/out/mutants_2_geometry_spa_geocentric-9cc1e868bf860893)
+
+running 1 test
+test apparent_longitude_adds_180_then_wraps ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.14s
+
+     Running tests/mutants_3_float_geometry.rs (target/debug/build/ricemath-solar/ac220a4cc0723b8f/out/mutants_3_float_geometry-ac220a4cc0723b8f)
+
+running 2 tests
+test flat_tracker_surface_has_zero_tilt_and_an_in_range_azimuth ... ok
+test tracker_surface_azimuth_wraps_into_the_half_open_range ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_geometry_float.rs (target/debug/build/ricemath-solar/4267ba92970e1225/out/mutants_4_geometry_float-4267ba92970e1225)
+
+running 2 tests
+test tracker_surface_does_not_wrap_a_negative_zero_azimuth_f64 ... ok
+test tracker_surface_does_not_wrap_a_negative_zero_azimuth_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_float_geometry.rs (target/debug/build/ricemath-solar/4759bbc2f2c84c06/out/mutants_5_float_geometry-4759bbc2f2c84c06)
+
+running 1 test
+test backtrack_at_ratio_one_keeps_zero_rotation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/plain_api_unchanged.rs (target/debug/build/ricemath-solar/25905cdcd9371af5/out/plain_api_unchanged-25905cdcd9371af5)
+
+running 4 tests
+test pinned_data_has_enough_lines ... ok
+test a_changed_signature_or_result_is_found_and_named ... ok
+test a_new_function_is_allowed ... ok
+test plain_api_is_unchanged ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/plain_api_write.rs (target/debug/build/ricemath-solar/30b0ef003ffd507d/out/plain_api_write-30b0ef003ffd507d)
+
+running 1 test
+test write_plain_api_data ... ignored, writes tests/data/plain_api.txt; run it by hand
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/position.rs (target/debug/build/ricemath-solar/3effa918a40c7824/out/position-3effa918a40c7824)
+
+running 4 tests
+test jd_out_of_range_before_invalid_site ... ok
+test paper_example_zenith_and_azimuth ... ok
+test equals_parts_for_five_instants_and_two_sites ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-solar/716ec3a4b6d3f631/out/readme_for_users-716ec3a4b6d3f631)
+
+running 3 tests
+test first_line_is_the_crate_name ... ok
+test main_headings_come_in_order ... ok
+test no_repository_work_text ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-solar/78d504f476cdbe13/out/replay_guard-78d504f476cdbe13)
+
+running 11 tests
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test both_files_hold_the_plan ... ok
+test the_hard_cases_have_rows ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+test replay_rejects_a_wrong_direction - should panic ... ok
+test replay_rejects_the_textbook_ground_diffuse_form - should panic ... ok
+test helpers_accept_the_f32_oracle ... ok
+test helpers_accept_the_f64_oracle ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+     Running tests/row_shading.rs (target/debug/build/ricemath-solar/f9c80238631b4a12/out/row_shading-f9c80238631b4a12)
+
+running 2 tests
+test common_data_routes_both_types ... ok
+test replay_both_types ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/solar_overview.rs (target/debug/build/ricemath-solar/357fcb50df77caea/out/solar_overview-357fcb50df77caea)
+
+running 6 tests
+test audience_and_topics ... ok
+test worked_example ... ok
+test explained_terms ... ok
+test call_map ... ok
+test safe_accessible_drawings ... ok
+test opening_and_tasks ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/spa_geocentric.rs (target/debug/build/ricemath-solar/d4ca690598b9e794/out/spa_geocentric-d4ca690598b9e794)
+
+running 4 tests
+test invalid_inputs_and_check_order ... ok
+test j2000_and_closed_input_endpoints ... ok
+test yearly_physical_bounds ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/spa_topocentric.rs (target/debug/build/ricemath-solar/d2fc6163f35aee28/out/spa_topocentric-d2fc6163f35aee28)
+
+running 4 tests
+test input_error_names_and_order ... ok
+test horizon_and_refraction_properties ... ok
+test sea_level_parallax_is_small ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/sun_geometry.rs (target/debug/build/ricemath-solar/0a98fa9cb306fd7f/out/sun_geometry-0a98fa9cb306fd7f)
+
+running 1 test
+test replay_and_route_p ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sun_times.rs (target/debug/build/ricemath-solar/a3a3f289d2645e36/out/sun_times-a3a3f289d2645e36)
+
+running 3 tests
+test midlatitude_order ... ok
+test polar_no_value ... ok
+test replay_fields_and_errors ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-solar/e679b1ce8bf06019/out/sverif-e679b1ce8bf06019)
+
+running 31 tests
+test both_error_variants_are_reachable ... ok
+test default_site_names_pressure ... ok
+test extended_no_value_cases ... ok
+test extended_properties_both_types ... ok
+test extended_fresh_point_counts ... ok
+test original_fresh_point_counts ... ok
+test original_properties_both_types ... ok
+test original_spa_errors_and_ends ... ok
+test original_spa_identities ... ok
+test extended_special_value_matrix ... ok
+test air_mass_replays_both_types ... ok
+test original_time_errors_and_ends ... ok
+test position_is_repeatable_across_threads ... ok
+test f32_overflow_pairs_with_f64 ... ok
+test fresh_points_both_types ... ok
+test report_covers_checklist_and_followups ... ok
+test spa_equinox_noon_declination_near_zero ... ok
+test original_special_value_matrix ... ok
+test spa_mirrored_latitude_same_zenith ... ok
+test spa_one_degree_longitude_one_degree_hour_angle ... ok
+test spa_fresh_points_agree_with_fluids ... ok
+test regime_changes_both_types ... ok
+test sun_times_errors ... ok
+test range_note_ends_and_next_outside ... ok
+test tracker_surface_azimuth_is_below_360 ... ok
+test position_equals_parts_at_twenty_fresh_instants ... ok
+test spa_refraction_cutoff_jump ... ok
+test sun_times_transit_between_rise_and_set ... ok
+test extended_fresh_points_are_new ... ok
+test geocentric_rotation_mutant_is_killed ... ok
+test fresh_points_header_and_non_overlap ... ok
+
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.88s
+
+     Running tests/time.rs (target/debug/build/ricemath-solar/6d4187b31a5af37e/out/time-6d4187b31a5af37e)
+
+running 3 tests
+test unix_and_calendar_agree ... ok
+test consecutive_days ... ok
+test replay_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/tracker.rs (target/debug/build/ricemath-solar/0e91b43ce517a294/out/tracker-0e91b43ce517a294)
+
+running 8 tests
+test route_p_backtracking_leaves_no_shade ... ok
+test surface_and_errors ... ok
+test surface_azimuth_below_360_f64 ... ok
+test surface_azimuth_below_360_f32 ... ok
+test route_p_noon_is_zero ... ok
+test route_p_ideal_maximizes_cos_aoi ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/transposition.rs (target/debug/build/ricemath-solar/bbdbb988e523bb40/out/transposition-bbdbb988e523bb40)
+
+running 5 tests
+test f32_agrees_with_f64 ... ok
+test properties_f32 ... ok
+test properties_f64 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/transposition_more.rs (target/debug/build/ricemath-solar/aa26991ea0369e4d/out/transposition_more-aa26991ea0369e4d)
+
+running 2 tests
+test replay_both_types ... ok
+test common_data_routes_both_types ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/uncertain.rs (target/debug/build/ricemath-solar/624dcdeeb119f793/out/uncertain-624dcdeeb119f793)
+
+running 6 tests
+test bad_std_dev_and_bad_correlation_are_errors ... ok
+test near_limit_warns_and_never_fails ... ok
+test value_has_the_bits_of_the_plain_result_and_exact_inputs_give_zero ... ok
+test position_forms_keep_bits_and_handle_seams ... ok
+test reference_replay_matches_mpmath ... ok
+test monte_carlo_agrees_with_correlated_inputs ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/uncertain_clear_decomp.rs (target/debug/build/ricemath-solar/2e5096357796589c/out/uncertain_clear_decomp-2e5096357796589c)
+
+running 3 tests
+test boland_bits_gradient_and_limits ... ok
+test haurwitz_gradient_matches_central_difference_and_corner_warns ... ok
+test haurwitz_value_bits_and_exact_input ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/uncertain_part2.rs (target/debug/build/ricemath-solar/58703b5e1634a53e/out/uncertain_part2-58703b5e1634a53e)
+
+running 8 tests
+test no_slope_is_unavailable_only_for_an_input_with_a_std_dev ... ok
+test plain_errors_stay_errors_and_a_bad_std_dev_is_refused ... ok
+test near_limit_names_the_input ... ok
+test jump_makes_only_the_affected_output_unavailable ... ok
+test tracker_rotation_clamp_and_backtracking_are_corners ... ok
+test value_bits_equal_the_plain_result_and_exact_inputs_give_zero ... ok
+test delta_t_edge_is_a_corner_or_a_jump_decided_at_run_time ... ok
+test corner_gives_the_result_with_a_warning_and_covers_the_monte_carlo_run ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/uncertain_part3.rs (target/debug/build/ricemath-solar/d198d309b2133d27/out/uncertain_part3-d198d309b2133d27)
+
+running 7 tests
+test ghi_zero_is_a_jump_and_no_slope_is_unavailable ... ok
+test plain_errors_stay_errors_and_a_bad_std_dev_is_refused ... ok
+test near_limit_names_the_input ... ok
+test value_bits_equal_the_plain_result_and_exact_inputs_give_zero ... ok
+test king_corner_matches_monte_carlo ... ok
+test clamp_corner_is_not_below_the_monte_carlo_std_dev ... ok
+test smooth_functions_match_monte_carlo_with_linked_inputs ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/uncertain_seams.rs (target/debug/build/ricemath-solar/805b90ddddb81033/out/uncertain_seams-805b90ddddb81033)
+
+running 7 tests
+test a_jump_makes_the_output_unavailable_and_the_others_stay ... ok
+test bad_std_dev_and_bad_correlation_are_errors ... ok
+test a_jump_at_the_zenith_limit_makes_dni_unavailable ... ok
+test value_bits_equal_the_plain_result_and_exact_inputs_give_zero ... ok
+test near_limit_warns_for_each_input_with_a_range ... ok
+test a_corner_gives_the_larger_side_and_matches_monte_carlo ... ok
+test monte_carlo_agrees_away_from_seams ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/uncertain_spa.rs (target/debug/build/ricemath-solar/9c6f3d04d61a5a5d/out/uncertain_spa-9c6f3d04d61a5a5d)
+
+running 4 tests
+test spa_geocentric_u_value_bits_and_exact_inputs ... ok
+test spa_geocentric_gradient_matches_central_difference ... ok
+test solar_position_gradient_matches_central_difference ... ok
+test sun_times_gradient_matches_central_difference ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/uncertainty_scope_doc.rs (target/debug/build/ricemath-solar/b152388eb928e5ce/out/uncertainty_scope_doc-b152388eb928e5ce)
+
+running 1 test
+test every_public_function_is_in_the_table ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_solar
