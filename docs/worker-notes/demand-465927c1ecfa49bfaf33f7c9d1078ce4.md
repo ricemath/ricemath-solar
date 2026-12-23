@@ -5,3 +5,4 @@ I will use repository sources for technical verification and run focused Rust do
 - 2026-12-23T06:14:48Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-465927c1ecfa49bfaf33f7c9d1078ce4.md, tests/docs_functions.rs.
 Added the failing six-criterion Rust check; four tests fail on the missing explanations and glossary additions as intended. Writing the function-specific paragraphs next.
 Added details and relationships for all 81 functions and 29 glossary definitions; comparing the original fields and running the focused Rust and page checks.
+All 15 focused documentation tests pass. Added an explicit network-only HTTP check; the full gate is running. Original explanatory fields were retained by insertion-only editing.
