@@ -761,3 +761,96 @@ All checks passed!
    Compiling ricemath-solar v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work)
    Compiling ricemath-solar-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work/capi)
    Compiling ricemath-solar-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work/wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 40.22s
+     Running unittests src/lib.rs (target/debug/build/ricemath-solar/8ce9716e9c401cc5/out/ricemath_solar-8ce9716e9c401cc5)
+
+running 11 tests
+test error::tests::checks ... ok
+test error::tests::errors_display ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test float::tests::narrowing_keeps_the_high_nan_payload_bits_and_quiets ... ok
+test float::tests::narrowing_preserves_special_values_and_overflow ... ok
+test geometry::tests::limits_and_errors ... ok
+test spa_geocentric::tests::equation_of_time_wraps_only_outside_closed_limits ... ok
+test tests::version_is_set ... ok
+test time::tests::calendar_reform_and_errors ... ok
+test float::tests::narrowing_rounds_boundaries_to_nearest_even ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/batch.rs (target/debug/build/ricemath-solar/4d75bfd152f97e1f/out/batch-4d75bfd152f97e1f)
+
+running 5 tests
+test invalid_lane_is_the_scalar_error ... ok
+test faiman_lanes_match_scalar_f64 ... ok
+test wrong_lengths_error_and_write_nothing ... ok
+test pvsyst_and_ross_lanes_match_scalar_f32 ... ok
+test all_models_both_precisions_and_tails ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/benchmarks_doc.rs (target/debug/build/ricemath-solar/3a8bb0ab5a5d00be/out/benchmarks_doc-3a8bb0ab5a5d00be)
+
+running 2 tests
+test document_has_the_command ... ok
+test table_has_three_sizes_for_each_function ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cell_temperature.rs (target/debug/build/ricemath-solar/93ec73fba44915fa/out/cell_temperature-93ec73fba44915fa)
+
+running 8 tests
+test cell_module_difference ... ok
+test error_names ... ok
+test overflowing_results ... ok
+test monotonic_temperature ... ok
+test validation_before_calculation ... ok
+test zero_irradiance ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/cell_temperature_more.rs (target/debug/build/ricemath-solar/1a1f5491b9725f91/out/cell_temperature_more-1a1f5491b9725f91)
+
+running 5 tests
+test input_checks ... ok
+test route_p_both_types ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test common_data_routes_both_types ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/clearsky.rs (target/debug/build/ricemath-solar/3ddbc75d80b7409d/out/clearsky-3ddbc75d80b7409d)
+
+running 8 tests
+test components_conserve_irradiance ... ok
+test f32_agrees_with_f64 ... ok
+test ghi_falls_with_turbidity ... ok
+test haurwitz_falls_with_zenith ... ok
+test horizon_and_night_are_zero ... ok
+test inputs_are_checked_in_order_even_at_night ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/closure.rs (target/debug/build/ricemath-solar/6d2d5263fe580346/out/closure-6d2d5263fe580346)
+
+running 2 tests
+test closure_both_types ... ok
+test common_data_routes_both_types ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/decomposition.rs (target/debug/build/ricemath-solar/4bb8ae20564fe57b/out/decomposition-4bb8ae20564fe57b)
+
+running 7 tests
+test clearness_bounds_and_cosine_clamp ... ok
+test components_conserve_irradiance ... ok
+test diffuse_fraction_bounds_and_limits ... ok
+test inputs_are_checked_in_order ... ok
+test f32_agrees_with_f64 ... ok
+test replay_f32 ... ok
