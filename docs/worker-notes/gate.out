@@ -3126,3 +3126,21 @@ ALL C# TESTS PASSED
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/solar	4.298s
+ok  	ricemath.com/solar/cgo	2.754s
+?   	ricemath.com/solar/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/solar	0.008s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/solar/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkSolarPositionGo-88               	       1	    161140 ns/op
+BenchmarkSolarPositionCgo-88              	       1	     48877 ns/op
+BenchmarkSandiaModuleTemperatureGo-88     	       1	      2281 ns/op
+BenchmarkSandiaModuleTemperatureCgo-88    	       1	     16422 ns/op
+PASS
+ok  	ricemath.com/solar/cgo	0.031s
+?   	ricemath.com/solar/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
