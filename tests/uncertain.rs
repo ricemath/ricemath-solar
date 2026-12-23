@@ -12,6 +12,7 @@
 )]
 
 use ricemath_solar::cell_temperature as ct;
+use ricemath_solar::position as po;
 use ricemath_solar::uncertain::{
     ComponentsP, Measured, OutputP, Propagated, UncertainError, Warning,
 };
@@ -64,6 +65,15 @@ fn run_surface(which: usize, v: &[f64; 7], u: &[f64; 7]) -> (f64, f64, Vec<f64>)
     let uu = [u[0], u[1], u[2]];
     let r = gm::tracker_surface_propagate(&vv, &uu, None).unwrap();
     let OutputP::Available(p) = [r.surface_tilt, r.surface_azimuth][which] else {
+        panic!("angle {which} unavailable")
+    };
+    (p.value, p.std_dev, p.gradient.to_vec())
+}
+
+fn run_angle(which: usize, v: &[f64; 7], u: &[f64; 7]) -> (f64, f64, Vec<f64>) {
+    let r = po::analytic_sun_position_propagate(&[v[0], v[1], v[2]], &[u[0], u[1], u[2]], None)
+        .unwrap();
+    let OutputP::Available(p) = [r.zenith, r.azimuth][which] else {
         panic!("angle {which} unavailable")
     };
     (p.value, p.std_dev, p.gradient.to_vec())
@@ -136,6 +146,13 @@ fn dispatch(name: &str) -> Prop {
         "unix_to_julian_day" => {
             |v, u| run::<1>(ricemath_solar::time::unix_to_julian_day_propagate, v, u)
         }
+        "hour_angle" => |v, u| run::<3>(po::hour_angle_propagate, v, u),
+        "sunset_hour_angle" => |v, u| run::<2>(po::sunset_hour_angle_propagate, v, u),
+        "daily_extraterrestrial_horizontal" => {
+            |v, u| run::<3>(po::daily_extraterrestrial_horizontal_propagate, v, u)
+        }
+        "analytic_sun_position.zenith" => |v, u| run_angle(0, v, u),
+        "analytic_sun_position.azimuth" => |v, u| run_angle(1, v, u),
         other => panic!("unknown function {other}"),
     }
 }
@@ -171,7 +188,7 @@ fn reference_replay_matches_mpmath() {
         assert!(close(got_sd, sd, 1e-9), "{name} std_dev {got_sd} vs {sd}");
         rows += 1;
     }
-    assert_eq!(rows, 101);
+    assert_eq!(rows, 111);
 }
 
 #[test]
@@ -369,4 +386,40 @@ fn monte_carlo_agrees_with_correlated_inputs() {
         ct::sandia_cell_temperature(x[0], x[1], x[2], x[3], x[4], x[5]).unwrap()
     });
     assert!(ok(r.std_dev, mc), "cell {} {mc}", r.std_dev);
+}
+
+#[test]
+fn position_forms_keep_bits_and_handle_seams() {
+    // Given the position functions, when run with uncertain inputs, then the value has the plain
+    // bits, an exact input gives std_dev 0, a wrap is a jump and polar day is a corner.
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let h = po::hour_angle_u(m(10.0, 0.05), m(20.0, 0.1), m(1.0, 0.1)).unwrap();
+    assert_eq!(h.value.to_bits(), po::hour_angle(10.0_f64, 20.0, 1.0).unwrap().to_bits());
+    let e = po::hour_angle_u(Measured::exact(10.0), Measured::exact(20.0), Measured::exact(1.0))
+        .unwrap();
+    assert_eq!(e.std_dev, 0.0);
+    // 15 * (24 - 12) + 0 = 180: the wrap.
+    assert!(matches!(
+        po::hour_angle_u(m(24.0, 0.1), m(0.0, 0.1), m(0.0, 0.1)),
+        Err(UncertainError::Unavailable { .. })
+    ));
+    // Polar day edge at latitude 80, declination about 10 (|tan p tan d| near 1).
+    let w = po::sunset_hour_angle_u(m(80.0, 0.2), m(10.0, 0.2)).unwrap();
+    assert_eq!(
+        w.value.to_bits(),
+        po::sunset_hour_angle(80.0_f64, 10.0).unwrap().to_bits()
+    );
+    assert!(w.warning.is_some());
+    // Azimuth wrap at north: the azimuth is unavailable, the zenith is not.
+    let a = po::analytic_sun_position_u(m(10.0, 0.1), m(20.0, 0.1), m(0.0, 0.5)).unwrap();
+    assert!(matches!(a.zenith, ricemath_solar::uncertain::Output::Available(_)));
+    assert!(matches!(a.azimuth, ricemath_solar::uncertain::Output::Unavailable { .. }));
+    let d = po::daily_extraterrestrial_horizontal_u(m(40.0, 0.1), m(10.0, 0.1), m(1361.0, 5.0))
+        .unwrap();
+    assert_eq!(
+        d.value.to_bits(),
+        po::daily_extraterrestrial_horizontal(40.0_f64, 10.0, 1361.0)
+            .unwrap()
+            .to_bits()
+    );
 }
