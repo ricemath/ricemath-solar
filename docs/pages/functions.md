@@ -16,36 +16,23 @@ It also estimates how hot the panel will get.
 - Reduce shade between moving panel rows with [tracker_rotation](#tracker_rotation)
 - Estimate panel heating and wind cooling with [faiman_temperature](#faiman_temperature)
 
-The definitions below stay visible even if hover text and pictures are unavailable.
-
 ## A short worked example
 
-Suppose you want the scattered sky light and ground reflection on a vertical panel.
-The power of light per square metre is called <abbr title="Irradiance is sunlight power per square metre, measured in W/m².">irradiance</abbr>.
-The panel slope, or <abbr title="Tilt is the angle of a surface above a horizontal plane.">tilt</abbr>, is 90 degrees.
-Assume scattered light on a horizontal surface, or <abbr title="DHI is diffuse horizontal irradiance: scattered sunlight power on a horizontal surface.">DHI</abbr>, of 120 W/m².
-Assume total light on that surface, or <abbr title="GHI is global horizontal irradiance: all sunlight power on a horizontal surface.">GHI</abbr>, of 800 W/m².
-The ground reflects one quarter of the light, so its <abbr title="Albedo is the fraction of light that a surface reflects.">albedo</abbr> is 0.25.
-
-Use a calculation that estimates a physical process, called a <abbr title="A model is a calculation that estimates a real process from given inputs.">model</abbr>, with the sky equally bright in all directions:
+For a vertical panel, set the slope, or <abbr title="Tilt is the angle of a surface above a horizontal plane.">tilt</abbr>, to 90 degrees.
+Use horizontal scattered sunlight power, or <abbr title="DHI is diffuse horizontal irradiance: scattered sunlight power on a horizontal surface.">DHI</abbr>, of 120 W/m².
+Use total horizontal sunlight power, or <abbr title="GHI is global horizontal irradiance: all sunlight power on a horizontal surface.">GHI</abbr>, of 800 W/m².
+Set the ground reflection fraction, or <abbr title="Albedo is the fraction of light that a surface reflects.">albedo</abbr>, to 0.25.
 
 ```rust
 use ricemath_solar::{ground_diffuse, isotropic_sky_diffuse};
 
-let sky = isotropic_sky_diffuse(90.0_f64, 120.0)?; // about 60 W/m²
-let ground = ground_diffuse(90.0_f64, 800.0, 0.25)?; // about 100 W/m²
+let sky = isotropic_sky_diffuse(90.0_f64, 120.0).unwrap(); // about 60 W/m²
+let ground = ground_diffuse(90.0_f64, 800.0, 0.25).unwrap(); // about 100 W/m²
 let scattered = sky + ground; // about 160 W/m²
-# Ok::<(), ricemath_solar::Error>(())
 ```
 
-The sum is about 160 W/m² before light entry losses.
-This sum excludes the direct beam from the Sun.
-Add [beam_component](#beam_component) if you need the total light on the panel.
-The two component results also appear in the library's Rust examples.
-
-![A vertical panel receives scattered sky light on its upper field of view and reflected ground light on its lower field of view.](../images/solar-light-paths.svg)
-
-*Light paths: illustration, not to scale. The example uses a uniform sky and a flat ground surface.*
+This uniform-sky <abbr title="A model is a calculation that estimates a real process from given inputs.">model</abbr> gives about 160 W/m² of scattered <abbr title="Irradiance is sunlight power per square metre, measured in W/m².">irradiance</abbr> before light entry losses.
+The sum excludes the [direct beam](#beam_component) from the Sun.
 
 ## Words to know
 
@@ -138,6 +125,10 @@ You can skip a group if you already have its results.
 ![Time and site lead to Sun direction; weather and direction lead to panel sunlight; panel sunlight and weather lead to temperature.](../images/solar-call-map.svg)
 
 *Call map: illustration, not to scale. Arrows show required inputs; the bullets give alternatives and details.*
+
+![A vertical panel receives scattered sky light from above and reflected ground light from below.](../images/solar-light-paths.svg)
+
+*Light paths: illustration, not to scale. The worked example uses a uniform sky and a flat ground surface.*
 
 ## Who uses it
 

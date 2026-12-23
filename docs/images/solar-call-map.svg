@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" role="img" aria-labelledby="title desc">
   <title id="title">From time and weather to panel temperature</title>
-  <desc id="desc">Time and site supply Sun direction. Sun direction and weather supply sunlight components. Panel direction and sunlight components supply panel irradiance. Panel irradiance and weather supply a temperature model. Each box is a group of calls, with alternatives explained in the page.</desc>
+  <desc id="desc">Time and site supply Sun direction. Sun direction supplies tracker panel direction and helps split weather measurements into sunlight components. Panel direction and sunlight components supply panel irradiance. Panel irradiance and weather supply a temperature model. Each box is a group of calls, with alternatives explained in the page.</desc>
   <rect width="960" height="430" rx="12" fill="#fff"/>
   <g fill="#eef5fc" stroke="#17476a" stroke-width="2">
     <rect x="25" y="65" width="170" height="80" rx="8"/>
@@ -12,14 +12,14 @@
     <rect x="250" y="230" width="180" height="80" rx="8"/>
   </g>
   <g fill="none" stroke="#17476a" stroke-width="3" stroke-linejoin="round">
-    <path d="M195 105H240m-10-7 10 7-10 7M430 105H475m-10-7 10 7-10 7M680 105H725m-10-7 10 7-10 7M585 230V155m-7 10 7-10 7 10M835 145V220m-7-10 7 10 7-10M340 230V190H575V155m-7 10 7-10 7 10M430 270H475m-10-7 10 7-10 7M340 310V345H835V320m-7 10 7-10 7 10"/>
+    <path d="M195 105H240m-10-7 10 7-10 7M430 105H475m-10-7 10 7-10 7M680 105H725m-10-7 10 7-10 7M680 270H710V105H725m-10-7 10 7-10 7M835 145V220m-7-10 7 10 7-10M340 145V180H460V270H475m-10-7 10 7-10 7M430 270H475m-10-7 10 7-10 7M340 310V345H835V320m-7 10 7-10 7 10"/>
   </g>
   <g fill="#102e44" font-family="sans-serif" font-size="18" text-anchor="middle">
     <text x="480" y="32" font-size="23">A usual calculation path</text>
     <text x="110" y="100">Time and site</text><text x="110" y="125">day count, location</text>
     <text x="340" y="100">Sun direction</text><text x="340" y="125">zenith, azimuth</text>
-    <text x="582" y="100">Sunlight components</text><text x="582" y="125">GHI, DNI, DHI</text>
-    <text x="582" y="265">Panel direction</text><text x="582" y="290">tilt, azimuth</text>
+    <text x="582" y="100">Panel direction</text><text x="582" y="125">tilt, azimuth</text>
+    <text x="582" y="265">Sunlight components</text><text x="582" y="290">GHI, DNI, DHI</text>
     <text x="835" y="100">Panel irradiance</text><text x="835" y="125">beam + sky + ground</text>
     <text x="835" y="265">Temperature</text><text x="835" y="290">choose one model</text>
     <text x="340" y="265">Weather</text><text x="340" y="290">measure or estimate</text>

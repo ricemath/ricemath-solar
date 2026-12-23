@@ -26,7 +26,14 @@ fn opening_and_tasks() {
 #[test]
 fn audience_and_topics() {
     let audience = section("Who uses it");
-    assert!((2..=5).contains(&audience.lines().filter(|line| line.starts_with("- ")).count()));
+    assert!(
+        (2..=5).contains(
+            &audience
+                .lines()
+                .filter(|line| line.starts_with("- "))
+                .count()
+        )
+    );
     let topics = section("Main topics");
     for line in topics.lines().filter(|line| line.starts_with("- ")) {
         assert!(line.contains("https://en.wikipedia.org/wiki/"));
@@ -65,10 +72,64 @@ fn explained_terms() {
 #[test]
 fn call_map() {
     let words_end = PAGE.split_once("## Words to know\n").unwrap().1;
-    assert_eq!(words_end.split("\n## ").nth(1).unwrap().lines().next(), Some("How the parts fit together"));
+    assert_eq!(
+        words_end.split("\n## ").nth(1).unwrap().lines().next(),
+        Some("How the parts fit together")
+    );
     let map = section("How the parts fit together");
-    for name in ["julian_day", "solar_position", "spa_geocentric", "spa_topocentric", "haurwitz_ghi", "ineichen_perez", "erbs", "beam_component", "ground_diffuse", "sandia_cell_temperature", "faiman_temperature"] {
+    for name in [
+        "julian_day",
+        "solar_position",
+        "spa_geocentric",
+        "spa_topocentric",
+        "haurwitz_ghi",
+        "ineichen_perez",
+        "erbs",
+        "beam_component",
+        "ground_diffuse",
+        "sandia_cell_temperature",
+        "faiman_temperature",
+    ] {
         assert!(map.contains(name), "{name}");
     }
     assert!(map.lines().filter(|line| line.starts_with("- ")).count() >= 8);
+}
+
+#[test]
+fn safe_accessible_drawings() {
+    let drawings = [
+        (
+            "solar-call-map.svg",
+            include_str!("../docs/images/solar-call-map.svg"),
+        ),
+        (
+            "solar-light-paths.svg",
+            include_str!("../docs/images/solar-light-paths.svg"),
+        ),
+    ];
+    for (name, svg) in drawings {
+        assert!(svg.len() <= 40 * 1024);
+        assert!(svg.contains("<title id=\"title\">"));
+        assert!(svg.contains("<desc id=\"desc\">"));
+        assert!(svg.contains("aria-labelledby=\"title desc\""));
+        assert!(svg.contains("fill=\"#fff\""));
+        assert!(svg.contains("not to scale"));
+        assert!(PAGE.contains(&format!("(../images/{name})")));
+        for forbidden in [
+            "<script",
+            "href=",
+            "<image",
+            "<foreignObject",
+            "<style",
+            "<font",
+            "onload=",
+            "onclick=",
+        ] {
+            assert!(!svg.contains(forbidden), "{name}: {forbidden}");
+        }
+        for size in svg.split("font-size=\"").skip(1) {
+            let size: u32 = size.split('"').next().unwrap().parse().unwrap();
+            assert!(size >= 12);
+        }
+    }
 }
