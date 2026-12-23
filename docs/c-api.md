@@ -957,7 +957,7 @@ printf("code %d result %.12g\n", (int)code, result);
 ```
 
 ```text
-code 0 result 0
+code 0 result 74.16796225
 ```
 
 - **Method:** Uses the line from the panel point to the neighbouring row edge.
@@ -995,7 +995,7 @@ printf("code %d result %.12g\n", (int)code, result);
 ```
 
 ```text
-code 0 result 0
+code 0 result 74.16796225
 ```
 
 - **Method:** Intersects the Sun ray with the next row in a vertical slice.
@@ -2121,7 +2121,7 @@ code 0 result 44.5051746388
 
 ### `delta_t`
 
-- **In plain words:** Gives the difference between Terrestrial Time and Universal Time, in seconds, for a decimal year. Use it as the `delta_t` input of the sun position functions.
+- **In plain words:** Gives the difference between terrestrial time and universal time, in seconds, for a decimal year. Pass the result as `delta_t` to the Sun position functions.
 
 - **Call:**
 
@@ -2150,7 +2150,7 @@ printf("code %d result %.12g\n", (int)code, result);
 ```
 
 ```text
-code 0 result 0
+code 0 result 74.16796225
 ```
 
 - **Method:** Uses the piecewise polynomial fits for delta-T.
