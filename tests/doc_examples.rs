@@ -404,6 +404,10 @@ fn public_functions() -> Vec<(&'static str, String, bool)> {
     for (module, source) in MODULE_SOURCES {
         for rest in source.split("\npub fn ").skip(1) {
             let end = rest.find(['(', '<']).unwrap();
+            // The uncertain forms are described on their own page, not in the plain README count.
+            if rest[..end].ends_with("_u") || rest[..end].ends_with("_propagate") {
+                continue;
+            }
             found.push((
                 module,
                 rest[..end].to_string(),
