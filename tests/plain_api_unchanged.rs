@@ -88,5 +88,5 @@ fn a_new_function_is_allowed() {
     let mut extended = current.clone();
     extended.push("sig geometry::brand_new | pub fn brand_new()".to_string());
     let pinned = current.join("\n");
-    assert!(differences(&pinned, &extended).is_empty());
+    assert_eq!(differences(&pinned, &extended), Vec::<String>::new());
 }

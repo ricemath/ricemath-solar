@@ -2,8 +2,8 @@
 //! signatures from `src/`, the declarations of `capi/include/ricemath_solar.h`, and computes the
 //! result bits of the public scalar functions at three normal points.
 
+use core::fmt::Write as _;
 use ricemath_solar::{Components, Float, Site};
-use std::fmt::Write as _;
 use std::fs;
 use std::path::PathBuf;
 
@@ -128,6 +128,7 @@ fn val(f: &str, arg: &str) -> [f64; 3] {
         ("sandia_cell_temperature", "delta_t") => [3.0, 3.0, 2.0],
         ("boland" | "boland_diffuse_fraction", "a") => [8.0, 7.9, 8.1],
         ("boland" | "boland_diffuse_fraction", "b") => [-0.6, -0.58, -0.62],
+        ("masking_angle", "slant_height") => [0.5, 0.3, 0.8],
         ("delta_t", "year") => [1990.5, 2020.25, 2045.75],
         (_, "hours_ut") => [6.0, 12.0, 15.0],
         (_, "poa_global") => [400.0, 800.0, 1000.0],
@@ -136,12 +137,11 @@ fn val(f: &str, arg: &str) -> [f64; 3] {
         (_, "u0") => [25.0, 26.0, 30.0],
         (_, "u1") => [6.0, 7.0, 8.0],
         (_, "u_c") => [29.0, 30.0, 32.0],
-        (_, "u_v") => [0.0, 1.0, 2.0],
+        (_, "u_v" | "du_wind") => [0.0, 1.0, 2.0],
         (_, "module_efficiency") => [0.15, 0.18, 0.2],
         (_, "alpha_absorption" | "absorptance" | "transmittance_absorptance") => [0.9, 0.85, 0.95],
         (_, "noct") => [45.0, 47.0, 50.0],
         (_, "u_const") => [25.0, 29.0, 30.0],
-        (_, "du_wind") => [0.0, 1.0, 2.0],
         (_, "zenith" | "solar_zenith") => [30.0, 55.0, 75.0],
         (_, "air_mass" | "relative_air_mass") => [1.2, 1.8, 3.0],
         (_, "linke_turbidity") => [2.0, 3.0, 4.0],
@@ -188,39 +188,44 @@ pub(crate) trait Bits {
     /// The words.
     fn words(&self) -> Vec<u64>;
 }
-macro_rules! impl_bits {
-    ($t:ty) => {
-        impl Bits for Result<$t, ricemath_solar::Error> {
-            fn words(&self) -> Vec<u64> {
-                match self {
-                    Ok(v) => vec![f64::from(*v).to_bits()],
-                    Err(_) => vec![u64::MAX],
-                }
-            }
-        }
-        impl Bits for Result<Components<$t>, ricemath_solar::Error> {
-            fn words(&self) -> Vec<u64> {
-                match self {
-                    Ok(c) => [c.ghi, c.dni, c.dhi]
-                        .iter()
-                        .map(|x| f64::from(*x).to_bits())
-                        .collect(),
-                    Err(_) => vec![u64::MAX],
-                }
-            }
-        }
-        impl Bits for Result<($t, $t), ricemath_solar::Error> {
-            fn words(&self) -> Vec<u64> {
-                match self {
-                    Ok((a, b)) => vec![f64::from(*a).to_bits(), f64::from(*b).to_bits()],
-                    Err(_) => vec![u64::MAX],
-                }
-            }
-        }
-    };
+/// A float type of the tests: widening to f64 is exact.
+pub(crate) trait Wide: Float {
+    /// The value as f64.
+    fn wide(self) -> f64;
 }
-impl_bits!(f64);
-impl_bits!(f32);
+impl Wide for f64 {
+    fn wide(self) -> f64 {
+        self
+    }
+}
+impl Wide for f32 {
+    fn wide(self) -> f64 {
+        f64::from(self)
+    }
+}
+impl<T: Wide> Bits for Result<T, ricemath_solar::Error> {
+    fn words(&self) -> Vec<u64> {
+        self.map_or(vec![u64::MAX], |v| vec![v.wide().to_bits()])
+    }
+}
+impl<T: Wide> Bits for Result<Components<T>, ricemath_solar::Error> {
+    fn words(&self) -> Vec<u64> {
+        self.map_or(vec![u64::MAX], |c| {
+            vec![
+                c.ghi.wide().to_bits(),
+                c.dni.wide().to_bits(),
+                c.dhi.wide().to_bits(),
+            ]
+        })
+    }
+}
+impl<T: Wide> Bits for Result<(T, T), ricemath_solar::Error> {
+    fn words(&self) -> Vec<u64> {
+        self.map_or(vec![u64::MAX], |(a, b)| {
+            vec![a.wide().to_bits(), b.wide().to_bits()]
+        })
+    }
+}
 
 fn line(out: &mut Vec<String>, kind: &str, name: &str, k: usize, args: &[f64], r: &impl Bits) {
     let mut s = format!("val {kind} {name} {k} ");
@@ -248,12 +253,7 @@ macro_rules! scalar {
     };
 }
 
-fn all_scalar<T: Float>(kind: &str, out: &mut Vec<String>)
-where
-    Result<T, ricemath_solar::Error>: Bits,
-    Result<Components<T>, ricemath_solar::Error>: Bits,
-    Result<(T, T), ricemath_solar::Error>: Bits,
-{
+fn scalar_cell_temperature<T: Wide>(kind: &str, out: &mut Vec<String>) {
     scalar!(
         out,
         kind,
@@ -311,6 +311,9 @@ where
             absorptance
         )
     );
+}
+
+fn scalar_decomposition<T: Wide>(kind: &str, out: &mut Vec<String>) {
     scalar!(out, kind, clearsky::haurwitz_ghi(zenith));
     scalar!(
         out,
@@ -356,6 +359,9 @@ where
         kind,
         decomposition::clearsky_index(ghi, clearsky_ghi, max_index)
     );
+}
+
+fn scalar_geometry<T: Wide>(kind: &str, out: &mut Vec<String>) {
     scalar!(out, kind, delta_t::delta_t(year));
     scalar!(
         out,
@@ -408,6 +414,9 @@ where
         kind,
         geometry::masked_sky_view_factor(surface_tilt, masking_angle)
     );
+}
+
+fn scalar_iam_position<T: Wide>(kind: &str, out: &mut Vec<String>) {
     scalar!(out, kind, iam::ashrae_iam(aoi, b0));
     scalar!(out, kind, iam::martin_ruiz_iam(aoi, a_r));
     scalar!(out, kind, iam::physical_iam(aoi, n, extinction, thickness));
@@ -432,6 +441,9 @@ where
         kind,
         position::daily_extraterrestrial_horizontal(latitude, declination, dni_extra)
     );
+}
+
+fn scalar_transposition<T: Wide>(kind: &str, out: &mut Vec<String>) {
     scalar!(
         out,
         kind,
@@ -497,7 +509,9 @@ where
         kind,
         transposition::king_sky_diffuse(surface_tilt, solar_zenith, ghi, dhi)
     );
-    // Functions with a flag, an array or a table argument.
+}
+
+fn scalar_flagged<T: Wide>(kind: &str, out: &mut Vec<String>) {
     for k in 0..3 {
         let v = |n: &str| val("t", n)[k];
         let a = [
@@ -533,6 +547,15 @@ where
         let r = ricemath_solar::iam::table_iam(T::from_f64(v("aoi")), &ang, &vals);
         line(out, kind, "table_iam", k, &[v("aoi")], &r);
     }
+}
+
+fn all_scalar<T: Wide>(kind: &str, out: &mut Vec<String>) {
+    scalar_cell_temperature::<T>(kind, out);
+    scalar_decomposition::<T>(kind, out);
+    scalar_geometry::<T>(kind, out);
+    scalar_iam_position::<T>(kind, out);
+    scalar_transposition::<T>(kind, out);
+    scalar_flagged::<T>(kind, out);
 }
 
 /// The f64-only functions (the Debug text of the result round-trips every bit).
