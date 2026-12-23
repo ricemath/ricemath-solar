@@ -179,7 +179,8 @@ extern "C" {
  * Always inspect note after a call that returns 0: note 0 is nothing to report; otherwise
  * note = kind + 256 * (input position + 1), or the kind alone for a seam with no named input.
  * Kind 1 is near_limit; kind 2 is unavailable (value and std_dev are NaN).
- * A call with a note returns status 0. Status numbers and error numbers are those of the plain header.
+ * A call with a note returns status 0.
+ * Status numbers and error numbers are those of the plain header.
  * rm_solar_note_text returns static text for a note; do not free it.
  */
 #define RM_SOLAR_NOTE_NEAR_LIMIT 1
