@@ -44,7 +44,7 @@ The sum excludes the [direct beam](#beam_component) from the Sun.
 - [A logarithm](https://en.wikipedia.org/wiki/Logarithm) reverses an exponential calculation, which describes repeated growth or decay.
 - [Zenith](https://en.wikipedia.org/wiki/Solar_zenith_angle) is the angle from straight up to the Sun.
 - [Azimuth](https://en.wikipedia.org/wiki/Azimuth) is direction around the horizon, measured eastward from north.
-- [Tilt](https://en.wikipedia.org/wiki/Tilt_angle) is the angle of a surface above a horizontal plane.
+- [Tilt](https://en.wikipedia.org/wiki/Inclined_plane) is the angle of a surface above a horizontal plane.
 - [Elevation](https://en.wikipedia.org/wiki/Elevation) is height above sea level for a site, or angle above the horizon for the Sun.
 - [A normal](https://en.wikipedia.org/wiki/Normal_(geometry)) is a line at a right angle to a surface.
 - [Angle of incidence (AOI)](https://en.wikipedia.org/wiki/Angle_of_incidence_(optics)) is the angle between incoming light and the surface normal.
@@ -67,7 +67,7 @@ The sum excludes the [direct beam](#beam_component) from the Sun.
 - [Terrestrial Time (TT)](https://en.wikipedia.org/wiki/Terrestrial_Time) is a uniform time reference used for Earth's orbit.
 - [Delta-T](https://en.wikipedia.org/wiki/Delta_T_(timekeeping)) is TT minus UT, in seconds.
 - [An astronomical unit (AU)](https://en.wikipedia.org/wiki/Astronomical_unit) is a distance unit based on the distance from Earth to the Sun.
-- [Geocentric](https://en.wikipedia.org/wiki/Geocentric_model) means viewed from the centre of Earth.
+- [Geocentric](https://en.wikipedia.org/wiki/Celestial_coordinate_system) means viewed from the centre of Earth.
 - [Heliocentric](https://en.wikipedia.org/wiki/Heliocentrism) means viewed from the centre of the Sun.
 - [Topocentric](https://en.wikipedia.org/wiki/Horizontal_coordinate_system) means viewed from the observer's site.
 - [Right ascension and declination](https://en.wikipedia.org/wiki/Equatorial_coordinate_system) locate the Sun relative to Earth's equator.
@@ -90,7 +90,7 @@ The sum excludes the [direct beam](#beam_component) from the Sun.
 - [A cosine](https://en.wikipedia.org/wiki/Sine_and_cosine) is a number that describes the alignment of two directions.
 - [A polynomial](https://en.wikipedia.org/wiki/Polynomial) adds powers of an input, each multiplied by a coefficient.
 - [A floating-point number](https://en.wikipedia.org/wiki/Floating-point_arithmetic) stores an approximate number as `f32` or `f64`.
-- [Finite](https://en.wikipedia.org/wiki/Finite_number) means neither infinite nor NaN, the marker for an undefined number.
+- [Finite](https://en.wikipedia.org/wiki/Floating-point_arithmetic) means neither infinite nor NaN, the marker for an undefined number.
 
 All model inputs must be finite.
 `T::MIN_POSITIVE` is the smallest positive normal value of the selected number type.
@@ -124,7 +124,7 @@ You can skip a group if you already have its results.
 
 ![Time and site lead to Sun direction; weather and direction lead to panel sunlight; panel sunlight and weather lead to temperature.](../images/solar-call-map.svg)
 
-*Call map: illustration, not to scale. Arrows show required inputs; the bullets give alternatives and details.*
+*Call map: illustration, not to scale. Arrows show selected inputs; the bullets give alternatives and details.*
 
 ![A vertical panel receives scattered sky light from above and reflected ground light from below.](../images/solar-light-paths.svg)
 
