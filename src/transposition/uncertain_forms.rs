@@ -70,9 +70,9 @@ fn floor0<const N: usize>(v: Dual<N>, sel: u32, k: usize) -> Dual<N> {
     }
 }
 
-/// `sin(tilt / 2)` and `cos(tilt / 2)` of the input `i`.
-fn half<const N: usize>(x: &[f64; N], i: usize) -> (Dual<N>, Dual<N>) {
-    let h = Dual::var(x[i], i).rad().scale(0.5);
+/// `sin(tilt / 2)` and `cos(tilt / 2)` of the tilt `v`, input number `i`.
+fn half<const N: usize>(v: f64, i: usize) -> (Dual<N>, Dual<N>) {
+    let h = Dual::var(v, i).rad().scale(0.5);
     (h.sin(), h.cos())
 }
 
@@ -111,7 +111,7 @@ with_fn!(
     [],
     |v| isotropic_sky_diffuse(v[0], v[1]),
     |x: &[f64; 2], _sel| {
-        let (_, c) = half(x, 0);
+        let (_, c) = half(x[0], 0);
         Model {
             out: [Dual::var(x[1], 1) * c * c],
             dec: [],
@@ -144,7 +144,7 @@ with_fn!(
     [],
     |v| ground_diffuse(v[0], v[1], v[2]),
     |x: &[f64; 3], _sel| {
-        let (s, _) = half(x, 0);
+        let (s, _) = half(x[0], 0);
         Model {
             out: [Dual::var(x[1], 1) * Dual::var(x[2], 2) * s * s],
             dec: [],
@@ -244,7 +244,7 @@ with_fn!(
         };
         let rb = floor0(c, sel, 2) / cz;
         let ai = Dual::var(x[4], 4) / Dual::var(x[6], 6);
-        let (_, hc) = half(x, 0);
+        let (_, hc) = half(x[0], 0);
         let out = Dual::var(x[5], 5) * (ai * rb + (Dual::c(1.0) - ai) * hc * hc);
         Model {
             out: [out],
@@ -317,7 +317,7 @@ with_fn!(
         } else {
             Dual::c(0.0)
         };
-        let (s, hc) = half(x, 0);
+        let (s, hc) = half(x[0], 0);
         let raw = Dual::var(x[6], 6)
             * (ai * rb + (Dual::c(1.0) - ai) * hc * hc * (Dual::c(1.0) + f * s * s * s));
         Model {
@@ -344,7 +344,7 @@ single_forms!(
         (dhi, 100.0, 5.0),
         (dni_extra, 1361.0, 2.0)
     ],
-    "The clamps of the cosine and of the result are corners. The formula changes at ghi 0 (the horizon term is left out): that is a jump, and the output is unavailable with a reason. Where dni is 0 the square root has no finite slope: the output is unavailable when dni has a std_dev above 0."
+    "The clamps of the cosine and of the result are corners. The formula changes at ghi 0 (the horizon term is left out): that is a jump, and the output is unavailable with a reason. Where dni is 0 the square root has no finite slope: the output is unavailable when dni has a `std_dev` above 0."
 );
 
 // ---------------------------------------------------------------- klucher_sky_diffuse
@@ -377,7 +377,7 @@ with_fn!(
             Dual::c(1.0)
         };
         let f = Dual::c(1.0) - ratio * ratio;
-        let (s, hc) = half(x, 0);
+        let (s, hc) = half(x[0], 0);
         let sz = Dual::var(x[2], 2).rad().sin();
         let raw = dhi
             * hc
@@ -423,7 +423,7 @@ with_fn!(
     [RESULT_FLOOR],
     |v| king_sky_diffuse(v[0], v[1], v[2], v[3]),
     |x: &[f64; 4], sel| {
-        let (s, c) = half(x, 0);
+        let (s, c) = half(x[0], 0);
         let raw = Dual::var(x[3], 3) * c * c
             + Dual::var(x[2], 2) * (Dual::var(x[1], 1).scale(0.012) - Dual::c(0.04)) * s * s;
         Model {

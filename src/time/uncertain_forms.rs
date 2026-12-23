@@ -46,5 +46,5 @@ single_forms!(
     unix_with,
     1,
     [(seconds, 1_700_000_000.0, 1.0)],
-    "One closed form on the whole domain: no seam and no limit. The value is a day count: a std_dev of 1 second gives about 1.16e-5 days."
+    "One closed form on the whole domain: no seam and no limit. The value is a day count: a `std_dev` of 1 second gives about 1.16e-5 days."
 );
