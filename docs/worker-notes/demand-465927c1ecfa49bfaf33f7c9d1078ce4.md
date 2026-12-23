@@ -8,3 +8,4 @@ Added details and relationships for all 81 functions and 29 glossary definitions
 All 15 focused documentation tests pass. Added an explicit network-only HTTP check; the full gate is running. Original explanatory fields were retained by insertion-only editing.
 Verified all original function fields byte for byte against the pre-edit base; the HTTP reading-link test passed. Adding executable checks for the documented low-Sun, interpolation, batch and thermal edge cases.
 The HTTP check confirmed 71 English Wikipedia links (under one second), and executable model edge checks passed. The gate found an unnecessary raw-string delimiter in the new test; fixed it and checking clippy before restarting the gate.
+Clippy passes after the delimiter fix. Final preservation review confirms all 81 original sections and the overview opening are unchanged; awaiting the complete project gate.
