@@ -140,7 +140,7 @@ fn relative_air_mass_with<T: Float>(
         &RELATIVE_AIR_MASS_SPEC,
         relative_air_mass(values[0]),
         &call,
-        &[] as &[Seam; 0],
+        &[],
         |x: &[f64; 1], _sel| {
             let z = Dual::var(x[0], 0);
             let tail = (Dual::c(96.079_95) - z).powf_c(-1.6364);
@@ -187,7 +187,7 @@ fn absolute_air_mass_with<T: Float>(
         &ABSOLUTE_AIR_MASS_SPEC,
         absolute_air_mass(values[0], values[1]),
         &call,
-        &[] as &[Seam; 0],
+        &[],
         |x: &[f64; 2], _sel| {
             let r = Dual::var(x[0], 0);
             let p = Dual::var(x[1], 1);
@@ -233,7 +233,7 @@ fn extra_with<T: Float>(
         &EXTRA_SPEC,
         extraterrestrial_irradiance(values[0], values[1]),
         &call,
-        &[] as &[Seam; 0],
+        &[],
         |x: &[f64; 2], _sel| {
             let g = (Dual::var(x[0], 0) - Dual::c(1.0)).scale(2.0 * core::f64::consts::PI / 365.0);
             let g2 = g.scale(2.0);
@@ -714,7 +714,7 @@ fn profile_with<T: Float>(
         &PROFILE_SPEC,
         profile_angle(values[0], values[1], values[2]),
         &call,
-        &[] as &[Seam; 0],
+        &[],
         |x: &[f64; 3], _sel| {
             let z = Dual::var(x[0], 0).rad();
             let across = z.sin() * (Dual::var(x[1], 1) - Dual::var(x[2], 2)).rad().cos();
@@ -764,7 +764,7 @@ fn masking_with<T: Float>(
         &MASKING_SPEC,
         masking_angle(values[0], values[1], values[2]),
         &call,
-        &[] as &[Seam; 0],
+        &[],
         |x: &[f64; 3], _sel| {
             let b = Dual::var(x[0], 0).rad();
             let span = Dual::var(x[1], 1) * (Dual::c(1.0) - Dual::var(x[2], 2));
@@ -878,7 +878,7 @@ fn svf_with<T: Float>(
         &SVF_SPEC,
         masked_sky_view_factor(values[0], values[1]),
         &call,
-        &[] as &[Seam; 0],
+        &[],
         |x: &[f64; 2], _sel| {
             let c = (Dual::var(x[0], 0) + Dual::var(x[1], 1)).rad().scale(0.5).cos();
             Model {
