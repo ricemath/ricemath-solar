@@ -851,7 +851,7 @@ single_forms!(
     row_shaded_fraction_propagate,
     shaded_with,
     3,
-    [(profile_angle, 50.0, 1.0), (surface_tilt, 30.0, 0.5), (gcr, 0.4, 0.02)],
+    [(profile_angle, 20.0, 1.0), (surface_tilt, 30.0, 0.5), (gcr, 0.8, 0.02)],
     "The clamps at 0 and 1 are corners (the value is continuous): a nominal point within 2 standard deviations gives the result with a near-limit warning."
 );
 
