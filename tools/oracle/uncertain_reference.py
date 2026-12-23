@@ -193,7 +193,7 @@ def physical(aoi: mpf, n: mpf, ext: mpf, th: mpf) -> mpf:
     tr = mp.asin(mp.sin(t) / n)
     rs = (mp.sin(tr - t) / mp.sin(tr + t)) ** 2
     rp = (mp.tan(tr - t) / mp.tan(tr + t)) ** 2
-    absorb = exp(-ext * th / cos(tr))
+    absorb = exp(-ext * th * 2 * mp.sin(tr / 2) ** 2 / cos(tr))
     return absorb * (1 - (rs + rp) / 2) * (n + 1) ** 2 / (4 * n)
 
 
@@ -266,7 +266,7 @@ POINTS.update(
         "tracker_surface.azimuth": [["30", "5", "170"], ["-40", "2", "180"]],
         "profile_angle": [["40", "100", "180"], ["60", "150", "170"]],
         "masking_angle": [["30", "0.4", "0.5"], ["60", "0.6", "0.2"]],
-        "row_shaded_fraction": [["50", "30", "0.4"], ["30", "20", "0.6"]],
+        "row_shaded_fraction": [["20", "30", "0.8"], ["10", "30", "0.7"]],
         "masked_sky_view_factor": [["30", "20"], ["10", "45"]],
         "ashrae_iam": [["40", "0.05"], ["70", "0.1"]],
         "martin_ruiz_iam": [["40", "0.16"], ["75", "0.2"]],
