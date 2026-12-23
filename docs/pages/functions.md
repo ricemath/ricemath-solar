@@ -3,7 +3,7 @@
 
 ## In plain words
 
-This library helps you estimate sunlight on a <abbr title="A module is a solar panel made of cells that turn light into electricity.">solar panel</abbr>.
+This library helps you estimate sunlight on a <abbr title="A solar panel contains cells that turn light into electricity">solar panel</abbr>.
 It also estimates how hot the panel will get.
 
 ## What you can do with it
