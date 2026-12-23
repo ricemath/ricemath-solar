@@ -957,7 +957,7 @@ printf("code %d result %.12g\n", (int)code, result);
 ```
 
 ```text
-code 0 result 74.16796225
+code 0 result 0
 ```
 
 - **Method:** Uses the line from the panel point to the neighbouring row edge.
@@ -995,7 +995,7 @@ printf("code %d result %.12g\n", (int)code, result);
 ```
 
 ```text
-code 0 result 74.16796225
+code 0 result 0
 ```
 
 - **Method:** Intersects the Sun ray with the next row in a vertical slice.
