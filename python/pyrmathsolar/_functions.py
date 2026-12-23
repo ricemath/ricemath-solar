@@ -224,5 +224,7 @@ def _factory(row: tuple) -> Callable:
     return call
 
 
-for _row in FUNCTIONS + PART2_FUNCTIONS:
+DELTA_T_FUNCTIONS = tuple(row for row in PROTOTYPES if row[0][9:].removesuffix("_f32") == "delta_t")
+
+for _row in FUNCTIONS + PART2_FUNCTIONS + DELTA_T_FUNCTIONS:
     globals()[_row[0][9:]] = _factory(_row)

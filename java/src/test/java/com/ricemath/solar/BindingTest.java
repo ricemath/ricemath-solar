@@ -135,8 +135,41 @@ public final class BindingTest {
             rows++;
         }
         check(rows > 1000 && rows == end, "incomplete stream");
-        check(covered.size() == 102, "missing replay functions: " + covered.size());
+        check(covered.size() == 103, "missing replay functions: " + covered.size());
         System.out.println("replay: " + rows + " rows agree bit for bit, including native errors");
+    }
+    static double number(String t) {
+        return switch (t.toLowerCase()) {
+            case "nan" -> Double.NaN;
+            case "inf", "+inf" -> Double.POSITIVE_INFINITY;
+            case "-inf" -> Double.NEGATIVE_INFINITY;
+            default -> Double.parseDouble(t);
+        };
+    }
+    static void deltaT() throws Exception {
+        int rows = 0;
+        double eps = Math.ulp(1.0);
+        for (String line : Files.readAllLines(Path.of("tests/data/delta_t.tsv"))) {
+            if (line.startsWith("#") || line.startsWith("function\t")) continue;
+            String[] c = line.split("\t");
+            double year = number(c[2]);
+            if (!c[12].equals("-")) {
+                try { Solar.deltaT(year); throw new AssertionError("expected failure " + line); }
+                catch (SolarException e) { check(e.field().equals("year"), "field year"); }
+            } else {
+                double got = Solar.deltaT(year);
+                check(Math.abs(got - Double.parseDouble(c[13])) <= Double.parseDouble(c[16])
+                    * eps * Double.parseDouble(c[15]), "delta_t differs " + line);
+            }
+            rows++;
+        }
+        check(rows > 100, "delta_t rows");
+        try { Solar.deltaT(6000.5); throw new AssertionError("above range"); }
+        catch (SolarException e) { check(e.field().equals("year"), "range field"); }
+        try { Solar.deltaT(Double.NaN); throw new AssertionError("nan"); }
+        catch (SolarException e) { check(e.kind() == SolarException.Kind.INVALID_INPUT, "nan kind"); }
+        check(Math.abs(Solar.deltaT(2000.0f) - Solar.deltaT(2000.0)) < 1e-3, "float agrees");
+        System.out.println("delta_t: " + rows + " reference rows agree");
     }
     static void arraysAndErrors() {
         try { Solar.sapmIam(20, new double[]{1}); throw new AssertionError("short SAPM"); }
@@ -187,7 +220,7 @@ public final class BindingTest {
     }
     /** Run all acceptance checks. @param args unused @throws Exception on failure */
     public static void main(String[] args) throws Exception {
-        coverage(); replay(); arraysAndErrors(); threads();
+        coverage(); replay(); deltaT(); arraysAndErrors(); threads();
         check(!Solar.version().isBlank(), "native version");
         check(Solar.errorKind(257) == SolarException.Kind.INVALID_INPUT, "status kind");
         check(Solar.errorKindName(257).equals("invalid_input"), "native error name");

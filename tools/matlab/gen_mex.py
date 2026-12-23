@@ -41,6 +41,8 @@ class Function:
 
 def unit_of(function: str, argument: str) -> str:
     """Return the unit text of an argument."""
+    if function == "delta_t" and argument == "year":
+        return "decimal year, finite in [-2000, 6000]"
     if argument == "delta_t":
         return "degrees Celsius" if function.startswith("sandia_cell") else "s"
     if argument in UNITS:

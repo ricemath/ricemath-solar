@@ -21,6 +21,31 @@ This package is in this repository only. No package registry has it. Build it fr
 
 Import line: in Octave, run `pkg load ricemath-solar` after you install the archive. In a checkout, run `addpath` for the folders as shown below. In MATLAB and Octave, call each function as `ricemath.solar.<name>(...)`.
 
+### delta_t
+
+**Call:** `ricemath.solar.delta_t(year)`. Pass `single(year)` for single precision.
+With two outputs, `[result, err] = ricemath.solar.delta_t(year)` returns error details.
+
+**In plain words:** Gives the difference between terrestrial time and universal time, in seconds, for a decimal year. Pass the result as `delta_t` to the Sun position functions.
+
+**Inputs:** `year` is a decimal year, finite and in `[-2000, 6000]`. Arrays keep their shape.
+
+**Result:** TT minus UT in seconds. Future values are predictions.
+
+**It fails when:** The year is not finite or outside the range. A plain call raises
+`ricemath:solar:invalid_input`; with two outputs, `err.field` is `year` and its status
+is 257. A nonfinite result reports `no_value`.
+
+**Method:** Uses the polynomial expressions by year range of Espenak and Meeus.
+
+```matlab
+fprintf("%.2f\n", ricemath.solar.delta_t(2000.0));
+```
+
+```text
+63.86
+```
+
 ### Build with Octave
 
 Use Octave 8 or newer, its development tools (`mkoctfile`), a C compiler, Rust/Cargo, Python 3 and tar. From the repository root on Linux, build as the gate

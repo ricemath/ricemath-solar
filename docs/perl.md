@@ -113,6 +113,34 @@ Not in this language: from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, e
 
 The Perl module has no call for the number operations above. Use the operators and functions of Perl instead.
 
+### delta_t
+
+**Call:** `Math::RiceMath::Solar::delta_t($year)`. Call
+`Math::RiceMath::Solar::delta_t_f32($year)` for single precision. Use the full names.
+
+**In plain words:** Gives the difference between terrestrial time and universal time, in seconds, for a decimal year. Pass the result as `delta_t` to the Sun position functions.
+
+**Inputs:** `year` is a decimal year, finite and in `[-2000, 6000]`.
+
+**Result:** Seconds, TT minus UT. Future values are predictions.
+
+**It fails when:** The year is not finite or outside the range. The exception is
+`Math::RiceMath::Solar::Error::InvalidInput` and its field is `year`.
+A nonfinite result throws `Math::RiceMath::Solar::Error::NoValue`.
+
+**Method:** Uses the polynomial expressions by year range of Espenak and Meeus.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Solar ();
+printf "%.2f\n", Math::RiceMath::Solar::delta_t(2000.0);
+```
+
+```text
+63.86
+```
+
 ### Words to know
 
 - Irradiance is the power of sunlight on each square metre, in watts per square metre (W/m²).

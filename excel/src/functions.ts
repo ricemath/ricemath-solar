@@ -645,3 +645,13 @@ export const king_sky_diffuse = (
   ghi: number,
   dhi: number,
 ): number => call(() => engine().f64.kingSkyDiffuse(surface_tilt, solar_zenith, ghi, dhi));
+
+/**
+ * Estimate TT minus UT from a decimal year. Future values are predictions.
+ * @customfunction DELTA_T
+ * @param year Decimal year, finite in [-2000, 6000].
+ * @returns TT minus UT in seconds.
+ */
+export function delta_t(year: number): number {
+  return call(() => engine().f64.deltaT(year));
+}

@@ -47,6 +47,8 @@ for _row in _STRUCTURES.replace("\n    ", " ").splitlines():
 
 # One row per export in source order, including the three fixed exports.
 _DECLARATIONS = """
+delta_t i year:d out:*d detail:*rm_solar_error_detail
+delta_t_f32 i year:f out:*f detail:*rm_solar_error_detail
 julian_day i year:i month:u day:d out:*d detail:*rm_solar_error_detail
 unix_to_julian_day i seconds:d out:*d detail:*rm_solar_error_detail
 spa_geocentric i jd:d delta_t:d out:*rm_solar_geocentric detail:*rm_solar_error_detail

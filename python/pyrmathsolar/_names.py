@@ -1,6 +1,8 @@
 """The public function names, in the order of the ctypes layer (no library load)."""
 
 FUNCTION_NAMES = (
+    "delta_t",
+    "delta_t_f32",
     "cos_angle_of_incidence",
     "cos_angle_of_incidence_f32",
     "relative_air_mass",

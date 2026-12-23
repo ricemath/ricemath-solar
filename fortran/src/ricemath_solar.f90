@@ -1470,6 +1470,28 @@ module ricemath_solar
       real(c_float), intent(out) :: out
       type(rm_solar_error_detail), optional, intent(inout) :: detail
     end function rm_solar_sunset_hour_angle_f32
+    function rm_solar_delta_t( &
+      year, &
+      out, &
+      detail) &
+      bind(C, name="rm_solar_delta_t") result(status)
+      import
+      integer(c_int32_t) :: status
+      real(c_double), value :: year
+      real(c_double), intent(out) :: out
+      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    end function rm_solar_delta_t
+    function rm_solar_delta_t_f32( &
+      year, &
+      out, &
+      detail) &
+      bind(C, name="rm_solar_delta_t_f32") result(status)
+      import
+      integer(c_int32_t) :: status
+      real(c_float), value :: year
+      real(c_float), intent(out) :: out
+      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    end function rm_solar_delta_t_f32
     function rm_solar_daily_extraterrestrial_horizontal( &
       latitude, &
       declination, &
@@ -1781,6 +1803,7 @@ module ricemath_solar
   public :: rm_solar_tracker_surface, rm_solar_tracker_rotation_f32, rm_solar_tracker_surface_f32
   public :: rm_solar_schlick_iam, rm_solar_schlick_iam_f32, rm_solar_hour_angle
   public :: rm_solar_hour_angle_f32, rm_solar_sunset_hour_angle, rm_solar_sunset_hour_angle_f32
+  public :: rm_solar_delta_t, rm_solar_delta_t_f32
   public :: rm_solar_daily_extraterrestrial_horizontal, rm_solar_daily_extraterrestrial_horizontal_f32, rm_solar_reindl_sky_diffuse
   public :: rm_solar_reindl_sky_diffuse_f32, rm_solar_klucher_sky_diffuse, rm_solar_klucher_sky_diffuse_f32
   public :: rm_solar_king_sky_diffuse, rm_solar_king_sky_diffuse_f32, rm_solar_sun_rise_transit_set

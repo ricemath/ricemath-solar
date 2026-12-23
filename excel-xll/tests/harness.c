@@ -104,7 +104,7 @@ int main(int argc, char **argv) {
     check(open != NULL && close != NULL && manager != NULL, "lifecycle exports");
     if (open == NULL || close == NULL || manager == NULL) { (void)FreeLibrary(library); return 2; }
     check(open() == 1 && freed == 1, "open and free module name");
-    check(sizeof(rows) / sizeof(rows[0]) == 54, "all 54 C exports have UDF rows");
+    check(sizeof(rows) / sizeof(rows[0]) == 55, "all 55 C exports have UDF rows");
     for (size_t index = 0; index < sizeof(rows) / sizeof(rows[0]); ++index) { check(rows[index].seen == 1, "each UDF registered once"); }
     check(argc >= 4 && replay(library, argv[2], argv[3]) == 0, "fixture replay and C export coverage");
     adapter_checks(library);

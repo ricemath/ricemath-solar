@@ -218,6 +218,8 @@ for parameter ranges and model units. `__version__` is the string from `rm_solar
 | `analytic_sun_position_f32` | `rm_solar_analytic_sun_position_f32` | `(latitude, declination, hour_angle) → AnalyticPosition` |
 | `sapm_iam_f32` | `rm_solar_sapm_iam_f32` | `(aoi, b) → float` |
 | `table_iam_f32` | `rm_solar_table_iam_f32` | `(aoi, angles, values) → float` |
+| `delta_t` | `rm_solar_delta_t` | `(year) → float` |
+| `delta_t_f32` | `rm_solar_delta_t_f32` | `(year) → float` |
 | `sun_rise_transit_set` | `rm_solar_sun_rise_transit_set` | `(jd_0h_ut, delta_t, site) → SunTimes` |
 
 All dataclass fields are Python floats. `Site` is the input to the position calls;
@@ -240,6 +242,24 @@ are results. They use the same field order as their C counterparts.
 For `table_iam`, a failure of `values` has C argument position 3 because the preceding
 array length occupies a C argument. Python conversion errors can also raise `TypeError`,
 `ValueError` or `OverflowError` before a native call.
+
+## Delta-T by year
+
+Call `solar.delta_t(year)` for TT minus UT in seconds. The decimal year must be finite
+and in `[-2000, 6000]`. Future values are predictions. Invalid years raise
+`InvalidInputError` with `name == "year"`. `solar.delta_t_f32(year)` rounds the input
+and computes in single precision. Both the ctypes and compiled modules offer these calls.
+
+```python
+import pyrmathsolar as solar
+print(f"{solar.delta_t(2000.0):.2f}")
+```
+
+Output:
+
+```text
+63.86
+```
 
 ## Threads
 

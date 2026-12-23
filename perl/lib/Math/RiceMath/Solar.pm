@@ -110,6 +110,21 @@ for my $name ( Math::RiceMath::Solar::FFI::special_names() ) {
     }
 }
 
+my ( $delta_t, $delta_t_f32 );
+
+sub delta_t {
+    my @args = @_;
+    return ( $delta_t //= Math::RiceMath::Solar::FFI::binding( 'rm_solar_delta_t', ['year'], 0 ) )
+        ->(@args);
+}
+
+sub delta_t_f32 {
+    my @args = @_;
+    return ( $delta_t_f32
+            //= Math::RiceMath::Solar::FFI::binding( 'rm_solar_delta_t_f32', ['year'], 1 ) )
+        ->(@args);
+}
+
 1;
 
 __END__
@@ -2832,6 +2847,25 @@ See C<generic_linear_temperature> for the inputs, limits and errors.
 Single-precision example:
 
     my $result = Math::RiceMath::Solar::generic_linear_temperature_f32(800, 20, 2, 25, 6.84, 0.15, 0.9);
+
+=head2 delta_t
+
+Call C<Math::RiceMath::Solar::delta_t($year)> for TT minus UT in seconds.
+The decimal year must be finite and in [-2000, 6000]. Future values are predictions.
+An invalid year throws C<Math::RiceMath::Solar::Error::InvalidInput> with field C<year>.
+A nonfinite result throws C<Math::RiceMath::Solar::Error::NoValue>.
+This function is called by its full name.
+
+    printf "%.2f\n", Math::RiceMath::Solar::delta_t(2000.0);
+
+Output: C<63.86>.
+
+=head2 delta_t_f32
+
+Call C<Math::RiceMath::Solar::delta_t_f32($year)> to round the input and
+compute in single precision. Units, range, errors and result are those of C<delta_t>.
+This function is called by its full name.
+
 
 =head1 ERRORS
 

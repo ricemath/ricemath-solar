@@ -19,7 +19,7 @@ const BAD_COUNT: &str = "wrong argument count";
 
 /// The names of the functions; the index is the function number. Numbers 0 to 24 are the C
 /// exports in the order of `capi/src/lib.rs`; the rest are the core functions without a C export.
-pub const FUNCTION_NAMES: [&CStr; 54] = [
+pub const FUNCTION_NAMES: [&CStr; 55] = [
     c"julian_day",
     c"unix_to_julian_day",
     c"spa_geocentric",
@@ -74,6 +74,7 @@ pub const FUNCTION_NAMES: [&CStr; 54] = [
     c"reindl_sky_diffuse",
     c"klucher_sky_diffuse",
     c"king_sky_diffuse",
+    c"delta_t",
 ];
 
 /// Why a call failed.
@@ -535,6 +536,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             declination,
             hour_angle
         ),
+        54 => run!(put, args, out, solar::delta_t::delta_t, year),
         21..=27 => cell_temperature::<T>(function, args, out),
         9 | 10 => clearsky::<T>(function, args, out),
         11..=13 | 28..=35 => decomposition::<T>(function, args, out),
@@ -1067,7 +1069,7 @@ mod tests {
     #[test]
     fn wrong_call_gives_100_and_empty_result() {
         assert_eq!(rm_solar_wasm_args(2), rm_solar_wasm_args(2));
-        for function in [6, 0, 54, 1000, u32::MAX] {
+        for function in [6, 0, 55, 1000, u32::MAX] {
             assert_eq!(
                 rm_solar_wasm_call(function),
                 RM_SOLAR_WASM_BAD_CALL,
@@ -1103,6 +1105,6 @@ mod tests {
             })
             .count();
         assert_eq!(c_exports - 5, FUNCTION_NAMES.len());
-        assert_eq!(rm_solar_wasm_function_count(), 54);
+        assert_eq!(rm_solar_wasm_function_count(), 55);
     }
 }

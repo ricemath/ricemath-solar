@@ -149,6 +149,8 @@ These are helpers of the Rust number trait. Python has its own numbers and the `
 
 Index of functions:
 
+- [`delta_t`](#delta_t)
+
 - [`julian_day`](#julian_day)
 - [`unix_to_julian_day`](#unix_to_julian_day)
 - [`spa_geocentric`](#spa_geocentric)
@@ -203,6 +205,33 @@ Index of functions:
 - [`ross_temperature`](#ross_temperature)
 - [`noct_simple_temperature`](#noct_simple_temperature)
 - [`generic_linear_temperature`](#generic_linear_temperature)
+
+### `delta_t`
+
+**Call:** `solar.delta_t(year)`. Use `solar.delta_t_f32(year)` for single precision.
+
+**In plain words:** Gives the difference between terrestrial time and universal time, in seconds, for a decimal year. Pass the result as `delta_t` to the Sun position functions.
+
+**Inputs:** `year` is a decimal year, finite and in `[-2000, 6000]`.
+
+**Result:** A float in seconds, TT minus UT. Future values are predictions.
+
+**It fails when:** The year is not finite or is outside the range. This raises
+`InvalidInputError` with `name == "year"`. A nonfinite result raises `NoValueError`.
+
+**Method:** Uses the polynomial expressions by year range of Espenak and Meeus.
+
+```python
+import pyrmathsolar as solar
+
+print(f"{solar.delta_t(2000.0):.2f}")
+```
+
+Output:
+
+```text
+63.86
+```
 
 ### `julian_day`
 

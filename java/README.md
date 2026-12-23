@@ -832,6 +832,22 @@ The smallest positive normal value is `Double.MIN_NORMAL` or `Float.MIN_NORMAL`,
 
 **Method:** Uses the ASHRAE light-entry fit based on the incidence angle cosine.
 
+### deltaT
+
+**In plain words:** Gives the difference between terrestrial time and universal time, in seconds, for a decimal year. Pass the result as `delta_t` to the Sun position functions.
+
+**Inputs:**
+
+- `year`: decimal year, for example 2024.5 for mid 2024; [-2000, 6000]. Years after the present give predictions.
+
+**Result:** seconds, as `double` (or `float` for a `float` argument).
+
+**It fails when:** `year` is not finite or is outside [-2000, 6000]. A `SolarException` names the field `year`.
+
+**Example:** `Solar.deltaT(-2000.0)` returns 46675.68 (the reference value in `tests/data/delta_t.tsv`, checked by `BindingTest`).
+
+**Method:** Uses the Espenak and Meeus polynomial expressions by year range.
+
 ### martinRuizIam
 
 **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Martin and Ruiz model to adjust direct light for this loss.

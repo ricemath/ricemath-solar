@@ -93,6 +93,9 @@ int32_t rm_solar_faiman_temperature(double poa_global, double temp_air, double w
 int32_t rm_solar_faiman_temperature_f32(float poa_global, float temp_air, float wind_speed, float u0, float u1, float *out, rm_solar_error_detail *detail);
 int32_t rm_solar_pvsyst_temperature(double poa_global, double temp_air, double wind_speed, double u_c, double u_v, double module_efficiency, double alpha_absorption, double *out, rm_solar_error_detail *detail);
 int32_t rm_solar_pvsyst_temperature_f32(float poa_global, float temp_air, float wind_speed, float u_c, float u_v, float module_efficiency, float alpha_absorption, float *out, rm_solar_error_detail *detail);
+/* delta_t */
+int32_t rm_solar_delta_t(double year, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_delta_t_f32(float year, float *out, rm_solar_error_detail *detail);
 /* status and version */
 int32_t rm_solar_error_kind(int32_t code);
 const char *rm_solar_error_kind_name(int32_t code);

@@ -627,6 +627,30 @@ static int32_t call_pvsyst_temperature_f32(const double *a, double *out,
   }
   return code;
 }
+static int32_t call_delta_t(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  (void)s;
+  (void)lengths;
+  double r = 0;
+  const int32_t code = rm_solar_delta_t((double)a[0], &r, d);
+  if (code == 0) {
+    out[0] = r;
+  }
+  return code;
+}
+static int32_t call_delta_t_f32(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  (void)s;
+  (void)lengths;
+  float r = 0;
+  const int32_t code = rm_solar_delta_t_f32((float)a[0], &r, d);
+  if (code == 0) {
+    out[0] = (double)r;
+  }
+  return code;
+}
 static int32_t call_ross_temperature(const double *a, double *out,
     const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
 {
@@ -1369,6 +1393,7 @@ static const rm_mex_entry rm_mex_table[] = {
   {"sandia_cell_temperature", 6U, 1U, NULL, 0U, NULL, call_sandia_cell_temperature, call_sandia_cell_temperature_f32},
   {"faiman_temperature", 5U, 1U, NULL, 0U, NULL, call_faiman_temperature, call_faiman_temperature_f32},
   {"pvsyst_temperature", 7U, 1U, NULL, 0U, NULL, call_pvsyst_temperature, call_pvsyst_temperature_f32},
+  {"delta_t", 1U, 1U, NULL, 0U, NULL, call_delta_t, call_delta_t_f32},
   {"ross_temperature", 3U, 1U, NULL, 0U, NULL, call_ross_temperature, call_ross_temperature_f32},
   {"noct_simple_temperature", 5U, 1U, NULL, 0U, NULL, call_noct_simple_temperature, call_noct_simple_temperature_f32},
   {"generic_linear_temperature", 7U, 1U, NULL, 0U, NULL, call_generic_linear_temperature, call_generic_linear_temperature_f32},

@@ -70,7 +70,7 @@ for (const name of names) {
   });
 }
 await test("Given invalid inputs per module, when called, then Excel NUM is returned", (): void => {
-  for (const name of "row_shaded_fraction ashrae_iam spa_geocentric spa_topocentric solar_position julian_day ground_diffuse".split(
+  for (const name of "delta_t row_shaded_fraction ashrae_iam spa_geocentric spa_topocentric solar_position julian_day ground_diffuse".split(
     " ",
   )) {
     const row = rows.find((r) => solar.functionNames[Number(r[2])] === name && r[6] !== "0");
@@ -91,4 +91,20 @@ await test("Given malformed ranges, when called, then Excel VALUE results", (): 
     (): unknown => functions.table_iam(0, [[0, 90]], [[1]]),
   ])
     assert.throws(run, { code: ExcelErrorCode.VALUE });
+});
+
+await test("Given delta-T years, when both JavaScript precisions run, then references and errors agree", (): void => {
+  const years = [-1000, 0, 1700, 1950.5, 2000, 2024.5, 2100, 3000];
+  for (const year of years) {
+    const expected = solar.f64.deltaT(year);
+    assert.ok(Math.abs(solar.f32.deltaT(year) - expected) <= 1e-4 * (1 + Math.abs(expected)));
+  }
+  for (const year of [-2001, 6001, NaN, Infinity, -Infinity]) {
+    for (const precision of [solar.f64, solar.f32]) {
+      assert.throws(() => precision.deltaT(year), { input: "year" });
+    }
+    assert.throws(() => functions.delta_t(year), { code: ExcelErrorCode.NUM });
+  }
+  assert.equal(solar.f64.deltaT(2000).toFixed(2), "63.86");
+  assert.equal(functions.delta_t(2000).toFixed(2), "63.86");
 });

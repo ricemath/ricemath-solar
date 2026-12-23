@@ -73,3 +73,11 @@ Left out, with the reason:
 | Border year rule | The page does not say which range owns a border year; the range that starts there owns it (steps under 0.3 s, listed in `tests/data/delta_t.tsv`). |
 
 C ABI, wasm, Python, Go, Ada, Perl, MATLAB, Excel, Java: not changed in this row; later tasks read the signature above.
+
+Delta-T language bindings: C, Java and WebAssembly now expose delta-T. Python now exposes
+`delta_t` and `delta_t_f32` in both ctypes and pyo3, with reference replay and error checks.
+Perl also exposes both precisions as qualified calls, with reference and error tests.
+MATLAB and Octave expose `ricemath.solar.delta_t`, including single precision, through
+the regenerated MEX table and wrapper. JavaScript/TypeScript also expose `deltaT` in both precisions, and the Excel add-in
+exposes `SOLAR.DELTA_T`. The Excel XLL also exposes `SOLAR.DELTA_T`.
+R, Fortran, COBOL, Go and Ada delta-T ports remain pending.

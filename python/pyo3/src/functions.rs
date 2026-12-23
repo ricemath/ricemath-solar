@@ -51,8 +51,14 @@ fn read_fields<const N: usize>(obj: &Bound<'_, PyAny>, fields: [&str; N]) -> PyR
 
 /// A core site from a Python object with the site fields.
 fn site_of(obj: &Bound<'_, PyAny>) -> PyResult<Site> {
-    let [latitude, longitude, elevation, pressure, temperature, atmospheric_refraction] =
-        read_fields(obj, SITE_FIELDS)?;
+    let [
+        latitude,
+        longitude,
+        elevation,
+        pressure,
+        temperature,
+        atmospheric_refraction,
+    ] = read_fields(obj, SITE_FIELDS)?;
     Ok(Site {
         latitude,
         longitude,
@@ -129,7 +135,11 @@ fn float_out<T: Into<f64>>(py: Python<'_>, v: T) -> PyResult<Py<PyAny>> {
 
 /// A `Components` result.
 fn components_out<T: Into<f64>>(py: Python<'_>, v: Components<T>) -> PyResult<Py<PyAny>> {
-    make(py, "Components", &[v.ghi.into(), v.dni.into(), v.dhi.into()])
+    make(
+        py,
+        "Components",
+        &[v.ghi.into(), v.dni.into(), v.dhi.into()],
+    )
 }
 
 /// A `TrackerSurface` result.
@@ -328,9 +338,14 @@ macro_rules! sapm_iam {
         #[pyfunction]
         #[pyo3(signature = (aoi, b))]
         fn $name(py: Python<'_>, aoi: $t, b: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
-            let Ok(b) = <[$t; 6]>::try_from(if b.len()? == 6 { $read(py, b)? } else { Vec::new() })
-            else {
-                return Err(PyValueError::new_err("b must contain exactly six coefficients"));
+            let Ok(b) = <[$t; 6]>::try_from(if b.len()? == 6 {
+                $read(py, b)?
+            } else {
+                Vec::new()
+            }) else {
+                return Err(PyValueError::new_err(
+                    "b must contain exactly six coefficients",
+                ));
             };
             match py.detach(|| solar::iam::sapm_iam(aoi, &b)) {
                 Ok(v) => float_out(py, v),
@@ -358,7 +373,11 @@ macro_rules! table_iam {
             let values = $read(py, values)?;
             match py.detach(|| solar::iam::table_iam(aoi, &angles, &values)) {
                 Ok(v) => float_out(py, v),
-                Err(e) => Err(fail(py, &e, &["aoi", "angles", "angles_len", "values", "values_len"])),
+                Err(e) => Err(fail(
+                    py,
+                    &e,
+                    &["aoi", "angles", "angles_len", "values", "values_len"],
+                )),
             }
         }
     };
@@ -425,7 +444,14 @@ fn solar_position(
 }
 
 // spa_geocentric and spa_topocentric
-one!(spa_geocentric, f64, solar::spa_geocentric, geocentric_out, jd, delta_t);
+one!(
+    spa_geocentric,
+    f64,
+    solar::spa_geocentric,
+    geocentric_out,
+    jd,
+    delta_t
+);
 
 /// The Python form of `solar::spa_topocentric`.
 #[pyfunction]
@@ -444,7 +470,15 @@ fn spa_topocentric(
 }
 
 // time
-one!(unix_to_julian_day, f64, solar::unix_to_julian_day, float_out, seconds);
+#[rustfmt::skip]
+both!(delta_t, delta_t_f32, solar::delta_t::delta_t, float_out, year);
+one!(
+    unix_to_julian_day,
+    f64,
+    solar::unix_to_julian_day,
+    float_out,
+    seconds
+);
 
 /// The Python form of `solar::julian_day`.
 #[pyfunction]
@@ -467,6 +501,7 @@ macro_rules! add {
 #[rustfmt::skip]
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     add!(m;
+        delta_t, delta_t_f32,
         cos_angle_of_incidence, cos_angle_of_incidence_f32, relative_air_mass, relative_air_mass_f32,
         absolute_air_mass, absolute_air_mass_f32, extraterrestrial_irradiance, extraterrestrial_irradiance_f32,
         tracker_ideal_rotation, tracker_ideal_rotation_f32, profile_angle, profile_angle_f32,
