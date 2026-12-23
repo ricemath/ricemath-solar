@@ -552,6 +552,15 @@ pub fn clearsky_index<T: Float>(ghi: T, clearsky_ghi: T, max_index: T) -> Result
     })
 }
 
+mod uncertain_forms;
+pub use uncertain_forms::{
+    boland_propagate, boland_u, clearness_index_propagate, clearness_index_u,
+    closure_dni_propagate, closure_dni_u, closure_ghi_propagate, closure_ghi_u,
+    erbs_diffuse_fraction_propagate, erbs_diffuse_fraction_u, erbs_propagate, erbs_u,
+    orgill_hollands_diffuse_fraction_propagate, orgill_hollands_diffuse_fraction_u,
+    orgill_hollands_propagate, orgill_hollands_u,
+};
+
 use crate::uncertain::{
     Correlation, Measured, Propagated, Spec, Uncertain, UncertainError, assemble,
 };
