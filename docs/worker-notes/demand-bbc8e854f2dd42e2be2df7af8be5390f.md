@@ -25,3 +25,4 @@ Gate validation continues after completing Perl delta-T and correcting its lint 
 The next gate failure was MATLAB generated-header drift. Regenerated its MEX table and delta_t wrapper from the current C header; adding direct reference/error tests and documentation before resuming the gate.
 MATLAB wrapper/MEX table are regenerated. Added double reference O/X checks, single-precision agreement/errors and a checked plain-call example; MISS_HIT checks and the Octave suite are running.
 Gate rerun continues with Python, Perl and generated MATLAB delta-T changes in place.
+Gate rerun continues with Python, Perl and generated MATLAB delta-T changes in place.
