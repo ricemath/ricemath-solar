@@ -9,3 +9,4 @@ The gate passed C and Java coverage/replay but stopped at Go staticcheck because
 The cache-adjusted gate rerun again passed core tests, lint checks, C replay, and generated-header checks; Java and later language checks continue.
 With the cache in /tmp, the gate passed Go, Ada, Java, the full Python suite, and the pyo3 wheel build/install/replay step; Perl checks are in progress.
 - 2026-12-23T03:25:44Z launcher: no commit for 60 s; 333 s elapsed. Files changed so far: CHANGELOG.md, docs/excel-xll.md, docs/excel.md, docs/expansion/x23-delta-t-model-linke-turbidit.md, docs/matlab.md, docs/perl.md, docs/python.md, docs/wasm.md, docs/worker-notes/demand-bbc8e854f2dd42e2be2df7af8be5390f.md, excel-xll/src/udf_list.h, excel-xll/tests/docs.h, excel-xll/tests/harness.c.
+The gate continued through Perl, R, Fortran, COBOL, and MATLAB/Octave checks and reached Excel checks without a failure.
