@@ -132,7 +132,7 @@ to carry. Static size checks pin the layout: `XLOPER12` is 32 bytes and `xltype`
 
 ## Delta-T by year
 
-Call `=SOLAR.DELTA_T(2000)` to get `63.86` seconds, TT minus UT.
+The function is `SOLAR.DELTA_T`. Call `=SOLAR.DELTA_T(2000)` to get `63.86` seconds, TT minus UT.
 The input is a decimal year, finite and in `[-2000, 6000]`.
 Future values are predictions. Invalid years and nonfinite results return `#NUM!`.
 The harness checks the example output below and replays the reference years and errors.
