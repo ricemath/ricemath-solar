@@ -1186,3 +1186,30 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 2 tests
 test tests::each_header_function_has_a_section ... ok
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+test tests::each_example_prints_the_text_after_it ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.53s
+
+     Running tests/replay.rs (target/debug/build/ricemath-solar-capi/93990c9616700f87/out/replay-93990c9616700f87)
+
+running 4 tests
+test tests::replay_values_f32 ... ok
+test tests::every_numeric_export_has_a_replay_fixture ... FAILED
+test tests::replay_values_f64 ... ok
+test tests::replay_data_fixtures_both_forms ... ok
+
+failures:
+
+---- tests::every_numeric_export_has_a_replay_fixture stdout ----
+
+thread 'tests::every_numeric_export_has_a_replay_fixture' (897183) panicked at capi/tests/replay.rs:623:9:
+f64 exports with no replay: ["delta_t"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::every_numeric_export_has_a_replay_fixture
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+error: test failed, to rerun pass `-p ricemath-solar-capi --test replay`
