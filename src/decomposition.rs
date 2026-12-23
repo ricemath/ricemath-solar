@@ -589,7 +589,7 @@ fn boland_diffuse_fraction_gradient<T: Float>(values: &[T; 3]) -> [f64; 3] {
 /// use ricemath_solar::uncertain::Measured;
 /// let plain: f64 = boland_diffuse_fraction(0.5, 6.63, 0.5)?;
 /// let r = boland_diffuse_fraction_u(Measured::new(0.5, 0.01)?, Measured::exact(6.63), Measured::exact(0.5))?;
-/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// assert_eq!(f64::to_bits(r.value), plain.to_bits());
 /// assert!(r.std_dev > 0.0);
 /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
 /// ```

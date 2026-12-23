@@ -241,7 +241,7 @@ fn haurwitz_ghi_gradient<T: Float>(values: &[T; 1]) -> [f64; 1] {
 /// use ricemath_solar::uncertain::Measured;
 /// let plain: f64 = haurwitz_ghi(30.0)?;
 /// let r = haurwitz_ghi_u(Measured::new(30.0, 0.5)?)?;
-/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// assert_eq!(f64::to_bits(r.value), plain.to_bits());
 /// assert!(r.std_dev > 0.0);
 /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
 /// ```

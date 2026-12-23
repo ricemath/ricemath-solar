@@ -497,7 +497,7 @@ fn sandia_module_temperature_gradient<T: Float>(values: &[T; 5]) -> [f64; 5] {
 /// use ricemath_solar::uncertain::Measured;
 /// let plain: f64 = sandia_module_temperature(800.0, 25.0, 2.0, -3.56, -0.075)?;
 /// let r = sandia_module_temperature_u(Measured::new(800.0, 0.5)?, Measured::new(25.0, 0.5)?, Measured::new(2.0, 0.0)?, Measured::new(-3.56, 0.0)?, Measured::new(-0.075, 0.0)?)?;
-/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// assert_eq!(f64::to_bits(r.value), plain.to_bits());
 /// assert!(r.std_dev > 0.0);
 /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
 /// ```
@@ -640,7 +640,7 @@ fn sandia_cell_temperature_gradient<T: Float>(values: &[T; 6]) -> [f64; 6] {
 /// use ricemath_solar::uncertain::Measured;
 /// let plain: f64 = sandia_cell_temperature(800.0, 25.0, 2.0, -3.56, -0.075, 3.0)?;
 /// let r = sandia_cell_temperature_u(Measured::new(800.0, 0.5)?, Measured::new(25.0, 0.5)?, Measured::new(2.0, 0.0)?, Measured::new(-3.56, 0.0)?, Measured::new(-0.075, 0.0)?, Measured::new(3.0, 0.0)?)?;
-/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// assert_eq!(f64::to_bits(r.value), plain.to_bits());
 /// assert!(r.std_dev > 0.0);
 /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
 /// ```
@@ -785,7 +785,7 @@ fn faiman_temperature_gradient<T: Float>(values: &[T; 5]) -> [f64; 5] {
 /// use ricemath_solar::uncertain::Measured;
 /// let plain: f64 = faiman_temperature(800.0, 25.0, 2.0, 25.0, 6.84)?;
 /// let r = faiman_temperature_u(Measured::new(800.0, 0.5)?, Measured::new(25.0, 0.5)?, Measured::new(2.0, 0.0)?, Measured::new(25.0, 0.0)?, Measured::new(6.84, 0.0)?)?;
-/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// assert_eq!(f64::to_bits(r.value), plain.to_bits());
 /// assert!(r.std_dev > 0.0);
 /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
 /// ```
@@ -940,7 +940,7 @@ fn pvsyst_temperature_gradient<T: Float>(values: &[T; 7]) -> [f64; 7] {
 /// use ricemath_solar::uncertain::Measured;
 /// let plain: f64 = pvsyst_temperature(800.0, 25.0, 2.0, 29.0, 0.0, 0.1, 0.9)?;
 /// let r = pvsyst_temperature_u(Measured::new(800.0, 0.5)?, Measured::new(25.0, 0.5)?, Measured::new(2.0, 0.0)?, Measured::new(29.0, 0.0)?, Measured::new(0.0, 0.0)?, Measured::new(0.1, 0.0)?, Measured::new(0.9, 0.0)?)?;
-/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// assert_eq!(f64::to_bits(r.value), plain.to_bits());
 /// assert!(r.std_dev > 0.0);
 /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
 /// ```
@@ -1074,7 +1074,7 @@ fn ross_temperature_gradient<T: Float>(values: &[T; 3]) -> [f64; 3] {
 /// use ricemath_solar::uncertain::Measured;
 /// let plain: f64 = ross_temperature(800.0, 25.0, 45.0)?;
 /// let r = ross_temperature_u(Measured::new(800.0, 0.5)?, Measured::new(25.0, 0.5)?, Measured::new(45.0, 0.0)?)?;
-/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// assert_eq!(f64::to_bits(r.value), plain.to_bits());
 /// assert!(r.std_dev > 0.0);
 /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
 /// ```
@@ -1207,7 +1207,7 @@ fn noct_simple_temperature_gradient<T: Float>(values: &[T; 5]) -> [f64; 5] {
 /// use ricemath_solar::uncertain::Measured;
 /// let plain: f64 = noct_simple_temperature(800.0, 25.0, 45.0, 0.1, 0.9)?;
 /// let r = noct_simple_temperature_u(Measured::new(800.0, 0.5)?, Measured::new(25.0, 0.5)?, Measured::new(45.0, 0.0)?, Measured::new(0.1, 0.0)?, Measured::new(0.9, 0.0)?)?;
-/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// assert_eq!(f64::to_bits(r.value), plain.to_bits());
 /// assert!(r.std_dev > 0.0);
 /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
 /// ```
@@ -1362,7 +1362,7 @@ fn generic_linear_temperature_gradient<T: Float>(values: &[T; 7]) -> [f64; 7] {
 /// use ricemath_solar::uncertain::Measured;
 /// let plain: f64 = generic_linear_temperature(800.0, 25.0, 2.0, 25.0, 6.84, 0.1, 0.9)?;
 /// let r = generic_linear_temperature_u(Measured::new(800.0, 0.5)?, Measured::new(25.0, 0.5)?, Measured::new(2.0, 0.0)?, Measured::new(25.0, 0.0)?, Measured::new(6.84, 0.0)?, Measured::new(0.1, 0.0)?, Measured::new(0.9, 0.0)?)?;
-/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// assert_eq!(f64::to_bits(r.value), plain.to_bits());
 /// assert!(r.std_dev > 0.0);
 /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
 /// ```
