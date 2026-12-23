@@ -133,6 +133,149 @@ for _name in ("ineichen_perez.ghi", "ineichen_perez.dni", "ineichen_perez.dhi"):
     POINTS[_name] = [["30", "1.15", "3", "100", "1361"], ["50", "1.6", "2", "500", "1361"]]
 
 
+def horner(t: mpf, c: list[str]) -> mpf:
+    """Return the polynomial with coefficients `c` (lowest order first) at `t`."""
+    r = mpf(0)
+    for k in reversed(c):
+        r = r * t + mpf(k)
+    return r
+
+
+def delta_t_model(y: mpf) -> mpf:
+    """Delta-T pieces (spec/delta_t.yaml) used by the points below."""
+    if 1700 <= y < 1800:
+        t = y - 1700
+        return horner(t, ["8.83", "0.1603", "-0.0059285", "0.00013336"]) - t**4 / mpf("1174000")
+    if 1920 <= y < 1941:
+        return horner(y - 1920, ["21.20", "0.84493", "-0.076100", "0.0020936"])
+    if 2005 <= y < 2050:
+        return horner(y - 2000, ["62.92", "0.32217", "0.005589"])
+    if y >= 2150:
+        return 32 * ((y - 1820) / 100) ** 2 - 20
+    raise ValueError("year outside the pieces of this oracle")
+
+
+def ideal_angle(z: mpf, a: mpf, t: mpf, ax: mpf) -> mpf:
+    """Return the ideal tracker rotation in degrees (spec/geometry.yaml)."""
+    zr, dr, br = radians(z), radians(a - ax), radians(t)
+    across = mp.sin(zr) * mp.sin(dr)
+    normal = mp.cos(br) * mp.cos(zr) - mp.sin(br) * mp.sin(zr) * mp.cos(dr)
+    return mp.degrees(mp.atan2(across, normal))
+
+
+def rotation_model(z: mpf, a: mpf, t: mpf, ax: mpf, mx: mpf, g: mpf) -> mpf:
+    """Return the tracker rotation with backtracking and the clamp."""
+    th = ideal_angle(z, a, t, ax)
+    ratio = abs(cos(radians(th))) / g
+    if ratio < 1:
+        turn = mp.degrees(mp.acos(ratio))
+        th = th + turn if th < 0 else th - turn
+    return min(max(th, -mx), mx)
+
+
+def surface_model(r: mpf, t: mpf, ax: mpf, which: int) -> mpf:
+    """Return the surface tilt (0) or azimuth (1) of a tracker."""
+    sb, cb = mp.sin(radians(t)), cos(radians(t))
+    sg, cg = mp.sin(radians(ax)), cos(radians(ax))
+    st, ct = mp.sin(radians(r)), cos(radians(r))
+    east = cg * st - sb * sg * ct
+    north = -(sb * cg * ct) - sg * st
+    up = cb * ct
+    if which == 0:
+        return mp.degrees(mp.atan2(sqrt(east**2 + north**2), up))
+    az = mp.degrees(mp.atan2(east, north))
+    return az + 360 if az < 0 else az
+
+
+def physical(aoi: mpf, n: mpf, ext: mpf, th: mpf) -> mpf:
+    """Return the physical incidence angle modifier (Fresnel and absorption)."""
+    t = radians(aoi)
+    tr = mp.asin(mp.sin(t) / n)
+    rs = (mp.sin(tr - t) / mp.sin(tr + t)) ** 2
+    rp = (mp.tan(tr - t) / mp.tan(tr + t)) ** 2
+    absorb = exp(-ext * th / cos(tr))
+    return absorb * (1 - (rs + rp) / 2) * (n + 1) ** 2 / (4 * n)
+
+
+def extra(day: mpf, sc: mpf) -> mpf:
+    """Return the extraterrestrial irradiance with the Fourier series of the Earth-Sun distance."""
+    g = (day - 1) * 2 * mp.pi / 365
+    f = (
+        mpf("1.00011")
+        + mpf("0.034221") * cos(g)
+        + mpf("0.00128") * mp.sin(g)
+        + mpf("0.000719") * cos(2 * g)
+        + mpf("0.000077") * mp.sin(2 * g)
+    )
+    return sc * f
+
+
+MODELS.update(
+    {
+        "closure_dhi": lambda g, n, z: g - n * max(cos(radians(z)), mpf(0)),
+        "clearsky_index": lambda g, c, m: min(g / c, m),
+        "delta_t": delta_t_model,
+        "cos_angle_of_incidence": lambda b, ba, z, za: (
+            cos(radians(b)) * cos(radians(z))
+            + mp.sin(radians(b)) * mp.sin(radians(z)) * cos(radians(za - ba))
+        ),
+        "relative_air_mass": lambda z: 1
+        / (cos(radians(z)) + mpf("0.50572") * (mpf("96.07995") - z) ** mpf("-1.6364")),
+        "absolute_air_mass": lambda r, p: r * p / 101325,
+        "extraterrestrial_irradiance": extra,
+        "tracker_ideal_rotation": ideal_angle,
+        "tracker_rotation": rotation_model,
+        "tracker_surface.tilt": lambda r, t, a: surface_model(r, t, a, 0),
+        "tracker_surface.azimuth": lambda r, t, a: surface_model(r, t, a, 1),
+        "profile_angle": lambda z, a, s: mp.degrees(
+            mp.atan2(max(cos(radians(z)), mpf(0)), mp.sin(radians(z)) * cos(radians(a - s)))
+        ),
+        "masking_angle": lambda b, g, h: mp.degrees(
+            mp.atan2(
+                g * (1 - h) * mp.sin(radians(b)),
+                1 - g * (1 - h) * cos(radians(b)),
+            )
+        ),
+        "row_shaded_fraction": lambda p, b, g: min(
+            max(1 - mp.sin(radians(p)) / (g * mp.sin(radians(p + b))), mpf(0)), mpf(1)
+        ),
+        "masked_sky_view_factor": lambda b, m: cos(radians(b + m) / 2) ** 2,
+        "ashrae_iam": lambda a, b0: max(
+            1 - b0 * 2 * mp.sin(radians(a) / 2) ** 2 / cos(radians(a)), mpf(0)
+        ),
+        "martin_ruiz_iam": lambda a, ar: mp.expm1(-cos(radians(a)) / ar) / mp.expm1(-1 / ar),
+        "physical_iam": physical,
+        "schlick_iam": lambda a: 1 - (2 * mp.sin(radians(a) / 2) ** 2) ** 5,
+    }
+)
+POINTS.update(
+    {
+        "closure_dhi": [["700", "600", "30"], ["500", "300", "60"]],
+        "clearsky_index": [["500", "800", "1.5"], ["1100", "800", "1.2"]],
+        "delta_t": [["1750"], ["1930"], ["2024.5"], ["2200"]],
+        "cos_angle_of_incidence": [["30", "180", "40", "150"], ["10", "90", "60", "120"]],
+        "relative_air_mass": [["40"], ["75"]],
+        "absolute_air_mass": [["1.5", "95000"], ["2.2", "80000"]],
+        "extraterrestrial_irradiance": [["100", "1361"], ["300", "1366.1"]],
+        "tracker_ideal_rotation": [["40", "100", "10", "180"], ["60", "250", "5", "170"]],
+        "tracker_rotation": [
+            ["40", "100", "0", "180", "60", "0.4"],
+            ["30", "120", "2", "180", "20", "0.35"],
+        ],
+        "tracker_surface.tilt": [["30", "5", "170"], ["-40", "2", "180"]],
+        "tracker_surface.azimuth": [["30", "5", "170"], ["-40", "2", "180"]],
+        "profile_angle": [["40", "100", "180"], ["60", "150", "170"]],
+        "masking_angle": [["30", "0.4", "0.5"], ["60", "0.6", "0.2"]],
+        "row_shaded_fraction": [["50", "30", "0.4"], ["30", "20", "0.6"]],
+        "masked_sky_view_factor": [["30", "20"], ["10", "45"]],
+        "ashrae_iam": [["40", "0.05"], ["70", "0.1"]],
+        "martin_ruiz_iam": [["40", "0.16"], ["75", "0.2"]],
+        "physical_iam": [["40", "1.526", "4", "0.002"], ["70", "1.4", "10", "0.003"]],
+        "schlick_iam": [["40"], ["70"]],
+    }
+)
+
+
 def sd_of(value: mpf, index: int) -> mpf:
     """Return a std_dev for input `index`: a fixed fraction of the value, with a floor."""
     return abs(value) * mpf(index + 1) / 100 + mpf("0.05")
