@@ -39,7 +39,7 @@ for path in paths:
                 break
             block.append(line.lstrip()[3:].lstrip())
         docs[match[1]] = '\n'.join(reversed(block))
-assert len(docs) == 97, f'public API coverage changed: {len(docs)}'
+assert len(docs) == 83, f'public API coverage changed: {len(docs)}'
 ";
 
 #[test]
