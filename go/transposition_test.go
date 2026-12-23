@@ -135,11 +135,48 @@ var pendingGo = []string{
 	"closure_dni_propagate",
 	"closure_ghi_u",
 	"closure_ghi_propagate",
+	"closure_dhi_u",
+	"closure_dhi_propagate",
+	"clearsky_index_u",
+	"clearsky_index_propagate",
+	"delta_t_u",
+	"delta_t_propagate",
+	"cos_angle_of_incidence_u",
+	"cos_angle_of_incidence_propagate",
+	"relative_air_mass_u",
+	"relative_air_mass_propagate",
+	"absolute_air_mass_u",
+	"absolute_air_mass_propagate",
+	"extraterrestrial_irradiance_u",
+	"extraterrestrial_irradiance_propagate",
+	"tracker_ideal_rotation_u",
+	"tracker_ideal_rotation_propagate",
+	"tracker_rotation_u",
+	"tracker_rotation_propagate",
+	"tracker_surface_u",
+	"tracker_surface_propagate",
+	"profile_angle_u",
+	"profile_angle_propagate",
+	"masking_angle_u",
+	"masking_angle_propagate",
+	"row_shaded_fraction_u",
+	"row_shaded_fraction_propagate",
+	"masked_sky_view_factor_u",
+	"masked_sky_view_factor_propagate",
+	"ashrae_iam_u",
+	"ashrae_iam_propagate",
+	"martin_ruiz_iam_u",
+	"martin_ruiz_iam_propagate",
+	"physical_iam_u",
+	"physical_iam_propagate",
+	"schlick_iam_u",
+	"schlick_iam_propagate",
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
-	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
+	// A function written by a macro of the uncertain forms is named on a line of the macro call.
+	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)|^    ([a-z_]+_(?:u|propagate)),$`)
 	for _, module := range strings.Fields("cell_temperature clearsky decomposition geometry iam position spa_geocentric spa_topocentric time transposition") {
 		data, e := fs.ReadFile(repoDir(t, "src"), module+".rs")
 		geometryCheck(t, e == nil, e)
@@ -149,9 +186,20 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			source += "\n" + strings.SplitN(string(extra), "#[cfg(test)]", 2)[0]
 		}
 		for _, m := range pattern.FindAllStringSubmatch(source, -1) {
-			names[m[1]] = true
-			pending := slices.Contains(pendingGo, m[1])
-			geometryCheck(t, pending == (ports[float64]()[m[1]] == nil), "Go port and pendingGo disagree", m[1])
+			name := m[1] + m[2]
+			names[name] = true
+			pending := slices.Contains(pendingGo, name)
+			geometryCheck(t, pending == (ports[float64]()[name] == nil), "Go port and pendingGo disagree", name)
+		}
+	}
+	// The delta_t module has no Go port in the map above; only its uncertain forms count here.
+	deltaForms, e := fs.ReadFile(repoDir(t, "src"), "delta_t/uncertain_forms.rs")
+	geometryCheck(t, e == nil, e)
+	for _, m := range pattern.FindAllStringSubmatch(strings.SplitN(string(deltaForms), "#[cfg(test)]", 2)[0], -1) {
+		name := m[1] + m[2]
+		if strings.HasSuffix(name, "_u") || strings.HasSuffix(name, "_propagate") {
+			names[name] = true
+			geometryCheck(t, slices.Contains(pendingGo, name) && ports[float64]()[name] == nil, "Go port and pendingGo disagree", name)
 		}
 	}
 	for _, name := range pendingGo {

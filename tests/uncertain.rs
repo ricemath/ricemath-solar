@@ -15,7 +15,7 @@ use ricemath_solar::cell_temperature as ct;
 use ricemath_solar::uncertain::{
     ComponentsP, Measured, OutputP, Propagated, UncertainError, Warning,
 };
-use ricemath_solar::{clearsky as cs, decomposition as dc};
+use ricemath_solar::{clearsky as cs, decomposition as dc, geometry as gm, iam as im};
 
 const DATA: &str = include_str!("data/uncertain_reference.tsv");
 
@@ -57,6 +57,16 @@ fn run_out<const N: usize>(
     (p.value, p.std_dev, p.gradient.to_vec())
 }
 
+fn run_surface(which: usize, v: &[f64; 7], u: &[f64; 7]) -> (f64, f64, Vec<f64>) {
+    let vv = [v[0], v[1], v[2]];
+    let uu = [u[0], u[1], u[2]];
+    let r = gm::tracker_surface_propagate(&vv, &uu, None).unwrap();
+    let OutputP::Available(p) = [r.surface_tilt, r.surface_azimuth][which] else {
+        panic!("angle {which} unavailable")
+    };
+    (p.value, p.std_dev, p.gradient.to_vec())
+}
+
 fn dispatch(name: &str) -> Prop {
     match name {
         "haurwitz_ghi" => |v, u| run::<1>(cs::haurwitz_ghi_propagate, v, u),
@@ -88,6 +98,33 @@ fn dispatch(name: &str) -> Prop {
         "generic_linear_temperature" => {
             |v, u| run::<7>(ct::generic_linear_temperature_propagate, v, u)
         }
+        "closure_dhi" => |v, u| run::<3>(dc::closure_dhi_propagate, v, u),
+        "clearsky_index" => |v, u| run::<3>(dc::clearsky_index_propagate, v, u),
+        "delta_t" => |v, u| run::<1>(ricemath_solar::delta_t::delta_t_propagate, v, u),
+        "cos_angle_of_incidence" => |v, u| run::<4>(gm::cos_angle_of_incidence_propagate, v, u),
+        "relative_air_mass" => |v, u| run::<1>(gm::relative_air_mass_propagate, v, u),
+        "absolute_air_mass" => |v, u| run::<2>(gm::absolute_air_mass_propagate, v, u),
+        "extraterrestrial_irradiance" => {
+            |v, u| run::<2>(gm::extraterrestrial_irradiance_propagate, v, u)
+        }
+        "tracker_ideal_rotation" => |v, u| run::<4>(gm::tracker_ideal_rotation_propagate, v, u),
+        "tracker_rotation" => |v, u| {
+            run::<6>(
+                |a, b, c| gm::tracker_rotation_propagate(a, b, c, true),
+                v,
+                u,
+            )
+        },
+        "tracker_surface.tilt" => |v, u| run_surface(0, v, u),
+        "tracker_surface.azimuth" => |v, u| run_surface(1, v, u),
+        "profile_angle" => |v, u| run::<3>(gm::profile_angle_propagate, v, u),
+        "masking_angle" => |v, u| run::<3>(gm::masking_angle_propagate, v, u),
+        "row_shaded_fraction" => |v, u| run::<3>(gm::row_shaded_fraction_propagate, v, u),
+        "masked_sky_view_factor" => |v, u| run::<2>(gm::masked_sky_view_factor_propagate, v, u),
+        "ashrae_iam" => |v, u| run::<2>(im::ashrae_iam_propagate, v, u),
+        "martin_ruiz_iam" => |v, u| run::<2>(im::martin_ruiz_iam_propagate, v, u),
+        "physical_iam" => |v, u| run::<4>(im::physical_iam_propagate, v, u),
+        "schlick_iam" => |v, u| run::<1>(im::schlick_iam_propagate, v, u),
         other => panic!("unknown function {other}"),
     }
 }
@@ -123,7 +160,7 @@ fn reference_replay_matches_mpmath() {
         assert!(close(got_sd, sd, 1e-9), "{name} std_dev {got_sd} vs {sd}");
         rows += 1;
     }
-    assert_eq!(rows, 47);
+    assert_eq!(rows, 87);
 }
 
 #[test]

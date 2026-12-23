@@ -5,12 +5,12 @@
 //! corner or jump, as `docs/uncertainty-scope.md` describes.
 
 use super::{
-    boland, boland_diffuse_fraction, clearness_index, closure_dni, closure_ghi, erbs,
-    erbs_diffuse_fraction, orgill_hollands, orgill_hollands_diffuse_fraction,
+    boland, boland_diffuse_fraction, clearness_index, clearsky_index, closure_dhi, closure_dni,
+    closure_ghi, erbs, erbs_diffuse_fraction, orgill_hollands, orgill_hollands_diffuse_fraction,
 };
 use crate::uncertain::{
     Call, ComponentsP, ComponentsU, Correlation, Dual, Measured, Model, Propagated, Seam, Spec,
-    Uncertain, UncertainError, Warning, assemble, multi, pick, single,
+    Uncertain, UncertainError, Warning, assemble, multi, pick, single, single_forms,
 };
 use crate::{Components, Error, Float};
 
@@ -1165,3 +1165,122 @@ fn boland_diffuse_fraction_with<T: Float>(
         strict,
     )
 }
+
+const CLOSURE_DHI_SPEC: Spec<3> = Spec {
+    names: ["ghi", "dni", "zenith"],
+    ranges: [
+        (Some(0.0), None),
+        (Some(0.0), None),
+        (Some(0.0), Some(180.0)),
+    ],
+};
+
+fn closure_dhi_with<T: Float>(
+    values: &[T; 3],
+    std_devs: &[T; 3],
+    corr: Correlation<'_, T, 3>,
+    strict: bool,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let call = Call {
+        values,
+        std_devs,
+        corr,
+        strict,
+    };
+    let seams = [Seam {
+        input: "zenith",
+        reason: "cos(zenith) clamped at 0",
+    }];
+    single(
+        &CLOSURE_DHI_SPEC,
+        closure_dhi(values[0], values[1], values[2]),
+        &call,
+        &seams,
+        |x: &[f64; 3], sel| {
+            let (ghi, dni, zen) = (Dual::var(x[0], 0), Dual::var(x[1], 1), Dual::var(x[2], 2));
+            let cz = zen.cos_deg();
+            let c = if pick(cz.v > 0.0, sel, 0) {
+                cz
+            } else {
+                Dual::c(0.0)
+            };
+            Model {
+                out: [ghi - dni * c],
+                dec: [cz],
+            }
+        },
+    )
+}
+
+single_forms!(
+    decomposition,
+    closure_dhi,
+    closure_dhi_u,
+    closure_dhi_propagate,
+    closure_dhi_with,
+    3,
+    [(ghi, 700.0, 5.0), (dni, 600.0, 5.0), (zenith, 30.0, 0.5)],
+    "The cos(zenith) clamp at 90 degrees is a corner (the value is continuous): a nominal zenith within 2 standard deviations gives the result with a near-limit warning. A negative diffuse result is an error, as in the plain call."
+);
+
+const CLEARSKY_INDEX_SPEC: Spec<3> = Spec {
+    names: ["ghi", "clearsky_ghi", "max_index"],
+    ranges: [(Some(0.0), None), (Some(0.0), None), (Some(0.0), None)],
+};
+
+fn clearsky_index_with<T: Float>(
+    values: &[T; 3],
+    std_devs: &[T; 3],
+    corr: Correlation<'_, T, 3>,
+    strict: bool,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let call = Call {
+        values,
+        std_devs,
+        corr,
+        strict,
+    };
+    let seams = [Seam {
+        input: "ghi",
+        reason: "the ratio is capped at max_index",
+    }];
+    single(
+        &CLEARSKY_INDEX_SPEC,
+        clearsky_index(values[0], values[1], values[2]),
+        &call,
+        &seams,
+        |x: &[f64; 3], sel| {
+            let (ghi, cg, mx) = (Dual::var(x[0], 0), Dual::var(x[1], 1), Dual::var(x[2], 2));
+            if x[1] == 0.0 {
+                // The ratio has no finite slope with respect to clearsky_ghi at 0.
+                let mut g = [0.0; 3];
+                g[1] = f64::INFINITY;
+                return Model {
+                    out: [Dual { v: 0.0, g }],
+                    dec: [Dual::c(1.0)],
+                };
+            }
+            let r = ghi / cg;
+            let out = if pick(r.v <= mx.v, sel, 0) { r } else { mx };
+            Model {
+                out: [out],
+                dec: [mx - r],
+            }
+        },
+    )
+}
+
+single_forms!(
+    decomposition,
+    clearsky_index,
+    clearsky_index_u,
+    clearsky_index_propagate,
+    clearsky_index_with,
+    3,
+    [
+        (ghi, 500.0, 5.0),
+        (clearsky_ghi, 800.0, 8.0),
+        (max_index, 1.5, 0.05)
+    ],
+    "The cap at `max_index` is a corner (the value is continuous): a nominal point within 2 standard deviations gives the result with a near-limit warning. At `clearsky_ghi` 0 the plain result is 0 and the slope for `clearsky_ghi` has no finite value."
+);

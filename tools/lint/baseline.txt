@@ -7,3 +7,4 @@ src/uncertain.rs 3
 tests/uncertain.rs 4
 tests/uncertain_clear_decomp.rs 2
 tests/uncertain_seams.rs 1
+tests/uncertain_part2.rs 2

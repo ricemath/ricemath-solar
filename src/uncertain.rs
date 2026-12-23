@@ -137,6 +137,9 @@ pub enum Output<T> {
     },
 }
 
+mod forms_macro;
+pub(crate) use forms_macro::single_forms;
+
 /// The error of an uncertain call.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UncertainError {
@@ -358,6 +361,65 @@ impl<const N: usize> Dual<N> {
     pub(crate) fn exp(self) -> Self {
         let e = Float::exp(self.v);
         self.lift(e, e)
+    }
+    pub(crate) fn sin(self) -> Self {
+        self.lift(Float::sin(self.v), Float::cos(self.v))
+    }
+    pub(crate) fn cos(self) -> Self {
+        self.lift(Float::cos(self.v), -Float::sin(self.v))
+    }
+    pub(crate) fn tan(self) -> Self {
+        let t = Float::tan(self.v);
+        self.lift(t, 1.0 + t * t)
+    }
+    /// Arc sine; the argument is clamped to [-1, 1] for the value only.
+    pub(crate) fn asin(self) -> Self {
+        let x = self.v.clamp(-1.0, 1.0);
+        self.lift(Float::asin(x), 1.0 / Float::sqrt(1.0 - x * x))
+    }
+    /// Arc cosine; the argument is clamped to [-1, 1] for the value only.
+    pub(crate) fn acos(self) -> Self {
+        let x = self.v.clamp(-1.0, 1.0);
+        self.lift(Float::acos(x), -1.0 / Float::sqrt(1.0 - x * x))
+    }
+    /// Square root; the slope at 0 is infinite (and not finite in the gradient).
+    pub(crate) fn sqrt(self) -> Self {
+        let s = Float::sqrt(self.v);
+        self.lift(s, 0.5 / s)
+    }
+    /// A power with a constant exponent.
+    pub(crate) fn powf_c(self, e: f64) -> Self {
+        self.lift(Float::powf(self.v, e), e * Float::powf(self.v, e - 1.0))
+    }
+    /// Absolute value (the slope at 0 follows the sign of the value, which is +).
+    pub(crate) fn abs(self) -> Self {
+        if self.v < 0.0 { -self } else { self }
+    }
+    /// Degrees to radians.
+    pub(crate) fn rad(self) -> Self {
+        self.lift(
+            self.v * (core::f64::consts::PI / 180.0),
+            core::f64::consts::PI / 180.0,
+        )
+    }
+    /// Radians to degrees.
+    pub(crate) fn deg(self) -> Self {
+        self.lift(
+            self.v * (180.0 / core::f64::consts::PI),
+            180.0 / core::f64::consts::PI,
+        )
+    }
+    /// A constant factor.
+    pub(crate) fn scale(self, k: f64) -> Self {
+        self.lift(self.v * k, k)
+    }
+    /// `atan2(self, x)` in radians; the gradient is NaN at the point where both are 0.
+    pub(crate) fn atan2(self, x: Self) -> Self {
+        let r2 = x.v * x.v + self.v * self.v;
+        Self {
+            v: Float::atan2(self.v, x.v),
+            g: core::array::from_fn(|i| (x.v * self.g[i] - self.v * x.g[i]) / r2),
+        }
     }
     /// Cosine of an angle in degrees.
     pub(crate) fn cos_deg(self) -> Self {
