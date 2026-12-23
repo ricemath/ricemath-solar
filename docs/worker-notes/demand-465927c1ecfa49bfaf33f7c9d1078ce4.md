@@ -16,3 +16,4 @@ The gate stopped at Go staticcheck because its default cache is read-only. Retry
 The gate retry is active with writable temporary cache directories; no further documentation changes are needed.
 The retry continues through the existing project checks with temporary caches; all task-specific tests and preservation checks remain green.
 The retry has reached Go static analysis using the writable caches; waiting for the rest of the gate.
+Go static analysis and tests passed with temporary caches. The gate is continuing through cross-target and language-binding checks.
