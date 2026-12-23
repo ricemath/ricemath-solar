@@ -10,3 +10,4 @@ Verified all original function fields byte for byte against the pre-edit base; t
 The HTTP check confirmed 71 English Wikipedia links (under one second), and executable model edge checks passed. The gate found an unnecessary raw-string delimiter in the new test; fixed it and checking clippy before restarting the gate.
 Clippy passes after the delimiter fix. Final preservation review confirms all 81 original sections and the overview opening are unchanged; awaiting the complete project gate.
 The repeat gate remains active. No model code, fixtures, language pages or citation lists were changed by this task.
+The full gate is continuing through its cross-language checks; documentation checks, model edge checks and HTTP link verification already pass.
