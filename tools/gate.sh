@@ -452,6 +452,17 @@ if len(re.findall(r"startsWith\(github\.ref, 'refs/tags/v'\)", flow)) != 1: erro
 if errors: sys.exit("java pom or workflow: " + "; ".join(errors))
 JAVA_POM
 
+require_tool dotnet
+
+step "C#: build, format, header coverage, replay, errors and threads (csharp/)"
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+mkdir -p target/csharp
+dotnet restore csharp/tests/RiceMath.Solar.Tests.csproj --configfile csharp/NuGet.Config
+dotnet build csharp/tests/RiceMath.Solar.Tests.csproj --no-restore -c Release -o target/csharp/out
+dotnet format csharp/tests/RiceMath.Solar.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" RICEMATH_SOLAR_RESULTS="$PWD/target/java/fixture_results.tsv" dotnet target/csharp/out/RiceMath.Solar.Tests.dll
+env -u RICEMATH_SOLAR_LIB dotnet target/csharp/out/RiceMath.Solar.Tests.dll loader
+
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod || exit 1
