@@ -463,6 +463,57 @@ dotnet format csharp/tests/RiceMath.Solar.Tests.csproj --verify-no-changes --no-
 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" RICEMATH_SOLAR_RESULTS="$PWD/target/java/fixture_results.tsv" dotnet target/csharp/out/RiceMath.Solar.Tests.dll
 env -u RICEMATH_SOLAR_LIB dotnet target/csharp/out/RiceMath.Solar.Tests.dll loader
 
+step "C#: nuget.yml rules"
+python3 -I - <<'CS_FLOW'
+import pathlib, re, sys
+flow = pathlib.Path(".github/workflows/nuget.yml").read_text()
+errors = []
+if "environment: nuget" not in flow: errors.append("environment")
+if re.search(r"uses:\s*ricemath/", flow): errors.append("uses a workflow of another repository")
+for m in re.finditer(r"^\s*-?\s*uses:\s*(\S+)", flow, re.M):
+    if not re.search(r"@[0-9a-f]{40}$", m.group(1)): errors.append("action without a full commit id: " + m.group(1))
+if len(re.findall(r"startsWith\(github\.ref, 'refs/tags/v'\)", flow)) != 1: errors.append("publish condition")
+if "NUGET_API_KEY is not set" not in flow: errors.append("missing-secret message")
+if errors: sys.exit("nuget.yml: " + "; ".join(errors))
+CS_FLOW
+
+step "C#: NuGet package for this platform, replay against the package (csharp/)"
+cs_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+[ -n "$cs_version" ] || fail "no version in Cargo.toml"
+grep -q "<Version>$cs_version</Version>" csharp/src/RiceMath.Solar.csproj || fail "csharp/src/RiceMath.Solar.csproj version is not $cs_version of Cargo.toml"
+case "$(uname -m)" in aarch64|arm64) cs_rid=linux-arm64 ;; *) cs_rid=linux-x64 ;; esac
+cs_stage="$PWD/target/csharp/stage"
+cs_pkg="$PWD/target/csharp/pkg"
+cs_run="$PWD/target/csharp/package-out"
+cs_cache="$PWD/target/csharp/nuget-cache"
+rm -rf "$cs_stage" "$cs_pkg" "$cs_run" "$cs_cache" csharp/package-tests/obj csharp/package-tests/bin
+mkdir -p "$cs_stage/runtimes/$cs_rid/native" "$cs_pkg"
+cp target/release/libricemath_solar_capi.so "$cs_stage/runtimes/$cs_rid/native/"
+dotnet pack csharp/src/RiceMath.Solar.csproj -c Release -o "$cs_pkg" -p:NativeStage="$cs_stage"
+cs_nupkg="$cs_pkg/RiceMath.Solar.$cs_version.nupkg"
+test -s "$cs_nupkg" || fail "package $cs_nupkg was not made"
+python3 - "$cs_nupkg" "$cs_version" "$cs_rid" <<'CS_NUPKG'
+import re, sys, zipfile
+path, version, rid = sys.argv[1:4]
+z = zipfile.ZipFile(path)
+names = z.namelist()
+spec = z.read(next(n for n in names if n.endswith(".nuspec"))).decode()
+errors = []
+for tag, want in (("id", "RiceMath.Solar"), ("version", version), ("license", "MIT OR Apache-2.0"), ("readme", "README.md")):
+    if not re.search(r"<%s[^>]*>%s</%s>" % (tag, re.escape(want), tag), spec): errors.append("nuspec " + tag)
+if not re.search(r"<repository[^>]*url=\"[^\"]+\"", spec): errors.append("nuspec repository")
+if "<dependency " in spec: errors.append("nuspec has a dependency")
+if "runtimes/%s/native/libricemath_solar_capi.so" % rid not in names: errors.append("native library missing")
+if "README.md" not in names: errors.append("README.md missing")
+if not any(n.endswith(".xml") and n.startswith("lib/") for n in names): errors.append("XML documentation missing")
+if errors: sys.exit("nupkg: " + "; ".join(errors))
+CS_NUPKG
+export NUGET_PACKAGES="$cs_cache"
+dotnet restore csharp/package-tests/RiceMath.Solar.PackageTests.csproj --configfile csharp/package-tests/NuGet.Config -p:PackageVersion="$cs_version"
+dotnet build csharp/package-tests/RiceMath.Solar.PackageTests.csproj --no-restore -c Release -p:PackageVersion="$cs_version" -o "$cs_run"
+env -u RICEMATH_SOLAR_LIB RICEMATH_SOLAR_RESULTS="$PWD/target/java/fixture_results.tsv" dotnet "$cs_run/RiceMath.Solar.PackageTests.dll"
+unset NUGET_PACKAGES
+
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod || exit 1
