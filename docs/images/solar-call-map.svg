@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" role="img" aria-labelledby="title desc">
+  <title id="title">From time and weather to panel temperature</title>
+  <desc id="desc">Time and site supply Sun direction. Sun direction supplies tracker panel direction and helps split weather measurements into sunlight components. Panel direction and sunlight components supply panel irradiance. Panel irradiance and weather supply a temperature model. Each box is a group of calls, with alternatives explained in the page.</desc>
+  <rect width="960" height="430" rx="12" fill="#fff"/>
+  <g fill="#eef5fc" stroke="#17476a" stroke-width="2">
+    <rect stroke="#17476a" stroke-width="2" x="25" y="65" width="170" height="80" rx="8"/>
+    <rect stroke="#17476a" stroke-width="2" x="250" y="65" width="180" height="80" rx="8"/>
+    <rect stroke="#17476a" stroke-width="2" x="485" y="65" width="195" height="80" rx="8"/>
+    <rect stroke="#17476a" stroke-width="2" x="485" y="230" width="195" height="80" rx="8"/>
+    <rect stroke="#17476a" stroke-width="2" x="735" y="65" width="200" height="80" rx="8"/>
+    <rect stroke="#17476a" stroke-width="2" x="735" y="230" width="200" height="80" rx="8"/>
+    <rect stroke="#17476a" stroke-width="2" x="250" y="230" width="180" height="80" rx="8"/>
+  </g>
+    <polygon fill="#17476a" points="195.0,106.5 240.0,106.5 240.0,103.5 195.0,103.5"/>
+    <polygon fill="#17476a" points="240.0,105.0 230.0,111.0 230.0,99.0"/>
+    <polygon fill="#17476a" points="430.0,106.5 475.0,106.5 475.0,103.5 430.0,103.5"/>
+    <polygon fill="#17476a" points="475.0,105.0 465.0,111.0 465.0,99.0"/>
+    <polygon fill="#17476a" points="680.0,106.5 725.0,106.5 725.0,103.5 680.0,103.5"/>
+    <polygon fill="#17476a" points="725.0,105.0 715.0,111.0 715.0,99.0"/>
+    <polygon fill="#17476a" points="680.0,271.5 710.0,271.5 710.0,268.5 680.0,268.5"/>
+    <polygon fill="#17476a" points="711.5,270.0 711.5,105.0 708.5,105.0 708.5,270.0"/>
+    <polygon fill="#17476a" points="710.0,106.5 725.0,106.5 725.0,103.5 710.0,103.5"/>
+    <polygon fill="#17476a" points="725.0,105.0 715.0,111.0 715.0,99.0"/>
+    <polygon fill="#17476a" points="833.5,145.0 833.5,220.0 836.5,220.0 836.5,145.0"/>
+    <polygon fill="#17476a" points="835.0,220.0 829.0,210.0 841.0,210.0"/>
+    <polygon fill="#17476a" points="338.5,145.0 338.5,180.0 341.5,180.0 341.5,145.0"/>
+    <polygon fill="#17476a" points="340.0,181.5 460.0,181.5 460.0,178.5 340.0,178.5"/>
+    <polygon fill="#17476a" points="458.5,180.0 458.5,270.0 461.5,270.0 461.5,180.0"/>
+    <polygon fill="#17476a" points="460.0,271.5 475.0,271.5 475.0,268.5 460.0,268.5"/>
+    <polygon fill="#17476a" points="475.0,270.0 465.0,276.0 465.0,264.0"/>
+    <polygon fill="#17476a" points="430.0,271.5 475.0,271.5 475.0,268.5 430.0,268.5"/>
+    <polygon fill="#17476a" points="475.0,270.0 465.0,276.0 465.0,264.0"/>
+    <polygon fill="#17476a" points="338.5,310.0 338.5,345.0 341.5,345.0 341.5,310.0"/>
+    <polygon fill="#17476a" points="340.0,346.5 835.0,346.5 835.0,343.5 340.0,343.5"/>
+    <polygon fill="#17476a" points="836.5,345.0 836.5,320.0 833.5,320.0 833.5,345.0"/>
+    <polygon fill="#17476a" points="835.0,320.0 841.0,330.0 829.0,330.0"/>
+  <g fill="#102e44" font-family="sans-serif" font-size="18" text-anchor="middle">
+    <text x="480" y="32" font-size="23">A usual calculation path</text>
+    <text x="110" y="100">Time and site</text><text x="110" y="125" font-size="16">day count, location</text>
+    <text x="340" y="100">Sun direction</text><text x="340" y="125" font-size="16">zenith, azimuth</text>
+    <text x="582" y="100">Panel direction</text><text x="582" y="125" font-size="16">tilt, azimuth</text>
+    <text x="582" y="265">Sunlight components</text><text x="582" y="290" font-size="16">GHI, DNI, DHI</text>
+    <text x="835" y="100">Panel irradiance</text><text x="835" y="125" font-size="16">beam + sky + ground</text>
+    <text x="835" y="265">Temperature</text><text x="835" y="290" font-size="16">choose one model</text>
+    <text x="340" y="265">Weather</text><text x="340" y="290" font-size="16">measure or estimate</text>
+    <text x="480" y="400" font-size="16">Illustration, not to scale. Supply the inputs required by the chosen model.</text>
+  </g>
+</svg>
