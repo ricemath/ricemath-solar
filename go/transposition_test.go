@@ -144,6 +144,10 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		data, e := fs.ReadFile(repoDir(t, "src"), module+".rs")
 		geometryCheck(t, e == nil, e)
 		source := strings.SplitN(string(data), "#[cfg(test)]", 2)[0]
+		// The uncertain forms of a module may live in src/<module>/uncertain_forms.rs.
+		if extra, e2 := fs.ReadFile(repoDir(t, "src"), module+"/uncertain_forms.rs"); e2 == nil {
+			source += "\n" + strings.SplitN(string(extra), "#[cfg(test)]", 2)[0]
+		}
 		for _, m := range pattern.FindAllStringSubmatch(source, -1) {
 			names[m[1]] = true
 			pending := slices.Contains(pendingGo, m[1])
