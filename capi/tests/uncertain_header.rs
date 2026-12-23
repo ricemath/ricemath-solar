@@ -83,7 +83,7 @@ typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
         "#include <stdint.h>\n#include \"second.h\"\n#include \"ricemath_solar_uncertain.h\"\n",
         "#include \"ricemath_solar_uncertain.h\"\n#include <stdint.h>\n#include \"second.h\"\n",
     ] {
-        let src = format!("{order}int main(void) {{ rm_measured_out m = {{0}}; return (int)m.note; }}\n");
+        let src = format!("{order}int main(void) {{ static rm_measured_out m; return (int)m.note; }}\n");
         let inc = format!("#include \"{}\"\n", dir.join("second.h").display());
         let src = src.replace("#include \"second.h\"\n", &inc);
         compile("cc", "c99", "c", &src, true);
