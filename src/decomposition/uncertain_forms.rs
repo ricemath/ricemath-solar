@@ -5,8 +5,8 @@
 //! corner or jump, as `docs/uncertainty-scope.md` describes.
 
 use super::{
-    boland, boland_diffuse_fraction, clearness_index, clearsky_index, closure_dhi, closure_dni, closure_ghi, erbs,
-    erbs_diffuse_fraction, orgill_hollands, orgill_hollands_diffuse_fraction,
+    boland, boland_diffuse_fraction, clearness_index, clearsky_index, closure_dhi, closure_dni,
+    closure_ghi, erbs, erbs_diffuse_fraction, orgill_hollands, orgill_hollands_diffuse_fraction,
 };
 use crate::uncertain::{
     Call, ComponentsP, ComponentsU, Correlation, Dual, Measured, Model, Propagated, Seam, Spec,
@@ -1277,6 +1277,10 @@ single_forms!(
     clearsky_index_propagate,
     clearsky_index_with,
     3,
-    [(ghi, 500.0, 5.0), (clearsky_ghi, 800.0, 8.0), (max_index, 1.5, 0.05)],
+    [
+        (ghi, 500.0, 5.0),
+        (clearsky_ghi, 800.0, 8.0),
+        (max_index, 1.5, 0.05)
+    ],
     "The cap at `max_index` is a corner (the value is continuous): a nominal point within 2 standard deviations gives the result with a near-limit warning. At `clearsky_ghi` 0 the plain result is 0 and the slope for `clearsky_ghi` has no finite value."
 );

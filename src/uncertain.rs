@@ -397,11 +397,17 @@ impl<const N: usize> Dual<N> {
     }
     /// Degrees to radians.
     pub(crate) fn rad(self) -> Self {
-        self.lift(self.v * (core::f64::consts::PI / 180.0), core::f64::consts::PI / 180.0)
+        self.lift(
+            self.v * (core::f64::consts::PI / 180.0),
+            core::f64::consts::PI / 180.0,
+        )
     }
     /// Radians to degrees.
     pub(crate) fn deg(self) -> Self {
-        self.lift(self.v * (180.0 / core::f64::consts::PI), 180.0 / core::f64::consts::PI)
+        self.lift(
+            self.v * (180.0 / core::f64::consts::PI),
+            180.0 / core::f64::consts::PI,
+        )
     }
     /// A constant factor.
     pub(crate) fn scale(self, k: f64) -> Self {

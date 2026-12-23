@@ -178,9 +178,7 @@ fn physical_with<T: Float>(
                 let rp = (tm * tm) / (tp * tp);
                 let absorb = (-(ext * th) * half_sin_sq(tr) / tr.cos()).exp();
                 let n1 = n + Dual::c(1.0);
-                absorb
-                    * (Dual::c(1.0) - (rs + rp).scale(0.5))
-                    * ((n1 * n1) / (n.scale(4.0)))
+                absorb * (Dual::c(1.0) - (rs + rp).scale(0.5)) * ((n1 * n1) / (n.scale(4.0)))
             };
             Model {
                 out: [out],
@@ -197,7 +195,12 @@ single_forms!(
     physical_iam_propagate,
     physical_with,
     4,
-    [(aoi, 40.0, 1.0), (n, 1.526, 0.01), (extinction, 4.0, 0.2), (thickness, 0.002, 0.0001)],
+    [
+        (aoi, 40.0, 1.0),
+        (n, 1.526, 0.01),
+        (extinction, 4.0, 0.2),
+        (thickness, 0.002, 0.0001)
+    ],
     "The branch at 90 degrees is a corner (the value is continuous): a nominal angle within 2 standard deviations gives the result with a near-limit warning."
 );
 

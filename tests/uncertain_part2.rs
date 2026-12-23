@@ -66,10 +66,16 @@ fn monte_carlo<const N: usize>(
 fn value_bits_equal_the_plain_result_and_exact_inputs_give_zero() {
     // Given a test point, when the _u function runs, then the value bits equal the plain bits and exact inputs give std_dev 0.
     let r = im::schlick_iam_u(m(40.0, 1.0)).unwrap();
-    assert_eq!(r.value.to_bits(), im::schlick_iam(40.0_f64).unwrap().to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        im::schlick_iam(40.0_f64).unwrap().to_bits()
+    );
     assert_eq!(im::schlick_iam_u(e(40.0)).unwrap().std_dev, 0.0);
     let r = dt::delta_t_u(m(2024.5, 0.1)).unwrap();
-    assert_eq!(r.value.to_bits(), dt::delta_t(2024.5_f64).unwrap().to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        dt::delta_t(2024.5_f64).unwrap().to_bits()
+    );
     assert_eq!(dt::delta_t_u(e(1750.0)).unwrap().std_dev, 0.0);
     let p = gm::cos_angle_of_incidence(30.0_f64, 180.0, 40.0, 150.0).unwrap();
     let r = gm::cos_angle_of_incidence_u(m(30.0, 0.5), e(180.0), e(40.0), m(150.0, 1.0)).unwrap();
@@ -108,15 +114,45 @@ fn near_limit_names_the_input() {
         assert_eq!(r, Some(Warning::NearLimit { input: name }));
     };
     w(im::schlick_iam_u(m(179.0, 1.0)).unwrap().warning, "aoi");
-    w(im::ashrae_iam_u(m(40.0, 1.0), m(0.01, 0.01)).unwrap().warning, "b0");
-    w(gm::relative_air_mass_u(m(89.0, 1.0)).unwrap().warning, "zenith");
-    w(gm::absolute_air_mass_u(m(0.05, 0.05), e(95_000.0)).unwrap().warning, "relative_air_mass");
-    w(gm::masked_sky_view_factor_u(m(89.0, 1.0), e(20.0)).unwrap().warning, "surface_tilt");
-    w(gm::masking_angle_u(e(30.0), m(0.99, 0.02), e(0.5)).unwrap().warning, "gcr");
-    w(dt::delta_t_u(m(5999.0, 1.0)).unwrap().warning, "year");
-    w(dc::clearsky_index_u(m(1.0, 1.0), e(800.0), e(1.5)).unwrap().warning, "ghi");
     w(
-        gm::extraterrestrial_irradiance_u(m(1.5, 1.0), e(1361.0)).unwrap().warning,
+        im::ashrae_iam_u(m(40.0, 1.0), m(0.01, 0.01))
+            .unwrap()
+            .warning,
+        "b0",
+    );
+    w(
+        gm::relative_air_mass_u(m(89.0, 1.0)).unwrap().warning,
+        "zenith",
+    );
+    w(
+        gm::absolute_air_mass_u(m(0.05, 0.05), e(95_000.0))
+            .unwrap()
+            .warning,
+        "relative_air_mass",
+    );
+    w(
+        gm::masked_sky_view_factor_u(m(89.0, 1.0), e(20.0))
+            .unwrap()
+            .warning,
+        "surface_tilt",
+    );
+    w(
+        gm::masking_angle_u(e(30.0), m(0.99, 0.02), e(0.5))
+            .unwrap()
+            .warning,
+        "gcr",
+    );
+    w(dt::delta_t_u(m(5999.0, 1.0)).unwrap().warning, "year");
+    w(
+        dc::clearsky_index_u(m(1.0, 1.0), e(800.0), e(1.5))
+            .unwrap()
+            .warning,
+        "ghi",
+    );
+    w(
+        gm::extraterrestrial_irradiance_u(m(1.5, 1.0), e(1361.0))
+            .unwrap()
+            .warning,
         "day_of_year",
     );
     // An exact input at the limit gives no warning.
@@ -133,7 +169,12 @@ fn corner_gives_the_result_with_a_warning_and_covers_the_monte_carlo_run() {
     let (v, u) = ([700.0, 600.0, 89.5], [5.0, 5.0, 1.0]);
     let r = dc::closure_dhi_u(m(v[0], u[0]), m(v[1], u[1]), m(v[2], u[2])).unwrap();
     at("zenith", r.warning);
-    let mc = monte_carlo(|x: &[f64; 3]| dc::closure_dhi(x[0], x[1], x[2]).ok(), v, u, None);
+    let mc = monte_carlo(
+        |x: &[f64; 3]| dc::closure_dhi(x[0], x[1], x[2]).ok(),
+        v,
+        u,
+        None,
+    );
     assert!(r.std_dev >= 0.99 * mc, "closure_dhi {} vs {mc}", r.std_dev);
     // clearsky_index: the cap, with correlated ghi and clearsky_ghi.
     let (v, u) = ([1190.0, 800.0, 1.5], [10.0, 8.0, 0.0]);
@@ -147,7 +188,11 @@ fn corner_gives_the_result_with_a_warning_and_covers_the_monte_carlo_run() {
         u,
         Some((0, 1, rho)),
     );
-    assert!(r.std_dev >= 0.99 * mc, "clearsky_index {} vs {mc}", r.std_dev);
+    assert!(
+        r.std_dev >= 0.99 * mc,
+        "clearsky_index {} vs {mc}",
+        r.std_dev
+    );
     // ashrae_iam: the clamp and the branch near 90 degrees.
     let (v, u) = ([88.0, 0.05], [1.0, 0.005]);
     let r = im::ashrae_iam_u(m(v[0], u[0]), m(v[1], u[1])).unwrap();
@@ -165,13 +210,26 @@ fn corner_gives_the_result_with_a_warning_and_covers_the_monte_carlo_run() {
         u,
         Some((0, 1, p0)),
     );
-    assert!(r.std_dev >= 0.99 * mc, "row_shaded_fraction {} vs {mc}", r.std_dev);
+    assert!(
+        r.std_dev >= 0.99 * mc,
+        "row_shaded_fraction {} vs {mc}",
+        r.std_dev
+    );
     // martin_ruiz_iam: the branch at 90 degrees.
     let (v, u) = ([89.0, 0.16], [1.0, 0.01]);
     let r = im::martin_ruiz_iam_u(m(v[0], u[0]), m(v[1], u[1])).unwrap();
     at("aoi", r.warning);
-    let mc = monte_carlo(|x: &[f64; 2]| im::martin_ruiz_iam(x[0], x[1]).ok(), v, u, None);
-    assert!(r.std_dev >= 0.99 * mc, "martin_ruiz_iam {} vs {mc}", r.std_dev);
+    let mc = monte_carlo(
+        |x: &[f64; 2]| im::martin_ruiz_iam(x[0], x[1]).ok(),
+        v,
+        u,
+        None,
+    );
+    assert!(
+        r.std_dev >= 0.99 * mc,
+        "martin_ruiz_iam {} vs {mc}",
+        r.std_dev
+    );
 }
 
 #[test]
@@ -179,7 +237,9 @@ fn jump_makes_only_the_affected_output_unavailable() {
     // Given a nominal point within 2 std_dev of a jump, when run, then the jumping output is unavailable with a reason, the other output is normal, and a function with one output gives an error.
     // The azimuth of a tracker surface wraps from 360 to 0; the tilt is continuous there.
     let r = gm::tracker_surface_u(m(0.2, 1.0), e(10.0), e(180.0)).unwrap();
-    assert!(matches!(r.surface_azimuth, Output::Unavailable { reason } if reason.contains("wraps")));
+    assert!(
+        matches!(r.surface_azimuth, Output::Unavailable { reason } if reason.contains("wraps"))
+    );
     let Output::Available(t) = r.surface_tilt else {
         panic!("tilt must be available")
     };
@@ -206,9 +266,19 @@ fn no_slope_is_unavailable_only_for_an_input_with_a_std_dev() {
     let ok = dc::clearsky_index_u(m(500.0, 5.0), e(0.0), e(1.5)).unwrap();
     assert_eq!(ok.value, 0.0);
     let r = dc::clearsky_index_u(e(500.0), m(0.0, 1.0), e(1.5));
-    assert!(matches!(r, Err(UncertainError::Unavailable { reason: "clearsky_ghi" })));
+    assert!(matches!(
+        r,
+        Err(UncertainError::Unavailable {
+            reason: "clearsky_ghi"
+        })
+    ));
     let r = dc::clearsky_index_propagate(&[500.0, 0.0, 1.5], &[0.0, 0.0, 0.0], None);
-    assert!(matches!(r, Err(UncertainError::Unavailable { reason: "clearsky_ghi" })));
+    assert!(matches!(
+        r,
+        Err(UncertainError::Unavailable {
+            reason: "clearsky_ghi"
+        })
+    ));
 }
 
 #[test]

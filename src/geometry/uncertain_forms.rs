@@ -9,11 +9,11 @@ use super::{
     masking_angle, profile_angle, relative_air_mass, row_shaded_fraction, tracker_ideal_rotation,
     tracker_rotation, tracker_surface,
 };
+use crate::Float;
 use crate::uncertain::{
     Call, Correlation, Dual, Measured, Model, Output, OutputP, Propagated, Range, Seam, Spec,
     Uncertain, UncertainError, multi, pick, single, single_forms,
 };
-use crate::Float;
 
 const POS: Range = (Some(0.0), None);
 const ANGLE_360: Range = (Some(-360.0), Some(360.0));
@@ -45,7 +45,12 @@ const CUT: Seam = Seam {
 // ---------------------------------------------------------------- cos_angle_of_incidence
 
 const COS_AOI_SPEC: Spec<4> = Spec {
-    names: ["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth"],
+    names: [
+        "surface_tilt",
+        "surface_azimuth",
+        "solar_zenith",
+        "solar_azimuth",
+    ],
     ranges: [
         (Some(0.0), Some(180.0)),
         ANGLE_360,
@@ -145,10 +150,7 @@ fn relative_air_mass_with<T: Float>(
             let z = Dual::var(x[0], 0);
             let tail = (Dual::c(96.079_95) - z).powf_c(-1.6364);
             let am = (z.rad().cos() + tail.scale(0.505_72)).powf_c(-1.0);
-            Model {
-                out: [am],
-                dec: [],
-            }
+            Model { out: [am], dec: [] }
         },
     )
 }
@@ -583,9 +585,18 @@ fn surface_with<T: Float>(
         &call,
         &seams,
         |x: &[f64; 3], sel| {
-            let (sb, cb) = (Dual::var(x[1], 1).rad().sin(), Dual::var(x[1], 1).rad().cos());
-            let (sg, cg) = (Dual::var(x[2], 2).rad().sin(), Dual::var(x[2], 2).rad().cos());
-            let (st, ct) = (Dual::var(x[0], 0).rad().sin(), Dual::var(x[0], 0).rad().cos());
+            let (sb, cb) = (
+                Dual::var(x[1], 1).rad().sin(),
+                Dual::var(x[1], 1).rad().cos(),
+            );
+            let (sg, cg) = (
+                Dual::var(x[2], 2).rad().sin(),
+                Dual::var(x[2], 2).rad().cos(),
+            );
+            let (st, ct) = (
+                Dual::var(x[0], 0).rad().sin(),
+                Dual::var(x[0], 0).rad().cos(),
+            );
             let east = cg * st - sb * sg * ct;
             let north = -(sb * cg * ct) - sg * st;
             let up = cb * ct;
@@ -733,7 +744,11 @@ single_forms!(
     profile_angle_propagate,
     profile_with,
     3,
-    [(solar_zenith, 40.0, 0.5), (solar_azimuth, 100.0, 1.0), (surface_azimuth, 180.0, 1.0)],
+    [
+        (solar_zenith, 40.0, 0.5),
+        (solar_azimuth, 100.0, 1.0),
+        (surface_azimuth, 180.0, 1.0)
+    ],
     "The zenith limit of 90 degrees is the edge of the range and gives a near-limit warning. Where the sun is at the horizon and on the axis plane the slope has no single value."
 );
 
@@ -783,7 +798,11 @@ single_forms!(
     masking_angle_propagate,
     masking_with,
     3,
-    [(surface_tilt, 30.0, 0.5), (gcr, 0.4, 0.02), (slant_height, 0.5, 0.05)],
+    [
+        (surface_tilt, 30.0, 0.5),
+        (gcr, 0.4, 0.02),
+        (slant_height, 0.5, 0.05)
+    ],
     "The result has no seam; an input within 2 standard deviations of its limit gives a near-limit warning."
 );
 
@@ -851,7 +870,11 @@ single_forms!(
     row_shaded_fraction_propagate,
     shaded_with,
     3,
-    [(profile_angle, 20.0, 1.0), (surface_tilt, 30.0, 0.5), (gcr, 0.8, 0.02)],
+    [
+        (profile_angle, 20.0, 1.0),
+        (surface_tilt, 30.0, 0.5),
+        (gcr, 0.8, 0.02)
+    ],
     "The clamps at 0 and 1 are corners (the value is continuous): a nominal point within 2 standard deviations gives the result with a near-limit warning."
 );
 
@@ -880,7 +903,10 @@ fn svf_with<T: Float>(
         &call,
         &[],
         |x: &[f64; 2], _sel| {
-            let c = (Dual::var(x[0], 0) + Dual::var(x[1], 1)).rad().scale(0.5).cos();
+            let c = (Dual::var(x[0], 0) + Dual::var(x[1], 1))
+                .rad()
+                .scale(0.5)
+                .cos();
             Model {
                 out: [c * c],
                 dec: [],
