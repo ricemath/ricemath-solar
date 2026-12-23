@@ -16,3 +16,4 @@ The final gate rerun uses a writable analyzer cache and the final SVG versions. 
 The attempted launch-base lookup also failed to identify a comparable historical page. Neither comparison is claimed as passing; this run edited only the overview and preserved the existing numerical-example checks.
 The final gate has again passed Rust, SIMD, no_std, C and Java, and is checking Go with the writable cache. No further content changes are planned.
 Go lint reports zero issues and race-detector tests pass. The gate continues through cross-platform and binding checks; the focused documentation checks remain green.
+The cross builds passed and the gate reached the isolated Go-module check. The page, two SVGs and Rust regression test are ready; waiting for the remaining mandatory gate checks.
