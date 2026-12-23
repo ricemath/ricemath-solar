@@ -20,3 +20,6 @@ The cross builds passed and the gate reached the isolated Go-module check. The p
 The isolated Go module, Ada proof/tests, Fortran replay and WebAssembly replay all passed. The gate is now checking Python and the remaining bindings; no further edits were needed.
 Python ctypes reports 471 passed and four existing skips. The gate is building the pyo3 wheel before the remaining binding checks; final verification continues.
 The pyo3 wheel built and all 15 wheel checks passed. Perl syntax, documentation and lint checks passed; the remaining gate stages are still running.
+Perl reports 1270 passing checks, and Octave replay matches all 11304 rows across 55 functions. The gate has reached the final Excel-related checks.
+All 48 Excel Node tests and the add-in build passed. Windows XLL compilation passed; the gate is performing its last lint and native harness checks.
+Complete: the full declared gate ended with GATE GREEN using XDG_CACHE_HOME under target/. Nine focused Rust documentation checks pass; Wikipedia title verification uses the owner’s supplied 2026-12-22 evidence without fetching article text.
