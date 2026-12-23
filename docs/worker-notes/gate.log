@@ -733,3 +733,32 @@ self-test ok
     Checking ricemath-solar v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-146398-e4fc52185d224e5783cfe14da1be3f28/demand-459a435f04464081854eed5fd84d065d-20261222-190123/work)
     Checking ricemath-solar-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-146398-e4fc52185d224e5783cfe14da1be3f28/demand-459a435f04464081854eed5fd84d065d-20261222-190123/work/capi)
     Checking ricemath-solar-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-146398-e4fc52185d224e5783cfe14da1be3f28/demand-459a435f04464081854eed5fd84d065d-20261222-190123/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.80s
+
+== lint standard v1
+lint standard v1: ok, 1 baseline exceptions
+lint standard v1: self-test ok
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-solar v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-146398-e4fc52185d224e5783cfe14da1be3f28/demand-459a435f04464081854eed5fd84d065d-20261222-190123/work)
+   Compiling ricemath-solar-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-146398-e4fc52185d224e5783cfe14da1be3f28/demand-459a435f04464081854eed5fd84d065d-20261222-190123/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.49s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-146398-e4fc52185d224e5783cfe14da1be3f28/demand-459a435f04464081854eed5fd84d065d-20261222-190123/work/capi/examples/example.c.
+1452 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-146398-e4fc52185d224e5783cfe14da1be3f28/demand-459a435f04464081854eed5fd84d065d-20261222-190123/work/capi/tests/smoke.c.
+5551 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling ricemath-solar v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-146398-e4fc52185d224e5783cfe14da1be3f28/demand-459a435f04464081854eed5fd84d065d-20261222-190123/work)
+   Compiling ricemath-solar-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-146398-e4fc52185d224e5783cfe14da1be3f28/demand-459a435f04464081854eed5fd84d065d-20261222-190123/work/capi)
+   Compiling ricemath-solar-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-146398-e4fc52185d224e5783cfe14da1be3f28/demand-459a435f04464081854eed5fd84d065d-20261222-190123/work/wasm)
