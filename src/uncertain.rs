@@ -382,6 +382,10 @@ impl<const N: usize> Dual<N> {
         let x = self.v.clamp(-1.0, 1.0);
         self.lift(Float::acos(x), -1.0 / Float::sqrt(1.0 - x * x))
     }
+    /// Arc tangent.
+    pub(crate) fn atan(self) -> Self {
+        self.lift(Float::atan(self.v), 1.0 / (1.0 + self.v * self.v))
+    }
     /// Square root; the slope at 0 is infinite (and not finite in the gradient).
     pub(crate) fn sqrt(self) -> Self {
         let s = Float::sqrt(self.v);
