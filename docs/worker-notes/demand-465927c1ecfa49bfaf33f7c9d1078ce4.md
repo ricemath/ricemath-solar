@@ -20,3 +20,5 @@ Go static analysis and tests passed with temporary caches. The gate is continuin
 The gate reached Ada proof and unit tests after Go passed. Continuing to wait for the final gate status.
 The gate advanced to the Python binding tests without a new failure. The final documentation files remain unchanged during verification.
 Python checks passed and Perl tests are running. Waiting for the gate to finish its remaining bindings.
+The gate is now validating MATLAB and Octave wrappers; task-specific checks remain complete and no further edits are planned.
+MATLAB and Octave checks completed; the gate is checking the Excel XLL cross-build and static analysis.
