@@ -8,8 +8,18 @@ It calls the RiceMath Solar C library through `LibraryImport`.
 
 ## Install
 
-Download or clone the [C# source](https://github.com/ricemath/ricemath-solar/tree/main/csharp).
-Build the C library and the assembly from the repository root:
+Add the package. It holds the C library for each platform, so you install no C library:
+
+```sh
+dotnet add package RiceMath.Solar
+```
+
+The package has the C library in `runtimes/<platform>/native/` for these platforms:
+linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
+The platform win-arm64 is not built: the release workflows do not build it, so the package has no library for it.
+On win-arm64, build the C library yourself and set `RICEMATH_SOLAR_LIB`.
+
+To build from the source instead, build the C library and the assembly from the repository root:
 
 ```sh
 cargo build --offline --locked --release -j 2 -p ricemath-solar-capi

@@ -463,6 +463,20 @@ dotnet format csharp/tests/RiceMath.Solar.Tests.csproj --verify-no-changes --no-
 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" RICEMATH_SOLAR_RESULTS="$PWD/target/java/fixture_results.tsv" dotnet target/csharp/out/RiceMath.Solar.Tests.dll
 env -u RICEMATH_SOLAR_LIB dotnet target/csharp/out/RiceMath.Solar.Tests.dll loader
 
+step "C#: nuget.yml rules"
+python3 -I - <<'CS_FLOW'
+import pathlib, re, sys
+flow = pathlib.Path(".github/workflows/nuget.yml").read_text()
+errors = []
+if "environment: nuget" not in flow: errors.append("environment")
+if re.search(r"uses:\s*ricemath/", flow): errors.append("uses a workflow of another repository")
+for m in re.finditer(r"^\s*-?\s*uses:\s*(\S+)", flow, re.M):
+    if not re.search(r"@[0-9a-f]{40}$", m.group(1)): errors.append("action without a full commit id: " + m.group(1))
+if len(re.findall(r"startsWith\(github\.ref, 'refs/tags/v'\)", flow)) != 1: errors.append("publish condition")
+if "NUGET_API_KEY is not set" not in flow: errors.append("missing-secret message")
+if errors: sys.exit("nuget.yml: " + "; ".join(errors))
+CS_FLOW
+
 step "C#: NuGet package for this platform, replay against the package (csharp/)"
 cs_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
 [ -n "$cs_version" ] || fail "no version in Cargo.toml"
