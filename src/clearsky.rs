@@ -198,3 +198,105 @@ pub fn ineichen_perez<T: Float>(
         dhi: value(dhi)?,
     })
 }
+
+use crate::uncertain::{
+    Correlation, Measured, Propagated, Spec, Uncertain, UncertainError, Warning, assemble,
+};
+
+const HAURWITZ_GHI_SPEC: Spec<1> = Spec {
+    names: ["zenith"],
+    ranges: [(Some(0.0), Some(180.0))],
+};
+
+/// The partial derivative of [`haurwitz_ghi`] with respect to `zenith` (0 at and above 90 degrees).
+#[expect(
+    clippy::indexing_slicing,
+    reason = "fixed-size array, constant indices"
+)]
+fn haurwitz_ghi_gradient<T: Float>(values: &[T; 1]) -> [f64; 1] {
+    let z = values[0].to_f64();
+    if z >= 90.0 {
+        return [0.0];
+    }
+    let rad = z.to_radians();
+    let cz = rad.cos();
+    let e = (-0.059 / cz).exp();
+    [1098.0 * e * (1.0 + 0.059 / cz) * (-rad.sin()) * core::f64::consts::PI / 180.0]
+}
+
+/// Calculates `haurwitz_ghi` for a number with an uncertainty. Use it to get the result and its
+/// standard deviation when the zenith is a measured value.
+///
+/// # Usage
+///
+/// The value has the same bits as the plain call. At 90 degrees the formula changes to 0; the
+/// step there is 0 and both slopes are 0, so this seam is a corner: a nominal zenith within 2
+/// standard deviations of 90, 0 or 180 gives the full result with a near-limit warning.
+///
+/// # Errors
+///
+/// Returns [`UncertainError::Plain`] for the errors of [`haurwitz_ghi`], and
+/// [`UncertainError::InvalidStdDev`] for a negative, infinite or NaN `std_dev`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_solar::clearsky::{haurwitz_ghi, haurwitz_ghi_u};
+/// use ricemath_solar::uncertain::Measured;
+/// let plain: f64 = haurwitz_ghi(30.0)?;
+/// let r = haurwitz_ghi_u(Measured::new(30.0, 0.5)?)?;
+/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// assert!(r.std_dev > 0.0);
+/// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// [`haurwitz_ghi`] is the plain call; [`haurwitz_ghi_propagate`] is the other uncertain form.
+pub fn haurwitz_ghi_u<T: Float>(zenith: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let r = haurwitz_ghi_propagate(&[zenith.value], &[zenith.std_dev], None)?;
+    Ok(r.into_uncertain())
+}
+
+/// Calculates `haurwitz_ghi` from arrays of values and standard deviations, with an optional
+/// correlation matrix, and gives the full gradient.
+///
+/// # Errors
+///
+/// Returns [`UncertainError::InvalidCorrelation`] for a matrix that is not symmetric, has a
+/// diagonal other than 1, or is not positive semidefinite; [`UncertainError::InvalidStdDev`] for a
+/// bad `std_dev`; and [`UncertainError::Plain`] for the errors of [`haurwitz_ghi`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_solar::clearsky::haurwitz_ghi_propagate;
+/// let r = haurwitz_ghi_propagate(&[30.0], &[0.5], None)?;
+/// assert!(r.gradient[0] < 0.0);
+/// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// [`haurwitz_ghi`] is the plain call; [`haurwitz_ghi_u`] is the other uncertain form.
+pub fn haurwitz_ghi_propagate<T: Float>(
+    values: &[T; 1],
+    std_devs: &[T; 1],
+    correlation: Correlation<'_, T, 1>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let mut r = assemble(
+        &HAURWITZ_GHI_SPEC,
+        haurwitz_ghi(values[0]),
+        values,
+        std_devs,
+        correlation,
+        haurwitz_ghi_gradient(values),
+        true,
+    )?;
+    // The seam at 90 degrees is a corner (step 0, both slopes 0): near-limit warning within 2 sd.
+    let (z, sd) = (values[0].to_f64(), std_devs[0].to_f64());
+    if r.warning.is_none() && sd > 0.0 && (z - 90.0).abs() <= 2.0 * sd {
+        r.warning = Some(Warning::NearLimit { input: "zenith" });
+    }
+    Ok(r)
+}
