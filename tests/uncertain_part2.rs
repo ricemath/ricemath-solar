@@ -77,7 +77,7 @@ fn value_bits_equal_the_plain_result_and_exact_inputs_give_zero() {
     let z = gm::cos_angle_of_incidence_u(e(30.0), e(180.0), e(40.0), e(150.0)).unwrap();
     assert_eq!(z.std_dev, 0.0);
     let p = gm::relative_air_mass(60.0_f32).unwrap();
-    let r = gm::relative_air_mass_u(m(60.0_f32, 0.5)).unwrap();
+    let r = gm::relative_air_mass_u(Measured::new(60.0_f32, 0.5).unwrap()).unwrap();
     assert_eq!(r.value.to_bits(), p.to_bits());
     let p = im::physical_iam(40.0_f64, 1.526, 4.0, 0.002).unwrap();
     let r = im::physical_iam_u(m(40.0, 1.0), e(1.526), e(4.0), e(0.002)).unwrap();
@@ -166,17 +166,12 @@ fn corner_gives_the_result_with_a_warning_and_covers_the_monte_carlo_run() {
         Some((0, 1, p0)),
     );
     assert!(r.std_dev >= 0.99 * mc, "row_shaded_fraction {} vs {mc}", r.std_dev);
-    // cos_angle_of_incidence: the clamp at 1.
-    let (v, u) = ([0.0, 180.0, 1.0, 0.0], [0.5, 1.0, 1.0, 1.0]);
-    let r = gm::cos_angle_of_incidence_u(m(v[0], u[0]), m(v[1], u[1]), m(v[2], u[2]), m(v[3], u[3]))
-        .unwrap();
-    let mc = monte_carlo(
-        |x: &[f64; 4]| gm::cos_angle_of_incidence(x[0], x[1], x[2], x[3]).ok(),
-        v,
-        u,
-        None,
-    );
-    assert!(r.std_dev >= 0.99 * mc, "cos_angle_of_incidence {} vs {mc}", r.std_dev);
+    // martin_ruiz_iam: the branch at 90 degrees.
+    let (v, u) = ([89.0, 0.16], [1.0, 0.01]);
+    let r = im::martin_ruiz_iam_u(m(v[0], u[0]), m(v[1], u[1])).unwrap();
+    at("aoi", r.warning);
+    let mc = monte_carlo(|x: &[f64; 2]| im::martin_ruiz_iam(x[0], x[1]).ok(), v, u, None);
+    assert!(r.std_dev >= 0.99 * mc, "martin_ruiz_iam {} vs {mc}", r.std_dev);
 }
 
 #[test]
