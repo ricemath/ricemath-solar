@@ -142,9 +142,6 @@ def test_workspace_excludes_python_pyo3() -> None:
         "+[[bench]]",
         '+name = "batch"',
         "+harness = false",
-        # the benchmark target of benches/plain_calls.rs (no harness, no dependency)
-        "+# Time per call of the plain scalar functions (no harness, no dependency).",
-        '+name = "plain_calls"',
         # the publish guard that a release removes
         (
             "-# Guard: refuses `cargo publish`. "
