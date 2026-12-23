@@ -44,8 +44,8 @@ Time per call of three much used scalar functions with plain arguments, in nanos
 is the best of seven runs of 200000 calls. This is the reference for the change that adds
 uncertain numbers: a caller who does not want uncertainty must see no slowdown.
 
-Processor family: Intel Xeon E5 v4, x86-64. Compiler: rustc 1.100.1 (20ddd0171 2026-11-25),
-release profile.
+Compiler: rustc 1.100.0 (0ef1bc386 2026-11-09), release profile.
+Measured on 2026-12-23; the benchmark uses the standard test harness and runs only when requested.
 
 ```sh
 cargo test --release --bench plain_calls -- --ignored --nocapture
@@ -53,6 +53,6 @@ cargo test --release --bench plain_calls -- --ignored --nocapture
 
 | function | f64 (ns per call) | f32 (ns per call) |
 |---|---|---|
-| solar_position | 6900.31 | not available |
-| cos_angle_of_incidence | 39.70 | 32.26 |
-| relative_air_mass | 96.58 | 115.86 |
+| solar_position | 5324.10 | not available |
+| cos_angle_of_incidence | 30.69 | 26.87 |
+| relative_air_mass | 76.37 | 111.99 |

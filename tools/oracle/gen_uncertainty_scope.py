@@ -10,7 +10,6 @@ Run from the repository root:  python3 -I tools/oracle/gen_uncertainty_scope.py
 
 import re
 from collections.abc import Callable
-from typing import Any
 from pathlib import Path
 
 from mpmath import diff, mp, mpf
@@ -23,7 +22,7 @@ STD_DEV_FRACTION = mpf(
 CORNER_LIMIT = mpf("0.01") * STD_DEV_FRACTION
 
 
-def horner(cs: list[str], x: Any) -> Any:
+def horner(cs: list[str], x: mpf) -> mpf:
     """Evaluate the polynomial with the coefficients cs at x."""
     t = mpf(0)
     for c in cs:
