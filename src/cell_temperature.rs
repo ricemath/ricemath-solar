@@ -465,6 +465,10 @@ const SANDIA_MODULE_TEMPERATURE_SPEC: Spec<5> = Spec {
     ],
 };
 
+#[expect(
+    clippy::indexing_slicing,
+    reason = "fixed-size array, constant indices"
+)]
 fn sandia_module_temperature_gradient<T: Float>(values: &[T; 5]) -> [f64; 5] {
     let v: [f64; 5] = core::array::from_fn(|i| values[i].to_f64());
     let e = (v[3] + v[4] * v[2]).exp();
@@ -583,6 +587,10 @@ const SANDIA_CELL_TEMPERATURE_SPEC: Spec<6> = Spec {
     ],
 };
 
+#[expect(
+    clippy::indexing_slicing,
+    reason = "fixed-size array, constant indices"
+)]
 fn sandia_cell_temperature_gradient<T: Float>(values: &[T; 6]) -> [f64; 6] {
     let v: [f64; 6] = core::array::from_fn(|i| values[i].to_f64());
     let e = (v[3] + v[4] * v[2]).exp();
@@ -710,6 +718,10 @@ const FAIMAN_TEMPERATURE_SPEC: Spec<5> = Spec {
     ],
 };
 
+#[expect(
+    clippy::indexing_slicing,
+    reason = "fixed-size array, constant indices"
+)]
 fn faiman_temperature_gradient<T: Float>(values: &[T; 5]) -> [f64; 5] {
     let v: [f64; 5] = core::array::from_fn(|i| values[i].to_f64());
     let d = v[3] + v[4] * v[2];
@@ -844,6 +856,10 @@ const PVSYST_TEMPERATURE_SPEC: Spec<7> = Spec {
     ],
 };
 
+#[expect(
+    clippy::indexing_slicing,
+    reason = "fixed-size array, constant indices"
+)]
 fn pvsyst_temperature_gradient<T: Float>(values: &[T; 7]) -> [f64; 7] {
     let v: [f64; 7] = core::array::from_fn(|i| values[i].to_f64());
     let d = v[3] + v[4] * v[2];
@@ -971,6 +987,10 @@ const ROSS_TEMPERATURE_SPEC: Spec<3> = Spec {
     ranges: [(Some(0.0), None), (None, None), (Some(20.0), None)],
 };
 
+#[expect(
+    clippy::indexing_slicing,
+    reason = "fixed-size array, constant indices"
+)]
 fn ross_temperature_gradient<T: Float>(values: &[T; 3]) -> [f64; 3] {
     let v: [f64; 3] = core::array::from_fn(|i| values[i].to_f64());
     [(v[2] - 20.0) / 800.0, 1.0, v[0] / 800.0]
@@ -1079,6 +1099,10 @@ const NOCT_SIMPLE_TEMPERATURE_SPEC: Spec<5> = Spec {
     ],
 };
 
+#[expect(
+    clippy::indexing_slicing,
+    reason = "fixed-size array, constant indices"
+)]
 fn noct_simple_temperature_gradient<T: Float>(values: &[T; 5]) -> [f64; 5] {
     let v: [f64; 5] = core::array::from_fn(|i| values[i].to_f64());
     let f = 1.0 - v[3] / v[4];
@@ -1212,6 +1236,10 @@ const GENERIC_LINEAR_TEMPERATURE_SPEC: Spec<7> = Spec {
     ],
 };
 
+#[expect(
+    clippy::indexing_slicing,
+    reason = "fixed-size array, constant indices"
+)]
 fn generic_linear_temperature_gradient<T: Float>(values: &[T; 7]) -> [f64; 7] {
     let v: [f64; 7] = core::array::from_fn(|i| values[i].to_f64());
     let d = v[3] + v[4] * v[2];

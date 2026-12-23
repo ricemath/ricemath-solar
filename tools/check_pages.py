@@ -55,7 +55,9 @@ def public_names(root: pathlib.Path) -> set[str]:
         names.update(re.findall(r"^pub fn (\w+)", text, re.MULTILINE))
     trait = (root / "src/float.rs").read_text(encoding="utf-8").split("pub trait Float:", 1)[1]
     names.update(re.findall(r"^    fn (\w+)\([^;]+;", trait.split("\n}", 1)[0], re.MULTILINE))
-    return names
+    # The uncertain forms (`_u`, `_propagate`) are in a separate section of the Rust page; the
+    # other languages get them in their own rows.
+    return {n for n in names if not n.endswith(("_u", "_propagate"))}
 
 
 def sections(text: str) -> list[tuple[str, str]]:

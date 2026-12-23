@@ -7,6 +7,11 @@
 //! the standard deviations, `r` the correlation matrix, the identity when none is given).
 //! Everything is calculated in `f64`; an `f32` result is rounded once at the end.
 
+#![expect(
+    clippy::indexing_slicing,
+    reason = "fixed-size arrays indexed by loops bounded by their const length"
+)]
+
 use crate::{Error, Float};
 use core::fmt;
 
@@ -167,11 +172,11 @@ fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainE
     const TOL: f64 = 1e-12;
     let bad = UncertainError::InvalidCorrelation;
     for i in 0..N {
-        if !(r[i][i] == 1.0) {
+        if (r[i][i] - 1.0).abs() > 0.0 {
             return Err(bad);
         }
         for j in 0..i {
-            if !((r[i][j] - r[j][i]).abs() <= TOL) || !r[i][j].is_finite() {
+            if (r[i][j] - r[j][i]).abs() > TOL || !r[i][j].is_finite() {
                 return Err(bad);
             }
         }
@@ -179,8 +184,8 @@ fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainE
     let mut l = [[0.0_f64; N]; N];
     for j in 0..N {
         let mut d = r[j][j];
-        for k in 0..j {
-            d -= l[j][k] * l[j][k];
+        for x in l[j].iter().take(j) {
+            d -= x * x;
         }
         if d < -TOL {
             return Err(bad);
@@ -189,8 +194,8 @@ fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainE
         l[j][j] = piv;
         for i in (j + 1)..N {
             let mut s = r[i][j];
-            for k in 0..j {
-                s -= l[i][k] * l[j][k];
+            for (a, b) in l[i].iter().zip(l[j].iter()).take(j) {
+                s -= a * b;
             }
             if piv > 0.0 {
                 l[i][j] = s / piv;

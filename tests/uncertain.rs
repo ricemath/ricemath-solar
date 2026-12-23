@@ -3,6 +3,16 @@
 //! bit equality with the plain call, exact inputs, near-limit warnings, correlation checks and
 //! fixed-seed Monte Carlo runs.
 
+#![allow(
+    clippy::float_cmp,
+    clippy::cast_precision_loss,
+    clippy::type_complexity,
+    clippy::doc_markdown,
+    clippy::indexing_slicing,
+    clippy::cast_possible_truncation,
+    reason = "test code: reference replay and a sampler"
+)]
+
 use ricemath_solar::cell_temperature as ct;
 use ricemath_solar::uncertain::{Measured, UncertainError, Warning};
 
@@ -189,7 +199,7 @@ fn monte_carlo<const N: usize>(
     f: impl Fn(&[f64; N]) -> f64,
 ) -> f64 {
     let mut rng = Rng(0x9E37_79B9_7F4A_7C15);
-    let n = 40_000;
+    let n = 40_000_u32;
     let (mut s, mut s2) = (0.0, 0.0);
     for _ in 0..n {
         let z: [f64; N] = core::array::from_fn(|_| rng.normal());
@@ -199,8 +209,8 @@ fn monte_carlo<const N: usize>(
         s += y;
         s2 += y * y;
     }
-    let m = s / n as f64;
-    libm::sqrt((s2 / n as f64 - m * m).max(0.0))
+    let m = s / f64::from(n);
+    libm::sqrt((s2 / f64::from(n) - m * m).max(0.0))
 }
 
 fn corr<const N: usize>(rho: f64) -> [[f64; N]; N] {
