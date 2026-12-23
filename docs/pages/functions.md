@@ -92,6 +92,36 @@ The sum excludes light that comes straight from the Sun, or the [<abbr title="Th
 - [<abbr title="A floating-point number stores an approximate number as `f32` or `f64`.">A floating-point number</abbr>](https://en.wikipedia.org/wiki/Floating-point_arithmetic) stores an approximate number as `f32` or `f64`.
 - [<abbr title="Finite means neither infinite nor NaN, the marker for an undefined number.">Finite</abbr>](https://en.wikipedia.org/wiki/Floating-point_arithmetic) means neither infinite nor NaN, the marker for an undefined number.
 
+- [<abbr title="Interpolation estimates a value between known data points.">Interpolation</abbr>](https://en.wikipedia.org/wiki/Interpolation) interpolation estimates a value between known data points.
+- [<abbr title="Linear interpolation joins two known values with a straight line.">Linear interpolation</abbr>](https://en.wikipedia.org/wiki/Linear_interpolation) linear interpolation joins two known values with a straight line.
+- [<abbr title="A dot product multiplies matching direction components and adds them to measure alignment.">Dot product</abbr>](https://en.wikipedia.org/wiki/Dot_product) a dot product multiplies matching direction components and adds them to measure alignment.
+- [<abbr title="A projection is the part of a direction or light beam along a chosen direction or surface.">Projection</abbr>](https://en.wikipedia.org/wiki/Vector_projection) a projection is the part of a direction or light beam along a chosen direction or surface.
+- [<abbr title="Isotropic means the same in every direction.">Isotropic</abbr>](https://en.wikipedia.org/wiki/Isotropy) isotropic means the same in every direction.
+- [<abbr title="Anisotropic means different in different directions.">Anisotropic</abbr>](https://en.wikipedia.org/wiki/Anisotropy) anisotropic means different in different directions.
+- [<abbr title="The Fresnel equations describe how much light reflects and passes through a boundary between materials.">Fresnel equations</abbr>](https://en.wikipedia.org/wiki/Fresnel_equations) the Fresnel equations describe how much light reflects and passes through a boundary between materials.
+- [<abbr title="The Beer–Lambert law describes how light weakens as it travels through an absorbing material.">Beer–Lambert law</abbr>](https://en.wikipedia.org/wiki/Beer%E2%80%93Lambert_law) the Beer–Lambert law describes how light weakens as it travels through an absorbing material.
+- [<abbr title="The Schlick approximation estimates how surface reflection changes with the angle of incoming light.">Schlick approximation</abbr>](https://en.wikipedia.org/wiki/Schlick%27s_approximation) the Schlick approximation estimates how surface reflection changes with the angle of incoming light.
+- [<abbr title="A logistic function gives a smooth S-shaped change between limiting values.">Logistic function</abbr>](https://en.wikipedia.org/wiki/Logistic_function) a logistic function gives a smooth S-shaped change between limiting values.
+- [<abbr title="A piecewise function uses different formulas for different input ranges.">Piecewise function</abbr>](https://en.wikipedia.org/wiki/Piecewise) a piecewise function uses different formulas for different input ranges.
+- [<abbr title="Heat transfer is the movement of heat between a panel and its surroundings.">Heat transfer</abbr>](https://en.wikipedia.org/wiki/Heat_transfer) heat transfer is the movement of heat between a panel and its surroundings.
+- [<abbr title="An exponential function converts an amount of continuous growth or decay into a multiplier.">Exponential function</abbr>](https://en.wikipedia.org/wiki/Exponential_function) an exponential function converts an amount of continuous growth or decay into a multiplier.
+- [<abbr title="A natural logarithm gives the continuous-growth exponent for a positive multiplier.">Natural logarithm</abbr>](https://en.wikipedia.org/wiki/Natural_logarithm) a natural logarithm gives the continuous-growth exponent for a positive multiplier.
+- [<abbr title="Absolute value measures the distance of a number from zero.">Absolute value</abbr>](https://en.wikipedia.org/wiki/Absolute_value) absolute value measures the distance of a number from zero.
+- [<abbr title="The square root of a nonnegative number is the nonnegative number that gives it when squared.">Square root</abbr>](https://en.wikipedia.org/wiki/Square_root) the square root of a nonnegative number is the nonnegative number that gives it when squared.
+- [<abbr title="Exponentiation raises a base number to a chosen power.">Exponentiation</abbr>](https://en.wikipedia.org/wiki/Exponentiation) exponentiation raises a base number to a chosen power.
+- [<abbr title="Sine gives the signed vertical coordinate of an angle on a unit circle.">Sine</abbr>](https://en.wikipedia.org/wiki/Sine_and_cosine) sine gives the signed vertical coordinate of an angle on a unit circle.
+- [<abbr title="Tangent is the ratio of the sine to the cosine of an angle.">Tangent</abbr>](https://en.wikipedia.org/wiki/Trigonometric_functions) tangent is the ratio of the sine to the cosine of an angle.
+- [<abbr title="An inverse trigonometric function finds a principal angle from a direction ratio.">Inverse trigonometric function</abbr>](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions) an inverse trigonometric function finds a principal angle from a direction ratio.
+- [<abbr title="A quadrant is one of the four regions formed by two perpendicular coordinate axes.">Quadrant</abbr>](https://en.wikipedia.org/wiki/Quadrant_(plane_geometry)) a quadrant is one of the four regions formed by two perpendicular coordinate axes.
+- [<abbr title="Overflow occurs when a result is too large in magnitude for the number format.">Overflow</abbr>](https://en.wikipedia.org/wiki/Arithmetic_overflow) overflow occurs when a result is too large in magnitude for the number format.
+- [<abbr title="Underflow occurs when a result is too small in magnitude to keep full precision in the number format.">Underflow</abbr>](https://en.wikipedia.org/wiki/Arithmetic_underflow) underflow occurs when a result is too small in magnitude to keep full precision in the number format.
+- [<abbr title="NaN is a stored marker for an undefined numerical result.">NaN</abbr>](https://en.wikipedia.org/wiki/NaN) naN is a stored marker for an undefined numerical result.
+- [<abbr title="Infinity is a stored value beyond all finite numbers in its sign direction.">Infinity</abbr>](https://en.wikipedia.org/wiki/Floating-point_arithmetic) infinity is a stored value beyond all finite numbers in its sign direction.
+- [<abbr title="Signed zero is a stored zero that retains a positive or negative sign.">Signed zero</abbr>](https://en.wikipedia.org/wiki/Signed_zero) signed zero is a stored zero that retains a positive or negative sign.
+- [<abbr title="Rounding replaces a number with a nearby value that can be stored in the chosen format.">Rounding</abbr>](https://en.wikipedia.org/wiki/Rounding) rounding replaces a number with a nearby value that can be stored in the chosen format.
+- [<abbr title="Precision describes how many significant digits a number format can retain.">Precision</abbr>](https://en.wikipedia.org/wiki/Floating-point_arithmetic) precision describes how many significant digits a number format can retain.
+- [<abbr title="Unix time counts seconds from its reference instant without counting leap seconds.">Unix time</abbr>](https://en.wikipedia.org/wiki/Unix_time) unix time counts seconds from its reference instant without counting leap seconds.
+
 All model inputs must be finite.
 `T::MIN_POSITIVE` is the smallest positive normal value of the selected number type.
 A normal value uses the full precision of that type.
@@ -159,6 +189,10 @@ Module: `time`.
 
 **In plain words:** Turns a calendar date into a continuous day count. Use it to supply a time to a Sun position calculation.
 
+**More detail:** The [Julian day](https://en.wikipedia.org/wiki/Julian_day) puts dates on one continuous scale so time differences are simple subtractions. The calculation counts whole calendar days and keeps the time of day as a fraction. The calendar switches at the stated reform date, and the accepted day range deliberately allows dates to roll into the next month.
+
+**How it fits:** Pass the result to [solar_position](#solar_position) or [spa_geocentric](#spa_geocentric). Use [unix_to_julian_day](#unix_to_julian_day) instead when your clock already supplies Unix seconds.
+
 **Inputs:**
 
 - `year`: year number; calendar year; integer [-2000, 6000].
@@ -174,6 +208,10 @@ Module: `time`.
 ### unix_to_julian_day
 
 **In plain words:** Turns a computer time stamp into a continuous day count. Use it when your time is in seconds since 1970.
+
+**More detail:** The [Unix time](https://en.wikipedia.org/wiki/Unix_time) count is divided by the number of seconds in a day, then shifted to the Julian day origin. This changes the time scale representation without estimating Earth’s rotation. Leap seconds are absent from the input, and an accepted timestamp may still lie outside the Sun position functions’ time range.
+
+**How it fits:** This is the timestamp alternative to [julian_day](#julian_day). Check the required UT time reference before passing its result to [solar_position](#solar_position).
 
 **Inputs:**
 
@@ -192,6 +230,10 @@ Module: `delta_t`.
 ### delta_t
 
 **In plain words:** Gives the difference between terrestrial time and universal time, in seconds, for a decimal year. Pass the result as `delta_t` to the Sun position functions.
+
+**More detail:** The result connects the time used for Earth’s rotation with the uniform time used for its orbit, called [Delta-T](https://en.wikipedia.org/wiki/%CE%94T_(timekeeping)). Separate polynomials describe different year ranges. Future values are predictions, so passing the input checks does not give an accuracy guarantee for a future date.
+
+**How it fits:** Use this estimate as the time correction in [solar_position](#solar_position), [spa_geocentric](#spa_geocentric) or [sun_rise_transit_set](#sun_rise_transit_set).
 
 **Inputs:**
 
@@ -213,6 +255,10 @@ Module: `spa_geocentric`.
 
 **In plain words:** Finds the Sun position as seen from the centre of Earth. Calculate it once when several sites need the position at the same time.
 
+**More detail:** This calculation starts with Earth’s position around the Sun and expresses the Sun’s direction from Earth’s centre. It adds the small axis wobble, axis tilt and apparent-direction corrections before producing [equatorial coordinates](https://en.wikipedia.org/wiki/Equatorial_coordinate_system). The checked time range limits where you may call it; the code does not estimate uncertainty for each date.
+
+**How it fits:** Reuse one result in [spa_topocentric](#spa_topocentric) for several sites at the same time. For one site, [solar_position](#solar_position) performs both stages.
+
 **Inputs:**
 
 - `jd`: UT days; Julian day; [990557.5, 3912880.5].
@@ -231,6 +277,10 @@ Module: `spa_topocentric`.
 ### spa_topocentric
 
 **In plain words:** Finds where the Sun appears in the sky at your site. Use it after you calculate the position from the centre of Earth.
+
+**More detail:** The calculation shifts the centre-of-Earth direction to the observer using [parallax](https://en.wikipedia.org/wiki/Parallax). It then bends the apparent elevation for the supplied air pressure and temperature when the Sun is above the refraction threshold. The uncorrected elevation remains available, and the air correction is an estimate rather than a measurement of local conditions.
+
+**How it fits:** Supply the output of [spa_geocentric](#spa_geocentric) here, or use [solar_position](#solar_position) for both calls together. Feed the returned Sun angles to [cos_angle_of_incidence](#cos_angle_of_incidence).
 
 **Inputs:**
 
@@ -257,6 +307,10 @@ Module: `position`.
 
 **In plain words:** Finds where the Sun appears in the sky at a place and time. Use it to choose the direction of a panel.
 
+**More detail:** The result gives the Sun’s direction at the site, including the effect of observer location and [air refraction](https://en.wikipedia.org/wiki/Atmospheric_refraction). It first calculates the view from Earth’s centre and then adjusts that view for the site. It has the same input limits and corrections as those two stages and adds no separate accuracy estimate.
+
+**How it fits:** This combines [spa_geocentric](#spa_geocentric) and [spa_topocentric](#spa_topocentric). Use its zenith and azimuth in [beam_component](#beam_component) or [tracker_rotation](#tracker_rotation).
+
 **Inputs:**
 
 - `jd`: UT days; Julian day; [990557.5, 3912880.5].
@@ -278,6 +332,10 @@ Module: `position`.
 ### sun_rise_transit_set
 
 **In plain words:** Estimates sunrise, local solar noon and sunset for one day. Use it to find the hours with daylight.
+
+**More detail:** This routine estimates when the Sun crosses the horizon and when it reaches the local north-south sky line, called [transit](https://en.wikipedia.org/wiki/Culmination). It fills in positions between three calculated days and corrects each estimated event once. The fixed horizon includes a conventional allowance for the Sun’s size and air bending rather than a local terrain survey. Polar days, polar nights and a touching rather than crossing event have no returned event times.
+
+**How it fits:** Build the midnight day count with [julian_day](#julian_day) and the time correction with [delta_t](#delta_t). Use [solar_position](#solar_position) for the Sun’s direction at a particular instant.
 
 **Inputs:**
 
@@ -301,6 +359,10 @@ Module: `position`.
 
 **In plain words:** Tells you how far the Sun is from local solar noon. Use it before a simple Sun direction calculation.
 
+**More detail:** The [hour angle](https://en.wikipedia.org/wiki/Hour_angle) expresses time of day as an angle before or after solar noon. Longitude shifts clock time to local mean solar time, and the equation of time adds the seasonal clock correction. The result wraps into the stated interval, so the upper endpoint becomes the lower endpoint.
+
+**How it fits:** Use the equation of time from [spa_geocentric](#spa_geocentric) if available. Pass the resulting angle to [analytic_sun_position](#analytic_sun_position).
+
 **Inputs:**
 
 - `hours_ut`: UT hours since midnight; [0, 24].
@@ -316,6 +378,10 @@ Module: `position`.
 ### analytic_sun_position
 
 **In plain words:** Finds a simple Sun direction from its seasonal position and time of day. Use it when you do not need air bending or observer-distance corrections.
+
+**More detail:** The calculation turns the Sun’s angle north of the equator and its angle from noon into a local sky direction. This is a rotation between [equatorial coordinates](https://en.wikipedia.org/wiki/Equatorial_coordinate_system) and the observer’s horizon. It omits air bending and the displacement from Earth’s centre, and uses the stated azimuth convention when the direction is straight up or down.
+
+**How it fits:** Obtain time of day as an angle from [hour_angle](#hour_angle). Use [solar_position](#solar_position) when you need the site and air corrections.
 
 **Inputs:**
 
@@ -333,6 +399,10 @@ Module: `position`.
 
 **In plain words:** Finds how far after solar noon sunset occurs. Use it to estimate day length without air bending.
 
+**More detail:** The calculation finds where the Sun’s centre meets a flat geometric horizon using the site latitude and Sun declination. The resulting [hour angle](https://en.wikipedia.org/wiki/Hour_angle) measures the half-day span around solar noon. It returns the stated polar limits rather than applying air bending, terrain or a finite Sun size.
+
+**How it fits:** [daily_extraterrestrial_horizontal](#daily_extraterrestrial_horizontal) uses this daylight span internally. Use [sun_rise_transit_set](#sun_rise_transit_set) for event times with its fixed apparent horizon.
+
 **Inputs:**
 
 - `latitude`: degrees north; site latitude; [-90, 90].
@@ -347,6 +417,10 @@ Module: `position`.
 ### daily_extraterrestrial_horizontal
 
 **In plain words:** Estimates the sunlight energy for a whole day before air weakens it. Use it as a reference for daily sunlight on level ground.
+
+**More detail:** The result is a day’s energy per area, called [irradiation](https://en.wikipedia.org/wiki/Solar_irradiance), rather than instantaneous power. The calculation adds the horizontal projection of sunlight over the geometric daylight span while holding the supplied outside-air light level and declination constant. Polar night gives zero energy, and the calculation includes no atmospheric loss.
+
+**How it fits:** Provide the outside-air light level from [extraterrestrial_irradiance](#extraterrestrial_irradiance). The integration uses [sunset_hour_angle](#sunset_hour_angle) to set the daylight span.
 
 **Inputs:**
 
@@ -368,6 +442,10 @@ Module: `geometry`.
 
 **In plain words:** Tells you how directly sunlight strikes a surface. Use it to compare panel directions.
 
+**More detail:** The calculation compares the direction toward the Sun with the line pointing straight out of the panel. Their [dot product](https://en.wikipedia.org/wiki/Dot_product) gives one for straight-on light, zero for light along the surface and a negative value for light behind it. Rounding is limited to the stated cosine range, but a negative value is kept for callers that need to distinguish the back side.
+
+**How it fits:** Use Sun angles from [solar_position](#solar_position) and panel angles from [tracker_surface](#tracker_surface) if the panel moves. [beam_component](#beam_component) uses this alignment to project direct light.
+
 **Inputs:**
 
 - `surface_tilt`: degrees; surface slope; [0, 180].
@@ -385,6 +463,10 @@ Module: `geometry`.
 
 **In plain words:** Estimates how much air sunlight passes through. Use it to estimate how strongly the air weakens sunlight.
 
+**More detail:** The Kasten and Young fit estimates the length of the sunlight path relative to the vertical sea-level path, called [air mass](https://en.wikipedia.org/wiki/Air_mass_(solar_energy)). It adds a horizon correction to the simple inverse-cosine estimate so the horizon result stays finite. This is an empirical path estimate for the apparent zenith, and a below-horizon direction has no value.
+
+**How it fits:** Adjust this result for pressure with [absolute_air_mass](#absolute_air_mass). That corrected value supplies the air-mass input of [ineichen_perez](#ineichen_perez).
+
 **Inputs:**
 
 - `zenith`: degrees from vertical; Sun position; [0, 180].
@@ -398,6 +480,10 @@ Module: `geometry`.
 ### absolute_air_mass
 
 **In plain words:** Adjusts the sunlight path through air for local pressure. Use it at a site above or below sea level.
+
+**More detail:** The result scales [air mass](https://en.wikipedia.org/wiki/Air_mass_(solar_energy)) by local pressure divided by the reference pressure. Less pressure gives a smaller effective amount of air for the same Sun direction. Supply pressure in Pa here, even though the Sun position site structure uses millibar.
+
+**How it fits:** Call [relative_air_mass](#relative_air_mass) first. Pass the corrected amount of air to [ineichen_perez](#ineichen_perez).
 
 **Inputs:**
 
@@ -414,6 +500,10 @@ Module: `geometry`.
 
 **In plain words:** Estimates sunlight power outside the air around Earth for a day of the year. Use it as the starting light level for a sunlight model.
 
+**More detail:** The Spencer calculation adds seasonal sine and cosine terms to adjust the reference sunlight for Earth’s changing distance from the Sun. This gives [direct normal irradiance](https://en.wikipedia.org/wiki/Solar_irradiance) outside the atmosphere for the supplied day number. It is a seasonal approximation, and the supplied solar constant sets its overall level.
+
+**How it fits:** Use this outside-air value in [clearness_index](#clearness_index), [ineichen_perez](#ineichen_perez) or [daily_extraterrestrial_horizontal](#daily_extraterrestrial_horizontal).
+
 **Inputs:**
 
 - `day_of_year`: days; January 1 at midnight is 1; [1, 367).
@@ -428,6 +518,10 @@ Module: `geometry`.
 ### tracker_ideal_rotation
 
 **In plain words:** Finds the turn that points a panel toward the Sun around one axis. Use it before you apply movement limits or row shade control.
+
+**More detail:** The calculation expresses the Sun direction relative to the panel’s turning axis. It chooses the turn that best aligns the panel with the Sun within that single-axis geometry, as used by a [solar tracker](https://en.wikipedia.org/wiki/Solar_tracker). It does not enforce movement limits or avoid shade from another row.
+
+**How it fits:** [tracker_rotation](#tracker_rotation) adds movement limits and optional shade control. Convert either turn to panel angles with [tracker_surface](#tracker_surface).
 
 **Inputs:**
 
@@ -445,6 +539,10 @@ Module: `geometry`.
 ### tracker_rotation
 
 **In plain words:** Finds a panel turn within its movement limits. You can also reduce shade between rows.
+
+**More detail:** The calculation starts with the best single-axis turn, then optionally turns away from the Sun to avoid overlap between rows. This shade control is called [backtracking](https://en.wikipedia.org/wiki/Solar_tracker), and uses the supplied row width and spacing ratio. The final turn is limited by the allowed movement, and the Sun must be above the horizon. The geometry assumes the row arrangement represented by that ratio rather than a terrain model.
+
+**How it fits:** Use [tracker_ideal_rotation](#tracker_ideal_rotation) for the unrestricted turn. Feed the limited turn into [tracker_surface](#tracker_surface) before calculating sunlight on the panel.
 
 **Inputs:**
 
@@ -466,6 +564,10 @@ Module: `geometry`.
 
 **In plain words:** Tells you the slope and direction of a panel after a tracker turns it. Use these angles to calculate light on the panel.
 
+**More detail:** The calculation rotates the outward panel direction around the tracker axis and reads its slope and compass direction. These are the surface angles needed to project [solar irradiance](https://en.wikipedia.org/wiki/Solar_irradiance). A wrapped compass direction is returned, with a defined convention when the panel is horizontal.
+
+**How it fits:** Supply a turn from [tracker_rotation](#tracker_rotation). Pass the returned angles to [cos_angle_of_incidence](#cos_angle_of_incidence) or [hay_davies_sky_diffuse](#hay_davies_sky_diffuse).
+
 **Inputs:**
 
 - `rotation`: degrees; tracker turn; [-180, 180].
@@ -481,6 +583,10 @@ Module: `geometry`.
 ### profile_angle
 
 **In plain words:** Finds the Sun height in a vertical slice across a panel row. Use it to calculate shade from the row in front.
+
+**More detail:** The calculation looks across a row and measures the Sun’s height in that vertical slice, called the profile angle. It uses the vertical and across-row parts of the Sun direction, a [projection](https://en.wikipedia.org/wiki/Vector_projection) that removes the along-row part. The Sun may be at the horizon, but a below-horizon direction has no value.
+
+**How it fits:** Use Sun angles from [solar_position](#solar_position). Pass the result to [row_shaded_fraction](#row_shaded_fraction) with the row slope and spacing.
 
 **Inputs:**
 
@@ -498,6 +604,10 @@ Module: `geometry`.
 
 **In plain words:** Finds how high the next row blocks the sky from a point on a panel. Use it to estimate lost sky light.
 
+**More detail:** The calculation joins a chosen point on a panel to the upper edge of the row in front. The angle of that line describes an obstruction to sky light and therefore affects the [sky view factor](https://en.wikipedia.org/wiki/View_factor). The result depends on where the point lies along the panel; it is not an average over the whole panel.
+
+**How it fits:** Pass this obstruction angle to [masked_sky_view_factor](#masked_sky_view_factor). Use [row_shaded_fraction](#row_shaded_fraction) for direct-beam shade rather than blocked sky light.
+
 **Inputs:**
 
 - `surface_tilt`: degrees; row slope; [0, 90].
@@ -514,6 +624,10 @@ Module: `geometry`.
 
 **In plain words:** Estimates what part of a panel row is shaded by the row in front. Use it for long rows on flat ground.
 
+**More detail:** The calculation follows a ray from the Sun through a vertical slice of long parallel rows on flat ground. It compares the lit length with the row width and limits the shaded share to the stated fraction range. This [geometric model](https://en.wikipedia.org/wiki/Mathematical_model) does not calculate the electrical effect of shade or light reaching the panel’s back.
+
+**How it fits:** Calculate the slice’s Sun height with [profile_angle](#profile_angle) first. For blocked scattered light, combine [masking_angle](#masking_angle) with [masked_sky_view_factor](#masked_sky_view_factor).
+
 **Inputs:**
 
 - `profile_angle`: degrees; Sun height in the row slice; [0, 180].
@@ -529,6 +643,10 @@ Module: `geometry`.
 ### masked_sky_view_factor
 
 **In plain words:** Estimates how much sky light remains after another row blocks part of the view. Use it to reduce sky light on a fixed row.
+
+**More detail:** The result is the share of a uniformly bright sky that reaches the chosen panel point after an obstruction. This [view factor](https://en.wikipedia.org/wiki/View_factor) uses the squared cosine of half the sum of panel slope and masking angle. With no obstruction it reduces to the ordinary uniform-sky factor, and it does not include direct light.
+
+**How it fits:** Calculate the obstruction with [masking_angle](#masking_angle). Multiply DHI by this factor instead of using the unobstructed sky term from [isotropic_sky_diffuse](#isotropic_sky_diffuse).
 
 **Inputs:**
 
@@ -549,6 +667,10 @@ Module: `clearsky`.
 
 **In plain words:** Estimates sunlight on level ground when the sky is clear. Use it when only the Sun height is available.
 
+**More detail:** The Haurwitz fit combines the Sun’s height with an exponential estimate of light lost through the air. It returns total [solar irradiance](https://en.wikipedia.org/wiki/Solar_irradiance) on level ground for a clear sky, without requiring a measured clarity input. It gives zero at and below the horizon and does not separate direct and scattered light.
+
+**How it fits:** Use zenith from [solar_position](#solar_position). Choose [ineichen_perez](#ineichen_perez) when you have air clarity and need all three light components.
+
 **Inputs:**
 
 - `zenith`: degrees from vertical; Sun position; [0, 180].
@@ -562,6 +684,10 @@ Module: `clearsky`.
 ### ineichen_perez
 
 **In plain words:** Estimates direct and scattered sunlight under a clear sky. Use it when you know the site height and air clarity.
+
+**More detail:** The calculation weakens the outside-air sunlight using the supplied air mass, site height and air clarity. The clarity input, Linke turbidity, controls how strongly the [clear-sky irradiance](https://en.wikipedia.org/wiki/Solar_irradiance) is reduced. The model splits the result into direct and scattered parts without the optional Perez enhancement. It returns zero at and below the horizon, and its predictions depend on the supplied clarity rather than a built-in weather record.
+
+**How it fits:** Provide outside-air sunlight from [extraterrestrial_irradiance](#extraterrestrial_irradiance) and pressure-adjusted air mass from [absolute_air_mass](#absolute_air_mass). Use the components in [hay_davies_sky_diffuse](#hay_davies_sky_diffuse) and [beam_component](#beam_component).
 
 **Inputs:**
 
@@ -585,6 +711,10 @@ Module: `decomposition`.
 
 **In plain words:** Compares sunlight on level ground with sunlight before it enters the air. Use it to estimate the share of scattered light.
 
+**More detail:** The calculation divides total horizontal sunlight by the horizontal part of the outside-air sunlight. This ratio describes the atmosphere’s overall effect on [solar irradiance](https://en.wikipedia.org/wiki/Solar_irradiance). A minimum cosine prevents division by a very small number near the horizon, and the final ratio is capped at the stated maximum. That protection changes the interpretation of the ratio when the Sun is very low.
+
+**How it fits:** Use [extraterrestrial_irradiance](#extraterrestrial_irradiance) for the outside-air reference. Pass the index to [erbs_diffuse_fraction](#erbs_diffuse_fraction) or [boland_diffuse_fraction](#boland_diffuse_fraction).
+
 **Inputs:**
 
 - `ghi`: W/m²; all sunlight on a horizontal surface; at least 0.
@@ -601,6 +731,10 @@ Module: `decomposition`.
 
 **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Erbs model.
 
+**More detail:** The Erbs fit maps the clearness index to the share of total horizontal sunlight that has been scattered. It uses different [polynomials](https://en.wikipedia.org/wiki/Polynomial) for cloudy, mixed and clear conditions. This is an empirical estimate of a fraction, not a direct measurement of sky light.
+
+**How it fits:** Call [clearness_index](#clearness_index) first if you only have total sunlight. [erbs](#erbs) combines these steps and returns all light components.
+
 **Inputs:**
 
 - `clearness_index`: dimensionless; sunlight fraction relative to outside the atmosphere; [0, 1].
@@ -614,6 +748,10 @@ Module: `decomposition`.
 ### erbs
 
 **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Erbs model.
+
+**More detail:** The calculation estimates the scattered share from the Erbs clearness-index fit and multiplies it by total horizontal sunlight. It then uses the horizontal light balance to recover [direct normal irradiance](https://en.wikipedia.org/wiki/Solar_irradiance). The low-Sun cutoff makes all supplied light scattered near the horizon, avoiding an unstable division by a small cosine.
+
+**How it fits:** This combines [clearness_index](#clearness_index) and [erbs_diffuse_fraction](#erbs_diffuse_fraction). Pass its components to [beam_component](#beam_component) and a sky-light model such as [isotropic_sky_diffuse](#isotropic_sky_diffuse).
 
 **Inputs:**
 
@@ -631,6 +769,10 @@ Module: `decomposition`.
 
 **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Boland model.
 
+**More detail:** The Boland fit describes the scattered share with a smooth S-shaped curve, called a [logistic function](https://en.wikipedia.org/wiki/Logistic_function). One coefficient controls the slope and the other sets the centre of the change with clearness. The coefficients come from the caller, so fitting them to suitable observations is part of using the model.
+
+**How it fits:** Use the output of [clearness_index](#clearness_index) as the input. [boland](#boland) also calculates the direct and scattered light amounts.
+
 **Inputs:**
 
 - `clearness_index`: dimensionless; sunlight fraction relative to outside the atmosphere; [0, 1].
@@ -646,6 +788,10 @@ Module: `decomposition`.
 ### boland
 
 **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Boland model.
+
+**More detail:** The calculation uses the Boland [logistic function](https://en.wikipedia.org/wiki/Logistic_function) to estimate the scattered fraction from clearness. It multiplies that fraction by total sunlight and obtains direct sunlight from the remaining horizontal share. Like the Erbs wrapper, it assigns all light to the scattered part at the stated low-Sun cutoff.
+
+**How it fits:** This wraps [clearness_index](#clearness_index) and [boland_diffuse_fraction](#boland_diffuse_fraction). Compare with [erbs](#erbs) when choosing an empirical split for your data.
 
 **Inputs:**
 
@@ -665,6 +811,10 @@ Module: `decomposition`.
 
 **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Orgill and Hollands model.
 
+**More detail:** The Orgill and Hollands fit estimates the scattered share from the clearness index. It joins two straight-line pieces and a constant clear-sky piece, an empirical [piecewise function](https://en.wikipedia.org/wiki/Piecewise) of sky clearness. It takes no local fit coefficients, so its simplicity does not guarantee accuracy for a particular climate.
+
+**How it fits:** Calculate the input with [clearness_index](#clearness_index). Use [orgill_hollands](#orgill_hollands) when you also need the component amounts.
+
 **Inputs:**
 
 - `clearness_index`: dimensionless; sunlight fraction relative to outside the atmosphere; [0, 1].
@@ -678,6 +828,10 @@ Module: `decomposition`.
 ### orgill_hollands
 
 **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Orgill and Hollands model.
+
+**More detail:** The calculation estimates the scattered share using the Orgill and Hollands piecewise fit. It applies the horizontal [irradiance](https://en.wikipedia.org/wiki/Irradiance) balance to recover direct normal light. At the stated low-Sun cutoff, direct light is set to zero and all supplied light remains scattered.
+
+**How it fits:** This combines [clearness_index](#clearness_index) and [orgill_hollands_diffuse_fraction](#orgill_hollands_diffuse_fraction). [erbs](#erbs) and [boland](#boland) provide alternative empirical splits.
 
 **Inputs:**
 
@@ -695,6 +849,10 @@ Module: `decomposition`.
 
 **In plain words:** Finds direct sunlight when total and scattered sunlight are known. Use it to fill a missing measurement.
 
+**More detail:** The calculation subtracts scattered horizontal light from total horizontal light, then divides by the Sun’s zenith cosine. This reverses the [projection](https://en.wikipedia.org/wiki/Vector_projection) from Sun-facing light to level ground. It needs the Sun above the horizon, and near-horizon division can magnify measurement errors.
+
+**How it fits:** Use this when both measured horizontal components are available, instead of estimating a scattered share with [erbs](#erbs). [closure_ghi](#closure_ghi) performs the forward balance.
+
 **Inputs:**
 
 - `ghi`: W/m²; all sunlight on a horizontal surface; at least 0.
@@ -710,6 +868,10 @@ Module: `decomposition`.
 ### closure_ghi
 
 **In plain words:** Finds total sunlight on level ground from direct and scattered light. Use it to combine the two measured parts.
+
+**More detail:** The calculation projects direct normal sunlight onto level ground and adds scattered horizontal sunlight. The result is total horizontal [irradiance](https://en.wikipedia.org/wiki/Irradiance). A negative Sun-height cosine is replaced by zero, so a below-horizon direction contributes no direct light.
+
+**How it fits:** Use [closure_dni](#closure_dni) or [closure_dhi](#closure_dhi) to solve the same balance for another component. The resulting GHI can supply [ground_diffuse](#ground_diffuse).
 
 **Inputs:**
 
@@ -727,6 +889,10 @@ Module: `decomposition`.
 
 **In plain words:** Finds scattered sunlight when total and direct sunlight are known. Use it to fill a missing measurement.
 
+**More detail:** The calculation removes the horizontal projection of direct sunlight from the measured total. The remainder is scattered horizontal [irradiance](https://en.wikipedia.org/wiki/Irradiance). If the direct contribution exceeds the total, there is no nonnegative scattered result and the function reports no value.
+
+**How it fits:** This reverses the addition in [closure_ghi](#closure_ghi). Supply its result to [isotropic_sky_diffuse](#isotropic_sky_diffuse) or [hay_davies_sky_diffuse](#hay_davies_sky_diffuse).
+
 **Inputs:**
 
 - `ghi`: W/m²; all sunlight on a horizontal surface; at least 0.
@@ -742,6 +908,10 @@ Module: `decomposition`.
 ### clearsky_index
 
 **In plain words:** Compares measured sunlight with a clear-sky estimate. Use it to see how much clouds reduce sunlight.
+
+**More detail:** The calculation compares measured total horizontal sunlight with the clear-sky prediction at the same time. This [dimensionless ratio](https://en.wikipedia.org/wiki/Dimensionless_quantity) is capped at the supplied upper limit rather than necessarily at one. A zero clear-sky prediction gives zero, so the result does not divide by a zero night-time reference.
+
+**How it fits:** Obtain the clear-sky reference from [haurwitz_ghi](#haurwitz_ghi) or [ineichen_perez](#ineichen_perez). Use [clearness_index](#clearness_index) instead for comparison with sunlight outside the atmosphere.
 
 **Inputs:**
 
@@ -763,6 +933,10 @@ Module: `transposition`.
 
 **In plain words:** Estimates scattered sky light on a sloped panel. Use it when you assume the sky is equally bright in every direction.
 
+**More detail:** The model treats scattered light as equally bright in all sky directions, called an [isotropic](https://en.wikipedia.org/wiki/Isotropy) sky. It multiplies DHI by the squared cosine of half the panel slope, which measures how much sky the panel sees. This stable form retains the small visible-sky share for a nearly downward-facing surface and makes no allowance for a bright region near the Sun.
+
+**How it fits:** Add [beam_component](#beam_component) and [ground_diffuse](#ground_diffuse) for total panel sunlight. [hay_davies_sky_diffuse](#hay_davies_sky_diffuse) is an alternative when the sky is not uniformly bright.
+
 **Inputs:**
 
 - `surface_tilt`: degrees; surface slope; [0, 180].
@@ -777,6 +951,10 @@ Module: `transposition`.
 ### ground_diffuse
 
 **In plain words:** Estimates light that reflects from the ground onto a panel. Add it to the direct and sky light on the panel.
+
+**More detail:** The calculation assumes the ground reflects a uniform share of the total horizontal sunlight, set by its [albedo](https://en.wikipedia.org/wiki/Albedo). It multiplies that reflected light by the squared sine of half the panel slope to account for the ground in view. This form preserves very small ground contributions at small slopes; it does not describe a patchy or directional reflector.
+
+**How it fits:** Add this to [beam_component](#beam_component) and a sky term such as [isotropic_sky_diffuse](#isotropic_sky_diffuse). Use total horizontal sunlight from measurements or [ineichen_perez](#ineichen_perez).
 
 **Inputs:**
 
@@ -793,6 +971,10 @@ Module: `transposition`.
 ### beam_component
 
 **In plain words:** Finds direct sunlight power on a panel with a given slope and direction. Use it to account for light that strikes at an angle.
+
+**More detail:** The calculation multiplies direct normal sunlight by the alignment between the Sun and the panel. That alignment is the [cosine of the incidence angle](https://en.wikipedia.org/wiki/Angle_of_incidence_(optics)). Light behind the panel contributes zero to this front-surface result.
+
+**How it fits:** The alignment comes from [cos_angle_of_incidence](#cos_angle_of_incidence). Combine this beam with [ground_diffuse](#ground_diffuse) and [isotropic_sky_diffuse](#isotropic_sky_diffuse) for the total on the panel.
 
 **Inputs:**
 
@@ -811,6 +993,10 @@ Module: `transposition`.
 ### hay_davies_sky_diffuse
 
 **In plain words:** Estimates scattered sky light on a sloped panel with extra brightness around the Sun. Use it as the Hay and Davies alternative to a uniformly bright sky.
+
+**More detail:** The Hay and Davies model splits scattered light into a uniform sky part and a brighter part around the Sun. The direct-to-outside-air light ratio sets how much follows the Sun direction, an [anisotropic](https://en.wikipedia.org/wiki/Anisotropy) sky approximation. It limits the horizon projection denominator to avoid a very large geometric ratio. This is a sky-only term, and extreme inconsistent light inputs can still give no finite result.
+
+**How it fits:** Provide components from [erbs](#erbs) or [ineichen_perez](#ineichen_perez). Add [beam_component](#beam_component) and [ground_diffuse](#ground_diffuse) to the result.
 
 **Inputs:**
 
@@ -831,6 +1017,10 @@ Module: `transposition`.
 ### reindl_sky_diffuse
 
 **In plain words:** Estimates scattered sky light on a sloped panel with extra brightness near the Sun and horizon. Use it as the Reindl alternative to a uniformly bright sky.
+
+**More detail:** The Reindl model extends the Hay and Davies split with extra brightness near the horizon. The added term depends on the square root of horizontal beam light divided by total horizontal light, giving a [nonuniform sky](https://en.wikipedia.org/wiki/Anisotropy) estimate. A zero total selects a zero horizon weight, while inputs that make this square root undefined have no value. The returned sky contribution is limited to a nonnegative value.
+
+**How it fits:** Use [hay_davies_sky_diffuse](#hay_davies_sky_diffuse) for a related model without the added horizon term. Add the separate beam from [beam_component](#beam_component) and ground reflection from [ground_diffuse](#ground_diffuse).
 
 **Inputs:**
 
@@ -853,6 +1043,10 @@ Module: `transposition`.
 
 **In plain words:** Estimates scattered sky light on a sloped panel with uneven sky brightness. Use it as the Klucher alternative to a uniformly bright sky.
 
+**More detail:** The Klucher model starts with a uniformly bright sky and adjusts it for brighter regions near the horizon and Sun. The scattered-to-total ratio controls the strength of these [nonuniform sky](https://en.wikipedia.org/wiki/Anisotropy) corrections. A zero total turns off those corrections, and the returned sky contribution is limited to a nonnegative value.
+
+**How it fits:** This is an alternative to [isotropic_sky_diffuse](#isotropic_sky_diffuse) when GHI and DHI are known. Add [beam_component](#beam_component) and [ground_diffuse](#ground_diffuse) separately.
+
 **Inputs:**
 
 - `surface_tilt`: degrees; surface slope; [0, 180].
@@ -871,6 +1065,10 @@ Module: `transposition`.
 ### king_sky_diffuse
 
 **In plain words:** Estimates scattered sky light on a sloped panel with a correction based on Sun height. Use it as the King alternative to a uniformly bright sky.
+
+**More detail:** The King model adds a fitted term to the uniform-sky contribution using total horizontal sunlight, panel slope and Sun zenith. This empirical correction estimates extra [sky irradiance](https://en.wikipedia.org/wiki/Diffuse_sky_radiation) without needing the Sun’s compass direction. The calculation uses double precision internally and limits the result to a nonnegative value.
+
+**How it fits:** Compare this with [isotropic_sky_diffuse](#isotropic_sky_diffuse) or the direction-dependent [hay_davies_sky_diffuse](#hay_davies_sky_diffuse). Add [beam_component](#beam_component) and [ground_diffuse](#ground_diffuse) for total panel light.
 
 **Inputs:**
 
@@ -893,6 +1091,10 @@ Module: `iam`.
 
 **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the ASHRAE model to adjust direct light for this loss.
 
+**More detail:** The ASHRAE fit reduces light entry as the ray turns away from the panel’s outward direction. It uses the inverse [incidence-angle cosine](https://en.wikipedia.org/wiki/Angle_of_incidence_(optics)) and the supplied loss coefficient, with a half-angle form that preserves small losses near straight-on entry. The factor is limited below by zero and is zero for light at or behind the surface.
+
+**How it fits:** Obtain the entry angle from [cos_angle_of_incidence](#cos_angle_of_incidence) using [acos](#acos) and [degrees](#degrees). Compare with [martin_ruiz_iam](#martin_ruiz_iam) or [physical_iam](#physical_iam) for other loss assumptions.
+
 **Inputs:**
 
 - `aoi`: degrees from the surface normal; light entry angle; [0, 180].
@@ -908,6 +1110,10 @@ Module: `iam`.
 
 **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Martin and Ruiz model to adjust direct light for this loss.
 
+**More detail:** The Martin and Ruiz fit describes entry loss with an exponential curve controlled by the supplied coefficient. It uses [exponential minus one](https://en.wikipedia.org/wiki/Exponential_function) operations to avoid subtracting nearly equal numbers. The factor is one at straight-on entry and zero at or behind the surface; the coefficient must be positive.
+
+**How it fits:** Use this factor with the direct contribution from [beam_component](#beam_component). [ashrae_iam](#ashrae_iam) is a simpler empirical alternative, while [physical_iam](#physical_iam) uses material properties.
+
 **Inputs:**
 
 - `aoi`: degrees from the surface normal; light entry angle; [0, 180].
@@ -922,6 +1128,10 @@ Module: `iam`.
 ### physical_iam
 
 **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the physical glass model to adjust direct light for this loss.
+
+**More detail:** The model calculates light reflected at the glass surface with the [Fresnel equations](https://en.wikipedia.org/wiki/Fresnel_equations) and light absorbed inside the glass with the [Beer–Lambert law](https://en.wikipedia.org/wiki/Beer%E2%80%93Lambert_law). It compares entry at the supplied angle with straight-on entry to return a relative factor. A stable ratio avoids a small-angle division problem, and light at or behind the surface gives zero. The model describes the supplied glass layer rather than every layer of a real panel.
+
+**How it fits:** Apply the factor to the beam from [beam_component](#beam_component). Use [martin_ruiz_iam](#martin_ruiz_iam) when fitted angle-loss data are available instead of material properties.
 
 **Inputs:**
 
@@ -940,6 +1150,10 @@ Module: `iam`.
 
 **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Schlick model to adjust direct light for this loss.
 
+**More detail:** The [Schlick approximation](https://en.wikipedia.org/wiki/Schlick%27s_approximation) describes the angular change in light entry with a fifth power of one minus the incidence cosine. The implementation forms that small difference from a half-angle sine to retain small changes near straight-on entry. This normalized approximation takes no glass parameters and returns zero at or behind the surface.
+
+**How it fits:** Use this with [beam_component](#beam_component) for a simple angle-loss estimate. Choose [physical_iam](#physical_iam) when the glass properties should affect the result.
+
 **Inputs:**
 
 - `aoi`: degrees from the surface normal; light entry angle; [0, 180].
@@ -953,6 +1167,10 @@ Module: `iam`.
 ### sapm_iam
 
 **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Sandia polynomial model to adjust direct light for this loss.
+
+**More detail:** The Sandia fit adds powers of the entry angle multiplied by six caller-supplied [polynomial coefficients](https://en.wikipedia.org/wiki/Polynomial). It evaluates the polynomial by nesting multiplication and addition, then limits negative results to zero. The fit is not capped at one, and the code returns zero at or behind the surface regardless of the fitted polynomial.
+
+**How it fits:** Use this when your panel has fitted angle-loss coefficients. [table_iam](#table_iam) accepts measured angle-factor pairs instead, and either factor can adjust [beam_component](#beam_component).
 
 **Inputs:**
 
@@ -968,6 +1186,10 @@ Module: `iam`.
 ### table_iam
 
 **In plain words:** Finds an angle loss factor from your own measurements. Use it when you have a table for the panel instead of model coefficients.
+
+**More detail:** The calculation finds the two table angles around the requested angle and joins their factors with a straight line, called [linear interpolation](https://en.wikipedia.org/wiki/Linear_interpolation). Outside the table span it keeps the nearest endpoint value. Unlike the analytic loss models, it does not automatically give zero for angles at or beyond the surface, so the caller’s table sets that behavior.
+
+**How it fits:** Use [sapm_iam](#sapm_iam) for fitted polynomial coefficients or [physical_iam](#physical_iam) for glass properties. The table factor can adjust the beam returned by [beam_component](#beam_component).
 
 **Inputs:**
 
@@ -989,6 +1211,10 @@ Module: `cell_temperature`.
 
 **In plain words:** Estimates how hot the panel back will get in sunlight. Use it to account for sunlight heating and wind cooling.
 
+**More detail:** The Sandia fit adds a light-driven temperature rise to the surrounding air temperature. An [exponential](https://en.wikipedia.org/wiki/Exponential_function) of the supplied wind fit sets the rise per unit of panel sunlight. Zero sunlight leaves the panel at air temperature, and the coefficients must suit the panel and mounting arrangement; input validation does not establish their physical accuracy.
+
+**How it fits:** Use panel sunlight formed from [beam_component](#beam_component), [isotropic_sky_diffuse](#isotropic_sky_diffuse) and [ground_diffuse](#ground_diffuse). [sandia_cell_temperature](#sandia_cell_temperature) adds the cell-to-module temperature difference.
+
 **Inputs:**
 
 - `poa_global`: W/m²; all sunlight on the panel; at least 0.
@@ -1006,6 +1232,10 @@ Module: `cell_temperature`.
 ### sandia_cell_temperature
 
 **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
+**More detail:** The calculation starts with the Sandia module temperature and adds a cell temperature rise proportional to panel sunlight. This is a fitted [photovoltaic module](https://en.wikipedia.org/wiki/Solar_panel) temperature model, with the supplied offset defined at the stated reference irradiance. Its temperature offset has no relation to the time correction used for Sun position.
+
+**How it fits:** This calls [sandia_module_temperature](#sandia_module_temperature) internally. Compare with [pvsyst_temperature](#pvsyst_temperature) when you have heat-loss and efficiency parameters instead of Sandia coefficients.
 
 **Inputs:**
 
@@ -1026,6 +1256,10 @@ Module: `cell_temperature`.
 
 **In plain words:** Estimates how hot the panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
 
+**More detail:** The Faiman model balances incoming panel sunlight against heat lost to the surroundings. It divides that sunlight by a still-air heat-loss term plus a wind-dependent term, a simple [heat transfer](https://en.wikipedia.org/wiki/Heat_transfer) approximation. Zero sunlight returns air temperature, and the positive still-air term keeps calm-wind inputs usable. The caller must choose heat-loss coefficients suitable for the panel and mounting.
+
+**How it fits:** Use panel light assembled from [beam_component](#beam_component) and the sky and ground terms. [pvsyst_temperature](#pvsyst_temperature) also accounts for absorbed light and electrical conversion, and [faiman_temperature_batch](#faiman_temperature_batch) handles several records.
+
 **Inputs:**
 
 - `poa_global`: W/m²; all sunlight on the panel; at least 0.
@@ -1043,6 +1277,10 @@ Module: `cell_temperature`.
 ### pvsyst_temperature
 
 **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
+**More detail:** The PVsyst balance keeps the absorbed share of panel sunlight that does not become electricity. It divides that heat input by a still-air term plus a wind-dependent [heat transfer](https://en.wikipedia.org/wiki/Heat_transfer) term, then adds air temperature. Absorption and efficiency are fractions, and the fitted cooling terms depend on the mounting conditions. Zero absorption or zero sunlight gives air temperature.
+
+**How it fits:** [faiman_temperature](#faiman_temperature) offers a simpler heat-loss model. Use [pvsyst_temperature_batch](#pvsyst_temperature_batch) for several records with shared coefficients.
 
 **Inputs:**
 
@@ -1064,6 +1302,10 @@ Module: `cell_temperature`.
 
 **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
 
+**More detail:** The Ross model scales the panel’s temperature rise directly with sunlight using its rated nominal operating cell temperature. It compares the rating with the reference air temperature at the stated reference [irradiance](https://en.wikipedia.org/wiki/Irradiance). There is no wind input, so the estimate cannot represent changes in cooling as wind varies.
+
+**How it fits:** [noct_simple_temperature](#noct_simple_temperature) adds an efficiency and absorption correction. Use [ross_temperature_batch](#ross_temperature_batch) for several records or [faiman_temperature](#faiman_temperature) when wind effects matter.
+
 **Inputs:**
 
 - `poa_global`: W/m²; all sunlight on the panel; at least 0.
@@ -1080,6 +1322,10 @@ Module: `cell_temperature`.
 
 **In plain words:** Estimates how hot the cells inside a panel will get in sunlight, for a list of inputs in one call. Use it to account for sunlight heating with a panel temperature rating.
 
+**More detail:** The batch call repeats the same temperature model for each matching set of inputs and writes into caller-provided output space. It keeps a separate success or error for each record rather than dropping a failed record. All lists and the output must have equal lengths; a length mismatch stops the call before any output is written. The [floating-point](https://en.wikipedia.org/wiki/Floating-point_arithmetic) input rules and result units are the same as the single call.
+
+**How it fits:** Use [faiman_temperature](#faiman_temperature) for one record and the coefficient meanings. [pvsyst_temperature_batch](#pvsyst_temperature_batch) offers another batch temperature model.
+
 **Inputs:**
 
 - Lists of `poa_global`, `temp_air`, `wind_speed` with the same length, and the fixed values of `faiman_temperature`. The rules are those of the single call.
@@ -1093,6 +1339,10 @@ Module: `cell_temperature`.
 ### pvsyst_temperature_batch
 
 **In plain words:** Estimates how hot the cells inside a panel will get in sunlight, for a list of inputs in one call. Use it to account for sunlight heating with a panel temperature rating.
+
+**More detail:** The batch call repeats the same temperature model for each matching set of inputs and writes into caller-provided output space. It keeps a separate success or error for each record rather than dropping a failed record. All lists and the output must have equal lengths; a length mismatch stops the call before any output is written. The [floating-point](https://en.wikipedia.org/wiki/Floating-point_arithmetic) input rules and result units are the same as the single call.
+
+**How it fits:** Use [pvsyst_temperature](#pvsyst_temperature) for one record and the coefficient meanings. [faiman_temperature_batch](#faiman_temperature_batch) offers another batch temperature model.
 
 **Inputs:**
 
@@ -1108,6 +1358,10 @@ Module: `cell_temperature`.
 
 **In plain words:** Estimates how hot the cells inside a panel will get in sunlight, for a list of inputs in one call. Use it to account for sunlight heating with a panel temperature rating.
 
+**More detail:** The batch call repeats the same temperature model for each matching set of inputs and writes into caller-provided output space. It keeps a separate success or error for each record rather than dropping a failed record. All lists and the output must have equal lengths; a length mismatch stops the call before any output is written. The [floating-point](https://en.wikipedia.org/wiki/Floating-point_arithmetic) input rules and result units are the same as the single call.
+
+**How it fits:** Use [ross_temperature](#ross_temperature) for one record and the coefficient meanings. [faiman_temperature_batch](#faiman_temperature_batch) offers another batch temperature model.
+
 **Inputs:**
 
 - Lists of `poa_global`, `temp_air` with the same length, and the fixed values of `ross_temperature`. The rules are those of the single call.
@@ -1121,6 +1375,10 @@ Module: `cell_temperature`.
 ### noct_simple_temperature
 
 **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
+
+**More detail:** This model starts with the nominal-rating temperature rise and scales it with panel sunlight. It reduces that rise by the electrical efficiency relative to the combined light transmission and absorption, a simplified [heat balance](https://en.wikipedia.org/wiki/Heat_transfer). It has no wind input, and efficiency larger than the combined optical fraction can produce a result below air temperature even though both inputs pass their individual checks.
+
+**How it fits:** [ross_temperature](#ross_temperature) omits the efficiency correction. Use [pvsyst_temperature](#pvsyst_temperature) for a wind-dependent heat balance.
 
 **Inputs:**
 
@@ -1139,6 +1397,10 @@ Module: `cell_temperature`.
 ### generic_linear_temperature
 
 **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
+
+**More detail:** This model subtracts the electrical conversion fraction from the absorbed sunlight fraction to estimate heat input. It divides that input by still-air cooling plus wind-dependent cooling and adds the air temperature, forming a linear [heat balance](https://en.wikipedia.org/wiki/Heat_transfer). The two fractions are checked separately, so efficiency greater than absorption can give a temperature below the surrounding air.
+
+**How it fits:** Compare with [pvsyst_temperature](#pvsyst_temperature), which multiplies absorption by the fraction not converted to electricity. [faiman_temperature](#faiman_temperature) uses the full panel irradiance as its heat input.
 
 **Inputs:**
 
@@ -1166,6 +1428,10 @@ They accept NaN and infinity; the domain notes below describe useful real-number
 
 **In plain words:** Converts a number to your selected precision. Use it to create a value in generic code.
 
+**More detail:** The conversion stores the nearest representable value in the selected [floating-point format](https://en.wikipedia.org/wiki/Floating-point_arithmetic). Converting to the narrower format can round away low digits or turn a very large value into infinity. Halfway cases choose the value with an even final stored bit; converting to the same format leaves the value unchanged.
+
+**How it fits:** Use [to_f64](#to_f64) for the reverse conversion. Constants created this way can supply generic calculations such as [powf](#powf).
+
 **Inputs:** `v`: f64 number, no fixed unit; any floating-point value.
 
 **Result:** Nearest value of the selected type; a large value can become infinity.
@@ -1177,6 +1443,10 @@ They accept NaN and infinity; the domain notes below describe useful real-number
 ### to_f64
 
 **In plain words:** Converts a number to double precision. Use it to pass a value to a calculation that requires f64.
+
+**More detail:** The conversion expresses the input in the wider [floating-point format](https://en.wikipedia.org/wiki/Floating-point_arithmetic). Every finite value of the narrower format is exactly representable in the wider one, so widening introduces no new rounding. It cannot recover digits already lost in an earlier calculation.
+
+**How it fits:** [from_f64](#from_f64) converts in the other direction. Widening before a calculation such as [exp](#exp) can give it more working precision.
 
 **Inputs:** `self`: f32 or f64 number, no fixed unit; any floating-point value.
 
@@ -1190,6 +1460,10 @@ They accept NaN and infinity; the domain notes below describe useful real-number
 
 **In plain words:** Removes the sign of a number. Use it to compare the size of an error.
 
+**More detail:** The [absolute value](https://en.wikipedia.org/wiki/Absolute_value) measures distance from zero by clearing the sign. It leaves positive magnitudes unchanged and turns negative zero into positive zero. Infinity stays infinite, while an undefined number remains undefined.
+
+**How it fits:** Use this to measure a difference before comparing it with a tolerance using [max](#max). Call [is_finite](#is_finite) if the difference must be an ordinary finite number.
+
 **Inputs:** `self`: number, any unit; any floating-point value.
 
 **Result:** Magnitude in the input unit.
@@ -1201,6 +1475,10 @@ They accept NaN and infinity; the domain notes below describe useful real-number
 ### min
 
 **In plain words:** Chooses the smaller of two numbers. Use it to apply an upper limit.
+
+**More detail:** The comparison chooses the smaller value to place an upper bound on a calculation. It uses a direct [floating-point](https://en.wikipedia.org/wiki/Floating-point_arithmetic) comparison rather than a special rule that always ignores NaN. If the first input is NaN or the values compare equal, it selects the second input, including that input’s zero sign.
+
+**How it fits:** Use [max](#max) to apply a lower bound. Validate numbers with [is_finite](#is_finite) first when NaN must be rejected rather than selected around.
 
 **Inputs:** `self`, `other`: numbers in the same unit; any floating-point values.
 
@@ -1214,6 +1492,10 @@ They accept NaN and infinity; the domain notes below describe useful real-number
 
 **In plain words:** Chooses the larger of two numbers. Use it to apply a lower limit.
 
+**More detail:** The comparison chooses the larger value to place a lower bound on a calculation. It uses a direct [floating-point](https://en.wikipedia.org/wiki/Floating-point_arithmetic) comparison, so equal values and a NaN first input select the second input. A NaN second input is returned, and the selected input’s zero sign is kept.
+
+**How it fits:** Combine this with [min](#min) to limit a value at both ends. Use [is_nan](#is_nan) when the caller needs to handle undefined numbers explicitly.
+
 **Inputs:** `self`, `other`: numbers in the same unit; any floating-point values.
 
 **Result:** Larger value; other if self is NaN or values compare equal; a NaN other gives NaN.
@@ -1225,6 +1507,10 @@ They accept NaN and infinity; the domain notes below describe useful real-number
 ### floor
 
 **In plain words:** Rounds down to a whole number. Use it to find the start of a counted interval.
+
+**More detail:** The [floor function](https://en.wikipedia.org/wiki/Floor_and_ceiling_functions) moves a number down to the nearest integer value. For negative nonintegers it moves away from zero, so it differs from simply dropping the fractional part. The result stays in the floating-point type; no integer conversion or integer range check is performed.
+
+**How it fits:** [julian_day](#julian_day) uses whole-day counting, and time calculations also use floor to wrap cycles. Apply [is_finite](#is_finite) before using a floor result as a finite count.
 
 **Inputs:** `self`: number, no fixed unit; any floating-point value.
 
@@ -1238,6 +1524,10 @@ They accept NaN and infinity; the domain notes below describe useful real-number
 
 **In plain words:** Finds a number whose square is the input. Use it to recover a length from its squared value.
 
+**More detail:** The [square root](https://en.wikipedia.org/wiki/Square_root) reverses squaring for a nonnegative magnitude. Positive infinity stays infinite and signed zero keeps its sign. Negative nonzero inputs return NaN directly rather than a model error.
+
+**How it fits:** [powf](#powf) handles general powers. The square root also appears in [reindl_sky_diffuse](#reindl_sky_diffuse) when estimating the horizon brightness weight.
+
 **Inputs:** `self`: number in a squared unit; at least 0 for a real result.
 
 **Result:** Square root, in the square-root unit.
@@ -1249,6 +1539,10 @@ They accept NaN and infinity; the domain notes below describe useful real-number
 ### powf
 
 **In plain words:** Raises a number to a chosen power. Use it for a power-based model.
+
+**More detail:** The operation evaluates a base raised to a real-valued exponent, called [exponentiation](https://en.wikipedia.org/wiki/Exponentiation). Negative bases need a suitable integer exponent for a real result. Very large or very small results can exceed the stored range, producing infinity or losing a tiny value to zero.
+
+**How it fits:** Use [sqrt](#sqrt) for a square root and [exp](#exp) for powers of the natural growth base. Check the result with [is_finite](#is_finite) if range errors matter.
 
 **Inputs:** `self`: base, unit chosen by the calculation; `e`: dimensionless exponent; any floating-point values, subject to the real-number power domain.
 
@@ -1262,6 +1556,10 @@ They accept NaN and infinity; the domain notes below describe useful real-number
 
 **In plain words:** Finds the growth factor for a given amount of exponential growth. Use it for growth or decay models.
 
+**More detail:** The [exponential function](https://en.wikipedia.org/wiki/Exponential_function) turns an amount of continuous growth or decay into a multiplier. A zero input gives one, positive inputs grow the multiplier and negative inputs shrink it toward zero. Large inputs can exceed the number format’s range, while very negative inputs can lose the tiny result to zero.
+
+**How it fits:** [ln](#ln) reverses this operation for positive finite values. Use [exp_m1](#exp_m1) when the quantity needed is the small change from one.
+
 **Inputs:** `self`: dimensionless exponent; any floating-point value.
 
 **Result:** Dimensionless exponential value.
@@ -1273,6 +1571,10 @@ They accept NaN and infinity; the domain notes below describe useful real-number
 ### exp_m1
 
 **In plain words:** Finds a small exponential change without losing the small difference. Use it when a growth factor is close to one.
+
+**More detail:** This operation computes the [exponential function](https://en.wikipedia.org/wiki/Exponential_function) minus one without first rounding a value close to one. That retains small changes which a separate exponential and subtraction can lose. It improves numerical accuracy for small inputs, but large positive inputs can still overflow.
+
+**How it fits:** Use [exp](#exp) when you need the full multiplier. [martin_ruiz_iam](#martin_ruiz_iam) uses this stable difference for small angle-loss terms.
 
 **Inputs:** `self`: dimensionless exponent; any floating-point value.
 
@@ -1286,6 +1588,10 @@ They accept NaN and infinity; the domain notes below describe useful real-number
 
 **In plain words:** Finds the exponent that produces a positive number with natural exponential growth. Use it to reverse an exponential calculation.
 
+**More detail:** The [natural logarithm](https://en.wikipedia.org/wiki/Natural_logarithm) gives the continuous-growth exponent for a positive multiplier. It maps one to zero and turns multiplication of positive numbers into addition of their logarithms. Zero gives negative infinity and negative inputs give NaN, so useful finite results need positive finite inputs.
+
+**How it fits:** [exp](#exp) performs the inverse growth calculation. Use [ln_1p](#ln_1p) when your multiplier is supplied as a small change from one.
+
 **Inputs:** `self`: dimensionless number; greater than 0 for a finite result.
 
 **Result:** Dimensionless natural logarithm.
@@ -1297,6 +1603,10 @@ They accept NaN and infinity; the domain notes below describe useful real-number
 ### ln_1p
 
 **In plain words:** Finds the natural logarithm after adding one to a small change. Use it when that change is close to zero.
+
+**More detail:** This operation finds the [natural logarithm](https://en.wikipedia.org/wiki/Natural_logarithm) of one plus the input without first rounding that sum. It preserves small changes that adding to one can hide. The input must be greater than minus one for a finite real result, and the operation returns special values directly outside that useful domain.
+
+**How it fits:** This is the small-change companion to [ln](#ln). [exp_m1](#exp_m1) reverses it mathematically, subject to floating-point rounding.
 
 **Inputs:** `self`: dimensionless change; greater than -1 for a finite result.
 
@@ -1310,6 +1620,10 @@ They accept NaN and infinity; the domain notes below describe useful real-number
 
 **In plain words:** Finds the sine of an angle. Use it to calculate direction or slope from an angle in radians.
 
+**More detail:** The [sine](https://en.wikipedia.org/wiki/Sine_and_cosine) gives the signed vertical coordinate of a point on a unit circle. It accepts radians and returns a value between minus one and one for finite inputs. Converting or forming a very large angle can already lose the small directional detail before this operation runs.
+
+**How it fits:** Use [radians](#radians) for degree inputs. [asin](#asin) recovers a principal angle, while [cos](#cos) gives the other circle coordinate.
+
 **Inputs:** `self`: angle in radians; any finite value.
 
 **Result:** Dimensionless angle ratio.
@@ -1321,6 +1635,10 @@ They accept NaN and infinity; the domain notes below describe useful real-number
 ### cos
 
 **In plain words:** Finds the cosine of an angle. Use it to calculate direction or slope from an angle in radians.
+
+**More detail:** The [cosine](https://en.wikipedia.org/wiki/Sine_and_cosine) gives the horizontal coordinate of a point on a unit circle and measures directional alignment. It accepts radians and returns a value between minus one and one for finite inputs. A very large input angle can carry less useful directional precision because its stored spacing is large.
+
+**How it fits:** Use [radians](#radians) before passing degree angles. [acos](#acos) reverses the principal-angle relation, as needed when converting [cos_angle_of_incidence](#cos_angle_of_incidence) into an entry angle.
 
 **Inputs:** `self`: angle in radians; any finite value.
 
@@ -1334,6 +1652,10 @@ They accept NaN and infinity; the domain notes below describe useful real-number
 
 **In plain words:** Finds the tangent of an angle. Use it to calculate direction or slope from an angle in radians.
 
+**More detail:** The [tangent](https://en.wikipedia.org/wiki/Trigonometric_functions) is the sine divided by the cosine of a radian angle. It describes a slope and becomes very large near angles where the cosine vanishes. Near those directions small angle errors can make large slope changes, even when the result is finite.
+
+**How it fits:** [atan](#atan) recovers a principal angle from a slope. Use [atan2](#atan2) with separate direction components to retain the direction’s quadrant.
+
 **Inputs:** `self`: angle in radians; any finite value.
 
 **Result:** Dimensionless angle ratio.
@@ -1345,6 +1667,10 @@ They accept NaN and infinity; the domain notes below describe useful real-number
 ### asin
 
 **In plain words:** Finds an angle from its sine. Use it to turn a direction ratio into an angle.
+
+**More detail:** The [inverse sine](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions) chooses the angle between minus a quarter turn and a quarter turn whose sine matches the input. It returns radians and needs an input between minus one and one for a real result. Rounding outside that range gives NaN, so callers must deliberately bound values when the geometry warrants it.
+
+**How it fits:** [sin](#sin) gives the forward relation. Use [degrees](#degrees) to express the returned angle in the units used by the solar model functions.
 
 **Inputs:** `self`: dimensionless ratio; [-1, 1].
 
@@ -1358,6 +1684,10 @@ They accept NaN and infinity; the domain notes below describe useful real-number
 
 **In plain words:** Finds an angle from its cosine. Use it to turn a direction ratio into an angle.
 
+**More detail:** The [inverse cosine](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions) chooses the angle between zero and a half turn whose cosine matches the input. It returns radians and needs an input between minus one and one. Near either end, small errors in the cosine can cause larger angle errors, so finite output alone does not establish angular accuracy.
+
+**How it fits:** Convert [cos_angle_of_incidence](#cos_angle_of_incidence) with this operation and then [degrees](#degrees) for the entry angle used by loss models. [cos](#cos) is the forward relation.
+
 **Inputs:** `self`: dimensionless ratio; [-1, 1].
 
 **Result:** Angle in radians; [0, π].
@@ -1369,6 +1699,10 @@ They accept NaN and infinity; the domain notes below describe useful real-number
 ### atan
 
 **In plain words:** Finds an angle from its tangent. Use it to turn a direction ratio into an angle.
+
+**More detail:** The [inverse tangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions) turns a slope into a principal radian angle between minus a quarter turn and a quarter turn. Any finite slope has a finite result, and infinite slopes reach the endpoint angles. A slope alone does not tell which of two opposite directions was intended.
+
+**How it fits:** Use [tan](#tan) for the forward slope calculation. Use [atan2](#atan2) when you have both signed direction components and need the full quadrant.
 
 **Inputs:** `self`: dimensionless ratio; any floating-point value.
 
@@ -1382,6 +1716,10 @@ They accept NaN and infinity; the domain notes below describe useful real-number
 
 **In plain words:** Finds a direction from two coordinates. Use it when the direction can lie in any quarter of a circle.
 
+**More detail:** The [two-argument inverse tangent](https://en.wikipedia.org/wiki/Atan2) reads the angle of a point from its separate horizontal and vertical components. It keeps the signs of both components to choose the correct quadrant within the stated radian interval. Signed zeros determine the axis convention, so a zero vector has a returned numerical angle but no unique physical direction.
+
+**How it fits:** [atan](#atan) handles a slope without full quadrant information. Convert this result with [degrees](#degrees) when using the library’s degree-based geometry.
+
 **Inputs:** `self`: y coordinate; `x`: x coordinate; same unit, any floating-point values.
 
 **Result:** Angle in radians in [-π, π], with signed-zero conventions.
@@ -1393,6 +1731,10 @@ They accept NaN and infinity; the domain notes below describe useful real-number
 ### radians
 
 **In plain words:** Changes an angle from degrees to radians. Use it before the Float angle operations.
+
+**More detail:** The conversion multiplies degrees by the stored ratio of pi to a half turn. A [radian](https://en.wikipedia.org/wiki/Radian) measures an angle by arc length divided by circle radius. The multiplication can round, and it does not wrap an angle into a single turn or check a model’s allowed range.
+
+**How it fits:** Convert before calling [sin](#sin), [cos](#cos) or [tan](#tan). [degrees](#degrees) performs the opposite unit conversion.
 
 **Inputs:** `self`: degrees; any floating-point value.
 
@@ -1406,6 +1748,10 @@ They accept NaN and infinity; the domain notes below describe useful real-number
 
 **In plain words:** Changes an angle from radians to degrees. Use it to read a calculated angle in degrees.
 
+**More detail:** The conversion multiplies radians by the stored ratio of a half turn to pi. It expresses the same direction in [degrees](https://en.wikipedia.org/wiki/Degree_(angle)) without wrapping it into a compass interval. The multiplication can round or overflow for an extremely large input.
+
+**How it fits:** Use this after [acos](#acos) or [atan2](#atan2) when a model expects degrees. [radians](#radians) converts in the other direction.
+
 **Inputs:** `self`: radians; any floating-point value.
 
 **Result:** Angle in degrees.
@@ -1418,6 +1764,10 @@ They accept NaN and infinity; the domain notes below describe useful real-number
 
 **In plain words:** Checks whether a value marks an undefined number. Use it to detect a failed raw number operation.
 
+**More detail:** This test identifies NaN, the [floating-point](https://en.wikipedia.org/wiki/Floating-point_arithmetic) marker for an undefined numerical result. It returns a boolean rather than trying equality, because NaN does not compare equal to itself. Infinity is not NaN and therefore gives false.
+
+**How it fits:** Use [is_finite](#is_finite) when both NaN and infinity must be rejected. This test can help interpret domain failures from [sqrt](#sqrt) or [ln](#ln).
+
 **Inputs:** `self`: number, any unit; any floating-point value.
 
 **Result:** Boolean: true for NaN.
@@ -1429,6 +1779,10 @@ They accept NaN and infinity; the domain notes below describe useful real-number
 ### is_finite
 
 **In plain words:** Checks whether a value is an ordinary bounded number. Use it before you accept a raw calculation result.
+
+**More detail:** This test accepts ordinary stored numbers, including signed zero and very small nonzero values. It rejects both infinity and NaN in the [floating-point format](https://en.wikipedia.org/wiki/Floating-point_arithmetic). A finite result can still be rounded or physically unsuitable, so this check does not establish a model’s range or accuracy.
+
+**How it fits:** Use [is_nan](#is_nan) to distinguish undefined results from infinities. This broader check is useful after [powf](#powf) or [exp](#exp) when a calculation can overflow.
 
 **Inputs:** `self`: number, any unit; any floating-point value.
 

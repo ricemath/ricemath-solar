@@ -26,7 +26,13 @@ fn preserve_function_facts() {
     // Given the catalog, when each function is read, then its original fields remain.
     assert_eq!(sections().len(), 81);
     for (name, body) in sections() {
-        for label in ["In plain words", "Inputs", "Result", "It fails when", "Method"] {
+        for label in [
+            "In plain words",
+            "Inputs",
+            "Result",
+            "It fails when",
+            "Method",
+        ] {
             assert!(body.contains(&format!("**{label}:**")), "{name}: {label}");
         }
     }
@@ -40,7 +46,11 @@ fn synchronized_explanations() {
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .unwrap();
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
 
 #[test]
@@ -49,10 +59,19 @@ fn undergraduate_function_details() {
     for (name, body) in sections() {
         let detail = field(body, "More detail");
         let sentences = detail.matches(". ").count() + usize::from(detail.ends_with('.'));
-        assert!((2..=6).contains(&sentences), "{name}: {sentences} sentences");
+        assert!(
+            (2..=6).contains(&sentences),
+            "{name}: {sentences} sentences"
+        );
         let opening = body.split_once("**In plain words:**").unwrap().1;
-        assert_eq!(opening.split("\n\n").nth(1).unwrap(), format!("**More detail:** {detail}"));
-        assert!(detail.contains("https://en.wikipedia.org/wiki/") || detail.contains("<abbr title=\""), "{name}: unexplained method");
+        assert_eq!(
+            opening.split("\n\n").nth(1).unwrap(),
+            format!("**More detail:** {detail}")
+        );
+        assert!(
+            detail.contains("https://en.wikipedia.org/wiki/") || detail.contains("<abbr title=\""),
+            "{name}: unexplained method"
+        );
     }
 }
 
@@ -64,12 +83,27 @@ fn related_calls_and_alternatives() {
         let detail = field(body, "More detail");
         let fits = field(body, "How it fits");
         let sentences = fits.matches(". ").count() + usize::from(fits.ends_with('.'));
-        assert!((1..=3).contains(&sentences), "{name}: {sentences} sentences");
-        assert!(body.contains(&format!("**More detail:** {detail}\n\n**How it fits:** {fits}\n\n**Inputs:**")), "{name}: order");
-        let links: Vec<_> = fits.split("](#").skip(1).map(|part| part.split(')').next().unwrap()).collect();
+        assert!(
+            (1..=3).contains(&sentences),
+            "{name}: {sentences} sentences"
+        );
+        assert!(
+            body.contains(&format!(
+                "**More detail:** {detail}\n\n**How it fits:** {fits}\n\n**Inputs:**"
+            )),
+            "{name}: order"
+        );
+        let links: Vec<_> = fits
+            .split("](#")
+            .skip(1)
+            .map(|part| part.split(')').next().unwrap())
+            .collect();
         assert!(!links.is_empty(), "{name}: no relationship");
         for target in links {
-            assert!(target != *name && entries.iter().any(|(other, _)| *other == target), "{name}: {target}");
+            assert!(
+                target != *name && entries.iter().any(|(other, _)| *other == target),
+                "{name}: {target}"
+            );
         }
     }
 }
@@ -77,9 +111,27 @@ fn related_calls_and_alternatives() {
 #[test]
 fn complete_terminology_coverage() {
     // Given the added mathematical terms, when first introduced, then the glossary explains them with hover text.
-    let glossary = PAGE.split_once("## Words to know\n").unwrap().1.split("\n## ").next().unwrap();
-    for term in ["Interpolation", "Dot product", "Fresnel", "Beer", "Schlick", "Logistic", "Overflow", "Underflow"] {
-        let entry = glossary.lines().find(|line| line.contains(term)).unwrap_or_else(|| panic!("missing {term}"));
+    let glossary = PAGE
+        .split_once("## Words to know\n")
+        .unwrap()
+        .1
+        .split("\n## ")
+        .next()
+        .unwrap();
+    for term in [
+        "Interpolation",
+        "Dot product",
+        "Fresnel",
+        "Beer",
+        "Schlick",
+        "Logistic",
+        "Overflow",
+        "Underflow",
+    ] {
+        let entry = glossary
+            .lines()
+            .find(|line| line.contains(term))
+            .unwrap_or_else(|| panic!("missing {term}"));
         assert!(entry.contains("<abbr title=\""), "{entry}");
         assert!(entry.contains("wikipedia.org/wiki/"), "{entry}");
     }
@@ -87,7 +139,10 @@ fn complete_terminology_coverage() {
         for label in ["More detail", "How it fits"] {
             let paragraph = field(body, label);
             for title in paragraph.split("<abbr title=\"").skip(1) {
-                assert!(title.split('"').next().unwrap().ends_with('.'), "{name}: incomplete definition");
+                assert!(
+                    title.split('"').next().unwrap().ends_with('.'),
+                    "{name}: incomplete definition"
+                );
             }
         }
     }
