@@ -15,7 +15,9 @@ use ricemath_solar::cell_temperature as ct;
 use ricemath_solar::uncertain::{
     ComponentsP, Measured, OutputP, Propagated, UncertainError, Warning,
 };
-use ricemath_solar::{clearsky as cs, decomposition as dc, geometry as gm, iam as im};
+use ricemath_solar::{
+    clearsky as cs, decomposition as dc, geometry as gm, iam as im, transposition as tp,
+};
 
 const DATA: &str = include_str!("data/uncertain_reference.tsv");
 
@@ -125,6 +127,15 @@ fn dispatch(name: &str) -> Prop {
         "martin_ruiz_iam" => |v, u| run::<2>(im::martin_ruiz_iam_propagate, v, u),
         "physical_iam" => |v, u| run::<4>(im::physical_iam_propagate, v, u),
         "schlick_iam" => |v, u| run::<1>(im::schlick_iam_propagate, v, u),
+        "isotropic_sky_diffuse" => |v, u| run::<2>(tp::isotropic_sky_diffuse_propagate, v, u),
+        "ground_diffuse" => |v, u| run::<3>(tp::ground_diffuse_propagate, v, u),
+        "beam_component" => |v, u| run::<5>(tp::beam_component_propagate, v, u),
+        "hay_davies_sky_diffuse" => |v, u| run::<7>(tp::hay_davies_sky_diffuse_propagate, v, u),
+        "klucher_sky_diffuse" => |v, u| run::<6>(tp::klucher_sky_diffuse_propagate, v, u),
+        "king_sky_diffuse" => |v, u| run::<4>(tp::king_sky_diffuse_propagate, v, u),
+        "unix_to_julian_day" => {
+            |v, u| run::<1>(ricemath_solar::time::unix_to_julian_day_propagate, v, u)
+        }
         other => panic!("unknown function {other}"),
     }
 }
@@ -160,7 +171,7 @@ fn reference_replay_matches_mpmath() {
         assert!(close(got_sd, sd, 1e-9), "{name} std_dev {got_sd} vs {sd}");
         rows += 1;
     }
-    assert_eq!(rows, 87);
+    assert_eq!(rows, 101);
 }
 
 #[test]

@@ -278,6 +278,69 @@ POINTS.update(
 )
 
 
+def aoi_cos(b: mpf, ba: mpf, z: mpf, za: mpf) -> mpf:
+    """Return the cosine of the angle of incidence (the point is away from the clamps)."""
+    return cos(radians(b)) * cos(radians(z)) + mp.sin(radians(b)) * mp.sin(radians(z)) * cos(
+        radians(za - ba)
+    )
+
+
+def hay_model(*p: mpf) -> mpf:
+    """Return the Hay and Davies sky diffuse (spec/transposition.yaml)."""
+    b, ba, z, za, dni, dhi, ex = p
+    ai = dni / ex
+    rb = max(aoi_cos(b, ba, z, za), mpf(0)) / max(cos(radians(z)), mpf("0.01745"))
+    return dhi * (ai * rb + (1 - ai) * cos(radians(b) / 2) ** 2)
+
+
+def klucher_model(*p: mpf) -> mpf:
+    """Return the Klucher sky diffuse (spec/transposition.yaml)."""
+    b, ba, z, za, ghi, dhi = p
+    f = 1 - (dhi / ghi) ** 2
+    ca = aoi_cos(b, ba, z, za)
+    return (
+        dhi
+        * cos(radians(b) / 2) ** 2
+        * (1 + f * mp.sin(radians(b) / 2) ** 3)
+        * (1 + f * ca**2 * mp.sin(radians(z)) ** 3)
+    )
+
+
+# Part 3. The Reindl function has 8 inputs: the file has 7 columns, so its derivatives are
+# checked by the Monte Carlo test in tests/uncertain_part3.rs.
+MODELS.update(
+    {
+        "isotropic_sky_diffuse": lambda b, d: d * cos(radians(b) / 2) ** 2,
+        "ground_diffuse": lambda b, g, a: g * a * mp.sin(radians(b) / 2) ** 2,
+        "beam_component": lambda b, ba, z, za, dni: dni * max(aoi_cos(b, ba, z, za), mpf(0)),
+        "hay_davies_sky_diffuse": hay_model,
+        "klucher_sky_diffuse": klucher_model,
+        "king_sky_diffuse": lambda b, z, g, d: (
+            d * cos(radians(b) / 2) ** 2
+            + g * (mpf("0.012") * z - mpf("0.04")) * mp.sin(radians(b) / 2) ** 2
+        ),
+        "unix_to_julian_day": lambda s: s / 86400 + mpf("2440587.5"),
+    }
+)
+POINTS.update(
+    {
+        "isotropic_sky_diffuse": [["40", "120"], ["120", "300"]],
+        "ground_diffuse": [["40", "600", "0.25"], ["90", "900", "0.4"]],
+        "beam_component": [["30", "180", "40", "150", "800"], ["60", "200", "50", "100", "500"]],
+        "hay_davies_sky_diffuse": [
+            ["30", "180", "40", "150", "800", "100", "1361"],
+            ["60", "200", "50", "100", "500", "200", "1366"],
+        ],
+        "klucher_sky_diffuse": [
+            ["30", "180", "40", "150", "600", "100"],
+            ["60", "200", "50", "100", "900", "300"],
+        ],
+        "king_sky_diffuse": [["30", "40", "600", "100"], ["60", "70", "300", "150"]],
+        "unix_to_julian_day": [["1700000000"], ["0"]],
+    }
+)
+
+
 def sd_of(value: mpf, index: int) -> mpf:
     """Return a std_dev for input `index`: a fixed fraction of the value, with a floor."""
     return abs(value) * mpf(index + 1) / 100 + mpf("0.05")
