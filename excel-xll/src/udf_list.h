@@ -113,3 +113,4 @@ UDF(daily_extraterrestrial_horizontal, DAILY_EXTRATERRESTRIAL_HORIZONTAL, 3, "da
 UDF(reindl_sky_diffuse, REINDL_SKY_DIFFUSE, 8, "reindl sky diffuse; angles deg, irradiance W/m^2, temperature C, wind m/s; fractions dimensionless.")
 UDF(klucher_sky_diffuse, KLUCHER_SKY_DIFFUSE, 6, "klucher sky diffuse; angles deg, irradiance W/m^2, temperature C, wind m/s; fractions dimensionless.")
 UDF(king_sky_diffuse, KING_SKY_DIFFUSE, 4, "king sky diffuse; angles deg, irradiance W/m^2, temperature C, wind m/s; fractions dimensionless.")
+UDF(delta_t, DELTA_T, 1, "TT minus UT in seconds; decimal year finite in [-2000, 6000]. Future values are predictions.")

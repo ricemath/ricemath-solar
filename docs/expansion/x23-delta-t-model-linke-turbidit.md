@@ -79,4 +79,5 @@ Delta-T language bindings: C, Java and WebAssembly now expose delta-T. Python no
 Perl also exposes both precisions as qualified calls, with reference and error tests.
 MATLAB and Octave expose `ricemath.solar.delta_t`, including single precision, through
 the regenerated MEX table and wrapper. JavaScript/TypeScript also expose `deltaT` in both precisions, and the Excel add-in
-exposes `SOLAR.DELTA_T`. The remaining language ports are pending.
+exposes `SOLAR.DELTA_T`. The Excel XLL also exposes `SOLAR.DELTA_T`.
+R, Fortran, COBOL, Go and Ada delta-T ports remain pending.

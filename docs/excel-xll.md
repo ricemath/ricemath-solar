@@ -130,6 +130,14 @@ to carry. Static size checks pin the layout: `XLOPER12` is 32 bytes and `xltype`
 - Exception syntax: a check that the tools flag falsely has `// NOLINT(<check>): <reason>` or
   `// cppcheck-suppress <id>`; each has a reason on the same line.
 
+## Delta-T by year
+
+Call `=SOLAR.DELTA_T(2000)` to get `63.86` seconds, TT minus UT.
+The input is a decimal year, finite and in `[-2000, 6000]`.
+Future values are predictions. Invalid years and nonfinite results return `#NUM!`.
+The harness checks the example output below and replays the reference years and errors.
+Excel numbers use double precision; there is no separate single-precision worksheet call.
+
 ## Example
 
 The harness prints these lines with 12 significant digits and compares them with the block below.
@@ -140,4 +148,5 @@ SOLAR.JULIAN_DAY(2024, 3, 15.5) = 2460385
 SOLAR.RELATIVE_AIR_MASS(60) = 1.99429285253
 SOLAR.ROSS_TEMPERATURE(800, 20, 45) = 45
 SOLAR.JULIAN_DAY(2024, 13, 1) = #NUM!
+SOLAR.DELTA_T(2000) = 63.86
 ```

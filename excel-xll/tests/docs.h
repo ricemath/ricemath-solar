@@ -1,7 +1,7 @@
 /* Included by harness.c, after the replay code: Given the exported UDFs, When the example runs, Then it equals docs/excel-xll.md. */
 #define DOC_PATH "../../docs/excel-xll.md"
 #define DOC_MARKER "<!-- expected output of the XLL harness example -->"
-#define DOC_LINES 4
+#define DOC_LINES 5
 typedef XLOPER12 *(WINAPI *Udf1)(double);
 typedef XLOPER12 *(WINAPI *Udf2)(double, double);
 typedef XLOPER12 *(WINAPI *Udf3)(double, double, double);
@@ -13,12 +13,14 @@ static void doc_value(char *out, size_t size, const char *label, const XLOPER12 
 static int doc_example(HMODULE library, char lines[DOC_LINES][160]) {
     Udf3 julian; LOAD(julian, library, "xll_julian_day");
     Udf1 air; LOAD(air, library, "xll_relative_air_mass");
+    Udf1 delta; LOAD(delta, library, "xll_delta_t");
     Udf3 ross; LOAD(ross, library, "xll_ross_temperature");
-    if (julian == NULL || air == NULL || ross == NULL) { return 1; }
+    if (julian == NULL || air == NULL || ross == NULL || delta == NULL) { return 1; }
     doc_value(lines[0], 160, "SOLAR.JULIAN_DAY(2024, 3, 15.5)", julian(2024.0, 3.0, 15.5));
     doc_value(lines[1], 160, "SOLAR.RELATIVE_AIR_MASS(60)", air(60.0));
     doc_value(lines[2], 160, "SOLAR.ROSS_TEMPERATURE(800, 20, 45)", ross(800.0, 20.0, 45.0));
     doc_value(lines[3], 160, "SOLAR.JULIAN_DAY(2024, 13, 1)", julian(2024.0, 13.0, 1.0));
+    doc_value(lines[4], 160, "SOLAR.DELTA_T(2000)", delta(2000.0));
     return 0;
 }
 typedef struct { int state; size_t next; int failed; } DocScan;

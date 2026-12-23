@@ -1,7 +1,7 @@
 /* Included by harness.c: Given native records, When UDFs run, Then bits/errors match. */
 #include <stdlib.h>
 #include <inttypes.h>
-static const char *const function_names[] = { "julian_day", "unix_to_julian_day", "spa_geocentric", "spa_topocentric", "solar_position", "cos_angle_of_incidence", "relative_air_mass", "absolute_air_mass", "extraterrestrial_irradiance", "haurwitz_ghi", "ineichen_perez", "clearness_index", "erbs_diffuse_fraction", "erbs", "isotropic_sky_diffuse", "ground_diffuse", "beam_component", "hay_davies_sky_diffuse", "ashrae_iam", "martin_ruiz_iam", "physical_iam", "sandia_module_temperature", "sandia_cell_temperature", "faiman_temperature", "pvsyst_temperature", "ross_temperature", "noct_simple_temperature", "generic_linear_temperature", "boland_diffuse_fraction", "boland", "orgill_hollands_diffuse_fraction", "orgill_hollands", "closure_dni", "closure_ghi", "closure_dhi", "clearsky_index", "tracker_ideal_rotation", "tracker_rotation", "tracker_surface", "profile_angle", "masking_angle", "row_shaded_fraction", "masked_sky_view_factor", "schlick_iam", "sapm_iam", "table_iam", "sun_rise_transit_set", "hour_angle", "analytic_sun_position", "sunset_hour_angle", "daily_extraterrestrial_horizontal", "reindl_sky_diffuse", "klucher_sky_diffuse", "king_sky_diffuse",
+static const char *const function_names[] = { "julian_day", "unix_to_julian_day", "spa_geocentric", "spa_topocentric", "solar_position", "cos_angle_of_incidence", "relative_air_mass", "absolute_air_mass", "extraterrestrial_irradiance", "haurwitz_ghi", "ineichen_perez", "clearness_index", "erbs_diffuse_fraction", "erbs", "isotropic_sky_diffuse", "ground_diffuse", "beam_component", "hay_davies_sky_diffuse", "ashrae_iam", "martin_ruiz_iam", "physical_iam", "sandia_module_temperature", "sandia_cell_temperature", "faiman_temperature", "pvsyst_temperature", "ross_temperature", "noct_simple_temperature", "generic_linear_temperature", "boland_diffuse_fraction", "boland", "orgill_hollands_diffuse_fraction", "orgill_hollands", "closure_dni", "closure_ghi", "closure_dhi", "clearsky_index", "tracker_ideal_rotation", "tracker_rotation", "tracker_surface", "profile_angle", "masking_angle", "row_shaded_fraction", "masked_sky_view_factor", "schlick_iam", "sapm_iam", "table_iam", "sun_rise_transit_set", "hour_angle", "analytic_sun_position", "sunset_hour_angle", "daily_extraterrestrial_horizontal", "reindl_sky_diffuse", "klucher_sky_diffuse", "king_sky_diffuse", "delta_t",
 };
 static XLOPER12 multi(XLOPER12 *items, const double *a, size_t count) {
     for (size_t i = 0; i < count; ++i) { items[i].xltype = xltypeNum; items[i].val.num = a[i]; }
@@ -122,14 +122,14 @@ static Replay find_replay(unsigned id) {
     for (size_t i = 0; i < sizeof(replayers) / sizeof(replayers[0]); ++i) { if (strcmp(function_names[id], replayers[i].name) == 0) { return replayers[i].call; } }
     return NULL;
 }
-typedef struct { unsigned records; unsigned replayed; unsigned skipped; unsigned differences; unsigned valid[54]; } Counts;
+typedef struct { unsigned records; unsigned replayed; unsigned skipped; unsigned differences; unsigned valid[sizeof(function_names) / sizeof(function_names[0])]; } Counts;
 static int replay_line(HMODULE library, char *line, Counts *counts) {
     char *c[8] = {0}; char *context = NULL; size_t columns = 0;
     for (char *part = strtok_s(line, "\t\r\n", &context); part != NULL && columns < 8; part = strtok_s(NULL, "\t\r\n", &context)) { c[columns++] = part; }
     if (columns != 8 || strcmp(c[0], "R") != 0) { return 1; } ++counts->records;
     if (strcmp(c[1], "f32") == 0) { return 0; }
     unsigned id = (unsigned)strtoul(c[2], NULL, 10); double args[256] = {0}; double expected[11] = {0}; size_t count = 0; size_t outputs = 0;
-    if (strcmp(c[1], "f64") != 0 || id >= 54 || !decode(c[4], args, 256, &count) || !decode(c[5], expected, 11, &outputs)) { return 1; }
+    if (strcmp(c[1], "f64") != 0 || id >= sizeof(function_names) / sizeof(function_names[0]) || !decode(c[4], args, 256, &count) || !decode(c[5], expected, 11, &outputs)) { return 1; }
     int32_t status = (int32_t)strtol(c[6], NULL, 10); Replay call = find_replay(id);
     if (call == NULL) { ++counts->skipped; return 0; } ++counts->replayed;
     if (call(library, args, count, expected, outputs, status) != 0) {
@@ -146,7 +146,7 @@ static int replay(HMODULE library, const char *file, const char *fixtures) {
         counts.differences += (unsigned)replay_line(library, line, &counts);
     }
     int failed = ferror(input); (void)fclose(input);
-    for (size_t i = 0; i < 54; ++i) { if (find_replay((unsigned)i) != NULL && counts.valid[i] == 0) { (void)fprintf(stderr, "No valid replay: %s\n", function_names[i]); ++counts.differences; } }
+    for (size_t i = 0; i < sizeof(function_names) / sizeof(function_names[0]); ++i) { if (find_replay((unsigned)i) != NULL && counts.valid[i] == 0) { (void)fprintf(stderr, "No valid replay: %s\n", function_names[i]); ++counts.differences; } }
     (void)printf("XLL replay: %u f64 rows, %u unregistered, %u differences\n", counts.replayed, counts.skipped, counts.differences);
     int missing = coverage(fixtures);
     return failed || !ended || end_count != counts.records || counts.differences != 0 || missing != 0;
