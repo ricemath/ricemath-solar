@@ -115,6 +115,14 @@ fn piece(i: usize, y: Dual<1>) -> Dual<1> {
                 &[7.62, 0.5737, -0.251_754, 0.016_806_68, -0.000_447_362_4],
             ) + (t * t) * (t * t) * t / Dual::c(233_174.0)
         }
+        _ => piece_late(i, y),
+    }
+}
+
+/// The polynomial pieces 7 to 14.
+fn piece_late(i: usize, y: Dual<1>) -> Dual<1> {
+    let at = |v: f64| y - Dual::c(v);
+    match i {
         7 => horner(
             at(1900.0),
             &[-2.79, 1.494_119, -0.059_893_9, 0.006_196_6, -0.000_197],
@@ -170,7 +178,10 @@ fn delta_t_with<T: Float>(
                     idx += 1;
                 }
             }
-            let dec: [Dual<1>; 14] = core::array::from_fn(|k| y - Dual::c(EDGES[k]));
+            let mut dec = [Dual::c(0.0); 14];
+            for (d, edge) in dec.iter_mut().zip(EDGES) {
+                *d = y - Dual::c(edge);
+            }
             Model {
                 out: [piece(idx, y)],
                 dec,

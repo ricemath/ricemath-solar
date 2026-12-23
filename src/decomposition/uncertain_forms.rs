@@ -1278,5 +1278,5 @@ single_forms!(
     clearsky_index_with,
     3,
     [(ghi, 500.0, 5.0), (clearsky_ghi, 800.0, 8.0), (max_index, 1.5, 0.05)],
-    "The cap at max_index is a corner (the value is continuous): a nominal point within 2 standard deviations gives the result with a near-limit warning. At clearsky_ghi 0 the plain result is 0 and the slope for clearsky_ghi has no finite value."
+    "The cap at `max_index` is a corner (the value is continuous): a nominal point within 2 standard deviations gives the result with a near-limit warning. At `clearsky_ghi` 0 the plain result is 0 and the slope for `clearsky_ghi` has no finite value."
 );

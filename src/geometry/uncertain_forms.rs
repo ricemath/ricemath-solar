@@ -579,7 +579,7 @@ fn surface_with<T: Float>(
     }];
     let [surface_tilt, surface_azimuth] = multi(
         &SURFACE_SPEC,
-        tracker_surface(values[0], values[1], values[2]).and_then(|(a, b)| Ok([a, b])),
+        tracker_surface(values[0], values[1], values[2]).map(|(a, b)| [a, b]),
         &call,
         &seams,
         |x: &[f64; 3], sel| {
