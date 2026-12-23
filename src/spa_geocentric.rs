@@ -145,6 +145,8 @@ fn equation_of_time(jme: f64, alpha: f64, dpsi: f64, e: f64) -> f64 {
     }
 }
 
+/// Finds the Sun position as seen from the centre of Earth. Calculate it once when several sites need the position at the same time.
+///
 /// Computes geocentric solar quantities from the SPA periodic series and nutation terms.
 ///
 /// # Usage
@@ -182,6 +184,10 @@ fn equation_of_time(jme: f64, alpha: f64, dpsi: f64, e: f64) -> f64 {
 /// [`crate::spa_topocentric()`] converts these quantities to a site's position;
 /// [`crate::solar_position`] runs both parts in one call;
 /// [`crate::julian_day`] constructs UT Julian day from a calendar date.
+///
+/// Reuse one result in [`crate::spa_topocentric::spa_topocentric`] for several sites at the same time. For one site, [`crate::position::solar_position`] performs both stages.
+///
+/// Optional reading: [equatorial coordinates](https://en.wikipedia.org/wiki/Equatorial_coordinate_system). These articles explain the ideas; they are not scientific citations for this implementation.
 pub fn spa_geocentric(jd: f64, delta_t: f64) -> Result<Geocentric, Error> {
     check_range("jd", jd, 990_557.5, 3_912_880.5)?;
     check_range("delta_t", delta_t, -8000.0, 8000.0)?;

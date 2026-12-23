@@ -22,6 +22,8 @@
 
 use crate::{Error, Float, Site, Topocentric};
 
+/// Finds where the Sun appears in the sky at a place and time. Use it to choose the direction of a panel.
+///
 /// Topocentric solar position of one site at one instant.
 ///
 /// # Usage
@@ -70,6 +72,10 @@ use crate::{Error, Float, Site, Topocentric};
 /// [`crate::spa_geocentric()`] computes site-independent quantities;
 /// [`crate::spa_topocentric()`] applies a site to those quantities;
 /// [`crate::julian_day`] converts a calendar date to Julian day.
+///
+/// This combines [`crate::spa_geocentric::spa_geocentric`] and [`crate::spa_topocentric::spa_topocentric`]. Use its zenith and azimuth in [`crate::transposition::beam_component`] or [`crate::geometry::tracker_rotation`].
+///
+/// Optional reading: [air refraction](https://en.wikipedia.org/wiki/Atmospheric_refraction). These articles explain the ideas; they are not scientific citations for this implementation.
 pub fn solar_position(jd: f64, delta_t: f64, site: &Site) -> Result<Topocentric, Error> {
     let topocentric = crate::spa_topocentric::spa_topocentric(
         &crate::spa_geocentric::spa_geocentric(jd, delta_t)?,
@@ -101,6 +107,8 @@ fn signed_angle(a: f64) -> f64 {
     a - 360.0 * Float::floor((a + 180.0) / 360.0)
 }
 
+/// Estimates sunrise, local solar noon and sunset for one day. Use it to find the hours with daylight.
+///
 /// Computes sunrise, solar transit and sunset using the one-step SPA method.
 ///
 /// # Usage
@@ -136,6 +144,10 @@ fn signed_angle(a: f64) -> f64 {
 /// # See also
 ///
 /// [`solar_position`] computes the apparent position at one instant.
+///
+/// Build the midnight day count with [`crate::time::julian_day`] and the time correction with [`crate::delta_t::delta_t`]. Use [`crate::position::solar_position`] for the Sun’s direction at a particular instant.
+///
+/// Optional reading: [transit](https://en.wikipedia.org/wiki/Culmination). These articles explain the ideas; they are not scientific citations for this implementation.
 pub fn sun_rise_transit_set(jd_0h_ut: f64, delta_t: f64, site: &Site) -> Result<SunTimes, Error> {
     use crate::Float;
     use crate::spa_geocentric::spa_geocentric;
