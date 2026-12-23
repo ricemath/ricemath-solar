@@ -260,10 +260,11 @@ fn a_jump_makes_the_output_unavailable_and_the_others_stay() {
         let r = dc::erbs_diffuse_fraction_u(m(kt, 0.01));
         assert!(matches!(r, Err(UncertainError::Unavailable { .. })), "{kt}");
     }
-    for kt in [0.35, 0.75] {
-        let r = dc::orgill_hollands_diffuse_fraction_u(m(kt, 0.001));
-        assert!(matches!(r, Err(UncertainError::Unavailable { .. })), "{kt}");
-    }
+    let r = dc::orgill_hollands_diffuse_fraction_u(m(0.35, 0.001));
+    assert!(matches!(r, Err(UncertainError::Unavailable { .. })));
+    // At 0.75 the formula is continuous: a corner, with the warning.
+    let r = dc::orgill_hollands_diffuse_fraction_u(m(0.75, 0.001)).unwrap();
+    assert!(r.warning.is_some());
     // Far from the seam the same call is normal.
     assert!(dc::erbs_diffuse_fraction_u(m(0.5, 0.01)).is_ok());
 }
