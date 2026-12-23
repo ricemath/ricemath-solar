@@ -15,3 +15,4 @@ Gate rerun continues with a writable local cache; monitoring language checks wit
 Gate rerun passed Go, Ada, Fortran and WebAssembly, then stopped in Python lint/format checks. Reproducing those checks directly to retain the complete diagnostic.
 Applied required README example formatting and adjusted its output check; Python lint/format now pass. Rechecking focused tests before another complete gate run.
 Complete gate validation continues after the README formatting fix; no additional source changes.
+Complete gate validation continues after the README formatting fix; no additional source changes.
