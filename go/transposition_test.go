@@ -171,6 +171,22 @@ var pendingGo = []string{
 	"physical_iam_propagate",
 	"schlick_iam_u",
 	"schlick_iam_propagate",
+	"isotropic_sky_diffuse_u",
+	"isotropic_sky_diffuse_propagate",
+	"ground_diffuse_u",
+	"ground_diffuse_propagate",
+	"beam_component_u",
+	"beam_component_propagate",
+	"hay_davies_sky_diffuse_u",
+	"hay_davies_sky_diffuse_propagate",
+	"reindl_sky_diffuse_u",
+	"reindl_sky_diffuse_propagate",
+	"klucher_sky_diffuse_u",
+	"klucher_sky_diffuse_propagate",
+	"king_sky_diffuse_u",
+	"king_sky_diffuse_propagate",
+	"unix_to_julian_day_u",
+	"unix_to_julian_day_propagate",
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
