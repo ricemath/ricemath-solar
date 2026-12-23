@@ -149,6 +149,9 @@ pub fn unix_to_julian_day(seconds: f64) -> Result<f64, Error> {
     value(seconds / 86400.0 + 2_440_587.5)
 }
 
+mod uncertain_forms;
+pub use uncertain_forms::{unix_to_julian_day_propagate, unix_to_julian_day_u};
+
 #[cfg(test)]
 mod tests {
     use super::{julian_day, unix_to_julian_day};
