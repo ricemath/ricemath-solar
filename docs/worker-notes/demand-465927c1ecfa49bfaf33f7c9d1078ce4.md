@@ -3,3 +3,4 @@ I will preserve established facts and plain explanations while filling any missi
 I will use repository sources for technical verification and run focused Rust documentation tests and the project gate.
 - 2026-12-23T06:13:47Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-465927c1ecfa49bfaf33f7c9d1078ce4.md, tests/docs_functions.rs.
 - 2026-12-23T06:14:48Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-465927c1ecfa49bfaf33f7c9d1078ce4.md, tests/docs_functions.rs.
+Added the failing six-criterion Rust check; four tests fail on the missing explanations and glossary additions as intended. Writing the function-specific paragraphs next.
