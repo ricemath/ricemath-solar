@@ -501,6 +501,13 @@ fn sandia_module_temperature_gradient<T: Float>(values: &[T; 5]) -> [f64; 5] {
 /// assert!(r.std_dev > 0.0);
 /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`sandia_module_temperature`] is the plain call; [`sandia_module_temperature_propagate`] is the other uncertain form.
+///
+/// Optional reading: [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// This article explains the idea; it is not a scientific citation for this implementation.
 pub fn sandia_module_temperature_u<T: Float>(
     poa_global: Measured<T>,
     temp_air: Measured<T>,
@@ -558,6 +565,13 @@ pub fn sandia_module_temperature_u<T: Float>(
 /// assert_eq!(r.gradient[1], 1.0);
 /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`sandia_module_temperature`] is the plain call; [`sandia_module_temperature_u`] is the other uncertain form.
+///
+/// Optional reading: [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// This article explains the idea; it is not a scientific citation for this implementation.
 pub fn sandia_module_temperature_propagate<T: Float>(
     values: &[T; 5],
     std_devs: &[T; 5],
@@ -630,6 +644,13 @@ fn sandia_cell_temperature_gradient<T: Float>(values: &[T; 6]) -> [f64; 6] {
 /// assert!(r.std_dev > 0.0);
 /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`sandia_cell_temperature`] is the plain call; [`sandia_cell_temperature_propagate`] is the other uncertain form.
+///
+/// Optional reading: [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// This article explains the idea; it is not a scientific citation for this implementation.
 pub fn sandia_cell_temperature_u<T: Float>(
     poa_global: Measured<T>,
     temp_air: Measured<T>,
@@ -690,6 +711,13 @@ pub fn sandia_cell_temperature_u<T: Float>(
 /// assert_eq!(r.gradient[1], 1.0);
 /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`sandia_cell_temperature`] is the plain call; [`sandia_cell_temperature_u`] is the other uncertain form.
+///
+/// Optional reading: [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// This article explains the idea; it is not a scientific citation for this implementation.
 pub fn sandia_cell_temperature_propagate<T: Float>(
     values: &[T; 6],
     std_devs: &[T; 6],
@@ -761,6 +789,13 @@ fn faiman_temperature_gradient<T: Float>(values: &[T; 5]) -> [f64; 5] {
 /// assert!(r.std_dev > 0.0);
 /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`faiman_temperature`] is the plain call; [`faiman_temperature_propagate`] is the other uncertain form.
+///
+/// Optional reading: [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// This article explains the idea; it is not a scientific citation for this implementation.
 pub fn faiman_temperature_u<T: Float>(
     poa_global: Measured<T>,
     temp_air: Measured<T>,
@@ -818,6 +853,13 @@ pub fn faiman_temperature_u<T: Float>(
 /// assert_eq!(r.gradient[1], 1.0);
 /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`faiman_temperature`] is the plain call; [`faiman_temperature_u`] is the other uncertain form.
+///
+/// Optional reading: [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// This article explains the idea; it is not a scientific citation for this implementation.
 pub fn faiman_temperature_propagate<T: Float>(
     values: &[T; 5],
     std_devs: &[T; 5],
@@ -902,6 +944,13 @@ fn pvsyst_temperature_gradient<T: Float>(values: &[T; 7]) -> [f64; 7] {
 /// assert!(r.std_dev > 0.0);
 /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`pvsyst_temperature`] is the plain call; [`pvsyst_temperature_propagate`] is the other uncertain form.
+///
+/// Optional reading: [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// This article explains the idea; it is not a scientific citation for this implementation.
 pub fn pvsyst_temperature_u<T: Float>(
     poa_global: Measured<T>,
     temp_air: Measured<T>,
@@ -965,6 +1014,13 @@ pub fn pvsyst_temperature_u<T: Float>(
 /// assert_eq!(r.gradient[1], 1.0);
 /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`pvsyst_temperature`] is the plain call; [`pvsyst_temperature_u`] is the other uncertain form.
+///
+/// Optional reading: [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// This article explains the idea; it is not a scientific citation for this implementation.
 pub fn pvsyst_temperature_propagate<T: Float>(
     values: &[T; 7],
     std_devs: &[T; 7],
@@ -1022,6 +1078,13 @@ fn ross_temperature_gradient<T: Float>(values: &[T; 3]) -> [f64; 3] {
 /// assert!(r.std_dev > 0.0);
 /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`ross_temperature`] is the plain call; [`ross_temperature_propagate`] is the other uncertain form.
+///
+/// Optional reading: [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// This article explains the idea; it is not a scientific citation for this implementation.
 pub fn ross_temperature_u<T: Float>(
     poa_global: Measured<T>,
     temp_air: Measured<T>,
@@ -1065,6 +1128,13 @@ pub fn ross_temperature_u<T: Float>(
 /// assert_eq!(r.gradient[1], 1.0);
 /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`ross_temperature`] is the plain call; [`ross_temperature_u`] is the other uncertain form.
+///
+/// Optional reading: [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// This article explains the idea; it is not a scientific citation for this implementation.
 pub fn ross_temperature_propagate<T: Float>(
     values: &[T; 3],
     std_devs: &[T; 3],
@@ -1141,6 +1211,13 @@ fn noct_simple_temperature_gradient<T: Float>(values: &[T; 5]) -> [f64; 5] {
 /// assert!(r.std_dev > 0.0);
 /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`noct_simple_temperature`] is the plain call; [`noct_simple_temperature_propagate`] is the other uncertain form.
+///
+/// Optional reading: [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// This article explains the idea; it is not a scientific citation for this implementation.
 pub fn noct_simple_temperature_u<T: Float>(
     poa_global: Measured<T>,
     temp_air: Measured<T>,
@@ -1198,6 +1275,13 @@ pub fn noct_simple_temperature_u<T: Float>(
 /// assert_eq!(r.gradient[1], 1.0);
 /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`noct_simple_temperature`] is the plain call; [`noct_simple_temperature_u`] is the other uncertain form.
+///
+/// Optional reading: [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// This article explains the idea; it is not a scientific citation for this implementation.
 pub fn noct_simple_temperature_propagate<T: Float>(
     values: &[T; 5],
     std_devs: &[T; 5],
@@ -1282,6 +1366,13 @@ fn generic_linear_temperature_gradient<T: Float>(values: &[T; 7]) -> [f64; 7] {
 /// assert!(r.std_dev > 0.0);
 /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`generic_linear_temperature`] is the plain call; [`generic_linear_temperature_propagate`] is the other uncertain form.
+///
+/// Optional reading: [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// This article explains the idea; it is not a scientific citation for this implementation.
 pub fn generic_linear_temperature_u<T: Float>(
     poa_global: Measured<T>,
     temp_air: Measured<T>,
@@ -1345,6 +1436,13 @@ pub fn generic_linear_temperature_u<T: Float>(
 /// assert_eq!(r.gradient[1], 1.0);
 /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// [`generic_linear_temperature`] is the plain call; [`generic_linear_temperature_u`] is the other uncertain form.
+///
+/// Optional reading: [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// This article explains the idea; it is not a scientific citation for this implementation.
 pub fn generic_linear_temperature_propagate<T: Float>(
     values: &[T; 7],
     std_devs: &[T; 7],
