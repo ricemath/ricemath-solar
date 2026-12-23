@@ -7,3 +7,4 @@ The new tests failed on the original links and missing definitions. Updated fina
 All nine focused Rust checks pass, including the unchanged 160 W/m² example and XML parsing of both drawings; the full project gate is now running.
 The gate found an unnecessary Rust raw-string delimiter in the new test; fixed it without a lint exception and added a text-contrast check against the drawings’ light backgrounds.
 Clippy and focused tests pass after the fix. Both SVGs have opaque white canvases, readable inherited font sizes and text contrast of at least 4.5:1 against their light backgrounds.
+A raster preview dropped inherited group strokes. Added explicit strokes to both SVGs for portable arrows and reduced call-map secondary labels to 16 px for padding; no scientific values changed.
