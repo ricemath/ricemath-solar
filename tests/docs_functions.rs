@@ -164,7 +164,7 @@ fn function_reading_links() {
 #[ignore = "requires network; run explicitly to verify Wikipedia reading links"]
 fn function_reading_links_http() {
     // Given the reading links, when fetched, then each reaches an English article with HTTP 200.
-    let check = r#"
+    let check = r"
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import re
@@ -190,7 +190,7 @@ with ThreadPoolExecutor(max_workers=16) as pool:
     faults = [fault for fault in pool.map(verify, urls) if fault]
 assert not faults, '\n'.join(faults)
 print(f'HTTP 200 after redirects: {len(urls)} English Wikipedia articles')
-"#;
+";
     let output = std::process::Command::new("python3")
         .args(["-I", "-c", check])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
