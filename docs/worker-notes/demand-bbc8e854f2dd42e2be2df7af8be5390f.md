@@ -5,3 +5,4 @@ Run focused checks and the declared project gate; preserve Rust and reference da
 Located missing Python delta-T bindings and replay mapping; building C library and Rust replay stream for reproduction.
 - 2026-12-23T02:51:10Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-bbc8e854f2dd42e2be2df7af8be5390f.md, python/pyo3/src/functions.rs, python/pyrmathsolar/__init__.pyi, python/pyrmathsolar/_functions.py, python/pyrmathsolar/_names.py, python/tests/test_part2.py, python/tests/test_replay.py.
 Python replay and threads pass (12 passed, 4 wheel-only skips); added ctypes/pyo3 exports, type stubs, reference tests and checked plain-call documentation. Full Python suite running next.
+Full Python suite reached its final tests with one failure; inspecting the exact assertion while the gate runs its Rust checks. Page coverage and Python lint pass.
