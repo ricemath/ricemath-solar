@@ -192,6 +192,16 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			geometryCheck(t, pending == (ports[float64]()[name] == nil), "Go port and pendingGo disagree", name)
 		}
 	}
+	// The delta_t module has no Go port in the map above; only its uncertain forms count here.
+	deltaForms, e := fs.ReadFile(repoDir(t, "src"), "delta_t/uncertain_forms.rs")
+	geometryCheck(t, e == nil, e)
+	for _, m := range pattern.FindAllStringSubmatch(strings.SplitN(string(deltaForms), "#[cfg(test)]", 2)[0], -1) {
+		name := m[1] + m[2]
+		if strings.HasSuffix(name, "_u") || strings.HasSuffix(name, "_propagate") {
+			names[name] = true
+			geometryCheck(t, slices.Contains(pendingGo, name) && ports[float64]()[name] == nil, "Go port and pendingGo disagree", name)
+		}
+	}
 	for _, name := range pendingGo {
 		geometryCheck(t, names[name], "pendingGo name is not in Rust", name)
 	}
