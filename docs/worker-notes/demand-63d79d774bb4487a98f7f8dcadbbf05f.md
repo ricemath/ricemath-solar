@@ -8,3 +8,4 @@ The rerun passed lint standard v1, C/JavaScript/Python lint, and reached workspa
 Workspace Rust tests and all 61 core doctests passed. The gate is now testing the SIMD feature; no additional changes are needed so far.
 SIMD tests and Clippy passed, including both ARM64 NEON batch test runs under QEMU. The gate is continuing into no_std mode and binding checks.
 The gate passed no_std, C, and Java validation, then staticcheck could not write its default cache outside the sandbox. I will rerun with XDG_CACHE_HOME and Go lint caches under target/, without changing gate checks.
+The gate rerun with writable cache paths is progressing through the previously passing Rust feature suites. No source or gate weakening was needed for the cache failure.
