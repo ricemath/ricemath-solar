@@ -70,7 +70,7 @@ for (const name of names) {
   });
 }
 await test("Given invalid inputs per module, when called, then Excel NUM is returned", (): void => {
-  for (const name of "row_shaded_fraction ashrae_iam spa_geocentric spa_topocentric solar_position julian_day ground_diffuse".split(
+  for (const name of "delta_t row_shaded_fraction ashrae_iam spa_geocentric spa_topocentric solar_position julian_day ground_diffuse".split(
     " ",
   )) {
     const row = rows.find((r) => solar.functionNames[Number(r[2])] === name && r[6] !== "0");

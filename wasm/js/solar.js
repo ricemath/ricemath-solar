@@ -32,6 +32,7 @@ const fields = {
 // Member, module function name, positional argument names, optional result record.
 /** @type {[string, string, string, (keyof typeof fields)?][]} */
 const members = [
+  ["deltaT", "delta_t", "year"],
   ["julianDay", "julian_day", "year month day"],
   ["unixToJulianDay", "unix_to_julian_day", "seconds"],
   ["spaGeocentric", "spa_geocentric", "jd delta_t", "geocentric"],

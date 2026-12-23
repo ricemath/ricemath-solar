@@ -14,6 +14,7 @@ export interface SunTimes { readonly transit: number; readonly sunrise: number; 
 export type Result = number | readonly number[] | Geocentric | Topocentric | Components | SunTimes;
 export interface Functions {
   call(name: string, args: ArrayLike<number>): Result;
+  deltaT(year: number): number;
   julianDay(year: number, month: number, day: number): number;
   unixToJulianDay(seconds: number): number;
   spaGeocentric(jd: number, delta_t: number): Geocentric;

@@ -1691,6 +1691,23 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "DELTA_T",
+      "name": "DELTA_T",
+      "description": "Estimate TT minus UT from a decimal year. Future values are predictions.",
+      "parameters": [
+        {
+          "name": "year",
+          "description": "Decimal year, finite in [-2000, 6000].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
     }
   ]
 }
