@@ -19,3 +19,4 @@ Go lint reports zero issues and race-detector tests pass. The gate continues thr
 The cross builds passed and the gate reached the isolated Go-module check. The page, two SVGs and Rust regression test are ready; waiting for the remaining mandatory gate checks.
 The isolated Go module, Ada proof/tests, Fortran replay and WebAssembly replay all passed. The gate is now checking Python and the remaining bindings; no further edits were needed.
 Python ctypes reports 471 passed and four existing skips. The gate is building the pyo3 wheel before the remaining binding checks; final verification continues.
+The pyo3 wheel built and all 15 wheel checks passed. Perl syntax, documentation and lint checks passed; the remaining gate stages are still running.
