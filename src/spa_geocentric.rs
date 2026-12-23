@@ -268,3 +268,7 @@ mod tests {
         }
     }
 }
+
+mod uncertain_forms;
+pub(crate) use uncertain_forms::{GEO_SEAMS, geo_seams, geocentric_dual, wrap};
+pub use uncertain_forms::{GeocentricP, GeocentricU, spa_geocentric_propagate, spa_geocentric_u};
