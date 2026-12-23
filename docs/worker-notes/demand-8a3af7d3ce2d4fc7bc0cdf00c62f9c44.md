@@ -17,3 +17,4 @@ The attempted launch-base lookup also failed to identify a comparable historical
 The final gate has again passed Rust, SIMD, no_std, C and Java, and is checking Go with the writable cache. No further content changes are planned.
 Go lint reports zero issues and race-detector tests pass. The gate continues through cross-platform and binding checks; the focused documentation checks remain green.
 The cross builds passed and the gate reached the isolated Go-module check. The page, two SVGs and Rust regression test are ready; waiting for the remaining mandatory gate checks.
+The isolated Go module, Ada proof/tests, Fortran replay and WebAssembly replay all passed. The gate is now checking Python and the remaining bindings; no further edits were needed.
