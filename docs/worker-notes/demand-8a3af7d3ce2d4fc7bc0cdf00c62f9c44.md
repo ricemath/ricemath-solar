@@ -6,3 +6,4 @@ The base already supplies the overview and drawings; added focused regression ch
 The new tests failed on the original links and missing definitions. Updated final article titles, replaced unsuitable links with plain definitions, and supplied glossary hover text without changing printed scientific definitions.
 All nine focused Rust checks pass, including the unchanged 160 W/m² example and XML parsing of both drawings; the full project gate is now running.
 The gate found an unnecessary Rust raw-string delimiter in the new test; fixed it without a lint exception and added a text-contrast check against the drawings’ light backgrounds.
+Clippy and focused tests pass after the fix. Both SVGs have opaque white canvases, readable inherited font sizes and text contrast of at least 4.5:1 against their light backgrounds.
