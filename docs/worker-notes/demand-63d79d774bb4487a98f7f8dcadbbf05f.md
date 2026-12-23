@@ -6,3 +6,4 @@ All seven focused Rust tests passed; the gate passed fixture registration, manif
 The first gate stopped on ANN401 and import sorting in the retained scope generator. I replaced Any annotations with mpf, verified Ruff, regenerated the scope document, and restarted the gate. The manual benchmark passed in 11.19 seconds; its measured values and compiler are recorded in docs/benchmarks.md.
 The rerun passed lint standard v1, C/JavaScript/Python lint, and reached workspace Rust tests. A git diff against the declared source head exits 0 for the restored Python test and Cargo manifest; generated fixture registration remains current.
 Workspace Rust tests and all 61 core doctests passed. The gate is now testing the SIMD feature; no additional changes are needed so far.
+SIMD tests and Clippy passed, including both ARM64 NEON batch test runs under QEMU. The gate is continuing into no_std mode and binding checks.
