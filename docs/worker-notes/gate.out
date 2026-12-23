@@ -3288,4 +3288,14 @@ All checks passed!
 ........................................................................ [ 60%]
 ........................................................................ [ 75%]
 ........................................................................ [ 90%]
-.....................
+......................................ssss.                              [100%]
+471 passed, 4 skipped in 32.87s
+
+== Python version equals the crate version
+
+== Python: pyo3 module and wheel (maturin, abi3): build, install in a fresh venv, replay through pyo3
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathsolar-0.1.2-cp311-abi3-manylinux_2_34_x86_64.whl
