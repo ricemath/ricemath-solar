@@ -12,5 +12,17 @@
     <Description>Solar position and irradiance calculations over the RiceMath C library.</Description>
     <Authors>RiceMath</Authors>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-solar</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- Folder that holds runtimes/<rid>/native/ files; the gate and nuget.yml set it. -->
+    <NativeStage></NativeStage>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <None Include="$(NativeStage)/runtimes/**" Pack="true" PackagePath="runtimes/" Condition="'$(NativeStage)' != ''" />
+  </ItemGroup>
 </Project>
