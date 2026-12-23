@@ -92,10 +92,10 @@ def test_native_bits_and_errors(case: tuple) -> None:
 
 
 def test_interface() -> None:
-    """Given type stubs, when inspected, then all 23 functions and their twins match."""
+    """Given type stubs, when inspected, then all remaining functions and their twins match."""
     stub = ast.parse((ROOT / "python/pyrmathsolar/__init__.pyi").read_text())
     declared = {n.name: n for n in stub.body if isinstance(n, ast.FunctionDef)}
-    assert len(ROWS) == 40
+    assert len(ROWS) == 42
     for name in ROWS:
         parameters = list(inspect.signature(getattr(solar, name)).parameters)
         assert parameters == [a.arg for a in declared[name].args.args]

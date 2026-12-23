@@ -79,6 +79,7 @@ _PART2 = {
     "ashrae_iam",
     "martin_ruiz_iam",
     "physical_iam",
+    "delta_t",
     "schlick_iam",
     "sapm_iam",
     "table_iam",
@@ -101,6 +102,8 @@ _PART2 = {
     "king_sky_diffuse",
 }
 _EXTRA = """
+delta_t i year:d out:*d detail:*rm_solar_error_detail
+delta_t_f32 i year:f out:*f detail:*rm_solar_error_detail
 schlick_iam i aoi:d out:*d detail:*rm_solar_error_detail
 hour_angle i hours_ut:d longitude:d equation_of_time:d out:*d detail:*rm_solar_error_detail
 sunset_hour_angle i latitude:d declination:d out:*d detail:*rm_solar_error_detail

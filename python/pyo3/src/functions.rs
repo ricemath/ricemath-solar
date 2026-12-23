@@ -444,6 +444,8 @@ fn spa_topocentric(
 }
 
 // time
+#[rustfmt::skip]
+both!(delta_t, delta_t_f32, solar::delta_t::delta_t, float_out, year);
 one!(unix_to_julian_day, f64, solar::unix_to_julian_day, float_out, seconds);
 
 /// The Python form of `solar::julian_day`.
@@ -467,6 +469,7 @@ macro_rules! add {
 #[rustfmt::skip]
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     add!(m;
+        delta_t, delta_t_f32,
         cos_angle_of_incidence, cos_angle_of_incidence_f32, relative_air_mass, relative_air_mass_f32,
         absolute_air_mass, absolute_air_mass_f32, extraterrestrial_irradiance, extraterrestrial_irradiance_f32,
         tracker_ideal_rotation, tracker_ideal_rotation_f32, profile_angle, profile_angle_f32,
