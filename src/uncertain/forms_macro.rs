@@ -75,3 +75,58 @@ macro_rules! single_forms {
     };
 }
 pub(crate) use single_forms;
+
+/// Writes the result structs of a function with several named outputs: one with `Output` fields
+/// (for `_u`) and one with `OutputP` fields (for `_propagate`).
+macro_rules! output_structs {
+    ($u:ident, $p:ident, $m:literal, $call:literal, [$(($f:ident, $doc:literal)),+]) => {
+        /// The outputs of the `_u` form: each is available or has a reason.
+        #[must_use]
+        #[derive(Debug, Clone, Copy, PartialEq)]
+        pub struct $u {
+            $(
+                #[doc = $doc]
+                pub $f: $crate::uncertain::Output<f64>,
+            )+
+        }
+
+        /// The outputs of the `_propagate` form: each is available with its gradient, or has a reason.
+        #[must_use]
+        #[derive(Debug, Clone, Copy, PartialEq)]
+        pub struct $p<const N: usize> {
+            $(
+                #[doc = $doc]
+                pub $f: $crate::uncertain::OutputP<f64, N>,
+            )+
+        }
+
+        impl<const N: usize> $p<N> {
+            pub(crate) fn from_array(a: [$crate::uncertain::OutputP<f64, N>; $m]) -> Self {
+                let [$($f),+] = a;
+                Self { $($f),+ }
+            }
+
+            /// Drops the gradients.
+            ///
+            /// # Usage
+            ///
+            /// Use it to get the `_u` result struct from the `_propagate` result struct.
+            ///
+            /// # Examples
+            ///
+            /// ```
+            #[doc = $call]
+            /// let _ = r.into_outputs();
+            /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
+            /// ```
+            ///
+            /// # See also
+            ///
+            /// The `_u` and `_propagate` functions that give these structs.
+            pub fn into_outputs(self) -> $u {
+                $u { $($f: self.$f.into_output()),+ }
+            }
+        }
+    };
+}
+pub(crate) use output_structs;

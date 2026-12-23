@@ -4,6 +4,7 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 
 ## Unreleased
 
+- Rust: `hour_angle`, `sunset_hour_angle`, `daily_extraterrestrial_horizontal`, `analytic_sun_position`, `spa_geocentric`, `solar_position` and `sun_rise_transit_set` have `_u` and `_propagate` forms for numbers with an uncertainty.
 - JavaScript/TypeScript expose `deltaT`; both Excel add-ins expose `SOLAR.DELTA_T`.
 - MATLAB and Octave expose `ricemath.solar.delta_t` for double and single inputs.
 - Perl exposes `delta_t` and `delta_t_f32` as qualified calls over the C library.

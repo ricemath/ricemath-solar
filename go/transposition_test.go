@@ -171,6 +171,36 @@ var pendingGo = []string{
 	"physical_iam_propagate",
 	"schlick_iam_u",
 	"schlick_iam_propagate",
+	"isotropic_sky_diffuse_u",
+	"isotropic_sky_diffuse_propagate",
+	"ground_diffuse_u",
+	"ground_diffuse_propagate",
+	"beam_component_u",
+	"beam_component_propagate",
+	"hay_davies_sky_diffuse_u",
+	"hay_davies_sky_diffuse_propagate",
+	"reindl_sky_diffuse_u",
+	"reindl_sky_diffuse_propagate",
+	"klucher_sky_diffuse_u",
+	"klucher_sky_diffuse_propagate",
+	"king_sky_diffuse_u",
+	"king_sky_diffuse_propagate",
+	"unix_to_julian_day_u",
+	"unix_to_julian_day_propagate",
+	"hour_angle_u",
+	"hour_angle_propagate",
+	"sunset_hour_angle_u",
+	"sunset_hour_angle_propagate",
+	"daily_extraterrestrial_horizontal_u",
+	"daily_extraterrestrial_horizontal_propagate",
+	"analytic_sun_position_u",
+	"analytic_sun_position_propagate",
+	"solar_position_u",
+	"solar_position_propagate",
+	"spa_geocentric_u",
+	"spa_geocentric_propagate",
+	"sun_rise_transit_set_u",
+	"sun_rise_transit_set_propagate",
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
@@ -182,8 +212,11 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		geometryCheck(t, e == nil, e)
 		source := strings.SplitN(string(data), "#[cfg(test)]", 2)[0]
 		// The uncertain forms of a module may live in src/<module>/uncertain_forms.rs.
-		if extra, e2 := fs.ReadFile(repoDir(t, "src"), module+"/uncertain_forms.rs"); e2 == nil {
-			source += "\n" + strings.SplitN(string(extra), "#[cfg(test)]", 2)[0]
+		// The position module has a second file for the two functions that use a site.
+		for _, file := range []string{"uncertain_forms.rs", "uncertain_spa.rs"} {
+			if extra, e2 := fs.ReadFile(repoDir(t, "src"), module+"/"+file); e2 == nil {
+				source += "\n" + strings.SplitN(string(extra), "#[cfg(test)]", 2)[0]
+			}
 		}
 		for _, m := range pattern.FindAllStringSubmatch(source, -1) {
 			name := m[1] + m[2]

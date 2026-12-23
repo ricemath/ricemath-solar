@@ -1418,6 +1418,18 @@ Module: `cell_temperature`.
 
 **Method:** Uses the linear absorbed-power heat balance.
 
+## Numbers with an uncertainty (position and Sun functions)
+
+Each function below also has a `_u` form that takes one measured number (value and standard deviation) for each input, and a `_propagate` form that takes arrays and gives the full gradient. The value is the same as the plain result. A nominal point within 2 standard deviations of a corner gives the result with a near-limit warning. At a jump, the output that jumps is unavailable with a reason; the other outputs are normal; a function with one output gives an error.
+
+- `hour_angle_u`: jump where the angle wraps at -180 and 180 degrees (the call gives an error within 2 standard deviations of it).
+- `analytic_sun_position_u`: the cosine clamp is a corner (near-limit warning); the azimuth is unavailable near north where it wraps by 360 degrees; the zenith stays available.
+- `sunset_hour_angle_u`: the edges of polar day and polar night are corners (near-limit warning).
+- `daily_extraterrestrial_horizontal_u`: the edges of polar day and polar night and the clamp at 0 are corners (near-limit warning).
+- `spa_geocentric_u`: the angle wraps (heliocentric longitude, right ascension, sidereal time) and the equation-of-time shift of 1440 minutes are jumps; only the outputs that cross them are unavailable.
+- `solar_position_u`: the wraps of the hour angle and azimuth and the switch of refraction at the horizon are jumps; only the outputs that cross them are unavailable. The site is a `SiteU` with a measured number for each field.
+- `sun_rise_transit_set_u`: an event that moves to another day is unavailable; the limit of polar day or night is a corner (near-limit warning).
+
 ## Number operations (`Float`)
 
 These methods support custom calculations with `f32` and `f64`.

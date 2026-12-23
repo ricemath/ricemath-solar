@@ -376,3 +376,16 @@ pub fn daily_extraterrestrial_horizontal<T: Float>(
     let integral = (p.cos() * d.cos() * ws.sin() + ws * p.sin() * d.sin()).max(T::ZERO);
     finite_value(dni_extra * (c(24.0) / T::PI * integral))
 }
+
+mod uncertain_forms;
+pub use uncertain_forms::{
+    AnglesP, AnglesU, analytic_sun_position_propagate, analytic_sun_position_u,
+    daily_extraterrestrial_horizontal_propagate, daily_extraterrestrial_horizontal_u,
+    hour_angle_propagate, hour_angle_u, sunset_hour_angle_propagate, sunset_hour_angle_u,
+};
+
+mod uncertain_spa;
+pub use uncertain_spa::{
+    SiteU, SunTimesP, SunTimesU, TopocentricP, TopocentricU, solar_position_propagate,
+    solar_position_u, sun_rise_transit_set_propagate, sun_rise_transit_set_u,
+};

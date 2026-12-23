@@ -8,3 +8,5 @@ tests/uncertain.rs 4
 tests/uncertain_clear_decomp.rs 2
 tests/uncertain_seams.rs 1
 tests/uncertain_part2.rs 2
+tests/uncertain_part3.rs 2
+src/position/uncertain_spa.rs 2

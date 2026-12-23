@@ -138,7 +138,7 @@ pub enum Output<T> {
 }
 
 mod forms_macro;
-pub(crate) use forms_macro::single_forms;
+pub(crate) use forms_macro::{output_structs, single_forms};
 
 /// The error of an uncertain call.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -381,6 +381,10 @@ impl<const N: usize> Dual<N> {
     pub(crate) fn acos(self) -> Self {
         let x = self.v.clamp(-1.0, 1.0);
         self.lift(Float::acos(x), -1.0 / Float::sqrt(1.0 - x * x))
+    }
+    /// Arc tangent.
+    pub(crate) fn atan(self) -> Self {
+        self.lift(Float::atan(self.v), 1.0 / (1.0 + self.v * self.v))
     }
     /// Square root; the slope at 0 is infinite (and not finite in the gradient).
     pub(crate) fn sqrt(self) -> Self {
