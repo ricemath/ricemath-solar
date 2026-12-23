@@ -223,6 +223,7 @@ Index of functions:
 
 ```python
 import pyrmathsolar as solar
+
 print(f"{solar.delta_t(2000.0):.2f}")
 ```
 

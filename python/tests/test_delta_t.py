@@ -78,7 +78,8 @@ def test_pyo3_reference_and_f32(native: object) -> None:
 def test_documented_example() -> None:
     """Given the documented plain calls, when run, then each output block agrees."""
     pattern = (
-        r'```python\n(import pyrmathsolar as solar\nprint\(f"\{solar.delta_t\(2000.0\):.2f\}"\)\n)'
+        r"```python\n(import pyrmathsolar as solar\n"
+        r'\n?print\(f"\{solar.delta_t\(2000.0\):.2f\}"\)\n)'
         r"```\n\nOutput:\n\n```text\n([^`]+)```"
     )
     for page in (ROOT / "docs/python.md", ROOT / "python/README.md"):
