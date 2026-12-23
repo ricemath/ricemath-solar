@@ -3077,3 +3077,27 @@ threads: 4 workers passed
   Determining projects to restore...
   Restored /home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work/csharp/tests/RiceMath.Solar.Tests.csproj (in 238 ms).
   Restored /home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work/csharp/src/RiceMath.Solar.csproj (in 192 ms).
+  RiceMath.Solar -> /home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work/target/csharp/out/RiceMath.Solar.dll
+  RiceMath.Solar.Tests -> /home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work/target/csharp/out/RiceMath.Solar.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:08.48
+coverage: 107 C functions
+replay: 11304 rows agree bit for bit, including native errors
+delta_t: 197 reference rows agree
+arrays and errors: ok
+threads: 4 workers passed
+user page: ok
+ALL C# TESTS PASSED
+loader: message names the variable and the file
+
+== C#: nuget.yml rules
+
+== C#: NuGet package for this platform, replay against the package (csharp/)
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work/csharp/src/RiceMath.Solar.csproj (in 317 ms).
+  RiceMath.Solar -> /home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work/csharp/src/bin/Release/net10.0/RiceMath.Solar.dll
+  Successfully created package '/home/kevin/.cache/skybuild-keeper-runs/run-154260-246bc75f37304ea280878111d22ef8d5/demand-21789c3342fc420ca3f55aa24cd2eaeb-20261223-162627/work/target/csharp/pkg/RiceMath.Solar.0.1.2.nupkg'.
