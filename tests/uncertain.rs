@@ -72,9 +72,9 @@ fn reference_replay_matches_mpmath() {
 #[test]
 fn value_has_the_bits_of_the_plain_result_and_exact_inputs_give_zero() {
     // Given a test point, when the _u function runs, then the value bits equal the plain bits; exact inputs give std_dev 0.
-    let plain = ct::faiman_temperature(800.0_f64, 25.0, 2.0, 25.0, 6.84).unwrap();
+    let plain: f64 = ct::faiman_temperature(800.0_f64, 25.0, 2.0, 25.0, 6.84).unwrap();
     let r = ct::faiman_temperature_u(
-        Measured::new(800.0, 5.0).unwrap(),
+        Measured::new(800.0_f64, 5.0).unwrap(),
         Measured::new(25.0, 1.0).unwrap(),
         Measured::exact(2.0),
         Measured::exact(25.0),
