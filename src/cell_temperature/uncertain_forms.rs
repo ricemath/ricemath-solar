@@ -4,10 +4,10 @@ use super::{
     faiman_temperature, generic_linear_temperature, noct_simple_temperature, pvsyst_temperature,
     ross_temperature, sandia_cell_temperature, sandia_module_temperature,
 };
+use crate::Float;
 use crate::uncertain::{
     Correlation, Measured, Propagated, Spec, Uncertain, UncertainError, assemble,
 };
-use crate::{Error, Float};
 
 const SANDIA_MODULE_TEMPERATURE_SPEC: Spec<5> = Spec {
     names: ["poa_global", "temp_air", "wind_speed", "a", "b"],

@@ -76,7 +76,7 @@ fn corr3(i: usize, j: usize, rho: f64) -> [[f64; 3]; 3] {
 #[test]
 fn value_bits_equal_the_plain_result_and_exact_inputs_give_zero() {
     // Given a test point, when each new _u function runs, then its value has the plain bits, and exact inputs give std_dev 0.
-    let e = dc::erbs(500.0, 30.0, 1361.0).unwrap();
+    let e = dc::erbs::<f64>(500.0, 30.0, 1361.0).unwrap();
     let r = dc::erbs_u(m(500.0, 5.0), m(30.0, 0.2), m(1361.0, 10.0)).unwrap();
     assert_eq!(avail(r.ghi).value.to_bits(), e.ghi.to_bits());
     assert_eq!(avail(r.dni).value.to_bits(), e.dni.to_bits());
@@ -85,19 +85,19 @@ fn value_bits_equal_the_plain_result_and_exact_inputs_give_zero() {
     assert_eq!(avail(r.dni).std_dev, 0.0);
     assert_eq!(avail(r.dhi).std_dev, 0.0);
 
-    let o = dc::orgill_hollands(500.0, 30.0, 1361.0).unwrap();
+    let o = dc::orgill_hollands::<f64>(500.0, 30.0, 1361.0).unwrap();
     let r = dc::orgill_hollands_u(m(500.0, 5.0), x(30.0), x(1361.0)).unwrap();
     assert_eq!(avail(r.dni).value.to_bits(), o.dni.to_bits());
-    let b = dc::boland(500.0, 30.0, 1361.0, 6.63, 0.8115).unwrap();
+    let b = dc::boland::<f64>(500.0, 30.0, 1361.0, 6.63, 0.8115).unwrap();
     let r = dc::boland_u(m(500.0, 5.0), x(30.0), x(1361.0), x(6.63), m(0.8115, 0.01)).unwrap();
     assert_eq!(avail(r.dhi).value.to_bits(), b.dhi.to_bits());
-    let i = cs::ineichen_perez(30.0, 1.15, 3.0, 100.0, 1361.0).unwrap();
+    let i = cs::ineichen_perez::<f64>(30.0, 1.15, 3.0, 100.0, 1361.0).unwrap();
     let r = cs::ineichen_perez_u(m(30.0, 0.5), x(1.15), m(3.0, 0.2), x(100.0), x(1361.0)).unwrap();
     assert_eq!(avail(r.dni).value.to_bits(), i.dni.to_bits());
     let r = cs::ineichen_perez_u(x(30.0), x(1.15), x(3.0), x(100.0), x(1361.0)).unwrap();
     assert_eq!(avail(r.ghi).std_dev, 0.0);
 
-    let c = dc::clearness_index(500.0, 30.0, 1361.0).unwrap();
+    let c = dc::clearness_index::<f64>(500.0, 30.0, 1361.0).unwrap();
     let r = dc::clearness_index_u(m(500.0, 5.0), x(30.0), x(1361.0)).unwrap();
     assert_eq!(r.value.to_bits(), c.to_bits());
     assert_eq!(
@@ -106,14 +106,14 @@ fn value_bits_equal_the_plain_result_and_exact_inputs_give_zero() {
             .std_dev,
         0.0
     );
-    let f = dc::erbs_diffuse_fraction(0.5).unwrap();
+    let f = dc::erbs_diffuse_fraction::<f64>(0.5).unwrap();
     let r = dc::erbs_diffuse_fraction_u(m(0.5, 0.01)).unwrap();
     assert_eq!(r.value.to_bits(), f.to_bits());
     assert_eq!(dc::erbs_diffuse_fraction_u(x(0.5)).unwrap().std_dev, 0.0);
-    let f = dc::orgill_hollands_diffuse_fraction(0.5).unwrap();
+    let f = dc::orgill_hollands_diffuse_fraction::<f64>(0.5).unwrap();
     let r = dc::orgill_hollands_diffuse_fraction_u(m(0.5, 0.01)).unwrap();
     assert_eq!(r.value.to_bits(), f.to_bits());
-    let d = dc::closure_dni(800.0, 100.0, 30.0).unwrap();
+    let d = dc::closure_dni::<f64>(800.0, 100.0, 30.0).unwrap();
     let r = dc::closure_dni_u(m(800.0, 5.0), m(100.0, 2.0), x(30.0)).unwrap();
     assert_eq!(r.value.to_bits(), d.to_bits());
     let g = dc::closure_ghi(700.0, 100.0, 30.0).unwrap();
