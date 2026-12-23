@@ -9,3 +9,4 @@ Workspace Rust tests and all 61 core doctests passed. The gate is now testing th
 SIMD tests and Clippy passed, including both ARM64 NEON batch test runs under QEMU. The gate is continuing into no_std mode and binding checks.
 The gate passed no_std, C, and Java validation, then staticcheck could not write its default cache outside the sandbox. I will rerun with XDG_CACHE_HOME and Go lint caches under target/, without changing gate checks.
 The gate rerun with writable cache paths is progressing through the previously passing Rust feature suites. No source or gate weakening was needed for the cache failure.
+Writable cache paths resolved the environment issue: Go lint reports 0 issues and race tests passed. The full gate is continuing through the remaining bindings.
