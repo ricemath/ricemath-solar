@@ -175,7 +175,8 @@ var pendingGo = []string{
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
-	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
+	// A function written by a macro of the uncertain forms is named on a line of the macro call.
+	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)|^    ([a-z_]+_(?:u|propagate)),$`)
 	for _, module := range strings.Fields("cell_temperature clearsky decomposition geometry iam position spa_geocentric spa_topocentric time transposition") {
 		data, e := fs.ReadFile(repoDir(t, "src"), module+".rs")
 		geometryCheck(t, e == nil, e)
@@ -185,9 +186,10 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			source += "\n" + strings.SplitN(string(extra), "#[cfg(test)]", 2)[0]
 		}
 		for _, m := range pattern.FindAllStringSubmatch(source, -1) {
-			names[m[1]] = true
-			pending := slices.Contains(pendingGo, m[1])
-			geometryCheck(t, pending == (ports[float64]()[m[1]] == nil), "Go port and pendingGo disagree", m[1])
+			name := m[1] + m[2]
+			names[name] = true
+			pending := slices.Contains(pendingGo, name)
+			geometryCheck(t, pending == (ports[float64]()[name] == nil), "Go port and pendingGo disagree", name)
 		}
 	}
 	for _, name := range pendingGo {
