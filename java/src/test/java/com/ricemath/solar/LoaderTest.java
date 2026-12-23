@@ -28,7 +28,8 @@ public final class LoaderTest {
         BindingTest.check((exit == 0) == success, command + " exit=" + exit + " " + output);
         if (success) BindingTest.check(output.contains("loaded"), output);
         else BindingTest.check(output.contains("ricemath.solar.lib") &&
-            output.contains(System.mapLibraryName("ricemath_solar_capi")), output);
+            output.contains(System.mapLibraryName("ricemath_solar_capi")) &&
+            output.contains(Platform.current()), output);
         return output;
     }
     private static void entry(JarOutputStream jar, String name, Path file) throws IOException {
@@ -46,6 +47,10 @@ public final class LoaderTest {
             System.out.println("loaded");
             return;
         }
+        String other = Platform.missing("plan9-riscv", "lib.so");
+        BindingTest.check(other.contains("plan9-riscv") && other.contains("ricemath.solar.lib"), other);
+        BindingTest.check(Platform.os("Mac OS X").equals("macos") && Platform.os("Windows 11").equals("windows")
+            && Platform.arch("amd64").equals("x86_64") && Platform.arch("arm64").equals("aarch64"), "names");
         String classes = Path.of("target/java/classes").toAbsolutePath().toString();
         String library = Path.of("target/release", System.mapLibraryName("ricemath_solar_capi"))
             .toAbsolutePath().toString();
@@ -62,7 +67,8 @@ public final class LoaderTest {
              var files = Files.walk(Path.of(classes))) {
             for (Path file : files.filter(Files::isRegularFile).toList())
                 entry(jar, Path.of(classes).relativize(file).toString().replace('\\', '/'), file);
-            entry(jar, "native/" + System.mapLibraryName("ricemath_solar_capi"), Path.of(library));
+            entry(jar, "native/" + Platform.current() + "/" + System.mapLibraryName("ricemath_solar_capi"),
+                Path.of(library));
         }
         run(packed.toAbsolutePath().toString(), null, null, missing, true);
         System.out.println("loader: property, environment, packed jar, system and failure diagnostics passed");
