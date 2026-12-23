@@ -39,6 +39,9 @@
 use crate::error::{Error, check_finite, check_positive, check_range, value};
 use crate::{Components, Float};
 
+/// Compares sunlight on level ground with sunlight before it enters the air. Use it to estimate the
+/// share of scattered light.
+///
 /// The dimensionless clearness index, clamped to at most 1.
 ///
 /// # Usage
@@ -72,6 +75,13 @@ use crate::{Components, Float};
 /// [`erbs_diffuse_fraction`] maps the index to a diffuse fraction;
 /// [`erbs`] returns irradiance components;
 /// [`crate::extraterrestrial_irradiance`] supplies `dni_extra`.
+///
+/// Use [`crate::geometry::extraterrestrial_irradiance`] for the outside-air reference. Pass the
+/// index to [`crate::decomposition::erbs_diffuse_fraction`] or
+/// [`crate::decomposition::boland_diffuse_fraction`].
+///
+/// Optional reading: [solar irradiance](https://en.wikipedia.org/wiki/Solar_irradiance). These
+/// articles explain the ideas; they are not scientific citations for this implementation.
 pub fn clearness_index<T: Float>(ghi: T, zenith: T, dni_extra: T) -> Result<T, Error> {
     check_range("ghi", ghi, T::ZERO, T::MAX)?;
     check_range("zenith", zenith, T::ZERO, T::from_f64(180.0))?;
@@ -80,6 +90,9 @@ pub fn clearness_index<T: Float>(ghi: T, zenith: T, dni_extra: T) -> Result<T, E
     value((ghi / (dni_extra * cz)).min(T::ONE))
 }
 
+/// Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use
+/// it with an existing clearness index and the Erbs model.
+///
 /// The dimensionless Erbs diffuse fraction for a clearness index in `[0, 1]`.
 ///
 /// # Usage
@@ -112,6 +125,12 @@ pub fn clearness_index<T: Float>(ghi: T, zenith: T, dni_extra: T) -> Result<T, E
 ///
 /// [`clearness_index`] normalizes GHI;
 /// [`erbs`] applies this fraction to produce irradiance components.
+///
+/// Call [`crate::decomposition::clearness_index`] first if you only have total sunlight.
+/// [`crate::decomposition::erbs`] combines these steps and returns all light components.
+///
+/// Optional reading: [polynomials](https://en.wikipedia.org/wiki/Polynomial). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
 pub fn erbs_diffuse_fraction<T: Float>(clearness_index: T) -> Result<T, Error> {
     check_range("clearness_index", clearness_index, T::ZERO, T::ONE)?;
     let kt = clearness_index;
@@ -129,6 +148,9 @@ pub fn erbs_diffuse_fraction<T: Float>(clearness_index: T) -> Result<T, Error> {
     value(df)
 }
 
+/// Splits measured sunlight on level ground into direct and scattered parts. Use it when you have
+/// total sunlight but need both parts with the Erbs model.
+///
 /// Decomposes global horizontal irradiance into direct normal and diffuse horizontal
 /// irradiance using the Erbs fraction. All irradiances are in W/m².
 ///
@@ -166,6 +188,14 @@ pub fn erbs_diffuse_fraction<T: Float>(clearness_index: T) -> Result<T, Error> {
 /// [`clearness_index`] performs only normalization;
 /// [`erbs_diffuse_fraction`] returns only the diffuse fraction;
 /// [`crate::ineichen_perez`] models clear-sky conditions.
+///
+/// This combines [`crate::decomposition::clearness_index`] and
+/// [`crate::decomposition::erbs_diffuse_fraction`]. Pass its components to
+/// [`crate::transposition::beam_component`] and a sky-light model such as
+/// [`crate::transposition::isotropic_sky_diffuse`].
+///
+/// Optional reading: [direct normal irradiance](https://en.wikipedia.org/wiki/Solar_irradiance).
+/// These articles explain the ideas; they are not scientific citations for this implementation.
 pub fn erbs<T: Float>(ghi: T, zenith: T, dni_extra: T) -> Result<Components<T>, Error> {
     let kt = clearness_index(ghi, zenith, dni_extra)?;
     let df = erbs_diffuse_fraction(kt)?;
@@ -185,6 +215,9 @@ fn components<T: Float>(ghi: T, zenith: T, df: T) -> Result<Components<T>, Error
     })
 }
 
+/// Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use
+/// it with an existing clearness index and the Boland model.
+///
 /// Boland logistic diffuse fraction `1 / (1 + exp(a * (kt - b)))` for `kt` in `[0, 1]`.
 ///
 /// The finite fit parameters are inputs. As an example only, Boland, Ridley and Brown
@@ -211,6 +244,12 @@ fn components<T: Float>(ghi: T, zenith: T, df: T) -> Result<Components<T>, Error
 /// # See also
 /// - [`boland`]: the full decomposition that uses this fraction.
 /// - [`erbs_diffuse_fraction`]: the Erbs fraction.
+///
+/// Use the output of [`crate::decomposition::clearness_index`] as the input.
+/// [`crate::decomposition::boland`] also calculates the direct and scattered light amounts.
+///
+/// Optional reading: [logistic function](https://en.wikipedia.org/wiki/Logistic_function). These
+/// articles explain the ideas; they are not scientific citations for this implementation.
 pub fn boland_diffuse_fraction<T: Float>(clearness_index: T, a: T, b: T) -> Result<T, Error> {
     check_range("clearness_index", clearness_index, T::ZERO, T::ONE)?;
     check_finite("a", a)?;
@@ -218,6 +257,9 @@ pub fn boland_diffuse_fraction<T: Float>(clearness_index: T, a: T, b: T) -> Resu
     value(T::ONE / (T::ONE + (a * (clearness_index - b)).exp()))
 }
 
+/// Splits measured sunlight on level ground into direct and scattered parts. Use it when you have
+/// total sunlight but need both parts with the Boland model.
+///
 /// Boland decomposition of GHI (W/m²), with the input domains of [`erbs`].
 ///
 /// Uses [`clearness_index`] and [`boland_diffuse_fraction`]; `a` and `b` must be finite.
@@ -244,6 +286,13 @@ pub fn boland_diffuse_fraction<T: Float>(clearness_index: T, a: T, b: T) -> Resu
 /// # See also
 /// - [`boland_diffuse_fraction`]: only the diffuse fraction.
 /// - [`erbs`]: decomposition with fixed Erbs coefficients.
+///
+/// This wraps [`crate::decomposition::clearness_index`] and
+/// [`crate::decomposition::boland_diffuse_fraction`]. Compare with [`crate::decomposition::erbs`]
+/// when choosing an empirical split for your data.
+///
+/// Optional reading: [logistic function](https://en.wikipedia.org/wiki/Logistic_function). These
+/// articles explain the ideas; they are not scientific citations for this implementation.
 pub fn boland<T: Float>(
     ghi: T,
     zenith: T,
@@ -256,6 +305,9 @@ pub fn boland<T: Float>(
     components(ghi, zenith, df)
 }
 
+/// Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use
+/// it with an existing clearness index and the Orgill and Hollands model.
+///
 /// Orgill and Hollands (1977; source not read) diffuse fraction for `kt` in `[0, 1]`.
 ///
 /// Returns `1 - 0.249 kt` below 0.35, `1.557 - 1.84 kt` through 0.75,
@@ -284,6 +336,12 @@ pub fn boland<T: Float>(
 /// # See also
 /// - [`orgill_hollands`]: the full decomposition that uses this fraction.
 /// - [`erbs_diffuse_fraction`]: the Erbs fraction.
+///
+/// Calculate the input with [`crate::decomposition::clearness_index`]. Use
+/// [`crate::decomposition::orgill_hollands`] when you also need the component amounts.
+///
+/// Optional reading: [piecewise function](https://en.wikipedia.org/wiki/Piecewise). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
 pub fn orgill_hollands_diffuse_fraction<T: Float>(clearness_index: T) -> Result<T, Error> {
     check_range("clearness_index", clearness_index, T::ZERO, T::ONE)?;
     let df = if clearness_index < T::from_f64(0.35) {
@@ -296,6 +354,9 @@ pub fn orgill_hollands_diffuse_fraction<T: Float>(clearness_index: T) -> Result<
     value(df)
 }
 
+/// Splits measured sunlight on level ground into direct and scattered parts. Use it when you have
+/// total sunlight but need both parts with the Orgill and Hollands model.
+///
 /// Orgill–Hollands decomposition of GHI (W/m²), with the input domains of [`erbs`].
 ///
 /// Uses [`clearness_index`] and [`orgill_hollands_diffuse_fraction`]. Components use
@@ -324,12 +385,22 @@ pub fn orgill_hollands_diffuse_fraction<T: Float>(clearness_index: T) -> Result<
 /// # See also
 /// - [`orgill_hollands_diffuse_fraction`]: only the diffuse fraction.
 /// - [`erbs`]: decomposition with the Erbs fraction.
+///
+/// This combines [`crate::decomposition::clearness_index`] and
+/// [`crate::decomposition::orgill_hollands_diffuse_fraction`]. [`crate::decomposition::erbs`] and
+/// [`crate::decomposition::boland`] provide alternative empirical splits.
+///
+/// Optional reading: [irradiance](https://en.wikipedia.org/wiki/Irradiance). These articles explain
+/// the ideas; they are not scientific citations for this implementation.
 pub fn orgill_hollands<T: Float>(ghi: T, zenith: T, dni_extra: T) -> Result<Components<T>, Error> {
     let kt = clearness_index(ghi, zenith, dni_extra)?;
     let df = orgill_hollands_diffuse_fraction(kt)?;
     components(ghi, zenith, df)
 }
 
+/// Finds direct sunlight when total and scattered sunlight are known. Use it to fill a missing
+/// measurement.
+///
 /// Direct normal irradiance `(ghi - dhi) / cos(zenith)`, in W/m².
 ///
 /// # Usage
@@ -349,6 +420,13 @@ pub fn orgill_hollands<T: Float>(ghi: T, zenith: T, dni_extra: T) -> Result<Comp
 /// ```
 /// # See also
 /// [`closure_ghi`] reconstructs GHI.
+///
+/// Use this when both measured horizontal components are available, instead of estimating a
+/// scattered share with [`crate::decomposition::erbs`]. [`crate::decomposition::closure_ghi`]
+/// performs the forward balance.
+///
+/// Optional reading: [projection](https://en.wikipedia.org/wiki/Vector_projection). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
 pub fn closure_dni<T: Float>(ghi: T, dhi: T, zenith: T) -> Result<T, Error> {
     check_range("ghi", ghi, T::ZERO, T::MAX)?;
     check_range("dhi", dhi, T::ZERO, ghi)?;
@@ -361,6 +439,9 @@ pub fn closure_dni<T: Float>(ghi: T, dhi: T, zenith: T) -> Result<T, Error> {
     value((ghi - dhi) / zenith.radians().cos())
 }
 
+/// Finds total sunlight on level ground from direct and scattered light. Use it to combine the two
+/// measured parts.
+///
 /// Global horizontal irradiance `dhi + dni * max(cos(zenith), 0)`, in W/m².
 ///
 /// # Usage
@@ -378,6 +459,13 @@ pub fn closure_dni<T: Float>(ghi: T, dhi: T, zenith: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`closure_dni`] and [`closure_dhi`] solve for the other components.
+///
+/// Use [`crate::decomposition::closure_dni`] or [`crate::decomposition::closure_dhi`] to solve the
+/// same balance for another component. The resulting GHI can supply
+/// [`crate::transposition::ground_diffuse`].
+///
+/// Optional reading: [irradiance](https://en.wikipedia.org/wiki/Irradiance). These articles explain
+/// the ideas; they are not scientific citations for this implementation.
 pub fn closure_ghi<T: Float>(dni: T, dhi: T, zenith: T) -> Result<T, Error> {
     check_range("dni", dni, T::ZERO, T::MAX)?;
     check_range("dhi", dhi, T::ZERO, T::MAX)?;
@@ -385,6 +473,9 @@ pub fn closure_ghi<T: Float>(dni: T, dhi: T, zenith: T) -> Result<T, Error> {
     value(dhi + dni * zenith.radians().cos().max(T::ZERO))
 }
 
+/// Finds scattered sunlight when total and direct sunlight are known. Use it to fill a missing
+/// measurement.
+///
 /// Diffuse horizontal irradiance `ghi - dni * max(cos(zenith), 0)`, in W/m².
 ///
 /// # Usage
@@ -402,6 +493,13 @@ pub fn closure_ghi<T: Float>(dni: T, dhi: T, zenith: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`closure_ghi`] reconstructs GHI.
+///
+/// This reverses the addition in [`crate::decomposition::closure_ghi`]. Supply its result to
+/// [`crate::transposition::isotropic_sky_diffuse`] or
+/// [`crate::transposition::hay_davies_sky_diffuse`].
+///
+/// Optional reading: [irradiance](https://en.wikipedia.org/wiki/Irradiance). These articles explain
+/// the ideas; they are not scientific citations for this implementation.
 pub fn closure_dhi<T: Float>(ghi: T, dni: T, zenith: T) -> Result<T, Error> {
     check_range("ghi", ghi, T::ZERO, T::MAX)?;
     check_range("dni", dni, T::ZERO, T::MAX)?;
@@ -415,6 +513,9 @@ pub fn closure_dhi<T: Float>(ghi: T, dni: T, zenith: T) -> Result<T, Error> {
     value(dhi)
 }
 
+/// Compares measured sunlight with a clear-sky estimate. Use it to see how much clouds reduce
+/// sunlight.
+///
 /// Dimensionless `min(ghi / clearsky_ghi, max_index)`, or zero for zero clear-sky GHI.
 ///
 /// # Usage
@@ -433,6 +534,13 @@ pub fn closure_dhi<T: Float>(ghi: T, dni: T, zenith: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`clearness_index`] instead normalizes by extraterrestrial irradiance.
+///
+/// Obtain the clear-sky reference from [`crate::clearsky::haurwitz_ghi`] or
+/// [`crate::clearsky::ineichen_perez`]. Use [`crate::decomposition::clearness_index`] instead for
+/// comparison with sunlight outside the atmosphere.
+///
+/// Optional reading: [dimensionless ratio](https://en.wikipedia.org/wiki/Dimensionless_quantity).
+/// These articles explain the ideas; they are not scientific citations for this implementation.
 pub fn clearsky_index<T: Float>(ghi: T, clearsky_ghi: T, max_index: T) -> Result<T, Error> {
     check_range("ghi", ghi, T::ZERO, T::MAX)?;
     check_range("clearsky_ghi", clearsky_ghi, T::ZERO, T::MAX)?;

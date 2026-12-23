@@ -8,6 +8,9 @@ use crate::error::{Error, check_positive, check_range, value};
 use crate::float::Float;
 use crate::geometry::cos_angle_of_incidence;
 
+/// Estimates scattered sky light on a sloped panel. Use it when you assume the sky is equally
+/// bright in every direction.
+///
 /// Isotropic sky diffuse irradiance: `dhi * cos²(radians(surface_tilt) / 2)`.
 ///
 /// Returns W/m². All inputs must be finite: `surface_tilt` in `[0, 180]` degrees,
@@ -46,6 +49,13 @@ use crate::geometry::cos_angle_of_incidence;
 /// - [`hay_davies_sky_diffuse`]: sky diffuse with a circumsolar part.
 /// - [`ground_diffuse`]: the ground-reflected part on the same plane.
 /// - [`beam_component`]: the direct part on the same plane.
+///
+/// Add [`crate::transposition::beam_component`] and [`crate::transposition::ground_diffuse`] for
+/// total panel sunlight. [`crate::transposition::hay_davies_sky_diffuse`] is an alternative when
+/// the sky is not uniformly bright.
+///
+/// Optional reading: [isotropic](https://en.wikipedia.org/wiki/Isotropy). These articles explain
+/// the ideas; they are not scientific citations for this implementation.
 pub fn isotropic_sky_diffuse<T: Float>(surface_tilt: T, dhi: T) -> Result<T, Error> {
     check_range("surface_tilt", surface_tilt, T::ZERO, T::from_f64(180.0))?;
     check_range("dhi", dhi, T::ZERO, T::MAX)?;
@@ -53,6 +63,9 @@ pub fn isotropic_sky_diffuse<T: Float>(surface_tilt: T, dhi: T) -> Result<T, Err
     value(dhi * (c * c))
 }
 
+/// Estimates light that reflects from the ground onto a panel. Add it to the direct and sky light
+/// on the panel.
+///
 /// Ground-reflected irradiance: `ghi * albedo * sin²(radians(surface_tilt) / 2)`.
 ///
 /// Returns W/m². All inputs must be finite: `surface_tilt` in `[0, 180]` degrees,
@@ -92,6 +105,13 @@ pub fn isotropic_sky_diffuse<T: Float>(surface_tilt: T, dhi: T) -> Result<T, Err
 /// - [`isotropic_sky_diffuse`]: the evenly spread sky part.
 /// - [`hay_davies_sky_diffuse`]: the sky part with a circumsolar term.
 /// - [`beam_component`]: the direct part on the same plane.
+///
+/// Add this to [`crate::transposition::beam_component`] and a sky term such as
+/// [`crate::transposition::isotropic_sky_diffuse`]. Use total horizontal sunlight from measurements
+/// or [`crate::clearsky::ineichen_perez`].
+///
+/// Optional reading: [albedo](https://en.wikipedia.org/wiki/Albedo). These articles explain the
+/// ideas; they are not scientific citations for this implementation.
 pub fn ground_diffuse<T: Float>(surface_tilt: T, ghi: T, albedo: T) -> Result<T, Error> {
     check_range("surface_tilt", surface_tilt, T::ZERO, T::from_f64(180.0))?;
     check_range("ghi", ghi, T::ZERO, T::MAX)?;
@@ -100,6 +120,9 @@ pub fn ground_diffuse<T: Float>(surface_tilt: T, ghi: T, albedo: T) -> Result<T,
     value(ghi * albedo * (s * s))
 }
 
+/// Finds direct sunlight power on a panel with a given slope and direction. Use it to account for
+/// light that strikes at an angle.
+///
 /// Beam irradiance on a plane: `dni * max(cos(angle_of_incidence), 0)`.
 ///
 /// Returns W/m². All inputs must be finite. Tilt and zenith are in `[0, 180]`
@@ -143,6 +166,14 @@ pub fn ground_diffuse<T: Float>(surface_tilt: T, ghi: T, albedo: T) -> Result<T,
 /// - [`cos_angle_of_incidence`]: the geometric factor without `dni`.
 /// - [`hay_davies_sky_diffuse`]: the sky diffuse part on the same plane.
 /// - [`ground_diffuse`]: the ground-reflected part.
+///
+/// The alignment comes from [`crate::geometry::cos_angle_of_incidence`]. Combine this beam with
+/// [`crate::transposition::ground_diffuse`] and [`crate::transposition::isotropic_sky_diffuse`] for
+/// the total on the panel.
+///
+/// Optional reading: [cosine of the incidence
+/// angle](https://en.wikipedia.org/wiki/Angle_of_incidence_(optics)). These articles explain the
+/// ideas; they are not scientific citations for this implementation.
 pub fn beam_component<T: Float>(
     surface_tilt: T,
     surface_azimuth: T,
@@ -156,6 +187,9 @@ pub fn beam_component<T: Float>(
     value(dni * cos_aoi.max(T::ZERO))
 }
 
+/// Estimates scattered sky light on a sloped panel with extra brightness around the Sun. Use it as
+/// the Hay and Davies alternative to a uniformly bright sky.
+///
 /// Hay-Davies sky diffuse: `dhi * (Ai * Rb + (1 - Ai) * cos²(b / 2))`.
 ///
 /// `Ai = dni / dni_extra`, `Rb = max(cos(angle_of_incidence), 0) /
@@ -204,6 +238,13 @@ pub fn beam_component<T: Float>(
 /// - [`extraterrestrial_irradiance`](crate::extraterrestrial_irradiance): gives `dni_extra`.
 /// - [`beam_component`]: the direct part on the same plane.
 /// - [`ground_diffuse`]: the ground-reflected part.
+///
+/// Provide components from [`crate::decomposition::erbs`] or [`crate::clearsky::ineichen_perez`].
+/// Add [`crate::transposition::beam_component`] and [`crate::transposition::ground_diffuse`] to the
+/// result.
+///
+/// Optional reading: [anisotropic](https://en.wikipedia.org/wiki/Anisotropy). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
 pub fn hay_davies_sky_diffuse<T: Float>(
     surface_tilt: T,
     surface_azimuth: T,
@@ -225,6 +266,9 @@ pub fn hay_davies_sky_diffuse<T: Float>(
     value(dhi * (ai * rb + (T::ONE - ai) * (c * c)))
 }
 
+/// Estimates scattered sky light on a sloped panel with extra brightness near the Sun and horizon.
+/// Use it as the Reindl alternative to a uniformly bright sky.
+///
 /// Reindl sky diffuse in W/m², including circumsolar and horizon brightening.
 /// Uses the Reindl equation with a 0.01745 denominator floor and zero horizon
 /// factor at GHI=0. Negative results are clamped to zero.
@@ -244,6 +288,13 @@ pub fn hay_davies_sky_diffuse<T: Float>(
 /// ```
 /// # See also
 /// [`hay_davies_sky_diffuse`], [`isotropic_sky_diffuse`].
+///
+/// Use [`crate::transposition::hay_davies_sky_diffuse`] for a related model without the added
+/// horizon term. Add the separate beam from [`crate::transposition::beam_component`] and ground
+/// reflection from [`crate::transposition::ground_diffuse`].
+///
+/// Optional reading: [nonuniform sky](https://en.wikipedia.org/wiki/Anisotropy). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
 pub fn reindl_sky_diffuse<T: Float>(
     surface_tilt: T,
     surface_azimuth: T,
@@ -272,6 +323,9 @@ pub fn reindl_sky_diffuse<T: Float>(
     Ok(value(dhi * (ai * rb + (T::ONE - ai) * sky * (T::ONE + f * (s * s * s))))?.max(T::ZERO))
 }
 
+/// Estimates scattered sky light on a sloped panel with uneven sky brightness. Use it as the
+/// Klucher alternative to a uniformly bright sky.
+///
 /// Klucher sky diffuse in W/m², clamped to zero.
 /// `dhi*cos²(b/2)*(1+F*sin³(b/2))*(1+F*cos²(aoi)*sin³(z))`, with `F=1-(dhi/ghi)²` (zero at GHI=0).
 /// Ranges match [`reindl_sky_diffuse`]; GHI and DHI are nonnegative. F is not clamped.
@@ -290,6 +344,13 @@ pub fn reindl_sky_diffuse<T: Float>(
 /// ```
 /// # See also
 /// [`reindl_sky_diffuse`], [`isotropic_sky_diffuse`].
+///
+/// This is an alternative to [`crate::transposition::isotropic_sky_diffuse`] when GHI and DHI are
+/// known. Add [`crate::transposition::beam_component`] and [`crate::transposition::ground_diffuse`]
+/// separately.
+///
+/// Optional reading: [nonuniform sky](https://en.wikipedia.org/wiki/Anisotropy). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
 pub fn klucher_sky_diffuse<T: Float>(
     surface_tilt: T,
     surface_azimuth: T,
@@ -312,6 +373,9 @@ pub fn klucher_sky_diffuse<T: Float>(
     )
 }
 
+/// Estimates scattered sky light on a sloped panel with a correction based on Sun height. Use it as
+/// the King alternative to a uniformly bright sky.
+///
 /// King sky diffuse in W/m²: `dhi*cos²(b/2)+ghi*(0.012*z_deg-0.04)*sin²(b/2)`.
 /// Negative results are clamped to zero. Tilt and zenith: finite `[0,180]` degrees; GHI and DHI: finite nonnegative W/m².
 /// # Usage
@@ -329,6 +393,13 @@ pub fn klucher_sky_diffuse<T: Float>(
 /// ```
 /// # See also
 /// [`isotropic_sky_diffuse`], [`klucher_sky_diffuse`].
+///
+/// Compare this with [`crate::transposition::isotropic_sky_diffuse`] or the direction-dependent
+/// [`crate::transposition::hay_davies_sky_diffuse`]. Add [`crate::transposition::beam_component`]
+/// and [`crate::transposition::ground_diffuse`] for total panel light.
+///
+/// Optional reading: [sky irradiance](https://en.wikipedia.org/wiki/Diffuse_sky_radiation). These
+/// articles explain the ideas; they are not scientific citations for this implementation.
 pub fn king_sky_diffuse<T: Float>(
     surface_tilt: T,
     solar_zenith: T,

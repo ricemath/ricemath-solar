@@ -45,6 +45,9 @@
 use crate::error::{check_finite, check_positive, check_range, value};
 use crate::{Error, Float};
 
+/// Estimates how much light enters a panel when sunlight strikes at an angle. Use the ASHRAE model
+/// to adjust direct light for this loss.
+///
 /// ASHRAE incidence angle modifier, `max(1 - b0 (1 / cos(t) - 1), 0)`.
 ///
 /// # Usage
@@ -79,6 +82,14 @@ use crate::{Error, Float};
 /// [`martin_ruiz_iam`] uses an exponential angular fit;
 /// [`physical_iam`] uses refraction and absorption;
 /// [`crate::cos_angle_of_incidence`] supplies the incidence cosine, not the angle.
+///
+/// Obtain the entry angle from [`crate::geometry::cos_angle_of_incidence`] using
+/// [`crate::Float::acos`] and [`crate::Float::degrees`]. Compare with
+/// [`crate::iam::martin_ruiz_iam`] or [`crate::iam::physical_iam`] for other loss assumptions.
+///
+/// Optional reading: [incidence-angle
+/// cosine](https://en.wikipedia.org/wiki/Angle_of_incidence_(optics)). These articles explain the
+/// ideas; they are not scientific citations for this implementation.
 pub fn ashrae_iam<T: Float>(aoi: T, b0: T) -> Result<T, Error> {
     check_range("aoi", aoi, T::ZERO, T::from_f64(180.0))?;
     check_range("b0", b0, T::ZERO, T::MAX)?;
@@ -90,6 +101,9 @@ pub fn ashrae_iam<T: Float>(aoi: T, b0: T) -> Result<T, Error> {
     value((T::ONE - b0 * (T::TWO * (s * s)) / t.cos()).max(T::ZERO))
 }
 
+/// Estimates how much light enters a panel when sunlight strikes at an angle. Use the Martin and
+/// Ruiz model to adjust direct light for this loss.
+///
 /// Martin and Ruiz incidence angle modifier,
 /// `(1 - exp(-cos(t) / a_r)) / (1 - exp(-1 / a_r))`.
 ///
@@ -123,6 +137,13 @@ pub fn ashrae_iam<T: Float>(aoi: T, b0: T) -> Result<T, Error> {
 ///
 /// [`ashrae_iam`] uses a different empirical fit;
 /// [`physical_iam`] takes optical material properties.
+///
+/// Use this factor with the direct contribution from [`crate::transposition::beam_component`].
+/// [`crate::iam::ashrae_iam`] is a simpler empirical alternative, while
+/// [`crate::iam::physical_iam`] uses material properties.
+///
+/// Optional reading: [exponential minus one](https://en.wikipedia.org/wiki/Exponential_function).
+/// These articles explain the ideas; they are not scientific citations for this implementation.
 pub fn martin_ruiz_iam<T: Float>(aoi: T, a_r: T) -> Result<T, Error> {
     check_range("aoi", aoi, T::ZERO, T::from_f64(180.0))?;
     check_positive("a_r", a_r)?;
@@ -133,6 +154,9 @@ pub fn martin_ruiz_iam<T: Float>(aoi: T, a_r: T) -> Result<T, Error> {
     value((-(ct / a_r)).exp_m1() / (-(T::ONE / a_r)).exp_m1())
 }
 
+/// Estimates how much light enters a panel when sunlight strikes at an angle. Use the physical
+/// glass model to adjust direct light for this loss.
+///
 /// Physical incidence angle modifier from Fresnel reflection and absorption.
 ///
 /// # Usage
@@ -167,6 +191,14 @@ pub fn martin_ruiz_iam<T: Float>(aoi: T, a_r: T) -> Result<T, Error> {
 ///
 /// [`ashrae_iam`] uses a single empirical coefficient;
 /// [`martin_ruiz_iam`] uses an exponential angular fit.
+///
+/// Apply the factor to the beam from [`crate::transposition::beam_component`]. Use
+/// [`crate::iam::martin_ruiz_iam`] when fitted angle-loss data are available instead of material
+/// properties.
+///
+/// Optional reading: [Fresnel equations](https://en.wikipedia.org/wiki/Fresnel_equations);
+/// [Beer–Lambert law](https://en.wikipedia.org/wiki/Beer%E2%80%93Lambert_law). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
 pub fn physical_iam<T: Float>(aoi: T, n: T, extinction: T, thickness: T) -> Result<T, Error> {
     check_range("aoi", aoi, T::ZERO, T::from_f64(180.0))?;
     check_range("n", n, T::ONE, T::MAX)?;
@@ -192,6 +224,9 @@ pub fn physical_iam<T: Float>(aoi: T, n: T, extinction: T, thickness: T) -> Resu
     value(absorb * (T::ONE - (rs + rp) / T::TWO) * ((n1 * n1) / (T::from_f64(4.0) * n)))
 }
 
+/// Estimates how much light enters a panel when sunlight strikes at an angle. Use the Schlick model
+/// to adjust direct light for this loss.
+///
 /// Schlick incidence angle modifier, `1 - (1 - cos(t))^5`.
 ///
 /// `aoi` is the angle of incidence in degrees, finite and in `[0, 180]`. Angles at least
@@ -223,6 +258,13 @@ pub fn physical_iam<T: Float>(aoi: T, n: T, extinction: T, thickness: T) -> Resu
 ///
 /// - [`sapm_iam`]: polynomial modifier with fit coefficients.
 /// - [`table_iam`]: interpolation of a caller table.
+///
+/// Use this with [`crate::transposition::beam_component`] for a simple angle-loss estimate. Choose
+/// [`crate::iam::physical_iam`] when the glass properties should affect the result.
+///
+/// Optional reading: [Schlick
+/// approximation](https://en.wikipedia.org/wiki/Schlick%27s_approximation). These articles explain
+/// the ideas; they are not scientific citations for this implementation.
 pub fn schlick_iam<T: Float>(aoi: T) -> Result<T, Error> {
     check_range("aoi", aoi, T::ZERO, T::from_f64(180.0))?;
     if aoi >= T::from_f64(90.0) {
@@ -234,6 +276,9 @@ pub fn schlick_iam<T: Float>(aoi: T) -> Result<T, Error> {
     value(T::ONE - r2 * r2 * r)
 }
 
+/// Estimates how much light enters a panel when sunlight strikes at an angle. Use the Sandia
+/// polynomial model to adjust direct light for this loss.
+///
 /// Polynomial incidence angle modifier of the Sandia model (SAPM):
 /// `max(b0 + b1 aoi + ... + b5 aoi^5, 0)` with `aoi` in degrees.
 ///
@@ -267,6 +312,13 @@ pub fn schlick_iam<T: Float>(aoi: T) -> Result<T, Error> {
 ///
 /// - [`schlick_iam`]: modifier with no parameters.
 /// - [`table_iam`]: interpolation of a caller table.
+///
+/// Use this when your panel has fitted angle-loss coefficients. [`crate::iam::table_iam`] accepts
+/// measured angle-factor pairs instead, and either factor can adjust
+/// [`crate::transposition::beam_component`].
+///
+/// Optional reading: [polynomial coefficients](https://en.wikipedia.org/wiki/Polynomial). These
+/// articles explain the ideas; they are not scientific citations for this implementation.
 pub fn sapm_iam<T: Float>(aoi: T, b: &[T; 6]) -> Result<T, Error> {
     check_range("aoi", aoi, T::ZERO, T::from_f64(180.0))?;
     for &c in b {
@@ -285,6 +337,9 @@ pub fn sapm_iam<T: Float>(aoi: T, b: &[T; 6]) -> Result<T, Error> {
     value(v.max(T::ZERO))
 }
 
+/// Finds an angle loss factor from your own measurements. Use it when you have a table for the
+/// panel instead of model coefficients.
+///
 /// Linear incidence angle modifier from a caller table of `(angle, value)` knots.
 ///
 /// `angles` (degrees) must be finite, in `[0, 90]` and strictly rising; `values` must be
@@ -321,6 +376,13 @@ pub fn sapm_iam<T: Float>(aoi: T, b: &[T; 6]) -> Result<T, Error> {
 ///
 /// - [`schlick_iam`]: modifier with no parameters.
 /// - [`sapm_iam`]: polynomial modifier with fit coefficients.
+///
+/// Use [`crate::iam::sapm_iam`] for fitted polynomial coefficients or [`crate::iam::physical_iam`]
+/// for glass properties. The table factor can adjust the beam returned by
+/// [`crate::transposition::beam_component`].
+///
+/// Optional reading: [linear interpolation](https://en.wikipedia.org/wiki/Linear_interpolation).
+/// These articles explain the ideas; they are not scientific citations for this implementation.
 pub fn table_iam<T: Float>(aoi: T, angles: &[T], values: &[T]) -> Result<T, Error> {
     check_range("aoi", aoi, T::ZERO, T::from_f64(180.0))?;
     if angles.len() < 2 {

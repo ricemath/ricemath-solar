@@ -210,6 +210,9 @@ pub fn sun_rise_transit_set(jd_0h_ut: f64, delta_t: f64, site: &Site) -> Result<
 
 use crate::error::{check_range as input_range, value as finite_value};
 
+/// Tells you how far the Sun is from local solar noon. Use it before a simple Sun direction
+/// calculation.
+///
 /// Solar hour angle in degrees, wrapped to `[-180, 180)`.
 /// # Usage
 /// Finite UT hours `[0,24]`, east longitude `[-180,180]`, equation of time `[-30,30]` minutes.
@@ -225,6 +228,12 @@ use crate::error::{check_range as input_range, value as finite_value};
 /// ```
 /// # See also
 /// [`analytic_sun_position`] converts hour angle to horizon coordinates.
+///
+/// Use the equation of time from [`crate::spa_geocentric::spa_geocentric`] if available. Pass the
+/// resulting angle to [`crate::position::analytic_sun_position`].
+///
+/// Optional reading: [hour angle](https://en.wikipedia.org/wiki/Hour_angle). These articles explain
+/// the ideas; they are not scientific citations for this implementation.
 pub fn hour_angle<T: Float>(hours_ut: T, longitude: T, equation_of_time: T) -> Result<T, Error> {
     let c = T::from_f64;
     input_range("hours_ut", hours_ut, T::ZERO, c(24.0))?;
@@ -234,6 +243,9 @@ pub fn hour_angle<T: Float>(hours_ut: T, longitude: T, equation_of_time: T) -> R
     Ok(a - c(360.0) * ((a + c(180.0)) / c(360.0)).floor())
 }
 
+/// Finds a simple Sun direction from its seasonal position and time of day. Use it when you do not
+/// need air bending or observer-distance corrections.
+///
 /// Geometric (zenith, azimuth) in degrees, without refraction or parallax.
 /// # Usage
 /// Finite latitude in `[-90,90]`, declination in `[-24,24]`, hour angle in
@@ -253,6 +265,13 @@ pub fn hour_angle<T: Float>(hours_ut: T, longitude: T, equation_of_time: T) -> R
 /// ```
 /// # See also
 /// [`hour_angle`] supplies the hour angle; [`solar_position`] includes SPA corrections.
+///
+/// Obtain time of day as an angle from [`crate::position::hour_angle`]. Use
+/// [`crate::position::solar_position`] when you need the site and air corrections.
+///
+/// Optional reading: [equatorial
+/// coordinates](https://en.wikipedia.org/wiki/Equatorial_coordinate_system). These articles explain
+/// the ideas; they are not scientific citations for this implementation.
 pub fn analytic_sun_position<T: Float>(
     latitude: T,
     declination: T,
@@ -271,6 +290,8 @@ pub fn analytic_sun_position<T: Float>(
     Ok((z, a - c(360.0) * (a / c(360.0)).floor()))
 }
 
+/// Finds how far after solar noon sunset occurs. Use it to estimate day length without air bending.
+///
 /// Sunset hour angle in degrees: 180 for polar day, 0 for polar night.
 /// # Usage
 /// Finite latitude `[-90,90]`, declination `[-24,24]` degrees; no refraction.
@@ -286,6 +307,12 @@ pub fn analytic_sun_position<T: Float>(
 /// ```
 /// # See also
 /// [`daily_extraterrestrial_horizontal`] integrates between sunrise and sunset.
+///
+/// [`crate::position::daily_extraterrestrial_horizontal`] uses this daylight span internally. Use
+/// [`crate::position::sun_rise_transit_set`] for event times with its fixed apparent horizon.
+///
+/// Optional reading: [hour angle](https://en.wikipedia.org/wiki/Hour_angle). These articles explain
+/// the ideas; they are not scientific citations for this implementation.
 pub fn sunset_hour_angle<T: Float>(latitude: T, declination: T) -> Result<T, Error> {
     let c = T::from_f64;
     input_range("latitude", latitude, c(-90.0), c(90.0))?;
@@ -302,6 +329,9 @@ pub fn sunset_hour_angle<T: Float>(latitude: T, declination: T) -> Result<T, Err
     })
 }
 
+/// Estimates the sunlight energy for a whole day before air weakens it. Use it as a reference for
+/// daily sunlight on level ground.
+///
 /// Daily extraterrestrial horizontal irradiation in Wh/m² per day.
 /// # Usage
 /// Finite latitude in `[-90,90]`, declination in `[-24,24]` degrees, and
@@ -319,6 +349,12 @@ pub fn sunset_hour_angle<T: Float>(latitude: T, declination: T) -> Result<T, Err
 /// ```
 /// # See also
 /// [`sunset_hour_angle`] sets the integration limits.
+///
+/// Provide the outside-air light level from [`crate::geometry::extraterrestrial_irradiance`]. The
+/// integration uses [`crate::position::sunset_hour_angle`] to set the daylight span.
+///
+/// Optional reading: [irradiation](https://en.wikipedia.org/wiki/Solar_irradiance). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
 pub fn daily_extraterrestrial_horizontal<T: Float>(
     latitude: T,
     declination: T,

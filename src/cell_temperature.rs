@@ -39,6 +39,9 @@
 use crate::error::{check_finite, check_half_open, check_positive, check_range, value};
 use crate::{Error, Float};
 
+/// Estimates how hot the panel back will get in sunlight. Use it to account for sunlight heating
+/// and wind cooling.
+///
 /// Sandia module temperature: `poa_global * exp(a + b * wind_speed) + temp_air`.
 ///
 /// # Usage
@@ -72,6 +75,14 @@ use crate::{Error, Float};
 ///
 /// [`crate::sandia_cell_temperature`] adds cell heating;
 /// [`crate::faiman_temperature`] uses heat-loss coefficients instead.
+///
+/// Use panel sunlight formed from [`crate::transposition::beam_component`],
+/// [`crate::transposition::isotropic_sky_diffuse`] and [`crate::transposition::ground_diffuse`].
+/// [`crate::cell_temperature::sandia_cell_temperature`] adds the cell-to-module temperature
+/// difference.
+///
+/// Optional reading: [exponential](https://en.wikipedia.org/wiki/Exponential_function). These
+/// articles explain the ideas; they are not scientific citations for this implementation.
 pub fn sandia_module_temperature<T: Float>(
     poa_global: T,
     temp_air: T,
@@ -87,6 +98,9 @@ pub fn sandia_module_temperature<T: Float>(
     value(poa_global * (a + b * wind_speed).exp() + temp_air)
 }
 
+/// Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight
+/// heating and wind cooling.
+///
 /// Sandia cell temperature: module temperature plus `poa_global / 1000 * delta_t`.
 ///
 /// # Usage
@@ -121,6 +135,13 @@ pub fn sandia_module_temperature<T: Float>(
 ///
 /// [`crate::sandia_module_temperature`] omits the cell correction;
 /// [`crate::pvsyst_temperature`] uses absorption and efficiency inputs.
+///
+/// This calls [`crate::cell_temperature::sandia_module_temperature`] internally. Compare with
+/// [`crate::cell_temperature::pvsyst_temperature`] when you have heat-loss and efficiency
+/// parameters instead of Sandia coefficients.
+///
+/// Optional reading: [photovoltaic module](https://en.wikipedia.org/wiki/Solar_panel). These
+/// articles explain the ideas; they are not scientific citations for this implementation.
 pub fn sandia_cell_temperature<T: Float>(
     poa_global: T,
     temp_air: T,
@@ -139,6 +160,9 @@ pub fn sandia_cell_temperature<T: Float>(
     value(module + poa_global / T::from_f64(1000.0) * delta_t)
 }
 
+/// Estimates how hot the panel will get in sunlight. Use it to account for sunlight heating and
+/// wind cooling.
+///
 /// Faiman temperature: `temp_air + poa_global / (u0 + u1 * wind_speed)`.
 ///
 /// # Usage
@@ -172,6 +196,13 @@ pub fn sandia_cell_temperature<T: Float>(
 ///
 /// [`crate::pvsyst_temperature`] accounts for absorption and module efficiency;
 /// [`crate::sandia_module_temperature`] uses an exponential wind model.
+///
+/// Use panel light assembled from [`crate::transposition::beam_component`] and the sky and ground
+/// terms. [`crate::cell_temperature::pvsyst_temperature`] also accounts for absorbed light and
+/// electrical conversion, and [`crate::batch::faiman_temperature_batch`] handles several records.
+///
+/// Optional reading: [heat transfer](https://en.wikipedia.org/wiki/Heat_transfer). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
 pub fn faiman_temperature<T: Float>(
     poa_global: T,
     temp_air: T,
@@ -187,6 +218,9 @@ pub fn faiman_temperature<T: Float>(
     value(temp_air + poa_global / (u0 + u1 * wind_speed))
 }
 
+/// Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight
+/// heating and wind cooling.
+///
 /// `PVsyst` temperature: `temp_air + poa_global * alpha_absorption *
 /// (1 - module_efficiency) / (u_c + u_v * wind_speed)`.
 ///
@@ -223,6 +257,12 @@ pub fn faiman_temperature<T: Float>(
 ///
 /// [`crate::faiman_temperature`] omits explicit absorption and efficiency;
 /// [`crate::sandia_cell_temperature`] uses a Sandia cell correction.
+///
+/// [`crate::cell_temperature::faiman_temperature`] offers a simpler heat-loss model. Use
+/// [`crate::batch::pvsyst_temperature_batch`] for several records with shared coefficients.
+///
+/// Optional reading: [heat transfer](https://en.wikipedia.org/wiki/Heat_transfer). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
 pub fn pvsyst_temperature<T: Float>(
     poa_global: T,
     temp_air: T,
@@ -246,6 +286,9 @@ pub fn pvsyst_temperature<T: Float>(
     )
 }
 
+/// Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight
+/// heating with a panel temperature rating.
+///
 /// Ross cell temperature: `temp_air + (noct - 20) / 800 * poa_global`.
 ///
 /// # Usage
@@ -272,6 +315,13 @@ pub fn pvsyst_temperature<T: Float>(
 /// # See also
 ///
 /// [`noct_simple_temperature`] includes optical and electrical efficiency corrections.
+///
+/// [`crate::cell_temperature::noct_simple_temperature`] adds an efficiency and absorption
+/// correction. Use [`crate::batch::ross_temperature_batch`] for several records or
+/// [`crate::cell_temperature::faiman_temperature`] when wind effects matter.
+///
+/// Optional reading: [irradiance](https://en.wikipedia.org/wiki/Irradiance). These articles explain
+/// the ideas; they are not scientific citations for this implementation.
 pub fn ross_temperature<T: Float>(poa_global: T, temp_air: T, noct: T) -> Result<T, Error> {
     check_range("poa_global", poa_global, T::ZERO, T::MAX)?;
     check_finite("temp_air", temp_air)?;
@@ -279,6 +329,9 @@ pub fn ross_temperature<T: Float>(poa_global: T, temp_air: T, noct: T) -> Result
     value(temp_air + (noct - T::from_f64(20.0)) / T::from_f64(800.0) * poa_global)
 }
 
+/// Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight
+/// heating with a panel temperature rating.
+///
 /// Simple NOCT cell temperature with efficiency and transmittance-absorptance correction.
 ///
 /// # Usage
@@ -305,6 +358,12 @@ pub fn ross_temperature<T: Float>(poa_global: T, temp_air: T, noct: T) -> Result
 /// # See also
 ///
 /// [`ross_temperature`] omits the optical and electrical corrections.
+///
+/// [`crate::cell_temperature::ross_temperature`] omits the efficiency correction. Use
+/// [`crate::cell_temperature::pvsyst_temperature`] for a wind-dependent heat balance.
+///
+/// Optional reading: [heat balance](https://en.wikipedia.org/wiki/Heat_transfer). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
 pub fn noct_simple_temperature<T: Float>(
     poa_global: T,
     temp_air: T,
@@ -331,6 +390,9 @@ pub fn noct_simple_temperature<T: Float>(
     )
 }
 
+/// Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight
+/// heating and wind cooling.
+///
 /// Generic linear cell temperature: `temp_air + poa_global * (absorptance - efficiency) / loss`.
 ///
 /// # Usage
@@ -357,6 +419,13 @@ pub fn noct_simple_temperature<T: Float>(
 /// # See also
 ///
 /// [`pvsyst_temperature`] uses a related heat-loss balance with optical absorption.
+///
+/// Compare with [`crate::cell_temperature::pvsyst_temperature`], which multiplies absorption by the
+/// fraction not converted to electricity. [`crate::cell_temperature::faiman_temperature`] uses the
+/// full panel irradiance as its heat input.
+///
+/// Optional reading: [heat balance](https://en.wikipedia.org/wiki/Heat_transfer). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
 pub fn generic_linear_temperature<T: Float>(
     poa_global: T,
     temp_air: T,
