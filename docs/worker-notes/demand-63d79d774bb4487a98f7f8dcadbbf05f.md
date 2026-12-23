@@ -14,3 +14,4 @@ Go cross-platform builds and standalone module tests passed. The gate is running
 Ada tests (16), Fortran replay (11304 rows), WebAssembly replay, and Python package tests (471 passed, 4 skipped) succeeded. The gate is building and validating the compiled Python wheel next.
 The compiled Python wheel passed all 15 tests, including the restored manifest test. Perl passed 1270 checks and R replay passed. MATLAB lint is green; the gate is finishing MATLAB and Excel validation.
 MATLAB/Octave tests and all 48 Excel add-in tests passed. The final XLL Windows build and checks are in progress.
+Completed: tools/gate.sh exited 0 and ended GATE GREEN with writable cache environment overrides. The scope comparison confirms python/tests/test_bdd_pyo3_package.py and Cargo.toml match the declared source head; focused tests and the manual benchmark passed, and git diff --check is clean.
