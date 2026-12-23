@@ -21,3 +21,4 @@ Perl binding and replay changes are written. Documentation insertion encountered
 Perl reference/replay tests pass; initial lint requested argument unpacking and immediate input closure. Moved the new tests into the existing test module to preserve distribution contents, and applied the lint fixes.
 Perl suite passes all 1270 checks, including the full stream and both delta-T precisions. Corrected the last argument-unpacking lint issue and started a complete gate rerun with local caches.
 Gate validation continues after completing Perl delta-T and correcting its lint findings.
+Gate validation continues after completing Perl delta-T and correcting its lint findings.
