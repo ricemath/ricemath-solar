@@ -38,3 +38,7 @@ XLL cross-build/lint and all 6321 f64 replay rows pass with zero differences. It
 Final full gate is running; focused XLL harness now reports 55 UDFs and zero failures.
 Final full gate is running; focused XLL harness now reports 55 UDFs and zero failures.
 Final full gate is running; focused XLL harness now reports 55 UDFs and zero failures.
+Final validation: XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 tools/gate.sh exited 0 and ended GATE GREEN. Python: 471 passed/4 wheel-only skips; installed pyo3 wheel passed; Perl: 1270 checks; Octave: 11304 records/55 functions/zero differences; Excel: 48 Node tests; XLL: 6321 f64 records/55 UDFs/zero failures.
+Useful completion boundary: Python, Perl, MATLAB/Octave, named JavaScript/TypeScript calls, Office.js Excel and the Excel XLL now expose delta-T. Retained review criteria 1-4 pass. Rust, specs, reference data and the task plan were not changed.
+Continuation required for the original cross-language scope: add delta-T to R, Fortran and COBOL over the C ABI and native Go/Ada ports, both precisions where supported; validate against tests/data/delta_t.tsv at Rust tolerances, include invalid-year checks, and document checked plain calls before rerunning the full gate. Existing C/Java and completed bindings must retain their results.
+Stopped after the green full gate; original language rollout is partial only because R, Fortran, COBOL, Go and Ada delta-T remain pending.
