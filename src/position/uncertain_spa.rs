@@ -402,8 +402,9 @@ fn sun_times_with(
             let phi = lat.rad();
             let delta = current[9].rad();
             let horizon = -0.8333_f64;
-            let arg = (c(crate::float::Float::sin(horizon * (core::f64::consts::PI / 180.0)))
-                - phi.sin() * delta.sin())
+            let arg = (c(crate::float::Float::sin(
+                horizon * (core::f64::consts::PI / 180.0),
+            )) - phi.sin() * delta.sin())
                 / (phi.cos() * delta.cos());
             let hi = c(1.0) - arg;
             let lo = arg + c(1.0);
