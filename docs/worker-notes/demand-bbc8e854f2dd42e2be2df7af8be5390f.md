@@ -12,3 +12,4 @@ Gate is still running; no further source edits while validating the Python compl
 Gate passed Rust/C/Java, then staticcheck failed because its external cache is read-only. Rerunning with XDG_CACHE_HOME inside target; this changes no tracked configuration or test requirement.
 Gate rerun continues with a writable local cache; monitoring language checks without changing sources.
 Gate rerun continues with a writable local cache; monitoring language checks without changing sources.
+Gate rerun passed Go, Ada, Fortran and WebAssembly, then stopped in Python lint/format checks. Reproducing those checks directly to retain the complete diagnostic.
