@@ -12,3 +12,4 @@ Clippy passes after the delimiter fix. Final preservation review confirms all 81
 The repeat gate remains active. No model code, fixtures, language pages or citation lists were changed by this task.
 The full gate is continuing through its cross-language checks; documentation checks, model edge checks and HTTP link verification already pass.
 The gate passed the C smoke test and is running cross-platform builds; waiting for the required GATE GREEN result.
+The gate stopped at Go staticcheck because its default cache is read-only. Retrying with XDG_CACHE_HOME and Go lint caches under /tmp, without changing repository settings.
