@@ -445,4 +445,3 @@ pub use uncertain_forms::{
     klucher_sky_diffuse_propagate, klucher_sky_diffuse_u, reindl_sky_diffuse_propagate,
     reindl_sky_diffuse_u,
 };
-

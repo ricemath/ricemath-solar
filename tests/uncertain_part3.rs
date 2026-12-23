@@ -217,8 +217,8 @@ fn king_corner_matches_monte_carlo() {
     // Given a nominal point near the clamp of the result at 0, when run, then std_dev >= 0.99 times the Monte Carlo value.
     let v = [30.0, 40.0, 5.0, 0.1];
     let u = [0.5, 0.5, 5.0, 0.1];
-    let r = tp::king_sky_diffuse_u(m(v[0], u[0]), m(v[1], u[1]), m(v[2], u[2]), m(v[3], u[3]))
-        .unwrap();
+    let r =
+        tp::king_sky_diffuse_u(m(v[0], u[0]), m(v[1], u[1]), m(v[2], u[2]), m(v[3], u[3])).unwrap();
     assert!(matches!(r.warning, Some(Warning::NearLimit { .. })));
     let f = |x: &[f64; 4]| tp::king_sky_diffuse(x[0], x[1], x[2], x[3]).ok();
     let mc = monte_carlo(f, v, u, None);
@@ -238,17 +238,15 @@ fn smooth_functions_match_monte_carlo_with_linked_inputs() {
     c[4][5] = 0.6;
     c[5][4] = 0.6;
     let p = tp::hay_davies_sky_diffuse_propagate(&v, &u, Some(&c)).unwrap();
-    let f = |x: &[f64; 7]| {
-        tp::hay_davies_sky_diffuse(x[0], x[1], x[2], x[3], x[4], x[5], x[6]).ok()
-    };
+    let f =
+        |x: &[f64; 7]| tp::hay_davies_sky_diffuse(x[0], x[1], x[2], x[3], x[4], x[5], x[6]).ok();
     let mc = monte_carlo(f, v, u, Some((4, 5, 0.6)));
     assert!((p.std_dev - mc).abs() < 0.05 * mc, "{} {}", p.std_dev, mc);
     let v = [30.0, 180.0, 40.0, 150.0, 800.0, 900.0, 100.0, 1361.0];
     let u = [0.5, 1.0, 0.5, 1.0, 20.0, 20.0, 5.0, 2.0];
     let p = tp::reindl_sky_diffuse_propagate(&v, &u, None).unwrap();
-    let f = |x: &[f64; 8]| {
-        tp::reindl_sky_diffuse(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7]).ok()
-    };
+    let f =
+        |x: &[f64; 8]| tp::reindl_sky_diffuse(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7]).ok();
     let mc = monte_carlo(f, v, u, None);
     assert!((p.std_dev - mc).abs() < 0.05 * mc, "{} {}", p.std_dev, mc);
     assert!(p.gradient.iter().all(|g| g.is_finite()));
@@ -271,7 +269,10 @@ fn ghi_zero_is_a_jump_and_no_slope_is_unavailable() {
         m(0.5, 0.5),
         m(0.2, 0.1),
     );
-    assert!(matches!(r, Err(UncertainError::Unavailable { .. })), "{r:?}");
+    assert!(
+        matches!(r, Err(UncertainError::Unavailable { .. })),
+        "{r:?}"
+    );
     let r =
         tp::klucher_sky_diffuse_u(e(30.0), e(180.0), e(40.0), e(150.0), e(0.0), e(0.0)).unwrap();
     assert_eq!(r.std_dev, 0.0);
@@ -286,7 +287,10 @@ fn ghi_zero_is_a_jump_and_no_slope_is_unavailable() {
         e(100.0),
         e(1361.0),
     );
-    assert!(matches!(r, Err(UncertainError::Unavailable { .. })), "{r:?}");
+    assert!(
+        matches!(r, Err(UncertainError::Unavailable { .. })),
+        "{r:?}"
+    );
     let p = tp::reindl_sky_diffuse_propagate(
         &[30.0, 180.0, 40.0, 150.0, 0.0, 900.0, 100.0, 1361.0],
         &[0.0; 8],

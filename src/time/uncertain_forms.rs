@@ -30,16 +30,12 @@ fn unix_with<T: Float>(
         corr,
         strict,
     };
-    single(
-        &SPEC,
-        plain(values[0]),
-        &call,
-        &[],
-        |x: &[f64; 1], _sel| Model {
+    single(&SPEC, plain(values[0]), &call, &[], |x: &[f64; 1], _sel| {
+        Model {
             out: [Dual::var(x[0], 0).scale(1.0 / 86400.0) + Dual::c(2_440_587.5)],
             dec: [],
-        },
-    )
+        }
+    })
 }
 
 single_forms!(
