@@ -14,3 +14,4 @@ Replaced the affected stroke-only arrows with equivalent filled SVG polygons; th
 Visual review confirms arrows and labels on white canvases against a dark surround. The gate stopped at Go staticcheck because its default cache is read-only; rerunning with XDG_CACHE_HOME under target/ addresses the environment failure.
 The final gate rerun uses a writable analyzer cache and the final SVG versions. A scripted comparison against the supplied older commit failed, so it is not preservation evidence.
 The attempted launch-base lookup also failed to identify a comparable historical page. Neither comparison is claimed as passing; this run edited only the overview and preserved the existing numerical-example checks.
+The final gate has again passed Rust, SIMD, no_std, C and Java, and is checking Go with the writable cache. No further content changes are planned.
