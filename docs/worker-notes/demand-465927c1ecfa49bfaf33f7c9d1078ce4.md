@@ -11,3 +11,4 @@ The HTTP check confirmed 71 English Wikipedia links (under one second), and exec
 Clippy passes after the delimiter fix. Final preservation review confirms all 81 original sections and the overview opening are unchanged; awaiting the complete project gate.
 The repeat gate remains active. No model code, fixtures, language pages or citation lists were changed by this task.
 The full gate is continuing through its cross-language checks; documentation checks, model edge checks and HTTP link verification already pass.
+The gate passed the C smoke test and is running cross-platform builds; waiting for the required GATE GREEN result.
