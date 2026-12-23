@@ -2457,4 +2457,72 @@ All checks passed!
 17 files already formatted
 
 == Python: package tests under pytest (ctypes over the C library)
-.
+........................................................................ [ 15%]
+........................................................................ [ 30%]
+........................................................................ [ 45%]
+........................................................................ [ 61%]
+........................................................................ [ 76%]
+........................................................................ [ 91%]
+........................F.F........ssssF                                 [100%]
+=================================== FAILURES ===================================
+___________________________ test_fixture_rows_replay ___________________________
+
+    def test_fixture_rows_replay() -> None:
+        """Given Rust records, when replayed, then every result bit, status and field agrees."""
+        records, _ = read_records()
+        differences = 0
+        examples = []
+        for record in records:
+>           difference = compare_call(record)
+                         ^^^^^^^^^^^^^^^^^^^^
+
+python/tests/test_replay.py:183: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/test_replay.py:159: in compare_call
+    function, args = arguments(record)
+                     ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+record = Record(kind='f64', name='delta_t', case='data/delta_t.tsv:21:-', args='c09f400000000000', expected='40e6ca75c28f5c2a', status=0, field='-')
+
+    def arguments(record: Record) -> tuple[Callable, list]:
+        """Adapt the flat Rust arguments to the public Python signature."""
+>       function, integers = FUNCTIONS[record.name]
+                             ^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'delta_t'
+
+python/tests/test_replay.py:126: KeyError
+_________________________ test_every_function_covered __________________________
+
+    def test_every_function_covered() -> None:
+        """Given the stream, when counted, then every function is mapped and END agrees."""
+        records, end = read_records()
+        assert len(records) == end, f"{len(records)} R records != END {end}"
+>       assert set(NAMES) == set(FUNCTIONS)
+E       AssertionError: assert {'absolute_ai...raction', ...} == {'absolute_ai...raction', ...}
+E         
+E         Extra items in the left set:
+E         'delta_t'
+E         Use -v to get more diff
+
+python/tests/test_replay.py:209: AssertionError
+________________________ test_threads_equal_serial_bits ________________________
+
+    def test_threads_equal_serial_bits() -> None:
+        """Given eight threads, when all rows run four times, then serial bits agree in 20 s."""
+        start = monotonic()
+        records, end = read_records()
+        assert len(records) == end
+>       assert {record.name for record in records} == set(FUNCTIONS)
+E       AssertionError: assert {'absolute_ai...raction', ...} == {'absolute_ai...raction', ...}
+E         
+E         Extra items in the left set:
+E         'delta_t'
+E         Use -v to get more diff
+
+python/tests/test_threads.py:28: AssertionError
+=========================== short test summary info ============================
+FAILED python/tests/test_replay.py::test_fixture_rows_replay - KeyError: 'del...
+FAILED python/tests/test_replay.py::test_every_function_covered - AssertionEr...
+FAILED python/tests/test_threads.py::test_threads_equal_serial_bits - Asserti...
+3 failed, 465 passed, 4 skipped in 31.58s
