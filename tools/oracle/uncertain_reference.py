@@ -289,6 +289,8 @@ def main() -> None:
         for number, text in enumerate(POINTS[name]):
             v = [mpf(x) for x in text]
             u = [sd_of(x, i) for i, x in enumerate(v)]
+            if name == "delta_t":
+                u = [mpf("0.2")]  # a year with std_dev 0.2 years: away from the piece edges
             d = []
             for i in range(len(v)):
                 order = [1 if j == i else 0 for j in range(len(v))]
