@@ -213,13 +213,29 @@ fn no_slope_is_unavailable_only_for_an_input_with_a_std_dev() {
 
 #[test]
 fn delta_t_edge_is_a_corner_or_a_jump_decided_at_run_time() {
-    // Given a year within 2 std_dev of a piece edge, when run, then the result carries a warning or the output is unavailable.
-    let r = dt::delta_t_u(m(1900.05, 0.1)).unwrap();
-    assert_eq!(r.warning, Some(Warning::NearLimit { input: "year" }));
-    assert!(r.std_dev > 0.0);
-    // A large std_dev spans several edges at once: the result is still finite.
-    let w = dt::delta_t_u(m(1930.0, 12.0));
-    assert!(w.is_ok() || matches!(w, Err(UncertainError::Unavailable { .. })));
+    // Given a year within 2 std_dev of a piece edge, when run, then the result has a near_limit warning (corner) or the output is unavailable with a reason (jump).
+    let edges = [
+        -500.0, 500.0, 1600.0, 1700.0, 1800.0, 1860.0, 1900.0, 1920.0, 1941.0, 1961.0, 1986.0,
+        2005.0, 2050.0, 2150.0,
+    ];
+    let (mut corners, mut jumps) = (0, 0);
+    for edge in edges {
+        match dt::delta_t_u(m(edge + 0.05, 0.1)) {
+            Ok(r) => {
+                assert_eq!(r.warning, Some(Warning::NearLimit { input: "year" }));
+                corners += 1;
+            }
+            Err(UncertainError::Unavailable { reason }) => {
+                assert!(reason.contains("polynomial"));
+                jumps += 1;
+            }
+            Err(other) => panic!("edge {edge}: {other}"),
+        }
+    }
+    assert_eq!(corners + jumps, 14);
+    assert!(jumps >= 1, "the edge at 1900 is a jump");
+    // Away from the edges the result is normal.
+    assert_eq!(dt::delta_t_u(m(1750.0, 0.1)).unwrap().warning, None);
 }
 
 #[test]
