@@ -116,7 +116,7 @@ fn value_bits_equal_the_plain_result_and_exact_inputs_give_zero() {
     let d = dc::closure_dni::<f64>(800.0, 100.0, 30.0).unwrap();
     let r = dc::closure_dni_u(m(800.0, 5.0), m(100.0, 2.0), x(30.0)).unwrap();
     assert_eq!(r.value.to_bits(), d.to_bits());
-    let g = dc::closure_ghi(700.0, 100.0, 30.0).unwrap();
+    let g = dc::closure_ghi::<f64>(700.0, 100.0, 30.0).unwrap();
     let r = dc::closure_ghi_u(m(700.0, 5.0), m(100.0, 2.0), x(30.0)).unwrap();
     assert_eq!(r.value.to_bits(), g.to_bits());
     // f32: the value has the bits of the plain f32 result.
