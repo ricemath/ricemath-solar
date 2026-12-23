@@ -164,6 +164,10 @@ pub fn ineichen_perez_u<T: Float>(
 /// diagonal other than 1, or is not positive semidefinite; [`UncertainError::InvalidStdDev`] for a
 /// bad `std_dev`; and [`UncertainError::Plain`] for the errors of [`ineichen_perez`].
 ///
+/// # Usage
+///
+/// Takes arrays of values and standard deviations and gives the gradient of every input.
+///
 /// # Examples
 ///
 /// ```
@@ -245,6 +249,10 @@ pub fn haurwitz_ghi_u<T: Float>(zenith: Measured<T>) -> Result<Uncertain<T>, Unc
 /// Returns [`UncertainError::InvalidCorrelation`] for a matrix that is not symmetric, has a
 /// diagonal other than 1, or is not positive semidefinite; [`UncertainError::InvalidStdDev`] for a
 /// bad `std_dev`; and [`UncertainError::Plain`] for the errors of [`haurwitz_ghi`].
+///
+/// # Usage
+///
+/// Takes arrays of values and standard deviations and gives the gradient of every input.
 ///
 /// # Examples
 ///

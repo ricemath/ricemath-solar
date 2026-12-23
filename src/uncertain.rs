@@ -28,9 +28,27 @@ impl<T: Float> Measured<T> {
     /// Calculate a measured number from a value and a standard deviation. Use it for an
     /// input that has an uncertainty.
     ///
+    /// # Usage
+    ///
+    /// Give the value and its standard deviation in the unit of the value.
+    ///
     /// # Errors
     ///
     /// Returns [`UncertainError::InvalidStdDev`] when `std_dev` is negative, infinite or NaN.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_solar::uncertain::Measured;
+    /// let m = Measured::new(25.0_f64, 0.5)?;
+    /// assert_eq!(m.std_dev, 0.5);
+    /// assert!(Measured::new(1.0_f64, -1.0).is_err());
+    /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::exact`] for an input with no uncertainty.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
             Ok(Self { value, std_dev })
@@ -40,6 +58,21 @@ impl<T: Float> Measured<T> {
     }
 
     /// Pass an exact input (standard deviation 0). Use it for an input with no uncertainty.
+    ///
+    /// # Usage
+    ///
+    /// Give the value only; the standard deviation is 0.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_solar::uncertain::Measured;
+    /// assert_eq!(Measured::exact(3.0_f64).std_dev, 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::new`] for an input with an uncertainty.
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -550,6 +583,22 @@ pub enum OutputP<T, const N: usize> {
 
 impl<T, const N: usize> OutputP<T, N> {
     /// Drops the gradient.
+    ///
+    /// # Usage
+    ///
+    /// Use it to get the plain uncertain form from the `_propagate` form.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_solar::uncertain::{OutputP, Output};
+    /// let o: OutputP<f64, 1> = OutputP::Unavailable { reason: "r" };
+    /// assert!(matches!(o.into_output(), Output::Unavailable { .. }));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`OutputP`] and [`Output`].
     pub fn into_output(self) -> Output<T> {
         match self {
             Self::Available(p) => Output::Available(p.into_uncertain()),
@@ -672,6 +721,23 @@ impl<T, const N: usize> ComponentsP<T, N> {
         Self { ghi, dni, dhi }
     }
     /// Drops the gradients.
+    ///
+    /// # Usage
+    ///
+    /// Use it to get the `_u` result struct from the `_propagate` result struct.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_solar::uncertain::{ComponentsP, OutputP};
+    /// let u = || OutputP::<f64, 1>::Unavailable { reason: "r" };
+    /// let c = ComponentsP { ghi: u(), dni: u(), dhi: u() };
+    /// let _ = c.into_components();
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`ComponentsP`] and [`ComponentsU`].
     pub fn into_components(self) -> ComponentsU<T> {
         ComponentsU {
             ghi: self.ghi.into_output(),

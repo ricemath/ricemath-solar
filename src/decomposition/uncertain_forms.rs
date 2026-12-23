@@ -223,6 +223,10 @@ pub fn clearness_index_u<T: Float>(
 /// diagonal other than 1, or is not positive semidefinite; [`UncertainError::InvalidStdDev`] for a
 /// bad `std_dev`; and [`UncertainError::Plain`] for the errors of [`clearness_index`].
 ///
+/// # Usage
+///
+/// Takes arrays of values and standard deviations and gives the gradient of every input.
+///
 /// # Examples
 ///
 /// ```
@@ -336,6 +340,10 @@ pub fn erbs_diffuse_fraction_u<T: Float>(
 /// for a bad `std_dev`, [`UncertainError::Plain`] for the errors of [`erbs_diffuse_fraction`] and
 /// [`UncertainError::Unavailable`] at a jump.
 ///
+/// # Usage
+///
+/// Takes arrays of values and standard deviations and gives the gradient of every input.
+///
 /// # Examples
 ///
 /// ```
@@ -439,6 +447,10 @@ pub fn orgill_hollands_diffuse_fraction_u<T: Float>(
 /// Returns [`UncertainError::InvalidCorrelation`] for a bad matrix, [`UncertainError::InvalidStdDev`]
 /// for a bad `std_dev`, [`UncertainError::Plain`] for the errors of
 /// [`orgill_hollands_diffuse_fraction`] and [`UncertainError::Unavailable`] at a jump.
+///
+/// # Usage
+///
+/// Takes arrays of values and standard deviations and gives the gradient of every input.
 ///
 /// # Examples
 ///
@@ -589,6 +601,10 @@ pub fn erbs_u<T: Float>(
 /// Returns [`UncertainError::InvalidCorrelation`] for a bad matrix, [`UncertainError::InvalidStdDev`]
 /// for a bad `std_dev` and [`UncertainError::Plain`] for the errors of [`erbs`].
 ///
+/// # Usage
+///
+/// Takes arrays of values and standard deviations and gives the gradient of every input.
+///
 /// # Examples
 ///
 /// ```
@@ -685,6 +701,10 @@ pub fn orgill_hollands_u<T: Float>(
 ///
 /// Returns [`UncertainError::InvalidCorrelation`] for a bad matrix, [`UncertainError::InvalidStdDev`]
 /// for a bad `std_dev` and [`UncertainError::Plain`] for the errors of [`orgill_hollands`].
+///
+/// # Usage
+///
+/// Takes arrays of values and standard deviations and gives the gradient of every input.
 ///
 /// # Examples
 ///
@@ -787,6 +807,10 @@ pub fn boland_u<T: Float>(
 ///
 /// Returns [`UncertainError::InvalidCorrelation`] for a bad matrix, [`UncertainError::InvalidStdDev`]
 /// for a bad `std_dev` and [`UncertainError::Plain`] for the errors of [`boland`].
+///
+/// # Usage
+///
+/// Takes arrays of values and standard deviations and gives the gradient of every input.
 ///
 /// # Examples
 ///
@@ -899,6 +923,10 @@ pub fn closure_dni_u<T: Float>(
 /// Returns [`UncertainError::InvalidCorrelation`] for a bad matrix, [`UncertainError::InvalidStdDev`]
 /// for a bad `std_dev` and [`UncertainError::Plain`] for the errors of [`closure_dni`].
 ///
+/// # Usage
+///
+/// Takes arrays of values and standard deviations and gives the gradient of every input.
+///
 /// # Examples
 ///
 /// ```
@@ -1007,6 +1035,10 @@ pub fn closure_ghi_u<T: Float>(
 /// Returns [`UncertainError::InvalidCorrelation`] for a bad matrix, [`UncertainError::InvalidStdDev`]
 /// for a bad `std_dev` and [`UncertainError::Plain`] for the errors of [`closure_ghi`].
 ///
+/// # Usage
+///
+/// Takes arrays of values and standard deviations and gives the gradient of every input.
+///
 /// # Examples
 ///
 /// ```
@@ -1091,6 +1123,10 @@ pub fn boland_diffuse_fraction_u<T: Float>(
 /// Returns [`UncertainError::InvalidCorrelation`] for a matrix that is not symmetric, has a
 /// diagonal other than 1, or is not positive semidefinite; [`UncertainError::InvalidStdDev`] for a
 /// bad `std_dev`; and [`UncertainError::Plain`] for the errors of [`boland_diffuse_fraction`].
+///
+/// # Usage
+///
+/// Takes arrays of values and standard deviations and gives the gradient of every input.
 ///
 /// # Examples
 ///
