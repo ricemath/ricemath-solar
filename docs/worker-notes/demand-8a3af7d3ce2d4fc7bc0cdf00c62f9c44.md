@@ -9,3 +9,4 @@ The gate found an unnecessary Rust raw-string delimiter in the new test; fixed i
 Clippy and focused tests pass after the fix. Both SVGs have opaque white canvases, readable inherited font sizes and text contrast of at least 4.5:1 against their light backgrounds.
 A raster preview dropped inherited group strokes. Added explicit strokes to both SVGs for portable arrows and reduced call-map secondary labels to 16 px for padding; no scientific values changed.
 The full gate has passed Rust workspace tests and is proceeding through SIMD checks. The raster converter still omits compressed SVG paths, so I am checking the preview with a standards-compliant renderer before final review.
+Host and AArch64 SIMD tests passed; the gate is now running no_std tests. No link fetches or article text were needed because the work packet supplies title verification.
