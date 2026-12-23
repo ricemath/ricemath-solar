@@ -31,3 +31,4 @@ MATLAB checks pass; gate next found missing Excel delta-T dispatch. Added JavaSc
 JavaScript type/README checks and all 48 Excel Node checks pass, including delta-T replay and invalid inputs. A full gate run is underway again; checking the final XLL replay integration in case it also needs function 54.
 The final XLL consumer also needed delta-T in its UDF and replay tables. Added the scalar UDF and a checked worksheet example; the full gate will cross-build, lint, and replay it under Wine.
 XLL replay bounds now derive from its function table instead of the old fixed 54 entries. Excel lint and page coverage are checked directly while the complete gate advances toward the XLL build.
+Final gate rerun continues with all replay consumers updated through Excel and the XLL.
