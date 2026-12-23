@@ -365,10 +365,10 @@ def main() -> None:
                 d.append(diff(model, v, tuple(order)))
             sd = sqrt(sum((g * s) ** 2 for g, s in zip(d, u, strict=True)))
             pad = ["-"] * (7 - len(v))
-            cells = [mp.nstr(x, 40) for x in v] + pad
-            cells += [mp.nstr(x, 40) for x in u] + pad
-            cells += [mp.nstr(x, 40) for x in d] + pad
-            rows.append("\t".join([name, str(number), *cells, mp.nstr(sd, 40)]))
+            cells: list[str] = [str(mp.nstr(x, 40)) for x in v] + pad
+            cells += [str(mp.nstr(x, 40)) for x in u] + pad
+            cells += [str(mp.nstr(x, 40)) for x in d] + pad
+            rows.append("\t".join([name, str(number), *cells, str(mp.nstr(sd, 40))]))
     Path("tests/data/uncertain_reference.tsv").write_text("\n".join(rows) + "\n")
 
 
