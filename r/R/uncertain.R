@@ -109,7 +109,7 @@
   fields <- .unc_outputs[[fname]]
   n_out <- if (is.null(fields)) 1L else length(fields)
   res <- .Call(C_propagate, fname, value, sigma, .unc_corr(items, sigma, env),
-               if (is.null(args$backtrack)) NULL else isTRUE(args$backtrack), n_out)
+               if (is.null(args$backtrack)) NULL else as.numeric(args$backtrack) != 0, n_out)
   if (res[[1]] != 0L) .unc_raise(res, names_)
   labels <- if (is.null(fields)) fname else fields
   out <- vector("list", n_out); reasons <- list()

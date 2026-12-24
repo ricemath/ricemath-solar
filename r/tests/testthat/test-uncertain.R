@@ -57,7 +57,7 @@ test_that("Plain R compatibility", {
 test_that("R scalar propagation", {
   for (row in reference_rows()) {
     if (!exists(row$name)) next  # delta_t has no R function
-    tail <- if (row$name == "tracker_rotation") list(TRUE) else list()
+    tail <- if (row$name == "tracker_rotation") list(1) else list()
     f <- get(row$name)
     plain <- field_of(do.call(f, c(as.list(row$v), tail)), row$field)
     atoms <- Map(atom, row$v, row$u)
