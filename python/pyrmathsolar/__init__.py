@@ -60,4 +60,9 @@ _RECORDS = _uncertain.UNCERTAIN_RECORDS
 for _name in FUNCTION_NAMES:
     if not _name.endswith("_f32"):
         globals()[_name] = _wrap(_name, getattr(_functions, _name))
-globals().update(_RECORDS)  # the names are listed in __all__ above
+UncertainAnalyticPosition = _RECORDS["UncertainAnalyticPosition"]
+UncertainComponents = _RECORDS["UncertainComponents"]
+UncertainGeocentric = _RECORDS["UncertainGeocentric"]
+UncertainSunTimes = _RECORDS["UncertainSunTimes"]
+UncertainTopocentric = _RECORDS["UncertainTopocentric"]
+UncertainTrackerSurface = _RECORDS["UncertainTrackerSurface"]
