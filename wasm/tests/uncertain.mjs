@@ -19,6 +19,8 @@ const rows = (await readFile(new URL("../../tests/data/uncertain_reference.tsv",
 const head = rows[0].split("\t");
 const col = (cells, prefix) => head.flatMap((h, i) => (/^[vud]\d$/u.test(h) && h[0] === prefix ? [cells[i]] : []));
 let checked = 0;
+const warn = console.warn;
+console.warn = () => {};
 for (const line of rows.slice(1)) {
   const cells = line.split("\t");
   const [fn, field] = cells[0].split(".");
@@ -30,7 +32,6 @@ for (const line of rows.slice(1)) {
   const args = types.map((t, i) => (t.startsWith("boolean") || Number(u[i]) === 0 && i % 2 ? plain[i] : {value: Number(v[i]), stdDev: Number(u[i])}));
   const nominal = m.f64[member](...plain);
   const got = m.f64[member](...args);
-  const names = {tilt: 0, zenith: 0, azimuth: field === "azimuth" && member !== "analyticSunPosition" ? 1 : 1};
   let out = got, base = nominal;
   if (field) {
     const key = Array.isArray(got) ? (member === "trackerSurface" ? (field === "tilt" ? 0 : 1) : (field === "zenith" ? 0 : 1)) : field;
@@ -45,6 +46,7 @@ for (const line of rows.slice(1)) {
   types.forEach((t, i) => { if (!t.startsWith("boolean")) assert(close(out.gradient[g++], Number(d[i])), `${cells[0]} gradient ${i}`); });
   checked++;
 }
+console.warn = warn;
 assert(checked > 50, "reference rows replayed");
 
 // Scenario: all-exact inputs give zero deviation.
