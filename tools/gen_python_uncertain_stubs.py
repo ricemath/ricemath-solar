@@ -13,10 +13,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 STUBS = ROOT / "python/pyrmathsolar/__init__.pyi"
 HEADER = ROOT / "capi/include/ricemath_solar_uncertain.h"
-RECORDS = {"Components", "TrackerSurface", "Geocentric", "Topocentric", "SunTimes", "AnalyticPosition"}
+RECORDS = {
+    "Components",
+    "TrackerSurface",
+    "Geocentric",
+    "Topocentric",
+    "SunTimes",
+    "AnalyticPosition",
+}
 LAST_IMPORT = "from ._native import LibraryNotFoundError as LibraryNotFoundError\n"
 TYPING = "from typing import Protocol, TypeVar, overload\n"
-PRELUDE = '''
+PRELUDE = """
 
 class UncertainScalar(Protocol):
     @property
@@ -28,7 +35,7 @@ _U = TypeVar("_U", bound=UncertainScalar)
 
 class NearLimitWarning(UserWarning): ...
 
-'''
+"""
 RECORD_CLASSES = "".join(
     f"@dataclass(frozen=True)\nclass Uncertain{r}:\n    unavailable: dict[str, str]\n\n"
     for r in sorted(RECORDS)
@@ -36,11 +43,13 @@ RECORD_CLASSES = "".join(
 
 
 def scoped() -> set[str]:
+    """Return the names that have a _propagate export in the C header."""
     text = HEADER.read_text(encoding="utf-8")
     return set(re.findall(r"rm_solar_([a-z_0-9]+)_propagate", text))
 
 
 def overload_of(node: ast.FunctionDef) -> str:
+    """Write the uncertain overload of a plain function stub."""
     params = []
     for arg in node.args.args:
         kind = ast.unparse(arg.annotation)
@@ -51,6 +60,7 @@ def overload_of(node: ast.FunctionDef) -> str:
 
 
 def build(source: str) -> str:
+    """Return the stub text with the plain signature first and the overload second."""
     if "@overload" in source:
         return source
     tree = ast.parse(source)

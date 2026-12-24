@@ -59,7 +59,7 @@ def _result_class(plain_class: type) -> type:
     name = "Uncertain" + plain_class.__name__
     if name not in _UNCERTAIN_RESULTS:
 
-        def __str__(self: object) -> str:  # noqa: N807
+        def to_text(self: object) -> str:
             parts = [f"{f.name}={getattr(self, f.name)!r}" for f in fields(self)[:-1]]
             parts += [f"{k} unavailable: {v}" for k, v in self.unavailable.items()]
             return f"{plain_class.__name__}({', '.join(parts)})"
@@ -68,7 +68,7 @@ def _result_class(plain_class: type) -> type:
             name,
             [(f.name, object) for f in fields(plain_class)] + [("unavailable", dict)],
             frozen=True,
-            namespace={"__str__": __str__},
+            namespace={"__str__": to_text},
         )
     return _UNCERTAIN_RESULTS[name]
 
