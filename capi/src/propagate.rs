@@ -6,7 +6,7 @@
 //! written unless the whole call succeeds.
 use super::{
     Fault, RM_SOLAR_INVALID_INPUT, RM_SOLAR_NO_VALUE, RM_SOLAR_NULL_POINTER, RM_SOLAR_PANIC,
-    RM_SOLAR_UNKNOWN_ERROR, RmSolarErrorDetail, fault_of, finish, indexed_code,
+    RmSolarErrorDetail, fault_of, finish, indexed_code,
 };
 use ricemath_solar::uncertain::{OutputP, UncertainError, Warning};
 
@@ -62,11 +62,6 @@ fn fault_of_uncertain(e: &UncertainError, layout: &Layout) -> Fault {
             field: "",
             reason,
         },
-        _ => Fault {
-            code: RM_SOLAR_UNKNOWN_ERROR,
-            field: "",
-            reason: "",
-        },
     }
 }
 
@@ -77,25 +72,26 @@ fn note_of(w: Option<Warning>, flat: &[&str]) -> i32 {
             .iter()
             .position(|n| *n == input)
             .map_or(NEAR_LIMIT, |k| indexed_code(NEAR_LIMIT, k)),
-        Some(_) => NEAR_LIMIT,
     }
 }
 
-type Call<const N: usize, const M: usize> = dyn Fn(
-    &[f64; N],
-    &[f64; N],
-    Option<&[[f64; N]; N]>,
-) -> Result<[OutputP<f64, N>; M], UncertainError>;
 
 /// Run one call. Every pointer is checked before any read; the outputs are written last.
 ///
 /// # Safety
 /// Nonnull pointers are valid for `N`, `N * N`, `M` or `M * N` items, as the header says.
-pub(super) unsafe fn run<const N: usize, const M: usize>(
+pub(super) unsafe fn run<const N: usize, const M: usize, F>(
     layout: &Layout,
     a: &Args,
-    call: &Call<N, M>,
-) -> Result<(), Fault> {
+    call: F,
+) -> Result<(), Fault>
+where
+    F: Fn(
+        &[f64; N],
+        &[f64; N],
+        Option<&[[f64; N]; N]>,
+    ) -> Result<[OutputP<f64, N>; M], UncertainError>,
+{
     let e = layout.extras;
     for (k, null, name) in [
         (0, a.value.is_null(), "value"),
@@ -200,7 +196,7 @@ macro_rules! propagate {
             let layout = Layout { flat: &$flat, plain: &$plain, extras: <[&str]>::len(&[$(stringify!($extra)),*]) };
             let args = Args { value, std_dev, corr, out_value, out_std_dev, out_note, out_grad };
             // SAFETY: the export's caller keeps the buffers valid as documented above.
-            let r = unsafe { run::<$n, $m>(&layout, &args, &|v, s, c| ($call)(v, s, c $(, $extra)*)) };
+            let r = unsafe { run::<$n, $m>(&layout, &args, |v, s, c| ($call)(v, s, c $(, $extra)*)) };
             done(r, detail)
         }
     };
