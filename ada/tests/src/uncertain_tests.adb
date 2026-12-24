@@ -1,7 +1,5 @@
-with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
-with AUnit.Test_Cases.Registration;
 with Ricemath_Solar;
 with Ricemath_Solar.Cell_Temperature;
 
@@ -19,7 +17,8 @@ package body Uncertain_Tests is
    function Close (A, B : Long_Float) return Boolean
    is (abs (A - B) <= 1.0e-9 * Long_Float'Max (1.0, abs B));
 
-   function Plain_Of (Name : String; V : CT.M.Real_Array) return CT.Types.Result
+   function Plain_Of
+     (Name : String; V : CT.M.Real_Array) return CT.Types.Result
    is (if Name = "sandia_module_temperature"
        then CT.Sandia_Module_Temperature (V (1), V (2), V (3), V (4), V (5))
        elsif Name = "sandia_cell_temperature"
@@ -77,7 +76,8 @@ package body Uncertain_Tests is
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
             Line : constant String := Ada.Text_IO.Get_Line (File);
-            Cols : array (1 .. 40) of String (1 .. 80) := [others => [others => ' ']];
+            Cols  : array (1 .. 40) of String (1 .. 80) :=
+              [others => [others => ' ']];
             Lens : array (1 .. 40) of Natural := [others => 0];
             N    : Natural := 0;
             First : Positive := Line'First;
@@ -108,8 +108,10 @@ package body Uncertain_Tests is
                      U : CT.M.Real_Array (1 .. NIn);
                   begin
                      for I in 1 .. NIn loop
-                        V (I) := Long_Float'Value (Cols (2 + I) (1 .. Lens (2 + I)));
-                        U (I) := Long_Float'Value (Cols (9 + I) (1 .. Lens (9 + I)));
+                        V (I) := Long_Float'Value
+                             (Cols (2 + I) (1 .. Lens (2 + I)));
+                        U (I) := Long_Float'Value
+                             (Cols (9 + I) (1 .. Lens (9 + I)));
                      end loop;
                      declare
                         P : constant CT.Types.Result := Plain_Of (Name, V);
@@ -130,8 +132,10 @@ package body Uncertain_Tests is
                                    (Cols (16 + I) (1 .. Lens (16 + I)))),
                               Name & ": gradient" & I'Image);
                         end loop;
-                        Assert (Want >= 0.0 and then Close (CT.M.Std_Dev (R.Out_Value), Want),
-                                Name & ": std_dev");
+                        Assert
+                          (Want >= 0.0
+                           and then Close (CT.M.Std_Dev (R.Out_Value), Want),
+                           Name & ": std_dev");
                      end;
                      Rows := Rows + 1;
                   end;
@@ -173,13 +177,18 @@ package body Uncertain_Tests is
       end;
       --  Invalid deviation and nominal values.
       R := Ross_Temperature ((800.0, -1.0), X (25.0), X (45.0));
-      Assert (not R.Ok and then R.Failure.Kind = Invalid_Input
-              and then Texts.To_String (R.Failure.Name) = "std_dev", "std_dev");
-      R := Ross_Temperature ((800.0, Long_Float'Last * 2.0), X (25.0), X (45.0));
+      Assert
+        (not R.Ok and then R.Failure.Kind = Invalid_Input
+         and then Texts.To_String (R.Failure.Name) = "std_dev",
+         "std_dev");
+      R :=
+        Ross_Temperature
+          ((800.0, Long_Float'Last * 2.0), X (25.0), X (45.0));
       Assert (not R.Ok, "infinite std_dev");
       R := Ross_Temperature (X (-1.0), X (25.0), X (45.0));
-      Assert (not R.Ok and then Texts.To_String (R.Failure.Name) = "poa_global",
-              "plain error kept");
+      Assert
+        (not R.Ok and then Texts.To_String (R.Failure.Name) = "poa_global",
+         "plain error kept");
       --  Near limit: success with a note naming the input.
       R := Ross_Temperature ((10.0, 8.0), X (25.0), X (45.0));
       Assert (R.Ok and then M.Note_Of (R.Out_Value).Kind = M.Near_Limit,
