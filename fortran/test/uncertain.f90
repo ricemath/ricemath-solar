@@ -108,7 +108,8 @@ contains
       call expect(transfer(ov(o), 0_c_int64_t) == transfer(pv(o), 0_c_int64_t), 'nominal bits for ' // trim(tok(1)))
       read (tok(24), *) want
       call expect(close_to(os(o), want, 1.0e-9_c_double), 'std_dev for ' // trim(tok(1)))
-      if (.not. close_to(os(o), want, 1.0e-9_c_double)) print *, 'DBG', v(1:3), u(1:3), os(o), want, gr(o,1:3), ov(o)
+      if (.not. close_to(os(o), want, 1.0e-9_c_double)) print *, 'DBG ', trim(tok(1)), trim(tok(2)), os(o), want, &
+        gr(o,1:3), ov(o)
       do i = 1, 7
         if (tok(16 + i)(1:1) == '-') cycle
         read (tok(16 + i), *) want
