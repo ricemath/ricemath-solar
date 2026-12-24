@@ -55,7 +55,9 @@ for my $row (@table) {
             return $call->(@_);
         };
         *{"$name$suffix"}
-            = length $suffix ? $plain : Math::RiceMath::Solar::Measured::wrap( $name, $c_name, \@args, $plain );
+            = length $suffix
+            ? $plain
+            : Math::RiceMath::Solar::Measured::wrap( $name, $c_name, \@args, $plain );
     }
 }
 
@@ -126,7 +128,8 @@ my $delta_t_plain = sub {
 };
 {
     no warnings 'once';    ## no critic (TestingAndDebugging::ProhibitNoWarnings) -- Install by glob.
-    *delta_t = Math::RiceMath::Solar::Measured::wrap( 'delta_t', 'rm_solar_delta_t', ['year'], $delta_t_plain );
+    *delta_t = Math::RiceMath::Solar::Measured::wrap( 'delta_t', 'rm_solar_delta_t', ['year'],
+        $delta_t_plain );
 }
 
 sub delta_t_f32 {
