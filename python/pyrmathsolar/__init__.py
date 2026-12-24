@@ -2,9 +2,7 @@
 
 # The public names are those of the ctypes layer; the pyo3 module gives each of them.
 from ._names import FUNCTION_NAMES
-from ._uncertain import UNCERTAIN_RECORDS as _RECORDS
-from ._uncertain import NearLimitWarning
-from ._uncertain import wrap as _wrap
+import importlib
 
 try:
     from . import _native_pyo3 as _backend
@@ -46,6 +44,11 @@ for _name in FUNCTION_NAMES:
 __all__ += list(FUNCTION_NAMES)
 
 # Uncertain scalars: each f64 function takes caller-owned uncertain numbers; plain calls pass on.
+# The module reads the backend chosen above and loads the C library only on an uncertain call.
+_uncertain = importlib.import_module("._uncertain", __package__)
+NearLimitWarning = _uncertain.NearLimitWarning
+_wrap = _uncertain.wrap
+_RECORDS = _uncertain.UNCERTAIN_RECORDS
 for _name in FUNCTION_NAMES:
     if not _name.endswith("_f32"):
         globals()[_name] = _wrap(_name, getattr(_functions, _name))
