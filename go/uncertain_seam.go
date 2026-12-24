@@ -61,14 +61,14 @@ func (a dual) div(o dual) dual {
 	return dual{q, g}
 }
 
-func (a dual) neg() dual          { return a.lift(-a.v, -1) }
+func (a dual) neg() dual            { return a.lift(-a.v, -1) }
 func (a dual) scale(k float64) dual { return a.lift(a.v*k, k) }
-func (a dual) exp() dual          { e := math.Exp(a.v); return a.lift(e, e) }
-func (a dual) sin() dual          { return a.lift(math.Sin(a.v), math.Cos(a.v)) }
-func (a dual) cos() dual          { return a.lift(math.Cos(a.v), -math.Sin(a.v)) }
-func (a dual) tan() dual          { t := math.Tan(a.v); return a.lift(t, 1+t*t) }
-func (a dual) sqrt() dual         { s := math.Sqrt(a.v); return a.lift(s, 0.5/s) }
-func (a dual) rad() dual          { return a.lift(a.v*(math.Pi/180), math.Pi/180) }
+func (a dual) exp() dual            { e := math.Exp(a.v); return a.lift(e, e) }
+func (a dual) sin() dual            { return a.lift(math.Sin(a.v), math.Cos(a.v)) }
+func (a dual) cos() dual            { return a.lift(math.Cos(a.v), -math.Sin(a.v)) }
+func (a dual) tan() dual            { t := math.Tan(a.v); return a.lift(t, 1+t*t) }
+func (a dual) sqrt() dual           { s := math.Sqrt(a.v); return a.lift(s, 0.5/s) }
+func (a dual) rad() dual            { return a.lift(a.v*(math.Pi/180), math.Pi/180) }
 func (a dual) powc(e float64) dual {
 	return a.lift(math.Pow(a.v, e), e*math.Pow(a.v, e-1))
 }
