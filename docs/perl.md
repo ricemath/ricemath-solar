@@ -2508,6 +2508,11 @@ print "$measured->{value} +/- $measured->{std_dev}\n";
 print "slope for poa_global: $measured->{gradient}[0]\n";
 ```
 
+```text
+44.5820186173221 +/- 0.536978160927346
+slope for poa_global: 0.0244775232716527
+```
+
 A `std_dev` that is negative, infinite or NaN fails and the error names `std_dev`.
 An object of RiceMath Uncertain is rejected, because converting it would lose its correlations.
 The `_f32` calls do not take records.
@@ -2531,6 +2536,10 @@ for my $i ( 0 .. 1 ) {
     }
 }
 print "correlated std_dev: ", sqrt($variance), "\n";
+```
+
+```text
+correlated std_dev: 0.589144804920557
 ```
 
 If an input is within two standard deviations of its valid range or of a nearby seam, the call
