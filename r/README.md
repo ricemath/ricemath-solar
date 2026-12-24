@@ -868,6 +868,41 @@ The R package has no call for the number operations above, and no `_f32` calls a
 
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
+## Uncertain numbers
+
+Plain calls do not change. A call with plain numbers gives the same result, the same type and the same errors as before.
+
+You can pass a value that has an uncertainty to a function that has an uncertain form. The value must have the S3 class `uncertain`. You give the package two accessor functions, `nominal()` and `std_dev()`, and the operators `+`, `-` and `*` for your class. The package does not need any other package. If you define `covariance(x, y)`, the package uses it for linked inputs.
+
+The same call with a plain number and with an uncertain number:
+
+```r
+library(ricemathsolar)
+
+# A small class: a nominal value and an independent standard deviation.
+uncertain <- function(nominal, std_dev) structure(list(nominal = nominal, std_dev = std_dev), class = "uncertain")
+nominal <- function(x) if (inherits(x, "uncertain")) x$nominal else x
+std_dev <- function(x) if (inherits(x, "uncertain")) x$std_dev else 0
+Ops.uncertain <- function(e1, e2) {
+  value <- get(.Generic)(nominal(e1), nominal(e2))
+  spread <- if (.Generic == "*") abs(if (inherits(e1, "uncertain")) nominal(e2) else nominal(e1)) * max(std_dev(e1), std_dev(e2))
+            else sqrt(std_dev(e1)^2 + std_dev(e2)^2)
+  uncertain(value, spread)
+}
+
+plain <- faiman_temperature(800, 25, 2, 25, 6)
+measured <- faiman_temperature(uncertain(800, 5), 25, 2, 25, 6)
+cat(sprintf("plain:     %.4f\n", plain))
+cat(sprintf("uncertain: %.4f +/- %.4f\n", nominal(measured), std_dev(measured)))
+```
+
+```text
+plain:     46.6216
+uncertain: 46.6216 +/- 0.1351
+```
+
+The result is `value + sum(g * (x - nominal(x)))`, made with your operators. So the links that your class keeps between values survive the call. A result near a limit gives a warning of class `near_limit`; its field `inputs` names the input. A function with several results (for example `erbs`) returns an object of class `uncertain_record`: a field that has no value is `NA`, and `print` shows the reason. A list of uncertain values in an array argument gives an error of class `ricemathsolar_type_error`. A bad `std_dev` gives an error that names `std_dev`.
+
 ## Release notes
 
 Newest first. These notes list only what an R user can see.
