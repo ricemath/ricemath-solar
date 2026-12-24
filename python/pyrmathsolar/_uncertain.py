@@ -214,6 +214,10 @@ def wrap(name: str, plain: object) -> object:
         return _call(name, signature, args, kwargs)
 
     call.__signature__ = signature
+    call.__annotations__ = {
+        **{n: p.annotation for n, p in signature.parameters.items()},
+        "return": signature.return_annotation,
+    }
     return call
 
 
