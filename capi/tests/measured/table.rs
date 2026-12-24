@@ -1,0 +1,53 @@
+// The table of the measured exports, one line each (made from capi/src/measured/exports.rs).
+macro_rules! table {
+    ($m:ident) => {
+        $m!("cos_angle_of_incidence", MOut, rm_solar_cos_angle_of_incidence, rm_solar_cos_angle_of_incidence_f32, rm_solar_cos_angle_of_incidence_u, rm_solar_cos_angle_of_incidence_f32_u, 0 1 2 3);
+        $m!("relative_air_mass", MOut, rm_solar_relative_air_mass, rm_solar_relative_air_mass_f32, rm_solar_relative_air_mass_u, rm_solar_relative_air_mass_f32_u, 0);
+        $m!("absolute_air_mass", MOut, rm_solar_absolute_air_mass, rm_solar_absolute_air_mass_f32, rm_solar_absolute_air_mass_u, rm_solar_absolute_air_mass_f32_u, 0 1);
+        $m!("extraterrestrial_irradiance", MOut, rm_solar_extraterrestrial_irradiance, rm_solar_extraterrestrial_irradiance_f32, rm_solar_extraterrestrial_irradiance_u, rm_solar_extraterrestrial_irradiance_f32_u, 0 1);
+        $m!("haurwitz_ghi", MOut, rm_solar_haurwitz_ghi, rm_solar_haurwitz_ghi_f32, rm_solar_haurwitz_ghi_u, rm_solar_haurwitz_ghi_f32_u, 0);
+        $m!("ineichen_perez", CompOut, rm_solar_ineichen_perez, rm_solar_ineichen_perez_f32, rm_solar_ineichen_perez_u, rm_solar_ineichen_perez_f32_u, 0 1 2 3 4);
+        $m!("clearness_index", MOut, rm_solar_clearness_index, rm_solar_clearness_index_f32, rm_solar_clearness_index_u, rm_solar_clearness_index_f32_u, 0 1 2);
+        $m!("erbs_diffuse_fraction", MOut, rm_solar_erbs_diffuse_fraction, rm_solar_erbs_diffuse_fraction_f32, rm_solar_erbs_diffuse_fraction_u, rm_solar_erbs_diffuse_fraction_f32_u, 0);
+        $m!("erbs", CompOut, rm_solar_erbs, rm_solar_erbs_f32, rm_solar_erbs_u, rm_solar_erbs_f32_u, 0 1 2);
+        $m!("isotropic_sky_diffuse", MOut, rm_solar_isotropic_sky_diffuse, rm_solar_isotropic_sky_diffuse_f32, rm_solar_isotropic_sky_diffuse_u, rm_solar_isotropic_sky_diffuse_f32_u, 0 1);
+        $m!("ground_diffuse", MOut, rm_solar_ground_diffuse, rm_solar_ground_diffuse_f32, rm_solar_ground_diffuse_u, rm_solar_ground_diffuse_f32_u, 0 1 2);
+        $m!("beam_component", MOut, rm_solar_beam_component, rm_solar_beam_component_f32, rm_solar_beam_component_u, rm_solar_beam_component_f32_u, 0 1 2 3 4);
+        $m!("hay_davies_sky_diffuse", MOut, rm_solar_hay_davies_sky_diffuse, rm_solar_hay_davies_sky_diffuse_f32, rm_solar_hay_davies_sky_diffuse_u, rm_solar_hay_davies_sky_diffuse_f32_u, 0 1 2 3 4 5 6);
+        $m!("ashrae_iam", MOut, rm_solar_ashrae_iam, rm_solar_ashrae_iam_f32, rm_solar_ashrae_iam_u, rm_solar_ashrae_iam_f32_u, 0 1);
+        $m!("martin_ruiz_iam", MOut, rm_solar_martin_ruiz_iam, rm_solar_martin_ruiz_iam_f32, rm_solar_martin_ruiz_iam_u, rm_solar_martin_ruiz_iam_f32_u, 0 1);
+        $m!("physical_iam", MOut, rm_solar_physical_iam, rm_solar_physical_iam_f32, rm_solar_physical_iam_u, rm_solar_physical_iam_f32_u, 0 1 2 3);
+        $m!("sandia_module_temperature", MOut, rm_solar_sandia_module_temperature, rm_solar_sandia_module_temperature_f32, rm_solar_sandia_module_temperature_u, rm_solar_sandia_module_temperature_f32_u, 0 1 2 3 4);
+        $m!("sandia_cell_temperature", MOut, rm_solar_sandia_cell_temperature, rm_solar_sandia_cell_temperature_f32, rm_solar_sandia_cell_temperature_u, rm_solar_sandia_cell_temperature_f32_u, 0 1 2 3 4 5);
+        $m!("faiman_temperature", MOut, rm_solar_faiman_temperature, rm_solar_faiman_temperature_f32, rm_solar_faiman_temperature_u, rm_solar_faiman_temperature_f32_u, 0 1 2 3 4);
+        $m!("pvsyst_temperature", MOut, rm_solar_pvsyst_temperature, rm_solar_pvsyst_temperature_f32, rm_solar_pvsyst_temperature_u, rm_solar_pvsyst_temperature_f32_u, 0 1 2 3 4 5 6);
+        $m!("delta_t", MOut, rm_solar_delta_t, rm_solar_delta_t_f32, rm_solar_delta_t_u, rm_solar_delta_t_f32_u, 0);
+        $m!("ross_temperature", MOut, rm_solar_ross_temperature, rm_solar_ross_temperature_f32, rm_solar_ross_temperature_u, rm_solar_ross_temperature_f32_u, 0 1 2);
+        $m!("noct_simple_temperature", MOut, rm_solar_noct_simple_temperature, rm_solar_noct_simple_temperature_f32, rm_solar_noct_simple_temperature_u, rm_solar_noct_simple_temperature_f32_u, 0 1 2 3 4);
+        $m!("generic_linear_temperature", MOut, rm_solar_generic_linear_temperature, rm_solar_generic_linear_temperature_f32, rm_solar_generic_linear_temperature_u, rm_solar_generic_linear_temperature_f32_u, 0 1 2 3 4 5 6);
+        $m!("boland_diffuse_fraction", MOut, rm_solar_boland_diffuse_fraction, rm_solar_boland_diffuse_fraction_f32, rm_solar_boland_diffuse_fraction_u, rm_solar_boland_diffuse_fraction_f32_u, 0 1 2);
+        $m!("boland", CompOut, rm_solar_boland, rm_solar_boland_f32, rm_solar_boland_u, rm_solar_boland_f32_u, 0 1 2 3 4);
+        $m!("orgill_hollands_diffuse_fraction", MOut, rm_solar_orgill_hollands_diffuse_fraction, rm_solar_orgill_hollands_diffuse_fraction_f32, rm_solar_orgill_hollands_diffuse_fraction_u, rm_solar_orgill_hollands_diffuse_fraction_f32_u, 0);
+        $m!("orgill_hollands", CompOut, rm_solar_orgill_hollands, rm_solar_orgill_hollands_f32, rm_solar_orgill_hollands_u, rm_solar_orgill_hollands_f32_u, 0 1 2);
+        $m!("closure_dni", MOut, rm_solar_closure_dni, rm_solar_closure_dni_f32, rm_solar_closure_dni_u, rm_solar_closure_dni_f32_u, 0 1 2);
+        $m!("closure_ghi", MOut, rm_solar_closure_ghi, rm_solar_closure_ghi_f32, rm_solar_closure_ghi_u, rm_solar_closure_ghi_f32_u, 0 1 2);
+        $m!("closure_dhi", MOut, rm_solar_closure_dhi, rm_solar_closure_dhi_f32, rm_solar_closure_dhi_u, rm_solar_closure_dhi_f32_u, 0 1 2);
+        $m!("clearsky_index", MOut, rm_solar_clearsky_index, rm_solar_clearsky_index_f32, rm_solar_clearsky_index_u, rm_solar_clearsky_index_f32_u, 0 1 2);
+        $m!("tracker_ideal_rotation", MOut, rm_solar_tracker_ideal_rotation, rm_solar_tracker_ideal_rotation_f32, rm_solar_tracker_ideal_rotation_u, rm_solar_tracker_ideal_rotation_f32_u, 0 1 2 3);
+        $m!("profile_angle", MOut, rm_solar_profile_angle, rm_solar_profile_angle_f32, rm_solar_profile_angle_u, rm_solar_profile_angle_f32_u, 0 1 2);
+        $m!("masking_angle", MOut, rm_solar_masking_angle, rm_solar_masking_angle_f32, rm_solar_masking_angle_u, rm_solar_masking_angle_f32_u, 0 1 2);
+        $m!("row_shaded_fraction", MOut, rm_solar_row_shaded_fraction, rm_solar_row_shaded_fraction_f32, rm_solar_row_shaded_fraction_u, rm_solar_row_shaded_fraction_f32_u, 0 1 2);
+        $m!("masked_sky_view_factor", MOut, rm_solar_masked_sky_view_factor, rm_solar_masked_sky_view_factor_f32, rm_solar_masked_sky_view_factor_u, rm_solar_masked_sky_view_factor_f32_u, 0 1);
+        $m!("schlick_iam", MOut, rm_solar_schlick_iam, rm_solar_schlick_iam_f32, rm_solar_schlick_iam_u, rm_solar_schlick_iam_f32_u, 0);
+        $m!("hour_angle", MOut, rm_solar_hour_angle, rm_solar_hour_angle_f32, rm_solar_hour_angle_u, rm_solar_hour_angle_f32_u, 0 1 2);
+        $m!("sunset_hour_angle", MOut, rm_solar_sunset_hour_angle, rm_solar_sunset_hour_angle_f32, rm_solar_sunset_hour_angle_u, rm_solar_sunset_hour_angle_f32_u, 0 1);
+        $m!("daily_extraterrestrial_horizontal", MOut, rm_solar_daily_extraterrestrial_horizontal, rm_solar_daily_extraterrestrial_horizontal_f32, rm_solar_daily_extraterrestrial_horizontal_u, rm_solar_daily_extraterrestrial_horizontal_f32_u, 0 1 2);
+        $m!("reindl_sky_diffuse", MOut, rm_solar_reindl_sky_diffuse, rm_solar_reindl_sky_diffuse_f32, rm_solar_reindl_sky_diffuse_u, rm_solar_reindl_sky_diffuse_f32_u, 0 1 2 3 4 5 6 7);
+        $m!("klucher_sky_diffuse", MOut, rm_solar_klucher_sky_diffuse, rm_solar_klucher_sky_diffuse_f32, rm_solar_klucher_sky_diffuse_u, rm_solar_klucher_sky_diffuse_f32_u, 0 1 2 3 4 5);
+        $m!("king_sky_diffuse", MOut, rm_solar_king_sky_diffuse, rm_solar_king_sky_diffuse_f32, rm_solar_king_sky_diffuse_u, rm_solar_king_sky_diffuse_f32_u, 0 1 2 3);
+        $m!("unix_to_julian_day", MOut, rm_solar_unix_to_julian_day, rm_solar_unix_to_julian_day_f32, rm_solar_unix_to_julian_day_u, rm_solar_unix_to_julian_day_f32_u, 0);
+        $m!("tracker_rotation", MOut, rm_solar_tracker_rotation, rm_solar_tracker_rotation_f32, rm_solar_tracker_rotation_u, rm_solar_tracker_rotation_f32_u, 0 1 2 3 4 5; 1);
+        $m!("analytic_sun_position", AnglesOut, rm_solar_analytic_sun_position, rm_solar_analytic_sun_position_f32, rm_solar_analytic_sun_position_u, rm_solar_analytic_sun_position_f32_u, 0 1 2);
+        $m!("tracker_surface", SurfOut, rm_solar_tracker_surface, rm_solar_tracker_surface_f32, rm_solar_tracker_surface_u, rm_solar_tracker_surface_f32_u, 0 1 2);
+    };
+}
