@@ -420,23 +420,27 @@ test("crates.io package: a failing cargo fails", (t) => {
 });
 
 function checkReleaseTokenForm(workflow) {
-  assert.doesNotMatch(workflow, /id-token/);
-  assert.doesNotMatch(workflow, /crates-io-auth-action/);
-  assert.equal(
-    (workflow.match(/secrets\./g) ?? []).length,
-    1,
-    "secrets. must occur once",
-  );
+  // Trusted publishing: no stored secret anywhere in the file.
+  assert.doesNotMatch(workflow, /secrets\./);
   const at = workflow.indexOf("\n  publish-crate:\n");
   assert.ok(at > 0, "job publish-crate is missing");
+  const check = workflow.slice(0, at);
   const publish = workflow.slice(at);
+  assert.doesNotMatch(check, /id-token/);
+  assert.match(publish, /^      id-token: write$/m);
+  // The token comes only from the auth step, in the one step that publishes.
+  assert.equal(
+    (workflow.match(/CARGO_REGISTRY_TOKEN/g) ?? []).length,
+    1,
+    "CARGO_REGISTRY_TOKEN must occur once",
+  );
   assert.match(
     publish,
-    /^      - run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}$/m,
+    /^      - run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}$/m,
   );
 }
 
-test("release.yml publishes from a v tag with the organisation token only", (t) => {
+test("release.yml publishes from a v tag by trusted publishing only", (t) => {
   const workflow = readFileSync(
     join(import.meta.dirname, "release.yml"),
     "utf8",
@@ -447,49 +451,52 @@ test("release.yml publishes from a v tag with the organisation token only", (t) 
   assert.match(workflow, /^name: release$/m);
   assert.match(
     workflow,
-    /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m,
+    /^on:\n  push:\n    tags: \["v\*"\]\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\nenv:/m,
   );
   assert.equal((workflow.match(/^on:/gm) ?? []).length, 1);
-  assert.doesNotMatch(
-    workflow,
-    /pull_request|workflow_dispatch|schedule|branches/,
-  );
+  assert.doesNotMatch(workflow, /pull_request|schedule|branches/);
   checkReleaseTokenForm(workflow);
   const at = workflow.indexOf("\n  publish-crate:\n");
   const check = workflow.slice(workflow.indexOf("\n  check:\n"), at);
   const publish = workflow.slice(at);
-  assert.match(publish, /^      contents: read$/m);
   assert.match(publish, /^    needs: check$/m);
+  assert.match(publish, /^    if: startsWith\(github\.ref, 'refs\/tags\/v'\)$/m);
   assert.match(publish, /^    environment: crates-io$/m);
   assert.match(publish, /id: exists/);
   assert.equal(
     (publish.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? [])
       .length,
-    1,
+    2,
   );
-  assert.match(check, /nice -n 10 tools\/gate\.sh/);
+  assert.match(check, /cargo test --workspace --locked --release/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
-  assert.match(check, /cargo publish --dry-run --locked/);
+  assert.match(check, /cargo package --locked/);
+  assert.doesNotMatch(check, /tools\/gate\.sh|gate-prerequisites/);
 });
 
-test("release.yml token at job level or in a second step fails the check", () => {
+test("release.yml stored secret, id-token in check, or no environment fails the check", () => {
   const workflow = readFileSync(
     join(import.meta.dirname, "release.yml"),
     "utf8",
   );
-  const tokenLine = "CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}";
-  const jobLevel = workflow.replace(
-    "    environment: crates-io\n",
-    `    environment: crates-io\n    env:\n      ${tokenLine}\n`,
+  const secretToken = workflow.replace(
+    "CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}",
+    "CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}",
   );
-  assert.notEqual(jobLevel, workflow);
-  assert.throws(() => checkReleaseTokenForm(jobLevel));
-  const secondStep = workflow.replace(
-    "      - name: Install Rust\n        run: |\n          rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt\n          rustup default 1.100.1\n      - name: Is this",
-    `      - name: Install Rust\n        run: |\n          rustup default 1.100.1\n        env:\n          ${tokenLine}\n      - name: Is this`,
+  assert.notEqual(secretToken, workflow);
+  assert.throws(() => checkReleaseTokenForm(secretToken));
+  const idInCheck = workflow.replace(
+    "    runs-on: ubuntu-24.04\n    steps:\n      - uses: actions/checkout",
+    "    runs-on: ubuntu-24.04\n    permissions:\n      id-token: write\n    steps:\n      - uses: actions/checkout",
   );
-  assert.notEqual(secondStep, workflow);
-  assert.throws(() => checkReleaseTokenForm(secondStep));
+  assert.notEqual(idInCheck, workflow);
+  assert.throws(() => checkReleaseTokenForm(idInCheck));
+  const noEnvironment = workflow.replace("    environment: crates-io\n", "");
+  assert.notEqual(noEnvironment, workflow);
+  assert.throws(() => {
+    const at = noEnvironment.indexOf("\n  publish-crate:\n");
+    assert.match(noEnvironment.slice(at), /^    environment: crates-io$/m);
+  });
 });
 
 test("runner setup has valid Bash syntax", () => {

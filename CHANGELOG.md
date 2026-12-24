@@ -18,8 +18,8 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 - More models split sunlight into direct and scattered parts. New helpers combine measured sunlight
   parts or calculate a missing part.
 - More models estimate scattered light on sloped panels, light entry losses and cell temperature.
-- Go users can build the standard-library package from a checkout. See [the Go guide](docs/go.md).
-  The Go package has no release yet; `go get` does not work yet.
+- Go users can install the standard-library package with `go get ricemath.com/solar@latest`
+  (v0.1.2 is released), or build it from a checkout. See [the Go guide](docs/go.md).
 - C users can build static and shared libraries from a checkout. See [the C guide](docs/c-api.md).
 - Perl, MATLAB and Octave, and Excel users can build the bindings from a checkout.
   See the [Perl](docs/perl.md), [MATLAB and Octave](docs/matlab.md),
