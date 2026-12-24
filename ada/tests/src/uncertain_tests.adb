@@ -12,10 +12,16 @@ package body Uncertain_Tests is
 
    Reference : constant String := "../tests/data/uncertain_reference.tsv";
 
-   type Fields is array (1 .. 40) of access constant String;
-
    function Close (A, B : Long_Float) return Boolean
    is (abs (A - B) <= 1.0e-9 * Long_Float'Max (1.0, abs B));
+
+   function Plain_Of
+     (Name : String; V : CT.M.Real_Array) return CT.Types.Result;
+   function Measured_Of
+     (Name : String; V, U : CT.M.Real_Array; R : CT.Correlation)
+      return CT.Measured_Result;
+   procedure Test_Reference (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    function Plain_Of
      (Name : String; V : CT.M.Real_Array) return CT.Types.Result
@@ -94,7 +100,7 @@ package body Uncertain_Tests is
                Name : constant String := Cols (1) (1 .. Lens (1));
             begin
                if Name'Length > 12
-                 and then Name (Name'Last - 10 .. Name'Last) = "_temperature"
+                 and then Name (Name'Last - 11 .. Name'Last) = "_temperature"
                then
                   declare
                      NIn : constant Natural :=
@@ -152,6 +158,8 @@ package body Uncertain_Tests is
       use CT;
       function X (V : Long_Float) return Measured is (M.Exact (V));
       R : Measured_Result;
+      Two  : constant Long_Float := Long_Float'Value ("2.0");
+      Huge : constant Long_Float := Long_Float'Last * Two;
    begin
       --  Entirely exact inputs: zero standard deviation.
       R := Ross_Temperature (X (800.0), X (25.0), X (45.0));
@@ -183,7 +191,7 @@ package body Uncertain_Tests is
          "std_dev");
       R :=
         Ross_Temperature
-          ((800.0, Long_Float'Last * 2.0), X (25.0), X (45.0));
+          ((800.0, Huge), X (25.0), X (45.0));
       Assert (not R.Ok, "infinite std_dev");
       R := Ross_Temperature (X (-1.0), X (25.0), X (45.0));
       Assert
