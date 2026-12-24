@@ -208,3 +208,14 @@ Choose the pure Go package by default for its complete API, simple builds, and c
 Choose `solarcgo` when the exact Rust results are required for the functions exposed by the C
 library. With `CGO_ENABLED=0`, this subpackage builds its documentation alone and exports no
 wrappers; the pure Go package remains available.
+
+## Uncertain numbers (smooth functions)
+
+`Measured[T]{Value, StdDev}` is an input with a standard deviation. Each `...U` function takes one
+`Measured` for each plain input, in the same order, and returns `Uncertain[T]` (value with the bits of
+the plain call, `StdDev`, `Warning`). Each `...Propagate` function takes `values`, `stdDevs` and an
+optional correlation matrix (`nil` is the identity) and returns `Propagated[T]` with the full gradient.
+A `near_limit` warning comes with a full result and a nil error; read it with `String`. Errors are typed:
+`*InvalidStdDevError`, `*InvalidCorrelationError`, `*UnavailableError`, `*ShapeError` (read with
+`errors.As`); plain errors pass through. Covered: the seven cell temperature functions,
+`AbsoluteAirMass`, `ExtraterrestrialIrradiance`, `MaskedSkyViewFactor`, `IsotropicSkyDiffuse`, `GroundDiffuse`.
