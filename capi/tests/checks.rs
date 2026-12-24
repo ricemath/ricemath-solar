@@ -271,10 +271,10 @@ mod tests {
             .filter(is_declaration)
             .collect();
         // The optional header adds one declaration: rm_solar_note_text.
-        // The propagate declarations are checked by tests/propagate.rs.
+        // The propagate and measured declarations are checked by tests/propagate.rs and tests/measured.rs.
         let propagate = declarations
             .iter()
-            .filter(|l| l.contains("_propagate("))
+            .filter(|l| l.contains("_propagate(") || l.contains("_u("))
             .count();
         assert!(propagate > 0);
         assert_eq!(table.len() + 59, declarations.len() - 4 - propagate);
