@@ -4,6 +4,8 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 
 ## Unreleased
 
+- Fortran: module ricemath_solar_uncertain with measured types and same-name generic interfaces for every function that has a C _propagate function. Plain calls do not change.
+
 - Python: every f64 function with a `_propagate` export accepts caller-owned uncertain scalars (objects with `nominal` and `std_dev`). Plain calls are unchanged. Multi-field results are `Uncertain*` records with `None` for unavailable fields and an `unavailable` mapping. `NearLimitWarning` reports near-limit results. The stubs have the plain signature first and an uncertain overload second.
 - Ada: the seven cell temperature models have `Measured` overloads with `Value`, `Std_Dev`, gradients, optional correlation and `Image` for notes. Plain calls do not change.
 

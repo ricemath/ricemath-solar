@@ -1000,6 +1000,57 @@ To learn which input is wrong, pass a `type(rm_solar_error_detail)` variable as 
 Then call `rm_solar_field_string(detail)` to get the name of that input.
 Read the limits in the entry of that function.
 
+## Numbers with an uncertainty
+
+The plain calls above do not change. This section is for a caller who knows how exact each input is.
+Use the module `ricemath_solar_uncertain`. It re-exports `ricemath_solar`, so one `use` statement gives both styles.
+Each function that has an uncertain form gets a generic interface with the same name as the plain function.
+The plain procedure stays one of the specific procedures of that generic.
+
+A measured number is `type(rm_measured)`: a `value` and a standard deviation `std_dev`. A measured result is
+`type(rm_measured_out)`: it also has an integer `note`. A function that returns a record gives a record of measured results,
+for example `rm_solar_components_measured_out`. Give the inputs in plain order, then `out`, then the optional arguments
+`detail`, `corr` (the correlation matrix, `n` by `n`; leave it out for independent inputs) and `grad`
+(the gradient, outputs by inputs).
+
+The plain call and the measured call, side by side:
+
+```fortran
+program example_measured
+  use, intrinsic :: iso_c_binding
+  use ricemath_solar_uncertain
+  implicit none
+  integer(c_int32_t) :: status
+  real(c_double) :: plain
+  type(rm_measured_out) :: out
+
+  ! Plain: a number in, a number out.
+  status = rm_solar_haurwitz_ghi(45.0_c_double, plain)
+  ! Measured: a number with a standard deviation in, a number with a standard deviation and a note out.
+  status = rm_solar_haurwitz_ghi(rm_measured(45.0_c_double, 0.5_c_double), out)
+  if (status == RM_SOLAR_OK) then
+    print '(a,f0.2,a,f0.2)', 'value ', out%value, ' std_dev ', out%std_dev
+    if (out%note /= 0) print '(a)', rm_solar_note_text(out%note)
+  end if
+end program example_measured
+```
+
+`out%value` has the same bits as the plain result. The standard deviation is the full sum of the gradient terms
+`g(i) g(j) u(i) u(j) r(i,j)`; an input with `std_dev` 0 adds nothing. A negative, infinite or NaN `std_dev` is an error
+and `rm_solar_field_string(detail)` is `std_dev`. A nominal value out of range gives the same error as the plain call.
+
+### The note component
+
+Read `note` after every call that returns `RM_SOLAR_OK`. Note 0 means nothing to report.
+`rm_solar_note_kind(note)` is `RM_SOLAR_NOTE_NEAR_LIMIT` (1: the result is complete but an input is within two standard
+deviations of a limit or a seam) or `RM_SOLAR_NOTE_UNAVAILABLE` (2: the output jumps at a seam; `value` and `std_dev` are NaN).
+`rm_solar_note_input(note)` is the position of the input that the note names (1 is the first), or 0.
+`rm_solar_note_text(note)` gives the text of a note. A call with a note still returns `RM_SOLAR_OK`;
+a call with no available output returns an error.
+
+The generic interfaces are made by `tools/gen_fortran_uncertain.py` from the C header; do not edit
+`fortran/src/ricemath_solar_uncertain.f90` by hand.
+
 ## Release notes
 
 The version of the library is given by `rm_solar_version_string()`.
