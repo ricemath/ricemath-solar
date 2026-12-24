@@ -52,7 +52,7 @@ public final class ReferenceTest {
             String where = f[0] + " point " + f[1];
             double sd = Double.parseDouble(f[23]);
             boolean seam = false;
-            for (String w : r.warnings()) if (w.startsWith("near_limit")) seam = true;
+            for (String w : r.warnings()) if (w.startsWith("near_limit") && w.contains("seam")) seam = true;
             if (!seam) {
                 BindingTest.check(close(r.stdDev(), sd, 0.0), where + " stdDev " + r.stdDev() + " vs " + sd);
                 for (int i = 0; i < arity; i++) {
