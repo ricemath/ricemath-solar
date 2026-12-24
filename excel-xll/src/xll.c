@@ -1,5 +1,6 @@
 #include "xll_abi.h"
 #include "ricemath_solar.h"
+#include "ricemath_solar_uncertain.h"
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <stddef.h>
@@ -115,6 +116,29 @@ static void string(XLOPER12 *value, XCHAR *buffer, const char *text) {
     buffer[0] = (XCHAR)length;
     value->xltype = xltypeStr; value->val.str = buffer;
 }
+/* A _U result is one row for each output: value, std_dev, note. An unavailable output has #N/A
+ * in the first two cells and the reason in the note cell. A refused call gives the error cell of
+ * a plain call; an XLL error cell holds no text. */
+enum { xlerrNA = 42, U_ROWS = 11, U_CELLS = 3 * U_ROWS };
+static XLOPER12 *finish_measured(int32_t code, const double *value, const double *std_dev, const int32_t *note, size_t rows) {
+    static _Thread_local XLOPER12 cells[U_CELLS];
+    static _Thread_local XCHAR texts[U_ROWS][256];
+    if (code != 0 || rows == 0 || rows > U_ROWS) { return finish(code != 0 ? code : RM_SOLAR_UNKNOWN_ERROR, 0.0); }
+    for (size_t row = 0; row < rows; ++row) {
+        XLOPER12 *cell = &cells[3 * row];
+        const int32_t kind = note[row] & 255;
+        const int unavailable = kind == RM_SOLAR_NOTE_UNAVAILABLE;
+        for (size_t column = 0; column < 2; ++column) {
+            cell[column].xltype = unavailable ? xltypeErr : xltypeNum;
+            if (unavailable) { cell[column].val.err = xlerrNA; }
+            else { cell[column].val.num = column == 0 ? value[row] : std_dev[row]; }
+        }
+        string(&cell[2], texts[row], note[row] == 0 ? "" : rm_solar_note_text(note[row]));
+    }
+    result.xltype = xltypeMulti; result.val.array.lparray = cells;
+    result.val.array.rows = (int32_t)rows; result.val.array.columns = 3; return &result;
+}
+#include "udf_uncertain.h"
 static int register_udf(XLOPER12 *module, const char *proc, const char *type, const char *name, const char *help) {
     const char *texts[] = {proc, type, name, "", "", "ricemath solar", "", "", help};
     XCHAR buffers[9][256];
@@ -139,6 +163,9 @@ int WINAPI xlAutoOpen(void) {
 #define UDF(fn, id, shape, help) success &= register_udf(&module, "xll_" #fn, TYPE_##shape, "SOLAR." #id, help);
 #include "udf_list.h"
 #undef UDF
+#define UDFU(fn, id, type, help) success &= register_udf(&module, "xll_" #fn "_u", type, "SOLAR." #id, help);
+#include "udf_uncertain_list.h"
+#undef UDFU
     XLOPER12 *args[] = {&module};
     (void)Excel12v(xlFree, NULL, 1, args);
     return success;
