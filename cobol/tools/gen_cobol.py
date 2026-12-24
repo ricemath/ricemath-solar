@@ -7,6 +7,9 @@ import pathlib
 import re
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import gen_cobol_u  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 HEADER = (ROOT / "capi/include/ricemath_solar.h").read_text(encoding="utf-8")
 LIB = (ROOT / "wasm/src/lib.rs").read_text(encoding="utf-8")
@@ -286,6 +289,8 @@ def main() -> int:
         "cobol/copy/RMSOLAR-STRUCTS.cpy": recs,
         "cobol/copy/RMSOLAR-NAMES.cpy": names_copybook(),
         "cobol/tests/rmcalls.cob": calls(),
+        "cobol/copy/RMSOLAR-UNCERTAIN.cpy": gen_cobol_u.copybook(),
+        "cobol/src/rmsolar_u.cob": gen_cobol_u.program(),
     }
     bad = 0
     for path, text in files.items():
