@@ -23,6 +23,8 @@ COPY RMSOLAR-UNCERTAIN.
 01 W-N PIC S9(9) COMP-5.
 01 W-I PIC S9(9) COMP-5.
 01 W-ROWS PIC S9(9) COMP-5 VALUE 0.
+01 W-SKIPPED PIC S9(9) COMP-5 VALUE 0.
+01 W-BACKTRACK PIC S9(9) COMP-5.
 01 W-BAD PIC S9(9) COMP-5 VALUE 0.
 01 W-BAD-ROW PIC S9(9) COMP-5.
 01 W-WANT COMP-2.
@@ -41,7 +43,7 @@ MAIN-LOGIC.
         END-IF
     END-PERFORM
     CLOSE TABLE-FILE
-    DISPLAY "rows " W-ROWS " bad " W-BAD
+    DISPLAY "rows " W-ROWS " bad " W-BAD " skipped " W-SKIPPED
     IF W-BAD > 0
         MOVE 1 TO RETURN-CODE
     END-IF
@@ -55,7 +57,7 @@ ONE-ROW.
     END-UNSTRING
     MOVE 0 TO W-N W-BAD-ROW
     PERFORM VARYING W-I FROM 1 BY 1 UNTIL W-I > 7
-        IF W-F(2 + W-I)(1:1) NOT = "-"
+        IF W-F(2 + W-I) NOT = "-"
             ADD 1 TO W-N
             COMPUTE RM-U-VALUE-ITEM(W-N) = FUNCTION NUMVAL-F(W-F(2 + W-I))
             COMPUTE RM-U-STD-DEV-ITEM(W-N) = FUNCTION NUMVAL-F(W-F(9 + W-I))
@@ -72,11 +74,28 @@ ONE-ROW.
         WHEN "RM-DAILY-EXTRATERRESTRIAL-HORIZONTAL-U"
             MOVE "RM-DAILY-EXTRATERR-HORIZONTAL-U" TO W-ENTRY
     END-EVALUATE
+    IF FUNCTION TRIM(W-F(1)) = "analytic_sun_position.azimuth"
+        OR "analytic_sun_position.zenith" OR "boland.dhi" OR "boland.dni" OR "erbs.dhi"
+        OR "erbs.dni" OR "ineichen_perez.dhi" OR "ineichen_perez.dni" OR "ineichen_perez.ghi"
+        OR "orgill_hollands.dhi" OR "orgill_hollands.dni" OR "tracker_surface.azimuth"
+        OR "tracker_surface.tilt"
+        ADD 1 TO W-SKIPPED
+        EXIT PARAGRAPH
+    END-IF
     ADD 1 TO W-ROWS
-    CALL FUNCTION TRIM(W-ENTRY) USING RM-U-VALUE RM-U-STD-DEV BY VALUE 0
-        BY REFERENCE RM-U-OUT-VALUE RM-U-OUT-STD-DEV RM-U-OUT-NOTE RM-U-GRAD
-        RM-U-STATUS RM-U-FIELD
-    END-CALL
+    IF FUNCTION TRIM(W-F(1)) = "tracker_rotation"
+        MOVE 1 TO W-BACKTRACK
+        CALL "RM-TRACKER-ROTATION-U" USING RM-U-VALUE RM-U-STD-DEV BY VALUE 0
+            BY REFERENCE W-BACKTRACK
+            BY REFERENCE RM-U-OUT-VALUE RM-U-OUT-STD-DEV RM-U-OUT-NOTE RM-U-GRAD
+            RM-U-STATUS RM-U-FIELD
+        END-CALL
+    ELSE
+        CALL FUNCTION TRIM(W-ENTRY) USING RM-U-VALUE RM-U-STD-DEV BY VALUE 0
+            BY REFERENCE RM-U-OUT-VALUE RM-U-OUT-STD-DEV RM-U-OUT-NOTE RM-U-GRAD
+            RM-U-STATUS RM-U-FIELD
+        END-CALL
+    END-IF
     IF RM-U-STATUS NOT = 0
         MOVE 1 TO W-BAD-ROW
     ELSE
@@ -93,7 +112,6 @@ ONE-ROW.
     END-IF
     IF W-BAD-ROW = 1
         ADD 1 TO W-BAD
-        DISPLAY RM-U-OUT-STD-DEV-ITEM(1) " want " W-WANT " grad " RM-U-GRAD-ITEM(1)
         DISPLAY "row " W-ROWS " " FUNCTION TRIM(W-ENTRY) " status " RM-U-STATUS
     END-IF.
 
