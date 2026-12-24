@@ -224,7 +224,7 @@ def wrap(name: str, plain: Callable[..., Any]) -> Callable[..., Any]:
             raise TypeError(message)
         return _call(name, signature, args, kwargs)
 
-    call.__annotations__ = dict(plain.__annotations__)  # keep the plain annotations
+    call.__annotations__ = dict(getattr(plain, "__annotations__", {}))  # keep the plain annotations
     return call  # functools.wraps keeps the signature and __wrapped__
 
 
