@@ -44,7 +44,16 @@ _OUTPUTS = {
     "sun_rise_transit_set": ("transit", "sunrise", "sunset"),
     "analytic_sun_position": ("zenith", "azimuth"),
 }
+_RECORDS = {
+    **dict.fromkeys(("ineichen_perez", "erbs", "boland", "orgill_hollands"), _functions.Components),
+    "tracker_surface": _functions.TrackerSurface,
+    "spa_geocentric": _functions.Geocentric,
+    "solar_position": _functions.Topocentric,
+    "sun_rise_transit_set": _functions.SunTimes,
+    "analytic_sun_position": _functions.AnalyticPosition,
+}
 _UNCERTAIN_RESULTS: dict[str, type] = {}
+LIB.rm_solar_note_text.argtypes, LIB.rm_solar_note_text.restype = [ct.c_int32], ct.c_char_p
 
 
 def _result_class(plain_class: type) -> type:
@@ -167,8 +176,7 @@ def _call(name: str, plain: object, signature: inspect.Signature, args: tuple, k
             detail.field, detail.reason = name.encode()[:31], reasons[name].encode()[:127]
             raise NoValueError(2, detail)
         return results[0]
-    plain_class = inspect.signature(plain).return_annotation
-    return _result_class(plain_class)(*results, reasons)
+    return _result_class(_RECORDS[name])(*results, reasons)
 
 
 def wrap(name: str, plain: object) -> object:
