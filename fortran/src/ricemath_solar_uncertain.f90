@@ -83,521 +83,409 @@ module ricemath_solar_uncertain
       integer(c_int32_t), value :: note
       type(c_ptr) :: p
     end function c_note_text
-    function c_rm_solar_cos_angle_of_incidence(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_cos_angle_of_incidence_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_cos_angle_of_incidence(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) &
+        bind(C, name="rm_solar_cos_angle_of_incidence_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_cos_angle_of_incidence
-    function c_rm_solar_relative_air_mass(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_relative_air_mass_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_relative_air_mass(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) &
+        bind(C, name="rm_solar_relative_air_mass_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_relative_air_mass
-    function c_rm_solar_absolute_air_mass(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_absolute_air_mass_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_absolute_air_mass(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) &
+        bind(C, name="rm_solar_absolute_air_mass_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_absolute_air_mass
-    function c_rm_solar_extraterrestrial_irradiance(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, &
-      name="rm_solar_extraterrestrial_irradiance_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_extraterrestrial_irradiance(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) &
+        bind(C, name="rm_solar_extraterrestrial_irradiance_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_extraterrestrial_irradiance
-    function c_rm_solar_haurwitz_ghi(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_haurwitz_ghi_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_haurwitz_ghi(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) &
+        bind(C, name="rm_solar_haurwitz_ghi_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_haurwitz_ghi
-    function c_rm_solar_ineichen_perez(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_ineichen_perez_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_ineichen_perez(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) &
+        bind(C, name="rm_solar_ineichen_perez_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_ineichen_perez
-    function c_rm_solar_clearness_index(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_clearness_index_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_clearness_index(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) &
+        bind(C, name="rm_solar_clearness_index_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_clearness_index
-    function c_rm_solar_erbs_diffuse_fraction(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_erbs_diffuse_fraction_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_erbs_diffuse_fraction(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) &
+        bind(C, name="rm_solar_erbs_diffuse_fraction_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_erbs_diffuse_fraction
-    function c_rm_solar_erbs(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_erbs_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_erbs(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_solar_erbs_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_erbs
-    function c_rm_solar_isotropic_sky_diffuse(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_isotropic_sky_diffuse_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_isotropic_sky_diffuse(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) &
+        bind(C, name="rm_solar_isotropic_sky_diffuse_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_isotropic_sky_diffuse
-    function c_rm_solar_ground_diffuse(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_ground_diffuse_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_ground_diffuse(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) &
+        bind(C, name="rm_solar_ground_diffuse_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_ground_diffuse
-    function c_rm_solar_beam_component(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_beam_component_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_beam_component(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) &
+        bind(C, name="rm_solar_beam_component_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_beam_component
-    function c_rm_solar_hay_davies_sky_diffuse(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_hay_davies_sky_diffuse_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_hay_davies_sky_diffuse(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) &
+        bind(C, name="rm_solar_hay_davies_sky_diffuse_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_hay_davies_sky_diffuse
-    function c_rm_solar_ashrae_iam(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_ashrae_iam_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_ashrae_iam(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_solar_ashrae_iam_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_ashrae_iam
-    function c_rm_solar_martin_ruiz_iam(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_martin_ruiz_iam_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_martin_ruiz_iam(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) &
+        bind(C, name="rm_solar_martin_ruiz_iam_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_martin_ruiz_iam
-    function c_rm_solar_physical_iam(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_physical_iam_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_physical_iam(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) &
+        bind(C, name="rm_solar_physical_iam_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_physical_iam
-    function c_rm_solar_sandia_module_temperature(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, &
-      name="rm_solar_sandia_module_temperature_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_sandia_module_temperature(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) &
+        bind(C, name="rm_solar_sandia_module_temperature_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_sandia_module_temperature
-    function c_rm_solar_sandia_cell_temperature(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_sandia_cell_temperature_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_sandia_cell_temperature(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) &
+        bind(C, name="rm_solar_sandia_cell_temperature_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_sandia_cell_temperature
-    function c_rm_solar_faiman_temperature(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_faiman_temperature_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_faiman_temperature(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) &
+        bind(C, name="rm_solar_faiman_temperature_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_faiman_temperature
-    function c_rm_solar_pvsyst_temperature(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_pvsyst_temperature_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_pvsyst_temperature(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) &
+        bind(C, name="rm_solar_pvsyst_temperature_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_pvsyst_temperature
-    function c_rm_solar_delta_t(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_delta_t_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_delta_t(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_solar_delta_t_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_delta_t
-    function c_rm_solar_ross_temperature(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_ross_temperature_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_ross_temperature(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) &
+        bind(C, name="rm_solar_ross_temperature_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_ross_temperature
-    function c_rm_solar_noct_simple_temperature(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_noct_simple_temperature_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_noct_simple_temperature(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) &
+        bind(C, name="rm_solar_noct_simple_temperature_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_noct_simple_temperature
-    function c_rm_solar_generic_linear_temperature(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, &
-      name="rm_solar_generic_linear_temperature_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_generic_linear_temperature(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) &
+        bind(C, name="rm_solar_generic_linear_temperature_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_generic_linear_temperature
-    function c_rm_solar_boland_diffuse_fraction(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_boland_diffuse_fraction_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_boland_diffuse_fraction(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) &
+        bind(C, name="rm_solar_boland_diffuse_fraction_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_boland_diffuse_fraction
-    function c_rm_solar_boland(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_boland_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_boland(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_solar_boland_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_boland
     function c_rm_solar_orgill_hollands_diffuse_fraction(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, &
-      name="rm_solar_orgill_hollands_diffuse_fraction_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+      out_note, out_grad, detail) &
+        bind(C, name="rm_solar_orgill_hollands_diffuse_fraction_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_orgill_hollands_diffuse_fraction
-    function c_rm_solar_orgill_hollands(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_orgill_hollands_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_orgill_hollands(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) &
+        bind(C, name="rm_solar_orgill_hollands_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_orgill_hollands
-    function c_rm_solar_closure_dni(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_closure_dni_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_closure_dni(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) &
+        bind(C, name="rm_solar_closure_dni_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_closure_dni
-    function c_rm_solar_closure_ghi(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_closure_ghi_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_closure_ghi(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) &
+        bind(C, name="rm_solar_closure_ghi_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_closure_ghi
-    function c_rm_solar_closure_dhi(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_closure_dhi_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_closure_dhi(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) &
+        bind(C, name="rm_solar_closure_dhi_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_closure_dhi
-    function c_rm_solar_clearsky_index(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_clearsky_index_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_clearsky_index(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) &
+        bind(C, name="rm_solar_clearsky_index_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_clearsky_index
-    function c_rm_solar_tracker_ideal_rotation(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_tracker_ideal_rotation_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_tracker_ideal_rotation(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) &
+        bind(C, name="rm_solar_tracker_ideal_rotation_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_tracker_ideal_rotation
-    function c_rm_solar_profile_angle(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_profile_angle_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_profile_angle(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) &
+        bind(C, name="rm_solar_profile_angle_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_profile_angle
-    function c_rm_solar_masking_angle(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_masking_angle_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_masking_angle(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) &
+        bind(C, name="rm_solar_masking_angle_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_masking_angle
-    function c_rm_solar_row_shaded_fraction(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_row_shaded_fraction_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_row_shaded_fraction(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) &
+        bind(C, name="rm_solar_row_shaded_fraction_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_row_shaded_fraction
-    function c_rm_solar_masked_sky_view_factor(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_masked_sky_view_factor_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_masked_sky_view_factor(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) &
+        bind(C, name="rm_solar_masked_sky_view_factor_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_masked_sky_view_factor
-    function c_rm_solar_schlick_iam(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_schlick_iam_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_schlick_iam(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) &
+        bind(C, name="rm_solar_schlick_iam_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_schlick_iam
-    function c_rm_solar_hour_angle(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_hour_angle_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_hour_angle(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        bind(C, name="rm_solar_hour_angle_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_hour_angle
-    function c_rm_solar_sunset_hour_angle(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_sunset_hour_angle_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_sunset_hour_angle(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) &
+        bind(C, name="rm_solar_sunset_hour_angle_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_sunset_hour_angle
     function c_rm_solar_daily_extraterrestrial_horizontal(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, &
-      name="rm_solar_daily_extraterrestrial_horizontal_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+      out_note, out_grad, detail) &
+        bind(C, name="rm_solar_daily_extraterrestrial_horizontal_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_daily_extraterrestrial_horizontal
-    function c_rm_solar_reindl_sky_diffuse(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_reindl_sky_diffuse_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_reindl_sky_diffuse(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) &
+        bind(C, name="rm_solar_reindl_sky_diffuse_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_reindl_sky_diffuse
-    function c_rm_solar_klucher_sky_diffuse(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_klucher_sky_diffuse_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_klucher_sky_diffuse(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) &
+        bind(C, name="rm_solar_klucher_sky_diffuse_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_klucher_sky_diffuse
-    function c_rm_solar_king_sky_diffuse(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_king_sky_diffuse_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_king_sky_diffuse(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) &
+        bind(C, name="rm_solar_king_sky_diffuse_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_king_sky_diffuse
-    function c_rm_solar_unix_to_julian_day(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_unix_to_julian_day_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_unix_to_julian_day(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) &
+        bind(C, name="rm_solar_unix_to_julian_day_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_unix_to_julian_day
-    function c_rm_solar_spa_geocentric(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_spa_geocentric_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_spa_geocentric(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) &
+        bind(C, name="rm_solar_spa_geocentric_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_spa_geocentric
-    function c_rm_solar_solar_position(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_solar_position_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_solar_position(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) &
+        bind(C, name="rm_solar_solar_position_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_solar_position
-    function c_rm_solar_sun_rise_transit_set(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_sun_rise_transit_set_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_sun_rise_transit_set(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) &
+        bind(C, name="rm_solar_sun_rise_transit_set_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_sun_rise_transit_set
-    function c_rm_solar_analytic_sun_position(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_analytic_sun_position_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_analytic_sun_position(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) &
+        bind(C, name="rm_solar_analytic_sun_position_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_analytic_sun_position
-    function c_rm_solar_tracker_rotation(value, std_dev, corr, backtrack, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_tracker_rotation_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
+    function c_rm_solar_tracker_rotation(value, std_dev, corr, backtrack, out_value, out_std_dev, out_note, &
+      out_grad, detail) &
+        bind(C, name="rm_solar_tracker_rotation_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
       integer(c_int32_t), value :: backtrack
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_tracker_rotation
-    function c_rm_solar_tracker_surface(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_tracker_surface_propagate") result(status)
-      import
-      integer(c_int32_t) :: status
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr, out_grad
-      real(c_double), intent(out) :: out_value(*), out_std_dev(*)
-      integer(c_int32_t), intent(out) :: out_note(*)
-      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    function c_rm_solar_tracker_surface(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) &
+        bind(C, name="rm_solar_tracker_surface_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
     end function c_rm_solar_tracker_surface
   end interface
 
@@ -844,21 +732,28 @@ contains
     position = note / 256_c_int32_t
   end function rm_solar_note_input
 
-  ! Copies corr (n by n) to the row-major array that C expects. False if the shape is wrong.
-  function load_corr(corr, n, flat) result(ok)
+  ! True if corr is n by n and grad is outputs by inputs, when they are given.
+  function shapes_ok(nin, nout, corr, grad) result(ok)
+    integer, intent(in) :: nin, nout
+    real(c_double), optional, intent(in) :: corr(:, :), grad(:, :)
+    logical :: ok
+    ok = .true.
+    if (present(corr)) ok = size(corr, 1) == nin .and. size(corr, 2) == nin
+    if (present(grad)) ok = ok .and. size(grad, 1) == nout .and. size(grad, 2) == nin
+  end function shapes_ok
+
+  ! Copies corr (n by n) to the row-major array that C expects.
+  subroutine load_corr(corr, n, flat)
     real(c_double), intent(in) :: corr(:, :)
     integer, intent(in) :: n
     real(c_double), intent(out) :: flat(*)
-    logical :: ok
     integer :: i, j
-    ok = size(corr, 1) == n .and. size(corr, 2) == n
-    if (.not. ok) return
     do i = 1, n
       do j = 1, n
         flat((i - 1) * n + j) = corr(i, j)
       end do
     end do
-  end function load_corr
+  end subroutine load_corr
 
   ! Copies the row-major gradient of C (outputs by inputs) to grad(output, input).
   subroutine store_grad(flat, nout, nin, grad)
@@ -884,23 +779,13 @@ contains
     real(c_double) :: v(4), s(4), ov(1), os(1)
     real(c_double), target :: cf(16), g(4)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [surface_tilt%value, surface_azimuth%value, solar_zenith%value, solar_azimuth%value]
     s = [surface_tilt%std_dev, surface_azimuth%std_dev, solar_zenith%std_dev, solar_azimuth%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 4, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 4) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(4, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 4, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_cos_angle_of_incidence(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -917,23 +802,13 @@ contains
     real(c_double) :: v(1), s(1), ov(1), os(1)
     real(c_double), target :: cf(1), g(1)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [zenith%value]
     s = [zenith%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 1, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 1) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(1, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 1, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_relative_air_mass(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -951,23 +826,13 @@ contains
     real(c_double) :: v(2), s(2), ov(1), os(1)
     real(c_double), target :: cf(4), g(2)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [relative_air_mass%value, pressure%value]
     s = [relative_air_mass%std_dev, pressure%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 2, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 2) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(2, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 2, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_absolute_air_mass(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -985,23 +850,13 @@ contains
     real(c_double) :: v(2), s(2), ov(1), os(1)
     real(c_double), target :: cf(4), g(2)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [day_of_year%value, solar_constant%value]
     s = [day_of_year%std_dev, solar_constant%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 2, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 2) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(2, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 2, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_extraterrestrial_irradiance(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -1018,23 +873,13 @@ contains
     real(c_double) :: v(1), s(1), ov(1), os(1)
     real(c_double), target :: cf(1), g(1)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [zenith%value]
     s = [zenith%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 1, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 1) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(1, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 1, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_haurwitz_ghi(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -1052,23 +897,13 @@ contains
     real(c_double) :: v(5), s(5), ov(3), os(3)
     real(c_double), target :: cf(25), g(15)
     integer(c_int32_t) :: on(3)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [zenith%value, air_mass%value, linke_turbidity%value, altitude%value, dni_extra%value]
     s = [zenith%std_dev, air_mass%std_dev, linke_turbidity%std_dev, altitude%std_dev, dni_extra%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 5, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 3 .or. size(grad, 2) /= 5) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(5, 3, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 5, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_ineichen_perez(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out%ghi = rm_measured_out(ov(1), os(1), on(1))
@@ -1087,23 +922,13 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [ghi%value, zenith%value, dni_extra%value]
     s = [ghi%std_dev, zenith%std_dev, dni_extra%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 3, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 3) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(3, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 3, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_clearness_index(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -1120,23 +945,13 @@ contains
     real(c_double) :: v(1), s(1), ov(1), os(1)
     real(c_double), target :: cf(1), g(1)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [clearness_index%value]
     s = [clearness_index%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 1, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 1) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(1, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 1, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_erbs_diffuse_fraction(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -1153,23 +968,13 @@ contains
     real(c_double) :: v(3), s(3), ov(3), os(3)
     real(c_double), target :: cf(9), g(9)
     integer(c_int32_t) :: on(3)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [ghi%value, zenith%value, dni_extra%value]
     s = [ghi%std_dev, zenith%std_dev, dni_extra%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 3, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 3 .or. size(grad, 2) /= 3) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(3, 3, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 3, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_erbs(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out%ghi = rm_measured_out(ov(1), os(1), on(1))
@@ -1188,23 +993,13 @@ contains
     real(c_double) :: v(2), s(2), ov(1), os(1)
     real(c_double), target :: cf(4), g(2)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [surface_tilt%value, dhi%value]
     s = [surface_tilt%std_dev, dhi%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 2, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 2) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(2, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 2, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_isotropic_sky_diffuse(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -1221,23 +1016,13 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [surface_tilt%value, ghi%value, albedo%value]
     s = [surface_tilt%std_dev, ghi%std_dev, albedo%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 3, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 3) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(3, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 3, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_ground_diffuse(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -1255,24 +1040,14 @@ contains
     real(c_double) :: v(5), s(5), ov(1), os(1)
     real(c_double), target :: cf(25), g(5)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [surface_tilt%value, surface_azimuth%value, solar_zenith%value, solar_azimuth%value, dni%value]
     s = [surface_tilt%std_dev, surface_azimuth%std_dev, solar_zenith%std_dev, solar_azimuth%std_dev, &
       dni%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 5, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 5) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(5, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 5, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_beam_component(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -1291,25 +1066,15 @@ contains
     real(c_double) :: v(7), s(7), ov(1), os(1)
     real(c_double), target :: cf(49), g(7)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [surface_tilt%value, surface_azimuth%value, solar_zenith%value, solar_azimuth%value, dni%value, &
       dhi%value, dni_extra%value]
     s = [surface_tilt%std_dev, surface_azimuth%std_dev, solar_zenith%std_dev, solar_azimuth%std_dev, &
       dni%std_dev, dhi%std_dev, dni_extra%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 7, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 7) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(7, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 7, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_hay_davies_sky_diffuse(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -1326,23 +1091,13 @@ contains
     real(c_double) :: v(2), s(2), ov(1), os(1)
     real(c_double), target :: cf(4), g(2)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [aoi%value, b0%value]
     s = [aoi%std_dev, b0%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 2, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 2) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(2, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 2, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_ashrae_iam(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -1359,23 +1114,13 @@ contains
     real(c_double) :: v(2), s(2), ov(1), os(1)
     real(c_double), target :: cf(4), g(2)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [aoi%value, a_r%value]
     s = [aoi%std_dev, a_r%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 2, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 2) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(2, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 2, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_martin_ruiz_iam(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -1393,23 +1138,13 @@ contains
     real(c_double) :: v(4), s(4), ov(1), os(1)
     real(c_double), target :: cf(16), g(4)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [aoi%value, n%value, extinction%value, thickness%value]
     s = [aoi%std_dev, n%std_dev, extinction%std_dev, thickness%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 4, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 4) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(4, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 4, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_physical_iam(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -1427,23 +1162,13 @@ contains
     real(c_double) :: v(5), s(5), ov(1), os(1)
     real(c_double), target :: cf(25), g(5)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [poa_global%value, temp_air%value, wind_speed%value, a%value, b%value]
     s = [poa_global%std_dev, temp_air%std_dev, wind_speed%std_dev, a%std_dev, b%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 5, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 5) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(5, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 5, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_sandia_module_temperature(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -1461,23 +1186,13 @@ contains
     real(c_double) :: v(6), s(6), ov(1), os(1)
     real(c_double), target :: cf(36), g(6)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [poa_global%value, temp_air%value, wind_speed%value, a%value, b%value, delta_t%value]
     s = [poa_global%std_dev, temp_air%std_dev, wind_speed%std_dev, a%std_dev, b%std_dev, delta_t%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 6, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 6) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(6, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 6, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_sandia_cell_temperature(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -1495,23 +1210,13 @@ contains
     real(c_double) :: v(5), s(5), ov(1), os(1)
     real(c_double), target :: cf(25), g(5)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [poa_global%value, temp_air%value, wind_speed%value, u0%value, u1%value]
     s = [poa_global%std_dev, temp_air%std_dev, wind_speed%std_dev, u0%std_dev, u1%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 5, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 5) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(5, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 5, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_faiman_temperature(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -1530,25 +1235,15 @@ contains
     real(c_double) :: v(7), s(7), ov(1), os(1)
     real(c_double), target :: cf(49), g(7)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [poa_global%value, temp_air%value, wind_speed%value, u_c%value, u_v%value, module_efficiency%value, &
       alpha_absorption%value]
     s = [poa_global%std_dev, temp_air%std_dev, wind_speed%std_dev, u_c%std_dev, u_v%std_dev, &
       module_efficiency%std_dev, alpha_absorption%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 7, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 7) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(7, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 7, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_pvsyst_temperature(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -1565,23 +1260,13 @@ contains
     real(c_double) :: v(1), s(1), ov(1), os(1)
     real(c_double), target :: cf(1), g(1)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [year%value]
     s = [year%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 1, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 1) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(1, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 1, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_delta_t(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -1599,23 +1284,13 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [poa_global%value, temp_air%value, noct%value]
     s = [poa_global%std_dev, temp_air%std_dev, noct%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 3, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 3) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(3, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 3, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_ross_temperature(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -1633,25 +1308,15 @@ contains
     real(c_double) :: v(5), s(5), ov(1), os(1)
     real(c_double), target :: cf(25), g(5)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [poa_global%value, temp_air%value, noct%value, module_efficiency%value, &
       transmittance_absorptance%value]
     s = [poa_global%std_dev, temp_air%std_dev, noct%std_dev, module_efficiency%std_dev, &
       transmittance_absorptance%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 5, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 5) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(5, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 5, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_noct_simple_temperature(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -1670,25 +1335,15 @@ contains
     real(c_double) :: v(7), s(7), ov(1), os(1)
     real(c_double), target :: cf(49), g(7)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [poa_global%value, temp_air%value, wind_speed%value, u_const%value, du_wind%value, &
       module_efficiency%value, absorptance%value]
     s = [poa_global%std_dev, temp_air%std_dev, wind_speed%std_dev, u_const%std_dev, du_wind%std_dev, &
       module_efficiency%std_dev, absorptance%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 7, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 7) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(7, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 7, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_generic_linear_temperature(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -1706,23 +1361,13 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [clearness_index%value, a%value, b%value]
     s = [clearness_index%std_dev, a%std_dev, b%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 3, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 3) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(3, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 3, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_boland_diffuse_fraction(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -1739,23 +1384,13 @@ contains
     real(c_double) :: v(5), s(5), ov(3), os(3)
     real(c_double), target :: cf(25), g(15)
     integer(c_int32_t) :: on(3)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [ghi%value, zenith%value, dni_extra%value, a%value, b%value]
     s = [ghi%std_dev, zenith%std_dev, dni_extra%std_dev, a%std_dev, b%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 5, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 3 .or. size(grad, 2) /= 5) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(5, 3, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 5, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_boland(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out%ghi = rm_measured_out(ov(1), os(1), on(1))
@@ -1775,23 +1410,13 @@ contains
     real(c_double) :: v(1), s(1), ov(1), os(1)
     real(c_double), target :: cf(1), g(1)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [clearness_index%value]
     s = [clearness_index%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 1, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 1) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(1, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 1, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_orgill_hollands_diffuse_fraction(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -1808,23 +1433,13 @@ contains
     real(c_double) :: v(3), s(3), ov(3), os(3)
     real(c_double), target :: cf(9), g(9)
     integer(c_int32_t) :: on(3)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [ghi%value, zenith%value, dni_extra%value]
     s = [ghi%std_dev, zenith%std_dev, dni_extra%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 3, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 3 .or. size(grad, 2) /= 3) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(3, 3, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 3, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_orgill_hollands(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out%ghi = rm_measured_out(ov(1), os(1), on(1))
@@ -1843,23 +1458,13 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [ghi%value, dhi%value, zenith%value]
     s = [ghi%std_dev, dhi%std_dev, zenith%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 3, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 3) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(3, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 3, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_closure_dni(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -1876,23 +1481,13 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [dni%value, dhi%value, zenith%value]
     s = [dni%std_dev, dhi%std_dev, zenith%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 3, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 3) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(3, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 3, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_closure_ghi(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -1909,23 +1504,13 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [ghi%value, dni%value, zenith%value]
     s = [ghi%std_dev, dni%std_dev, zenith%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 3, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 3) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(3, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 3, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_closure_dhi(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -1943,23 +1528,13 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [ghi%value, clearsky_ghi%value, max_index%value]
     s = [ghi%std_dev, clearsky_ghi%std_dev, max_index%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 3, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 3) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(3, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 3, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_clearsky_index(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -1977,23 +1552,13 @@ contains
     real(c_double) :: v(4), s(4), ov(1), os(1)
     real(c_double), target :: cf(16), g(4)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [solar_zenith%value, solar_azimuth%value, axis_tilt%value, axis_azimuth%value]
     s = [solar_zenith%std_dev, solar_azimuth%std_dev, axis_tilt%std_dev, axis_azimuth%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 4, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 4) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(4, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 4, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_tracker_ideal_rotation(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -2011,23 +1576,13 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [solar_zenith%value, solar_azimuth%value, surface_azimuth%value]
     s = [solar_zenith%std_dev, solar_azimuth%std_dev, surface_azimuth%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 3, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 3) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(3, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 3, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_profile_angle(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -2045,23 +1600,13 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [surface_tilt%value, gcr%value, slant_height%value]
     s = [surface_tilt%std_dev, gcr%std_dev, slant_height%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 3, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 3) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(3, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 3, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_masking_angle(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -2079,23 +1624,13 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [profile_angle%value, surface_tilt%value, gcr%value]
     s = [profile_angle%std_dev, surface_tilt%std_dev, gcr%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 3, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 3) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(3, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 3, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_row_shaded_fraction(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -2113,23 +1648,13 @@ contains
     real(c_double) :: v(2), s(2), ov(1), os(1)
     real(c_double), target :: cf(4), g(2)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [surface_tilt%value, masking_angle%value]
     s = [surface_tilt%std_dev, masking_angle%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 2, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 2) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(2, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 2, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_masked_sky_view_factor(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -2146,23 +1671,13 @@ contains
     real(c_double) :: v(1), s(1), ov(1), os(1)
     real(c_double), target :: cf(1), g(1)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [aoi%value]
     s = [aoi%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 1, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 1) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(1, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 1, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_schlick_iam(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -2180,23 +1695,13 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [hours_ut%value, longitude%value, equation_of_time%value]
     s = [hours_ut%std_dev, longitude%std_dev, equation_of_time%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 3, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 3) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(3, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 3, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_hour_angle(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -2213,23 +1718,13 @@ contains
     real(c_double) :: v(2), s(2), ov(1), os(1)
     real(c_double), target :: cf(4), g(2)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [latitude%value, declination%value]
     s = [latitude%std_dev, declination%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 2, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 2) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(2, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 2, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_sunset_hour_angle(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -2247,23 +1742,13 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [latitude%value, declination%value, dni_extra%value]
     s = [latitude%std_dev, declination%std_dev, dni_extra%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 3, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 3) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(3, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 3, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_daily_extraterrestrial_horizontal(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -2282,25 +1767,15 @@ contains
     real(c_double) :: v(8), s(8), ov(1), os(1)
     real(c_double), target :: cf(64), g(8)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [surface_tilt%value, surface_azimuth%value, solar_zenith%value, solar_azimuth%value, dni%value, &
       ghi%value, dhi%value, dni_extra%value]
     s = [surface_tilt%std_dev, surface_azimuth%std_dev, solar_zenith%std_dev, solar_azimuth%std_dev, &
       dni%std_dev, ghi%std_dev, dhi%std_dev, dni_extra%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 8, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 8) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(8, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 8, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_reindl_sky_diffuse(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -2318,25 +1793,15 @@ contains
     real(c_double) :: v(6), s(6), ov(1), os(1)
     real(c_double), target :: cf(36), g(6)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [surface_tilt%value, surface_azimuth%value, solar_zenith%value, solar_azimuth%value, ghi%value, &
       dhi%value]
     s = [surface_tilt%std_dev, surface_azimuth%std_dev, solar_zenith%std_dev, solar_azimuth%std_dev, &
       ghi%std_dev, dhi%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 6, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 6) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(6, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 6, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_klucher_sky_diffuse(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -2354,23 +1819,13 @@ contains
     real(c_double) :: v(4), s(4), ov(1), os(1)
     real(c_double), target :: cf(16), g(4)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [surface_tilt%value, solar_zenith%value, ghi%value, dhi%value]
     s = [surface_tilt%std_dev, solar_zenith%std_dev, ghi%std_dev, dhi%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 4, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 4) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(4, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 4, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_king_sky_diffuse(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -2387,23 +1842,13 @@ contains
     real(c_double) :: v(1), s(1), ov(1), os(1)
     real(c_double), target :: cf(1), g(1)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [seconds%value]
     s = [seconds%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 1, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 1) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(1, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 1, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_unix_to_julian_day(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -2420,23 +1865,13 @@ contains
     real(c_double) :: v(2), s(2), ov(11), os(11)
     real(c_double), target :: cf(4), g(22)
     integer(c_int32_t) :: on(11)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [jd%value, delta_t%value]
     s = [jd%std_dev, delta_t%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 2, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 11 .or. size(grad, 2) /= 2) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(2, 11, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 2, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_spa_geocentric(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out%heliocentric_longitude = rm_measured_out(ov(1), os(1), on(1))
@@ -2464,26 +1899,16 @@ contains
     real(c_double) :: v(8), s(8), ov(7), os(7)
     real(c_double), target :: cf(64), g(56)
     integer(c_int32_t) :: on(7)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [jd%value, delta_t%value, site%latitude%value, site%longitude%value, site%elevation%value, &
       site%pressure%value, site%temperature%value, site%atmospheric_refraction%value]
     s = [jd%std_dev, delta_t%std_dev, site%latitude%std_dev, site%longitude%std_dev, &
       site%elevation%std_dev, site%pressure%std_dev, site%temperature%std_dev, &
       site%atmospheric_refraction%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 8, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 7 .or. size(grad, 2) /= 8) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(8, 7, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 8, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_solar_position(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out%hour_angle = rm_measured_out(ov(1), os(1), on(1))
@@ -2508,26 +1933,16 @@ contains
     real(c_double) :: v(8), s(8), ov(3), os(3)
     real(c_double), target :: cf(64), g(24)
     integer(c_int32_t) :: on(3)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [jd_0h_ut%value, delta_t%value, site%latitude%value, site%longitude%value, site%elevation%value, &
       site%pressure%value, site%temperature%value, site%atmospheric_refraction%value]
     s = [jd_0h_ut%std_dev, delta_t%std_dev, site%latitude%std_dev, site%longitude%std_dev, &
       site%elevation%std_dev, site%pressure%std_dev, site%temperature%std_dev, &
       site%atmospheric_refraction%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 8, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 3 .or. size(grad, 2) /= 8) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(8, 3, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 8, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_sun_rise_transit_set(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out%transit = rm_measured_out(ov(1), os(1), on(1))
@@ -2547,23 +1962,13 @@ contains
     real(c_double) :: v(3), s(3), ov(2), os(2)
     real(c_double), target :: cf(9), g(6)
     integer(c_int32_t) :: on(2)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [latitude%value, declination%value, hour_angle%value]
     s = [latitude%std_dev, declination%std_dev, hour_angle%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 3, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 2 .or. size(grad, 2) /= 3) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(3, 2, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 3, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_analytic_sun_position(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out%zenith = rm_measured_out(ov(1), os(1), on(1))
@@ -2583,25 +1988,15 @@ contains
     real(c_double) :: v(6), s(6), ov(1), os(1)
     real(c_double), target :: cf(36), g(6)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [solar_zenith%value, solar_azimuth%value, axis_tilt%value, axis_azimuth%value, max_angle%value, &
       gcr%value]
     s = [solar_zenith%std_dev, solar_azimuth%std_dev, axis_tilt%std_dev, axis_azimuth%std_dev, &
       max_angle%std_dev, gcr%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 6, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 1 .or. size(grad, 2) /= 6) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(6, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 6, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_tracker_rotation(v, s, pc, backtrack, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out = rm_measured_out(ov(1), os(1), on(1))
@@ -2619,23 +2014,13 @@ contains
     real(c_double) :: v(3), s(3), ov(2), os(2)
     real(c_double), target :: cf(9), g(6)
     integer(c_int32_t) :: on(2)
-    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    type(c_ptr) :: pc, pg
     v = [rotation%value, axis_tilt%value, axis_azimuth%value]
     s = [rotation%std_dev, axis_tilt%std_dev, axis_azimuth%std_dev]
-    if (present(corr)) then
-      if (.not. load_corr(corr, 3, cf)) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pc = c_loc(cf)
-    end if
-    if (present(grad)) then
-      if (size(grad, 1) /= 2 .or. size(grad, 2) /= 3) then
-        status = RM_SOLAR_INVALID_INPUT
-        return
-      end if
-      pg = c_loc(g)
-    end if
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(3, 2, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 3, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
     status = c_rm_solar_tracker_surface(v, s, pc, ov, os, on, pg, detail)
     if (status /= RM_SOLAR_OK) return
     out%surface_tilt = rm_measured_out(ov(1), os(1), on(1))
