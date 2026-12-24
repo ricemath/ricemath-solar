@@ -2,12 +2,13 @@
 use std::path::Path;
 
 const RELEASE_GUARD: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
-const TARGETS: [&str; 5] = [
+const TARGETS: [&str; 6] = [
     "x86_64-unknown-linux-gnu",
     "aarch64-unknown-linux-gnu",
     "x86_64-apple-darwin",
     "aarch64-apple-darwin",
     "x86_64-pc-windows-msvc",
+    "aarch64-pc-windows-msvc",
 ];
 
 fn read(relative: &str) -> std::io::Result<String> {
@@ -213,5 +214,50 @@ with tempfile.TemporaryDirectory(prefix='c-release-check-') as directory:
         "{}",
         String::from_utf8_lossy(&output.stderr)
     );
+    Ok(())
+}
+
+/// Given the workflow, when read, then it has 10 matrix entries, the level flags without fma,
+/// the replay, the cpu check and the archive count 10.
+#[test]
+fn workflow_has_ten_archives_with_level_flags() -> std::io::Result<()> {
+    let workflow = read(".github/workflows/c-release.yml")?;
+    let matrix = workflow
+        .split_once("        include:\n")
+        .and_then(|(_, rest)| rest.split_once("    runs-on:"))
+        .ok_or_else(|| std::io::Error::other("matrix missing"))?
+        .0;
+    assert_eq!(matrix.matches("          - target:").count(), 10);
+    assert_eq!(matrix.matches("level: baseline\n").count(), 6);
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        assert_eq!(matrix.matches(&format!("level: {level}\n")).count(), 2);
+    }
+    for required in [
+        "RUSTFLAGS=\"-C target-cpu=$LEVEL -C target-feature=-fma\"",
+        "-arch=$arch -host_arch=$arch",
+        "Microsoft.VisualStudio.Component.VC.Tools.ARM64",
+        "os: windows-11-arm",
+        "RICEMATH_SOLAR_LIB=",
+        "RICEMATH_SOLAR_RESULTS=",
+        "python/tests/test_replay.py",
+        "tests/c-archives/cpu.rs",
+        "built and not run",
+        "-eq 10",
+    ] {
+        assert!(workflow.contains(required), "missing {required}");
+    }
+    assert!(!workflow.contains("target-cpu=native"));
+    assert!(!workflow.contains("-eq 5"));
+    Ok(())
+}
+
+/// Given the C page, when read, then the table of archives lists the normal archive first.
+#[test]
+fn page_lists_normal_archive_before_levels() -> std::io::Result<()> {
+    let page = read("docs/c-api.md")?;
+    let normal = page.find("| baseline | Normal and recommended.");
+    let v3 = page.find("| x86-64-v3 |");
+    assert!(normal.is_some() && v3.is_some() && normal < v3);
+    assert!(page.contains("/lib64/ld-linux-x86-64.so.2 --help"));
     Ok(())
 }
