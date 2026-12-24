@@ -117,6 +117,13 @@ for parameter ranges and model units. `__version__` is the string from `rm_solar
 | `Topocentric` | `rm_solar_topocentric` | Frozen dataclass: `hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth` |
 | `TrackerSurface` | `rm_solar_surface_orientation` | Frozen dataclass: `surface_tilt, surface_azimuth` |
 | `UnknownError` | `rm_solar_error_detail` | Kind 5 |
+| `NearLimitWarning` | `rm_solar_*_propagate` | UserWarning subclass; names the inputs that are near a range limit |
+| `UncertainAnalyticPosition` | `rm_solar_analytic_position_propagate` | Frozen dataclass: `zenith, azimuth, unavailable`; an unavailable field is None with its reason in `unavailable` |
+| `UncertainComponents` | `rm_solar_components_propagate` | Frozen dataclass: `ghi, dni, dhi, unavailable` |
+| `UncertainGeocentric` | `rm_solar_geocentric_propagate` | Frozen dataclass of the Geocentric fields plus `unavailable` |
+| `UncertainSunTimes` | `rm_solar_sun_times_propagate` | Frozen dataclass: `transit, sunrise, sunset, unavailable` |
+| `UncertainTopocentric` | `rm_solar_topocentric_propagate` | Frozen dataclass of the Topocentric fields plus `unavailable` |
+| `UncertainTrackerSurface` | `rm_solar_surface_orientation_propagate` | Frozen dataclass: `surface_tilt, surface_azimuth, unavailable` |
 | `cos_angle_of_incidence` | `rm_solar_cos_angle_of_incidence` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth) → float` |
 | `cos_angle_of_incidence_f32` | `rm_solar_cos_angle_of_incidence_f32` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth) → float` |
 | `relative_air_mass` | `rm_solar_relative_air_mass` | `(zenith) → float` |
