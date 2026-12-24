@@ -47,7 +47,9 @@ await test("Given the reference table, when the _U functions run, then value and
     const index = field === undefined ? 0 : (order.get(name) ?? components).indexOf(field);
     const row = rows[index];
     assert.ok(row, `${line.slice(0, 40)}: no row`);
-    const plainFn = (plain as Record<string, (...a: (number | boolean)[]) => unknown>)[name];
+    const plainFn = (plain as unknown as Record<string, (...a: (number | boolean)[]) => unknown>)[
+      name
+    ];
     assert.ok(plainFn);
     const nominal = Reflect.apply(plainFn, undefined, [...inputs, ...flags]) as number | number[][];
     const expected = typeof nominal === "number" ? nominal : (nominal[0] ?? [])[index];
@@ -65,8 +67,8 @@ await test("Given the reference table, when the _U functions run, then value and
 
 await test("Given empty standard deviations, when a _U function runs, then std_dev is 0", (): void => {
   const rows = functions.relative_air_mass_u(30, 0);
-  assert.equal(rows[0]?.[1], 0);
-  assert.equal(rows[0]?.[2], "");
+  assert.equal(rows[0]?.at(1), 0);
+  assert.equal(rows[0]?.at(2), "");
 });
 
 await test("Given a bad standard deviation, when a _U function runs, then the error names std_dev", (): void => {
