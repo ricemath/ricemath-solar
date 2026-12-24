@@ -65,6 +65,9 @@ contains
     call get_environment_variable('RICEMATH_SOLAR_UNCERTAIN_REFERENCE', path, status=ios)
     if (ios /= 0) path = '../tests/data/uncertain_reference.tsv'
     open (newunit=unit, file=trim(path), status='old', action='read', iostat=ios)
+    if (ios /= 0) path = 'tests/data/uncertain_reference.tsv'
+    if (ios == 0) close (unit)
+    open (newunit=unit, file=trim(path), status='old', action='read', iostat=ios)
     call expect(ios == 0, 'the reference file opens')
     if (ios /= 0) return
     read (unit, '(a)', iostat=ios) line
