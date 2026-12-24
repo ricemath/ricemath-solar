@@ -51,61 +51,204 @@ macro_rules! entry {
 }
 
 static TABLE: &[Entry] = &[
-    entry!("cos_angle_of_incidence", 4, 1, rm_solar_cos_angle_of_incidence_propagate),
-    entry!("relative_air_mass", 1, 1, rm_solar_relative_air_mass_propagate),
-    entry!("absolute_air_mass", 2, 1, rm_solar_absolute_air_mass_propagate),
-    entry!("extraterrestrial_irradiance", 2, 1, rm_solar_extraterrestrial_irradiance_propagate),
+    entry!(
+        "cos_angle_of_incidence",
+        4,
+        1,
+        rm_solar_cos_angle_of_incidence_propagate
+    ),
+    entry!(
+        "relative_air_mass",
+        1,
+        1,
+        rm_solar_relative_air_mass_propagate
+    ),
+    entry!(
+        "absolute_air_mass",
+        2,
+        1,
+        rm_solar_absolute_air_mass_propagate
+    ),
+    entry!(
+        "extraterrestrial_irradiance",
+        2,
+        1,
+        rm_solar_extraterrestrial_irradiance_propagate
+    ),
     entry!("haurwitz_ghi", 1, 1, rm_solar_haurwitz_ghi_propagate),
     entry!("ineichen_perez", 5, 3, rm_solar_ineichen_perez_propagate),
     entry!("clearness_index", 3, 1, rm_solar_clearness_index_propagate),
-    entry!("erbs_diffuse_fraction", 1, 1, rm_solar_erbs_diffuse_fraction_propagate),
+    entry!(
+        "erbs_diffuse_fraction",
+        1,
+        1,
+        rm_solar_erbs_diffuse_fraction_propagate
+    ),
     entry!("erbs", 3, 3, rm_solar_erbs_propagate),
-    entry!("isotropic_sky_diffuse", 2, 1, rm_solar_isotropic_sky_diffuse_propagate),
+    entry!(
+        "isotropic_sky_diffuse",
+        2,
+        1,
+        rm_solar_isotropic_sky_diffuse_propagate
+    ),
     entry!("ground_diffuse", 3, 1, rm_solar_ground_diffuse_propagate),
     entry!("beam_component", 5, 1, rm_solar_beam_component_propagate),
-    entry!("hay_davies_sky_diffuse", 7, 1, rm_solar_hay_davies_sky_diffuse_propagate),
+    entry!(
+        "hay_davies_sky_diffuse",
+        7,
+        1,
+        rm_solar_hay_davies_sky_diffuse_propagate
+    ),
     entry!("ashrae_iam", 2, 1, rm_solar_ashrae_iam_propagate),
     entry!("martin_ruiz_iam", 2, 1, rm_solar_martin_ruiz_iam_propagate),
     entry!("physical_iam", 4, 1, rm_solar_physical_iam_propagate),
-    entry!("sandia_module_temperature", 5, 1, rm_solar_sandia_module_temperature_propagate),
-    entry!("sandia_cell_temperature", 6, 1, rm_solar_sandia_cell_temperature_propagate),
-    entry!("faiman_temperature", 5, 1, rm_solar_faiman_temperature_propagate),
-    entry!("pvsyst_temperature", 7, 1, rm_solar_pvsyst_temperature_propagate),
+    entry!(
+        "sandia_module_temperature",
+        5,
+        1,
+        rm_solar_sandia_module_temperature_propagate
+    ),
+    entry!(
+        "sandia_cell_temperature",
+        6,
+        1,
+        rm_solar_sandia_cell_temperature_propagate
+    ),
+    entry!(
+        "faiman_temperature",
+        5,
+        1,
+        rm_solar_faiman_temperature_propagate
+    ),
+    entry!(
+        "pvsyst_temperature",
+        7,
+        1,
+        rm_solar_pvsyst_temperature_propagate
+    ),
     entry!("delta_t", 1, 1, rm_solar_delta_t_propagate),
-    entry!("ross_temperature", 3, 1, rm_solar_ross_temperature_propagate),
-    entry!("noct_simple_temperature", 5, 1, rm_solar_noct_simple_temperature_propagate),
-    entry!("generic_linear_temperature", 7, 1, rm_solar_generic_linear_temperature_propagate),
-    entry!("boland_diffuse_fraction", 3, 1, rm_solar_boland_diffuse_fraction_propagate),
+    entry!(
+        "ross_temperature",
+        3,
+        1,
+        rm_solar_ross_temperature_propagate
+    ),
+    entry!(
+        "noct_simple_temperature",
+        5,
+        1,
+        rm_solar_noct_simple_temperature_propagate
+    ),
+    entry!(
+        "generic_linear_temperature",
+        7,
+        1,
+        rm_solar_generic_linear_temperature_propagate
+    ),
+    entry!(
+        "boland_diffuse_fraction",
+        3,
+        1,
+        rm_solar_boland_diffuse_fraction_propagate
+    ),
     entry!("boland", 5, 3, rm_solar_boland_propagate),
-    entry!("orgill_hollands_diffuse_fraction", 1, 1, rm_solar_orgill_hollands_diffuse_fraction_propagate),
+    entry!(
+        "orgill_hollands_diffuse_fraction",
+        1,
+        1,
+        rm_solar_orgill_hollands_diffuse_fraction_propagate
+    ),
     entry!("orgill_hollands", 3, 3, rm_solar_orgill_hollands_propagate),
     entry!("closure_dni", 3, 1, rm_solar_closure_dni_propagate),
     entry!("closure_ghi", 3, 1, rm_solar_closure_ghi_propagate),
     entry!("closure_dhi", 3, 1, rm_solar_closure_dhi_propagate),
     entry!("clearsky_index", 3, 1, rm_solar_clearsky_index_propagate),
-    entry!("tracker_ideal_rotation", 4, 1, rm_solar_tracker_ideal_rotation_propagate),
+    entry!(
+        "tracker_ideal_rotation",
+        4,
+        1,
+        rm_solar_tracker_ideal_rotation_propagate
+    ),
     entry!("profile_angle", 3, 1, rm_solar_profile_angle_propagate),
     entry!("masking_angle", 3, 1, rm_solar_masking_angle_propagate),
-    entry!("row_shaded_fraction", 3, 1, rm_solar_row_shaded_fraction_propagate),
-    entry!("masked_sky_view_factor", 2, 1, rm_solar_masked_sky_view_factor_propagate),
+    entry!(
+        "row_shaded_fraction",
+        3,
+        1,
+        rm_solar_row_shaded_fraction_propagate
+    ),
+    entry!(
+        "masked_sky_view_factor",
+        2,
+        1,
+        rm_solar_masked_sky_view_factor_propagate
+    ),
     entry!("schlick_iam", 1, 1, rm_solar_schlick_iam_propagate),
     entry!("hour_angle", 3, 1, rm_solar_hour_angle_propagate),
-    entry!("sunset_hour_angle", 2, 1, rm_solar_sunset_hour_angle_propagate),
-    entry!("daily_extraterrestrial_horizontal", 3, 1, rm_solar_daily_extraterrestrial_horizontal_propagate),
-    entry!("reindl_sky_diffuse", 8, 1, rm_solar_reindl_sky_diffuse_propagate),
-    entry!("klucher_sky_diffuse", 6, 1, rm_solar_klucher_sky_diffuse_propagate),
-    entry!("king_sky_diffuse", 4, 1, rm_solar_king_sky_diffuse_propagate),
-    entry!("unix_to_julian_day", 1, 1, rm_solar_unix_to_julian_day_propagate),
+    entry!(
+        "sunset_hour_angle",
+        2,
+        1,
+        rm_solar_sunset_hour_angle_propagate
+    ),
+    entry!(
+        "daily_extraterrestrial_horizontal",
+        3,
+        1,
+        rm_solar_daily_extraterrestrial_horizontal_propagate
+    ),
+    entry!(
+        "reindl_sky_diffuse",
+        8,
+        1,
+        rm_solar_reindl_sky_diffuse_propagate
+    ),
+    entry!(
+        "klucher_sky_diffuse",
+        6,
+        1,
+        rm_solar_klucher_sky_diffuse_propagate
+    ),
+    entry!(
+        "king_sky_diffuse",
+        4,
+        1,
+        rm_solar_king_sky_diffuse_propagate
+    ),
+    entry!(
+        "unix_to_julian_day",
+        1,
+        1,
+        rm_solar_unix_to_julian_day_propagate
+    ),
     entry!("spa_geocentric", 2, 11, rm_solar_spa_geocentric_propagate),
     entry!("solar_position", 8, 7, rm_solar_solar_position_propagate),
-    entry!("sun_rise_transit_set", 8, 3, rm_solar_sun_rise_transit_set_propagate),
-    entry!("analytic_sun_position", 3, 2, rm_solar_analytic_sun_position_propagate),
-    entry!("tracker_rotation", 6, 1, rm_solar_tracker_rotation_propagate, extra),
+    entry!(
+        "sun_rise_transit_set",
+        8,
+        3,
+        rm_solar_sun_rise_transit_set_propagate
+    ),
+    entry!(
+        "analytic_sun_position",
+        3,
+        2,
+        rm_solar_analytic_sun_position_propagate
+    ),
+    entry!(
+        "tracker_rotation",
+        6,
+        1,
+        rm_solar_tracker_rotation_propagate,
+        extra
+    ),
     entry!("tracker_surface", 3, 2, rm_solar_tracker_surface_propagate),
 ];
 
 fn find(function: u32) -> Option<&'static Entry> {
-    let name = FUNCTION_NAMES.get(usize::try_from(function).ok()?)?.to_bytes();
+    let name = FUNCTION_NAMES
+        .get(usize::try_from(function).ok()?)?
+        .to_bytes();
     TABLE.iter().find(|e| e.name.as_bytes() == name)
 }
 
@@ -136,8 +279,10 @@ fn measured(function: u32, flags: u32) -> i32 {
         st.result.clear();
         if code == 0 {
             for k in 0..e.outputs {
-                st.result.extend([b.value[k], b.std_dev[k], f64::from(b.note[k])]);
-                st.result.extend_from_slice(&b.gradient[k * e.inputs..(k + 1) * e.inputs]);
+                st.result
+                    .extend([b.value[k], b.std_dev[k], f64::from(b.note[k])]);
+                st.result
+                    .extend_from_slice(&b.gradient[k * e.inputs..(k + 1) * e.inputs]);
             }
         }
         code
