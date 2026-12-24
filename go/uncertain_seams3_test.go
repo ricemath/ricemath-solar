@@ -13,7 +13,9 @@ func TestSeam3PositionAndTrackerForms(t *testing.T) {
 		{"SunsetHourAngle", []float64{40, 10}, func(v []float64) (float64, error) { return SunsetHourAngle(v[0], v[1]) },
 			func(v, u []float64) (Propagated[float64], error) { return SunsetHourAnglePropagate(v, u, nil) }},
 		{"Daily", []float64{40, 10, 1361}, func(v []float64) (float64, error) { return DailyExtraterrestrialHorizontal(v[0], v[1], v[2]) },
-			func(v, u []float64) (Propagated[float64], error) { return DailyExtraterrestrialHorizontalPropagate(v, u, nil) }},
+			func(v, u []float64) (Propagated[float64], error) {
+				return DailyExtraterrestrialHorizontalPropagate(v, u, nil)
+			}},
 		{"TrackerBack", []float64{60, 100, 5, 180, 60, 0.4}, func(v []float64) (float64, error) {
 			return TrackerRotation(v[0], v[1], v[2], v[3], v[4], v[5], true)
 		}, func(v, u []float64) (Propagated[float64], error) { return TrackerRotationPropagate(v, u, nil, true) }},
