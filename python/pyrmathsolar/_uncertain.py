@@ -19,7 +19,7 @@ import sys
 import warnings
 from collections.abc import Callable
 from dataclasses import fields, is_dataclass, make_dataclass
-from typing import Any
+from typing import Any, cast
 
 _package = sys.modules[__name__.rpartition(".")[0]]
 # the backend chosen by the package (pyo3 module or ctypes layer)
@@ -68,8 +68,9 @@ def _result_class(plain_class: type) -> type:
     if name not in _UNCERTAIN_RESULTS:
 
         def to_text(self: object) -> str:
-            parts = [f"{f.name}={getattr(self, f.name)!r}" for f in fields(self)[:-1]]
-            parts += [f"{k} unavailable: {v}" for k, v in self.unavailable.items()]
+            record = cast("Any", self)
+            parts = [f"{f.name}={getattr(record, f.name)!r}" for f in fields(record)[:-1]]
+            parts += [f"{k} unavailable: {v}" for k, v in record.unavailable.items()]
             return f"{plain_class.__name__}({', '.join(parts)})"
 
         _UNCERTAIN_RESULTS[name] = make_dataclass(
