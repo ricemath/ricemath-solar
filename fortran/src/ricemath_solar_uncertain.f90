@@ -7,7 +7,7 @@ module ricemath_solar_uncertain
   use, intrinsic :: iso_c_binding
   use ricemath_solar
   implicit none
-  private
+  ! The module re-exports ricemath_solar, so one use statement gives plain and measured calls.
   public :: rm_measured, rm_measured_out, rm_solar_note_text, rm_solar_note_kind, rm_solar_note_input
   integer(c_int32_t), parameter, public :: RM_SOLAR_NOTE_NEAR_LIMIT = 1
   integer(c_int32_t), parameter, public :: RM_SOLAR_NOTE_UNAVAILABLE = 2
@@ -693,6 +693,59 @@ module ricemath_solar_uncertain
     module procedure rm_solar_tracker_surface_measured
   end interface rm_solar_tracker_surface
   public :: rm_solar_tracker_surface
+
+  private :: c_note_text, shapes_ok, load_corr, store_grad
+  private :: c_rm_solar_cos_angle_of_incidence
+  private :: c_rm_solar_relative_air_mass
+  private :: c_rm_solar_absolute_air_mass
+  private :: c_rm_solar_extraterrestrial_irradiance
+  private :: c_rm_solar_haurwitz_ghi
+  private :: c_rm_solar_ineichen_perez
+  private :: c_rm_solar_clearness_index
+  private :: c_rm_solar_erbs_diffuse_fraction
+  private :: c_rm_solar_erbs
+  private :: c_rm_solar_isotropic_sky_diffuse
+  private :: c_rm_solar_ground_diffuse
+  private :: c_rm_solar_beam_component
+  private :: c_rm_solar_hay_davies_sky_diffuse
+  private :: c_rm_solar_ashrae_iam
+  private :: c_rm_solar_martin_ruiz_iam
+  private :: c_rm_solar_physical_iam
+  private :: c_rm_solar_sandia_module_temperature
+  private :: c_rm_solar_sandia_cell_temperature
+  private :: c_rm_solar_faiman_temperature
+  private :: c_rm_solar_pvsyst_temperature
+  private :: c_rm_solar_delta_t
+  private :: c_rm_solar_ross_temperature
+  private :: c_rm_solar_noct_simple_temperature
+  private :: c_rm_solar_generic_linear_temperature
+  private :: c_rm_solar_boland_diffuse_fraction
+  private :: c_rm_solar_boland
+  private :: c_rm_solar_orgill_hollands_diffuse_fraction
+  private :: c_rm_solar_orgill_hollands
+  private :: c_rm_solar_closure_dni
+  private :: c_rm_solar_closure_ghi
+  private :: c_rm_solar_closure_dhi
+  private :: c_rm_solar_clearsky_index
+  private :: c_rm_solar_tracker_ideal_rotation
+  private :: c_rm_solar_profile_angle
+  private :: c_rm_solar_masking_angle
+  private :: c_rm_solar_row_shaded_fraction
+  private :: c_rm_solar_masked_sky_view_factor
+  private :: c_rm_solar_schlick_iam
+  private :: c_rm_solar_hour_angle
+  private :: c_rm_solar_sunset_hour_angle
+  private :: c_rm_solar_daily_extraterrestrial_horizontal
+  private :: c_rm_solar_reindl_sky_diffuse
+  private :: c_rm_solar_klucher_sky_diffuse
+  private :: c_rm_solar_king_sky_diffuse
+  private :: c_rm_solar_unix_to_julian_day
+  private :: c_rm_solar_spa_geocentric
+  private :: c_rm_solar_solar_position
+  private :: c_rm_solar_sun_rise_transit_set
+  private :: c_rm_solar_analytic_sun_position
+  private :: c_rm_solar_tracker_rotation
+  private :: c_rm_solar_tracker_surface
 
 contains
 
