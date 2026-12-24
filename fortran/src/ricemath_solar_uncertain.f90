@@ -490,206 +490,257 @@ module ricemath_solar_uncertain
   end interface
 
   interface rm_solar_cos_angle_of_incidence
+    procedure :: rm_solar_cos_angle_of_incidence
     module procedure rm_solar_cos_angle_of_incidence_measured
   end interface rm_solar_cos_angle_of_incidence
   public :: rm_solar_cos_angle_of_incidence
   interface rm_solar_relative_air_mass
+    procedure :: rm_solar_relative_air_mass
     module procedure rm_solar_relative_air_mass_measured
   end interface rm_solar_relative_air_mass
   public :: rm_solar_relative_air_mass
   interface rm_solar_absolute_air_mass
+    procedure :: rm_solar_absolute_air_mass
     module procedure rm_solar_absolute_air_mass_measured
   end interface rm_solar_absolute_air_mass
   public :: rm_solar_absolute_air_mass
   interface rm_solar_extraterrestrial_irradiance
+    procedure :: rm_solar_extraterrestrial_irradiance
     module procedure rm_solar_extraterrestrial_irradiance_measured
   end interface rm_solar_extraterrestrial_irradiance
   public :: rm_solar_extraterrestrial_irradiance
   interface rm_solar_haurwitz_ghi
+    procedure :: rm_solar_haurwitz_ghi
     module procedure rm_solar_haurwitz_ghi_measured
   end interface rm_solar_haurwitz_ghi
   public :: rm_solar_haurwitz_ghi
   interface rm_solar_ineichen_perez
+    procedure :: rm_solar_ineichen_perez
     module procedure rm_solar_ineichen_perez_measured
   end interface rm_solar_ineichen_perez
   public :: rm_solar_ineichen_perez
   interface rm_solar_clearness_index
+    procedure :: rm_solar_clearness_index
     module procedure rm_solar_clearness_index_measured
   end interface rm_solar_clearness_index
   public :: rm_solar_clearness_index
   interface rm_solar_erbs_diffuse_fraction
+    procedure :: rm_solar_erbs_diffuse_fraction
     module procedure rm_solar_erbs_diffuse_fraction_measured
   end interface rm_solar_erbs_diffuse_fraction
   public :: rm_solar_erbs_diffuse_fraction
   interface rm_solar_erbs
+    procedure :: rm_solar_erbs
     module procedure rm_solar_erbs_measured
   end interface rm_solar_erbs
   public :: rm_solar_erbs
   interface rm_solar_isotropic_sky_diffuse
+    procedure :: rm_solar_isotropic_sky_diffuse
     module procedure rm_solar_isotropic_sky_diffuse_measured
   end interface rm_solar_isotropic_sky_diffuse
   public :: rm_solar_isotropic_sky_diffuse
   interface rm_solar_ground_diffuse
+    procedure :: rm_solar_ground_diffuse
     module procedure rm_solar_ground_diffuse_measured
   end interface rm_solar_ground_diffuse
   public :: rm_solar_ground_diffuse
   interface rm_solar_beam_component
+    procedure :: rm_solar_beam_component
     module procedure rm_solar_beam_component_measured
   end interface rm_solar_beam_component
   public :: rm_solar_beam_component
   interface rm_solar_hay_davies_sky_diffuse
+    procedure :: rm_solar_hay_davies_sky_diffuse
     module procedure rm_solar_hay_davies_sky_diffuse_measured
   end interface rm_solar_hay_davies_sky_diffuse
   public :: rm_solar_hay_davies_sky_diffuse
   interface rm_solar_ashrae_iam
+    procedure :: rm_solar_ashrae_iam
     module procedure rm_solar_ashrae_iam_measured
   end interface rm_solar_ashrae_iam
   public :: rm_solar_ashrae_iam
   interface rm_solar_martin_ruiz_iam
+    procedure :: rm_solar_martin_ruiz_iam
     module procedure rm_solar_martin_ruiz_iam_measured
   end interface rm_solar_martin_ruiz_iam
   public :: rm_solar_martin_ruiz_iam
   interface rm_solar_physical_iam
+    procedure :: rm_solar_physical_iam
     module procedure rm_solar_physical_iam_measured
   end interface rm_solar_physical_iam
   public :: rm_solar_physical_iam
   interface rm_solar_sandia_module_temperature
+    procedure :: rm_solar_sandia_module_temperature
     module procedure rm_solar_sandia_module_temperature_measured
   end interface rm_solar_sandia_module_temperature
   public :: rm_solar_sandia_module_temperature
   interface rm_solar_sandia_cell_temperature
+    procedure :: rm_solar_sandia_cell_temperature
     module procedure rm_solar_sandia_cell_temperature_measured
   end interface rm_solar_sandia_cell_temperature
   public :: rm_solar_sandia_cell_temperature
   interface rm_solar_faiman_temperature
+    procedure :: rm_solar_faiman_temperature
     module procedure rm_solar_faiman_temperature_measured
   end interface rm_solar_faiman_temperature
   public :: rm_solar_faiman_temperature
   interface rm_solar_pvsyst_temperature
+    procedure :: rm_solar_pvsyst_temperature
     module procedure rm_solar_pvsyst_temperature_measured
   end interface rm_solar_pvsyst_temperature
   public :: rm_solar_pvsyst_temperature
   interface rm_solar_delta_t
+    procedure :: rm_solar_delta_t
     module procedure rm_solar_delta_t_measured
   end interface rm_solar_delta_t
   public :: rm_solar_delta_t
   interface rm_solar_ross_temperature
+    procedure :: rm_solar_ross_temperature
     module procedure rm_solar_ross_temperature_measured
   end interface rm_solar_ross_temperature
   public :: rm_solar_ross_temperature
   interface rm_solar_noct_simple_temperature
+    procedure :: rm_solar_noct_simple_temperature
     module procedure rm_solar_noct_simple_temperature_measured
   end interface rm_solar_noct_simple_temperature
   public :: rm_solar_noct_simple_temperature
   interface rm_solar_generic_linear_temperature
+    procedure :: rm_solar_generic_linear_temperature
     module procedure rm_solar_generic_linear_temperature_measured
   end interface rm_solar_generic_linear_temperature
   public :: rm_solar_generic_linear_temperature
   interface rm_solar_boland_diffuse_fraction
+    procedure :: rm_solar_boland_diffuse_fraction
     module procedure rm_solar_boland_diffuse_fraction_measured
   end interface rm_solar_boland_diffuse_fraction
   public :: rm_solar_boland_diffuse_fraction
   interface rm_solar_boland
+    procedure :: rm_solar_boland
     module procedure rm_solar_boland_measured
   end interface rm_solar_boland
   public :: rm_solar_boland
   interface rm_solar_orgill_hollands_diffuse_fraction
+    procedure :: rm_solar_orgill_hollands_diffuse_fraction
     module procedure rm_solar_orgill_hollands_diffuse_fraction_measured
   end interface rm_solar_orgill_hollands_diffuse_fraction
   public :: rm_solar_orgill_hollands_diffuse_fraction
   interface rm_solar_orgill_hollands
+    procedure :: rm_solar_orgill_hollands
     module procedure rm_solar_orgill_hollands_measured
   end interface rm_solar_orgill_hollands
   public :: rm_solar_orgill_hollands
   interface rm_solar_closure_dni
+    procedure :: rm_solar_closure_dni
     module procedure rm_solar_closure_dni_measured
   end interface rm_solar_closure_dni
   public :: rm_solar_closure_dni
   interface rm_solar_closure_ghi
+    procedure :: rm_solar_closure_ghi
     module procedure rm_solar_closure_ghi_measured
   end interface rm_solar_closure_ghi
   public :: rm_solar_closure_ghi
   interface rm_solar_closure_dhi
+    procedure :: rm_solar_closure_dhi
     module procedure rm_solar_closure_dhi_measured
   end interface rm_solar_closure_dhi
   public :: rm_solar_closure_dhi
   interface rm_solar_clearsky_index
+    procedure :: rm_solar_clearsky_index
     module procedure rm_solar_clearsky_index_measured
   end interface rm_solar_clearsky_index
   public :: rm_solar_clearsky_index
   interface rm_solar_tracker_ideal_rotation
+    procedure :: rm_solar_tracker_ideal_rotation
     module procedure rm_solar_tracker_ideal_rotation_measured
   end interface rm_solar_tracker_ideal_rotation
   public :: rm_solar_tracker_ideal_rotation
   interface rm_solar_profile_angle
+    procedure :: rm_solar_profile_angle
     module procedure rm_solar_profile_angle_measured
   end interface rm_solar_profile_angle
   public :: rm_solar_profile_angle
   interface rm_solar_masking_angle
+    procedure :: rm_solar_masking_angle
     module procedure rm_solar_masking_angle_measured
   end interface rm_solar_masking_angle
   public :: rm_solar_masking_angle
   interface rm_solar_row_shaded_fraction
+    procedure :: rm_solar_row_shaded_fraction
     module procedure rm_solar_row_shaded_fraction_measured
   end interface rm_solar_row_shaded_fraction
   public :: rm_solar_row_shaded_fraction
   interface rm_solar_masked_sky_view_factor
+    procedure :: rm_solar_masked_sky_view_factor
     module procedure rm_solar_masked_sky_view_factor_measured
   end interface rm_solar_masked_sky_view_factor
   public :: rm_solar_masked_sky_view_factor
   interface rm_solar_schlick_iam
+    procedure :: rm_solar_schlick_iam
     module procedure rm_solar_schlick_iam_measured
   end interface rm_solar_schlick_iam
   public :: rm_solar_schlick_iam
   interface rm_solar_hour_angle
+    procedure :: rm_solar_hour_angle
     module procedure rm_solar_hour_angle_measured
   end interface rm_solar_hour_angle
   public :: rm_solar_hour_angle
   interface rm_solar_sunset_hour_angle
+    procedure :: rm_solar_sunset_hour_angle
     module procedure rm_solar_sunset_hour_angle_measured
   end interface rm_solar_sunset_hour_angle
   public :: rm_solar_sunset_hour_angle
   interface rm_solar_daily_extraterrestrial_horizontal
+    procedure :: rm_solar_daily_extraterrestrial_horizontal
     module procedure rm_solar_daily_extraterrestrial_horizontal_measured
   end interface rm_solar_daily_extraterrestrial_horizontal
   public :: rm_solar_daily_extraterrestrial_horizontal
   interface rm_solar_reindl_sky_diffuse
+    procedure :: rm_solar_reindl_sky_diffuse
     module procedure rm_solar_reindl_sky_diffuse_measured
   end interface rm_solar_reindl_sky_diffuse
   public :: rm_solar_reindl_sky_diffuse
   interface rm_solar_klucher_sky_diffuse
+    procedure :: rm_solar_klucher_sky_diffuse
     module procedure rm_solar_klucher_sky_diffuse_measured
   end interface rm_solar_klucher_sky_diffuse
   public :: rm_solar_klucher_sky_diffuse
   interface rm_solar_king_sky_diffuse
+    procedure :: rm_solar_king_sky_diffuse
     module procedure rm_solar_king_sky_diffuse_measured
   end interface rm_solar_king_sky_diffuse
   public :: rm_solar_king_sky_diffuse
   interface rm_solar_unix_to_julian_day
+    procedure :: rm_solar_unix_to_julian_day
     module procedure rm_solar_unix_to_julian_day_measured
   end interface rm_solar_unix_to_julian_day
   public :: rm_solar_unix_to_julian_day
   interface rm_solar_spa_geocentric
+    procedure :: rm_solar_spa_geocentric
     module procedure rm_solar_spa_geocentric_measured
   end interface rm_solar_spa_geocentric
   public :: rm_solar_spa_geocentric
   interface rm_solar_solar_position
+    procedure :: rm_solar_solar_position
     module procedure rm_solar_solar_position_measured
   end interface rm_solar_solar_position
   public :: rm_solar_solar_position
   interface rm_solar_sun_rise_transit_set
+    procedure :: rm_solar_sun_rise_transit_set
     module procedure rm_solar_sun_rise_transit_set_measured
   end interface rm_solar_sun_rise_transit_set
   public :: rm_solar_sun_rise_transit_set
   interface rm_solar_analytic_sun_position
+    procedure :: rm_solar_analytic_sun_position
     module procedure rm_solar_analytic_sun_position_measured
   end interface rm_solar_analytic_sun_position
   public :: rm_solar_analytic_sun_position
   interface rm_solar_tracker_rotation
+    procedure :: rm_solar_tracker_rotation
     module procedure rm_solar_tracker_rotation_measured
   end interface rm_solar_tracker_rotation
   public :: rm_solar_tracker_rotation
   interface rm_solar_tracker_surface
+    procedure :: rm_solar_tracker_surface
     module procedure rm_solar_tracker_surface_measured
   end interface rm_solar_tracker_surface
   public :: rm_solar_tracker_surface

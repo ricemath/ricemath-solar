@@ -138,6 +138,7 @@ def main():
     w("")
     for name, *_ in plan:
         w(f"  interface {name}")
+        w(f"    procedure :: {name}")
         w(f"    module procedure {name}_measured")
         w(f"  end interface {name}")
         w(f"  public :: {name}")
