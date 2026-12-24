@@ -53,6 +53,4 @@ _RECORDS = _uncertain.UNCERTAIN_RECORDS
 for _name in FUNCTION_NAMES:
     if not _name.endswith("_f32"):
         globals()[_name] = _wrap(_name, getattr(_functions, _name))
-__all__ += ["NearLimitWarning"]
-globals().update(_RECORDS)
-__all__ += list(_RECORDS)
+globals().update(_RECORDS)  # the names are listed in __all__ above

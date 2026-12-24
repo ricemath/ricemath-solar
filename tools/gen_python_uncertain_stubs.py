@@ -21,7 +21,8 @@ RECORDS = {
     "SunTimes",
     "AnalyticPosition",
 }
-LAST_IMPORT = "from ._native import LibraryNotFoundError as LibraryNotFoundError\n"
+IGNORE = "# pyright: ignore[reportOverlappingOverload]"
+LAST_IMPORT ="from ._native import LibraryNotFoundError as LibraryNotFoundError\n"
 TYPING = "from typing import Protocol, TypeVar, overload\n"
 PRELUDE = """
 
@@ -59,10 +60,23 @@ def overload_of(node: ast.FunctionDef) -> str:
     return f"def {node.name}({', '.join(params)}) -> {result}: ..."
 
 
+def mark(source: str) -> str:
+    """Mark each plain overload: a plain float call also fits the uncertain one that follows."""
+    lines = source.splitlines()
+    for i, line in enumerate(lines[:-1]):
+        found = re.match(r"def (\w+)\(", lines[i + 1]) if line == "@overload" else None
+        if not found or IGNORE in lines[i + 1]:
+            continue
+        later = [k for k in range(i + 2, len(lines)) if lines[k] == "@overload"]
+        if later and lines[later[0] + 1].startswith(f"def {found[1]}("):
+            lines[i + 1] += f"  {IGNORE}"
+    return "\n".join(lines) + "\n"
+
+
 def build(source: str) -> str:
     """Return the stub text with the plain signature first and the overload second."""
     if "@overload" in source:
-        return source
+        return mark(source)
     tree = ast.parse(source)
     lines = source.splitlines()
     names = scoped()
@@ -78,9 +92,8 @@ def build(source: str) -> str:
     marker = "__version__: str\n\n"
     dataclasses = "from dataclasses import dataclass\n"
     out = out.replace(dataclasses, dataclasses + TYPING, 1)
-    return out.replace(marker, marker + RECORD_CLASSES, 1).replace(
-        LAST_IMPORT, LAST_IMPORT + "\n" + PRELUDE.rstrip("\n") + "\n", 1
-    )
+    out = out.replace(marker, marker + RECORD_CLASSES, 1)
+    return mark(out.replace(LAST_IMPORT, LAST_IMPORT + "\n" + PRELUDE.rstrip("\n") + "\n", 1))
 
 
 def main() -> int:

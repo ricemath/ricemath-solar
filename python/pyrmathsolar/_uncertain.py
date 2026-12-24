@@ -17,9 +17,11 @@ import importlib
 import inspect
 import sys
 import warnings
+from collections.abc import Callable
 from dataclasses import fields, is_dataclass, make_dataclass
+from typing import Any
 
-_package = sys.modules[__package__]
+_package = sys.modules[__name__.rpartition(".")[0]]
 # the backend chosen by the package (pyo3 module or ctypes layer)
 _functions = vars(_package)["_functions"]
 
@@ -57,10 +59,7 @@ _UNCERTAIN_RESULTS: dict[str, type] = {}
 
 def _lib() -> ct.CDLL:
     """Load the C library on the first uncertain call, so the plain path never needs it."""
-    LIB = importlib.import_module("._native", __package__).LIB
-
-    LIB.rm_solar_note_text.argtypes, LIB.rm_solar_note_text.restype = [ct.c_int32], ct.c_char_p
-    return LIB
+    return importlib.import_module("._native", __package__).LIB
 
 
 def _result_class(plain_class: type) -> type:
@@ -68,7 +67,7 @@ def _result_class(plain_class: type) -> type:
     name = "Uncertain" + plain_class.__name__
     if name not in _UNCERTAIN_RESULTS:
 
-        def to_text(self: object) -> str:
+        def to_text(self: Any) -> str:
             parts = [f"{f.name}={getattr(self, f.name)!r}" for f in fields(self)[:-1]]
             parts += [f"{k} unavailable: {v}" for k, v in self.unavailable.items()]
             return f"{plain_class.__name__}({', '.join(parts)})"
@@ -87,7 +86,7 @@ def is_uncertain(value: object) -> bool:
     return hasattr(value, "nominal") and hasattr(value, "std_dev")
 
 
-def _flat(signature: inspect.Signature, bound: dict) -> list[tuple[str, object]]:
+def _flat(signature: inspect.Signature, bound: dict) -> list[tuple[str, Any]]:
     """Real inputs in plain order; a Site is spread into its fields."""
     out = []
     for name in signature.parameters:
@@ -133,7 +132,7 @@ def _covariance(items: list) -> list[float] | None:
 
 def _note_names(note: int, names: list[str]) -> str:
     position = (note >> 8) - 1
-    text = _lib().rm_solar_note_text(note)
+    text = ct.CFUNCTYPE(ct.c_char_p, ct.c_int32)(("rm_solar_note_text", _lib()))(note)
     text = text.decode() if text else "near a limit"
     return f"{text} (input {names[position]})" if 0 <= position < len(names) else text
 
@@ -200,12 +199,12 @@ def _call(name: str, signature: inspect.Signature, args: tuple, kwargs: dict) ->
     return _result_class(_RECORDS[name])(*results, reasons)
 
 
-def wrap(name: str, plain: object) -> object:
+def wrap(name: str, plain: Callable[..., Any]) -> Callable[..., Any]:
     """Return plain with an uncertain path; the plain path adds one type check per argument."""
     signature = inspect.signature(plain)
 
     @functools.wraps(plain)
-    def call(*args: object, **kwargs: object) -> object:
+    def call(*args: Any, **kwargs: Any) -> Any:
         for v in args:
             if type(v) not in _PLAIN:
                 break
@@ -225,12 +224,7 @@ def wrap(name: str, plain: object) -> object:
             raise TypeError(message)
         return _call(name, signature, args, kwargs)
 
-    call.__signature__ = signature
-    call.__annotations__ = {
-        **{n: p.annotation for n, p in signature.parameters.items()},
-        "return": signature.return_annotation,
-    }
-    return call
+    return call  # functools.wraps keeps the signature, annotations and __wrapped__
 
 
 __all__ = ["NearLimitWarning", "is_uncertain", "wrap"]
