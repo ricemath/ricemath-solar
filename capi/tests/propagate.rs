@@ -337,47 +337,83 @@ mod tests {
         let (v, u) = ([0.5_f64], [0.01_f64]);
         let (mut ov, mut os, mut on) = ([SENTINEL], [SENTINEL], [7_i32]);
         let mut d = detail();
-        // SAFETY: only null checks are exercised; the other pointers are valid.
-        unsafe {
-            let a = c::rm_solar_erbs_diffuse_fraction_propagate(
-                ptr::null(),
-                u.as_ptr(),
-                ptr::null(),
-                ov.as_mut_ptr(),
-                os.as_mut_ptr(),
-                on.as_mut_ptr(),
-                ptr::null_mut(),
-                &raw mut d,
-            );
-            let b = c::rm_solar_erbs_diffuse_fraction_propagate(
-                v.as_ptr(),
-                u.as_ptr(),
-                ptr::null(),
-                ptr::null_mut(),
-                os.as_mut_ptr(),
-                on.as_mut_ptr(),
-                ptr::null_mut(),
-                ptr::null_mut(),
-            );
-            let e = c::rm_solar_erbs_diffuse_fraction_propagate(
-                v.as_ptr(),
-                u.as_ptr(),
-                ptr::null(),
-                ov.as_mut_ptr(),
-                os.as_mut_ptr(),
-                ptr::null_mut(),
-                ptr::null_mut(),
-                &raw mut d,
-            );
-            assert_eq!(
-                [
-                    c::rm_solar_error_kind(a),
-                    c::rm_solar_error_kind(b),
-                    c::rm_solar_error_kind(e)
-                ],
-                [3, 3, 3]
-            );
-        }
+        let name = "erbs_diffuse_fraction";
+        let (pv, pu) = (v.as_ptr(), u.as_ptr());
+        let (qv, qs, qn) = (ov.as_mut_ptr(), os.as_mut_ptr(), on.as_mut_ptr());
+        let dp = &raw mut d;
+        let nulls = [
+            // SAFETY: only a null check is exercised; the other pointers are valid.
+            unsafe {
+                invoke(
+                    name,
+                    ptr::null(),
+                    pu,
+                    ptr::null(),
+                    qv,
+                    qs,
+                    qn,
+                    ptr::null_mut(),
+                    dp,
+                )
+            },
+            // SAFETY: as above.
+            unsafe {
+                invoke(
+                    name,
+                    pv,
+                    ptr::null(),
+                    ptr::null(),
+                    qv,
+                    qs,
+                    qn,
+                    ptr::null_mut(),
+                    dp,
+                )
+            },
+            // SAFETY: as above.
+            unsafe {
+                invoke(
+                    name,
+                    pv,
+                    pu,
+                    ptr::null(),
+                    ptr::null_mut(),
+                    qs,
+                    qn,
+                    ptr::null_mut(),
+                    dp,
+                )
+            },
+            // SAFETY: as above.
+            unsafe {
+                invoke(
+                    name,
+                    pv,
+                    pu,
+                    ptr::null(),
+                    qv,
+                    ptr::null_mut(),
+                    qn,
+                    ptr::null_mut(),
+                    dp,
+                )
+            },
+            // SAFETY: as above.
+            unsafe {
+                invoke(
+                    name,
+                    pv,
+                    pu,
+                    ptr::null(),
+                    qv,
+                    qs,
+                    ptr::null_mut(),
+                    ptr::null_mut(),
+                    dp,
+                )
+            },
+        ];
+        assert!(nulls.iter().all(|k| c::rm_solar_error_kind(*k) == 3));
         assert_eq!((ov[0], os[0], on[0]), (SENTINEL, SENTINEL, 7));
     }
 
@@ -496,7 +532,11 @@ mod tests {
     ];
 
     fn shape(name: &str) -> (usize, usize) {
-        SHAPES.iter().find(|s| s.0 == name).map(|s| (s.1, s.2)).expect("a known export")
+        SHAPES
+            .iter()
+            .find(|s| s.0 == name)
+            .map(|s| (s.1, s.2))
+            .expect("a known export")
     }
 
     /// # Safety
