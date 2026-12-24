@@ -87,7 +87,7 @@ public final class BindingTest {
         return args;
     }
     static Method method(String name, boolean single) {
-        return Arrays.stream(Solar.class.getMethods()).filter(m -> m.getName().equals(camel(name)))
+        return Arrays.stream(Solar.class.getMethods()).filter(m -> Arrays.stream(m.getParameterTypes()).noneMatch(t -> t == Measured.class || t == Measured[].class)).filter(m -> m.getName().equals(camel(name)))
             .filter(m -> (Arrays.stream(m.getParameterTypes()).anyMatch(t -> t == float.class)) == single)
             .findFirst().orElseThrow();
     }
