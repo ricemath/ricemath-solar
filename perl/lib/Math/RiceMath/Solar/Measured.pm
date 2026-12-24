@@ -11,7 +11,7 @@ use Math::RiceMath::Solar::Error;
 
 our $VERSION = 'v0.1.2';
 
-my @site = qw(latitude longitude elevation pressure temperature atmospheric_refraction);
+my @site       = qw(latitude longitude elevation pressure temperature atmospheric_refraction);
 my @components = qw(ghi dni dhi);
 my %outputs    = (
     ineichen_perez  => [@components],
@@ -24,7 +24,8 @@ my %outputs    = (
             nutation_obliquity true_obliquity apparent_longitude apparent_sidereal_time
             right_ascension declination equation_of_time)
     ],
-    solar_position => [qw(hour_angle right_ascension declination elevation_uncorrected elevation zenith azimuth)],
+    solar_position =>
+        [qw(hour_angle right_ascension declination elevation_uncorrected elevation zenith azimuth)],
     sun_rise_transit_set  => [qw(transit sunrise sunset)],
     analytic_sun_position => [qw(zenith azimuth)],
 );
@@ -36,7 +37,7 @@ my %with_site = map { $_ => 1 } qw(solar_position sun_rise_transit_set);
 my %special_inputs = (
     unix_to_julian_day    => [qw(seconds)],
     spa_geocentric        => [qw(jd delta_t)],
-    solar_position        => [ qw(jd delta_t), @site ],
+    solar_position        => [ qw(jd delta_t),       @site ],
     sun_rise_transit_set  => [ qw(jd_0h_ut delta_t), @site ],
     analytic_sun_position => [qw(latitude declination hour_angle)],
 );
@@ -66,8 +67,10 @@ sub split_input {
 
 sub note_text {
     my ($note) = @_;
-    my $text = Math::RiceMath::Solar::FFI::platypus()
-        ->function( rm_solar_note_text => ['sint32'] => 'string' )->call($note);
+    my $text
+        = Math::RiceMath::Solar::FFI::platypus()
+        ->function( rm_solar_note_text => ['sint32'] => 'string' )
+        ->call($note);
     return $text // "note $note";
 }
 
@@ -75,9 +78,14 @@ sub function_for {
     my ( $spec, $n, $m ) = @_;
     return $spec->{function} //= Math::RiceMath::Solar::FFI::platypus()->function(
         "$spec->{c_name}_propagate" => [
-            "double[$n]", "double[$n]", 'opaque',
+            "double[$n]",
+            "double[$n]",
+            'opaque',
             ( $spec->{backtrack} ? ('sint32') : () ),
-            "double[$m]", "double[$m]", "sint32[$m]", 'double[' . ( $m * $n ) . ']',
+            "double[$m]",
+            "double[$m]",
+            "sint32[$m]",
+            'double[' . ( $m * $n ) . ']',
             'record(Math::RiceMath::Solar::FFI::Detail)*',
         ] => 'sint32'
     );
@@ -115,13 +123,13 @@ sub call {
     @out_note    = (0) x $m;
     @out_grad    = (0) x ( $m * $n );
     my $detail = Math::RiceMath::Solar::FFI::Detail->new;
-    my $status = function_for( $spec, $n, $m )->call(
-        \@value, \@std_dev, undef,
-        ( $spec->{backtrack} ? ($backtrack) : () ),
-        \@out_value, \@out_std_dev, \@out_note, \@out_grad, $detail,
-    );
+    my $status
+        = function_for( $spec, $n, $m )
+        ->call( \@value, \@std_dev, undef, ( $spec->{backtrack} ? ($backtrack) : () ),
+        \@out_value, \@out_std_dev, \@out_note, \@out_grad, $detail, );
     Math::RiceMath::Solar::Error->from_detail( $status, $detail )->throw if $status;
     my ( %result, %unavailable, %warned );
+
     for my $j ( 0 .. $m - 1 ) {
         my $kind = $out_note[$j] & 255;
         my $at   = $out_note[$j] >> 8;
