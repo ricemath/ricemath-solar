@@ -2521,16 +2521,22 @@ You can pass a caller-owned value that has `nominal` and `std_dev` attributes an
 ```python
 import pyrmathsolar as solar
 
+
 class Value:
     """A nominal value and an independent standard deviation."""
+
     def __init__(self, nominal, std_dev):
         self.nominal, self.std_dev = nominal, std_dev
+
     def __sub__(self, other):
         return Value(self.nominal - other, self.std_dev)
+
     def __rmul__(self, k):
         return Value(k * self.nominal, abs(k) * self.std_dev)
+
     def __radd__(self, other):
         return Value(other + self.nominal, self.std_dev)
+
 
 plain = solar.faiman_temperature(800.0, 25.0, 2.0, 25.0, 6.0)
 measured = solar.faiman_temperature(Value(800.0, 5.0), 25.0, 2.0, 25.0, 6.0)
