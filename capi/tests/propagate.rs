@@ -1,10 +1,5 @@
 //! The `_propagate` exports of the optional C header: reference replay, linked and exact inputs,
 //! limits, seams, atomic errors and threads. Each test states its Given, When and Then.
-#![expect(
-    clippy::float_cmp,
-    clippy::too_many_arguments,
-    reason = "test code: bit comparisons and a flat C call table"
-)]
 #[cfg(test)]
 mod tests {
     use core::ptr;
@@ -68,14 +63,16 @@ mod tests {
         let code = unsafe {
             invoke(
                 name,
-                v.as_ptr(),
-                u.as_ptr(),
-                cp,
-                ov.as_mut_ptr(),
-                os.as_mut_ptr(),
-                on.as_mut_ptr(),
-                gp,
-                &raw mut d,
+                &Call {
+                    v: v.as_ptr(),
+                    u: u.as_ptr(),
+                    corr: cp,
+                    ov: ov.as_mut_ptr(),
+                    os: os.as_mut_ptr(),
+                    on: on.as_mut_ptr(),
+                    og: gp,
+                    d: &raw mut d,
+                },
             )
         };
         Res {
@@ -107,7 +104,7 @@ mod tests {
     }
 
     fn close(a: f64, b: f64, tol: f64) -> bool {
-        (a - b).abs() <= tol * b.abs().max(1e-300) || a == b
+        (a - b).abs() <= tol * b.abs().max(1e-300) || a.to_bits() == b.to_bits()
     }
 
     /// The reference row name and output index of an export.
@@ -350,70 +347,80 @@ mod tests {
             unsafe {
                 invoke(
                     name,
-                    ptr::null(),
-                    pu,
-                    ptr::null(),
-                    qv,
-                    qs,
-                    qn,
-                    ptr::null_mut(),
-                    dp,
+                    &Call {
+                        v: ptr::null(),
+                        u: pu,
+                        corr: ptr::null(),
+                        ov: qv,
+                        os: qs,
+                        on: qn,
+                        og: ptr::null_mut(),
+                        d: dp,
+                    },
                 )
             },
             // SAFETY: as above.
             unsafe {
                 invoke(
                     name,
-                    pv,
-                    ptr::null(),
-                    ptr::null(),
-                    qv,
-                    qs,
-                    qn,
-                    ptr::null_mut(),
-                    dp,
+                    &Call {
+                        v: pv,
+                        u: ptr::null(),
+                        corr: ptr::null(),
+                        ov: qv,
+                        os: qs,
+                        on: qn,
+                        og: ptr::null_mut(),
+                        d: dp,
+                    },
                 )
             },
             // SAFETY: as above.
             unsafe {
                 invoke(
                     name,
-                    pv,
-                    pu,
-                    ptr::null(),
-                    ptr::null_mut(),
-                    qs,
-                    qn,
-                    ptr::null_mut(),
-                    dp,
+                    &Call {
+                        v: pv,
+                        u: pu,
+                        corr: ptr::null(),
+                        ov: ptr::null_mut(),
+                        os: qs,
+                        on: qn,
+                        og: ptr::null_mut(),
+                        d: dp,
+                    },
                 )
             },
             // SAFETY: as above.
             unsafe {
                 invoke(
                     name,
-                    pv,
-                    pu,
-                    ptr::null(),
-                    qv,
-                    ptr::null_mut(),
-                    qn,
-                    ptr::null_mut(),
-                    dp,
+                    &Call {
+                        v: pv,
+                        u: pu,
+                        corr: ptr::null(),
+                        ov: qv,
+                        os: ptr::null_mut(),
+                        on: qn,
+                        og: ptr::null_mut(),
+                        d: dp,
+                    },
                 )
             },
             // SAFETY: as above.
             unsafe {
                 invoke(
                     name,
-                    pv,
-                    pu,
-                    ptr::null(),
-                    qv,
-                    qs,
-                    ptr::null_mut(),
-                    ptr::null_mut(),
-                    dp,
+                    &Call {
+                        v: pv,
+                        u: pu,
+                        corr: ptr::null(),
+                        ov: qv,
+                        os: qs,
+                        on: ptr::null_mut(),
+                        og: ptr::null_mut(),
+                        d: dp,
+                    },
                 )
             },
         ];
@@ -543,70 +550,111 @@ mod tests {
             .expect("a known export")
     }
 
+    type Export = unsafe extern "C" fn(
+        *const f64,
+        *const f64,
+        *const f64,
+        *mut f64,
+        *mut f64,
+        *mut i32,
+        *mut f64,
+        *mut Detail,
+    ) -> i32;
+
+    /// Adapter that fixes the extra `tracker_rotation` argument to its plain value.
+    ///
+    /// # Safety
+    /// The pointers must satisfy the `tracker_rotation` export.
+    unsafe extern "C" fn tracker_rotation(
+        v: *const f64,
+        u: *const f64,
+        corr: *const f64,
+        ov: *mut f64,
+        os: *mut f64,
+        on: *mut i32,
+        og: *mut f64,
+        d: *mut Detail,
+    ) -> i32 {
+        // SAFETY: the caller upholds the contract of the export.
+        unsafe { c::rm_solar_tracker_rotation_propagate(v, u, corr, 1, ov, os, on, og, d) }
+    }
+
+    #[rustfmt::skip]
+    static EXPORTS: &[(&str, Export)] = &[
+        ("cos_angle_of_incidence", c::rm_solar_cos_angle_of_incidence_propagate),
+        ("relative_air_mass", c::rm_solar_relative_air_mass_propagate),
+        ("absolute_air_mass", c::rm_solar_absolute_air_mass_propagate),
+        ("extraterrestrial_irradiance", c::rm_solar_extraterrestrial_irradiance_propagate),
+        ("haurwitz_ghi", c::rm_solar_haurwitz_ghi_propagate),
+        ("ineichen_perez", c::rm_solar_ineichen_perez_propagate),
+        ("clearness_index", c::rm_solar_clearness_index_propagate),
+        ("erbs_diffuse_fraction", c::rm_solar_erbs_diffuse_fraction_propagate),
+        ("erbs", c::rm_solar_erbs_propagate),
+        ("isotropic_sky_diffuse", c::rm_solar_isotropic_sky_diffuse_propagate),
+        ("ground_diffuse", c::rm_solar_ground_diffuse_propagate),
+        ("beam_component", c::rm_solar_beam_component_propagate),
+        ("hay_davies_sky_diffuse", c::rm_solar_hay_davies_sky_diffuse_propagate),
+        ("ashrae_iam", c::rm_solar_ashrae_iam_propagate),
+        ("martin_ruiz_iam", c::rm_solar_martin_ruiz_iam_propagate),
+        ("physical_iam", c::rm_solar_physical_iam_propagate),
+        ("sandia_module_temperature", c::rm_solar_sandia_module_temperature_propagate),
+        ("sandia_cell_temperature", c::rm_solar_sandia_cell_temperature_propagate),
+        ("faiman_temperature", c::rm_solar_faiman_temperature_propagate),
+        ("pvsyst_temperature", c::rm_solar_pvsyst_temperature_propagate),
+        ("delta_t", c::rm_solar_delta_t_propagate),
+        ("ross_temperature", c::rm_solar_ross_temperature_propagate),
+        ("noct_simple_temperature", c::rm_solar_noct_simple_temperature_propagate),
+        ("generic_linear_temperature", c::rm_solar_generic_linear_temperature_propagate),
+        ("boland_diffuse_fraction", c::rm_solar_boland_diffuse_fraction_propagate),
+        ("boland", c::rm_solar_boland_propagate),
+        ("orgill_hollands_diffuse_fraction", c::rm_solar_orgill_hollands_diffuse_fraction_propagate),
+        ("orgill_hollands", c::rm_solar_orgill_hollands_propagate),
+        ("closure_dni", c::rm_solar_closure_dni_propagate),
+        ("closure_ghi", c::rm_solar_closure_ghi_propagate),
+        ("closure_dhi", c::rm_solar_closure_dhi_propagate),
+        ("clearsky_index", c::rm_solar_clearsky_index_propagate),
+        ("tracker_ideal_rotation", c::rm_solar_tracker_ideal_rotation_propagate),
+        ("profile_angle", c::rm_solar_profile_angle_propagate),
+        ("masking_angle", c::rm_solar_masking_angle_propagate),
+        ("row_shaded_fraction", c::rm_solar_row_shaded_fraction_propagate),
+        ("masked_sky_view_factor", c::rm_solar_masked_sky_view_factor_propagate),
+        ("schlick_iam", c::rm_solar_schlick_iam_propagate),
+        ("hour_angle", c::rm_solar_hour_angle_propagate),
+        ("sunset_hour_angle", c::rm_solar_sunset_hour_angle_propagate),
+        ("daily_extraterrestrial_horizontal", c::rm_solar_daily_extraterrestrial_horizontal_propagate),
+        ("reindl_sky_diffuse", c::rm_solar_reindl_sky_diffuse_propagate),
+        ("klucher_sky_diffuse", c::rm_solar_klucher_sky_diffuse_propagate),
+        ("king_sky_diffuse", c::rm_solar_king_sky_diffuse_propagate),
+        ("unix_to_julian_day", c::rm_solar_unix_to_julian_day_propagate),
+        ("spa_geocentric", c::rm_solar_spa_geocentric_propagate),
+        ("solar_position", c::rm_solar_solar_position_propagate),
+        ("sun_rise_transit_set", c::rm_solar_sun_rise_transit_set_propagate),
+        ("analytic_sun_position", c::rm_solar_analytic_sun_position_propagate),
+        ("tracker_rotation", tracker_rotation),
+        ("tracker_surface", c::rm_solar_tracker_surface_propagate),
+    ];
+
+    /// The call arguments of one export, in the plain order.
+    struct Call {
+        v: *const f64,
+        u: *const f64,
+        corr: *const f64,
+        ov: *mut f64,
+        os: *mut f64,
+        on: *mut i32,
+        og: *mut f64,
+        d: *mut Detail,
+    }
+
     /// # Safety
     /// The pointers must satisfy the export named by `name`.
-    #[rustfmt::skip]
-    #[expect(
-        clippy::multiple_unsafe_ops_per_block,
-        reason = "one flat dispatch table; every arm has the same contract"
-    )]
-    unsafe fn invoke(name: &str, v: *const f64, u: *const f64, corr: *const f64, ov: *mut f64, os: *mut f64, on: *mut i32, og: *mut f64, d: *mut Detail) -> i32 {
+    unsafe fn invoke(name: &str, a: &Call) -> i32 {
+        let f = EXPORTS
+            .iter()
+            .find(|e| e.0 == name)
+            .map(|e| e.1)
+            .expect("a known export");
         // SAFETY: the caller upholds the contract of the named export.
-        unsafe {
-            match name {
-                "cos_angle_of_incidence" => c::rm_solar_cos_angle_of_incidence_propagate(v, u, corr, ov, os, on, og, d),
-                "relative_air_mass" => c::rm_solar_relative_air_mass_propagate(v, u, corr, ov, os, on, og, d),
-                "absolute_air_mass" => c::rm_solar_absolute_air_mass_propagate(v, u, corr, ov, os, on, og, d),
-                "extraterrestrial_irradiance" => c::rm_solar_extraterrestrial_irradiance_propagate(v, u, corr, ov, os, on, og, d),
-                "haurwitz_ghi" => c::rm_solar_haurwitz_ghi_propagate(v, u, corr, ov, os, on, og, d),
-                "ineichen_perez" => c::rm_solar_ineichen_perez_propagate(v, u, corr, ov, os, on, og, d),
-                "clearness_index" => c::rm_solar_clearness_index_propagate(v, u, corr, ov, os, on, og, d),
-                "erbs_diffuse_fraction" => c::rm_solar_erbs_diffuse_fraction_propagate(v, u, corr, ov, os, on, og, d),
-                "erbs" => c::rm_solar_erbs_propagate(v, u, corr, ov, os, on, og, d),
-                "isotropic_sky_diffuse" => c::rm_solar_isotropic_sky_diffuse_propagate(v, u, corr, ov, os, on, og, d),
-                "ground_diffuse" => c::rm_solar_ground_diffuse_propagate(v, u, corr, ov, os, on, og, d),
-                "beam_component" => c::rm_solar_beam_component_propagate(v, u, corr, ov, os, on, og, d),
-                "hay_davies_sky_diffuse" => c::rm_solar_hay_davies_sky_diffuse_propagate(v, u, corr, ov, os, on, og, d),
-                "ashrae_iam" => c::rm_solar_ashrae_iam_propagate(v, u, corr, ov, os, on, og, d),
-                "martin_ruiz_iam" => c::rm_solar_martin_ruiz_iam_propagate(v, u, corr, ov, os, on, og, d),
-                "physical_iam" => c::rm_solar_physical_iam_propagate(v, u, corr, ov, os, on, og, d),
-                "sandia_module_temperature" => c::rm_solar_sandia_module_temperature_propagate(v, u, corr, ov, os, on, og, d),
-                "sandia_cell_temperature" => c::rm_solar_sandia_cell_temperature_propagate(v, u, corr, ov, os, on, og, d),
-                "faiman_temperature" => c::rm_solar_faiman_temperature_propagate(v, u, corr, ov, os, on, og, d),
-                "pvsyst_temperature" => c::rm_solar_pvsyst_temperature_propagate(v, u, corr, ov, os, on, og, d),
-                "delta_t" => c::rm_solar_delta_t_propagate(v, u, corr, ov, os, on, og, d),
-                "ross_temperature" => c::rm_solar_ross_temperature_propagate(v, u, corr, ov, os, on, og, d),
-                "noct_simple_temperature" => c::rm_solar_noct_simple_temperature_propagate(v, u, corr, ov, os, on, og, d),
-                "generic_linear_temperature" => c::rm_solar_generic_linear_temperature_propagate(v, u, corr, ov, os, on, og, d),
-                "boland_diffuse_fraction" => c::rm_solar_boland_diffuse_fraction_propagate(v, u, corr, ov, os, on, og, d),
-                "boland" => c::rm_solar_boland_propagate(v, u, corr, ov, os, on, og, d),
-                "orgill_hollands_diffuse_fraction" => c::rm_solar_orgill_hollands_diffuse_fraction_propagate(v, u, corr, ov, os, on, og, d),
-                "orgill_hollands" => c::rm_solar_orgill_hollands_propagate(v, u, corr, ov, os, on, og, d),
-                "closure_dni" => c::rm_solar_closure_dni_propagate(v, u, corr, ov, os, on, og, d),
-                "closure_ghi" => c::rm_solar_closure_ghi_propagate(v, u, corr, ov, os, on, og, d),
-                "closure_dhi" => c::rm_solar_closure_dhi_propagate(v, u, corr, ov, os, on, og, d),
-                "clearsky_index" => c::rm_solar_clearsky_index_propagate(v, u, corr, ov, os, on, og, d),
-                "tracker_ideal_rotation" => c::rm_solar_tracker_ideal_rotation_propagate(v, u, corr, ov, os, on, og, d),
-                "profile_angle" => c::rm_solar_profile_angle_propagate(v, u, corr, ov, os, on, og, d),
-                "masking_angle" => c::rm_solar_masking_angle_propagate(v, u, corr, ov, os, on, og, d),
-                "row_shaded_fraction" => c::rm_solar_row_shaded_fraction_propagate(v, u, corr, ov, os, on, og, d),
-                "masked_sky_view_factor" => c::rm_solar_masked_sky_view_factor_propagate(v, u, corr, ov, os, on, og, d),
-                "schlick_iam" => c::rm_solar_schlick_iam_propagate(v, u, corr, ov, os, on, og, d),
-                "hour_angle" => c::rm_solar_hour_angle_propagate(v, u, corr, ov, os, on, og, d),
-                "sunset_hour_angle" => c::rm_solar_sunset_hour_angle_propagate(v, u, corr, ov, os, on, og, d),
-                "daily_extraterrestrial_horizontal" => c::rm_solar_daily_extraterrestrial_horizontal_propagate(v, u, corr, ov, os, on, og, d),
-                "reindl_sky_diffuse" => c::rm_solar_reindl_sky_diffuse_propagate(v, u, corr, ov, os, on, og, d),
-                "klucher_sky_diffuse" => c::rm_solar_klucher_sky_diffuse_propagate(v, u, corr, ov, os, on, og, d),
-                "king_sky_diffuse" => c::rm_solar_king_sky_diffuse_propagate(v, u, corr, ov, os, on, og, d),
-                "unix_to_julian_day" => c::rm_solar_unix_to_julian_day_propagate(v, u, corr, ov, os, on, og, d),
-                "spa_geocentric" => c::rm_solar_spa_geocentric_propagate(v, u, corr, ov, os, on, og, d),
-                "solar_position" => c::rm_solar_solar_position_propagate(v, u, corr, ov, os, on, og, d),
-                "sun_rise_transit_set" => c::rm_solar_sun_rise_transit_set_propagate(v, u, corr, ov, os, on, og, d),
-                "analytic_sun_position" => c::rm_solar_analytic_sun_position_propagate(v, u, corr, ov, os, on, og, d),
-                "tracker_rotation" => c::rm_solar_tracker_rotation_propagate(v, u, corr, 1, ov, os, on, og, d),
-                "tracker_surface" => c::rm_solar_tracker_surface_propagate(v, u, corr, ov, os, on, og, d),
-                _ => panic!("unknown export {name}"),
-            }
-        }
+        unsafe { f(a.v, a.u, a.corr, a.ov, a.os, a.on, a.og, a.d) }
     }
 }
