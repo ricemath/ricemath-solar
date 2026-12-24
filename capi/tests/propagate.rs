@@ -342,88 +342,40 @@ mod tests {
         let (pv, pu) = (v.as_ptr(), u.as_ptr());
         let (qv, qs, qn) = (ov.as_mut_ptr(), os.as_mut_ptr(), on.as_mut_ptr());
         let dp = &raw mut d;
-        let nulls = [
-            // SAFETY: only a null check is exercised; the other pointers are valid.
-            unsafe {
-                invoke(
-                    name,
-                    &Call {
-                        v: ptr::null(),
-                        u: pu,
-                        corr: ptr::null(),
-                        ov: qv,
-                        os: qs,
-                        on: qn,
-                        og: ptr::null_mut(),
-                        d: dp,
-                    },
-                )
+        let base = Call {
+            v: pv,
+            u: pu,
+            corr: ptr::null(),
+            ov: qv,
+            os: qs,
+            on: qn,
+            og: ptr::null_mut(),
+            d: dp,
+        };
+        let cases = [
+            Call {
+                v: ptr::null(),
+                ..base
             },
-            // SAFETY: as above.
-            unsafe {
-                invoke(
-                    name,
-                    &Call {
-                        v: pv,
-                        u: ptr::null(),
-                        corr: ptr::null(),
-                        ov: qv,
-                        os: qs,
-                        on: qn,
-                        og: ptr::null_mut(),
-                        d: dp,
-                    },
-                )
+            Call {
+                u: ptr::null(),
+                ..base
             },
-            // SAFETY: as above.
-            unsafe {
-                invoke(
-                    name,
-                    &Call {
-                        v: pv,
-                        u: pu,
-                        corr: ptr::null(),
-                        ov: ptr::null_mut(),
-                        os: qs,
-                        on: qn,
-                        og: ptr::null_mut(),
-                        d: dp,
-                    },
-                )
+            Call {
+                ov: ptr::null_mut(),
+                ..base
             },
-            // SAFETY: as above.
-            unsafe {
-                invoke(
-                    name,
-                    &Call {
-                        v: pv,
-                        u: pu,
-                        corr: ptr::null(),
-                        ov: qv,
-                        os: ptr::null_mut(),
-                        on: qn,
-                        og: ptr::null_mut(),
-                        d: dp,
-                    },
-                )
+            Call {
+                os: ptr::null_mut(),
+                ..base
             },
-            // SAFETY: as above.
-            unsafe {
-                invoke(
-                    name,
-                    &Call {
-                        v: pv,
-                        u: pu,
-                        corr: ptr::null(),
-                        ov: qv,
-                        os: qs,
-                        on: ptr::null_mut(),
-                        og: ptr::null_mut(),
-                        d: dp,
-                    },
-                )
+            Call {
+                on: ptr::null_mut(),
+                ..base
             },
         ];
+        // SAFETY: only a null check is exercised; the other pointers are valid.
+        let nulls: Vec<i32> = cases.iter().map(|k| unsafe { invoke(name, k) }).collect();
         assert!(nulls.iter().all(|k| c::rm_solar_error_kind(*k) == 3));
         assert_eq!((ov[0], os[0], on[0]), (SENTINEL, SENTINEL, 7));
     }
@@ -635,6 +587,7 @@ mod tests {
     ];
 
     /// The call arguments of one export, in the plain order.
+    #[derive(Clone, Copy)]
     struct Call {
         v: *const f64,
         u: *const f64,
