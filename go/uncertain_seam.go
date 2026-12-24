@@ -225,7 +225,7 @@ func fillOutputs(res *resolved, step [][]float64, bestSd []float64, bestG [][]fl
 }
 
 func resolve(x, u []float64, r [][]float64, seams []seam, eval seamEval, m int) resolved {
-	n, k := len(x), len(seams)
+	k := len(seams)
 	base := eval(x, 0)
 	var mask uint32
 	step := make([][]float64, m)
