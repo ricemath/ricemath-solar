@@ -18,8 +18,8 @@ ok( !ref $nominal, 'plain call returns a plain number' );
 
 # Given a record and exact numbers, when the call runs, then the nominal value is the plain one.
 my $m = $f->( { value => 800, std_dev => 8 }, @plain[ 1 .. 4 ] );
-is( $m->{value}, $nominal, 'nominal bits match the plain call' );
-is( scalar @{ $m->{gradient} }, 5, 'one slope per input' );
+is( $m->{value},                $nominal, 'nominal bits match the plain call' );
+is( scalar @{ $m->{gradient} }, 5,        'one slope per input' );
 ok( $m->{std_dev} > 0, 'a measured input gives a deviation' );
 
 # Given only exact inputs, when the call runs, then std_dev is 0.
