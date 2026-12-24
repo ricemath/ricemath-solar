@@ -8,6 +8,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_solar.h"
 UNCERTAIN_HEADER = ROOT / "capi/include/ricemath_solar_uncertain.h"
+PROPAGATE = ROOT / "capi/src/propagate/exports.rs"
 # Exports that only the optional uncertainty header declares.
 OPTIONAL = {"rm_solar_note_text"}
 FIXED = {"rm_solar_error_kind", "rm_solar_error_kind_name", "rm_solar_version"}
@@ -182,6 +183,13 @@ extern "C" {
  * A call with a note returns status 0.
  * Status numbers and error numbers are those of the plain header.
  * rm_solar_note_text returns static text for a note; do not free it.
+ * A _propagate function takes the real inputs of the plain function in plain order as the arrays
+ * value and std_dev (one item per input) and corr (row-major n by n, or NULL for the identity).
+ * A non-real parameter of the plain function follows corr. The results are out_value,
+ * out_std_dev and out_note (one item per output, in the order of the plain result) and the
+ * optional out_grad (NULL, or outputs by inputs, row-major, also for an exact input).
+ * The variance is the full sum of g[i] g[j] u[i] u[j] r[i][j]. On an error no output is written;
+ * a negative, infinite or NaN std_dev names std_dev, a bad corr names corr.
  */
 #define RM_SOLAR_NOTE_NEAR_LIMIT 1
 #define RM_SOLAR_NOTE_UNAVAILABLE 2
@@ -203,7 +211,24 @@ typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
 #endif"""
 
 
-def uncertain(plain: str) -> str:
+def propagate(source: str) -> list[str]:
+    """Declare every propagate! export of the uncertainty module, in source order."""
+    out = ["/* propagation: value, std_dev, corr, then other parameters, then the outputs */"]
+    pattern = r"^propagate!\((\w+), (\d+), (\d+), \(([^)]*)\), "
+    for m in re.finditer(pattern, source, re.MULTILINE):
+        extra = "".join(f"{a.strip()}, " for a in m[4].split(",") if a.strip())
+        args = ("value: *const f64, std_dev: *const f64, corr: *const f64, " + extra
+                + "out_value: *mut f64, out_std_dev: *mut f64, out_note: *mut i32, "
+                + "out_grad: *mut f64, detail: *mut RmSolarErrorDetail")
+        out.append(f"/* {m[2]} inputs, {m[3]} outputs */")
+        out.append(function(m[1], args, "i32"))
+    if len(out) == 1:
+        msg = "no propagate! export found"
+        raise ValueError(msg)
+    return out
+
+
+def uncertain(plain: str, exports_source: str) -> str:
     """Make the optional header: measured input and output structures of every plain structure."""
     out = [UNCERTAIN_INTRO]
     for m in re.finditer(r"^typedef struct (\w+) \{ (.*?) \} \1;$", plain, re.MULTILINE):
@@ -219,6 +244,7 @@ def uncertain(plain: str) -> str:
             members = " ".join(f"{ty} {n};" for _, n in fields)
             out.append(f"typedef struct {name} {{ {members} }} {name};")
     out.append("const char *rm_solar_note_text(int32_t note);")
+    out.extend(propagate(exports_source))
     return "\n".join(out) + END
 
 
@@ -229,7 +255,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         output = generate((ROOT / "capi/src/lib.rs").read_text(encoding="utf-8"))
-        optional = uncertain(output)
+        optional = uncertain(output, PROPAGATE.read_text(encoding="utf-8"))
     except (KeyError, ValueError) as e:
         print(f"gen_capi: {e}", file=sys.stderr)
         return 2

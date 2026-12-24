@@ -13,6 +13,13 @@ extern "C" {
  * A call with a note returns status 0.
  * Status numbers and error numbers are those of the plain header.
  * rm_solar_note_text returns static text for a note; do not free it.
+ * A _propagate function takes the real inputs of the plain function in plain order as the arrays
+ * value and std_dev (one item per input) and corr (row-major n by n, or NULL for the identity).
+ * A non-real parameter of the plain function follows corr. The results are out_value,
+ * out_std_dev and out_note (one item per output, in the order of the plain result) and the
+ * optional out_grad (NULL, or outputs by inputs, row-major, also for an exact input).
+ * The variance is the full sum of g[i] g[j] u[i] u[j] r[i][j]. On an error no output is written;
+ * a negative, infinite or NaN std_dev names std_dev, a bad corr names corr.
  */
 #define RM_SOLAR_NOTE_NEAR_LIMIT 1
 #define RM_SOLAR_NOTE_UNAVAILABLE 2
@@ -53,6 +60,109 @@ typedef struct rm_solar_analytic_position_measured_out { rm_measured_out zenith;
 typedef struct rm_solar_analytic_position_measured_f32 { rm_measured_f32 zenith; rm_measured_f32 azimuth; } rm_solar_analytic_position_measured_f32;
 typedef struct rm_solar_analytic_position_measured_out_f32 { rm_measured_out_f32 zenith; rm_measured_out_f32 azimuth; } rm_solar_analytic_position_measured_out_f32;
 const char *rm_solar_note_text(int32_t note);
+/* propagation: value, std_dev, corr, then other parameters, then the outputs */
+/* 4 inputs, 1 outputs */
+int32_t rm_solar_cos_angle_of_incidence_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 1 inputs, 1 outputs */
+int32_t rm_solar_relative_air_mass_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 2 inputs, 1 outputs */
+int32_t rm_solar_absolute_air_mass_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 2 inputs, 1 outputs */
+int32_t rm_solar_extraterrestrial_irradiance_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 1 inputs, 1 outputs */
+int32_t rm_solar_haurwitz_ghi_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 5 inputs, 3 outputs */
+int32_t rm_solar_ineichen_perez_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 3 inputs, 1 outputs */
+int32_t rm_solar_clearness_index_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 1 inputs, 1 outputs */
+int32_t rm_solar_erbs_diffuse_fraction_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 3 inputs, 3 outputs */
+int32_t rm_solar_erbs_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 2 inputs, 1 outputs */
+int32_t rm_solar_isotropic_sky_diffuse_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 3 inputs, 1 outputs */
+int32_t rm_solar_ground_diffuse_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 5 inputs, 1 outputs */
+int32_t rm_solar_beam_component_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 7 inputs, 1 outputs */
+int32_t rm_solar_hay_davies_sky_diffuse_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 2 inputs, 1 outputs */
+int32_t rm_solar_ashrae_iam_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 2 inputs, 1 outputs */
+int32_t rm_solar_martin_ruiz_iam_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 4 inputs, 1 outputs */
+int32_t rm_solar_physical_iam_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 5 inputs, 1 outputs */
+int32_t rm_solar_sandia_module_temperature_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 6 inputs, 1 outputs */
+int32_t rm_solar_sandia_cell_temperature_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 5 inputs, 1 outputs */
+int32_t rm_solar_faiman_temperature_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 7 inputs, 1 outputs */
+int32_t rm_solar_pvsyst_temperature_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 1 inputs, 1 outputs */
+int32_t rm_solar_delta_t_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 3 inputs, 1 outputs */
+int32_t rm_solar_ross_temperature_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 5 inputs, 1 outputs */
+int32_t rm_solar_noct_simple_temperature_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 7 inputs, 1 outputs */
+int32_t rm_solar_generic_linear_temperature_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 3 inputs, 1 outputs */
+int32_t rm_solar_boland_diffuse_fraction_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 5 inputs, 3 outputs */
+int32_t rm_solar_boland_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 1 inputs, 1 outputs */
+int32_t rm_solar_orgill_hollands_diffuse_fraction_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 3 inputs, 3 outputs */
+int32_t rm_solar_orgill_hollands_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 3 inputs, 1 outputs */
+int32_t rm_solar_closure_dni_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 3 inputs, 1 outputs */
+int32_t rm_solar_closure_ghi_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 3 inputs, 1 outputs */
+int32_t rm_solar_closure_dhi_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 3 inputs, 1 outputs */
+int32_t rm_solar_clearsky_index_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 4 inputs, 1 outputs */
+int32_t rm_solar_tracker_ideal_rotation_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 3 inputs, 1 outputs */
+int32_t rm_solar_profile_angle_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 3 inputs, 1 outputs */
+int32_t rm_solar_masking_angle_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 3 inputs, 1 outputs */
+int32_t rm_solar_row_shaded_fraction_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 2 inputs, 1 outputs */
+int32_t rm_solar_masked_sky_view_factor_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 1 inputs, 1 outputs */
+int32_t rm_solar_schlick_iam_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 3 inputs, 1 outputs */
+int32_t rm_solar_hour_angle_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 2 inputs, 1 outputs */
+int32_t rm_solar_sunset_hour_angle_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 3 inputs, 1 outputs */
+int32_t rm_solar_daily_extraterrestrial_horizontal_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 8 inputs, 1 outputs */
+int32_t rm_solar_reindl_sky_diffuse_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 6 inputs, 1 outputs */
+int32_t rm_solar_klucher_sky_diffuse_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 4 inputs, 1 outputs */
+int32_t rm_solar_king_sky_diffuse_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 1 inputs, 1 outputs */
+int32_t rm_solar_unix_to_julian_day_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 2 inputs, 11 outputs */
+int32_t rm_solar_spa_geocentric_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 8 inputs, 7 outputs */
+int32_t rm_solar_solar_position_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 8 inputs, 3 outputs */
+int32_t rm_solar_sun_rise_transit_set_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 3 inputs, 2 outputs */
+int32_t rm_solar_analytic_sun_position_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 6 inputs, 1 outputs */
+int32_t rm_solar_tracker_rotation_propagate(const double *value, const double *std_dev, const double *corr, int32_t backtrack, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 3 inputs, 2 outputs */
+int32_t rm_solar_tracker_surface_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
