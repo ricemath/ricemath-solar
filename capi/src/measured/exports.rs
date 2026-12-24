@@ -94,3 +94,7 @@ measured!(rm_solar_king_sky_diffuse_u, rm_solar_king_sky_diffuse_f32_u, MOut, so
 measured!(rm_solar_unix_to_julian_day_u, rm_solar_unix_to_julian_day_f32_u, MOut, solar::time::unix_to_julian_day_u, seconds);
 #[rustfmt::skip]
 measured!(rm_solar_tracker_rotation_u, rm_solar_tracker_rotation_f32_u, MOut, solar::geometry::tracker_rotation_u, solar_zenith, solar_azimuth, axis_tilt, axis_azimuth, max_angle, gcr; backtrack);
+#[rustfmt::skip]
+measured!(rm_solar_analytic_sun_position_u, rm_solar_analytic_sun_position_f32_u, AnglesOut, solar::position::analytic_sun_position_u, latitude, declination, hour_angle);
+#[rustfmt::skip]
+measured!(rm_solar_tracker_surface_u, rm_solar_tracker_surface_f32_u, SurfOut, solar::geometry::tracker_surface_u, rotation, axis_tilt, axis_azimuth);

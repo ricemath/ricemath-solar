@@ -6,7 +6,7 @@
 //! succeeds with at least one available output.
 use super::propagate::{Layout, fault_of_uncertain, note_of};
 use super::{
-    Fault, RM_SOLAR_NO_VALUE, RM_SOLAR_NULL_POINTER, RmSolarErrorDetail, finish, indexed_code,
+    Fault, RM_SOLAR_NO_VALUE, RM_SOLAR_NULL_POINTER, indexed_code,
 };
 use ricemath_solar as solar;
 use ricemath_solar::Float;
@@ -17,7 +17,7 @@ const UNAVAILABLE: i32 = 2;
 
 /// A measured input: value and standard deviation.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct Meas<T> {
     /// The nominal value.
     pub value: T,
@@ -36,7 +36,7 @@ impl<T> From<Meas<T>> for Measured<T> {
 
 /// A measured output: value, standard deviation and note.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct MOut<T> {
     /// The value.
     pub value: T,
@@ -48,7 +48,7 @@ pub struct MOut<T> {
 
 /// Three measured outputs: global, direct and diffuse irradiance.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct CompOut<T> {
     /// Global horizontal.
     pub ghi: MOut<T>,
@@ -60,7 +60,7 @@ pub struct CompOut<T> {
 
 /// Zenith and azimuth outputs.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct AnglesOut<T> {
     /// Zenith.
     pub zenith: MOut<T>,
@@ -70,7 +70,7 @@ pub struct AnglesOut<T> {
 
 /// Surface tilt and azimuth outputs.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct SurfOut<T> {
     /// Surface tilt.
     pub surface_tilt: MOut<T>,
@@ -224,7 +224,7 @@ macro_rules! measured {
             const NAMES: &[&str] = &[$(stringify!($arg),)+ $(stringify!($extra))?];
             // SAFETY: the caller keeps `out` valid as documented above.
             let r = unsafe { call_u::<$t, _, $out<$t>>(NAMES, out, || $core($($arg.into()),+ $(, $extra != 0)?)) };
-            finish(r, detail)
+            crate::finish(r, detail)
         }
     };
 }

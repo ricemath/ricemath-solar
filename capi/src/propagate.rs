@@ -44,7 +44,7 @@ fn null_fault(k: usize, field: &'static str) -> Fault {
     }
 }
 
-fn fault_of_uncertain(e: &UncertainError, layout: &Layout) -> Fault {
+pub(super) fn fault_of_uncertain(e: &UncertainError, layout: &Layout) -> Fault {
     match e {
         UncertainError::Plain(p) => fault_of(p, layout.plain),
         UncertainError::InvalidStdDev => Fault {
@@ -65,7 +65,7 @@ fn fault_of_uncertain(e: &UncertainError, layout: &Layout) -> Fault {
     }
 }
 
-fn note_of(w: Option<Warning>, flat: &[&str]) -> i32 {
+pub(super) fn note_of(w: Option<Warning>, flat: &[&str]) -> i32 {
     match w {
         None => 0,
         Some(Warning::NearLimit { input }) => flat
