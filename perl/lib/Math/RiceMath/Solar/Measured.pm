@@ -87,9 +87,9 @@ sub flatten {
     my ( $spec, @args ) = @_;
     if ( $spec->{site} ) {
         croak 'Expected 3 arguments' if @args != 3;
-        my $record = pop @args;
-        croak 'Expected a hash reference for Site' if ref $record ne 'HASH';
-        push @args, map { $record->{$_} } @site;
+        my $site_hash = pop @args;
+        croak 'Expected a hash reference for Site' if ref $site_hash ne 'HASH';
+        push @args, map { $site_hash->{$_} } @site;
     }
     return @args;
 }
