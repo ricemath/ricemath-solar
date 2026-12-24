@@ -87,8 +87,8 @@ contains
       v = 0
       u = 0
       do i = 1, 7
-        if (tok(2 + i)(1:1) /= '-') read (tok(2 + i), *) v(i)
-        if (tok(9 + i)(1:1) /= '-') read (tok(9 + i), *) u(i)
+        if (trim(tok(2 + i)) /= '-') read (tok(2 + i), *) v(i)
+        if (trim(tok(9 + i)) /= '-') read (tok(9 + i), *) u(i)
       end do
       call run_case(trim(base), v, u, .false., corr, found, st, pst, nout, ov, os, on, gr, pv, outs)
       call expect(found, 'the generic exists for ' // trim(tok(1)))
@@ -108,10 +108,8 @@ contains
       call expect(transfer(ov(o), 0_c_int64_t) == transfer(pv(o), 0_c_int64_t), 'nominal bits for ' // trim(tok(1)))
       read (tok(24), *) want
       call expect(close_to(os(o), want, 1.0e-9_c_double), 'std_dev for ' // trim(tok(1)))
-      if (.not. close_to(os(o), want, 1.0e-9_c_double)) print *, 'DBG ', trim(tok(1)), trim(tok(2)), os(o), want, &
-        gr(o,1:3), ov(o)
       do i = 1, 7
-        if (tok(16 + i)(1:1) == '-') cycle
+        if (trim(tok(16 + i)) == '-') cycle
         read (tok(16 + i), *) want
         call expect(close_to(gr(o, i), want, 1.0e-9_c_double), 'gradient for ' // trim(tok(1)))
       end do
