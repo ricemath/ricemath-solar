@@ -85,10 +85,10 @@ mod tests {
     }
     #[allow(non_snake_case, reason = "the names are the kinds of the export table")]
     mod kinds {
-        pub struct MOut;
-        pub struct CompOut;
-        pub struct AnglesOut;
-        pub struct SurfOut;
+        pub(super) struct MOut;
+        pub(super) struct CompOut;
+        pub(super) struct AnglesOut;
+        pub(super) struct SurfOut;
     }
     impl Kind for kinds::MOut {
         type P64 = f64;
