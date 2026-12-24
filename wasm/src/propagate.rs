@@ -5,7 +5,7 @@
 //! list holds, for each output, the value, the standard deviation, the note and one gradient
 //! value per input. See `docs/wasm.md`.
 use super::{FUNCTION_NAMES, RM_SOLAR_WASM_BAD_CALL, ZERO_DETAIL, with_state};
-use ricemath_solar_capi::*;
+use ricemath_solar_capi::RmSolarErrorDetail;
 
 /// One function with a measured form.
 struct Entry {
@@ -39,7 +39,7 @@ macro_rules! entry {
                 // SAFETY: the lengths were checked by the caller; every pointer is valid for the
                 // item counts that the export documents, and `detail` is a valid reference.
                 unsafe {
-                    $f(
+                    ricemath_solar_capi::$f(
                         v.as_ptr(), s.as_ptr(), c, $($extra,)?
                         b.value.as_mut_ptr(), b.std_dev.as_mut_ptr(), b.note.as_mut_ptr(),
                         b.gradient.as_mut_ptr(), detail,
@@ -278,11 +278,15 @@ fn measured(function: u32, flags: u32) -> i32 {
         st.detail = detail;
         st.result.clear();
         if code == 0 {
-            for k in 0..e.outputs {
-                st.result
-                    .extend([b.value[k], b.std_dev[k], f64::from(b.note[k])]);
-                st.result
-                    .extend_from_slice(&b.gradient[k * e.inputs..(k + 1) * e.inputs]);
+            let rows = b
+                .value
+                .iter()
+                .zip(&b.std_dev)
+                .zip(&b.note)
+                .zip(b.gradient.chunks(e.inputs));
+            for (((value, std_dev), note), gradient) in rows {
+                st.result.extend([*value, *std_dev, f64::from(*note)]);
+                st.result.extend_from_slice(gradient);
             }
         }
         code
