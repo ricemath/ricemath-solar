@@ -5,8 +5,8 @@
 //! `out_std_dev`, `out_note` and an optional `out_grad` (row-major, output by input). Nothing is
 //! written unless the whole call succeeds.
 use super::{
-    Fault, RM_SOLAR_INVALID_INPUT, RM_SOLAR_NO_VALUE, RM_SOLAR_NULL_POINTER, RM_SOLAR_PANIC,
-    RmSolarErrorDetail, fault_of, finish, indexed_code,
+    Fault, RM_SOLAR_INVALID_INPUT, RM_SOLAR_NO_VALUE, RM_SOLAR_NULL_POINTER, RmSolarErrorDetail,
+    fault_of, finish, indexed_code,
 };
 use ricemath_solar::uncertain::{OutputP, UncertainError, Warning};
 
@@ -127,7 +127,7 @@ where
         call(&values, &std_devs, matrix.as_ref())
     }))
     .map_err(|_| Fault {
-        code: RM_SOLAR_PANIC,
+        code: super::RM_SOLAR_PANIC,
         field: "",
         reason: "the library had an internal error",
     })?;
