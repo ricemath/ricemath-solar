@@ -1,8 +1,9 @@
 """Solar calculations through the compiled pyo3 module, else the stateless ricemath C library."""
 
 # The public names are those of the ctypes layer; the pyo3 module gives each of them.
-from ._names import FUNCTION_NAMES
 import importlib
+
+from ._names import FUNCTION_NAMES
 
 try:
     from . import _native_pyo3 as _backend

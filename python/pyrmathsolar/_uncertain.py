@@ -20,7 +20,8 @@ import warnings
 from dataclasses import fields, is_dataclass, make_dataclass
 
 _package = sys.modules[__package__]
-_functions = _package._functions  # the backend chosen by the package (pyo3 module or ctypes layer)
+# the backend chosen by the package (pyo3 module or ctypes layer)
+_functions = vars(_package)["_functions"]
 
 _PLAIN = (int, float, bool)
 _NOTE_NEAR_LIMIT, _NOTE_UNAVAILABLE = 1, 2
