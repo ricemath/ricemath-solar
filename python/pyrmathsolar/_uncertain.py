@@ -12,15 +12,13 @@ pair has correlation 0.
 """
 
 import ctypes as ct
-import dataclasses
 import functools
 import inspect
-import math
 import warnings
 from dataclasses import fields, is_dataclass, make_dataclass
 
 from . import _functions
-from ._errors import NoValueError, check
+from ._errors import NoValueError, SolarError, check
 from ._native import LIB, ErrorDetail
 
 _PLAIN = (int, float, bool)
@@ -148,12 +146,17 @@ def _call(name: str, plain: object, signature: inspect.Signature, args: tuple, k
     out_n, grad = (ct.c_int32 * n_out)(), (ct.c_double * (n_out * count))()
     detail = ErrorDetail()
     extra = [int(bool(bound["backtrack"]))] if name in _BACKTRACK else []
-    check(
-        getattr(LIB, f"rm_solar_{name}_propagate")(
-            value, sigma, corr, *extra, out_v, out_s, out_n, grad, ct.byref(detail)
-        ),
-        detail,
+    status = getattr(LIB, f"rm_solar_{name}_propagate")(
+        value, sigma, corr, *extra, out_v, out_s, out_n, grad, ct.byref(detail)
     )
+    try:
+        check(status, detail)
+    except SolarError as error:
+        position = error.position
+        if not error.name and position is not None and 0 <= position < count:
+            error.name = names[position]  # a fatal seam error names the input it came from
+            error.args = (f"{error.kind_name}: {error.name}: {error.reason}",)
+        raise
     labels = fields_out or (name,)
     results, reasons = [], {}
     for k, label in enumerate(labels):
@@ -194,11 +197,10 @@ def wrap(name: str, plain: object) -> object:
                     break
             else:
                 return plain(*args, **kwargs)
-        values = [*args, *kwargs.values()]
         bound = signature.bind(*args, **kwargs).arguments
         _reject_arrays(name, dict(bound))
         flat = [x for _, x in _flat(signature, dict(bound))]
-        if not any(not isinstance(x, _PLAIN) and is_uncertain(x) for x in flat) or values is None:
+        if not any(not isinstance(x, _PLAIN) and is_uncertain(x) for x in flat):
             return plain(*args, **kwargs)
         if not hasattr(LIB, f"rm_solar_{name}_propagate"):
             message = f"{name} has no uncertain form"
@@ -209,4 +211,4 @@ def wrap(name: str, plain: object) -> object:
     return call
 
 
-__all__ = ["NearLimitWarning", "dataclasses", "is_uncertain", "math", "wrap"]
+__all__ = ["NearLimitWarning", "is_uncertain", "wrap"]

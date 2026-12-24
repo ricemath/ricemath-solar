@@ -41,3 +41,12 @@ for _name in __all__:
 for _name in FUNCTION_NAMES:
     globals()[_name] = getattr(_functions, _name)
 __all__ += list(FUNCTION_NAMES)
+
+# Uncertain scalars: each f64 function takes caller-owned uncertain numbers; plain calls pass through.
+from ._uncertain import NearLimitWarning  # noqa: E402
+from ._uncertain import wrap as _wrap  # noqa: E402
+
+for _name in FUNCTION_NAMES:
+    if not _name.endswith("_f32"):
+        globals()[_name] = _wrap(_name, getattr(_functions, _name))
+__all__ += ["NearLimitWarning"]
