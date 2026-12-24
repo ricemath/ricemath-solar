@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import * as functions from "../src/functions.ts";
+import * as uncertain from "../src/uncertain.ts";
 import { SolarError, STATUS } from "../../wasm/js/solar.js";
 import { call } from "../src/engine.ts";
 function sandbox(): string {
@@ -19,13 +20,17 @@ function run(root: string, ...args: string[]): ReturnType<typeof spawnSync> {
     encoding: "utf8",
   });
 }
-await test("Given JSDoc, when checked, then all 55 scalar and matrix functions match", (): void => {
+await test("Given JSDoc, when checked, then the 55 plain functions and their _U forms match", (): void => {
   const result = run(process.cwd(), "functions-json", "--check");
   assert.equal(result.status, 0, String(result.stderr));
   const metadata = JSON.parse(readFileSync("excel/generated/functions.json", "utf8")) as {
     functions: { id: string; result: { dimensionality: string } }[];
   };
-  assert.equal(metadata.functions.length, 55);
+  assert.equal(metadata.functions.filter((fn) => !fn.id.endsWith("_U")).length, 55);
+  assert.equal(
+    metadata.functions.filter((fn) => fn.id.endsWith("_U")).length,
+    Object.keys(uncertain).length,
+  );
   assert.ok(metadata.functions.some((fn) => fn.result.dimensionality === "matrix"));
 });
 await test("Given changed param text, when checked, then the function and first line differ", (): void => {
@@ -111,7 +116,10 @@ await test("Given Office ready, when runtime loads, then exactly the metadata id
     }),
   );
   const { associations } = await import("../src/register.ts");
-  assert.deepEqual(Object.values(associations), Object.values(functions));
+  assert.deepEqual(Object.values(associations), [
+    ...Object.values(functions),
+    ...Object.values(uncertain),
+  ]);
   assert.ok(ready);
   assert.equal(associated.size, 0);
   await ready();

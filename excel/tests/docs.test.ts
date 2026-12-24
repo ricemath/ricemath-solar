@@ -76,7 +76,13 @@ await test("Given function metadata, when the document is checked, then every Ex
   const ids = [...table.matchAll(/\| `SOLAR\.(\w+)` \|/g)].map(
     (match): string | undefined => match[1],
   );
-  assert.deepEqual(ids.sort(), metadata.functions.map((fn): string => fn.id).sort());
+  assert.deepEqual(
+    ids.sort(),
+    metadata.functions
+      .map((fn): string => fn.id)
+      .filter((id): boolean => !id.endsWith("_U"))
+      .sort(),
+  );
 });
 
 await test("Given the guide, when checked, then required sections and owner sideload steps exist without placeholders for unfinished work", (): void => {
