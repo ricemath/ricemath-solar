@@ -220,8 +220,7 @@ def propagate(source: str) -> list[str]:
         args = ("value: *const f64, std_dev: *const f64, corr: *const f64, " + extra
                 + "out_value: *mut f64, out_std_dev: *mut f64, out_note: *mut i32, "
                 + "out_grad: *mut f64, detail: *mut RmSolarErrorDetail")
-        out.append(f"/* {m[2]} inputs, {m[3]} outputs */")
-        out.append(function(m[1], args, "i32"))
+        out.extend((f"/* {m[2]} inputs, {m[3]} outputs */", function(m[1], args, "i32")))
     if len(out) == 1:
         msg = "no propagate! export found"
         raise ValueError(msg)
