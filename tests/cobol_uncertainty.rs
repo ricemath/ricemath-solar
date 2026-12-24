@@ -21,8 +21,9 @@ fn every_propagate_function_has_a_u_entry() {
         );
         count += 1;
     }
-    assert_eq!(count, 50);
-    for entry in program.lines().filter_map(|l| l.trim().strip_prefix("ENTRY \"")) {
+    let entries: Vec<&str> = program.lines().filter_map(|l| l.trim().strip_prefix("ENTRY \"")).collect();
+    assert_eq!(entries.len(), count + 1, "one entry per function plus the note text");
+    for entry in entries {
         let name = entry.split('"').next().unwrap();
         assert!(name.ends_with("-U") && name.len() <= 31, "{name}");
     }
