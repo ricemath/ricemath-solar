@@ -2500,19 +2500,7 @@ None None
   `solar_position`, `spa_geocentric`, `spa_topocentric` and `sun_rise_transit_set`.
 - `__version__` gives the version string.
 
-## Accuracy
-
-The Rust core does all solar calculations, and the Python results keep the bits of its results.
-The core was compared with independent reference values.
-Some reference values come from mpmath at 70 digits.
-The validation report covers 25 root functions.
-It has 2941 f64 rows (350 of them are error rows) and 1994 f32 rows (264 of them are error rows).
-Struct fields count separately.
-The `worst` value of the report is the largest error divided by `eps × scale`.
-It is not in degrees, and it is not a universal relative-error bound.
-Read the [validation report](https://github.com/ricemath/ricemath-solar/blob/main/docs/validation-report.json).
-
-## Uncertain numbers
+### Uncertain numbers
 
 Plain calls do not change. A call with plain numbers gives the same result and the same type as before, and the package does not import an uncertainty package.
 
@@ -2552,6 +2540,18 @@ uncertain: 46.6216 +/- 0.1351
 ```
 
 A result near a limit gives a `NearLimitWarning` that names the input. A function with several results returns a record with an `unavailable` mapping that gives the reason for each field with no value. An uncertain element in a list argument raises `TypeError`. The full rules are in [docs/python.md](https://github.com/ricemath/ricemath-solar/blob/main/docs/python.md).
+
+## Accuracy
+
+The Rust core does all solar calculations, and the Python results keep the bits of its results.
+The core was compared with independent reference values.
+Some reference values come from mpmath at 70 digits.
+The validation report covers 25 root functions.
+It has 2941 f64 rows (350 of them are error rows) and 1994 f32 rows (264 of them are error rows).
+Struct fields count separately.
+The `worst` value of the report is the largest error divided by `eps × scale`.
+It is not in degrees, and it is not a universal relative-error bound.
+Read the [validation report](https://github.com/ricemath/ricemath-solar/blob/main/docs/validation-report.json).
 
 ## Release notes
 
