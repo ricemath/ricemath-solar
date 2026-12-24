@@ -147,6 +147,32 @@ where
             });
         }
     }
+    // SAFETY: the caller of run provides the output buffers for M items and M * N gradients.
+    unsafe { write_outs::<N, M>(layout, a, &outs) };
+    Ok(())
+}
+
+/// Write the outputs; every required pointer is nonnull.
+///
+/// # Safety
+/// The buffers hold M items each, and `out_grad` (if nonnull) holds M * N doubles.
+unsafe fn write_outs<const N: usize, const M: usize>(
+    layout: &Layout,
+    a: &Args,
+    outs: &[OutputP<f64, N>; M],
+) {
+    // SAFETY: the output pointers are nonnull and hold M items each.
+    let ov = unsafe { core::slice::from_raw_parts_mut(a.out_value, M) };
+    // SAFETY: as above.
+    let os = unsafe { core::slice::from_raw_parts_mut(a.out_std_dev, M) };
+    // SAFETY: as above.
+    let on = unsafe { core::slice::from_raw_parts_mut(a.out_note, M) };
+    let mut og = if a.out_grad.is_null() {
+        None
+    } else {
+        // SAFETY: a nonnull out_grad holds M * N doubles.
+        Some(unsafe { core::slice::from_raw_parts_mut(a.out_grad, M * N) })
+    };
     for (i, o) in outs.iter().enumerate() {
         let (v, s, n, g) = match o {
             OutputP::Available(p) => (
@@ -157,19 +183,19 @@ where
             ),
             OutputP::Unavailable { .. } => (f64::NAN, f64::NAN, UNAVAILABLE, [f64::NAN; N]),
         };
-        // SAFETY: the output pointers are nonnull and hold M items; out_grad holds M * N items.
-        unsafe {
-            *a.out_value.add(i) = v;
-            *a.out_std_dev.add(i) = s;
-            *a.out_note.add(i) = n;
-            if !a.out_grad.is_null() {
-                for (j, x) in g.iter().enumerate() {
-                    *a.out_grad.add(i * N + j) = *x;
-                }
-            }
+        if let Some(x) = ov.get_mut(i) {
+            *x = v;
+        }
+        if let Some(x) = os.get_mut(i) {
+            *x = s;
+        }
+        if let Some(x) = on.get_mut(i) {
+            *x = n;
+        }
+        if let Some(row) = og.as_mut().and_then(|w| w.chunks_exact_mut(N).nth(i)) {
+            row.copy_from_slice(&g);
         }
     }
-    Ok(())
 }
 
 /// Finish with the detail struct.
