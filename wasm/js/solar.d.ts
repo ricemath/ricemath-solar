@@ -18,19 +18,6 @@ export interface MeasuredOutput { readonly value: number | null; readonly stdDev
 export type MeasuredRecord<K extends string> = { readonly [P in K]: MeasuredOutput };
 export type MeasurableSite = { readonly [P in keyof Site]: Measurable };
 export type Result = number | readonly number[] | Geocentric | Topocentric | Components | SunTimes;
-/**
- * Declared before the main interface, so these plain overloads merge in last. A type that takes the
- * parameters of one function (Parameters<...>) reads the last overload and so sees the plain signature.
- * Calls still resolve to the plain overload first.
- */
-export interface Functions {
-  beamComponent(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number): number;
-  hayDaviesSkyDiffuse(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, dhi: number, dni_extra: number): number;
-  analyticSunPosition(latitude: number, declination: number, hour_angle: number): readonly [number, number];
-  dailyExtraterrestrialHorizontal(latitude: number, declination: number, dni_extra: number): number;
-  reindlSkyDiffuse(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, ghi: number, dhi: number, dni_extra: number): number;
-  klucherSkyDiffuse(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, ghi: number, dhi: number): number;
-}
 export interface Functions {
   call(name: string, args: ArrayLike<number>): Result;
   deltaT(year: number): number;
@@ -139,6 +126,19 @@ export interface Functions {
   klucherSkyDiffuse(surface_tilt: Measurable, surface_azimuth: Measurable, solar_zenith: Measurable, solar_azimuth: Measurable, ghi: Measurable, dhi: Measurable): MeasuredOutput;
   kingSkyDiffuse(surface_tilt: number, solar_zenith: number, ghi: number, dhi: number): number;
   kingSkyDiffuse(surface_tilt: Measurable, solar_zenith: Measurable, ghi: Measurable, dhi: Measurable): MeasuredOutput;
+}
+/**
+ * These plain overloads repeat the ones above and merge in last. A type that takes the parameters of one
+ * function (Parameters<...>) reads the last overload and so sees the plain signature. Calls still
+ * resolve to the plain overload first.
+ */
+export interface Functions {
+  beamComponent(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number): number;
+  hayDaviesSkyDiffuse(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, dhi: number, dni_extra: number): number;
+  analyticSunPosition(latitude: number, declination: number, hour_angle: number): readonly [number, number];
+  dailyExtraterrestrialHorizontal(latitude: number, declination: number, dni_extra: number): number;
+  reindlSkyDiffuse(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, ghi: number, dhi: number, dni_extra: number): number;
+  klucherSkyDiffuse(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, ghi: number, dhi: number): number;
 }
 /** The plain signatures only: for code that takes the parameters of one function. */
 export interface PlainFunctions {

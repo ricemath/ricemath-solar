@@ -1,0 +1,6 @@
+SOLAR-UNCERTAIN-05: restore excel/src/functions.ts, keep plain parameter types in solar.d.ts
+
+Revert the out-of-scope edit to excel/src/functions.ts. Repeat the plain overloads of six
+functions in a later Functions declaration so Parameters<> reads the plain signature.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
