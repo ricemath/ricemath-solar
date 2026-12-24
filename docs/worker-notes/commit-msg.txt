@@ -1,0 +1,3 @@
+SOLAR-UNCERTAIN-04-PYTHON-AND-R-2: fix pyright and vulture findings in the Python uncertainty change
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

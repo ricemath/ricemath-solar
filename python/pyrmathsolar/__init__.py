@@ -27,6 +27,7 @@ __all__ = [
     "Geocentric",
     "InvalidInputError",
     "LibraryNotFoundError",
+    "NearLimitWarning",
     "NoValueError",
     "NullPointerError",
     "PanicError",
@@ -35,10 +36,16 @@ __all__ = [
     "SunTimes",
     "Topocentric",
     "TrackerSurface",
+    "UncertainAnalyticPosition",
+    "UncertainComponents",
+    "UncertainGeocentric",
+    "UncertainSunTimes",
+    "UncertainTopocentric",
+    "UncertainTrackerSurface",
     "UnknownError",
 ]
 for _name in __all__:
-    if _name != "LibraryNotFoundError":
+    if _name != "LibraryNotFoundError" and not _name.startswith(("Uncertain", "NearLimit")):
         globals()[_name] = getattr(_functions, _name, None) or getattr(_errors, _name)
 for _name in FUNCTION_NAMES:
     globals()[_name] = getattr(_functions, _name)
