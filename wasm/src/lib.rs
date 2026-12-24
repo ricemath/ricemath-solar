@@ -2,7 +2,7 @@
 //!
 //! One numbered call export takes `f64` values and one takes `f32` values. The host writes the
 //! argument list, calls, then reads the result list or the detail record. See `docs/wasm.md`.
-mod propagate;
+pub mod propagate;
 use core::cell::RefCell;
 use core::ffi::CStr;
 use ricemath_solar::{
