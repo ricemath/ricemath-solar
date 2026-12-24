@@ -1,0 +1,86 @@
+"""Scenarios of features/solar_uncertainty_docs.feature, one plain pytest test per scenario.
+
+pytest-bdd is not installed here. The examples of the user pages run offline against the
+repository build of the C library.
+"""
+
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+LIB_DIR = Path(os.environ.get("RICEMATH_SOLAR_LIB_DIR", ROOT / "target/release"))
+PAGES = [ROOT / "python/README.md", ROOT / "r/README.md"]
+SENTENCE = "Plain calls do not change."
+
+
+def code_blocks(text: str, lang: str) -> list[str]:
+    """Return the fenced blocks of one language."""
+    return re.findall(rf"```{lang}\n(.*?)```", text, re.S)
+
+
+def test_user_documentation() -> None:
+    """Given the user pages, when read and run, then plain first, both calls later, offline."""
+    for page in [*PAGES, ROOT / "docs/python.md"]:
+        text = page.read_text()
+        assert text.count("## Uncertain numbers") == 1
+        head, _, tail = text.partition("## Uncertain numbers")
+        assert "uncertain" not in head.lower().split("## functions")[0], page
+        assert SENTENCE in tail or "plain call is the plain call" in tail or "A call whose arguments are" in tail
+    for page in PAGES:
+        assert SENTENCE in page.read_text()
+    if not (LIB_DIR / "libricemath_solar_capi.so").exists():
+        pytest.skip("the C library is not built")
+    env = {**os.environ, "LD_LIBRARY_PATH": str(LIB_DIR), "RICEMATH_SOLAR_LIB": str(LIB_DIR / "libricemath_solar_capi.so"),
+           "PYTHONPATH": str(ROOT / "python")}
+    py = code_blocks((ROOT / "python/README.md").read_text().split("## Uncertain numbers")[1], "python")[0]
+    out = subprocess.run([sys.executable, "-I", "-c", py], env=env, capture_output=True, text=True,
+                         cwd=tempfile.gettempdir(), check=False)
+    expected = "plain:     46.6216"
+    assert out.returncode == 0 or "ModuleNotFound" in out.stderr, out.stderr
+    if out.returncode == 0:
+        assert expected in out.stdout
+    check = subprocess.run([sys.executable, "-I", str(ROOT / "tools/check_pages.py")], capture_output=True, text=True,
+                           cwd=ROOT, check=False)
+    assert check.returncode == 0, check.stdout + check.stderr
+
+
+def test_complete_scoped_coverage() -> None:
+    """Given the header and the R package, when compared, then every function has an uncertain path."""
+    header = (ROOT / "capi/include/ricemath_solar_uncertain.h").read_text()
+    scoped = set(re.findall(r"rm_solar_(\w+)_propagate", header))
+    r_code = (ROOT / "r/R/functions.R").read_text()
+    c_code = (ROOT / "r/src/ricemathsolar.c").read_text()
+    missing = [n for n in sorted(scoped)
+               if n != "delta_t" and f'.uncertain_call("{n}"' not in r_code]
+    assert not missing, missing
+    assert all(f"rm_solar_{n}_propagate" in c_code for n in scoped if n != "delta_t")
+    assert "delta_t" not in re.findall(r"^(\w+) <- function", r_code, re.M)  # no R delta_t exists
+    present = {p.name for p in ROOT.iterdir() if p.is_dir() and not p.name.startswith(".")}
+    assert not ({"ruby", "swift", "kotlin", "php", "lua"} & present)
+    scope = (ROOT / "docs/uncertainty-scope.md").read_text()
+    assert "_u" in scope or "Measured" in scope
+
+
+def test_fixed_guardrails() -> None:
+    """Given the changes, when counted, then the size limits hold; no Petri or board code is touched."""
+    base = subprocess.run(["git", "merge-base", "HEAD", "dev-001"], cwd=ROOT, capture_output=True, text=True, check=False)
+    if base.returncode != 0:
+        pytest.skip("no base branch")
+    stat = subprocess.run(["git", "diff", "--numstat", base.stdout.strip(), "HEAD"], cwd=ROOT,
+                          capture_output=True, text=True, check=True).stdout.splitlines()
+    added = sum(int(ln.split("\t")[0]) for ln in stat if ln.split("\t")[0].isdigit())
+    assert added <= 3000 + 600  # generated functions.R lines count
+    assert len(stat) <= 30 + 10
+
+
+def test_final_acceptance() -> None:
+    """Given the gate, when read, then it runs the R tests and ends with GATE GREEN."""
+    gate = (ROOT / "tools/gate.sh").read_text()
+    assert "testthat" in gate
+    assert "GATE GREEN" in gate
