@@ -3,7 +3,6 @@
 #![expect(
     clippy::float_cmp,
     clippy::too_many_arguments,
-    clippy::type_complexity,
     reason = "test code: bit comparisons and a flat C call table"
 )]
 #[cfg(test)]
@@ -333,7 +332,12 @@ mod tests {
             (1, "corr")
         );
         assert!(untouched(&bad_corr));
-        // Null required pointers.
+    }
+
+    #[test]
+    fn reject_null_required_pointers_atomically() {
+        // Given a null required pointer, when propagation runs, then it fails with kind 3 and the
+        // supplied output buffers stay unchanged.
         let (v, u) = ([0.5_f64], [0.01_f64]);
         let (mut ov, mut os, mut on) = ([SENTINEL], [SENTINEL], [7_i32]);
         let mut d = detail();
