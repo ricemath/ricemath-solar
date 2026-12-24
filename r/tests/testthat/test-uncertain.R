@@ -41,8 +41,11 @@ reference_rows <- function() {
          expected = as.numeric(c[length(c)]), id = paste0(c[1], c[2]))
   })
 }
-field_of <- function(r, f) if (f == "") r else if (!is.null(r[[unname(c(tilt = "surface_tilt", azimuth = "surface_azimuth")[f] %||% f)]])) r[[unname(c(tilt = "surface_tilt", azimuth = "surface_azimuth")[f] %||% f)]] else stop(paste("field", f, paste(names(r), collapse = ",")))
-`%||%` <- function(a, b) if (is.na(a)) b else a
+field_of <- function(r, f, name = "") {
+  if (f == "") return(r)
+  if (name == "tracker_surface") f <- c(tilt = "surface_tilt", azimuth = "surface_azimuth")[[f]]
+  r[[f]]
+}
 
 test_that("Plain R compatibility", {
   expect_false(grepl("Imports", paste(readLines(system.file("DESCRIPTION", package = "ricemathsolar")), collapse = "\n")))
@@ -59,12 +62,12 @@ test_that("R scalar propagation", {
     if (!exists(row$name)) next  # delta_t has no R function
     tail <- if (row$name == "tracker_rotation") list(1) else list()
     f <- get(row$name)
-    plain <- field_of(do.call(f, c(as.list(row$v), tail)), row$field)
+    plain <- field_of(do.call(f, c(as.list(row$v), tail)), row$field, row$name)
     atoms <- Map(atom, row$v, row$u)
-    got <- suppressWarnings(field_of(do.call(f, c(atoms, tail)), row$field))
+    got <- suppressWarnings(field_of(do.call(f, c(atoms, tail)), row$field, row$name))
     expect_identical(bits(got$nominal), bits(plain), info = row$id)
     expect_equal(std_dev(got), row$expected, tolerance = 1e-9, info = row$id)
-    mixed <- suppressWarnings(field_of(do.call(f, c(c(list(atoms[[1]]), as.list(row$v[-1])), tail)), row$field))
+    mixed <- suppressWarnings(field_of(do.call(f, c(c(list(atoms[[1]]), as.list(row$v[-1])), tail)), row$field, row$name))
     expect_identical(bits(mixed$nominal), bits(plain), info = row$id)
   }
   expect_error(faiman_temperature(atom(800, -1), 25, 2, 25, 6), "std_dev")
