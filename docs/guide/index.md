@@ -13,6 +13,7 @@ These task groups follow the [README](../../README.md).
 - [Decompose global horizontal irradiance with Erbs](erbs-irradiance-decomposition.md): Estimate DNI and DHI from GHI with the Erbs, Klein and Duffie correlation.
 - [Transpose irradiance to a tilted plane](irradiance-on-a-tilted-plane.md): Sum beam, ground reflection and isotropic or Hay-Davies sky diffuse irradiance.
 - [Compute incidence angle modifiers](incidence-angle-modifiers.md): Choose ASHRAE, Martin and Ruiz, or physical Fresnel and Beer–Lambert angular losses.
+- [Find sunrise, sunset and day length](sunrise-sunset-and-day-length.md): Get sunrise, transit and sunset as UT day fractions, with the delta-T estimate they need.
 - [Compute photovoltaic module and cell temperature](photovoltaic-cell-temperature.md): Use Sandia, Faiman or PVsyst with caller-supplied thermal coefficients.
 
 ## Which function do I need?
@@ -30,6 +31,7 @@ These task groups follow the [README](../../README.md).
 | I have measured GHI; how do I split direct and diffuse radiation, or find clearness index and diffuse fraction? | `erbs`, `clearness_index`, `erbs_diffuse_fraction` | [Erbs decomposition](erbs-irradiance-decomposition.md) |
 | How much irradiance reaches a tilted panel or plane of array (POA)? | `beam_component`, `isotropic_sky_diffuse`, `hay_davies_sky_diffuse`, `ground_diffuse` | [Tilted-plane transposition](irradiance-on-a-tilted-plane.md) |
 | How do I estimate incidence angle modifier (IAM), angular transmission or optical angular losses? | `ashrae_iam`, `martin_ruiz_iam`, `physical_iam` | [Incidence angle modifiers](incidence-angle-modifiers.md) |
+| When are sunrise, solar noon and sunset, or how long is the day? | `sun_rise_transit_set`, `sunset_hour_angle`, `delta_t` | [Sunrise and sunset](sunrise-sunset-and-day-length.md) |
 | How hot is a PV module or solar cell given irradiance, air temperature and wind? | `sandia_module_temperature`, `sandia_cell_temperature`, `faiman_temperature`, `pvsyst_temperature` | [PV module and cell temperature](photovoltaic-cell-temperature.md) |
 
 All README task groups have pages. Each page gives input units, ranges, errors, validation limits and a runnable example. The [README function table](../../README.md#find-a-function-by-quantity) also lists every root function. The [specifications](../../spec/) and [validation report](../validation-report.json) define the supported domains and numerical checks.

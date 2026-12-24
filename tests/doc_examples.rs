@@ -112,6 +112,7 @@ fn guide_pages_have_sections_and_matching_tests() {
         "irradiance-on-a-tilted-plane",
         "incidence-angle-modifiers",
         "photovoltaic-cell-temperature",
+        "sunrise-sunset-and-day-length",
     ] {
         let path = format!("{}/docs/guide/{page}.md", env!("CARGO_MANIFEST_DIR"));
         let guide = std::fs::read_to_string(path).unwrap();
@@ -541,4 +542,37 @@ fn module_path_function_is_reachable() {
     let jd = ricemath_solar::julian_day(2003, 10, 17.0).unwrap();
     let times = ricemath_solar::position::sun_rise_transit_set(jd, 67.0, &site);
     assert!(times.is_ok(), "{times:?}");
+}
+
+/// Given sunrise-sunset-and-day-length.md, when its example runs, then its results and edge checks succeed.
+#[test]
+fn sunrise_sunset_and_day_length_block_1() -> Result<(), ricemath_solar::Error> {
+    use ricemath_solar::delta_t::delta_t;
+    use ricemath_solar::position::{sun_rise_transit_set, sunset_hour_angle};
+    use ricemath_solar::time::julian_day;
+    use ricemath_solar::{Error, Site};
+    let midnight = julian_day(2024, 6, 21.0)?; // 0h UT: the Julian day ends in .5.
+    let dt = delta_t(2024.5_f64)?; // TT minus UT, seconds.
+    let site = Site {
+        latitude: 40.0,
+        pressure: 1013.25, // Millibar (hPa).
+        ..Site::default()
+    };
+    let t = sun_rise_transit_set(midnight, dt, &site)?;
+    let half_day = sunset_hour_angle(40.0_f64, 23.44)?; // Degrees; declination in degrees.
+    println!(
+        "Sunrise {}; transit {}; sunset {} (UT days); half day {half_day} deg",
+        t.sunrise, t.transit, t.sunset
+    );
+    assert!(t.sunrise < t.transit && t.transit < t.sunset);
+    assert_eq!(sunset_hour_angle(80.0_f64, 23.44)?, 180.0);
+    let polar = Site {
+        latitude: 80.0,
+        ..site
+    };
+    assert!(matches!(
+        sun_rise_transit_set(midnight, dt, &polar),
+        Err(Error::NoValue { .. })
+    ));
+    Ok::<(), Error>(())
 }
