@@ -6,8 +6,8 @@ tests/support/lin_uncertain.py. Reference rows come from tests/data/uncertain_re
 """
 
 import ast
+import importlib
 import inspect
-import math
 import os
 import re
 import struct
@@ -22,18 +22,20 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 os.environ.setdefault("RICEMATH_SOLAR_LIB", str(ROOT / "target/release/libricemath_solar_capi.so"))
 sys.path[:0] = [str(ROOT / "python"), str(ROOT / "tests/support")]
-import pyrmathsolar as solar  # noqa: E402
-from lin_uncertain import Lin  # noqa: E402
+solar = importlib.import_module("pyrmathsolar")
+Lin = importlib.import_module("lin_uncertain").Lin
 
 START = time.monotonic()
 FIELD = {"tilt": "surface_tilt", "azimuth": "surface_azimuth"}
 
 
 def bits(x: float) -> bytes:
+    """Return the IEEE-754 bytes of x, so equality is bit-exact."""
     return struct.pack("<d", x)
 
 
 def rows() -> list[tuple]:
+    """Read the reference rows: name, field, values, sigmas, expected std_dev, id."""
     lines = (ROOT / "tests/data/uncertain_reference.tsv").read_text().splitlines()[1:]
     out = []
     for line in lines:
@@ -46,10 +48,12 @@ def rows() -> list[tuple]:
 
 
 def call(name: str, values: list, tail: tuple = ()) -> object:
+    """Call the named binding function with the values and the plain tail."""
     return getattr(solar, name)(*values, *tail)
 
 
 def pick(result: object, name: str, field: str) -> object:
+    """Select one field of a multi-field result, or the result itself."""
     if not field:
         return result
     attr = FIELD.get(field, field)
@@ -74,7 +78,7 @@ def test_scalar_uncertainty(row: tuple) -> None:
 
 
 def test_plain_python_compatibility() -> None:
-    """Given plain numbers, when functions run, then results are unchanged and nothing is imported."""
+    """Given plain numbers, when functions run, then results are unchanged, nothing imported."""
     assert "pyrmathuncertain" not in sys.modules
     r = solar.faiman_temperature(800.0, 25.0, 2.0, 25.0, 6.0)
     assert type(r) is float
@@ -104,8 +108,9 @@ def test_correlation_across_calls() -> None:
     assert linked.std_dev == pytest.approx(abs(g + 1.0) * 1.0, rel=1e-9)
     # the caller type's covariance method is asked for the linked pair (x[i], x[j])
     calls = []
+
     class Spy(Lin):
-        def _covariance(self, other):
+        def _covariance(self, other: object) -> float:
             calls.append(other)
             return 0.0
 
@@ -114,7 +119,8 @@ def test_correlation_across_calls() -> None:
     assert calls, "covariance was not supplied to _propagate"
     # a type without covariance still gets the exact result from its own operators
     t2 = Lin.atom(25.0, 1.0, covariant=False)
-    assert solar.faiman_temperature(t2, t2, 2.0, 25.0, 6.0).std_dev == pytest.approx(g + 1.0, rel=1e-9)
+    exact = solar.faiman_temperature(t2, t2, 2.0, 25.0, 6.0)
+    assert exact.std_dev == pytest.approx(g + 1.0, rel=1e-9)
 
 
 def test_propagation_diagnostics() -> None:
@@ -126,7 +132,8 @@ def test_propagation_diagnostics() -> None:
     assert issubclass(solar.NearLimitWarning, UserWarning)
     assert "zenith" in str(seen[0].message)
     r = solar.tracker_surface(Lin.atom(0.2, 1.0), 10.0, 180.0)
-    assert r.surface_azimuth is None and r.surface_tilt.std_dev > 0
+    assert r.surface_azimuth is None
+    assert r.surface_tilt.std_dev > 0
     assert "unavailable" in r.unavailable["surface_azimuth"]  # the C note text is the reason
     assert "surface_azimuth unavailable" in str(r)
     with pytest.raises(solar.NoValueError):
@@ -161,18 +168,21 @@ def test_fixed_guardrails() -> None:
     assert time.monotonic() - START < 60
     text = (ROOT / "python/pyrmathsolar/_uncertain.py").read_text()
     assert not re.search(r"\bopen\(|requests|urllib|sqlite|\.log\b", text)
-    assert "import pyrmathuncertain" not in text and "from pyrmathuncertain" not in text
+    assert "import pyrmathuncertain" not in text
+    assert "from pyrmathuncertain" not in text
 
 
 def test_python_gate() -> None:
     """Given the head, when the stub generator checks, then generated outputs are current."""
-    done = subprocess.run(
-        [sys.executable, "-I", str(ROOT / "tools/gen_python_uncertain_stubs.py"), "--check"],
+    script = str(ROOT / "tools/gen_python_uncertain_stubs.py")
+    done = subprocess.run(  # fixed argument list, no shell, no outside input
+        [sys.executable, "-I", script, "--check"],
         capture_output=True,
         text=True,
         check=False,
     )
     assert done.returncode == 0, done.stdout
-    names = set(re.findall(r"Scenario: (.+)", (ROOT / "tests/features/solar_python_uncertainty.feature").read_text()))
-    tests = set(re.findall(r"^def test_(\w+)", Path(__file__).read_text(), re.M))
+    feature = (ROOT / "tests/features/solar_python_uncertainty.feature").read_text()
+    names = set(re.findall(r"Scenario: (.+)", feature))
+    tests = set(re.findall(r"^def test_(\w+)", Path(__file__).read_text(), re.MULTILINE))
     assert {n.lower().replace(" ", "_") for n in names} <= tests
