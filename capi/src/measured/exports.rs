@@ -91,7 +91,7 @@ measured!(rm_solar_klucher_sky_diffuse_u, rm_solar_klucher_sky_diffuse_f32_u, MO
 #[rustfmt::skip]
 measured!(rm_solar_king_sky_diffuse_u, rm_solar_king_sky_diffuse_f32_u, MOut, solar::transposition::king_sky_diffuse_u, surface_tilt, solar_zenith, ghi, dhi);
 #[rustfmt::skip]
-measured!(rm_solar_unix_to_julian_day_u, rm_solar_unix_to_julian_day_f32_u, MOut, solar::time::unix_to_julian_day_u, seconds);
+measured!(@f64 rm_solar_unix_to_julian_day_u, MOut, solar::time::unix_to_julian_day_u, seconds);
 #[rustfmt::skip]
 measured!(rm_solar_tracker_rotation_u, rm_solar_tracker_rotation_f32_u, MOut, solar::geometry::tracker_rotation_u, solar_zenith, solar_azimuth, axis_tilt, axis_azimuth, max_angle, gcr; backtrack);
 #[rustfmt::skip]

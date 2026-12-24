@@ -253,7 +253,6 @@ int32_t rm_solar_klucher_sky_diffuse_f32_u(rm_measured_f32 surface_tilt, rm_meas
 int32_t rm_solar_king_sky_diffuse_u(rm_measured surface_tilt, rm_measured solar_zenith, rm_measured ghi, rm_measured dhi, rm_measured_out *out, rm_solar_error_detail *detail);
 int32_t rm_solar_king_sky_diffuse_f32_u(rm_measured_f32 surface_tilt, rm_measured_f32 solar_zenith, rm_measured_f32 ghi, rm_measured_f32 dhi, rm_measured_out_f32 *out, rm_solar_error_detail *detail);
 int32_t rm_solar_unix_to_julian_day_u(rm_measured seconds, rm_measured_out *out, rm_solar_error_detail *detail);
-int32_t rm_solar_unix_to_julian_day_f32_u(rm_measured_f32 seconds, rm_measured_out_f32 *out, rm_solar_error_detail *detail);
 int32_t rm_solar_tracker_rotation_u(rm_measured solar_zenith, rm_measured solar_azimuth, rm_measured axis_tilt, rm_measured axis_azimuth, rm_measured max_angle, rm_measured gcr, int32_t backtrack, rm_measured_out *out, rm_solar_error_detail *detail);
 int32_t rm_solar_tracker_rotation_f32_u(rm_measured_f32 solar_zenith, rm_measured_f32 solar_azimuth, rm_measured_f32 axis_tilt, rm_measured_f32 axis_azimuth, rm_measured_f32 max_angle, rm_measured_f32 gcr, int32_t backtrack, rm_measured_out_f32 *out, rm_solar_error_detail *detail);
 int32_t rm_solar_analytic_sun_position_u(rm_measured latitude, rm_measured declination, rm_measured hour_angle, rm_solar_analytic_position_measured_out *out, rm_solar_error_detail *detail);

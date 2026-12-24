@@ -45,7 +45,6 @@ macro_rules! table {
         $m!("reindl_sky_diffuse", MOut, rm_solar_reindl_sky_diffuse, rm_solar_reindl_sky_diffuse_f32, rm_solar_reindl_sky_diffuse_u, rm_solar_reindl_sky_diffuse_f32_u, 0 1 2 3 4 5 6 7);
         $m!("klucher_sky_diffuse", MOut, rm_solar_klucher_sky_diffuse, rm_solar_klucher_sky_diffuse_f32, rm_solar_klucher_sky_diffuse_u, rm_solar_klucher_sky_diffuse_f32_u, 0 1 2 3 4 5);
         $m!("king_sky_diffuse", MOut, rm_solar_king_sky_diffuse, rm_solar_king_sky_diffuse_f32, rm_solar_king_sky_diffuse_u, rm_solar_king_sky_diffuse_f32_u, 0 1 2 3);
-        $m!("unix_to_julian_day", MOut, rm_solar_unix_to_julian_day, rm_solar_unix_to_julian_day_f32, rm_solar_unix_to_julian_day_u, rm_solar_unix_to_julian_day_f32_u, 0);
         $m!("tracker_rotation", MOut, rm_solar_tracker_rotation, rm_solar_tracker_rotation_f32, rm_solar_tracker_rotation_u, rm_solar_tracker_rotation_f32_u, 0 1 2 3 4 5; 1);
         $m!("analytic_sun_position", AnglesOut, rm_solar_analytic_sun_position, rm_solar_analytic_sun_position_f32, rm_solar_analytic_sun_position_u, rm_solar_analytic_sun_position_f32_u, 0 1 2);
         $m!("tracker_surface", SurfOut, rm_solar_tracker_surface, rm_solar_tracker_surface_f32, rm_solar_tracker_surface_u, rm_solar_tracker_surface_f32_u, 0 1 2);

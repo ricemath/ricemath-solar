@@ -215,6 +215,9 @@ macro_rules! measured {
         measured!(@one $u, f64, $out, $core, $($arg),+ $(; $extra)?);
         measured!(@one $f, f32, $out, $core, $($arg),+ $(; $extra)?);
     };
+    (@f64 $u:ident, $out:ident, $core:path, $($arg:ident),+) => {
+        measured!(@one $u, f64, $out, $core, $($arg),+);
+    };
     (@one $name:ident, $t:ty, $out:ident, $core:path, $($arg:ident),+ $(; $extra:ident)?) => {
         /// Measured form of the plain call: each real input is a value and a standard deviation.
         /// # Safety

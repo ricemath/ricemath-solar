@@ -237,13 +237,15 @@ OUT_TYPES = {"MOut": "rm_measured_out", "CompOut": "rm_solar_components_measured
 def measured(source: str, spa_source: str) -> list[str]:
     """Declare every _u and _f32_u export: measured inputs in plain order, then out and detail."""
     out = ["/* measured calls: each real input is an rm_measured, in plain order */"]
-    pattern = r"^measured!\((\w+), (\w+), (\w+), [\w:]+, ([\w, ]+?)(?:; (\w+))?\);"
+    pattern = (r"^measured!\((?:@f64 (\w+), (\w+), [\w:]+|(\w+), (\w+), (\w+), [\w:]+), "
+               r"([\w, ]+?)(?:; (\w+))?\);")
     for m in re.finditer(pattern, source, re.MULTILINE):
-        for name, sfx in ((m[1], ""), (m[2], "_f32")):
-            args = [f"rm_measured{sfx} {a.strip()}" for a in m[4].split(",")]
-            if m[5]:
-                args.append(f"int32_t {m[5]}")
-            args.append(f"{OUT_TYPES[m[3]]}{sfx} *out")
+        names = ((m[1], ""),) if m[1] else ((m[3], ""), (m[4], "_f32"))
+        for name, sfx in names:
+            args = [f"rm_measured{sfx} {a.strip()}" for a in m[6].split(",")]
+            if m[7]:
+                args.append(f"int32_t {m[7]}")
+            args.append(f"{OUT_TYPES[m[2] or m[5]]}{sfx} *out")
             args.append("rm_solar_error_detail *detail")
             out.append(f"int32_t {name}({', '.join(args)});".replace("* ", "*"))
     spa_types = {"Meas<f64>": "rm_measured", "*const SiteMeas": "const rm_solar_site_measured *",
