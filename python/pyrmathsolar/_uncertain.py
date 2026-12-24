@@ -13,13 +13,14 @@ pair has correlation 0.
 
 import ctypes as ct
 import functools
+import importlib
 import inspect
+import sys
 import warnings
 from dataclasses import fields, is_dataclass, make_dataclass
 
-from . import _functions
-from ._errors import NoValueError, SolarError, check
-from ._native import LIB, ErrorDetail
+_package = sys.modules[__package__]
+_functions = _package._functions  # the backend chosen by the package (pyo3 module or ctypes layer)
 
 _PLAIN = (int, float, bool)
 _NOTE_NEAR_LIMIT, _NOTE_UNAVAILABLE = 1, 2
@@ -51,7 +52,14 @@ _RECORDS = {
     "analytic_sun_position": _functions.AnalyticPosition,
 }
 _UNCERTAIN_RESULTS: dict[str, type] = {}
-LIB.rm_solar_note_text.argtypes, LIB.rm_solar_note_text.restype = [ct.c_int32], ct.c_char_p
+
+
+def _lib() -> ct.CDLL:
+    """Load the C library on the first uncertain call, so the plain path never needs it."""
+    LIB = importlib.import_module("._native", __package__).LIB
+
+    LIB.rm_solar_note_text.argtypes, LIB.rm_solar_note_text.restype = [ct.c_int32], ct.c_char_p
+    return LIB
 
 
 def _result_class(plain_class: type) -> type:
@@ -124,12 +132,15 @@ def _covariance(items: list) -> list[float] | None:
 
 def _note_names(note: int, names: list[str]) -> str:
     position = (note >> 8) - 1
-    text = LIB.rm_solar_note_text(note)
+    text = _lib().rm_solar_note_text(note)
     text = text.decode() if text else "near a limit"
     return f"{text} (input {names[position]})" if 0 <= position < len(names) else text
 
 
 def _call(name: str, signature: inspect.Signature, args: tuple, kwargs: dict) -> object:
+    LIB = _lib()
+    native = importlib.import_module("._native", __package__)
+    errors = importlib.import_module("._errors", __package__)
     bound = dict(signature.bind(*args, **kwargs).arguments)
     _reject_arrays(name, bound)
     flat = _flat(signature, bound)
@@ -148,14 +159,14 @@ def _call(name: str, signature: inspect.Signature, args: tuple, kwargs: dict) ->
     n_out = len(fields_out) if fields_out else 1
     out_v, out_s = (ct.c_double * n_out)(), (ct.c_double * n_out)()
     out_n, grad = (ct.c_int32 * n_out)(), (ct.c_double * (n_out * count))()
-    detail = ErrorDetail()
+    detail = native.ErrorDetail()
     extra = [int(bool(bound["backtrack"]))] if name in _BACKTRACK else []
     status = getattr(LIB, f"rm_solar_{name}_propagate")(
         value, sigma, corr, *extra, out_v, out_s, out_n, grad, ct.byref(detail)
     )
     try:
-        check(status, detail)
-    except SolarError as error:
+        errors.check(status, detail)
+    except errors.SolarError as error:
         position = error.position
         if not error.name and position is not None and 0 <= position < count:
             error.name = names[position]  # a fatal seam error names the input it came from
@@ -183,7 +194,7 @@ def _call(name: str, signature: inspect.Signature, args: tuple, kwargs: dict) ->
     if fields_out is None:
         if reasons:
             detail.field, detail.reason = name.encode()[:31], reasons[name].encode()[:127]
-            raise NoValueError(2, detail)
+            raise errors.NoValueError(2, detail)
         return results[0]
     return _result_class(_RECORDS[name])(*results, reasons)
 
@@ -208,7 +219,7 @@ def wrap(name: str, plain: object) -> object:
         flat = [x for _, x in _flat(signature, dict(bound))]
         if not any(not isinstance(x, _PLAIN) and is_uncertain(x) for x in flat):
             return plain(*args, **kwargs)
-        if not hasattr(LIB, f"rm_solar_{name}_propagate"):
+        if not hasattr(_lib(), f"rm_solar_{name}_propagate"):
             message = f"{name} has no uncertain form"
             raise TypeError(message)
         return _call(name, signature, args, kwargs)
