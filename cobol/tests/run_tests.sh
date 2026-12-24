@@ -18,3 +18,11 @@ cobc -x $flags -o "$out/errors" cobol/tests/errors.cob "$lib" $ldf
 cobc -x $flags -o "$out/example" cobol/examples/example.cob "$lib" $ldf
 "$out/example" > "$out/example.out"
 diff -u cobol/examples/example.expected "$out/example.out"
+# The -U calls: the example and the replay of the uncertain reference table.
+# shellcheck disable=SC2086
+cobc -x $flags -o "$out/uexample" cobol/examples/uncertain_example.cob cobol/src/rmsolar_u.cob "$lib" $ldf
+"$out/uexample" > "$out/uexample.out"
+diff -u cobol/examples/uncertain_example.expected "$out/uexample.out"
+# shellcheck disable=SC2086
+cobc -x $flags -o "$out/ureference" cobol/tests/uncertain_reference.cob cobol/src/rmsolar_u.cob "$lib" $ldf
+"$out/ureference" tests/data/uncertain_reference.tsv
