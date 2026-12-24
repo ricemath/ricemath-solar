@@ -18,6 +18,11 @@ calculated for the two diffuse-fraction models; the other seams are listed with 
 source line and marked
 `open: step not yet calculated`. A follow-up row calculates them.
 
+Java status: `Solar` has a `Measured` overload with the same name for every in-scope
+function that has a `Propagate` method in `Uncertain`. Plain calls do not change.
+`java/src/test/java/com/ricemath/solar/ReferenceTest.java` replays
+`tests/data/uncertain_reference.tsv` against the overloads.
+
 | function | scope | input limits or reason | seams | result |
 |---|---|---|---|---|
 | `batch::faiman_temperature_batch` | not in scope | batch function (slices) | | |

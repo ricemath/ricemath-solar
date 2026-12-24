@@ -5,6 +5,7 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 ## Unreleased
 
 - Python: every f64 function with a `_propagate` export accepts caller-owned uncertain scalars (objects with `nominal` and `std_dev`). Plain calls are unchanged. Multi-field results are `Uncertain*` records with `None` for unavailable fields and an `unavailable` mapping. `NearLimitWarning` reports near-limit results. The stubs have the plain signature first and an uncertain overload second.
+- Java: `Solar` has `Measured` overloads with the same name for the in-scope functions; they return `UncertainResult` with value, standard deviation, gradient and warnings. A corner or input limit gives the result with a `near_limit` warning; a jump or a C error throws `SolarException` with the reason. Plain calls do not change. `ReferenceTest` replays `tests/data/uncertain_reference.tsv`.
 - Ada: the seven cell temperature models have `Measured` overloads with `Value`, `Std_Dev`, gradients, optional correlation and `Image` for notes. Plain calls do not change.
 
 - Rust: `hour_angle`, `sunset_hour_angle`, `daily_extraterrestrial_horizontal`, `analytic_sun_position`, `spa_geocentric`, `solar_position` and `sun_rise_transit_set` have `_u` and `_propagate` forms for numbers with an uncertainty.
