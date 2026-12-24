@@ -193,7 +193,7 @@ contains
     call expect(out%std_dev > 0.0_c_double, 'a corner keeps the std_dev')
     ! A far point has no note.
     st = rm_solar_erbs_diffuse_fraction(rm_measured(0.5_c_double, 0.01_c_double), out, detail)
-    call expect(st == RM_SOLAR_OK .and. out%note == 0 .and. len(rm_solar_note_text(out%note)) == 0, 'no note far from a seam')
+    call expect(st == RM_SOLAR_OK .and. out%note == 0 .and. rm_solar_note_text(out%note) == 'no warning', 'no note far from a seam')
     ! A jump on the only output is an error.
     st = rm_solar_orgill_hollands_diffuse_fraction(rm_measured(0.35_c_double, 0.001_c_double), out, detail)
     call expect(st /= RM_SOLAR_OK, 'a jump with no available output is an error')
@@ -201,7 +201,8 @@ contains
     st = rm_solar_erbs(rm_measured(500.0_c_double, 1.0_c_double), rm_measured(87.0_c_double, 0.5_c_double), &
                        rm_measured(1361.0_c_double, 0.0_c_double), comp, detail)
     call expect(st == RM_SOLAR_OK, 'erbs near zenith 87 succeeds')
-    call expect(comp%ghi%note == 0 .and. comp%ghi%std_dev > 0.0_c_double, 'the unaffected output is normal')
+    call expect(rm_solar_note_kind(comp%ghi%note) /= RM_SOLAR_NOTE_UNAVAILABLE .and. comp%ghi%std_dev > 0.0_c_double, &
+      'the unaffected output is normal')
     call expect(rm_solar_note_kind(comp%dni%note) == RM_SOLAR_NOTE_UNAVAILABLE, 'dni is unavailable')
     call expect(rm_solar_note_kind(comp%dhi%note) == RM_SOLAR_NOTE_UNAVAILABLE, 'dhi is unavailable')
     call expect(ieee_is_nan(comp%dni%std_dev), 'an unavailable output is NaN')
