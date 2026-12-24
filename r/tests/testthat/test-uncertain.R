@@ -7,7 +7,7 @@ atom <- function(x, s) {
   structure(list(nominal = x, coef = setNames(1, id), sig = setNames(s, id)), class = "uncertain")
 }
 nominal <- function(x) x$nominal
-std_dev <- function(x) sqrt(sum((x$coef * x$sig)^2))
+std_dev <- function(x) if (any(is.nan(x$sig) | x$sig < 0)) x$sig[[1]] else sqrt(sum((x$coef * x$sig)^2))
 lin <- function(x, y, sign, nom, ky = 1) {
   cx <- if (inherits(x, "uncertain")) x$coef else numeric()
   cy <- if (inherits(y, "uncertain")) y$coef * sign else numeric()
