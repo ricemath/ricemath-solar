@@ -48,7 +48,6 @@ MAIN-LOGIC.
 """
 
 TAIL = """\
-ENTRY-NOTE-TEXT.
     ENTRY "RM-NOTE-TEXT-U" USING L-NOTE L-TEXT
     CALL "rm_solar_note_text" USING BY VALUE L-NOTE RETURNING W-TEXT
     MOVE SPACES TO L-TEXT
@@ -74,7 +73,10 @@ def propagate_names() -> list[tuple[str, bool]]:
 
 def entry_name(name: str) -> str:
     """Return the COBOL entry name of a -U call."""
-    return "RM-" + name.upper().replace("_", "-") + "-U"
+    text = "RM-" + name.upper().replace("_", "-") + "-U"
+    if len(text) > 31:  # COBOL entry names have at most 31 characters
+        text = text.replace("EXTRATERRESTRIAL", "EXTRATERR").replace("DIFFUSE-FRACTION", "DIFF-FRAC")
+    return text
 
 
 def copybook() -> str:
@@ -107,8 +109,7 @@ def program() -> str:
         using = (f"L-VALUE L-STD-DEV L-CORR {bt}L-OUT-VALUE L-OUT-STD-DEV L-OUT-NOTE "
                  "L-GRAD L-STATUS L-FIELD")
         bt_arg = "        BY VALUE L-BACKTRACK\n" if backtrack else ""
-        parts.append(f"""ENTRY-{entry_name(name)[3:]}.
-    ENTRY "{entry_name(name)}" USING {using}
+        parts.append(f"""    ENTRY "{entry_name(name)}" USING {using}
     SET W-CORR TO ADDRESS OF L-CORR
     SET W-GRAD TO ADDRESS OF L-GRAD
     MOVE LOW-VALUES TO RM-ERROR-DETAIL-FIELD
