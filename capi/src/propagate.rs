@@ -197,7 +197,7 @@ macro_rules! propagate {
             out_value: *mut f64, out_std_dev: *mut f64, out_note: *mut i32, out_grad: *mut f64,
             detail: *mut RmSolarErrorDetail,
         ) -> i32 {
-            let layout = Layout { flat: &$flat, plain: &$plain, extras: [$(stringify!($extra)),*].len() };
+            let layout = Layout { flat: &$flat, plain: &$plain, extras: <[&str]>::len(&[$(stringify!($extra)),*]) };
             let args = Args { value, std_dev, corr, out_value, out_std_dev, out_note, out_grad };
             // SAFETY: the export's caller keeps the buffers valid as documented above.
             let r = unsafe { run::<$n, $m>(&layout, &args, &|v, s, c| ($call)(v, s, c $(, $extra)*)) };
@@ -205,3 +205,19 @@ macro_rules! propagate {
         }
     };
 }
+
+use ricemath_solar::uncertain::{ComponentsP, Propagated};
+
+fn one<const N: usize>(
+    r: Result<Propagated<f64, N>, UncertainError>,
+) -> Result<[OutputP<f64, N>; 1], UncertainError> {
+    r.map(|p| [OutputP::Available(p)])
+}
+
+fn comps<const N: usize>(
+    r: Result<ComponentsP<f64, N>, UncertainError>,
+) -> Result<[OutputP<f64, N>; 3], UncertainError> {
+    r.map(|c| [c.ghi, c.dni, c.dhi])
+}
+
+mod exports;

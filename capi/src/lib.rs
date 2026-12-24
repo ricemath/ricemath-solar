@@ -1,6 +1,7 @@
 //! Stateless C interface. Outputs are written only on success; returned strings are static.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
+mod propagate;
 use ricemath_solar as solar;
 use solar::position::SunTimes;
 use solar::{Components, Error, Geocentric, Site, Topocentric};
