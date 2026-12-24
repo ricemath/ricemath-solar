@@ -334,8 +334,9 @@ static void propagate_call(int nrhs, const mxArray *prhs[], int nlhs, mxArray *p
     plhs[1] = failure;
     return;
   }
-  const char *fields[] = {"value", "std_dev", "note", "gradient"};
-  mxArray *r = mxCreateStructMatrix(1, 1, 4, fields);
+  const char *fields[] = {"value", "std_dev", "note", "gradient", "text"};
+  mxArray *r = mxCreateStructMatrix(1, 1, 5, fields);
+  mxArray *text = mxCreateCellMatrix(1, (mwSize)e->nout);
   mxArray *v = mxCreateDoubleMatrix(1, (mwSize)e->nout, mxREAL);
   mxArray *s = mxCreateDoubleMatrix(1, (mwSize)e->nout, mxREAL);
   mxArray *t = mxCreateDoubleMatrix(1, (mwSize)e->nout, mxREAL);
@@ -344,6 +345,8 @@ static void propagate_call(int nrhs, const mxArray *prhs[], int nlhs, mxArray *p
     mxGetPr(v)[j] = out_value[j];
     mxGetPr(s)[j] = out_std[j];
     mxGetPr(t)[j] = (double)out_note[j];
+    const char *note_text = rm_solar_note_text(out_note[j]);
+    mxSetCell(text, (mwIndex)j, mxCreateString(note_text != NULL ? note_text : ""));
     for (size_t i = 0; i < e->nin; i++) {
       mxGetPr(g)[j + i * e->nout] = grad[j * e->nin + i];
     }
@@ -352,6 +355,7 @@ static void propagate_call(int nrhs, const mxArray *prhs[], int nlhs, mxArray *p
   mxSetField(r, 0, "std_dev", s);
   mxSetField(r, 0, "note", t);
   mxSetField(r, 0, "gradient", g);
+  mxSetField(r, 0, "text", text);
   plhs[0] = r;
 }
 
