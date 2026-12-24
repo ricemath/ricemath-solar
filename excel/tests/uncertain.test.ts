@@ -67,8 +67,8 @@ await test("Given the reference table, when the _U functions run, then value and
 
 await test("Given empty standard deviations, when a _U function runs, then std_dev is 0", (): void => {
   const rows = functions.relative_air_mass_u(30, 0);
-  assert.equal(rows[0]?.at(1), 0);
-  assert.equal(rows[0]?.at(2), "");
+  assert.equal(rows.at(0)?.at(1), 0);
+  assert.equal(rows.at(0)?.at(2), "");
 });
 
 await test("Given a bad standard deviation, when a _U function runs, then the error names std_dev", (): void => {
