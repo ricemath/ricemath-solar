@@ -67,7 +67,7 @@ def _result_class(plain_class: type) -> type:
     name = "Uncertain" + plain_class.__name__
     if name not in _UNCERTAIN_RESULTS:
 
-        def to_text(self: Any) -> str:
+        def to_text(self: object) -> str:
             parts = [f"{f.name}={getattr(self, f.name)!r}" for f in fields(self)[:-1]]
             parts += [f"{k} unavailable: {v}" for k, v in self.unavailable.items()]
             return f"{plain_class.__name__}({', '.join(parts)})"
@@ -204,7 +204,7 @@ def wrap(name: str, plain: Callable[..., Any]) -> Callable[..., Any]:
     signature = inspect.signature(plain)
 
     @functools.wraps(plain)
-    def call(*args: Any, **kwargs: Any) -> Any:
+    def call(*args: object, **kwargs: object) -> object:
         for v in args:
             if type(v) not in _PLAIN:
                 break
