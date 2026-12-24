@@ -4,7 +4,8 @@
 #include <stddef.h>
 #include "ricemath_solar_uncertain.h"
 
-typedef int32_t (*rm_prop_fn)(const double *value, const double *std_dev, int32_t backtrack,
+typedef int32_t (*rm_prop_fn)(const double *value, const double *std_dev,
+    int32_t backtrack,
     double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad,
     rm_solar_error_detail *d);
 typedef struct rm_prop_entry {

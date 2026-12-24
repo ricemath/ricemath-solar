@@ -88,11 +88,7 @@ def parse(
     for line in text.splitlines():
         match = STRUCT.match(line)
         if match:
-            fields = [
-                f.strip().rsplit(" ", 1)[1]
-                for f in match.group(2).split(";")
-                if f.strip()
-            ]
+            fields = [f.strip().rsplit(" ", 1)[1] for f in match.group(2).split(";") if f.strip()]
             structs[match.group(1)] = [name.split("[")[0] for name in fields]
             continue
         match = DECL.match(line)
@@ -183,8 +179,7 @@ def c_function(fn: Function, structs: dict[str, list[str]], *, single: bool) -> 
             "  (void)memset(&r, 0, sizeof r);",
         ]
         copy = [
-            f"    out[{i}] = {'(double)' if single else ''}r.{f};"
-            for i, f in enumerate(fields)
+            f"    out[{i}] = {'(double)' if single else ''}r.{f};" for i, f in enumerate(fields)
         ]
     call = ", ".join([*casts, "&r", "d"])
     lines.append(f"  const int32_t code = rm_solar_{fn.name}{suffix}({call});")
@@ -226,9 +221,7 @@ def table(structs: dict[str, list[str]], bound: list[Function]) -> str:
             names = ", ".join(f'"{f}"' for f in fields)
             parts.append(f"static const char *fields_{fn.name}[] = {{{names}}};")
         sizes = [
-            6
-            if fn.name == "sapm_iam"
-            else len(structs.get(kind.removeprefix("const "), []))
+            6 if fn.name == "sapm_iam" else len(structs.get(kind.removeprefix("const "), []))
             for kind in fn.types
         ]
         size_name = "NULL"
@@ -276,7 +269,8 @@ def propagate_table(structs: dict[str, list[str]], bound: list[Function]) -> str
         "#include <stddef.h>",
         '#include "ricemath_solar_uncertain.h"',
         "",
-        "typedef int32_t (*rm_prop_fn)(const double *value, const double *std_dev, int32_t backtrack,",
+        "typedef int32_t (*rm_prop_fn)(const double *value, const double *std_dev,",
+        "    int32_t backtrack,",
         "    double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad,",
         "    rm_solar_error_detail *d);",
         "typedef struct rm_prop_entry {",
@@ -310,14 +304,12 @@ def propagate_table(structs: dict[str, list[str]], bound: list[Function]) -> str
             "    double *out_grad, rm_solar_error_detail *d)",
             "{",
             *([] if has_bt else ["  (void)backtrack;"]),
-            f"  return rm_solar_{name}_propagate({call}out_value, out_std_dev, out_note, "
-            "out_grad, d);",
+            (
+                f"  return rm_solar_{name}_propagate({call}out_value, out_std_dev, "
+                "out_note, out_grad, d);"
+            ),
             "}",
-            "static const char *in_"
-            + name
-            + "[] = {"
-            + ", ".join(f'"{x}"' for x in inputs)
-            + "};",
+            "static const char *in_" + name + "[] = {" + ", ".join(f'"{x}"' for x in inputs) + "};",
             "static const char *out_"
             + name
             + "[] = {"
@@ -368,9 +360,7 @@ def wrapper(fn: Function, structs: dict[str, list[str]], licence: str) -> str:
     if fn.name == "sapm_iam":
         lines.append("%   B must contain exactly six coefficients.")
     if fn.name == "table_iam":
-        lines.append(
-            "%   ANGLES and VALUES must have equal lengths, with at least two knots."
-        )
+        lines.append("%   ANGLES and VALUES must have equal lengths, with at least two knots.")
     lines.append(
         "%   Output: a struct with the fields " + ", ".join(fields) + "."
         if fields
