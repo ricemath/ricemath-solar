@@ -12,7 +12,7 @@ assert.deepEqual(names(declarations), Object.keys(js).sort(), "declared value ex
 const module = await js.load(await readFile(process.argv[2] ?? "target/wasm/solar.wasm"));
 const functions = declarations.match(/export interface Functions \{([^}]+)\}/u);
 assert(functions, "Functions interface exists");
-const members = Array.from(functions[1].matchAll(/^\s+(\w+)\(/gmu), (m) => m[1]).sort();
+const members = Array.from(new Set(Array.from(functions[1].matchAll(/^\s+(\w+)\(/gmu), (m) => m[1]))).sort();
 assert.deepEqual(members, Object.keys(module.f64).sort(), "Functions members");
 assert.deepEqual(members, Object.keys(module.f32).sort(), "f32 members");
 const pkg = JSON.parse(await readFile(new URL("../js/package.json", import.meta.url), "utf8"));

@@ -163,6 +163,89 @@ export async function load(source) {
       if (record) return Object.freeze(Object.fromEntries(fields[record].map((key, i) => [key, values[i]])));
       return values.length === 1 ? values[0] : Object.freeze(values);
     };
+    /** @param {unknown} v @returns {boolean} */
+    const isRecord = (v) => typeof v === "object" && v !== null && !Array.isArray(v)
+      && "value" in v && ("stdDev" in v);
+    /** @param {unknown} v @returns {boolean} */
+    const isUncertain = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && !isRecord(v)
+      && (/** @type {object} */ (v).constructor?.name === "Uncertain"
+        || ["nominal_value", "nominalValue", "nominal", "std_dev", "sigma"].some((k) => k in v));
+    /**
+     * Measured call: numbers and { value, stdDev } records in the plain order.
+     * @param {string} member @param {string} name @param {string[]} parameters
+     * @param {unknown[]} args @param {unknown[]} flat
+     */
+    const measuredCall = (member, name, parameters, args, flat) => {
+      /** @type {number[]} */ const values = [];
+      /** @type {number[]} */ const devs = [];
+      /** @type {string[]} */ const names = [];
+      /** @type {number[]} */ const extras = [];
+      let measuredSeen = false;
+      /** @param {unknown} v @param {string} key */
+      const take = (v, key) => {
+        if (typeof v === "number") { values.push(v); devs.push(0); names.push(key); return; }
+        if (isUncertain(v)) {
+          throw new SolarError(STATUS.INVALID_INPUT, "invalid_input", key,
+            "a RiceMath Uncertain object is not accepted: its correlation with other inputs would be lost; pass { value, stdDev } records, or use the gradient with your own correlation");
+        }
+        if (!isRecord(v)) return badCall(`expected numeric ${key}`);
+        const r = /** @type {{value: unknown, stdDev: unknown}} */ (v);
+        if (typeof r.value !== "number") return badCall(`expected numeric ${key}`);
+        if (typeof r.stdDev !== "number")
+          throw new SolarError(STATUS.INVALID_INPUT, "invalid_input", "std_dev", `std_dev of ${key} must be a number`);
+        measuredSeen = true;
+        values.push(r.value); devs.push(r.stdDev); names.push(key);
+      };
+      args.forEach((value, i) => {
+        const key = parameters[i];
+        if (key === "site" || key === "geocentric") {
+          const obj = /** @type {Record<string, unknown>} */ (value);
+          for (const field of fields[key]) take(obj[field], field);
+        } else if (typeof value === "boolean") extras.push(Number(value));
+        else if (Array.isArray(value)) badCall(`${name} has no measured form`);
+        else take(value, key);
+      });
+      // Without any record the call is a plain call with a bad argument.
+      if (!measuredSeen) {
+        const at = args.findIndex((v) => typeof v !== "number" && typeof v !== "boolean" && !Array.isArray(v)
+          && !(typeof v === "object" && v !== null));
+        if (at >= 0) return badCall(`expected numeric ${parameters[at]}`);
+        return call(name, /** @type {number[]} */ (flat));
+      }
+      const index = functionNames.indexOf(name);
+      const list = [...values, ...devs, ...extras];
+      const ptr = e.rm_solar_wasm_args(list.length);
+      if (!ptr && list.length) return badCall("argument allocation failed");
+      new Float64Array(e.memory.buffer, ptr, list.length).set(list);
+      const status = e.rm_solar_wasm_call_p(index, 0);
+      if (status !== STATUS.OK) {
+        if (status === STATUS.BAD_CALL) return badCall(`${name} has no measured form`);
+        const detail = e.rm_solar_wasm_error_ptr();
+        throw new SolarError(status, text(e.rm_solar_wasm_status_name(status)), text(detail + 48), text(detail + 80));
+      }
+      const n = values.length;
+      const flatValues = Array.from(new Float64Array(e.memory.buffer, e.rm_solar_wasm_result_ptr(), e.rm_solar_wasm_result_len()));
+      const outputs = [];
+      for (let at = 0; at + 3 + n <= flatValues.length; at += 3 + n) {
+        const note = flatValues[at + 2];
+        if (note === 2) {
+          outputs.push(Object.freeze({value: null, stdDev: null, gradient: null, warnings: Object.freeze([]),
+            unavailable: "a jump of the result lies within two standard deviations of an input"}));
+          continue;
+        }
+        const warnings = [];
+        if ((note & 255) === 1) {
+          const input = names[(note >> 8) - 1] ?? "";
+          warnings.push(Object.freeze({kind: "near_limit", input}));
+          console.warn(`near_limit: ${name}${input ? ` (${input})` : ""}`);
+        }
+        outputs.push(Object.freeze({value: flatValues[at], stdDev: flatValues[at + 1],
+          gradient: Object.freeze(flatValues.slice(at + 3, at + 3 + n)), warnings: Object.freeze(warnings)}));
+      }
+      const record = members.find((row) => row[0] === member)?.[3];
+      if (record) return Object.freeze(Object.fromEntries(fields[record].map((key, i) => [key, outputs[i]])));
+      return outputs.length === 1 ? outputs[0] : Object.freeze(outputs);
+    };
     const functions = /** @type {Functions} */ ({call});
     for (const [member, name, names] of members) {
       const parameters = names.split(" ");
@@ -170,17 +253,24 @@ export async function load(source) {
         if (args.length !== parameters.length) return badCall("wrong argument count");
         if (name === "table_iam" && (!Array.isArray(args[1]) || !Array.isArray(args[2]) || args[1].length !== args[2].length))
           return badCall("table arrays must have equal lengths");
+        // The plain path meets a non-number only for a measured call or a bad call.
+        let other = false;
         const flat = args.flatMap((value, i) => {
           const key = parameters[i];
           if (key === "site" || key === "geocentric") {
             if (!value || typeof value !== "object" || Array.isArray(value)) return badCall(`expected ${key} object`);
-            return fields[key].map((field) => /** @type {RecordResult} */ (value)[field]);
+            return fields[key].map((field) => {
+              const part = /** @type {RecordResult} */ (value)[field];
+              if (typeof part !== "number") other = true;
+              return part;
+            });
           }
           if (Array.isArray(value)) return value;
           if (typeof value === "boolean") return [Number(value)];
-          if (typeof value !== "number") return badCall(`expected numeric ${key}`);
+          if (typeof value !== "number") { other = true; return [value]; }
           return [value];
         });
+        if (other) return measuredCall(member, name, parameters, args, flat);
         return call(name, flat);
       };
     }

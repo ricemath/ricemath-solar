@@ -11,8 +11,137 @@ export interface Geocentric { readonly heliocentric_longitude: number; readonly 
 export interface Topocentric { readonly hour_angle: number; readonly right_ascension: number; readonly declination: number; readonly elevation_uncorrected: number; readonly elevation: number; readonly zenith: number; readonly azimuth: number }
 export interface Components { readonly ghi: number; readonly dni: number; readonly dhi: number }
 export interface SunTimes { readonly transit: number; readonly sunrise: number; readonly sunset: number }
+export interface Measure { readonly value: number; readonly stdDev: number }
+export type Measurable = number | Measure;
+export interface Warning { readonly kind: "near_limit"; readonly input: string }
+export interface MeasuredOutput { readonly value: number | null; readonly stdDev: number | null; readonly gradient: readonly number[] | null; readonly warnings: readonly Warning[]; readonly unavailable?: string }
+export type MeasuredRecord<K extends string> = { readonly [P in K]: MeasuredOutput };
+export type MeasurableSite = { readonly [P in keyof Site]: Measurable };
 export type Result = number | readonly number[] | Geocentric | Topocentric | Components | SunTimes;
 export interface Functions {
+  call(name: string, args: ArrayLike<number>): Result;
+  deltaT(year: number): number;
+  deltaT(year: Measurable): MeasuredOutput;
+  julianDay(year: number, month: number, day: number): number;
+  unixToJulianDay(seconds: number): number;
+  unixToJulianDay(seconds: Measurable): MeasuredOutput;
+  spaGeocentric(jd: number, delta_t: number): Geocentric;
+  spaGeocentric(jd: Measurable, delta_t: Measurable): MeasuredRecord<keyof Geocentric>;
+  spaTopocentric(geocentric: Geocentric, site: Site): Topocentric;
+  solarPosition(jd: number, delta_t: number, site: Site): Topocentric;
+  solarPosition(jd: Measurable, delta_t: Measurable, site: MeasurableSite): MeasuredRecord<keyof Topocentric>;
+  cosAngleOfIncidence(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number): number;
+  cosAngleOfIncidence(surface_tilt: Measurable, surface_azimuth: Measurable, solar_zenith: Measurable, solar_azimuth: Measurable): MeasuredOutput;
+  relativeAirMass(zenith: number): number;
+  relativeAirMass(zenith: Measurable): MeasuredOutput;
+  absoluteAirMass(relative_air_mass: number, pressure: number): number;
+  absoluteAirMass(relative_air_mass: Measurable, pressure: Measurable): MeasuredOutput;
+  extraterrestrialIrradiance(day_of_year: number, solar_constant: number): number;
+  extraterrestrialIrradiance(day_of_year: Measurable, solar_constant: Measurable): MeasuredOutput;
+  haurwitzGhi(zenith: number): number;
+  haurwitzGhi(zenith: Measurable): MeasuredOutput;
+  ineichenPerez(zenith: number, air_mass: number, linke_turbidity: number, altitude: number, dni_extra: number): Components;
+  ineichenPerez(zenith: Measurable, air_mass: Measurable, linke_turbidity: Measurable, altitude: Measurable, dni_extra: Measurable): MeasuredRecord<"ghi" | "dni" | "dhi">;
+  clearnessIndex(ghi: number, zenith: number, dni_extra: number): number;
+  clearnessIndex(ghi: Measurable, zenith: Measurable, dni_extra: Measurable): MeasuredOutput;
+  erbsDiffuseFraction(clearness_index: number): number;
+  erbsDiffuseFraction(clearness_index: Measurable): MeasuredOutput;
+  erbs(ghi: number, zenith: number, dni_extra: number): Components;
+  erbs(ghi: Measurable, zenith: Measurable, dni_extra: Measurable): MeasuredRecord<"ghi" | "dni" | "dhi">;
+  isotropicSkyDiffuse(surface_tilt: number, dhi: number): number;
+  isotropicSkyDiffuse(surface_tilt: Measurable, dhi: Measurable): MeasuredOutput;
+  groundDiffuse(surface_tilt: number, ghi: number, albedo: number): number;
+  groundDiffuse(surface_tilt: Measurable, ghi: Measurable, albedo: Measurable): MeasuredOutput;
+  beamComponent(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number): number;
+  beamComponent(surface_tilt: Measurable, surface_azimuth: Measurable, solar_zenith: Measurable, solar_azimuth: Measurable, dni: Measurable): MeasuredOutput;
+  hayDaviesSkyDiffuse(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, dhi: number, dni_extra: number): number;
+  hayDaviesSkyDiffuse(surface_tilt: Measurable, surface_azimuth: Measurable, solar_zenith: Measurable, solar_azimuth: Measurable, dni: Measurable, dhi: Measurable, dni_extra: Measurable): MeasuredOutput;
+  ashraeIam(aoi: number, b0: number): number;
+  ashraeIam(aoi: Measurable, b0: Measurable): MeasuredOutput;
+  martinRuizIam(aoi: number, a_r: number): number;
+  martinRuizIam(aoi: Measurable, a_r: Measurable): MeasuredOutput;
+  physicalIam(aoi: number, n: number, extinction: number, thickness: number): number;
+  physicalIam(aoi: Measurable, n: Measurable, extinction: Measurable, thickness: Measurable): MeasuredOutput;
+  sandiaModuleTemperature(poa_global: number, temp_air: number, wind_speed: number, a: number, b: number): number;
+  sandiaModuleTemperature(poa_global: Measurable, temp_air: Measurable, wind_speed: Measurable, a: Measurable, b: Measurable): MeasuredOutput;
+  sandiaCellTemperature(poa_global: number, temp_air: number, wind_speed: number, a: number, b: number, delta_t: number): number;
+  sandiaCellTemperature(poa_global: Measurable, temp_air: Measurable, wind_speed: Measurable, a: Measurable, b: Measurable, delta_t: Measurable): MeasuredOutput;
+  faimanTemperature(poa_global: number, temp_air: number, wind_speed: number, u0: number, u1: number): number;
+  faimanTemperature(poa_global: Measurable, temp_air: Measurable, wind_speed: Measurable, u0: Measurable, u1: Measurable): MeasuredOutput;
+  pvsystTemperature(poa_global: number, temp_air: number, wind_speed: number, u_c: number, u_v: number, module_efficiency: number, alpha_absorption: number): number;
+  pvsystTemperature(poa_global: Measurable, temp_air: Measurable, wind_speed: Measurable, u_c: Measurable, u_v: Measurable, module_efficiency: Measurable, alpha_absorption: Measurable): MeasuredOutput;
+  rossTemperature(poa_global: number, temp_air: number, noct: number): number;
+  rossTemperature(poa_global: Measurable, temp_air: Measurable, noct: Measurable): MeasuredOutput;
+  noctSimpleTemperature(poa_global: number, temp_air: number, noct: number, module_efficiency: number, transmittance_absorptance: number): number;
+  noctSimpleTemperature(poa_global: Measurable, temp_air: Measurable, noct: Measurable, module_efficiency: Measurable, transmittance_absorptance: Measurable): MeasuredOutput;
+  genericLinearTemperature(poa_global: number, temp_air: number, wind_speed: number, u_const: number, du_wind: number, module_efficiency: number, absorptance: number): number;
+  genericLinearTemperature(poa_global: Measurable, temp_air: Measurable, wind_speed: Measurable, u_const: Measurable, du_wind: Measurable, module_efficiency: Measurable, absorptance: Measurable): MeasuredOutput;
+  bolandDiffuseFraction(clearness_index: number, a: number, b: number): number;
+  bolandDiffuseFraction(clearness_index: Measurable, a: Measurable, b: Measurable): MeasuredOutput;
+  boland(ghi: number, zenith: number, dni_extra: number, a: number, b: number): Components;
+  boland(ghi: Measurable, zenith: Measurable, dni_extra: Measurable, a: Measurable, b: Measurable): MeasuredRecord<"ghi" | "dni" | "dhi">;
+  orgillHollandsDiffuseFraction(clearness_index: number): number;
+  orgillHollandsDiffuseFraction(clearness_index: Measurable): MeasuredOutput;
+  orgillHollands(ghi: number, zenith: number, dni_extra: number): Components;
+  orgillHollands(ghi: Measurable, zenith: Measurable, dni_extra: Measurable): MeasuredRecord<"ghi" | "dni" | "dhi">;
+  closureDni(ghi: number, dhi: number, zenith: number): number;
+  closureDni(ghi: Measurable, dhi: Measurable, zenith: Measurable): MeasuredOutput;
+  closureGhi(dni: number, dhi: number, zenith: number): number;
+  closureGhi(dni: Measurable, dhi: Measurable, zenith: Measurable): MeasuredOutput;
+  closureDhi(ghi: number, dni: number, zenith: number): number;
+  closureDhi(ghi: Measurable, dni: Measurable, zenith: Measurable): MeasuredOutput;
+  clearskyIndex(ghi: number, clearsky_ghi: number, max_index: number): number;
+  clearskyIndex(ghi: Measurable, clearsky_ghi: Measurable, max_index: Measurable): MeasuredOutput;
+  trackerIdealRotation(solar_zenith: number, solar_azimuth: number, axis_tilt: number, axis_azimuth: number): number;
+  trackerIdealRotation(solar_zenith: Measurable, solar_azimuth: Measurable, axis_tilt: Measurable, axis_azimuth: Measurable): MeasuredOutput;
+  trackerRotation(solar_zenith: number, solar_azimuth: number, axis_tilt: number, axis_azimuth: number, max_angle: number, gcr: number, backtrack: boolean | number): number;
+  trackerRotation(solar_zenith: Measurable, solar_azimuth: Measurable, axis_tilt: Measurable, axis_azimuth: Measurable, max_angle: Measurable, gcr: Measurable, backtrack: boolean | number): MeasuredOutput;
+  trackerSurface(rotation: number, axis_tilt: number, axis_azimuth: number): readonly [number, number];
+  trackerSurface(rotation: Measurable, axis_tilt: Measurable, axis_azimuth: Measurable): readonly MeasuredOutput[];
+  profileAngle(solar_zenith: number, solar_azimuth: number, surface_azimuth: number): number;
+  profileAngle(solar_zenith: Measurable, solar_azimuth: Measurable, surface_azimuth: Measurable): MeasuredOutput;
+  maskingAngle(surface_tilt: number, gcr: number, slant_height: number): number;
+  maskingAngle(surface_tilt: Measurable, gcr: Measurable, slant_height: Measurable): MeasuredOutput;
+  rowShadedFraction(profile_angle: number, surface_tilt: number, gcr: number): number;
+  rowShadedFraction(profile_angle: Measurable, surface_tilt: Measurable, gcr: Measurable): MeasuredOutput;
+  maskedSkyViewFactor(surface_tilt: number, masking_angle: number): number;
+  maskedSkyViewFactor(surface_tilt: Measurable, masking_angle: Measurable): MeasuredOutput;
+  schlickIam(aoi: number): number;
+  schlickIam(aoi: Measurable): MeasuredOutput;
+  sapmIam(aoi: number, b: readonly [number, number, number, number, number, number]): number;
+  tableIam(aoi: number, angles: readonly number[], values: readonly number[]): number;
+  sunRiseTransitSet(jd_0h_ut: number, delta_t: number, site: Site): SunTimes;
+  sunRiseTransitSet(jd_0h_ut: Measurable, delta_t: Measurable, site: MeasurableSite): MeasuredRecord<keyof SunTimes>;
+  hourAngle(hours_ut: number, longitude: number, equation_of_time: number): number;
+  hourAngle(hours_ut: Measurable, longitude: Measurable, equation_of_time: Measurable): MeasuredOutput;
+  analyticSunPosition(latitude: number, declination: number, hour_angle: number): readonly [number, number];
+  analyticSunPosition(latitude: Measurable, declination: Measurable, hour_angle: Measurable): readonly MeasuredOutput[];
+  sunsetHourAngle(latitude: number, declination: number): number;
+  sunsetHourAngle(latitude: Measurable, declination: Measurable): MeasuredOutput;
+  dailyExtraterrestrialHorizontal(latitude: number, declination: number, dni_extra: number): number;
+  dailyExtraterrestrialHorizontal(latitude: Measurable, declination: Measurable, dni_extra: Measurable): MeasuredOutput;
+  reindlSkyDiffuse(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, ghi: number, dhi: number, dni_extra: number): number;
+  reindlSkyDiffuse(surface_tilt: Measurable, surface_azimuth: Measurable, solar_zenith: Measurable, solar_azimuth: Measurable, dni: Measurable, ghi: Measurable, dhi: Measurable, dni_extra: Measurable): MeasuredOutput;
+  klucherSkyDiffuse(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, ghi: number, dhi: number): number;
+  klucherSkyDiffuse(surface_tilt: Measurable, surface_azimuth: Measurable, solar_zenith: Measurable, solar_azimuth: Measurable, ghi: Measurable, dhi: Measurable): MeasuredOutput;
+  kingSkyDiffuse(surface_tilt: number, solar_zenith: number, ghi: number, dhi: number): number;
+  kingSkyDiffuse(surface_tilt: Measurable, solar_zenith: Measurable, ghi: Measurable, dhi: Measurable): MeasuredOutput;
+}
+/**
+ * These plain overloads repeat the ones above and merge in last. A type that takes the parameters of one
+ * function (Parameters<...>) reads the last overload and so sees the plain signature. Calls still
+ * resolve to the plain overload first.
+ */
+export interface Functions {
+  beamComponent(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number): number;
+  hayDaviesSkyDiffuse(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, dhi: number, dni_extra: number): number;
+  analyticSunPosition(latitude: number, declination: number, hour_angle: number): readonly [number, number];
+  dailyExtraterrestrialHorizontal(latitude: number, declination: number, dni_extra: number): number;
+  reindlSkyDiffuse(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, ghi: number, dhi: number, dni_extra: number): number;
+  klucherSkyDiffuse(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, ghi: number, dhi: number): number;
+}
+/** The plain signatures only: for code that takes the parameters of one function. */
+export interface PlainFunctions {
   call(name: string, args: ArrayLike<number>): Result;
   deltaT(year: number): number;
   julianDay(year: number, month: number, day: number): number;
