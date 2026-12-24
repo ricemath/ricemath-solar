@@ -2477,6 +2477,71 @@ printf "%.6f\n", $result;
 
 - **Method:** Uses the linear absorbed-power heat balance.
 
+## Measured inputs
+
+Plain calls do not change. Every example above still works as it is. This section is for
+inputs that you know only with an error bar.
+
+Use the same function name. Pass a record `{ value => ..., std_dev => ... }` for a measured input
+and a plain number for an exact input, in the original argument order. The call returns
+`value`, `std_dev` and `gradient` (one slope per input, also for an exact input).
+A function with several results returns a hash of such records, one for each result name.
+
+The inputs are independent. A plain number, or a record with `std_dev` 0, is exact.
+A temperature `std_dev` is a difference in degrees.
+The nominal `value` is the same as the plain call.
+
+Here are the two calls side by side:
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Solar ();
+
+# Plain call: one number.
+my $plain = Math::RiceMath::Solar::sandia_module_temperature( 800, 25, 2, -3.56, -0.075 );
+
+# Measured call: same name and order. The result is a hash.
+my $measured = Math::RiceMath::Solar::sandia_module_temperature(
+    { value => 800, std_dev => 8 }, { value => 25, std_dev => 0.5 }, 2, -3.56, -0.075 );
+print "$measured->{value} +/- $measured->{std_dev}\n";
+print "slope for poa_global: $measured->{gradient}[0]\n";
+```
+
+A `std_dev` that is negative, infinite or NaN fails and the error names `std_dev`.
+An object of RiceMath Uncertain is rejected, because converting it would lose its correlations.
+The `_f32` calls do not take records.
+
+If two inputs are correlated, the independent result is not right. Use the `gradient` with your
+own covariance: the variance is the sum of `g[i] * g[j] * cov(i, j)` over all pairs.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Solar ();
+
+my $result = Math::RiceMath::Solar::sandia_module_temperature(
+    { value => 800, std_dev => 8 }, { value => 25, std_dev => 0.5 }, 2, -3.56, -0.075 );
+my @g   = @{ $result->{gradient} };
+my @cov = ( [ 64, 1.2 ], [ 1.2, 0.25 ] );    # poa_global and temp_air only
+my $variance = 0;
+for my $i ( 0 .. 1 ) {
+    for my $j ( 0 .. 1 ) {
+        $variance += $g[$i] * $g[$j] * $cov[$i][$j];
+    }
+}
+print "correlated std_dev: ", sqrt($variance), "\n";
+```
+
+If an input is within two standard deviations of its valid range or of a nearby seam, the call
+still returns the full result and `carp` writes `near_limit` and the input name. At a corner
+(a step of at most 0.01 of `std_dev`) the result is `u + s` with a consistent gradient.
+At a jump, the affected result is `undef`, and the key `unavailable`
+of the returned hash maps the result name to the reason. The other results stay available.
+If no result is left, the call throws an error that starts with `unavailable`.
+A function with a site (`solar_position`, `sun_rise_transit_set`) takes its fields as numbers or
+records inside the site hash.
+
 ## Errors
 
 When a call fails, the module throws an error object. Its class is a subclass of `Math::RiceMath::Solar::Error`:
