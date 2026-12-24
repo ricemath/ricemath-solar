@@ -546,6 +546,10 @@ mod tests {
     /// # Safety
     /// The pointers must satisfy the export named by `name`.
     #[rustfmt::skip]
+    #[expect(
+        clippy::multiple_unsafe_ops_per_block,
+        reason = "one flat dispatch table; every arm has the same contract"
+    )]
     unsafe fn invoke(name: &str, v: *const f64, u: *const f64, corr: *const f64, ov: *mut f64, os: *mut f64, on: *mut i32, og: *mut f64, d: *mut Detail) -> i32 {
         // SAFETY: the caller upholds the contract of the named export.
         unsafe {
