@@ -200,7 +200,7 @@ def test_replay_backend() -> None:
     assert backend is not None, "pyrmathsolar fell back to the ctypes layer"
     assert backend.__name__ == "pyrmathsolar._native_pyo3", backend.__name__
     for name, (function, _) in FUNCTIONS.items():
-        assert function is getattr(backend, name), name
+        assert getattr(function, "__wrapped__", function) is getattr(backend, name), name
 
 
 def test_every_function_covered() -> None:
@@ -270,7 +270,7 @@ def test_wheel_uses_the_pyo3_module() -> None:
     assert backend.__name__ == NAME
     assert Path(backend.__file__).suffix in {".so", ".pyd"}, backend.__file__
     assert not Path(backend.__file__).is_relative_to(ROOT / "python"), backend.__file__
-    assert solar.julian_day is backend.julian_day
+    assert solar.julian_day.__wrapped__ is backend.julian_day
 
 
 @installed
@@ -282,7 +282,7 @@ def test_replay_through_pyo3_has_equal_bits() -> None:
     backend = vars(solar)["_backend"]
     assert backend is not None, "pyrmathsolar fell back to the ctypes layer"
     for name, (function, _) in FUNCTIONS.items():
-        assert function is getattr(backend, name), name
+        assert getattr(function, "__wrapped__", function) is getattr(backend, name), name
     differences = [d for d in map(compare_call, records) if d is not None]
     assert not differences, differences[:10]
 
