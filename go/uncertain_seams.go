@@ -51,14 +51,6 @@ func componentsOf[T Float](o []OutputP[T], err error) (ComponentsP[T], error) {
 	return ComponentsP[T]{Ghi: o[0], Dni: o[1], Dhi: o[2]}, nil
 }
 
-func componentsU[T Float](o []OutputP[T], err error) (ComponentsU[T], error) {
-	c, err := componentsOf(o, err)
-	if err != nil {
-		return ComponentsU[T]{}, err
-	}
-	return c.Components(), nil
-}
-
 // ---- haurwitz_ghi: the seam at 90 degrees is a corner (step 0, both slopes 0).
 
 func haurwitzGrad(v []float64) []float64 {
