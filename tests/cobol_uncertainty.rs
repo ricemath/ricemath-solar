@@ -62,6 +62,44 @@ fn the_page_shows_plain_first_and_uncertainty_later() {
 }
 
 #[test]
+fn the_example_and_the_reference_replay_run_with_cobc() {
+    // Given cobc and the C archive, when the -U example and the reference replay run, then output and rows agree.
+    let root = env!("CARGO_MANIFEST_DIR");
+    let lib = format!("{root}/target/release/libricemath_solar_capi.a");
+    let have_cobc = Command::new("cobc").arg("--version").output().is_ok();
+    if !have_cobc || !std::path::Path::new(&lib).exists() {
+        eprintln!("skipped: cobc or the C archive is missing");
+        return;
+    }
+    let out = format!("{root}/target/cobol-u-test");
+    std::fs::create_dir_all(&out).expect("out folder");
+    for (src, name) in [
+        ("cobol/examples/uncertain_example.cob", "uexample"),
+        ("cobol/tests/uncertain_reference.cob", "ureference"),
+    ] {
+        let exe = format!("{out}/{name}");
+        let built = Command::new("cobc")
+            .args(["-x", "-free", "-I", "cobol/copy", "-static", "-o", &exe, src])
+            .args(["cobol/src/rmsolar_u.cob", &lib, "-ldl", "-lpthread", "-lm"])
+            .current_dir(root)
+            .status()
+            .expect("cobc");
+        assert!(built.success(), "{name} build");
+        let mut run = Command::new(&exe);
+        if name == "ureference" {
+            run.arg("tests/data/uncertain_reference.tsv");
+        }
+        let output = run.current_dir(root).output().expect("run");
+        assert!(output.status.success(), "{name} run");
+        if name == "uexample" {
+            let expected = std::fs::read(format!("{root}/cobol/examples/uncertain_example.expected"))
+                .expect("expected");
+            assert_eq!(output.stdout, expected);
+        }
+    }
+}
+
+#[test]
 fn the_generator_output_is_current() {
     // Given the generator, when it runs with --check, then the generated COBOL files are current.
     let status = Command::new("python3")
