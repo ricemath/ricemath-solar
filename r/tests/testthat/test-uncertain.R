@@ -41,7 +41,7 @@ reference_rows <- function() {
          expected = as.numeric(c[length(c)]), id = paste0(c[1], c[2]))
   })
 }
-field_of <- function(r, f) if (f == "") r else r[[c(tilt = "surface_tilt", azimuth = "surface_azimuth")[f] %||% f]]
+field_of <- function(r, f) if (f == "") r else r[[unname(c(tilt = "surface_tilt", azimuth = "surface_azimuth")[f] %||% f)]]
 `%||%` <- function(a, b) if (is.na(a)) b else a
 
 test_that("Plain R compatibility", {
