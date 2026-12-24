@@ -15,6 +15,7 @@ const fail = (message) => {
   throw new Error(message);
 };
 function shape(type) {
+  if (type === "Cell[][]") return { type: "any", dimensionality: "matrix" };
   if (!/^(number|boolean|string|boolean\s*\|\s*number)(\[\]\[\])?$/.test(type))
     fail(`Unsupported type ${type}`);
   return {

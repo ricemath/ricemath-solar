@@ -1708,6 +1708,2555 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "DELTA_T_U",
+      "name": "DELTA_T_U",
+      "description": "Estimate TT minus UT from a decimal year. Future values are predictions. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "year",
+          "description": "Decimal year, finite in [-2000, 6000].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_year",
+          "description": "Standard deviation of year, in the unit of year; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "UNIX_TO_JULIAN_DAY_U",
+      "name": "UNIX_TO_JULIAN_DAY_U",
+      "description": "Convert a Unix timestamp to Julian day. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "seconds",
+          "description": "Seconds since Unix epoch UTC, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_seconds",
+          "description": "Standard deviation of seconds, in the unit of seconds; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPA_GEOCENTRIC_U",
+      "name": "SPA_GEOCENTRIC_U",
+      "description": "Calculate geocentric SPA coordinates. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "jd",
+          "description": "UT Julian day in days, finite in [990557.5, 3912880.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "TT minus UT in seconds, finite in [-8000, 8000].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_jd",
+          "description": "Standard deviation of jd, in the unit of jd; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_delta_t",
+          "description": "Standard deviation of delta_t, in the unit of delta_t; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COS_ANGLE_OF_INCIDENCE_U",
+      "name": "COS_ANGLE_OF_INCIDENCE_U",
+      "description": "Project the sun direction onto a surface normal. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "surface_tilt",
+          "description": "Tilt in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_azimuth",
+          "description": "Azimuth in degrees east of north, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_azimuth",
+          "description": "Azimuth in degrees east of north, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_surface_tilt",
+          "description": "Standard deviation of surface_tilt, in the unit of surface_tilt; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_surface_azimuth",
+          "description": "Standard deviation of surface_azimuth, in the unit of surface_azimuth; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_solar_zenith",
+          "description": "Standard deviation of solar_zenith, in the unit of solar_zenith; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_solar_azimuth",
+          "description": "Standard deviation of solar_azimuth, in the unit of solar_azimuth; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RELATIVE_AIR_MASS_U",
+      "name": "RELATIVE_AIR_MASS_U",
+      "description": "Estimate relative optical air mass. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_zenith",
+          "description": "Standard deviation of zenith, in the unit of zenith; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ABSOLUTE_AIR_MASS_U",
+      "name": "ABSOLUTE_AIR_MASS_U",
+      "description": "Correct air mass for atmospheric pressure. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "relative_air_mass",
+          "description": "Relative air mass, dimensionless, finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Pressure in Pa, finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_relative_air_mass",
+          "description": "Standard deviation of relative_air_mass, in the unit of relative_air_mass; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_pressure",
+          "description": "Standard deviation of pressure, in the unit of pressure; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXTRATERRESTRIAL_IRRADIANCE_U",
+      "name": "EXTRATERRESTRIAL_IRRADIANCE_U",
+      "description": "Estimate normal extraterrestrial irradiance. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "day_of_year",
+          "description": "Day of year, finite in [1, 367); fractions allowed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_constant",
+          "description": "Solar constant in W/m², finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_day_of_year",
+          "description": "Standard deviation of day_of_year, in the unit of day_of_year; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_solar_constant",
+          "description": "Standard deviation of solar_constant, in the unit of solar_constant; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HAURWITZ_GHI_U",
+      "name": "HAURWITZ_GHI_U",
+      "description": "Estimate Haurwitz clear-sky global irradiance. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_zenith",
+          "description": "Standard deviation of zenith, in the unit of zenith; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INEICHEN_PEREZ_U",
+      "name": "INEICHEN_PEREZ_U",
+      "description": "Estimate Ineichen-Perez clear-sky components. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "air_mass",
+          "description": "Absolute air mass, dimensionless, finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "linke_turbidity",
+          "description": "Turbidity, dimensionless, finite >= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Altitude in metres, finite in [-1000, 10000].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni_extra",
+          "description": "Normal irradiance in W/m², finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_zenith",
+          "description": "Standard deviation of zenith, in the unit of zenith; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_air_mass",
+          "description": "Standard deviation of air_mass, in the unit of air_mass; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_linke_turbidity",
+          "description": "Standard deviation of linke_turbidity, in the unit of linke_turbidity; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_altitude",
+          "description": "Standard deviation of altitude, in the unit of altitude; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_dni_extra",
+          "description": "Standard deviation of dni_extra, in the unit of dni_extra; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CLEARNESS_INDEX_U",
+      "name": "CLEARNESS_INDEX_U",
+      "description": "Normalize GHI to the clearness index. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "ghi",
+          "description": "Global irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni_extra",
+          "description": "Normal irradiance in W/m², finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_ghi",
+          "description": "Standard deviation of ghi, in the unit of ghi; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_zenith",
+          "description": "Standard deviation of zenith, in the unit of zenith; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_dni_extra",
+          "description": "Standard deviation of dni_extra, in the unit of dni_extra; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ERBS_DIFFUSE_FRACTION_U",
+      "name": "ERBS_DIFFUSE_FRACTION_U",
+      "description": "Estimate the Erbs diffuse fraction. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "clearness_index",
+          "description": "Index, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_clearness_index",
+          "description": "Standard deviation of clearness_index, in the unit of clearness_index; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ERBS_U",
+      "name": "ERBS_U",
+      "description": "Decompose GHI with the Erbs model. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "ghi",
+          "description": "Global irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni_extra",
+          "description": "Normal irradiance in W/m², finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_ghi",
+          "description": "Standard deviation of ghi, in the unit of ghi; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_zenith",
+          "description": "Standard deviation of zenith, in the unit of zenith; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_dni_extra",
+          "description": "Standard deviation of dni_extra, in the unit of dni_extra; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ISOTROPIC_SKY_DIFFUSE_U",
+      "name": "ISOTROPIC_SKY_DIFFUSE_U",
+      "description": "Calculate isotropic sky diffuse irradiance. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "surface_tilt",
+          "description": "Tilt in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dhi",
+          "description": "Diffuse horizontal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_surface_tilt",
+          "description": "Standard deviation of surface_tilt, in the unit of surface_tilt; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_dhi",
+          "description": "Standard deviation of dhi, in the unit of dhi; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GROUND_DIFFUSE_U",
+      "name": "GROUND_DIFFUSE_U",
+      "description": "Calculate ground reflected irradiance. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "surface_tilt",
+          "description": "Tilt in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ghi",
+          "description": "Global horizontal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "albedo",
+          "description": "Dimensionless ground reflectance, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_surface_tilt",
+          "description": "Standard deviation of surface_tilt, in the unit of surface_tilt; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_ghi",
+          "description": "Standard deviation of ghi, in the unit of ghi; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_albedo",
+          "description": "Standard deviation of albedo, in the unit of albedo; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BEAM_COMPONENT_U",
+      "name": "BEAM_COMPONENT_U",
+      "description": "Project direct beam irradiance. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "surface_tilt",
+          "description": "Tilt in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_azimuth",
+          "description": "Azimuth east of north in degrees, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_azimuth",
+          "description": "Azimuth east of north in degrees, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni",
+          "description": "Direct normal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_surface_tilt",
+          "description": "Standard deviation of surface_tilt, in the unit of surface_tilt; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_surface_azimuth",
+          "description": "Standard deviation of surface_azimuth, in the unit of surface_azimuth; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_solar_zenith",
+          "description": "Standard deviation of solar_zenith, in the unit of solar_zenith; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_solar_azimuth",
+          "description": "Standard deviation of solar_azimuth, in the unit of solar_azimuth; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_dni",
+          "description": "Standard deviation of dni, in the unit of dni; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HAY_DAVIES_SKY_DIFFUSE_U",
+      "name": "HAY_DAVIES_SKY_DIFFUSE_U",
+      "description": "Calculate Hay-Davies sky diffuse irradiance. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "surface_tilt",
+          "description": "Tilt in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_azimuth",
+          "description": "Azimuth east of north in degrees, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_azimuth",
+          "description": "Azimuth east of north in degrees, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni",
+          "description": "Direct normal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dhi",
+          "description": "Diffuse horizontal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni_extra",
+          "description": "Extraterrestrial normal irradiance in W/m², finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_surface_tilt",
+          "description": "Standard deviation of surface_tilt, in the unit of surface_tilt; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_surface_azimuth",
+          "description": "Standard deviation of surface_azimuth, in the unit of surface_azimuth; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_solar_zenith",
+          "description": "Standard deviation of solar_zenith, in the unit of solar_zenith; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_solar_azimuth",
+          "description": "Standard deviation of solar_azimuth, in the unit of solar_azimuth; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_dni",
+          "description": "Standard deviation of dni, in the unit of dni; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_dhi",
+          "description": "Standard deviation of dhi, in the unit of dhi; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_dni_extra",
+          "description": "Standard deviation of dni_extra, in the unit of dni_extra; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ASHRAE_IAM_U",
+      "name": "ASHRAE_IAM_U",
+      "description": "Calculate the ASHRAE incidence modifier. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "aoi",
+          "description": "Incidence angle in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b0",
+          "description": "Dimensionless coefficient, finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_aoi",
+          "description": "Standard deviation of aoi, in the unit of aoi; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_b0",
+          "description": "Standard deviation of b0, in the unit of b0; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MARTIN_RUIZ_IAM_U",
+      "name": "MARTIN_RUIZ_IAM_U",
+      "description": "Calculate the Martin-Ruiz incidence modifier. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "aoi",
+          "description": "Incidence angle in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_r",
+          "description": "Dimensionless coefficient, finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_aoi",
+          "description": "Standard deviation of aoi, in the unit of aoi; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_a_r",
+          "description": "Standard deviation of a_r, in the unit of a_r; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PHYSICAL_IAM_U",
+      "name": "PHYSICAL_IAM_U",
+      "description": "Calculate the physical incidence modifier. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "aoi",
+          "description": "Incidence angle in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Refractive index, finite >= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "extinction",
+          "description": "Extinction in 1/m, finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thickness",
+          "description": "Thickness in metres, finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_aoi",
+          "description": "Standard deviation of aoi, in the unit of aoi; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_n",
+          "description": "Standard deviation of n, in the unit of n; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_extinction",
+          "description": "Standard deviation of extinction, in the unit of extinction; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_thickness",
+          "description": "Standard deviation of thickness, in the unit of thickness; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SANDIA_MODULE_TEMPERATURE_U",
+      "name": "SANDIA_MODULE_TEMPERATURE_U",
+      "description": "Estimate module temperature with caller-supplied Sandia coefficients. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "poa_global",
+          "description": "Plane-of-array irradiance in W/m², finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temp_air",
+          "description": "Air temperature in °C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wind_speed",
+          "description": "Wind speed in m/s, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless empirical coefficient, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Empirical coefficient in s/m, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_poa_global",
+          "description": "Standard deviation of poa_global, in the unit of poa_global; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_temp_air",
+          "description": "Standard deviation of temp_air, in the unit of temp_air; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_wind_speed",
+          "description": "Standard deviation of wind_speed, in the unit of wind_speed; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_a",
+          "description": "Standard deviation of a, in the unit of a; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_b",
+          "description": "Standard deviation of b, in the unit of b; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SANDIA_CELL_TEMPERATURE_U",
+      "name": "SANDIA_CELL_TEMPERATURE_U",
+      "description": "Estimate cell temperature with caller-supplied Sandia coefficients. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "poa_global",
+          "description": "Plane-of-array irradiance in W/m², finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temp_air",
+          "description": "Air temperature in °C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wind_speed",
+          "description": "Wind speed in m/s, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless empirical coefficient, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Empirical coefficient in s/m, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "Cell-minus-module temperature at 1000 W/m² in °C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_poa_global",
+          "description": "Standard deviation of poa_global, in the unit of poa_global; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_temp_air",
+          "description": "Standard deviation of temp_air, in the unit of temp_air; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_wind_speed",
+          "description": "Standard deviation of wind_speed, in the unit of wind_speed; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_a",
+          "description": "Standard deviation of a, in the unit of a; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_b",
+          "description": "Standard deviation of b, in the unit of b; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_delta_t",
+          "description": "Standard deviation of delta_t, in the unit of delta_t; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FAIMAN_TEMPERATURE_U",
+      "name": "FAIMAN_TEMPERATURE_U",
+      "description": "Estimate module temperature with Faiman heat-loss coefficients. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "poa_global",
+          "description": "Plane-of-array irradiance in W/m², finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temp_air",
+          "description": "Air temperature in °C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wind_speed",
+          "description": "Wind speed in m/s, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u0",
+          "description": "Still-air heat-loss coefficient in W/(m²·K), finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u1",
+          "description": "Wind heat-loss coefficient in W/(m²·K) per m/s, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_poa_global",
+          "description": "Standard deviation of poa_global, in the unit of poa_global; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_temp_air",
+          "description": "Standard deviation of temp_air, in the unit of temp_air; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_wind_speed",
+          "description": "Standard deviation of wind_speed, in the unit of wind_speed; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_u0",
+          "description": "Standard deviation of u0, in the unit of u0; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_u1",
+          "description": "Standard deviation of u1, in the unit of u1; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PVSYST_TEMPERATURE_U",
+      "name": "PVSYST_TEMPERATURE_U",
+      "description": "Estimate temperature with the PVsyst thermal balance. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "poa_global",
+          "description": "Plane-of-array irradiance in W/m², finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temp_air",
+          "description": "Air temperature in °C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wind_speed",
+          "description": "Wind speed in m/s, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_c",
+          "description": "Still-air heat-loss coefficient in W/(m²·K), finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_v",
+          "description": "Wind heat-loss coefficient in W/(m²·K) per m/s, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "module_efficiency",
+          "description": "Dimensionless electrical efficiency, finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha_absorption",
+          "description": "Dimensionless absorption fraction, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_poa_global",
+          "description": "Standard deviation of poa_global, in the unit of poa_global; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_temp_air",
+          "description": "Standard deviation of temp_air, in the unit of temp_air; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_wind_speed",
+          "description": "Standard deviation of wind_speed, in the unit of wind_speed; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_u_c",
+          "description": "Standard deviation of u_c, in the unit of u_c; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_u_v",
+          "description": "Standard deviation of u_v, in the unit of u_v; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_module_efficiency",
+          "description": "Standard deviation of module_efficiency, in the unit of module_efficiency; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_alpha_absorption",
+          "description": "Standard deviation of alpha_absorption, in the unit of alpha_absorption; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROSS_TEMPERATURE_U",
+      "name": "ROSS_TEMPERATURE_U",
+      "description": "Estimate Ross cell temperature. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "poa_global",
+          "description": "Irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temp_air",
+          "description": "Air temperature in °C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "noct",
+          "description": "Nominal cell temperature in °C, finite > 20.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_poa_global",
+          "description": "Standard deviation of poa_global, in the unit of poa_global; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_temp_air",
+          "description": "Standard deviation of temp_air, in the unit of temp_air; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_noct",
+          "description": "Standard deviation of noct, in the unit of noct; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NOCT_SIMPLE_TEMPERATURE_U",
+      "name": "NOCT_SIMPLE_TEMPERATURE_U",
+      "description": "Estimate corrected NOCT cell temperature. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "poa_global",
+          "description": "Irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temp_air",
+          "description": "Air temperature in °C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "noct",
+          "description": "Nominal cell temperature in °C, finite > 20.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "module_efficiency",
+          "description": "Efficiency fraction, finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "transmittance_absorptance",
+          "description": "Optical fraction, finite in [2^-1022, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_poa_global",
+          "description": "Standard deviation of poa_global, in the unit of poa_global; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_temp_air",
+          "description": "Standard deviation of temp_air, in the unit of temp_air; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_noct",
+          "description": "Standard deviation of noct, in the unit of noct; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_module_efficiency",
+          "description": "Standard deviation of module_efficiency, in the unit of module_efficiency; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_transmittance_absorptance",
+          "description": "Standard deviation of transmittance_absorptance, in the unit of transmittance_absorptance; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GENERIC_LINEAR_TEMPERATURE_U",
+      "name": "GENERIC_LINEAR_TEMPERATURE_U",
+      "description": "Estimate cell temperature with linear heat loss. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "poa_global",
+          "description": "Irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temp_air",
+          "description": "Air temperature in °C, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wind_speed",
+          "description": "Wind speed in m/s, finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_const",
+          "description": "Heat loss in W/(m²·K), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "du_wind",
+          "description": "Wind heat loss in W/(m²·K) per m/s, finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "module_efficiency",
+          "description": "Efficiency fraction, finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "absorptance",
+          "description": "Absorption fraction, finite in [2^-1022, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_poa_global",
+          "description": "Standard deviation of poa_global, in the unit of poa_global; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_temp_air",
+          "description": "Standard deviation of temp_air, in the unit of temp_air; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_wind_speed",
+          "description": "Standard deviation of wind_speed, in the unit of wind_speed; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_u_const",
+          "description": "Standard deviation of u_const, in the unit of u_const; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_du_wind",
+          "description": "Standard deviation of du_wind, in the unit of du_wind; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_module_efficiency",
+          "description": "Standard deviation of module_efficiency, in the unit of module_efficiency; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_absorptance",
+          "description": "Standard deviation of absorptance, in the unit of absorptance; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BOLAND_DIFFUSE_FRACTION_U",
+      "name": "BOLAND_DIFFUSE_FRACTION_U",
+      "description": "Estimate the Boland diffuse fraction. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "clearness_index",
+          "description": "Index, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Fit coefficient, dimensionless, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Fit coefficient, dimensionless, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_clearness_index",
+          "description": "Standard deviation of clearness_index, in the unit of clearness_index; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_a",
+          "description": "Standard deviation of a, in the unit of a; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_b",
+          "description": "Standard deviation of b, in the unit of b; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BOLAND_U",
+      "name": "BOLAND_U",
+      "description": "Decompose GHI with the Boland model. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "ghi",
+          "description": "Global irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni_extra",
+          "description": "Normal irradiance in W/m², finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Fit coefficient, dimensionless, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Fit coefficient, dimensionless, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_ghi",
+          "description": "Standard deviation of ghi, in the unit of ghi; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_zenith",
+          "description": "Standard deviation of zenith, in the unit of zenith; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_dni_extra",
+          "description": "Standard deviation of dni_extra, in the unit of dni_extra; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_a",
+          "description": "Standard deviation of a, in the unit of a; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_b",
+          "description": "Standard deviation of b, in the unit of b; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ORGILL_HOLLANDS_DIFFUSE_FRACTION_U",
+      "name": "ORGILL_HOLLANDS_DIFFUSE_FRACTION_U",
+      "description": "Estimate the Orgill-Hollands diffuse fraction. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "clearness_index",
+          "description": "Index, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_clearness_index",
+          "description": "Standard deviation of clearness_index, in the unit of clearness_index; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ORGILL_HOLLANDS_U",
+      "name": "ORGILL_HOLLANDS_U",
+      "description": "Decompose GHI with the Orgill-Hollands model. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "ghi",
+          "description": "Global irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni_extra",
+          "description": "Normal irradiance in W/m², finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_ghi",
+          "description": "Standard deviation of ghi, in the unit of ghi; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_zenith",
+          "description": "Standard deviation of zenith, in the unit of zenith; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_dni_extra",
+          "description": "Standard deviation of dni_extra, in the unit of dni_extra; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CLOSURE_DNI_U",
+      "name": "CLOSURE_DNI_U",
+      "description": "Recover direct normal irradiance by closure. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "ghi",
+          "description": "Global irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dhi",
+          "description": "Diffuse irradiance in W/m², finite in [0, ghi].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_ghi",
+          "description": "Standard deviation of ghi, in the unit of ghi; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_dhi",
+          "description": "Standard deviation of dhi, in the unit of dhi; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_zenith",
+          "description": "Standard deviation of zenith, in the unit of zenith; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CLOSURE_GHI_U",
+      "name": "CLOSURE_GHI_U",
+      "description": "Recover global horizontal irradiance by closure. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "dni",
+          "description": "Direct normal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dhi",
+          "description": "Diffuse irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_dni",
+          "description": "Standard deviation of dni, in the unit of dni; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_dhi",
+          "description": "Standard deviation of dhi, in the unit of dhi; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_zenith",
+          "description": "Standard deviation of zenith, in the unit of zenith; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CLOSURE_DHI_U",
+      "name": "CLOSURE_DHI_U",
+      "description": "Recover diffuse horizontal irradiance by closure. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "ghi",
+          "description": "Global irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni",
+          "description": "Direct normal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_ghi",
+          "description": "Standard deviation of ghi, in the unit of ghi; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_dni",
+          "description": "Standard deviation of dni, in the unit of dni; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_zenith",
+          "description": "Standard deviation of zenith, in the unit of zenith; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CLEARSKY_INDEX_U",
+      "name": "CLEARSKY_INDEX_U",
+      "description": "Normalize GHI to a capped clear-sky index. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "ghi",
+          "description": "Global irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "clearsky_ghi",
+          "description": "Clear-sky irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_index",
+          "description": "Index cap, dimensionless, finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_ghi",
+          "description": "Standard deviation of ghi, in the unit of ghi; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_clearsky_ghi",
+          "description": "Standard deviation of clearsky_ghi, in the unit of clearsky_ghi; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_max_index",
+          "description": "Standard deviation of max_index, in the unit of max_index; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRACKER_IDEAL_ROTATION_U",
+      "name": "TRACKER_IDEAL_ROTATION_U",
+      "description": "Calculate ideal single-axis tracker rotation. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "solar_zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_azimuth",
+          "description": "Azimuth in degrees east of north, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "axis_tilt",
+          "description": "Axis tilt in degrees, finite in [0, 90).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "axis_azimuth",
+          "description": "Axis azimuth in degrees east of north, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_solar_zenith",
+          "description": "Standard deviation of solar_zenith, in the unit of solar_zenith; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_solar_azimuth",
+          "description": "Standard deviation of solar_azimuth, in the unit of solar_azimuth; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_axis_tilt",
+          "description": "Standard deviation of axis_tilt, in the unit of axis_tilt; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_axis_azimuth",
+          "description": "Standard deviation of axis_azimuth, in the unit of axis_azimuth; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRACKER_ROTATION_U",
+      "name": "TRACKER_ROTATION_U",
+      "description": "Calculate limited tracker rotation with optional backtracking. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "solar_zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_azimuth",
+          "description": "Azimuth in degrees east of north, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "axis_tilt",
+          "description": "Axis tilt in degrees, finite in [0, 90).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "axis_azimuth",
+          "description": "Axis azimuth in degrees east of north, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_angle",
+          "description": "Travel limit in degrees, finite in (0, 90].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gcr",
+          "description": "Ground coverage fraction, finite in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "backtrack",
+          "description": "TRUE or nonzero enables backtracking; FALSE or zero disables it.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_solar_zenith",
+          "description": "Standard deviation of solar_zenith, in the unit of solar_zenith; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_solar_azimuth",
+          "description": "Standard deviation of solar_azimuth, in the unit of solar_azimuth; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_axis_tilt",
+          "description": "Standard deviation of axis_tilt, in the unit of axis_tilt; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_axis_azimuth",
+          "description": "Standard deviation of axis_azimuth, in the unit of axis_azimuth; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_max_angle",
+          "description": "Standard deviation of max_angle, in the unit of max_angle; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_gcr",
+          "description": "Standard deviation of gcr, in the unit of gcr; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRACKER_SURFACE_U",
+      "name": "TRACKER_SURFACE_U",
+      "description": "Calculate the tracker surface orientation. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "rotation",
+          "description": "Rotation in degrees, finite in [-180, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "axis_tilt",
+          "description": "Axis tilt in degrees, finite in [0, 90).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "axis_azimuth",
+          "description": "Axis azimuth in degrees east of north, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_rotation",
+          "description": "Standard deviation of rotation, in the unit of rotation; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_axis_tilt",
+          "description": "Standard deviation of axis_tilt, in the unit of axis_tilt; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_axis_azimuth",
+          "description": "Standard deviation of axis_azimuth, in the unit of axis_azimuth; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PROFILE_ANGLE_U",
+      "name": "PROFILE_ANGLE_U",
+      "description": "Calculate sun elevation perpendicular to rows. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "solar_zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_azimuth",
+          "description": "Azimuth in degrees east of north, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_azimuth",
+          "description": "Azimuth in degrees east of north, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_solar_zenith",
+          "description": "Standard deviation of solar_zenith, in the unit of solar_zenith; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_solar_azimuth",
+          "description": "Standard deviation of solar_azimuth, in the unit of solar_azimuth; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_surface_azimuth",
+          "description": "Standard deviation of surface_azimuth, in the unit of surface_azimuth; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MASKING_ANGLE_U",
+      "name": "MASKING_ANGLE_U",
+      "description": "Calculate the obstruction angle of the adjacent row. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "surface_tilt",
+          "description": "Tilt in degrees, finite in [0, 90].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gcr",
+          "description": "Ground coverage fraction, finite in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slant_height",
+          "description": "Fractional slant height, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_surface_tilt",
+          "description": "Standard deviation of surface_tilt, in the unit of surface_tilt; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_gcr",
+          "description": "Standard deviation of gcr, in the unit of gcr; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_slant_height",
+          "description": "Standard deviation of slant_height, in the unit of slant_height; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROW_SHADED_FRACTION_U",
+      "name": "ROW_SHADED_FRACTION_U",
+      "description": "Calculate the shaded fraction of a row. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "profile_angle",
+          "description": "Profile angle in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_tilt",
+          "description": "Tilt in degrees, finite in [0, 90].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gcr",
+          "description": "Ground coverage ratio, finite in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_profile_angle",
+          "description": "Standard deviation of profile_angle, in the unit of profile_angle; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_surface_tilt",
+          "description": "Standard deviation of surface_tilt, in the unit of surface_tilt; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_gcr",
+          "description": "Standard deviation of gcr, in the unit of gcr; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MASKED_SKY_VIEW_FACTOR_U",
+      "name": "MASKED_SKY_VIEW_FACTOR_U",
+      "description": "Calculate the masked sky view factor. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "surface_tilt",
+          "description": "Tilt in degrees, finite in [0, 90].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "masking_angle",
+          "description": "Masking angle in degrees, finite in [0, 90].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_surface_tilt",
+          "description": "Standard deviation of surface_tilt, in the unit of surface_tilt; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_masking_angle",
+          "description": "Standard deviation of masking_angle, in the unit of masking_angle; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SCHLICK_IAM_U",
+      "name": "SCHLICK_IAM_U",
+      "description": "Calculate the Schlick incidence modifier. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "aoi",
+          "description": "Incidence angle in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_aoi",
+          "description": "Standard deviation of aoi, in the unit of aoi; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HOUR_ANGLE_U",
+      "name": "HOUR_ANGLE_U",
+      "description": "Calculate solar hour angle. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "hours_ut",
+          "description": "UT hours, finite in [0, 24].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitude",
+          "description": "East longitude in degrees, finite in [-180, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "equation_of_time",
+          "description": "Equation of time in minutes, finite in [-30, 30].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_hours_ut",
+          "description": "Standard deviation of hours_ut, in the unit of hours_ut; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_longitude",
+          "description": "Standard deviation of longitude, in the unit of longitude; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_equation_of_time",
+          "description": "Standard deviation of equation_of_time, in the unit of equation_of_time; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANALYTIC_SUN_POSITION_U",
+      "name": "ANALYTIC_SUN_POSITION_U",
+      "description": "Calculate analytic solar coordinates. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "latitude",
+          "description": "Latitude in degrees, finite in [-90, 90].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Declination in degrees, finite in [-24, 24].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hour_angle",
+          "description": "Hour angle in degrees, finite in [-180, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_latitude",
+          "description": "Standard deviation of latitude, in the unit of latitude; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_declination",
+          "description": "Standard deviation of declination, in the unit of declination; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_hour_angle",
+          "description": "Standard deviation of hour_angle, in the unit of hour_angle; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SUNSET_HOUR_ANGLE_U",
+      "name": "SUNSET_HOUR_ANGLE_U",
+      "description": "Calculate geometric sunset hour angle. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "latitude",
+          "description": "Latitude in degrees, finite in [-90, 90].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Declination in degrees, finite in [-24, 24].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_latitude",
+          "description": "Standard deviation of latitude, in the unit of latitude; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_declination",
+          "description": "Standard deviation of declination, in the unit of declination; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DAILY_EXTRATERRESTRIAL_HORIZONTAL_U",
+      "name": "DAILY_EXTRATERRESTRIAL_HORIZONTAL_U",
+      "description": "Integrate daily extraterrestrial horizontal irradiation. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "latitude",
+          "description": "Latitude in degrees, finite in [-90, 90].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Declination in degrees, finite in [-24, 24].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni_extra",
+          "description": "Extraterrestrial normal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_latitude",
+          "description": "Standard deviation of latitude, in the unit of latitude; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_declination",
+          "description": "Standard deviation of declination, in the unit of declination; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_dni_extra",
+          "description": "Standard deviation of dni_extra, in the unit of dni_extra; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REINDL_SKY_DIFFUSE_U",
+      "name": "REINDL_SKY_DIFFUSE_U",
+      "description": "Calculate Reindl sky diffuse irradiance. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "surface_tilt",
+          "description": "Tilt in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_azimuth",
+          "description": "Azimuth east of north in degrees, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_azimuth",
+          "description": "Azimuth east of north in degrees, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni",
+          "description": "Direct normal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ghi",
+          "description": "Global horizontal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dhi",
+          "description": "Diffuse horizontal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni_extra",
+          "description": "Extraterrestrial normal irradiance in W/m², finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_surface_tilt",
+          "description": "Standard deviation of surface_tilt, in the unit of surface_tilt; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_surface_azimuth",
+          "description": "Standard deviation of surface_azimuth, in the unit of surface_azimuth; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_solar_zenith",
+          "description": "Standard deviation of solar_zenith, in the unit of solar_zenith; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_solar_azimuth",
+          "description": "Standard deviation of solar_azimuth, in the unit of solar_azimuth; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_dni",
+          "description": "Standard deviation of dni, in the unit of dni; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_ghi",
+          "description": "Standard deviation of ghi, in the unit of ghi; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_dhi",
+          "description": "Standard deviation of dhi, in the unit of dhi; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_dni_extra",
+          "description": "Standard deviation of dni_extra, in the unit of dni_extra; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KLUCHER_SKY_DIFFUSE_U",
+      "name": "KLUCHER_SKY_DIFFUSE_U",
+      "description": "Calculate Klucher sky diffuse irradiance. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "surface_tilt",
+          "description": "Tilt in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_azimuth",
+          "description": "Azimuth east of north in degrees, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_azimuth",
+          "description": "Azimuth east of north in degrees, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ghi",
+          "description": "Global horizontal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dhi",
+          "description": "Diffuse horizontal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_surface_tilt",
+          "description": "Standard deviation of surface_tilt, in the unit of surface_tilt; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_surface_azimuth",
+          "description": "Standard deviation of surface_azimuth, in the unit of surface_azimuth; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_solar_zenith",
+          "description": "Standard deviation of solar_zenith, in the unit of solar_zenith; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_solar_azimuth",
+          "description": "Standard deviation of solar_azimuth, in the unit of solar_azimuth; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_ghi",
+          "description": "Standard deviation of ghi, in the unit of ghi; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_dhi",
+          "description": "Standard deviation of dhi, in the unit of dhi; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KING_SKY_DIFFUSE_U",
+      "name": "KING_SKY_DIFFUSE_U",
+      "description": "Calculate King sky diffuse irradiance. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "surface_tilt",
+          "description": "Tilt in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ghi",
+          "description": "Global horizontal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dhi",
+          "description": "Diffuse horizontal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_surface_tilt",
+          "description": "Standard deviation of surface_tilt, in the unit of surface_tilt; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_solar_zenith",
+          "description": "Standard deviation of solar_zenith, in the unit of solar_zenith; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_ghi",
+          "description": "Standard deviation of ghi, in the unit of ghi; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_dhi",
+          "description": "Standard deviation of dhi, in the unit of dhi; empty counts as 0, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

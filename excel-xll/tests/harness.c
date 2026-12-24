@@ -22,10 +22,16 @@
 #include "udf_list.h"
 #undef UDF
 #define UDF(fn, id, shape, help) {"xll_" #fn, "SOLAR." #id, TYPE_##shape, help, 0},
-static struct { const char *proc; const char *name; const char *type; const char *help; unsigned seen; } rows[] = {
+typedef struct { const char *proc; const char *name; const char *type; const char *help; unsigned seen; } Row;
+static Row rows[] = {
 #include "udf_list.h"
 };
 #undef UDF
+#define UDFU(fn, id, type, help) {"xll_" #fn "_u", "SOLAR." #id "", type, help, 0},
+static Row urows[] = {
+#include "udf_uncertain_list.h"
+};
+#undef UDFU
 static unsigned failures;
 static unsigned freed;
 static int reject_registration;
@@ -40,6 +46,18 @@ static int equal(const XLOPER12 *value, const char *text) {
     }
     return 1;
 }
+static int register_row(Row *table, size_t count, XLOPER12 **args, XLOPER12 *result) {
+    for (size_t index = 0; index < count; ++index) {
+        if (!equal(args[1], table[index].proc)) { continue; }
+        ++table[index].seen;
+        check(equal(args[0], "test.xll") && equal(args[2], table[index].type) && equal(args[3], table[index].name), "registration name/type");
+        check(equal(args[6], "ricemath solar") && equal(args[9], table[index].help), "registration category/help");
+        check(args[5]->xltype == xltypeNum && args[5]->val.num == 1.0, "worksheet function");
+        result->xltype = reject_registration ? xltypeErr : xltypeNum;
+        result->val.num = 1.0; return 1;
+    }
+    return 0;
+}
 __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result);
 int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
     static XCHAR module[] = {8, 't', 'e', 's', 't', '.', 'x', 'l', 'l'};
@@ -49,15 +67,8 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
     if (function == xlFree && count == 1) { ++freed; return xlretSuccess; }
     if (function == xlCoerce && count == 2 && args != NULL && result != NULL) { *result = *args[0]; return xlretSuccess; }
     if (function != xlfRegister || count != 10 || args == NULL || result == NULL) { return 1; }
-    for (size_t index = 0; index < sizeof(rows) / sizeof(rows[0]); ++index) {
-        if (!equal(args[1], rows[index].proc)) { continue; }
-        ++rows[index].seen;
-        check(equal(args[0], "test.xll") && equal(args[2], rows[index].type) && equal(args[3], rows[index].name), "registration name/type");
-        check(equal(args[6], "ricemath solar") && equal(args[9], rows[index].help), "registration category/help");
-        check(args[5]->xltype == xltypeNum && args[5]->val.num == 1.0, "worksheet function");
-        result->xltype = reject_registration ? xltypeErr : xltypeNum;
-        result->val.num = 1.0; return xlretSuccess;
-    }
+    if (register_row(rows, sizeof(rows) / sizeof(rows[0]), args, result)) { return xlretSuccess; }
+    if (register_row(urows, sizeof(urows) / sizeof(urows[0]), args, result)) { return xlretSuccess; }
     check(0, "unexpected registration"); return 1;
 }
 static int same_bits(double left, double right) {
@@ -69,6 +80,7 @@ static int same_bits(double left, double right) {
 }
 #include "replay.h"
 #include "docs.h"
+#include "uncertain.h"
 static void adapter_checks(HMODULE library) {
     typedef XLOPER12 *(WINAPI *Julian)(double, double, double);
     typedef XLOPER12 *(WINAPI *Sapm)(double, const XLOPER12 *);
@@ -107,6 +119,8 @@ int main(int argc, char **argv) {
     check(sizeof(rows) / sizeof(rows[0]) == 55, "all 55 C exports have UDF rows");
     for (size_t index = 0; index < sizeof(rows) / sizeof(rows[0]); ++index) { check(rows[index].seen == 1, "each UDF registered once"); }
     check(argc >= 4 && replay(library, argv[2], argv[3]) == 0, "fixture replay and C export coverage");
+    for (size_t index = 0; index < sizeof(urows) / sizeof(urows[0]); ++index) { check(urows[index].seen == 1, "each _U UDF registered once"); }
+    check(argc >= 4 && uncertain_replay(library, argv[3]) == 0, "uncertain reference replay");
     adapter_checks(library);
     check(docs_check(library) == 0, "document function list and example");
     XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};

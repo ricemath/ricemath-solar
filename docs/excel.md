@@ -1659,6 +1659,22 @@ Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-solar/blob/mai
 
 Ask a question or report a problem on the [issues page](https://github.com/ricemath/ricemath-solar/issues).
 
+## Numbers with an uncertainty
+
+Uncertainty is optional and has a section of its own. The formulas above do not change: an existing formula keeps its name, its arguments and its result.
+
+A cell holds one number, so the same name cannot also return a value and a standard deviation. The uncertain form of a function has the suffix `_U`. Its arguments are the inputs in the same order as the plain function, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0. The result is a row for each output with three cells: value, std_dev and note. The value has the same bits as the plain result. The std_dev has the unit of its input. The note cell is empty, or holds the text `near_limit: <input>` when the nominal value plus or minus two standard deviations leaves the range of that input. An output that cannot be given has `#N/A` in the first two cells and the reason in the note cell.
+
+| Plain formula | Uncertain formula |
+|---|---|
+| `=SOLAR.RELATIVE_AIR_MASS(60)` gives `1.99429285253` | `=SOLAR.RELATIVE_AIR_MASS_U(60, 1)` gives the row `1.99429285253`, `0.0598573090458`, empty note |
+
+A negative, infinite or NaN standard deviation gives an error.
+
+In the add-in, a refused call shows the error that the add-in uses for bad input (`#NUM!`), with the reason in the error text where Excel can show it. Each `_U` function has the same name as the plain function with `_U` at the end: for example `SOLAR.ERBS_U` and `SOLAR.TRACKER_ROTATION_U` (the `backtrack` argument has no standard deviation). They are listed in `functions.json`.
+
+These functions have no `_U` form because they take a range, or because Excel has no function for them: `SOLAR.SOLAR_POSITION`, `SOLAR.SUN_RISE_TRANSIT_SET`, `SOLAR.SPA_TOPOCENTRIC`, `SOLAR.SAPM_IAM`, `SOLAR.TABLE_IAM` and `SOLAR.JULIAN_DAY`; the batch and array functions of the library; the integer calendar function `JULIAN_DAY`. The range functions can be given a `_U` form in a later row.
+
 ## Technical notes
 
 These notes are for people who maintain the add-in.
