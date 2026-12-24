@@ -252,6 +252,8 @@ array length occupies a C argument. Python conversion errors can also raise `Typ
 
 ## Uncertain numbers
 
+Plain calls do not change.
+
 Each f64 function that has a `_propagate` export in the C header accepts caller-owned uncertain
 scalars: any object with `nominal` and `std_dev` attributes that supports `+`, `-` and `*` with
 floats. The package does not import or require any uncertainty package. A call whose arguments are
@@ -267,6 +269,14 @@ unavailable fields are `None`, and `unavailable` maps each field to the C note t
 it. A fatal error keeps its class (`InvalidInputError`, `NoValueError`). An uncertain element in a
 list argument (`sapm_iam`, `table_iam`) raises `TypeError`. The stubs are made by
 `tools/gen_python_uncertain_stubs.py`.
+
+The plain call and the uncertain call side by side (`x` is a caller value with `nominal` 800.0 and
+`std_dev` 5.0):
+
+```python
+plain = solar.faiman_temperature(800.0, 25.0, 2.0, 25.0, 6.0)      # a float
+measured = solar.faiman_temperature(x, 25.0, 2.0, 25.0, 6.0)       # a caller value
+```
 
 ## Delta-T by year
 
