@@ -2074,6 +2074,27 @@ Newest first. The full list is in the [CHANGELOG](https://github.com/ricemath/ri
 - Install `@ricemath/solar` from npm to use the solar models in JavaScript or TypeScript.
 - The package includes WebAssembly calculations and TypeScript declarations.
 
+## Measured inputs
+
+Use a measured call when an input has a standard deviation. The call keeps the name and the argument order of the plain call. Each real input is a number or a record `{value, stdDev}`.
+
+```js
+const plain = solar.f64.sandiaModuleTemperature(800, 25, 2, -3.56, -0.075);
+// 44.582018617322134
+const measured = solar.f64.sandiaModuleTemperature(
+  {value: 800, stdDev: 8.05}, {value: 25, stdDev: 0.55}, 2, -3.56, -0.075);
+console.log(measured.value, measured.stdDev, measured.gradient);
+```
+
+- A plain call does not change: same signature, same errors, same result bits.
+- The result has `value`, `stdDev`, `gradient` (one partial derivative for each real input, in order) and `warnings`.
+- A function with several outputs gives one such object for each output.
+- The inputs are independent. To use correlated inputs, take `gradient` and calculate the variance as `g^T C g` with your own covariance matrix `C`.
+- `{value, stdDev: 0}` is an exact input. A negative, infinite or NaN `stdDev` throws a `SolarError` for `std_dev`.
+- An input that is near a limit gives `{kind: "near_limit", input}` in `warnings` and a `console.warn` line.
+- A result near a seam is `null` with a reason in `unavailable`. If no output remains, the call throws.
+- A RiceMath `Uncertain` object is refused: its correlation with other inputs would be lost.
+
 ## Help
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-solar/issues).

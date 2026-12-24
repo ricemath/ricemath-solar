@@ -239,6 +239,29 @@ and `reason` (its text). An encoded status such as 257 has kind `STATUS.INVALID_
 in its low byte. Wrong argument counts and unknown names have status `STATUS.BAD_CALL`.
 Core errors retain the field name, including a field inside a struct argument.
 
+## Measured calls and uncertainty
+
+Use a measured call when an input has a standard deviation. The call keeps the name and the argument order of the plain call. Each real input is a number or a record `{value, stdDev}`.
+
+```js
+const plain = solar.f64.sandiaModuleTemperature(800, 25, 2, -3.56, -0.075);
+// 44.582018617322134
+const measured = solar.f64.sandiaModuleTemperature(
+  {value: 800, stdDev: 8.05}, {value: 25, stdDev: 0.55}, 2, -3.56, -0.075);
+console.log(measured.value, measured.stdDev, measured.gradient);
+```
+
+- A plain call does not change: same signature, same errors, same result bits.
+- The result has `value`, `stdDev`, `gradient` (one partial derivative for each real input, in order) and `warnings`.
+- A function with several outputs gives one such object for each output.
+- The inputs are independent. To use correlated inputs, take `gradient` and calculate the variance as `g^T C g` with your own covariance matrix `C`.
+- `{value, stdDev: 0}` is an exact input. A negative, infinite or NaN `stdDev` throws a `SolarError` for `std_dev`.
+- An input that is near a limit gives `{kind: "near_limit", input}` in `warnings` and a `console.warn` line.
+- A result near a seam is `null` with a reason in `unavailable`. If no output remains, the call throws.
+- A RiceMath `Uncertain` object is refused: its correlation with other inputs would be lost.
+
+The module has one more numbered export, `rm_solar_wasm_call_p(function, flags)`. The argument list holds the real inputs, then their standard deviations, then (flag bit 0) a row-major correlation matrix, then the non-real arguments. Each output in the result list is `value`, `std_dev`, `note` and one gradient value for each input. The export calls the `_propagate` functions of the C layer, so the JavaScript wrapper has no calculation of its own.
+
 ## Install from npm
 
 The package `@ricemath/solar` is on npm. Install it with this command:
