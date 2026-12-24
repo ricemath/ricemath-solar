@@ -104,24 +104,22 @@ where
             return Err(null_fault(k, name));
         }
     }
+    // SAFETY: both pointers are nonnull and the caller provides N readable doubles each.
+    let value_in = unsafe { core::slice::from_raw_parts(a.value, N) };
+    // SAFETY: as above.
+    let sd_in = unsafe { core::slice::from_raw_parts(a.std_dev, N) };
     let mut values = [0.0_f64; N];
     let mut std_devs = [0.0_f64; N];
-    for i in 0..N {
-        // SAFETY: both pointers are nonnull and the caller provides N readable doubles each.
-        unsafe {
-            values[i] = *a.value.add(i);
-            std_devs[i] = *a.std_dev.add(i);
-        }
-    }
+    values.copy_from_slice(value_in);
+    std_devs.copy_from_slice(sd_in);
     let matrix = if a.corr.is_null() {
         None
     } else {
+        // SAFETY: a nonnull corr holds N * N readable doubles.
+        let flat = unsafe { core::slice::from_raw_parts(a.corr, N * N) };
         let mut r = [[0.0_f64; N]; N];
-        for (i, row) in r.iter_mut().enumerate() {
-            for (j, x) in row.iter_mut().enumerate() {
-                // SAFETY: a nonnull corr holds N * N readable doubles.
-                *x = unsafe { *a.corr.add(i * N + j) };
-            }
+        for (row, src) in r.iter_mut().zip(flat.chunks_exact(N)) {
+            row.copy_from_slice(src);
         }
         Some(r)
     };
