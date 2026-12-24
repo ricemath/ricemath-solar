@@ -114,7 +114,8 @@ module ricemath_solar_uncertain
       type(rm_solar_error_detail), optional, intent(inout) :: detail
     end function c_rm_solar_absolute_air_mass
     function c_rm_solar_extraterrestrial_irradiance(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_extraterrestrial_irradiance_propagate") result(status)
+        out_note, out_grad, detail) bind(C, &
+      name="rm_solar_extraterrestrial_irradiance_propagate") result(status)
       import
       integer(c_int32_t) :: status
       real(c_double), intent(in) :: value(*), std_dev(*)
@@ -244,7 +245,8 @@ module ricemath_solar_uncertain
       type(rm_solar_error_detail), optional, intent(inout) :: detail
     end function c_rm_solar_physical_iam
     function c_rm_solar_sandia_module_temperature(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_sandia_module_temperature_propagate") result(status)
+        out_note, out_grad, detail) bind(C, &
+      name="rm_solar_sandia_module_temperature_propagate") result(status)
       import
       integer(c_int32_t) :: status
       real(c_double), intent(in) :: value(*), std_dev(*)
@@ -314,7 +316,8 @@ module ricemath_solar_uncertain
       type(rm_solar_error_detail), optional, intent(inout) :: detail
     end function c_rm_solar_noct_simple_temperature
     function c_rm_solar_generic_linear_temperature(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_generic_linear_temperature_propagate") result(status)
+        out_note, out_grad, detail) bind(C, &
+      name="rm_solar_generic_linear_temperature_propagate") result(status)
       import
       integer(c_int32_t) :: status
       real(c_double), intent(in) :: value(*), std_dev(*)
@@ -344,7 +347,8 @@ module ricemath_solar_uncertain
       type(rm_solar_error_detail), optional, intent(inout) :: detail
     end function c_rm_solar_boland
     function c_rm_solar_orgill_hollands_diffuse_fraction(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_orgill_hollands_diffuse_fraction_propagate") result(status)
+        out_note, out_grad, detail) bind(C, &
+      name="rm_solar_orgill_hollands_diffuse_fraction_propagate") result(status)
       import
       integer(c_int32_t) :: status
       real(c_double), intent(in) :: value(*), std_dev(*)
@@ -484,7 +488,8 @@ module ricemath_solar_uncertain
       type(rm_solar_error_detail), optional, intent(inout) :: detail
     end function c_rm_solar_sunset_hour_angle
     function c_rm_solar_daily_extraterrestrial_horizontal(value, std_dev, corr, out_value, out_std_dev, &
-        out_note, out_grad, detail) bind(C, name="rm_solar_daily_extraterrestrial_horizontal_propagate") result(status)
+        out_note, out_grad, detail) bind(C, &
+      name="rm_solar_daily_extraterrestrial_horizontal_propagate") result(status)
       import
       integer(c_int32_t) :: status
       real(c_double), intent(in) :: value(*), std_dev(*)
@@ -868,12 +873,10 @@ contains
     end do
   end subroutine store_grad
 
-  function rm_solar_cos_angle_of_incidence_measured(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, out, detail, corr, grad) result(status)
+  function rm_solar_cos_angle_of_incidence_measured(surface_tilt, surface_azimuth, solar_zenith, &
+      solar_azimuth, out, detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: surface_tilt
-    type(rm_measured), intent(in) :: surface_azimuth
-    type(rm_measured), intent(in) :: solar_zenith
-    type(rm_measured), intent(in) :: solar_azimuth
+    type(rm_measured), intent(in) :: surface_tilt, surface_azimuth, solar_zenith, solar_azimuth
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -881,11 +884,9 @@ contains
     real(c_double) :: v(4), s(4), ov(1), os(1)
     real(c_double), target :: cf(16), g(4)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [surface_tilt%value, surface_azimuth%value, solar_zenith%value, solar_azimuth%value]
     s = [surface_tilt%std_dev, surface_azimuth%std_dev, solar_zenith%std_dev, solar_azimuth%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 4, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -916,11 +917,9 @@ contains
     real(c_double) :: v(1), s(1), ov(1), os(1)
     real(c_double), target :: cf(1), g(1)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [zenith%value]
     s = [zenith%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 1, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -941,10 +940,10 @@ contains
     if (present(grad)) call store_grad(g, 1, 1, grad)
   end function rm_solar_relative_air_mass_measured
 
-  function rm_solar_absolute_air_mass_measured(relative_air_mass, pressure, out, detail, corr, grad) result(status)
+  function rm_solar_absolute_air_mass_measured(relative_air_mass, pressure, out, detail, corr, &
+      grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: relative_air_mass
-    type(rm_measured), intent(in) :: pressure
+    type(rm_measured), intent(in) :: relative_air_mass, pressure
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -952,11 +951,9 @@ contains
     real(c_double) :: v(2), s(2), ov(1), os(1)
     real(c_double), target :: cf(4), g(2)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [relative_air_mass%value, pressure%value]
     s = [relative_air_mass%std_dev, pressure%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 2, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -977,10 +974,10 @@ contains
     if (present(grad)) call store_grad(g, 1, 2, grad)
   end function rm_solar_absolute_air_mass_measured
 
-  function rm_solar_extraterrestrial_irradiance_measured(day_of_year, solar_constant, out, detail, corr, grad) result(status)
+  function rm_solar_extraterrestrial_irradiance_measured(day_of_year, solar_constant, out, detail, corr, &
+      grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: day_of_year
-    type(rm_measured), intent(in) :: solar_constant
+    type(rm_measured), intent(in) :: day_of_year, solar_constant
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -988,11 +985,9 @@ contains
     real(c_double) :: v(2), s(2), ov(1), os(1)
     real(c_double), target :: cf(4), g(2)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [day_of_year%value, solar_constant%value]
     s = [day_of_year%std_dev, solar_constant%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 2, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1023,11 +1018,9 @@ contains
     real(c_double) :: v(1), s(1), ov(1), os(1)
     real(c_double), target :: cf(1), g(1)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [zenith%value]
     s = [zenith%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 1, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1048,13 +1041,10 @@ contains
     if (present(grad)) call store_grad(g, 1, 1, grad)
   end function rm_solar_haurwitz_ghi_measured
 
-  function rm_solar_ineichen_perez_measured(zenith, air_mass, linke_turbidity, altitude, dni_extra, out, detail, corr, grad) result(status)
+  function rm_solar_ineichen_perez_measured(zenith, air_mass, linke_turbidity, altitude, dni_extra, out, &
+      detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: zenith
-    type(rm_measured), intent(in) :: air_mass
-    type(rm_measured), intent(in) :: linke_turbidity
-    type(rm_measured), intent(in) :: altitude
-    type(rm_measured), intent(in) :: dni_extra
+    type(rm_measured), intent(in) :: zenith, air_mass, linke_turbidity, altitude, dni_extra
     type(rm_solar_components_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -1062,11 +1052,9 @@ contains
     real(c_double) :: v(5), s(5), ov(3), os(3)
     real(c_double), target :: cf(25), g(15)
     integer(c_int32_t) :: on(3)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [zenith%value, air_mass%value, linke_turbidity%value, altitude%value, dni_extra%value]
     s = [zenith%std_dev, air_mass%std_dev, linke_turbidity%std_dev, altitude%std_dev, dni_extra%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 5, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1091,9 +1079,7 @@ contains
 
   function rm_solar_clearness_index_measured(ghi, zenith, dni_extra, out, detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: ghi
-    type(rm_measured), intent(in) :: zenith
-    type(rm_measured), intent(in) :: dni_extra
+    type(rm_measured), intent(in) :: ghi, zenith, dni_extra
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -1101,11 +1087,9 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [ghi%value, zenith%value, dni_extra%value]
     s = [ghi%std_dev, zenith%std_dev, dni_extra%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 3, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1136,11 +1120,9 @@ contains
     real(c_double) :: v(1), s(1), ov(1), os(1)
     real(c_double), target :: cf(1), g(1)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [clearness_index%value]
     s = [clearness_index%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 1, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1163,9 +1145,7 @@ contains
 
   function rm_solar_erbs_measured(ghi, zenith, dni_extra, out, detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: ghi
-    type(rm_measured), intent(in) :: zenith
-    type(rm_measured), intent(in) :: dni_extra
+    type(rm_measured), intent(in) :: ghi, zenith, dni_extra
     type(rm_solar_components_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -1173,11 +1153,9 @@ contains
     real(c_double) :: v(3), s(3), ov(3), os(3)
     real(c_double), target :: cf(9), g(9)
     integer(c_int32_t) :: on(3)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [ghi%value, zenith%value, dni_extra%value]
     s = [ghi%std_dev, zenith%std_dev, dni_extra%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 3, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1202,8 +1180,7 @@ contains
 
   function rm_solar_isotropic_sky_diffuse_measured(surface_tilt, dhi, out, detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: surface_tilt
-    type(rm_measured), intent(in) :: dhi
+    type(rm_measured), intent(in) :: surface_tilt, dhi
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -1211,11 +1188,9 @@ contains
     real(c_double) :: v(2), s(2), ov(1), os(1)
     real(c_double), target :: cf(4), g(2)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [surface_tilt%value, dhi%value]
     s = [surface_tilt%std_dev, dhi%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 2, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1238,9 +1213,7 @@ contains
 
   function rm_solar_ground_diffuse_measured(surface_tilt, ghi, albedo, out, detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: surface_tilt
-    type(rm_measured), intent(in) :: ghi
-    type(rm_measured), intent(in) :: albedo
+    type(rm_measured), intent(in) :: surface_tilt, ghi, albedo
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -1248,11 +1221,9 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [surface_tilt%value, ghi%value, albedo%value]
     s = [surface_tilt%std_dev, ghi%std_dev, albedo%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 3, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1273,13 +1244,10 @@ contains
     if (present(grad)) call store_grad(g, 1, 3, grad)
   end function rm_solar_ground_diffuse_measured
 
-  function rm_solar_beam_component_measured(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, out, detail, corr, grad) result(status)
+  function rm_solar_beam_component_measured(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, &
+      dni, out, detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: surface_tilt
-    type(rm_measured), intent(in) :: surface_azimuth
-    type(rm_measured), intent(in) :: solar_zenith
-    type(rm_measured), intent(in) :: solar_azimuth
-    type(rm_measured), intent(in) :: dni
+    type(rm_measured), intent(in) :: surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -1287,11 +1255,10 @@ contains
     real(c_double) :: v(5), s(5), ov(1), os(1)
     real(c_double), target :: cf(25), g(5)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [surface_tilt%value, surface_azimuth%value, solar_zenith%value, solar_azimuth%value, dni%value]
-    s = [surface_tilt%std_dev, surface_azimuth%std_dev, solar_zenith%std_dev, solar_azimuth%std_dev, dni%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
+    s = [surface_tilt%std_dev, surface_azimuth%std_dev, solar_zenith%std_dev, solar_azimuth%std_dev, &
+      dni%std_dev]
     if (present(corr)) then
       if (.not. load_corr(corr, 5, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1312,15 +1279,11 @@ contains
     if (present(grad)) call store_grad(g, 1, 5, grad)
   end function rm_solar_beam_component_measured
 
-  function rm_solar_hay_davies_sky_diffuse_measured(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, out, detail, corr, grad) result(status)
+  function rm_solar_hay_davies_sky_diffuse_measured(surface_tilt, surface_azimuth, solar_zenith, &
+      solar_azimuth, dni, dhi, dni_extra, out, detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: surface_tilt
-    type(rm_measured), intent(in) :: surface_azimuth
-    type(rm_measured), intent(in) :: solar_zenith
-    type(rm_measured), intent(in) :: solar_azimuth
-    type(rm_measured), intent(in) :: dni
-    type(rm_measured), intent(in) :: dhi
-    type(rm_measured), intent(in) :: dni_extra
+    type(rm_measured), intent(in) :: surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, &
+      dni_extra
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -1328,11 +1291,11 @@ contains
     real(c_double) :: v(7), s(7), ov(1), os(1)
     real(c_double), target :: cf(49), g(7)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
-    v = [surface_tilt%value, surface_azimuth%value, solar_zenith%value, solar_azimuth%value, dni%value, dhi%value, dni_extra%value]
-    s = [surface_tilt%std_dev, surface_azimuth%std_dev, solar_zenith%std_dev, solar_azimuth%std_dev, dni%std_dev, dhi%std_dev, dni_extra%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    v = [surface_tilt%value, surface_azimuth%value, solar_zenith%value, solar_azimuth%value, dni%value, &
+      dhi%value, dni_extra%value]
+    s = [surface_tilt%std_dev, surface_azimuth%std_dev, solar_zenith%std_dev, solar_azimuth%std_dev, &
+      dni%std_dev, dhi%std_dev, dni_extra%std_dev]
     if (present(corr)) then
       if (.not. load_corr(corr, 7, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1355,8 +1318,7 @@ contains
 
   function rm_solar_ashrae_iam_measured(aoi, b0, out, detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: aoi
-    type(rm_measured), intent(in) :: b0
+    type(rm_measured), intent(in) :: aoi, b0
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -1364,11 +1326,9 @@ contains
     real(c_double) :: v(2), s(2), ov(1), os(1)
     real(c_double), target :: cf(4), g(2)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [aoi%value, b0%value]
     s = [aoi%std_dev, b0%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 2, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1391,8 +1351,7 @@ contains
 
   function rm_solar_martin_ruiz_iam_measured(aoi, a_r, out, detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: aoi
-    type(rm_measured), intent(in) :: a_r
+    type(rm_measured), intent(in) :: aoi, a_r
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -1400,11 +1359,9 @@ contains
     real(c_double) :: v(2), s(2), ov(1), os(1)
     real(c_double), target :: cf(4), g(2)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [aoi%value, a_r%value]
     s = [aoi%std_dev, a_r%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 2, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1425,12 +1382,10 @@ contains
     if (present(grad)) call store_grad(g, 1, 2, grad)
   end function rm_solar_martin_ruiz_iam_measured
 
-  function rm_solar_physical_iam_measured(aoi, n, extinction, thickness, out, detail, corr, grad) result(status)
+  function rm_solar_physical_iam_measured(aoi, n, extinction, thickness, out, detail, corr, &
+      grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: aoi
-    type(rm_measured), intent(in) :: n
-    type(rm_measured), intent(in) :: extinction
-    type(rm_measured), intent(in) :: thickness
+    type(rm_measured), intent(in) :: aoi, n, extinction, thickness
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -1438,11 +1393,9 @@ contains
     real(c_double) :: v(4), s(4), ov(1), os(1)
     real(c_double), target :: cf(16), g(4)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [aoi%value, n%value, extinction%value, thickness%value]
     s = [aoi%std_dev, n%std_dev, extinction%std_dev, thickness%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 4, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1463,13 +1416,10 @@ contains
     if (present(grad)) call store_grad(g, 1, 4, grad)
   end function rm_solar_physical_iam_measured
 
-  function rm_solar_sandia_module_temperature_measured(poa_global, temp_air, wind_speed, a, b, out, detail, corr, grad) result(status)
+  function rm_solar_sandia_module_temperature_measured(poa_global, temp_air, wind_speed, a, b, out, detail, &
+      corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: poa_global
-    type(rm_measured), intent(in) :: temp_air
-    type(rm_measured), intent(in) :: wind_speed
-    type(rm_measured), intent(in) :: a
-    type(rm_measured), intent(in) :: b
+    type(rm_measured), intent(in) :: poa_global, temp_air, wind_speed, a, b
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -1477,11 +1427,9 @@ contains
     real(c_double) :: v(5), s(5), ov(1), os(1)
     real(c_double), target :: cf(25), g(5)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [poa_global%value, temp_air%value, wind_speed%value, a%value, b%value]
     s = [poa_global%std_dev, temp_air%std_dev, wind_speed%std_dev, a%std_dev, b%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 5, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1502,14 +1450,10 @@ contains
     if (present(grad)) call store_grad(g, 1, 5, grad)
   end function rm_solar_sandia_module_temperature_measured
 
-  function rm_solar_sandia_cell_temperature_measured(poa_global, temp_air, wind_speed, a, b, delta_t, out, detail, corr, grad) result(status)
+  function rm_solar_sandia_cell_temperature_measured(poa_global, temp_air, wind_speed, a, b, delta_t, out, &
+      detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: poa_global
-    type(rm_measured), intent(in) :: temp_air
-    type(rm_measured), intent(in) :: wind_speed
-    type(rm_measured), intent(in) :: a
-    type(rm_measured), intent(in) :: b
-    type(rm_measured), intent(in) :: delta_t
+    type(rm_measured), intent(in) :: poa_global, temp_air, wind_speed, a, b, delta_t
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -1517,11 +1461,9 @@ contains
     real(c_double) :: v(6), s(6), ov(1), os(1)
     real(c_double), target :: cf(36), g(6)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [poa_global%value, temp_air%value, wind_speed%value, a%value, b%value, delta_t%value]
     s = [poa_global%std_dev, temp_air%std_dev, wind_speed%std_dev, a%std_dev, b%std_dev, delta_t%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 6, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1542,13 +1484,10 @@ contains
     if (present(grad)) call store_grad(g, 1, 6, grad)
   end function rm_solar_sandia_cell_temperature_measured
 
-  function rm_solar_faiman_temperature_measured(poa_global, temp_air, wind_speed, u0, u1, out, detail, corr, grad) result(status)
+  function rm_solar_faiman_temperature_measured(poa_global, temp_air, wind_speed, u0, u1, out, detail, &
+      corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: poa_global
-    type(rm_measured), intent(in) :: temp_air
-    type(rm_measured), intent(in) :: wind_speed
-    type(rm_measured), intent(in) :: u0
-    type(rm_measured), intent(in) :: u1
+    type(rm_measured), intent(in) :: poa_global, temp_air, wind_speed, u0, u1
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -1556,11 +1495,9 @@ contains
     real(c_double) :: v(5), s(5), ov(1), os(1)
     real(c_double), target :: cf(25), g(5)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [poa_global%value, temp_air%value, wind_speed%value, u0%value, u1%value]
     s = [poa_global%std_dev, temp_air%std_dev, wind_speed%std_dev, u0%std_dev, u1%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 5, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1581,15 +1518,11 @@ contains
     if (present(grad)) call store_grad(g, 1, 5, grad)
   end function rm_solar_faiman_temperature_measured
 
-  function rm_solar_pvsyst_temperature_measured(poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption, out, detail, corr, grad) result(status)
+  function rm_solar_pvsyst_temperature_measured(poa_global, temp_air, wind_speed, u_c, u_v, &
+      module_efficiency, alpha_absorption, out, detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: poa_global
-    type(rm_measured), intent(in) :: temp_air
-    type(rm_measured), intent(in) :: wind_speed
-    type(rm_measured), intent(in) :: u_c
-    type(rm_measured), intent(in) :: u_v
-    type(rm_measured), intent(in) :: module_efficiency
-    type(rm_measured), intent(in) :: alpha_absorption
+    type(rm_measured), intent(in) :: poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, &
+      alpha_absorption
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -1597,11 +1530,11 @@ contains
     real(c_double) :: v(7), s(7), ov(1), os(1)
     real(c_double), target :: cf(49), g(7)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
-    v = [poa_global%value, temp_air%value, wind_speed%value, u_c%value, u_v%value, module_efficiency%value, alpha_absorption%value]
-    s = [poa_global%std_dev, temp_air%std_dev, wind_speed%std_dev, u_c%std_dev, u_v%std_dev, module_efficiency%std_dev, alpha_absorption%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    v = [poa_global%value, temp_air%value, wind_speed%value, u_c%value, u_v%value, module_efficiency%value, &
+      alpha_absorption%value]
+    s = [poa_global%std_dev, temp_air%std_dev, wind_speed%std_dev, u_c%std_dev, u_v%std_dev, &
+      module_efficiency%std_dev, alpha_absorption%std_dev]
     if (present(corr)) then
       if (.not. load_corr(corr, 7, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1632,11 +1565,9 @@ contains
     real(c_double) :: v(1), s(1), ov(1), os(1)
     real(c_double), target :: cf(1), g(1)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [year%value]
     s = [year%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 1, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1657,11 +1588,10 @@ contains
     if (present(grad)) call store_grad(g, 1, 1, grad)
   end function rm_solar_delta_t_measured
 
-  function rm_solar_ross_temperature_measured(poa_global, temp_air, noct, out, detail, corr, grad) result(status)
+  function rm_solar_ross_temperature_measured(poa_global, temp_air, noct, out, detail, corr, &
+      grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: poa_global
-    type(rm_measured), intent(in) :: temp_air
-    type(rm_measured), intent(in) :: noct
+    type(rm_measured), intent(in) :: poa_global, temp_air, noct
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -1669,11 +1599,9 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [poa_global%value, temp_air%value, noct%value]
     s = [poa_global%std_dev, temp_air%std_dev, noct%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 3, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1694,13 +1622,10 @@ contains
     if (present(grad)) call store_grad(g, 1, 3, grad)
   end function rm_solar_ross_temperature_measured
 
-  function rm_solar_noct_simple_temperature_measured(poa_global, temp_air, noct, module_efficiency, transmittance_absorptance, out, detail, corr, grad) result(status)
+  function rm_solar_noct_simple_temperature_measured(poa_global, temp_air, noct, module_efficiency, &
+      transmittance_absorptance, out, detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: poa_global
-    type(rm_measured), intent(in) :: temp_air
-    type(rm_measured), intent(in) :: noct
-    type(rm_measured), intent(in) :: module_efficiency
-    type(rm_measured), intent(in) :: transmittance_absorptance
+    type(rm_measured), intent(in) :: poa_global, temp_air, noct, module_efficiency, transmittance_absorptance
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -1708,11 +1633,11 @@ contains
     real(c_double) :: v(5), s(5), ov(1), os(1)
     real(c_double), target :: cf(25), g(5)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
-    v = [poa_global%value, temp_air%value, noct%value, module_efficiency%value, transmittance_absorptance%value]
-    s = [poa_global%std_dev, temp_air%std_dev, noct%std_dev, module_efficiency%std_dev, transmittance_absorptance%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    v = [poa_global%value, temp_air%value, noct%value, module_efficiency%value, &
+      transmittance_absorptance%value]
+    s = [poa_global%std_dev, temp_air%std_dev, noct%std_dev, module_efficiency%std_dev, &
+      transmittance_absorptance%std_dev]
     if (present(corr)) then
       if (.not. load_corr(corr, 5, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1733,15 +1658,11 @@ contains
     if (present(grad)) call store_grad(g, 1, 5, grad)
   end function rm_solar_noct_simple_temperature_measured
 
-  function rm_solar_generic_linear_temperature_measured(poa_global, temp_air, wind_speed, u_const, du_wind, module_efficiency, absorptance, out, detail, corr, grad) result(status)
+  function rm_solar_generic_linear_temperature_measured(poa_global, temp_air, wind_speed, u_const, du_wind, &
+      module_efficiency, absorptance, out, detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: poa_global
-    type(rm_measured), intent(in) :: temp_air
-    type(rm_measured), intent(in) :: wind_speed
-    type(rm_measured), intent(in) :: u_const
-    type(rm_measured), intent(in) :: du_wind
-    type(rm_measured), intent(in) :: module_efficiency
-    type(rm_measured), intent(in) :: absorptance
+    type(rm_measured), intent(in) :: poa_global, temp_air, wind_speed, u_const, du_wind, module_efficiency, &
+      absorptance
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -1749,11 +1670,11 @@ contains
     real(c_double) :: v(7), s(7), ov(1), os(1)
     real(c_double), target :: cf(49), g(7)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
-    v = [poa_global%value, temp_air%value, wind_speed%value, u_const%value, du_wind%value, module_efficiency%value, absorptance%value]
-    s = [poa_global%std_dev, temp_air%std_dev, wind_speed%std_dev, u_const%std_dev, du_wind%std_dev, module_efficiency%std_dev, absorptance%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    v = [poa_global%value, temp_air%value, wind_speed%value, u_const%value, du_wind%value, &
+      module_efficiency%value, absorptance%value]
+    s = [poa_global%std_dev, temp_air%std_dev, wind_speed%std_dev, u_const%std_dev, du_wind%std_dev, &
+      module_efficiency%std_dev, absorptance%std_dev]
     if (present(corr)) then
       if (.not. load_corr(corr, 7, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1774,11 +1695,10 @@ contains
     if (present(grad)) call store_grad(g, 1, 7, grad)
   end function rm_solar_generic_linear_temperature_measured
 
-  function rm_solar_boland_diffuse_fraction_measured(clearness_index, a, b, out, detail, corr, grad) result(status)
+  function rm_solar_boland_diffuse_fraction_measured(clearness_index, a, b, out, detail, corr, &
+      grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: clearness_index
-    type(rm_measured), intent(in) :: a
-    type(rm_measured), intent(in) :: b
+    type(rm_measured), intent(in) :: clearness_index, a, b
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -1786,11 +1706,9 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [clearness_index%value, a%value, b%value]
     s = [clearness_index%std_dev, a%std_dev, b%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 3, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1813,11 +1731,7 @@ contains
 
   function rm_solar_boland_measured(ghi, zenith, dni_extra, a, b, out, detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: ghi
-    type(rm_measured), intent(in) :: zenith
-    type(rm_measured), intent(in) :: dni_extra
-    type(rm_measured), intent(in) :: a
-    type(rm_measured), intent(in) :: b
+    type(rm_measured), intent(in) :: ghi, zenith, dni_extra, a, b
     type(rm_solar_components_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -1825,11 +1739,9 @@ contains
     real(c_double) :: v(5), s(5), ov(3), os(3)
     real(c_double), target :: cf(25), g(15)
     integer(c_int32_t) :: on(3)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [ghi%value, zenith%value, dni_extra%value, a%value, b%value]
     s = [ghi%std_dev, zenith%std_dev, dni_extra%std_dev, a%std_dev, b%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 5, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1852,7 +1764,8 @@ contains
     if (present(grad)) call store_grad(g, 3, 5, grad)
   end function rm_solar_boland_measured
 
-  function rm_solar_orgill_hollands_diffuse_fraction_measured(clearness_index, out, detail, corr, grad) result(status)
+  function rm_solar_orgill_hollands_diffuse_fraction_measured(clearness_index, out, detail, corr, &
+      grad) result(status)
     integer(c_int32_t) :: status
     type(rm_measured), intent(in) :: clearness_index
     type(rm_measured_out), intent(out) :: out
@@ -1862,11 +1775,9 @@ contains
     real(c_double) :: v(1), s(1), ov(1), os(1)
     real(c_double), target :: cf(1), g(1)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [clearness_index%value]
     s = [clearness_index%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 1, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1889,9 +1800,7 @@ contains
 
   function rm_solar_orgill_hollands_measured(ghi, zenith, dni_extra, out, detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: ghi
-    type(rm_measured), intent(in) :: zenith
-    type(rm_measured), intent(in) :: dni_extra
+    type(rm_measured), intent(in) :: ghi, zenith, dni_extra
     type(rm_solar_components_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -1899,11 +1808,9 @@ contains
     real(c_double) :: v(3), s(3), ov(3), os(3)
     real(c_double), target :: cf(9), g(9)
     integer(c_int32_t) :: on(3)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [ghi%value, zenith%value, dni_extra%value]
     s = [ghi%std_dev, zenith%std_dev, dni_extra%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 3, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1928,9 +1835,7 @@ contains
 
   function rm_solar_closure_dni_measured(ghi, dhi, zenith, out, detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: ghi
-    type(rm_measured), intent(in) :: dhi
-    type(rm_measured), intent(in) :: zenith
+    type(rm_measured), intent(in) :: ghi, dhi, zenith
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -1938,11 +1843,9 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [ghi%value, dhi%value, zenith%value]
     s = [ghi%std_dev, dhi%std_dev, zenith%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 3, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -1965,9 +1868,7 @@ contains
 
   function rm_solar_closure_ghi_measured(dni, dhi, zenith, out, detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: dni
-    type(rm_measured), intent(in) :: dhi
-    type(rm_measured), intent(in) :: zenith
+    type(rm_measured), intent(in) :: dni, dhi, zenith
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -1975,11 +1876,9 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [dni%value, dhi%value, zenith%value]
     s = [dni%std_dev, dhi%std_dev, zenith%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 3, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -2002,9 +1901,7 @@ contains
 
   function rm_solar_closure_dhi_measured(ghi, dni, zenith, out, detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: ghi
-    type(rm_measured), intent(in) :: dni
-    type(rm_measured), intent(in) :: zenith
+    type(rm_measured), intent(in) :: ghi, dni, zenith
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -2012,11 +1909,9 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [ghi%value, dni%value, zenith%value]
     s = [ghi%std_dev, dni%std_dev, zenith%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 3, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -2037,11 +1932,10 @@ contains
     if (present(grad)) call store_grad(g, 1, 3, grad)
   end function rm_solar_closure_dhi_measured
 
-  function rm_solar_clearsky_index_measured(ghi, clearsky_ghi, max_index, out, detail, corr, grad) result(status)
+  function rm_solar_clearsky_index_measured(ghi, clearsky_ghi, max_index, out, detail, corr, &
+      grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: ghi
-    type(rm_measured), intent(in) :: clearsky_ghi
-    type(rm_measured), intent(in) :: max_index
+    type(rm_measured), intent(in) :: ghi, clearsky_ghi, max_index
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -2049,11 +1943,9 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [ghi%value, clearsky_ghi%value, max_index%value]
     s = [ghi%std_dev, clearsky_ghi%std_dev, max_index%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 3, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -2074,12 +1966,10 @@ contains
     if (present(grad)) call store_grad(g, 1, 3, grad)
   end function rm_solar_clearsky_index_measured
 
-  function rm_solar_tracker_ideal_rotation_measured(solar_zenith, solar_azimuth, axis_tilt, axis_azimuth, out, detail, corr, grad) result(status)
+  function rm_solar_tracker_ideal_rotation_measured(solar_zenith, solar_azimuth, axis_tilt, axis_azimuth, &
+      out, detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: solar_zenith
-    type(rm_measured), intent(in) :: solar_azimuth
-    type(rm_measured), intent(in) :: axis_tilt
-    type(rm_measured), intent(in) :: axis_azimuth
+    type(rm_measured), intent(in) :: solar_zenith, solar_azimuth, axis_tilt, axis_azimuth
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -2087,11 +1977,9 @@ contains
     real(c_double) :: v(4), s(4), ov(1), os(1)
     real(c_double), target :: cf(16), g(4)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [solar_zenith%value, solar_azimuth%value, axis_tilt%value, axis_azimuth%value]
     s = [solar_zenith%std_dev, solar_azimuth%std_dev, axis_tilt%std_dev, axis_azimuth%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 4, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -2112,11 +2000,10 @@ contains
     if (present(grad)) call store_grad(g, 1, 4, grad)
   end function rm_solar_tracker_ideal_rotation_measured
 
-  function rm_solar_profile_angle_measured(solar_zenith, solar_azimuth, surface_azimuth, out, detail, corr, grad) result(status)
+  function rm_solar_profile_angle_measured(solar_zenith, solar_azimuth, surface_azimuth, out, detail, corr, &
+      grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: solar_zenith
-    type(rm_measured), intent(in) :: solar_azimuth
-    type(rm_measured), intent(in) :: surface_azimuth
+    type(rm_measured), intent(in) :: solar_zenith, solar_azimuth, surface_azimuth
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -2124,11 +2011,9 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [solar_zenith%value, solar_azimuth%value, surface_azimuth%value]
     s = [solar_zenith%std_dev, solar_azimuth%std_dev, surface_azimuth%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 3, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -2149,11 +2034,10 @@ contains
     if (present(grad)) call store_grad(g, 1, 3, grad)
   end function rm_solar_profile_angle_measured
 
-  function rm_solar_masking_angle_measured(surface_tilt, gcr, slant_height, out, detail, corr, grad) result(status)
+  function rm_solar_masking_angle_measured(surface_tilt, gcr, slant_height, out, detail, corr, &
+      grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: surface_tilt
-    type(rm_measured), intent(in) :: gcr
-    type(rm_measured), intent(in) :: slant_height
+    type(rm_measured), intent(in) :: surface_tilt, gcr, slant_height
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -2161,11 +2045,9 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [surface_tilt%value, gcr%value, slant_height%value]
     s = [surface_tilt%std_dev, gcr%std_dev, slant_height%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 3, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -2186,11 +2068,10 @@ contains
     if (present(grad)) call store_grad(g, 1, 3, grad)
   end function rm_solar_masking_angle_measured
 
-  function rm_solar_row_shaded_fraction_measured(profile_angle, surface_tilt, gcr, out, detail, corr, grad) result(status)
+  function rm_solar_row_shaded_fraction_measured(profile_angle, surface_tilt, gcr, out, detail, corr, &
+      grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: profile_angle
-    type(rm_measured), intent(in) :: surface_tilt
-    type(rm_measured), intent(in) :: gcr
+    type(rm_measured), intent(in) :: profile_angle, surface_tilt, gcr
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -2198,11 +2079,9 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [profile_angle%value, surface_tilt%value, gcr%value]
     s = [profile_angle%std_dev, surface_tilt%std_dev, gcr%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 3, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -2223,10 +2102,10 @@ contains
     if (present(grad)) call store_grad(g, 1, 3, grad)
   end function rm_solar_row_shaded_fraction_measured
 
-  function rm_solar_masked_sky_view_factor_measured(surface_tilt, masking_angle, out, detail, corr, grad) result(status)
+  function rm_solar_masked_sky_view_factor_measured(surface_tilt, masking_angle, out, detail, corr, &
+      grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: surface_tilt
-    type(rm_measured), intent(in) :: masking_angle
+    type(rm_measured), intent(in) :: surface_tilt, masking_angle
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -2234,11 +2113,9 @@ contains
     real(c_double) :: v(2), s(2), ov(1), os(1)
     real(c_double), target :: cf(4), g(2)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [surface_tilt%value, masking_angle%value]
     s = [surface_tilt%std_dev, masking_angle%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 2, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -2269,11 +2146,9 @@ contains
     real(c_double) :: v(1), s(1), ov(1), os(1)
     real(c_double), target :: cf(1), g(1)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [aoi%value]
     s = [aoi%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 1, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -2294,11 +2169,10 @@ contains
     if (present(grad)) call store_grad(g, 1, 1, grad)
   end function rm_solar_schlick_iam_measured
 
-  function rm_solar_hour_angle_measured(hours_ut, longitude, equation_of_time, out, detail, corr, grad) result(status)
+  function rm_solar_hour_angle_measured(hours_ut, longitude, equation_of_time, out, detail, corr, &
+      grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: hours_ut
-    type(rm_measured), intent(in) :: longitude
-    type(rm_measured), intent(in) :: equation_of_time
+    type(rm_measured), intent(in) :: hours_ut, longitude, equation_of_time
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -2306,11 +2180,9 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [hours_ut%value, longitude%value, equation_of_time%value]
     s = [hours_ut%std_dev, longitude%std_dev, equation_of_time%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 3, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -2333,8 +2205,7 @@ contains
 
   function rm_solar_sunset_hour_angle_measured(latitude, declination, out, detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: latitude
-    type(rm_measured), intent(in) :: declination
+    type(rm_measured), intent(in) :: latitude, declination
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -2342,11 +2213,9 @@ contains
     real(c_double) :: v(2), s(2), ov(1), os(1)
     real(c_double), target :: cf(4), g(2)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [latitude%value, declination%value]
     s = [latitude%std_dev, declination%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 2, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -2367,11 +2236,10 @@ contains
     if (present(grad)) call store_grad(g, 1, 2, grad)
   end function rm_solar_sunset_hour_angle_measured
 
-  function rm_solar_daily_extraterrestrial_horizontal_measured(latitude, declination, dni_extra, out, detail, corr, grad) result(status)
+  function rm_solar_daily_extraterrestrial_horizontal_measured(latitude, declination, dni_extra, out, &
+      detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: latitude
-    type(rm_measured), intent(in) :: declination
-    type(rm_measured), intent(in) :: dni_extra
+    type(rm_measured), intent(in) :: latitude, declination, dni_extra
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -2379,11 +2247,9 @@ contains
     real(c_double) :: v(3), s(3), ov(1), os(1)
     real(c_double), target :: cf(9), g(3)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [latitude%value, declination%value, dni_extra%value]
     s = [latitude%std_dev, declination%std_dev, dni_extra%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 3, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -2404,16 +2270,11 @@ contains
     if (present(grad)) call store_grad(g, 1, 3, grad)
   end function rm_solar_daily_extraterrestrial_horizontal_measured
 
-  function rm_solar_reindl_sky_diffuse_measured(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra, out, detail, corr, grad) result(status)
+  function rm_solar_reindl_sky_diffuse_measured(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, &
+      dni, ghi, dhi, dni_extra, out, detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: surface_tilt
-    type(rm_measured), intent(in) :: surface_azimuth
-    type(rm_measured), intent(in) :: solar_zenith
-    type(rm_measured), intent(in) :: solar_azimuth
-    type(rm_measured), intent(in) :: dni
-    type(rm_measured), intent(in) :: ghi
-    type(rm_measured), intent(in) :: dhi
-    type(rm_measured), intent(in) :: dni_extra
+    type(rm_measured), intent(in) :: surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, &
+      dhi, dni_extra
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -2421,11 +2282,11 @@ contains
     real(c_double) :: v(8), s(8), ov(1), os(1)
     real(c_double), target :: cf(64), g(8)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
-    v = [surface_tilt%value, surface_azimuth%value, solar_zenith%value, solar_azimuth%value, dni%value, ghi%value, dhi%value, dni_extra%value]
-    s = [surface_tilt%std_dev, surface_azimuth%std_dev, solar_zenith%std_dev, solar_azimuth%std_dev, dni%std_dev, ghi%std_dev, dhi%std_dev, dni_extra%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    v = [surface_tilt%value, surface_azimuth%value, solar_zenith%value, solar_azimuth%value, dni%value, &
+      ghi%value, dhi%value, dni_extra%value]
+    s = [surface_tilt%std_dev, surface_azimuth%std_dev, solar_zenith%std_dev, solar_azimuth%std_dev, &
+      dni%std_dev, ghi%std_dev, dhi%std_dev, dni_extra%std_dev]
     if (present(corr)) then
       if (.not. load_corr(corr, 8, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -2446,14 +2307,10 @@ contains
     if (present(grad)) call store_grad(g, 1, 8, grad)
   end function rm_solar_reindl_sky_diffuse_measured
 
-  function rm_solar_klucher_sky_diffuse_measured(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi, out, detail, corr, grad) result(status)
+  function rm_solar_klucher_sky_diffuse_measured(surface_tilt, surface_azimuth, solar_zenith, &
+      solar_azimuth, ghi, dhi, out, detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: surface_tilt
-    type(rm_measured), intent(in) :: surface_azimuth
-    type(rm_measured), intent(in) :: solar_zenith
-    type(rm_measured), intent(in) :: solar_azimuth
-    type(rm_measured), intent(in) :: ghi
-    type(rm_measured), intent(in) :: dhi
+    type(rm_measured), intent(in) :: surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -2461,11 +2318,11 @@ contains
     real(c_double) :: v(6), s(6), ov(1), os(1)
     real(c_double), target :: cf(36), g(6)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
-    v = [surface_tilt%value, surface_azimuth%value, solar_zenith%value, solar_azimuth%value, ghi%value, dhi%value]
-    s = [surface_tilt%std_dev, surface_azimuth%std_dev, solar_zenith%std_dev, solar_azimuth%std_dev, ghi%std_dev, dhi%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    v = [surface_tilt%value, surface_azimuth%value, solar_zenith%value, solar_azimuth%value, ghi%value, &
+      dhi%value]
+    s = [surface_tilt%std_dev, surface_azimuth%std_dev, solar_zenith%std_dev, solar_azimuth%std_dev, &
+      ghi%std_dev, dhi%std_dev]
     if (present(corr)) then
       if (.not. load_corr(corr, 6, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -2486,12 +2343,10 @@ contains
     if (present(grad)) call store_grad(g, 1, 6, grad)
   end function rm_solar_klucher_sky_diffuse_measured
 
-  function rm_solar_king_sky_diffuse_measured(surface_tilt, solar_zenith, ghi, dhi, out, detail, corr, grad) result(status)
+  function rm_solar_king_sky_diffuse_measured(surface_tilt, solar_zenith, ghi, dhi, out, detail, corr, &
+      grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: surface_tilt
-    type(rm_measured), intent(in) :: solar_zenith
-    type(rm_measured), intent(in) :: ghi
-    type(rm_measured), intent(in) :: dhi
+    type(rm_measured), intent(in) :: surface_tilt, solar_zenith, ghi, dhi
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -2499,11 +2354,9 @@ contains
     real(c_double) :: v(4), s(4), ov(1), os(1)
     real(c_double), target :: cf(16), g(4)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [surface_tilt%value, solar_zenith%value, ghi%value, dhi%value]
     s = [surface_tilt%std_dev, solar_zenith%std_dev, ghi%std_dev, dhi%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 4, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -2534,11 +2387,9 @@ contains
     real(c_double) :: v(1), s(1), ov(1), os(1)
     real(c_double), target :: cf(1), g(1)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [seconds%value]
     s = [seconds%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 1, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -2561,8 +2412,7 @@ contains
 
   function rm_solar_spa_geocentric_measured(jd, delta_t, out, detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: jd
-    type(rm_measured), intent(in) :: delta_t
+    type(rm_measured), intent(in) :: jd, delta_t
     type(rm_solar_geocentric_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -2570,11 +2420,9 @@ contains
     real(c_double) :: v(2), s(2), ov(11), os(11)
     real(c_double), target :: cf(4), g(22)
     integer(c_int32_t) :: on(11)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [jd%value, delta_t%value]
     s = [jd%std_dev, delta_t%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 2, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -2607,8 +2455,7 @@ contains
 
   function rm_solar_solar_position_measured(jd, delta_t, site, out, detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: jd
-    type(rm_measured), intent(in) :: delta_t
+    type(rm_measured), intent(in) :: jd, delta_t
     type(rm_solar_site_measured), intent(in) :: site
     type(rm_solar_topocentric_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
@@ -2617,11 +2464,12 @@ contains
     real(c_double) :: v(8), s(8), ov(7), os(7)
     real(c_double), target :: cf(64), g(56)
     integer(c_int32_t) :: on(7)
-    type(c_ptr) :: pc, pg
-    v = [jd%value, delta_t%value, site%latitude%value, site%longitude%value, site%elevation%value, site%pressure%value, site%temperature%value, site%atmospheric_refraction%value]
-    s = [jd%std_dev, delta_t%std_dev, site%latitude%std_dev, site%longitude%std_dev, site%elevation%std_dev, site%pressure%std_dev, site%temperature%std_dev, site%atmospheric_refraction%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    v = [jd%value, delta_t%value, site%latitude%value, site%longitude%value, site%elevation%value, &
+      site%pressure%value, site%temperature%value, site%atmospheric_refraction%value]
+    s = [jd%std_dev, delta_t%std_dev, site%latitude%std_dev, site%longitude%std_dev, &
+      site%elevation%std_dev, site%pressure%std_dev, site%temperature%std_dev, &
+      site%atmospheric_refraction%std_dev]
     if (present(corr)) then
       if (.not. load_corr(corr, 8, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -2648,10 +2496,10 @@ contains
     if (present(grad)) call store_grad(g, 7, 8, grad)
   end function rm_solar_solar_position_measured
 
-  function rm_solar_sun_rise_transit_set_measured(jd_0h_ut, delta_t, site, out, detail, corr, grad) result(status)
+  function rm_solar_sun_rise_transit_set_measured(jd_0h_ut, delta_t, site, out, detail, corr, &
+      grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: jd_0h_ut
-    type(rm_measured), intent(in) :: delta_t
+    type(rm_measured), intent(in) :: jd_0h_ut, delta_t
     type(rm_solar_site_measured), intent(in) :: site
     type(rm_solar_sun_times_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
@@ -2660,11 +2508,12 @@ contains
     real(c_double) :: v(8), s(8), ov(3), os(3)
     real(c_double), target :: cf(64), g(24)
     integer(c_int32_t) :: on(3)
-    type(c_ptr) :: pc, pg
-    v = [jd_0h_ut%value, delta_t%value, site%latitude%value, site%longitude%value, site%elevation%value, site%pressure%value, site%temperature%value, site%atmospheric_refraction%value]
-    s = [jd_0h_ut%std_dev, delta_t%std_dev, site%latitude%std_dev, site%longitude%std_dev, site%elevation%std_dev, site%pressure%std_dev, site%temperature%std_dev, site%atmospheric_refraction%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    v = [jd_0h_ut%value, delta_t%value, site%latitude%value, site%longitude%value, site%elevation%value, &
+      site%pressure%value, site%temperature%value, site%atmospheric_refraction%value]
+    s = [jd_0h_ut%std_dev, delta_t%std_dev, site%latitude%std_dev, site%longitude%std_dev, &
+      site%elevation%std_dev, site%pressure%std_dev, site%temperature%std_dev, &
+      site%atmospheric_refraction%std_dev]
     if (present(corr)) then
       if (.not. load_corr(corr, 8, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -2687,11 +2536,10 @@ contains
     if (present(grad)) call store_grad(g, 3, 8, grad)
   end function rm_solar_sun_rise_transit_set_measured
 
-  function rm_solar_analytic_sun_position_measured(latitude, declination, hour_angle, out, detail, corr, grad) result(status)
+  function rm_solar_analytic_sun_position_measured(latitude, declination, hour_angle, out, detail, corr, &
+      grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: latitude
-    type(rm_measured), intent(in) :: declination
-    type(rm_measured), intent(in) :: hour_angle
+    type(rm_measured), intent(in) :: latitude, declination, hour_angle
     type(rm_solar_analytic_position_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -2699,11 +2547,9 @@ contains
     real(c_double) :: v(3), s(3), ov(2), os(2)
     real(c_double), target :: cf(9), g(6)
     integer(c_int32_t) :: on(2)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [latitude%value, declination%value, hour_angle%value]
     s = [latitude%std_dev, declination%std_dev, hour_angle%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 3, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -2725,14 +2571,10 @@ contains
     if (present(grad)) call store_grad(g, 2, 3, grad)
   end function rm_solar_analytic_sun_position_measured
 
-  function rm_solar_tracker_rotation_measured(solar_zenith, solar_azimuth, axis_tilt, axis_azimuth, max_angle, gcr, backtrack, out, detail, corr, grad) result(status)
+  function rm_solar_tracker_rotation_measured(solar_zenith, solar_azimuth, axis_tilt, axis_azimuth, &
+      max_angle, gcr, backtrack, out, detail, corr, grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: solar_zenith
-    type(rm_measured), intent(in) :: solar_azimuth
-    type(rm_measured), intent(in) :: axis_tilt
-    type(rm_measured), intent(in) :: axis_azimuth
-    type(rm_measured), intent(in) :: max_angle
-    type(rm_measured), intent(in) :: gcr
+    type(rm_measured), intent(in) :: solar_zenith, solar_azimuth, axis_tilt, axis_azimuth, max_angle, gcr
     integer(c_int32_t), value :: backtrack
     type(rm_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
@@ -2741,11 +2583,11 @@ contains
     real(c_double) :: v(6), s(6), ov(1), os(1)
     real(c_double), target :: cf(36), g(6)
     integer(c_int32_t) :: on(1)
-    type(c_ptr) :: pc, pg
-    v = [solar_zenith%value, solar_azimuth%value, axis_tilt%value, axis_azimuth%value, max_angle%value, gcr%value]
-    s = [solar_zenith%std_dev, solar_azimuth%std_dev, axis_tilt%std_dev, axis_azimuth%std_dev, max_angle%std_dev, gcr%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
+    v = [solar_zenith%value, solar_azimuth%value, axis_tilt%value, axis_azimuth%value, max_angle%value, &
+      gcr%value]
+    s = [solar_zenith%std_dev, solar_azimuth%std_dev, axis_tilt%std_dev, axis_azimuth%std_dev, &
+      max_angle%std_dev, gcr%std_dev]
     if (present(corr)) then
       if (.not. load_corr(corr, 6, cf)) then
         status = RM_SOLAR_INVALID_INPUT
@@ -2766,11 +2608,10 @@ contains
     if (present(grad)) call store_grad(g, 1, 6, grad)
   end function rm_solar_tracker_rotation_measured
 
-  function rm_solar_tracker_surface_measured(rotation, axis_tilt, axis_azimuth, out, detail, corr, grad) result(status)
+  function rm_solar_tracker_surface_measured(rotation, axis_tilt, axis_azimuth, out, detail, corr, &
+      grad) result(status)
     integer(c_int32_t) :: status
-    type(rm_measured), intent(in) :: rotation
-    type(rm_measured), intent(in) :: axis_tilt
-    type(rm_measured), intent(in) :: axis_azimuth
+    type(rm_measured), intent(in) :: rotation, axis_tilt, axis_azimuth
     type(rm_solar_surface_orientation_measured_out), intent(out) :: out
     type(rm_solar_error_detail), optional, intent(inout) :: detail
     real(c_double), optional, intent(in) :: corr(:, :)
@@ -2778,11 +2619,9 @@ contains
     real(c_double) :: v(3), s(3), ov(2), os(2)
     real(c_double), target :: cf(9), g(6)
     integer(c_int32_t) :: on(2)
-    type(c_ptr) :: pc, pg
+    type(c_ptr) :: pc = c_null_ptr, pg = c_null_ptr
     v = [rotation%value, axis_tilt%value, axis_azimuth%value]
     s = [rotation%std_dev, axis_tilt%std_dev, axis_azimuth%std_dev]
-    pc = c_null_ptr
-    pg = c_null_ptr
     if (present(corr)) then
       if (.not. load_corr(corr, 3, cf)) then
         status = RM_SOLAR_INVALID_INPUT
