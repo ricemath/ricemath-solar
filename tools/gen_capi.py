@@ -9,6 +9,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_solar.h"
 UNCERTAIN_HEADER = ROOT / "capi/include/ricemath_solar_uncertain.h"
 PROPAGATE = ROOT / "capi/src/propagate/exports.rs"
+MEASURED = ROOT / "capi/src/measured/exports.rs"
+MEASURED_SPA = ROOT / "capi/src/measured/spa.rs"
 # Exports that only the optional uncertainty header declares.
 OPTIONAL = {"rm_solar_note_text"}
 FIXED = {"rm_solar_error_kind", "rm_solar_error_kind_name", "rm_solar_version"}
@@ -227,7 +229,43 @@ def propagate(source: str) -> list[str]:
     return out
 
 
-def uncertain(plain: str, exports_source: str) -> str:
+OUT_TYPES = {"MOut": "rm_measured_out", "CompOut": "rm_solar_components_measured_out",
+             "AnglesOut": "rm_solar_analytic_position_measured_out",
+             "SurfOut": "rm_solar_surface_orientation_measured_out"}
+
+
+def measured(source: str, spa_source: str) -> list[str]:
+    """Declare every _u and _f32_u export: measured inputs in plain order, then out and detail."""
+    out = ["/* measured calls: each real input is an rm_measured, in plain order */"]
+    pattern = r"^measured!\((\w+), (\w+), (\w+), [\w:]+, ([\w, ]+?)(?:; (\w+))?\);"
+    for m in re.finditer(pattern, source, re.MULTILINE):
+        for name, sfx in ((m[1], ""), (m[2], "_f32")):
+            args = [f"rm_measured{sfx} {a.strip()}" for a in m[4].split(",")]
+            if m[5]:
+                args.append(f"int32_t {m[5]}")
+            args.append(f"{OUT_TYPES[m[3]]}{sfx} *out")
+            args.append("rm_solar_error_detail *detail")
+            out.append(f"int32_t {name}({', '.join(args)});".replace("* ", "*"))
+    spa_types = {"Meas<f64>": "rm_measured", "*const SiteMeas": "const rm_solar_site_measured *",
+                 "*mut GeocentricOut": "rm_solar_geocentric_measured_out *",
+                 "*mut TopocentricOut": "rm_solar_topocentric_measured_out *",
+                 "*mut SunTimesOut": "rm_solar_sun_times_measured_out *",
+                 "*mut RmSolarErrorDetail": "rm_solar_error_detail *"}
+    pattern = r'pub unsafe extern "C" fn (\w+_u)\((.*?)\) -> i32'
+    for m in re.finditer(pattern, spa_source, re.DOTALL):
+        params = []
+        for part in m[2].split(",")[:-1] if m[2].strip().endswith(",") else m[2].split(","):
+            n, t = (v.strip() for v in part.split(":", 1))
+            params.append(f"{spa_types[t]} {n}")
+        out.append(f"int32_t {m[1]}({', '.join(params)});".replace("* ", "*"))
+    if len(out) == 1:
+        msg = "no measured! export found"
+        raise ValueError(msg)
+    return out
+
+
+def uncertain(plain: str, exports_source: str, measured_source: str = "",
+              spa_source: str = "") -> str:
     """Make the optional header: measured input and output structures of every plain structure."""
     out = [UNCERTAIN_INTRO]
     for m in re.finditer(r"^typedef struct (\w+) \{ (.*?) \} \1;$", plain, re.MULTILINE):
@@ -244,6 +282,7 @@ def uncertain(plain: str, exports_source: str) -> str:
             out.append(f"typedef struct {name} {{ {members} }} {name};")
     out.append("const char *rm_solar_note_text(int32_t note);")
     out.extend(propagate(exports_source))
+    out.extend(measured(measured_source, spa_source))
     return "\n".join(out) + END
 
 
@@ -254,7 +293,9 @@ def main() -> int:
     args = parser.parse_args()
     try:
         output = generate((ROOT / "capi/src/lib.rs").read_text(encoding="utf-8"))
-        optional = uncertain(output, PROPAGATE.read_text(encoding="utf-8"))
+        optional = uncertain(output, PROPAGATE.read_text(encoding="utf-8"),
+                             MEASURED.read_text(encoding="utf-8"),
+                             MEASURED_SPA.read_text(encoding="utf-8"))
     except (KeyError, ValueError) as e:
         print(f"gen_capi: {e}", file=sys.stderr)
         return 2
