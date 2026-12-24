@@ -14,7 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 STUBS = ROOT / "python/pyrmathsolar/__init__.pyi"
 HEADER = ROOT / "capi/include/ricemath_solar_uncertain.h"
 RECORDS = {"Components", "TrackerSurface", "Geocentric", "Topocentric", "SunTimes", "AnalyticPosition"}
-PRELUDE = '''from typing import Any, Protocol, TypeVar, overload
+LAST_IMPORT = "from ._native import LibraryNotFoundError as LibraryNotFoundError\n"
+TYPING = "from typing import Protocol, TypeVar, overload\n"
+PRELUDE = '''
 
 class UncertainScalar(Protocol):
     @property
@@ -22,7 +24,7 @@ class UncertainScalar(Protocol):
     @property
     def std_dev(self) -> float: ...
 
-U = TypeVar("U", bound=UncertainScalar)
+_U = TypeVar("_U", bound=UncertainScalar)
 
 class NearLimitWarning(UserWarning): ...
 
@@ -42,9 +44,9 @@ def overload_of(node: ast.FunctionDef) -> str:
     params = []
     for arg in node.args.args:
         kind = ast.unparse(arg.annotation)
-        params.append(f"{arg.arg}: float | U" if kind == "float" else f"{arg.arg}: {kind}")
+        params.append(f"{arg.arg}: float | _U" if kind == "float" else f"{arg.arg}: {kind}")
     result = ast.unparse(node.returns)
-    result = "U" if result == "float" else f"Uncertain{result}"
+    result = "_U" if result == "float" else f"Uncertain{result}"
     return f"def {node.name}({', '.join(params)}) -> {result}: ..."
 
 
@@ -64,7 +66,7 @@ def build(source: str) -> str:
     out = "\n".join(lines) + "\n"
     marker = "__version__: str\n\n"
     return out.replace(marker, marker + RECORD_CLASSES, 1).replace(
-        "from dataclasses import dataclass\n", "from dataclasses import dataclass\n" + PRELUDE.rstrip("\n") + "\n", 1
+        LAST_IMPORT, LAST_IMPORT + "\n" + PRELUDE.rstrip("\n") + "\n", 1
     )
 
 

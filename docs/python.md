@@ -243,6 +243,24 @@ For `table_iam`, a failure of `values` has C argument position 3 because the pre
 array length occupies a C argument. Python conversion errors can also raise `TypeError`,
 `ValueError` or `OverflowError` before a native call.
 
+## Uncertain numbers
+
+Each f64 function that has a `_propagate` export in the C header accepts caller-owned uncertain
+scalars: any object with `nominal` and `std_dev` attributes that supports `+`, `-` and `*` with
+floats. The package does not import or require any uncertainty package. A call whose arguments are
+all `int` or `float` is the plain call. The package reads `nominal` and `std_dev` only after it
+finds another type.
+
+The result is `value + sum(g[i] * (x[i] - x[i].nominal))`, built with the caller's operators, so
+correlations that the caller type tracks survive the call. If the caller type has a
+`covariance(other)` method, the package gives the matrix to `_propagate`; the same object twice has
+correlation 1. A near-limit result raises `NearLimitWarning` (a `UserWarning`) that names the input.
+A function with several fields returns `UncertainComponents`, `UncertainTopocentric` and so on:
+unavailable fields are `None`, and `unavailable` maps each field to the C note text; `str()` prints
+it. A fatal error keeps its class (`InvalidInputError`, `NoValueError`). An uncertain element in a
+list argument (`sapm_iam`, `table_iam`) raises `TypeError`. The stubs are made by
+`tools/gen_python_uncertain_stubs.py`.
+
 ## Delta-T by year
 
 Call `solar.delta_t(year)` for TT minus UT in seconds. The decimal year must be finite

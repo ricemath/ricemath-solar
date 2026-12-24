@@ -59,7 +59,7 @@ def _result_class(plain_class: type) -> type:
     name = "Uncertain" + plain_class.__name__
     if name not in _UNCERTAIN_RESULTS:
 
-        def __str__(self) -> str:  # noqa: N807
+        def __str__(self: object) -> str:  # noqa: N807
             parts = [f"{f.name}={getattr(self, f.name)!r}" for f in fields(self)[:-1]]
             parts += [f"{k} unavailable: {v}" for k, v in self.unavailable.items()]
             return f"{plain_class.__name__}({', '.join(parts)})"
@@ -129,15 +129,19 @@ def _note_names(note: int, names: list[str]) -> str:
     return f"{text} (input {names[position]})" if 0 <= position < len(names) else text
 
 
-def _call(name: str, plain: object, signature: inspect.Signature, args: tuple, kwargs: dict):
+def _call(name: str, signature: inspect.Signature, args: tuple, kwargs: dict) -> object:
     bound = dict(signature.bind(*args, **kwargs).arguments)
     _reject_arrays(name, bound)
     flat = _flat(signature, bound)
     items = [v for n, v in flat if n != "backtrack"]
     names = [n for n, _ in flat if n != "backtrack"]
     count = len(items)
-    value = (ct.c_double * count)(*(float(v.nominal) if not isinstance(v, _PLAIN) else float(v) for v in items))
-    sigma = (ct.c_double * count)(*(0.0 if isinstance(v, _PLAIN) else float(v.std_dev) for v in items))
+    value = (ct.c_double * count)(
+        *(float(v.nominal) if not isinstance(v, _PLAIN) else float(v) for v in items)
+    )
+    sigma = (ct.c_double * count)(
+        *(0.0 if isinstance(v, _PLAIN) else float(v.std_dev) for v in items)
+    )
     matrix = _covariance(items)
     corr = (ct.c_double * (count * count))(*matrix) if matrix else None
     fields_out = _OUTPUTS.get(name)
@@ -167,7 +171,9 @@ def _call(name: str, plain: object, signature: inspect.Signature, args: tuple, k
             results.append(None)
             continue
         if kind == _NOTE_NEAR_LIMIT:
-            warnings.warn(f"{name}: {label}: {_note_names(note, names)}", NearLimitWarning, stacklevel=3)
+            warnings.warn(
+                f"{name}: {label}: {_note_names(note, names)}", NearLimitWarning, stacklevel=3
+            )
         total = out_v[k]
         for i, item in enumerate(items):
             if isinstance(item, _PLAIN):
@@ -187,7 +193,7 @@ def wrap(name: str, plain: object) -> object:
     signature = inspect.signature(plain)
 
     @functools.wraps(plain)
-    def call(*args, **kwargs):
+    def call(*args: object, **kwargs: object) -> object:
         for v in args:
             if type(v) not in _PLAIN:
                 break
@@ -205,7 +211,7 @@ def wrap(name: str, plain: object) -> object:
         if not hasattr(LIB, f"rm_solar_{name}_propagate"):
             message = f"{name} has no uncertain form"
             raise TypeError(message)
-        return _call(name, plain, signature, args, kwargs)
+        return _call(name, signature, args, kwargs)
 
     call.__signature__ = signature
     return call
@@ -213,4 +219,6 @@ def wrap(name: str, plain: object) -> object:
 
 __all__ = ["NearLimitWarning", "is_uncertain", "wrap"]
 
-UNCERTAIN_RECORDS = {"Uncertain" + r.__name__: _result_class(r) for r in dict.fromkeys(_RECORDS.values())}
+UNCERTAIN_RECORDS = {
+    "Uncertain" + r.__name__: _result_class(r) for r in dict.fromkeys(_RECORDS.values())
+}

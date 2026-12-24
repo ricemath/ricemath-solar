@@ -184,7 +184,9 @@ def test_import_switch(native: ModuleType) -> None:
     try:
         del sys.modules["pyrmathsolar"]
         package = importlib.import_module("pyrmathsolar")
-        assert package.erbs.__wrapped__ is native.erbs  # the uncertain wrapper keeps the plain function
+        assert (
+            package.erbs.__wrapped__ is native.erbs
+        )  # the uncertain wrapper keeps the plain function
         assert package.SolarError is native.SolarError
         del sys.modules["pyrmathsolar"]
         sys.modules["pyrmathsolar._native_pyo3"] = None  # type: ignore[assignment]
