@@ -141,7 +141,8 @@ sub call {
         if ( $kind == 1 ) {
             my $input = $at ? $names[ $at - 1 ] : undef;
             my $key   = $input // q{};
-            carp 'near_limit: ' . ( defined $input ? "input $input" : 'a seam' )
+            carp 'near_limit: '
+                . ( defined $input ? "input $input" : 'a seam' )
                 . ' is within two standard deviations of a limit or a corner'
                 if !$warned{$key}++;
         }
@@ -164,9 +165,9 @@ sub call {
 # Make the public function: the plain call stays the plain call unless an argument is a reference.
 sub wrap {
     my ( $name, $c_name, $args, $plain ) = @_;
-    my @inputs    = grep { $_ ne 'backtrack' } @{$args};
-    my $site      = $with_site{$name};
-    my $spec      = {
+    my @inputs = grep { $_ ne 'backtrack' } @{$args};
+    my $site   = $with_site{$name};
+    my $spec   = {
         c_name    => $c_name,
         inputs    => $site ? $special_inputs{$name} : \@inputs,
         outputs   => $outputs{$name} // [$name],
