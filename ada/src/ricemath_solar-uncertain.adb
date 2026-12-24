@@ -8,8 +8,8 @@ is
 
       function Image (N : Note) return String
       is (case N.Kind is
-            when None       => "",
-            when Near_Limit =>
+            when None        => "",
+            when Near_Limit  =>
               "near_limit: input "
               & Texts.To_String (N.Name)
               & " is within two standard deviations of its limit",
@@ -43,15 +43,13 @@ is
       begin
          for X of S loop
             if not (X >= 0.0 and then X <= Real'Last) then
-               return
-                 Invalid ("std_dev", "must be finite and not negative");
+               return Invalid ("std_dev", "must be finite and not negative");
             end if;
          end loop;
          return (Kind => No_Error);
       end Check_Std_Dev;
 
-      function Check_Correlation (R : Correlation; N : Natural) return Error
-      is
+      function Check_Correlation (R : Correlation; N : Natural) return Error is
       begin
          if R'Length (1) = 0 and then R'Length (2) = 0 then
             return (Kind => No_Error);
@@ -63,8 +61,10 @@ is
             for J in R'Range (2) loop
                declare
                   X : constant Real := R (I, J);
-                  T : constant Real := R (J - R'First (2) + R'First (1),
-                                          I - R'First (1) + R'First (2));
+                  T : constant Real :=
+                    R
+                      (J - R'First (2) + R'First (1),
+                       I - R'First (1) + R'First (2));
                begin
                   if not (X >= -1.0 and then X <= 1.0) or else X /= T then
                      return
@@ -123,8 +123,11 @@ is
                begin
                   Var :=
                     Var
-                    + G (G'First + I - 1) * G (G'First + J - 1)
-                      * S (S'First + I - 1) * S (S'First + J - 1) * Rij;
+                    + G (G'First + I - 1)
+                      * G (G'First + J - 1)
+                      * S (S'First + I - 1)
+                      * S (S'First + J - 1)
+                      * Rij;
                end;
             end loop;
          end loop;

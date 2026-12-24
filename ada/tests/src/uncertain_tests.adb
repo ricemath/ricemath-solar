@@ -6,8 +6,8 @@ with Ricemath_Solar.Cell_Temperature;
 package body Uncertain_Tests is
    use AUnit.Assertions;
    use Ricemath_Solar;
-   package CT is new Ricemath_Solar.Cell_Temperature.Generic_Models
-     (Long_Float);
+   package CT is new
+     Ricemath_Solar.Cell_Temperature.Generic_Models (Long_Float);
    use type CT.M.Note_Kind;
 
    Reference : constant String := "../tests/data/uncertain_reference.tsv";
@@ -28,19 +28,21 @@ package body Uncertain_Tests is
    is (if Name = "sandia_module_temperature"
        then CT.Sandia_Module_Temperature (V (1), V (2), V (3), V (4), V (5))
        elsif Name = "sandia_cell_temperature"
-       then CT.Sandia_Cell_Temperature
-              (V (1), V (2), V (3), V (4), V (5), V (6))
+       then
+         CT.Sandia_Cell_Temperature (V (1), V (2), V (3), V (4), V (5), V (6))
        elsif Name = "faiman_temperature"
        then CT.Faiman_Temperature (V (1), V (2), V (3), V (4), V (5))
        elsif Name = "pvsyst_temperature"
-       then CT.Pvsyst_Temperature
-              (V (1), V (2), V (3), V (4), V (5), V (6), V (7))
+       then
+         CT.Pvsyst_Temperature
+           (V (1), V (2), V (3), V (4), V (5), V (6), V (7))
        elsif Name = "ross_temperature"
        then CT.Ross_Temperature (V (1), V (2), V (3))
        elsif Name = "noct_simple_temperature"
        then CT.Noct_Simple_Temperature (V (1), V (2), V (3), V (4), V (5))
-       else CT.Generic_Linear_Temperature
-              (V (1), V (2), V (3), V (4), V (5), V (6), V (7)));
+       else
+         CT.Generic_Linear_Temperature
+           (V (1), V (2), V (3), V (4), V (5), V (6), V (7)));
 
    function Measured_Of
      (Name : String; V, U : CT.M.Real_Array; R : CT.Correlation)
@@ -75,17 +77,17 @@ package body Uncertain_Tests is
 
    procedure Test_Reference (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      File  : Ada.Text_IO.File_Type;
-      Rows  : Natural := 0;
+      File : Ada.Text_IO.File_Type;
+      Rows : Natural := 0;
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
-            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Line  : constant String := Ada.Text_IO.Get_Line (File);
             Cols  : array (1 .. 40) of String (1 .. 80) :=
               [others => [others => ' ']];
-            Lens : array (1 .. 40) of Natural := [others => 0];
-            N    : Natural := 0;
+            Lens  : array (1 .. 40) of Natural := [others => 0];
+            N     : Natural := 0;
             First : Positive := Line'First;
          begin
             for I in Line'First .. Line'Last + 1 loop
@@ -104,24 +106,28 @@ package body Uncertain_Tests is
                then
                   declare
                      NIn : constant Natural :=
-                       (if Name in "sandia_module_temperature"
-                          | "faiman_temperature"
-                          | "noct_simple_temperature" then 5
-                        elsif Name = "sandia_cell_temperature" then 6
-                        elsif Name = "ross_temperature" then 3
+                       (if Name
+                           in "sandia_module_temperature"
+                            | "faiman_temperature"
+                            | "noct_simple_temperature"
+                        then 5
+                        elsif Name = "sandia_cell_temperature"
+                        then 6
+                        elsif Name = "ross_temperature"
+                        then 3
                         else 7);
-                     V : CT.M.Real_Array (1 .. NIn);
-                     U : CT.M.Real_Array (1 .. NIn);
+                     V   : CT.M.Real_Array (1 .. NIn);
+                     U   : CT.M.Real_Array (1 .. NIn);
                   begin
                      for I in 1 .. NIn loop
-                        V (I) := Long_Float'Value
-                             (Cols (2 + I) (1 .. Lens (2 + I)));
-                        U (I) := Long_Float'Value
-                             (Cols (9 + I) (1 .. Lens (9 + I)));
+                        V (I) :=
+                          Long_Float'Value (Cols (2 + I) (1 .. Lens (2 + I)));
+                        U (I) :=
+                          Long_Float'Value (Cols (9 + I) (1 .. Lens (9 + I)));
                      end loop;
                      declare
-                        P : constant CT.Types.Result := Plain_Of (Name, V);
-                        R : constant CT.Measured_Result :=
+                        P    : constant CT.Types.Result := Plain_Of (Name, V);
+                        R    : constant CT.Measured_Result :=
                           Measured_Of (Name, V, U, CT.M.No_Correlation);
                         Want : constant Long_Float :=
                           Long_Float'Value (Cols (24) (1 .. Lens (24)));
@@ -156,8 +162,9 @@ package body Uncertain_Tests is
    procedure Test_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use CT;
-      function X (V : Long_Float) return Measured is (M.Exact (V));
-      R : Measured_Result;
+      function X (V : Long_Float) return Measured
+      is (M.Exact (V));
+      R    : Measured_Result;
       Two  : constant Long_Float := Long_Float'Value ("2.0");
       Huge : constant Long_Float := Long_Float'Last * Two;
    begin
@@ -166,32 +173,31 @@ package body Uncertain_Tests is
       Assert (R.Ok and then M.Std_Dev (R.Out_Value) = 0.0, "exact");
       --  Correlation: ross, perfect correlation of poa and noct.
       declare
-         C : constant Correlation (1 .. 3, 1 .. 3) :=
+         C   : constant Correlation (1 .. 3, 1 .. 3) :=
            [[1.0, 0.0, 0.5], [0.0, 1.0, 0.0], [0.5, 0.0, 1.0]];
-         A : constant Measured := (800.0, 10.0);
-         N : constant Measured := (45.0, 2.0);
-         I : constant Measured_Result :=
-           Ross_Temperature (A, X (25.0), N);
-         K : constant Measured_Result := Ross_Temperature (A, X (25.0), N, C);
-         G1 : constant Long_Float := 25.0 / 800.0;
-         G3 : constant Long_Float := 1.0;
+         A   : constant Measured := (800.0, 10.0);
+         N   : constant Measured := (45.0, 2.0);
+         I   : constant Measured_Result := Ross_Temperature (A, X (25.0), N);
+         K   : constant Measured_Result :=
+           Ross_Temperature (A, X (25.0), N, C);
+         G1  : constant Long_Float := 25.0 / 800.0;
+         G3  : constant Long_Float := 1.0;
          Var : constant Long_Float :=
            G1 * G1 * 100.0 + G3 * G3 * 4.0 + 2.0 * G1 * G3 * 10.0 * 2.0 * 0.5;
       begin
          Assert
-           (Close (M.Std_Dev (I.Out_Value) ** 2, G1 * G1 * 100.0 + 4.0),
+           (Close (M.Std_Dev (I.Out_Value)**2, G1 * G1 * 100.0 + 4.0),
             "identity");
-         Assert (Close (M.Std_Dev (K.Out_Value) ** 2, Var), "correlated");
+         Assert (Close (M.Std_Dev (K.Out_Value)**2, Var), "correlated");
       end;
       --  Invalid deviation and nominal values.
       R := Ross_Temperature ((800.0, -1.0), X (25.0), X (45.0));
       Assert
-        (not R.Ok and then R.Failure.Kind = Invalid_Input
+        (not R.Ok
+         and then R.Failure.Kind = Invalid_Input
          and then Texts.To_String (R.Failure.Name) = "std_dev",
          "std_dev");
-      R :=
-        Ross_Temperature
-          ((800.0, Huge), X (25.0), X (45.0));
+      R := Ross_Temperature ((800.0, Huge), X (25.0), X (45.0));
       Assert (not R.Ok, "infinite std_dev");
       R := Ross_Temperature (X (-1.0), X (25.0), X (45.0));
       Assert
@@ -199,11 +205,14 @@ package body Uncertain_Tests is
          "plain error kept");
       --  Near limit: success with a note naming the input.
       R := Ross_Temperature ((10.0, 8.0), X (25.0), X (45.0));
-      Assert (R.Ok and then M.Note_Of (R.Out_Value).Kind = M.Near_Limit,
-              "near limit");
-      Assert (M.Image (M.Note_Of (R.Out_Value))
-              = "near_limit: input poa_global is within two standard "
-                & "deviations of its limit", "image");
+      Assert
+        (R.Ok and then M.Note_Of (R.Out_Value).Kind = M.Near_Limit,
+         "near limit");
+      Assert
+        (M.Image (M.Note_Of (R.Out_Value))
+         = "near_limit: input poa_global is within two standard "
+           & "deviations of its limit",
+         "image");
    end Test_Rules;
 
    overriding

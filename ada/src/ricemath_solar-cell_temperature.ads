@@ -47,8 +47,7 @@ is
       subtype Measured_Result is M.Result;
       subtype Correlation is M.Correlation;
       function Sandia_Module_Temperature
-        (Poa, Air, Wind, A, B : Measured;
-         R                    : Correlation := M.No_Correlation)
+        (Poa, Air, Wind, A, B : Measured; R : Correlation := M.No_Correlation)
          return Measured_Result;
       function Sandia_Cell_Temperature
         (Poa, Air, Wind, A, B, Delta_T : Measured;
@@ -60,18 +59,18 @@ is
          return Measured_Result;
       function Pvsyst_Temperature
         (Poa, Air, Wind, U_C, U_V, Eff, Alpha : Measured;
-         R : Correlation := M.No_Correlation)
-         return Measured_Result;
+         R                                    : Correlation :=
+           M.No_Correlation) return Measured_Result;
       function Ross_Temperature
         (Poa, Air, Noct : Measured; R : Correlation := M.No_Correlation)
          return Measured_Result;
       function Noct_Simple_Temperature
         (Poa, Air, Noct, Eff, Tau : Measured;
-         R                         : Correlation := M.No_Correlation)
+         R                        : Correlation := M.No_Correlation)
          return Measured_Result;
       function Generic_Linear_Temperature
         (Poa, Air, Wind, U0, U1, Eff, Absorp : Measured;
-         R : Correlation := M.No_Correlation)
+         R                                   : Correlation := M.No_Correlation)
          return Measured_Result;
    end Generic_Models;
 end Ricemath_Solar.Cell_Temperature;

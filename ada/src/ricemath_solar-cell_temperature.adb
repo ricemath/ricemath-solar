@@ -108,21 +108,21 @@ is
              then (Ok => False, Failure => E)
              else Value (Air + Poa * (Absorp - Eff) / (U0 + U1 * Wind))));
       use M;
-      No_Lo : constant Real := Real'First;
-      No_Hi : constant Real := Real'Last;
-      Pos_Lo : constant Real := Min_Normal;
+      No_Lo      : constant Real := Real'First;
+      No_Hi      : constant Real := Real'Last;
+      Pos_Lo     : constant Real := Min_Normal;
 
       function Finish
-        (Plain : Result;
+        (Plain           : Result;
          V, S, Lo, Hi, G : Real_Array;
-         Names : String;
-         R : Correlation) return Measured_Result;
+         Names           : String;
+         R               : Correlation) return Measured_Result;
 
       function Finish
-        (Plain : Result;
+        (Plain           : Result;
          V, S, Lo, Hi, G : Real_Array;
-         Names : String;
-         R : Correlation) return Measured_Result
+         Names           : String;
+         R               : Correlation) return Measured_Result
       is
          E : constant Error :=
            Check_Std_Dev (S) or Check_Correlation (R, V'Length);
@@ -134,51 +134,70 @@ is
          end if;
          return
            (Ok        => True,
-            Out_Value =>
-              Build (V, S, Lo, Hi, G, Names, Plain.Value, R));
+            Out_Value => Build (V, S, Lo, Hi, G, Names, Plain.Value, R));
       end Finish;
 
       function Sandia_Both
-        (Poa, Air, Wind, A, B, Dt : Measured;
-         R : Correlation; Cell : Boolean) return Measured_Result;
+        (Poa, Air, Wind, A, B, Dt : Measured; R : Correlation; Cell : Boolean)
+         return Measured_Result;
 
       function Sandia_Both
-        (Poa, Air, Wind, A, B, Dt : Measured;
-         R : Correlation; Cell : Boolean) return Measured_Result
+        (Poa, Air, Wind, A, B, Dt : Measured; R : Correlation; Cell : Boolean)
+         return Measured_Result
       is
          Plain : constant Result :=
            (if Cell
-            then Sandia_Cell_Temperature
-                   (Poa.Value, Air.Value, Wind.Value, A.Value, B.Value,
-                    Dt.Value)
-            else Sandia_Module_Temperature
-                   (Poa.Value, Air.Value, Wind.Value, A.Value, B.Value));
-         Ex : constant Real :=
+            then
+              Sandia_Cell_Temperature
+                (Poa.Value, Air.Value, Wind.Value, A.Value, B.Value, Dt.Value)
+            else
+              Sandia_Module_Temperature
+                (Poa.Value, Air.Value, Wind.Value, A.Value, B.Value));
+         Ex    : constant Real :=
            Real (Libm.Exp (Long_Float (A.Value + B.Value * Wind.Value)));
-         Dd : constant Real := (if Cell then Dt.Value / C1000 else 0.0);
+         Dd    : constant Real := (if Cell then Dt.Value / C1000 else 0.0);
       begin
          if Cell then
-            return Finish
-              (Plain,
-               [Poa.Value, Air.Value, Wind.Value, A.Value, B.Value, Dt.Value],
-               [Poa.Std_Dev, Air.Std_Dev, Wind.Std_Dev, A.Std_Dev,
-                B.Std_Dev, Dt.Std_Dev],
-               [0.0, No_Lo, 0.0, No_Lo, No_Lo, No_Lo],
-               [No_Hi, No_Hi, No_Hi, No_Hi, No_Hi, No_Hi],
-               [Ex + Dd, 1.0, Poa.Value * B.Value * Ex,
-                Poa.Value * Ex, Poa.Value * Wind.Value * Ex,
-                Poa.Value / C1000],
-               "poa_global,temp_air,wind_speed,a,b,delta_t", R);
+            return
+              Finish
+                (Plain,
+                 [Poa.Value,
+                  Air.Value,
+                  Wind.Value,
+                  A.Value,
+                  B.Value,
+                  Dt.Value],
+                 [Poa.Std_Dev,
+                  Air.Std_Dev,
+                  Wind.Std_Dev,
+                  A.Std_Dev,
+                  B.Std_Dev,
+                  Dt.Std_Dev],
+                 [0.0, No_Lo, 0.0, No_Lo, No_Lo, No_Lo],
+                 [No_Hi, No_Hi, No_Hi, No_Hi, No_Hi, No_Hi],
+                 [Ex + Dd,
+                  1.0,
+                  Poa.Value * B.Value * Ex,
+                  Poa.Value * Ex,
+                  Poa.Value * Wind.Value * Ex,
+                  Poa.Value / C1000],
+                 "poa_global,temp_air,wind_speed,a,b,delta_t",
+                 R);
          end if;
-         return Finish
-           (Plain,
-            [Poa.Value, Air.Value, Wind.Value, A.Value, B.Value],
-            [Poa.Std_Dev, Air.Std_Dev, Wind.Std_Dev, A.Std_Dev, B.Std_Dev],
-            [0.0, No_Lo, 0.0, No_Lo, No_Lo],
-            [No_Hi, No_Hi, No_Hi, No_Hi, No_Hi],
-            [Ex, 1.0, Poa.Value * B.Value * Ex, Poa.Value * Ex,
-             Poa.Value * Wind.Value * Ex],
-            "poa_global,temp_air,wind_speed,a,b", R);
+         return
+           Finish
+             (Plain,
+              [Poa.Value, Air.Value, Wind.Value, A.Value, B.Value],
+              [Poa.Std_Dev, Air.Std_Dev, Wind.Std_Dev, A.Std_Dev, B.Std_Dev],
+              [0.0, No_Lo, 0.0, No_Lo, No_Lo],
+              [No_Hi, No_Hi, No_Hi, No_Hi, No_Hi],
+              [Ex,
+               1.0,
+               Poa.Value * B.Value * Ex,
+               Poa.Value * Ex,
+               Poa.Value * Wind.Value * Ex],
+              "poa_global,temp_air,wind_speed,a,b",
+              R);
       end Sandia_Both;
 
       function Sandia_Module_Temperature
@@ -188,7 +207,8 @@ is
 
       function Sandia_Cell_Temperature
         (Poa, Air, Wind, A, B, Delta_T : Measured;
-         R : Correlation := No_Correlation) return Measured_Result
+         R                             : Correlation := No_Correlation)
+         return Measured_Result
       is (Sandia_Both (Poa, Air, Wind, A, B, Delta_T, R, True));
 
       function Faiman_Temperature
@@ -198,41 +218,64 @@ is
          D : constant Real := U0.Value + U1.Value * Wind.Value;
          Q : constant Real := Poa.Value / (D * D);
       begin
-         return Finish
-           (Faiman_Temperature
-              (Poa.Value, Air.Value, Wind.Value, U0.Value, U1.Value),
-            [Poa.Value, Air.Value, Wind.Value, U0.Value, U1.Value],
-            [Poa.Std_Dev, Air.Std_Dev, Wind.Std_Dev, U0.Std_Dev, U1.Std_Dev],
-            [0.0, No_Lo, 0.0, Pos_Lo, 0.0],
-            [No_Hi, No_Hi, No_Hi, No_Hi, No_Hi],
-            [1.0 / D, 1.0, -Q * U1.Value, -Q, -Q * Wind.Value],
-            "poa_global,temp_air,wind_speed,u0,u1", R);
+         return
+           Finish
+             (Faiman_Temperature
+                (Poa.Value, Air.Value, Wind.Value, U0.Value, U1.Value),
+              [Poa.Value, Air.Value, Wind.Value, U0.Value, U1.Value],
+              [Poa.Std_Dev, Air.Std_Dev, Wind.Std_Dev, U0.Std_Dev, U1.Std_Dev],
+              [0.0, No_Lo, 0.0, Pos_Lo, 0.0],
+              [No_Hi, No_Hi, No_Hi, No_Hi, No_Hi],
+              [1.0 / D, 1.0, -Q * U1.Value, -Q, -Q * Wind.Value],
+              "poa_global,temp_air,wind_speed,u0,u1",
+              R);
       end Faiman_Temperature;
 
       function Pvsyst_Temperature
         (Poa, Air, Wind, U_C, U_V, Eff, Alpha : Measured;
-         R : Correlation := No_Correlation) return Measured_Result
+         R                                    : Correlation := No_Correlation)
+         return Measured_Result
       is
          D : constant Real := U_C.Value + U_V.Value * Wind.Value;
-         N : constant Real :=
-           Poa.Value * Alpha.Value * (1.0 - Eff.Value);
+         N : constant Real := Poa.Value * Alpha.Value * (1.0 - Eff.Value);
          Q : constant Real := N / (D * D);
       begin
-         return Finish
-           (Pvsyst_Temperature
-              (Poa.Value, Air.Value, Wind.Value, U_C.Value, U_V.Value,
-               Eff.Value, Alpha.Value),
-            [Poa.Value, Air.Value, Wind.Value, U_C.Value, U_V.Value,
-             Eff.Value, Alpha.Value],
-            [Poa.Std_Dev, Air.Std_Dev, Wind.Std_Dev, U_C.Std_Dev,
-             U_V.Std_Dev, Eff.Std_Dev, Alpha.Std_Dev],
-            [0.0, No_Lo, 0.0, Pos_Lo, 0.0, 0.0, 0.0],
-            [No_Hi, No_Hi, No_Hi, No_Hi, No_Hi, 1.0, 1.0],
-            [Alpha.Value * (1.0 - Eff.Value) / D, 1.0, -Q * U_V.Value, -Q,
-             -Q * Wind.Value, -Poa.Value * Alpha.Value / D,
-             Poa.Value * (1.0 - Eff.Value) / D],
-            "poa_global,temp_air,wind_speed,u_c,u_v,module_efficiency,"
-            & "alpha_absorption", R);
+         return
+           Finish
+             (Pvsyst_Temperature
+                (Poa.Value,
+                 Air.Value,
+                 Wind.Value,
+                 U_C.Value,
+                 U_V.Value,
+                 Eff.Value,
+                 Alpha.Value),
+              [Poa.Value,
+               Air.Value,
+               Wind.Value,
+               U_C.Value,
+               U_V.Value,
+               Eff.Value,
+               Alpha.Value],
+              [Poa.Std_Dev,
+               Air.Std_Dev,
+               Wind.Std_Dev,
+               U_C.Std_Dev,
+               U_V.Std_Dev,
+               Eff.Std_Dev,
+               Alpha.Std_Dev],
+              [0.0, No_Lo, 0.0, Pos_Lo, 0.0, 0.0, 0.0],
+              [No_Hi, No_Hi, No_Hi, No_Hi, No_Hi, 1.0, 1.0],
+              [Alpha.Value * (1.0 - Eff.Value) / D,
+               1.0,
+               -Q * U_V.Value,
+               -Q,
+               -Q * Wind.Value,
+               -Poa.Value * Alpha.Value / D,
+               Poa.Value * (1.0 - Eff.Value) / D],
+              "poa_global,temp_air,wind_speed,u_c,u_v,module_efficiency,"
+              & "alpha_absorption",
+              R);
       end Pvsyst_Temperature;
 
       function Ross_Temperature
@@ -245,52 +288,84 @@ is
              [0.0, No_Lo, No_Lo],
              [No_Hi, No_Hi, No_Hi],
              [(Noct.Value - C20) / C800, 1.0, Poa.Value / C800],
-             "poa_global,temp_air,noct", R));
+             "poa_global,temp_air,noct",
+             R));
 
       function Noct_Simple_Temperature
         (Poa, Air, Noct, Eff, Tau : Measured;
-         R : Correlation := No_Correlation) return Measured_Result
+         R                        : Correlation := No_Correlation)
+         return Measured_Result
       is
          K : constant Real := Noct.Value - C20;
          F : constant Real := 1.0 - Eff.Value / Tau.Value;
       begin
-         return Finish
-           (Noct_Simple_Temperature
-              (Poa.Value, Air.Value, Noct.Value, Eff.Value, Tau.Value),
-            [Poa.Value, Air.Value, Noct.Value, Eff.Value, Tau.Value],
-            [Poa.Std_Dev, Air.Std_Dev, Noct.Std_Dev, Eff.Std_Dev,
-             Tau.Std_Dev],
-            [0.0, No_Lo, No_Lo, 0.0, Min_Normal],
-            [No_Hi, No_Hi, No_Hi, 1.0, 1.0],
-            [K * F / C800, 1.0, Poa.Value * F / C800,
-             -Poa.Value * K / (C800 * Tau.Value),
-             Poa.Value * K * Eff.Value / (C800 * Tau.Value * Tau.Value)],
-            "poa_global,temp_air,noct,module_efficiency,"
-            & "transmittance_absorptance", R);
+         return
+           Finish
+             (Noct_Simple_Temperature
+                (Poa.Value, Air.Value, Noct.Value, Eff.Value, Tau.Value),
+              [Poa.Value, Air.Value, Noct.Value, Eff.Value, Tau.Value],
+              [Poa.Std_Dev,
+               Air.Std_Dev,
+               Noct.Std_Dev,
+               Eff.Std_Dev,
+               Tau.Std_Dev],
+              [0.0, No_Lo, No_Lo, 0.0, Min_Normal],
+              [No_Hi, No_Hi, No_Hi, 1.0, 1.0],
+              [K * F / C800,
+               1.0,
+               Poa.Value * F / C800,
+               -Poa.Value * K / (C800 * Tau.Value),
+               Poa.Value * K * Eff.Value / (C800 * Tau.Value * Tau.Value)],
+              "poa_global,temp_air,noct,module_efficiency,"
+              & "transmittance_absorptance",
+              R);
       end Noct_Simple_Temperature;
 
       function Generic_Linear_Temperature
         (Poa, Air, Wind, U0, U1, Eff, Absorp : Measured;
-         R : Correlation := No_Correlation) return Measured_Result
+         R                                   : Correlation := No_Correlation)
+         return Measured_Result
       is
          D : constant Real := U0.Value + U1.Value * Wind.Value;
          X : constant Real := Absorp.Value - Eff.Value;
          Q : constant Real := Poa.Value * X / (D * D);
       begin
-         return Finish
-           (Generic_Linear_Temperature
-              (Poa.Value, Air.Value, Wind.Value, U0.Value, U1.Value,
-               Eff.Value, Absorp.Value),
-            [Poa.Value, Air.Value, Wind.Value, U0.Value, U1.Value,
-             Eff.Value, Absorp.Value],
-            [Poa.Std_Dev, Air.Std_Dev, Wind.Std_Dev, U0.Std_Dev,
-             U1.Std_Dev, Eff.Std_Dev, Absorp.Std_Dev],
-            [0.0, No_Lo, 0.0, Pos_Lo, 0.0, 0.0, Min_Normal],
-            [No_Hi, No_Hi, No_Hi, No_Hi, No_Hi, 1.0, 1.0],
-            [X / D, 1.0, -Q * U1.Value, -Q, -Q * Wind.Value,
-             -Poa.Value / D, Poa.Value / D],
-            "poa_global,temp_air,wind_speed,u_const,du_wind,"
-            & "module_efficiency,absorptance", R);
+         return
+           Finish
+             (Generic_Linear_Temperature
+                (Poa.Value,
+                 Air.Value,
+                 Wind.Value,
+                 U0.Value,
+                 U1.Value,
+                 Eff.Value,
+                 Absorp.Value),
+              [Poa.Value,
+               Air.Value,
+               Wind.Value,
+               U0.Value,
+               U1.Value,
+               Eff.Value,
+               Absorp.Value],
+              [Poa.Std_Dev,
+               Air.Std_Dev,
+               Wind.Std_Dev,
+               U0.Std_Dev,
+               U1.Std_Dev,
+               Eff.Std_Dev,
+               Absorp.Std_Dev],
+              [0.0, No_Lo, 0.0, Pos_Lo, 0.0, 0.0, Min_Normal],
+              [No_Hi, No_Hi, No_Hi, No_Hi, No_Hi, 1.0, 1.0],
+              [X / D,
+               1.0,
+               -Q * U1.Value,
+               -Q,
+               -Q * Wind.Value,
+               -Poa.Value / D,
+               Poa.Value / D],
+              "poa_global,temp_air,wind_speed,u_const,du_wind,"
+              & "module_efficiency,absorptance",
+              R);
       end Generic_Linear_Temperature;
    end Generic_Models;
 end Ricemath_Solar.Cell_Temperature;
