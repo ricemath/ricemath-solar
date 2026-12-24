@@ -15,6 +15,7 @@ import sys
 import time
 import warnings
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -51,7 +52,7 @@ def call(name: str, values: list, tail: tuple = ()) -> object:
     return getattr(solar, name)(*values, *tail)
 
 
-def pick(result: object, name: str, field: str) -> object:
+def pick(result: object, name: str, field: str) -> Any:
     """Select one field of a multi-field result, or the result itself."""
     if not field:
         return result
@@ -157,8 +158,11 @@ def test_batch_and_typing_contracts() -> None:
     tree = ast.parse((ROOT / "python/pyrmathsolar/__init__.pyi").read_text())
     defs = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "erbs"]
     assert len(defs) == 2
-    assert ast.unparse(defs[0].args.args[0].annotation) == "float"
-    assert "U" in ast.unparse(defs[1].args.args[0].annotation)
+    first, second = (d.args.args[0].annotation for d in defs)
+    assert first is not None
+    assert second is not None
+    assert ast.unparse(first) == "float"
+    assert "U" in ast.unparse(second)
     assert all(ast.unparse(d.decorator_list[0]) == "overload" for d in defs)
 
 

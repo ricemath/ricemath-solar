@@ -52,9 +52,9 @@ def overload_of(node: ast.FunctionDef) -> str:
     """Write the uncertain overload of a plain function stub."""
     params = []
     for arg in node.args.args:
-        kind = ast.unparse(arg.annotation)
+        kind = ast.unparse(arg.annotation) if arg.annotation else "object"
         params.append(f"{arg.arg}: float | _U" if kind == "float" else f"{arg.arg}: {kind}")
-    result = ast.unparse(node.returns)
+    result = ast.unparse(node.returns) if node.returns else "None"
     result = "_U" if result == "float" else f"Uncertain{result}"
     return f"def {node.name}({', '.join(params)}) -> {result}: ..."
 

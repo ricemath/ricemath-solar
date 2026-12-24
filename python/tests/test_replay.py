@@ -270,7 +270,7 @@ def test_wheel_uses_the_pyo3_module() -> None:
     assert backend.__name__ == NAME
     assert Path(backend.__file__).suffix in {".so", ".pyd"}, backend.__file__
     assert not Path(backend.__file__).is_relative_to(ROOT / "python"), backend.__file__
-    assert solar.julian_day.__wrapped__ is backend.julian_day
+    assert vars(solar.julian_day)["__wrapped__"] is backend.julian_day
 
 
 @installed
