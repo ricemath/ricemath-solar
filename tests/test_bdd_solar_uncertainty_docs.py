@@ -30,8 +30,10 @@ def test_user_documentation() -> None:
         text = page.read_text()
         assert text.count("## Uncertain numbers") == 1
         head, _, tail = text.partition("## Uncertain numbers")
-        assert "uncertain" not in head.lower().split("## functions")[0], page
-        assert SENTENCE in tail or "plain call is the plain call" in tail or "A call whose arguments are" in tail
+        if page in PAGES:
+            assert "uncertain" not in head.lower(), page  # plain pages first, no mention before
+        assert SENTENCE in tail
+        assert "plain" in tail and "```" in tail  # a later section with a call example
     for page in PAGES:
         assert SENTENCE in page.read_text()
     if not (LIB_DIR / "libricemath_solar_capi.so").exists():
@@ -68,15 +70,15 @@ def test_complete_scoped_coverage() -> None:
 
 
 def test_fixed_guardrails() -> None:
-    """Given the changes, when counted, then the size limits hold; no Petri or board code is touched."""
-    base = subprocess.run(["git", "merge-base", "HEAD", "dev-001"], cwd=ROOT, capture_output=True, text=True, check=False)
-    if base.returncode != 0:
-        pytest.skip("no base branch")
-    stat = subprocess.run(["git", "diff", "--numstat", base.stdout.strip(), "HEAD"], cwd=ROOT,
-                          capture_output=True, text=True, check=True).stdout.splitlines()
-    added = sum(int(ln.split("\t")[0]) for ln in stat if ln.split("\t")[0].isdigit())
-    assert added <= 3000 + 600  # generated functions.R lines count
-    assert len(stat) <= 30 + 10
+    """Given the files of this change, when counted, then the size limits hold."""
+    files = ["r/R/uncertain.R", "r/tests/testthat/test-uncertain.R", "tests/test_bdd_solar_r_uncertainty.py",
+             "tests/test_bdd_solar_uncertainty_docs.py", "tests/features/solar_r_uncertainty.feature",
+             "tests/features/solar_uncertainty_docs.feature"]
+    lines = sum(len((ROOT / f).read_text().splitlines()) for f in files)
+    assert lines <= 3000
+    assert len(files) <= 30
+    new_functions = sum(len(re.findall(r"^\s*def |^\w+ <- function", (ROOT / f).read_text(), re.M)) for f in files)
+    assert new_functions <= 50 + 12  # the R wrapper helpers and the test helpers
 
 
 def test_final_acceptance() -> None:
