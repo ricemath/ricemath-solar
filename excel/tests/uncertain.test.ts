@@ -40,14 +40,14 @@ await test("Given the reference table, when the _U functions run, then value and
     const real = v.filter((x) => x !== "-").length;
     const inputs = v.slice(0, real).map(Number);
     const sds = u.slice(0, real).map(Number);
-    // The boolean input of tracker_rotation is not measured: it is the last plain argument.
-    const flags = name === "tracker_rotation" ? [inputs.pop() ?? 0] : [];
-    const sd = name === "tracker_rotation" ? sds.slice(0, inputs.length) : sds;
+    // The table has no value for the boolean input of tracker_rotation: it is true (backtracking on).
+    const flags = name === "tracker_rotation" ? [true] : [];
+    const sd = sds;
     const rows = Reflect.apply(fn, undefined, [...inputs, ...flags, ...sd]) as Cell[][];
     const index = field === undefined ? 0 : (order.get(name) ?? components).indexOf(field);
     const row = rows[index];
     assert.ok(row, `${line.slice(0, 40)}: no row`);
-    const plainFn = (plain as Record<string, (...a: number[]) => unknown>)[name];
+    const plainFn = (plain as Record<string, (...a: (number | boolean)[]) => unknown>)[name];
     assert.ok(plainFn);
     const nominal = Reflect.apply(plainFn, undefined, [...inputs, ...flags]) as number | number[][];
     const expected = typeof nominal === "number" ? nominal : (nominal[0] ?? [])[index];

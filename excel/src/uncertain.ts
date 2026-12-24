@@ -872,7 +872,7 @@ export const tracker_rotation_u = (
       measure(axis_azimuth, u_axis_azimuth),
       measure(max_angle, u_max_angle),
       measure(gcr, u_gcr),
-      backtrack,
+      Boolean(backtrack),
     ),
   );
 /** Calculate the tracker surface orientation. With a standard deviation for each input.

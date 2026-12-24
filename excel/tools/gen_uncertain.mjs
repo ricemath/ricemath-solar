@@ -52,7 +52,9 @@ for (const m of dts.matchAll(
     (n) => `${n}: ${extra.includes(n) ? "boolean | number" : "number"}`,
   );
   for (const n of real) sig.push(`u_${n}: number`);
-  const args = params.map(([n, t]) => (t === "Measurable" ? `measure(${n}, u_${n})` : n));
+  const args = params.map(([n, t]) =>
+    t === "Measurable" ? `measure(${n}, u_${n})` : `Boolean(${n})`,
+  );
   out.push(
     lines.join("\n"),
     `export const ${name}_u = (${sig.join(", ")}): Cell[][] =>`,
