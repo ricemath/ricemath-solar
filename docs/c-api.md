@@ -65,7 +65,8 @@ Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-sol
 The file name is `ricemath-solar-capi-<version>-<target>.tar.gz`.
 Windows uses `ricemath-solar-capi-<version>-<target>.zip`.
 
-Select the target for your system:
+Use the normal archive unless you need a processor level. It is the recommended one and runs on every
+processor of its target. Select the target for your system:
 
 | Target | System | Libraries |
 |---|---|---|
@@ -74,6 +75,23 @@ Select the target for your system:
 | `x86_64-apple-darwin` | macOS, Intel | `.dylib` and `.a` |
 | `aarch64-apple-darwin` | macOS, Apple silicon | `.dylib` and `.a` |
 | `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | `.dll`, `.dll.lib`, and `.lib` if built |
+| `aarch64-pc-windows-msvc` | Windows, ARM64, MSVC | `.dll`, `.dll.lib`, and `.lib` if built |
+
+The archives for a fixed processor level are named `ricemath-solar-capi-<version>-<target>-<level>`.
+They have the same files as the normal archive. They give the same result bits.
+
+| Archive | Level | Use |
+|---|---|---|
+| `ricemath-solar-capi-<version>-<target>` | baseline | Normal and recommended. |
+| `ricemath-solar-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3` | x86-64-v3 | Linux, processor with AVX2. |
+| `ricemath-solar-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v4` | x86-64-v4 | Linux, processor with AVX-512. |
+| `ricemath-solar-capi-<version>-x86_64-pc-windows-msvc-x86-64-v3` | x86-64-v3 | Windows, processor with AVX2. |
+| `ricemath-solar-capi-<version>-x86_64-pc-windows-msvc-x86-64-v4` | x86-64-v4 | Windows, processor with AVX-512. |
+
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`.
+The list at the end shows `x86-64-v3 (supported, searched)` and `x86-64-v4 (supported, searched)` for the levels it has.
+A program stops on a processor below the level of its archive.
+If the release text says `built and not run` for a level, the archive was built but not run on a runner.
 
 Each archive has one folder named `ricemath-solar-capi-<version>-<target>`.
 It contains `include/ricemath_solar.h`, `include/ricemath_solar_uncertain.h` and a `lib/` folder.
