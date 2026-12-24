@@ -33,3 +33,5 @@ like( dies { $f->( bless( {}, 'Math::RiceMath::Uncertain' ), @plain[ 1 .. 4 ] ) 
     qr/correlation/xms, 'an Uncertain object is rejected for correlation loss' );
 
 done_testing;
+
+1;
