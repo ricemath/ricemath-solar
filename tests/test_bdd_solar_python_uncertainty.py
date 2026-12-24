@@ -15,6 +15,7 @@ import sys
 import time
 import warnings
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 
@@ -68,12 +69,12 @@ def test_scalar_uncertainty(row: tuple) -> None:
     tail = (True,) if name == "tracker_rotation" else ()
     plain = pick(call(name, v, tail), name, field)
     atoms = [Lin.atom(x, s) for x, s in zip(v, u, strict=True)]
-    got = pick(call(name, atoms, tail), name, field)
-    assert bits(got.nominal) == bits(plain)
+    got = cast("Any", pick(call(name, atoms, tail), name, field))
+    assert bits(got.nominal) == bits(cast("float", plain))
     assert got.std_dev == pytest.approx(expected, rel=1e-9, abs=1e-12)
     # mixed: the first input uncertain, the others plain numbers
-    mixed = pick(call(name, [atoms[0], *v[1:]], tail), name, field)
-    assert bits(mixed.nominal) == bits(plain)
+    mixed = cast("Any", pick(call(name, [atoms[0], *v[1:]], tail), name, field))
+    assert bits(mixed.nominal) == bits(cast("float", plain))
 
 
 def test_plain_python_compatibility() -> None:
