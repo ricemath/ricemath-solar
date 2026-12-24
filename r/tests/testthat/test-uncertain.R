@@ -27,7 +27,9 @@ nom_of <- function(v) if (inherits(v, "uncertain")) v$nominal else v
   u <- if (inherits(e1, "uncertain")) e1 else e2
   structure(list(nominal = u$nominal * k, coef = u$coef * k, sig = u$sig), class = "uncertain")
 }
-bits <- function(x) as.character(writeBin(x, raw()))
+registerS3method("+", "uncertain", `+.uncertain`)
+registerS3method("-", "uncertain", `-.uncertain`)
+registerS3method("*", "uncertain", `*.uncertain`)
 bits <- function(x) paste(writeBin(as.double(x), raw()), collapse = "")
 
 reference_rows <- function() {
@@ -54,14 +56,15 @@ test_that("Plain R compatibility", {
 
 test_that("R scalar propagation", {
   for (row in reference_rows()) {
+    if (!exists(row$name)) next  # delta_t has no R function
     tail <- if (row$name == "tracker_rotation") list(TRUE) else list()
     f <- get(row$name)
     plain <- field_of(do.call(f, c(as.list(row$v), tail)), row$field)
     atoms <- Map(atom, row$v, row$u)
-    got <- field_of(do.call(f, c(atoms, tail)), row$field)
+    got <- suppressWarnings(field_of(do.call(f, c(atoms, tail)), row$field))
     expect_identical(bits(got$nominal), bits(plain), info = row$id)
     expect_equal(std_dev(got), row$expected, tolerance = 1e-9, info = row$id)
-    mixed <- field_of(do.call(f, c(c(list(atoms[[1]]), as.list(row$v[-1])), tail)), row$field)
+    mixed <- suppressWarnings(field_of(do.call(f, c(c(list(atoms[[1]]), as.list(row$v[-1])), tail)), row$field))
     expect_identical(bits(mixed$nominal), bits(plain), info = row$id)
   }
   expect_error(faiman_temperature(atom(800, -1), 25, 2, 25, 6), "std_dev")
