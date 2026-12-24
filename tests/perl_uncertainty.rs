@@ -39,11 +39,18 @@ fn perl_page_explains_measured_calls_after_the_plain_pages() {
 #[test]
 fn every_propagate_export_is_wrapped_by_perl() {
     let header = read("capi/include/ricemath_solar_uncertain.h");
-    let perl = read("perl/lib/Math/RiceMath/Solar.pm") + &read("perl/lib/Math/RiceMath/Solar/Measured.pm");
+    let perl =
+        read("perl/lib/Math/RiceMath/Solar.pm") + &read("perl/lib/Math/RiceMath/Solar/Measured.pm");
     let mut seen = 0;
     for line in header.lines() {
-        let Some(rest) = line.strip_prefix("int32_t rm_solar_") else { continue };
-        let Some(name) = rest.split("_propagate(").next().filter(|_| rest.contains("_propagate(")) else {
+        let Some(rest) = line.strip_prefix("int32_t rm_solar_") else {
+            continue;
+        };
+        let Some(name) = rest
+            .split("_propagate(")
+            .next()
+            .filter(|_| rest.contains("_propagate("))
+        else {
             continue;
         };
         seen += 1;
