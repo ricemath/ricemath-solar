@@ -4,6 +4,7 @@
 #include <math.h>
 #include <stdlib.h>
 #define U_MAX_INPUTS 8
+#define U_ROWS 11
 #define U_COLUMNS 40
 static int close_enough(double left, double right) {
     double scale = fmax(1.0, fmax(fabs(left), fabs(right)));
@@ -61,8 +62,8 @@ static int uncertain_extras(HMODULE library) {
     failed |= !(empty->xltype == xltypeMulti && empty->val.array.lparray[1].val.num == 0.0 && empty->val.array.lparray[2].val.str[0] == 0);
     const double bad[] = {-1.0, INFINITY, NAN};
     for (size_t i = 0; i < 3; ++i) { failed |= relative(30.0, bad[i])->xltype != xltypeErr; }
-    const XLOPER12 *near = relative(89.0, 1.0);
-    failed |= !(near->xltype == xltypeMulti && near->val.array.lparray[2].val.str[0] != 0);
+    const XLOPER12 *limit_row = relative(89.0, 1.0);
+    failed |= !(limit_row->xltype == xltypeMulti && limit_row->val.array.lparray[2].val.str[0] != 0);
     return failed;
 }
 static int uncertain_replay(HMODULE library, const char *fixtures) {
