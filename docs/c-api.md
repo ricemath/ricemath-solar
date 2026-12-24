@@ -2567,7 +2567,12 @@ int main(void) {
 Output:
 
 ```text
-OUTPUT_PLACEHOLDER
+plain 44.582
+measured 44.582 +/- 0.514761 note 0 (nothing to report)
+near the limit: status 0
+measured 25.0245 +/- 0.5567 note 257 (near_limit at input position 0)
+bad std_dev: status 513 field std_dev
+propagate 44.582 +/- 0.514761 note 0 d/d(poa_global) 0.0244775
 ```
 
 The lower-level form is last. `rm_solar_<name>_propagate` takes arrays of values and std_dev, an optional
