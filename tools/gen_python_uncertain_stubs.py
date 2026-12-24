@@ -76,6 +76,8 @@ def build(source: str) -> str:
         lines[start:end] = text.split("\n")
     out = "\n".join(lines) + "\n"
     marker = "__version__: str\n\n"
+    dataclasses = "from dataclasses import dataclass\n"
+    out = out.replace(dataclasses, dataclasses + TYPING, 1)
     return out.replace(marker, marker + RECORD_CLASSES, 1).replace(
         LAST_IMPORT, LAST_IMPORT + "\n" + PRELUDE.rstrip("\n") + "\n", 1
     )

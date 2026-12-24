@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import Protocol, TypeVar, overload
 
 from ._errors import ErrorKind as ErrorKind
 from ._errors import InvalidInputError as InvalidInputError
@@ -8,8 +9,6 @@ from ._errors import PanicError as PanicError
 from ._errors import SolarError as SolarError
 from ._errors import UnknownError as UnknownError
 from ._native import LibraryNotFoundError as LibraryNotFoundError
-
-from typing import Protocol, TypeVar, overload
 
 class UncertainScalar(Protocol):
     @property
