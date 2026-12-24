@@ -1653,6 +1653,20 @@ julian day: 2451545.00
 invalid input day: must be finite and in its stated half-open interval
 ```
 
+## Numbers with an uncertainty
+
+The plain calls above do not change. For the cell temperature models you can also give each input as a `Measured` number (a `Value` and a `Std_Dev`). The call has the same name and the same argument order:
+
+```ada
+Plain : constant Temperature.Result :=
+  Temperature.Ross_Temperature (800.0, 25.0, 45.0);
+Meas  : constant Temperature.Measured_Result :=
+  Temperature.Ross_Temperature
+    ((800.0, 10.0), Temperature.M.Exact (25.0), (45.0, 2.0));
+```
+
+`Measured_Result` is a value or an error. When `Ok`, `Out_Value` has the nominal value (equal to the plain result), the standard deviation and the gradient. A `Note` tells you about the result: `Note_Of (Out_Value)` gives it and `Image` turns it into text. A near-limit note, such as `near_limit: input poa_global is within two standard deviations of its limit`, names the input; the result is still complete. Reading `Value` or `Std_Dev` of an unavailable output raises `Unavailable_Output`. The standard deviations must be finite and not negative (the error names `std_dev`). An optional `Correlation` matrix is the last argument; by default the inputs are independent. Plain calls do not change: their signatures, errors and result bits stay the same.
+
 ## Release notes
 
 - 0.1.1: the first Ada release. It has every public function of the Rust crate except the number operations above.
