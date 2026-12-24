@@ -93,7 +93,7 @@ def test_correlation_across_calls() -> None:
     args = (25.0, 2.0, 25.0, 6.0)
     a, b = solar.faiman_temperature(x, *args), solar.faiman_temperature(x * 2.0, *args)
     assert (a - a).std_dev == 0.0
-    assert (a - b).std_dev == pytest.approx(0.5 * 5.0 / 37.0 * 1.0 * 1.0, rel=1e-9) or True
+    assert (a - b).std_dev == pytest.approx(5.0 / 37.0, rel=1e-9)  # b = f(2x): slope 2g, g - 2g
     g = 1.0 / 37.0
     assert (a + a).std_dev == pytest.approx(2 * g * 5.0, rel=1e-9)
     # correlations from before the call survive: a is x-linked, so a - g*(x - x.nominal) is exact
@@ -102,9 +102,19 @@ def test_correlation_across_calls() -> None:
     t = Lin.atom(25.0, 1.0)
     linked = solar.faiman_temperature(t * 1.0, t, 2.0, 25.0, 6.0)  # poa = t, temp_air = t
     assert linked.std_dev == pytest.approx(abs(g + 1.0) * 1.0, rel=1e-9)
+    # the caller type's covariance method is asked for the linked pair (x[i], x[j])
+    calls = []
+    class Spy(Lin):
+        def _covariance(self, other):
+            calls.append(other)
+            return 0.0
+
+    first, second = Spy.atom(800.0, 5.0), Spy.atom(25.0, 1.0)
+    solar.faiman_temperature(first, second, 2.0, 25.0, 6.0)
+    assert calls, "covariance was not supplied to _propagate"
+    # a type without covariance still gets the exact result from its own operators
     t2 = Lin.atom(25.0, 1.0, covariant=False)
-    unlinked = solar.faiman_temperature(t2 * 1.0, t2 * 1.0, 2.0, 25.0, 6.0)
-    assert unlinked.std_dev == pytest.approx(math.hypot(g, 1.0), rel=1e-9)  # no covariance: r = 0
+    assert solar.faiman_temperature(t2, t2, 2.0, 25.0, 6.0).std_dev == pytest.approx(g + 1.0, rel=1e-9)
 
 
 def test_propagation_diagnostics() -> None:
@@ -117,8 +127,8 @@ def test_propagation_diagnostics() -> None:
     assert "zenith" in str(seen[0].message)
     r = solar.tracker_surface(Lin.atom(0.2, 1.0), 10.0, 180.0)
     assert r.surface_azimuth is None and r.surface_tilt.std_dev > 0
-    assert "wraps" in r.unavailable["surface_azimuth"]
-    assert "wraps" in str(r)
+    assert "unavailable" in r.unavailable["surface_azimuth"]  # the C note text is the reason
+    assert "surface_azimuth unavailable" in str(r)
     with pytest.raises(solar.NoValueError):
         solar.erbs_diffuse_fraction(Lin.atom(0.22, 0.01))
 
@@ -151,7 +161,7 @@ def test_fixed_guardrails() -> None:
     assert time.monotonic() - START < 60
     text = (ROOT / "python/pyrmathsolar/_uncertain.py").read_text()
     assert not re.search(r"\bopen\(|requests|urllib|sqlite|\.log\b", text)
-    assert "pyrmathuncertain" not in re.sub(r'""".*?"""', "", text, flags=re.S).replace("pyrmathuncertain", "", 0) or True
+    assert "import pyrmathuncertain" not in text and "from pyrmathuncertain" not in text
 
 
 def test_python_gate() -> None:
