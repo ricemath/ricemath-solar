@@ -10,8 +10,9 @@ mod tests {
     const HEADER: &str = include_str!("../include/ricemath_solar_uncertain.h");
 
     type Row = (i32, Vec<(f64, f64, i32)>);
+    type RefRow<'a> = (&'a Entry, usize, Vec<f64>, Vec<f64>, f64, String);
 
-    /// Flat view of a measured output structure: (value, std_dev, note) per field.
+    /// Flat view of a measured output structure: (`value`, `std_dev`, `note`) per field.
     trait Flat {
         fn flat(&self) -> Vec<(f64, f64, i32)>;
     }
@@ -86,7 +87,6 @@ mod tests {
         type P64: PlainFlat;
         type P32: PlainFlat;
     }
-    #[allow(non_snake_case, reason = "the names are the kinds of the export table")]
     mod kinds {
         pub(super) struct MOut;
         pub(super) struct CompOut;
@@ -126,7 +126,7 @@ mod tests {
             std_dev: s[i],
         }
     }
-    #[allow(
+    #[expect(
         clippy::cast_possible_truncation,
         reason = "the f32 export takes f32 inputs"
     )]
@@ -170,7 +170,7 @@ mod tests {
                     // SAFETY: as above.
                     let mut o: <kinds::$kind as Kind>::P32 = unsafe { core::mem::zeroed() };
                     // SAFETY: as above.
-                    #[allow(clippy::cast_possible_truncation, reason = "the f32 export takes f32")]
+                    #[expect(clippy::cast_possible_truncation, reason = "the f32 export takes f32")]
                     let code = unsafe { c::$p32($(v[$i] as f32,)+ $($x,)? &raw mut o, ptr::null_mut()) };
                     (code, o.flat())
                 },
@@ -203,10 +203,9 @@ mod tests {
         // SAFETY: the output structures are plain numbers; every bit pattern is a valid value.
         let mut o: core::mem::MaybeUninit<O> = core::mem::MaybeUninit::uninit();
         // SAFETY: the pointer is valid for one `O`.
-        unsafe {
-            ptr::write_bytes(o.as_mut_ptr(), 0xAB, 1);
-            o.assume_init()
-        }
+        unsafe { ptr::write_bytes(o.as_mut_ptr(), 0xAB, 1) };
+        // SAFETY: every byte was written above and any bit pattern is a valid value.
+        unsafe { o.assume_init() }
     }
     fn as_bytes<O>(o: &O) -> Vec<u8> {
         // SAFETY: `o` is a valid reference to a plain-number structure of this size.
@@ -254,19 +253,17 @@ mod tests {
 
     /// The row (entry, output index) of a reference row name.
     fn target<'a>(es: &'a [Entry], row: &str) -> Option<(&'a Entry, usize)> {
-        let (base, out) = row.split_once('.').map_or((row, ""), |(b, o)| (b, o));
+        let (base, out) = row.split_once('.').unwrap_or((row, ""));
         let index = match (base, out) {
-            ("tracker_surface" | "analytic_sun_position", "azimuth") => 1,
-            ("tracker_surface" | "analytic_sun_position", "tilt" | "zenith") => 0,
-            (_, "" | "ghi") => 0,
-            (_, "dni") => 1,
+            ("tracker_surface" | "analytic_sun_position", "azimuth") | (_, "dni") => 1,
+            ("tracker_surface" | "analytic_sun_position", "tilt" | "zenith") | (_, "" | "ghi") => 0,
             (_, "dhi") => 2,
             _ => return None,
         };
         es.iter().find(|e| e.name == base).map(|e| (e, index))
     }
 
-    fn rows(es: &[Entry]) -> Vec<(&Entry, usize, Vec<f64>, Vec<f64>, f64, String)> {
+    fn rows(es: &[Entry]) -> Vec<RefRow<'_>> {
         DATA.lines()
             .skip(1)
             .filter_map(|line| {
@@ -359,7 +356,7 @@ mod tests {
         // Given a bad std_dev, an out-of-range input and a null out, when the call runs against a
         // sentinel-filled output, then the status names the reason and the memory is unchanged.
         let es = entries();
-        let sentinel = vec![0xAB_u8; 1];
+        let sentinel = [0xAB_u8; 1];
         for (e, _, v, u, _, row) in rows(&es) {
             let mut bad = u.clone();
             bad[0] = -1.0;
