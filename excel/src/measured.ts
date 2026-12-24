@@ -23,7 +23,7 @@ export function uncertain(
   run: () => MeasuredOutput | readonly MeasuredOutput[] | object,
 ): Cell[][] {
   const result = call(run);
-  if (Array.isArray(result)) return (result as MeasuredOutput[]).map(row);
-  if ("stdDev" in result) return [row(result as MeasuredOutput)];
+  if (Array.isArray(result)) return result.map(row);
+  if ("stdDev" in result) return [row(result)];
   return Object.values(result as Record<string, MeasuredOutput>).map(row);
 }
