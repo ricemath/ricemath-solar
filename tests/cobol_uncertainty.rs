@@ -12,8 +12,13 @@ fn every_propagate_function_has_a_u_entry() {
     let header = read("capi/include/ricemath_solar_uncertain.h");
     let program = read("cobol/src/rmsolar_u.cob");
     let mut count = 0;
-    for line in header.lines().filter(|l| l.starts_with("int32_t rm_solar_")) {
-        let Some(end) = line.find("_propagate(") else { continue };
+    for line in header
+        .lines()
+        .filter(|l| l.starts_with("int32_t rm_solar_"))
+    {
+        let Some(end) = line.find("_propagate(") else {
+            continue;
+        };
         let name = &line["int32_t rm_solar_".len()..end];
         assert!(
             program.contains(&format!("CALL \"rm_solar_{name}_propagate\"")),
@@ -21,8 +26,15 @@ fn every_propagate_function_has_a_u_entry() {
         );
         count += 1;
     }
-    let entries: Vec<&str> = program.lines().filter_map(|l| l.trim().strip_prefix("ENTRY \"")).collect();
-    assert_eq!(entries.len(), count + 1, "one entry per function plus the note text");
+    let entries: Vec<&str> = program
+        .lines()
+        .filter_map(|l| l.trim().strip_prefix("ENTRY \""))
+        .collect();
+    assert_eq!(
+        entries.len(),
+        count + 1,
+        "one entry per function plus the note text"
+    );
     for entry in entries {
         let name = entry.split('"').next().unwrap();
         assert!(name.ends_with("-U") && name.len() <= 31, "{name}");
@@ -34,10 +46,17 @@ fn the_page_shows_plain_first_and_uncertainty_later() {
     // Given the COBOL page, when the order is read, then the plain part has no uncertainty talk.
     let page = read("cobol/README.md");
     let quick = page.find("## Quick start").expect("quick start");
-    let section = page.find("## Numbers with an uncertainty").expect("section");
+    let section = page
+        .find("## Numbers with an uncertainty")
+        .expect("section");
     assert!(quick < section);
     assert!(!page[..section].to_lowercase().contains("uncertain"));
-    for needle in ["side by side", "RM-NOTE-TEXT-U", "note", "plain calls above do not change"] {
+    for needle in [
+        "side by side",
+        "RM-NOTE-TEXT-U",
+        "note",
+        "plain calls above do not change",
+    ] {
         assert!(page[section..].contains(needle), "{needle}");
     }
 }
