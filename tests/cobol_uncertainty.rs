@@ -79,7 +79,16 @@ fn the_example_and_the_reference_replay_run_with_cobc() {
     ] {
         let exe = format!("{out}/{name}");
         let built = Command::new("cobc")
-            .args(["-x", "-free", "-I", "cobol/copy", "-static", "-o", &exe, src])
+            .args([
+                "-x",
+                "-free",
+                "-I",
+                "cobol/copy",
+                "-static",
+                "-o",
+                &exe,
+                src,
+            ])
             .args(["cobol/src/rmsolar_u.cob", &lib, "-ldl", "-lpthread", "-lm"])
             .current_dir(root)
             .status()
@@ -92,8 +101,9 @@ fn the_example_and_the_reference_replay_run_with_cobc() {
         let output = run.current_dir(root).output().expect("run");
         assert!(output.status.success(), "{name} run");
         if name == "uexample" {
-            let expected = std::fs::read(format!("{root}/cobol/examples/uncertain_example.expected"))
-                .expect("expected");
+            let expected =
+                std::fs::read(format!("{root}/cobol/examples/uncertain_example.expected"))
+                    .expect("expected");
             assert_eq!(output.stdout, expected);
         }
     }
