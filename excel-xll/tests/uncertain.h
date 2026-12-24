@@ -32,7 +32,8 @@ static int check_row(HMODULE library, char *line, unsigned *checked) {
     size_t found = sizeof(uncertain_calls) / sizeof(uncertain_calls[0]);
     for (size_t i = 0; i < sizeof(uncertain_calls) / sizeof(uncertain_calls[0]); ++i) { if (strcmp(uncertain_calls[i].name, cells[0]) == 0) { found = i; } }
     if (found == sizeof(uncertain_calls) / sizeof(uncertain_calls[0])) { (void)fprintf(stderr, "no _U call for %s\n", cells[0]); return 1; }
-    unsigned n = uncertain_calls[found].inputs, flag = uncertain_calls[found].flag;
+    unsigned n = uncertain_calls[found].inputs;
+    unsigned flag = uncertain_calls[found].flag;
     double a[2 * U_MAX_INPUTS + 1] = {0};
     for (unsigned i = 0; i < n; ++i) { a[i] = strtod(cells[2 + i], NULL); a[n + flag + i] = strtod(cells[9 + i], NULL); }
     if (flag != 0) { a[n] = 1.0; }
@@ -46,7 +47,7 @@ static int check_row(HMODULE library, char *line, unsigned *checked) {
     unsigned index = field_index(field);
     const XLOPER12 *got = uncertain_calls[found].call(measured_proc, a, 1);
     if (got->xltype != xltypeMulti || got->val.array.columns != 3 || (unsigned)got->val.array.rows != uncertain_calls[found].outputs || index >= have) { (void)fprintf(stderr, "bad shape for %s\n", cells[0]); return 1; }
-    const XLOPER12 *row = &got->val.array.lparray[3 * index];
+    const XLOPER12 *row = &got->val.array.lparray[(size_t)3 * index];
     double expected = strtod(cells[count - 1], NULL);
     if (row[0].xltype != xltypeNum || row[1].xltype != xltypeNum || row[2].xltype != xltypeStr) { (void)fprintf(stderr, "bad cells for %s\n", cells[0]); return 1; }
     if (!same_bits(row[0].val.num, nominal[index])) { (void)fprintf(stderr, "value bits differ for %s\n", cells[0]); return 1; }
