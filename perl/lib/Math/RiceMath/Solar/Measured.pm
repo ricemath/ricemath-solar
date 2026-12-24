@@ -109,8 +109,7 @@ sub call {
     }
     my @out = @{ $spec->{outputs} };
     my ( $n, $m ) = ( scalar @names, scalar @out );
-    my ( @out_value, @out_std_dev, @out_note, @out_grad )
-        = ( (0) x $m, (0) x $m, (0) x $m, (0) x ( $m * $n ) );
+    my ( @out_value, @out_std_dev, @out_note, @out_grad );
     @out_value   = (0) x $m;
     @out_std_dev = (0) x $m;
     @out_note    = (0) x $m;
@@ -167,16 +166,12 @@ sub wrap {
         site      => $site,
     };
     return sub {
-        for my $arg (@_) {
-            return call( $spec, @_ ) if ref $arg && !( $site && ref $arg eq 'HASH' && !_has_record($arg) );
+        my @check = $site ? ( @_[ 0, 1 ], ref $_[2] eq 'HASH' ? values %{ $_[2] } : () ) : @_;
+        for my $arg (@check) {
+            return call( $spec, @_ ) if ref $arg;
         }
         return $plain->(@_);
     };
-}
-
-sub _has_record {
-    my ($hash) = @_;
-    return scalar grep {ref} values %{$hash};
 }
 
 1;

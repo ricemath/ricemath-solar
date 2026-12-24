@@ -8,6 +8,7 @@ use Exporter qw(import);
 
 our $VERSION = 'v0.1.2';
 use Math::RiceMath::Solar::FFI;
+use Math::RiceMath::Solar::Measured;
 our @EXPORT_OK;
 my @table = map { [ split /\s+/xms, $_ ] } split /\n/xms, <<'FUNCTIONS';
 cos_angle_of_incidence rm_solar_cos_angle_of_incidence surface_tilt surface_azimuth solar_zenith solar_azimuth
@@ -48,11 +49,13 @@ for my $row (@table) {
         my $call;
         push @EXPORT_OK, "$name$suffix";
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table exports.
-        *{"$name$suffix"} = sub {
+        my $plain = sub {
             $call
                 //= Math::RiceMath::Solar::FFI::binding( "$c_name$suffix", \@args, length $suffix );
             return $call->(@_);
         };
+        *{"$name$suffix"}
+            = length $suffix ? $plain : Math::RiceMath::Solar::Measured::wrap( $name, $c_name, \@args, $plain );
     }
 }
 
@@ -77,10 +80,11 @@ PART3
 my %twin = map { $_ => 1 } qw(analytic_sun_position sapm_iam table_iam);
 
 sub install_part3 {
-    my ( $name, $maker ) = @_;
+    my ( $name, $maker, $measured ) = @_;
     push @EXPORT_PART3, $name;
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table functions.
-    *{$name} = sub { return ( $maker->() )->(@_) };
+    my $plain = sub { return ( $maker->() )->(@_) };
+    *{$name} = $measured ? Math::RiceMath::Solar::Measured::wrap( @{$measured}, $plain ) : $plain;
     return;
 }
 
@@ -93,11 +97,13 @@ for my $row (@part3) {
             sub {
                 return $call //= Math::RiceMath::Solar::FFI::binding( "$c_name$suffix", \@args,
                     length $suffix );
-            }
+            },
+            length $suffix ? undef : [ $name, $c_name, \@args ]
         );
     }
 }
 for my $name ( Math::RiceMath::Solar::FFI::special_names() ) {
+    my $inputs = Math::RiceMath::Solar::Measured::special_inputs($name);
     for my $suffix ( q{}, ( $twin{$name} ? '_f32' : () ) ) {
         my $call;
         install_part3(
@@ -105,17 +111,22 @@ for my $name ( Math::RiceMath::Solar::FFI::special_names() ) {
             sub {
                 return $call
                     //= Math::RiceMath::Solar::FFI::binding_special( $name, length $suffix );
-            }
+            },
+            ( length $suffix || !$inputs ) ? undef : [ $name, "rm_solar_$name", $inputs ]
         );
     }
 }
 
 my ( $delta_t, $delta_t_f32 );
 
-sub delta_t {
+my $delta_t_plain = sub {
     my @args = @_;
     return ( $delta_t //= Math::RiceMath::Solar::FFI::binding( 'rm_solar_delta_t', ['year'], 0 ) )
         ->(@args);
+};
+{
+    no warnings 'once';    ## no critic (TestingAndDebugging::ProhibitNoWarnings) -- Install by glob.
+    *delta_t = Math::RiceMath::Solar::Measured::wrap( 'delta_t', 'rm_solar_delta_t', ['year'], $delta_t_plain );
 }
 
 sub delta_t_f32 {
