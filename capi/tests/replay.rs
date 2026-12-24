@@ -599,8 +599,8 @@ mod tests {
         assert!(start.elapsed().as_secs() < 60);
     }
 
-    // Every numeric C export is replayed in the float form it has. The three exports
-    // without a fixture row (error_kind, error_kind_name, version) take no float input;
+    // Every numeric C export is replayed in the float form it has. The four exports
+    // without a fixture row (error_kind, error_kind_name, note_text, version) take no float input;
     // capi/tests/checks.rs covers them.
     #[test]
     fn every_numeric_export_has_a_replay_fixture() {
@@ -632,7 +632,7 @@ mod tests {
                 };
             }
         }
-        let exempt = ["error_kind", "error_kind_name", "version"];
+        let exempt = ["error_kind", "error_kind_name", "note_text", "version"];
         let missing_f64: Vec<_> = (f64_names.iter())
             .filter(|n| !exempt.contains(n) && !have_f64.contains(*n))
             .collect();
@@ -650,7 +650,7 @@ mod tests {
         );
         // 55 numeric f64 exports plus the three exempt ones; 49 f32 exports.
         let counts = (f64_names.len(), f32_names.len());
-        assert_eq!(counts, (58, 49), "{f64_names:?} {f32_names:?}");
+        assert_eq!(counts, (59, 49), "{f64_names:?} {f32_names:?}");
     }
 
     #[test]

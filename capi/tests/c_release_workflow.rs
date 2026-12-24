@@ -77,6 +77,8 @@ fn workflow_builds_archives_and_guards_publication() -> std::io::Result<()> {
         "LIB_HEADER: ricemath_solar.h\n",
         "-p \"$LIB_CAPI_PACKAGE\"",
         "include/$LIB_HEADER",
+        "LIB_HEADER_UNCERTAIN: ricemath_solar_uncertain.h\n",
+        "include/$LIB_HEADER_UNCERTAIN",
         "LICENSE-MIT",
         "LICENSE-APACHE",
         "NOTICE",
@@ -173,7 +175,7 @@ with tempfile.TemporaryDirectory(prefix='c-release-check-') as directory:
         package = 'ricemath-solar-capi-test-' + system
         os.environ.update(PACKAGE=package, RUNNER_OS=system)
         root = Path(package)
-        paths = ['include/ricemath_solar.h', 'lib/shared', 'lib/static',
+        paths = ['include/ricemath_solar.h', 'include/ricemath_solar_uncertain.h', 'lib/shared', 'lib/static',
                  'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']
         for name in reversed(paths):
             path = root / name

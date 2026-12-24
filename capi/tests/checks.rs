@@ -261,12 +261,23 @@ mod tests {
             1 => |d| call!(c::rm_solar_spa_topocentric(&raw const g, ptr::null(), &raw mut out, d)),
             2 => |d| call!(c::rm_solar_spa_topocentric(&raw const g, &raw const s, ptr::null_mut(), d)));
         assert_eq!(out, c::RmSolarTopocentric::marker());
-        let header = include_str!("../include/ricemath_solar.h");
-        let declarations: Vec<_> = header
+        let plain = include_str!("../include/ricemath_solar.h");
+        let optional = include_str!("../include/ricemath_solar_uncertain.h");
+        let is_declaration =
+            |l: &&str| l.contains("rm_solar_") && l.contains('(') && l.ends_with(';');
+        let declarations: Vec<_> = plain
             .lines()
-            .filter(|l| l.contains("rm_solar_") && l.contains('(') && l.ends_with(';'))
+            .chain(optional.lines())
+            .filter(is_declaration)
             .collect();
-        assert_eq!(table.len() + 59, declarations.len() - 3);
+        // The optional header adds one declaration: rm_solar_note_text.
+        assert_eq!(table.len() + 59, declarations.len() - 4);
+        assert!(
+            optional
+                .lines()
+                .filter(is_declaration)
+                .any(|l| l.contains(" *rm_solar_note_text("))
+        );
         for (name, _) in &table {
             let declaration = format!(" {name}(");
             assert!(declarations.iter().any(|l| l.contains(&declaration)));
