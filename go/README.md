@@ -2880,9 +2880,9 @@ Version v0 makes no stability promise.
 Read the Go [CHANGELOG.md](CHANGELOG.md) for release changes.
 These are the changes that a Go user can see, newest first.
 
-### Not released yet
+### Unreleased
 
-- You can install the pure Go package with `go get ricemath.com/solar@latest`.
+- You can install the pure Go package with `go get ricemath.com/solar@latest`, or build it from a checkout.
 - More functions calculate sunrise and sunset, simple Sun directions, daily sunlight energy, tracker movement and shade between panel rows.
 - More models split sunlight into direct and scattered parts. New helpers combine measured sunlight parts or calculate a missing part.
 - More models estimate scattered light on sloped panels, light entry losses and cell temperature.
