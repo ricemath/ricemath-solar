@@ -30,8 +30,8 @@ int main(void) {
     code = rm_solar_sandia_module_temperature_u(bad, air, exact_a, exact_b, exact_c, &out, &detail);
     printf("bad std_dev: status %d field %s\n", (int)code, detail.field);
     /* The lower-level form: arrays, an optional correlation matrix and the gradient. */
-    double value[5] = {800, 25, 2, -3.56, -0.075};
-    double std_dev[5] = {5, 0.5, 0, 0, 0};
+    const double value[5] = {800, 25, 2, -3.56, -0.075};
+    const double std_dev[5] = {5, 0.5, 0, 0, 0};
     double o_value = 0;
     double o_std_dev = 0;
     double grad[5] = {0};
