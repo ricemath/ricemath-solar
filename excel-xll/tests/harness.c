@@ -26,6 +26,11 @@ static struct { const char *proc; const char *name; const char *type; const char
 #include "udf_list.h"
 };
 #undef UDF
+#define UDFU(fn, id, type, help) {"xll_" #fn "_u", "SOLAR." #id "", type, help, 0},
+static struct { const char *proc; const char *name; const char *type; const char *help; unsigned seen; } urows[] = {
+#include "udf_uncertain_list.h"
+};
+#undef UDFU
 static unsigned failures;
 static unsigned freed;
 static int reject_registration;
@@ -58,6 +63,15 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
         result->xltype = reject_registration ? xltypeErr : xltypeNum;
         result->val.num = 1.0; return xlretSuccess;
     }
+    for (size_t index = 0; index < sizeof(urows) / sizeof(urows[0]); ++index) {
+        if (!equal(args[1], urows[index].proc)) { continue; }
+        ++urows[index].seen;
+        check(equal(args[0], "test.xll") && equal(args[2], urows[index].type) && equal(args[3], urows[index].name), "registration name/type (_U)");
+        check(equal(args[6], "ricemath solar") && equal(args[9], urows[index].help), "registration category/help (_U)");
+        check(args[5]->xltype == xltypeNum && args[5]->val.num == 1.0, "worksheet function (_U)");
+        result->xltype = reject_registration ? xltypeErr : xltypeNum;
+        result->val.num = 1.0; return xlretSuccess;
+    }
     check(0, "unexpected registration"); return 1;
 }
 static int same_bits(double left, double right) {
@@ -69,6 +83,7 @@ static int same_bits(double left, double right) {
 }
 #include "replay.h"
 #include "docs.h"
+#include "uncertain.h"
 static void adapter_checks(HMODULE library) {
     typedef XLOPER12 *(WINAPI *Julian)(double, double, double);
     typedef XLOPER12 *(WINAPI *Sapm)(double, const XLOPER12 *);
@@ -107,6 +122,8 @@ int main(int argc, char **argv) {
     check(sizeof(rows) / sizeof(rows[0]) == 55, "all 55 C exports have UDF rows");
     for (size_t index = 0; index < sizeof(rows) / sizeof(rows[0]); ++index) { check(rows[index].seen == 1, "each UDF registered once"); }
     check(argc >= 4 && replay(library, argv[2], argv[3]) == 0, "fixture replay and C export coverage");
+    for (size_t index = 0; index < sizeof(urows) / sizeof(urows[0]); ++index) { check(urows[index].seen == 1, "each _U UDF registered once"); }
+    check(argc >= 4 && uncertain_replay(library, argv[3]) == 0, "uncertain reference replay");
     adapter_checks(library);
     check(docs_check(library) == 0, "document function list and example");
     XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
