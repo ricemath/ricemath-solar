@@ -1,7 +1,10 @@
 //! Stateless C interface. Outputs are written only on success; returned strings are static.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
+pub mod measured;
 pub mod propagate;
+pub use measured::exports::*;
+pub use measured::spa::*;
 pub use propagate::exports::*;
 use ricemath_solar as solar;
 use solar::position::SunTimes;

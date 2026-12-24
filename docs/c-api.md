@@ -2485,6 +2485,100 @@ Newest first. The full list is in
 
 - The Rust crate `ricemath-solar` is on crates.io. The C library wraps its functions.
 
+## Numbers with an uncertainty
+
+Each number can come with a standard deviation (std_dev), which says how far the number may be wrong.
+The optional header `ricemath_solar_uncertain.h` adds a measured call for each function that takes real
+numbers. Include it after, or instead of, `ricemath_solar.h`. The plain calls do not change.
+
+The name of a measured call is the plain name plus `_u`. The `f32` form is the plain `_f32` name plus `_u`.
+The parameters keep the plain order. Each real input becomes an `rm_measured` (`value`, `std_dev`).
+Other arguments, such as integers, stay as they are. The result is one `rm_measured_out`
+(`value`, `std_dev`, `note`), or a structure with one such field for each plain field.
+The error detail pointer stays last, where the plain call has it. It can be NULL.
+
+| plain call | measured call |
+|---|---|
+| `rm_solar_sandia_module_temperature(poa, air, wind, a, b, &out, NULL)` | `rm_solar_sandia_module_temperature_u(poa, air, wind, a, b, &out, NULL)` |
+| `double poa = 800;` | `rm_measured poa = {800, 5};` |
+| `double out;` | `rm_measured_out out;` |
+
+Units are the same as in the plain call. The std_dev has the unit of its value, and it is 0 or more.
+A std_dev of 0 means the input is exact. The nominal values follow the same limits as the plain call.
+
+Always inspect `note` after a call that returns 0:
+
+- Note 0: nothing to report.
+- Kind 1, near_limit: the input at position `note / 256 - 1` is within 2 standard deviations of a limit or
+  a corner, so the std_dev may be too small. The status is still 0 and the value is valid.
+- Kind 2, unavailable: this output cannot be found because of a jump. Its `value` and `std_dev` are NaN.
+  The other outputs of the same call stay valid.
+- `rm_solar_note_text(note)` returns text for a note.
+
+A call fails with a non-zero status when a std_dev is negative or NaN (the detail field is `std_dev`),
+when a nominal value is outside its range, when a required pointer is NULL, or when the jump leaves no
+output. On a failure the output memory is not changed.
+
+This example runs the plain call, the measured call, a call near a limit, a bad std_dev and the
+lower-level call:
+
+```c
+#include "ricemath_solar_uncertain.h"
+#include <stdio.h>
+/* Print the result of a measured call and its note. */
+static void show(const char *label, const rm_measured_out *r) {
+    printf("%s %.6g +/- %.6g note %d (%s)\n", label, r->value, r->std_dev, (int)r->note,
+           r->note == 0 ? "nothing to report" : rm_solar_note_text(r->note));
+}
+int main(void) {
+    rm_solar_error_detail detail = {0};
+    double plain = 0;
+    rm_measured_out out = {0};
+    rm_measured exact_a = {2, 0}, exact_b = {-3.56, 0}, exact_c = {-0.075, 0};
+    int32_t code = rm_solar_sandia_module_temperature(800, 25, 2, -3.56, -0.075, &plain, NULL);
+    if (code != 0) { return 1; }
+    printf("plain %.6g\n", plain);
+    rm_measured poa = {800, 5}, air = {25, 0.5};
+    code = rm_solar_sandia_module_temperature_u(poa, air, exact_a, exact_b, exact_c, &out, NULL);
+    if (code != 0) { return 1; }
+    show("measured", &out);
+    /* An input within 2 standard deviations of its limit gives status 0 and a note. */
+    rm_measured dim = {1, 10};
+    code = rm_solar_sandia_module_temperature_u(dim, air, exact_a, exact_b, exact_c, &out, NULL);
+    printf("near the limit: status %d\n", (int)code);
+    show("measured", &out);
+    /* A bad standard deviation is an error: the status and detail name std_dev. */
+    rm_measured bad = {800, -1};
+    code = rm_solar_sandia_module_temperature_u(bad, air, exact_a, exact_b, exact_c, &out, &detail);
+    printf("bad std_dev: status %d field %s\n", (int)code, detail.field);
+    /* The lower-level form: arrays, an optional correlation matrix and the gradient. */
+    double value[5] = {800, 25, 2, -3.56, -0.075}, std_dev[5] = {5, 0.5, 0, 0, 0};
+    double o_value = 0, o_std_dev = 0, grad[5] = {0};
+    int32_t o_note = 0;
+    code = rm_solar_sandia_module_temperature_propagate(value, std_dev, NULL, &o_value, &o_std_dev,
+                                                        &o_note, grad, NULL);
+    if (code != 0) { return 1; }
+    printf("propagate %.6g +/- %.6g note %d d/d(poa_global) %.6g\n", o_value, o_std_dev,
+           (int)o_note, grad[0]);
+    return 0;
+}
+```
+
+Output:
+
+```text
+plain 44.582
+measured 44.582 +/- 0.514761 note 0 (nothing to report)
+near the limit: status 0
+measured 25.0245 +/- 0.5567 note 257 (near_limit at input position 0)
+bad std_dev: status 513 field std_dev
+propagate 44.582 +/- 0.514761 note 0 d/d(poa_global) 0.0244775
+```
+
+The lower-level form is last. `rm_solar_<name>_propagate` takes arrays of values and std_dev, an optional
+correlation matrix (NULL for no correlation), and gives the output, its std_dev, its note and the gradient
+of the output with respect to each input. The measured calls use it. The last part of the example shows it.
+
 ## Help
 
 Report a fault or ask a question on the
