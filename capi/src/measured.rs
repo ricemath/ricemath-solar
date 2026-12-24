@@ -169,6 +169,7 @@ impl<T: Float> Packed<T> for solar::geometry::TrackerSurfaceU<T> {
 /// # Safety
 /// A nonnull `out` is aligned and writable for one `O`.
 pub(super) unsafe fn call_u<T, R, O>(
+    flat: &'static [&'static str],
     names: &'static [&'static str],
     out: *mut O,
     f: impl FnOnce() -> Result<R, UncertainError>,
@@ -185,7 +186,7 @@ where
         });
     }
     let layout = Layout {
-        flat: names,
+        flat,
         plain: names,
         extras: 0,
     };
@@ -198,7 +199,7 @@ where
     #[cfg(not(feature = "std"))]
     let result = f();
     let r = result.map_err(|e| fault_of_uncertain(&e, &layout))?;
-    let packed = r.pack(names).map_err(|reason| Fault {
+    let packed = r.pack(flat).map_err(|reason| Fault {
         code: RM_SOLAR_NO_VALUE,
         field: "",
         reason,
@@ -223,10 +224,11 @@ macro_rules! measured {
         pub unsafe extern "C" fn $name($($arg: Meas<$t>,)+ $($extra: i32,)? out: *mut $out<$t>, detail: *mut RmSolarErrorDetail) -> i32 {
             const NAMES: &[&str] = &[$(stringify!($arg),)+ $(stringify!($extra))?];
             // SAFETY: the caller keeps `out` valid as documented above.
-            let r = unsafe { call_u::<$t, _, $out<$t>>(NAMES, out, || $core($($arg.into()),+ $(, $extra != 0)?)) };
+            let r = unsafe { call_u::<$t, _, $out<$t>>(NAMES, NAMES, out, || $core($($arg.into()),+ $(, $extra != 0)?)) };
             crate::finish(r, detail)
         }
     };
 }
 
 pub mod exports;
+pub mod spa;
