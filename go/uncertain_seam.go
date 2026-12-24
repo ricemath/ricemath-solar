@@ -1,6 +1,9 @@
 package solar
 
-import "math"
+import (
+	"errors"
+	"math"
+)
 
 // Seam-aware propagation. A model is written with dual numbers (value and gradient). Every branch
 // of the formula is a decision that the engine can flip, so the step across a seam and the
@@ -138,49 +141,37 @@ type resolved struct {
 	warn     string
 }
 
-func resolve(x, u []float64, r [][]float64, seams []seam, eval seamEval, m int) resolved {
-	n, k := len(x), len(seams)
-	base := eval(x, 0)
-	var mask uint32
-	step := make([][]float64, m)
-	for i := range step {
-		step[i] = make([]float64, k)
-	}
-	warn := ""
-	for q := 0; q < k; q++ {
-		d := base.dec[q]
-		sd := math.Sqrt(variance(d.g, u, r))
-		if !(sd > 0 && math.Abs(d.v) <= 2*sd) {
-			continue
+// seamSteps finds the point on seam q nearest to x and stores the output step across it.
+func seamSteps(x []float64, q int, eval seamEval, m int, step [][]float64) {
+	n := len(x)
+	xs := append([]float64(nil), x...)
+	for it := 0; it < 8; it++ {
+		dk := eval(xs, 0).dec[q]
+		n2 := 0.0
+		for _, a := range dk.g {
+			n2 += a * a
 		}
-		mask |= 1 << uint(q)
-		if warn == "" {
-			warn = seams[q].input
+		if n2 <= 0 || dk.v == 0 {
+			break
 		}
-		xs := append([]float64(nil), x...)
-		for it := 0; it < 8; it++ {
-			dk := eval(xs, 0).dec[q]
-			n2 := 0.0
-			for _, a := range dk.g {
-				n2 += a * a
-			}
-			if n2 <= 0 || dk.v == 0 {
-				break
-			}
-			for i := 0; i < n; i++ {
-				xs[i] -= dk.v / n2 * dk.g[i]
-			}
-		}
-		a := eval(xs, 0).out
-		b := eval(xs, 1<<uint(q)).out
-		for o := 0; o < m; o++ {
-			s := math.Abs(a[o].v - b[o].v)
-			if math.IsNaN(s) || math.IsInf(s, 0) {
-				s = math.Inf(1)
-			}
-			step[o][q] = s
+		for i := 0; i < n; i++ {
+			xs[i] -= dk.v / n2 * dk.g[i]
 		}
 	}
+	a := eval(xs, 0).out
+	b := eval(xs, 1<<uint(q)).out
+	for o := 0; o < m; o++ {
+		s := math.Abs(a[o].v - b[o].v)
+		if math.IsNaN(s) || math.IsInf(s, 0) {
+			s = math.Inf(1)
+		}
+		step[o][q] = s
+	}
+}
+
+// bestSides tries every side combination of the nearby seams and keeps, for each output, the
+// complete gradient with the largest standard deviation.
+func bestSides(x, u []float64, r [][]float64, mask uint32, eval seamEval, m int) ([]float64, [][]float64) {
 	bestSd := make([]float64, m)
 	bestG := make([][]float64, m)
 	for sub := mask; ; sub = (sub - 1) & mask {
@@ -195,7 +186,13 @@ func resolve(x, u []float64, r [][]float64, seams []seam, eval seamEval, m int) 
 			break
 		}
 	}
-	res := resolved{gradient: make([][]float64, m), reason: make([]string, m), warn: warn}
+	return bestSd, bestG
+}
+
+// fillOutputs chooses, for each output, the nominal gradient, the scaled corner gradient or a jump.
+func fillOutputs(res *resolved, step [][]float64, bestSd []float64, bestG [][]float64, base seamModel, seams []seam, mask uint32) {
+	m, k := len(step), len(seams)
+	n := len(base.out[0].g)
 	for o := 0; o < m; o++ {
 		s := 0.0
 		for _, v := range step[o] {
@@ -225,6 +222,32 @@ func resolve(x, u []float64, r [][]float64, seams []seam, eval seamEval, m int) 
 			res.reason[o] = seams[worst].reason
 		}
 	}
+}
+
+func resolve(x, u []float64, r [][]float64, seams []seam, eval seamEval, m int) resolved {
+	n, k := len(x), len(seams)
+	base := eval(x, 0)
+	var mask uint32
+	step := make([][]float64, m)
+	for i := range step {
+		step[i] = make([]float64, k)
+	}
+	warn := ""
+	for q := 0; q < k; q++ {
+		d := base.dec[q]
+		sd := math.Sqrt(variance(d.g, u, r))
+		if !(sd > 0 && math.Abs(d.v) <= 2*sd) {
+			continue
+		}
+		mask |= 1 << uint(q)
+		if warn == "" {
+			warn = seams[q].input
+		}
+		seamSteps(x, q, eval, m, step)
+	}
+	bestSd, bestG := bestSides(x, u, r, mask, eval, m)
+	res := resolved{gradient: make([][]float64, m), reason: make([]string, m), warn: warn}
+	fillOutputs(&res, step, bestSd, bestG, base, seams, mask)
 	return res
 }
 
@@ -244,7 +267,7 @@ type Output[T Float] struct {
 	Err           error
 }
 
-// Uncertain drops the gradient.
+// Output drops the gradient.
 func (o OutputP[T]) Output() Output[T] {
 	return Output[T]{Value: o.Value, StdDev: o.StdDev, Warning: o.Warning, Err: o.Err}
 }
@@ -277,7 +300,7 @@ func seamMulti[T Float](sp spec, plain func() ([]T, error), values, stdDevs []T,
 	res := resolve(x, u, r, seams, eval, m)
 	nan := T(math.NaN())
 	out := make([]OutputP[T], m)
-	first, any := "", false
+	first, anyOK := "", false
 	for o := 0; o < m; o++ {
 		unavailable := func(reason string) {
 			if first == "" {
@@ -292,7 +315,8 @@ func seamMulti[T Float](sp spec, plain func() ([]T, error), values, stdDevs []T,
 		o1 := o
 		p, err := assemble(sp, func() (T, error) { return vals[o1], nil }, values, stdDevs, corr, res.gradient[o], strict)
 		if err != nil {
-			if ue, ok := err.(*UnavailableError); ok {
+			var ue *UnavailableError
+			if errors.As(err, &ue) {
 				unavailable(ue.Reason)
 			} else {
 				unavailable("std_dev")
@@ -302,10 +326,10 @@ func seamMulti[T Float](sp spec, plain func() ([]T, error), values, stdDevs []T,
 		if p.Warning == nil && res.warn != "" {
 			p.Warning = &Warning{Kind: "near_limit", Input: res.warn}
 		}
-		any = true
+		anyOK = true
 		out[o] = OutputP[T]{Value: p.Value, StdDev: p.StdDev, Gradient: p.Gradient, Warning: p.Warning}
 	}
-	if !any {
+	if !anyOK {
 		if first == "" {
 			first = "no output"
 		}

@@ -37,15 +37,15 @@ func dmax0(a dual, sel uint32, k int) dual {
 	return dconst(len(a.g), 0)
 }
 
-// cosAoiDual is the clamped cosine of the incidence angle; its decisions start at k0.
-func cosAoiDual(tilt, saz, zen, az dual, sel uint32, k0 int) (dual, [2]dual) {
+// cosAoiDual is the clamped cosine of the incidence angle; its decisions are 0 and 1.
+func cosAoiDual(tilt, saz, zen, az dual, sel uint32) (dual, [2]dual) {
 	n := len(tilt.g)
 	v := tilt.cosDeg().mul(zen.cosDeg()).add(tilt.sinDeg().mul(zen.sinDeg()).mul(az.sub(saz).cosDeg()))
 	one := cn(n, 1)
 	out := v
-	if !pick(v.v <= 1, sel, k0) {
+	if !pick(v.v <= 1, sel, 0) {
 		out = one
-	} else if !pick(v.v >= -1, sel, k0+1) {
+	} else if !pick(v.v >= -1, sel, 1) {
 		out = one.neg()
 	}
 	return out, [2]dual{one.sub(v), v.add(one)}
@@ -53,18 +53,18 @@ func cosAoiDual(tilt, saz, zen, az dual, sel uint32, k0 int) (dual, [2]dual) {
 
 func cosAoiModel(x []float64, sel uint32) seamModel {
 	d := duals(x)
-	ca, dd := cosAoiDual(d[0], d[1], d[2], d[3], sel, 0)
+	ca, dd := cosAoiDual(d[0], d[1], d[2], d[3], sel)
 	return seamModel{out: []dual{ca}, dec: dd[:]}
 }
 
 func beamModel(x []float64, sel uint32) seamModel {
 	d := duals(x)
-	ca, dd := cosAoiDual(d[0], d[1], d[2], d[3], sel, 0)
+	ca, dd := cosAoiDual(d[0], d[1], d[2], d[3], sel)
 	return seamModel{out: []dual{d[4].mul(dmax0(ca, sel, 2))}, dec: []dual{dd[0], dd[1], ca}}
 }
 
 func hayParts(d []dual, sel uint32) (ca, cz dual, dec []dual) {
-	ca, dd := cosAoiDual(d[0], d[1], d[2], d[3], sel, 0)
+	ca, dd := cosAoiDual(d[0], d[1], d[2], d[3], sel)
 	n := len(ca.g)
 	raw := d[2].cosDeg()
 	floor := cn(n, 0.01745)
@@ -105,7 +105,7 @@ func reindlModel(x []float64, sel uint32) seamModel {
 func klucherModel(x []float64, sel uint32) seamModel {
 	d := duals(x)
 	n := len(x)
-	ca, dd := cosAoiDual(d[0], d[1], d[2], d[3], sel, 0)
+	ca, dd := cosAoiDual(d[0], d[1], d[2], d[3], sel)
 	ratio := cn(n, 1)
 	if d[4].v != 0 {
 		ratio = d[5].div(d[4])
@@ -126,7 +126,7 @@ func kingModel(x []float64, sel uint32) seamModel {
 	return seamModel{out: []dual{dmax0(y, sel, 0)}, dec: []dual{y}}
 }
 
-func closureDniModel(x []float64, sel uint32) seamModel {
+func closureDniModel(x []float64, _ uint32) seamModel {
 	d := duals(x)
 	return seamModel{out: []dual{d[0].sub(d[1]).div(d[2].cosDeg())}}
 }
@@ -156,7 +156,7 @@ func clearskyIndexModel(x []float64, sel uint32) seamModel {
 	return seamModel{out: []dual{out}, dec: []dual{d[2].sub(r)}}
 }
 
-func airMassModel(x []float64, sel uint32) seamModel {
+func airMassModel(x []float64, _ uint32) seamModel {
 	z := duals(x)[0]
 	tail := cn(1, 96.07995).sub(z).powc(-1.6364)
 	return seamModel{out: []dual{cn(1, 1).div(z.cosDeg().add(tail.scale(0.50572)))}}
