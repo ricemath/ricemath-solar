@@ -21,6 +21,10 @@ export function setErrorFactory(factory: ErrorFactory): void {
   errorFactory = factory;
 }
 
+export function excelError(code: ExcelErrorCode, message: string): Error {
+  return errorFactory(code, message);
+}
+
 export function call<T>(fn: () => T): T {
   try {
     return fn();

@@ -2500,6 +2500,47 @@ None None
   `solar_position`, `spa_geocentric`, `spa_topocentric` and `sun_rise_transit_set`.
 - `__version__` gives the version string.
 
+### Uncertain numbers
+
+Plain calls do not change. A call with plain numbers gives the same result and the same type as before, and the package does not import an uncertainty package.
+
+You can pass a caller-owned value that has `nominal` and `std_dev` attributes and supports `+`, `-` and `*` with floats. The same call with a plain number and with an uncertain number:
+
+```python
+import pyrmathsolar as solar
+
+
+class Value:
+    """A nominal value and an independent standard deviation."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Value(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, k):
+        return Value(k * self.nominal, abs(k) * self.std_dev)
+
+    def __radd__(self, other):
+        return Value(other + self.nominal, self.std_dev)
+
+
+plain = solar.faiman_temperature(800.0, 25.0, 2.0, 25.0, 6.0)
+measured = solar.faiman_temperature(Value(800.0, 5.0), 25.0, 2.0, 25.0, 6.0)
+print(f"plain:     {plain:.4f}")
+print(f"uncertain: {measured.nominal:.4f} +/- {measured.std_dev:.4f}")
+```
+
+Output:
+
+```text
+plain:     46.6216
+uncertain: 46.6216 +/- 0.1351
+```
+
+A result near a limit gives a `NearLimitWarning` that names the input. A function with several results returns a record with an `unavailable` mapping that gives the reason for each field with no value. An uncertain element in a list argument raises `TypeError`. The full rules are in [docs/python.md](https://github.com/ricemath/ricemath-solar/blob/main/docs/python.md).
+
 ## Accuracy
 
 The Rust core does all solar calculations, and the Python results keep the bits of its results.

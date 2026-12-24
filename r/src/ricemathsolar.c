@@ -3,6 +3,7 @@
 #include <R_ext/Rdynload.h>
 #include <string.h>
 #include "ricemath_solar.h"
+#include "ricemath_solar_uncertain.h"
 
 static double num(SEXP x, const char *what) {
   if ((TYPEOF(x) != REALSXP && TYPEOF(x) != INTSXP) || XLENGTH(x) != 1) Rf_error("%s must be one number", what);
@@ -476,7 +477,113 @@ SEXP C_table_iam(SEXP aoi, SEXP angles, SEXP values) {
   return Rf_ScalarReal(o);
 }
 
+
+/* Uncertain scalars: one entry for every _propagate export of the optional header. */
+typedef int32_t (*propagate_fn)(const double *, const double *, const double *, double *, double *, int32_t *, double *, rm_solar_error_detail *);
+typedef int32_t (*propagate_bt_fn)(const double *, const double *, const double *, int32_t, double *, double *, int32_t *, double *, rm_solar_error_detail *);
+static const struct { const char *name; propagate_fn fn; } propagate_table[] = {
+  {"absolute_air_mass", rm_solar_absolute_air_mass_propagate},
+  {"analytic_sun_position", rm_solar_analytic_sun_position_propagate},
+  {"ashrae_iam", rm_solar_ashrae_iam_propagate},
+  {"beam_component", rm_solar_beam_component_propagate},
+  {"boland", rm_solar_boland_propagate},
+  {"boland_diffuse_fraction", rm_solar_boland_diffuse_fraction_propagate},
+  {"clearness_index", rm_solar_clearness_index_propagate},
+  {"clearsky_index", rm_solar_clearsky_index_propagate},
+  {"closure_dhi", rm_solar_closure_dhi_propagate},
+  {"closure_dni", rm_solar_closure_dni_propagate},
+  {"closure_ghi", rm_solar_closure_ghi_propagate},
+  {"cos_angle_of_incidence", rm_solar_cos_angle_of_incidence_propagate},
+  {"daily_extraterrestrial_horizontal", rm_solar_daily_extraterrestrial_horizontal_propagate},
+  {"delta_t", rm_solar_delta_t_propagate},
+  {"erbs", rm_solar_erbs_propagate},
+  {"erbs_diffuse_fraction", rm_solar_erbs_diffuse_fraction_propagate},
+  {"extraterrestrial_irradiance", rm_solar_extraterrestrial_irradiance_propagate},
+  {"faiman_temperature", rm_solar_faiman_temperature_propagate},
+  {"generic_linear_temperature", rm_solar_generic_linear_temperature_propagate},
+  {"ground_diffuse", rm_solar_ground_diffuse_propagate},
+  {"haurwitz_ghi", rm_solar_haurwitz_ghi_propagate},
+  {"hay_davies_sky_diffuse", rm_solar_hay_davies_sky_diffuse_propagate},
+  {"hour_angle", rm_solar_hour_angle_propagate},
+  {"ineichen_perez", rm_solar_ineichen_perez_propagate},
+  {"isotropic_sky_diffuse", rm_solar_isotropic_sky_diffuse_propagate},
+  {"king_sky_diffuse", rm_solar_king_sky_diffuse_propagate},
+  {"klucher_sky_diffuse", rm_solar_klucher_sky_diffuse_propagate},
+  {"martin_ruiz_iam", rm_solar_martin_ruiz_iam_propagate},
+  {"masked_sky_view_factor", rm_solar_masked_sky_view_factor_propagate},
+  {"masking_angle", rm_solar_masking_angle_propagate},
+  {"noct_simple_temperature", rm_solar_noct_simple_temperature_propagate},
+  {"orgill_hollands", rm_solar_orgill_hollands_propagate},
+  {"orgill_hollands_diffuse_fraction", rm_solar_orgill_hollands_diffuse_fraction_propagate},
+  {"physical_iam", rm_solar_physical_iam_propagate},
+  {"profile_angle", rm_solar_profile_angle_propagate},
+  {"pvsyst_temperature", rm_solar_pvsyst_temperature_propagate},
+  {"reindl_sky_diffuse", rm_solar_reindl_sky_diffuse_propagate},
+  {"relative_air_mass", rm_solar_relative_air_mass_propagate},
+  {"ross_temperature", rm_solar_ross_temperature_propagate},
+  {"row_shaded_fraction", rm_solar_row_shaded_fraction_propagate},
+  {"sandia_cell_temperature", rm_solar_sandia_cell_temperature_propagate},
+  {"sandia_module_temperature", rm_solar_sandia_module_temperature_propagate},
+  {"schlick_iam", rm_solar_schlick_iam_propagate},
+  {"solar_position", rm_solar_solar_position_propagate},
+  {"spa_geocentric", rm_solar_spa_geocentric_propagate},
+  {"sun_rise_transit_set", rm_solar_sun_rise_transit_set_propagate},
+  {"sunset_hour_angle", rm_solar_sunset_hour_angle_propagate},
+  {"tracker_ideal_rotation", rm_solar_tracker_ideal_rotation_propagate},
+  {"tracker_surface", rm_solar_tracker_surface_propagate},
+  {"unix_to_julian_day", rm_solar_unix_to_julian_day_propagate},
+  {NULL, NULL}
+};
+
+static SEXP dbl(SEXP x, R_xlen_t n, const char *what) {
+  if (TYPEOF(x) != REALSXP || XLENGTH(x) != n) Rf_error("%s must be a numeric vector of length %d", what, (int)n);
+  return x;
+}
+
+/* C_propagate(name, value, std_dev, corr or NULL, backtrack or NULL, n_out).
+   Returns list(status, kind, field, reason, value, std_dev, note, text, grad); no R error is raised
+   for a C error, so that the R code can raise it with the right class and input name. */
+SEXP C_propagate(SEXP name, SEXP value, SEXP std_dev, SEXP corr, SEXP backtrack, SEXP n_out) {
+  if (TYPEOF(name) != STRSXP || XLENGTH(name) != 1) Rf_error("name must be one string");
+  const char *fname = CHAR(STRING_ELT(name, 0));
+  R_xlen_t n = XLENGTH(value);
+  int no = Rf_asInteger(n_out);
+  if (no < 1 || no > 16) Rf_error("n_out out of range");
+  dbl(value, n, "value"); dbl(std_dev, n, "std_dev");
+  const double *cr = NULL;
+  if (corr != R_NilValue) cr = REAL(dbl(corr, n * n, "corr"));
+  SEXP ov = PROTECT(Rf_allocVector(REALSXP, no)), os = PROTECT(Rf_allocVector(REALSXP, no));
+  SEXP on = PROTECT(Rf_allocVector(INTSXP, no)), og = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)no * n));
+  SEXP tx = PROTECT(Rf_allocVector(STRSXP, no));
+  rm_solar_error_detail d;
+  memset(&d, 0, sizeof d);
+  memset(INTEGER(on), 0, sizeof(int) * no);
+  int32_t status = -1;
+  if (strcmp(fname, "tracker_rotation") == 0) {
+    status = rm_solar_tracker_rotation_propagate(REAL(value), REAL(std_dev), cr, Rf_asLogical(backtrack) == 1, REAL(ov), REAL(os), INTEGER(on), REAL(og), &d);
+  } else {
+    int found = 0;
+    for (int i = 0; propagate_table[i].name; i++)
+      if (strcmp(propagate_table[i].name, fname) == 0) { found = 1; status = propagate_table[i].fn(REAL(value), REAL(std_dev), cr, REAL(ov), REAL(os), INTEGER(on), REAL(og), &d); }
+    if (!found) { UNPROTECT(5); Rf_error("%s has no uncertain form", fname); }
+  }
+  for (int k = 0; k < no; k++) {
+    const char *t = status == 0 ? rm_solar_note_text(INTEGER(on)[k]) : NULL;
+    SET_STRING_ELT(tx, k, Rf_mkChar(t ? t : ""));
+  }
+  SEXP r = PROTECT(Rf_allocVector(VECSXP, 9));
+  SET_VECTOR_ELT(r, 0, Rf_ScalarInteger((int)status));
+  SET_VECTOR_ELT(r, 1, Rf_mkString(status == 0 ? "" : rm_solar_error_kind_name(status)));
+  SET_VECTOR_ELT(r, 2, Rf_mkString(d.field));
+  SET_VECTOR_ELT(r, 3, Rf_mkString(d.reason));
+  SET_VECTOR_ELT(r, 4, ov); SET_VECTOR_ELT(r, 5, os); SET_VECTOR_ELT(r, 6, on);
+  SET_VECTOR_ELT(r, 7, tx); SET_VECTOR_ELT(r, 8, og);
+  UNPROTECT(6);
+  return r;
+}
+
 static const R_CallMethodDef calls[] = {
+  {"C_propagate", (DL_FUNC)&C_propagate, 6},
   {"C_version", (DL_FUNC)&C_version, 0},
   {"C_julian_day", (DL_FUNC)&C_julian_day, 3},
   {"C_unix_to_julian_day", (DL_FUNC)&C_unix_to_julian_day, 1},

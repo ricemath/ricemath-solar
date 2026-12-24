@@ -42,6 +42,10 @@ static int doc_ids(const char *text) {
         char id[128]; (void)snprintf(id, sizeof(id), "`%s`", rows[i].name);
         if (strstr(text, id) == NULL) { (void)fprintf(stderr, "Document lacks function: %s\n", rows[i].name); failed = 1; }
     }
+    for (size_t i = 0; i < sizeof(urows) / sizeof(urows[0]); ++i) {
+        char id[128]; (void)snprintf(id, sizeof(id), "`%s`", urows[i].name);
+        if (strstr(text, id) == NULL) { (void)fprintf(stderr, "Document lacks function: %s\n", urows[i].name); failed = 1; }
+    }
     return failed;
 }
 static int docs_check(HMODULE library) {

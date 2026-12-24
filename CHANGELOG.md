@@ -5,6 +5,7 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 ## Unreleased
 
 - COBOL: copybook RMSOLAR-UNCERTAIN and program `cobol/src/rmsolar_u.cob` with one `-U` entry for every C `_propagate` function (value, standard deviation, note, optional gradient and correlation) and `RM-NOTE-TEXT-U`. Plain calls do not change.
+- Excel: both add-ins have a `_U` function beside each function that has a measured form. The arguments are the inputs, then one standard deviation for each input; the result is a row of value, std_dev and note for each output. Existing formulas do not change.
 - Fortran: module ricemath_solar_uncertain with measured types and same-name generic interfaces for every function that has a C _propagate function. Plain calls do not change.
 
 - Python: every f64 function with a `_propagate` export accepts caller-owned uncertain scalars (objects with `nominal` and `std_dev`). Plain calls are unchanged. Multi-field results are `Uncertain*` records with `None` for unavailable fields and an `unavailable` mapping. `NearLimitWarning` reports near-limit results. The stubs have the plain signature first and an uncertain overload second.

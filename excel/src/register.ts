@@ -1,6 +1,7 @@
 import { load } from "../../wasm/js/solar.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
+import * as uncertain from "./uncertain.ts";
 
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
@@ -9,7 +10,7 @@ declare const CustomFunctions: {
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
 export const associations = Object.fromEntries(
-  Object.entries(functions).map(([name, fn]) => [name.toUpperCase(), fn]),
+  Object.entries({ ...functions, ...uncertain }).map(([name, fn]) => [name.toUpperCase(), fn]),
 );
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./solar.wasm", import.meta.url));

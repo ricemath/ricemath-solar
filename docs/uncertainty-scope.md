@@ -23,6 +23,10 @@ function that has a `Propagate` method in `Uncertain`. Plain calls do not change
 `java/src/test/java/com/ricemath/solar/ReferenceTest.java` replays
 `tests/data/uncertain_reference.tsv` against the overloads.
 
+Excel status: both add-ins have a `_U` function beside each in-scope function that has a
+`_propagate` export and takes plain numbers. `solar_position`, `sun_rise_transit_set` and
+`spa_topocentric` take ranges and have no `_U` form yet.
+
 | function | scope | input limits or reason | seams | result |
 |---|---|---|---|---|
 | `batch::faiman_temperature_batch` | not in scope | batch function (slices) | | |

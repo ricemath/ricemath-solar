@@ -150,3 +150,19 @@ SOLAR.ROSS_TEMPERATURE(800, 20, 45) = 45
 SOLAR.JULIAN_DAY(2024, 13, 1) = #NUM!
 SOLAR.DELTA_T(2000) = 63.86
 ```
+
+## Numbers with an uncertainty
+
+Uncertainty is optional and has a section of its own. The formulas above do not change: an existing formula keeps its name, its arguments and its result.
+
+A cell holds one number, so the same name cannot also return a value and a standard deviation. The uncertain form of a function has the suffix `_U`. Its arguments are the inputs in the same order as the plain function, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0. The result is a row for each output with three cells: value, std_dev and note. The value has the same bits as the plain result. The std_dev has the unit of its input. The note cell is empty, or holds the text `near_limit: <input>` when the nominal value plus or minus two standard deviations leaves the range of that input. An output that cannot be given has `#N/A` in the first two cells and the reason in the note cell.
+
+| Plain formula | Uncertain formula |
+|---|---|
+| `=SOLAR.RELATIVE_AIR_MASS(60)` gives `1.99429285253` | `=SOLAR.RELATIVE_AIR_MASS_U(60, 1)` gives the row `1.99429285253`, `0.0598573090458`, empty note |
+
+A negative, infinite or NaN standard deviation gives an error.
+
+In the XLL an error cell holds no text, so a refused call shows `#NUM!` (bad input) or `#VALUE!` (other failure) and the reason is in [c-api.md](c-api.md). A function with a range argument has no `_U` form here: `SOLAR.SOLAR_POSITION`, `SOLAR.SUN_RISE_TRANSIT_SET`, `SOLAR.SPA_TOPOCENTRIC`, `SOLAR.SAPM_IAM`, `SOLAR.TABLE_IAM` and `SOLAR.JULIAN_DAY`. The `_U` functions are:
+
+`SOLAR.COS_ANGLE_OF_INCIDENCE_U`, `SOLAR.RELATIVE_AIR_MASS_U`, `SOLAR.ABSOLUTE_AIR_MASS_U`, `SOLAR.EXTRATERRESTRIAL_IRRADIANCE_U`, `SOLAR.HAURWITZ_GHI_U`, `SOLAR.INEICHEN_PEREZ_U`, `SOLAR.CLEARNESS_INDEX_U`, `SOLAR.ERBS_DIFFUSE_FRACTION_U`, `SOLAR.ERBS_U`, `SOLAR.ISOTROPIC_SKY_DIFFUSE_U`, `SOLAR.GROUND_DIFFUSE_U`, `SOLAR.BEAM_COMPONENT_U`, `SOLAR.HAY_DAVIES_SKY_DIFFUSE_U`, `SOLAR.ASHRAE_IAM_U`, `SOLAR.MARTIN_RUIZ_IAM_U`, `SOLAR.PHYSICAL_IAM_U`, `SOLAR.SANDIA_MODULE_TEMPERATURE_U`, `SOLAR.SANDIA_CELL_TEMPERATURE_U`, `SOLAR.FAIMAN_TEMPERATURE_U`, `SOLAR.PVSYST_TEMPERATURE_U`, `SOLAR.DELTA_T_U`, `SOLAR.ROSS_TEMPERATURE_U`, `SOLAR.NOCT_SIMPLE_TEMPERATURE_U`, `SOLAR.GENERIC_LINEAR_TEMPERATURE_U`, `SOLAR.BOLAND_DIFFUSE_FRACTION_U`, `SOLAR.BOLAND_U`, `SOLAR.ORGILL_HOLLANDS_DIFFUSE_FRACTION_U`, `SOLAR.ORGILL_HOLLANDS_U`, `SOLAR.CLOSURE_DNI_U`, `SOLAR.CLOSURE_GHI_U`, `SOLAR.CLOSURE_DHI_U`, `SOLAR.CLEARSKY_INDEX_U`, `SOLAR.TRACKER_IDEAL_ROTATION_U`, `SOLAR.PROFILE_ANGLE_U`, `SOLAR.MASKING_ANGLE_U`, `SOLAR.ROW_SHADED_FRACTION_U`, `SOLAR.MASKED_SKY_VIEW_FACTOR_U`, `SOLAR.SCHLICK_IAM_U`, `SOLAR.HOUR_ANGLE_U`, `SOLAR.SUNSET_HOUR_ANGLE_U`, `SOLAR.DAILY_EXTRATERRESTRIAL_HORIZONTAL_U`, `SOLAR.REINDL_SKY_DIFFUSE_U`, `SOLAR.KLUCHER_SKY_DIFFUSE_U`, `SOLAR.KING_SKY_DIFFUSE_U`, `SOLAR.UNIX_TO_JULIAN_DAY_U`, `SOLAR.SPA_GEOCENTRIC_U`, `SOLAR.ANALYTIC_SUN_POSITION_U`, `SOLAR.TRACKER_ROTATION_U`, `SOLAR.TRACKER_SURFACE_U`
