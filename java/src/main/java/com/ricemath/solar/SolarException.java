@@ -16,8 +16,9 @@ public final class SolarException extends RuntimeException {
         /** Valid inputs have no finite result. */ NO_VALUE,
         /** A required native pointer was null. */ NULL_POINTER,
         /** The native library caught a panic. */ PANIC,
-        /** An unrecognized native failure. */ UNKNOWN_ERROR;
-        static Kind fromCode(int code) { return code >= 0 && code < values().length ? values()[code] : UNKNOWN_ERROR; }
+        /** An unrecognized native failure. */ UNKNOWN_ERROR,
+        /** An output of an uncertain call is not available; never a native code. */ UNAVAILABLE_OUTPUT;
+        static Kind fromCode(int code) { return code >= 0 && code < UNKNOWN_ERROR.ordinal() ? values()[code] : UNKNOWN_ERROR; }
     }
     /** Copied native kind detail. */
     private final Kind kind;
@@ -39,6 +40,19 @@ public final class SolarException extends RuntimeException {
     private final String field;
     /** Copied native reason detail. */
     private final String reason;
+    SolarException(String why) {
+        super(Kind.UNAVAILABLE_OUTPUT + ": " + why);
+        kind = Kind.UNAVAILABLE_OUTPUT;
+        position = -1;
+        set = 0;
+        expected = 0;
+        found = 0;
+        index = 0;
+        expectedValue = 0;
+        foundValue = 0;
+        field = "";
+        reason = why;
+    }
     SolarException(int code, MemorySegment detail) {
         super(Kind.fromCode(code & 255) + ": " + detail.getString(48) + ": " + detail.getString(80));
         kind = Kind.fromCode(code & 255);
