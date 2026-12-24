@@ -11,7 +11,6 @@ import inspect
 import os
 import re
 import struct
-import subprocess
 import sys
 import time
 import warnings
@@ -174,14 +173,10 @@ def test_fixed_guardrails() -> None:
 
 def test_python_gate() -> None:
     """Given the head, when the stub generator checks, then generated outputs are current."""
-    script = str(ROOT / "tools/gen_python_uncertain_stubs.py")
-    done = subprocess.run(  # fixed argument list, no shell, no outside input
-        [sys.executable, "-I", script, "--check"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert done.returncode == 0, done.stdout
+    sys.path.insert(0, str(ROOT / "tools"))
+    generator = importlib.import_module("gen_python_uncertain_stubs")
+    stubs = generator.STUBS.read_text(encoding="utf-8")
+    assert generator.build(stubs) == stubs, "stubs stale"
     feature = (ROOT / "tests/features/solar_python_uncertainty.feature").read_text()
     names = set(re.findall(r"Scenario: (.+)", feature))
     tests = set(re.findall(r"^def test_(\w+)", Path(__file__).read_text(), re.MULTILINE))

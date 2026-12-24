@@ -70,7 +70,8 @@ def build(source: str) -> str:
     for node in tree.body:
         if isinstance(node, ast.FunctionDef) and node.name in names:
             plain = "\n".join(lines[node.lineno - 1 : node.end_lineno])
-            edits.append((node.lineno - 1, node.end_lineno, f"@overload\n{plain}\n@overload\n{overload_of(node)}"))
+            text = f"@overload\n{plain}\n@overload\n{overload_of(node)}"
+            edits.append((node.lineno - 1, node.end_lineno, text))
     for start, end, text in reversed(edits):
         lines[start:end] = text.split("\n")
     out = "\n".join(lines) + "\n"
@@ -81,11 +82,13 @@ def build(source: str) -> str:
 
 
 def main() -> int:
+    """Write the stubs, or with --check test that they are current."""
     source = STUBS.read_text(encoding="utf-8")
     result = build(source)
     if "--check" in sys.argv:
         ok = result == source and "@overload" in source
-        print("stubs current" if ok else "stubs stale: run python3 -I tools/gen_python_uncertain_stubs.py")
+        stale = "stubs stale: run python3 -I tools/gen_python_uncertain_stubs.py"
+        print("stubs current" if ok else stale)
         return 0 if ok else 1
     STUBS.write_text(result, encoding="utf-8")
     return 0
