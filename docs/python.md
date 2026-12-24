@@ -117,6 +117,13 @@ for parameter ranges and model units. `__version__` is the string from `rm_solar
 | `Topocentric` | `rm_solar_topocentric` | Frozen dataclass: `hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth` |
 | `TrackerSurface` | `rm_solar_surface_orientation` | Frozen dataclass: `surface_tilt, surface_azimuth` |
 | `UnknownError` | `rm_solar_error_detail` | Kind 5 |
+| `NearLimitWarning` | `rm_solar_*_propagate` | UserWarning subclass; names the inputs that are near a range limit |
+| `UncertainAnalyticPosition` | `rm_solar_analytic_position_propagate` | Frozen dataclass: `zenith, azimuth, unavailable`; an unavailable field is None with its reason in `unavailable` |
+| `UncertainComponents` | `rm_solar_components_propagate` | Frozen dataclass: `ghi, dni, dhi, unavailable` |
+| `UncertainGeocentric` | `rm_solar_geocentric_propagate` | Frozen dataclass of the Geocentric fields plus `unavailable` |
+| `UncertainSunTimes` | `rm_solar_sun_times_propagate` | Frozen dataclass: `transit, sunrise, sunset, unavailable` |
+| `UncertainTopocentric` | `rm_solar_topocentric_propagate` | Frozen dataclass of the Topocentric fields plus `unavailable` |
+| `UncertainTrackerSurface` | `rm_solar_surface_orientation_propagate` | Frozen dataclass: `surface_tilt, surface_azimuth, unavailable` |
 | `cos_angle_of_incidence` | `rm_solar_cos_angle_of_incidence` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth) → float` |
 | `cos_angle_of_incidence_f32` | `rm_solar_cos_angle_of_incidence_f32` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth) → float` |
 | `relative_air_mass` | `rm_solar_relative_air_mass` | `(zenith) → float` |
@@ -242,6 +249,24 @@ are results. They use the same field order as their C counterparts.
 For `table_iam`, a failure of `values` has C argument position 3 because the preceding
 array length occupies a C argument. Python conversion errors can also raise `TypeError`,
 `ValueError` or `OverflowError` before a native call.
+
+## Uncertain numbers
+
+Each f64 function that has a `_propagate` export in the C header accepts caller-owned uncertain
+scalars: any object with `nominal` and `std_dev` attributes that supports `+`, `-` and `*` with
+floats. The package does not import or require any uncertainty package. A call whose arguments are
+all `int` or `float` is the plain call. The package reads `nominal` and `std_dev` only after it
+finds another type.
+
+The result is `value + sum(g[i] * (x[i] - x[i].nominal))`, built with the caller's operators, so
+correlations that the caller type tracks survive the call. If the caller type has a
+`covariance(other)` method, the package gives the matrix to `_propagate`; the same object twice has
+correlation 1. A near-limit result raises `NearLimitWarning` (a `UserWarning`) that names the input.
+A function with several fields returns `UncertainComponents`, `UncertainTopocentric` and so on:
+unavailable fields are `None`, and `unavailable` maps each field to the C note text; `str()` prints
+it. A fatal error keeps its class (`InvalidInputError`, `NoValueError`). An uncertain element in a
+list argument (`sapm_iam`, `table_iam`) raises `TypeError`. The stubs are made by
+`tools/gen_python_uncertain_stubs.py`.
 
 ## Delta-T by year
 

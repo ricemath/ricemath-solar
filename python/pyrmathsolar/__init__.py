@@ -1,6 +1,8 @@
 """Solar calculations through the compiled pyo3 module, else the stateless ricemath C library."""
 
 # The public names are those of the ctypes layer; the pyo3 module gives each of them.
+import importlib
+
 from ._names import FUNCTION_NAMES
 
 try:
@@ -25,6 +27,7 @@ __all__ = [
     "Geocentric",
     "InvalidInputError",
     "LibraryNotFoundError",
+    "NearLimitWarning",
     "NoValueError",
     "NullPointerError",
     "PanicError",
@@ -33,11 +36,33 @@ __all__ = [
     "SunTimes",
     "Topocentric",
     "TrackerSurface",
+    "UncertainAnalyticPosition",
+    "UncertainComponents",
+    "UncertainGeocentric",
+    "UncertainSunTimes",
+    "UncertainTopocentric",
+    "UncertainTrackerSurface",
     "UnknownError",
 ]
 for _name in __all__:
-    if _name != "LibraryNotFoundError":
+    if _name != "LibraryNotFoundError" and not _name.startswith(("Uncertain", "NearLimit")):
         globals()[_name] = getattr(_functions, _name, None) or getattr(_errors, _name)
 for _name in FUNCTION_NAMES:
     globals()[_name] = getattr(_functions, _name)
 __all__ += list(FUNCTION_NAMES)
+
+# Uncertain scalars: each f64 function takes caller-owned uncertain numbers; plain calls pass on.
+# The module reads the backend chosen above and loads the C library only on an uncertain call.
+_uncertain = importlib.import_module("._uncertain", __package__)
+NearLimitWarning = _uncertain.NearLimitWarning
+_wrap = _uncertain.wrap
+_RECORDS = _uncertain.UNCERTAIN_RECORDS
+for _name in FUNCTION_NAMES:
+    if not _name.endswith("_f32"):
+        globals()[_name] = _wrap(_name, getattr(_functions, _name))
+UncertainAnalyticPosition = _RECORDS["UncertainAnalyticPosition"]
+UncertainComponents = _RECORDS["UncertainComponents"]
+UncertainGeocentric = _RECORDS["UncertainGeocentric"]
+UncertainSunTimes = _RECORDS["UncertainSunTimes"]
+UncertainTopocentric = _RECORDS["UncertainTopocentric"]
+UncertainTrackerSurface = _RECORDS["UncertainTrackerSurface"]
