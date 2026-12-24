@@ -70,7 +70,8 @@ end
 
 %!test
 %! % Given all-exact inputs, when the call runs, then the std_dev is zero and the gradient is full.
-%! r = ricemath.solar.sandia_module_temperature(struct("value", 800, "std_dev", 0), 25, 2, -3.56, -0.075);
+%! r = ricemath.solar.sandia_module_temperature(struct("value", 800, "std_dev", 0), ...
+%!     25, 2, -3.56, -0.075);
 %! assert(r.std_dev, 0);
 %! assert(numel(r.gradient), 5);
 %! assert(r.value, 44.582018617322134);
@@ -118,7 +119,7 @@ end
 %! assert(e.field, "std_dev");
 
 %!test
-%! % Given an input within two std_dev of its limit, when the call runs, then it warns with near_limit.
+%! % Given an input within two std_dev of its limit, when the call runs, then it warns.
 %! lastwarn("");
 %! warning("on", "ricemath:solar:near_limit");
 %! r = ricemath.solar.relative_air_mass(struct("value", 89, "std_dev", 1));
@@ -130,7 +131,8 @@ end
 %!test
 %! % Given a jump, when the call runs, then affected outputs are NaN with a reason and others stay.
 %! warning("off", "ricemath:solar:near_limit");
-%! r = ricemath.solar.erbs(struct("value", 500, "std_dev", 1), struct("value", 87, "std_dev", 0.5), 1361);
+%! r = ricemath.solar.erbs(struct("value", 500, "std_dev", 1), ...
+%!     struct("value", 87, "std_dev", 0.5), 1361);
 %! assert(isfinite(r.ghi.value));
 %! assert(isnan(r.dni.value));
 %! assert(isnan(r.dhi.std_dev));
