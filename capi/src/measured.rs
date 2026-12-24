@@ -5,9 +5,7 @@
 //! one measured output per field. Each output has a note. Nothing is written unless the call
 //! succeeds with at least one available output.
 use super::propagate::{Layout, fault_of_uncertain, note_of};
-use super::{
-    Fault, RM_SOLAR_NO_VALUE, RM_SOLAR_NULL_POINTER, indexed_code,
-};
+use super::{Fault, RM_SOLAR_NO_VALUE, RM_SOLAR_NULL_POINTER, indexed_code};
 use ricemath_solar as solar;
 use ricemath_solar::Float;
 use ricemath_solar::uncertain::{ComponentsU, Measured, Output, Uncertain, UncertainError};
@@ -107,9 +105,7 @@ pub trait Packed<T: Float> {
 fn none_available<T>(outs: &[&Output<T>]) -> Option<&'static str> {
     match outs.first() {
         Some(Output::Unavailable { reason })
-            if outs
-                .iter()
-                .all(|o| matches!(o, Output::Unavailable { .. })) =>
+            if outs.iter().all(|o| matches!(o, Output::Unavailable { .. })) =>
         {
             Some(reason)
         }

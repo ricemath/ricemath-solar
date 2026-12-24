@@ -74,7 +74,10 @@ mod tests {
     }
     impl PlainFlat for c::RmSolarSurfaceOrientationF32 {
         fn flat(&self) -> Vec<f64> {
-            vec![f64::from(self.surface_tilt), f64::from(self.surface_azimuth)]
+            vec![
+                f64::from(self.surface_tilt),
+                f64::from(self.surface_azimuth),
+            ]
         }
     }
 
@@ -123,7 +126,10 @@ mod tests {
             std_dev: s[i],
         }
     }
-    #[allow(clippy::cast_possible_truncation, reason = "the f32 export takes f32 inputs")]
+    #[allow(
+        clippy::cast_possible_truncation,
+        reason = "the f32 export takes f32 inputs"
+    )]
     fn m32(v: &[f64], s: &[f64], i: usize) -> Meas<f32> {
         Meas {
             value: v[i] as f32,
@@ -285,7 +291,11 @@ mod tests {
             let (pc, plain) = (e.plain64)(&v);
             assert_eq!(pc, 0, "{row}");
             assert_eq!(r[out].0.to_bits(), plain[out].to_bits(), "{row} value bits");
-            assert!(close(r[out].1, sd, 1e-9), "{row} std_dev {} vs {sd}", r[out].1);
+            assert!(
+                close(r[out].1, sd, 1e-9),
+                "{row} std_dev {} vs {sd}",
+                r[out].1
+            );
             let (code32, r32) = (e.u32)(&v, &u, &mut Vec::new());
             assert_eq!(code32, 0, "{row} f32");
             let (_, plain32) = (e.plain32)(&v);
@@ -295,7 +305,11 @@ mod tests {
                 "{row} f32 value bits"
             );
             let tol = 5e-3 * sd.abs() + 1e-4 * r[out].0.abs().max(1.0);
-            assert!((r32[out].1 - sd).abs() <= tol, "{row} f32 std_dev {} vs {sd}", r32[out].1);
+            assert!(
+                (r32[out].1 - sd).abs() <= tol,
+                "{row} f32 std_dev {} vs {sd}",
+                r32[out].1
+            );
             count += 1;
         }
         assert!(count > 80, "{count}");
@@ -320,11 +334,22 @@ mod tests {
         // Given an input within 2 standard deviations of its limit, when the call runs, then the
         // status is 0 and note is near_limit with that input's position.
         let es = entries();
-        let e = es.iter().find(|e| e.name == "sandia_module_temperature").unwrap();
-        let (code, r) = (e.u64)(&[1.0, 25.0, 2.0, -3.56, -0.075], &[10.0, 0.0, 0.0, 0.0, 0.0], &mut Vec::new());
+        let e = es
+            .iter()
+            .find(|e| e.name == "sandia_module_temperature")
+            .unwrap();
+        let (code, r) = (e.u64)(
+            &[1.0, 25.0, 2.0, -3.56, -0.075],
+            &[10.0, 0.0, 0.0, 0.0, 0.0],
+            &mut Vec::new(),
+        );
         assert_eq!(code, 0);
         assert_eq!(r[0].2, 1 + 256, "poa_global is input 0");
-        let (code, r) = (e.u32)(&[1.0, 25.0, 2.0, -3.56, -0.075], &[10.0, 0.0, 0.0, 0.0, 0.0], &mut Vec::new());
+        let (code, r) = (e.u32)(
+            &[1.0, 25.0, 2.0, -3.56, -0.075],
+            &[10.0, 0.0, 0.0, 0.0, 0.0],
+            &mut Vec::new(),
+        );
         assert_eq!(code, 0);
         assert_eq!(r[0].2, 1 + 256);
     }
@@ -354,18 +379,24 @@ mod tests {
         let mut out: MOut<f64> = fill();
         let m = |value, std_dev| Meas { value, std_dev };
         // SAFETY: pointers are valid for one item each.
-        let code = unsafe {
-            c::rm_solar_haurwitz_ghi_u(m(40.0, -1.0), &raw mut out, &raw mut d)
-        };
+        let code = unsafe { c::rm_solar_haurwitz_ghi_u(m(40.0, -1.0), &raw mut out, &raw mut d) };
         assert_eq!(code & 255, 1);
-        assert!(d.field.iter().take(7).map(|x| x.to_ne_bytes()[0]).eq(*b"std_dev"));
+        assert!(
+            d.field
+                .iter()
+                .take(7)
+                .map(|x| x.to_ne_bytes()[0])
+                .eq(*b"std_dev")
+        );
         // SAFETY: a null out is allowed and gives a null-pointer status.
-        let code = unsafe { c::rm_solar_haurwitz_ghi_u(m(40.0, 1.0), ptr::null_mut(), ptr::null_mut()) };
+        let code =
+            unsafe { c::rm_solar_haurwitz_ghi_u(m(40.0, 1.0), ptr::null_mut(), ptr::null_mut()) };
         assert_eq!(code & 255, 3);
         // An out-of-range nominal input names the input and leaves the output unchanged.
         let before = as_bytes(&out);
         // SAFETY: as above.
-        let code = unsafe { c::rm_solar_haurwitz_ghi_u(m(f64::NAN, 1.0), &raw mut out, ptr::null_mut()) };
+        let code =
+            unsafe { c::rm_solar_haurwitz_ghi_u(m(f64::NAN, 1.0), &raw mut out, ptr::null_mut()) };
         assert_eq!(code & 255, 1);
         assert_eq!(before, as_bytes(&out));
     }
@@ -379,9 +410,8 @@ mod tests {
         };
         let mut d = detail();
         // SAFETY: a null site is checked by the export; `d` is writable.
-        let code = unsafe {
-            c::rm_solar_solar_position_u(m, m, ptr::null(), ptr::null_mut(), &raw mut d)
-        };
+        let code =
+            unsafe { c::rm_solar_solar_position_u(m, m, ptr::null(), ptr::null_mut(), &raw mut d) };
         assert_eq!(code, 3 + 256 * 3);
     }
 
@@ -394,7 +424,11 @@ mod tests {
                 assert!(HEADER.contains(&format!("int32_t {s}(")), "{s}");
             }
         }
-        for s in ["rm_solar_spa_geocentric_u", "rm_solar_solar_position_u", "rm_solar_sun_rise_transit_set_u"] {
+        for s in [
+            "rm_solar_spa_geocentric_u",
+            "rm_solar_solar_position_u",
+            "rm_solar_sun_rise_transit_set_u",
+        ] {
             assert!(HEADER.contains(&format!("int32_t {s}(")), "{s}");
         }
     }
@@ -403,7 +437,10 @@ mod tests {
     fn measured_calls_agree_on_four_threads() {
         // Given four threads, when each replays every row, then every result equals the serial one.
         let es = std::sync::Arc::new(entries_static());
-        let serial: Vec<Row> = es.iter().map(|(e, v, u)| (e.u64)(v, u, &mut Vec::new())).collect();
+        let serial: Vec<Row> = es
+            .iter()
+            .map(|(e, v, u)| (e.u64)(v, u, &mut Vec::new()))
+            .collect();
         let serial = std::sync::Arc::new(serial);
         let handles: Vec<_> = (0..4)
             .map(|_| {
@@ -438,7 +475,10 @@ mod tests {
         picks
             .into_iter()
             .filter_map(|(name, v, u)| {
-                entries().into_iter().find(|e| e.name == name).map(|e| (e, v, u))
+                entries()
+                    .into_iter()
+                    .find(|e| e.name == name)
+                    .map(|e| (e, v, u))
             })
             .collect()
     }

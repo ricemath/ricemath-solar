@@ -34,6 +34,9 @@ fn show() {
             np,
         );
         println!("N {c1} {o:?}");
-        println!("T {:?}", core::ffi::CStr::from_ptr(c::rm_solar_note_text(o.note)));
+        println!(
+            "T {:?}",
+            core::ffi::CStr::from_ptr(c::rm_solar_note_text(o.note))
+        );
     }
 }
