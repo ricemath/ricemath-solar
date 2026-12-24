@@ -84,6 +84,10 @@ func (a dual) acos() dual {
 	x := math.Min(1, math.Max(-1, a.v))
 	return a.lift(math.Acos(x), -1/math.Sqrt(1-x*x))
 }
+func (a dual) asin() dual {
+	x := math.Min(1, math.Max(-1, a.v))
+	return a.lift(math.Asin(x), 1/math.Sqrt(1-x*x))
+}
 func (a dual) abs() dual {
 	if a.v < 0 {
 		return a.neg()
