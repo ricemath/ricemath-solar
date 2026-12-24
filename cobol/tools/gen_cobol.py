@@ -3,12 +3,13 @@
 Use: python3 -I cobol/tools/gen_cobol.py [--check]
 The input is the C header and the list of function names in wasm/src/lib.rs.
 """
+import importlib
 import pathlib
 import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import gen_cobol_u  # noqa: E402
+gen_cobol_u = importlib.import_module("gen_cobol_u")
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 HEADER = (ROOT / "capi/include/ricemath_solar.h").read_text(encoding="utf-8")
