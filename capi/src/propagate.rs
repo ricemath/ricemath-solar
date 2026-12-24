@@ -75,7 +75,6 @@ fn note_of(w: Option<Warning>, flat: &[&str]) -> i32 {
     }
 }
 
-
 /// Run one call. Every pointer is checked before any read; the outputs are written last.
 ///
 /// # Safety
