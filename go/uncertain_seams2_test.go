@@ -15,10 +15,18 @@ type seam2Case struct {
 
 func seam2Cases() []seam2Case {
 	return []seam2Case{
-		{"CosAngleOfIncidence", []float64{30, 180, 40, 150}, func(v []float64) (float64, error) { return CosAngleOfIncidence(v[0], v[1], v[2], v[3]) },
-			func(v, u []float64) (Propagated[float64], error) { return CosAngleOfIncidencePropagate(v, u, nil) }},
-		{"BeamComponent", []float64{30, 180, 40, 150, 700}, func(v []float64) (float64, error) { return BeamComponent(v[0], v[1], v[2], v[3], v[4]) },
-			func(v, u []float64) (Propagated[float64], error) { return BeamComponentPropagate(v, u, nil) }},
+		{
+			"CosAngleOfIncidence",
+			[]float64{30, 180, 40, 150},
+			func(v []float64) (float64, error) { return CosAngleOfIncidence(v[0], v[1], v[2], v[3]) },
+			func(v, u []float64) (Propagated[float64], error) { return CosAngleOfIncidencePropagate(v, u, nil) },
+		},
+		{
+			"BeamComponent",
+			[]float64{30, 180, 40, 150, 700},
+			func(v []float64) (float64, error) { return BeamComponent(v[0], v[1], v[2], v[3], v[4]) },
+			func(v, u []float64) (Propagated[float64], error) { return BeamComponentPropagate(v, u, nil) },
+		},
 		{"HayDavies", []float64{30, 180, 40, 150, 700, 100, 1361}, func(v []float64) (float64, error) {
 			return HayDaviesSkyDiffuse(v[0], v[1], v[2], v[3], v[4], v[5], v[6])
 		}, func(v, u []float64) (Propagated[float64], error) { return HayDaviesSkyDiffusePropagate(v, u, nil) }},
@@ -28,22 +36,54 @@ func seam2Cases() []seam2Case {
 		{"Klucher", []float64{30, 180, 40, 150, 800, 100}, func(v []float64) (float64, error) {
 			return KlucherSkyDiffuse(v[0], v[1], v[2], v[3], v[4], v[5])
 		}, func(v, u []float64) (Propagated[float64], error) { return KlucherSkyDiffusePropagate(v, u, nil) }},
-		{"King", []float64{30, 40, 800, 100}, func(v []float64) (float64, error) { return KingSkyDiffuse(v[0], v[1], v[2], v[3]) },
-			func(v, u []float64) (Propagated[float64], error) { return KingSkyDiffusePropagate(v, u, nil) }},
-		{"ClosureDni", []float64{800, 100, 40}, func(v []float64) (float64, error) { return ClosureDni(v[0], v[1], v[2]) },
-			func(v, u []float64) (Propagated[float64], error) { return ClosureDniPropagate(v, u, nil) }},
-		{"ClosureGhi", []float64{700, 100, 40}, func(v []float64) (float64, error) { return ClosureGhi(v[0], v[1], v[2]) },
-			func(v, u []float64) (Propagated[float64], error) { return ClosureGhiPropagate(v, u, nil) }},
-		{"ClosureDhi", []float64{800, 500, 40}, func(v []float64) (float64, error) { return ClosureDhi(v[0], v[1], v[2]) },
-			func(v, u []float64) (Propagated[float64], error) { return ClosureDhiPropagate(v, u, nil) }},
-		{"ClearskyIndex", []float64{600, 800, 1.5}, func(v []float64) (float64, error) { return ClearskyIndex(v[0], v[1], v[2]) },
-			func(v, u []float64) (Propagated[float64], error) { return ClearskyIndexPropagate(v, u, nil) }},
-		{"RelativeAirMass", []float64{50}, func(v []float64) (float64, error) { return RelativeAirMass(v[0]) },
-			func(v, u []float64) (Propagated[float64], error) { return RelativeAirMassPropagate(v, u, nil) }},
-		{"ProfileAngle", []float64{40, 150, 180}, func(v []float64) (float64, error) { return ProfileAngle(v[0], v[1], v[2]) },
-			func(v, u []float64) (Propagated[float64], error) { return ProfileAnglePropagate(v, u, nil) }},
-		{"RowShadedFraction", []float64{50, 20, 0.4}, func(v []float64) (float64, error) { return RowShadedFraction(v[0], v[1], v[2]) },
-			func(v, u []float64) (Propagated[float64], error) { return RowShadedFractionPropagate(v, u, nil) }},
+		{
+			"King",
+			[]float64{30, 40, 800, 100},
+			func(v []float64) (float64, error) { return KingSkyDiffuse(v[0], v[1], v[2], v[3]) },
+			func(v, u []float64) (Propagated[float64], error) { return KingSkyDiffusePropagate(v, u, nil) },
+		},
+		{
+			"ClosureDni",
+			[]float64{800, 100, 40},
+			func(v []float64) (float64, error) { return ClosureDni(v[0], v[1], v[2]) },
+			func(v, u []float64) (Propagated[float64], error) { return ClosureDniPropagate(v, u, nil) },
+		},
+		{
+			"ClosureGhi",
+			[]float64{700, 100, 40},
+			func(v []float64) (float64, error) { return ClosureGhi(v[0], v[1], v[2]) },
+			func(v, u []float64) (Propagated[float64], error) { return ClosureGhiPropagate(v, u, nil) },
+		},
+		{
+			"ClosureDhi",
+			[]float64{800, 500, 40},
+			func(v []float64) (float64, error) { return ClosureDhi(v[0], v[1], v[2]) },
+			func(v, u []float64) (Propagated[float64], error) { return ClosureDhiPropagate(v, u, nil) },
+		},
+		{
+			"ClearskyIndex",
+			[]float64{600, 800, 1.5},
+			func(v []float64) (float64, error) { return ClearskyIndex(v[0], v[1], v[2]) },
+			func(v, u []float64) (Propagated[float64], error) { return ClearskyIndexPropagate(v, u, nil) },
+		},
+		{
+			"RelativeAirMass",
+			[]float64{50},
+			func(v []float64) (float64, error) { return RelativeAirMass(v[0]) },
+			func(v, u []float64) (Propagated[float64], error) { return RelativeAirMassPropagate(v, u, nil) },
+		},
+		{
+			"ProfileAngle",
+			[]float64{40, 150, 180},
+			func(v []float64) (float64, error) { return ProfileAngle(v[0], v[1], v[2]) },
+			func(v, u []float64) (Propagated[float64], error) { return ProfileAnglePropagate(v, u, nil) },
+		},
+		{
+			"RowShadedFraction",
+			[]float64{50, 20, 0.4},
+			func(v []float64) (float64, error) { return RowShadedFraction(v[0], v[1], v[2]) },
+			func(v, u []float64) (Propagated[float64], error) { return RowShadedFractionPropagate(v, u, nil) },
+		},
 	}
 }
 

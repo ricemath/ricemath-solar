@@ -72,22 +72,27 @@ func (a dual) rad() dual            { return a.lift(a.v*(math.Pi/180), math.Pi/1
 func (a dual) powc(e float64) dual {
 	return a.lift(math.Pow(a.v, e), e*math.Pow(a.v, e-1))
 }
+
 func (a dual) cosDeg() dual {
 	r := a.v * (math.Pi / 180)
 	return a.lift(math.Cos(r), -math.Sin(r)*math.Pi/180)
 }
+
 func (a dual) sinDeg() dual {
 	r := a.v * (math.Pi / 180)
 	return a.lift(math.Sin(r), math.Cos(r)*math.Pi/180)
 }
+
 func (a dual) acos() dual {
 	x := math.Min(1, math.Max(-1, a.v))
 	return a.lift(math.Acos(x), -1/math.Sqrt(1-x*x))
 }
+
 func (a dual) asin() dual {
 	x := math.Min(1, math.Max(-1, a.v))
 	return a.lift(math.Asin(x), 1/math.Sqrt(1-x*x))
 }
+
 func (a dual) abs() dual {
 	if a.v < 0 {
 		return a.neg()
