@@ -219,3 +219,12 @@ A `near_limit` warning comes with a full result and a nil error; read it with `S
 `*InvalidStdDevError`, `*InvalidCorrelationError`, `*UnavailableError`, `*ShapeError` (read with
 `errors.As`); plain errors pass through. Covered: the seven cell temperature functions,
 `AbsoluteAirMass`, `ExtraterrestrialIrradiance`, `MaskedSkyViewFactor`, `IsotropicSkyDiffuse`, `GroundDiffuse`.
+
+Seam-bearing functions (a floor, cap, clamp or branch) have the same two forms and follow the seam rule: near a
+seam (within two standard deviations of the deciding quantity) a corner (step at most 1 % of the larger side
+standard deviation) returns the plain value with `near_limit` and the widened winning-side gradient, and a jump
+makes the output unavailable (NaN and `*UnavailableError`; an error when no output remains). Covered:
+`HaurwitzGhi`, `IneichenPerez`, `ClearnessIndex`, the Erbs, Orgill-Hollands and Boland functions, the four incidence
+angle modifiers, `CosAngleOfIncidence`, `BeamComponent`, the Hay-Davies, Reindl, Klucher and King models, the three
+closure functions, `ClearskyIndex`, `RelativeAirMass`, `ProfileAngle`, `RowShadedFraction`, `HourAngle`,
+`SunsetHourAngle`, `DailyExtraterrestrialHorizontal` and `TrackerRotation` (`TrackerRotationU` takes `backtrack` last).
