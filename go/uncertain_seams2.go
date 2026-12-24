@@ -146,7 +146,7 @@ func closureDhiModel(x []float64, sel uint32) seamModel {
 func clearskyIndexModel(x []float64, sel uint32) seamModel {
 	d := duals(x)
 	if d[1].v == 0 {
-		return seamModel{out: []dual{cn(3, 0)}}
+		return seamModel{out: []dual{cn(3, 0)}, dec: []dual{cn(3, 1)}}
 	}
 	r := d[0].div(d[1])
 	out := r
