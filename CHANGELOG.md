@@ -66,3 +66,4 @@ The first Rust release provides 25 functions at the crate root:
 Sun position and time use `f64`. The other functions accept `f32` or `f64`.
 Errors identify invalid inputs or a result that has no finite value.
 The library can run without the Rust standard library. It allocates no memory.
+- Go uncertainty (smooth functions): core types, cell temperature and five smooth functions in go/. See docs/go.md.
