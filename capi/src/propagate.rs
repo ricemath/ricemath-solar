@@ -196,7 +196,7 @@ macro_rules! propagate {
             let layout = Layout { flat: &$flat, plain: &$plain, extras: <[&str]>::len(&[$(stringify!($extra)),*]) };
             let args = Args { value, std_dev, corr, out_value, out_std_dev, out_note, out_grad };
             // SAFETY: the export's caller keeps the buffers valid as documented above.
-            let r = unsafe { run::<$n, $m>(&layout, &args, |v, s, c| ($call)(v, s, c $(, $extra)*)) };
+            let r = unsafe { run::<$n, $m, _>(&layout, &args, |v, s, c| ($call)(v, s, c $(, $extra)*)) };
             done(r, detail)
         }
     };
@@ -216,4 +216,4 @@ fn comps<const N: usize>(
     r.map(|c| [c.ghi, c.dni, c.dhi])
 }
 
-mod exports;
+pub mod exports;
