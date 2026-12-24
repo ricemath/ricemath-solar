@@ -21,12 +21,12 @@ SENTENCE = "Plain calls do not change."
 
 def code_blocks(text: str, lang: str) -> list[str]:
     """Return the fenced blocks of one language."""
-    return re.findall(rf"```{lang}\n(.*?)```", text, re.S)
+    return re.findall(rf"```{lang}\n(.*?)```", text, re.DOTALL)
 
 
 def test_user_documentation() -> None:
     """Given the user pages, when read and run, then plain first, both calls later, offline."""
-    for page in [*PAGES, ROOT / "docs/python.md"]:
+    for page in (*PAGES, ROOT / "docs/python.md"):
         text = page.read_text()
         assert text.count("## Uncertain numbers") == 1
         head, _, tail = text.partition("## Uncertain numbers")
@@ -38,8 +38,8 @@ def test_user_documentation() -> None:
         assert SENTENCE in page.read_text()
     if not (LIB_DIR / "libricemath_solar_capi.so").exists():
         pytest.skip("the C library is not built")
-    env = {**os.environ, "LD_LIBRARY_PATH": str(LIB_DIR), "RICEMATH_SOLAR_LIB": str(LIB_DIR / "libricemath_solar_capi.so"),
-           "PYTHONPATH": str(ROOT / "python")}
+    env = os.environ | {"LD_LIBRARY_PATH": str(LIB_DIR), "RICEMATH_SOLAR_LIB": str(LIB_DIR / "libricemath_solar_capi.so"),
+                        "PYTHONPATH": str(ROOT / "python")}
     py = code_blocks((ROOT / "python/README.md").read_text().split("## Uncertain numbers")[1], "python")[0]
     out = subprocess.run([sys.executable, "-I", "-c", py], env=env, capture_output=True, text=True,
                          cwd=tempfile.gettempdir(), check=False)
@@ -62,7 +62,7 @@ def test_complete_scoped_coverage() -> None:
                if n != "delta_t" and f'.uncertain_call("{n}"' not in r_code]
     assert not missing, missing
     assert all(f"rm_solar_{n}_propagate" in c_code for n in scoped if n != "delta_t")
-    assert "delta_t" not in re.findall(r"^(\w+) <- function", r_code, re.M)  # no R delta_t exists
+    assert "delta_t" not in re.findall(r"^(\w+) <- function", r_code, re.MULTILINE)  # no R delta_t exists
     present = {p.name for p in ROOT.iterdir() if p.is_dir() and not p.name.startswith(".")}
     assert not ({"ruby", "swift", "kotlin", "php", "lua"} & present)
     scope = (ROOT / "docs/uncertainty-scope.md").read_text()
@@ -77,7 +77,7 @@ def test_fixed_guardrails() -> None:
     lines = sum(len((ROOT / f).read_text().splitlines()) for f in files)
     assert lines <= 3000
     assert len(files) <= 30
-    new_functions = sum(len(re.findall(r"^\s*def |^\w+ <- function", (ROOT / f).read_text(), re.M)) for f in files)
+    new_functions = sum(len(re.findall(r"^\s*def |^\w+ <- function", (ROOT / f).read_text(), re.MULTILINE)) for f in files)
     assert new_functions <= 50 + 12  # the R wrapper helpers and the test helpers
 
 
