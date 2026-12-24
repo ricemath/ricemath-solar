@@ -1,8 +1,0 @@
-SOLAR-UNCERTAIN-04-PYTHON-AND-R-2: make the Python uncertainty change pass lint standard v1 and the gate
-
-Lazy C library load in _uncertain (plain and pyo3 imports no longer need it), keep
-__annotations__ on wrapped functions, list the new names in docs/python.md, unwrap the
-pyo3 identity checks in test_replay.py, remove noqa comments and fix ruff findings in the
-test, helper and stub generator, drop the scratch tests/support/explore.py.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
