@@ -15,7 +15,6 @@ import sys
 import time
 import warnings
 from pathlib import Path
-from typing import Any
 
 import pytest
 
@@ -52,7 +51,7 @@ def call(name: str, values: list, tail: tuple = ()) -> object:
     return getattr(solar, name)(*values, *tail)
 
 
-def pick(result: object, name: str, field: str) -> Any:
+def pick(result: object, name: str, field: str) -> object:
     """Select one field of a multi-field result, or the result itself."""
     if not field:
         return result

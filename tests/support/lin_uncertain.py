@@ -2,7 +2,7 @@
 
 import math
 from collections.abc import Callable
-from typing import Any, Self
+from typing import Self
 
 
 class Lin:
@@ -38,13 +38,13 @@ class Lin:
             terms[k] = (terms.get(k, (0.0, s))[0] + c * kb, s)
         return Lin(nominal, terms, covariant=self.covariant)
 
-    def __add__(self, o: Any) -> "Lin":
+    def __add__(self, o: "float | Lin") -> "Lin":
         """Add a number or another value."""
         return self._combine(o, self.nominal + getattr(o, "nominal", o), 1.0)
 
     __radd__ = __add__
 
-    def __sub__(self, o: Any) -> "Lin":
+    def __sub__(self, o: "float | Lin") -> "Lin":
         """Subtract a number or another value."""
         return self._combine(o, self.nominal - getattr(o, "nominal", o), -1.0)
 
