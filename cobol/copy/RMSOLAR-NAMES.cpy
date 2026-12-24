@@ -1,5 +1,5 @@
 *> Function numbers of the fixture result rows (generated).
-78 RM-NAME-COUNT VALUE 54.
+78 RM-NAME-COUNT VALUE 55.
 01 RM-NAME-VALUES.
     05 FILLER PIC X(40) VALUE "julian_day".
     05 FILLER PIC X(40) VALUE "unix_to_julian_day".
@@ -55,5 +55,6 @@
     05 FILLER PIC X(40) VALUE "reindl_sky_diffuse".
     05 FILLER PIC X(40) VALUE "klucher_sky_diffuse".
     05 FILLER PIC X(40) VALUE "king_sky_diffuse".
+    05 FILLER PIC X(40) VALUE "delta_t".
 01 RM-NAME-TABLE REDEFINES RM-NAME-VALUES.
-    05 RM-NAME PIC X(40) OCCURS 54.
+    05 RM-NAME PIC X(40) OCCURS 55.
