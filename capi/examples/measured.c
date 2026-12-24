@@ -9,11 +9,14 @@ int main(void) {
     rm_solar_error_detail detail = {0};
     double plain = 0;
     rm_measured_out out = {0};
-    rm_measured exact_a = {2, 0}, exact_b = {-3.56, 0}, exact_c = {-0.075, 0};
+    rm_measured exact_a = {2, 0};
+    rm_measured exact_b = {-3.56, 0};
+    rm_measured exact_c = {-0.075, 0};
     int32_t code = rm_solar_sandia_module_temperature(800, 25, 2, -3.56, -0.075, &plain, NULL);
     if (code != 0) { return 1; }
     printf("plain %.6g\n", plain);
-    rm_measured poa = {800, 5}, air = {25, 0.5};
+    rm_measured poa = {800, 5};
+    rm_measured air = {25, 0.5};
     code = rm_solar_sandia_module_temperature_u(poa, air, exact_a, exact_b, exact_c, &out, NULL);
     if (code != 0) { return 1; }
     show("measured", &out);
@@ -27,8 +30,11 @@ int main(void) {
     code = rm_solar_sandia_module_temperature_u(bad, air, exact_a, exact_b, exact_c, &out, &detail);
     printf("bad std_dev: status %d field %s\n", (int)code, detail.field);
     /* The lower-level form: arrays, an optional correlation matrix and the gradient. */
-    double value[5] = {800, 25, 2, -3.56, -0.075}, std_dev[5] = {5, 0.5, 0, 0, 0};
-    double o_value = 0, o_std_dev = 0, grad[5] = {0};
+    double value[5] = {800, 25, 2, -3.56, -0.075};
+    double std_dev[5] = {5, 0.5, 0, 0, 0};
+    double o_value = 0;
+    double o_std_dev = 0;
+    double grad[5] = {0};
     int32_t o_note = 0;
     code = rm_solar_sandia_module_temperature_propagate(value, std_dev, NULL, &o_value, &o_std_dev,
                                                         &o_note, grad, NULL);
