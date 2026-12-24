@@ -10,6 +10,7 @@
 #include "mex.h"
 #include "ricemath_solar.h"
 #include "ricemath_solar_mex_table.h"
+#include "ricemath_solar_mex_propagate.h"
 
 #define RM_MAX_ARGS 16U
 #define RM_ID_LEN 96U
@@ -252,6 +253,108 @@ static void call_function(const rm_mex_entry *entry, int nrhs, const mxArray *pr
   }
 }
 
+static const rm_prop_entry *find_prop(const char *name)
+{
+  const size_t n = sizeof rm_prop_table / sizeof rm_prop_table[0];
+  for (size_t i = 0; i < n; i++) {
+    if (strcmp(rm_prop_table[i].name, name) == 0) {
+      return &rm_prop_table[i];
+    }
+  }
+  return NULL;
+}
+
+static mxArray *name_cells(const char *const *names, size_t n)
+{
+  mxArray *cells = mxCreateCellMatrix(1, (mwSize)n);
+  for (size_t i = 0; i < n; i++) {
+    mxSetCell(cells, (mwIndex)i, mxCreateString(names[i]));
+  }
+  return cells;
+}
+
+/* propagate_info: the inputs, outputs and argument layout of the measured call of a function. */
+static void propagate_info(int nrhs, const mxArray *prhs[], mxArray *plhs[])
+{
+  char name[RM_ID_LEN];
+  if (nrhs != 2 || !mxIsChar(prhs[1]) || mxGetString(prhs[1], name, sizeof name) != 0) {
+    mexErrMsgIdAndTxt("ricemath:solar:nargin", "propagate_info takes a function name");
+  }
+  const rm_prop_entry *e = find_prop(name);
+  if (e == NULL) {
+    mexErrMsgIdAndTxt("ricemath:solar:unknown", "%s has no measured form", name);
+    return;
+  }
+  const char *fields[] = {"inputs", "outputs", "nargs", "backtrack_arg", "vectors"};
+  mxArray *info = mxCreateStructMatrix(1, 1, 5, fields);
+  mxSetField(info, 0, "inputs", name_cells(e->inputs, e->nin));
+  mxSetField(info, 0, "outputs", name_cells(e->outputs, e->nout));
+  mxSetField(info, 0, "nargs", mxCreateDoubleScalar((double)e->nargs));
+  mxSetField(info, 0, "backtrack_arg", mxCreateDoubleScalar((double)e->backtrack_arg));
+  mxSetField(info, 0, "vectors", mxCreateDoubleScalar((double)e->vectors));
+  plhs[0] = info;
+}
+
+/* propagate, name, value, std_dev, backtrack: value and std_dev are real double vectors. */
+static void propagate_call(int nrhs, const mxArray *prhs[], int nlhs, mxArray *plhs[])
+{
+  char name[RM_ID_LEN];
+  if (nrhs != 5 || !mxIsChar(prhs[1]) || mxGetString(prhs[1], name, sizeof name) != 0) {
+    mexErrMsgIdAndTxt("ricemath:solar:nargin", "propagate takes name, value, std_dev, backtrack");
+  }
+  const rm_prop_entry *e = find_prop(name);
+  if (e == NULL) {
+    mexErrMsgIdAndTxt("ricemath:solar:unknown", "%s has no measured form", name);
+    return;
+  }
+  for (int k = 2; k < 4; k++) {
+    if (!mxIsDouble(prhs[k]) || mxIsComplex(prhs[k]) || mxIsSparse(prhs[k]) ||
+        mxGetNumberOfElements(prhs[k]) != e->nin) {
+      mexErrMsgIdAndTxt("ricemath:solar:size", "value and std_dev need %d real doubles",
+                        (int)e->nin);
+    }
+  }
+  double out_value[RM_MAX_ARGS] = {0.0};
+  double out_std[RM_MAX_ARGS] = {0.0};
+  int32_t out_note[RM_MAX_ARGS] = {0};
+  double grad[RM_MAX_ARGS * RM_MAX_ARGS] = {0.0};
+  rm_solar_error_detail d;
+  (void)memset(&d, 0, sizeof d);
+  const int32_t code = e->fn(mxGetPr(prhs[2]), mxGetPr(prhs[3]), (int32_t)mxGetScalar(prhs[4]),
+                             out_value, out_std, out_note, grad, &d);
+  if (code != 0) {
+    mxArray *failure = error_detail(code, &d);
+    plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+    if (nlhs < 2) {
+      mxDestroyArray(failure);
+      mexErrMsgIdAndTxt("ricemath:solar:invalid_input", "C call failed; use two outputs");
+      return;
+    }
+    mxDestroyArray(plhs[1]);
+    plhs[1] = failure;
+    return;
+  }
+  const char *fields[] = {"value", "std_dev", "note", "gradient"};
+  mxArray *r = mxCreateStructMatrix(1, 1, 4, fields);
+  mxArray *v = mxCreateDoubleMatrix(1, (mwSize)e->nout, mxREAL);
+  mxArray *s = mxCreateDoubleMatrix(1, (mwSize)e->nout, mxREAL);
+  mxArray *t = mxCreateDoubleMatrix(1, (mwSize)e->nout, mxREAL);
+  mxArray *g = mxCreateDoubleMatrix((mwSize)e->nout, (mwSize)e->nin, mxREAL);
+  for (size_t j = 0; j < e->nout; j++) {
+    mxGetPr(v)[j] = out_value[j];
+    mxGetPr(s)[j] = out_std[j];
+    mxGetPr(t)[j] = (double)out_note[j];
+    for (size_t i = 0; i < e->nin; i++) {
+      mxGetPr(g)[j + i * e->nout] = grad[j * e->nin + i];
+    }
+  }
+  mxSetField(r, 0, "value", v);
+  mxSetField(r, 0, "std_dev", s);
+  mxSetField(r, 0, "note", t);
+  mxSetField(r, 0, "gradient", g);
+  plhs[0] = r;
+}
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
   char name[RM_ID_LEN];
@@ -271,6 +374,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     plhs[0] = mxCreateString(rm_solar_version());
   } else if (strcmp(name, "functions") == 0) {
     functions_command(plhs);
+  } else if (strcmp(name, "propagate_info") == 0) {
+    propagate_info(nrhs, prhs, plhs);
+  } else if (strcmp(name, "propagate") == 0) {
+    propagate_call(nrhs, prhs, nlhs, plhs);
   } else {
     const rm_mex_entry *entry = find_entry(name);
     if (entry != NULL) {
