@@ -391,7 +391,8 @@ static XLOPER12 *call_tracker_surface(FARPROC proc, const double *a, int measure
     (void)memcpy((void *)&uncertain, (const void *)&proc, sizeof(uncertain));
     return measured ? uncertain(a[0], a[1], a[2], a[3], a[4], a[5]) : plain(a[0], a[1], a[2]);
 }
-static const struct { const char *name; unsigned inputs; unsigned outputs; unsigned flag;
+static const struct {
+    const char *name; unsigned inputs; unsigned outputs; unsigned flag;
     XLOPER12 *(*call)(FARPROC, const double *, int); } uncertain_calls[] = {
     {"cos_angle_of_incidence", 4u, 1u, 0u, call_cos_angle_of_incidence},
     {"relative_air_mass", 1u, 1u, 0u, call_relative_air_mass},
