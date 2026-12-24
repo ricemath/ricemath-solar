@@ -228,3 +228,24 @@ makes the output unavailable (NaN and `*UnavailableError`; an error when no outp
 angle modifiers, `CosAngleOfIncidence`, `BeamComponent`, the Hay-Davies, Reindl, Klucher and King models, the three
 closure functions, `ClearskyIndex`, `RelativeAirMass`, `ProfileAngle`, `RowShadedFraction`, `HourAngle`,
 `SunsetHourAngle`, `DailyExtraterrestrialHorizontal` and `TrackerRotation` (`TrackerRotationU` takes `backtrack` last).
+
+### Plain and uncertain calls side by side
+
+The plain call and the uncertain call take the same inputs in the same order. The uncertain call wraps each input
+in `Measured` and returns the same value with a standard deviation:
+
+```go
+// Plain call.
+t, err := solar.RossTemperature(800.0, 25.0, 45.0)
+
+// Uncertain call: the value has the bits of the plain call.
+u, err := solar.RossTemperatureU(
+	solar.Measured[float64]{Value: 800, StdDev: 20},
+	solar.Measured[float64]{Value: 25, StdDev: 1},
+	solar.Measured[float64]{Value: 45, StdDev: 0},
+)
+fmt.Println(t, u.Value, u.StdDev)
+```
+
+Plain calls do not change: their signatures, results, errors and speed stay as in the sections above, and the
+uncertain forms are optional additions that you can ignore.
