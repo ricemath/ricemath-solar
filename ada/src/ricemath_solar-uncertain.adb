@@ -80,6 +80,7 @@ is
          return (Kind => No_Error);
       end Check_Correlation;
 
+      function Name_At (Names : String; K : Positive) return String;
       function Name_At (Names : String; K : Positive) return String is
          First : Positive := Names'First;
          Count : Positive := 1;

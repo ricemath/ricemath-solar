@@ -22,7 +22,7 @@ is
       type Real_Array is array (Positive range <>) of Real;
       type Correlation is array (Positive range <>, Positive range <>) of Real;
       No_Correlation : constant Correlation (1 .. 0, 1 .. 0) :=
-        (others => (others => 0.0));
+        [others => [others => 0.0]];
       --  An empty Correlation is the identity.
 
       type Note_Kind is (None, Near_Limit, Unavailable);
@@ -73,7 +73,7 @@ is
          S    : Real := 0.0;
          N    : Note;
          Cnt  : Natural := 0;
-         Grad : Real_Array (1 .. 8) := (others => 0.0);
+         Grad : Real_Array (1 .. 8) := [others => 0.0];
       end record;
    end Generic_Measured;
 end Ricemath_Solar.Uncertain;

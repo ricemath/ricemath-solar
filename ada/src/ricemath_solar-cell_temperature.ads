@@ -1,3 +1,5 @@
+with Ricemath_Solar.Uncertain;
+
 --  Units: W/m2, degrees C, m/s, and optical fractions.
 --  Loss coefficients are W/(m2 K), with wind terms per m/s.
 --  Invalid_Input: nonfinite inputs, negative poa or wind, or conditions below.
@@ -36,5 +38,40 @@ is
       --  or absorptance outside (0,1].
       function Generic_Linear_Temperature
         (Poa, Air, Wind, U0, U1, Eff, Absorp : Real) return Result;
+      --  Measured overloads: same names, same argument order, Measured
+      --  arguments and an optional Correlation (identity by default). The
+      --  nominal value is the plain result. Invalid std_dev: Invalid_Input
+      --  "std_dev". Invalid nominal input: the plain error.
+      package M is new Ricemath_Solar.Uncertain.Generic_Measured (Real);
+      subtype Measured is M.Measured;
+      subtype Measured_Result is M.Result;
+      subtype Correlation is M.Correlation;
+      function Sandia_Module_Temperature
+        (Poa, Air, Wind, A, B : Measured;
+         R                    : Correlation := M.No_Correlation)
+         return Measured_Result;
+      function Sandia_Cell_Temperature
+        (Poa, Air, Wind, A, B, Delta_T : Measured;
+         R                             : Correlation := M.No_Correlation)
+         return Measured_Result;
+      function Faiman_Temperature
+        (Poa, Air, Wind, U0, U1 : Measured;
+         R                      : Correlation := M.No_Correlation)
+         return Measured_Result;
+      function Pvsyst_Temperature
+        (Poa, Air, Wind, U_C, U_V, Eff, Alpha : Measured;
+         R                                    : Correlation := M.No_Correlation)
+         return Measured_Result;
+      function Ross_Temperature
+        (Poa, Air, Noct : Measured; R : Correlation := M.No_Correlation)
+         return Measured_Result;
+      function Noct_Simple_Temperature
+        (Poa, Air, Noct, Eff, Tau : Measured;
+         R                         : Correlation := M.No_Correlation)
+         return Measured_Result;
+      function Generic_Linear_Temperature
+        (Poa, Air, Wind, U0, U1, Eff, Absorp : Measured;
+         R                                   : Correlation := M.No_Correlation)
+         return Measured_Result;
    end Generic_Models;
 end Ricemath_Solar.Cell_Temperature;
