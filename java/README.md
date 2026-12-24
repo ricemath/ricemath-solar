@@ -1075,8 +1075,34 @@ Use Java arithmetic or `Math` for those operations.
 
 Not in this language: faiman_temperature_batch, pvsyst_temperature_batch, ross_temperature_batch, from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, radians, degrees, is_nan, is_finite
 
+## Numbers with an uncertainty
+
+This section is optional. You need it only when your inputs have a known error.
+
+Plain calls do not change. A call with `double` or `float` arguments gives the same bits as before,
+and it compiles without a cast.
+For a function that has an uncertain form, `Solar` has a second method with the same name.
+It takes a `Measured` (a value and a standard deviation) for each input and returns an `UncertainResult`.
+`Measured.exact(x)` is an input with no error.
+
+The plain call and the uncertain call, side by side:
+
+```java
+double plain = Solar.faimanTemperature(800.0, 25.0, 2.0, 25.0, 6.84);
+UncertainResult measured = Solar.faimanTemperature(
+    new Measured(800.0, 40.0), new Measured(25.0, 0.5), Measured.exact(2.0),
+    Measured.exact(25.0), Measured.exact(6.84));
+```
+
+`plain` is a `double`. `measured.value()` is the same number, bit for bit.
+`measured.stdDev()` is the standard deviation of the result, and `measured.gradient()` gives the slope for each input.
+`measured.warnings()` has a `near_limit` text when an input is within 2 standard deviations of a limit or a corner.
+When the C function gives an error, the method throws `SolarException` with the same reason.
+At a jump of the formula, the method throws `SolarException` that names the reason and the input.
+
 ## Release notes
 
+- Java: `Measured` overloads of the in-scope functions, with `UncertainResult`. Plain calls do not change.
 - Java 0.1.2: C library methods, 32-bit overloads, result records and detailed exceptions.
 
 ---
