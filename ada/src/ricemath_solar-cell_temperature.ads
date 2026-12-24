@@ -60,7 +60,7 @@ is
          return Measured_Result;
       function Pvsyst_Temperature
         (Poa, Air, Wind, U_C, U_V, Eff, Alpha : Measured;
-         R                                    : Correlation := M.No_Correlation)
+         R : Correlation := M.No_Correlation)
          return Measured_Result;
       function Ross_Temperature
         (Poa, Air, Noct : Measured; R : Correlation := M.No_Correlation)
@@ -71,7 +71,7 @@ is
          return Measured_Result;
       function Generic_Linear_Temperature
         (Poa, Air, Wind, U0, U1, Eff, Absorp : Measured;
-         R                                   : Correlation := M.No_Correlation)
+         R : Correlation := M.No_Correlation)
          return Measured_Result;
    end Generic_Models;
 end Ricemath_Solar.Cell_Temperature;
