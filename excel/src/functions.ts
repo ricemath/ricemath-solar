@@ -1,5 +1,5 @@
 import { SolarError, STATUS } from "../../wasm/js/solar.js";
-import type { Components, Geocentric, Site, Functions } from "../../wasm/js/solar.js";
+import type { Components, Geocentric, Site, PlainFunctions as Functions } from "../../wasm/js/solar.js";
 import { call, engine } from "./engine.ts";
 
 /**
