@@ -456,6 +456,69 @@ pub extern "C" fn rm_solar_error_kind_name(code: i32) -> *const c_char {
     }
     .as_ptr()
 }
+/// Texts for kind 1 (`near_limit`) at input positions 0 to 15.
+static NEAR_LIMIT_TEXT: [&str; 16] = [
+    "near_limit at input position 0\0",
+    "near_limit at input position 1\0",
+    "near_limit at input position 2\0",
+    "near_limit at input position 3\0",
+    "near_limit at input position 4\0",
+    "near_limit at input position 5\0",
+    "near_limit at input position 6\0",
+    "near_limit at input position 7\0",
+    "near_limit at input position 8\0",
+    "near_limit at input position 9\0",
+    "near_limit at input position 10\0",
+    "near_limit at input position 11\0",
+    "near_limit at input position 12\0",
+    "near_limit at input position 13\0",
+    "near_limit at input position 14\0",
+    "near_limit at input position 15\0",
+];
+/// Texts for kind 2 (`unavailable`) at input positions 0 to 15.
+static UNAVAILABLE_TEXT: [&str; 16] = [
+    "unavailable at input position 0\0",
+    "unavailable at input position 1\0",
+    "unavailable at input position 2\0",
+    "unavailable at input position 3\0",
+    "unavailable at input position 4\0",
+    "unavailable at input position 5\0",
+    "unavailable at input position 6\0",
+    "unavailable at input position 7\0",
+    "unavailable at input position 8\0",
+    "unavailable at input position 9\0",
+    "unavailable at input position 10\0",
+    "unavailable at input position 11\0",
+    "unavailable at input position 12\0",
+    "unavailable at input position 13\0",
+    "unavailable at input position 14\0",
+    "unavailable at input position 15\0",
+];
+/// Return static NUL-terminated ASCII text for a note of the optional uncertainty header.
+///
+/// Note 0 is no warning. Otherwise the note is kind + 256 * (input position + 1): kind 1 is
+/// `near_limit`, kind 2 is `unavailable`. Positions 0 to 15 are named; a larger position gives a
+/// general text and an unknown kind or a negative note gives `unknown note`.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_solar_note_text(note: i32) -> *const c_char {
+    let position = usize::try_from(note >> 8).unwrap_or(0);
+    let text = match (note.max(-1) & 255, note) {
+        (_, 0) => "no warning\0",
+        (_, ..0) => "unknown note\0",
+        (1, _) if position == 0 => "near_limit\0",
+        (2, _) if position == 0 => "unavailable\0",
+        (1, _) => NEAR_LIMIT_TEXT
+            .get(position - 1)
+            .copied()
+            .unwrap_or("near_limit at a later input position\0"),
+        (2, _) => UNAVAILABLE_TEXT
+            .get(position - 1)
+            .copied()
+            .unwrap_or("unavailable at a later input position\0"),
+        _ => "unknown note\0",
+    };
+    text.as_ptr().cast()
+}
 /// Return the static NUL-terminated UTF-8 core library version.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_solar_version() -> *const c_char {

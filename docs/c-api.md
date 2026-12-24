@@ -12,6 +12,14 @@ For example, you can compare a flat panel with one that slopes toward the south.
 The C library is a thin layer over the Rust crate `ricemath-solar`. It has no formula of its own.
 Each result has the same bits as the Rust result. The header `ricemath_solar.h` also works in C++.
 
+The optional header `ricemath_solar_uncertain.h` includes the plain header, which stays unchanged.
+It adds the types `rm_measured`, `rm_measured_out` and their `_f32` forms, measured forms of each
+structure of real numbers, and `rm_solar_note_text(note)`, which returns static text.
+Always inspect `note` after a call that returns 0. Note 0 means nothing to report. Otherwise
+`note` is kind + 256 * (input position + 1): kind 1 is near_limit, kind 2 is unavailable
+(`value` and `std_dev` are NaN). Kind alone is a seam with no named input.
+A call with a note returns status 0. No status number and no error number changes.
+
 ## Install
 
 The C library is in this repository. It is not in a package registry.
@@ -68,7 +76,7 @@ Select the target for your system:
 | `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | `.dll`, `.dll.lib`, and `.lib` if built |
 
 Each archive has one folder named `ricemath-solar-capi-<version>-<target>`.
-It contains `include/ricemath_solar.h` and a `lib/` folder.
+It contains `include/ricemath_solar.h`, `include/ricemath_solar_uncertain.h` and a `lib/` folder.
 It also contains `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
 On Windows, `.dll.lib` is the import library for the DLL.
 The separate `.lib` file is the static library.
