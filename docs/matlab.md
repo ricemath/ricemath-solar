@@ -2197,6 +2197,42 @@ disp(ricemath.solar.version());
 
 - **Method:** Returns the version text of the C library.
 
+## Measured inputs
+
+Plain calls do not change. Every example above still works as it is. This section is for inputs that you know only with an error bar.
+
+Use the same function name. Pass a scalar struct with the fields `value` and `std_dev` for a measured input and a plain number for an exact input, in the original argument order. The call returns a struct with `value`, `std_dev` and `gradient` (one slope per input, also for an exact input). A function with several results returns one such struct for each result name.
+
+The inputs are independent. A plain number, or a struct with `std_dev` 0, is exact. A temperature `std_dev` is a difference in degrees. The nominal `value` is the same as the plain call. An array of structs is rejected.
+
+Here are the two calls side by side:
+
+```matlab
+% Plain call: one number.
+plain = ricemath.solar.sandia_module_temperature(800, 25, 2, -3.56, -0.075);
+
+% Measured call: same name and order. The result is a struct.
+measured = ricemath.solar.sandia_module_temperature( ...
+    struct('value', 800, 'std_dev', 8), struct('value', 25, 'std_dev', 0.5), 2, -3.56, -0.075);
+fprintf('%.12g +/- %.12g\n', measured.value, measured.std_dev);
+fprintf('slope for poa_global: %.12g\n', measured.gradient(1));
+```
+
+A `std_dev` that is negative, infinite or NaN fails and the error names `std_dev`. Near a limit of an input or near a corner the call returns the full result and emits a warning with the identifier `ricemath:solar:near_limit`. Where a jump makes an output unavailable, that output is NaN and the struct `unavailable` holds the reason for it.
+
+A RiceMath Uncertain handle that you keep in a plain double cannot be recognized: MATLAB passes only the number, so the call sees an exact input and the correlations are lost. Pass a struct with `value` and `std_dev` instead.
+
+If two inputs are correlated, the independent result is not right. Use the `gradient` with your own covariance: the variance is the sum of `g(i) * g(j) * cov(i, j)` over all pairs.
+
+```matlab
+result = ricemath.solar.sandia_module_temperature( ...
+    struct('value', 800, 'std_dev', 8), struct('value', 25, 'std_dev', 0.5), 2, -3.56, -0.075);
+g = result.gradient(1:2);
+cov = [64 1.2; 1.2 0.25];    % poa_global and temp_air only
+variance = g * cov * g';
+fprintf('correlated std_dev: %.12g\n', sqrt(variance));
+```
+
 ## Errors
 
 With one output, a core failure throws `ricemath:solar:<kind_name>`: `invalid_input`, `no_value`, `null_pointer`, `panic`, or `unknown_error`. With two outputs,
