@@ -1438,4 +1438,428 @@ public final class Solar {
     /** Return the native library version.
      * @return version string */
     public static String version() { return Native.text("rm_solar_version"); }
+    /** Calls unixToJulianDay with measured arguments and propagates their standard deviations.
+     * @param seconds measured seconds, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult unixToJulianDay(Measured seconds) {
+        return Seams.run("unixToJulianDay", Uncertain::unixToJulianDayPropagate, seconds);
+    }
+    /** Calls cosAngleOfIncidence with measured arguments and propagates their standard deviations.
+     * @param surfaceTilt measured surfaceTilt, value and standard deviation
+     * @param surfaceAzimuth measured surfaceAzimuth, value and standard deviation
+     * @param solarZenith measured solarZenith, value and standard deviation
+     * @param solarAzimuth measured solarAzimuth, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult cosAngleOfIncidence(Measured surfaceTilt, Measured surfaceAzimuth, Measured solarZenith, Measured solarAzimuth) {
+        return Seams.run("cosAngleOfIncidence", Uncertain::cosAngleOfIncidencePropagate, surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth);
+    }
+    /** Calls relativeAirMass with measured arguments and propagates their standard deviations.
+     * @param zenith measured zenith, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult relativeAirMass(Measured zenith) {
+        return Seams.run("relativeAirMass", Uncertain::relativeAirMassPropagate, zenith);
+    }
+    /** Calls absoluteAirMass with measured arguments and propagates their standard deviations.
+     * @param relativeAirMass measured relativeAirMass, value and standard deviation
+     * @param pressure measured pressure, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult absoluteAirMass(Measured relativeAirMass, Measured pressure) {
+        return Seams.run("absoluteAirMass", Uncertain::absoluteAirMassPropagate, relativeAirMass, pressure);
+    }
+    /** Calls extraterrestrialIrradiance with measured arguments and propagates their standard deviations.
+     * @param dayOfYear measured dayOfYear, value and standard deviation
+     * @param solarConstant measured solarConstant, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult extraterrestrialIrradiance(Measured dayOfYear, Measured solarConstant) {
+        return Seams.run("extraterrestrialIrradiance", Uncertain::extraterrestrialIrradiancePropagate, dayOfYear, solarConstant);
+    }
+    /** Calls haurwitzGhi with measured arguments and propagates their standard deviations.
+     * @param zenith measured zenith, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult haurwitzGhi(Measured zenith) {
+        return Seams.run("haurwitzGhi", Uncertain::haurwitzGhiPropagate, zenith);
+    }
+    /** Calls clearnessIndex with measured arguments and propagates their standard deviations.
+     * @param ghi measured ghi, value and standard deviation
+     * @param zenith measured zenith, value and standard deviation
+     * @param dniExtra measured dniExtra, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult clearnessIndex(Measured ghi, Measured zenith, Measured dniExtra) {
+        return Seams.run("clearnessIndex", Uncertain::clearnessIndexPropagate, ghi, zenith, dniExtra);
+    }
+    /** Calls erbsDiffuseFraction with measured arguments and propagates their standard deviations.
+     * @param clearnessIndex measured clearnessIndex, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult erbsDiffuseFraction(Measured clearnessIndex) {
+        return Seams.run("erbsDiffuseFraction", Uncertain::erbsDiffuseFractionPropagate, clearnessIndex);
+    }
+    /** Calls isotropicSkyDiffuse with measured arguments and propagates their standard deviations.
+     * @param surfaceTilt measured surfaceTilt, value and standard deviation
+     * @param dhi measured dhi, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult isotropicSkyDiffuse(Measured surfaceTilt, Measured dhi) {
+        return Seams.run("isotropicSkyDiffuse", Uncertain::isotropicSkyDiffusePropagate, surfaceTilt, dhi);
+    }
+    /** Calls groundDiffuse with measured arguments and propagates their standard deviations.
+     * @param surfaceTilt measured surfaceTilt, value and standard deviation
+     * @param ghi measured ghi, value and standard deviation
+     * @param albedo measured albedo, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult groundDiffuse(Measured surfaceTilt, Measured ghi, Measured albedo) {
+        return Seams.run("groundDiffuse", Uncertain::groundDiffusePropagate, surfaceTilt, ghi, albedo);
+    }
+    /** Calls beamComponent with measured arguments and propagates their standard deviations.
+     * @param surfaceTilt measured surfaceTilt, value and standard deviation
+     * @param surfaceAzimuth measured surfaceAzimuth, value and standard deviation
+     * @param solarZenith measured solarZenith, value and standard deviation
+     * @param solarAzimuth measured solarAzimuth, value and standard deviation
+     * @param dni measured dni, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult beamComponent(Measured surfaceTilt, Measured surfaceAzimuth, Measured solarZenith, Measured solarAzimuth, Measured dni) {
+        return Seams.run("beamComponent", Uncertain::beamComponentPropagate, surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth, dni);
+    }
+    /** Calls hayDaviesSkyDiffuse with measured arguments and propagates their standard deviations.
+     * @param surfaceTilt measured surfaceTilt, value and standard deviation
+     * @param surfaceAzimuth measured surfaceAzimuth, value and standard deviation
+     * @param solarZenith measured solarZenith, value and standard deviation
+     * @param solarAzimuth measured solarAzimuth, value and standard deviation
+     * @param dni measured dni, value and standard deviation
+     * @param dhi measured dhi, value and standard deviation
+     * @param dniExtra measured dniExtra, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult hayDaviesSkyDiffuse(Measured surfaceTilt, Measured surfaceAzimuth, Measured solarZenith, Measured solarAzimuth, Measured dni, Measured dhi, Measured dniExtra) {
+        return Seams.run("hayDaviesSkyDiffuse", Uncertain::hayDaviesSkyDiffusePropagate, surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth, dni, dhi, dniExtra);
+    }
+    /** Calls ashraeIam with measured arguments and propagates their standard deviations.
+     * @param aoi measured aoi, value and standard deviation
+     * @param b0 measured b0, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult ashraeIam(Measured aoi, Measured b0) {
+        return Seams.run("ashraeIam", Uncertain::ashraeIamPropagate, aoi, b0);
+    }
+    /** Calls martinRuizIam with measured arguments and propagates their standard deviations.
+     * @param aoi measured aoi, value and standard deviation
+     * @param aR measured aR, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult martinRuizIam(Measured aoi, Measured aR) {
+        return Seams.run("martinRuizIam", Uncertain::martinRuizIamPropagate, aoi, aR);
+    }
+    /** Calls physicalIam with measured arguments and propagates their standard deviations.
+     * @param aoi measured aoi, value and standard deviation
+     * @param n measured n, value and standard deviation
+     * @param extinction measured extinction, value and standard deviation
+     * @param thickness measured thickness, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult physicalIam(Measured aoi, Measured n, Measured extinction, Measured thickness) {
+        return Seams.run("physicalIam", Uncertain::physicalIamPropagate, aoi, n, extinction, thickness);
+    }
+    /** Calls sandiaModuleTemperature with measured arguments and propagates their standard deviations.
+     * @param poaGlobal measured poaGlobal, value and standard deviation
+     * @param tempAir measured tempAir, value and standard deviation
+     * @param windSpeed measured windSpeed, value and standard deviation
+     * @param a measured a, value and standard deviation
+     * @param b measured b, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult sandiaModuleTemperature(Measured poaGlobal, Measured tempAir, Measured windSpeed, Measured a, Measured b) {
+        return Seams.run("sandiaModuleTemperature", Uncertain::sandiaModuleTemperaturePropagate, poaGlobal, tempAir, windSpeed, a, b);
+    }
+    /** Calls sandiaCellTemperature with measured arguments and propagates their standard deviations.
+     * @param poaGlobal measured poaGlobal, value and standard deviation
+     * @param tempAir measured tempAir, value and standard deviation
+     * @param windSpeed measured windSpeed, value and standard deviation
+     * @param a measured a, value and standard deviation
+     * @param b measured b, value and standard deviation
+     * @param deltaT measured deltaT, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult sandiaCellTemperature(Measured poaGlobal, Measured tempAir, Measured windSpeed, Measured a, Measured b, Measured deltaT) {
+        return Seams.run("sandiaCellTemperature", Uncertain::sandiaCellTemperaturePropagate, poaGlobal, tempAir, windSpeed, a, b, deltaT);
+    }
+    /** Calls faimanTemperature with measured arguments and propagates their standard deviations.
+     * @param poaGlobal measured poaGlobal, value and standard deviation
+     * @param tempAir measured tempAir, value and standard deviation
+     * @param windSpeed measured windSpeed, value and standard deviation
+     * @param u0 measured u0, value and standard deviation
+     * @param u1 measured u1, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult faimanTemperature(Measured poaGlobal, Measured tempAir, Measured windSpeed, Measured u0, Measured u1) {
+        return Seams.run("faimanTemperature", Uncertain::faimanTemperaturePropagate, poaGlobal, tempAir, windSpeed, u0, u1);
+    }
+    /** Calls pvsystTemperature with measured arguments and propagates their standard deviations.
+     * @param poaGlobal measured poaGlobal, value and standard deviation
+     * @param tempAir measured tempAir, value and standard deviation
+     * @param windSpeed measured windSpeed, value and standard deviation
+     * @param uC measured uC, value and standard deviation
+     * @param uV measured uV, value and standard deviation
+     * @param moduleEfficiency measured moduleEfficiency, value and standard deviation
+     * @param alphaAbsorption measured alphaAbsorption, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult pvsystTemperature(Measured poaGlobal, Measured tempAir, Measured windSpeed, Measured uC, Measured uV, Measured moduleEfficiency, Measured alphaAbsorption) {
+        return Seams.run("pvsystTemperature", Uncertain::pvsystTemperaturePropagate, poaGlobal, tempAir, windSpeed, uC, uV, moduleEfficiency, alphaAbsorption);
+    }
+    /** Calls rossTemperature with measured arguments and propagates their standard deviations.
+     * @param poaGlobal measured poaGlobal, value and standard deviation
+     * @param tempAir measured tempAir, value and standard deviation
+     * @param noct measured noct, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult rossTemperature(Measured poaGlobal, Measured tempAir, Measured noct) {
+        return Seams.run("rossTemperature", Uncertain::rossTemperaturePropagate, poaGlobal, tempAir, noct);
+    }
+    /** Calls noctSimpleTemperature with measured arguments and propagates their standard deviations.
+     * @param poaGlobal measured poaGlobal, value and standard deviation
+     * @param tempAir measured tempAir, value and standard deviation
+     * @param noct measured noct, value and standard deviation
+     * @param moduleEfficiency measured moduleEfficiency, value and standard deviation
+     * @param transmittanceAbsorptance measured transmittanceAbsorptance, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult noctSimpleTemperature(Measured poaGlobal, Measured tempAir, Measured noct, Measured moduleEfficiency, Measured transmittanceAbsorptance) {
+        return Seams.run("noctSimpleTemperature", Uncertain::noctSimpleTemperaturePropagate, poaGlobal, tempAir, noct, moduleEfficiency, transmittanceAbsorptance);
+    }
+    /** Calls genericLinearTemperature with measured arguments and propagates their standard deviations.
+     * @param poaGlobal measured poaGlobal, value and standard deviation
+     * @param tempAir measured tempAir, value and standard deviation
+     * @param windSpeed measured windSpeed, value and standard deviation
+     * @param uConst measured uConst, value and standard deviation
+     * @param duWind measured duWind, value and standard deviation
+     * @param moduleEfficiency measured moduleEfficiency, value and standard deviation
+     * @param absorptance measured absorptance, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult genericLinearTemperature(Measured poaGlobal, Measured tempAir, Measured windSpeed, Measured uConst, Measured duWind, Measured moduleEfficiency, Measured absorptance) {
+        return Seams.run("genericLinearTemperature", Uncertain::genericLinearTemperaturePropagate, poaGlobal, tempAir, windSpeed, uConst, duWind, moduleEfficiency, absorptance);
+    }
+    /** Calls bolandDiffuseFraction with measured arguments and propagates their standard deviations.
+     * @param clearnessIndex measured clearnessIndex, value and standard deviation
+     * @param a measured a, value and standard deviation
+     * @param b measured b, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult bolandDiffuseFraction(Measured clearnessIndex, Measured a, Measured b) {
+        return Seams.run("bolandDiffuseFraction", Uncertain::bolandDiffuseFractionPropagate, clearnessIndex, a, b);
+    }
+    /** Calls orgillHollandsDiffuseFraction with measured arguments and propagates their standard deviations.
+     * @param clearnessIndex measured clearnessIndex, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult orgillHollandsDiffuseFraction(Measured clearnessIndex) {
+        return Seams.run("orgillHollandsDiffuseFraction", Uncertain::orgillHollandsDiffuseFractionPropagate, clearnessIndex);
+    }
+    /** Calls closureDni with measured arguments and propagates their standard deviations.
+     * @param ghi measured ghi, value and standard deviation
+     * @param dhi measured dhi, value and standard deviation
+     * @param zenith measured zenith, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult closureDni(Measured ghi, Measured dhi, Measured zenith) {
+        return Seams.run("closureDni", Uncertain::closureDniPropagate, ghi, dhi, zenith);
+    }
+    /** Calls closureGhi with measured arguments and propagates their standard deviations.
+     * @param dni measured dni, value and standard deviation
+     * @param dhi measured dhi, value and standard deviation
+     * @param zenith measured zenith, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult closureGhi(Measured dni, Measured dhi, Measured zenith) {
+        return Seams.run("closureGhi", Uncertain::closureGhiPropagate, dni, dhi, zenith);
+    }
+    /** Calls closureDhi with measured arguments and propagates their standard deviations.
+     * @param ghi measured ghi, value and standard deviation
+     * @param dni measured dni, value and standard deviation
+     * @param zenith measured zenith, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult closureDhi(Measured ghi, Measured dni, Measured zenith) {
+        return Seams.run("closureDhi", Uncertain::closureDhiPropagate, ghi, dni, zenith);
+    }
+    /** Calls clearskyIndex with measured arguments and propagates their standard deviations.
+     * @param ghi measured ghi, value and standard deviation
+     * @param clearskyGhi measured clearskyGhi, value and standard deviation
+     * @param maxIndex measured maxIndex, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult clearskyIndex(Measured ghi, Measured clearskyGhi, Measured maxIndex) {
+        return Seams.run("clearskyIndex", Uncertain::clearskyIndexPropagate, ghi, clearskyGhi, maxIndex);
+    }
+    /** Calls trackerIdealRotation with measured arguments and propagates their standard deviations.
+     * @param solarZenith measured solarZenith, value and standard deviation
+     * @param solarAzimuth measured solarAzimuth, value and standard deviation
+     * @param axisTilt measured axisTilt, value and standard deviation
+     * @param axisAzimuth measured axisAzimuth, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult trackerIdealRotation(Measured solarZenith, Measured solarAzimuth, Measured axisTilt, Measured axisAzimuth) {
+        return Seams.run("trackerIdealRotation", Uncertain::trackerIdealRotationPropagate, solarZenith, solarAzimuth, axisTilt, axisAzimuth);
+    }
+    /** Calls profileAngle with measured arguments and propagates their standard deviations.
+     * @param solarZenith measured solarZenith, value and standard deviation
+     * @param solarAzimuth measured solarAzimuth, value and standard deviation
+     * @param surfaceAzimuth measured surfaceAzimuth, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult profileAngle(Measured solarZenith, Measured solarAzimuth, Measured surfaceAzimuth) {
+        return Seams.run("profileAngle", Uncertain::profileAnglePropagate, solarZenith, solarAzimuth, surfaceAzimuth);
+    }
+    /** Calls maskingAngle with measured arguments and propagates their standard deviations.
+     * @param surfaceTilt measured surfaceTilt, value and standard deviation
+     * @param gcr measured gcr, value and standard deviation
+     * @param slantHeight measured slantHeight, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult maskingAngle(Measured surfaceTilt, Measured gcr, Measured slantHeight) {
+        return Seams.run("maskingAngle", Uncertain::maskingAnglePropagate, surfaceTilt, gcr, slantHeight);
+    }
+    /** Calls rowShadedFraction with measured arguments and propagates their standard deviations.
+     * @param profileAngle measured profileAngle, value and standard deviation
+     * @param surfaceTilt measured surfaceTilt, value and standard deviation
+     * @param gcr measured gcr, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult rowShadedFraction(Measured profileAngle, Measured surfaceTilt, Measured gcr) {
+        return Seams.run("rowShadedFraction", Uncertain::rowShadedFractionPropagate, profileAngle, surfaceTilt, gcr);
+    }
+    /** Calls maskedSkyViewFactor with measured arguments and propagates their standard deviations.
+     * @param surfaceTilt measured surfaceTilt, value and standard deviation
+     * @param maskingAngle measured maskingAngle, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult maskedSkyViewFactor(Measured surfaceTilt, Measured maskingAngle) {
+        return Seams.run("maskedSkyViewFactor", Uncertain::maskedSkyViewFactorPropagate, surfaceTilt, maskingAngle);
+    }
+    /** Calls schlickIam with measured arguments and propagates their standard deviations.
+     * @param aoi measured aoi, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult schlickIam(Measured aoi) {
+        return Seams.run("schlickIam", Uncertain::schlickIamPropagate, aoi);
+    }
+    /** Calls hourAngle with measured arguments and propagates their standard deviations.
+     * @param hoursUt measured hoursUt, value and standard deviation
+     * @param longitude measured longitude, value and standard deviation
+     * @param equationOfTime measured equationOfTime, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult hourAngle(Measured hoursUt, Measured longitude, Measured equationOfTime) {
+        return Seams.run("hourAngle", Uncertain::hourAnglePropagate, hoursUt, longitude, equationOfTime);
+    }
+    /** Calls sunsetHourAngle with measured arguments and propagates their standard deviations.
+     * @param latitude measured latitude, value and standard deviation
+     * @param declination measured declination, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult sunsetHourAngle(Measured latitude, Measured declination) {
+        return Seams.run("sunsetHourAngle", Uncertain::sunsetHourAnglePropagate, latitude, declination);
+    }
+    /** Calls dailyExtraterrestrialHorizontal with measured arguments and propagates their standard deviations.
+     * @param latitude measured latitude, value and standard deviation
+     * @param declination measured declination, value and standard deviation
+     * @param dniExtra measured dniExtra, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult dailyExtraterrestrialHorizontal(Measured latitude, Measured declination, Measured dniExtra) {
+        return Seams.run("dailyExtraterrestrialHorizontal", Uncertain::dailyExtraterrestrialHorizontalPropagate, latitude, declination, dniExtra);
+    }
+    /** Calls reindlSkyDiffuse with measured arguments and propagates their standard deviations.
+     * @param surfaceTilt measured surfaceTilt, value and standard deviation
+     * @param surfaceAzimuth measured surfaceAzimuth, value and standard deviation
+     * @param solarZenith measured solarZenith, value and standard deviation
+     * @param solarAzimuth measured solarAzimuth, value and standard deviation
+     * @param dni measured dni, value and standard deviation
+     * @param ghi measured ghi, value and standard deviation
+     * @param dhi measured dhi, value and standard deviation
+     * @param dniExtra measured dniExtra, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult reindlSkyDiffuse(Measured surfaceTilt, Measured surfaceAzimuth, Measured solarZenith, Measured solarAzimuth, Measured dni, Measured ghi, Measured dhi, Measured dniExtra) {
+        return Seams.run("reindlSkyDiffuse", Uncertain::reindlSkyDiffusePropagate, surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth, dni, ghi, dhi, dniExtra);
+    }
+    /** Calls klucherSkyDiffuse with measured arguments and propagates their standard deviations.
+     * @param surfaceTilt measured surfaceTilt, value and standard deviation
+     * @param surfaceAzimuth measured surfaceAzimuth, value and standard deviation
+     * @param solarZenith measured solarZenith, value and standard deviation
+     * @param solarAzimuth measured solarAzimuth, value and standard deviation
+     * @param ghi measured ghi, value and standard deviation
+     * @param dhi measured dhi, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult klucherSkyDiffuse(Measured surfaceTilt, Measured surfaceAzimuth, Measured solarZenith, Measured solarAzimuth, Measured ghi, Measured dhi) {
+        return Seams.run("klucherSkyDiffuse", Uncertain::klucherSkyDiffusePropagate, surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth, ghi, dhi);
+    }
+    /** Calls kingSkyDiffuse with measured arguments and propagates their standard deviations.
+     * @param surfaceTilt measured surfaceTilt, value and standard deviation
+     * @param solarZenith measured solarZenith, value and standard deviation
+     * @param ghi measured ghi, value and standard deviation
+     * @param dhi measured dhi, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult kingSkyDiffuse(Measured surfaceTilt, Measured solarZenith, Measured ghi, Measured dhi) {
+        return Seams.run("kingSkyDiffuse", Uncertain::kingSkyDiffusePropagate, surfaceTilt, solarZenith, ghi, dhi);
+    }
+    /** Calls deltaT with measured arguments and propagates their standard deviations.
+     * @param year measured year, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult deltaT(Measured year) {
+        return Seams.run("deltaT", Uncertain::deltaTPropagate, year);
+    }
 }
