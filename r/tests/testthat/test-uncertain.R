@@ -97,6 +97,13 @@ test_that("R diagnostics", {
   expect_match(conditionMessage(e2), "array")
   e3 <- tryCatch(haurwitz_ghi(list(atom(30, 1), atom(31, 1))), error = function(e) e)
   expect_s3_class(e3, "ricemathsolar_type_error")
+  # a jump makes an output unavailable: NA with a reason; a function with one output gives an error
+  r <- tracker_surface(atom(0.2, 1), 10, 180)
+  expect_true(is.na(r$surface_azimuth))
+  expect_match(attr(r, "unavailable")$surface_azimuth, "unavailable")
+  expect_output(print(r), "surface_azimuth: NA \\(unavailable")
+  e4 <- tryCatch(erbs_diffuse_fraction(atom(0.22, 0.01)), error = function(e) e)
+  expect_s3_class(e4, "ricemathsolar_no_value")
   # a record with an unavailable field prints the reason
   rec <- structure(list(a = 1, b = NA_real_), unavailable = list(b = "jump (input zenith)"), class = "uncertain_record")
   expect_output(print(rec), "unavailable: jump \\(input zenith\\)")
