@@ -1,0 +1,203 @@
+with Ada.Strings.Fixed;
+with Ada.Text_IO;
+with AUnit.Assertions;
+with AUnit.Test_Cases.Registration;
+with Ricemath_Solar;
+with Ricemath_Solar.Cell_Temperature;
+
+package body Uncertain_Tests is
+   use AUnit.Assertions;
+   use Ricemath_Solar;
+   package CT is new Ricemath_Solar.Cell_Temperature.Generic_Models
+     (Long_Float);
+   use type CT.M.Note_Kind;
+
+   Reference : constant String := "../tests/data/uncertain_reference.tsv";
+
+   type Fields is array (1 .. 40) of access constant String;
+
+   function Close (A, B : Long_Float) return Boolean
+   is (abs (A - B) <= 1.0e-9 * Long_Float'Max (1.0, abs B));
+
+   function Plain_Of (Name : String; V : CT.M.Real_Array) return CT.Types.Result
+   is (if Name = "sandia_module_temperature"
+       then CT.Sandia_Module_Temperature (V (1), V (2), V (3), V (4), V (5))
+       elsif Name = "sandia_cell_temperature"
+       then CT.Sandia_Cell_Temperature
+              (V (1), V (2), V (3), V (4), V (5), V (6))
+       elsif Name = "faiman_temperature"
+       then CT.Faiman_Temperature (V (1), V (2), V (3), V (4), V (5))
+       elsif Name = "pvsyst_temperature"
+       then CT.Pvsyst_Temperature
+              (V (1), V (2), V (3), V (4), V (5), V (6), V (7))
+       elsif Name = "ross_temperature"
+       then CT.Ross_Temperature (V (1), V (2), V (3))
+       elsif Name = "noct_simple_temperature"
+       then CT.Noct_Simple_Temperature (V (1), V (2), V (3), V (4), V (5))
+       else CT.Generic_Linear_Temperature
+              (V (1), V (2), V (3), V (4), V (5), V (6), V (7)));
+
+   function Measured_Of
+     (Name : String; V, U : CT.M.Real_Array; R : CT.Correlation)
+      return CT.Measured_Result
+   is
+      function M (I : Positive) return CT.Measured
+      is ((Value => V (I), Std_Dev => U (I)));
+   begin
+      if Name = "sandia_module_temperature" then
+         return
+           CT.Sandia_Module_Temperature (M (1), M (2), M (3), M (4), M (5), R);
+      elsif Name = "sandia_cell_temperature" then
+         return
+           CT.Sandia_Cell_Temperature
+             (M (1), M (2), M (3), M (4), M (5), M (6), R);
+      elsif Name = "faiman_temperature" then
+         return CT.Faiman_Temperature (M (1), M (2), M (3), M (4), M (5), R);
+      elsif Name = "pvsyst_temperature" then
+         return
+           CT.Pvsyst_Temperature
+             (M (1), M (2), M (3), M (4), M (5), M (6), M (7), R);
+      elsif Name = "ross_temperature" then
+         return CT.Ross_Temperature (M (1), M (2), M (3), R);
+      elsif Name = "noct_simple_temperature" then
+         return
+           CT.Noct_Simple_Temperature (M (1), M (2), M (3), M (4), M (5), R);
+      end if;
+      return
+        CT.Generic_Linear_Temperature
+          (M (1), M (2), M (3), M (4), M (5), M (6), M (7), R);
+   end Measured_Of;
+
+   procedure Test_Reference (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      File  : Ada.Text_IO.File_Type;
+      Rows  : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Cols : array (1 .. 40) of String (1 .. 80) := [others => [others => ' ']];
+            Lens : array (1 .. 40) of Natural := [others => 0];
+            N    : Natural := 0;
+            First : Positive := Line'First;
+         begin
+            for I in Line'First .. Line'Last + 1 loop
+               if I > Line'Last or else Line (I) = ASCII.HT then
+                  N := N + 1;
+                  Lens (N) := I - First;
+                  Cols (N) (1 .. Lens (N)) := Line (First .. I - 1);
+                  First := I + 1;
+               end if;
+            end loop;
+            declare
+               Name : constant String := Cols (1) (1 .. Lens (1));
+            begin
+               if Name'Length > 12
+                 and then Name (Name'Last - 10 .. Name'Last) = "_temperature"
+               then
+                  declare
+                     NIn : constant Natural :=
+                       (if Name in "sandia_module_temperature"
+                          | "faiman_temperature"
+                          | "noct_simple_temperature" then 5
+                        elsif Name = "sandia_cell_temperature" then 6
+                        elsif Name = "ross_temperature" then 3
+                        else 7);
+                     V : CT.M.Real_Array (1 .. NIn);
+                     U : CT.M.Real_Array (1 .. NIn);
+                  begin
+                     for I in 1 .. NIn loop
+                        V (I) := Long_Float'Value (Cols (2 + I) (1 .. Lens (2 + I)));
+                        U (I) := Long_Float'Value (Cols (9 + I) (1 .. Lens (9 + I)));
+                     end loop;
+                     declare
+                        P : constant CT.Types.Result := Plain_Of (Name, V);
+                        R : constant CT.Measured_Result :=
+                          Measured_Of (Name, V, U, CT.M.No_Correlation);
+                        Want : constant Long_Float :=
+                          Long_Float'Value (Cols (24) (1 .. Lens (24)));
+                     begin
+                        Assert (P.Ok and then R.Ok, Name & ": ok");
+                        Assert
+                          (CT.M.Value (R.Out_Value) = P.Value,
+                           Name & ": nominal is bit-identical");
+                        for I in 1 .. NIn loop
+                           Assert
+                             (Close
+                                (CT.M.Gradient (R.Out_Value, I),
+                                 Long_Float'Value
+                                   (Cols (16 + I) (1 .. Lens (16 + I)))),
+                              Name & ": gradient" & I'Image);
+                        end loop;
+                        Assert (Want >= 0.0 and then Close (CT.M.Std_Dev (R.Out_Value), Want),
+                                Name & ": std_dev");
+                     end;
+                     Rows := Rows + 1;
+                  end;
+               end if;
+            end;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Rows > 0, "no reference rows");
+   end Test_Reference;
+
+   procedure Test_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use CT;
+      function X (V : Long_Float) return Measured is (M.Exact (V));
+      R : Measured_Result;
+   begin
+      --  Entirely exact inputs: zero standard deviation.
+      R := Ross_Temperature (X (800.0), X (25.0), X (45.0));
+      Assert (R.Ok and then M.Std_Dev (R.Out_Value) = 0.0, "exact");
+      --  Correlation: ross, perfect correlation of poa and noct.
+      declare
+         C : constant Correlation (1 .. 3, 1 .. 3) :=
+           [[1.0, 0.0, 0.5], [0.0, 1.0, 0.0], [0.5, 0.0, 1.0]];
+         A : constant Measured := (800.0, 10.0);
+         N : constant Measured := (45.0, 2.0);
+         I : constant Measured_Result :=
+           Ross_Temperature (A, X (25.0), N);
+         K : constant Measured_Result := Ross_Temperature (A, X (25.0), N, C);
+         G1 : constant Long_Float := 25.0 / 800.0;
+         G3 : constant Long_Float := 1.0;
+         Var : constant Long_Float :=
+           G1 * G1 * 100.0 + G3 * G3 * 4.0 + 2.0 * G1 * G3 * 10.0 * 2.0 * 0.5;
+      begin
+         Assert
+           (Close (M.Std_Dev (I.Out_Value) ** 2, G1 * G1 * 100.0 + 4.0),
+            "identity");
+         Assert (Close (M.Std_Dev (K.Out_Value) ** 2, Var), "correlated");
+      end;
+      --  Invalid deviation and nominal values.
+      R := Ross_Temperature ((800.0, -1.0), X (25.0), X (45.0));
+      Assert (not R.Ok and then R.Failure.Kind = Invalid_Input
+              and then Texts.To_String (R.Failure.Name) = "std_dev", "std_dev");
+      R := Ross_Temperature ((800.0, Long_Float'Last * 2.0), X (25.0), X (45.0));
+      Assert (not R.Ok, "infinite std_dev");
+      R := Ross_Temperature (X (-1.0), X (25.0), X (45.0));
+      Assert (not R.Ok and then Texts.To_String (R.Failure.Name) = "poa_global",
+              "plain error kept");
+      --  Near limit: success with a note naming the input.
+      R := Ross_Temperature ((10.0, 8.0), X (25.0), X (45.0));
+      Assert (R.Ok and then M.Note_Of (R.Out_Value).Kind = M.Near_Limit,
+              "near limit");
+      Assert (M.Image (M.Note_Of (R.Out_Value))
+              = "near_limit: input poa_global is within two standard "
+                & "deviations of its limit", "image");
+   end Test_Rules;
+
+   overriding
+   function Name (T : Uncertain_Test_Case) return AUnit.Message_String
+   is (AUnit.Format ("Uncertain"));
+
+   overriding
+   procedure Register_Tests (T : in out Uncertain_Test_Case) is
+      use AUnit.Test_Cases.Registration;
+   begin
+      Register_Routine (T, Test_Reference'Access, "reference rows");
+      Register_Routine (T, Test_Rules'Access, "exact, correlation, errors");
+   end Register_Tests;
+end Uncertain_Tests;
