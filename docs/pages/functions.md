@@ -1804,6 +1804,21 @@ They accept NaN and infinity; the domain notes below describe useful real-number
 
 **Method:** Uses the floating-point finiteness test.
 
+## Numbers with an uncertainty in Java
+
+This section is optional. Use it when your inputs have a known error. Plain calls do not change.
+
+In Java, each in-scope function has a plain call and an uncertain call with the same name. The plain call takes `double` (or `float`) and returns a number. The uncertain call takes a `Measured` (value and standard deviation) for each input and returns an `UncertainResult` with `value()`, `stdDev()`, `gradient()` and `warnings()`.
+
+```java
+double plain = Solar.faimanTemperature(800.0, 25.0, 2.0, 25.0, 6.84);
+UncertainResult measured = Solar.faimanTemperature(
+    new Measured(800.0, 40.0), new Measured(25.0, 0.5), Measured.exact(2.0),
+    Measured.exact(25.0), Measured.exact(6.84));
+```
+
+`measured.value()` equals `plain`. Near a corner or an input limit the result has a `near_limit` warning. At a jump, or where the C function gives an error, the call throws `SolarException` with the reason and the input.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
