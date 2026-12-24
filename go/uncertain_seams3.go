@@ -72,7 +72,7 @@ func trackerModel(backtrack bool) seamEval {
 		normal := tilt.cosDeg().mul(zen.cosDeg()).sub(tilt.sinDeg().mul(zen.sinDeg()).mul(dd.cosDeg()))
 		theta := across.atan2(normal)
 		ratio := theta.cosDeg().abs().div(gcr)
-		decs := []dual{cn(6, 1).sub(ratio), theta.neg(), nil, nil}
+		decs := []dual{cn(6, 1).sub(ratio), theta.neg(), {}, {}}
 		if backtrack && pick(ratio.v < 1, sel, 0) {
 			turn := ratio.acos().scale(180 / math.Pi)
 			if pick(theta.v < 0, sel, 1) {
