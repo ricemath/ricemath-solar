@@ -212,3 +212,5 @@ def wrap(name: str, plain: object) -> object:
 
 
 __all__ = ["NearLimitWarning", "is_uncertain", "wrap"]
+
+UNCERTAIN_RECORDS = {"Uncertain" + r.__name__: _result_class(r) for r in dict.fromkeys(_RECORDS.values())}

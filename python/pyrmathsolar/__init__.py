@@ -50,3 +50,7 @@ for _name in FUNCTION_NAMES:
     if not _name.endswith("_f32"):
         globals()[_name] = _wrap(_name, getattr(_functions, _name))
 __all__ += ["NearLimitWarning"]
+from ._uncertain import UNCERTAIN_RECORDS as _RECORDS  # noqa: E402
+
+globals().update(_RECORDS)
+__all__ += list(_RECORDS)

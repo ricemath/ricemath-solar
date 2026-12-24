@@ -1,0 +1,83 @@
+"""Add the uncertain overload after the plain signature of each scoped function in the stubs.
+
+Run `python3 -I tools/gen_python_uncertain_stubs.py` to write python/pyrmathsolar/__init__.pyi
+and `python3 -I tools/gen_python_uncertain_stubs.py --check` to test that it is current.
+The scoped names are the `_propagate` exports of capi/include/ricemath_solar_uncertain.h.
+"""
+
+import ast
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+STUBS = ROOT / "python/pyrmathsolar/__init__.pyi"
+HEADER = ROOT / "capi/include/ricemath_solar_uncertain.h"
+RECORDS = {"Components", "TrackerSurface", "Geocentric", "Topocentric", "SunTimes", "AnalyticPosition"}
+PRELUDE = '''from typing import Any, Protocol, TypeVar, overload
+
+class UncertainScalar(Protocol):
+    @property
+    def nominal(self) -> float: ...
+    @property
+    def std_dev(self) -> float: ...
+
+U = TypeVar("U", bound=UncertainScalar)
+
+class NearLimitWarning(UserWarning): ...
+
+'''
+RECORD_CLASSES = "".join(
+    f"@dataclass(frozen=True)\nclass Uncertain{r}:\n    unavailable: dict[str, str]\n\n"
+    for r in sorted(RECORDS)
+)
+
+
+def scoped() -> set[str]:
+    text = HEADER.read_text(encoding="utf-8")
+    return set(re.findall(r"rm_solar_([a-z_0-9]+)_propagate", text))
+
+
+def overload_of(node: ast.FunctionDef) -> str:
+    params = []
+    for arg in node.args.args:
+        kind = ast.unparse(arg.annotation)
+        params.append(f"{arg.arg}: float | U" if kind == "float" else f"{arg.arg}: {kind}")
+    result = ast.unparse(node.returns)
+    result = "U" if result == "float" else f"Uncertain{result}"
+    return f"def {node.name}({', '.join(params)}) -> {result}: ..."
+
+
+def build(source: str) -> str:
+    if "@overload" in source:
+        return source
+    tree = ast.parse(source)
+    lines = source.splitlines()
+    names = scoped()
+    edits = []
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef) and node.name in names:
+            plain = "\n".join(lines[node.lineno - 1 : node.end_lineno])
+            edits.append((node.lineno - 1, node.end_lineno, f"@overload\n{plain}\n@overload\n{overload_of(node)}"))
+    for start, end, text in reversed(edits):
+        lines[start:end] = text.split("\n")
+    out = "\n".join(lines) + "\n"
+    marker = "__version__: str\n\n"
+    return out.replace(marker, marker + RECORD_CLASSES, 1).replace(
+        "from dataclasses import dataclass\n", "from dataclasses import dataclass\n" + PRELUDE.rstrip("\n") + "\n", 1
+    )
+
+
+def main() -> int:
+    source = STUBS.read_text(encoding="utf-8")
+    result = build(source)
+    if "--check" in sys.argv:
+        ok = result == source and "@overload" in source
+        print("stubs current" if ok else "stubs stale: run python3 -I tools/gen_python_uncertain_stubs.py")
+        return 0 if ok else 1
+    STUBS.write_text(result, encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
