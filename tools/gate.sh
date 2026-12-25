@@ -80,6 +80,7 @@ Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testt
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
+export RICEMATH_REPO_TESTS=1
 require_tool eslint
 require_tool prettier
 [ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required JavaScript package @types/node is not installed"
@@ -389,6 +390,7 @@ fi
 step "every C uncertainty function has an Ada Measured form or a reasoned exception"
 python3 -I tools/check_ada_uncertainty_coverage.py
 python3 -I tools/check_ada_uncertainty_coverage.py --self-test
+python3 -I tools/gen_ada_uncertain_docs.py --check
 step "user text: no plan rows, task names or Row/task before a task name in user pages"
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py
@@ -413,7 +415,6 @@ step "C library: example of docs/c-api.md, static and shared library, output as 
   diff -u target/capi/example.expected target/capi/example-shared.out
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
-export RICEMATH_REPO_TESTS=1
 # The tag ricemath_capi builds go/cgo, which links the C library of this clone.
 GO_TAGS="ricemath_capi"
 GO_LINT_TAGS="ricemath_capi"
@@ -655,6 +656,7 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" RICEMATH_SOLAR_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" python3 -m pytest -q -p no:cacheprovider tests/test_bdd_solar_python_uncertainty.py
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" python3 -m pytest -q -p no:cacheprovider tests/test_bdd_bulk_bindings.py
 python3 -I tools/gen_python_uncertain_stubs.py --check
 
 step "Python version equals the crate version"

@@ -12,7 +12,7 @@ signatures: |
 summary: "bulk call: one call runs a function of the table on many rows, with a status code for each row"
 fixture: none
 formula: "none of its own: each row is the plain function of the same name; the sources are those of that function"
-range_note: "the lengths of the arrays are the number of rows, or 1 for an input; the codes are in the module doc of src/bulk.rs"
+range_note: "the lengths of the arrays are the number of rows, or 1 for an input; the codes are in the module doc of src/bulk.rs; the C calls rm_solar_bulk_function_id, rm_solar_bulk_call and rm_solar_bulk_call_f32 (capi/tests/bulk.rs) and the Python calls call_batch and call_array (tests/test_bdd_bulk_bindings.py) use the same function numbers and codes"
 citations:
   - source: "The plain function of each row (its own spec in spec/ has the sources of the method); a bulk call adds no formula"
     locator: "missing"

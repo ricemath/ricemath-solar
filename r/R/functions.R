@@ -224,3 +224,9 @@ perez_components <- function(surface_tilt, surface_azimuth, solar_zenith, solar_
   if (is.list(surface_tilt) || is.object(surface_tilt) || is.list(surface_azimuth) || is.object(surface_azimuth) || is.list(solar_zenith) || is.object(solar_zenith) || is.list(solar_azimuth) || is.object(solar_azimuth) || is.list(dni) || is.object(dni) || is.list(dhi) || is.object(dhi) || is.list(dni_extra) || is.object(dni_extra) || is.list(airmass_absolute) || is.object(airmass_absolute)) { r <- .uncertain_call("perez_components", list(surface_tilt = surface_tilt, surface_azimuth = surface_azimuth, solar_zenith = solar_zenith, solar_azimuth = solar_azimuth, dni = dni, dhi = dhi, dni_extra = dni_extra, airmass_absolute = airmass_absolute), parent.frame()); if (!identical(r, .plain_args)) return(r) }
   .Call(C_perez_components, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute)
 }
+desoto_parameters <- function(s, t_cell, alpha_sc, a_ref, il_ref, i0_ref, rsh_ref, rs, eg_ref, deg_dt) .Call(C_desoto_parameters, s, t_cell, alpha_sc, a_ref, il_ref, i0_ref, rsh_ref, rs, eg_ref, deg_dt)
+current_at_voltage <- function(v, il, i0, a, rs, rsh) .Call(C_current_at_voltage, v, il, i0, a, rs, rsh)
+voltage_at_current <- function(i, il, i0, a, rs, rsh) .Call(C_voltage_at_current, i, il, i0, a, rs, rsh)
+open_circuit_voltage <- function(il, i0, a, rs, rsh) .Call(C_open_circuit_voltage, il, i0, a, rs, rsh)
+short_circuit_current <- function(il, i0, a, rs, rsh) .Call(C_short_circuit_current, il, i0, a, rs, rsh)
+max_power_point <- function(il, i0, a, rs, rsh) .Call(C_max_power_point, il, i0, a, rs, rsh)

@@ -467,6 +467,58 @@ SEXP C_perez_components(SEXP surface_tilt, SEXP surface_azimuth, SEXP solar_zeni
   return named((const double *)&o, names, 3);
 }
 
+SEXP C_desoto_parameters(SEXP s, SEXP t_cell, SEXP alpha_sc, SEXP a_ref, SEXP il_ref, SEXP i0_ref, SEXP rsh_ref, SEXP rs, SEXP eg_ref, SEXP deg_dt) {
+  rm_solar_error_detail d;
+  memset(&d, 0, sizeof d);
+  rm_solar_desoto o;
+  memset(&o, 0, sizeof o);
+  check(rm_solar_desoto_parameters(num(s, "s"), num(t_cell, "t_cell"), num(alpha_sc, "alpha_sc"), num(a_ref, "a_ref"), num(il_ref, "il_ref"), num(i0_ref, "i0_ref"), num(rsh_ref, "rsh_ref"), num(rs, "rs"), num(eg_ref, "eg_ref"), num(deg_dt, "deg_dt"), &o, &d), &d);
+  static const char *const names[] = {"il", "i0", "a", "rs", "rsh"};
+  return named((const double *)&o, names, 5);
+}
+
+SEXP C_current_at_voltage(SEXP v, SEXP il, SEXP i0, SEXP a, SEXP rs, SEXP rsh) {
+  rm_solar_error_detail d;
+  memset(&d, 0, sizeof d);
+  double o = 0;
+  check(rm_solar_current_at_voltage(num(v, "v"), num(il, "il"), num(i0, "i0"), num(a, "a"), num(rs, "rs"), num(rsh, "rsh"), &o, &d), &d);
+  return Rf_ScalarReal(o);
+}
+
+SEXP C_voltage_at_current(SEXP i, SEXP il, SEXP i0, SEXP a, SEXP rs, SEXP rsh) {
+  rm_solar_error_detail d;
+  memset(&d, 0, sizeof d);
+  double o = 0;
+  check(rm_solar_voltage_at_current(num(i, "i"), num(il, "il"), num(i0, "i0"), num(a, "a"), num(rs, "rs"), num(rsh, "rsh"), &o, &d), &d);
+  return Rf_ScalarReal(o);
+}
+
+SEXP C_open_circuit_voltage(SEXP il, SEXP i0, SEXP a, SEXP rs, SEXP rsh) {
+  rm_solar_error_detail d;
+  memset(&d, 0, sizeof d);
+  double o = 0;
+  check(rm_solar_open_circuit_voltage(num(il, "il"), num(i0, "i0"), num(a, "a"), num(rs, "rs"), num(rsh, "rsh"), &o, &d), &d);
+  return Rf_ScalarReal(o);
+}
+
+SEXP C_short_circuit_current(SEXP il, SEXP i0, SEXP a, SEXP rs, SEXP rsh) {
+  rm_solar_error_detail d;
+  memset(&d, 0, sizeof d);
+  double o = 0;
+  check(rm_solar_short_circuit_current(num(il, "il"), num(i0, "i0"), num(a, "a"), num(rs, "rs"), num(rsh, "rsh"), &o, &d), &d);
+  return Rf_ScalarReal(o);
+}
+
+SEXP C_max_power_point(SEXP il, SEXP i0, SEXP a, SEXP rs, SEXP rsh) {
+  rm_solar_error_detail d;
+  memset(&d, 0, sizeof d);
+  rm_solar_max_power o;
+  memset(&o, 0, sizeof o);
+  check(rm_solar_max_power_point(num(il, "il"), num(i0, "i0"), num(a, "a"), num(rs, "rs"), num(rsh, "rsh"), &o, &d), &d);
+  static const char *const names[] = {"v_mp", "i_mp", "p_mp", "i_sc", "v_oc", "fill_factor"};
+  return named((const double *)&o, names, 6);
+}
+
 SEXP C_klucher_sky_diffuse(SEXP surface_tilt, SEXP surface_azimuth, SEXP solar_zenith, SEXP solar_azimuth, SEXP ghi, SEXP dhi) {
   rm_solar_error_detail d;
   memset(&d, 0, sizeof d);
@@ -643,6 +695,12 @@ static const R_CallMethodDef calls[] = {
   {"C_ineichen_perez", (DL_FUNC)&C_ineichen_perez, 5},
   {"C_perez_sky_diffuse", (DL_FUNC)&C_perez_sky_diffuse, 8},
   {"C_perez_components", (DL_FUNC)&C_perez_components, 8},
+  {"C_desoto_parameters", (DL_FUNC)&C_desoto_parameters, 10},
+  {"C_current_at_voltage", (DL_FUNC)&C_current_at_voltage, 6},
+  {"C_voltage_at_current", (DL_FUNC)&C_voltage_at_current, 6},
+  {"C_open_circuit_voltage", (DL_FUNC)&C_open_circuit_voltage, 5},
+  {"C_short_circuit_current", (DL_FUNC)&C_short_circuit_current, 5},
+  {"C_max_power_point", (DL_FUNC)&C_max_power_point, 5},
   {"C_clearness_index", (DL_FUNC)&C_clearness_index, 3},
   {"C_erbs_diffuse_fraction", (DL_FUNC)&C_erbs_diffuse_fraction, 1},
   {"C_erbs", (DL_FUNC)&C_erbs, 3},

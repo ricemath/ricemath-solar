@@ -28,4 +28,4 @@ Reference: mpmath at 60 digits (`tools/oracle/gen_single_diode.py`, `tests/data/
 - `_u` and `_propagate` forms: the roots are implicit; a first-order rule needs the implicit-function derivatives for each output, and the uncertain-forms tables of the crate (`src/uncertain/`) and the C, wasm and language bindings are other tasks. Not added here.
 - `current_at_voltage` takes `v >= 0` and `voltage_at_current` takes `0 <= i <= il`: the reverse-bias branch is not part of the task.
 - Citation: the Sandia page was not read; its equations came with the task text (`read: via`, locator `missing`).
-- Language status: the C library (`capi/`, `double` and `f32`), Python, C#, Java and Perl have the six functions now. MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have them yet; they follow in a later task. Go, Ada and wasm are outside the task list.
+- Language status: the C library (`capi/`, `double` and `f32`), Python, C#, Java, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL have the six functions now. Each of those pages names every function. Go, Ada and wasm are outside the task list. No function is missing in any of those languages.
