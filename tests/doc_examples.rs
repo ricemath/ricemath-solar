@@ -448,10 +448,10 @@ fn readme_scope_matches_root_and_module_functions() {
     let lib = include_str!("../src/lib.rs");
     let functions = public_functions();
     let root = root_functions();
-    assert_eq!(functions.len(), 58);
+    assert_eq!(functions.len(), 60);
     assert_eq!(root.len(), 25);
-    assert!(readme.contains("The crate has 58 public functions. The 25 functions"));
-    assert!(readme.contains("The other 33 are reached by their module path only"));
+    assert!(readme.contains("The crate has 60 public functions. The 25 functions"));
+    assert!(readme.contains("The other 35 are reached by their module path only"));
     let table = readme
         .split("## Reach the other functions by module path")
         .nth(1)

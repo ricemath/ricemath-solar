@@ -212,6 +212,16 @@ OPEN = [
         "src/transposition.rs:315-323",
     ),
     ("klucher_sky_diffuse", "result clamped at 0", "src/transposition.rs:372"),
+    (
+        "perez_components",
+        "dhi == 0 branch; e bin bounds (jump); cos(aoi) clamped at 0; cos(zenith) floor cos 85 deg",
+        "src/transposition.rs:533-552",
+    ),
+    (
+        "perez_sky_diffuse",
+        "e bin bounds (jump); sum clamped at 0; dhi == 0 branch",
+        "src/transposition.rs:599-620",
+    ),
     ("king_sky_diffuse", "result clamped at 0", "src/transposition.rs:437"),
 ]
 NO_SEAM_NOTE = "none read in src/ (one closed form on the whole domain)"
