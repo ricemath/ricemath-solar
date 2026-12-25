@@ -451,6 +451,68 @@ is
               R);
       end King_Sky_Diffuse;
 
+      function Klucher_Sky_Diffuse
+        (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Measured;
+         Ghi, Dhi                                                   : Measured;
+         R                                                          :
+           Correlation := No_Correlation) return Measured_Result
+      is
+         Tlt   : constant D.Dual := D.Var (Surface_Tilt.Value, 1);
+         Zen   : constant D.Dual := D.Var (Solar_Zenith.Value, 3);
+         Ca    : constant D.Dual :=
+           Cos_Aoi_D
+             (Tlt,
+              D.Var (Surface_Azimuth.Value, 2),
+              Zen,
+              D.Var (Solar_Azimuth.Value, 4));
+         Gh    : constant D.Dual := D.Var (Ghi.Value, 5);
+         Dh    : constant D.Dual := D.Var (Dhi.Value, 6);
+         Ratio : constant D.Dual :=
+           (if Gh.V = 0.0 then D.Const (1.0) else Dh / Gh);
+         F     : constant D.Dual := D.Const (1.0) - Ratio * Ratio;
+         Hs    : constant D.Dual := D.Scale (D.Rad (Tlt), 0.5);
+         Sn    : constant D.Dual := D.Sin (Hs);
+         Cs    : constant D.Dual := D.Cos (Hs);
+         Sz    : constant D.Dual := D.Sin (D.Rad (Zen));
+         Raw   : constant D.Dual :=
+           Dh
+           * Cs
+           * Cs
+           * (D.Const (1.0) + F * Sn * Sn * Sn)
+           * (D.Const (1.0) + F * Ca * Ca * Sz * Sz * Sz);
+      begin
+         return
+           Finish
+             (Klucher_Sky_Diffuse
+                (Surface_Tilt.Value,
+                 Surface_Azimuth.Value,
+                 Solar_Zenith.Value,
+                 Solar_Azimuth.Value,
+                 Ghi.Value,
+                 Dhi.Value),
+              (if Raw.V > 0.0 then Raw else D.Const (0.0)),
+              [Surface_Tilt.Value,
+               Surface_Azimuth.Value,
+               Solar_Zenith.Value,
+               Solar_Azimuth.Value,
+               Ghi.Value,
+               Dhi.Value],
+              [Surface_Tilt.Std_Dev,
+               Surface_Azimuth.Std_Dev,
+               Solar_Zenith.Std_Dev,
+               Solar_Azimuth.Std_Dev,
+               Ghi.Std_Dev,
+               Dhi.Std_Dev],
+              [0.0, -360.0, 0.0, -360.0, 0.0, 0.0],
+              [180.0, 360.0, 180.0, 360.0, No_Hi, No_Hi],
+              "surface_tilt,surface_azimuth,solar_zenith,solar_azimuth,ghi,"
+              & "dhi",
+              Raw,
+              6,
+              "dhi",
+              R);
+      end Klucher_Sky_Diffuse;
+
       function Beam_Component
         (Surface_Tilt, Surface_Azimuth    : Measured;
          Solar_Zenith, Solar_Azimuth, Dni : Measured;
