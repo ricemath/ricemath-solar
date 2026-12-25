@@ -17,6 +17,9 @@ from pyrmathsolar._names import FUNCTION_NAMES
 # Each entry identifies the public function and its integer argument positions.
 FUNCTIONS = {
     "delta_t": (solar.delta_t, ()),
+    "airmass_kasten1966": (solar.airmass_kasten1966, ()),
+    "disc_kn": (solar.disc_kn, ()),
+    "disc": (solar.disc, ()),
     "julian_day": (solar.julian_day, (0, 1)),
     "unix_to_julian_day": (solar.unix_to_julian_day, ()),
     "spa_geocentric": (solar.spa_geocentric, ()),
