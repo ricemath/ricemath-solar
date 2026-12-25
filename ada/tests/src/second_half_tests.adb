@@ -2,6 +2,7 @@ with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Solar;
+with Ricemath_Solar.Delta_T;
 with Ricemath_Solar.Geometry;
 with Ricemath_Solar.Position;
 with Ricemath_Solar.Time;
@@ -268,6 +269,24 @@ package body Second_Half_Tests is
                        (TP.M.Value (R.Out_Value) = P.Value,
                         Name & ": nominal is bit-identical");
                      Assert (Close (TP.M.Std_Dev (R.Out_Value), Want), Name);
+                  end;
+                  Rows := Rows + 1;
+               elsif Name = "delta_t" then
+                  declare
+                     P : constant Long_Float_Types.Result :=
+                       Ricemath_Solar.Delta_T.Delta_T (V (1));
+                     R : constant Ricemath_Solar.Delta_T.Measured_Result :=
+                       Ricemath_Solar.Delta_T.Delta_T ((V (1), U (1)));
+                  begin
+                     Assert (P.Ok and then R.Ok, Name & ": ok");
+                     Assert
+                       (Ricemath_Solar.Delta_T.M.Value (R.Out_Value) = P.Value,
+                        Name & ": nominal is bit-identical");
+                     Assert
+                       (Close
+                          (Ricemath_Solar.Delta_T.M.Std_Dev (R.Out_Value),
+                           Want),
+                        Name);
                   end;
                   Rows := Rows + 1;
                end if;
