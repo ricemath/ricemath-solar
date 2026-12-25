@@ -137,9 +137,11 @@ def write(date: str) -> None:
                     k = 2 ** math.ceil(math.log2(max(16, 4 * gap / (eps * scale))))
                     x = mirror(name, part, rounded, np.float64, stable=False)
                     rows.append([*fields, "-", repr(float(o)), repr(scale), str(k), repr(x)])
-            header = (f"# generator: tools/oracle/gen_perez.py 1.0; python {platform.python_version()}; "
+            header = (f"# generator: tools/oracle/gen_perez.py 1.0; "
+                      f"python {platform.python_version()}; "
                       f"mpmath {mp.__version__}; numpy {np.__version__}; date {date}\n"
-                      f"# {kind}; O: mpmath {mp.mp.dps} digits, rounded; P: tests/perez_sky_diffuse.rs.\n"
+                      f"# {kind}; O: mpmath {mp.mp.dps} digits, rounded; "
+                      "P: tests/perez_sky_diffuse.rs.\n"
                       "# |y-o| <= k eps scale; eps=2^-52 or 2^-23; scale=dhi*(1+sum of |parts|"
                       " and |D|); k>=16, power of two covering 4x numpy mirror error.\n"
                       "# X: numpy float64, searchsorted bins and textbook tilt factor. No Rust.\n")
