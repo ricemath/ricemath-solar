@@ -58,3 +58,6 @@ in the library and its `_f32` wrapper; its page names `perez_components` as not 
 The Excel XLL has `SOLAR.PEREZ_SKY_DIFFUSE` only: `perez_components` has three outputs and the XLL has no
 shape for that. The replay tests of COBOL and the XLL read the WebAssembly function list, which does not hold
 the Perez functions; the WebAssembly module is outside this task.
+
+The task SOLAR-PEREZ-SKY-DIFFUSE-NATIVE-PORTS added both functions to Go, Ada, WebAssembly and JavaScript,
+and the Excel add-in (`SOLAR.PEREZ_SKY_DIFFUSE` returns one number; `SOLAR.PEREZ_COMPONENTS` returns one row of three).

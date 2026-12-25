@@ -1065,6 +1065,63 @@ It is in the package `Ricemath_Solar.Cell_Temperature` (`Generic_Models`).
 R : constant Model.Result := Model.Pvsyst_Temperature (Poa, Air, Wind, U_C, U_V, Eff, Alpha);
 ```
 
+### Perez_Sky_Diffuse
+
+**In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model that most solar energy programs use as the standard.
+
+**Ada call:**
+
+```ada
+function Perez_Sky_Diffuse (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Real; Dni, Dhi, Dni_Extra, Airmass_Absolute : Real) return Result;
+```
+
+It is in the package `Ricemath_Solar.Transposition` (`Generic_Models`).
+
+**Inputs and units:**
+
+- `surface_tilt`: degrees; surface slope; [0, 180].
+- `surface_azimuth`: degrees eastward from north; surface direction; [-360, 360].
+- `solar_zenith`: degrees from vertical; Sun position; [0, 180].
+- `solar_azimuth`: degrees eastward from north; Sun direction; [-360, 360].
+- `dni`: W/m²; direct sunlight on a surface facing the Sun; at least 0.
+- `dhi`: W/m²; scattered sunlight on a horizontal surface; at least 0.
+- `dni_extra`: W/m²; direct sunlight outside the atmosphere; greater than 0.
+- `airmass_absolute`: no unit; absolute air mass; at least 0.
+
+**Result:** Sky diffuse irradiance on the panel, in W/m². The type is `Result`.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite. The error is in the field `Failure`.
+
+**Example:** The call with tilt 30, azimuth 180, zenith 40, Sun azimuth 180, DNI 800, DHI 100, extra 1361 and air mass 1.3 gives 119.9355632 (the test runner checks this value).
+
+```ada
+R : constant Model.Result := Model.Perez_Sky_Diffuse (30.0, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.3);
+```
+
+### Perez_Components
+
+**In plain words:** Gives the three parts of the Perez sky light on a sloped panel: even, around the Sun and at the horizon.
+
+**Ada call:**
+
+```ada
+function Perez_Components (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Real; Dni, Dhi, Dni_Extra, Airmass_Absolute : Real) return Perez_Result;
+```
+
+It is in the package `Ricemath_Solar.Transposition` (`Generic_Models`).
+
+**Inputs and units:** As `Perez_Sky_Diffuse`.
+
+**Result:** The type is `Perez_Result`. Its field `Value` is the record `Perez_Parts` with the fields `Isotropic`, `Circumsolar` and `Horizon`, in W/m².
+
+**It fails when:** As `Perez_Sky_Diffuse`. The error is in the field `Failure`.
+
+**Example:** The same call as above gives 49.24136054, 60.70906419 and 9.985138444 (the test runner checks the sum).
+
+```ada
+R : constant Model.Perez_Result := Model.Perez_Components (30.0, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.3);
+```
+
 ### Reindl_Sky_Diffuse
 
 **In plain words:** Estimates scattered sky light on a sloped panel with extra brightness near the Sun and horizon. Use it as the Reindl alternative to a uniformly bright sky.

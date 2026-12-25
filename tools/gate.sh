@@ -617,6 +617,7 @@ mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_solar_wasm.wasm target/wasm/solar.wasm
 node wasm/tests/check-types.mjs target/wasm/solar.wasm
 node wasm/tests/uncertain.mjs target/wasm/solar.wasm
+node wasm/tests/perez.mjs target/wasm/solar.wasm
 cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/solar.wasm target/wasm/fixture_results.tsv
 
