@@ -4,6 +4,7 @@ with Ricemath_Solar;
 with Ricemath_Solar.Geometry;
 with Ricemath_Solar.Position;
 with Ricemath_Solar.Time;
+with Ricemath_Solar.Transposition;
 
 package body Second_Half_Tests is
    use AUnit.Assertions;
@@ -11,6 +12,7 @@ package body Second_Half_Tests is
    package GM is new Ricemath_Solar.Geometry.Generic_Models (Long_Float);
    package PM is new Ricemath_Solar.Position.Generic_Models (Long_Float);
    package TM renames Ricemath_Solar.Time;
+   package TP is new Ricemath_Solar.Transposition.Generic_Models (Long_Float);
 
    Reference : constant String := "../tests/data/uncertain_reference.tsv";
 
@@ -153,6 +155,26 @@ package body Second_Half_Tests is
                        (GM.M.Value (R.Out_Value) = P.Value,
                         Name & ": nominal is bit-identical");
                      Assert (Close (GM.M.Std_Dev (R.Out_Value), Want), Name);
+                  end;
+                  Rows := Rows + 1;
+               elsif Name = "reindl_sky_diffuse" then
+                  declare
+                     function Y (I : Positive) return TP.Measured
+                     is ((Value => V (I), Std_Dev => U (I)));
+                     P : constant TP.Result :=
+                       TP.Reindl_Sky_Diffuse
+                         (V (1), V (2), V (3), V (4), V (5), V (6), V (7),
+                          V (8));
+                     R : constant TP.Measured_Result :=
+                       TP.Reindl_Sky_Diffuse
+                         (Y (1), Y (2), Y (3), Y (4), Y (5), Y (6), Y (7),
+                          Y (8));
+                  begin
+                     Assert (P.Ok and then R.Ok, Name & ": ok");
+                     Assert
+                       (TP.M.Value (R.Out_Value) = P.Value,
+                        Name & ": nominal is bit-identical");
+                     Assert (Close (TP.M.Std_Dev (R.Out_Value), Want), Name);
                   end;
                   Rows := Rows + 1;
                elsif Name = "unix_to_julian_day" then

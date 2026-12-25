@@ -82,5 +82,10 @@ is
          Dni, Dhi, Dni_Extra                                        : Measured;
          R                                                          :
            Correlation := M.No_Correlation) return Measured_Result;
+      function Reindl_Sky_Diffuse
+        (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Measured;
+         Dni, Ghi, Dhi, Dni_Extra                                   : Measured;
+         R                                                          :
+           Correlation := M.No_Correlation) return Measured_Result;
    end Generic_Models;
 end Ricemath_Solar.Transposition;

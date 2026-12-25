@@ -491,5 +491,77 @@ is
               "solar_zenith",
               R);
       end Hay_Davies_Sky_Diffuse;
+
+      function Reindl_Sky_Diffuse
+        (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Measured;
+         Dni, Ghi, Dhi, Dni_Extra                                   : Measured;
+         R                                                          :
+           Correlation := No_Correlation) return Measured_Result
+      is
+         Zen : constant D.Dual := D.Var (Solar_Zenith.Value, 3);
+         Tlt : constant D.Dual := D.Var (Surface_Tilt.Value, 1);
+         Ca  : constant D.Dual :=
+           Cos_Aoi_D
+             (Tlt,
+              D.Var (Surface_Azimuth.Value, 2),
+              Zen,
+              D.Var (Solar_Azimuth.Value, 4));
+         Dn  : constant D.Dual := D.Var (Dni.Value, 5);
+         Gh  : constant D.Dual := D.Var (Ghi.Value, 6);
+         Ai  : constant D.Dual := Dn / D.Var (Dni_Extra.Value, 8);
+         Cz0 : constant D.Dual := D.Cos (D.Rad (Zen));
+         Cz  : constant D.Dual :=
+           (if Cz0.V > C (0.01745) then Cz0 else D.Const (C (0.01745)));
+         Pa  : constant D.Dual := (if Ca.V > 0.0 then Ca else D.Const (0.0));
+         Rb  : constant D.Dual := Pa / Cz;
+         F   : constant D.Dual :=
+           (if Gh.V > 0.0 then D.Sqrt (Dn * Cz0 / Gh) else D.Const (0.0));
+         Hs  : constant D.Dual := D.Scale (D.Rad (Tlt), 0.5);
+         Sn  : constant D.Dual := D.Sin (Hs);
+         Cs  : constant D.Dual := D.Cos (Hs);
+         Raw : constant D.Dual :=
+           D.Var (Dhi.Value, 7)
+           * (Ai * Rb
+              + (D.Const (1.0) - Ai)
+                * (Cs * Cs)
+                * (D.Const (1.0) + F * Sn * Sn * Sn));
+      begin
+         return
+           Finish
+             (Reindl_Sky_Diffuse
+                (Surface_Tilt.Value,
+                 Surface_Azimuth.Value,
+                 Solar_Zenith.Value,
+                 Solar_Azimuth.Value,
+                 Dni.Value,
+                 Ghi.Value,
+                 Dhi.Value,
+                 Dni_Extra.Value),
+              (if Raw.V > 0.0 then Raw else D.Const (0.0)),
+              [Surface_Tilt.Value,
+               Surface_Azimuth.Value,
+               Solar_Zenith.Value,
+               Solar_Azimuth.Value,
+               Dni.Value,
+               Ghi.Value,
+               Dhi.Value,
+               Dni_Extra.Value],
+              [Surface_Tilt.Std_Dev,
+               Surface_Azimuth.Std_Dev,
+               Solar_Zenith.Std_Dev,
+               Solar_Azimuth.Std_Dev,
+               Dni.Std_Dev,
+               Ghi.Std_Dev,
+               Dhi.Std_Dev,
+               Dni_Extra.Std_Dev],
+              [0.0, -360.0, 0.0, -360.0, 0.0, 0.0, 0.0, 0.0],
+              [180.0, 360.0, 180.0, 360.0, No_Hi, No_Hi, No_Hi, No_Hi],
+              "surface_tilt,surface_azimuth,solar_zenith,solar_azimuth,dni,"
+              & "ghi,dhi,dni_extra",
+              Ca,
+              3,
+              "solar_zenith",
+              R);
+      end Reindl_Sky_Diffuse;
    end Generic_Models;
 end Ricemath_Solar.Transposition;
