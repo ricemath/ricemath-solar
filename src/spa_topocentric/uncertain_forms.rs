@@ -5,7 +5,6 @@
 
 #![expect(
     clippy::indexing_slicing,
-    clippy::too_many_lines,
     reason = "arrays of fixed length indexed by bounded loops; the model is one block"
 )]
 

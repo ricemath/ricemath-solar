@@ -599,6 +599,10 @@ output_structs!(
     ]
 );
 
+#[expect(
+    clippy::too_many_lines,
+    reason = "one table of eight inputs and six outputs"
+)]
 fn perez_components_with(
     values: &[f64; 8],
     std_devs: &[f64; 8],
@@ -692,10 +696,6 @@ fn perez_components_with(
     .map(PerezComponentsP::from_array)
 }
 
-#[expect(
-    clippy::too_many_arguments,
-    reason = "one measured input per plain input"
-)]
 /// Calculates `perez_components` for numbers with an uncertainty. Pass one [`Measured`] for
 /// each input in the order of the plain function.
 ///
