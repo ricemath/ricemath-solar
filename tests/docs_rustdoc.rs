@@ -1,6 +1,12 @@
 //! Acceptance checks for the public Rust documentation and its reading links.
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn check_python(check: &str) {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let output = std::process::Command::new("python3")
         .args(["-I", "-c", check])
         .current_dir(env!("CARGO_MANIFEST_DIR"))

@@ -1,6 +1,12 @@
 //! The COBOL -U calls: the generated entries, the page order and (with cobc) the example and the replay.
 
+#[cfg(unix)]
 use std::process::Command;
+
+#[cfg(unix)]
+mod tool_present;
+#[cfg(unix)]
+use tool_present::tool_present;
 
 fn read(path: &str) -> String {
     std::fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).expect("read")
@@ -62,11 +68,12 @@ fn the_page_shows_plain_first_and_uncertainty_later() {
 }
 
 #[test]
+#[cfg(unix)]
 fn the_example_and_the_reference_replay_run_with_cobc() {
     // Given cobc and the C archive, when the -U example and the reference replay run, then output and rows agree.
     let root = env!("CARGO_MANIFEST_DIR");
     let lib = format!("{root}/target/release/libricemath_solar_capi.a");
-    let have_cobc = Command::new("cobc").arg("--version").output().is_ok();
+    let have_cobc = tool_present("cobc", "--version");
     if !have_cobc || !std::path::Path::new(&lib).exists() {
         eprintln!("skipped: cobc or the C archive is missing");
         return;
@@ -110,8 +117,12 @@ fn the_example_and_the_reference_replay_run_with_cobc() {
 }
 
 #[test]
+#[cfg(unix)]
 fn the_generator_output_is_current() {
     // Given the generator, when it runs with --check, then the generated COBOL files are current.
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let status = Command::new("python3")
         .args(["-I", "cobol/tools/gen_cobol.py", "--check"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
