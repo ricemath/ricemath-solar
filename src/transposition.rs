@@ -467,6 +467,15 @@ const PEREZ_COEF: [[f64; 6]; 8] = [
     [0.678, -0.327, -0.250, 0.156, -1.377, 0.251],
 ];
 
+/// The coefficient row of bin number `bin` (0 to 7); the last row for a larger number.
+fn perez_row(bin: usize) -> [f64; 6] {
+    PEREZ_COEF
+        .get(bin)
+        .or(PEREZ_COEF.last())
+        .copied()
+        .unwrap_or([0.0; 6])
+}
+
 /// Splits the Perez 1990 sky diffuse irradiance on a tilted plane into its three parts.
 ///
 /// Returns the isotropic, circumsolar and horizon parts in W/m². Angles are in degrees:
@@ -532,7 +541,7 @@ pub fn perez_components<T: Float>(
     let kz3 = T::from_f64(1.041) * (z * z * z);
     let e = value(((dhi + dni) / dhi + kz3) / (T::ONE + kz3))?;
     let bin = PEREZ_BINS.iter().filter(|b| e >= T::from_f64(**b)).count();
-    let c = PEREZ_COEF[bin].map(T::from_f64);
+    let c = perez_row(bin).map(T::from_f64);
     let d = value(dhi * airmass_absolute / dni_extra)?;
     let f1 = (c[0] + c[1] * d + z * c[2]).max(T::ZERO);
     let f2 = c[3] + c[4] * d + z * c[5];

@@ -515,15 +515,13 @@ with_fn!(
         } else {
             Dual::c(1.0)
         };
-        let mut bin = 0_usize;
-        let mut bins = [Dual::c(0.0); 7];
-        for (i, bound) in super::PEREZ_BINS.iter().enumerate() {
-            bins[i] = e - Dual::c(*bound);
-            if pick(e.v >= *bound, sel, 4 + i) {
-                bin += 1;
-            }
-        }
-        let k = super::PEREZ_COEF[bin];
+        let bin = super::PEREZ_BINS
+            .iter()
+            .enumerate()
+            .filter(|(i, bound)| pick(e.v >= **bound, sel, 4 + *i))
+            .count();
+        let bins = super::PEREZ_BINS.map(|bound| e - Dual::c(bound));
+        let k = super::perez_row(bin);
         let d = dhi * Dual::var(x[7], 7) / Dual::var(x[6], 6);
         let f1_raw = Dual::c(k[0]) + d.scale(k[1]) + zr.scale(k[2]);
         let f1 = if pick(f1_raw.v >= 0.0, sel, 11) {
@@ -581,5 +579,5 @@ single_forms!(
         (dni_extra, 1361.0, 2.0),
         (airmass_absolute, 1.3, 0.05)
     ],
-    "The clamps of the cosine, of F1, of the cosine of the zenith and of the result are corners (the value is continuous). The coefficients change at each bound of the sky clearness bins: that is a jump, and the output is unavailable with a reason when a bound is within the uncertainty. perez_components has three outputs and no uncertain form: use this one for the sum."
+    "The clamps of the cosine, of F1, of the cosine of the zenith and of the result are corners (the value is continuous). The coefficients change at each bound of the sky clearness bins: that is a jump, and the output is unavailable with a reason when a bound is within the uncertainty. `perez_components` has three outputs and no uncertain form: use this one for the sum."
 );
