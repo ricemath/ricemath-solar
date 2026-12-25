@@ -55,6 +55,40 @@ public final class Solar {
      * @param dhi dhi
      */
     public record ComponentsF32(float ghi, float dni, float dhi) {}
+    /** Value copied from the native rm_solar_desoto.
+     * @param il il
+     * @param i0 i0
+     * @param a a
+     * @param rs rs
+     * @param rsh rsh
+     */
+    public record DesotoParameters(double il, double i0, double a, double rs, double rsh) {}
+    /** Value copied from the native rm_solar_desoto_f32.
+     * @param il il
+     * @param i0 i0
+     * @param a a
+     * @param rs rs
+     * @param rsh rsh
+     */
+    public record DesotoParametersF32(float il, float i0, float a, float rs, float rsh) {}
+    /** Value copied from the native rm_solar_max_power.
+     * @param vMp v_mp
+     * @param iMp i_mp
+     * @param pMp p_mp
+     * @param iSc i_sc
+     * @param vOc v_oc
+     * @param fillFactor fill_factor
+     */
+    public record MaxPowerPoint(double vMp, double iMp, double pMp, double iSc, double vOc, double fillFactor) {}
+    /** Value copied from the native rm_solar_max_power_f32.
+     * @param vMp v_mp
+     * @param iMp i_mp
+     * @param pMp p_mp
+     * @param iSc i_sc
+     * @param vOc v_oc
+     * @param fillFactor fill_factor
+     */
+    public record MaxPowerPointF32(float vMp, float iMp, float pMp, float iSc, float vOc, float fillFactor) {}
     /** Parts of the Perez sky diffuse irradiance in W/m2.
      * @param isotropic isotropic part
      * @param circumsolar circumsolar part
@@ -2009,5 +2043,195 @@ public final class Solar {
      */
     public static UncertainResult deltaT(Measured year) {
         return Seams.run("deltaT", Uncertain::deltaTPropagate, year);
+    }
+    /** Calls rm_solar_desoto_parameters.
+     * @param s s; see the user page for units and ranges
+     * @param tCell t_cell; see the user page for units and ranges
+     * @param alphaSc alpha_sc; see the user page for units and ranges
+     * @param aRef a_ref; see the user page for units and ranges
+     * @param ilRef il_ref; see the user page for units and ranges
+     * @param i0Ref i0_ref; see the user page for units and ranges
+     * @param rshRef rsh_ref; see the user page for units and ranges
+     * @param rs rs; see the user page for units and ranges
+     * @param egRef eg_ref; see the user page for units and ranges
+     * @param degDt deg_dt; see the user page for units and ranges
+     *
+     * @return the calculated value, copied into Java memory
+     * @throws SolarException if the native library rejects an input or cannot produce a value
+     */
+    public static DesotoParameters desotoParameters(double s, double tCell, double alphaSc, double aRef, double ilRef, double i0Ref, double rshRef, double rs, double egRef, double degDt) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(40, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            Native.check(Native.call("rm_solar_desoto_parameters", s, tCell, alphaSc, aRef, ilRef, i0Ref, rshRef, rs, egRef, degDt, out, detail), detail);
+            return new DesotoParameters(out.get(JAVA_DOUBLE, 0), out.get(JAVA_DOUBLE, 8), out.get(JAVA_DOUBLE, 16), out.get(JAVA_DOUBLE, 24), out.get(JAVA_DOUBLE, 32));
+        }
+    }
+    /** Calls rm_solar_desoto_parameters_f32.
+     * @param s s; see the user page for units and ranges
+     * @param tCell t_cell; see the user page for units and ranges
+     * @param alphaSc alpha_sc; see the user page for units and ranges
+     * @param aRef a_ref; see the user page for units and ranges
+     * @param ilRef il_ref; see the user page for units and ranges
+     * @param i0Ref i0_ref; see the user page for units and ranges
+     * @param rshRef rsh_ref; see the user page for units and ranges
+     * @param rs rs; see the user page for units and ranges
+     * @param egRef eg_ref; see the user page for units and ranges
+     * @param degDt deg_dt; see the user page for units and ranges
+     *
+     * @return the calculated value, copied into Java memory
+     * @throws SolarException if the native library rejects an input or cannot produce a value
+     */
+    public static DesotoParametersF32 desotoParameters(float s, float tCell, float alphaSc, float aRef, float ilRef, float i0Ref, float rshRef, float rs, float egRef, float degDt) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(20, 4);
+            MemorySegment detail = arena.allocate(208, 8);
+            Native.check(Native.call("rm_solar_desoto_parameters_f32", s, tCell, alphaSc, aRef, ilRef, i0Ref, rshRef, rs, egRef, degDt, out, detail), detail);
+            return new DesotoParametersF32(out.get(JAVA_FLOAT, 0), out.get(JAVA_FLOAT, 4), out.get(JAVA_FLOAT, 8), out.get(JAVA_FLOAT, 12), out.get(JAVA_FLOAT, 16));
+        }
+    }
+    /** Calls rm_solar_current_at_voltage.
+     * @param v v; see the user page for units and ranges
+     * @param il il; see the user page for units and ranges
+     * @param i0 i0; see the user page for units and ranges
+     * @param a a; see the user page for units and ranges
+     * @param rs rs; see the user page for units and ranges
+     * @param rsh rsh; see the user page for units and ranges
+     *
+     * @return the calculated value, copied into Java memory
+     * @throws SolarException if the native library rejects an input or cannot produce a value
+     */
+    public static double currentAtVoltage(double v, double il, double i0, double a, double rs, double rsh) {
+        return Native.scalar("rm_solar_current_at_voltage", false, v, il, i0, a, rs, rsh).doubleValue();
+    }
+    /** Calls rm_solar_current_at_voltage_f32.
+     * @param v v; see the user page for units and ranges
+     * @param il il; see the user page for units and ranges
+     * @param i0 i0; see the user page for units and ranges
+     * @param a a; see the user page for units and ranges
+     * @param rs rs; see the user page for units and ranges
+     * @param rsh rsh; see the user page for units and ranges
+     *
+     * @return the calculated value, copied into Java memory
+     * @throws SolarException if the native library rejects an input or cannot produce a value
+     */
+    public static float currentAtVoltage(float v, float il, float i0, float a, float rs, float rsh) {
+        return Native.scalar("rm_solar_current_at_voltage_f32", true, v, il, i0, a, rs, rsh).floatValue();
+    }
+    /** Calls rm_solar_voltage_at_current.
+     * @param i i; see the user page for units and ranges
+     * @param il il; see the user page for units and ranges
+     * @param i0 i0; see the user page for units and ranges
+     * @param a a; see the user page for units and ranges
+     * @param rs rs; see the user page for units and ranges
+     * @param rsh rsh; see the user page for units and ranges
+     *
+     * @return the calculated value, copied into Java memory
+     * @throws SolarException if the native library rejects an input or cannot produce a value
+     */
+    public static double voltageAtCurrent(double i, double il, double i0, double a, double rs, double rsh) {
+        return Native.scalar("rm_solar_voltage_at_current", false, i, il, i0, a, rs, rsh).doubleValue();
+    }
+    /** Calls rm_solar_voltage_at_current_f32.
+     * @param i i; see the user page for units and ranges
+     * @param il il; see the user page for units and ranges
+     * @param i0 i0; see the user page for units and ranges
+     * @param a a; see the user page for units and ranges
+     * @param rs rs; see the user page for units and ranges
+     * @param rsh rsh; see the user page for units and ranges
+     *
+     * @return the calculated value, copied into Java memory
+     * @throws SolarException if the native library rejects an input or cannot produce a value
+     */
+    public static float voltageAtCurrent(float i, float il, float i0, float a, float rs, float rsh) {
+        return Native.scalar("rm_solar_voltage_at_current_f32", true, i, il, i0, a, rs, rsh).floatValue();
+    }
+    /** Calls rm_solar_open_circuit_voltage.
+     * @param il il; see the user page for units and ranges
+     * @param i0 i0; see the user page for units and ranges
+     * @param a a; see the user page for units and ranges
+     * @param rs rs; see the user page for units and ranges
+     * @param rsh rsh; see the user page for units and ranges
+     *
+     * @return the calculated value, copied into Java memory
+     * @throws SolarException if the native library rejects an input or cannot produce a value
+     */
+    public static double openCircuitVoltage(double il, double i0, double a, double rs, double rsh) {
+        return Native.scalar("rm_solar_open_circuit_voltage", false, il, i0, a, rs, rsh).doubleValue();
+    }
+    /** Calls rm_solar_open_circuit_voltage_f32.
+     * @param il il; see the user page for units and ranges
+     * @param i0 i0; see the user page for units and ranges
+     * @param a a; see the user page for units and ranges
+     * @param rs rs; see the user page for units and ranges
+     * @param rsh rsh; see the user page for units and ranges
+     *
+     * @return the calculated value, copied into Java memory
+     * @throws SolarException if the native library rejects an input or cannot produce a value
+     */
+    public static float openCircuitVoltage(float il, float i0, float a, float rs, float rsh) {
+        return Native.scalar("rm_solar_open_circuit_voltage_f32", true, il, i0, a, rs, rsh).floatValue();
+    }
+    /** Calls rm_solar_short_circuit_current.
+     * @param il il; see the user page for units and ranges
+     * @param i0 i0; see the user page for units and ranges
+     * @param a a; see the user page for units and ranges
+     * @param rs rs; see the user page for units and ranges
+     * @param rsh rsh; see the user page for units and ranges
+     *
+     * @return the calculated value, copied into Java memory
+     * @throws SolarException if the native library rejects an input or cannot produce a value
+     */
+    public static double shortCircuitCurrent(double il, double i0, double a, double rs, double rsh) {
+        return Native.scalar("rm_solar_short_circuit_current", false, il, i0, a, rs, rsh).doubleValue();
+    }
+    /** Calls rm_solar_short_circuit_current_f32.
+     * @param il il; see the user page for units and ranges
+     * @param i0 i0; see the user page for units and ranges
+     * @param a a; see the user page for units and ranges
+     * @param rs rs; see the user page for units and ranges
+     * @param rsh rsh; see the user page for units and ranges
+     *
+     * @return the calculated value, copied into Java memory
+     * @throws SolarException if the native library rejects an input or cannot produce a value
+     */
+    public static float shortCircuitCurrent(float il, float i0, float a, float rs, float rsh) {
+        return Native.scalar("rm_solar_short_circuit_current_f32", true, il, i0, a, rs, rsh).floatValue();
+    }
+    /** Calls rm_solar_max_power_point.
+     * @param il il; see the user page for units and ranges
+     * @param i0 i0; see the user page for units and ranges
+     * @param a a; see the user page for units and ranges
+     * @param rs rs; see the user page for units and ranges
+     * @param rsh rsh; see the user page for units and ranges
+     *
+     * @return the calculated value, copied into Java memory
+     * @throws SolarException if the native library rejects an input or cannot produce a value
+     */
+    public static MaxPowerPoint maxPowerPoint(double il, double i0, double a, double rs, double rsh) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(48, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            Native.check(Native.call("rm_solar_max_power_point", il, i0, a, rs, rsh, out, detail), detail);
+            return new MaxPowerPoint(out.get(JAVA_DOUBLE, 0), out.get(JAVA_DOUBLE, 8), out.get(JAVA_DOUBLE, 16), out.get(JAVA_DOUBLE, 24), out.get(JAVA_DOUBLE, 32), out.get(JAVA_DOUBLE, 40));
+        }
+    }
+    /** Calls rm_solar_max_power_point_f32.
+     * @param il il; see the user page for units and ranges
+     * @param i0 i0; see the user page for units and ranges
+     * @param a a; see the user page for units and ranges
+     * @param rs rs; see the user page for units and ranges
+     * @param rsh rsh; see the user page for units and ranges
+     *
+     * @return the calculated value, copied into Java memory
+     * @throws SolarException if the native library rejects an input or cannot produce a value
+     */
+    public static MaxPowerPointF32 maxPowerPoint(float il, float i0, float a, float rs, float rsh) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(24, 4);
+            MemorySegment detail = arena.allocate(208, 8);
+            Native.check(Native.call("rm_solar_max_power_point_f32", il, i0, a, rs, rsh, out, detail), detail);
+            return new MaxPowerPointF32(out.get(JAVA_FLOAT, 0), out.get(JAVA_FLOAT, 4), out.get(JAVA_FLOAT, 8), out.get(JAVA_FLOAT, 12), out.get(JAVA_FLOAT, 16), out.get(JAVA_FLOAT, 20));
+        }
     }
 }

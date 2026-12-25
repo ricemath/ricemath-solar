@@ -1,4 +1,5 @@
 with Ada.Numerics.Generic_Elementary_Functions;
+with Ricemath_Solar.Dual;
 
 package body Ricemath_Solar.Geometry
   with SPARK_Mode => Off --  Models use floating arithmetic and error strings.
@@ -317,5 +318,199 @@ is
          Cs := Math.Cos (Radians (Surface_Tilt + Masking_Angle) * 0.5);
          return (True, Cs * Cs);
       end Masked_Sky_View_Factor;
+      package D is new Ricemath_Solar.Dual.Generic_Dual (Real);
+      use M;
+      use type D.Dual;
+
+      No_Hi   : constant Real := Real'Last;
+      No_Seam : constant Real := Real (1.0E30);
+
+      function Input_Error (S : Real_Array; R : Correlation) return Error
+      is (Check_Std_Dev (S) or Check_Correlation (R, S'Length));
+
+      function Out_Of
+        (Nominal : Real;
+         Out_D   : D.Dual;
+         V, S    : Real_Array;
+         Lo, Hi  : Real_Array;
+         Names   : String;
+         Dec     : D.Dual;
+         Seam_In : Positive;
+         Seam_Nm : String;
+         R       : Correlation) return Output;
+      --  The output of one value: gradient from Out_D, seam note from Dec.
+
+      function Out_Of
+        (Nominal : Real;
+         Out_D   : D.Dual;
+         V, S    : Real_Array;
+         Lo, Hi  : Real_Array;
+         Names   : String;
+         Dec     : D.Dual;
+         Seam_In : Positive;
+         Seam_Nm : String;
+         R       : Correlation) return Output
+      is
+         Gr : constant D.Grad := D.Gradient (Out_D, V'Length);
+         Dr : constant D.Grad := D.Gradient (Dec, V'Length);
+         G  : constant Real_Array (1 .. V'Length) :=
+           Real_Array (Gr (1 .. V'Length));
+         Dg : constant Real_Array (1 .. V'Length) :=
+           Real_Array (Dr (1 .. V'Length));
+         O  : constant Output := Build (V, S, Lo, Hi, G, Names, Nominal, R);
+         Dv : constant Output := Build (V, S, Lo, Hi, Dg, Names, Dec.V, R);
+      begin
+         return Seam_Note (O, Seam_In, Seam_Nm, Dec.V, Std_Dev (Dv));
+      end Out_Of;
+
+      function Finish
+        (Plain   : Result;
+         Out_D   : D.Dual;
+         V, S    : Real_Array;
+         Lo, Hi  : Real_Array;
+         Names   : String;
+         Dec     : D.Dual;
+         Seam_In : Positive;
+         Seam_Nm : String;
+         R       : Correlation) return Measured_Result;
+
+      function Finish
+        (Plain   : Result;
+         Out_D   : D.Dual;
+         V, S    : Real_Array;
+         Lo, Hi  : Real_Array;
+         Names   : String;
+         Dec     : D.Dual;
+         Seam_In : Positive;
+         Seam_Nm : String;
+         R       : Correlation) return Measured_Result
+      is
+         E : constant Error := Input_Error (S, R);
+      begin
+         if E.Kind /= No_Error then
+            return (Ok => False, Failure => E);
+         elsif not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         return
+           (Ok        => True,
+            Out_Value =>
+              Out_Of
+                (Plain.Value,
+                 Out_D,
+                 V,
+                 S,
+                 Lo,
+                 Hi,
+                 Names,
+                 Dec,
+                 Seam_In,
+                 Seam_Nm,
+                 R));
+      end Finish;
+
+      function Cos_Angle_Of_Incidence
+        (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Measured;
+         R                                                          :
+           Correlation := No_Correlation) return Measured_Result
+      is
+         B     : constant D.Dual := D.Rad (D.Var (Surface_Tilt.Value, 1));
+         Z     : constant D.Dual := D.Rad (D.Var (Solar_Zenith.Value, 3));
+         Dd    : constant D.Dual :=
+           D.Rad
+             (D.Var (Solar_Azimuth.Value, 4)
+              - D.Var (Surface_Azimuth.Value, 2));
+         Raw   : constant D.Dual :=
+           D.Cos (B) * D.Cos (Z) + D.Sin (B) * D.Sin (Z) * D.Cos (Dd);
+         Out_D : constant D.Dual :=
+           (if Raw.V > 1.0
+            then D.Const (1.0)
+            elsif Raw.V < -1.0
+            then D.Const (-1.0)
+            else Raw);
+      begin
+         return
+           Finish
+             (Cos_Angle_Of_Incidence
+                (Surface_Tilt.Value,
+                 Surface_Azimuth.Value,
+                 Solar_Zenith.Value,
+                 Solar_Azimuth.Value),
+              Out_D,
+              [Surface_Tilt.Value,
+               Surface_Azimuth.Value,
+               Solar_Zenith.Value,
+               Solar_Azimuth.Value],
+              [Surface_Tilt.Std_Dev,
+               Surface_Azimuth.Std_Dev,
+               Solar_Zenith.Std_Dev,
+               Solar_Azimuth.Std_Dev],
+              [0.0, -360.0, 0.0, -360.0],
+              [180.0, 360.0, 180.0, 360.0],
+              "surface_tilt,surface_azimuth,solar_zenith,solar_azimuth",
+              (if Raw.V >= 0.0
+               then Raw - D.Const (1.0)
+               else -Raw - D.Const (1.0)),
+              1,
+              "surface_tilt",
+              R);
+      end Cos_Angle_Of_Incidence;
+
+      function Absolute_Air_Mass
+        (Relative_Air_Mass, Pressure : Measured;
+         R                           : Correlation := No_Correlation)
+         return Measured_Result
+      is
+         Out_D : constant D.Dual :=
+           D.Var (Relative_Air_Mass.Value, 1)
+           * (D.Var (Pressure.Value, 2) / D.Const (C (101_325.0)));
+      begin
+         return
+           Finish
+             (Absolute_Air_Mass (Relative_Air_Mass.Value, Pressure.Value),
+              Out_D,
+              [Relative_Air_Mass.Value, Pressure.Value],
+              [Relative_Air_Mass.Std_Dev, Pressure.Std_Dev],
+              [0.0, 0.0],
+              [No_Hi, No_Hi],
+              "relative_air_mass,pressure",
+              D.Const (No_Seam),
+              1,
+              "relative_air_mass",
+              R);
+      end Absolute_Air_Mass;
+
+      function Extraterrestrial_Irradiance
+        (Day_Of_Year, Solar_Constant : Measured;
+         R                           : Correlation := No_Correlation)
+         return Measured_Result
+      is
+         Day : constant D.Dual := D.Var (Day_Of_Year.Value, 1);
+         Sc  : constant D.Dual := D.Var (Solar_Constant.Value, 2);
+         G   : constant D.Dual :=
+           D.Scale (Day - D.Const (1.0), C (2.0 * Pi64 / 365.0));
+         G2  : constant D.Dual := D.Scale (G, 2.0);
+         F   : constant D.Dual :=
+           D.Const (C (1.00011))
+           + D.Scale (D.Cos (G), C (0.034221))
+           + D.Scale (D.Sin (G), C (0.00128))
+           + D.Scale (D.Cos (G2), C (0.000719))
+           + D.Scale (D.Sin (G2), C (0.000077));
+      begin
+         return
+           Finish
+             (Extraterrestrial_Irradiance
+                (Day_Of_Year.Value, Solar_Constant.Value),
+              Sc * F,
+              [Day_Of_Year.Value, Solar_Constant.Value],
+              [Day_Of_Year.Std_Dev, Solar_Constant.Std_Dev],
+              [1.0, 0.0],
+              [367.0, No_Hi],
+              "day_of_year,solar_constant",
+              D.Const (No_Seam),
+              1,
+              "day_of_year",
+              R);
+      end Extraterrestrial_Irradiance;
    end Generic_Models;
 end Ricemath_Solar.Geometry;

@@ -9,6 +9,14 @@ from ._errors import check
 from ._native import KINDS, LIB, PROTOTYPES, ErrorDetail, _prototype
 
 Components = make_dataclass("Components", [(n, float) for n in ("ghi", "dni", "dhi")], frozen=True)
+DesotoParameters = make_dataclass(
+    "DesotoParameters", [(n, float) for n in ("il", "i0", "a", "rs", "rsh")], frozen=True
+)
+MaxPowerPoint = make_dataclass(
+    "MaxPowerPoint",
+    [(n, float) for n in ("v_mp", "i_mp", "p_mp", "i_sc", "v_oc", "fill_factor")],
+    frozen=True,
+)
 PerezComponents = make_dataclass(
     "PerezComponents", [(n, float) for n in ("isotropic", "circumsolar", "horizon")], frozen=True
 )
@@ -50,6 +58,12 @@ _NAMES = [
     "masking_angle",
     "row_shaded_fraction",
     "masked_sky_view_factor",
+    "desoto_parameters",
+    "current_at_voltage",
+    "voltage_at_current",
+    "open_circuit_voltage",
+    "short_circuit_current",
+    "max_power_point",
 ]
 FUNCTIONS = tuple(row for row in PROTOTYPES if row[0][9:].removesuffix("_f32") in _NAMES)
 
@@ -170,6 +184,10 @@ for _name, _, _kinds, _result in PART2_FUNCTIONS + PEREZ_FUNCTIONS:
 _RESULT_TYPES = {
     "rm_solar_components": Components,
     "rm_solar_components_f32": Components,
+    "rm_solar_desoto": DesotoParameters,
+    "rm_solar_desoto_f32": DesotoParameters,
+    "rm_solar_max_power": MaxPowerPoint,
+    "rm_solar_max_power_f32": MaxPowerPoint,
     "rm_solar_perez_parts": PerezComponents,
     "rm_solar_perez_parts_f32": PerezComponents,
     "rm_solar_surface_orientation": TrackerSurface,

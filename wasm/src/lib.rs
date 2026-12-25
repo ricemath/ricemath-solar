@@ -20,7 +20,11 @@ const BAD_COUNT: &str = "wrong argument count";
 
 /// The names of the functions; the index is the function number. Numbers 0 to 24 are the C
 /// exports in the order of `capi/src/lib.rs`; the rest are the core functions without a C export.
+<<<<<<< HEAD
 pub const FUNCTION_NAMES: [&CStr; 58] = [
+=======
+pub const FUNCTION_NAMES: [&CStr; 57] = [
+>>>>>>> origin/dev-001
     c"julian_day",
     c"unix_to_julian_day",
     c"spa_geocentric",
@@ -76,9 +80,14 @@ pub const FUNCTION_NAMES: [&CStr; 58] = [
     c"klucher_sky_diffuse",
     c"king_sky_diffuse",
     c"delta_t",
+<<<<<<< HEAD
     c"airmass_kasten1966",
     c"disc_kn",
     c"disc",
+=======
+    c"perez_sky_diffuse",
+    c"perez_components",
+>>>>>>> origin/dev-001
 ];
 
 /// Why a call failed.
@@ -118,6 +127,20 @@ fn put_c<T: Float>(
 ) -> Result<(), Fault> {
     r.map(|c| out.extend([c.ghi.to_f64(), c.dni.to_f64(), c.dhi.to_f64()]))
         .map_err(|e| core_fault(&e, names))
+}
+fn put_perez<T: Float>(
+    r: Result<solar::transposition::PerezComponents<T>, Error>,
+    names: &[&str],
+    out: &mut Vec<f64>,
+) -> Result<(), Fault> {
+    r.map(|p| {
+        out.extend([
+            p.isotropic.to_f64(),
+            p.circumsolar.to_f64(),
+            p.horizon.to_f64(),
+        ]);
+    })
+    .map_err(|e| core_fault(&e, names))
 }
 fn put_p<T: Float>(
     r: Result<(T, T), Error>,
@@ -544,6 +567,34 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             hour_angle
         ),
         54 => run!(put, args, out, solar::delta_t::delta_t, year),
+        55 => run!(
+            put,
+            args,
+            out,
+            solar::transposition::perez_sky_diffuse,
+            surface_tilt,
+            surface_azimuth,
+            solar_zenith,
+            solar_azimuth,
+            dni,
+            dhi,
+            dni_extra,
+            airmass_absolute
+        ),
+        56 => run!(
+            put_perez,
+            args,
+            out,
+            solar::transposition::perez_components,
+            surface_tilt,
+            surface_azimuth,
+            solar_zenith,
+            solar_azimuth,
+            dni,
+            dhi,
+            dni_extra,
+            airmass_absolute
+        ),
         21..=27 => cell_temperature::<T>(function, args, out),
         9 | 10 => clearsky::<T>(function, args, out),
         11..=13 | 28..=35 | 55..=57 => decomposition::<T>(function, args, out),
@@ -880,7 +931,25 @@ mod tests {
             one transposition::reindl_sky_diffuse [30.1, 180.0, 40.1, 170.0, 800.1, 900.1, 120.1, 1361.1];
             one transposition::klucher_sky_diffuse [30.1, 180.0, 40.1, 170.0, 900.1, 120.1];
             one transposition::king_sky_diffuse [30.1, 40.1, 900.1, 120.1];
+            one transposition::perez_sky_diffuse [30.1, 180.0, 40.1, 170.0, 800.1, 120.1, 1361.1, 1.3];
         }
+    }
+
+    #[test]
+    fn perez_components_bits_and_error() {
+        let a = [30.1, 180.0, 40.1, 170.0, 800.1, 120.1, 1361.1, 1.3];
+        let mut out = Vec::new();
+        call::<f64>(56, &a, &mut out).unwrap();
+        let p =
+            solar::transposition::perez_components(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7])
+                .unwrap();
+        let want = [p.isotropic, p.circumsolar, p.horizon].map(f64::to_bits);
+        assert_eq!(out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), want);
+        // One invalid input: a zero extraterrestrial irradiance.
+        let bad = [30.1, 180.0, 40.1, 170.0, 800.1, 120.1, 0.0, 1.3];
+        assert!(call::<f64>(56, &bad, &mut out).is_err());
+        assert!(call::<f64>(55, &bad, &mut out).is_err());
+        assert_eq!(out.len(), 0);
     }
 
     macro_rules! check {
@@ -1083,7 +1152,11 @@ mod tests {
     #[test]
     fn wrong_call_gives_100_and_empty_result() {
         assert_eq!(rm_solar_wasm_args(2), rm_solar_wasm_args(2));
+<<<<<<< HEAD
         for function in [6, 0, 58, 1000, u32::MAX] {
+=======
+        for function in [6, 0, 57, 1000, u32::MAX] {
+>>>>>>> origin/dev-001
             assert_eq!(
                 rm_solar_wasm_call(function),
                 RM_SOLAR_WASM_BAD_CALL,
@@ -1115,11 +1188,18 @@ mod tests {
             .filter(|l| {
                 l.starts_with("scalar!(\"")
                     || l.starts_with("components!(\"")
+                    || l.starts_with("perez_components!(\"")
                     || l.starts_with("pub unsafe extern \"C\" fn rm_solar_")
             })
             .count();
+<<<<<<< HEAD
         // 5 exports are not numeric functions; `rm_solar_perez_sky_diffuse` is not in the wasm module yet.
         assert_eq!(c_exports - 5 - 1, FUNCTION_NAMES.len());
         assert_eq!(rm_solar_wasm_function_count(), 58);
+=======
+        // 5 exports are not numeric functions; the 3 DISC exports are not in the wasm module yet.
+        assert_eq!(c_exports - 5 - 3, FUNCTION_NAMES.len());
+        assert_eq!(rm_solar_wasm_function_count(), 57);
+>>>>>>> origin/dev-001
     }
 }

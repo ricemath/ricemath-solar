@@ -19,6 +19,15 @@ public enum SolarErrorKind
 
     /// <summary>The C library gave a failure that this binding does not know.</summary>
     UnknownError = 5,
+
+    /// <summary>A standard deviation is negative, infinite or NaN.</summary>
+    InvalidStdDev = 6,
+
+    /// <summary>An uncertain output is not available; Reason says why.</summary>
+    Unavailable = 7,
+
+    /// <summary>The formula changes within 2 standard deviations and the output steps; no standard deviation is given.</summary>
+    SeamJump = 8,
 }
 
 /// <summary>A failed calculation. It holds a copy of every field of the C error detail.</summary>
@@ -37,6 +46,15 @@ public sealed class SolarException : Exception
         FoundValue = detail.FoundValue;
         Field = Text(detail.Field);
         Reason = Text(detail.Reason);
+    }
+
+    internal SolarException(SolarErrorKind kind, string field, string reason)
+        : base(kind + ": " + field + ": " + reason)
+    {
+        Kind = kind;
+        Position = -1;
+        Field = field;
+        Reason = reason;
     }
 
     /// <summary>Gets the error kind.</summary>

@@ -20,13 +20,21 @@ function run(root: string, ...args: string[]): ReturnType<typeof spawnSync> {
     encoding: "utf8",
   });
 }
+<<<<<<< HEAD
 await test("Given JSDoc, when checked, then the 58 plain functions and their _U forms match", (): void => {
+=======
+await test("Given JSDoc, when checked, then the 57 plain functions and their _U forms match", (): void => {
+>>>>>>> origin/dev-001
   const result = run(process.cwd(), "functions-json", "--check");
   assert.equal(result.status, 0, String(result.stderr));
   const metadata = JSON.parse(readFileSync("excel/generated/functions.json", "utf8")) as {
     functions: { id: string; result: { dimensionality: string } }[];
   };
+<<<<<<< HEAD
   assert.equal(metadata.functions.filter((fn) => !fn.id.endsWith("_U")).length, 58);
+=======
+  assert.equal(metadata.functions.filter((fn) => !fn.id.endsWith("_U")).length, 57);
+>>>>>>> origin/dev-001
   assert.equal(
     metadata.functions.filter((fn) => fn.id.endsWith("_U")).length,
     Object.keys(uncertain).length,

@@ -27,6 +27,7 @@ const fields = {
   topocentric: "hour_angle right_ascension declination elevation_uncorrected elevation zenith azimuth".split(" "),
   components: ["ghi", "dni", "dhi"],
   sunTimes: ["transit", "sunrise", "sunset"],
+  perezComponents: ["isotropic", "circumsolar", "horizon"],
 };
 
 // Member, module function name, positional argument names, optional result record.
@@ -90,6 +91,8 @@ const members = [
   ["airmassKasten1966", "airmass_kasten1966", "zenith"],
   ["discKn", "disc_kn", "kt airmass"],
   ["disc", "disc", "ghi zenith i0_normal airmass_absolute"],
+  ["perezSkyDiffuse", "perez_sky_diffuse", "surface_tilt surface_azimuth solar_zenith solar_azimuth dni dhi dni_extra airmass_absolute"],
+  ["perezComponents", "perez_components", "surface_tilt surface_azimuth solar_zenith solar_azimuth dni dhi dni_extra airmass_absolute", "perezComponents"],
 ];
 
 /** @param {string} reason @returns {never} */

@@ -476,4 +476,52 @@ internal static partial class Native
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial IntPtr rm_solar_version();
 
+    [LibraryImport(Library, EntryPoint = "rm_solar_desoto_parameters")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_solar_desoto_parameters(double s, double t_cell, double alpha_sc, double a_ref, double il_ref, double i0_ref, double rsh_ref, double rs, double eg_ref, double deg_dt, out DesotoParameters result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_solar_desoto_parameters_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_solar_desoto_parameters_f32(float s, float t_cell, float alpha_sc, float a_ref, float il_ref, float i0_ref, float rsh_ref, float rs, float eg_ref, float deg_dt, out DesotoParametersF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_solar_current_at_voltage")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_solar_current_at_voltage(double v, double il, double i0, double a, double rs, double rsh, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_solar_current_at_voltage_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_solar_current_at_voltage_f32(float v, float il, float i0, float a, float rs, float rsh, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_solar_voltage_at_current")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_solar_voltage_at_current(double i, double il, double i0, double a, double rs, double rsh, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_solar_voltage_at_current_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_solar_voltage_at_current_f32(float i, float il, float i0, float a, float rs, float rsh, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_solar_open_circuit_voltage")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_solar_open_circuit_voltage(double il, double i0, double a, double rs, double rsh, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_solar_open_circuit_voltage_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_solar_open_circuit_voltage_f32(float il, float i0, float a, float rs, float rsh, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_solar_short_circuit_current")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_solar_short_circuit_current(double il, double i0, double a, double rs, double rsh, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_solar_short_circuit_current_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_solar_short_circuit_current_f32(float il, float i0, float a, float rs, float rsh, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_solar_max_power_point")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_solar_max_power_point(double il, double i0, double a, double rs, double rsh, out MaxPowerPoint result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_solar_max_power_point_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_solar_max_power_point_f32(float il, float i0, float a, float rs, float rsh, out MaxPowerPointF32 result, ref ErrorDetail detail);
+
 }

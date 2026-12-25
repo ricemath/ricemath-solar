@@ -122,6 +122,36 @@ int32_t rmcob_delta_t_f32(const float *year, float *out, rm_solar_error_detail *
     return rm_solar_delta_t_f32(*year, out, detail);
 }
 
+int32_t rmcob_desoto_parameters_f32(const float *s, const float *t_cell, const float *alpha_sc, const float *a_ref, const float *il_ref, const float *i0_ref, const float *rsh_ref, const float *rs, const float *eg_ref, const float *deg_dt, rm_solar_desoto_f32 *out, rm_solar_error_detail *detail)
+{
+    return rm_solar_desoto_parameters_f32(*s, *t_cell, *alpha_sc, *a_ref, *il_ref, *i0_ref, *rsh_ref, *rs, *eg_ref, *deg_dt, out, detail);
+}
+
+int32_t rmcob_current_at_voltage_f32(const float *v, const float *il, const float *i0, const float *a, const float *rs, const float *rsh, float *out, rm_solar_error_detail *detail)
+{
+    return rm_solar_current_at_voltage_f32(*v, *il, *i0, *a, *rs, *rsh, out, detail);
+}
+
+int32_t rmcob_voltage_at_current_f32(const float *i, const float *il, const float *i0, const float *a, const float *rs, const float *rsh, float *out, rm_solar_error_detail *detail)
+{
+    return rm_solar_voltage_at_current_f32(*i, *il, *i0, *a, *rs, *rsh, out, detail);
+}
+
+int32_t rmcob_open_circuit_voltage_f32(const float *il, const float *i0, const float *a, const float *rs, const float *rsh, float *out, rm_solar_error_detail *detail)
+{
+    return rm_solar_open_circuit_voltage_f32(*il, *i0, *a, *rs, *rsh, out, detail);
+}
+
+int32_t rmcob_short_circuit_current_f32(const float *il, const float *i0, const float *a, const float *rs, const float *rsh, float *out, rm_solar_error_detail *detail)
+{
+    return rm_solar_short_circuit_current_f32(*il, *i0, *a, *rs, *rsh, out, detail);
+}
+
+int32_t rmcob_max_power_point_f32(const float *il, const float *i0, const float *a, const float *rs, const float *rsh, rm_solar_max_power_f32 *out, rm_solar_error_detail *detail)
+{
+    return rm_solar_max_power_point_f32(*il, *i0, *a, *rs, *rsh, out, detail);
+}
+
 int32_t rmcob_ross_temperature_f32(const float *poa_global, const float *temp_air, const float *noct, float *out, rm_solar_error_detail *detail)
 {
     return rm_solar_ross_temperature_f32(*poa_global, *temp_air, *noct, out, detail);

@@ -41,8 +41,8 @@ def cases() -> list:
             label,
         )
     for row in FUNCTIONS:
-        if row[0][9:] not in NAMES:
-            continue  # the DISC functions have no wasm row; tests/test_disc.py replays them
+        if row[0][9:].removesuffix("_f32") not in NAMES:
+            continue  # No WebAssembly row: test_single_diode.py and test_disc.py cover it.
         assert len(groups.get((row[0][9:], True), {})) >= 2, row[0]
     selected = []
     for group in groups.values():
@@ -89,7 +89,7 @@ def test_interface() -> None:
         a.asname or a.name for n in stub.body if isinstance(n, ast.ImportFrom) for a in n.names
     }
     assert set(solar.__all__) <= declared.keys() | imports
-    assert len(FUNCTIONS) == 68
+    assert len(FUNCTIONS) == 80
     for row in FUNCTIONS:
         name = row[0][9:]
         function = getattr(solar, name)
@@ -114,7 +114,7 @@ def test_interface() -> None:
 def test_missing_library(tmp_path: Path) -> None:
     """Given a missing override, when imported, then the exception names both paths."""
     missing = tmp_path / "missing.so"
-    env = dict(os.environ, RICEMATH_SOLAR_LIB=str(missing))
+    env = os.environ | {"RICEMATH_SOLAR_LIB": str(missing)}
     result = subprocess.run(
         [sys.executable, "-c", "import pyrmathsolar"],
         env=env,

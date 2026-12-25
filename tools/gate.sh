@@ -416,6 +416,7 @@ RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" RICEMATH_SOLA
 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.solar.UncertainTest
 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.solar.OverloadTest
 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.solar.ReferenceTest
+RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.solar.SingleDiodeTest
 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.solar.PerezTest
 java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.solar.LoaderTest
 java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.solar.UserPageTest
@@ -616,6 +617,7 @@ mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_solar_wasm.wasm target/wasm/solar.wasm
 node wasm/tests/check-types.mjs target/wasm/solar.wasm
 node wasm/tests/uncertain.mjs target/wasm/solar.wasm
+node wasm/tests/perez.mjs target/wasm/solar.wasm
 cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/solar.wasm target/wasm/fixture_results.tsv
 

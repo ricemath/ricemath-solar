@@ -1,4 +1,5 @@
 with Ada.Numerics.Generic_Elementary_Functions;
+with Ricemath_Solar.Dual;
 with Ricemath_Solar.Spa_Geocentric;
 
 package body Ricemath_Solar.Position
@@ -306,6 +307,233 @@ is
             Integral := 0.0;
          end if;
          return Value (Dni_Extra * (24.0 / Pi_R * Integral));
+      end Daily_Extraterrestrial_Horizontal;
+      package D is new Ricemath_Solar.Dual.Generic_Dual (Real);
+      use M;
+      use type D.Dual;
+
+      No_Hi : constant Real := Real'Last;
+
+      function Input_Error (S : Real_Array; R : Correlation) return Error
+      is (Check_Std_Dev (S) or Check_Correlation (R, S'Length));
+
+      function Out_Of
+        (Nominal : Real;
+         Out_D   : D.Dual;
+         V, S    : Real_Array;
+         Lo, Hi  : Real_Array;
+         Names   : String;
+         Dec     : D.Dual;
+         Seam_In : Positive;
+         Seam_Nm : String;
+         R       : Correlation) return Output;
+      --  The output of one value: gradient from Out_D, seam note from Dec.
+
+      function Out_Of
+        (Nominal : Real;
+         Out_D   : D.Dual;
+         V, S    : Real_Array;
+         Lo, Hi  : Real_Array;
+         Names   : String;
+         Dec     : D.Dual;
+         Seam_In : Positive;
+         Seam_Nm : String;
+         R       : Correlation) return Output
+      is
+         Gr : constant D.Grad := D.Gradient (Out_D, V'Length);
+         Dr : constant D.Grad := D.Gradient (Dec, V'Length);
+         G  : constant Real_Array (1 .. V'Length) :=
+           Real_Array (Gr (1 .. V'Length));
+         Dg : constant Real_Array (1 .. V'Length) :=
+           Real_Array (Dr (1 .. V'Length));
+         O  : constant Output := Build (V, S, Lo, Hi, G, Names, Nominal, R);
+         Dv : constant Output := Build (V, S, Lo, Hi, Dg, Names, Dec.V, R);
+      begin
+         return Seam_Note (O, Seam_In, Seam_Nm, Dec.V, Std_Dev (Dv));
+      end Out_Of;
+
+      function Finish
+        (Plain   : Result;
+         Out_D   : D.Dual;
+         V, S    : Real_Array;
+         Lo, Hi  : Real_Array;
+         Names   : String;
+         Dec     : D.Dual;
+         Seam_In : Positive;
+         Seam_Nm : String;
+         R       : Correlation) return Measured_Result;
+
+      function Finish
+        (Plain   : Result;
+         Out_D   : D.Dual;
+         V, S    : Real_Array;
+         Lo, Hi  : Real_Array;
+         Names   : String;
+         Dec     : D.Dual;
+         Seam_In : Positive;
+         Seam_Nm : String;
+         R       : Correlation) return Measured_Result
+      is
+         E : constant Error := Input_Error (S, R);
+      begin
+         if E.Kind /= No_Error then
+            return (Ok => False, Failure => E);
+         elsif not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         return
+           (Ok        => True,
+            Out_Value =>
+              Out_Of
+                (Plain.Value,
+                 Out_D,
+                 V,
+                 S,
+                 Lo,
+                 Hi,
+                 Names,
+                 Dec,
+                 Seam_In,
+                 Seam_Nm,
+                 R));
+      end Finish;
+
+      function Hour_Angle
+        (Hours_Ut, Longitude, Equation_Of_Time : Measured;
+         R                                     : Correlation := No_Correlation)
+         return Measured_Result
+      is
+         A  : constant D.Dual :=
+           D.Scale (D.Var (Hours_Ut.Value, 1) - D.Const (12.0), 15.0)
+           + D.Var (Longitude.Value, 2)
+           + D.Scale (D.Var (Equation_Of_Time.Value, 3), 0.25);
+         K  : constant Real := Real'Floor ((A.V + 180.0) / 360.0);
+         Od : constant D.Dual := A - D.Const (360.0 * K);
+      begin
+         return
+           Finish
+             (Hour_Angle
+                (Hours_Ut.Value, Longitude.Value, Equation_Of_Time.Value),
+              Od,
+              [Hours_Ut.Value, Longitude.Value, Equation_Of_Time.Value],
+              [Hours_Ut.Std_Dev, Longitude.Std_Dev, Equation_Of_Time.Std_Dev],
+              [0.0, -180.0, -30.0],
+              [24.0, 180.0, 30.0],
+              "hours_ut,longitude,equation_of_time",
+              (if Od.V >= 0.0
+               then Od - D.Const (180.0)
+               else Od + D.Const (180.0)),
+              1,
+              "hours_ut",
+              R);
+      end Hour_Angle;
+
+      function Analytic_Sun_Position
+        (Latitude, Declination, Hour_Angle : Measured;
+         R                                 : Correlation := No_Correlation)
+         return Measured_Pair
+      is
+         E     : constant Error :=
+           Check_Std_Dev
+             ([Latitude.Std_Dev, Declination.Std_Dev, Hour_Angle.Std_Dev])
+           or Check_Correlation (R, 3);
+         Pl    : constant Pair_Result :=
+           Analytic_Sun_Position
+             (Latitude.Value, Declination.Value, Hour_Angle.Value);
+         P     : constant D.Dual := D.Rad (D.Var (Latitude.Value, 1));
+         Dc    : constant D.Dual := D.Rad (D.Var (Declination.Value, 2));
+         H     : constant D.Dual := D.Rad (D.Var (Hour_Angle.Value, 3));
+         Raw   : constant D.Dual :=
+           D.Sin (P) * D.Sin (Dc) + D.Cos (P) * D.Cos (Dc) * D.Cos (H);
+         Cl    : constant D.Dual :=
+           (if Raw.V > 1.0
+            then D.Const (1.0)
+            elsif Raw.V < -1.0
+            then D.Const (-1.0)
+            else Raw);
+         South : constant D.Dual :=
+           D.Cos (H) * D.Sin (P) - D.Tan (Dc) * D.Cos (P);
+         Az    : constant D.Dual :=
+           D.Deg (D.Atan2 (D.Sin (H), South)) + D.Const (180.0);
+         Wrap  : constant Real := Real'Floor (Az.V / 360.0);
+         Azw   : constant D.Dual := Az - D.Const (360.0 * Wrap);
+         V     : constant Real_Array :=
+           [Latitude.Value, Declination.Value, Hour_Angle.Value];
+         S     : constant Real_Array :=
+           [Latitude.Std_Dev, Declination.Std_Dev, Hour_Angle.Std_Dev];
+         Lo    : constant Real_Array := [-90.0, -24.0, -180.0];
+         Hi    : constant Real_Array := [90.0, 24.0, 180.0];
+         Names : constant String := "latitude,declination,hour_angle";
+      begin
+         if E.Kind /= No_Error then
+            return (Ok => False, Failure => E);
+         elsif not Pl.Ok then
+            return (Ok => False, Failure => Pl.Failure);
+         end if;
+         return
+           (Ok      => True,
+            Zenith  =>
+              Out_Of
+                (Pl.Value.Zenith,
+                 D.Deg (D.Arccos (Cl)),
+                 V,
+                 S,
+                 Lo,
+                 Hi,
+                 Names,
+                 (if Raw.V >= 0.0
+                  then Raw - D.Const (1.0)
+                  else -Raw - D.Const (1.0)),
+                 1,
+                 "latitude",
+                 R),
+            Azimuth =>
+              Out_Of
+                (Pl.Value.Azimuth,
+                 Azw,
+                 V,
+                 S,
+                 Lo,
+                 Hi,
+                 Names,
+                 (if Azw.V < 180.0 then Azw else Azw - D.Const (360.0)),
+                 3,
+                 "hour_angle",
+                 R));
+      end Analytic_Sun_Position;
+
+      function Daily_Extraterrestrial_Horizontal
+        (Latitude, Declination, Dni_Extra : Measured;
+         R                                : Correlation := No_Correlation)
+         return Measured_Result
+      is
+         P  : constant D.Dual := D.Rad (D.Var (Latitude.Value, 1));
+         Dc : constant D.Dual := D.Rad (D.Var (Declination.Value, 2));
+         A  : constant D.Dual := D.Sin (P) * D.Sin (Dc);
+         B  : constant D.Dual := D.Cos (P) * D.Cos (Dc);
+         W  : constant D.Dual :=
+           (if A.V >= B.V
+            then D.Const (Pi_R)
+            elsif -A.V >= B.V
+            then D.Const (0.0)
+            else D.Arccos (-A / B));
+         I0 : constant D.Dual := B * D.Sin (W) + W * A;
+         Ig : constant D.Dual := (if I0.V > 0.0 then I0 else D.Const (0.0));
+      begin
+         return
+           Finish
+             (Daily_Extraterrestrial_Horizontal
+                (Latitude.Value, Declination.Value, Dni_Extra.Value),
+              D.Var (Dni_Extra.Value, 3) * D.Scale (Ig, 24.0 / Pi_R),
+              [Latitude.Value, Declination.Value, Dni_Extra.Value],
+              [Latitude.Std_Dev, Declination.Std_Dev, Dni_Extra.Std_Dev],
+              [-90.0, -24.0, 0.0],
+              [90.0, 24.0, No_Hi],
+              "latitude,declination,dni_extra",
+              (if A.V >= 0.0 then A - B else -A - B),
+              1,
+              "latitude",
+              R);
       end Daily_Extraterrestrial_Horizontal;
    end Generic_Models;
 end Ricemath_Solar.Position;

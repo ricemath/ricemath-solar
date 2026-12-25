@@ -1611,6 +1611,124 @@
       }
     },
     {
+      "id": "PEREZ_SKY_DIFFUSE",
+      "name": "PEREZ_SKY_DIFFUSE",
+      "description": "Calculate Perez sky diffuse irradiance.",
+      "parameters": [
+        {
+          "name": "surface_tilt",
+          "description": "Tilt in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_azimuth",
+          "description": "Azimuth east of north in degrees, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_azimuth",
+          "description": "Azimuth east of north in degrees, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni",
+          "description": "Direct normal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dhi",
+          "description": "Diffuse horizontal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni_extra",
+          "description": "Extraterrestrial normal irradiance in W/m², finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "airmass_absolute",
+          "description": "Absolute air mass, dimensionless, finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PEREZ_COMPONENTS",
+      "name": "PEREZ_COMPONENTS",
+      "description": "Calculate the three parts of Perez sky diffuse irradiance.",
+      "parameters": [
+        {
+          "name": "surface_tilt",
+          "description": "Tilt in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_azimuth",
+          "description": "Azimuth east of north in degrees, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_zenith",
+          "description": "Zenith in degrees, finite in [0, 180].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "solar_azimuth",
+          "description": "Azimuth east of north in degrees, finite in [-360, 360].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni",
+          "description": "Direct normal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dhi",
+          "description": "Diffuse horizontal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dni_extra",
+          "description": "Extraterrestrial normal irradiance in W/m², finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "airmass_absolute",
+          "description": "Absolute air mass, dimensionless, finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "KLUCHER_SKY_DIFFUSE",
       "name": "KLUCHER_SKY_DIFFUSE",
       "description": "Calculate Klucher sky diffuse irradiance.",

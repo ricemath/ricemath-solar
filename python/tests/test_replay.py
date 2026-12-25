@@ -76,7 +76,9 @@ FUNCTIONS = {
     "king_sky_diffuse": (solar.king_sky_diffuse, ()),
 }
 ROOT = Path(__file__).resolve().parents[2]
-NAMES = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text().split("];", 1)[0])
+# The Perez functions have their own replay files (test_perez.py), not the shared fixture rows.
+_LIB = (ROOT / "wasm/src/lib.rs").read_text().split("];", 1)[0]
+NAMES = [n for n in re.findall(r'c"(\w+)"', _LIB) if not n.startswith("perez_")]
 
 
 def numbers(text: str) -> list[float]:
@@ -170,7 +172,11 @@ def compare_call(record: Record) -> str | None:
         actual = ",".join(struct.pack(">d", value).hex() for value in values) or "-"
     except solar.SolarError as error:
         status, field = error.status, error.name or "-"
-    if (actual, status, field) != (record.expected, expected_status(record), record.field):
+    if (actual, status, field) != (
+        record.expected,
+        expected_status(record),
+        record.field,
+    ):
         return (
             f"{record.kind} {record.name} {record.case}: "
             f"{actual}/{status}/{field} != {record.expected}/{record.status}/{record.field}"
@@ -296,7 +302,13 @@ def test_wheel_holds_both_layers() -> None:
     names = set(zipfile.ZipFile(WHEEL).namelist())
     native = [n for n in names if re.fullmatch(r"pyrmathsolar/_native_pyo3\.(abi3\.so|pyd)", n)]
     assert native, sorted(names)
-    for layer in ("_native.py", "_functions.py", "_errors.py", "_names.py", "__init__.py"):
+    for layer in (
+        "_native.py",
+        "_functions.py",
+        "_errors.py",
+        "_names.py",
+        "__init__.py",
+    ):
         assert f"pyrmathsolar/{layer}" in names, layer
     assert "pyrmathsolar/py.typed" in names
     assert "pyrmathsolar/__init__.pyi" in names

@@ -92,6 +92,45 @@ A failed call throws `SolarException`. A status code never reaches you as a numb
 The process keeps running after the exception.
 The header has no callback function, so no delegate is needed.
 
+## Numbers with an uncertainty
+
+Plain calls do not change. The signature, the result, the error messages and the speed are those of the plain call, and you need no new argument or package.
+If you know the standard deviation of your measurements, give a `Measured(Value, StdDev)` for each input, in the order of the plain call.
+The method has the same name and returns an `UncertainResult` with `Value`, `StdDev`, `Gradient` and `Warnings`.
+`Value` has the same bits as the plain result. `Measured.Exact(x)` is an exact input (`StdDev` 0).
+`StdDev` has the unit of its input; for a temperature it is a difference in degrees.
+The page of the [numbers with an uncertainty](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/numbers-with-an-uncertainty.md) explains the rules.
+
+```csharp
+using RiceMath.Solar;
+
+double plain = Solar.FaimanTemperature(800.0, 25.0, 2.0, 25.0, 6.0);
+Console.WriteLine($"plain:     {plain:F4}");
+
+UncertainResult r = Solar.FaimanTemperature(
+    new Measured(800.0, 5.0), Measured.Exact(25.0), Measured.Exact(2.0), Measured.Exact(25.0), Measured.Exact(6.0));
+Console.WriteLine($"uncertain: {r.Value:F4} +/- {r.StdDev:F4}");
+
+UncertainResult edge = Solar.RelativeAirMass(new Measured(89.0, 1.0));
+Console.WriteLine($"warning:   {edge.Warnings[0]}");
+```
+
+The output is:
+
+```text
+plain:     46.6216
+uncertain: 46.6216 +/- 0.1351
+warning:   near_limit: input zenith is within 2 standard deviations of its limit
+```
+
+A warning is not a failure: you get the full result, and `ToString` shows the warnings.
+A nominal value outside the range is an error, as in the plain call.
+A negative, infinite or NaN `StdDev` throws `SolarException` with `Kind` `InvalidStdDev` and `Field` `std_dev`.
+Where the formula changes (a seam) within 2 standard deviations, a small step gives a result with a warning and a larger `StdDev`.
+`IsAvailable` tells whether `Value` and `StdDev` can be read; reading an output that is not available throws `SolarException` with `Kind` `Unavailable` and the reason.
+A step that is too large throws `SolarException` with `Kind` `SeamJump` or `NoValue` and the reason, because no `StdDev` is correct there.
+The methods of the class `Uncertain` with the ending `Propagate` take spans of values and standard deviations and a row-major correlation matrix; an empty matrix is the identity.
+
 ## Methods and units
 
 Call static methods on `Solar` in the namespace `RiceMath.Solar`. Names use PascalCase.
@@ -1119,6 +1158,121 @@ All scalar inputs must be finite and satisfy the bounds below.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the linear absorbed-power heat balance.
+
+### DesotoParameters
+
+**In plain words:** Calculates the five circuit values of a solar module at the sunlight and cell temperature you give.
+
+**Inputs:**
+
+- `s`: W/m²; effective irradiance; at least 0.
+- `tCell`: °C; cell temperature; above -273.15.
+- `alphaSc`: A/K; short-circuit current temperature coefficient.
+- `aRef`: V; ideality factor at 25 °C; greater than 0.
+- `ilRef`: A; photocurrent at 1000 W/m² and 25 °C; at least 0.
+- `i0Ref`: A; saturation current at reference; greater than 0.
+- `rshRef`: ohm; shunt resistance at reference; greater than 0, infinite allowed.
+- `rs`: ohm; series resistance; at least 0.
+- `egRef`: eV; band gap at 25 °C; greater than 0.
+- `degDt`: 1/K; band gap temperature coefficient.
+
+**Result:** A record with `il` (A), `i0` (A), `a` (V), `rs` (ohm) and `rsh` (ohm).
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Uses the De Soto five-parameter equations.
+
+### CurrentAtVoltage
+
+**In plain words:** Calculates the current a solar module gives at a terminal voltage.
+
+**Inputs:**
+
+- `v`: V; module voltage.
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** Current in A.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Solves the single-diode equation.
+
+### VoltageAtCurrent
+
+**In plain words:** Calculates the voltage a solar module gives at a current.
+
+**Inputs:**
+
+- `i`: A; module current.
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** Voltage in V.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Solves the single-diode equation.
+
+### OpenCircuitVoltage
+
+**In plain words:** Calculates the voltage of a solar module with no current.
+
+**Inputs:**
+
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** Voltage in V.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Solves the single-diode equation at zero current.
+
+### ShortCircuitCurrent
+
+**In plain words:** Calculates the current of a solar module with no voltage.
+
+**Inputs:**
+
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** Current in A.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Solves the single-diode equation at zero voltage.
+
+### MaxPowerPoint
+
+**In plain words:** Finds the voltage and current where a solar module gives the most power.
+
+**Inputs:**
+
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** A record with `vMp` (V), `iMp` (A), `pMp` (W), `iSc` (A), `vOc` (V) and `fillFactor`.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Solves `I' V + I V' = 0` with a bracketed Newton step.
 
 ### ErrorKind
 

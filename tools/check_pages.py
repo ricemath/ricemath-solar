@@ -46,6 +46,7 @@ RUST_ONLY = {
 # when their language has them.
 DISC_NAMES = {"disc", "disckn", "airmasskasten1966"}
 DISC_PAGES = {"go/README.md", "docs/ada.md", "wasm/js/README.md", "docs/excel.md"}
+PLACEHOLDERS = ("under-construction.md", "numbers-with-an-uncertainty.md")
 FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 
@@ -153,6 +154,7 @@ def check(root: pathlib.Path) -> list[str]:
                                "cobol/README.md")}
     paths.update((root / "docs").glob("*.md"))
     paths.update((root / "docs/pages").glob("*.md"))
+    paths.add(root / "docs/guide/numbers-with-an-uncertainty.md")
     faults = []
     for page in sorted(paths):
         if not page.is_file():
@@ -161,7 +163,7 @@ def check(root: pathlib.Path) -> list[str]:
         if page == path or "<!-- user-page -->" in content.splitlines():
             faults.extend(f"{page.relative_to(root)}: {fault}" for fault in page_faults(
                 content, canonical, catalog=page == path,
-                placeholder=page.name == "under-construction.md",
+                placeholder=page.name in PLACEHOLDERS,
                 pending=pending_names(page, path, root)))
     return faults
 

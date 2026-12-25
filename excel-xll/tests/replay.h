@@ -98,20 +98,30 @@ static int decode(char *text, double *values, size_t capacity, size_t *count) {
         (void)memcpy(&values[(*count)++], &bits, sizeof(bits));
     } return 1;
 }
+/* Later work (part 3): single-diode exports that have no UDF yet. The check fails if this list changes. */
+static const char *const pending_udfs[] = {"desoto_parameters", "current_at_voltage", "voltage_at_current", "open_circuit_voltage", "short_circuit_current", "max_power_point"};
+static int is_pending(const char *name) {
+    for (size_t i = 0; i < sizeof(pending_udfs) / sizeof(pending_udfs[0]); ++i) { if (strcmp(pending_udfs[i], name) == 0) { return 1; } } return 0;
+}
+static int udf_problem(const char *name) {
+    int found = 0;
+    for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { if (strcmp(rows[i].proc + 4, name) == 0) { found = 1; } }
+    if (found == is_pending(name)) { (void)fprintf(stderr, "UDF and pending list disagree: rm_solar_%s\n", name); return 1; }
+    return 0;
+}
 static int coverage(const char *fixtures) {
     char path[2048]; (void)snprintf(path, sizeof(path), "%s/../../capi/include/ricemath_solar.h", fixtures);
     FILE *header = fopen(path, "r"); if (header == NULL) { return 1; }
-    char line[2048]; int missing = 0;
+    char line[2048]; int missing = 0; size_t pending_seen = 0;
     while (fgets(line, sizeof(line), header) != NULL) {
         char *name = strstr(line, "int32_t rm_solar_"); if (name == NULL) { continue; }
         name += strlen("int32_t rm_solar_"); char *end = strchr(name, '('); if (end == NULL) { continue; } *end = '\0';
         if (strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
         /* perez_components has three outputs; the XLL has no shape for it (see the XLL page). */
         if (strcmp(name, "perez_components") == 0) { continue; }
-        int found = 0;
-        for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { if (strcmp(rows[i].proc + 4, name) == 0) { found = 1; } }
-        if (!found) { (void)fprintf(stderr, "Missing UDF: rm_solar_%s\n", name); ++missing; }
+        missing += udf_problem(name); pending_seen += (size_t)is_pending(name);
     }
+    if (pending_seen != sizeof(pending_udfs) / sizeof(pending_udfs[0])) { (void)fprintf(stderr, "Pending list does not match the header\n"); ++missing; }
     (void)fclose(header); return missing;
 }
 typedef int (*Replay)(HMODULE, const double *, size_t, const double *, size_t, int32_t);

@@ -179,6 +179,12 @@ Index of functions:
 - [`row_shaded_fraction`](#row_shaded_fraction)
 - [`masked_sky_view_factor`](#masked_sky_view_factor)
 - [`haurwitz_ghi`](#haurwitz_ghi)
+- [`desoto_parameters`](#desoto_parameters)
+- [`current_at_voltage`](#current_at_voltage)
+- [`voltage_at_current`](#voltage_at_current)
+- [`open_circuit_voltage`](#open_circuit_voltage)
+- [`short_circuit_current`](#short_circuit_current)
+- [`max_power_point`](#max_power_point)
 - [`ineichen_perez`](#ineichen_perez)
 - [`clearness_index`](#clearness_index)
 - [`erbs_diffuse_fraction`](#erbs_diffuse_fraction)
@@ -1170,6 +1176,273 @@ Output:
 ```
 
 **Method:** Uses the Haurwitz clear-sky model.
+
+### `desoto_parameters`
+
+**In plain words:** Calculates the five circuit values of a solar module at the sunlight and cell temperature you give.
+
+**Call:** `def desoto_parameters(s: float, t_cell: float, alpha_sc: float, a_ref: float, il_ref: float, i0_ref: float, rsh_ref: float, rs: float, eg_ref: float, deg_dt: float) -> DesotoParameters: ...`
+
+**32-bit form:** `desoto_parameters_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | `float` | W/m² | effective irradiance, with the air mass modifier | at least 0. |
+| `t_cell` | `float` | °C | cell temperature | above -273.15. |
+| `alpha_sc` | `float` | A/K | short-circuit current temperature coefficient. | no limit. |
+| `a_ref` | `float` | V | ideality factor at 25 °C | greater than 0. |
+| `il_ref` | `float` | A | photocurrent at 1000 W/m² and 25 °C | at least 0. |
+| `i0_ref` | `float` | A | saturation current at reference | greater than 0. |
+| `rsh_ref` | `float` | ohm | shunt resistance at reference | greater than 0, infinite allowed. |
+| `rs` | `float` | ohm | series resistance | at least 0. |
+| `eg_ref` | `float` | eV | band gap at 25 °C | greater than 0. |
+| `deg_dt` | `float` | 1/K | band gap temperature coefficient. | no limit. |
+
+**Result:** `DesotoParameters`. A record with `il` (A), `i0` (A), `a` (V), `rs` (ohm) and `rsh` (ohm; infinite at zero irradiance).
+
+**Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
+- `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs.
+
+**Example:**
+
+```python
+import pyrmathsolar as solar
+
+result = solar.desoto_parameters(1000, 25, 0.003, 1.8, 6, 1e-10, 300, 0.3, 1.121, -0.0002677)
+print(result.il)
+print(result.rsh)
+```
+
+Output:
+
+```text
+6.0
+300.0
+```
+
+**Method:** Uses the De Soto five-parameter equations.
+
+### `current_at_voltage`
+
+**In plain words:** Calculates the current a solar module gives at a terminal voltage.
+
+**Call:** `def current_at_voltage(v: float, il: float, i0: float, a: float, rs: float, rsh: float) -> float: ...`
+
+**32-bit form:** `current_at_voltage_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v` | `float` | V | terminal voltage | at least 0. |
+| `il` | `float` | A | photocurrent | at least 0. |
+| `i0` | `float` | A | diode saturation current | greater than 0. |
+| `a` | `float` | V | modified ideality factor | greater than 0. |
+| `rs` | `float` | ohm | series resistance | at least 0. |
+| `rsh` | `float` | ohm | shunt resistance | greater than 0, infinite allowed. |
+
+**Result:** `float`. Current in A.
+
+**Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
+- `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs.
+
+**Example:**
+
+```python
+import pyrmathsolar as solar
+
+result = solar.current_at_voltage(30, 6, 1e-10, 1.8, 0.3, 300)
+print(result)
+```
+
+Output:
+
+```text
+5.889491625233302
+```
+
+**Method:** Solves `I = IL - I0 (exp((V + I Rs)/a) - 1) - (V + I Rs)/Rsh` by its diode voltage.
+
+### `voltage_at_current`
+
+**In plain words:** Calculates the voltage a solar module gives at a current.
+
+**Call:** `def voltage_at_current(i: float, il: float, i0: float, a: float, rs: float, rsh: float) -> float: ...`
+
+**32-bit form:** `voltage_at_current_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `i` | `float` | A | current | from 0 to `il`. |
+| `il` | `float` | A | photocurrent | at least 0. |
+| `i0` | `float` | A | diode saturation current | greater than 0. |
+| `a` | `float` | V | modified ideality factor | greater than 0. |
+| `rs` | `float` | ohm | series resistance | at least 0. |
+| `rsh` | `float` | ohm | shunt resistance | greater than 0, infinite allowed. |
+
+**Result:** `float`. Voltage in V.
+
+**Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
+- `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs.
+
+**Example:**
+
+```python
+import pyrmathsolar as solar
+
+result = solar.voltage_at_current(3, 6, 1e-10, 1.8, 0.3, 300)
+print(result)
+```
+
+Output:
+
+```text
+42.43520728268734
+```
+
+**Method:** Solves the circuit equation by its diode voltage.
+
+### `open_circuit_voltage`
+
+**In plain words:** Calculates the voltage of a solar module with no current.
+
+**Call:** `def open_circuit_voltage(il: float, i0: float, a: float, rs: float, rsh: float) -> float: ...`
+
+**32-bit form:** `open_circuit_voltage_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `il` | `float` | A | photocurrent | at least 0. |
+| `i0` | `float` | A | diode saturation current | greater than 0. |
+| `a` | `float` | V | modified ideality factor | greater than 0. |
+| `rs` | `float` | ohm | series resistance | at least 0. |
+| `rsh` | `float` | ohm | shunt resistance | greater than 0, infinite allowed. |
+
+**Result:** `float`. Voltage in V.
+
+**Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
+- `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs.
+
+**Example:**
+
+```python
+import pyrmathsolar as solar
+
+result = solar.open_circuit_voltage(6, 1e-10, 1.8, 0.3, 300)
+print(result)
+```
+
+Output:
+
+```text
+44.62650969039116
+```
+
+**Method:** Solves `I = 0` for the diode voltage.
+
+### `short_circuit_current`
+
+**In plain words:** Calculates the current of a solar module with no voltage.
+
+**Call:** `def short_circuit_current(il: float, i0: float, a: float, rs: float, rsh: float) -> float: ...`
+
+**32-bit form:** `short_circuit_current_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `il` | `float` | A | photocurrent | at least 0. |
+| `i0` | `float` | A | diode saturation current | greater than 0. |
+| `a` | `float` | V | modified ideality factor | greater than 0. |
+| `rs` | `float` | ohm | series resistance | at least 0. |
+| `rsh` | `float` | ohm | shunt resistance | greater than 0, infinite allowed. |
+
+**Result:** `float`. Current in A.
+
+**Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
+- `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs.
+
+**Example:**
+
+```python
+import pyrmathsolar as solar
+
+result = solar.short_circuit_current(6, 1e-10, 1.8, 0.3, 300)
+print(result)
+```
+
+Output:
+
+```text
+5.994005993834608
+```
+
+**Method:** Solves `V = 0` for the diode voltage.
+
+### `max_power_point`
+
+**In plain words:** Finds the voltage and current where a solar module gives the most power.
+
+**Call:** `def max_power_point(il: float, i0: float, a: float, rs: float, rsh: float) -> MaxPowerPoint: ...`
+
+**32-bit form:** `max_power_point_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `il` | `float` | A | photocurrent | at least 0. |
+| `i0` | `float` | A | diode saturation current | greater than 0. |
+| `a` | `float` | V | modified ideality factor | greater than 0. |
+| `rs` | `float` | ohm | series resistance | at least 0. |
+| `rsh` | `float` | ohm | shunt resistance | greater than 0, infinite allowed. |
+
+**Result:** `MaxPowerPoint`. A record with `v_mp` (V), `i_mp` (A), `p_mp` (W), `i_sc` (A), `v_oc` (V) and `fill_factor` (`p_mp / (i_sc v_oc)`, 0 if that product is 0).
+
+**Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
+- `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs.
+
+**Example:**
+
+```python
+import pyrmathsolar as solar
+
+result = solar.max_power_point(6, 1e-10, 1.8, 0.3, 300)
+print(result.v_mp)
+print(result.i_mp)
+print(result.p_mp)
+print(result.fill_factor)
+```
+
+Output:
+
+```text
+37.44784158265114
+5.594074575024251
+209.48601848704465
+0.7831499930062066
+```
+
+**Method:** Solves `I' V + I V' = 0` with a bracketed Newton step.
 
 ### `ineichen_perez`
 
@@ -2719,6 +2992,8 @@ None None
 - `__version__` gives the version string.
 
 ### Uncertain numbers
+
+For the plain and the uncertain call side by side, see the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
 Plain calls do not change. A call with plain numbers gives the same result and the same type as before, and the package does not import an uncertainty package.
 

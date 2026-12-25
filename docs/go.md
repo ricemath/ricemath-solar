@@ -102,6 +102,8 @@ Types: `Site`, `Geocentric`, `Topocentric`, `Components[T]` (the Rust structs of
 | `reindl_sky_diffuse` | `ReindlSkyDiffuse` |
 | `klucher_sky_diffuse` | `KlucherSkyDiffuse` |
 | `king_sky_diffuse` | `KingSkyDiffuse` |
+| `perez_sky_diffuse` | `PerezSkyDiffuse` |
+| `perez_components` | `PerezComponents` (returns a `PerezComponentsResult` struct) |
 
 ### DISC direct normal irradiance
 

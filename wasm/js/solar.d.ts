@@ -10,6 +10,7 @@ export interface Site { readonly latitude: number; readonly longitude: number; r
 export interface Geocentric { readonly heliocentric_longitude: number; readonly heliocentric_latitude: number; readonly radius_vector: number; readonly nutation_longitude: number; readonly nutation_obliquity: number; readonly true_obliquity: number; readonly apparent_longitude: number; readonly apparent_sidereal_time: number; readonly right_ascension: number; readonly declination: number; readonly equation_of_time: number }
 export interface Topocentric { readonly hour_angle: number; readonly right_ascension: number; readonly declination: number; readonly elevation_uncorrected: number; readonly elevation: number; readonly zenith: number; readonly azimuth: number }
 export interface Components { readonly ghi: number; readonly dni: number; readonly dhi: number }
+export interface PerezComponents { readonly isotropic: number; readonly circumsolar: number; readonly horizon: number }
 export interface SunTimes { readonly transit: number; readonly sunrise: number; readonly sunset: number }
 export interface Measure { readonly value: number; readonly stdDev: number }
 export type Measurable = number | Measure;
@@ -17,7 +18,7 @@ export interface Warning { readonly kind: "near_limit"; readonly input: string }
 export interface MeasuredOutput { readonly value: number | null; readonly stdDev: number | null; readonly gradient: readonly number[] | null; readonly warnings: readonly Warning[]; readonly unavailable?: string }
 export type MeasuredRecord<K extends string> = { readonly [P in K]: MeasuredOutput };
 export type MeasurableSite = { readonly [P in keyof Site]: Measurable };
-export type Result = number | readonly number[] | Geocentric | Topocentric | Components | SunTimes;
+export type Result = number | readonly number[] | Geocentric | Topocentric | Components | PerezComponents | SunTimes;
 export interface Functions {
   call(name: string, args: ArrayLike<number>): Result;
   deltaT(year: number): number;
@@ -129,6 +130,8 @@ export interface Functions {
   discKn(kt: number, airmass: number): number;
   disc(ghi: number, zenith: number, i0_normal: number, airmass_absolute: number): number;
   kingSkyDiffuse(surface_tilt: Measurable, solar_zenith: Measurable, ghi: Measurable, dhi: Measurable): MeasuredOutput;
+  perezSkyDiffuse(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, dhi: number, dni_extra: number, airmass_absolute: number): number;
+  perezComponents(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, dhi: number, dni_extra: number, airmass_absolute: number): PerezComponents;
 }
 /**
  * These plain overloads repeat the ones above and merge in last. A type that takes the parameters of one
@@ -204,6 +207,8 @@ export interface PlainFunctions {
   airmassKasten1966(zenith: number): number;
   discKn(kt: number, airmass: number): number;
   disc(ghi: number, zenith: number, i0_normal: number, airmass_absolute: number): number;
+  perezSkyDiffuse(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, dhi: number, dni_extra: number, airmass_absolute: number): number;
+  perezComponents(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, dhi: number, dni_extra: number, airmass_absolute: number): PerezComponents;
 }
 export interface SolarModule {
   readonly version: string;

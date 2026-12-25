@@ -218,6 +218,8 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 | `SOLAR.BEAM_COMPONENT` | [details](#beam_component) | Finds direct sunlight power on a panel with a given slope and direction. |
 | `SOLAR.HAY_DAVIES_SKY_DIFFUSE` | [details](#hay_davies_sky_diffuse) | Estimates scattered sky light on a sloped panel with extra brightness around the Sun. |
 | `SOLAR.REINDL_SKY_DIFFUSE` | [details](#reindl_sky_diffuse) | Estimates scattered sky light on a sloped panel with extra brightness near the Sun and horizon. |
+| `SOLAR.PEREZ_SKY_DIFFUSE` | [details](#perez_sky_diffuse) | Estimates scattered sky light on a sloped panel with the Perez 1990 model. |
+| `SOLAR.PEREZ_COMPONENTS` | [details](#perez_components) | Gives the even, Sun-side and horizon parts of the Perez sky light. |
 | `SOLAR.KLUCHER_SKY_DIFFUSE` | [details](#klucher_sky_diffuse) | Estimates scattered sky light on a sloped panel with uneven sky brightness. |
 | `SOLAR.KING_SKY_DIFFUSE` | [details](#king_sky_diffuse) | Estimates scattered sky light on a sloped panel with a correction based on Sun height. |
 | `SOLAR.AIRMASS_KASTEN1966` | [details](#airmass_kasten1966) | Estimates the relative air mass with the formula of the DISC report. |
@@ -1567,6 +1569,66 @@ The Node acceptance test checks the displayed example and replays every referenc
   ```
 
 - **Method:** Uses the Reindl sky-light model.
+
+### `PEREZ_SKY_DIFFUSE`
+
+- **In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model that most solar energy programs use as the standard.
+
+- **Call:** `=SOLAR.PEREZ_SKY_DIFFUSE(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `surface_tilt` | number | degrees | surface slope | [0, 180]. |
+  | `surface_azimuth` | number | degrees eastward from north | surface direction | [-360, 360]. |
+  | `solar_zenith` | number | degrees from vertical | Sun position | [0, 180]. |
+  | `solar_azimuth` | number | degrees eastward from north | Sun direction | [-360, 360]. |
+  | `dni` | number | W/m² | direct sunlight on a surface facing the Sun | at least 0. |
+  | `dhi` | number | W/m² | scattered sunlight on a horizontal surface | at least 0. |
+  | `dni_extra` | number | W/m² | direct sunlight outside the atmosphere | greater than 0. |
+  | `airmass_absolute` | number | no unit | air mass corrected for pressure | at least 0. |
+
+- **Result:** Sky diffuse irradiance on the panel, in W/m². In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.PEREZ_SKY_DIFFUSE(30,180,40,180,800,100,1361,1.3)
+  -> 119.935563174
+  ```
+
+- **Method:** Uses the Perez 1990 sky-light model.
+
+### `PEREZ_COMPONENTS`
+
+- **In plain words:** Gives the three parts of the Perez sky light on a sloped panel: even, around the Sun and at the horizon.
+
+- **Call:** `=SOLAR.PEREZ_COMPONENTS(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `surface_tilt` | number | degrees | surface slope | [0, 180]. |
+  | `surface_azimuth` | number | degrees eastward from north | surface direction | [-360, 360]. |
+  | `solar_zenith` | number | degrees from vertical | Sun position | [0, 180]. |
+  | `solar_azimuth` | number | degrees eastward from north | Sun direction | [-360, 360]. |
+  | `dni` | number | W/m² | direct sunlight on a surface facing the Sun | at least 0. |
+  | `dhi` | number | W/m² | scattered sunlight on a horizontal surface | at least 0. |
+  | `dni_extra` | number | W/m² | direct sunlight outside the atmosphere | greater than 0. |
+  | `airmass_absolute` | number | no unit | air mass corrected for pressure | at least 0. |
+
+- **Result:** One row of three numbers: isotropic, circumsolar and horizon, in W/m². The parts are not clamped, so one can be below 0.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.PEREZ_COMPONENTS(30,180,40,180,800,100,1361,1.3)
+  -> 49.24136054, 60.70906419, 9.985138444 (one row)
+  ```
+
+- **Method:** Uses the Perez 1990 sky-light model.
 
 ### `KLUCHER_SKY_DIFFUSE`
 

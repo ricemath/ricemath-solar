@@ -7,6 +7,8 @@ function test_replay()
     table = regexp(source, 'FUNCTION_NAMES[^=]*= \[([^]]+)\]', 'tokens', 'once');
     names = regexp(table{1}, 'c"([^"]+)"', 'tokens');
     names = cellfun(@(item) item{1}, names, "UniformOutput", false);
+    % The shared replay rows lack the Perez functions; test_perez replays them from tests/data.
+    names = names(cellfun(@isempty, regexp(names, '^perez_', 'once')));
     lines = regexp(strtrim(fileread(path)), "\n", "split");
     seen = false(size(names));
     count = 0;
@@ -43,10 +45,13 @@ function test_replay()
     fprintf("Octave replay: %d rows, %d functions, %d differences\n", ...
             count, sum(seen), differences);
     assert(ended, "missing END");
-    % The WebAssembly module that writes the records lacks the Perez functions: test_perez replays
-    % them from tests/data.
+    % The WebAssembly module that writes the records lacks the single-diode and Perez
+    % functions: test_perez replays the Perez ones from tests/data, single-diode has its own test.
+    single_diode = {"desoto_parameters"; "current_at_voltage"; "voltage_at_current"; ...
+                    "open_circuit_voltage"; "short_circuit_current"; "max_power_point"};
     bound = sort(ricemath_solar_call("functions"));
     bound = bound(cellfun(@isempty, regexp(bound, '^perez_', 'once')));
+    bound = bound(~ismember(bound, single_diode));
     assert(isequal(sort(names(:)), bound(:)));
     assert(all(seen), "every bound function must have a record");
     assert(differences == 0, "native/Octave replay differences");

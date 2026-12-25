@@ -1,3 +1,5 @@
+with Ricemath_Solar.Uncertain;
+
 --  Sun-surface geometry, air mass, extraterrestrial irradiance, trackers
 --  and row shading. Angles are degrees, pressure is Pa, irradiance W/m2.
 --  Inputs are checked in argument order. An out-of-range or nonfinite
@@ -98,5 +100,26 @@ is
       --  Errors: tilt and masking angle in [0,90].
       function Masked_Sky_View_Factor
         (Surface_Tilt, Masking_Angle : Real) return Result;
+      --  Measured overloads: same names and argument order, Measured
+      --  arguments and an optional Correlation (identity by default). The
+      --  nominal value is the plain result. A branch or clamp is a corner: a
+      --  nominal point within two standard deviations of it gives the
+      --  result with a near_limit note.
+      package M is new Ricemath_Solar.Uncertain.Generic_Measured (Real);
+      subtype Measured is M.Measured;
+      subtype Measured_Result is M.Result;
+      subtype Correlation is M.Correlation;
+      function Cos_Angle_Of_Incidence
+        (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Measured;
+         R                                                          :
+           Correlation := M.No_Correlation) return Measured_Result;
+      function Absolute_Air_Mass
+        (Relative_Air_Mass, Pressure : Measured;
+         R                           : Correlation := M.No_Correlation)
+         return Measured_Result;
+      function Extraterrestrial_Irradiance
+        (Day_Of_Year, Solar_Constant : Measured;
+         R                           : Correlation := M.No_Correlation)
+         return Measured_Result;
    end Generic_Models;
 end Ricemath_Solar.Geometry;

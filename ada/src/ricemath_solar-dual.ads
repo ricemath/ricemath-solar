@@ -25,6 +25,11 @@ is
       function Cos (A : Dual) return Dual;
       function Tan (A : Dual) return Dual;
       function Arcsin (A : Dual) return Dual;
+      function Arccos (A : Dual) return Dual;
+      function Atan2 (Y, X : Dual) return Dual;
+      --  Arctangent of Y/X in radians; (0, 0) gives 0 with no derivative.
+      function Deg (A : Dual) return Dual;
+      --  Radians to degrees.
       function Exp (A : Dual) return Dual;
       function Rad (A : Dual) return Dual;
       --  Degrees to radians.
