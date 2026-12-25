@@ -4,8 +4,8 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 
 ## Unreleased
 
-Tests that start another program (`python3`, `cc`, `c++`, `cobc`) now skip with a `SKIP:` line when it is missing, so `cargo test` needs only Rust. With `RICEMATH_REPO_TESTS=1` (set by `tools/gate.sh`) a missing program is an error.
-
+- C and Python: bulk calls. C has `rm_solar_bulk_function_id`, `rm_solar_bulk_call` and `rm_solar_bulk_call_f32` (an input length of 1 is used for every row; the function numbers and row codes are those of the Rust table). Python has `call_batch` (buffer protocol, no package needed), `call_array` (lists, NumPy arrays and pandas columns; the optional extra `numpy`) and `bulk_function_id`, in the ctypes layer and the compiled module. The interpreter lock is released during the call. Plain calls do not change.
+- Tests: tests that start another program (`python3`, `cc`, `c++`, `cobc`) now skip with a `SKIP:` line when it is missing, so `cargo test` needs only Rust. With `RICEMATH_REPO_TESTS=1` (set by `tools/gate.sh`) a missing program is an error.
 - Rust: module `bulk` with the table `FUNCTIONS` (48 functions with real inputs and one real result), `call_batch` and `call_batch_f32` (one call for many rows, a status code for each row, an input of length 1 for every row), and the gate check `tools/check_bulk_table.py`. Plain calls and the `*_batch` functions do not change. C and Python forms follow in later tasks.
 - C#: `Measured` and `UncertainResult`; an overload of `Solar` with the same name takes `Measured` arguments, and the class `Uncertain` has the `Propagate` methods over spans. Plain calls do not change. `SolarErrorKind` has the new kinds `InvalidStdDev`, `Unavailable` and `SeamJump`.
 - Go: `U` and `Propagate` forms for `BolandDiffuseFraction`, `MaskingAngle`, `UnixToJulianDay`, `TrackerIdealRotation`, `AnalyticSunPosition` and `TrackerSurface`, and a coverage test that compares the C header with go/. Plain calls do not change. `SpaGeocentric` and `SunRiseTransitSet` still lack a form.

@@ -1181,8 +1181,8 @@ mod tests {
                     || l.starts_with("pub unsafe extern \"C\" fn rm_solar_")
             })
             .count();
-        // 5 exports are not numeric functions.
-        assert_eq!(c_exports - 5, FUNCTION_NAMES.len());
+        // 5 exports are not numeric functions; the 3 bulk exports take column pointers and are not in the wasm module.
+        assert_eq!(c_exports - 5 - 3, FUNCTION_NAMES.len());
         assert_eq!(rm_solar_wasm_function_count(), 60);
     }
 }

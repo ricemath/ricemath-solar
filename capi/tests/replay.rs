@@ -603,7 +603,7 @@ mod tests {
         assert!(start.elapsed().as_secs() < 60);
     }
 
-    // Every numeric C export is replayed in the float form it has. The four exports
+    // Every numeric C export is replayed in the float form it has. The exports
     // without a fixture row (error_kind, error_kind_name, note_text, version) take no float input;
     // capi/tests/checks.rs covers them.
     #[test]
@@ -644,13 +644,21 @@ mod tests {
                 };
             }
         }
-        let exempt = ["error_kind", "error_kind_name", "note_text", "version"];
+        // The bulk exports take column pointers, not rows of a fixture; capi/tests/bulk.rs covers them.
+        let exempt = [
+            "error_kind",
+            "error_kind_name",
+            "note_text",
+            "version",
+            "bulk_function_id",
+            "bulk_call",
+        ];
         let missing_f64: Vec<_> = (f64_names.iter())
             .filter(|n| !exempt.contains(n) && !have_f64.contains(*n))
             .collect();
         let missing_f32: Vec<_> = f32_names
             .iter()
-            .filter(|n| !have_f32.contains(*n))
+            .filter(|n| !exempt.contains(n) && !have_f32.contains(*n))
             .collect();
         assert!(
             missing_f64.is_empty(),
@@ -662,7 +670,7 @@ mod tests {
         );
         // Numeric f64 exports plus the exempt ones; f32 exports.
         let counts = (f64_names.len(), f32_names.len());
-        assert_eq!(counts, (70, 60), "{f64_names:?} {f32_names:?}");
+        assert_eq!(counts, (72, 61), "{f64_names:?} {f32_names:?}");
     }
 
     #[test]

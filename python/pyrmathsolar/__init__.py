@@ -3,6 +3,7 @@
 # The public names are those of the ctypes layer; the pyo3 module gives each of them.
 import importlib
 
+from . import _bulk
 from ._names import FUNCTION_NAMES
 
 try:
@@ -53,6 +54,12 @@ for _name in __all__:
 for _name in FUNCTION_NAMES:
     globals()[_name] = getattr(_functions, _name)
 __all__ += list(FUNCTION_NAMES)
+
+# Bulk calls: the compiled form when the pyo3 module is present, else the ctypes form.
+call_batch = getattr(_backend, "call_batch", _bulk.call_batch)
+bulk_function_id = getattr(_backend, "bulk_function_id", _bulk.bulk_function_id)
+call_array = _bulk.make_call_array(call_batch)
+__all__ += ["bulk_function_id", "call_array", "call_batch"]
 DesotoParameters = _functions.DesotoParameters
 MaxPowerPoint = _functions.MaxPowerPoint
 PerezComponents = _functions.PerezComponents

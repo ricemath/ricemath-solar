@@ -55,6 +55,7 @@ def test_sections() -> None:
         "Errors",
         "Number types",
         "Accuracy",
+        "Bulk calls",
         "Release notes",
         "Help",
     ]
