@@ -17,14 +17,16 @@ is
         Real (Long_Float'(1.380_649E-23 / 1.602_176_634E-19));
       Max_Steps : constant := 500;
 
-      Big : Real := Real'Last;
-      --  A variable, so that the infinity below is made at run time.
+      function Two return Real
+      is (2.0);
+      --  Not static, so that the infinity below is made at run time.
       function Infinity return Real
-      is (Big * 2.0);
+      is (Real'Last * Two);
 
       function Is_Nan (X : Real) return Boolean
       is (not (X = X));
 
+      function Expm1 (X : Real) return Real;
       function Expm1 (X : Real) return Real is
          U : constant Real := Math.Exp (X);
       begin
@@ -38,6 +40,7 @@ is
          return (U - 1.0) * X / Math.Log (U);
       end Expm1;
 
+      function Ln1p (X : Real) return Real;
       function Ln1p (X : Real) return Real is
          U : constant Real := 1.0 + X;
       begin
@@ -122,7 +125,8 @@ is
               Finite (Newton)
               and then Newton > Lo
               and then Newton < Hi
-              and then not (Step mod 2 = 1 and then Width > Width_Before * 0.5);
+              and then not
+                (Step mod 2 = 1 and then Width > Width_Before * 0.5);
             if Step mod 2 = 1 then
                Width_Before := Width;
             end if;
@@ -136,6 +140,7 @@ is
          return W;
       end Solve;
 
+      function W_Oc (C : Circuit) return Real;
       function W_Oc (C : Circuit) return Real is
          function F (W : Real) return Pair
          is ((-Cur (C, W), -D_Cur (C, W)));
@@ -144,6 +149,7 @@ is
          return S (0.0, C.A * Ln1p (C.Il / C.I0));
       end W_Oc;
 
+      function W_Sc (C : Circuit) return Real;
       function W_Sc (C : Circuit) return Real is
          function F (W : Real) return Pair
          is ((Volt (C, W), D_Volt (C, W)));
@@ -193,7 +199,9 @@ is
          Out_Value.Rs := Rs;
          Out_Value.Rsh := (if S = 0.0 then Infinity else Rsh_Ref * S_Ref / S);
          Out_Value.A := A_Ref * Ratio;
-         if not (Finite (Il) and then Finite (I0) and then Finite (Out_Value.A))
+         if not (Finite (Il)
+                 and then Finite (I0)
+                 and then Finite (Out_Value.A))
          then
             return (False, No_Finite);
          end if;
@@ -235,8 +243,7 @@ is
             C   : constant Circuit := Make (Il, I0, A, Rs, Rsh);
             Gap : constant Real := Il - I;
             function F (W : Real) return Pair
-            is ((C.I0 * Expm1 (W / C.A) + W * C.Inv_Rsh - Gap,
-                 -D_Cur (C, W)));
+            is ((C.I0 * Expm1 (W / C.A) + W * C.Inv_Rsh - Gap, -D_Cur (C, W)));
             function S is new Solve (F);
          begin
             return Value (S (0.0, W_Oc (C)) - I * Rs);
@@ -280,6 +287,7 @@ is
             C       : constant Circuit := Make (Il, I0, A, Rs, Rsh);
             W_Short : constant Real := W_Sc (C);
             W_Open  : constant Real := W_Oc (C);
+            function F (W : Real) return Pair;
             function F (W : Real) return Pair is
                I   : constant Real := Cur (C, W);
                Di  : constant Real := D_Cur (C, W);
