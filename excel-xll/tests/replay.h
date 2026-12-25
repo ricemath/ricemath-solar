@@ -103,6 +103,12 @@ static const char *const pending_udfs[] = {"desoto_parameters", "current_at_volt
 static int is_pending(const char *name) {
     for (size_t i = 0; i < sizeof(pending_udfs) / sizeof(pending_udfs[0]); ++i) { if (strcmp(pending_udfs[i], name) == 0) { return 1; } } return 0;
 }
+static int udf_problem(const char *name) {
+    int found = 0;
+    for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { if (strcmp(rows[i].proc + 4, name) == 0) { found = 1; } }
+    if (found == is_pending(name)) { (void)fprintf(stderr, "UDF and pending list disagree: rm_solar_%s\n", name); return 1; }
+    return 0;
+}
 static int coverage(const char *fixtures) {
     char path[2048]; (void)snprintf(path, sizeof(path), "%s/../../capi/include/ricemath_solar.h", fixtures);
     FILE *header = fopen(path, "r"); if (header == NULL) { return 1; }
@@ -111,11 +117,7 @@ static int coverage(const char *fixtures) {
         char *name = strstr(line, "int32_t rm_solar_"); if (name == NULL) { continue; }
         name += strlen("int32_t rm_solar_"); char *end = strchr(name, '('); if (end == NULL) { continue; } *end = '\0';
         if (strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
-        int found = 0;
-        for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { if (strcmp(rows[i].proc + 4, name) == 0) { found = 1; } }
-        if (found && is_pending(name)) { (void)fprintf(stderr, "UDF exists; remove from pending: rm_solar_%s\n", name); ++missing; }
-        if (!found && !is_pending(name)) { (void)fprintf(stderr, "Missing UDF: rm_solar_%s\n", name); ++missing; }
-        if (!found && is_pending(name)) { ++pending_seen; }
+        missing += udf_problem(name); pending_seen += (size_t)is_pending(name);
     }
     if (pending_seen != sizeof(pending_udfs) / sizeof(pending_udfs[0])) { (void)fprintf(stderr, "Pending list does not match the header\n"); ++missing; }
     (void)fclose(header); return missing;
