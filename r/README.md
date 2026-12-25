@@ -603,7 +603,7 @@ The R package has no call for the number operations above, and no `_f32` calls a
 
 ### airmass_kasten1966
 
-**In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead, with the Kasten 1966 fit. Use it as the air mass input of the DISC model.
+**In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
 
 **Inputs:**
 

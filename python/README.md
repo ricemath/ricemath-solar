@@ -1290,7 +1290,7 @@ Output:
 
 ### `airmass_kasten1966`
 
-**In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead, with the Kasten 1966 fit. Use it as the air mass input of the DISC model.
+**In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
 
 **Call:** `def airmass_kasten1966(zenith: float) -> float: ...`
 
