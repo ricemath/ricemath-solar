@@ -8,6 +8,7 @@ pub use measured::spa::*;
 pub use propagate::exports::*;
 use ricemath_solar as solar;
 use solar::position::SunTimes;
+use solar::transposition::PerezComponents;
 use solar::{Components, Error, Geocentric, Site, Topocentric};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -747,9 +748,18 @@ scalar!("Daily extraterrestrial horizontal.", rm_solar_daily_extraterrestrial_ho
 #[rustfmt::skip]
 scalar!("Reindl sky diffuse.", rm_solar_reindl_sky_diffuse, rm_solar_reindl_sky_diffuse_f32, solar::transposition::reindl_sky_diffuse, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra);
 #[rustfmt::skip]
+scalar!("Perez sky diffuse.", rm_solar_perez_sky_diffuse, rm_solar_perez_sky_diffuse_f32, solar::transposition::perez_sky_diffuse, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute);
+#[rustfmt::skip]
+scalar!(@one "Perez components.", rm_solar_perez_components, solar::transposition::perez_components, f64, RmSolarPerezComponents<f64>, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute);
+#[rustfmt::skip]
+scalar!(@one "Perez components.", rm_solar_perez_components_f32, solar::transposition::perez_components, f32, RmSolarPerezComponents<f32>, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute);
+#[rustfmt::skip]
 scalar!("Klucher sky diffuse.", rm_solar_klucher_sky_diffuse, rm_solar_klucher_sky_diffuse_f32, solar::transposition::klucher_sky_diffuse, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi);
 #[rustfmt::skip]
 scalar!("King sky diffuse.", rm_solar_king_sky_diffuse, rm_solar_king_sky_diffuse_f32, solar::transposition::king_sky_diffuse, surface_tilt, solar_zenith, ghi, dhi);
+c_struct!(RmSolarPerezComponents, PerezComponents<T>, _;
+    isotropic: T => "Isotropic part in W/m².", circumsolar: T => "Circumsolar part in W/m².", horizon: T => "Horizon-brightening part in W/m².",
+);
 c_struct!(RmSolarSunTimes, SunTimes, _;
     transit: f64 => "Transit UT day fraction.", sunrise: f64 => "Sunrise UT day fraction.", sunset: f64 => "Sunset UT day fraction.",
 );

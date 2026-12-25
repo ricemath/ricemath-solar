@@ -43,6 +43,7 @@ macro_rules! table {
         $m!("sunset_hour_angle", MOut, rm_solar_sunset_hour_angle, rm_solar_sunset_hour_angle_f32, rm_solar_sunset_hour_angle_u, rm_solar_sunset_hour_angle_f32_u, 0 1);
         $m!("daily_extraterrestrial_horizontal", MOut, rm_solar_daily_extraterrestrial_horizontal, rm_solar_daily_extraterrestrial_horizontal_f32, rm_solar_daily_extraterrestrial_horizontal_u, rm_solar_daily_extraterrestrial_horizontal_f32_u, 0 1 2);
         $m!("reindl_sky_diffuse", MOut, rm_solar_reindl_sky_diffuse, rm_solar_reindl_sky_diffuse_f32, rm_solar_reindl_sky_diffuse_u, rm_solar_reindl_sky_diffuse_f32_u, 0 1 2 3 4 5 6 7);
+        $m!("perez_sky_diffuse", MOut, rm_solar_perez_sky_diffuse, rm_solar_perez_sky_diffuse_f32, rm_solar_perez_sky_diffuse_u, rm_solar_perez_sky_diffuse_f32_u, 0 1 2 3 4 5 6 7);
         $m!("klucher_sky_diffuse", MOut, rm_solar_klucher_sky_diffuse, rm_solar_klucher_sky_diffuse_f32, rm_solar_klucher_sky_diffuse_u, rm_solar_klucher_sky_diffuse_f32_u, 0 1 2 3 4 5);
         $m!("king_sky_diffuse", MOut, rm_solar_king_sky_diffuse, rm_solar_king_sky_diffuse_f32, rm_solar_king_sky_diffuse_u, rm_solar_king_sky_diffuse_f32_u, 0 1 2 3);
         $m!("tracker_rotation", MOut, rm_solar_tracker_rotation, rm_solar_tracker_rotation_f32, rm_solar_tracker_rotation_u, rm_solar_tracker_rotation_f32_u, 0 1 2 3 4 5; 1);
