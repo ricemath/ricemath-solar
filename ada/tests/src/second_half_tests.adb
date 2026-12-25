@@ -174,6 +174,62 @@ package body Second_Half_Tests is
                      Assert (Close (TM.M.Std_Dev (R.Out_Value), Want), Name);
                   end;
                   Rows := Rows + 1;
+               elsif Name = "profile_angle" then
+                  declare
+                     P : constant GM.Types.Result :=
+                       GM.Profile_Angle (V (1), V (2), V (3));
+                     R : constant GM.Measured_Result :=
+                       GM.Profile_Angle (X (1), X (2), X (3));
+                  begin
+                     Assert (P.Ok and then R.Ok, Name & ": ok");
+                     Assert
+                       (GM.M.Value (R.Out_Value) = P.Value,
+                        Name & ": nominal is bit-identical");
+                     Assert (Close (GM.M.Std_Dev (R.Out_Value), Want), Name);
+                  end;
+                  Rows := Rows + 1;
+               elsif Name = "masking_angle" then
+                  declare
+                     P : constant GM.Types.Result :=
+                       GM.Masking_Angle (V (1), V (2), V (3));
+                     R : constant GM.Measured_Result :=
+                       GM.Masking_Angle (X (1), X (2), X (3));
+                  begin
+                     Assert (P.Ok and then R.Ok, Name & ": ok");
+                     Assert
+                       (GM.M.Value (R.Out_Value) = P.Value,
+                        Name & ": nominal is bit-identical");
+                     Assert (Close (GM.M.Std_Dev (R.Out_Value), Want), Name);
+                  end;
+                  Rows := Rows + 1;
+               elsif Name = "masked_sky_view_factor" then
+                  declare
+                     P : constant GM.Types.Result :=
+                       GM.Masked_Sky_View_Factor (V (1), V (2));
+                     R : constant GM.Measured_Result :=
+                       GM.Masked_Sky_View_Factor (X (1), X (2));
+                  begin
+                     Assert (P.Ok and then R.Ok, Name & ": ok");
+                     Assert
+                       (GM.M.Value (R.Out_Value) = P.Value,
+                        Name & ": nominal is bit-identical");
+                     Assert (Close (GM.M.Std_Dev (R.Out_Value), Want), Name);
+                  end;
+                  Rows := Rows + 1;
+               elsif Name = "isotropic_sky_diffuse" then
+                  declare
+                     P : constant TP.Types.Result :=
+                       TP.Isotropic_Sky_Diffuse (V (1), V (2));
+                     R : constant TP.Measured_Result :=
+                       TP.Isotropic_Sky_Diffuse (X (1), X (2));
+                  begin
+                     Assert (P.Ok and then R.Ok, Name & ": ok");
+                     Assert
+                       (TP.M.Value (R.Out_Value) = P.Value,
+                        Name & ": nominal is bit-identical");
+                     Assert (Close (TP.M.Std_Dev (R.Out_Value), Want), Name);
+                  end;
+                  Rows := Rows + 1;
                end if;
             end;
          end;

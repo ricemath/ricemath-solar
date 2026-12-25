@@ -777,6 +777,95 @@ is
               R);
       end Relative_Air_Mass;
 
+      function Profile_Angle
+        (Solar_Zenith, Solar_Azimuth, Surface_Azimuth : Measured;
+         R : Correlation := No_Correlation) return Measured_Result
+      is
+         Z      : constant D.Dual := D.Rad (D.Var (Solar_Zenith.Value, 1));
+         Across : constant D.Dual :=
+           D.Sin (Z)
+           * D.Cos
+               (D.Rad
+                  (D.Var (Solar_Azimuth.Value, 2)
+                   - D.Var (Surface_Azimuth.Value, 3)));
+      begin
+         return
+           Finish
+             (Profile_Angle
+                (Solar_Zenith.Value,
+                 Solar_Azimuth.Value,
+                 Surface_Azimuth.Value),
+              D.Deg (D.Atan2 (D.Cos (Z), Across)),
+              [Solar_Zenith.Value,
+               Solar_Azimuth.Value,
+               Surface_Azimuth.Value],
+              [Solar_Zenith.Std_Dev,
+               Solar_Azimuth.Std_Dev,
+               Surface_Azimuth.Std_Dev],
+              [0.0, -360.0, -360.0],
+              [90.0, 360.0, 360.0],
+              "solar_zenith,solar_azimuth,surface_azimuth",
+              D.Const (No_Seam),
+              1,
+              "solar_zenith",
+              R);
+      end Profile_Angle;
+
+      function Masking_Angle
+        (Surface_Tilt, Gcr, Slant_Height : Measured;
+         R : Correlation := No_Correlation) return Measured_Result
+      is
+         B    : constant D.Dual := D.Rad (D.Var (Surface_Tilt.Value, 1));
+         Span : constant D.Dual :=
+           D.Var (Gcr.Value, 2)
+           * (D.Const (1.0) - D.Var (Slant_Height.Value, 3));
+      begin
+         return
+           Finish
+             (Masking_Angle
+                (Surface_Tilt.Value, Gcr.Value, Slant_Height.Value),
+              D.Deg
+                (D.Atan2
+                   (Span * D.Sin (B), D.Const (1.0) - Span * D.Cos (B))),
+              [Surface_Tilt.Value, Gcr.Value, Slant_Height.Value],
+              [Surface_Tilt.Std_Dev, Gcr.Std_Dev, Slant_Height.Std_Dev],
+              [0.0, 0.0, 0.0],
+              [90.0, 1.0, 1.0],
+              "surface_tilt,gcr,slant_height",
+              D.Const (No_Seam),
+              1,
+              "surface_tilt",
+              R);
+      end Masking_Angle;
+
+      function Masked_Sky_View_Factor
+        (Surface_Tilt, Masking_Angle : Measured;
+         R : Correlation := No_Correlation) return Measured_Result
+      is
+         C : constant D.Dual :=
+           D.Cos
+             (D.Scale
+                (D.Rad
+                   (D.Var (Surface_Tilt.Value, 1)
+                    + D.Var (Masking_Angle.Value, 2)),
+                 0.5));
+      begin
+         return
+           Finish
+             (Masked_Sky_View_Factor
+                (Surface_Tilt.Value, Masking_Angle.Value),
+              C * C,
+              [Surface_Tilt.Value, Masking_Angle.Value],
+              [Surface_Tilt.Std_Dev, Masking_Angle.Std_Dev],
+              [0.0, 0.0],
+              [90.0, 90.0],
+              "surface_tilt,masking_angle",
+              D.Const (No_Seam),
+              1,
+              "surface_tilt",
+              R);
+      end Masked_Sky_View_Factor;
+
       function Row_Shaded_Fraction
         (Profile_Angle, Surface_Tilt, Gcr : Measured;
          R                                : Correlation := No_Correlation)
