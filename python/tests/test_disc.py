@@ -17,12 +17,13 @@ def number(text: str) -> float:
 def rows(name: str) -> list[list[str]]:
     """Read the data rows of one reference file."""
     lines = (DATA / name).read_text().splitlines()
-    return [x.split("\t") for x in lines if not x.startswith("#") and not x.startswith("function\t")]
+    skip = ("#", "function\t")
+    return [x.split("\t") for x in lines if not x.startswith(skip)]
 
 
 @pytest.mark.parametrize("name", ["disc.tsv", "disc_f32.tsv"])
 def test_reference_rows_agree(name: str) -> None:
-    """Given the DISC reference rows, when replayed, then each result is inside the row tolerance."""
+    """Given the DISC reference rows, when replayed, then results are inside the tolerance."""
     single = name.endswith("_f32.tsv")
     eps = struct.unpack("f", struct.pack("I", 0x34000000))[0] if single else 2.0**-52
     suffix = "_f32" if single else ""
@@ -31,7 +32,7 @@ def test_reference_rows_agree(name: str) -> None:
         args = [number(t) for t in c[2:12] if t != "-"]
         call = getattr(solar, c[0] + suffix)
         if c[12] != "-":
-            with pytest.raises(ValueError):
+            with pytest.raises(solar.InvalidInputError):
                 call(*args)
             invalid += 1
         else:
