@@ -81,6 +81,7 @@ Enum arguments are numbers: `backtrack` is 0 (off) or 1 (on).
 | `SOLAR.DAILY_EXTRATERRESTRIAL_HORIZONTAL` | latitude (deg); declination (deg); dni_extra (W/m^2) | `rm_solar_daily_extraterrestrial_horizontal` |
 | `SOLAR.REINDL_SKY_DIFFUSE` | surface_tilt (deg); surface_azimuth (deg); solar_zenith (deg); solar_azimuth (deg); dni (W/m^2); ghi (W/m^2); dhi (W/m^2); dni_extra (W/m^2) | `rm_solar_reindl_sky_diffuse` |
 | `SOLAR.PEREZ_SKY_DIFFUSE` | surface_tilt (deg); surface_azimuth (deg); solar_zenith (deg); solar_azimuth (deg); dni (W/m^2); dhi (W/m^2); dni_extra (W/m^2); airmass_absolute (no unit) | `rm_solar_perez_sky_diffuse` |
+| `SOLAR.PEREZ_COMPONENTS` | surface_tilt (deg); surface_azimuth (deg); solar_zenith (deg); solar_azimuth (deg); dni (W/m^2); dhi (W/m^2); dni_extra (W/m^2); airmass_absolute (no unit) | `rm_solar_perez_components` |
 | `SOLAR.KLUCHER_SKY_DIFFUSE` | surface_tilt (deg); surface_azimuth (deg); solar_zenith (deg); solar_azimuth (deg); ghi (W/m^2); dhi (W/m^2) | `rm_solar_klucher_sky_diffuse` |
 | `SOLAR.KING_SKY_DIFFUSE` | surface_tilt (deg); solar_zenith (deg); ghi (W/m^2); dhi (W/m^2) | `rm_solar_king_sky_diffuse` |
 
