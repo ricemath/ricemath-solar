@@ -91,7 +91,7 @@ def call_batch(
     )
     codes = (ct.c_int32 * rows).from_buffer(status) if rows else None
     call = getattr(LIB, f"rm_solar_bulk_call{suffix}")
-    call.argtypes = [ct.c_uint32, ct.c_uint64] + [ct.c_void_p] * 4 + [ct.c_void_p, ct.c_void_p]
+    call.argtypes = [ct.c_uint32, ct.c_uint64] + [ct.c_void_p] * 5
     call.restype = ct.c_int32
     # ctypes releases the interpreter lock during this call.
     result = call(
