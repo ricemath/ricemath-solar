@@ -63,19 +63,50 @@ fn properties<T: Float>() {
     let t = T::from_f64;
     let tol = t(2000.0) * T::EPSILON * t(100.0);
     for zen in [0.0, 30.0, 60.0, 84.9] {
-        let y = perez_sky_diffuse(t(0.0), t(180.0), t(zen), t(180.0), t(800.0), t(100.0), t(1361.0), t(1.3))
-            .unwrap();
+        let y = perez_sky_diffuse(
+            t(0.0),
+            t(180.0),
+            t(zen),
+            t(180.0),
+            t(800.0),
+            t(100.0),
+            t(1361.0),
+            t(1.3),
+        )
+        .unwrap();
         assert!((y - t(100.0)).abs() <= tol, "zenith {zen}: {}", y.to_f64());
     }
     for tilt in [0.0, 30.0, 90.0, 150.0] {
-        let args = (t(tilt), t(180.0), t(40.0), t(150.0), t(500.0), t(120.0), t(1361.0), t(2.0));
-        let p = perez_components(args.0, args.1, args.2, args.3, args.4, args.5, args.6, args.7)
-            .unwrap();
-        let y = perez_sky_diffuse(args.0, args.1, args.2, args.3, args.4, args.5, args.6, args.7)
-            .unwrap();
+        let args = (
+            t(tilt),
+            t(180.0),
+            t(40.0),
+            t(150.0),
+            t(500.0),
+            t(120.0),
+            t(1361.0),
+            t(2.0),
+        );
+        let p = perez_components(
+            args.0, args.1, args.2, args.3, args.4, args.5, args.6, args.7,
+        )
+        .unwrap();
+        let y = perez_sky_diffuse(
+            args.0, args.1, args.2, args.3, args.4, args.5, args.6, args.7,
+        )
+        .unwrap();
         assert!((p.isotropic + p.circumsolar + p.horizon - y).abs() <= tol);
     }
-    let zero = perez_sky_diffuse(t(30.0), t(180.0), t(40.0), t(150.0), t(800.0), t(0.0), t(1361.0), t(1.3));
+    let zero = perez_sky_diffuse(
+        t(30.0),
+        t(180.0),
+        t(40.0),
+        t(150.0),
+        t(800.0),
+        t(0.0),
+        t(1361.0),
+        t(1.3),
+    );
     assert_eq!(zero, Ok(T::ZERO));
 }
 
@@ -92,9 +123,8 @@ fn propagate_matches_plain_and_differences() {
     use ricemath_solar::transposition::perez_sky_diffuse_propagate;
     let v = [30.0_f64, 180.0, 40.0, 150.0, 800.0, 100.0, 1361.0, 1.3];
     let u = [0.5, 1.0, 0.5, 1.0, 20.0, 5.0, 2.0, 0.05];
-    let f = |x: &[f64; 8]| {
-        perez_sky_diffuse(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7]).unwrap()
-    };
+    let f =
+        |x: &[f64; 8]| perez_sky_diffuse(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7]).unwrap();
     let p = perez_sky_diffuse_propagate(&v, &u, None).unwrap();
     assert_eq!(p.value.to_bits(), f(&v).to_bits());
     assert!(p.std_dev > 0.0);
@@ -117,11 +147,17 @@ fn propagate_matches_plain_and_differences() {
 #[test]
 fn clamp_and_bin_jump() {
     let args = (90.0_f64, 180.0, 40.0, 150.0, 3000.0, 500.0, 1361.0, 10.0);
-    let p = perez_components(args.0, args.1, args.2, args.3, args.4, args.5, args.6, args.7).unwrap();
+    let p = perez_components(
+        args.0, args.1, args.2, args.3, args.4, args.5, args.6, args.7,
+    )
+    .unwrap();
     assert!(p.isotropic + p.circumsolar + p.horizon < 0.0);
-    let y = perez_sky_diffuse(args.0, args.1, args.2, args.3, args.4, args.5, args.6, args.7).unwrap();
+    let y = perez_sky_diffuse(
+        args.0, args.1, args.2, args.3, args.4, args.5, args.6, args.7,
+    )
+    .unwrap();
     assert_eq!(y, 0.0);
     let at = perez_sky_diffuse(45.0, 180.0, 0.0, 180.0, 6.5, 100.0, 1361.0, 1.0).unwrap();
     let below = perez_sky_diffuse(45.0, 180.0, 0.0, 180.0, 6.49, 100.0, 1361.0, 1.0).unwrap();
-    assert!((at - below).abs() > 0.1,"at {at} below {below}");
+    assert!((at - below).abs() > 0.1, "at {at} below {below}");
 }
