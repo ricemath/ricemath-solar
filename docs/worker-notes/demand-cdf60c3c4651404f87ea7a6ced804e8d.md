@@ -1,2 +1,0 @@
-- Plan: scrub task names/plan row/private file words from 15 cited lines; add tools/check_user_text.py + self-test + gate step; run focused checks only.
-- ruff fixed in check_user_text.py (annotations, docstrings, E501); self-test + check ok. Next: commit.
