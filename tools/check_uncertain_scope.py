@@ -11,6 +11,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGE = ROOT / "docs/uncertainty-scope.md"
 HEADER = ROOT / "capi/include/ricemath_solar_uncertain.h"
 
+# In-scope functions whose plain C function is not in the header yet. Their rows add the plain
+# and the uncertain C forms together; the Rust forms exist. A name leaves this list when its C
+# forms arrive, and the check fails while a listed name already has a form.
+PENDING_C_BINDINGS = {
+    "airmass_kasten1966": "SOLAR-DISC-DIRECT-NORMAL-C-BINDINGS",
+    "perez_components": "SOLAR-PEREZ-SKY-DIFFUSE-C-BINDINGS",
+    "perez_sky_diffuse": "SOLAR-PEREZ-SKY-DIFFUSE-C-BINDINGS",
+}
+
 
 def in_scope(page: str) -> list[str]:
     """Names (the part after the module path) of the rows whose scope cell is `in scope`."""
@@ -27,7 +36,10 @@ def in_scope(page: str) -> list[str]:
 def missing(page: str, header: str) -> list[str]:
     """In-scope names with no rm_solar_<name>_u, _propagate (or f32 form) in the header."""
     found = set(re.findall(r"\brm_solar_(\w+?)(?:_f32)?(?:_u|_propagate)\(", header))
-    return [n for n in in_scope(page) if n not in found]
+    gaps = [n for n in in_scope(page) if n not in found and n not in PENDING_C_BINDINGS]
+    gaps += [f"{n} (listed as pending but it has a C form: remove it from the list)"
+             for n in PENDING_C_BINDINGS if n in found]
+    return gaps
 
 
 def main() -> int:
