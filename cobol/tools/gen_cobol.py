@@ -92,11 +92,17 @@ def prototypes() -> dict[str, tuple[str, list[tuple[str, bool, bool, str]]]]:
     return result
 
 
-def function_names() -> list[str]:
-    """Read the 54 base names in the order of the replay rows."""
+def function_names(keep_gaps: bool = False) -> list[str]:
+    """Read the base names in the order of the replay rows.
+
+    The Perez functions have their own replay file, not the shared fixture rows. With keep_gaps
+    their places hold "-", so each other name keeps its function number of the wasm module.
+    """
     block = LIB.split("pub const FUNCTION_NAMES", 1)[1].split("];", 1)[0]
-    # The Perez functions have their own replay file, not the shared fixture rows.
-    return [n for n in re.findall(r'c"(\w+)"', block) if not n.startswith("perez_")]
+    names = re.findall(r'c"(\w+)"', block)
+    if keep_gaps:
+        return ["-" if n.startswith("perez_") else n for n in names]
+    return [n for n in names if not n.startswith("perez_")]
 
 
 def _out_param(ctype: str, call: list[str]) -> list[str]:
@@ -305,7 +311,7 @@ MAIN-LOGIC.
 
 def names_copybook() -> str:
     """Return the copybook that maps a function number to its name."""
-    names = function_names()
+    names = function_names(keep_gaps=True)
     lines = ["*> Function numbers of the fixture result rows (generated).",
              f"78 RM-NAME-COUNT VALUE {len(names)}.", "01 RM-NAME-VALUES."]
     lines += [f'    05 FILLER PIC X(40) VALUE "{n}".' for n in names]
