@@ -1,3 +1,4 @@
+with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Solar;
@@ -211,6 +212,8 @@ package body Second_Half_Tests is
         TP.Reindl_Sky_Diffuse
           (Y (1), Y (2), Y (3), Y (4), Y (5), Y (6), Y (7), Y (8));
       Sum : Long_Float := 0.0;
+      function Root (X : Long_Float) return Long_Float
+      renames Ada.Numerics.Long_Elementary_Functions.Sqrt;
    begin
       Assert (R.Ok, "reindl: ok");
       Assert
@@ -230,8 +233,8 @@ package body Second_Half_Tests is
          end;
       end loop;
       Assert
-        (abs (TP.M.Std_Dev (R.Out_Value) - Long_Float'Sqrt (Sum))
-         <= 1.0E-6 * Long_Float'Sqrt (Sum),
+        (abs (TP.M.Std_Dev (R.Out_Value) - Root (Sum))
+         <= 1.0E-6 * Root (Sum),
          "reindl: std_dev matches the finite difference");
    end Test_Reindl;
 
