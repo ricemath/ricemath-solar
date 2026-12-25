@@ -14,13 +14,18 @@ func (c PerezPartsP[T]) Parts() PerezPartsU[T] {
 }
 
 var (
-	perezSpec = spec{[]string{"surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth", "dni", "dhi", "dni_extra", "airmass_absolute"},
-		[]limit{angleRange, azRange, angleRange, azRange, nonNeg, nonNeg, nonNeg, nonNeg}}
+	perezSpec = spec{
+		[]string{"surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth", "dni", "dhi", "dni_extra", "airmass_absolute"},
+		[]limit{angleRange, azRange, angleRange, azRange, nonNeg, nonNeg, nonNeg, nonNeg},
+	}
 	perezBinSeam = seam{"dni", "the sky clearness crosses a bound of a Perez bin and the coefficients change"}
-	perezSeams   = []seam{cosSeams[0], cosSeams[1], cosAoiSeam, {"dhi", "the formula changes at dhi 0"},
+	perezSeams   = []seam{
+		cosSeams[0], cosSeams[1], cosAoiSeam,
+		{"dhi", "the formula changes at dhi 0"},
 		perezBinSeam, perezBinSeam, perezBinSeam, perezBinSeam, perezBinSeam, perezBinSeam, perezBinSeam,
 		{"airmass_absolute", "the circumsolar factor F1 is clamped at 0"},
-		{"solar_zenith", "the cosine of the zenith has the floor cos 85 degrees"}}
+		{"solar_zenith", "the cosine of the zenith has the floor cos 85 degrees"},
+	}
 )
 
 func perezModel(x []float64, sel uint32) seamModel {
