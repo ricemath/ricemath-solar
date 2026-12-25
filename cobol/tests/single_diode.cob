@@ -86,16 +86,10 @@ ONE-ROW.
     UNSTRING REF-LINE DELIMITED BY W-TAB INTO W-F(1) W-F(2) W-F(3) W-F(4) W-F(5) W-F(6)
         W-F(7) W-F(8) W-F(9) W-F(10) W-F(11) W-F(12) W-F(13) W-F(14) W-F(15) W-F(16)
     END-UNSTRING
-    *> NUMVAL-F cannot read nan or inf: those rows are left to the other languages.
-    PERFORM VARYING W-I FROM 2 BY 1 UNTIL W-I > 11
-        IF W-F(W-I)(1:1) = "n" OR W-F(W-I)(1:1) = "i" OR W-F(W-I)(1:2) = "-i"
-            EXIT PARAGRAPH
-        END-IF
-    END-PERFORM
     MOVE 0 TO W-GOT
     PERFORM VARYING W-I FROM 1 BY 1 UNTIL W-I > 10
         IF W-F(W-I + 1) NOT = "-"
-            COMPUTE W-A(W-I) = FUNCTION NUMVAL-F(W-F(W-I + 1))
+            CALL "rmparse_double" USING W-F(W-I + 1) W-A(W-I) END-CALL
             MOVE W-A(W-I) TO W-A32(W-I)
         ELSE
             MOVE 0 TO W-A(W-I) W-A32(W-I)
@@ -218,8 +212,8 @@ ONE-ROW.
             DISPLAY "FAIL valid row gave status " W-STATUS ": " FUNCTION TRIM(W-F(1))
             ADD 1 TO W-FAILS
         ELSE
-            COMPUTE W-WANT = FUNCTION NUMVAL-F(W-F(13))
-            COMPUTE W-TOL = FUNCTION NUMVAL-F(W-F(14))
+            CALL "rmparse_double" USING W-F(13) W-WANT END-CALL
+            CALL "rmparse_double" USING W-F(14) W-TOL END-CALL
             IF FUNCTION ABS(W-GOT - W-WANT) > W-TOL
                 DISPLAY "FAIL row outside tolerance: " FUNCTION TRIM(W-F(1)) " " W-GOT " " W-WANT
                 ADD 1 TO W-FAILS

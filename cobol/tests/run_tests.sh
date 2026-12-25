@@ -24,7 +24,7 @@ cobc -x $flags -o "$out/disc" cobol/tests/disc.cob cobol/src/rmsolar_f32.c "$lib
 "$out/disc" tests/data/disc.tsv tests/data/disc_f32.tsv
 # The single-diode functions replay tests/data/single_diode.tsv and tests/data/single_diode_f32.tsv.
 # shellcheck disable=SC2086
-cobc -x $flags -o "$out/single_diode" cobol/tests/single_diode.cob cobol/src/rmsolar_f32.c "$lib" $ldf
+cobc -x $flags -o "$out/single_diode" cobol/tests/single_diode.cob cobol/tests/rmparse.c cobol/src/rmsolar_f32.c "$lib" $ldf
 "$out/single_diode" tests/data/single_diode.tsv tests/data/single_diode_f32.tsv
 # The -U calls: the example and the replay of the uncertain reference table.
 # shellcheck disable=SC2086
