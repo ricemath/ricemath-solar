@@ -448,3 +448,138 @@ single_forms!(
     ],
     "The clamp of the result at 0 is a corner (the value is continuous): a nominal point within 2 standard deviations gives the result with a near-limit warning."
 );
+
+// ---------------------------------------------------------------- perez_sky_diffuse
+
+const PEREZ_SPEC: Spec<8> = Spec {
+    names: [
+        "surface_tilt",
+        "surface_azimuth",
+        "solar_zenith",
+        "solar_azimuth",
+        "dni",
+        "dhi",
+        "dni_extra",
+        "airmass_absolute",
+    ],
+    ranges: [TILT, ANGLE_360, TILT, ANGLE_360, POS, POS, POS, POS],
+};
+
+const BIN_JUMP: Seam = Seam {
+    input: "dni",
+    reason: "the sky clearness crosses a bound of a Perez bin and the coefficients change",
+};
+const DHI_ZERO: Seam = Seam {
+    input: "dhi",
+    reason: "the formula changes at dhi 0",
+};
+const F1_FLOOR: Seam = Seam {
+    input: "airmass_absolute",
+    reason: "the circumsolar factor F1 is clamped at 0",
+};
+const HORIZON_FLOOR: Seam = Seam {
+    input: "solar_zenith",
+    reason: "the cosine of the zenith has the floor cos 85 degrees",
+};
+
+with_fn!(
+    perez_with,
+    8,
+    PEREZ_SPEC,
+    [
+        CLAMP_HI,
+        CLAMP_LO,
+        AOI_FLOOR,
+        DHI_ZERO,
+        BIN_JUMP,
+        BIN_JUMP,
+        BIN_JUMP,
+        BIN_JUMP,
+        BIN_JUMP,
+        BIN_JUMP,
+        BIN_JUMP,
+        F1_FLOOR,
+        HORIZON_FLOOR,
+        RESULT_FLOOR
+    ],
+    |v| perez_sky_diffuse(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7]),
+    |x: &[f64; 8], sel| {
+        let (c, [d0, d1]) = cos_aoi(x, sel, 0);
+        let a = floor0(c, sel, 2);
+        let zr = Dual::var(x[2], 2).rad();
+        let (dni, dhi) = (Dual::var(x[4], 4), Dual::var(x[5], 5));
+        let kz3 = (zr * zr * zr).scale(1.041);
+        let on = pick(x[5] > 0.0, sel, 3);
+        let e = if on {
+            ((dhi + dni) / dhi + kz3) / (Dual::c(1.0) + kz3)
+        } else {
+            Dual::c(1.0)
+        };
+        let mut bin = 0_usize;
+        let mut bins = [Dual::c(0.0); 7];
+        for (i, bound) in super::PEREZ_BINS.iter().enumerate() {
+            bins[i] = e - Dual::c(*bound);
+            if pick(e.v >= *bound, sel, 4 + i) {
+                bin += 1;
+            }
+        }
+        let k = super::PEREZ_COEF[bin];
+        let d = dhi * Dual::var(x[7], 7) / Dual::var(x[6], 6);
+        let f1_raw = Dual::c(k[0]) + d.scale(k[1]) + zr.scale(k[2]);
+        let f1 = if pick(f1_raw.v >= 0.0, sel, 11) {
+            f1_raw
+        } else {
+            Dual::c(0.0)
+        };
+        let f2 = Dual::c(k[3]) + d.scale(k[4]) + zr.scale(k[5]);
+        let floor85 = Dual::c(85.0).rad().cos().v;
+        let cz = zr.cos();
+        let b = if pick(cz.v >= floor85, sel, 12) {
+            cz
+        } else {
+            Dual::c(floor85)
+        };
+        let (_, hc) = half(x[0], 0);
+        let raw = dhi
+            * ((Dual::c(1.0) - f1) * hc * hc + f1 * a / b + f2 * Dual::var(x[0], 0).rad().sin());
+        Model {
+            out: [floor0(raw, sel, 13)],
+            dec: [
+                d0,
+                d1,
+                c,
+                dhi,
+                bins[0],
+                bins[1],
+                bins[2],
+                bins[3],
+                bins[4],
+                bins[5],
+                bins[6],
+                f1_raw,
+                cz - Dual::c(floor85),
+                raw,
+            ],
+        }
+    }
+);
+
+single_forms!(
+    transposition,
+    perez_sky_diffuse,
+    perez_sky_diffuse_u,
+    perez_sky_diffuse_propagate,
+    perez_with,
+    8,
+    [
+        (surface_tilt, 30.0, 0.5),
+        (surface_azimuth, 180.0, 1.0),
+        (solar_zenith, 40.0, 0.5),
+        (solar_azimuth, 150.0, 1.0),
+        (dni, 800.0, 20.0),
+        (dhi, 100.0, 5.0),
+        (dni_extra, 1361.0, 2.0),
+        (airmass_absolute, 1.3, 0.05)
+    ],
+    "The clamps of the cosine, of F1, of the cosine of the zenith and of the result are corners (the value is continuous). The coefficients change at each bound of the sky clearness bins: that is a jump, and the output is unavailable with a reason when a bound is within the uncertainty. perez_components has three outputs and no uncertain form: use this one for the sum."
+);
