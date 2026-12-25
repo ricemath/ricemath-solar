@@ -93,6 +93,8 @@ MaxPowerPoint = make_dataclass(
     "MaxPowerPoint",
     [(n, float) for n in ("v_mp", "i_mp", "p_mp", "i_sc", "v_oc", "fill_factor")],
     frozen=True,
+PerezComponents = make_dataclass(
+    "PerezComponents", [(n, float) for n in ("isotropic", "circumsolar", "horizon")], frozen=True
 )
 TrackerSurface = make_dataclass(
     "TrackerSurface", [(n, float) for n in ("surface_tilt", "surface_azimuth")], frozen=True
@@ -127,6 +129,7 @@ BY_STATUS = {
 const EXPORTS: [&str; 18] = [
     "LibraryNotFoundError",
     "Components",
+    "PerezComponents",
     "TrackerSurface",
     "DesotoParameters",
     "MaxPowerPoint",

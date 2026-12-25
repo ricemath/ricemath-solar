@@ -747,6 +747,29 @@ COBOL name: `rm_solar_reindl_sky_diffuse`. The `_f32` version takes and gives `C
 
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
+### perez_sky_diffuse
+
+COBOL name: `rm_solar_perez_sky_diffuse`. The `_f32` version takes and gives `COMP-1`. The result is the last argument before the error record; the status is the return value.
+
+**In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model that most solar energy programs use as the standard.
+
+**Inputs:**
+
+- `surface_tilt`: degrees; surface slope; [0, 180].
+- `surface_azimuth`: degrees eastward from north; surface direction; [-360, 360].
+- `solar_zenith`: degrees from vertical; Sun position; [0, 180].
+- `solar_azimuth`: degrees eastward from north; Sun direction; [-360, 360].
+- `dni`: W/m²; direct sunlight on a surface facing the Sun; at least 0.
+- `dhi`: W/m²; scattered sunlight on a horizontal surface; at least 0.
+- `dni_extra`: W/m²; direct sunlight outside the atmosphere; greater than 0.
+- `airmass_absolute`: no unit; air mass corrected for pressure; at least 0.
+
+**Result:** Sky diffuse irradiance on the panel, in W/m².
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Not offered:** `perez_components` is not on this page. It returns a record of three numbers, and the COBOL replay table has no row for it. Call `rm_solar_perez_components` from the C library with a record of three `COMP-2` fields if you need it.
+
 ### klucher_sky_diffuse
 
 COBOL name: `rm_solar_klucher_sky_diffuse`. The `_f32` version takes and gives `COMP-1`. The result is the last argument before the error record; the status is the return value.

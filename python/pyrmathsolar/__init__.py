@@ -33,6 +33,7 @@ __all__ = [
     "NoValueError",
     "NullPointerError",
     "PanicError",
+    "PerezComponents",
     "Site",
     "SolarError",
     "SunTimes",
@@ -54,6 +55,7 @@ for _name in FUNCTION_NAMES:
 __all__ += list(FUNCTION_NAMES)
 DesotoParameters = _functions.DesotoParameters
 MaxPowerPoint = _functions.MaxPowerPoint
+PerezComponents = _functions.PerezComponents
 
 # Uncertain scalars: each f64 function takes caller-owned uncertain numbers; plain calls pass on.
 # The module reads the backend chosen above and loads the C library only on an uncertain call.

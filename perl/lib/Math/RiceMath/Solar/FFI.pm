@@ -31,6 +31,16 @@ package Math::RiceMath::Solar::FFI::ComponentsF32 {
     FFI::Platypus::Record::record_layout_1( map { ( 'float', $_ ) } qw(ghi dni dhi) );
 }
 
+package Math::RiceMath::Solar::FFI::PerezParts {
+    FFI::Platypus::Record::record_layout_1( map { ( 'double', $_ ) }
+            qw(isotropic circumsolar horizon) );
+}
+
+package Math::RiceMath::Solar::FFI::PerezPartsF32 {
+    FFI::Platypus::Record::record_layout_1( map { ( 'float', $_ ) }
+            qw(isotropic circumsolar horizon) );
+}
+
 package Math::RiceMath::Solar::FFI::Surface {
     FFI::Platypus::Record::record_layout_1( map { ( 'double', $_ ) }
             qw(surface_tilt surface_azimuth) );
@@ -115,6 +125,7 @@ my %special = (
     max_power_point       => [ [qw(T T T T T)],           'MaxPower' ],
 );
 my %fields = (
+    PerezParts  => [qw(isotropic circumsolar horizon)],
     Topocentric =>
         [qw(hour_angle right_ascension declination elevation_uncorrected elevation zenith azimuth)],
     Geocentric => [

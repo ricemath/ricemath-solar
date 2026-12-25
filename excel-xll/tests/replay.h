@@ -117,6 +117,8 @@ static int coverage(const char *fixtures) {
         char *name = strstr(line, "int32_t rm_solar_"); if (name == NULL) { continue; }
         name += strlen("int32_t rm_solar_"); char *end = strchr(name, '('); if (end == NULL) { continue; } *end = '\0';
         if (strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
+        /* perez_components has three outputs; the XLL has no shape for it (see the XLL page). */
+        if (strcmp(name, "perez_components") == 0) { continue; }
         missing += udf_problem(name); pending_seen += (size_t)is_pending(name);
     }
     if (pending_seen != sizeof(pending_udfs) / sizeof(pending_udfs[0])) { (void)fprintf(stderr, "Pending list does not match the header\n"); ++missing; }

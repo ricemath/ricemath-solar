@@ -202,6 +202,8 @@ Index of functions:
 - [`beam_component`](#beam_component)
 - [`hay_davies_sky_diffuse`](#hay_davies_sky_diffuse)
 - [`reindl_sky_diffuse`](#reindl_sky_diffuse)
+- [`perez_sky_diffuse`](#perez_sky_diffuse)
+- [`perez_components`](#perez_components)
 - [`klucher_sky_diffuse`](#klucher_sky_diffuse)
 - [`king_sky_diffuse`](#king_sky_diffuse)
 - [`ashrae_iam`](#ashrae_iam)
@@ -2119,6 +2121,98 @@ Output:
 ```
 
 **Method:** Uses the Reindl sky-light model.
+
+### `perez_sky_diffuse`
+
+**In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model that most solar energy programs use as the standard.
+
+**Call:** `def perez_sky_diffuse(surface_tilt: float, surface_azimuth: float, solar_zenith: float, solar_azimuth: float, dni: float, dhi: float, dni_extra: float, airmass_absolute: float) -> float: ...`
+
+**32-bit form:** `perez_sky_diffuse_f32` takes the same arguments. It gives 32-bit values as Python `float`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_tilt` | `float` | degrees | surface slope | [0, 180] |
+| `surface_azimuth` | `float` | degrees eastward from north | surface direction | [-360, 360] |
+| `solar_zenith` | `float` | degrees from vertical | Sun position | [0, 180] |
+| `solar_azimuth` | `float` | degrees eastward from north | Sun direction | [-360, 360] |
+| `dni` | `float` | W/m² | direct sunlight on a surface facing the Sun | at least 0 |
+| `dhi` | `float` | W/m² | scattered sunlight on a horizontal surface | at least 0 |
+| `dni_extra` | `float` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+| `airmass_absolute` | `float` | none | pressure-corrected air mass | at least 0 |
+
+**Result:** `float`. Sky diffuse irradiance on the panel in W/m². A sum below 0 gives 0. An uncertain input gives an uncertain result.
+**Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
+- `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs.
+
+**Example:**
+
+```python
+import pyrmathsolar as solar
+
+result = solar.perez_sky_diffuse(
+    30, 180, 40, 170, dni=800, dhi=100, dni_extra=1367, airmass_absolute=1.3
+)
+print(result)
+```
+
+Output:
+
+```text
+119.66817760539621
+```
+
+**Method:** Uses the Perez 1990 sky-light model.
+
+### `perez_components`
+
+**In plain words:** Gives the three parts of the Perez sky light on a sloped panel: even, around the Sun and at the horizon.
+
+**Call:** `def perez_components(surface_tilt: float, surface_azimuth: float, solar_zenith: float, solar_azimuth: float, dni: float, dhi: float, dni_extra: float, airmass_absolute: float) -> PerezComponents: ...`
+
+**32-bit form:** `perez_components_f32` takes the same arguments. It gives 32-bit values as Python `float`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_tilt` | `float` | degrees | surface slope | [0, 180] |
+| `surface_azimuth` | `float` | degrees eastward from north | surface direction | [-360, 360] |
+| `solar_zenith` | `float` | degrees from vertical | Sun position | [0, 180] |
+| `solar_azimuth` | `float` | degrees eastward from north | Sun direction | [-360, 360] |
+| `dni` | `float` | W/m² | direct sunlight on a surface facing the Sun | at least 0 |
+| `dhi` | `float` | W/m² | scattered sunlight on a horizontal surface | at least 0 |
+| `dni_extra` | `float` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+| `airmass_absolute` | `float` | none | pressure-corrected air mass | at least 0 |
+
+**Result:** `PerezComponents` with the float fields `isotropic`, `circumsolar` and `horizon` in W/m². The parts are not clamped. This function has no uncertain form.
+**Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
+- `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs.
+
+**Example:**
+
+```python
+import pyrmathsolar as solar
+
+result = solar.perez_components(
+    30, 180, 40, 170, dni=800, dhi=100, dni_extra=1367, airmass_absolute=1.3
+)
+print(result)
+```
+
+Output:
+
+```text
+PerezComponents(isotropic=49.22856958023388, circumsolar=60.42560455835123, horizon=10.014003466811094)
+```
+
+**Method:** Uses the Perez 1990 sky-light model.
 
 ### `klucher_sky_diffuse`
 

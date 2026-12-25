@@ -17,7 +17,6 @@ HEADER = ROOT / "capi/include/ricemath_solar_uncertain.h"
 PENDING_C_BINDINGS = {
     "airmass_kasten1966": "SOLAR-DISC-DIRECT-NORMAL-C-BINDINGS",
     "perez_components": "SOLAR-PEREZ-SKY-DIFFUSE-C-BINDINGS",
-    "perez_sky_diffuse": "SOLAR-PEREZ-SKY-DIFFUSE-C-BINDINGS",
 }
 
 
