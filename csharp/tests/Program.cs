@@ -228,7 +228,6 @@ public static class Program
             _ => double.Parse(text, CultureInfo.InvariantCulture),
         };
 
-<<<<<<< HEAD
     private static void Disc()
     {
         foreach (string file in new[] { "tests/data/disc.tsv", "tests/data/disc_f32.tsv" })
@@ -286,7 +285,8 @@ public static class Program
         }
 
         Check(Assert.Throws(() => Solar.Disc(500.0, 90.0, 1361.0, 1.0)).Kind == SolarErrorKind.InvalidInput, "disc zenith 90");
-=======
+    }
+
     // Replays tests/data/perez_sky_diffuse*.tsv in place with the tolerance of the Rust test.
     private static void PerezReplay()
     {
@@ -341,7 +341,6 @@ public static class Program
 
         Check(valid > 200 && invalid > 0, "perez rows");
         Console.WriteLine("perez: " + valid + " rows, " + invalid + " errors");
->>>>>>> origin/dev-001
     }
 
     private static void DeltaT()
