@@ -3,6 +3,7 @@
 Each function that docs/uncertainty-scope.md names as in scope needs a _u or _propagate form
 in capi/include/ricemath_solar_uncertain.h. Standard library only.
 """
+
 import pathlib
 import re
 import sys
@@ -40,8 +41,11 @@ def missing(page: str, header: str) -> list[str]:
     """In-scope names with no rm_solar_<name>_u, _propagate (or f32 form) in the header."""
     found = set(re.findall(r"\brm_solar_(\w+?)(?:_f32)?(?:_u|_propagate)\(", header))
     gaps = [n for n in in_scope(page) if n not in found and n not in PENDING_C_BINDINGS]
-    gaps += [f"{n} (listed as pending but it has a C form: remove it from the list)"
-             for n in PENDING_C_BINDINGS if n in found]
+    gaps += [
+        f"{n} (listed as pending but it has a C form: remove it from the list)"
+        for n in PENDING_C_BINDINGS
+        if n in found
+    ]
     return gaps
 
 
@@ -50,9 +54,10 @@ def rust_forms(src: pathlib.Path) -> set[str]:
     names: set[str] = set()
     for path in sorted(src.rglob("*.rs")):
         text = path.read_text(encoding="utf-8")
-        for block in re.findall(r"^pub use [\w:]*uncertain_forms::\{(.*?)\};", text, re.M | re.S):
+        use_re = r"^pub use [\w:]*uncertain_forms::\{(.*?)\};"
+        for block in re.findall(use_re, text, re.MULTILINE | re.DOTALL):
             names.update(re.findall(r"\b([a-z0-9_]+?)_(?:u|propagate)\b", block))
-        names.update(re.findall(r"^pub fn ([a-z0-9_]+?)_(?:u|propagate)\b", text, re.M))
+        names.update(re.findall(r"^pub fn ([a-z0-9_]+?)_(?:u|propagate)\b", text, re.MULTILINE))
     return names
 
 
@@ -60,11 +65,16 @@ def rust_gaps(forms: set[str], plain: str, header: str) -> list[str]:
     """Rust functions with a form whose plain function is in the C header and the form is not."""
     in_plain = set(re.findall(r"\brm_solar_(\w+?)(?:_f32)?\(", plain))
     in_header = set(re.findall(r"\brm_solar_(\w+?)(?:_f32)?(?:_u|_propagate)\(", header))
-    gaps = [f"{n}: the plain function is in the C header and its _u or _propagate call is not"
-            for n in sorted(forms) if n in in_plain and n not in in_header
-            and n not in RUST_FORM_EXCEPTIONS]
-    gaps += [f"{n}: listed as an exception but the C header has its call: remove it"
-             for n in sorted(RUST_FORM_EXCEPTIONS) if n in in_header]
+    gaps = [
+        f"{n}: the plain function is in the C header and its _u or _propagate call is not"
+        for n in sorted(forms)
+        if n in in_plain and n not in in_header and n not in RUST_FORM_EXCEPTIONS
+    ]
+    gaps += [
+        f"{n}: listed as an exception but the C header has its call: remove it"
+        for n in sorted(RUST_FORM_EXCEPTIONS)
+        if n in in_header
+    ]
     return gaps
 
 
@@ -73,10 +83,15 @@ def main() -> int:
     header = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else HEADER
     gaps = missing(PAGE.read_text(encoding="utf-8"), header.read_text(encoding="utf-8"))
     for name in gaps:
-        print(f"no _u or _propagate form in the C header for in-scope function: {name}",
-              file=sys.stderr)
-    extra = rust_gaps(rust_forms(SRC), PLAIN_HEADER.read_text(encoding="utf-8"),
-                      header.read_text(encoding="utf-8"))
+        print(
+            f"no _u or _propagate form in the C header for in-scope function: {name}",
+            file=sys.stderr,
+        )
+    extra = rust_gaps(
+        rust_forms(SRC),
+        PLAIN_HEADER.read_text(encoding="utf-8"),
+        header.read_text(encoding="utf-8"),
+    )
     for line in extra:
         print(f"Rust form without a C call: {line}", file=sys.stderr)
     gaps += extra
