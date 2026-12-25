@@ -4,6 +4,7 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 
 ## Unreleased
 
+- Go, Ada, JavaScript (WebAssembly) and the Excel add-in: the six single-diode functions `desoto_parameters`, `current_at_voltage`, `voltage_at_current`, `open_circuit_voltage`, `short_circuit_current` and `max_power_point`; the tests replay `tests/data/single_diode.tsv` and `single_diode_f32.tsv`. Present results do not change.
 Tests that start another program (`python3`, `cc`, `c++`, `cobc`) now skip with a `SKIP:` line when it is missing, so `cargo test` needs only Rust. With `RICEMATH_REPO_TESTS=1` (set by `tools/gate.sh`) a missing program is an error.
 
 - Rust: module `bulk` with the table `FUNCTIONS` (48 functions with real inputs and one real result), `call_batch` and `call_batch_f32` (one call for many rows, a status code for each row, an input of length 1 for every row), and the gate check `tools/check_bulk_table.py`. Plain calls and the `*_batch` functions do not change. C and Python forms follow in later tasks.

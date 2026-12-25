@@ -1656,6 +1656,206 @@ Not in this language: abs, acos, asin, atan, atan2, cos, degrees, exp, exp_m1, f
 
 The Ada library has no call for the number operations above. Use the operators and functions of Ada instead.
 
+### Desoto_Parameters
+
+**In plain words:** Calculates the five circuit values of a solar module at the sunlight and cell temperature you give.
+
+**Ada call:**
+
+```ada
+function Desoto_Parameters (S, T_Cell, Alpha_Sc, A_Ref, Il_Ref, I0_Ref, Rsh_Ref, Rs, Eg_Ref, Deg_Dt : Real) return Desoto_Result;
+```
+
+It is in the package `Ricemath_Solar.Single_Diode` (`Generic_Models`).
+
+**Inputs and units:**
+
+- `s`: W/m²; effective irradiance; at least 0.
+- `t_cell`: °C; cell temperature; above -273.15.
+- `alpha_sc`: A/K; short-circuit current temperature coefficient; any finite value.
+- `a_ref`: V; ideality factor at 25 °C; greater than 0.
+- `il_ref`: A; photocurrent at 1000 W/m² and 25 °C; at least 0.
+- `i0_ref`: A; saturation current at reference; greater than 0.
+- `rsh_ref`: ohm; shunt resistance at reference; greater than 0, infinite allowed.
+- `rs`: ohm; series resistance; at least 0.
+- `eg_ref`: eV; band gap at 25 °C; greater than 0.
+- `deg_dt`: 1/K; band gap temperature coefficient; any finite value.
+
+**Result:** The type is `Desoto_Result`. Its field `Value` is the record `Desoto_Values` with the fields `Il` (A), `I0` (A), `A` (V), `Rs` (ohm) and `Rsh` (ohm; infinite at zero irradiance).
+
+**It fails when:** An input breaks its stated rule (the first one in argument order gives `Invalid_Input`), or a calculated result is not finite (`No_Value`). The error is in the field `Failure`.
+
+**Example:**
+
+```ada
+R : constant Model.Desoto_Result := Model.Desoto_Parameters (1000.0, 25.0, 0.003, 1.8, 6.0, 1.0E-10, 300.0, 0.3, 1.121, -0.0002677);
+```
+
+**Method:** Uses the single-diode model and the De Soto equations. The test `Single_Diode` replays `tests/data/single_diode.tsv` and `single_diode_f32.tsv`.
+
+### Current_At_Voltage
+
+**In plain words:** Calculates the current a solar module gives at a terminal voltage.
+
+**Ada call:**
+
+```ada
+function Current_At_Voltage (V, Il, I0, A, Rs, Rsh : Real) return Result;
+```
+
+It is in the package `Ricemath_Solar.Single_Diode` (`Generic_Models`).
+
+**Inputs and units:**
+
+- `v`: V; terminal voltage; at least 0.
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** The type is `Result`. Its field `Value` is the current in A.
+
+**It fails when:** An input breaks its stated rule (the first one in argument order gives `Invalid_Input`), or a calculated result is not finite (`No_Value`). The error is in the field `Failure`.
+
+**Example:**
+
+```ada
+R : constant Model.Result := Model.Current_At_Voltage (30.0, 6.0, 1.0E-10, 1.8, 0.3, 300.0);
+```
+
+**Method:** Uses the single-diode model and the De Soto equations. The test `Single_Diode` replays `tests/data/single_diode.tsv` and `single_diode_f32.tsv`.
+
+### Voltage_At_Current
+
+**In plain words:** Calculates the voltage a solar module gives at a current.
+
+**Ada call:**
+
+```ada
+function Voltage_At_Current (I, Il, I0, A, Rs, Rsh : Real) return Result;
+```
+
+It is in the package `Ricemath_Solar.Single_Diode` (`Generic_Models`).
+
+**Inputs and units:**
+
+- `i`: A; current; between 0 and `il`.
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** The type is `Result`. Its field `Value` is the voltage in V.
+
+**It fails when:** An input breaks its stated rule (the first one in argument order gives `Invalid_Input`), or a calculated result is not finite (`No_Value`). The error is in the field `Failure`.
+
+**Example:**
+
+```ada
+R : constant Model.Result := Model.Voltage_At_Current (3.0, 6.0, 1.0E-10, 1.8, 0.3, 300.0);
+```
+
+**Method:** Uses the single-diode model and the De Soto equations. The test `Single_Diode` replays `tests/data/single_diode.tsv` and `single_diode_f32.tsv`.
+
+### Open_Circuit_Voltage
+
+**In plain words:** Calculates the voltage of a solar module at zero current.
+
+**Ada call:**
+
+```ada
+function Open_Circuit_Voltage (Il, I0, A, Rs, Rsh : Real) return Result;
+```
+
+It is in the package `Ricemath_Solar.Single_Diode` (`Generic_Models`).
+
+**Inputs and units:**
+
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** The type is `Result`. Its field `Value` is the voltage in V.
+
+**It fails when:** An input breaks its stated rule (the first one in argument order gives `Invalid_Input`), or a calculated result is not finite (`No_Value`). The error is in the field `Failure`.
+
+**Example:**
+
+```ada
+R : constant Model.Result := Model.Open_Circuit_Voltage (6.0, 1.0E-10, 1.8, 0.3, 300.0);
+```
+
+**Method:** Uses the single-diode model and the De Soto equations. The test `Single_Diode` replays `tests/data/single_diode.tsv` and `single_diode_f32.tsv`.
+
+### Short_Circuit_Current
+
+**In plain words:** Calculates the current of a solar module at zero voltage.
+
+**Ada call:**
+
+```ada
+function Short_Circuit_Current (Il, I0, A, Rs, Rsh : Real) return Result;
+```
+
+It is in the package `Ricemath_Solar.Single_Diode` (`Generic_Models`).
+
+**Inputs and units:**
+
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** The type is `Result`. Its field `Value` is the current in A.
+
+**It fails when:** An input breaks its stated rule (the first one in argument order gives `Invalid_Input`), or a calculated result is not finite (`No_Value`). The error is in the field `Failure`.
+
+**Example:**
+
+```ada
+R : constant Model.Result := Model.Short_Circuit_Current (6.0, 1.0E-10, 1.8, 0.3, 300.0);
+```
+
+**Method:** Uses the single-diode model and the De Soto equations. The test `Single_Diode` replays `tests/data/single_diode.tsv` and `single_diode_f32.tsv`.
+
+### Max_Power_Point
+
+**In plain words:** Finds the point of maximum power of a solar module.
+
+**Ada call:**
+
+```ada
+function Max_Power_Point (Il, I0, A, Rs, Rsh : Real) return Max_Power_Result;
+```
+
+It is in the package `Ricemath_Solar.Single_Diode` (`Generic_Models`).
+
+**Inputs and units:**
+
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** The type is `Max_Power_Result`. Its field `Value` is the record `Max_Power_Values` with the fields `V_Mp` (V), `I_Mp` (A), `P_Mp` (W), `I_Sc` (A), `V_Oc` (V) and `Fill_Factor` (no unit; 0 when `I_Sc` times `V_Oc` is 0).
+
+**It fails when:** An input breaks its stated rule (the first one in argument order gives `Invalid_Input`), or a calculated result is not finite (`No_Value`). The error is in the field `Failure`.
+
+**Example:**
+
+```ada
+R : constant Model.Max_Power_Result := Model.Max_Power_Point (6.0, 1.0E-10, 1.8, 0.3, 300.0);
+```
+
+**Method:** Uses the single-diode model and the De Soto equations. The test `Single_Diode` replays `tests/data/single_diode.tsv` and `single_diode_f32.tsv`.
+
+
 ## Example
 
 This program uses two main functions and one error case. A test keeps the code and the output equal to this page.
