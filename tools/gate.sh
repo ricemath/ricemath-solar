@@ -373,6 +373,8 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
+step "C library: each in-scope function of docs/uncertainty-scope.md has a _u or _propagate form"
+python3 -I tools/check_uncertain_scope.py
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-solar-capi
 mkdir -p target/capi

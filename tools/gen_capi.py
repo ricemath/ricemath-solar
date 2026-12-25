@@ -249,6 +249,7 @@ def measured(source: str, spa_source: str) -> list[str]:
             args.extend((f"{OUT_TYPES[m[2] or m[5]]}{sfx} *out", "rm_solar_error_detail *detail"))
             out.append(f"int32_t {name}({', '.join(args)});".replace("* ", "*"))
     spa_types = {"Meas<f64>": "rm_measured", "*const SiteMeas": "const rm_solar_site_measured *",
+                 "*const GeocentricMeas": "const rm_solar_geocentric_measured *",
                  "*mut GeocentricOut": "rm_solar_geocentric_measured_out *",
                  "*mut TopocentricOut": "rm_solar_topocentric_measured_out *",
                  "*mut SunTimesOut": "rm_solar_sun_times_measured_out *",

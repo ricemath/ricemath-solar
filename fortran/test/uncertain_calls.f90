@@ -123,6 +123,8 @@ contains
     type(rm_solar_geocentric) :: p_spa_geocentric
     type(rm_solar_topocentric_measured_out) :: o_solar_position
     type(rm_solar_topocentric) :: p_solar_position
+    type(rm_solar_topocentric_measured_out) :: o_spa_topocentric
+    type(rm_solar_topocentric) :: p_spa_topocentric
     type(rm_solar_sun_times_measured_out) :: o_sun_rise_transit_set
     type(rm_solar_sun_times) :: p_sun_rise_transit_set
     type(rm_solar_analytic_position_measured_out) :: o_analytic_sun_position
@@ -612,6 +614,37 @@ contains
       on); pv(5) = p_solar_position%elevation; outs(5) = 'elevation'
       call put(6, o_solar_position%zenith, ov, os, on); pv(6) = p_solar_position%zenith; outs(6) = 'zenith'
       call put(7, o_solar_position%azimuth, ov, os, on); pv(7) = p_solar_position%azimuth; outs(7) = 'azimuth'
+    case ('spa_topocentric')
+      nout = 7
+      if (use_corr) then; st = rm_solar_spa_topocentric(rm_solar_geocentric_measured(rm_measured(v(1), &
+      u(1)), rm_measured(v(2), u(2)), rm_measured(v(3), u(3)), rm_measured(v(4), u(4)), rm_measured(v(5), &
+      u(5)), rm_measured(v(6), u(6)), rm_measured(v(7), u(7)), rm_measured(v(8), u(8)), rm_measured(v(9), &
+      u(9)), rm_measured(v(10), u(10)), rm_measured(v(11), u(11))), &
+      rm_solar_site_measured(rm_measured(v(12), u(12)), rm_measured(v(13), u(13)), rm_measured(v(14), &
+      u(14)), rm_measured(v(15), u(15)), rm_measured(v(16), u(16)), rm_measured(v(17), u(17))), &
+      o_spa_topocentric, detail, corr=corr(1:17, 1:17), grad=gr(1:7, 1:17))
+      else; st = rm_solar_spa_topocentric(rm_solar_geocentric_measured(rm_measured(v(1), u(1)), &
+      rm_measured(v(2), u(2)), rm_measured(v(3), u(3)), rm_measured(v(4), u(4)), rm_measured(v(5), u(5)), &
+      rm_measured(v(6), u(6)), rm_measured(v(7), u(7)), rm_measured(v(8), u(8)), rm_measured(v(9), u(9)), &
+      rm_measured(v(10), u(10)), rm_measured(v(11), u(11))), rm_solar_site_measured(rm_measured(v(12), &
+      u(12)), rm_measured(v(13), u(13)), rm_measured(v(14), u(14)), rm_measured(v(15), u(15)), &
+      rm_measured(v(16), u(16)), rm_measured(v(17), u(17))), o_spa_topocentric, detail, grad=gr(1:7, &
+      1:17)); end if
+      pst = rm_solar_spa_topocentric(rm_solar_geocentric(v(1), v(2), v(3), v(4), v(5), v(6), v(7), v(8), &
+      v(9), v(10), v(11)), rm_solar_site(v(12), v(13), v(14), v(15), v(16), v(17)), p_spa_topocentric, detail)
+      call put(1, o_spa_topocentric%hour_angle, ov, os, &
+      on); pv(1) = p_spa_topocentric%hour_angle; outs(1) = 'hour_angle'
+      call put(2, o_spa_topocentric%right_ascension, ov, os, &
+      on); pv(2) = p_spa_topocentric%right_ascension; outs(2) = 'right_ascension'
+      call put(3, o_spa_topocentric%declination, ov, os, &
+      on); pv(3) = p_spa_topocentric%declination; outs(3) = 'declination'
+      call put(4, o_spa_topocentric%elevation_uncorrected, ov, os, &
+      on); pv(4) = p_spa_topocentric%elevation_uncorrected; outs(4) = 'elevation_uncorrected'
+      call put(5, o_spa_topocentric%elevation, ov, os, &
+      on); pv(5) = p_spa_topocentric%elevation; outs(5) = 'elevation'
+      call put(6, o_spa_topocentric%zenith, ov, os, on); pv(6) = p_spa_topocentric%zenith; outs(6) = 'zenith'
+      call put(7, o_spa_topocentric%azimuth, ov, os, &
+      on); pv(7) = p_spa_topocentric%azimuth; outs(7) = 'azimuth'
     case ('sun_rise_transit_set')
       nout = 3
       if (use_corr) then; st = rm_solar_sun_rise_transit_set(rm_measured(v(1), u(1)), rm_measured(v(2), &

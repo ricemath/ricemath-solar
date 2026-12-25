@@ -4,6 +4,8 @@
 src/lib.rs 1
 src/single_diode.rs 2
 src/cell_temperature/uncertain_forms.rs 7
+src/spa_topocentric/uncertain_forms.rs 1
+src/transposition/uncertain_forms.rs 1
 src/uncertain.rs 3
 tests/uncertain.rs 4
 tests/uncertain_clear_decomp.rs 2

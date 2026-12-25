@@ -21,6 +21,20 @@ module ricemath_solar_uncertain
     real(c_double) :: std_dev = 0.0_c_double
     integer(c_int32_t) :: note = 0
   end type rm_measured_out
+  type :: rm_solar_geocentric_measured
+    type(rm_measured) :: heliocentric_longitude
+    type(rm_measured) :: heliocentric_latitude
+    type(rm_measured) :: radius_vector
+    type(rm_measured) :: nutation_longitude
+    type(rm_measured) :: nutation_obliquity
+    type(rm_measured) :: true_obliquity
+    type(rm_measured) :: apparent_longitude
+    type(rm_measured) :: apparent_sidereal_time
+    type(rm_measured) :: right_ascension
+    type(rm_measured) :: declination
+    type(rm_measured) :: equation_of_time
+  end type rm_solar_geocentric_measured
+  public :: rm_solar_geocentric_measured
   type :: rm_solar_site_measured
     type(rm_measured) :: latitude
     type(rm_measured) :: longitude
@@ -462,6 +476,14 @@ module ricemath_solar_uncertain
       integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
       intent(inout) :: detail
     end function c_rm_solar_solar_position
+    function c_rm_solar_spa_topocentric(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) &
+        bind(C, name="rm_solar_spa_topocentric_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
+    end function c_rm_solar_spa_topocentric
     function c_rm_solar_sun_rise_transit_set(value, std_dev, corr, out_value, out_std_dev, out_note, &
       out_grad, detail) &
         bind(C, name="rm_solar_sun_rise_transit_set_propagate") result(status)
@@ -737,6 +759,11 @@ module ricemath_solar_uncertain
     module procedure rm_solar_solar_position_measured
   end interface rm_solar_solar_position
   public :: rm_solar_solar_position
+  interface rm_solar_spa_topocentric
+    procedure :: rm_solar_spa_topocentric
+    module procedure rm_solar_spa_topocentric_measured
+  end interface rm_solar_spa_topocentric
+  public :: rm_solar_spa_topocentric
   interface rm_solar_sun_rise_transit_set
     procedure :: rm_solar_sun_rise_transit_set
     module procedure rm_solar_sun_rise_transit_set_measured
@@ -807,6 +834,7 @@ module ricemath_solar_uncertain
   private :: c_rm_solar_unix_to_julian_day
   private :: c_rm_solar_spa_geocentric
   private :: c_rm_solar_solar_position
+  private :: c_rm_solar_spa_topocentric
   private :: c_rm_solar_sun_rise_transit_set
   private :: c_rm_solar_analytic_sun_position
   private :: c_rm_solar_tracker_rotation
@@ -2065,6 +2093,49 @@ contains
     out%azimuth = rm_measured_out(ov(7), os(7), on(7))
     if (present(grad)) call store_grad(g, 7, 8, grad)
   end function rm_solar_solar_position_measured
+
+  function rm_solar_spa_topocentric_measured(geocentric, site, out, detail, corr, grad) result(status)
+    integer(c_int32_t) :: status
+    type(rm_solar_geocentric_measured), intent(in) :: geocentric
+    type(rm_solar_site_measured), intent(in) :: site
+    type(rm_solar_topocentric_measured_out), intent(out) :: out
+    type(rm_solar_error_detail), optional, intent(inout) :: detail
+    real(c_double), optional, intent(in) :: corr(:, :)
+    real(c_double), optional, intent(out) :: grad(:, :)
+    real(c_double) :: v(17), s(17), ov(7), os(7)
+    real(c_double), target :: cf(289), g(119)
+    integer(c_int32_t) :: on(7)
+    type(c_ptr) :: pc, pg
+    v = [geocentric%heliocentric_longitude%value, geocentric%heliocentric_latitude%value, &
+      geocentric%radius_vector%value, geocentric%nutation_longitude%value, &
+      geocentric%nutation_obliquity%value, geocentric%true_obliquity%value, &
+      geocentric%apparent_longitude%value, geocentric%apparent_sidereal_time%value, &
+      geocentric%right_ascension%value, geocentric%declination%value, geocentric%equation_of_time%value, &
+      site%latitude%value, site%longitude%value, site%elevation%value, site%pressure%value, &
+      site%temperature%value, site%atmospheric_refraction%value]
+    s = [geocentric%heliocentric_longitude%std_dev, geocentric%heliocentric_latitude%std_dev, &
+      geocentric%radius_vector%std_dev, geocentric%nutation_longitude%std_dev, &
+      geocentric%nutation_obliquity%std_dev, geocentric%true_obliquity%std_dev, &
+      geocentric%apparent_longitude%std_dev, geocentric%apparent_sidereal_time%std_dev, &
+      geocentric%right_ascension%std_dev, geocentric%declination%std_dev, &
+      geocentric%equation_of_time%std_dev, site%latitude%std_dev, site%longitude%std_dev, &
+      site%elevation%std_dev, site%pressure%std_dev, site%temperature%std_dev, &
+      site%atmospheric_refraction%std_dev]
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(17, 7, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 17, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
+    status = c_rm_solar_spa_topocentric(v, s, pc, ov, os, on, pg, detail)
+    if (status /= RM_SOLAR_OK) return
+    out%hour_angle = rm_measured_out(ov(1), os(1), on(1))
+    out%right_ascension = rm_measured_out(ov(2), os(2), on(2))
+    out%declination = rm_measured_out(ov(3), os(3), on(3))
+    out%elevation_uncorrected = rm_measured_out(ov(4), os(4), on(4))
+    out%elevation = rm_measured_out(ov(5), os(5), on(5))
+    out%zenith = rm_measured_out(ov(6), os(6), on(6))
+    out%azimuth = rm_measured_out(ov(7), os(7), on(7))
+    if (present(grad)) call store_grad(g, 7, 17, grad)
+  end function rm_solar_spa_topocentric_measured
 
   function rm_solar_sun_rise_transit_set_measured(jd_0h_ut, delta_t, site, out, detail, corr, &
       grad) result(status)
