@@ -163,7 +163,7 @@ var pendingExpansion = []string{
 	"boland", "boland_diffuse_fraction", "orgill_hollands", "orgill_hollands_diffuse_fraction",
 	"closure_dni", "closure_ghi", "closure_dhi", "clearsky_index",
 	"ross_temperature", "noct_simple_temperature", "generic_linear_temperature",
-	"delta_t",
+	"delta_t", "perez_sky_diffuse", "perez_components",
 	"version",
 }
 
