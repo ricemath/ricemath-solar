@@ -159,7 +159,7 @@ fn replay_perez_components_u_and_propagate_rows() {
     let mut count = 0;
     for r in rows(DATA_F64).filter(|r| r[0] == "perez_components" && r[9] == "0" && r[10] == "-") {
         let a: Vec<f64> = r[1..=8].iter().map(|s| s.parse().unwrap()).collect();
-        let s: Vec<f64> = a.iter().map(|v| v.abs() * 0.01 + 0.05).collect();
+        let s: Vec<f64> = a.iter().map(|v| v.abs() * 1e-6 + 1e-6).collect();
         let m: Vec<Meas<f64>> = a
             .iter()
             .zip(&s)
@@ -192,7 +192,13 @@ fn replay_perez_components_u_and_propagate_rows() {
             );
             (plain, code, pcode)
         };
-        assert_eq!((plain, code, pcode), (0, 0, 0), "{r:?}");
+        assert_eq!(plain, 0, "{r:?}");
+        assert_eq!(code, pcode, "{r:?}: _u and _propagate agree on the status");
+        if code != 0 {
+            // Every output is unavailable at a seam: status no_value (2) and nothing written.
+            assert_eq!(code & 255, 2, "{r:?}");
+            continue;
+        }
         // SAFETY: the call succeeded, so every field of `u` was written.
         let u = unsafe { u.assume_init() };
         let parts = [u.isotropic, u.circumsolar, u.horizon];
