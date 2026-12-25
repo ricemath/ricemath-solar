@@ -78,8 +78,9 @@ hay_davies_sky_diffuse rm_solar_hay_davies_sky_diffuse surface_tilt surface_azim
 reindl_sky_diffuse rm_solar_reindl_sky_diffuse surface_tilt surface_azimuth solar_zenith solar_azimuth dni ghi dhi dni_extra
 klucher_sky_diffuse rm_solar_klucher_sky_diffuse surface_tilt surface_azimuth solar_zenith solar_azimuth ghi dhi
 king_sky_diffuse rm_solar_king_sky_diffuse surface_tilt solar_zenith ghi dhi
+perez_sky_diffuse rm_solar_perez_sky_diffuse surface_tilt surface_azimuth solar_zenith solar_azimuth dni dhi dni_extra airmass_absolute
 PART3
-my %twin = map { $_ => 1 } qw(analytic_sun_position sapm_iam table_iam);
+my %twin = map { $_ => 1 } qw(analytic_sun_position sapm_iam table_iam perez_components);
 
 sub install_part3 {
     my ( $name, $maker, $measured ) = @_;
