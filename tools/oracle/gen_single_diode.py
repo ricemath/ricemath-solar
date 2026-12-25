@@ -108,8 +108,6 @@ def rows_for(dtype, eps):
                 if o == mp.inf:
                     continue
                 add(f"desoto_parameters.{n}", ins, o)
-            if s == 0:
-                add("desoto_parameters.rsh", ins, 1e300) if False else None
     base = [r(1000), r(25)] + [r(v) for v in DESOTO]
     bad("desoto_parameters.il", [-1.0, *base[1:]], "s")
     bad("desoto_parameters.il", [base[0], -300.0, *base[2:]], "t_cell")
@@ -117,9 +115,9 @@ def rows_for(dtype, eps):
     for pos, n in ((3, "a_ref"), (4, "il_ref"), (5, "i0_ref"), (6, "rsh_ref"), (7, "rs"),
                    (8, "eg_ref"), (9, "deg_dt")):
         args = list(base)
-        args[pos - 1] = -1.0 if n != "deg_dt" else float("nan")
+        args[pos] = -1.0 if n != "deg_dt" else float("nan")
         if n in ("a_ref", "i0_ref", "rsh_ref", "eg_ref"):
-            args[pos - 1] = 0.0
+            args[pos] = 0.0
         bad("desoto_parameters.il", args, n)
     for c in CIRCUITS:
         cr = [r(x) for x in c]
