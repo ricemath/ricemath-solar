@@ -3,7 +3,7 @@ module replay_calls
   use, intrinsic :: iso_c_binding
   use ricemath_solar
   implicit none
-  integer, parameter :: n_names = 58
+  integer, parameter :: n_names = 60
   character(len=40), parameter :: names(n_names) = [character(len=40) :: &
     "julian_day", &
     "unix_to_julian_day", &
@@ -60,6 +60,8 @@ module replay_calls
     "klucher_sky_diffuse", &
     "king_sky_diffuse", &
     "delta_t", &
+    "-", &
+    "-", &
     "airmass_kasten1966", &
     "disc_kn", &
     "disc"]

@@ -58,7 +58,8 @@ program replay
     error stop 1
   end if
   do i = 1, n_names
-    if (seen(i) == 0) then
+    ! Names "-" are numbers of core functions with no C export (no binding to replay).
+    if (seen(i) == 0 .and. trim(names(i)) /= '-') then
       write (*, '(2a)') 'no row for function ', trim(names(i))
       error stop 1
     end if
