@@ -1,8 +1,10 @@
 """Four threads over the replay rows, and the GIL state of free-threaded Python."""
 
+import os
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from time import monotonic
 
 from test_replay import read_records
@@ -23,12 +25,11 @@ def test_four_threads_equal_one_thread_bits() -> None:
 
 def test_import_keeps_the_gil_off() -> None:
     """Given the GIL is off before the import, when pyrmathsolar is imported, then it stays off."""
+    here = Path(__file__).parent
     done = subprocess.run(
-        [
-            sys.executable,
-            "-c",
-            "import sys\ncheck = getattr(sys, '_is_gil_enabled', None)\nbefore = check() if check else True\nimport pyrmathsolar\nafter = check() if check else True\nassert before or not after, 'GIL on after import'\n",
-        ],
+        [sys.executable, "-c", "import gil_probe"],
+        cwd=here,
+        env=dict(os.environ, PYTHONPATH=os.pathsep.join(sys.path)),
         capture_output=True,
         text=True,
         check=False,
