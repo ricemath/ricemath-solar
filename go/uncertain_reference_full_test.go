@@ -68,12 +68,44 @@ func refSeamFns() map[string]refProp {
 	return m
 }
 
-// Rows of functions that have no Go uncertain form in this release (outside the Go scope).
-var refNoGoForm = map[string]bool{
-	"delta_t": true, "unix_to_julian_day": true, "analytic_sun_position.zenith": true,
-	"analytic_sun_position.azimuth": true, "tracker_ideal_rotation": true,
-	"tracker_surface.tilt": true, "tracker_surface.azimuth": true, "masking_angle": true,
-	"boland_diffuse_fraction": true,
+// Rows of functions that have no Go uncertain form in this release: delta_t has no plain Go function.
+var refNoGoForm = map[string]bool{"delta_t": true}
+
+// refAngle picks one output of a two-angle Propagate form as a single result.
+func refAngle(pick int, o [2]OutputP[float64], err error) (Propagated[float64], error) {
+	if err != nil {
+		return Propagated[float64]{}, err
+	}
+	if o[pick].Err != nil {
+		return Propagated[float64]{}, o[pick].Err
+	}
+	x := o[pick]
+	return Propagated[float64]{Value: x.Value, StdDev: x.StdDev, Gradient: x.Gradient}, nil
+}
+
+func refNewFns(m map[string]refProp) {
+	for k, f := range map[string]refSingleFn{
+		"boland_diffuse_fraction": BolandDiffuseFractionPropagate[float64],
+		"masking_angle":           MaskingAnglePropagate[float64],
+		"unix_to_julian_day":      UnixToJulianDayPropagate,
+		"tracker_ideal_rotation":  TrackerIdealRotationPropagate[float64],
+	} {
+		m[k] = refWrap(f)
+	}
+	for i, n := range []string{"zenith", "azimuth"} {
+		i := i
+		m["analytic_sun_position."+n] = func(v, u []float64) (Propagated[float64], error) {
+			a, err := AnalyticSunPositionPropagate(v, u, nil)
+			return refAngle(i, [2]OutputP[float64]{a.Zenith, a.Azimuth}, err)
+		}
+	}
+	for i, n := range []string{"tilt", "azimuth"} {
+		i := i
+		m["tracker_surface."+n] = func(v, u []float64) (Propagated[float64], error) {
+			a, err := TrackerSurfacePropagate(v, u, nil)
+			return refAngle(i, [2]OutputP[float64]{a.SurfaceTilt, a.SurfaceAzimuth}, err)
+		}
+	}
 }
 
 func TestUncertainReferenceFullReplay(t *testing.T) {
@@ -82,6 +114,7 @@ func TestUncertainReferenceFullReplay(t *testing.T) {
 		t.Fatal(err)
 	}
 	fns := refSeamFns()
+	refNewFns(fns)
 	replayed, skipped := 0, 0
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n")[1:] {
 		f := strings.Split(line, "\t")
