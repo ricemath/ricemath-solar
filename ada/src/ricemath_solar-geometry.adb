@@ -642,7 +642,9 @@ is
                  Lo,
                  Hi,
                  Names,
-                 (if Backtrack then Ratio - D.Const (1.0) else D.Const (No_Seam)),
+                 (if Backtrack
+                  then Ratio - D.Const (1.0)
+                  else D.Const (No_Seam)),
                  1,
                  "solar_zenith",
                  R);
