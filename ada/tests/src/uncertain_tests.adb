@@ -4,6 +4,7 @@ with Ricemath_Solar;
 with Ricemath_Solar.Cell_Temperature;
 with Ricemath_Solar.Iam;
 with Ricemath_Solar.Spa_Geocentric;
+with Ricemath_Solar.Spa_Topocentric;
 
 package body Uncertain_Tests is
    use AUnit.Assertions;
@@ -383,6 +384,40 @@ package body Uncertain_Tests is
       Assert (not Out_Range.Ok, "jd out of range is an error");
    end Test_Geocentric;
 
+   procedure Test_Topocentric (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package P renames Ricemath_Solar.Spa_Topocentric;
+      Sun   : constant Ricemath_Solar.Long_Float_Types.Geocentric :=
+        (Right_Ascension        => 202.0,
+         Declination            => -9.3,
+         Radius_Vector          => 0.996,
+         Apparent_Sidereal_Time => 318.0,
+         others                 => 0.0);
+      Place : constant Ricemath_Solar.Long_Float_Types.Site :=
+        (39.74, -105.18, 1830.0, 820.0, 11.0, 0.5667);
+      Plain : constant P.Topocentric_Result := P.Spa_Topocentric (Sun, Place);
+      Res   : constant P.Measured_Topocentric :=
+        P.Spa_Topocentric
+          ((202.0, 0.01), P.M.Exact (-9.3), P.M.Exact (0.996),
+           P.M.Exact (318.0),
+           ((39.74, 0.01), (-105.18, 0.01), P.M.Exact (1830.0),
+            P.M.Exact (820.0), P.M.Exact (11.0), P.M.Exact (0.5667)));
+      Bad   : constant P.Measured_Topocentric :=
+        P.Spa_Topocentric
+          ((202.0, -1.0), P.M.Exact (-9.3), P.M.Exact (0.996),
+           P.M.Exact (318.0),
+           (P.M.Exact (39.74), P.M.Exact (-105.18), P.M.Exact (1830.0),
+            P.M.Exact (820.0), P.M.Exact (11.0), P.M.Exact (0.5667)));
+   begin
+      Assert (Plain.Ok and then Res.Ok, "ok");
+      Assert
+        (P.M.Value (Res.Zenith) = Plain.Value.Zenith
+         and then P.M.Value (Res.Azimuth) = Plain.Value.Azimuth,
+         "nominal values are the plain values");
+      Assert (P.M.Std_Dev (Res.Zenith) > 0.0, "zenith std_dev");
+      Assert (not Bad.Ok, "negative std_dev is an error");
+   end Test_Topocentric;
+
    overriding
 
      function Name (T : Uncertain_Test_Case) return AUnit.Message_String
@@ -397,5 +432,6 @@ package body Uncertain_Tests is
       Register_Routine (T, Test_Iam_Reference'Access, "iam reference rows");
       Register_Routine (T, Test_Iam_Rules'Access, "iam seam, correlation");
       Register_Routine (T, Test_Geocentric'Access, "spa geocentric measured");
+      Register_Routine (T, Test_Topocentric'Access, "spa topocentric measured");
    end Register_Tests;
 end Uncertain_Tests;
