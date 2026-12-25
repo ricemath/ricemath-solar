@@ -9,7 +9,6 @@ function (see the "Sources" line of the function in docs/pages/functions.md).
 """
 
 import ctypes as ct
-from array import array
 from collections.abc import Callable, Sequence
 
 STATUS_OK = 0
@@ -36,7 +35,7 @@ def _view(obj: object, formats: tuple[str, ...], *, writable: bool) -> memoryvie
 
 
 def _function_id(function: str | int) -> int:
-    from ._native import LIB, ErrorDetail  # the library loads at the first call
+    from ._native import LIB  # the library loads at the first call
 
     if isinstance(function, int):
         return function
@@ -45,7 +44,6 @@ def _function_id(function: str | int) -> int:
     LIB.rm_solar_bulk_function_id.restype = ct.c_int32
     if LIB.rm_solar_bulk_function_id(function.encode(), ct.byref(number), None):
         raise ValueError(f"unknown function {function!r}")
-    del ErrorDetail
     return number.value
 
 
@@ -54,10 +52,12 @@ def bulk_function_id(name: str) -> int:
     return _function_id(name)
 
 
-def _pointer(view: memoryview) -> tuple[object, int]:
+def _pointer(view: memoryview) -> tuple[ct.Array | None, int]:
     """Return a ctypes array over the items (a copy when the buffer is read-only)."""
     kind = _KINDS.get(view.format, (ct.c_int32, ""))[0]
     n = view.shape[0]
+    if n == 0:
+        return None, 0
     array_type = kind * n
     holder = array_type.from_buffer_copy(view) if view.readonly else array_type.from_buffer(view)
     return holder, n
@@ -85,9 +85,9 @@ def call_batch(
     out_holders = [_pointer(_view(a, ("d", "f"), writable=True)) for a in outputs]
     rows = status.shape[0]
     lengths = (ct.c_uint64 * len(holders))(*(n for _, n in holders))
-    in_pointers = (ct.c_void_p * len(holders))(*(ct.addressof(h) if n else None for h, n in holders))
+    in_pointers = (ct.c_void_p * len(holders))(*(ct.addressof(h) if h is not None else None for h, _ in holders))
     out_pointers = (ct.c_void_p * len(out_holders))(
-        *(ct.addressof(h) if n else None for h, n in out_holders)
+        *(ct.addressof(h) if h is not None else None for h, _ in out_holders)
     )
     codes = (ct.c_int32 * rows).from_buffer(status) if rows else None
     call = getattr(LIB, f"rm_solar_bulk_call{suffix}")
@@ -99,7 +99,6 @@ def call_batch(
     )
     if result:
         raise ValueError(f"bulk call failed with status {result}")
-    del suffix
 
 
 def make_call_array(batch: Callable[..., None]) -> Callable[..., tuple[tuple[object, ...], object]]:
@@ -128,4 +127,4 @@ def make_call_array(batch: Callable[..., None]) -> Callable[..., tuple[tuple[obj
 
 
 call_array = make_call_array(call_batch)
-__all__ = ["call_array", "call_batch", "bulk_function_id", "make_call_array", "array"]
+__all__ = ["call_array", "call_batch", "bulk_function_id", "make_call_array"]
