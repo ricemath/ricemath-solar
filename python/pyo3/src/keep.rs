@@ -8,7 +8,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// Pointers to the exported C functions (never read by Rust code).
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 271] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 278] = [
     AtomicPtr::new(ricemath_solar_capi::rm_solar_absolute_air_mass as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_absolute_air_mass_f32 as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_absolute_air_mass_f32_u as *mut ()),

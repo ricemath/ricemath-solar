@@ -47,6 +47,8 @@ function test_replay()
     bound = ricemath_solar_call("functions");
     extra = {"desoto_parameters", "current_at_voltage", "voltage_at_current", ...
              "open_circuit_voltage", "short_circuit_current", "max_power_point"};
+    % The WebAssembly list also lacks the Perez functions; test_perez replays them from tests/data.
+    bound = bound(cellfun(@isempty, regexp(bound, '^perez_', 'once')));
     assert(isequal(sort(names(:)), sort(setdiff(bound(:), extra(:)))));
     assert(all(seen), "every bound function must have a record");
     assert(differences == 0, "native/Octave replay differences");

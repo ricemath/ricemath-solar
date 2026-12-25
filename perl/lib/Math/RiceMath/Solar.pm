@@ -82,7 +82,7 @@ perez_sky_diffuse rm_solar_perez_sky_diffuse surface_tilt surface_azimuth solar_
 PART3
 my %twin = map { $_ => 1 } qw(analytic_sun_position sapm_iam table_iam
     desoto_parameters current_at_voltage voltage_at_current open_circuit_voltage
-    short_circuit_current max_power_point);
+    short_circuit_current max_power_point perez_components);
 
 sub install_part3 {
     my ( $name, $maker, $measured ) = @_;

@@ -112,7 +112,7 @@ def exports(source: str) -> list[str]:
     """Translate explicit exports and macro invocations, preserving their source order."""
     out, group = [], ""
     pattern = (r'^pub (?:unsafe )?extern "C" fn ([^(]+)\((.*?)\) -> ([^{]+)\{'
-               r'|^(scalar|components|desoto|mpp)!\((.*?)\);')
+               r'|^(scalar|components|desoto|mpp|perez_components)!\((.*?)\);')
     for m in re.finditer(pattern, source, re.MULTILINE | re.DOTALL):
         try:
             if m[1]:
@@ -136,7 +136,8 @@ def exports(source: str) -> list[str]:
                     args = ", ".join(f"{a.strip()}: {ty}" for a in parts[4].split(","))
                     result = {"scalar": ty, "components": f"RmSolarComponents<{ty}>",
                               "desoto": f"RmSolarDesoto<{ty}>",
-                              "mpp": f"RmSolarMaxPower<{ty}>"}[m[4]]
+                              "mpp": f"RmSolarMaxPower<{ty}>",
+                              "perez_components": f"RmSolarPerezParts<{ty}>"}[m[4]]
                     args += f", out: *mut {result}, detail: *mut RmSolarErrorDetail"
                     lines.append(function(name, args, "i32"))
         except (KeyError, ValueError) as e:

@@ -126,7 +126,7 @@ BY_STATUS = {
 "#;
 
 /// The names that [`CLASSES`] defines and the module exports.
-const EXPORTS: [&str; 18] = [
+const EXPORTS: [&str; 19] = [
     "LibraryNotFoundError",
     "Components",
     "PerezComponents",

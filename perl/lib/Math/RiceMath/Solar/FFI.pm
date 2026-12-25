@@ -123,6 +123,7 @@ my %special = (
     open_circuit_voltage  => [ [qw(T T T T T)],           q{} ],
     short_circuit_current => [ [qw(T T T T T)],           q{} ],
     max_power_point       => [ [qw(T T T T T)],           'MaxPower' ],
+    perez_components      => [ [qw(T T T T T T T T)],     'PerezParts' ],
 );
 my %fields = (
     PerezParts  => [qw(isotropic circumsolar horizon)],
