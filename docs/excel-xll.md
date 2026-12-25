@@ -81,6 +81,12 @@ Enum arguments are numbers: `backtrack` is 0 (off) or 1 (on).
 | `SOLAR.DAILY_EXTRATERRESTRIAL_HORIZONTAL` | latitude (deg); declination (deg); dni_extra (W/m^2) | `rm_solar_daily_extraterrestrial_horizontal` |
 | `SOLAR.REINDL_SKY_DIFFUSE` | surface_tilt (deg); surface_azimuth (deg); solar_zenith (deg); solar_azimuth (deg); dni (W/m^2); ghi (W/m^2); dhi (W/m^2); dni_extra (W/m^2) | `rm_solar_reindl_sky_diffuse` |
 | `SOLAR.PEREZ_SKY_DIFFUSE` | surface_tilt (deg); surface_azimuth (deg); solar_zenith (deg); solar_azimuth (deg); dni (W/m^2); dhi (W/m^2); dni_extra (W/m^2); airmass_absolute (no unit) | `rm_solar_perez_sky_diffuse` |
+| `SOLAR.DESOTO_PARAMETERS` | s (W/m^2); t_cell (deg C); alpha_sc (A/K); a_ref (V); il_ref (A); i0_ref (A); rsh_ref (ohm); rs (ohm); eg_ref (eV); deg_dt (1/K) | `rm_solar_desoto_parameters` |
+| `SOLAR.CURRENT_AT_VOLTAGE` | v (V); il (A); i0 (A); a (V); rs (ohm); rsh (ohm) | `rm_solar_current_at_voltage` |
+| `SOLAR.VOLTAGE_AT_CURRENT` | i (A); il (A); i0 (A); a (V); rs (ohm); rsh (ohm) | `rm_solar_voltage_at_current` |
+| `SOLAR.OPEN_CIRCUIT_VOLTAGE` | il (A); i0 (A); a (V); rs (ohm); rsh (ohm) | `rm_solar_open_circuit_voltage` |
+| `SOLAR.SHORT_CIRCUIT_CURRENT` | il (A); i0 (A); a (V); rs (ohm); rsh (ohm) | `rm_solar_short_circuit_current` |
+| `SOLAR.MAX_POWER_POINT` | il (A); i0 (A); a (V); rs (ohm); rsh (ohm) | `rm_solar_max_power_point` |
 | `SOLAR.KLUCHER_SKY_DIFFUSE` | surface_tilt (deg); surface_azimuth (deg); solar_zenith (deg); solar_azimuth (deg); ghi (W/m^2); dhi (W/m^2) | `rm_solar_klucher_sky_diffuse` |
 | `SOLAR.KING_SKY_DIFFUSE` | surface_tilt (deg); solar_zenith (deg); ghi (W/m^2); dhi (W/m^2) | `rm_solar_king_sky_diffuse` |
 

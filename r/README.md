@@ -984,6 +984,207 @@ The R package has no 32-bit form of this function: the R numeric type is 64-bit,
 
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
+### desoto_parameters
+
+**Call:** `desoto_parameters(s, t_cell, alpha_sc, a_ref, il_ref, i0_ref, rsh_ref, rs, eg_ref, deg_dt)`. R has double precision only, so there is no `_f32` form.
+
+**In plain words:** Calculates the five circuit values of a solar module at the sunlight and cell temperature you give.
+
+**Inputs:**
+
+- `s`: W/m²; effective irradiance, with the air mass modifier; at least 0.
+- `t_cell`: °C; cell temperature; above -273.15.
+- `alpha_sc`: A/K; short-circuit current temperature coefficient.
+- `a_ref`: V; ideality factor at 25 °C; greater than 0.
+- `il_ref`: A; photocurrent at 1000 W/m² and 25 °C; at least 0.
+- `i0_ref`: A; saturation current at reference; greater than 0.
+- `rsh_ref`: ohm; shunt resistance at reference; greater than 0, infinite allowed.
+- `rs`: ohm; series resistance; at least 0.
+- `eg_ref`: eV; band gap at 25 °C; greater than 0.
+- `deg_dt`: 1/K; band gap temperature coefficient.
+
+**Result:** A record with `il` (A), `i0` (A), `a` (V), `rs` (ohm) and `rsh` (ohm; infinite at zero irradiance).
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite. The photocurrent must not fall below 0.
+
+**Record result:** A named numeric vector with `il`, `i0`, `a`, `rs`, `rsh`.
+ R stops with an error that names the input.
+
+**Example:**
+
+```r
+library(ricemathsolar)
+r <- desoto_parameters(1000, 25, 0.003, 1.8, 6, 1e-10, 300, 0.3, 1.121, -0.0002677)
+cat("il", format(r[["il"]], nsmall = 6), "\n")
+cat("rsh", format(r[["rsh"]], nsmall = 6), "\n")
+```
+
+```text
+il 6.000000
+rsh 300.000000
+```
+
+### current_at_voltage
+
+**Call:** `current_at_voltage(v, il, i0, a, rs, rsh)`. R has double precision only, so there is no `_f32` form.
+
+**In plain words:** Calculates the current a solar module gives at a terminal voltage.
+
+**Inputs:**
+
+- `v`: V; terminal voltage; at least 0.
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** Current in A.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite. R stops with an error that names the input.
+
+**Example:**
+
+```r
+library(ricemathsolar)
+r <- current_at_voltage(30, 6, 1e-10, 1.8, 0.3, 300)
+cat(format(r, nsmall = 6), "\n")
+```
+
+```text
+5.889492
+```
+
+### voltage_at_current
+
+**Call:** `voltage_at_current(i, il, i0, a, rs, rsh)`. R has double precision only, so there is no `_f32` form.
+
+**In plain words:** Calculates the voltage a solar module gives at a current.
+
+**Inputs:**
+
+- `i`: A; current; from 0 to `il`.
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** Voltage in V.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite. `i` above `il` is an error. R stops with an error that names the input.
+
+**Example:**
+
+```r
+library(ricemathsolar)
+r <- voltage_at_current(3, 6, 1e-10, 1.8, 0.3, 300)
+cat(format(r, nsmall = 6), "\n")
+```
+
+```text
+42.435207
+```
+
+### open_circuit_voltage
+
+**Call:** `open_circuit_voltage(il, i0, a, rs, rsh)`. R has double precision only, so there is no `_f32` form.
+
+**In plain words:** Calculates the voltage of a solar module with no current.
+
+**Inputs:**
+
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** Voltage in V.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite. R stops with an error that names the input.
+
+**Example:**
+
+```r
+library(ricemathsolar)
+r <- open_circuit_voltage(6, 1e-10, 1.8, 0.3, 300)
+cat(format(r, nsmall = 6), "\n")
+```
+
+```text
+44.626510
+```
+
+### short_circuit_current
+
+**Call:** `short_circuit_current(il, i0, a, rs, rsh)`. R has double precision only, so there is no `_f32` form.
+
+**In plain words:** Calculates the current of a solar module with no voltage.
+
+**Inputs:**
+
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** Current in A.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite. R stops with an error that names the input.
+
+**Example:**
+
+```r
+library(ricemathsolar)
+r <- short_circuit_current(6, 1e-10, 1.8, 0.3, 300)
+cat(format(r, nsmall = 6), "\n")
+```
+
+```text
+5.994006
+```
+
+### max_power_point
+
+**Call:** `max_power_point(il, i0, a, rs, rsh)`. R has double precision only, so there is no `_f32` form.
+
+**In plain words:** Finds the voltage and current where a solar module gives the most power.
+
+**Inputs:**
+
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** A record with `v_mp` (V), `i_mp` (A), `p_mp` (W), `i_sc` (A), `v_oc` (V) and `fill_factor` (`p_mp / (i_sc v_oc)`, 0 if that product is 0).
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Record result:** A named numeric vector with `v_mp`, `i_mp`, `p_mp`, `i_sc`, `v_oc`, `fill_factor`.
+ R stops with an error that names the input.
+
+**Example:**
+
+```r
+library(ricemathsolar)
+r <- max_power_point(6, 1e-10, 1.8, 0.3, 300)
+cat("v_mp", format(r[["v_mp"]], nsmall = 6), "\n")
+cat("i_mp", format(r[["i_mp"]], nsmall = 6), "\n")
+cat("p_mp", format(r[["p_mp"]], nsmall = 6), "\n")
+cat("fill_factor", format(r[["fill_factor"]], nsmall = 6), "\n")
+```
+
+```text
+v_mp 37.447842
+i_mp 5.594075
+p_mp 209.486018
+fill_factor 0.783150
+```
+
 ## Uncertain numbers
 
 For the plain and the uncertain call side by side, see the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/numbers-with-an-uncertainty.md).
