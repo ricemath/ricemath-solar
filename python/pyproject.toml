@@ -25,6 +25,9 @@ classifiers = [
     "Typing :: Typed",
 ]
 
+[project.optional-dependencies]
+numpy = ["numpy>=1.26"]
+
 [project.urls]
 Homepage = "https://github.com/ricemath/ricemath-solar"
 Documentation = "https://github.com/ricemath/ricemath-solar/blob/main/docs/python.md"

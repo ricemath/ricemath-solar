@@ -1,6 +1,7 @@
 //! Stateless C interface. Outputs are written only on success; returned strings are static.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
+mod bulk;
 pub mod measured;
 pub mod propagate;
 pub use measured::exports::*;
@@ -575,6 +576,73 @@ pub extern "C" fn rm_solar_note_text(note: i32) -> *const c_char {
         _ => "unknown note\0",
     };
     text.as_ptr().cast()
+}
+/// Find the number of a bulk function from its name (the name of the plain function).
+/// Kind 1 (`invalid_input`) when no function has the name; `out` is not written then.
+/// # Safety
+/// `name` is a NUL-terminated string. `out` is aligned and writable for one u32.
+/// `detail` is null, or aligned and valid for a write of one struct.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_solar_bulk_function_id(
+    name: *const c_char,
+    out: *mut u32,
+    detail: *mut RmSolarErrorDetail,
+) -> i32 {
+    finish(bulk::id_of(name, out), detail)
+}
+/// Run function `function` (from `rm_solar_bulk_function_id`) on `rows` rows in f64.
+/// `inputs` has one pointer for each input of the function, in order. `input_lengths` is null
+/// (every input has `rows` values) or has one length for each input: `rows`, or 1 to use that
+/// one value for every row. `outputs` has one pointer to `rows` results. `row_status` has
+/// `rows` codes: 0 ok, 1 invalid input, 2 no value, 3 other; a row with a code that is not 0
+/// has NaN. The return value is 0, or kind 1 for a call error found before a value is
+/// written (unknown function, a bad length), or kind 3 for a null pointer. With `rows` 0 no
+/// array is read or written.
+/// # Safety
+/// Each pointer is valid for the lengths above and aligned; outputs overlap no other array.
+/// `detail` is null, or aligned and valid for a write of one struct.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_solar_bulk_call(
+    function: u32,
+    rows: u64,
+    inputs: *const *const f64,
+    input_lengths: *const u64,
+    outputs: *const *mut f64,
+    row_status: *mut i32,
+    detail: *mut RmSolarErrorDetail,
+) -> i32 {
+    let raw = bulk::Raw {
+        function,
+        rows,
+        inputs,
+        lengths: input_lengths,
+        outputs,
+        status: row_status,
+    };
+    finish(bulk::call(&raw, solar::bulk::call_batch), detail)
+}
+/// The f32 form of `rm_solar_bulk_call`.
+/// # Safety
+/// As `rm_solar_bulk_call`, with float arrays.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_solar_bulk_call_f32(
+    function: u32,
+    rows: u64,
+    inputs: *const *const f32,
+    input_lengths: *const u64,
+    outputs: *const *mut f32,
+    row_status: *mut i32,
+    detail: *mut RmSolarErrorDetail,
+) -> i32 {
+    let raw = bulk::Raw {
+        function,
+        rows,
+        inputs,
+        lengths: input_lengths,
+        outputs,
+        status: row_status,
+    };
+    finish(bulk::call(&raw, solar::bulk::call_batch_f32), detail)
 }
 /// Return the static NUL-terminated UTF-8 core library version.
 #[unsafe(no_mangle)]

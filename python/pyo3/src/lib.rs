@@ -5,6 +5,7 @@
 //! catches an error of one layer also catches the error of the other. The module `functions`
 //! gives every public function of the ctypes layer.
 
+mod bulk;
 mod functions;
 mod keep;
 
@@ -250,7 +251,10 @@ fn _raise_core_error(py: Python<'_>, kind: &str) -> PyResult<()> {
 
 /// The module `pyrmathsolar._native_pyo3`.
 #[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
-#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
+#[cfg_attr(
+    feature = "free-threaded",
+    pymodule(name = "_native_pyo3", gil_used = false)
+)]
 fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let ns = namespace(m.py())?;
     for name in EXPORTS {
@@ -262,5 +266,6 @@ fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(_raise_status, m)?)?;
     m.add_function(wrap_pyfunction!(_raise_core_error, m)?)?;
     m.add("__version__", ricemath_solar::VERSION)?;
+    bulk::register(m)?;
     functions::register(m)
 }
