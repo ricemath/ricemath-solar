@@ -123,8 +123,14 @@ fn put_perez<T: Float>(
     names: &[&str],
     out: &mut Vec<f64>,
 ) -> Result<(), Fault> {
-    r.map(|p| out.extend([p.isotropic.to_f64(), p.circumsolar.to_f64(), p.horizon.to_f64()]))
-        .map_err(|e| core_fault(&e, names))
+    r.map(|p| {
+        out.extend([
+            p.isotropic.to_f64(),
+            p.circumsolar.to_f64(),
+            p.horizon.to_f64(),
+        ])
+    })
+    .map_err(|e| core_fault(&e, names))
 }
 fn put_p<T: Float>(
     r: Result<(T, T), Error>,
@@ -914,10 +920,9 @@ mod tests {
         let a = [30.1, 180.0, 40.1, 170.0, 800.1, 120.1, 1361.1, 1.3];
         let mut out = Vec::new();
         call::<f64>(56, &a, &mut out).unwrap();
-        let p = solar::transposition::perez_components(
-            a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7],
-        )
-        .unwrap();
+        let p =
+            solar::transposition::perez_components(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7])
+                .unwrap();
         let want = [p.isotropic, p.circumsolar, p.horizon].map(f64::to_bits);
         assert_eq!(out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), want);
         // One invalid input: a zero extraterrestrial irradiance.
