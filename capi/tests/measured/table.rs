@@ -3,6 +3,7 @@ macro_rules! table {
     ($m:ident) => {
         $m!("cos_angle_of_incidence", MOut, rm_solar_cos_angle_of_incidence, rm_solar_cos_angle_of_incidence_f32, rm_solar_cos_angle_of_incidence_u, rm_solar_cos_angle_of_incidence_f32_u, 0 1 2 3);
         $m!("relative_air_mass", MOut, rm_solar_relative_air_mass, rm_solar_relative_air_mass_f32, rm_solar_relative_air_mass_u, rm_solar_relative_air_mass_f32_u, 0);
+        $m!("airmass_kasten1966", MOut, rm_solar_airmass_kasten1966, rm_solar_airmass_kasten1966_f32, rm_solar_airmass_kasten1966_u, rm_solar_airmass_kasten1966_f32_u, 0);
         $m!("absolute_air_mass", MOut, rm_solar_absolute_air_mass, rm_solar_absolute_air_mass_f32, rm_solar_absolute_air_mass_u, rm_solar_absolute_air_mass_f32_u, 0 1);
         $m!("extraterrestrial_irradiance", MOut, rm_solar_extraterrestrial_irradiance, rm_solar_extraterrestrial_irradiance_f32, rm_solar_extraterrestrial_irradiance_u, rm_solar_extraterrestrial_irradiance_f32_u, 0 1);
         $m!("haurwitz_ghi", MOut, rm_solar_haurwitz_ghi, rm_solar_haurwitz_ghi_f32, rm_solar_haurwitz_ghi_u, rm_solar_haurwitz_ghi_f32_u, 0);
