@@ -10,7 +10,8 @@
 )]
 
 use super::{SunTimes, solar_position, sun_rise_transit_set};
-use crate::spa_geocentric::{GEO_SEAMS, geo_seams, geocentric_dual, wrap};
+use crate::spa_geocentric::{GEO_SEAMS, geo_seams, geocentric_dual};
+use crate::spa_topocentric::topocentric_dual;
 use crate::uncertain::{
     Call, Correlation, Dual, Measured, Model, Seam, Spec, UncertainError, multi, output_structs,
     pick,
@@ -203,61 +204,16 @@ fn solar_position_with(
             let d = |i: usize| Dual::<8>::var(x[i], i);
             let geo = geocentric_dual(d(0), d(1), sel, 0);
             let c = Dual::<8>::c;
-            let (alpha, delta, radius, nu) = (geo.out[8], geo.out[9], geo.out[2], geo.out[7]);
-            let (lat, lon, elev, pres, temp, refr) = (d(2), d(3), d(4), d(5), d(6), d(7));
-            let (hour_angle, d7) = wrap(nu + lon - alpha, sel, GEO_SEAMS);
-            let xi = (c(8.794) / (c(3600.0) * radius)).rad();
-            let phi = lat.rad();
-            let u = (phi.tan().scale(0.996_647_19)).atan();
-            let he = elev.scale(1.0 / 6_378_140.0);
-            let xx = u.cos() + he * phi.cos();
-            let yy = u.sin().scale(0.996_647_19) + he * phi.sin();
-            let h = hour_angle.rad();
-            let dd = delta.rad();
-            let sx = xx * xi.sin();
-            let den = dd.cos() - sx * h.cos();
-            let dalpha = (-sx * h.sin()).atan2(den);
-            let d_t = ((dd.sin() - yy * xi.sin()) * dalpha.cos()).atan2(den);
-            let da = dalpha.deg();
-            let topo_h = hour_angle - da;
-            let h_t = topo_h.rad();
-            let e0 = (phi.sin() * d_t.sin() + phi.cos() * d_t.cos() * h_t.cos())
-                .asin()
-                .deg();
-            let d8 = e0 + c(0.266_67) + refr;
-            let de = if pick(d8.v < 0.0, sel, GEO_SEAMS + 1) {
-                c(0.0)
-            } else {
-                (pres.scale(1.0 / 1010.0))
-                    * (c(283.0) / (c(273.0) + temp))
-                    * (c(1.02) / (c(60.0) * (e0 + c(10.3) / (e0 + c(5.11))).rad().tan()))
-            };
-            let elevation = e0 + de;
-            let (az, d9) = wrap(
-                (h_t.sin())
-                    .atan2(h_t.cos() * phi.sin() - d_t.tan() * phi.cos())
-                    .deg()
-                    + c(180.0),
+            let (out, topo_dec) = topocentric_dual(
+                [geo.out[8], geo.out[9], geo.out[2], geo.out[7]],
+                [d(2), d(3), d(4), d(5), d(6), d(7)],
                 sel,
-                GEO_SEAMS + 2,
+                GEO_SEAMS,
             );
             let mut dec = [c(0.0); SEAMS];
             dec[..GEO_SEAMS].copy_from_slice(&geo.dec);
-            dec[GEO_SEAMS] = d7;
-            dec[GEO_SEAMS + 1] = d8;
-            dec[GEO_SEAMS + 2] = d9;
-            Model {
-                out: [
-                    topo_h,
-                    alpha + da,
-                    d_t.deg(),
-                    e0,
-                    elevation,
-                    c(90.0) - elevation,
-                    az,
-                ],
-                dec,
-            }
+            dec[GEO_SEAMS..].copy_from_slice(&topo_dec);
+            Model { out, dec }
         },
     )
     .map(TopocentricP::from_array)
