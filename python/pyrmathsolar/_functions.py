@@ -152,7 +152,13 @@ _ALL2 = tuple(r for r in PROTOTYPES if r[0][9:].removesuffix("_f32") in _PART2) 
     _prototype(line) for line in _EXTRA.replace("\n    ", " ").splitlines() if line
 )
 # The WebAssembly replay of test_part2 does not hold the Perez functions; test_perez replays them.
-_is_perez = lambda row: row[0][9:].startswith("perez_")  # noqa: E731
+
+
+def _is_perez(row: tuple) -> bool:
+    """Tell whether a prototype row is a Perez function."""
+    return row[0][9:].startswith("perez_")
+
+
 PART2_FUNCTIONS = tuple(r for r in _ALL2 if not _is_perez(r))
 PEREZ_FUNCTIONS = tuple(r for r in _ALL2 if _is_perez(r))
 for _name, _, _kinds, _result in PART2_FUNCTIONS + PEREZ_FUNCTIONS:
