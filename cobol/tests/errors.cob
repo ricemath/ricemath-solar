@@ -17,6 +17,8 @@ MAIN-LOGIC.
     CALL "rm_solar_delta_t" USING BY VALUE W-IN BY REFERENCE W-OUT
         BY REFERENCE RM-ERROR-DETAIL RETURNING W-STATUS
     END-CALL
+    *> The C library pads the field name with NUL bytes: turn them into spaces before a compare.
+    INSPECT RM-ERROR-DETAIL-FIELD REPLACING ALL LOW-VALUE BY SPACE
     IF W-STATUS = 0 OR FUNCTION TRIM(RM-ERROR-DETAIL-FIELD) NOT = "year" OR W-OUT NOT = 12.5
         DISPLAY "FAIL delta_t status " W-STATUS " field " FUNCTION TRIM(RM-ERROR-DETAIL-FIELD)
         ADD 1 TO W-FAILS
@@ -35,6 +37,8 @@ MAIN-LOGIC.
     CALL "rm_solar_haurwitz_ghi" USING BY VALUE W-IN BY REFERENCE W-OUT
         BY REFERENCE RM-ERROR-DETAIL RETURNING W-STATUS
     END-CALL
+    *> The C library pads the field name with NUL bytes: turn them into spaces before a compare.
+    INSPECT RM-ERROR-DETAIL-FIELD REPLACING ALL LOW-VALUE BY SPACE
     IF W-STATUS = 0 OR FUNCTION TRIM(RM-ERROR-DETAIL-FIELD) NOT = "zenith"
         DISPLAY "FAIL haurwitz_ghi status " W-STATUS " field " FUNCTION TRIM(RM-ERROR-DETAIL-FIELD)
         ADD 1 TO W-FAILS
