@@ -227,10 +227,7 @@ fn solve<T: Float>(lo: T, hi: T, f: impl Fn(T) -> (T, T)) -> T {
 /// # See also
 ///
 /// [`max_power_point`] takes the five parameters; [`crate::faiman_temperature`] gives `t_cell`.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the ten De Soto reference values are the published interface"
-)]
+#[expect(clippy::too_many_arguments, reason = "ten De Soto reference values")]
 pub fn desoto_parameters<T: Float>(
     s: T,
     t_cell: T,
@@ -309,14 +306,7 @@ pub fn desoto_parameters<T: Float>(
 /// # See also
 ///
 /// [`voltage_at_current`] is the inverse; [`short_circuit_current`] is the value at 0 V.
-pub fn current_at_voltage<T: Float>(
-    v: T,
-    il: T,
-    i0: T,
-    a: T,
-    rs: T,
-    rsh: T,
-) -> Result<T, Error> {
+pub fn current_at_voltage<T: Float>(v: T, il: T, i0: T, a: T, rs: T, rsh: T) -> Result<T, Error> {
     check_range("v", v, T::ZERO, T::MAX)?;
     check_circuit(il, i0, a, rs, rsh)?;
     let c = Circuit::new(il, i0, a, rs, rsh);
@@ -352,14 +342,7 @@ pub fn current_at_voltage<T: Float>(
 /// # See also
 ///
 /// [`current_at_voltage`] is the inverse; [`open_circuit_voltage`] is the value at 0 A.
-pub fn voltage_at_current<T: Float>(
-    i: T,
-    il: T,
-    i0: T,
-    a: T,
-    rs: T,
-    rsh: T,
-) -> Result<T, Error> {
+pub fn voltage_at_current<T: Float>(i: T, il: T, i0: T, a: T, rs: T, rsh: T) -> Result<T, Error> {
     check_circuit(il, i0, a, rs, rsh)?;
     check_range("i", i, T::ZERO, il)?;
     let c = Circuit::new(il, i0, a, rs, rsh);
@@ -492,7 +475,11 @@ pub fn max_power_point<T: Float>(
     let v_oc = c.v(w_oc);
     let p_mp = i_mp * v_mp;
     let denom = i_sc * v_oc;
-    let fill_factor = if denom > T::ZERO { p_mp / denom } else { T::ZERO };
+    let fill_factor = if denom > T::ZERO {
+        p_mp / denom
+    } else {
+        T::ZERO
+    };
     Ok(MaxPowerPoint {
         v_mp: value(v_mp)?,
         i_mp: value(i_mp)?,

@@ -11,9 +11,7 @@ const DATA_F32: &str = include_str!("data/single_diode_f32.tsv");
 fn eval<T: Float>(name: &str, field: &str, a: &[T]) -> Result<T, Error> {
     match name {
         "desoto_parameters" => {
-            let p = desoto_parameters(
-                a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9],
-            )?;
+            let p = desoto_parameters(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9])?;
             Ok(match field {
                 "il" => p.il,
                 "i0" => p.i0,
@@ -64,7 +62,10 @@ fn replay<T: Float>(data: &str) -> usize {
             assert!((y - o).abs() <= tol, "{line}: y={y}, o={o}, tol={tol}");
             if c[14] != "-" {
                 let x: f64 = c[14].parse().unwrap();
-                assert!((y - x).abs() <= tol + (x - o).abs(), "{line}: route X y={y}");
+                assert!(
+                    (y - x).abs() <= tol + (x - o).abs(),
+                    "{line}: route X y={y}"
+                );
             }
         } else {
             assert!(
@@ -138,25 +139,36 @@ fn ideal_cell_open_circuit_voltage_is_closed_form() {
 
 #[test]
 fn zero_irradiance_gives_zero_photocurrent_and_infinite_shunt() {
-    let p = desoto_parameters(0.0_f64, 25.0, 0.003, 1.8, 6.0, 1e-10, 300.0, 0.3, 1.121, -0.0002677)
-        .unwrap();
+    let p = desoto_parameters(
+        0.0_f64, 25.0, 0.003, 1.8, 6.0, 1e-10, 300.0, 0.3, 1.121, -0.0002677,
+    )
+    .unwrap();
     assert_eq!(p.il, 0.0);
     assert!(p.rsh.is_infinite() && p.rsh > 0.0);
     let m = max_power_point(p.il, p.i0, p.a, p.rs, p.rsh).unwrap();
-    assert_eq!((m.p_mp, m.v_oc, m.i_sc, m.fill_factor), (0.0, 0.0, 0.0, 0.0));
+    assert_eq!(
+        (m.p_mp, m.v_oc, m.i_sc, m.fill_factor),
+        (0.0, 0.0, 0.0, 0.0)
+    );
 }
 
 #[test]
 fn reference_conditions_keep_reference_values() {
-    let p = desoto_parameters(1000.0_f64, 25.0, 0.003, 1.8, 6.0, 1e-10, 300.0, 0.3, 1.121, -0.0002677)
-        .unwrap();
+    let p = desoto_parameters(
+        1000.0_f64, 25.0, 0.003, 1.8, 6.0, 1e-10, 300.0, 0.3, 1.121, -0.0002677,
+    )
+    .unwrap();
     assert_eq!((p.il, p.a, p.rs), (6.0, 1.8, 0.3));
     assert!((p.i0 - 1e-10).abs() <= 1e-24 && (p.rsh - 300.0).abs() <= 1e-12);
 }
 
 #[test]
 fn extreme_circuits_end_with_a_value_or_an_error() {
-    for c in [[1e3, 1e-30, 0.05, 10.0, 1e-3], [1e-12, 1.0, 100.0, 0.0, 1e12], [1e300, 1e-300, 1.0, 0.0, 1.0]] {
+    for c in [
+        [1e3, 1e-30, 0.05, 10.0, 1e-3],
+        [1e-12, 1.0, 100.0, 0.0, 1e12],
+        [1e300, 1e-300, 1.0, 0.0, 1.0],
+    ] {
         let _ = max_power_point(c[0], c[1], c[2], c[3], c[4]);
         let _ = current_at_voltage(5.0, c[0], c[1], c[2], c[3], c[4]);
     }
