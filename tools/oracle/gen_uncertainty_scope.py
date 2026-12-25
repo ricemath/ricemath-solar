@@ -224,6 +224,8 @@ OUT = {
     "faiman_temperature_batch": "batch function (slices)",
     "pvsyst_temperature_batch": "batch function (slices)",
     "ross_temperature_batch": "batch function (slices)",
+    "disc_kn": "empirical fit with a step at kt = 0.60 and no stated input uncertainty",
+    "disc": "empirical fit with a step at kt = 0.60 and no stated input uncertainty",
     "batch_kernel": "helper: returns a name, no number",
 }
 
