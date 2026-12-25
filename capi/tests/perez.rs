@@ -1,6 +1,13 @@
 //! The Perez exports of the C library replay `tests/data/perez_sky_diffuse.tsv` (read in place) and
 //! `perez_sky_diffuse_f32.tsv` with the tolerance of `tests/perez_sky_diffuse.rs`.
 //! The functions take no callback, so no callback error can cross the C call.
+#![expect(
+    clippy::indexing_slicing,
+    clippy::unwrap_used,
+    clippy::cast_possible_truncation,
+    clippy::multiple_unsafe_ops_per_block,
+    reason = "a test reads fixed columns of reference rows and calls the exports directly"
+)]
 use ricemath_solar_capi::{self as c, RmSolarErrorDetail as Detail, RmSolarPerezParts as Parts};
 
 const DATA_F64: &str = include_str!("../../tests/data/perez_sky_diffuse.tsv");
