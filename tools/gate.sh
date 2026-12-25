@@ -558,6 +558,10 @@ ada_aunit() {
   printf 'with "aunit"; project Probe is for Source_Dirs use (); for Object_Dir use "."; end Probe;\n' > target/ada/probe/probe.gpr
   gprls -P target/ada/probe/probe.gpr >/dev/null 2>&1
 }
+step "Ada: every C uncertainty function has an Ada Measured form (coverage test)"
+python3 -I tools/check_ada_uncertainty_coverage.py --self-test
+python3 -I tools/check_ada_uncertainty_coverage.py
+
 step "Ada: build with warnings as errors (ada/)"
 if ada_have gprbuild; then
   gprbuild -j2 -P ada/ricemath_solar.gpr -p -q

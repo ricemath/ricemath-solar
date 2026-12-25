@@ -105,3 +105,9 @@ Excel status: both add-ins have a `_U` function beside each in-scope function th
 | `single_diode::open_circuit_voltage` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
 | `single_diode::short_circuit_current` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
 | `single_diode::max_power_point` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
+
+Ada coverage: `tools/check_ada_uncertainty_coverage.py` (run by `tools/gate.sh`) reads
+`capi/include/ricemath_solar_uncertain.h` and fails when a function with a `_u` or `_propagate`
+form (the `_f32` form counts with its f64 form) has no `Measured` overload in `ada/src`. A
+function that cannot have one goes in `EXCEPTIONS` in that script with a reason; "not written yet"
+is rejected.
