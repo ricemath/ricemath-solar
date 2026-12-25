@@ -437,11 +437,193 @@ fn king_sky_diffuse_in_f64<T: Float>(
     .max(T::ZERO))
 }
 
+/// The three parts of the Perez sky diffuse irradiance on a tilted plane, in W/m².
+///
+/// The parts are not clamped. Their sum is the Perez result before the clamp at zero that
+/// [`perez_sky_diffuse`] applies.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PerezComponents<T> {
+    /// Isotropic part: `dhi (1 - F1) (1 + cos T) / 2`.
+    pub isotropic: T,
+    /// Circumsolar part: `dhi F1 a / b`.
+    pub circumsolar: T,
+    /// Horizon part: `dhi F2 sin T`.
+    pub horizon: T,
+}
+
+/// Lower bounds of the sky clearness bins 2 to 8 (bin 1 starts at 1). Perez et al. 1990, as
+/// given on the Sandia PV Performance Modeling Collaborative page "Perez Sky Diffuse Model".
+const PEREZ_BINS: [f64; 7] = [1.065, 1.230, 1.500, 1.950, 2.800, 4.500, 6.200];
+
+/// Rows `f11 f12 f13 f21 f22 f23` of bins 1 to 8, from the same page.
+const PEREZ_COEF: [[f64; 6]; 8] = [
+    [-0.008, 0.588, -0.062, -0.060, 0.072, -0.022],
+    [0.130, 0.683, -0.151, -0.019, 0.066, -0.029],
+    [0.330, 0.487, -0.221, 0.055, -0.064, -0.026],
+    [0.568, 0.187, -0.295, 0.109, -0.152, -0.014],
+    [0.873, -0.392, -0.362, 0.226, -0.462, 0.001],
+    [1.132, -1.237, -0.412, 0.288, -0.823, 0.056],
+    [1.060, -1.600, -0.359, 0.264, -1.127, 0.131],
+    [0.678, -0.327, -0.250, 0.156, -1.377, 0.251],
+];
+
+/// The coefficient row of bin number `bin` (0 to 7); the last row for a larger number.
+fn perez_row(bin: usize) -> [f64; 6] {
+    PEREZ_COEF
+        .get(bin)
+        .or(PEREZ_COEF.last())
+        .copied()
+        .unwrap_or([0.0; 6])
+}
+
+/// Splits the Perez 1990 sky diffuse irradiance on a tilted plane into its three parts. Use it
+/// to see which part drives the result.
+///
+/// Returns the isotropic, circumsolar and horizon parts in W/m². Angles are in degrees:
+/// `surface_tilt` and `solar_zenith` in `[0, 180]`, azimuths in `[-360, 360]`. `dni`, `dhi`
+/// and `airmass_absolute` are finite and at least 0; `dni_extra` is finite and above 0 (W/m²).
+/// With `dhi = 0` every part is 0. The parts are not clamped: a negative sum is possible, and
+/// [`perez_sky_diffuse`] then gives 0.
+///
+/// The sky clearness `e` picks one of eight bins (a value equal to a bound is in the higher
+/// bin). The coefficients change at the bounds, so the result jumps there; this is a property of
+/// the model, not an error of the code.
+///
+/// # Usage
+///
+/// Use it to see which part drives the Perez result, or to build your own sum. Common mistake:
+/// giving the relative air mass instead of the absolute air mass.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for the first argument, in argument order, that is not finite or is
+/// outside its range. [`Error::NoValue`] for a nonfinite result.
+///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_solar::transposition::{perez_components, perez_sky_diffuse};
+/// let a = (30.0_f64, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.3);
+/// let p = perez_components(a.0, a.1, a.2, a.3, a.4, a.5, a.6, a.7).unwrap();
+/// let y = perez_sky_diffuse(a.0, a.1, a.2, a.3, a.4, a.5, a.6, a.7).unwrap();
+/// assert!((p.isotropic + p.circumsolar + p.horizon - y).abs() < 1e-9);
+/// ```
+///
+/// # See also
+///
+/// [`perez_sky_diffuse`], [`hay_davies_sky_diffuse`], [`reindl_sky_diffuse`].
+///
+/// Optional reading: [anisotropy](https://en.wikipedia.org/wiki/Anisotropy). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
+pub fn perez_components<T: Float>(
+    surface_tilt: T,
+    surface_azimuth: T,
+    solar_zenith: T,
+    solar_azimuth: T,
+    dni: T,
+    dhi: T,
+    dni_extra: T,
+    airmass_absolute: T,
+) -> Result<PerezComponents<T>, Error> {
+    let ca = cos_angle_of_incidence(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth)?;
+    check_range("dni", dni, T::ZERO, T::MAX)?;
+    check_range("dhi", dhi, T::ZERO, T::MAX)?;
+    check_positive("dni_extra", dni_extra)?;
+    check_range("airmass_absolute", airmass_absolute, T::ZERO, T::MAX)?;
+    if dhi == T::ZERO {
+        return Ok(PerezComponents {
+            isotropic: T::ZERO,
+            circumsolar: T::ZERO,
+            horizon: T::ZERO,
+        });
+    }
+    let z = solar_zenith.radians();
+    let kz3 = T::from_f64(1.041) * (z * z * z);
+    let e = value(((dhi + dni) / dhi + kz3) / (T::ONE + kz3))?;
+    let bin = PEREZ_BINS.iter().filter(|b| e >= T::from_f64(**b)).count();
+    let c = perez_row(bin).map(T::from_f64);
+    let d = value(dhi * airmass_absolute / dni_extra)?;
+    let f1 = (c[0] + c[1] * d + z * c[2]).max(T::ZERO);
+    let f2 = c[3] + c[4] * d + z * c[5];
+    let a = ca.max(T::ZERO);
+    let b = z.cos().max(T::from_f64(85.0).radians().cos());
+    let t = surface_tilt.radians();
+    let half = (t / T::TWO).cos();
+    Ok(PerezComponents {
+        isotropic: value(dhi * (T::ONE - f1) * (half * half))?,
+        circumsolar: value(dhi * f1 * a / b)?,
+        horizon: value(dhi * f2 * t.sin())?,
+    })
+}
+
+/// Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you
+/// want the model that most solar energy programs use as the standard.
+///
+/// Perez sky diffuse irradiance in W/m²: the sum of the three parts of [`perez_components`],
+/// clamped at 0 (a negative sum gives 0). `dhi = 0` gives 0. Units and ranges are those of
+/// [`perez_components`]; `airmass_absolute` is the absolute (pressure-corrected) air mass.
+/// With `surface_tilt = 0` and a zenith below 85 degrees the result is `dhi` within rounding.
+/// The model jumps at the bounds of the clearness bins.
+///
+/// # Usage
+///
+/// Use it with DNI and DHI from a decomposition or a clear-sky model, and the absolute air mass.
+/// Add [`beam_component`] and [`ground_diffuse`] for the total on the panel.
+///
+/// # Errors
+///
+/// As [`perez_components`].
+///
+/// # f32 rule
+///
+/// General algorithm (owner decision D45): computes in the caller's type, `f32` or `f64`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_solar::transposition::perez_sky_diffuse;
+/// let y = perez_sky_diffuse(0.0_f64, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.3).unwrap();
+/// assert!((y - 100.0).abs() < 1e-9);
+/// ```
+///
+/// # See also
+///
+/// [`perez_components`], [`reindl_sky_diffuse`], [`isotropic_sky_diffuse`].
+///
+/// Optional reading: [anisotropy](https://en.wikipedia.org/wiki/Anisotropy). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
+pub fn perez_sky_diffuse<T: Float>(
+    surface_tilt: T,
+    surface_azimuth: T,
+    solar_zenith: T,
+    solar_azimuth: T,
+    dni: T,
+    dhi: T,
+    dni_extra: T,
+    airmass_absolute: T,
+) -> Result<T, Error> {
+    let p = perez_components(
+        surface_tilt,
+        surface_azimuth,
+        solar_zenith,
+        solar_azimuth,
+        dni,
+        dhi,
+        dni_extra,
+        airmass_absolute,
+    )?;
+    Ok(value(p.isotropic + p.circumsolar + p.horizon)?.max(T::ZERO))
+}
+
 mod uncertain_forms;
 pub use uncertain_forms::{
     beam_component_propagate, beam_component_u, ground_diffuse_propagate, ground_diffuse_u,
     hay_davies_sky_diffuse_propagate, hay_davies_sky_diffuse_u, isotropic_sky_diffuse_propagate,
     isotropic_sky_diffuse_u, king_sky_diffuse_propagate, king_sky_diffuse_u,
-    klucher_sky_diffuse_propagate, klucher_sky_diffuse_u, reindl_sky_diffuse_propagate,
-    reindl_sky_diffuse_u,
+    klucher_sky_diffuse_propagate, klucher_sky_diffuse_u, perez_sky_diffuse_propagate,
+    perez_sky_diffuse_u, reindl_sky_diffuse_propagate, reindl_sky_diffuse_u,
 };
