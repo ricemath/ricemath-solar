@@ -165,7 +165,8 @@ is
       is
          R : Output := O;
       begin
-         if R.N.Kind = None and then Dec_Sd > 0.0
+         if R.N.Kind = None
+           and then Dec_Sd > 0.0
            and then abs Dec <= 2.0 * Dec_Sd
          then
             R.N :=

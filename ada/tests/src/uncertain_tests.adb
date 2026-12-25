@@ -220,7 +220,6 @@ package body Uncertain_Tests is
          "image");
    end Test_Rules;
 
-
    procedure Test_Iam_Reference (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
@@ -270,7 +269,7 @@ package body Uncertain_Tests is
                      declare
                         function Mm (I : Positive) return IM.Measured
                         is ((Value => V (I), Std_Dev => U (I)));
-                        P : constant IM.Types.Result :=
+                        P    : constant IM.Types.Result :=
                           (if Name = "schlick_iam"
                            then IM.Schlick_Iam (V (1))
                            elsif Name = "ashrae_iam"
@@ -278,7 +277,7 @@ package body Uncertain_Tests is
                            elsif Name = "martin_ruiz_iam"
                            then IM.Martin_Ruiz_Iam (V (1), V (2))
                            else IM.Physical_Iam (V (1), V (2), V (3), V (4)));
-                        R : constant IM.Measured_Result :=
+                        R    : constant IM.Measured_Result :=
                           (if Name = "schlick_iam"
                            then IM.Schlick_Iam (Mm (1))
                            elsif Name = "ashrae_iam"
@@ -319,13 +318,14 @@ package body Uncertain_Tests is
    procedure Test_Iam_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use IM;
-      A : constant Measured := (40.0, 1.0);
-      B : constant Measured := (0.05, 0.005);
-      C : constant Correlation (1 .. 2, 1 .. 2) := [[1.0, 0.5], [0.5, 1.0]];
-      I : constant Measured_Result := Ashrae_Iam (A, B);
-      K : constant Measured_Result := Ashrae_Iam (A, B, C);
+      A      : constant Measured := (40.0, 1.0);
+      B      : constant Measured := (0.05, 0.005);
+      C      : constant Correlation (1 .. 2, 1 .. 2) :=
+        [[1.0, 0.5], [0.5, 1.0]];
+      I      : constant Measured_Result := Ashrae_Iam (A, B);
+      K      : constant Measured_Result := Ashrae_Iam (A, B, C);
       G1, G2 : Long_Float;
-      R : Measured_Result;
+      R      : Measured_Result;
    begin
       G1 := M.Gradient (I.Out_Value, 1);
       G2 := M.Gradient (I.Out_Value, 2);
@@ -342,7 +342,8 @@ package body Uncertain_Tests is
          "seam note");
       Assert
         (M.Image (M.Note_Of (R.Out_Value))
-         = "near_limit: input aoi is within two standard deviations of its limit",
+         = "near_limit: input aoi is within two standard "
+           & "deviations of its limit",
          "seam image");
       --  Invalid deviation and invalid nominal.
       R := Schlick_Iam ((40.0, -1.0));
