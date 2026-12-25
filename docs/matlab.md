@@ -2069,7 +2069,7 @@ rsh 300
 
 ### `current_at_voltage`
 
-- **In plain words:** Finds the module current at a given voltage.
+- **In plain words:** Calculates the current a solar module gives at a terminal voltage.
 
 - **Call:** `r = ricemath.solar.current_at_voltage(v, il, i0, a, rs, rsh)`. Use `[r, err] = ricemath.solar.current_at_voltage(...)` to get the error as a value.
 - **Inputs:** Six numbers: voltage (V), photocurrent (A), saturation current (A), ideality factor (V), series resistance (ohm) and shunt resistance (ohm).
@@ -2089,7 +2089,7 @@ fprintf('%.12g\n', r);
 
 ### `voltage_at_current`
 
-- **In plain words:** Finds the module voltage at a given current.
+- **In plain words:** Calculates the voltage a solar module gives at a current.
 
 - **Call:** `r = ricemath.solar.voltage_at_current(i, il, i0, a, rs, rsh)`. Use `[r, err] = ricemath.solar.voltage_at_current(...)` to get the error as a value.
 - **Inputs:** Six numbers: current (A), photocurrent (A), saturation current (A), ideality factor (V), series resistance (ohm) and shunt resistance (ohm).
@@ -2109,7 +2109,7 @@ fprintf('%.12g\n', r);
 
 ### `open_circuit_voltage`
 
-- **In plain words:** Finds the module voltage at zero current.
+- **In plain words:** Calculates the voltage of a solar module with no current.
 
 - **Call:** `r = ricemath.solar.open_circuit_voltage(il, i0, a, rs, rsh)`. Use `[r, err] = ricemath.solar.open_circuit_voltage(...)` to get the error as a value.
 - **Inputs:** Five numbers: photocurrent (A), saturation current (A), ideality factor (V), series resistance (ohm) and shunt resistance (ohm).
@@ -2129,7 +2129,7 @@ fprintf('%.12g\n', r);
 
 ### `short_circuit_current`
 
-- **In plain words:** Finds the module current at zero voltage.
+- **In plain words:** Calculates the current of a solar module with no voltage.
 
 - **Call:** `r = ricemath.solar.short_circuit_current(il, i0, a, rs, rsh)`. Use `[r, err] = ricemath.solar.short_circuit_current(...)` to get the error as a value.
 - **Inputs:** Five numbers: photocurrent (A), saturation current (A), ideality factor (V), series resistance (ohm) and shunt resistance (ohm).
@@ -2149,7 +2149,7 @@ fprintf('%.12g\n', r);
 
 ### `max_power_point`
 
-- **In plain words:** Finds the point of maximum power and the end points of the curve.
+- **In plain words:** Finds the voltage and current where a solar module gives the most power.
 
 - **Call:** `r = ricemath.solar.max_power_point(il, i0, a, rs, rsh)`. Use `[r, err] = ricemath.solar.max_power_point(...)` to get the error as a value.
 - **Inputs:** Five numbers: photocurrent (A), saturation current (A), ideality factor (V), series resistance (ohm) and shunt resistance (ohm).
