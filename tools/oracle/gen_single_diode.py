@@ -20,10 +20,15 @@ COLUMNS = ["function", *[f"a{i}" for i in range(1, 11)], "error", "o", "tol", "x
 K_EV = mp.mpf("1.380649e-23") / mp.mpf("1.602176634e-19")
 INF = float("inf")
 DESOTO = (0.003, 1.8, 6.0, 1e-10, 300.0, 0.3, 1.121, -0.0002677)
-CIRCUITS = [(6.0, 1e-10, 1.8, 0.3, 300.0), (6.0, 1e-10, 1.8, 0.0, INF),
-            (6.0, 1e-10, 1.8, 0.0, 300.0), (6.0, 1e-10, 1.8, 0.3, INF),
-            (1.2, 3e-9, 2.1, 0.8, 90.0), (0.05, 1e-7, 1.0, 5.0, 1e4),
-            (9.5, 2e-12, 2.5, 0.05, 1e3)]
+CIRCUITS = [
+    (6.0, 1e-10, 1.8, 0.3, 300.0),
+    (6.0, 1e-10, 1.8, 0.0, INF),
+    (6.0, 1e-10, 1.8, 0.0, 300.0),
+    (6.0, 1e-10, 1.8, 0.3, INF),
+    (1.2, 3e-9, 2.1, 0.8, 90.0),
+    (0.05, 1e-7, 1.0, 5.0, 1e4),
+    (9.5, 2e-12, 2.5, 0.05, 1e3),
+]
 NAMES = ["il", "i0", "a", "rs", "rsh"]
 FIELDS = ("v_mp", "i_mp", "p_mp", "i_sc", "v_oc", "fill_factor")
 
@@ -59,27 +64,27 @@ class Circuit:
         self.g = 0 if params[4] in (INF, mp.inf) else 1 / mp.mpf(params[4])
 
     def i(self, w: Any) -> Any:  # noqa: ANN401
-        """Current at diode voltage w."""
+        """Return the current at diode voltage w."""
         return self.il - self.i0 * mp.expm1(w / self.a) - w * self.g
 
     def v(self, w: Any) -> Any:  # noqa: ANN401
-        """Voltage at diode voltage w."""
+        """Return the voltage at diode voltage w."""
         return w - self.i(w) * self.rs
 
     def w_oc(self) -> Any:  # noqa: ANN401
-        """Diode voltage at open circuit."""
+        """Return the diode voltage at open circuit."""
         return bisect(lambda w: -self.i(w), mp.mpf(0), self.a * mp.log1p(self.il / self.i0) + 1)
 
     def w_sc(self) -> Any:  # noqa: ANN401
-        """Diode voltage at short circuit."""
+        """Return the diode voltage at short circuit."""
         return bisect(self.v, mp.mpf(0), self.il * self.rs + 1)
 
     def i_at_v(self, v: Any) -> Any:  # noqa: ANN401
-        """Current at voltage v."""
+        """Return the current at voltage v."""
         return self.i(bisect(lambda w: self.v(w) - v, mp.mpf(0), v + self.il * self.rs + 1))
 
     def v_at_i(self, cur: Any) -> Any:  # noqa: ANN401
-        """Voltage at current cur."""
+        """Return the voltage at current cur."""
         w = bisect(lambda w: cur - self.i(w), mp.mpf(0), self.w_oc() + 1)
         return w - cur * self.rs
 
@@ -109,15 +114,17 @@ class Rows:
         fn, _, field = name.partition(".")
         tol = 256 * self.eps * max(abs(float(out)), 1.0)
         pad = ["-"] * (10 - len(args))
-        self.rows.append([fn, *map(repr, args), *pad, "-", repr(float(out)), repr(tol), x,
-                          field or "-"])
+        self.rows.append(
+            [fn, *map(repr, args), *pad, "-", repr(float(out)), repr(tol), x, field or "-"]
+        )
 
     def bad(self, name: str, args: list[float], which: str) -> None:
         """Add an invalid-input row."""
         fn, _, field = name.partition(".")
         pad = ["-"] * (10 - len(args))
-        self.rows.append([fn, *map(repr, args), *pad, f"InvalidInput:{which}", "-", "-", "-",
-                          field or "-"])
+        self.rows.append(
+            [fn, *map(repr, args), *pad, f"InvalidInput:{which}", "-", "-", "-", field or "-"]
+        )
 
     def desoto_rows(self) -> None:
         """Rows of desoto_parameters."""
@@ -131,8 +138,15 @@ class Rows:
         self.bad("desoto_parameters.il", [-1.0, *base[1:]], "s")
         self.bad("desoto_parameters.il", [base[0], -300.0, *base[2:]], "t_cell")
         self.bad("desoto_parameters.il", [*base[:2], float("nan"), *base[3:]], "alpha_sc")
-        for pos, n in ((3, "a_ref"), (4, "il_ref"), (5, "i0_ref"), (6, "rsh_ref"), (7, "rs"),
-                       (8, "eg_ref"), (9, "deg_dt")):
+        for pos, n in (
+            (3, "a_ref"),
+            (4, "il_ref"),
+            (5, "i0_ref"),
+            (6, "rsh_ref"),
+            (7, "rs"),
+            (8, "eg_ref"),
+            (9, "deg_dt"),
+        ):
             args = list(base)
             args[pos] = float("nan") if n == "deg_dt" else -1.0
             if n in ("a_ref", "i0_ref", "rsh_ref", "eg_ref"):
@@ -164,9 +178,13 @@ class Rows:
         self.bad("current_at_voltage", [-1.0, *c], "v")
         self.bad("voltage_at_current", [-1.0, *c], "i")
         self.bad("voltage_at_current", [c[0] * 2, *c], "i")
-        for fn, lead in (("current_at_voltage", [1.0]), ("voltage_at_current", [1.0]),
-                         ("open_circuit_voltage", []), ("short_circuit_current", []),
-                         ("max_power_point.p_mp", [])):
+        for fn, lead in (
+            ("current_at_voltage", [1.0]),
+            ("voltage_at_current", [1.0]),
+            ("open_circuit_voltage", []),
+            ("short_circuit_current", []),
+            ("max_power_point.p_mp", []),
+        ):
             for pos, n in enumerate(NAMES):
                 args = list(c)
                 args[pos] = float("nan") if n in ("il", "rs") else 0.0
@@ -180,8 +198,10 @@ def main() -> None:
     date = parser.parse_args().date
     dt.date.fromisoformat(date)
     target = HERE.parent.parent / "tests" / "data"
-    for dtype, suffix, kind, eps in ((np.float64, "", "f64", 2.0**-52),
-                                     (np.float32, "_f32", "f32", 2.0**-23)):
+    for dtype, suffix, kind, eps in (
+        (np.float64, "", "f64", 2.0**-52),
+        (np.float32, "_f32", "f32", 2.0**-23),
+    ):
         header = (
             "# generator: tools/oracle/gen_single_diode.py 1.0; "
             f"python {platform.python_version()}; mpmath {mp.__version__}; "
