@@ -376,7 +376,8 @@ python3 -I tools/gen_capi.py --check
 step "C library: each in-scope function of docs/uncertainty-scope.md has a _u or _propagate form"
 python3 -I tools/check_uncertain_scope.py
 step "C library: the Rust form check fails when a C call is removed"
-grep -v "rm_solar_airmass_kasten1966" capi/include/ricemath_solar_uncertain.h > "$(dirname "$0")/../target/header_without_call.h" 2>/dev/null || true
+mkdir -p target
+grep -v "rm_solar_airmass_kasten1966" capi/include/ricemath_solar_uncertain.h > target/header_without_call.h || true
 if python3 -I tools/check_uncertain_scope.py target/header_without_call.h 2>/dev/null; then
   echo "the Rust form check passed with a C call removed" >&2
   exit 1
