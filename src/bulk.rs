@@ -142,54 +142,360 @@ macro_rules! row {
 
 /// The table of the functions that a bulk call runs.
 pub static FUNCTIONS: &[Function] = &[
-    row!(1, cell_temperature, sandia_module_temperature, ["poa_global", "temp_air", "wind_speed", "a", "b"], [0, 1, 2, 3, 4]),
-    row!(2, cell_temperature, sandia_cell_temperature, ["poa_global", "temp_air", "wind_speed", "a", "b", "delta_t"], [0, 1, 2, 3, 4, 5]),
-    row!(3, cell_temperature, faiman_temperature, ["poa_global", "temp_air", "wind_speed", "u0", "u1"], [0, 1, 2, 3, 4]),
-    row!(4, cell_temperature, pvsyst_temperature, ["poa_global", "temp_air", "wind_speed", "u_c", "u_v", "module_efficiency", "alpha_absorption"], [0, 1, 2, 3, 4, 5, 6]),
-    row!(5, cell_temperature, ross_temperature, ["poa_global", "temp_air", "noct"], [0, 1, 2]),
-    row!(6, cell_temperature, noct_simple_temperature, ["poa_global", "temp_air", "noct", "module_efficiency", "transmittance_absorptance"], [0, 1, 2, 3, 4]),
-    row!(7, cell_temperature, generic_linear_temperature, ["poa_global", "temp_air", "wind_speed", "u_const", "du_wind", "module_efficiency", "absorptance"], [0, 1, 2, 3, 4, 5, 6]),
+    row!(
+        1,
+        cell_temperature,
+        sandia_module_temperature,
+        ["poa_global", "temp_air", "wind_speed", "a", "b"],
+        [0, 1, 2, 3, 4]
+    ),
+    row!(
+        2,
+        cell_temperature,
+        sandia_cell_temperature,
+        ["poa_global", "temp_air", "wind_speed", "a", "b", "delta_t"],
+        [0, 1, 2, 3, 4, 5]
+    ),
+    row!(
+        3,
+        cell_temperature,
+        faiman_temperature,
+        ["poa_global", "temp_air", "wind_speed", "u0", "u1"],
+        [0, 1, 2, 3, 4]
+    ),
+    row!(
+        4,
+        cell_temperature,
+        pvsyst_temperature,
+        [
+            "poa_global",
+            "temp_air",
+            "wind_speed",
+            "u_c",
+            "u_v",
+            "module_efficiency",
+            "alpha_absorption"
+        ],
+        [0, 1, 2, 3, 4, 5, 6]
+    ),
+    row!(
+        5,
+        cell_temperature,
+        ross_temperature,
+        ["poa_global", "temp_air", "noct"],
+        [0, 1, 2]
+    ),
+    row!(
+        6,
+        cell_temperature,
+        noct_simple_temperature,
+        [
+            "poa_global",
+            "temp_air",
+            "noct",
+            "module_efficiency",
+            "transmittance_absorptance"
+        ],
+        [0, 1, 2, 3, 4]
+    ),
+    row!(
+        7,
+        cell_temperature,
+        generic_linear_temperature,
+        [
+            "poa_global",
+            "temp_air",
+            "wind_speed",
+            "u_const",
+            "du_wind",
+            "module_efficiency",
+            "absorptance"
+        ],
+        [0, 1, 2, 3, 4, 5, 6]
+    ),
     row!(8, clearsky, haurwitz_ghi, ["zenith"], [0]),
-    row!(9, decomposition, clearness_index, ["ghi", "zenith", "dni_extra"], [0, 1, 2]),
-    row!(10, decomposition, erbs_diffuse_fraction, ["clearness_index"], [0]),
-    row!(11, decomposition, boland_diffuse_fraction, ["clearness_index", "a", "b"], [0, 1, 2]),
-    row!(12, decomposition, orgill_hollands_diffuse_fraction, ["clearness_index"], [0]),
-    row!(13, decomposition, closure_dni, ["ghi", "dhi", "zenith"], [0, 1, 2]),
-    row!(14, decomposition, closure_ghi, ["dni", "dhi", "zenith"], [0, 1, 2]),
-    row!(15, decomposition, closure_dhi, ["ghi", "dni", "zenith"], [0, 1, 2]),
-    row!(16, decomposition, clearsky_index, ["ghi", "clearsky_ghi", "max_index"], [0, 1, 2]),
+    row!(
+        9,
+        decomposition,
+        clearness_index,
+        ["ghi", "zenith", "dni_extra"],
+        [0, 1, 2]
+    ),
+    row!(
+        10,
+        decomposition,
+        erbs_diffuse_fraction,
+        ["clearness_index"],
+        [0]
+    ),
+    row!(
+        11,
+        decomposition,
+        boland_diffuse_fraction,
+        ["clearness_index", "a", "b"],
+        [0, 1, 2]
+    ),
+    row!(
+        12,
+        decomposition,
+        orgill_hollands_diffuse_fraction,
+        ["clearness_index"],
+        [0]
+    ),
+    row!(
+        13,
+        decomposition,
+        closure_dni,
+        ["ghi", "dhi", "zenith"],
+        [0, 1, 2]
+    ),
+    row!(
+        14,
+        decomposition,
+        closure_ghi,
+        ["dni", "dhi", "zenith"],
+        [0, 1, 2]
+    ),
+    row!(
+        15,
+        decomposition,
+        closure_dhi,
+        ["ghi", "dni", "zenith"],
+        [0, 1, 2]
+    ),
+    row!(
+        16,
+        decomposition,
+        clearsky_index,
+        ["ghi", "clearsky_ghi", "max_index"],
+        [0, 1, 2]
+    ),
     row!(17, decomposition, airmass_kasten1966, ["zenith"], [0]),
     row!(18, decomposition, disc_kn, ["kt", "airmass"], [0, 1]),
-    row!(19, decomposition, disc, ["ghi", "zenith", "i0_normal", "airmass_absolute"], [0, 1, 2, 3]),
+    row!(
+        19,
+        decomposition,
+        disc,
+        ["ghi", "zenith", "i0_normal", "airmass_absolute"],
+        [0, 1, 2, 3]
+    ),
     row!(20, delta_t, delta_t, ["year"], [0]),
-    row!(21, geometry, cos_angle_of_incidence, ["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth"], [0, 1, 2, 3]),
+    row!(
+        21,
+        geometry,
+        cos_angle_of_incidence,
+        [
+            "surface_tilt",
+            "surface_azimuth",
+            "solar_zenith",
+            "solar_azimuth"
+        ],
+        [0, 1, 2, 3]
+    ),
     row!(22, geometry, relative_air_mass, ["zenith"], [0]),
-    row!(23, geometry, absolute_air_mass, ["relative_air_mass", "pressure"], [0, 1]),
-    row!(24, geometry, extraterrestrial_irradiance, ["day_of_year", "solar_constant"], [0, 1]),
-    row!(25, geometry, tracker_ideal_rotation, ["solar_zenith", "solar_azimuth", "axis_tilt", "axis_azimuth"], [0, 1, 2, 3]),
-    row!(26, geometry, profile_angle, ["solar_zenith", "solar_azimuth", "surface_azimuth"], [0, 1, 2]),
-    row!(27, geometry, masking_angle, ["surface_tilt", "gcr", "slant_height"], [0, 1, 2]),
-    row!(28, geometry, row_shaded_fraction, ["profile_angle", "surface_tilt", "gcr"], [0, 1, 2]),
-    row!(29, geometry, masked_sky_view_factor, ["surface_tilt", "masking_angle"], [0, 1]),
+    row!(
+        23,
+        geometry,
+        absolute_air_mass,
+        ["relative_air_mass", "pressure"],
+        [0, 1]
+    ),
+    row!(
+        24,
+        geometry,
+        extraterrestrial_irradiance,
+        ["day_of_year", "solar_constant"],
+        [0, 1]
+    ),
+    row!(
+        25,
+        geometry,
+        tracker_ideal_rotation,
+        ["solar_zenith", "solar_azimuth", "axis_tilt", "axis_azimuth"],
+        [0, 1, 2, 3]
+    ),
+    row!(
+        26,
+        geometry,
+        profile_angle,
+        ["solar_zenith", "solar_azimuth", "surface_azimuth"],
+        [0, 1, 2]
+    ),
+    row!(
+        27,
+        geometry,
+        masking_angle,
+        ["surface_tilt", "gcr", "slant_height"],
+        [0, 1, 2]
+    ),
+    row!(
+        28,
+        geometry,
+        row_shaded_fraction,
+        ["profile_angle", "surface_tilt", "gcr"],
+        [0, 1, 2]
+    ),
+    row!(
+        29,
+        geometry,
+        masked_sky_view_factor,
+        ["surface_tilt", "masking_angle"],
+        [0, 1]
+    ),
     row!(30, iam, ashrae_iam, ["aoi", "b0"], [0, 1]),
     row!(31, iam, martin_ruiz_iam, ["aoi", "a_r"], [0, 1]),
-    row!(32, iam, physical_iam, ["aoi", "n", "extinction", "thickness"], [0, 1, 2, 3]),
+    row!(
+        32,
+        iam,
+        physical_iam,
+        ["aoi", "n", "extinction", "thickness"],
+        [0, 1, 2, 3]
+    ),
     row!(33, iam, schlick_iam, ["aoi"], [0]),
-    row!(34, position, hour_angle, ["hours_ut", "longitude", "equation_of_time"], [0, 1, 2]),
-    row!(35, position, sunset_hour_angle, ["latitude", "declination"], [0, 1]),
-    row!(36, position, daily_extraterrestrial_horizontal, ["latitude", "declination", "dni_extra"], [0, 1, 2]),
-    row!(37, single_diode, current_at_voltage, ["v", "il", "i0", "a", "rs", "rsh"], [0, 1, 2, 3, 4, 5]),
-    row!(38, single_diode, voltage_at_current, ["i", "il", "i0", "a", "rs", "rsh"], [0, 1, 2, 3, 4, 5]),
-    row!(39, single_diode, open_circuit_voltage, ["il", "i0", "a", "rs", "rsh"], [0, 1, 2, 3, 4]),
-    row!(40, single_diode, short_circuit_current, ["il", "i0", "a", "rs", "rsh"], [0, 1, 2, 3, 4]),
-    row!(41, transposition, isotropic_sky_diffuse, ["surface_tilt", "dhi"], [0, 1]),
-    row!(42, transposition, ground_diffuse, ["surface_tilt", "ghi", "albedo"], [0, 1, 2]),
-    row!(43, transposition, beam_component, ["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth", "dni"], [0, 1, 2, 3, 4]),
-    row!(44, transposition, hay_davies_sky_diffuse, ["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth", "dni", "dhi", "dni_extra"], [0, 1, 2, 3, 4, 5, 6]),
-    row!(45, transposition, reindl_sky_diffuse, ["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth", "dni", "ghi", "dhi", "dni_extra"], [0, 1, 2, 3, 4, 5, 6, 7]),
-    row!(46, transposition, klucher_sky_diffuse, ["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth", "ghi", "dhi"], [0, 1, 2, 3, 4, 5]),
-    row!(47, transposition, king_sky_diffuse, ["surface_tilt", "solar_zenith", "ghi", "dhi"], [0, 1, 2, 3]),
-    row!(48, transposition, perez_sky_diffuse, ["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth", "dni", "dhi", "dni_extra", "airmass_absolute"], [0, 1, 2, 3, 4, 5, 6, 7]),
+    row!(
+        34,
+        position,
+        hour_angle,
+        ["hours_ut", "longitude", "equation_of_time"],
+        [0, 1, 2]
+    ),
+    row!(
+        35,
+        position,
+        sunset_hour_angle,
+        ["latitude", "declination"],
+        [0, 1]
+    ),
+    row!(
+        36,
+        position,
+        daily_extraterrestrial_horizontal,
+        ["latitude", "declination", "dni_extra"],
+        [0, 1, 2]
+    ),
+    row!(
+        37,
+        single_diode,
+        current_at_voltage,
+        ["v", "il", "i0", "a", "rs", "rsh"],
+        [0, 1, 2, 3, 4, 5]
+    ),
+    row!(
+        38,
+        single_diode,
+        voltage_at_current,
+        ["i", "il", "i0", "a", "rs", "rsh"],
+        [0, 1, 2, 3, 4, 5]
+    ),
+    row!(
+        39,
+        single_diode,
+        open_circuit_voltage,
+        ["il", "i0", "a", "rs", "rsh"],
+        [0, 1, 2, 3, 4]
+    ),
+    row!(
+        40,
+        single_diode,
+        short_circuit_current,
+        ["il", "i0", "a", "rs", "rsh"],
+        [0, 1, 2, 3, 4]
+    ),
+    row!(
+        41,
+        transposition,
+        isotropic_sky_diffuse,
+        ["surface_tilt", "dhi"],
+        [0, 1]
+    ),
+    row!(
+        42,
+        transposition,
+        ground_diffuse,
+        ["surface_tilt", "ghi", "albedo"],
+        [0, 1, 2]
+    ),
+    row!(
+        43,
+        transposition,
+        beam_component,
+        [
+            "surface_tilt",
+            "surface_azimuth",
+            "solar_zenith",
+            "solar_azimuth",
+            "dni"
+        ],
+        [0, 1, 2, 3, 4]
+    ),
+    row!(
+        44,
+        transposition,
+        hay_davies_sky_diffuse,
+        [
+            "surface_tilt",
+            "surface_azimuth",
+            "solar_zenith",
+            "solar_azimuth",
+            "dni",
+            "dhi",
+            "dni_extra"
+        ],
+        [0, 1, 2, 3, 4, 5, 6]
+    ),
+    row!(
+        45,
+        transposition,
+        reindl_sky_diffuse,
+        [
+            "surface_tilt",
+            "surface_azimuth",
+            "solar_zenith",
+            "solar_azimuth",
+            "dni",
+            "ghi",
+            "dhi",
+            "dni_extra"
+        ],
+        [0, 1, 2, 3, 4, 5, 6, 7]
+    ),
+    row!(
+        46,
+        transposition,
+        klucher_sky_diffuse,
+        [
+            "surface_tilt",
+            "surface_azimuth",
+            "solar_zenith",
+            "solar_azimuth",
+            "ghi",
+            "dhi"
+        ],
+        [0, 1, 2, 3, 4, 5]
+    ),
+    row!(
+        47,
+        transposition,
+        king_sky_diffuse,
+        ["surface_tilt", "solar_zenith", "ghi", "dhi"],
+        [0, 1, 2, 3]
+    ),
+    row!(
+        48,
+        transposition,
+        perez_sky_diffuse,
+        [
+            "surface_tilt",
+            "surface_azimuth",
+            "solar_zenith",
+            "solar_azimuth",
+            "dni",
+            "dhi",
+            "dni_extra",
+            "airmass_absolute"
+        ],
+        [0, 1, 2, 3, 4, 5, 6, 7]
+    ),
 ];
 
 /// Finds a function of the table by its number. Use it to read the names of its inputs.
@@ -267,12 +573,18 @@ fn check_call<T>(
     }
     for a in inputs {
         if a.len() != rows && a.len() != 1 {
-            return Err(BulkError::LengthMismatch { rows, found: a.len() });
+            return Err(BulkError::LengthMismatch {
+                rows,
+                found: a.len(),
+            });
         }
     }
     for a in outputs {
         if a.len() != rows {
-            return Err(BulkError::LengthMismatch { rows, found: a.len() });
+            return Err(BulkError::LengthMismatch {
+                rows,
+                found: a.len(),
+            });
         }
     }
     Ok(())
