@@ -151,7 +151,8 @@ def main() -> None:
     with mp.workdps(70):
         target = HERE.parent.parent / "tests" / "data"
         for kind, suffix in (("f64", ""), ("f32", "_f32")):
-            header = (f"# generator: tools/oracle/gen_disc.py 1.0; python {platform.python_version()}; "
+            header = (f"# generator: tools/oracle/gen_disc.py 1.0; "
+                      f"python {platform.python_version()}; "
                       f"mpmath {mp.__version__}; numpy {np.__version__}; date {date}\n"
                       f"# {kind}; route O: mpmath 70 digits; f32 inputs rounded before O.\n"
                       "# C8: |y-o| <= k eps scale; eps=2^-52 or 2^-23; scale=|o|+sum |a do/da|"
