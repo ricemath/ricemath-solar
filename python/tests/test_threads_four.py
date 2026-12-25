@@ -27,12 +27,7 @@ def test_import_keeps_the_gil_off() -> None:
         [
             sys.executable,
             "-c",
-            "import sys\n"
-            "check = getattr(sys, '_is_gil_enabled', None)\n"
-            "before = check() if check else True\n"
-            "import pyrmathsolar\n"
-            "after = check() if check else True\n"
-            "assert before or not after, 'the import turned the GIL on'\n",
+            "import sys\ncheck = getattr(sys, '_is_gil_enabled', None)\nbefore = check() if check else True\nimport pyrmathsolar\nafter = check() if check else True\nassert before or not after, 'GIL on after import'\n",
         ],
         capture_output=True,
         text=True,
