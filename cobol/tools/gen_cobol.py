@@ -174,19 +174,50 @@ def body(name: str, *, f32: bool) -> tuple[str, list[str]]:
         else:
             k += 1
             out.append(f"MOVE {'L-ARGF-B' if f32 else 'L-ARG-B'}({k}) TO {q}-B({k})")
-            call.append(f"BY VALUE {q}-{k}")
+            # GnuCOBOL passes a float BY VALUE as a double, so the f32 calls go through the C shim.
+            call.append(f"BY REFERENCE {q}-{k}" if f32 else f"BY VALUE {q}-{k}")
     if nres is None:
         raise ValueError(cfun)
     para = "F-" + name.upper().replace("_", "-") + ("-F32" if f32 else "")
     lines = [f"{para}.", "    MOVE 0 TO W-M"]
     lines += ["    " + x for x in out]
-    lines.append(f'    CALL "{cfun}" USING')
+    target = shim_name(cfun) if f32 and shim_params(cfun) else cfun
+    lines.append(f'    CALL "{target}" USING')
     lines += ["        " + c for c in call]
     lines.extend(("        RETURNING L-STATUS", "    IF L-STATUS = 0"))
     for i, field in enumerate(nres, 1):
         lines.append(f"        MOVE {field} TO L-RES-B({i})")
     lines.extend((f"        MOVE {len(nres)} TO L-NRES", "    END-IF."))
     return para, lines
+
+
+def shim_name(cfun: str) -> str:
+    """Name of the C shim that takes the float inputs by reference."""
+    return "rmcob_" + cfun.removeprefix("rm_solar_")
+
+
+def shim_params(cfun: str) -> bool:
+    """True when the f32 function has a float input passed by value."""
+    return any(c == "float" and not ptr and n != "out" for c, ptr, _k, n in prototypes()[cfun][1])
+
+
+def shim_source() -> str:
+    """Write the C file with one wrapper per f32 function that has a float input by value."""
+    out = ["/* Wrappers for the f32 calls: each float input is read through a pointer (generated). */",
+           "/* GnuCOBOL passes BY VALUE floats as doubles, which the C float parameter cannot read. */",
+           '#include "ricemath_solar.h"', ""]
+    for cfun, (ret, params) in prototypes().items():
+        if not cfun.endswith("_f32") or not shim_params(cfun):
+            continue
+        decl, call = [], []
+        for ctype, ptr, const, pname in params:
+            scalar = ctype == "float" and not ptr
+            decl.append(f"const float *{pname}" if scalar else
+                        f"{'const ' if const else ''}{ctype} {'*' if ptr else ''}{pname}")
+            call.append(f"*{pname}" if scalar else pname)
+        out.append(f"{ret} {shim_name(cfun)}({', '.join(decl)})")
+        out.append(f"{{\n    return {cfun}({', '.join(call)});\n}}\n")
+    return "\n".join(out)
 
 
 def calls() -> str:
@@ -290,6 +321,7 @@ def main() -> int:
         "cobol/copy/RMSOLAR-STRUCTS.cpy": recs,
         "cobol/copy/RMSOLAR-NAMES.cpy": names_copybook(),
         "cobol/tests/rmcalls.cob": calls(),
+        "cobol/src/rmsolar_f32.c": shim_source(),
         "cobol/copy/RMSOLAR-UNCERTAIN.cpy": gen_cobol_u.copybook(),
         "cobol/src/rmsolar_u.cob": gen_cobol_u.program(),
     }
