@@ -1,3 +1,4 @@
+with Ricemath_Solar.Spa_Geocentric;
 with Ricemath_Solar.Spa_Topocentric;
 with Ricemath_Solar.Uncertain;
 
@@ -29,6 +30,18 @@ is
    function Solar_Position
      (Jd, Delta_T : Long_Float; Where : Site)
       return Spa_Topocentric.Topocentric_Result;
+
+   --  Measured overload of Solar_Position: Measured jd, delta_t and site, an
+   --  optional Correlation over the eight inputs (jd, delta_t, latitude,
+   --  longitude, elevation, pressure, temperature, refraction). The result
+   --  chains the gradients of Spa_Geocentric and Spa_Topocentric; a corner
+   --  of either step gives the field with a near_limit note.
+   package Topo renames Ricemath_Solar.Spa_Topocentric;
+   function Solar_Position
+     (Jd, Delta_T : Topo.Measured;
+      Where       : Topo.Measured_Site;
+      R           : Topo.Correlation := Topo.M.No_Correlation)
+      return Topo.Measured_Topocentric;
 
    --  One-step SPA method with a horizon of -0.8333 degrees:
    --  cos H0 = (sin h0 - sin phi sin d) / (cos phi cos d), then the

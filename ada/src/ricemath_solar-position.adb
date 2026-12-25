@@ -56,6 +56,128 @@ is
       end;
    end Solar_Position;
 
+   function Solar_Position
+     (Jd, Delta_T : Topo.Measured;
+      Where       : Topo.Measured_Site;
+      R           : Topo.Correlation := Topo.M.No_Correlation)
+      return Topo.Measured_Topocentric
+   is
+      package Geo renames Ricemath_Solar.Spa_Geocentric;
+      use type Topo.M.Note_Kind;
+      V     : constant Topo.M.Real_Array :=
+        [Jd.Value,
+         Delta_T.Value,
+         Where.Latitude.Value,
+         Where.Longitude.Value,
+         Where.Elevation.Value,
+         Where.Pressure.Value,
+         Where.Temperature.Value,
+         Where.Atmospheric_Refraction.Value];
+      S     : constant Topo.M.Real_Array :=
+        [Jd.Std_Dev,
+         Delta_T.Std_Dev,
+         Where.Latitude.Std_Dev,
+         Where.Longitude.Std_Dev,
+         Where.Elevation.Std_Dev,
+         Where.Pressure.Std_Dev,
+         Where.Temperature.Std_Dev,
+         Where.Atmospheric_Refraction.Std_Dev];
+      Lo    : constant Topo.M.Real_Array :=
+        [990_557.5, -8000.0, -90.0, -180.0, -6_500_000.0, 0.0, -273.0, -5.0];
+      Hi    : constant Topo.M.Real_Array :=
+        [3_912_880.5,
+         8000.0,
+         90.0,
+         180.0,
+         Long_Float'Last,
+         5000.0,
+         6000.0,
+         5.0];
+      Names : constant String :=
+        "jd,delta_t,latitude,longitude,elevation,pressure,temperature,"
+        & "atmospheric_refraction";
+      E     : constant Error :=
+        Topo.M.Check_Std_Dev (S) or Topo.M.Check_Correlation (R, 8);
+      G     : constant Geo.Measured_Geocentric :=
+        Geo.Spa_Geocentric
+          ((Jd.Value, Jd.Std_Dev), (Delta_T.Value, Delta_T.Std_Dev));
+   begin
+      if E.Kind /= No_Error then
+         return (Ok => False, Failure => E);
+      elsif not G.Ok then
+         return (Ok => False, Failure => G.Failure);
+      end if;
+      declare
+         use Topo.M;
+         function Sd (O : Geo.M.Output) return Long_Float
+         is (Geo.M.Std_Dev (O));
+         function Mk (O : Geo.M.Output) return Topo.Measured
+         is ((Geo.M.Value (O), Sd (O)));
+         T       : constant Topo.Measured_Topocentric :=
+           Topo.Spa_Topocentric
+             (Mk (G.Right_Ascension),
+              Mk (G.Declination),
+              Mk (G.Radius_Vector),
+              Mk (G.Apparent_Sidereal_Time),
+              Where);
+         Geo_Out : constant array (1 .. 4) of Geo.M.Output :=
+           [G.Right_Ascension,
+            G.Declination,
+            G.Radius_Vector,
+            G.Apparent_Sidereal_Time];
+         Geo_Seam : Boolean := False;
+
+         function Chain (O : Output) return Output;
+         function Chain (O : Output) return Output is
+            Gr : Real_Array (1 .. 8) := [others => 0.0];
+            N  : constant Note := Note_Of (O);
+            B  : Output;
+         begin
+            for J in 1 .. 2 loop
+               for K in 1 .. 4 loop
+                  Gr (J) := Gr (J) + Gradient (O, K) * Geo.M.Gradient (Geo_Out (K), J);
+               end loop;
+            end loop;
+            for J in 3 .. 8 loop
+               Gr (J) := Gr (J - 0) * 0.0 + Gradient (O, J + 2);
+            end loop;
+            B := Build (V, S, Lo, Hi, Gr, Names, Value (O), R);
+            if N.Kind = Near_Limit or else Geo_Seam then
+               B :=
+                 Seam_Note
+                   (B,
+                    (if Geo_Seam and then N.Kind /= Near_Limit
+                     then 1
+                     else Positive'Max (N.Input, 1)),
+                    (if Geo_Seam and then N.Kind /= Near_Limit
+                     then "jd"
+                     else Texts.To_String (N.Name)),
+                    0.0,
+                    1.0);
+            end if;
+            return B;
+         end Chain;
+      begin
+         if not T.Ok then
+            return (Ok => False, Failure => T.Failure);
+         end if;
+         for O of Geo_Out loop
+            if Geo.M.Note_Of (O).Kind = Geo.M.Near_Limit then
+               Geo_Seam := True;
+            end if;
+         end loop;
+         return
+           (Ok                    => True,
+            Hour_Angle            => Chain (T.Hour_Angle),
+            Right_Ascension       => Chain (T.Right_Ascension),
+            Declination           => Chain (T.Declination),
+            Elevation_Uncorrected => Chain (T.Elevation_Uncorrected),
+            Elevation             => Chain (T.Elevation),
+            Zenith                => Chain (T.Zenith),
+            Azimuth               => Chain (T.Azimuth));
+      end;
+   end Solar_Position;
+
    function Sun_Rise_Transit_Set
      (Jd_0h_Ut, Delta_T : Long_Float; Where : Site) return Sun_Times_Result
    is
