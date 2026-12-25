@@ -31,6 +31,7 @@ macro_rules! replay {
                 let mut one: $t = -1234.5;
                 let mut dso = c::RmSolarDesoto::<$t>::default();
                 let mut mpp = c::RmSolarMaxPower::<$t>::default();
+                // SAFETY: the error detail is plain data; all-zero bytes are valid.
                 let mut det = unsafe { core::mem::zeroed::<c::RmSolarErrorDetail>() };
                 let d = &raw mut det;
                 // SAFETY: every pointer is to a live local.
