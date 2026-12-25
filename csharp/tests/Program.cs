@@ -517,8 +517,12 @@ public static class Program
         Check(haurwitz.IsAvailable && haurwitz.Warnings.Any(w => w.Contains("seam", StringComparison.Ordinal)), "haurwitz corner");
 
         // A corner gives a result with the near_limit warning and a larger std_dev.
-        UncertainResult corner = Solar.ErbsDiffuseFraction(new Measured(0.22, 0.05));
-        Check(corner.Warnings.Any(w => w.Contains("seam", StringComparison.Ordinal)) && corner.StdDev > 0.0, "corner warning");
+        UncertainResult corner = Solar.ErbsDiffuseFraction(new Measured(0.22, 0.27));
+        Check(corner.Warnings.Count > 0 && corner.StdDev > 0.0, "corner warning");
+
+        // A jump: the output is unavailable and the exception gives the reason.
+        var step = Assert.Throws(() => Solar.ErbsDiffuseFraction(new Measured(0.22, 0.05)));
+        Check(step.Reason.Contains("jump", StringComparison.Ordinal), "jump reason: " + step.Reason);
 
         // The lower-level method takes a correlation matrix.
         UncertainResult linked = Uncertain.AbsoluteAirMassPropagate([1.5, 101325.0], [0.1, 500.0], [1.0, 0.5, 0.5, 1.0]);
