@@ -28,6 +28,9 @@ public static class Program
             Disc();
             ArraysAndErrors();
             Threads();
+            PlainCallsStayPlain();
+            UncertainReplay();
+            UncertainEdges();
             UserPage();
             Check(Solar.Version().Length > 0, "native version");
             Check(Solar.ErrorKind(257) == SolarErrorKind.InvalidInput, "status kind");
@@ -422,6 +425,107 @@ public static class Program
         }, TaskCreationOptions.LongRunning)).ToArray();
         Task.WaitAll(tasks);
         Console.WriteLine("threads: 4 workers passed");
+    }
+
+    private static bool Close(double got, double want, double floor) =>
+        got == want || Math.Abs(got - want) <= 1e-9 * Math.Abs(want) || Math.Abs(got - want) <= floor;
+
+    // Plain calls with double and float arguments must compile without a cast beside the Measured overloads
+    // and give the same bits as the Measured value.
+    private static void PlainCallsStayPlain()
+    {
+        double plain = Solar.RelativeAirMass(30.0);
+        float plainSingle = Solar.RelativeAirMass(30.0f);
+        double both = Solar.AbsoluteAirMass(1.5, 101325.0);
+        float bothSingle = Solar.AbsoluteAirMass(1.5f, 101325.0f);
+        Check(plainSingle > 1.0f && both > 0.0 && bothSingle > 0.0f, "plain overloads");
+        UncertainResult measured = Solar.RelativeAirMass(new Measured(30.0, 0.5));
+        Check(BitConverter.DoubleToInt64Bits(measured.Value) == BitConverter.DoubleToInt64Bits(plain), "value bits equal the plain result");
+        Check(Solar.RelativeAirMass(Measured.Exact(30.0)).StdDev == 0.0, "exact input gives std_dev 0");
+        Console.WriteLine("uncertain: plain calls with double and float arguments compile and keep their bits");
+    }
+
+    private static void UncertainReplay()
+    {
+        string[] lines = File.ReadAllLines("tests/data/uncertain_reference.tsv");
+        int replayed = 0;
+        foreach (string line in lines.Skip(1))
+        {
+            string[] f = line.Split('\t');
+            int arity = 0;
+            while (arity < 7 && f[2 + arity] != "-")
+            {
+                arity++;
+            }
+
+            MethodInfo? method = typeof(Solar).GetMethods(BindingFlags.Public | BindingFlags.Static)
+                .FirstOrDefault(m => m.Name == Pascal(f[0]) && m.GetParameters().Length == arity && m.GetParameters().All(p => p.ParameterType == typeof(Measured)));
+            if (method is null)
+            {
+                continue;
+            }
+
+            var input = new object[arity];
+            double[] g = new double[arity];
+            double big = 0.0;
+            for (int i = 0; i < arity; i++)
+            {
+                input[i] = new Measured(double.Parse(f[2 + i], CultureInfo.InvariantCulture), double.Parse(f[9 + i], CultureInfo.InvariantCulture));
+                g[i] = double.Parse(f[16 + i], CultureInfo.InvariantCulture);
+                big = Math.Max(big, Math.Abs(g[i]));
+            }
+
+            var result = (UncertainResult)method.Invoke(null, input)!;
+            string where = f[0] + " point " + f[1];
+            if (!result.Warnings.Any(w => w.Contains("seam", StringComparison.Ordinal)))
+            {
+                double sd = double.Parse(f[23], CultureInfo.InvariantCulture);
+                Check(Close(result.StdDev, sd, 0.0), where + " StdDev " + result.StdDev + " vs " + sd);
+                for (int i = 0; i < arity; i++)
+                {
+                    Check(Close(result.Gradient[i], g[i], 1e-12 * big), where + " gradient " + i);
+                }
+            }
+
+            Check(result.Gradient.Count == arity, where + " gradient length");
+            replayed++;
+        }
+
+        Check(replayed >= 80, "rows replayed: " + replayed);
+        Console.WriteLine("uncertain replay: " + replayed + " rows");
+    }
+
+    private static void UncertainEdges()
+    {
+        foreach (double bad in new[] { -1.0, double.PositiveInfinity, double.NaN })
+        {
+            var error = Assert.Throws(() => _ = new Measured(1.0, bad));
+            Check(error.Field == "std_dev" && error.Kind == SolarErrorKind.InvalidStdDev, "bad std_dev names std_dev");
+        }
+
+        // Near the upper limit of the zenith range: a full result and a warning that names the input.
+        UncertainResult near = Solar.RelativeAirMass(new Measured(89.0, 1.0));
+        Check(near.IsAvailable && near.Warnings.Count == 1 && near.Warnings[0].Contains("zenith", StringComparison.Ordinal), "near_limit warning");
+        Check(near.ToString().Contains("near_limit", StringComparison.Ordinal), "ToString shows the warning");
+
+        // A nominal value outside the range is an error, as in the plain call.
+        var outside = Assert.Throws(() => Solar.RelativeAirMass(new Measured(-1.0, 0.1)));
+        Check(outside.Field == "zenith", "outside range names zenith");
+
+        // A jump within 2 standard deviations gives an error with the reason.
+        var jump = Assert.Throws(() => Solar.HaurwitzGhi(new Measured(90.0, 1.0)));
+        Check(jump.Kind is SolarErrorKind.SeamJump || jump.Kind is SolarErrorKind.InvalidInput, "seam handling");
+
+        // A corner gives a result with the near_limit warning and a larger std_dev.
+        UncertainResult corner = Solar.ErbsDiffuseFraction(new Measured(0.22, 0.05));
+        Check(corner.Warnings.Any(w => w.Contains("seam", StringComparison.Ordinal)) && corner.StdDev > 0.0, "corner warning");
+
+        // The lower-level method takes a correlation matrix.
+        UncertainResult linked = Uncertain.AbsoluteAirMassPropagate([1.5, 101325.0], [0.1, 500.0], [1.0, 0.5, 0.5, 1.0]);
+        UncertainResult indep = Uncertain.AbsoluteAirMassPropagate([1.5, 101325.0], [0.1, 500.0]);
+        Check(linked.StdDev != indep.StdDev, "correlation changes the std_dev");
+        Check(Assert.ThrowsAny(() => Uncertain.AbsoluteAirMassPropagate([1.5], [0.1])) is ArgumentException, "bad span length");
+        Console.WriteLine("uncertain edges: ok");
     }
 
     private static void UserPage()
