@@ -845,6 +845,70 @@ Module: `decomposition`.
 
 **Method:** Applies the Orgill and Hollands diffuse fraction and the 87-degree direct-light cutoff.
 
+### airmass_kasten1966
+
+**In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
+
+**More detail:** The formula is the Kasten 1966 fit, which the DISC report uses. It divides 1 by the zenith cosine plus a small correction for the curved [atmosphere](https://en.wikipedia.org/wiki/Air_mass_(solar_energy)). The result is at least 1 for zenith angles below 90 degrees.
+
+**How it fits:** It differs from [relative_air_mass](#relative_air_mass), which uses the Kasten and Young 1989 fit. Pass the result through [absolute_air_mass](#absolute_air_mass) before [disc](#disc).
+
+**Inputs:**
+
+- `zenith`: degrees from vertical; Sun position; [0, 90).
+
+**Result:** Relative air mass, dimensionless, at least 1.
+
+**It fails when:** `zenith` is not finite or is outside [0, 90), or the result is not finite.
+
+**Method:** Computes 1 / (cos z + 0.15 (93.885 - z)^-1.253), z in degrees (Maxwell 1987, read via task SOLAR-DISC-DIRECT-NORMAL-RS).
+
+**Example:** `airmass_kasten1966(0.0_f64)` is about 0.9995.
+
+### disc_kn
+
+**In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
+
+**More detail:** The DISC model subtracts a fitted correction from a clear-sky [transmittance](https://en.wikipedia.org/wiki/Transmittance) that depends on air mass. The correction has two coefficient sets with a change at clearness index 0.60, where the result steps by at most 0.0085. Air mass above 12 is set to 12 and a negative result is set to 0.
+
+**How it fits:** [disc](#disc) multiplies this value by the outside-air direct irradiance. [clearness_index](#clearness_index) gives an index but with a cosine floor, so compute the DISC index as the report does.
+
+**Inputs:**
+
+- `kt`: dimensionless; clearness index GHI / (I0n cos Z); [0, 1].
+- `airmass`: dimensionless; absolute air mass; greater than 0 (values above 12 are set to 12).
+
+**Result:** Direct beam transmittance `Kn`, dimensionless, at least 0.
+
+**It fails when:** An input breaks its stated rule, or the result is not finite.
+
+**Method:** Kn = Knc - dKn, equations (3-3) and (3-8) to (3-17) of Maxwell 1987. The first constant of Knc is 0.866: the scanned report prints 0.886, struck out by hand and written as 0.866.
+
+**Example:** `disc_kn(0.5_f64, 1.5)` is between 0 and 1.
+
+### disc
+
+**In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
+
+**More detail:** The function forms the clearness index from total sunlight, the zenith angle and the outside-air irradiance, then applies [disc_kn](#disc_kn). An index above 1 is set to 1. The method is an empirical fit by Maxwell, the [DISC](https://en.wikipedia.org/wiki/Solar_irradiance) model, so it estimates and does not measure.
+
+**How it fits:** Get the air mass from [airmass_kasten1966](#airmass_kasten1966) and [absolute_air_mass](#absolute_air_mass). Compare with [erbs](#erbs) when choosing a decomposition model.
+
+**Inputs:**
+
+- `ghi`: W/m²; all sunlight on a horizontal surface; at least 0.
+- `zenith`: degrees from vertical; Sun position; [0, 90).
+- `i0_normal`: W/m²; direct sunlight outside the atmosphere on a surface facing the Sun; greater than 0.
+- `airmass_absolute`: dimensionless; absolute air mass; greater than 0 (values above 12 are set to 12).
+
+**Result:** Direct normal irradiance in W/m², at least 0; zero when `ghi` is zero.
+
+**It fails when:** An input breaks its stated rule, or the result is not finite.
+
+**Method:** In = I0n Kn with Kt = GHI / (I0n cos Z) capped at 1.
+
+**Example:** `disc(600.0_f64, 40.0, 1361.0, 1.3)` is between 0 and 1361.
+
 ### closure_dni
 
 **In plain words:** Finds direct sunlight when total and scattered sunlight are known. Use it to fill a missing measurement.
