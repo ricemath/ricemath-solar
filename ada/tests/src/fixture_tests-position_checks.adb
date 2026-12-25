@@ -342,6 +342,14 @@ package body Position_Checks is
          Must
            (abs
               (Tg.Perez_Sky_Diffuse
+                 (30.0, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.3)
+                 .Value
+               - 119.9355632)
+            <= 1.0E-3,
+            "perez documented example");
+         Must
+           (abs
+              (Tg.Perez_Sky_Diffuse
                  (0.0, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.3)
                  .Value
                - 100.0)
