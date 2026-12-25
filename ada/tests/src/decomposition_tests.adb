@@ -2,10 +2,15 @@ with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Solar.Decomposition;
+with Ricemath_Solar.Geometry;
+with Ricemath_Solar.Position;
 
 package body Decomposition_Tests is
    use AUnit.Assertions;
    package DM is new Ricemath_Solar.Decomposition.Generic_Models (Long_Float);
+
+   package GM is new Ricemath_Solar.Geometry.Generic_Models (Long_Float);
+   package PM is new Ricemath_Solar.Position.Generic_Models (Long_Float);
 
    Reference : constant String := "../tests/data/uncertain_reference.tsv";
 
@@ -17,8 +22,13 @@ package body Decomposition_Tests is
    function Count (Name : String) return Natural
    is (if Name in "clearness_index" | "erbs" | "orgill_hollands"
          | "closure_dni" | "closure_ghi" | "closure_dhi" | "clearsky_index"
-         | "boland_diffuse_fraction"
+         | "boland_diffuse_fraction" | "analytic_sun_position"
+         | "hour_angle" | "daily_extraterrestrial_horizontal"
        then 3
+       elsif Name in "absolute_air_mass" | "extraterrestrial_irradiance"
+       then 2
+       elsif Name = "cos_angle_of_incidence"
+       then 4
        elsif Name = "boland"
        then 5
        elsif Name in "erbs_diffuse_fraction"
@@ -81,10 +91,27 @@ package body Decomposition_Tests is
                         Ok    : Boolean := False;
 
                         procedure Pick
+                          (P : PM.Pair_Result; M : PM.Measured_Pair);
+                        procedure Pick
                           (P : DM.Components_Result;
                            M : DM.Measured_Components);
                         procedure Pick
                           (P : DM.Types.Result; M : DM.Measured_Result);
+                        procedure Pick
+                          (P : PM.Pair_Result; M : PM.Measured_Pair) is
+                        begin
+                           Ok := P.Ok and then M.Ok;
+                           if Ok then
+                              Plain :=
+                                (if Part = "zenith"
+                                 then P.Value.Zenith
+                                 else P.Value.Azimuth);
+                              Out_V :=
+                                (if Part = "zenith" then M.Zenith
+                                 else M.Azimuth);
+                           end if;
+                        end Pick;
+
                         procedure Pick
                           (P : DM.Components_Result;
                            M : DM.Measured_Components) is
