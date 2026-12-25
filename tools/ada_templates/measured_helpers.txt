@@ -1,0 +1,82 @@
+      package D is new Ricemath_Solar.Dual.Generic_Dual (Real);
+      use M;
+      use type D.Dual;
+
+      No_Hi   : constant Real := Real'Last;
+      No_Seam : constant Real := Real (1.0E30);
+
+      function Input_Error (S : Real_Array; R : Correlation) return Error
+      is (Check_Std_Dev (S) or Check_Correlation (R, S'Length));
+
+      function Out_Of
+        (Nominal : Real;
+         Out_D   : D.Dual;
+         V, S    : Real_Array;
+         Lo, Hi  : Real_Array;
+         Names   : String;
+         Dec     : D.Dual;
+         Seam_In : Positive;
+         Seam_Nm : String;
+         R       : Correlation) return Output;
+      --  The output of one value: gradient from Out_D, seam note from Dec.
+
+      function Out_Of
+        (Nominal : Real;
+         Out_D   : D.Dual;
+         V, S    : Real_Array;
+         Lo, Hi  : Real_Array;
+         Names   : String;
+         Dec     : D.Dual;
+         Seam_In : Positive;
+         Seam_Nm : String;
+         R       : Correlation) return Output
+      is
+         Gr : constant D.Grad := D.Gradient (Out_D, V'Length);
+         Dr : constant D.Grad := D.Gradient (Dec, V'Length);
+         G  : constant Real_Array (1 .. V'Length) :=
+           Real_Array (Gr (1 .. V'Length));
+         Dg : constant Real_Array (1 .. V'Length) :=
+           Real_Array (Dr (1 .. V'Length));
+         O  : constant Output := Build (V, S, Lo, Hi, G, Names, Nominal, R);
+         Dv : constant Output := Build (V, S, Lo, Hi, Dg, Names, Dec.V, R);
+      begin
+         return Seam_Note (O, Seam_In, Seam_Nm, Dec.V, Std_Dev (Dv));
+      end Out_Of;
+
+      function Finish
+        (Plain   : Result;
+         Out_D   : D.Dual;
+         V, S    : Real_Array;
+         Lo, Hi  : Real_Array;
+         Names   : String;
+         Dec     : D.Dual;
+         Seam_In : Positive;
+         Seam_Nm : String;
+         R       : Correlation) return Measured_Result;
+
+      function Finish
+        (Plain   : Result;
+         Out_D   : D.Dual;
+         V, S    : Real_Array;
+         Lo, Hi  : Real_Array;
+         Names   : String;
+         Dec     : D.Dual;
+         Seam_In : Positive;
+         Seam_Nm : String;
+         R       : Correlation) return Measured_Result
+      is
+         E : constant Error := Input_Error (S, R);
+      begin
+         if E.Kind /= No_Error then
+            return (Ok => False, Failure => E);
+         elsif not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         return
+           (Ok        => True,
+            Out_Value =>
+              Out_Of
+                (Plain.Value, Out_D, V, S, Lo, Hi, Names, Dec, Seam_In,
+                 Seam_Nm, R));
+      end Finish;
+
