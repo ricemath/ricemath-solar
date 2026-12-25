@@ -633,6 +633,79 @@ Fortran name: `rm_solar_clearsky_index`. The `_f32` version takes and gives `rea
 
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
+### airmass_kasten1966
+
+Fortran name: `rm_solar_airmass_kasten1966`. The `_f32` version takes and gives `real(c_float)`.
+
+**In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead, with the Kasten 1966 fit. Use it as the air mass input of the DISC model.
+
+**Inputs:**
+
+- `zenith`: degrees; angle of the Sun from vertical; [0, 90).
+
+**Result:** Relative air mass, dimensionless, at least 1.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite. The status is not 0 and the process goes on.
+
+**Example:**
+
+```fortran
+status = rm_solar_airmass_kasten1966(60.0_c_double, out, detail)
+print '(f0.6)', out
+```
+
+Output: `1.992764`. The test `fortran/test/disc.f90` replays `tests/data/disc.tsv` and `tests/data/disc_f32.tsv` and tests one invalid input.
+
+### disc_kn
+
+Fortran name: `rm_solar_disc_kn`. The `_f32` version takes and gives `real(c_float)`.
+
+**In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
+
+**Inputs:**
+
+- `kt`: dimensionless; clearness index of the DISC model; [0, 1].
+- `airmass`: dimensionless; absolute air mass, above 12 is set to 12; greater than 0.
+
+**Result:** Direct beam transmittance, dimensionless, at least 0.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite. The status is not 0 and the process goes on.
+
+**Example:**
+
+```fortran
+status = rm_solar_disc_kn(0.5_c_double, 1.5_c_double, out, detail)
+print '(f0.6)', out
+```
+
+Output: `0.160475`. The test `fortran/test/disc.f90` replays `tests/data/disc.tsv` and `tests/data/disc_f32.tsv` and tests one invalid input.
+
+### disc
+
+Fortran name: `rm_solar_disc`. The `_f32` version takes and gives `real(c_float)`.
+
+**In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
+
+**Inputs:**
+
+- `ghi`: W/m²; all sunlight on a horizontal surface; at least 0.
+- `zenith`: degrees; angle of the Sun from vertical; [0, 90).
+- `i0_normal`: W/m²; direct sunlight outside the atmosphere; greater than 0.
+- `airmass_absolute`: dimensionless; absolute air mass, above 12 is set to 12; greater than 0.
+
+**Result:** Direct normal irradiance in W/m², at least 0.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite. The status is not 0 and the process goes on.
+
+**Example:**
+
+```fortran
+status = rm_solar_disc(600.0_c_double, 40.0_c_double, 1361.0_c_double, 1.3_c_double, out, detail)
+print '(f0.6)', out
+```
+
+Output: `333.365123`. The test `fortran/test/disc.f90` replays `tests/data/disc.tsv` and `tests/data/disc_f32.tsv` and tests one invalid input.
+
 ### isotropic_sky_diffuse
 
 Fortran name: `rm_solar_isotropic_sky_diffuse`. The `_f32` version takes and gives `real(c_float)`.
