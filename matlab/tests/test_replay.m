@@ -7,6 +7,8 @@ function test_replay()
     table = regexp(source, 'FUNCTION_NAMES[^=]*= \[([^]]+)\]', 'tokens', 'once');
     names = regexp(table{1}, 'c"([^"]+)"', 'tokens');
     names = cellfun(@(item) item{1}, names, "UniformOutput", false);
+    % The shared replay rows lack the Perez functions; test_perez replays them from tests/data.
+    names = names(cellfun(@isempty, regexp(names, '^perez_', 'once')));
     lines = regexp(strtrim(fileread(path)), "\n", "split");
     seen = false(size(names));
     count = 0;
