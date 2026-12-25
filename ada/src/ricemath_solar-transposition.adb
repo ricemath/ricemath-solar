@@ -785,7 +785,8 @@ is
                else D.Const (1.0));
             K    : constant Coef_Row := Perez_Coef (Bin_Index (Ex.V));
             Dd   : constant D.Dual :=
-              Dh * D.Var (Airmass_Absolute.Value, 8)
+              Dh
+              * D.Var (Airmass_Absolute.Value, 8)
               / D.Var (Dni_Extra.Value, 7);
             F1r  : constant D.Dual :=
               D.Const (K (1)) + D.Scale (Dd, K (2)) + D.Scale (Zr, K (3));
@@ -823,17 +824,41 @@ is
                     Out_Of
                       (Plain.Value.Isotropic,
                        Dh * (D.Const (1.0) - F1) * Hc * Hc,
-                       V, S, Lo, Hi, Nm, Dh, 6, "dhi", R),
+                       V,
+                       S,
+                       Lo,
+                       Hi,
+                       Nm,
+                       Dh,
+                       6,
+                       "dhi",
+                       R),
                   Circumsolar =>
                     Out_Of
                       (Plain.Value.Circumsolar,
                        Dh * F1 * A / B,
-                       V, S, Lo, Hi, Nm, Dh, 6, "dhi", R),
+                       V,
+                       S,
+                       Lo,
+                       Hi,
+                       Nm,
+                       Dh,
+                       6,
+                       "dhi",
+                       R),
                   Horizon     =>
                     Out_Of
                       (Plain.Value.Horizon,
                        Dh * F2 * D.Sin (D.Rad (Tlt)),
-                       V, S, Lo, Hi, Nm, Dh, 6, "dhi", R)));
+                       V,
+                       S,
+                       Lo,
+                       Hi,
+                       Nm,
+                       Dh,
+                       6,
+                       "dhi",
+                       R)));
          end;
       end Perez_Components;
 
