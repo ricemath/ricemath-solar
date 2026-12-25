@@ -9,6 +9,9 @@ from ._errors import check
 from ._native import KINDS, LIB, PROTOTYPES, ErrorDetail, _prototype
 
 Components = make_dataclass("Components", [(n, float) for n in ("ghi", "dni", "dhi")], frozen=True)
+PerezComponents = make_dataclass(
+    "PerezComponents", [(n, float) for n in ("isotropic", "circumsolar", "horizon")], frozen=True
+)
 TrackerSurface = make_dataclass(
     "TrackerSurface", [(n, float) for n in ("surface_tilt", "surface_azimuth")], frozen=True
 )
@@ -99,6 +102,8 @@ _PART2 = {
     "reindl_sky_diffuse",
     "klucher_sky_diffuse",
     "king_sky_diffuse",
+    "perez_sky_diffuse",
+    "perez_components",
 }
 _EXTRA = """
 schlick_iam i aoi:d out:*d detail:*rm_solar_error_detail
@@ -112,6 +117,15 @@ klucher_sky_diffuse i surface_tilt:d surface_azimuth:d solar_zenith:d solar_azim
     out:*d detail:*rm_solar_error_detail
 king_sky_diffuse i surface_tilt:d solar_zenith:d ghi:d dhi:d out:*d detail:*rm_solar_error_detail
 analytic_sun_position i latitude:d declination:d hour_angle:d out:*rm_solar_analytic_position
+    detail:*rm_solar_error_detail
+perez_sky_diffuse i surface_tilt:d surface_azimuth:d solar_zenith:d solar_azimuth:d dni:d dhi:d
+    dni_extra:d airmass_absolute:d out:*d detail:*rm_solar_error_detail
+perez_sky_diffuse_f32 i surface_tilt:f surface_azimuth:f solar_zenith:f solar_azimuth:f dni:f
+    dhi:f dni_extra:f airmass_absolute:f out:*f detail:*rm_solar_error_detail
+perez_components i surface_tilt:d surface_azimuth:d solar_zenith:d solar_azimuth:d dni:d dhi:d
+    dni_extra:d airmass_absolute:d out:*rm_solar_perez_parts detail:*rm_solar_error_detail
+perez_components_f32 i surface_tilt:f surface_azimuth:f solar_zenith:f solar_azimuth:f dni:f
+    dhi:f dni_extra:f airmass_absolute:f out:*rm_solar_perez_parts_f32
     detail:*rm_solar_error_detail
 sapm_iam i aoi:d b:*d out:*d detail:*rm_solar_error_detail
 table_iam i aoi:d angles:*d angles_len:u values:*d values_len:u out:*d detail:*rm_solar_error_detail
@@ -143,6 +157,8 @@ for _name, _, _kinds, _result in PART2_FUNCTIONS:
 _RESULT_TYPES = {
     "rm_solar_components": Components,
     "rm_solar_components_f32": Components,
+    "rm_solar_perez_parts": PerezComponents,
+    "rm_solar_perez_parts_f32": PerezComponents,
     "rm_solar_surface_orientation": TrackerSurface,
     "rm_solar_surface_orientation_f32": TrackerSurface,
     "rm_solar_geocentric": Geocentric,

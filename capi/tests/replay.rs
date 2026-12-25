@@ -620,6 +620,9 @@ mod tests {
             DELTA_T,
         ];
         let mut f32_texts = vec![include_str!("../../tests/fixtures/values_f32.tsv"), DELTA_T];
+        // The Perez rows have their own column layout and are replayed by tests/perez.rs.
+        f64_texts.push(include_str!("../../tests/data/perez_sky_diffuse.tsv"));
+        f32_texts.push(include_str!("../../tests/data/perez_sky_diffuse_f32.tsv"));
         f64_texts.extend(DATA.iter().map(|d| d.1));
         f32_texts.extend(DATA.iter().map(|d| d.3));
         let (have_f64, have_f32) = (names(f64_texts), names(f32_texts));
@@ -651,7 +654,7 @@ mod tests {
         );
         // 55 numeric f64 exports plus the three exempt ones; 49 f32 exports.
         let counts = (f64_names.len(), f32_names.len());
-        assert_eq!(counts, (59, 49), "{f64_names:?} {f32_names:?}");
+        assert_eq!(counts, (61, 51), "{f64_names:?} {f32_names:?}");
     }
 
     #[test]

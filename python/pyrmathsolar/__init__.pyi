@@ -556,6 +556,38 @@ def reindl_sky_diffuse(
     dni_extra: float | _U,
 ) -> _U: ...
 @overload
+def perez_sky_diffuse(  # pyright: ignore[reportOverlappingOverload]
+    surface_tilt: float,
+    surface_azimuth: float,
+    solar_zenith: float,
+    solar_azimuth: float,
+    dni: float,
+    dhi: float,
+    dni_extra: float,
+    airmass_absolute: float,
+) -> float: ...
+@overload
+def perez_sky_diffuse(
+    surface_tilt: float | _U,
+    surface_azimuth: float | _U,
+    solar_zenith: float | _U,
+    solar_azimuth: float | _U,
+    dni: float | _U,
+    dhi: float | _U,
+    dni_extra: float | _U,
+    airmass_absolute: float | _U,
+) -> _U: ...
+def perez_components(
+    surface_tilt: float,
+    surface_azimuth: float,
+    solar_zenith: float,
+    solar_azimuth: float,
+    dni: float,
+    dhi: float,
+    dni_extra: float,
+    airmass_absolute: float,
+) -> PerezComponents: ...
+@overload
 def klucher_sky_diffuse(  # pyright: ignore[reportOverlappingOverload]
     surface_tilt: float,
     surface_azimuth: float,
@@ -605,6 +637,26 @@ def reindl_sky_diffuse_f32(
     dhi: float,
     dni_extra: float,
 ) -> float: ...
+def perez_sky_diffuse_f32(
+    surface_tilt: float,
+    surface_azimuth: float,
+    solar_zenith: float,
+    solar_azimuth: float,
+    dni: float,
+    dhi: float,
+    dni_extra: float,
+    airmass_absolute: float,
+) -> float: ...
+def perez_components_f32(
+    surface_tilt: float,
+    surface_azimuth: float,
+    solar_zenith: float,
+    solar_azimuth: float,
+    dni: float,
+    dhi: float,
+    dni_extra: float,
+    airmass_absolute: float,
+) -> PerezComponents: ...
 def klucher_sky_diffuse_f32(
     surface_tilt: float,
     surface_azimuth: float,
