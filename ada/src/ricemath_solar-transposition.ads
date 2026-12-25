@@ -1,3 +1,5 @@
+with Ricemath_Solar.Uncertain;
+
 --  Transposition to a tilted plane: sky diffuse, ground-reflected and beam
 --  irradiance. Angles are degrees, irradiances are W/m2. Inputs are checked
 --  in argument order. Invalid_Input names the input; No_Value is a
@@ -57,5 +59,28 @@ is
       --  [0,Real'Last].
       function King_Sky_Diffuse
         (Surface_Tilt, Solar_Zenith, Ghi, Dhi : Real) return Result;
+      --  Measured overloads: same names and argument order, Measured
+      --  arguments and an optional Correlation (identity by default). The
+      --  nominal value is the plain result. A clamp or branch is a corner: a
+      --  nominal point within two standard deviations of it gives the
+      --  result with a near_limit note.
+      package M is new Ricemath_Solar.Uncertain.Generic_Measured (Real);
+      subtype Measured is M.Measured;
+      subtype Measured_Result is M.Result;
+      subtype Correlation is M.Correlation;
+      function Ground_Diffuse
+        (Surface_Tilt, Ghi, Albedo : Measured;
+         R                         : Correlation := M.No_Correlation)
+         return Measured_Result;
+      function Beam_Component
+        (Surface_Tilt, Surface_Azimuth    : Measured;
+         Solar_Zenith, Solar_Azimuth, Dni : Measured;
+         R                                : Correlation := M.No_Correlation)
+         return Measured_Result;
+      function Hay_Davies_Sky_Diffuse
+        (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Measured;
+         Dni, Dhi, Dni_Extra                                        : Measured;
+         R                                                          :
+           Correlation := M.No_Correlation) return Measured_Result;
    end Generic_Models;
 end Ricemath_Solar.Transposition;

@@ -270,15 +270,15 @@ mod tests {
             .chain(optional.lines())
             .filter(is_declaration)
             .collect();
-        // The optional header adds one declaration: rm_solar_note_text.
+        // The optional header adds one declaration: rm_solar_note_text. The 6 DISC exports have no rows in values.tsv; tests/replay.rs replays tests/data/disc*.tsv for them.
         // The propagate and measured declarations are checked by tests/propagate.rs and tests/measured.rs.
         let propagate = declarations
             .iter()
             .filter(|l| l.contains("_propagate(") || l.contains("_u("))
             .count();
         assert!(propagate > 0);
-        // The 4 Perez declarations are in the 63. 12 single-diode declarations (6 double, 6 float) are checked by tests/single_diode.rs.
-        assert_eq!(table.len() + 63 + 12, declarations.len() - 4 - propagate);
+        // 12 single-diode declarations (6 double, 6 float) are checked by tests/single_diode.rs.
+        assert_eq!(table.len() + 69 + 12, declarations.len() - 4 - propagate);
         assert!(
             optional
                 .lines()

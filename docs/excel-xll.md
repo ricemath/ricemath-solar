@@ -33,6 +33,9 @@ Enum arguments are numbers: `backtrack` is 0 (off) or 1 (on).
 | `SOLAR.COS_ANGLE_OF_INCIDENCE` | surface_tilt (deg); surface_azimuth (deg); solar_zenith (deg); solar_azimuth (deg) | `rm_solar_cos_angle_of_incidence` |
 | `SOLAR.RELATIVE_AIR_MASS` | zenith (deg) | `rm_solar_relative_air_mass` |
 | `SOLAR.ABSOLUTE_AIR_MASS` | relative_air_mass (-); pressure (Pa) | `rm_solar_absolute_air_mass` |
+| `SOLAR.AIRMASS_KASTEN1966` | zenith (deg, 0 up to but not 90) | `rm_solar_airmass_kasten1966` |
+| `SOLAR.DISC_KN` | kt (-, 0 to 1); airmass (-, above 12 is set to 12) | `rm_solar_disc_kn` |
+| `SOLAR.DISC` | ghi (W/m^2); zenith (deg); i0_normal (W/m^2); airmass_absolute (-) | `rm_solar_disc` |
 | `SOLAR.EXTRATERRESTRIAL_IRRADIANCE` | day_of_year (day); solar_constant (W/m^2) | `rm_solar_extraterrestrial_irradiance` |
 | `SOLAR.HAURWITZ_GHI` | zenith (deg) | `rm_solar_haurwitz_ghi` |
 | `SOLAR.INEICHEN_PEREZ` | zenith (deg); air_mass (-); linke_turbidity (-); altitude (m); dni_extra (W/m^2) | `rm_solar_ineichen_perez` |

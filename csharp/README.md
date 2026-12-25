@@ -507,6 +507,52 @@ All scalar inputs must be finite and satisfy the bounds below.
 
 **Method:** Uses a zenith cosine floor of 0.065 and caps the ratio.
 
+### AirmassKasten1966
+
+**In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
+
+**Inputs:**
+
+- `zenith`: degrees from vertical; Sun position; [0, 90).
+
+**Result:** Relative air mass, dimensionless, at least 1.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Computes 1 / (cos z + 0.15 (93.885 - z)^-1.253) (Maxwell 1987).
+
+### DiscKn
+
+**In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
+
+**Inputs:**
+
+- `kt`: dimensionless; clearness index of the DISC model; [0, 1].
+- `airmass`: dimensionless; absolute air mass; greater than 0 (values above 12 are set to 12).
+
+**Result:** Direct beam transmittance, dimensionless, at least 0.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Kn = Knc - dKn from the DISC fit (Maxwell 1987).
+
+### Disc
+
+**In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
+
+**Inputs:**
+
+- `ghi`: W/m²; all sunlight on a horizontal surface; at least 0.
+- `zenith`: degrees from vertical; Sun position; [0, 90).
+- `i0Normal`: W/m²; direct sunlight outside the atmosphere on a surface facing the Sun; greater than 0.
+- `airmassAbsolute`: dimensionless; absolute air mass; greater than 0 (values above 12 are set to 12).
+
+**Result:** Direct normal irradiance in W/m², at least 0; zero when `ghi` is zero.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** In = I0n Kn with Kt = GHI / (I0n cos Z) capped at 1.
+
 ### ErbsDiffuseFraction
 
 **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Erbs model.

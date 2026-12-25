@@ -1179,6 +1179,118 @@ code 0 result 0.477471576201
 
 - **Method:** Uses a zenith cosine floor of 0.065 and caps the ratio.
 
+### `airmass_kasten1966`
+
+- **In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
+
+- **Call:**
+
+  ```c
+  int32_t rm_solar_airmass_kasten1966(double zenith, double *out, rm_solar_error_detail *detail);
+  ```
+
+- **Single precision:** `rm_solar_airmass_kasten1966_f32` has the same arguments, with `float` in place of `double`. Only the number type changes.
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | `double` | degrees | angle of the Sun from vertical | [0, 90) |
+
+- **Result:** `double`, written to `out`. Relative air mass, dimensionless, at least 1.
+- **Errors:** the function returns a non-zero code.
+  - Cause: an input breaks its stated rule, or a calculated result is not finite. The code has kind 1 (`invalid_input`) or 2 (`no_value`).
+  - Cause: a required pointer (`out`) is null. The code has kind 3 (`null_pointer`).
+  - Correct: read `detail->field` and `detail->reason`, then change that input to be inside the limits of the Inputs table. `out` is not written on an error.
+- **Example:** the block is the body of `main`. Add `#include <stdio.h>` and `#include "ricemath_solar.h"` before it.
+
+```c
+double result = 0;
+int32_t code = rm_solar_airmass_kasten1966(60, &result, NULL);
+printf("code %d result %.12g\n", (int)code, result);
+```
+
+```text
+code 0 result 1.99276434562
+```
+
+- **Method:** Computes 1 / (cos z + 0.15 (93.885 - z)^-1.253) (Maxwell 1987).
+
+### `disc_kn`
+
+- **In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
+
+- **Call:**
+
+  ```c
+  int32_t rm_solar_disc_kn(double kt, double airmass, double *out, rm_solar_error_detail *detail);
+  ```
+
+- **Single precision:** `rm_solar_disc_kn_f32` has the same arguments, with `float` in place of `double`. Only the number type changes.
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `kt` | `double` | dimensionless | clearness index of the DISC model | [0, 1] |
+  | `airmass` | `double` | dimensionless | absolute air mass; above 12 is set to 12 | greater than 0 |
+
+- **Result:** `double`, written to `out`. Direct beam transmittance, dimensionless, at least 0.
+- **Errors:** the function returns a non-zero code.
+  - Cause: an input breaks its stated rule, or a calculated result is not finite. The code has kind 1 (`invalid_input`) or 2 (`no_value`).
+  - Cause: a required pointer (`out`) is null. The code has kind 3 (`null_pointer`).
+  - Correct: read `detail->field` and `detail->reason`, then change that input to be inside the limits of the Inputs table. `out` is not written on an error.
+- **Example:** the block is the body of `main`. Add `#include <stdio.h>` and `#include "ricemath_solar.h"` before it.
+
+```c
+double result = 0;
+int32_t code = rm_solar_disc_kn(0.5, 1.5, &result, NULL);
+printf("code %d result %.12g\n", (int)code, result);
+```
+
+```text
+code 0 result 0.160475332728
+```
+
+- **Method:** Kn = Knc - dKn from the DISC fit (Maxwell 1987).
+
+### `disc`
+
+- **In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
+
+- **Call:**
+
+  ```c
+  int32_t rm_solar_disc(double ghi, double zenith, double i0_normal, double airmass_absolute, double *out, rm_solar_error_detail *detail);
+  ```
+
+- **Single precision:** `rm_solar_disc_f32` has the same arguments, with `float` in place of `double`. Only the number type changes.
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ghi` | `double` | W/m² | all sunlight on a horizontal surface | at least 0 |
+  | `zenith` | `double` | degrees | angle of the Sun from vertical | [0, 90) |
+  | `i0_normal` | `double` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+  | `airmass_absolute` | `double` | dimensionless | absolute air mass; above 12 is set to 12 | greater than 0 |
+
+- **Result:** `double`, written to `out`. Direct normal irradiance in W/m², at least 0.
+- **Errors:** the function returns a non-zero code.
+  - Cause: an input breaks its stated rule, or a calculated result is not finite. The code has kind 1 (`invalid_input`) or 2 (`no_value`).
+  - Cause: a required pointer (`out`) is null. The code has kind 3 (`null_pointer`).
+  - Correct: read `detail->field` and `detail->reason`, then change that input to be inside the limits of the Inputs table. `out` is not written on an error.
+- **Example:** the block is the body of `main`. Add `#include <stdio.h>` and `#include "ricemath_solar.h"` before it.
+
+```c
+double result = 0;
+int32_t code = rm_solar_disc(600, 40, 1361, 1.3, &result, NULL);
+printf("code %d result %.12g\n", (int)code, result);
+```
+
+```text
+code 0 result 333.36512267
+```
+
+- **Method:** In = I0n Kn with Kt = GHI / (I0n cos Z) capped at 1.
+
 ### `erbs_diffuse_fraction`
 
 - **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Erbs model.

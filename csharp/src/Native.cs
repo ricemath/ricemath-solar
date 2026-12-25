@@ -92,6 +92,30 @@ internal static partial class Native
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int rm_solar_erbs_diffuse_fraction_f32(float clearness_index, out float result, ref ErrorDetail detail);
 
+    [LibraryImport(Library, EntryPoint = "rm_solar_airmass_kasten1966")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_solar_airmass_kasten1966(double zenith, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_solar_airmass_kasten1966_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_solar_airmass_kasten1966_f32(float zenith, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_solar_disc_kn")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_solar_disc_kn(double kt, double airmass, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_solar_disc_kn_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_solar_disc_kn_f32(float kt, float airmass, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_solar_disc")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_solar_disc(double ghi, double zenith, double i0_normal, double airmass_absolute, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_solar_disc_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_solar_disc_f32(float ghi, float zenith, float i0_normal, float airmass_absolute, out float result, ref ErrorDetail detail);
+
     [LibraryImport(Library, EntryPoint = "rm_solar_erbs")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int rm_solar_erbs(double ghi, double zenith, double dni_extra, out Components result, ref ErrorDetail detail);

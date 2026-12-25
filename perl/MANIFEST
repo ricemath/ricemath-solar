@@ -10,6 +10,7 @@ lib/Math/RiceMath/Solar/Measured.pm
 t/30-measured.t
 t/02-part2.t
 t/03-part3.t
+t/04-disc.t
 t/04-perez.t
 t/10-replay.t
 t/lib/Replay.pm

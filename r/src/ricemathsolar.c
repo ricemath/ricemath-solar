@@ -327,6 +327,30 @@ SEXP C_clearsky_index(SEXP ghi, SEXP clearsky_ghi, SEXP max_index) {
   return Rf_ScalarReal(o);
 }
 
+SEXP C_airmass_kasten1966(SEXP zenith) {
+  rm_solar_error_detail d;
+  memset(&d, 0, sizeof d);
+  double o = 0;
+  check(rm_solar_airmass_kasten1966(num(zenith, "zenith"), &o, &d), &d);
+  return Rf_ScalarReal(o);
+}
+
+SEXP C_disc_kn(SEXP kt, SEXP airmass) {
+  rm_solar_error_detail d;
+  memset(&d, 0, sizeof d);
+  double o = 0;
+  check(rm_solar_disc_kn(num(kt, "kt"), num(airmass, "airmass"), &o, &d), &d);
+  return Rf_ScalarReal(o);
+}
+
+SEXP C_disc(SEXP ghi, SEXP zenith, SEXP i0_normal, SEXP airmass_absolute) {
+  rm_solar_error_detail d;
+  memset(&d, 0, sizeof d);
+  double o = 0;
+  check(rm_solar_disc(num(ghi, "ghi"), num(zenith, "zenith"), num(i0_normal, "i0_normal"), num(airmass_absolute, "airmass_absolute"), &o, &d), &d);
+  return Rf_ScalarReal(o);
+}
+
 SEXP C_tracker_ideal_rotation(SEXP solar_zenith, SEXP solar_azimuth, SEXP axis_tilt, SEXP axis_azimuth) {
   rm_solar_error_detail d;
   memset(&d, 0, sizeof d);
@@ -642,6 +666,9 @@ static const R_CallMethodDef calls[] = {
   {"C_closure_ghi", (DL_FUNC)&C_closure_ghi, 3},
   {"C_closure_dhi", (DL_FUNC)&C_closure_dhi, 3},
   {"C_clearsky_index", (DL_FUNC)&C_clearsky_index, 3},
+  {"C_airmass_kasten1966", (DL_FUNC)&C_airmass_kasten1966, 1},
+  {"C_disc_kn", (DL_FUNC)&C_disc_kn, 2},
+  {"C_disc", (DL_FUNC)&C_disc, 4},
   {"C_tracker_ideal_rotation", (DL_FUNC)&C_tracker_ideal_rotation, 4},
   {"C_profile_angle", (DL_FUNC)&C_profile_angle, 3},
   {"C_masking_angle", (DL_FUNC)&C_masking_angle, 3},

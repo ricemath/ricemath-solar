@@ -26,6 +26,7 @@ public static class Program
             Replay();
             PerezReplay();
             DeltaT();
+            Disc();
             ArraysAndErrors();
             Threads();
             UserPage();
@@ -289,6 +290,65 @@ public static class Program
             "-inf" => double.NegativeInfinity,
             _ => double.Parse(text, CultureInfo.InvariantCulture),
         };
+
+    private static void Disc()
+    {
+        foreach (string file in new[] { "tests/data/disc.tsv", "tests/data/disc_f32.tsv" })
+        {
+            bool single = file.EndsWith("_f32.tsv", StringComparison.Ordinal);
+            double eps = single ? MathF.BitIncrement(1.0f) - 1.0f : Math.BitIncrement(1.0) - 1.0;
+            int rows = 0;
+            int invalid = 0;
+            foreach (string line in File.ReadAllLines(file))
+            {
+                if (line.StartsWith('#') || line.StartsWith("function\t", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                string[] c = line.Split('\t');
+                double[] a = new double[10];
+                int n = 0;
+                while (n < 10 && c[2 + n] != "-")
+                {
+                    a[n] = Number(c[2 + n]);
+                    n++;
+                }
+
+                Func<double> call64 = c[0] switch
+                {
+                    "airmass_kasten1966" => () => Solar.AirmassKasten1966(a[0]),
+                    "disc_kn" => () => Solar.DiscKn(a[0], a[1]),
+                    "disc" => () => Solar.Disc(a[0], a[1], a[2], a[3]),
+                    _ => throw new InvalidOperationException("unknown function " + c[0]),
+                };
+                Func<double> call32 = c[0] switch
+                {
+                    "airmass_kasten1966" => () => Solar.AirmassKasten1966((float)a[0]),
+                    "disc_kn" => () => Solar.DiscKn((float)a[0], (float)a[1]),
+                    _ => () => Solar.Disc((float)a[0], (float)a[1], (float)a[2], (float)a[3]),
+                };
+                Func<double> call = single ? call32 : call64;
+                if (c[12] != "-")
+                {
+                    Check(Assert.Throws(() => call()).Kind == SolarErrorKind.InvalidInput, "disc invalid " + line);
+                    invalid++;
+                }
+                else
+                {
+                    double tolerance = double.Parse(c[16], CultureInfo.InvariantCulture) * eps * double.Parse(c[15], CultureInfo.InvariantCulture);
+                    Check(Math.Abs(call() - double.Parse(c[13], CultureInfo.InvariantCulture)) <= tolerance, "disc differs " + line);
+                }
+
+                rows++;
+            }
+
+            Check(rows > 100 && invalid > 0, "disc rows " + file);
+            Console.WriteLine("disc " + file + ": " + rows + " reference rows agree");
+        }
+
+        Check(Assert.Throws(() => Solar.Disc(500.0, 90.0, 1361.0, 1.0)).Kind == SolarErrorKind.InvalidInput, "disc zenith 90");
+    }
 
     // Replays tests/data/perez_sky_diffuse*.tsv in place with the tolerance of the Rust test.
     private static void PerezReplay()

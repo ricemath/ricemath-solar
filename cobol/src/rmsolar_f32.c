@@ -37,6 +37,21 @@ int32_t rmcob_clearness_index_f32(const float *ghi, const float *zenith, const f
     return rm_solar_clearness_index_f32(*ghi, *zenith, *dni_extra, out, detail);
 }
 
+int32_t rmcob_airmass_kasten1966_f32(const float *zenith, float *out, rm_solar_error_detail *detail)
+{
+    return rm_solar_airmass_kasten1966_f32(*zenith, out, detail);
+}
+
+int32_t rmcob_disc_kn_f32(const float *kt, const float *airmass, float *out, rm_solar_error_detail *detail)
+{
+    return rm_solar_disc_kn_f32(*kt, *airmass, out, detail);
+}
+
+int32_t rmcob_disc_f32(const float *ghi, const float *zenith, const float *i0_normal, const float *airmass_absolute, float *out, rm_solar_error_detail *detail)
+{
+    return rm_solar_disc_f32(*ghi, *zenith, *i0_normal, *airmass_absolute, out, detail);
+}
+
 int32_t rmcob_erbs_diffuse_fraction_f32(const float *clearness_index, float *out, rm_solar_error_detail *detail)
 {
     return rm_solar_erbs_diffuse_fraction_f32(*clearness_index, out, detail);

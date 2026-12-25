@@ -366,6 +366,9 @@ mod tests {
                 cell_temperature::ross_temperature, rm_solar_ross_temperature, rm_solar_ross_temperature_f32; poa_global, temp_air, noct;
                 cell_temperature::noct_simple_temperature, rm_solar_noct_simple_temperature, rm_solar_noct_simple_temperature_f32; poa_global, temp_air, noct, module_efficiency, transmittance_absorptance;
                 cell_temperature::generic_linear_temperature, rm_solar_generic_linear_temperature, rm_solar_generic_linear_temperature_f32; poa_global, temp_air, wind_speed, u_const, du_wind, module_efficiency, absorptance;
+                decomposition::airmass_kasten1966, rm_solar_airmass_kasten1966, rm_solar_airmass_kasten1966_f32; zenith;
+                decomposition::disc_kn, rm_solar_disc_kn, rm_solar_disc_kn_f32; kt, airmass;
+                decomposition::disc, rm_solar_disc, rm_solar_disc_f32; ghi, zenith, i0_normal, airmass_absolute;
                 decomposition::boland, rm_solar_boland, rm_solar_boland_f32; ghi, zenith, dni_extra, a, b;
                 decomposition::boland_diffuse_fraction, rm_solar_boland_diffuse_fraction, rm_solar_boland_diffuse_fraction_f32; clearness_index, a, b;
                 decomposition::orgill_hollands_diffuse_fraction, rm_solar_orgill_hollands_diffuse_fraction, rm_solar_orgill_hollands_diffuse_fraction_f32; clearness_index;
@@ -577,7 +580,7 @@ mod tests {
     const DELTA_T: &str = include_str!("../../tests/data/delta_t.tsv");
     const SUN_TIMES: &str = include_str!("../../tests/data/sun_times.tsv");
     #[rustfmt::skip]
-    const DATA: [(&str, &str, &str, &str); 8] = data!("cell_temperature_more", "closure", "decomposition_more",
+    const DATA: [(&str, &str, &str, &str); 9] = data!("cell_temperature_more", "closure", "decomposition_more", "disc",
         "iam_more", "row_shading", "sun_geometry", "tracker", "transposition_more");
 
     #[test]
@@ -657,9 +660,9 @@ mod tests {
             missing_f32.is_empty(),
             "f32 exports with no replay: {missing_f32:?}"
         );
-        // 61 numeric f64 exports plus the four exempt ones; 55 f32 exports.
+        // Numeric f64 exports plus the exempt ones; f32 exports.
         let counts = (f64_names.len(), f32_names.len());
-        assert_eq!(counts, (67, 57), "{f64_names:?} {f32_names:?}");
+        assert_eq!(counts, (70, 60), "{f64_names:?} {f32_names:?}");
     }
 
     #[test]

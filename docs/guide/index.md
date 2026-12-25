@@ -14,6 +14,7 @@ These task groups follow the [README](../../README.md).
 - [Transpose irradiance to a tilted plane](irradiance-on-a-tilted-plane.md): Sum beam, ground reflection and isotropic or Hay-Davies sky diffuse irradiance.
 - [Compute incidence angle modifiers](incidence-angle-modifiers.md): Choose ASHRAE, Martin and Ruiz, or physical Fresnel and Beer–Lambert angular losses.
 - [Compute photovoltaic module and cell temperature](photovoltaic-cell-temperature.md): Use Sandia, Faiman or PVsyst with caller-supplied thermal coefficients.
+- [Use numbers with an uncertainty](numbers-with-an-uncertainty.md): Get a `std_dev` with the result when your inputs have a known error. Optional; plain calls do not change.
 
 ## Which function do I need?
 

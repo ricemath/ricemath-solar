@@ -1,3 +1,5 @@
+with Ricemath_Solar.Uncertain;
+
 --  Irradiances are W/m2 and zenith is degrees. Indices have no units.
 --  Invalid_Input: nonfinite inputs or stated domain violations, checked
 --  in signature order. No_Value: nonfinite output, unless stated below.
@@ -50,5 +52,64 @@ is
       --  Errors: ghi,clear<0 or max_index<=0, even if clear=0; common errors.
       function Clearsky_Index
         (Ghi, Clearsky_Ghi, Max_Index : Real) return Result;
+
+      --  Measured overloads: same names and argument order, Measured
+      --  arguments and an optional Correlation (identity by default). The
+      --  nominal value is the plain result. A branch or clamp is a corner: a
+      --  nominal point within two standard deviations of it gives the
+      --  result with a near_limit note.
+      package M is new Ricemath_Solar.Uncertain.Generic_Measured (Real);
+      subtype Measured is M.Measured;
+      subtype Measured_Result is M.Result;
+      subtype Correlation is M.Correlation;
+      type Measured_Components (Ok : Boolean := False) is record
+         case Ok is
+            when True =>
+               Ghi : M.Output;
+               Dni : M.Output;
+               Dhi : M.Output;
+
+            when False =>
+               Failure : Error;
+         end case;
+      end record;
+      function Clearness_Index
+        (Ghi, Zenith, Dni_Extra : Measured;
+         R                      : Correlation := M.No_Correlation)
+         return Measured_Result;
+      function Erbs_Diffuse_Fraction
+        (Clearness_Index : Measured; R : Correlation := M.No_Correlation)
+         return Measured_Result;
+      function Boland_Diffuse_Fraction
+        (Clearness_Index, A, B : Measured; R : Correlation := M.No_Correlation)
+         return Measured_Result;
+      function Orgill_Hollands_Diffuse_Fraction
+        (Clearness_Index : Measured; R : Correlation := M.No_Correlation)
+         return Measured_Result;
+      function Erbs
+        (Ghi, Zenith, Dni_Extra : Measured;
+         R                      : Correlation := M.No_Correlation)
+         return Measured_Components;
+      function Boland
+        (Ghi, Zenith, Dni_Extra, A, B : Measured;
+         R                            : Correlation := M.No_Correlation)
+         return Measured_Components;
+      function Orgill_Hollands
+        (Ghi, Zenith, Dni_Extra : Measured;
+         R                      : Correlation := M.No_Correlation)
+         return Measured_Components;
+      function Closure_Dni
+        (Ghi, Dhi, Zenith : Measured; R : Correlation := M.No_Correlation)
+         return Measured_Result;
+      function Closure_Ghi
+        (Dni, Dhi, Zenith : Measured; R : Correlation := M.No_Correlation)
+         return Measured_Result;
+      function Closure_Dhi
+        (Ghi, Dni, Zenith : Measured; R : Correlation := M.No_Correlation)
+         return Measured_Result;
+      function Clearsky_Index
+        (Ghi, Clearsky_Ghi, Max_Index : Measured;
+         R                            : Correlation := M.No_Correlation)
+         return Measured_Result;
    end Generic_Models;
 end Ricemath_Solar.Decomposition;

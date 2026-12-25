@@ -1,4 +1,5 @@
 with Ada.Numerics.Generic_Elementary_Functions;
+with Ricemath_Solar.Dual;
 with Ricemath_Solar.Geometry;
 
 package body Ricemath_Solar.Transposition
@@ -259,5 +260,236 @@ is
          end if;
          return Value (C (Y));
       end King_Sky_Diffuse;
+      package D is new Ricemath_Solar.Dual.Generic_Dual (Real);
+      use M;
+      use type D.Dual;
+
+      No_Hi   : constant Real := Real'Last;
+      No_Seam : constant Real := Real (1.0E30);
+
+      function Input_Error (S : Real_Array; R : Correlation) return Error
+      is (Check_Std_Dev (S) or Check_Correlation (R, S'Length));
+
+      function Out_Of
+        (Nominal : Real;
+         Out_D   : D.Dual;
+         V, S    : Real_Array;
+         Lo, Hi  : Real_Array;
+         Names   : String;
+         Dec     : D.Dual;
+         Seam_In : Positive;
+         Seam_Nm : String;
+         R       : Correlation) return Output;
+      --  The output of one value: gradient from Out_D, seam note from Dec.
+
+      function Out_Of
+        (Nominal : Real;
+         Out_D   : D.Dual;
+         V, S    : Real_Array;
+         Lo, Hi  : Real_Array;
+         Names   : String;
+         Dec     : D.Dual;
+         Seam_In : Positive;
+         Seam_Nm : String;
+         R       : Correlation) return Output
+      is
+         Gr : constant D.Grad := D.Gradient (Out_D, V'Length);
+         Dr : constant D.Grad := D.Gradient (Dec, V'Length);
+         G  : constant Real_Array (1 .. V'Length) :=
+           Real_Array (Gr (1 .. V'Length));
+         Dg : constant Real_Array (1 .. V'Length) :=
+           Real_Array (Dr (1 .. V'Length));
+         O  : constant Output := Build (V, S, Lo, Hi, G, Names, Nominal, R);
+         Dv : constant Output := Build (V, S, Lo, Hi, Dg, Names, Dec.V, R);
+      begin
+         return Seam_Note (O, Seam_In, Seam_Nm, Dec.V, Std_Dev (Dv));
+      end Out_Of;
+
+      function Finish
+        (Plain   : Result;
+         Out_D   : D.Dual;
+         V, S    : Real_Array;
+         Lo, Hi  : Real_Array;
+         Names   : String;
+         Dec     : D.Dual;
+         Seam_In : Positive;
+         Seam_Nm : String;
+         R       : Correlation) return Measured_Result;
+
+      function Finish
+        (Plain   : Result;
+         Out_D   : D.Dual;
+         V, S    : Real_Array;
+         Lo, Hi  : Real_Array;
+         Names   : String;
+         Dec     : D.Dual;
+         Seam_In : Positive;
+         Seam_Nm : String;
+         R       : Correlation) return Measured_Result
+      is
+         E : constant Error := Input_Error (S, R);
+      begin
+         if E.Kind /= No_Error then
+            return (Ok => False, Failure => E);
+         elsif not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         return
+           (Ok        => True,
+            Out_Value =>
+              Out_Of
+                (Plain.Value,
+                 Out_D,
+                 V,
+                 S,
+                 Lo,
+                 Hi,
+                 Names,
+                 Dec,
+                 Seam_In,
+                 Seam_Nm,
+                 R));
+      end Finish;
+
+      function Cos_Aoi_D (Tilt, Az, Zen, Sun_Az : D.Dual) return D.Dual;
+      function Cos_Aoi_D (Tilt, Az, Zen, Sun_Az : D.Dual) return D.Dual is
+         B   : constant D.Dual := D.Rad (Tilt);
+         Z   : constant D.Dual := D.Rad (Zen);
+         Raw : constant D.Dual :=
+           D.Cos (B)
+           * D.Cos (Z)
+           + D.Sin (B) * D.Sin (Z) * D.Cos (D.Rad (Sun_Az - Az));
+      begin
+         return
+           (if Raw.V > 1.0
+            then D.Const (1.0)
+            elsif Raw.V < -1.0
+            then D.Const (-1.0)
+            else Raw);
+      end Cos_Aoi_D;
+
+      function Ground_Diffuse
+        (Surface_Tilt, Ghi, Albedo : Measured;
+         R                         : Correlation := No_Correlation)
+         return Measured_Result
+      is
+         S : constant D.Dual :=
+           D.Sin (D.Scale (D.Rad (D.Var (Surface_Tilt.Value, 1)), 0.5));
+      begin
+         return
+           Finish
+             (Ground_Diffuse (Surface_Tilt.Value, Ghi.Value, Albedo.Value),
+              D.Var (Ghi.Value, 2) * D.Var (Albedo.Value, 3) * (S * S),
+              [Surface_Tilt.Value, Ghi.Value, Albedo.Value],
+              [Surface_Tilt.Std_Dev, Ghi.Std_Dev, Albedo.Std_Dev],
+              [0.0, 0.0, 0.0],
+              [180.0, No_Hi, 1.0],
+              "surface_tilt,ghi,albedo",
+              D.Const (No_Seam),
+              1,
+              "surface_tilt",
+              R);
+      end Ground_Diffuse;
+
+      function Beam_Component
+        (Surface_Tilt, Surface_Azimuth    : Measured;
+         Solar_Zenith, Solar_Azimuth, Dni : Measured;
+         R                                : Correlation := No_Correlation)
+         return Measured_Result
+      is
+         Ca : constant D.Dual :=
+           Cos_Aoi_D
+             (D.Var (Surface_Tilt.Value, 1),
+              D.Var (Surface_Azimuth.Value, 2),
+              D.Var (Solar_Zenith.Value, 3),
+              D.Var (Solar_Azimuth.Value, 4));
+         Nd : constant D.Dual := D.Var (Dni.Value, 5);
+      begin
+         return
+           Finish
+             (Beam_Component
+                (Surface_Tilt.Value,
+                 Surface_Azimuth.Value,
+                 Solar_Zenith.Value,
+                 Solar_Azimuth.Value,
+                 Dni.Value),
+              (if Ca.V > 0.0 then Nd * Ca else D.Const (0.0) * Nd),
+              [Surface_Tilt.Value,
+               Surface_Azimuth.Value,
+               Solar_Zenith.Value,
+               Solar_Azimuth.Value,
+               Dni.Value],
+              [Surface_Tilt.Std_Dev,
+               Surface_Azimuth.Std_Dev,
+               Solar_Zenith.Std_Dev,
+               Solar_Azimuth.Std_Dev,
+               Dni.Std_Dev],
+              [0.0, -360.0, 0.0, -360.0, 0.0],
+              [180.0, 360.0, 180.0, 360.0, No_Hi],
+              "surface_tilt,surface_azimuth,solar_zenith,solar_azimuth,dni",
+              Ca,
+              3,
+              "solar_zenith",
+              R);
+      end Beam_Component;
+
+      function Hay_Davies_Sky_Diffuse
+        (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Measured;
+         Dni, Dhi, Dni_Extra                                        : Measured;
+         R                                                          :
+           Correlation := No_Correlation) return Measured_Result
+      is
+         Zen : constant D.Dual := D.Var (Solar_Zenith.Value, 3);
+         Ca  : constant D.Dual :=
+           Cos_Aoi_D
+             (D.Var (Surface_Tilt.Value, 1),
+              D.Var (Surface_Azimuth.Value, 2),
+              Zen,
+              D.Var (Solar_Azimuth.Value, 4));
+         Ai  : constant D.Dual :=
+           D.Var (Dni.Value, 5) / D.Var (Dni_Extra.Value, 7);
+         Cz0 : constant D.Dual := D.Cos (D.Rad (Zen));
+         Cz  : constant D.Dual :=
+           (if Cz0.V > C (0.01745) then Cz0 else D.Const (C (0.01745)));
+         Pa  : constant D.Dual := (if Ca.V > 0.0 then Ca else D.Const (0.0));
+         Rb  : constant D.Dual := Pa / Cz;
+         Cs  : constant D.Dual :=
+           D.Cos (D.Scale (D.Rad (D.Var (Surface_Tilt.Value, 1)), 0.5));
+      begin
+         return
+           Finish
+             (Hay_Davies_Sky_Diffuse
+                (Surface_Tilt.Value,
+                 Surface_Azimuth.Value,
+                 Solar_Zenith.Value,
+                 Solar_Azimuth.Value,
+                 Dni.Value,
+                 Dhi.Value,
+                 Dni_Extra.Value),
+              D.Var (Dhi.Value, 6)
+              * (Ai * Rb + (D.Const (1.0) - Ai) * (Cs * Cs)),
+              [Surface_Tilt.Value,
+               Surface_Azimuth.Value,
+               Solar_Zenith.Value,
+               Solar_Azimuth.Value,
+               Dni.Value,
+               Dhi.Value,
+               Dni_Extra.Value],
+              [Surface_Tilt.Std_Dev,
+               Surface_Azimuth.Std_Dev,
+               Solar_Zenith.Std_Dev,
+               Solar_Azimuth.Std_Dev,
+               Dni.Std_Dev,
+               Dhi.Std_Dev,
+               Dni_Extra.Std_Dev],
+              [0.0, -360.0, 0.0, -360.0, 0.0, 0.0, 0.0],
+              [180.0, 360.0, 180.0, 360.0, No_Hi, No_Hi, No_Hi],
+              "surface_tilt,surface_azimuth,solar_zenith,solar_azimuth,dni,"
+              & "dhi,dni_extra",
+              Ca,
+              3,
+              "solar_zenith",
+              R);
+      end Hay_Davies_Sky_Diffuse;
    end Generic_Models;
 end Ricemath_Solar.Transposition;

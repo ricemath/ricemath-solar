@@ -380,6 +380,68 @@ public final class Solar {
     public static float clearnessIndex(float ghi, float zenith, float dniExtra) {
         return Native.scalar("rm_solar_clearness_index_f32", true, ghi, zenith, dniExtra).floatValue();
     }
+    /** Calls rm_solar_airmass_kasten1966.
+     * @param zenith zenith; see the user page for units and ranges
+     *
+     * @return the calculated value, copied into Java memory
+     * @throws SolarException if the native library rejects an input or cannot produce a value
+     */
+    public static double airmassKasten1966(double zenith) {
+        return Native.scalar("rm_solar_airmass_kasten1966", false, zenith).doubleValue();
+    }
+    /** Calls rm_solar_airmass_kasten1966_f32.
+     * @param zenith zenith; see the user page for units and ranges
+     *
+     * @return the calculated value, copied into Java memory
+     * @throws SolarException if the native library rejects an input or cannot produce a value
+     */
+    public static float airmassKasten1966(float zenith) {
+        return Native.scalar("rm_solar_airmass_kasten1966_f32", true, zenith).floatValue();
+    }
+    /** Calls rm_solar_disc_kn.
+     * @param kt kt; see the user page for units and ranges
+     * @param airmass airmass; see the user page for units and ranges
+     *
+     * @return the calculated value, copied into Java memory
+     * @throws SolarException if the native library rejects an input or cannot produce a value
+     */
+    public static double discKn(double kt, double airmass) {
+        return Native.scalar("rm_solar_disc_kn", false, kt, airmass).doubleValue();
+    }
+    /** Calls rm_solar_disc_kn_f32.
+     * @param kt kt; see the user page for units and ranges
+     * @param airmass airmass; see the user page for units and ranges
+     *
+     * @return the calculated value, copied into Java memory
+     * @throws SolarException if the native library rejects an input or cannot produce a value
+     */
+    public static float discKn(float kt, float airmass) {
+        return Native.scalar("rm_solar_disc_kn_f32", true, kt, airmass).floatValue();
+    }
+    /** Calls rm_solar_disc.
+     * @param ghi ghi; see the user page for units and ranges
+     * @param zenith zenith; see the user page for units and ranges
+     * @param i0Normal i0 normal; see the user page for units and ranges
+     * @param airmassAbsolute airmass absolute; see the user page for units and ranges
+     *
+     * @return the calculated value, copied into Java memory
+     * @throws SolarException if the native library rejects an input or cannot produce a value
+     */
+    public static double disc(double ghi, double zenith, double i0Normal, double airmassAbsolute) {
+        return Native.scalar("rm_solar_disc", false, ghi, zenith, i0Normal, airmassAbsolute).doubleValue();
+    }
+    /** Calls rm_solar_disc_f32.
+     * @param ghi ghi; see the user page for units and ranges
+     * @param zenith zenith; see the user page for units and ranges
+     * @param i0Normal i0 normal; see the user page for units and ranges
+     * @param airmassAbsolute airmass absolute; see the user page for units and ranges
+     *
+     * @return the calculated value, copied into Java memory
+     * @throws SolarException if the native library rejects an input or cannot produce a value
+     */
+    public static float disc(float ghi, float zenith, float i0Normal, float airmassAbsolute) {
+        return Native.scalar("rm_solar_disc_f32", true, ghi, zenith, i0Normal, airmassAbsolute).floatValue();
+    }
     /** Calls rm_solar_erbs_diffuse_fraction.
      * @param clearnessIndex clearness index; see the user page for units and ranges
      *

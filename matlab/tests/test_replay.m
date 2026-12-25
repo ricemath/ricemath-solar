@@ -43,13 +43,16 @@ function test_replay()
     fprintf("Octave replay: %d rows, %d functions, %d differences\n", ...
             count, sum(seen), differences);
     assert(ended, "missing END");
-    % The WASM table lacks the single-diode functions, which have their own reference test.
-    bound = ricemath_solar_call("functions");
-    extra = {"desoto_parameters", "current_at_voltage", "voltage_at_current", ...
-             "open_circuit_voltage", "short_circuit_current", "max_power_point"};
-    % The WebAssembly list also lacks the Perez functions; test_perez replays them from tests/data.
+    % The WebAssembly module that writes the records lacks the DISC, single-diode
+    % and Perez functions: the DISC ones have no record, test_perez replays the
+    % Perez ones, single-diode has its own test.
+    disc_only = {"airmass_kasten1966"; "disc"; "disc_kn"; "desoto_parameters"; ...
+                 "current_at_voltage"; "voltage_at_current"; ...
+                 "open_circuit_voltage"; "short_circuit_current"; "max_power_point"};
+    bound = sort(ricemath_solar_call("functions"));
+    bound = bound(~ismember(bound, disc_only));
     bound = bound(cellfun(@isempty, regexp(bound, '^perez_', 'once')));
-    assert(isequal(sort(names(:)), sort(setdiff(bound(:), extra(:)))));
+    assert(isequal(sort(names(:)), bound(:)));
     assert(all(seen), "every bound function must have a record");
     assert(differences == 0, "native/Octave replay differences");
 end

@@ -2864,6 +2864,10 @@ if errors.As(err, &bad) {
 - Six functions take `float64` only: `JulianDay`, `UnixToJulianDay`, `SpaGeocentric`, `SpaTopocentric`, `Position` and `SunRiseTransitSet`. `JulianDay` also takes an `int32` year and a `uint32` month.
 - The result structs `Geocentric`, `Topocentric`, `Site` and `SunTimes` hold `float64`. `Components[T]` holds the type of the call.
 
+## Numbers with an uncertainty
+
+This section is optional. The calls above do not change and need nothing more. See the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Accuracy
 
 The tests of the Go package replay a set of reference values. A reference value is a result that was calculated with a different method, for example at 70 digits of precision. The Go package must stay within the limit of each row, the same limit as the Rust library.

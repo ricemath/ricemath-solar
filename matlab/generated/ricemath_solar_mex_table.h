@@ -308,6 +308,78 @@ static int32_t call_clearness_index_f32(const double *a, double *out,
   }
   return code;
 }
+static int32_t call_airmass_kasten1966(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  (void)s;
+  (void)lengths;
+  double r = 0;
+  const int32_t code = rm_solar_airmass_kasten1966((double)a[0], &r, d);
+  if (code == 0) {
+    out[0] = r;
+  }
+  return code;
+}
+static int32_t call_airmass_kasten1966_f32(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  (void)s;
+  (void)lengths;
+  float r = 0;
+  const int32_t code = rm_solar_airmass_kasten1966_f32((float)a[0], &r, d);
+  if (code == 0) {
+    out[0] = (double)r;
+  }
+  return code;
+}
+static int32_t call_disc_kn(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  (void)s;
+  (void)lengths;
+  double r = 0;
+  const int32_t code = rm_solar_disc_kn((double)a[0], (double)a[1], &r, d);
+  if (code == 0) {
+    out[0] = r;
+  }
+  return code;
+}
+static int32_t call_disc_kn_f32(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  (void)s;
+  (void)lengths;
+  float r = 0;
+  const int32_t code = rm_solar_disc_kn_f32((float)a[0], (float)a[1], &r, d);
+  if (code == 0) {
+    out[0] = (double)r;
+  }
+  return code;
+}
+static int32_t call_disc(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  (void)s;
+  (void)lengths;
+  double r = 0;
+  const int32_t code = rm_solar_disc((double)a[0], (double)a[1], (double)a[2], (double)a[3], &r, d);
+  if (code == 0) {
+    out[0] = r;
+  }
+  return code;
+}
+static int32_t call_disc_f32(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  (void)s;
+  (void)lengths;
+  float r = 0;
+  const int32_t code = rm_solar_disc_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], &r, d);
+  if (code == 0) {
+    out[0] = (double)r;
+  }
+  return code;
+}
 static int32_t call_erbs_diffuse_fraction(const double *a, double *out,
     const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
 {
@@ -1603,6 +1675,9 @@ static const rm_mex_entry rm_mex_table[] = {
   {"haurwitz_ghi", 1U, 1U, NULL, 0U, NULL, call_haurwitz_ghi, call_haurwitz_ghi_f32},
   {"ineichen_perez", 5U, 3U, fields_ineichen_perez, 0U, NULL, call_ineichen_perez, call_ineichen_perez_f32},
   {"clearness_index", 3U, 1U, NULL, 0U, NULL, call_clearness_index, call_clearness_index_f32},
+  {"airmass_kasten1966", 1U, 1U, NULL, 0U, NULL, call_airmass_kasten1966, call_airmass_kasten1966_f32},
+  {"disc_kn", 2U, 1U, NULL, 0U, NULL, call_disc_kn, call_disc_kn_f32},
+  {"disc", 4U, 1U, NULL, 0U, NULL, call_disc, call_disc_f32},
   {"erbs_diffuse_fraction", 1U, 1U, NULL, 0U, NULL, call_erbs_diffuse_fraction, call_erbs_diffuse_fraction_f32},
   {"erbs", 3U, 3U, fields_erbs, 0U, NULL, call_erbs, call_erbs_f32},
   {"isotropic_sky_diffuse", 2U, 1U, NULL, 0U, NULL, call_isotropic_sky_diffuse, call_isotropic_sky_diffuse_f32},

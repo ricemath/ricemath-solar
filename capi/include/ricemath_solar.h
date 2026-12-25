@@ -70,6 +70,12 @@ int32_t rm_solar_ineichen_perez_f32(float zenith, float air_mass, float linke_tu
 /* decomposition */
 int32_t rm_solar_clearness_index(double ghi, double zenith, double dni_extra, double *out, rm_solar_error_detail *detail);
 int32_t rm_solar_clearness_index_f32(float ghi, float zenith, float dni_extra, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_airmass_kasten1966(double zenith, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_airmass_kasten1966_f32(float zenith, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_disc_kn(double kt, double airmass, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_disc_kn_f32(float kt, float airmass, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_disc(double ghi, double zenith, double i0_normal, double airmass_absolute, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_disc_f32(float ghi, float zenith, float i0_normal, float airmass_absolute, float *out, rm_solar_error_detail *detail);
 int32_t rm_solar_erbs_diffuse_fraction(double clearness_index, double *out, rm_solar_error_detail *detail);
 int32_t rm_solar_erbs_diffuse_fraction_f32(float clearness_index, float *out, rm_solar_error_detail *detail);
 int32_t rm_solar_erbs(double ghi, double zenith, double dni_extra, rm_solar_components *out, rm_solar_error_detail *detail);

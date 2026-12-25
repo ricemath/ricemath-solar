@@ -188,6 +188,9 @@ Index of functions:
 - [`ineichen_perez`](#ineichen_perez)
 - [`clearness_index`](#clearness_index)
 - [`erbs_diffuse_fraction`](#erbs_diffuse_fraction)
+- [`airmass_kasten1966`](#airmass_kasten1966)
+- [`disc_kn`](#disc_kn)
+- [`disc`](#disc)
 - [`erbs`](#erbs)
 - [`boland_diffuse_fraction`](#boland_diffuse_fraction)
 - [`boland`](#boland)
@@ -1566,6 +1569,121 @@ Output:
 
 **Method:** Uses the Erbs diffuse-fraction fit.
 
+### `airmass_kasten1966`
+
+**In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
+
+**Call:** `def airmass_kasten1966(zenith: float) -> float: ...`
+
+**32-bit form:** `airmass_kasten1966_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `float` | degrees | angle of the Sun from vertical | [0, 90) |
+
+**Result:** `float`. Relative air mass, dimensionless, at least 1.
+**Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
+- `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs.
+
+**Example:**
+
+```python
+import pyrmathsolar as solar
+
+result = solar.airmass_kasten1966(60.0)
+print(result)
+```
+
+Output:
+
+```text
+1.9927643456208861
+```
+
+**Method:** Computes 1 / (cos z + 0.15 (93.885 - z)^-1.253) (Maxwell 1987).
+
+### `disc_kn`
+
+**In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
+
+**Call:** `def disc_kn(kt: float, airmass: float) -> float: ...`
+
+**32-bit form:** `disc_kn_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `kt` | `float` | dimensionless | clearness index of the DISC model | [0, 1] |
+| `airmass` | `float` | dimensionless | absolute air mass; above 12 is set to 12 | greater than 0 |
+
+**Result:** `float`. Direct beam transmittance, dimensionless, at least 0.
+**Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
+- `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs.
+
+**Example:**
+
+```python
+import pyrmathsolar as solar
+
+result = solar.disc_kn(0.5, 1.5)
+print(result)
+```
+
+Output:
+
+```text
+0.1604753327281676
+```
+
+**Method:** Kn = Knc - dKn from the DISC fit (Maxwell 1987).
+
+### `disc`
+
+**In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
+
+**Call:** `def disc(ghi: float, zenith: float, i0_normal: float, airmass_absolute: float) -> float: ...`
+
+**32-bit form:** `disc_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ghi` | `float` | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `zenith` | `float` | degrees | angle of the Sun from vertical | [0, 90) |
+| `i0_normal` | `float` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+| `airmass_absolute` | `float` | dimensionless | absolute air mass; above 12 is set to 12 | greater than 0 |
+
+**Result:** `float`. Direct normal irradiance in W/m², at least 0.
+**Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input, then correct it.
+- `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. Change the inputs.
+
+**Example:**
+
+```python
+import pyrmathsolar as solar
+
+result = solar.disc(600.0, 40.0, 1361.0, 1.3)
+print(result)
+```
+
+Output:
+
+```text
+333.365122669632
+```
+
+**Method:** In = I0n Kn with Kt = GHI / (I0n cos Z) capped at 1.
+
 ### `erbs`
 
 **In plain words:** Splits measured sunlight on level ground into direct and scattered parts. Use it when you have total sunlight but need both parts with the Erbs model.
@@ -2874,6 +2992,8 @@ None None
 - `__version__` gives the version string.
 
 ### Uncertain numbers
+
+For the plain and the uncertain call side by side, see the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
 Plain calls do not change. A call with plain numbers gives the same result and the same type as before, and the package does not import an uncertainty package.
 

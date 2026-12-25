@@ -307,6 +307,12 @@ both!(clearness_index, clearness_index_f32, solar::decomposition::clearness_inde
 #[rustfmt::skip]
 both!(erbs_diffuse_fraction, erbs_diffuse_fraction_f32, solar::decomposition::erbs_diffuse_fraction, float_out, clearness_index);
 #[rustfmt::skip]
+both!(airmass_kasten1966, airmass_kasten1966_f32, solar::decomposition::airmass_kasten1966, float_out, zenith);
+#[rustfmt::skip]
+both!(disc_kn, disc_kn_f32, solar::decomposition::disc_kn, float_out, kt, airmass);
+#[rustfmt::skip]
+both!(disc, disc_f32, solar::decomposition::disc, float_out, ghi, zenith, i0_normal, airmass_absolute);
+#[rustfmt::skip]
 both!(erbs, erbs_f32, solar::decomposition::erbs, components_out, ghi, zenith, dni_extra);
 #[rustfmt::skip]
 both!(boland_diffuse_fraction, boland_diffuse_fraction_f32, solar::decomposition::boland_diffuse_fraction, float_out, clearness_index, a, b);
@@ -546,6 +552,7 @@ pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
         tracker_rotation, tracker_rotation_f32,
         haurwitz_ghi, haurwitz_ghi_f32, ineichen_perez, ineichen_perez_f32,
         clearness_index, clearness_index_f32, erbs_diffuse_fraction, erbs_diffuse_fraction_f32,
+        airmass_kasten1966, airmass_kasten1966_f32, disc_kn, disc_kn_f32, disc, disc_f32,
         erbs, erbs_f32, boland_diffuse_fraction, boland_diffuse_fraction_f32, boland, boland_f32,
         orgill_hollands_diffuse_fraction, orgill_hollands_diffuse_fraction_f32, orgill_hollands, orgill_hollands_f32,
         closure_dni, closure_dni_f32, closure_ghi, closure_ghi_f32, closure_dhi, closure_dhi_f32,

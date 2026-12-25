@@ -1178,6 +1178,88 @@ module ricemath_solar
       real(c_float), intent(out) :: out
       type(rm_solar_error_detail), optional, intent(inout) :: detail
     end function rm_solar_clearsky_index_f32
+    function rm_solar_airmass_kasten1966( &
+      zenith, &
+      out, &
+      detail) &
+      bind(C, name="rm_solar_airmass_kasten1966") result(status)
+      import
+      integer(c_int32_t) :: status
+      real(c_double), value :: zenith
+      real(c_double), intent(out) :: out
+      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    end function rm_solar_airmass_kasten1966
+    function rm_solar_airmass_kasten1966_f32( &
+      zenith, &
+      out, &
+      detail) &
+      bind(C, name="rm_solar_airmass_kasten1966_f32") result(status)
+      import
+      integer(c_int32_t) :: status
+      real(c_float), value :: zenith
+      real(c_float), intent(out) :: out
+      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    end function rm_solar_airmass_kasten1966_f32
+    function rm_solar_disc_kn( &
+      kt, &
+      airmass, &
+      out, &
+      detail) &
+      bind(C, name="rm_solar_disc_kn") result(status)
+      import
+      integer(c_int32_t) :: status
+      real(c_double), value :: kt
+      real(c_double), value :: airmass
+      real(c_double), intent(out) :: out
+      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    end function rm_solar_disc_kn
+    function rm_solar_disc_kn_f32( &
+      kt, &
+      airmass, &
+      out, &
+      detail) &
+      bind(C, name="rm_solar_disc_kn_f32") result(status)
+      import
+      integer(c_int32_t) :: status
+      real(c_float), value :: kt
+      real(c_float), value :: airmass
+      real(c_float), intent(out) :: out
+      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    end function rm_solar_disc_kn_f32
+    function rm_solar_disc( &
+      ghi, &
+      zenith, &
+      i0_normal, &
+      airmass_absolute, &
+      out, &
+      detail) &
+      bind(C, name="rm_solar_disc") result(status)
+      import
+      integer(c_int32_t) :: status
+      real(c_double), value :: ghi
+      real(c_double), value :: zenith
+      real(c_double), value :: i0_normal
+      real(c_double), value :: airmass_absolute
+      real(c_double), intent(out) :: out
+      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    end function rm_solar_disc
+    function rm_solar_disc_f32( &
+      ghi, &
+      zenith, &
+      i0_normal, &
+      airmass_absolute, &
+      out, &
+      detail) &
+      bind(C, name="rm_solar_disc_f32") result(status)
+      import
+      integer(c_int32_t) :: status
+      real(c_float), value :: ghi
+      real(c_float), value :: zenith
+      real(c_float), value :: i0_normal
+      real(c_float), value :: airmass_absolute
+      real(c_float), intent(out) :: out
+      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    end function rm_solar_disc_f32
     function rm_solar_tracker_ideal_rotation( &
       solar_zenith, &
       solar_azimuth, &
@@ -1909,6 +1991,8 @@ module ricemath_solar
   public :: rm_solar_closure_dni_f32, rm_solar_closure_ghi, rm_solar_closure_ghi_f32
   public :: rm_solar_closure_dhi, rm_solar_closure_dhi_f32, rm_solar_clearsky_index
   public :: rm_solar_clearsky_index_f32, rm_solar_tracker_ideal_rotation, rm_solar_tracker_ideal_rotation_f32
+  public :: rm_solar_airmass_kasten1966, rm_solar_airmass_kasten1966_f32, rm_solar_disc_kn
+  public :: rm_solar_disc_kn_f32, rm_solar_disc, rm_solar_disc_f32
   public :: rm_solar_profile_angle, rm_solar_profile_angle_f32, rm_solar_masking_angle
   public :: rm_solar_masking_angle_f32, rm_solar_row_shaded_fraction, rm_solar_row_shaded_fraction_f32
   public :: rm_solar_masked_sky_view_factor, rm_solar_masked_sky_view_factor_f32, rm_solar_tracker_rotation

@@ -252,6 +252,84 @@ public static partial class Solar
         return result;
     }
 
+    /// <summary>Calls the C function rm_solar_airmass_kasten1966. The user page gives inputs, units and result.</summary>
+    public static double AirmassKasten1966(double zenith)
+    {
+        var detail = default(ErrorDetail);
+        int status = Native.rm_solar_airmass_kasten1966(zenith, out double result, ref detail);
+        if (status != 0)
+        {
+            throw new SolarException(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls the C function rm_solar_airmass_kasten1966_f32. The user page gives inputs, units and result.</summary>
+    public static float AirmassKasten1966(float zenith)
+    {
+        var detail = default(ErrorDetail);
+        int status = Native.rm_solar_airmass_kasten1966_f32(zenith, out float result, ref detail);
+        if (status != 0)
+        {
+            throw new SolarException(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls the C function rm_solar_disc_kn. The user page gives inputs, units and result.</summary>
+    public static double DiscKn(double kt, double airmass)
+    {
+        var detail = default(ErrorDetail);
+        int status = Native.rm_solar_disc_kn(kt, airmass, out double result, ref detail);
+        if (status != 0)
+        {
+            throw new SolarException(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls the C function rm_solar_disc_kn_f32. The user page gives inputs, units and result.</summary>
+    public static float DiscKn(float kt, float airmass)
+    {
+        var detail = default(ErrorDetail);
+        int status = Native.rm_solar_disc_kn_f32(kt, airmass, out float result, ref detail);
+        if (status != 0)
+        {
+            throw new SolarException(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls the C function rm_solar_disc. The user page gives inputs, units and result.</summary>
+    public static double Disc(double ghi, double zenith, double i0Normal, double airmassAbsolute)
+    {
+        var detail = default(ErrorDetail);
+        int status = Native.rm_solar_disc(ghi, zenith, i0Normal, airmassAbsolute, out double result, ref detail);
+        if (status != 0)
+        {
+            throw new SolarException(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls the C function rm_solar_disc_f32. The user page gives inputs, units and result.</summary>
+    public static float Disc(float ghi, float zenith, float i0Normal, float airmassAbsolute)
+    {
+        var detail = default(ErrorDetail);
+        int status = Native.rm_solar_disc_f32(ghi, zenith, i0Normal, airmassAbsolute, out float result, ref detail);
+        if (status != 0)
+        {
+            throw new SolarException(status, in detail);
+        }
+
+        return result;
+    }
+
     /// <summary>Calls the C function rm_solar_erbs_diffuse_fraction. The user page gives inputs, units and result.</summary>
     public static double ErbsDiffuseFraction(double clearnessIndex)
     {

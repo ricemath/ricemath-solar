@@ -1,6 +1,7 @@
 Revision history for Math-RiceMath-Solar
 
 v0.1.2
+    - Add airmass_kasten1966, disc_kn and disc, with _f32 twins, for the DISC direct normal model.
     - New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
     - No change to the Perl functions or their results.
 

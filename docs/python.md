@@ -153,6 +153,12 @@ for parameter ranges and model units. `__version__` is the string from `rm_solar
 | `ineichen_perez_f32` | `rm_solar_ineichen_perez_f32` | `(zenith, air_mass, linke_turbidity, altitude, dni_extra) → Components` |
 | `clearness_index` | `rm_solar_clearness_index` | `(ghi, zenith, dni_extra) → float` |
 | `clearness_index_f32` | `rm_solar_clearness_index_f32` | `(ghi, zenith, dni_extra) → float` |
+| `airmass_kasten1966` | `rm_solar_airmass_kasten1966` | `(zenith) → float` |
+| `airmass_kasten1966_f32` | `rm_solar_airmass_kasten1966_f32` | `(zenith) → float` |
+| `disc_kn` | `rm_solar_disc_kn` | `(kt, airmass) → float` |
+| `disc_kn_f32` | `rm_solar_disc_kn_f32` | `(kt, airmass) → float` |
+| `disc` | `rm_solar_disc` | `(ghi, zenith, i0_normal, airmass_absolute) → float` |
+| `disc_f32` | `rm_solar_disc_f32` | `(ghi, zenith, i0_normal, airmass_absolute) → float` |
 | `erbs_diffuse_fraction` | `rm_solar_erbs_diffuse_fraction` | `(clearness_index) → float` |
 | `erbs_diffuse_fraction_f32` | `rm_solar_erbs_diffuse_fraction_f32` | `(clearness_index) → float` |
 | `erbs` | `rm_solar_erbs` | `(ghi, zenith, dni_extra) → Components` |

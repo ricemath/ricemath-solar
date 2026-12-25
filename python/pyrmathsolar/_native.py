@@ -85,6 +85,12 @@ clearness_index i ghi:d zenith:d dni_extra:d out:*d detail:*rm_solar_error_detai
 clearness_index_f32 i ghi:f zenith:f dni_extra:f out:*f detail:*rm_solar_error_detail
 erbs_diffuse_fraction i clearness_index:d out:*d detail:*rm_solar_error_detail
 erbs_diffuse_fraction_f32 i clearness_index:f out:*f detail:*rm_solar_error_detail
+airmass_kasten1966 i zenith:d out:*d detail:*rm_solar_error_detail
+airmass_kasten1966_f32 i zenith:f out:*f detail:*rm_solar_error_detail
+disc_kn i kt:d airmass:d out:*d detail:*rm_solar_error_detail
+disc_kn_f32 i kt:f airmass:f out:*f detail:*rm_solar_error_detail
+disc i ghi:d zenith:d i0_normal:d airmass_absolute:d out:*d detail:*rm_solar_error_detail
+disc_f32 i ghi:f zenith:f i0_normal:f airmass_absolute:f out:*f detail:*rm_solar_error_detail
 erbs i ghi:d zenith:d dni_extra:d out:*rm_solar_components detail:*rm_solar_error_detail
 erbs_f32 i ghi:f zenith:f dni_extra:f out:*rm_solar_components_f32 detail:*rm_solar_error_detail
 isotropic_sky_diffuse i surface_tilt:d dhi:d out:*d detail:*rm_solar_error_detail
