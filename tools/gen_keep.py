@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write python/pyo3/src/keep.rs from the C headers, or check that the file is current.
 
 The pyo3 module keeps one pointer to every exported C function, so that the linker keeps the
