@@ -78,7 +78,9 @@ FUNCTIONS = {
 ROOT = Path(__file__).resolve().parents[2]
 # The Perez functions have their own replay files (test_perez.py), not the shared fixture rows.
 _LIB = (ROOT / "wasm/src/lib.rs").read_text().split("];", 1)[0]
-NAMES = [n for n in re.findall(r'c"(\w+)"', _LIB) if not n.startswith("perez_")]
+# The list index is the wasm function number, so the Perez names stay in place as gaps.
+ALL_NAMES = re.findall(r'c"(\w+)"', _LIB)
+NAMES = [n for n in ALL_NAMES if not n.startswith("perez_")]
 
 
 def numbers(text: str) -> list[float]:
@@ -120,8 +122,8 @@ def read_records() -> tuple[list[Record], int]:
         assert tag == "R", tag
         assert kind in {"f32", "f64"}, kind
         index = int(number)
-        assert 0 <= index < len(NAMES), f"unknown function number: {number}"
-        records.append(Record(kind, NAMES[index], case, args, expected, int(status), field))
+        assert 0 <= index < len(ALL_NAMES), f"unknown function number: {number}"
+        records.append(Record(kind, ALL_NAMES[index], case, args, expected, int(status), field))
     assert end is not None, "missing END record"
     assert records, "empty fixture stream"
     return records, end
@@ -254,7 +256,7 @@ def test_malformed_stream(damage: str, monkeypatch: pytest.MonkeyPatch) -> None:
     else:
         columns = lines[0].split("\t")
         if damage == "unknown":
-            columns[2] = str(len(NAMES))
+            columns[2] = str(len(ALL_NAMES))
         elif damage == "kind":
             columns[1] = "unsupported"
         else:
