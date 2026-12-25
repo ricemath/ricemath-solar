@@ -1,9 +1,8 @@
 //! The solar position of a site at an instant: the two parts of the solar position algorithm
 //! in one call.
 //!
-//! Status: implemented. Row `SOLAR-POSITION` wrote this module and its test file
-//! `tests/position.rs`, and set `status: implemented` in `spec/position.yaml`. That row
-//! depends on the rows `SPA-GEOCENTRIC` and `SPA-TOPOCENTRIC`.
+//! The specification is in `spec/position.yaml` and the tests are in `tests/position.rs`.
+//! It depends on the geocentric and topocentric parts of the solar position algorithm.
 //!
 //! Function to write (keep the signature exactly; `f64` only, design point C2 of `PLAN.md`):
 //!

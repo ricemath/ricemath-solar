@@ -10,7 +10,7 @@ For example, you can compare a flat panel with one that slopes toward the south.
 
 - `no_std` when you disable the default `std` feature.
 - No allocation. Transcendental functions use `libm`.
-- No unsafe code in the Rust crate.
+- No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 - Most functions accept `f32` or `f64`.
 - Every function returns `Result<_, Error>`.
 - Angles are in degrees, irradiance is in W/m² and temperature is in °C.
@@ -65,7 +65,7 @@ Read the [Go reference](https://pkg.go.dev/ricemath.com/solar) and the
 
 ### Ada
 
-Add the Ada port to your Alire crate with `alr with ricemath_solar`. Read the
+The Ada port is not on the Alire index yet. Use a copy of this repository. Read the
 [Ada page](https://github.com/ricemath/ricemath-solar/blob/main/docs/ada.md).
 
 ## Quick start
@@ -1647,7 +1647,7 @@ The program prints:
 Ok(0.9994939325912029)
 ```
 
-- **Method:** Computes 1 / (cos z + 0.15 (93.885 - z)^-1.253), z in degrees (Maxwell 1987, read via task SOLAR-DISC-DIRECT-NORMAL-RS).
+- **Method:** Computes 1 / (cos z + 0.15 (93.885 - z)^-1.253), z in degrees (Maxwell 1987).
 
 ### disc_kn
 
@@ -3322,6 +3322,122 @@ The report gives each error as `worst`. This is the error divided by `eps × sca
 smallest step of the number type and `scale` is the size of the value. It is not in degrees, and it is not a
 universal relative-error bound. The largest `worst` value in the report is 82.17, for `erbs` (f64).
 The [specs](https://github.com/ricemath/ricemath-solar/blob/main/spec/) give the bounds of each function.
+
+### call_batch
+
+- **In plain words:** Runs one function of the bulk table on many rows of numbers (f64) with one call. Use it when you have a large table and do not want one call for each row.
+
+- **Call:** `ricemath_solar::bulk::call_batch`.
+
+```rust
+pub fn call_batch(function: u32, inputs: &[&[f64]], outputs: &mut [&mut [f64]], row_status: &mut [i32]) -> Result<(), BulkError>
+```
+
+- **Inputs:** the number of the function, one array for each input of the function (an array of length 1 is used for every row), the result array and the status array. The number of rows is the length of the status array.
+
+- **Result:** `Ok(())`, with the results and one status code for each row (0 is a good row; the codes are in the module doc of `bulk`).
+
+- **Errors:** `Err(BulkError)` for an unknown function or arrays with wrong lengths; nothing is written then.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::bulk::function_by_name("ross_temperature").map(|f| f.id));
+```
+
+The program prints:
+
+```text
+Some(5)
+```
+
+- **Method:** Each row uses the plain function of the same name. Sources: a bulk call has no formula of its own; each row is the plain function, so the sources are those of that function (see its own entry and spec/bulk.yaml).
+
+### call_batch_f32
+
+- **In plain words:** Runs one function of the bulk table on many rows of numbers (f32) with one call. Use it when your table is in single precision.
+
+- **Call:** `ricemath_solar::bulk::call_batch_f32`.
+
+```rust
+pub fn call_batch_f32(function: u32, inputs: &[&[f32]], outputs: &mut [&mut [f32]], row_status: &mut [i32]) -> Result<(), BulkError>
+```
+
+- **Inputs:** the number of the function, one array for each input of the function (an array of length 1 is used for every row), the result array and the status array. The number of rows is the length of the status array.
+
+- **Result:** `Ok(())`, with the results and one status code for each row (0 is a good row; the codes are in the module doc of `bulk`).
+
+- **Errors:** `Err(BulkError)` for an unknown function or arrays with wrong lengths; nothing is written then.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::bulk::function_by_name("ross_temperature").map(|f| f.inputs.len()));
+```
+
+The program prints:
+
+```text
+Some(3)
+```
+
+- **Method:** Each row uses the plain function of the same name. Sources: a bulk call has no formula of its own; each row is the plain function, so the sources are those of that function (see its own entry and spec/bulk.yaml).
+
+### function_by_id
+
+- **In plain words:** Finds a function of the bulk table by its number. Use it to read the input names of a function.
+
+- **Call:** `ricemath_solar::bulk::function_by_id`.
+
+```rust
+pub fn function_by_id(id: u32) -> Option<&'static Function>
+```
+
+- **Inputs:** the number of the function, one array for each input of the function (an array of length 1 is used for every row), the result array and the status array. The number of rows is the length of the status array.
+
+- **Result:** `Ok(())`, with the results and one status code for each row (0 is a good row; the codes are in the module doc of `bulk`).
+
+- **Errors:** `Err(BulkError)` for an unknown function or arrays with wrong lengths; nothing is written then.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::bulk::function_by_id(1).map(|f| f.id));
+```
+
+The program prints:
+
+```text
+Some(1)
+```
+
+- **Method:** Each row uses the plain function of the same name. Sources: a bulk call has no formula of its own; each row is the plain function, so the sources are those of that function (see its own entry and spec/bulk.yaml).
+
+### function_by_name
+
+- **In plain words:** Finds a function of the bulk table by its name. Use it to get the number that a bulk call needs.
+
+- **Call:** `ricemath_solar::bulk::function_by_name`.
+
+```rust
+pub fn function_by_name(name: &str) -> Option<&'static Function>
+```
+
+- **Inputs:** the number of the function, one array for each input of the function (an array of length 1 is used for every row), the result array and the status array. The number of rows is the length of the status array.
+
+- **Result:** `Ok(())`, with the results and one status code for each row (0 is a good row; the codes are in the module doc of `bulk`).
+
+- **Errors:** `Err(BulkError)` for an unknown function or arrays with wrong lengths; nothing is written then.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::bulk::function_by_name("nothing").map(|f| f.id));
+```
+
+The program prints:
+
+```text
+None
+```
+
+- **Method:** Each row uses the plain function of the same name. Sources: a bulk call has no formula of its own; each row is the plain function, so the sources are those of that function (see its own entry and spec/bulk.yaml).
 
 ## Sources
 

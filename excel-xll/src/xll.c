@@ -78,6 +78,7 @@ static XLOPER12 *finish_values(int32_t code, const void *value, size_t bytes) {
 #define CALL_8(fn) rm_solar_##fn(a, b, c, d, e, f, g, h, &value, NULL)
 #define CALL_C3(fn) rm_solar_##fn(a, b, c, &value, NULL)
 #define CALL_C5(fn) rm_solar_##fn(a, b, c, d, e, &value, NULL)
+#define CALL_P8(fn) rm_solar_##fn(a, b, c, d, e, f, g, h, &value, NULL)
 #define CALL_S3(fn) rm_solar_##fn(a, b, c, &value, NULL)
 #define CALL_A3(fn) rm_solar_##fn(a, b, c, &value, NULL)
 #define CALL_G2(fn) rm_solar_##fn(a, b, &value, NULL)
