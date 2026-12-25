@@ -386,6 +386,9 @@ if python3 -I tools/check_uncertain_scope.py target/header_without_call.h 2>/dev
   echo "the Rust form check passed with a C call removed" >&2
   exit 1
 fi
+step "every C uncertainty function has an Ada Measured form or a reasoned exception"
+python3 -I tools/check_ada_uncertainty_coverage.py
+python3 -I tools/check_ada_uncertainty_coverage.py --self-test
 step "user text: no plan rows, task names or Row/task before a task name in user pages"
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py
