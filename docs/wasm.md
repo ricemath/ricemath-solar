@@ -129,6 +129,9 @@ functions with no C export (owner decision 2026-12-03). All numbers below are ca
 | 44 | `sapm_iam` | yes | aoi, b (6 coefficients) | 1 |
 | 45 | `table_iam` | yes | aoi, angles (N), values (N) | 1 |
 | 54 | `delta_t` | yes | year | 1 |
+| 55 | `airmass_kasten1966` | yes | zenith | 1 |
+| 56 | `disc_kn` | yes | kt, airmass | 1 |
+| 57 | `disc` | yes | ghi, zenith, i0_normal, airmass_absolute | 1 |
 | 46 | `sun_rise_transit_set` | yes | jd_0h_ut, delta_t, Site (6 fields) | transit, sunrise, sunset |
 | 47 | `hour_angle` | yes | hours_ut, longitude, equation_of_time | 1 |
 | 48 | `analytic_sun_position` | yes | latitude, declination, hour_angle | zenith, azimuth |
@@ -227,6 +230,11 @@ core order. The latter tuple holds zenith and azimuth.
 | `reindlSkyDiffuse` | `reindl_sky_diffuse` | surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra |
 | `klucherSkyDiffuse` | `klucher_sky_diffuse` | surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi |
 | `kingSkyDiffuse` | `king_sky_diffuse` | surface_tilt, solar_zenith, ghi, dhi |
+| `airmassKasten1966` | `airmass_kasten1966` | zenith |
+| `discKn` | `disc_kn` | kt, airmass |
+| `disc` | `disc` | ghi, zenith, i0_normal, airmass_absolute |
+
+The three DISC functions (`airmassKasten1966`, `discKn`, `disc`) have no measured form: a measured call of them throws `bad_call`.
 
 `call(name, args)` takes a module function name and a flat array-like list of numbers in
 ABI order. It returns the same result shape as its named member. Unknown names throw

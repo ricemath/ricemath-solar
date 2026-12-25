@@ -93,7 +93,7 @@ Not in this language: abs, acos, asin, atan, atan2, cos, degrees, exp, exp_m1, f
 | Daylight and sun geometry | [`sunRiseTransitSet`](#sunrisetransitset), [`hourAngle`](#hourangle), [`analyticSunPosition`](#analyticsunposition), [`sunsetHourAngle`](#sunsethourangle), [`dailyExtraterrestrialHorizontal`](#dailyextraterrestrialhorizontal) |
 | Air mass and sunlight outside the air | [`relativeAirMass`](#relativeairmass), [`absoluteAirMass`](#absoluteairmass), [`extraterrestrialIrradiance`](#extraterrestrialirradiance) |
 | Clear-sky sunlight and indices | [`haurwitzGhi`](#haurwitzghi), [`ineichenPerez`](#ineichenperez), [`clearnessIndex`](#clearnessindex), [`clearskyIndex`](#clearskyindex) |
-| Split global light into direct and scattered parts | [`erbs`](#erbs), [`erbsDiffuseFraction`](#erbsdiffusefraction), [`boland`](#boland), [`bolandDiffuseFraction`](#bolanddiffusefraction), [`orgillHollands`](#orgillhollands), [`orgillHollandsDiffuseFraction`](#orgillhollandsdiffusefraction), [`closureDni`](#closuredni), [`closureGhi`](#closureghi), [`closureDhi`](#closuredhi) |
+| Split global light into direct and scattered parts | [`erbs`](#erbs), [`erbsDiffuseFraction`](#erbsdiffusefraction), [`boland`](#boland), [`bolandDiffuseFraction`](#bolanddiffusefraction), [`disc`](#disc), [`discKn`](#disckn), [`airmassKasten1966`](#airmasskasten1966), [`orgillHollands`](#orgillhollands), [`orgillHollandsDiffuseFraction`](#orgillhollandsdiffusefraction), [`closureDni`](#closuredni), [`closureGhi`](#closureghi), [`closureDhi`](#closuredhi) |
 | Light on a tilted surface | [`cosAngleOfIncidence`](#cosangleofincidence), [`beamComponent`](#beamcomponent), [`isotropicSkyDiffuse`](#isotropicskydiffuse), [`hayDaviesSkyDiffuse`](#haydaviesskydiffuse), [`reindlSkyDiffuse`](#reindlskydiffuse), [`klucherSkyDiffuse`](#klucherskydiffuse), [`kingSkyDiffuse`](#kingskydiffuse), [`groundDiffuse`](#grounddiffuse) |
 | Incidence angle modifier | [`ashraeIam`](#ashraeiam), [`martinRuizIam`](#martinruiziam), [`physicalIam`](#physicaliam), [`schlickIam`](#schlickiam), [`sapmIam`](#sapmiam), [`tableIam`](#tableiam) |
 | Module and cell temperature | [`sandiaModuleTemperature`](#sandiamoduletemperature), [`sandiaCellTemperature`](#sandiacelltemperature), [`faimanTemperature`](#faimantemperature), [`pvsystTemperature`](#pvsysttemperature), [`rossTemperature`](#rosstemperature), [`noctSimpleTemperature`](#noctsimpletemperature), [`genericLinearTemperature`](#genericlineartemperature) |
@@ -1578,6 +1578,103 @@ console.log(solar.f64.kingSkyDiffuse(30, 40, 600, 100));
 ```
 
 **Method:** Uses the King sky-light model.
+
+### `airmassKasten1966`
+
+**In plain words:** Estimates how much air the sunlight crosses, compared with a Sun straight overhead. Use it to get the air mass for the DISC functions.
+
+**Call:** `solar.f64.airmassKasten1966(zenith)`. TypeScript signature: `airmassKasten1966(zenith: number): number`. Single precision: `solar.f32.airmassKasten1966` takes the same arguments and rounds each one to `f32` first. This function has no measured form.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `zenith` | number | degrees from vertical | Sun position | at least 0 and below 90 |
+
+**Result:** Relative air mass, dimensionless, at least 1. Type: `number`.
+
+**Errors:**
+
+- `invalid_input`: an input breaks a rule in the Inputs table. The `input` member names the field. Give a value inside the limits.
+- `no_value`: the inputs are valid, but the call cannot give a finite result (cause: a calculated result is not finite). Change the inputs.
+
+**Example:**
+
+```js
+console.log(solar.f64.airmassKasten1966(40));
+```
+
+```text
+1.303679547366791
+```
+
+**Method:** Uses the Kasten 1966 formula of the DISC report.
+
+### `discKn`
+
+**In plain words:** Estimates the share of the outside sunlight that reaches the ground as a direct beam. Use it when you need the transmittance and not the power.
+
+**Call:** `solar.f64.discKn(kt, airmass)`. TypeScript signature: `discKn(kt: number, airmass: number): number`. Single precision: `solar.f32.discKn` takes the same arguments and rounds each one to `f32` first. This function has no measured form.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `kt` | number | dimensionless | clearness index | [0, 1] |
+| `airmass` | number | dimensionless | absolute air mass | greater than 0; above 12 is set to 12 |
+
+**Result:** Direct beam transmittance, dimensionless, never below 0. Type: `number`.
+
+**Errors:**
+
+- `invalid_input`: an input breaks a rule in the Inputs table. The `input` member names the field. Give a value inside the limits.
+- `no_value`: the inputs are valid, but the call cannot give a finite result (cause: a calculated result is not finite). Change the inputs.
+
+**Example:**
+
+```js
+console.log(solar.f64.discKn(0.5, 1.5));
+```
+
+```text
+0.1604753327281676
+```
+
+**Method:** Uses the DISC model of Maxwell (1987).
+
+### `disc`
+
+**In plain words:** Estimates direct sunlight power from global horizontal sunlight. Use it to split hourly sunlight with a second model besides Erbs.
+
+**Call:** `solar.f64.disc(ghi, zenith, i0_normal, airmass_absolute)`. TypeScript signature: `disc(ghi: number, zenith: number, i0_normal: number, airmass_absolute: number): number`. Single precision: `solar.f32.disc` takes the same arguments and rounds each one to `f32` first. This function has no measured form.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `ghi` | number | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `zenith` | number | degrees from vertical | Sun position | at least 0 and below 90 |
+| `i0_normal` | number | W/m² | sunlight outside the atmosphere, normal to the beam | greater than 0 |
+| `airmass_absolute` | number | dimensionless | absolute air mass | greater than 0; above 12 is set to 12 |
+
+**Result:** Direct normal irradiance in W/m², never below 0. A clearness index above 1 is set to 1, and `ghi` of 0 gives 0. Type: `number`.
+
+**Errors:**
+
+- `invalid_input`: an input breaks a rule in the Inputs table. The `input` member names the field. Give a value inside the limits.
+- `no_value`: the inputs are valid, but the call cannot give a finite result (cause: a calculated result is not finite). Change the inputs.
+
+**Example:**
+
+```js
+console.log(solar.f64.disc(600, 40, 1361, 1.3));
+```
+
+```text
+333.365122669632
+```
+
+**Method:** Uses the DISC model of Maxwell (1987).
 
 ### `ashraeIam`
 
