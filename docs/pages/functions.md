@@ -2149,8 +2149,6 @@ Each function below has an uncertain form with the same name (Rust: the `_u` suf
 
 **In plain words:** Runs one function of the bulk table on many rows of numbers (f64) with one call. Use it when you have a large table and do not want one call for each row.
 
-Read the [guide to bulk data](../guide/bulk-data.md) for examples, status codes and threads.
-
 **More detail:** The call goes over each row, takes the inputs of that row, and runs the plain function on them. A bad row gets NaN and a code that is not 0, and the next rows still run. This is a form of [batch processing](https://en.wikipedia.org/wiki/Batch_processing).
 
 **How it fits:** Use [call_batch_f32](#call_batch_f32) for single precision. Find the number of a function with [function_by_name](#function_by_name).
@@ -2164,6 +2162,8 @@ Read the [guide to bulk data](../guide/bulk-data.md) for examples, status codes 
 **Method:** Each row uses the plain function of the same name. Sources: a bulk call has no formula of its own; each row is the plain function, so the sources are those of that function (see its own entry and spec/bulk.yaml).
 
 **Example:** `println!("{:?}", ricemath_solar::bulk::function_by_name("ross_temperature").map(|f| f.id));` prints Some(5).
+
+Read the [guide to bulk data](../guide/bulk-data.md) for examples, status codes and threads.
 
 ### call_batch_f32
 

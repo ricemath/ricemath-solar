@@ -1,0 +1,1 @@
+- plan: fix ruff lint (E501,PT018,S603), cargo fmt benches, docs_functions undergraduate test
