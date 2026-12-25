@@ -512,9 +512,9 @@ public static class Program
         var outside = Assert.Throws(() => Solar.RelativeAirMass(new Measured(-1.0, 0.1)));
         Check(outside.Field == "zenith", "outside range names zenith");
 
-        // A jump within 2 standard deviations gives an error with the reason.
-        var jump = Assert.Throws(() => Solar.HaurwitzGhi(new Measured(90.0, 1.0)));
-        Check(jump.Kind is SolarErrorKind.SeamJump || jump.Kind is SolarErrorKind.InvalidInput, "seam handling");
+        // The formula of Haurwitz goes to 0 at 90 degrees without a step: a corner, so a result with a warning.
+        UncertainResult haurwitz = Solar.HaurwitzGhi(new Measured(90.0, 1.0));
+        Check(haurwitz.IsAvailable && haurwitz.Warnings.Any(w => w.Contains("seam", StringComparison.Ordinal)), "haurwitz corner");
 
         // A corner gives a result with the near_limit warning and a larger std_dev.
         UncertainResult corner = Solar.ErbsDiffuseFraction(new Measured(0.22, 0.05));

@@ -14,7 +14,7 @@ internal static unsafe partial class Native
         Loader.Install();
         if (library == IntPtr.Zero)
         {
-            library = NativeLibrary.Load(Library, typeof(Native).Assembly, null);
+            library = Loader.Resolve(Library, typeof(Native).Assembly, null);
         }
 
         return NativeLibrary.GetExport(library, key);

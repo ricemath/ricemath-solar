@@ -41,7 +41,7 @@ internal static class Loader
         return os + "-" + arch;
     }
 
-    private static IntPtr Resolve(string name, Assembly assembly, DllImportSearchPath? path)
+    internal static IntPtr Resolve(string name, Assembly assembly, DllImportSearchPath? path)
     {
         if (name != Native.Library)
         {
