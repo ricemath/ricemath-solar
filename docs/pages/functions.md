@@ -1322,7 +1322,7 @@ Module: `cell_temperature`.
 
 **In plain words:** Calculates the five circuit values of a solar module at the sunlight and cell temperature you give.
 
-**More detail:** The De Soto model scales the photocurrent with irradiance, moves the diode current and ideality factor with temperature, and raises the shunt resistance as the light falls. The silicon values 1.121 eV and -0.0002677 per K are common; you give both.
+**More detail:** The De Soto model scales the photocurrent with irradiance, moves the diode current and ideality factor with temperature, and raises the shunt resistance as the light falls. The silicon values 1.121 eV and -0.0002677 per K are common; you give both. The model is the [equivalent circuit](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell) of a cell with one diode.
 
 **How it fits:** The result feeds [max_power_point](#max_power_point), [current_at_voltage](#current_at_voltage) and the other circuit functions. [faiman_temperature](#faiman_temperature) can give `t_cell`.
 
@@ -1351,7 +1351,7 @@ Module: `cell_temperature`.
 
 **In plain words:** Calculates the current a solar module gives at a terminal voltage.
 
-**More detail:** It solves the single-diode circuit equation for the diode voltage with a bracketed Newton step, so it always ends. Above the open-circuit voltage the current is negative.
+**More detail:** It solves the single-diode circuit equation for the diode voltage with a bracketed Newton step, so it always ends. Above the open-circuit voltage the current is negative. The model is the [equivalent circuit](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell) of a cell with one diode.
 
 **How it fits:** [voltage_at_current](#voltage_at_current) is the inverse. [short_circuit_current](#short_circuit_current) is the value at 0 V.
 
@@ -1376,7 +1376,7 @@ Module: `cell_temperature`.
 
 **In plain words:** Calculates the voltage a solar module gives at a current.
 
-**More detail:** It solves the circuit equation for the diode voltage, then subtracts the drop over the series resistance.
+**More detail:** It solves the circuit equation for the diode voltage, then subtracts the drop over the series resistance. The model is the [equivalent circuit](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell) of a cell with one diode.
 
 **How it fits:** [current_at_voltage](#current_at_voltage) is the inverse. [open_circuit_voltage](#open_circuit_voltage) is the value at 0 A.
 
@@ -1401,7 +1401,7 @@ Module: `cell_temperature`.
 
 **In plain words:** Calculates the voltage of a solar module with no current.
 
-**More detail:** With no series resistance and an infinite shunt resistance it equals `a ln(1 + IL/I0)`.
+**More detail:** With no series resistance and an infinite shunt resistance it equals `a ln(1 + IL/I0)`. The model is the [equivalent circuit](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell) of a cell with one diode.
 
 **How it fits:** [short_circuit_current](#short_circuit_current) is the other end point. [max_power_point](#max_power_point) gives both.
 
@@ -1425,7 +1425,7 @@ Module: `cell_temperature`.
 
 **In plain words:** Calculates the current of a solar module with no voltage.
 
-**More detail:** With no series resistance it equals the photocurrent.
+**More detail:** With no series resistance it equals the photocurrent. The model is the [equivalent circuit](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell) of a cell with one diode.
 
 **How it fits:** [open_circuit_voltage](#open_circuit_voltage) is the other end point.
 
@@ -1449,7 +1449,7 @@ Module: `cell_temperature`.
 
 **In plain words:** Finds the voltage and current where a solar module gives the most power.
 
-**More detail:** It solves the zero of the power slope between short circuit and open circuit. At zero photocurrent all results are 0.
+**More detail:** It solves the zero of the power slope between short circuit and open circuit. At zero photocurrent all results are 0. The model is the [equivalent circuit](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell) of a cell with one diode.
 
 **How it fits:** [desoto_parameters](#desoto_parameters) gives the inputs.
 
