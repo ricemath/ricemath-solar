@@ -49,7 +49,7 @@ use ricemath_solar::{Error, Site, julian_day, solar_position};
 ```
 
 Releases 0.1.0, 0.1.1 and 0.1.2 on crates.io have the 25 functions at the crate root.
-The other 30 functions are reached by module path, for example `ricemath_solar::position::sun_rise_transit_set`.
+The other 33 functions are reached by module path, for example `ricemath_solar::position::sun_rise_transit_set`.
 They are in the next release.
 
 ### Go
@@ -123,8 +123,8 @@ Angles are in degrees. Zenith is from vertical. Azimuth is eastward from north. 
 Decomposition and transposition keep the input irradiance unit when all inputs use the same unit.
 AOI means angle of incidence. POA means plane of array. The caller supplies the coefficients.
 
-The crate has 55 public functions. The 25 functions that [the crate root](https://github.com/ricemath/ricemath-solar/blob/main/src/lib.rs) re-exports
-have `crate root` in the Where column of the index. The other 30 are reached by their module path only, for example
+The crate has 58 public functions. The 25 functions that [the crate root](https://github.com/ricemath/ricemath-solar/blob/main/src/lib.rs) re-exports
+have `crate root` in the Where column of the index. The other 33 are reached by their module path only, for example
 `ricemath_solar::position::sun_rise_transit_set`. Each name in the index links to its section.
 The `Float` trait methods (`from_f64`, `to_f64`, `abs`, `min`, `max`, `floor`, `sqrt`, `powf`, `exp`, `exp_m1`,
 `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `radians`, `degrees`, `is_nan`, `is_finite`)
@@ -178,6 +178,9 @@ The guides map common questions to functions and runnable examples. Start with [
 | [`boland`](#boland) | `decomposition::` | Splits measured sunlight on level ground into direct and scattered parts. |
 | [`orgill_hollands_diffuse_fraction`](#orgill_hollands_diffuse_fraction) | `decomposition::` | Estimates the share of sunlight that comes from the sky rather than straight from the Sun. |
 | [`orgill_hollands`](#orgill_hollands) | `decomposition::` | Splits measured sunlight on level ground into direct and scattered parts. |
+| [`airmass_kasten1966`](#airmass_kasten1966) | `decomposition::` | Estimates how much air the sunlight crosses compared with a Sun straight overhead. |
+| [`disc_kn`](#disc_kn) | `decomposition::` | Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. |
+| [`disc`](#disc) | `decomposition::` | Splits measured sunlight on level ground into its direct beam part with the DISC model. |
 | [`closure_dni`](#closure_dni) | `decomposition::` | Finds direct sunlight when total and scattered sunlight are known. |
 | [`closure_ghi`](#closure_ghi) | `decomposition::` | Finds total sunlight on level ground from direct and scattered light. |
 | [`closure_dhi`](#closure_dhi) | `decomposition::` | Finds scattered sunlight when total and direct sunlight are known. |
@@ -210,7 +213,7 @@ The guides map common questions to functions and runnable examples. Start with [
 | `geometry` | `masked_sky_view_factor`, `masking_angle`, `profile_angle`, `row_shaded_fraction`, `tracker_ideal_rotation`, `tracker_rotation`, `tracker_surface` |
 | `position` | `sun_rise_transit_set`, `hour_angle`, `analytic_sun_position`, `sunset_hour_angle`, `daily_extraterrestrial_horizontal` |
 | `delta_t` | `delta_t` |
-| `decomposition` | `boland`, `boland_diffuse_fraction`, `clearsky_index`, `closure_dhi`, `closure_dni`, `closure_ghi`, `orgill_hollands`, `orgill_hollands_diffuse_fraction` |
+| `decomposition` | `airmass_kasten1966`, `boland`, `boland_diffuse_fraction`, `clearsky_index`, `closure_dhi`, `closure_dni`, `closure_ghi`, `disc`, `disc_kn`, `orgill_hollands`, `orgill_hollands_diffuse_fraction` |
 | `transposition` | `king_sky_diffuse`, `klucher_sky_diffuse`, `reindl_sky_diffuse` |
 | `iam` | `sapm_iam`, `schlick_iam`, `table_iam` |
 | `cell_temperature` | `generic_linear_temperature`, `noct_simple_temperature`, `ross_temperature` |
@@ -1600,6 +1603,128 @@ Ok(Components { ghi: 600.0, dni: 393.114234196203, dhi: 298.8570253830262 })
 ```
 
 - **Method:** Applies the Orgill and Hollands diffuse fraction and the 87-degree direct-light cutoff.
+
+### airmass_kasten1966
+
+- **In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
+
+- **Call:** `ricemath_solar::decomposition::airmass_kasten1966`. `T` is `f32` or `f64`.
+
+```rust
+pub fn airmass_kasten1966<T: Float>(zenith: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 90).
+
+- **Result:** `Ok` holds `f32` or `f64`. Relative air mass, dimensionless, at least 1.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!(
+    "{:?}",
+    ricemath_solar::decomposition::airmass_kasten1966(0.0_f64)
+);
+```
+
+The program prints:
+
+```text
+Ok(0.9994939325912029)
+```
+
+- **Method:** Computes 1 / (cos z + 0.15 (93.885 - z)^-1.253), z in degrees (Maxwell 1987, read via task SOLAR-DISC-DIRECT-NORMAL-RS).
+
+### disc_kn
+
+- **In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
+
+- **Call:** `ricemath_solar::decomposition::disc_kn`. `T` is `f32` or `f64`.
+
+```rust
+pub fn disc_kn<T: Float>(kt: T, airmass: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `kt`: type `f32` or `f64`; unit dimensionless; meaning clearness index GHI / (I0n cos Z); limits [0, 1].
+- `airmass`: type `f32` or `f64`; unit dimensionless; meaning absolute air mass; limits greater than 0 (values above 12 are set to 12).
+
+- **Result:** `Ok` holds `f32` or `f64`. Direct beam transmittance `Kn`, dimensionless, at least 0.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!(
+    "{:?}",
+    ricemath_solar::decomposition::disc_kn(0.5_f64, 1.5)
+);
+```
+
+The program prints:
+
+```text
+Ok(0.1604753327281676)
+```
+
+- **Method:** Kn = Knc - dKn, equations (3-3) and (3-8) to (3-17) of Maxwell 1987. The first constant of Knc is 0.866: the scanned report prints 0.886, struck out by hand and written as 0.866.
+
+### disc
+
+- **In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
+
+- **Call:** `ricemath_solar::decomposition::disc`. `T` is `f32` or `f64`.
+
+```rust
+pub fn disc<T: Float>(
+    ghi: T,
+    zenith: T,
+    i0_normal: T,
+    airmass_absolute: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `ghi`: type `f32` or `f64`; unit W/m²; meaning all sunlight on a horizontal surface; limits at least 0.
+- `zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 90).
+- `i0_normal`: type `f32` or `f64`; unit W/m²; meaning direct sunlight outside the atmosphere on a surface facing the Sun; limits greater than 0.
+- `airmass_absolute`: type `f32` or `f64`; unit dimensionless; meaning absolute air mass; limits greater than 0 (values above 12 are set to 12).
+
+- **Result:** `Ok` holds `f32` or `f64`. Direct normal irradiance in W/m², at least 0; zero when `ghi` is zero.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!(
+    "{:?}",
+    ricemath_solar::decomposition::disc(
+        600.0_f64,
+        40.0,
+        1361.0,
+        1.3,
+    )
+);
+```
+
+The program prints:
+
+```text
+Ok(333.365122669632)
+```
+
+- **Method:** In = I0n Kn with Kt = GHI / (I0n cos Z) capped at 1.
 
 ### closure_dni
 
