@@ -213,7 +213,9 @@ def load() -> ct.CDLL:
         path = Path(override).resolve()
     else:
         # The pyo3 module keeps every C export (the source package has no built C library).
-        path = next((p for p in (bundled, default, module) if p is not None and p.is_file()), default)
+        path = next(
+            (p for p in (bundled, default, module) if p is not None and p.is_file()), default
+        )
     try:
         library = ct.CDLL(str(path))
     except OSError as error:

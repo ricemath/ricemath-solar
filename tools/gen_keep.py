@@ -54,8 +54,10 @@ def main() -> int:
     if args.check:
         have = TARGET.read_text(encoding="utf-8") if TARGET.is_file() else ""
         if have != text:
-            print(f"{TARGET.relative_to(ROOT)} is not current: run python3 -I tools/gen_keep.py",
-                  file=sys.stderr)
+            print(
+                f"{TARGET.relative_to(ROOT)} is not current: run python3 -I tools/gen_keep.py",
+                file=sys.stderr,
+            )
             return 1
         return 0
     TARGET.write_text(text, encoding="utf-8")

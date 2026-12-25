@@ -10,7 +10,7 @@ from test_threads import outcome
 
 
 def test_four_threads_equal_one_thread_bits() -> None:
-    """Given four threads, when all rows run, then each result has the bits of the one-thread run."""
+    """Given four threads, when all rows run, then each result equals the one-thread bits."""
     start = monotonic()
     records, end = read_records()
     assert len(records) == end
@@ -31,5 +31,5 @@ def test_import_keeps_the_gil_off() -> None:
         "after = check() if check else True\n"
         "assert before or not after, 'the import turned the GIL on'\n"
     )
-    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)  # noqa: S603
     assert done.returncode == 0, done.stderr
