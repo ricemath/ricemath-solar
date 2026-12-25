@@ -642,6 +642,30 @@ step "Python: pyo3 module and wheel (maturin, abi3): build, install in a fresh v
 # Not skipped: a missing maturin, venv or pytest fails the step.
 bash tools/python/wheel_step.sh
 
+step "Python: source package (no built C library), keep.rs current, free-threaded feature check"
+python3 -I tools/gen_keep.py --check
+(cd python/pyo3 && CARGO_TARGET_DIR="$PWD/../../target/pyo3-free-threaded" cargo check --offline --locked --quiet --no-default-features --features free-threaded)
+rm -rf target/sdist-out
+bash tools/python/build_sdist.sh target/sdist-out
+python3 -I - target/sdist-out <<'SDIST_FILES'
+import glob
+import sys
+import tarfile
+
+(archive,) = glob.glob(sys.argv[1] + "/pyrmathsolar-*.tar.gz")
+with tarfile.open(archive) as tar:
+    names = [n.split("/", 1)[1] for n in tar.getnames() if "/" in n]
+for need in ("Cargo.toml", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "capi/Cargo.toml",
+             "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/keep.rs"):
+    assert need in names, f"source package lacks {need}"
+for folder in ("src/", "capi/src/", "python/pyo3/src/"):
+    assert any(n.startswith(folder) and n.endswith(".rs") for n in names), f"no Rust source in {folder}"
+bad = [n for n in names if n.lower().endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+assert not bad, f"built files in the source package: {bad}"
+print(f"source package: {len(names)} files, Rust sources and licences present, no built library")
+SDIST_FILES
+bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
+
 step "Perl: perl -c and podchecker (perl/)"
 while IFS= read -r -d '' f; do
   perl -Iperl/lib -c "$f"
