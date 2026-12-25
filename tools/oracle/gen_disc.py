@@ -101,7 +101,7 @@ def scale_of(function: str, args: list[float], o: float) -> float:
     if function != "airmass_kasten1966":
         weight = 1361 if function == "disc" else 1
         scale += abs(evaluate(function, args, "mp", parts=True)) * weight
-    return float(scale) or 1.0  # noqa: FURB123
+    return float(scale) or 1.0
 
 
 def good_row(function: str, args: list[float]) -> list[str]:
@@ -109,9 +109,9 @@ def good_row(function: str, args: list[float]) -> list[str]:
     pad = ["-"] * (10 - len(args))
     o = evaluate(function, args, "mp")
     scale = scale_of(function, args, o)
-    x = float(evaluate(function, args, "x"))  # noqa: FURB123
-    k = 2 ** math.ceil(math.log2(max(16, 4 * abs(x - float(o)) / (2.0**-52 * scale))))  # noqa: FURB123
-    return [function, "-", *map(repr, args), *pad, "-", repr(float(o)), str(mp.nstr(o, 30)),  # noqa: FURB123
+    x = float(evaluate(function, args, "x"))
+    k = 2 ** math.ceil(math.log2(max(16, 4 * abs(x - float(o)) / (2.0**-52 * scale))))
+    return [function, "-", *map(repr, args), *pad, "-", repr(float(o)), str(mp.nstr(o, 30)),
             repr(scale), str(k), repr(x), "-"]
 
 
