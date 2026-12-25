@@ -6,6 +6,7 @@ Needs the C library (RICEMATH_SOLAR_LIB or target/release) and cargo for the Rus
 """
 
 import argparse
+import importlib
 import os
 import subprocess
 import sys
@@ -17,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 os.environ.setdefault("RICEMATH_SOLAR_LIB", str(ROOT / "target/release/libricemath_solar_capi.so"))
 sys.path[:0] = [str(ROOT / "python")]
-import pyrmathsolar as solar  # noqa: E402
+solar = importlib.import_module("pyrmathsolar")
 
 NAME = "ross_temperature"
 
@@ -64,7 +65,7 @@ def main() -> None:
         solar.call_batch(NAME, cols, [out], status)
 
     line = (NAME, rows, best(loop, rows, reps), best(bulk, rows, reps), rust_loop(rows))
-    sys.stdout.write("%s %d %.2f %.2f %.2f\n" % line)
+    sys.stdout.write("{} {} {:.2f} {:.2f} {:.2f}\n".format(*line))
 
 
 if __name__ == "__main__":

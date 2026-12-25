@@ -22,7 +22,6 @@ BENCH = ROOT / "docs/benchmarks.md"
 FACTS = ROOT / "docs/bulk-facts.json"
 SITE = "https://github.com/ricemath/ricemath-solar/blob/main/"
 EXAMPLES = ("one-column", "constant-input", "failed-rows", "large-file-chunks", "threads")
-LANGUAGES = {"rust", "c", "python"}
 PAGES = (
     ROOT / "docs/pages/functions.md",
     ROOT / "README.md",
@@ -44,12 +43,8 @@ SCENARIOS = {
 def environment() -> dict[str, str]:
     """Return the environment for an example: the package and the C library of this checkout."""
     lib = os.environ.get("RICEMATH_SOLAR_LIB", str(ROOT / "target/release/libricemath_solar_capi.so"))
-    return {
-        **os.environ,
-        "PYTHONPATH": str(ROOT / "python"),
-        "PYTHONDONTWRITEBYTECODE": "1",
-        "RICEMATH_SOLAR_LIB": lib,
-    }
+    extra = {"PYTHONPATH": str(ROOT / "python"), "PYTHONDONTWRITEBYTECODE": "1"}
+    return os.environ | extra | {"RICEMATH_SOLAR_LIB": lib}
 
 
 def examples(text: str) -> dict[str, str]:
@@ -121,17 +116,16 @@ def bulk_table(text: str) -> dict[int, list[float]]:
     return out
 
 
-def test_feature_matches_scenarios() -> None:
-    """Given the feature file, when it is read, then each scenario has its test here."""
-    text = FEATURE.read_text(encoding="utf-8")
-    listed = {m.group(1) for m in re.finditer(r"^\s*Scenario: (.+?)\s*$", text, re.MULTILINE)}
-    assert listed == set(SCENARIOS)
-    assert all(callable(globals().get(test)) for test in SCENARIOS.values())
+def test_docs_feature_has_tests() -> None:
+    """Given bulk_docs.feature, when it is read, then each scenario has a test in this module."""
+    titles = re.findall(r"^\s*Scenario: (.+?)\s*$", FEATURE.read_text(encoding="utf-8"), re.M)
+    assert sorted(titles) == sorted(SCENARIOS)
+    assert all(callable(globals().get(name)) for name in SCENARIOS.values())
 
 
 def test_guide_examples() -> None:
     """Given the guide, when the gate runs its examples, then all five are present and pass."""
-    assert check_examples(GUIDE.read_text(encoding="utf-8")) == []
+    assert not check_examples(GUIDE.read_text(encoding="utf-8"))
 
 
 def test_failed_example() -> None:
@@ -169,7 +163,7 @@ def test_benchmark_command() -> None:
 def test_facts_agree() -> None:
     """Given the facts file, when it is compared with the code, then there is no problem."""
     text = FACTS.read_text(encoding="utf-8")
-    assert check_facts(text) == []
+    assert not check_facts(text)
     assert {m["rows"] for m in json.loads(text)["measurements"]} >= {1000, 100000}
     table = bulk_table(BENCH.read_text(encoding="utf-8"))
     for m in json.loads(text)["measurements"]:
