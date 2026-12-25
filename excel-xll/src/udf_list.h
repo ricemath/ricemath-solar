@@ -58,6 +58,12 @@
 #define PARAMS_8 double a, double b, double c, double d, double e, double f, double g, double h
 #define OUT_8 double
 #define TYPE_8 "QBBBBBBBB$"
+#define PARAMS_DS double a, double b, double c, double d, double e, double f, double g, double h, double i, double j
+#define OUT_DS rm_solar_desoto
+#define TYPE_DS "QBBBBBBBBBB$"
+#define PARAMS_M5 double a, double b, double c, double d, double e
+#define OUT_M5 rm_solar_max_power
+#define TYPE_M5 "QBBBBB$"
 #endif
 UDF(julian_day, JULIAN_DAY, J3, "julian day; angles deg, irradiance W/m^2, temperature C, wind m/s; fractions dimensionless.")
 UDF(unix_to_julian_day, UNIX_TO_JULIAN_DAY, 1, "unix to julian day; angles deg, irradiance W/m^2, temperature C, wind m/s; fractions dimensionless. Unix seconds; result days.")
@@ -118,3 +124,9 @@ UDF(perez_sky_diffuse, PEREZ_SKY_DIFFUSE, 8, "perez sky diffuse; angles deg, irr
 UDF(klucher_sky_diffuse, KLUCHER_SKY_DIFFUSE, 6, "klucher sky diffuse; angles deg, irradiance W/m^2, temperature C, wind m/s; fractions dimensionless.")
 UDF(king_sky_diffuse, KING_SKY_DIFFUSE, 4, "king sky diffuse; angles deg, irradiance W/m^2, temperature C, wind m/s; fractions dimensionless.")
 UDF(delta_t, DELTA_T, 1, "TT minus UT in seconds; decimal year finite in [-2000, 6000]. Future values are predictions.")
+UDF(desoto_parameters, DESOTO_PARAMETERS, DS, "De Soto parameters: s W/m^2, t_cell C, alpha_sc A/K, a_ref V, il_ref A, i0_ref A, rsh_ref ohm, rs ohm, eg_ref eV, deg_dt 1/K. Row: il A, i0 A, a V, rs ohm, rsh ohm.")
+UDF(current_at_voltage, CURRENT_AT_VOLTAGE, 6, "Single-diode current in A at v V (v >= 0); then il A, i0 A, a V, rs ohm, rsh ohm.")
+UDF(voltage_at_current, VOLTAGE_AT_CURRENT, 6, "Single-diode voltage in V at i A (0 <= i <= il); then il A, i0 A, a V, rs ohm, rsh ohm.")
+UDF(open_circuit_voltage, OPEN_CIRCUIT_VOLTAGE, 5, "Single-diode open-circuit voltage in V; il A, i0 A, a V, rs ohm, rsh ohm.")
+UDF(short_circuit_current, SHORT_CIRCUIT_CURRENT, 5, "Single-diode short-circuit current in A; il A, i0 A, a V, rs ohm, rsh ohm.")
+UDF(max_power_point, MAX_POWER_POINT, M5, "Single-diode max power point; il A, i0 A, a V, rs ohm, rsh ohm. Row: v_mp V, i_mp A, p_mp W, i_sc A, v_oc V, fill_factor.")
