@@ -94,3 +94,5 @@ Excel status: both add-ins have a `_U` function beside each in-scope function th
 | `transposition::reindl_sky_diffuse` | in scope | dni in [T::ZERO, T::MAX]; ghi in [T::ZERO, T::MAX]; dhi in [T::ZERO, T::MAX] | cos(zenith) floor 0.01745; result clamped at 0 (`src/transposition.rs:315-323`) | open: step not yet calculated |
 | `transposition::klucher_sky_diffuse` | in scope | ghi in [T::ZERO, T::MAX]; dhi in [T::ZERO, T::MAX] | result clamped at 0 (`src/transposition.rs:372`) | open: step not yet calculated |
 | `transposition::king_sky_diffuse` | in scope | see the function doc | result clamped at 0 (`src/transposition.rs:437`) | open: step not yet calculated |
+| `transposition::perez_components` | in scope | dni in [T::ZERO, T::MAX]; dhi in [T::ZERO, T::MAX]; airmass_absolute in [T::ZERO, T::MAX] | dhi == 0 branch; e bin bounds (jump); cos(aoi) clamped at 0; cos(zenith) floor cos 85 deg (`src/transposition.rs:533-552`) | open: step not yet calculated |
+| `transposition::perez_sky_diffuse` | in scope | see the function doc | e bin bounds (jump); sum clamped at 0; dhi == 0 branch (`src/transposition.rs:599-620`) | open: step not yet calculated |
