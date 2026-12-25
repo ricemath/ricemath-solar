@@ -6,6 +6,8 @@ a5be6b0e4d9b9d9aa01b7d9916c4dddea9ca0e1dd782d1126a5d3afb733c7e64  30  tests/data
 60bde4bd708fff9e2955d2338c42390d6a6cdeac2c899c0f1764c3e301610b5a  574  tests/data/decomposition_more.tsv
 4ae02b63f040def8247dbb29e72bc2276fa8a6a2ad385ef45ec789c1f223aa21  574  tests/data/decomposition_more_f32.tsv
 3dafd62861ca0b2d4b81b2506212c6d0b8a776f427a58da25fbcab047590949b  198  tests/data/delta_t.tsv
+7bad9fdfd641b0eae73d0858a6ce33b266ab219c93d0376d7e08d525f6235f30  318  tests/data/disc.tsv
+aa16cf65a5e7be4bbe9b8feca4cc9f81de7d67c9b6b663d383693958e3ee29f9  318  tests/data/disc_f32.tsv
 36b5ead8cd8fa6cef5fb3fd26f1c04b488187074fd96c4eceb33688825d568d6  63  tests/data/iam_more.tsv
 ee023394765fa8896cb9afb244ab0d7c458beb379989eae8a659772863d8389b  63  tests/data/iam_more_f32.tsv
 58f41f56576579a5c962d2dd9dec1a8e0c92db2f8d0f032e34fc6185124408ff  501  tests/data/plain_api.txt
@@ -23,6 +25,7 @@ dda69bff868100c1d28522f22303371be5ada2d04003ed9737af70d3eccd7a62  112  tests/dat
 735e10e65be4f04837397aa89ff2a361e30c24449d355a11fd20d6b8a5549212  0  tools/oracle/gen_closure.py
 1a9eb6f9be4c8e40bc22bef89fecd9f38adb477a99c01d6aa1dc5fb1c9f83aa3  0  tools/oracle/gen_decomposition_more.py
 da4e4368a9b1974ae2545a472913731c29eba8519ada392f2153633de59700ad  0  tools/oracle/gen_delta_t.py
+0e42eab83255657c1ec38627470076bc3559d466426501ae4351b421ba94a86b  0  tools/oracle/gen_disc.py
 0e600c610dd5d9258858bf249b4bdecf0b4b53416bf0cb2a1564469427c7728b  0  tools/oracle/gen_iam_more.py
 b89940241da2e81fd2c31b9c7b69d87ef05fefaaeb9cabf873c1b6455bd27bc9  0  tools/oracle/gen_plain_api.py
 7e5fe2895f0ec790133cb947ebd06273cb3049d0567f96bf779f29a780843e07  0  tools/oracle/gen_row_shading.py
