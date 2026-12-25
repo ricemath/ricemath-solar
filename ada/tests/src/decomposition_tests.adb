@@ -4,6 +4,7 @@ with AUnit.Assertions;
 with Ricemath_Solar.Decomposition;
 with Ricemath_Solar.Geometry;
 with Ricemath_Solar.Position;
+with Ricemath_Solar.Uncertain;
 
 package body Decomposition_Tests is
    use AUnit.Assertions;
@@ -12,9 +13,29 @@ package body Decomposition_Tests is
    package GM is new Ricemath_Solar.Geometry.Generic_Models (Long_Float);
    package PM is new Ricemath_Solar.Position.Generic_Models (Long_Float);
 
-   Reference : constant String := "../tests/data/uncertain_reference.tsv";
+   type Reals is array (1 .. 5) of Long_Float;
 
-   subtype Reals is DM.M.Real_Array (1 .. 5);
+   generic
+      with package X is new Ricemath_Solar.Uncertain.Generic_Measured (<>);
+   procedure Take
+     (O : X.Output; N : Natural; Val, Sd : out Long_Float; Gr : in out Reals);
+
+   procedure Take
+     (O : X.Output; N : Natural; Val, Sd : out Long_Float; Gr : in out Reals)
+   is
+   begin
+      Val := Long_Float (X.Value (O));
+      Sd := Long_Float (X.Std_Dev (O));
+      for I in 1 .. N loop
+         Gr (I) := Long_Float (X.Gradient (O, I));
+      end loop;
+   end Take;
+
+   procedure Take_D is new Take (DM.M);
+   procedure Take_G is new Take (GM.M);
+   procedure Take_P is new Take (PM.M);
+
+   Reference : constant String := "../tests/data/uncertain_reference.tsv";
 
    function Close (A, B : Long_Float) return Boolean
    is (abs (A - B) <= 1.0e-9 * Long_Float'Max (1.0, abs B));
@@ -84,12 +105,22 @@ package body Decomposition_Tests is
                      declare
                         function Mm (I : Positive) return DM.Measured
                         is ((Value => V (I), Std_Dev => U (I)));
+                        function Mm (I : Positive) return GM.Measured
+                        is ((Value => V (I), Std_Dev => U (I)));
+                        function Mm (I : Positive) return PM.Measured
+                        is ((Value => V (I), Std_Dev => U (I)));
                         Want  : constant Long_Float :=
                           Long_Float'Value (Cols (24) (1 .. Lens (24)));
-                        Out_V : DM.M.Output;
+                        Val   : Long_Float := 0.0;
+                        Sd    : Long_Float := 0.0;
+                        Gr    : Reals := [others => 0.0];
                         Plain : Long_Float := 0.0;
                         Ok    : Boolean := False;
 
+                        procedure Pick
+                          (P : GM.Types.Result; M : GM.Measured_Result);
+                        procedure Pick
+                          (P : PM.Types.Result; M : PM.Measured_Result);
                         procedure Pick
                           (P : PM.Pair_Result; M : PM.Measured_Pair);
                         procedure Pick
@@ -97,6 +128,26 @@ package body Decomposition_Tests is
                            M : DM.Measured_Components);
                         procedure Pick
                           (P : DM.Types.Result; M : DM.Measured_Result);
+                        procedure Pick
+                          (P : GM.Types.Result; M : GM.Measured_Result) is
+                        begin
+                           Ok := P.Ok and then M.Ok;
+                           if Ok then
+                              Plain := P.Value;
+                              Take_G (M.Out_Value, NIn, Val, Sd, Gr);
+                           end if;
+                        end Pick;
+
+                        procedure Pick
+                          (P : PM.Types.Result; M : PM.Measured_Result) is
+                        begin
+                           Ok := P.Ok and then M.Ok;
+                           if Ok then
+                              Plain := P.Value;
+                              Take_P (M.Out_Value, NIn, Val, Sd, Gr);
+                           end if;
+                        end Pick;
+
                         procedure Pick
                           (P : PM.Pair_Result; M : PM.Measured_Pair) is
                         begin
@@ -106,9 +157,10 @@ package body Decomposition_Tests is
                                 (if Part = "zenith"
                                  then P.Value.Zenith
                                  else P.Value.Azimuth);
-                              Out_V :=
-                                (if Part = "zenith" then M.Zenith
-                                 else M.Azimuth);
+                              Take_P
+                                ((if Part = "zenith" then M.Zenith
+                                  else M.Azimuth),
+                                 NIn, Val, Sd, Gr);
                            end if;
                         end Pick;
 
@@ -124,12 +176,13 @@ package body Decomposition_Tests is
                                  elsif Part = "dhi"
                                  then P.Value.Dhi
                                  else P.Value.Ghi);
-                              Out_V :=
-                                (if Part = "dni"
-                                 then M.Dni
-                                 elsif Part = "dhi"
-                                 then M.Dhi
-                                 else M.Ghi);
+                              Take_D
+                                ((if Part = "dni"
+                                  then M.Dni
+                                  elsif Part = "dhi"
+                                  then M.Dhi
+                                  else M.Ghi),
+                                 NIn, Val, Sd, Gr);
                            end if;
                         end Pick;
 
@@ -139,7 +192,7 @@ package body Decomposition_Tests is
                            Ok := P.Ok and then M.Ok;
                            if Ok then
                               Plain := P.Value;
-                              Out_V := M.Out_Value;
+                              Take_D (M.Out_Value, NIn, Val, Sd, Gr);
                            end if;
                         end Pick;
                      begin
@@ -176,6 +229,34 @@ package body Decomposition_Tests is
                            Pick
                              (DM.Clearsky_Index (V (1), V (2), V (3)),
                               DM.Clearsky_Index (Mm (1), Mm (2), Mm (3)));
+                        elsif Name = "cos_angle_of_incidence" then
+                           Pick
+                             (GM.Cos_Angle_Of_Incidence
+                                (V (1), V (2), V (3), V (4)),
+                              GM.Cos_Angle_Of_Incidence
+                                (Mm (1), Mm (2), Mm (3), Mm (4)));
+                        elsif Name = "absolute_air_mass" then
+                           Pick
+                             (GM.Absolute_Air_Mass (V (1), V (2)),
+                              GM.Absolute_Air_Mass (Mm (1), Mm (2)));
+                        elsif Name = "extraterrestrial_irradiance" then
+                           Pick
+                             (GM.Extraterrestrial_Irradiance (V (1), V (2)),
+                              GM.Extraterrestrial_Irradiance (Mm (1), Mm (2)));
+                        elsif Name = "hour_angle" then
+                           Pick
+                             (PM.Hour_Angle (V (1), V (2), V (3)),
+                              PM.Hour_Angle (Mm (1), Mm (2), Mm (3)));
+                        elsif Name = "analytic_sun_position" then
+                           Pick
+                             (PM.Analytic_Sun_Position (V (1), V (2), V (3)),
+                              PM.Analytic_Sun_Position (Mm (1), Mm (2), Mm (3)));
+                        elsif Name = "daily_extraterrestrial_horizontal" then
+                           Pick
+                             (PM.Daily_Extraterrestrial_Horizontal
+                                (V (1), V (2), V (3)),
+                              PM.Daily_Extraterrestrial_Horizontal
+                                (Mm (1), Mm (2), Mm (3)));
                         elsif Name = "erbs" then
                            Pick
                              (DM.Erbs (V (1), V (2), V (3)),
@@ -192,18 +273,18 @@ package body Decomposition_Tests is
                         end if;
                         Assert (Ok, Full & ": ok");
                         Assert
-                          (DM.M.Value (Out_V) = Plain,
+                          (Val = Plain,
                            Full & ": nominal is bit-identical");
                         for I in 1 .. NIn loop
                            Assert
                              (Close
-                                (DM.M.Gradient (Out_V, I),
+                                (Gr (I),
                                  Long_Float'Value
                                    (Cols (16 + I) (1 .. Lens (16 + I)))),
                               Full & ": gradient" & I'Image);
                         end loop;
                         Assert
-                          (Close (DM.M.Std_Dev (Out_V), Want),
+                          (Close (Sd, Want),
                            Full & ": std_dev");
                      end;
                      Rows := Rows + 1;
