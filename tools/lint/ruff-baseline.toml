@@ -4,3 +4,4 @@ extend = "ruff.toml"
 "tools/gen_fortran_uncertain.py" = ["ANN001", "ANN201", "ARG001", "D103", "D205", "D401", "E501", "PLW2901", "Q003", "RUF005"]
 "tests/test_bdd_solar_r_uncertainty.py" = ["E501", "S603", "S607"]
 "tests/test_bdd_solar_uncertainty_docs.py" = ["E501", "PT018", "S603"]
+"tools/oracle/gen_disc.py" = ["B023", "C901", "FBT001", "FBT002", "FBT003", "PERF401", "PLW2901"]
