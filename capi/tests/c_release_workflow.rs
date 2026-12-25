@@ -1,6 +1,9 @@
 //! Offline checks of the C release workflow and its publication boundary.
 use std::path::Path;
 
+mod tool_present;
+use tool_present::tool_present;
+
 const RELEASE_GUARD: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
 const TARGETS: [&str; 6] = [
     "x86_64-unknown-linux-gnu",
@@ -157,6 +160,9 @@ fn archive_script_is_repeatable_and_preserves_contents() -> std::io::Result<()> 
         .map(|line| line.strip_prefix("          ").unwrap_or(line))
         .collect::<Vec<_>>()
         .join("\n");
+    if !tool_present("python3", "--version") {
+        return Ok(());
+    }
     let spawned = std::process::Command::new("python3")
         .args([
             "-I",

@@ -1055,6 +1055,121 @@ Fortran name: `rm_solar_generic_linear_temperature`. The `_f32` version takes an
 
 Not in this language: faiman_temperature_batch, pvsyst_temperature_batch, ross_temperature_batch, from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, radians, degrees, is_nan, is_finite
 
+### desoto_parameters
+
+Fortran name: `rm_solar_desoto_parameters`. The `_f32` version takes and gives `real(c_float)`. The result is the type `rm_solar_desoto` with the fields il, i0, a, rs, rsh; the `_f32` version uses `..._f32`.
+
+**In plain words:** Calculates the five circuit values of a solar module at the sunlight and cell temperature you give.
+
+**Inputs:**
+
+- `s`: W/m²; effective irradiance, with the air mass modifier; at least 0.
+- `t_cell`: °C; cell temperature; above -273.15.
+- `alpha_sc`: A/K; short-circuit current temperature coefficient.
+- `a_ref`: V; ideality factor at 25 °C; greater than 0.
+- `il_ref`: A; photocurrent at 1000 W/m² and 25 °C; at least 0.
+- `i0_ref`: A; saturation current at reference; greater than 0.
+- `rsh_ref`: ohm; shunt resistance at reference; greater than 0, infinite allowed.
+- `rs`: ohm; series resistance; at least 0.
+- `eg_ref`: eV; band gap at 25 °C; greater than 0.
+- `deg_dt`: 1/K; band gap temperature coefficient.
+
+**Result:** A record with `il` (A), `i0` (A), `a` (V), `rs` (ohm) and `rsh` (ohm; infinite at zero irradiance).
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite. The photocurrent must not fall below 0.
+
+### current_at_voltage
+
+Fortran name: `rm_solar_current_at_voltage`. The `_f32` version takes and gives `real(c_float)`. The result is the argument `out`; the status is the return value.
+
+**In plain words:** Calculates the current a solar module gives at a terminal voltage.
+
+**Inputs:**
+
+- `v`: V; terminal voltage; at least 0.
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** Current in A.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+### voltage_at_current
+
+Fortran name: `rm_solar_voltage_at_current`. The `_f32` version takes and gives `real(c_float)`. The result is the argument `out`; the status is the return value.
+
+**In plain words:** Calculates the voltage a solar module gives at a current.
+
+**Inputs:**
+
+- `i`: A; current; from 0 to `il`.
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** Voltage in V.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite. `i` above `il` is an error.
+
+### open_circuit_voltage
+
+Fortran name: `rm_solar_open_circuit_voltage`. The `_f32` version takes and gives `real(c_float)`. The result is the argument `out`; the status is the return value.
+
+**In plain words:** Calculates the voltage of a solar module with no current.
+
+**Inputs:**
+
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** Voltage in V.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+### short_circuit_current
+
+Fortran name: `rm_solar_short_circuit_current`. The `_f32` version takes and gives `real(c_float)`. The result is the argument `out`; the status is the return value.
+
+**In plain words:** Calculates the current of a solar module with no voltage.
+
+**Inputs:**
+
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** Current in A.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+### max_power_point
+
+Fortran name: `rm_solar_max_power_point`. The `_f32` version takes and gives `real(c_float)`. The result is the type `rm_solar_max_power` with the fields v_mp, i_mp, p_mp, i_sc, v_oc, fill_factor; the `_f32` version uses `..._f32`.
+
+**In plain words:** Finds the voltage and current where a solar module gives the most power.
+
+**Inputs:**
+
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** A record with `v_mp` (V), `i_mp` (A), `p_mp` (W), `i_sc` (A), `v_oc` (V) and `fill_factor` (`p_mp / (i_sc v_oc)`, 0 if that product is 0).
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
 ## Errors
 
 Every function returns a status. `RM_SOLAR_OK` (0) means the call worked.

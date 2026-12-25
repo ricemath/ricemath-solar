@@ -3309,8 +3309,8 @@ Near an input limit you get the result and a `near_limit` warning. At a jump, on
 ## Accuracy
 
 This section says what was compared, and how large the largest error is.
-The [validation report](https://github.com/ricemath/ricemath-solar/blob/main/docs/validation-report.json) covers 25 functions at the crate root.
-It has 2941 `f64` rows (350 of them are error rows) and 1994 `f32` rows (264 of them are error rows).
+The [validation report](https://github.com/ricemath/ricemath-solar/blob/main/docs/validation-report.json) covers 66 functions: every documented function that has reference rows.
+It has 7496 `f64` rows (814 of them are error rows) and 6158 `f32` rows (688 of them are error rows).
 A row is one set of inputs. An error row checks that the function returns the right error.
 Struct fields count separately.
 
