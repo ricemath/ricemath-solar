@@ -38,10 +38,14 @@ BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
 GO_NAMES = {"position": "solarposition"}
 # Functions that only the Rust crate has so far; other language pages list them when ported.
 RUST_ONLY = {
-    "deltat", "disc", "disckn", "airmasskasten1966", "perezcomponents", "perezskydiffuse",
+    "deltat", "perezcomponents", "perezskydiffuse",
     "desotoparameters", "currentatvoltage", "voltageatcurrent", "opencircuitvoltage",
     "shortcircuitcurrent", "maxpowerpoint",
 }
+# The DISC functions: the pages of the languages that have them list them; the other pages list them
+# when their language has them.
+DISC_NAMES = {"disc", "disckn", "airmasskasten1966"}
+DISC_PAGES = {"go/README.md", "docs/ada.md", "wasm/js/README.md", "docs/excel.md"}
 FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 
@@ -79,7 +83,7 @@ def plain(body: str) -> str:
 
 
 def page_faults(text: str, canonical: dict[str, str], *, catalog: bool = False,
-                placeholder: bool = False, rust: bool = True) -> list[str]:
+                placeholder: bool = False, rust: bool = True, disc: bool = False) -> list[str]:
     """Return observable faults for one marked page."""
     faults = []
     if LANGUAGES not in text.splitlines():
@@ -94,11 +98,11 @@ def page_faults(text: str, canonical: dict[str, str], *, catalog: bool = False,
     faults.extend(f"banned text: {word}" for word in BANNED if word.casefold() in front.casefold())
     if placeholder:
         return faults
-    return faults + coverage_faults(front, canonical, catalog=catalog, rust=rust)
+    return faults + coverage_faults(front, canonical, catalog=catalog, rust=rust, disc=disc)
 
 
 def coverage_faults(front: str, canonical: dict[str, str], *, catalog: bool,
-                    rust: bool = True) -> list[str]:
+                    rust: bool = True, disc: bool = False) -> list[str]:
     """Check function sections and explicit omissions against the shared text."""
     faults = []
     omitted = set()
@@ -121,7 +125,7 @@ def coverage_faults(front: str, canonical: dict[str, str], *, catalog: bool,
         if catalog:
             faults.extend(f"{name}: missing {field}" for field in FIELDS
                           if f"**{field}:**" not in body)
-    pending = set() if rust else RUST_ONLY
+    pending = set() if rust else RUST_ONLY | (set() if disc else DISC_NAMES)
     faults.extend(f"missing function: {n}"
                   for n in sorted(canonical.keys() - seen - omitted - pending))
     if catalog and omitted:
@@ -151,7 +155,8 @@ def check(root: pathlib.Path) -> list[str]:
             faults.extend(f"{page.relative_to(root)}: {fault}" for fault in page_faults(
                 content, canonical, catalog=page == path,
                 placeholder=page.name == "under-construction.md",
-                rust=page in (path, root / "README.md")))
+                rust=page in (path, root / "README.md"),
+                disc=str(page.relative_to(root)) in DISC_PAGES))
     return faults
 
 
