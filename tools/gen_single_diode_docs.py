@@ -1,5 +1,6 @@
 """Add the single-diode sections to docs/perl.md from docs/pages/functions.md (run once)."""
 
+import os
 import pathlib
 import re
 import subprocess
@@ -89,8 +90,6 @@ def perl() -> None:
 
 def py_section(name: str, fields: dict[str, str]) -> str:
     """One section of python/README.md."""
-    import os
-
     args, keys = EXAMPLES[name]
     rows, names = "", []
     for x in fields["Inputs"].splitlines():
