@@ -4,7 +4,7 @@ use 5.020;
 use strict;
 use warnings;
 use Test2::V0;
-use FindBin qw($Bin);
+use FindBin               qw($Bin);
 use Math::RiceMath::Solar ();
 
 my $library = eval { Math::RiceMath::Solar::FFI::find_library() };
@@ -30,10 +30,11 @@ sub reference_rows {
 # Given the reference rows, when the public subs run, then values meet the stated tolerance
 # and each error row throws an InvalidInput error.
 for my $file ( [ 'single_diode.tsv', q{} ], [ 'single_diode_f32.tsv', '_f32' ] ) {
-    my ( $name, $suffix ) = @{$file};
+    my ( $name,    $suffix ) = @{$file};
     my ( $checked, $raised ) = ( 0, 0 );
     for my $col ( reference_rows($name) ) {
-        my $function = Math::RiceMath::Solar->can( $col->[0] . $suffix ) or die "No sub $col->[0]\n";
+        my $function = Math::RiceMath::Solar->can( $col->[0] . $suffix )
+            or die "No sub $col->[0]\n";
         my @args = map { $_ + 0 } @{$col}[ 1 .. ( $arity{ $col->[0] } // 5 ) ];
         if ( $col->[11] ne q{-} ) {
             ok( dies { $function->(@args) }, "$col->[0]$suffix rejects row $col->[11]" );
