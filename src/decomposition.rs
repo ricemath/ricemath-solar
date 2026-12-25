@@ -604,7 +604,8 @@ mod disc_fit {
     }
 }
 
-/// Estimates the relative air mass with the Kasten 1966 formula used by the DISC report.
+/// Estimates the relative air mass with the Kasten 1966 formula used by the DISC report. Use it
+/// to get the air mass that you pass, after the pressure correction, to the DISC functions.
 ///
 /// The dimensionless relative air mass `1 / (cos z + 0.15 (93.885 - z)^-1.253)`, `z` in degrees.
 ///
@@ -635,6 +636,9 @@ mod disc_fit {
 ///
 /// [`disc`] and [`disc_kn`] use this air mass.
 ///
+/// Optional reading: [air mass](https://en.wikipedia.org/wiki/Air_mass_(solar_energy)). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
+///
 /// Source: Maxwell (1987), SERI/TR-215-3087, read via task SOLAR-DISC-DIRECT-NORMAL-RS.
 pub fn airmass_kasten1966<T: Float>(zenith: T) -> Result<T, Error> {
     check_range("zenith", zenith, T::ZERO, T::from_f64(90.0))?;
@@ -649,7 +653,8 @@ pub fn airmass_kasten1966<T: Float>(zenith: T) -> Result<T, Error> {
     value(T::from_f64(am))
 }
 
-/// Gives the DISC direct beam transmittance `Kn` from the clearness index and the air mass.
+/// Gives the DISC direct beam transmittance `Kn` from the clearness index and the air mass. Use it
+/// when you need the transmittance and not the irradiance itself.
 ///
 /// The dimensionless `Kn = Knc - dKn`, never below 0 (a negative result is set to 0).
 ///
@@ -683,6 +688,9 @@ pub fn airmass_kasten1966<T: Float>(zenith: T) -> Result<T, Error> {
 ///
 /// [`disc`] applies `Kn` to `I0n`; [`clearness_index`] gives a clamped index.
 ///
+/// Optional reading: [direct insolation](https://en.wikipedia.org/wiki/Solar_irradiance). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
+///
 /// Source: Maxwell (1987), SERI/TR-215-3087, eqs (3-3), (3-8) to (3-17), read via task
 /// SOLAR-DISC-DIRECT-NORMAL-RS.
 pub fn disc_kn<T: Float>(kt: T, airmass: T) -> Result<T, Error> {
@@ -691,7 +699,8 @@ pub fn disc_kn<T: Float>(kt: T, airmass: T) -> Result<T, Error> {
     value(T::from_f64(disc_fit::kn(kt.to_f64(), airmass.to_f64())))
 }
 
-/// Estimates direct normal irradiance from global horizontal irradiance with the DISC model.
+/// Estimates direct normal irradiance from global horizontal irradiance with the DISC model. Use it
+/// to split hourly GHI when you want a second model besides Erbs.
 ///
 /// The direct normal irradiance in W/m², `I0n * Kn`, never below 0.
 ///
@@ -725,6 +734,9 @@ pub fn disc_kn<T: Float>(kt: T, airmass: T) -> Result<T, Error> {
 ///
 /// [`disc_kn`] gives the transmittance; [`airmass_kasten1966`] gives the air mass;
 /// [`erbs`] is the other decomposition model.
+///
+/// Optional reading: [direct insolation](https://en.wikipedia.org/wiki/Solar_irradiance). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
 ///
 /// Source: Maxwell (1987), SERI/TR-215-3087, read via task SOLAR-DISC-DIRECT-NORMAL-RS.
 pub fn disc<T: Float>(ghi: T, zenith: T, i0_normal: T, airmass_absolute: T) -> Result<T, Error> {
