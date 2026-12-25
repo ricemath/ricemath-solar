@@ -2242,6 +2242,110 @@ Single-precision example:
 
     my $result = Math::RiceMath::Solar::king_sky_diffuse_f32(20, 30, 800, 100);
 
+=head2 perez_sky_diffuse
+
+B<In plain words.> Estimates scattered sky light on a sloped panel with the Perez 1990 model. It splits the sky into eight clearness bins. Use it when you have DNI, DHI and air mass.
+
+B<Call.> 
+
+      my $result = Math::RiceMath::Solar::perez_sky_diffuse( $surface_tilt, $surface_azimuth, $solar_zenith, $solar_azimuth, $dni, $dhi, $dni_extra, $airmass_absolute );
+
+C<perez_sky_diffuse_f32> takes the same arguments, rounds them to single precision and returns single-precision numbers.
+
+B<Inputs.> Perl numbers, in this order.
+
+C<surface_tilt>. Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
+
+C<surface_azimuth>. Type: Number Unit: degrees eastward from north Meaning: surface direction Limits: [-360, 360].
+
+C<solar_zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
+
+C<solar_azimuth>. Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
+
+C<dni>. Type: Number Unit: W/m^2 Meaning: direct sunlight on a surface facing the Sun Limits: at least 0.
+
+C<dhi>. Type: Number Unit: W/m^2 Meaning: scattered sunlight on a horizontal surface Limits: at least 0.
+
+C<dni_extra>. Type: Number Unit: W/m^2 Meaning: direct sunlight outside the atmosphere Limits: greater than 0.
+
+C<airmass_absolute>. Type: Number Unit: none Meaning: absolute air mass Limits: at least 0.
+
+B<Result.> Sky diffuse irradiance on the panel, in W/m^2. A sum below 0 gives 0. A C<dhi> of 0 gives 0.
+
+B<Errors.> An input breaks its stated rule, or a calculated result is not finite. Perl throws an C<InvalidInput> error object for a bad input. Its C<field> method names the input to correct. Perl throws a C<NoValue> error object when the inputs are valid but no finite result exists. See Errors for the full class names.
+
+B<Example.> 
+
+    use 5.020;
+    use strict;
+    use warnings;
+    use Math::RiceMath::Solar ();
+
+    my $result = Math::RiceMath::Solar::perez_sky_diffuse(20, 180, 30, 170, 700, 100, 1367, 1.5);
+    printf "%.6f\n", $result;
+
+Output:
+
+    110.047183
+
+B<Method.> Uses the Perez 1990 sky-light model.
+
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::perez_sky_diffuse_f32(20, 180, 30, 170, 700, 100, 1367, 1.5);
+
+=head2 perez_components
+
+B<In plain words.> Gives the three parts of the Perez sky light on a sloped panel: the isotropic, circumsolar and horizon parts. The parts add up to the result of C<perez_sky_diffuse> before its clamp at 0.
+
+B<Call.> 
+
+      my $parts = Math::RiceMath::Solar::perez_components( $surface_tilt, $surface_azimuth, $solar_zenith, $solar_azimuth, $dni, $dhi, $dni_extra, $airmass_absolute );
+
+C<perez_components_f32> takes the same arguments, rounds them to single precision and returns single-precision numbers.
+
+B<Inputs.> Perl numbers, in this order.
+
+C<surface_tilt>. Type: Number Unit: degrees Meaning: surface slope Limits: [0, 180].
+
+C<surface_azimuth>. Type: Number Unit: degrees eastward from north Meaning: surface direction Limits: [-360, 360].
+
+C<solar_zenith>. Type: Number Unit: degrees from vertical Meaning: Sun position Limits: [0, 180].
+
+C<solar_azimuth>. Type: Number Unit: degrees eastward from north Meaning: Sun direction Limits: [-360, 360].
+
+C<dni>. Type: Number Unit: W/m^2 Meaning: direct sunlight on a surface facing the Sun Limits: at least 0.
+
+C<dhi>. Type: Number Unit: W/m^2 Meaning: scattered sunlight on a horizontal surface Limits: at least 0.
+
+C<dni_extra>. Type: Number Unit: W/m^2 Meaning: direct sunlight outside the atmosphere Limits: greater than 0.
+
+C<airmass_absolute>. Type: Number Unit: none Meaning: absolute air mass Limits: at least 0.
+
+B<Result.> A hash reference with the keys C<isotropic>, C<circumsolar> and C<horizon>, in W/m^2.
+
+B<Errors.> An input breaks its stated rule, or a calculated result is not finite. Perl throws an C<InvalidInput> error object for a bad input. Its C<field> method names the input to correct. Perl throws a C<NoValue> error object when the inputs are valid but no finite result exists. See Errors for the full class names.
+
+B<Example.> 
+
+    use 5.020;
+    use strict;
+    use warnings;
+    use Math::RiceMath::Solar ();
+
+    my $parts = Math::RiceMath::Solar::perez_components(20, 180, 30, 170, 700, 100, 1367, 1.5);
+    printf "%.6f %.6f %.6f\n", @{$parts}{qw(isotropic circumsolar horizon)};
+
+Output:
+
+    47.404263 57.980296 4.662624
+
+B<Method.> Uses the Perez 1990 sky-light model.
+
+Single-precision example:
+
+    my $parts = Math::RiceMath::Solar::perez_components_f32(20, 180, 30, 170, 700, 100, 1367, 1.5);
+
 =head2 ashrae_iam
 
 B<In plain words.> Estimates how much light enters a panel when sunlight strikes at an angle. Use the ASHRAE model to adjust direct light for this loss.

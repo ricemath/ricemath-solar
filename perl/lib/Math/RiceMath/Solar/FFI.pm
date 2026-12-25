@@ -32,11 +32,13 @@ package Math::RiceMath::Solar::FFI::ComponentsF32 {
 }
 
 package Math::RiceMath::Solar::FFI::PerezParts {
-    FFI::Platypus::Record::record_layout_1( map { ( 'double', $_ ) } qw(isotropic circumsolar horizon) );
+    FFI::Platypus::Record::record_layout_1( map { ( 'double', $_ ) }
+            qw(isotropic circumsolar horizon) );
 }
 
 package Math::RiceMath::Solar::FFI::PerezPartsF32 {
-    FFI::Platypus::Record::record_layout_1( map { ( 'float', $_ ) } qw(isotropic circumsolar horizon) );
+    FFI::Platypus::Record::record_layout_1( map { ( 'float', $_ ) }
+            qw(isotropic circumsolar horizon) );
 }
 
 package Math::RiceMath::Solar::FFI::Surface {
@@ -100,7 +102,7 @@ my %special = (
     perez_components      => [ [qw(T T T T T T T T)], 'PerezParts' ],
 );
 my %fields = (
-    PerezParts => [qw(isotropic circumsolar horizon)],
+    PerezParts  => [qw(isotropic circumsolar horizon)],
     Topocentric =>
         [qw(hour_angle right_ascension declination elevation_uncorrected elevation zenith azimuth)],
     Geocentric => [

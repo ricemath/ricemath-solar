@@ -13,8 +13,8 @@ use Math::RiceMath::Solar ();
 # Parse a number of the reference file, including nan and inf.
 sub read_number {
     my ($text) = @_;
-    return 9**9**9 if $text =~ /\A\+?inf\z/xms;
-    return -9**9**9 if $text eq '-inf';
+    return 9**9**9           if $text =~ /\A\+?inf\z/xms;
+    return -9**9**9          if $text eq '-inf';
     return 9**9**9 / 9**9**9 if $text eq 'nan';
     return $text + 0;
 }
@@ -45,7 +45,8 @@ for my $single ( 0, 1 ) {
         };
         if ( $c[10] eq q{-} ) {
             my $y = $call->();
-            ok( abs( $y - $c[11] ) <= $c[13] * $eps * $c[12], "perez row: $line" ) or diag("got $y");
+            ok( abs( $y - $c[11] ) <= $c[13] * $eps * $c[12], "perez row: $line" )
+                or diag("got $y");
             $valid++;
         }
         else {
@@ -60,7 +61,8 @@ for my $single ( 0, 1 ) {
 ok( $valid > 200 && $invalid > 0, "rows replayed: $valid valid, $invalid invalid" );
 
 # Given a bad tilt, when perez_sky_diffuse runs, then it throws InvalidInput naming the input.
-my $error = dies { Math::RiceMath::Solar::perez_sky_diffuse( 200, 180, 40, 150, 800, 100, 1361, 1.3 ) };
+my $error
+    = dies { Math::RiceMath::Solar::perez_sky_diffuse( 200, 180, 40, 150, 800, 100, 1361, 1.3 ) };
 is( $error->field, 'surface_tilt', 'field names the bad input' );
 done_testing;
 1;
