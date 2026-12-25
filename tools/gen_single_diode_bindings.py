@@ -74,5 +74,49 @@ def csharp() -> None:
     path.write_text(path.read_text(encoding="utf-8").rstrip() + "\n\n" + "\n".join(types), encoding="utf-8")
 
 
+def java() -> None:
+    """Records and methods for Java."""
+    path = ROOT / "java/src/main/java/com/ricemath/solar/Solar.java"
+    source = path.read_text(encoding="utf-8")
+    records, methods = [], []
+    for kind, cname, ctype in (("desoto", "DesotoParameters", "desoto"), ("mpp", "MaxPowerPoint", "max_power")):
+        for sfx, jt in (("", "double"), ("_f32", "float")):
+            f = ", ".join(f"{jt} {camel(x)}" for x in FIELDS[kind])
+            doc = "".join(f"     * @param {camel(x)} {x}\n" for x in FIELDS[kind])
+            records.append(f"    /** Value copied from the native rm_solar_{ctype}{sfx}.\n{doc}     */\n"
+                           f"    public record {cname}{'F32' if sfx else ''}({f}) {{}}\n")
+    for name, args, kind in FUNCTIONS:
+        for sfx, jt in (("", "double"), ("_f32", "float")):
+            params = ", ".join(f"{jt} {camel(a)}" for a in args)
+            doc = "".join(f"     * @param {camel(a)} {a}; see the user page for units and ranges\n" for a in args)
+            head = (f"    /** Calls rm_solar_{name}{sfx}.\n{doc}     *\n"
+                    "     * @return the calculated value, copied into Java memory\n"
+                    "     * @throws SolarException if the native library rejects an input or cannot produce a value\n     */\n")
+            call = ", ".join(camel(a) for a in args)
+            if kind == "scalar":
+                conv = "doubleValue" if not sfx else "floatValue"
+                body = (f"    public static {jt} {camel(name)}({params}) {{\n"
+                        f'        return Native.scalar("rm_solar_{name}{sfx}", {"true" if sfx else "false"}, {call}).{conv}();\n    }}\n')
+            else:
+                n = len(FIELDS[kind])
+                width = 4 if sfx else 8
+                rec = {"desoto": "DesotoParameters", "mpp": "MaxPowerPoint"}[kind] + ("F32" if sfx else "")
+                getter = "JAVA_FLOAT" if sfx else "JAVA_DOUBLE"
+                reads = ", ".join(f"out.get({getter}, {i * width})" for i in range(n))
+                body = (f"    public static {rec} {camel(name)}({params}) {{\n"
+                        "        try (Arena arena = Arena.ofConfined()) {\n"
+                        f"            MemorySegment out = arena.allocate({n * width}, {width});\n"
+                        "            MemorySegment detail = arena.allocate(208, 8);\n"
+                        f'            Native.check(Native.call("rm_solar_{name}{sfx}", {call}, out, detail), detail);\n'
+                        f"            return new {rec}({reads});\n        }}\n    }}\n")
+            methods.append(head + body)
+    anchor = "    public record ComponentsF32(float ghi, float dni, float dhi) {}\n"
+    assert anchor in source
+    source = source.replace(anchor, anchor + "".join(records), 1)
+    source = source.rstrip()
+    assert source.endswith("}")
+    path.write_text(source[:-1] + "".join(methods) + "}\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
-    {"csharp": csharp}[sys.argv[1]]()
+    {"csharp": csharp, "java": java}[sys.argv[1]]()
