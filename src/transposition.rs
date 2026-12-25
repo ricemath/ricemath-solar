@@ -479,6 +479,11 @@ const PEREZ_COEF: [[f64; 6]; 8] = [
 /// bin). The coefficients change at the bounds, so the result jumps there; this is a property of
 /// the model, not an error of the code.
 ///
+/// # Usage
+///
+/// Use it to see which part drives the Perez result, or to build your own sum. Common mistake:
+/// giving the relative air mass instead of the absolute air mass.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for the first argument, in argument order, that is not finite or is
@@ -550,6 +555,11 @@ pub fn perez_components<T: Float>(
 /// [`perez_components`]; `airmass_absolute` is the absolute (pressure-corrected) air mass.
 /// With `surface_tilt = 0` and a zenith below 85 degrees the result is `dhi` within rounding.
 /// The model jumps at the bounds of the clearness bins.
+///
+/// # Usage
+///
+/// Use it with DNI and DHI from a decomposition or a clear-sky model, and the absolute air mass.
+/// Add [`beam_component`] and [`ground_diffuse`] for the total on the panel.
 ///
 /// # Errors
 ///
