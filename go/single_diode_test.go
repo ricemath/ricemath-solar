@@ -11,7 +11,7 @@ import (
 func singleDiodeEval[T Float](name, field string, a []T) (T, error) {
 	switch name {
 	case "desoto_parameters":
-		p, err := DesotoParametersAt(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9])
+		p, err := DesotoParameters(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9])
 		return map[string]T{"il": p.Il, "i0": p.I0, "a": p.A, "rs": p.Rs, "rsh": p.Rsh}[field], err
 	case "current_at_voltage":
 		return CurrentAtVoltage(a[0], a[1], a[2], a[3], a[4], a[5])
@@ -22,7 +22,7 @@ func singleDiodeEval[T Float](name, field string, a []T) (T, error) {
 	case "short_circuit_current":
 		return ShortCircuitCurrent(a[0], a[1], a[2], a[3], a[4])
 	}
-	m, err := MaxPowerPointOf(a[0], a[1], a[2], a[3], a[4])
+	m, err := MaxPowerPoint(a[0], a[1], a[2], a[3], a[4])
 	return map[string]T{"v_mp": m.VMp, "i_mp": m.IMp, "p_mp": m.PMp, "i_sc": m.ISc, "v_oc": m.VOc, "fill_factor": m.FillFactor}[field], err
 }
 
@@ -78,17 +78,17 @@ func TestSingleDiodeInvalidInput(t *testing.T) {
 	if _, err := VoltageAtCurrent(7.0, 6, 1e-10, 1.8, 0.3, 300); !errors.As(err, &invalid) || invalid.Name != "i" {
 		t.Errorf("got %v", err)
 	}
-	if _, err := DesotoParametersAt(1000.0, -300, 0.003, 1.8, 6, 1e-10, 300, 0.3, 1.121, -0.0002677); !errors.As(err, &invalid) || invalid.Name != "t_cell" {
+	if _, err := DesotoParameters(1000.0, -300, 0.003, 1.8, 6, 1e-10, 300, 0.3, 1.121, -0.0002677); !errors.As(err, &invalid) || invalid.Name != "t_cell" {
 		t.Errorf("got %v", err)
 	}
 }
 
 func TestSingleDiodeExample(t *testing.T) {
-	p, err := DesotoParametersAt(1000.0, 25, 0.003, 1.8, 6, 1e-10, 300, 0.3, 1.121, -0.0002677)
+	p, err := DesotoParameters(1000.0, 25, 0.003, 1.8, 6, 1e-10, 300, 0.3, 1.121, -0.0002677)
 	if err != nil || math.Abs(p.Il-6) > 1e-12 || math.Abs(p.Rsh-300) > 1e-9 {
 		t.Fatalf("%+v %v", p, err)
 	}
-	m, err := MaxPowerPointOf(p.Il, p.I0, p.A, p.Rs, p.Rsh)
+	m, err := MaxPowerPoint(p.Il, p.I0, p.A, p.Rs, p.Rsh)
 	if err != nil || m.PMp <= 0 || m.FillFactor <= 0 || m.FillFactor >= 1 {
 		t.Fatalf("%+v %v", m, err)
 	}

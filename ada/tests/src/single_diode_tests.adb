@@ -63,8 +63,8 @@ package body Single_Diode_Tests is
          end loop;
          if Name = "desoto_parameters" then
             declare
-               R : constant M.Parameters_Result :=
-                 M.Desoto_Parameters_At
+               R : constant M.Desoto_Result :=
+                 M.Desoto_Parameters
                    (A (1), A (2), A (3), A (4), A (5), A (6), A (7), A (8),
                     A (9), A (10));
             begin
@@ -86,8 +86,8 @@ package body Single_Diode_Tests is
             end;
          elsif Name = "max_power_point" then
             declare
-               R : constant M.Max_Power_Point_Result :=
-                 M.Find_Max_Power_Point (A (1), A (2), A (3), A (4), A (5));
+               R : constant M.Max_Power_Result :=
+                 M.Max_Power_Point (A (1), A (2), A (3), A (4), A (5));
             begin
                Ok := R.Ok;
                if Ok then
@@ -188,8 +188,8 @@ package body Single_Diode_Tests is
       package M is new Single_Diode.Generic_Models (Long_Float);
       R : constant M.Result :=
         M.Current_At_Voltage (-1.0, 6.0, 1.0E-10, 1.8, 0.3, 300.0);
-      P : constant M.Parameters_Result :=
-        M.Desoto_Parameters_At
+      P : constant M.Desoto_Result :=
+        M.Desoto_Parameters
           (1000.0, 25.0, 0.003, 1.8, 6.0, 1.0E-10, 300.0, 0.3, 1.121,
            -0.0002677);
    begin

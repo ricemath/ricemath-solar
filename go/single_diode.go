@@ -10,13 +10,13 @@ const (
 	sdSteps  = 500
 )
 
-// DesotoParameters holds the five single-diode values at one irradiance and cell temperature.
+// DesotoParametersResult holds the five single-diode values at one irradiance and cell temperature.
 // Il and I0 are A, A is V, Rs and Rsh are ohm. Rsh is infinite at zero irradiance.
-type DesotoParameters[T Float] struct{ Il, I0, A, Rs, Rsh T }
+type DesotoParametersResult[T Float] struct{ Il, I0, A, Rs, Rsh T }
 
-// MaxPowerPoint holds the maximum power point and the end points of a curve.
+// MaxPowerPointResult holds the maximum power point and the end points of a curve.
 // Voltages are V, currents are A, power is W. FillFactor is 0 when ISc*VOc is 0.
-type MaxPowerPoint[T Float] struct{ VMp, IMp, PMp, ISc, VOc, FillFactor T }
+type MaxPowerPointResult[T Float] struct{ VMp, IMp, PMp, ISc, VOc, FillFactor T }
 
 func maxFloat[T Float]() T {
 	if is32[T]() {
@@ -100,19 +100,19 @@ func sdSolve[T Float](lo, hi T, f func(T) (T, T)) T {
 	return w
 }
 
-// DesotoParametersAt calculates the five single-diode values from module reference values (De Soto model).
+// DesotoParameters calculates the five single-diode values from module reference values (De Soto model).
 // s is W/m², tCell is degrees C, alphaSc is A/K, aRef is V, ilRef and i0Ref are A, rshRef and rs are ohm
 // (rshRef may be infinite), egRef is eV and degDt is 1/K. Errors identify the first invalid input or a nonfinite result.
-func DesotoParametersAt[T Float](s, tCell, alphaSc, aRef, ilRef, i0Ref, rshRef, rs, egRef, degDt T) (DesotoParameters[T], error) {
+func DesotoParameters[T Float](s, tCell, alphaSc, aRef, ilRef, i0Ref, rshRef, rs, egRef, degDt T) (DesotoParametersResult[T], error) {
 	if err := temperatureChecks(checkRange("s", s, 0, maxFloat[T]()), checkRange("t_cell", tCell, T(-sdKelvin+1e-6), maxFloat[T]()), checkFinite("alpha_sc", alphaSc), checkPositive("a_ref", aRef), checkRange("il_ref", ilRef, 0, maxFloat[T]()), checkPositive("i0_ref", i0Ref), checkShunt("rsh_ref", rshRef), checkRange("rs", rs, 0, maxFloat[T]()), checkPositive("eg_ref", egRef), checkFinite("deg_dt", degDt)); err != nil {
-		return DesotoParameters[T]{}, err
+		return DesotoParametersResult[T]{}, err
 	}
 	dt := tCell - T(sdTRef)
 	tK := tCell + T(sdKelvin)
 	tRefK := T(sdTRef + sdKelvin)
 	il := T(s/T(sdSRef)) * (ilRef + T(alphaSc*dt))
 	if il < 0 {
-		return DesotoParameters[T]{}, &NoValueError{Reason: "the photocurrent is below 0"}
+		return DesotoParametersResult[T]{}, &NoValueError{Reason: "the photocurrent is below 0"}
 	}
 	eg := egRef * (1 + T(degDt*dt))
 	ratio := tK / tRefK
@@ -122,16 +122,16 @@ func DesotoParametersAt[T Float](s, tCell, alphaSc, aRef, ilRef, i0Ref, rshRef, 
 	if s != 0 {
 		rsh = T(rshRef*T(sdSRef)) / s
 	}
-	out := DesotoParameters[T]{Rs: rs, Rsh: rsh}
+	out := DesotoParametersResult[T]{Rs: rs, Rsh: rsh}
 	var err error
 	if out.Il, err = value(il); err != nil {
-		return DesotoParameters[T]{}, err
+		return DesotoParametersResult[T]{}, err
 	}
 	if out.I0, err = value(i0); err != nil {
-		return DesotoParameters[T]{}, err
+		return DesotoParametersResult[T]{}, err
 	}
 	if out.A, err = value(T(aRef * ratio)); err != nil {
-		return DesotoParameters[T]{}, err
+		return DesotoParametersResult[T]{}, err
 	}
 	return out, nil
 }
@@ -180,11 +180,11 @@ func ShortCircuitCurrent[T Float](il, i0, a, rs, rsh T) (T, error) {
 	return value(c.i(c.wSc()))
 }
 
-// MaxPowerPointOf returns the maximum power point with the short-circuit current, open-circuit voltage and fill factor.
+// MaxPowerPoint returns the maximum power point with the short-circuit current, open-circuit voltage and fill factor.
 // Inputs are as for OpenCircuitVoltage. Errors identify the first invalid input or a nonfinite result.
-func MaxPowerPointOf[T Float](il, i0, a, rs, rsh T) (MaxPowerPoint[T], error) {
+func MaxPowerPoint[T Float](il, i0, a, rs, rsh T) (MaxPowerPointResult[T], error) {
 	if err := checkCircuit(il, i0, a, rs, rsh); err != nil {
-		return MaxPowerPoint[T]{}, err
+		return MaxPowerPointResult[T]{}, err
 	}
 	c := newCircuit(il, i0, a, rs, rsh)
 	wShort, wOpen := c.wSc(), c.wOc()
@@ -198,14 +198,14 @@ func MaxPowerPointOf[T Float](il, i0, a, rs, rsh T) (MaxPowerPoint[T], error) {
 	if denom := T(iSc * vOc); denom > 0 {
 		ff = pMp / denom
 	}
-	out := MaxPowerPoint[T]{}
+	out := MaxPowerPointResult[T]{}
 	for _, p := range []struct {
 		dst *T
 		src T
 	}{{&out.VMp, vMp}, {&out.IMp, iMp}, {&out.PMp, pMp}, {&out.ISc, iSc}, {&out.VOc, vOc}, {&out.FillFactor, ff}} {
 		var err error
 		if *p.dst, err = value(p.src); err != nil {
-			return MaxPowerPoint[T]{}, err
+			return MaxPowerPointResult[T]{}, err
 		}
 	}
 	return out, nil

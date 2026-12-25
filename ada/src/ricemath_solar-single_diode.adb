@@ -164,9 +164,9 @@ is
       function Fail (E : Error) return Result
       is (False, E);
 
-      function Desoto_Parameters_At
+      function Desoto_Parameters
         (S, T_Cell, Alpha_Sc, A_Ref, Il_Ref, I0_Ref, Rsh_Ref, Rs, Eg_Ref,
-         Deg_Dt : Real) return Parameters_Result
+         Deg_Dt : Real) return Desoto_Result
       is
          E : constant Error :=
            Check_Range ("s", S, 0.0, Real'Last)
@@ -180,7 +180,7 @@ is
            or Positive_Value ("eg_ref", Eg_Ref)
            or Check_Finite ("deg_dt", Deg_Dt);
          Dt, T_K, T_Ref_K, Il, Eg, Ratio, Expo, I0 : Real;
-         Out_Value : Desoto_Parameters;
+         Out_Value : Desoto_Values;
       begin
          if E.Kind /= No_Error then
             return (False, E);
@@ -208,7 +208,7 @@ is
          Out_Value.Il := Il;
          Out_Value.I0 := I0;
          return (True, Out_Value);
-      end Desoto_Parameters_At;
+      end Desoto_Parameters;
 
       function Current_At_Voltage
         (V, Il, I0, A, Rs, Rsh : Real) return Result
@@ -275,8 +275,8 @@ is
          end;
       end Short_Circuit_Current;
 
-      function Find_Max_Power_Point
-        (Il, I0, A, Rs, Rsh : Real) return Max_Power_Point_Result
+      function Max_Power_Point
+        (Il, I0, A, Rs, Rsh : Real) return Max_Power_Result
       is
          E : constant Error := Circuit_Check (Il, I0, A, Rs, Rsh);
       begin
@@ -301,7 +301,7 @@ is
             end F;
             function S is new Solve (F);
             W_Mp : constant Real := S (W_Short, W_Open);
-            R    : Max_Power_Point;
+            R    : Max_Power_Values;
             Denom : Real;
          begin
             R.I_Mp := Cur (C, W_Mp);
@@ -319,6 +319,6 @@ is
             end if;
             return (True, R);
          end;
-      end Find_Max_Power_Point;
+      end Max_Power_Point;
    end Generic_Models;
 end Ricemath_Solar.Single_Diode;
