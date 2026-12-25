@@ -7,7 +7,17 @@ const DATA_F64: &str = include_str!("../../tests/data/perez_sky_diffuse.tsv");
 const DATA_F32: &str = include_str!("../../tests/data/perez_sky_diffuse_f32.tsv");
 
 fn detail() -> Detail {
-    Detail { code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
+    Detail {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
 }
 
 fn rows(data: &str) -> impl Iterator<Item = Vec<&str>> {
@@ -23,9 +33,22 @@ fn call64(a: &[f64], part: &str) -> (i32, f64) {
     // SAFETY: all pointers refer to live, aligned locals that do not overlap.
     let code = unsafe {
         if part == "-" {
-            c::rm_solar_perez_sky_diffuse(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], y.as_mut_ptr(), &raw mut d)
+            c::rm_solar_perez_sky_diffuse(
+                a[0],
+                a[1],
+                a[2],
+                a[3],
+                a[4],
+                a[5],
+                a[6],
+                a[7],
+                y.as_mut_ptr(),
+                &raw mut d,
+            )
         } else {
-            c::rm_solar_perez_components(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], &raw mut p, &raw mut d)
+            c::rm_solar_perez_components(
+                a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], &raw mut p, &raw mut d,
+            )
         }
     };
     let v = match part {
@@ -44,9 +67,22 @@ fn call32(a: &[f32], part: &str) -> (i32, f64) {
     // SAFETY: all pointers refer to live, aligned locals that do not overlap.
     let code = unsafe {
         if part == "-" {
-            c::rm_solar_perez_sky_diffuse_f32(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], y.as_mut_ptr(), &raw mut d)
+            c::rm_solar_perez_sky_diffuse_f32(
+                a[0],
+                a[1],
+                a[2],
+                a[3],
+                a[4],
+                a[5],
+                a[6],
+                a[7],
+                y.as_mut_ptr(),
+                &raw mut d,
+            )
         } else {
-            c::rm_solar_perez_components_f32(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], &raw mut p, &raw mut d)
+            c::rm_solar_perez_components_f32(
+                a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], &raw mut p, &raw mut d,
+            )
         }
     };
     let v = match part {
@@ -100,7 +136,9 @@ fn invalid_tilt_reports_position_zero() {
     let mut y = 7.0_f64;
     // SAFETY: pointers refer to live, aligned locals that do not overlap.
     let code = unsafe {
-        c::rm_solar_perez_sky_diffuse(-1.0, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.5, &raw mut y, &raw mut d)
+        c::rm_solar_perez_sky_diffuse(
+            -1.0, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.5, &raw mut y, &raw mut d,
+        )
     };
     assert_eq!(code, 1 + 256);
     assert!((y - 7.0).abs() < f64::EPSILON, "output untouched on error");
