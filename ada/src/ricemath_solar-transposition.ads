@@ -59,12 +59,42 @@ is
       --  [0,Real'Last].
       function King_Sky_Diffuse
         (Surface_Tilt, Solar_Zenith, Ghi, Dhi : Real) return Result;
-      --  Perez et al. 1990: dhi ((1 - F1) cos^2 (T/2) + F1 a / b + F2 sin T),
-      --  limited to [0, Real'Last]. The sky clearness bin sets F1 and F2.
+
+      --  The three parts of the Perez 1990 sky diffuse irradiance, W/m2.
+      --  The parts are not clamped.
+      type Perez_Parts is record
+         Isotropic   : Real := 0.0;
+         Circumsolar : Real := 0.0;
+         Horizon     : Real := 0.0;
+      end record;
+
+      type Perez_Result (Ok : Boolean := False) is record
+         case Ok is
+            when True =>
+               Value : Perez_Parts;
+
+            when False =>
+               Failure : Error;
+         end case;
+      end record;
+
+      --  Isotropic dhi (1 - f1) cos^2 (tilt / 2), circumsolar dhi f1 a / b,
+      --  horizon dhi f2 sin tilt; all 0 for dhi = 0. Errors: the four angles
+      --  as in Cos_Angle_Of_Incidence; dni, dhi in [0,Real'Last];
+      --  dni_extra > 0; airmass_absolute in [0,Real'Last]. No_Value for a
+      --  nonfinite result.
+      function Perez_Components
+        (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Real;
+         Dni, Dhi, Dni_Extra, Airmass_Absolute                      : Real)
+         return Perez_Result;
+
+      --  The sum of the Perez parts, at least 0. Errors as for
+      --  Perez_Components.
       function Perez_Sky_Diffuse
         (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Real;
          Dni, Dhi, Dni_Extra, Airmass_Absolute                      : Real)
          return Result;
+
       --  Measured overloads: same names and argument order, Measured
       --  arguments and an optional Correlation (identity by default). The
       --  nominal value is the plain result. A clamp or branch is a corner: a

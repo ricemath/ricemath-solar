@@ -114,14 +114,14 @@ is
          is (Geo.M.Std_Dev (O));
          function Mk (O : Geo.M.Output) return Topo.Measured
          is ((Geo.M.Value (O), Sd (O)));
-         T       : constant Topo.Measured_Topocentric :=
+         T        : constant Topo.Measured_Topocentric :=
            Topo.Spa_Topocentric
              (Mk (G.Right_Ascension),
               Mk (G.Declination),
               Mk (G.Radius_Vector),
               Mk (G.Apparent_Sidereal_Time),
               Where);
-         Geo_Out : constant array (1 .. 4) of Geo.M.Output :=
+         Geo_Out  : constant array (1 .. 4) of Geo.M.Output :=
            [G.Right_Ascension,
             G.Declination,
             G.Radius_Vector,
@@ -412,7 +412,7 @@ is
          Dec_C   : constant D.Dual := Of_Out (Cur.Declination);
          Dec_N   : constant D.Dual := Of_Out (Nxt.Declination);
          Phi     : constant D.Dual := D.Rad (Lat);
-         Decl_R   : constant D.Dual := D.Rad (Dec_C);
+         Decl_R  : constant D.Dual := D.Rad (Dec_C);
          Arg     : constant D.Dual :=
            (C (Wide.Sin (Horizon * Deg_Rad)) - D.Sin (Phi) * D.Sin (Decl_R))
            / (D.Cos (Phi) * D.Cos (Decl_R));
@@ -451,16 +451,38 @@ is
                  when others => Plain.Value.Sunset);
             Ob  : constant Output :=
               Build
-                (V, S, Lo, Hi,
-                 [Go (1), Go (2), Go (3), Go (4), Go (5), Go (6), Go (7),
+                (V,
+                 S,
+                 Lo,
+                 Hi,
+                 [Go (1),
+                  Go (2),
+                  Go (3),
+                  Go (4),
+                  Go (5),
+                  Go (6),
+                  Go (7),
                   Go (8)],
-                 Names, Nom, R);
+                 Names,
+                 Nom,
+                 R);
             Dv  : constant Output :=
               Build
-                (V, S, Lo, Hi,
-                 [Gq (1), Gq (2), Gq (3), Gq (4), Gq (5), Gq (6), Gq (7),
+                (V,
+                 S,
+                 Lo,
+                 Hi,
+                 [Gq (1),
+                  Gq (2),
+                  Gq (3),
+                  Gq (4),
+                  Gq (5),
+                  Gq (6),
+                  Gq (7),
                   Gq (8)],
-                 Names, Q.V, R);
+                 Names,
+                 Q.V,
+                 R);
          begin
             return Seam_Note (Ob, 1, "jd_0h_ut", Q.V, Std_Dev (Dv));
          end Out_Of;
@@ -473,8 +495,7 @@ is
                Turns : constant Long_Float :=
                  (if Dk.V >= 0.0 then Kn else Kn - 1.0);
                Mm    : constant D.Dual := Rw - C (Turns);
-               Nu    : constant D.Dual :=
-                 Nu_Mid + D.Scale (Mm, 360.985_647);
+               Nu    : constant D.Dual := Nu_Mid + D.Scale (Mm, 360.985_647);
                N     : constant D.Dual := Mm + D.Scale (Dt, 1.0 / 86_400.0);
                function Interp (P, Cu, Nx : D.Dual) return D.Dual
                is (Cu
@@ -485,8 +506,7 @@ is
                            + N * (Signed (Nx - Cu) - Signed (Cu - P))),
                         0.5));
                Alpha : constant D.Dual := Interp (Alpha_P, Alpha_C, Alpha_N);
-               Dd    : constant D.Dual :=
-                 D.Rad (Interp (Dec_P, Dec_C, Dec_N));
+               Dd    : constant D.Dual := D.Rad (Interp (Dec_P, Dec_C, Dec_N));
                Hh    : constant D.Dual := Signed (Nu + Lon - Alpha);
             begin
                Cut (Index) := Dk;
@@ -497,7 +517,8 @@ is
                      Alt : constant D.Dual :=
                        D.Deg
                          (D.Arcsin
-                            (D.Sin (Phi) * D.Sin (Dd)
+                            (D.Sin (Phi)
+                             * D.Sin (Dd)
                              + D.Cos (Phi) * D.Cos (Dd) * D.Cos (D.Rad (Hh))));
                   begin
                      Out_D (Index) :=

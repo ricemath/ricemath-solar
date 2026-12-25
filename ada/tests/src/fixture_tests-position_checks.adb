@@ -22,6 +22,7 @@ package body Position_Checks is
    Values_Layout   : constant Layout := (3, 13, 14, 16, 17, 18);
    Geometry_Layout : constant Layout := (2, 5, 6, 7, 8, 9);
    Trans_Layout    : constant Layout := (2, 13, 14, 15, 16, 17);
+   Perez_Layout    : constant Layout := (2, 11, 12, 13, 14, 15);
 
    --  The outcome of one function call, the same type for every function.
    type Outcome is record
@@ -124,6 +125,32 @@ package body Position_Checks is
                    (A (1), A (2), A (3), A (4), A (5), A (6)));
          elsif Name = "king_sky_diffuse" then
             return Done (Tg.King_Sky_Diffuse (A (1), A (2), A (3), A (4)));
+         elsif Name = "perez_sky_diffuse" then
+            return
+              Done
+                (Tg.Perez_Sky_Diffuse
+                   (A (1), A (2), A (3), A (4), A (5), A (6), A (7), A (8)));
+         elsif Name = "perez_components" then
+            --  Field 10 of the row (the part number) arrives as A (9).
+            declare
+               R : constant Tg.Perez_Result :=
+                 Tg.Perez_Components
+                   (A (1), A (2), A (3), A (4), A (5), A (6), A (7), A (8));
+            begin
+               if not R.Ok then
+                  return (True, False, 0.0, Tag_Of (R.Failure));
+               end if;
+               return
+                 (True,
+                  True,
+                  Long_Float
+                    (if A (9) = 0.0
+                     then R.Value.Isotropic
+                     elsif A (9) = 1.0
+                     then R.Value.Circumsolar
+                     else R.Value.Horizon),
+                  Texts.Null_Bounded_String);
+            end;
          elsif Name = "hour_angle" then
             return Done_P (Pg.Hour_Angle (A (1), A (2), A (3)));
          elsif Name = "sunset_hour_angle" then
@@ -247,6 +274,8 @@ package body Position_Checks is
       function Values_Replay is new Read (Values_Row);
       function Geometry_Replay is new Read (Geometry_Row);
       function Trans_Replay is new Read (Trans_Row);
+      procedure Perez_Row is new Row (Perez_Layout);
+      function Perez_Replay is new Read (Perez_Row);
 
       procedure Must (Condition : Boolean; Text : String);
       procedure Must (Condition : Boolean; Text : String) is
@@ -305,6 +334,26 @@ package body Position_Checks is
             = "NoValue",
             "reindl no value");
          Must
+           (Tag
+              (Tg.Perez_Sky_Diffuse
+                 (30.0, 180.0, 40.0, 180.0, 800.0, 100.0, 0.0, 1.3))
+            = "InvalidInput:dni_extra",
+            "perez dni_extra");
+         Must
+           (abs (Tg.Perez_Sky_Diffuse
+                   (30.0, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.3)
+                   .Value
+                 - 119.9355632)
+            <= 1.0E-3,
+            "perez documented example");
+         Must
+           (abs (Tg.Perez_Sky_Diffuse
+                   (0.0, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.3)
+                   .Value
+                 - 100.0)
+            <= Tol,
+            "perez horizontal");
+         Must
            (Tag (Tg.Beam_Component (0.0, 0.0, 0.0, 0.0, -1.0))
             = "InvalidInput:dni",
             "dni");
@@ -322,6 +371,9 @@ package body Position_Checks is
          Assert
            (Trans_Replay ("../tests/data/transposition_more" & Suffix).Ok,
             "transposition_more");
+         Assert
+           (Perez_Replay ("../tests/data/perez_sky_diffuse" & Suffix).Ok,
+            "perez_sky_diffuse");
          if Real'Machine_Mantissa /= 24 then
             Assert
               (Values_Replay ("../tests/data/sun_times.tsv").Ok, "sun_times");

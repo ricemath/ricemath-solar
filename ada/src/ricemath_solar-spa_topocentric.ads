@@ -71,6 +71,8 @@ is
    function Spa_Topocentric
      (Right_Ascension, Declination, Radius_Vector, Apparent_Sidereal_Time :
         Measured;
-      Where : Measured_Site;
-      R     : Correlation := M.No_Correlation) return Measured_Topocentric;
+      Where                                                               :
+        Measured_Site;
+      R                                                                   :
+        Correlation := M.No_Correlation) return Measured_Topocentric;
 end Ricemath_Solar.Spa_Topocentric;
