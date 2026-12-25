@@ -187,6 +187,8 @@ The guides map common questions to functions and runnable examples. Start with [
 | [`beam_component`](#beam_component) | crate root | Finds direct sunlight power on a panel with a given slope and direction. |
 | [`hay_davies_sky_diffuse`](#hay_davies_sky_diffuse) | crate root | Estimates scattered sky light on a sloped panel with extra brightness around the Sun. |
 | [`reindl_sky_diffuse`](#reindl_sky_diffuse) | `transposition::` | Estimates scattered sky light on a sloped panel with extra brightness near the Sun and horizon. |
+| [`perez_sky_diffuse`](#perez_sky_diffuse) | `transposition::` | Estimates scattered sky light on a sloped panel with the Perez 1990 model. |
+| [`perez_components`](#perez_components) | `transposition::` | Gives the three parts of the Perez sky light on a sloped panel. |
 | [`klucher_sky_diffuse`](#klucher_sky_diffuse) | `transposition::` | Estimates scattered sky light on a sloped panel with uneven sky brightness. |
 | [`king_sky_diffuse`](#king_sky_diffuse) | `transposition::` | Estimates scattered sky light on a sloped panel with a correction based on Sun height. |
 | [`ashrae_iam`](#ashrae_iam) | crate root | Estimates how much light enters a panel when sunlight strikes at an angle. |
@@ -211,7 +213,7 @@ The guides map common questions to functions and runnable examples. Start with [
 | `position` | `sun_rise_transit_set`, `hour_angle`, `analytic_sun_position`, `sunset_hour_angle`, `daily_extraterrestrial_horizontal` |
 | `delta_t` | `delta_t` |
 | `decomposition` | `boland`, `boland_diffuse_fraction`, `clearsky_index`, `closure_dhi`, `closure_dni`, `closure_ghi`, `orgill_hollands`, `orgill_hollands_diffuse_fraction` |
-| `transposition` | `king_sky_diffuse`, `klucher_sky_diffuse`, `reindl_sky_diffuse` |
+| `transposition` | `king_sky_diffuse`, `klucher_sky_diffuse`, `perez_components`, `perez_sky_diffuse`, `reindl_sky_diffuse` |
 | `iam` | `sapm_iam`, `schlick_iam`, `table_iam` |
 | `cell_temperature` | `generic_linear_temperature`, `noct_simple_temperature`, `ross_temperature` |
 
@@ -2013,6 +2015,128 @@ Ok(167.774131030579)
 
 - **Method:** Uses the Reindl sky-light model.
 
+### perez_sky_diffuse
+
+- **In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model that most solar energy programs use as the standard.
+
+- **Call:** `ricemath_solar::transposition::perez_sky_diffuse`. `T` is `f32` or `f64`.
+
+```rust
+pub fn perez_sky_diffuse<T: Float>(
+    surface_tilt: T,
+    surface_azimuth: T,
+    solar_zenith: T,
+    solar_azimuth: T,
+    dni: T,
+    dhi: T,
+    dni_extra: T,
+    airmass_absolute: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `surface_tilt`: type `f32` or `f64`; unit degrees; meaning surface slope; limits [0, 180].
+- `surface_azimuth`: type `f32` or `f64`; unit degrees eastward from north; meaning surface direction; limits [-360, 360].
+- `solar_zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 180].
+- `solar_azimuth`: type `f32` or `f64`; unit degrees eastward from north; meaning Sun direction; limits [-360, 360].
+- `dni`: type `f32` or `f64`; unit W/m²; meaning direct sunlight on a surface facing the Sun; limits at least 0.
+- `dhi`: type `f32` or `f64`; unit W/m²; meaning scattered sunlight on a horizontal surface; limits at least 0.
+- `dni_extra`: type `f32` or `f64`; unit W/m²; meaning direct sunlight outside the atmosphere; limits greater than 0.
+- `airmass_absolute`: type `f32` or `f64`; no unit; meaning air mass corrected for pressure; limits at least 0.
+
+- **Result:** `Ok` holds `f32` or `f64`. Sky diffuse irradiance on the panel, in W/m². A sum below 0 gives 0, and a DHI of 0 gives 0. The result jumps where the sky clearness crosses a bin bound.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!(
+    "{:?}",
+    ricemath_solar::transposition::perez_sky_diffuse(
+        30.0_f64,
+        180.0,
+        40.0,
+        170.0,
+        800.0,
+        150.0,
+        1361.0,
+        1.3,
+    )
+);
+```
+
+The program prints:
+
+```text
+Ok(184.62559165116593)
+```
+
+- **Method:** Uses the Perez 1990 sky-light model (Sandia PV Performance Modeling Collaborative page "Perez Sky Diffuse Model").
+
+### perez_components
+
+- **In plain words:** Gives the three parts of the Perez sky light on a sloped panel: even, around the Sun and at the horizon.
+
+- **Call:** `ricemath_solar::transposition::perez_components`. `T` is `f32` or `f64`.
+
+```rust
+pub fn perez_components<T: Float>(
+    surface_tilt: T,
+    surface_azimuth: T,
+    solar_zenith: T,
+    solar_azimuth: T,
+    dni: T,
+    dhi: T,
+    dni_extra: T,
+    airmass_absolute: T,
+) -> Result<PerezComponents<T>, Error>
+```
+
+- **Inputs:**
+
+- `surface_tilt`: type `f32` or `f64`; unit degrees; meaning surface slope; limits [0, 180].
+- `surface_azimuth`: type `f32` or `f64`; unit degrees eastward from north; meaning surface direction; limits [-360, 360].
+- `solar_zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 180].
+- `solar_azimuth`: type `f32` or `f64`; unit degrees eastward from north; meaning Sun direction; limits [-360, 360].
+- `dni`: type `f32` or `f64`; unit W/m²; meaning direct sunlight on a surface facing the Sun; limits at least 0.
+- `dhi`: type `f32` or `f64`; unit W/m²; meaning scattered sunlight on a horizontal surface; limits at least 0.
+- `dni_extra`: type `f32` or `f64`; unit W/m²; meaning direct sunlight outside the atmosphere; limits greater than 0.
+- `airmass_absolute`: type `f32` or `f64`; no unit; meaning air mass corrected for pressure; limits at least 0.
+
+- **Result:** `Ok` holds a `PerezComponents` with the fields `isotropic`, `circumsolar` and `horizon`, in W/m². The parts are not clamped.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!(
+    "{:?}",
+    ricemath_solar::transposition::perez_components(
+        30.0_f64,
+        180.0,
+        40.0,
+        170.0,
+        800.0,
+        150.0,
+        1361.0,
+        1.3,
+    )
+);
+```
+
+The program prints:
+
+```text
+Ok(PerezComponents { isotropic: 58.7619541278988, circumsolar: 111.31498217424462, horizon: 14.548655349022505 })
+```
+
+- **Method:** Uses the Perez 1990 sky-light model.
+
 ### klucher_sky_diffuse
 
 - **In plain words:** Estimates scattered sky light on a sloped panel with uneven sky brightness. Use it as the Klucher alternative to a uniformly bright sky.
@@ -2794,7 +2918,7 @@ The methods are published models. The code is new: no code of another program wa
 - Air mass: Kasten and Young. Extraterrestrial irradiance: Spencer.
 - Clear sky: Haurwitz, and Ineichen and Perez.
 - Splitting sunlight: Erbs, Klein and Duffie; Boland; Orgill and Hollands.
-- Sloped panels: Hay and Davies; Reindl; Klucher; King.
+- Sloped panels: Hay and Davies; Reindl; Perez; Klucher; King.
 - Light entry losses: ASHRAE; Martin and Ruiz; Fresnel and Beer–Lambert; Schlick; Sandia.
 - Temperature: Sandia (King, Boyson and Kratochvil), Faiman, PVsyst, Ross and NOCT.
 
