@@ -6,7 +6,6 @@ with Ricemath_Solar.Decomposition;
 package body Decomposition_Tests is
    use AUnit.Assertions;
    package DM is new Ricemath_Solar.Decomposition.Generic_Models (Long_Float);
-   use type DM.Types.Error_Kind;
 
    Reference : constant String := "../tests/data/uncertain_reference.tsv";
 
@@ -81,6 +80,11 @@ package body Decomposition_Tests is
                         Plain : Long_Float := 0.0;
                         Ok    : Boolean := False;
 
+                        procedure Pick
+                          (P : DM.Components_Result;
+                           M : DM.Measured_Components);
+                        procedure Pick
+                          (P : DM.Types.Result; M : DM.Measured_Result);
                         procedure Pick
                           (P : DM.Components_Result;
                            M : DM.Measured_Components) is
