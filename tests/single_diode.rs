@@ -62,7 +62,6 @@ fn replay<T: Float>(data: &str) -> usize {
             let y = result.unwrap_or_else(|e| panic!("{line}: {e}")).to_f64();
             let o: f64 = c[12].parse().unwrap();
             let tol: f64 = c[13].parse().unwrap();
-            eprintln!("RATIO {} {}", c[0], (y - o).abs() / (tol / 256.0));
             assert!((y - o).abs() <= tol, "{line}: y={y}, o={o}, tol={tol}");
             if c[14] != "-" {
                 let x: f64 = c[14].parse().unwrap();
