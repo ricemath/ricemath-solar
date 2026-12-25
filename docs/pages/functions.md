@@ -1043,7 +1043,7 @@ Module: `transposition`.
 
 **In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model that most solar energy programs use as the standard.
 
-**More detail:** The Perez model splits sky light into an even part, a bright part around the Sun and a bright band at the horizon. Two brightness factors come from the sky clearness and the sky brightness, with coefficients that depend on one of eight clearness bins. The result jumps where the clearness crosses a bin bound; this is a property of the model. A sum below 0 gives 0, and a DHI of 0 gives 0.
+**More detail:** The Perez model splits sky light into an even part, a bright part around the Sun and a bright band at the horizon, a [nonuniform sky](https://en.wikipedia.org/wiki/Anisotropy). Two brightness factors come from the sky clearness and the sky brightness, with coefficients that depend on one of eight clearness bins. The result jumps where the clearness crosses a bin bound; this is a property of the model. A sum below 0 gives 0, and a DHI of 0 gives 0.
 
 **How it fits:** Use [perez_components](#perez_components) to see the three parts. Compare with [reindl_sky_diffuse](#reindl_sky_diffuse) and [hay_davies_sky_diffuse](#hay_davies_sky_diffuse). Add [beam_component](#beam_component) and [ground_diffuse](#ground_diffuse) separately.
 
@@ -1070,7 +1070,7 @@ Module: `transposition`.
 
 **In plain words:** Gives the three parts of the Perez sky light on a sloped panel: even, around the Sun and at the horizon.
 
-**More detail:** The parts are not clamped, so a part, or their sum, can be below 0. [perez_sky_diffuse](#perez_sky_diffuse) adds them and clamps the sum at 0. All parts are 0 when DHI is 0. The parts jump where the clearness crosses a bin bound.
+**More detail:** The parts of a [nonuniform sky](https://en.wikipedia.org/wiki/Anisotropy) are not clamped, so a part, or their sum, can be below 0. [perez_sky_diffuse](#perez_sky_diffuse) adds them and clamps the sum at 0. All parts are 0 when DHI is 0. The parts jump where the clearness crosses a bin bound.
 
 **How it fits:** Use it to see which part drives the result of [perez_sky_diffuse](#perez_sky_diffuse).
 
