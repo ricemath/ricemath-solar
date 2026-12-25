@@ -412,10 +412,10 @@ is
          Dec_C   : constant D.Dual := Of_Out (Cur.Declination);
          Dec_N   : constant D.Dual := Of_Out (Nxt.Declination);
          Phi     : constant D.Dual := D.Rad (Lat);
-         Delta   : constant D.Dual := D.Rad (Dec_C);
+         Decl_R   : constant D.Dual := D.Rad (Dec_C);
          Arg     : constant D.Dual :=
-           (C (Wide.Sin (Horizon * Deg_Rad)) - D.Sin (Phi) * D.Sin (Delta))
-           / (D.Cos (Phi) * D.Cos (Delta));
+           (C (Wide.Sin (Horizon * Deg_Rad)) - D.Sin (Phi) * D.Sin (Decl_R))
+           / (D.Cos (Phi) * D.Cos (Decl_R));
          Hi_D    : constant D.Dual := C (1.0) - Arg;
          Lo_D    : constant D.Dual := Arg + C (1.0);
          H0      : constant D.Dual :=
