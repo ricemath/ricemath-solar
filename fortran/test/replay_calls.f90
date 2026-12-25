@@ -3,7 +3,7 @@ module replay_calls
   use, intrinsic :: iso_c_binding
   use ricemath_solar
   implicit none
-  integer, parameter :: n_names = 55
+  integer, parameter :: n_names = 58
   character(len=40), parameter :: names(n_names) = [character(len=40) :: &
     "julian_day", &
     "unix_to_julian_day", &
@@ -59,7 +59,10 @@ module replay_calls
     "reindl_sky_diffuse", &
     "klucher_sky_diffuse", &
     "king_sky_diffuse", &
-    "delta_t"]
+    "delta_t", &
+    "airmass_kasten1966", &
+    "disc_kn", &
+    "disc"]
 
 contains
 
@@ -1484,6 +1487,86 @@ contains
           real(a(4), c_float), &
           real(a(5), c_float), &
           real(a(6), c_float), &
+          o_out, &
+          det)
+        if (status == 0) then
+          r(1) = real(o_out, c_double)
+          nres = 1
+        end if
+      end block
+    case ("airmass_kasten1966")
+      block
+        real(c_double) :: o_out
+        status = rm_solar_airmass_kasten1966( &
+          a(1), &
+          o_out, &
+          det)
+        if (status == 0) then
+          r(1) = real(o_out, c_double)
+          nres = 1
+        end if
+      end block
+    case ("airmass_kasten1966_f32")
+      block
+        real(c_float) :: o_out
+        status = rm_solar_airmass_kasten1966_f32( &
+          real(a(1), c_float), &
+          o_out, &
+          det)
+        if (status == 0) then
+          r(1) = real(o_out, c_double)
+          nres = 1
+        end if
+      end block
+    case ("disc_kn")
+      block
+        real(c_double) :: o_out
+        status = rm_solar_disc_kn( &
+          a(1), &
+          a(2), &
+          o_out, &
+          det)
+        if (status == 0) then
+          r(1) = real(o_out, c_double)
+          nres = 1
+        end if
+      end block
+    case ("disc_kn_f32")
+      block
+        real(c_float) :: o_out
+        status = rm_solar_disc_kn_f32( &
+          real(a(1), c_float), &
+          real(a(2), c_float), &
+          o_out, &
+          det)
+        if (status == 0) then
+          r(1) = real(o_out, c_double)
+          nres = 1
+        end if
+      end block
+    case ("disc")
+      block
+        real(c_double) :: o_out
+        status = rm_solar_disc( &
+          a(1), &
+          a(2), &
+          a(3), &
+          a(4), &
+          o_out, &
+          det)
+        if (status == 0) then
+          r(1) = real(o_out, c_double)
+          nres = 1
+        end if
+      end block
+    case ("disc_f32")
+      block
+        real(c_float) :: o_out
+        status = rm_solar_disc_f32( &
+          real(a(1), c_float), &
+          real(a(2), c_float), &
+          real(a(3), c_float), &
+          real(a(4), c_float), &
           o_out, &
           det)
         if (status == 0) then
