@@ -236,7 +236,7 @@ ALLOWED = (
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 )
-ALLOWED_FOLDERS = ("src/", "tests/", "examples/")
+ALLOWED_FOLDERS = ("src/", "tests/", "examples/", "benches/")
 # Extra paths of the Cargo.toml include list; each is read by a test or an example (a folder ends in /).
 EXTRA = (
     "docs/guide/", "docs/go.md", "docs/validation-report.json",
