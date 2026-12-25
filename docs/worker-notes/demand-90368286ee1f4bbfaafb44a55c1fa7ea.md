@@ -3,3 +3,4 @@
 - bench files written, capi built; measuring
 - docs, facts, bench numbers, changelog, page links done; next test+feature+gate line
 - test_bdd_bulk_docs written; running alone (combined run with bindings test crashed, checking)
+- test_bdd_bulk_docs: 12 passed. bindings test_edge_cases fails (task 2, untouched). done.
