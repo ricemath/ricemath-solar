@@ -146,6 +146,38 @@ public final class BindingTest {
             default -> Double.parseDouble(t);
         };
     }
+    static void disc() throws Exception {
+        for (String file : new String[]{"tests/data/disc.tsv", "tests/data/disc_f32.tsv"}) {
+            boolean single = file.endsWith("_f32.tsv");
+            double eps = single ? Math.ulp(1.0f) : Math.ulp(1.0);
+            int rows = 0, invalid = 0;
+            for (String line : Files.readAllLines(Path.of(file))) {
+                if (line.startsWith("#") || line.startsWith("function\t")) continue;
+                String[] c = line.split("\t", -1);
+                double[] a = new double[10];
+                int n = 0;
+                while (n < 10 && !c[2 + n].equals("-")) { a[n] = number(c[2 + n]); n++; }
+                java.util.function.DoubleSupplier call = switch (c[0]) {
+                    case "airmass_kasten1966" -> single ? () -> Solar.airmassKasten1966((float) a[0]) : () -> Solar.airmassKasten1966(a[0]);
+                    case "disc_kn" -> single ? () -> Solar.discKn((float) a[0], (float) a[1]) : () -> Solar.discKn(a[0], a[1]);
+                    case "disc" -> single ? () -> Solar.disc((float) a[0], (float) a[1], (float) a[2], (float) a[3]) : () -> Solar.disc(a[0], a[1], a[2], a[3]);
+                    default -> throw new AssertionError("unknown function " + c[0]);
+                };
+                if (!c[12].equals("-")) {
+                    try { call.getAsDouble(); throw new AssertionError("expected failure " + line); }
+                    catch (SolarException expected) { invalid++; }
+                } else {
+                    check(Math.abs(call.getAsDouble() - Double.parseDouble(c[13]))
+                        <= Double.parseDouble(c[16]) * eps * Double.parseDouble(c[15]), "disc differs " + line);
+                }
+                rows++;
+            }
+            check(rows > 100 && invalid > 0, "disc rows " + file);
+            System.out.println("disc " + file + ": " + rows + " reference rows agree");
+        }
+        try { Solar.disc(500.0, 90.0, 1361.0, 1.0); throw new AssertionError("zenith 90"); }
+        catch (SolarException expected) { }
+    }
     static void deltaT() throws Exception {
         int rows = 0;
         double eps = Math.ulp(1.0);
@@ -220,7 +252,7 @@ public final class BindingTest {
     }
     /** Run all acceptance checks. @param args unused @throws Exception on failure */
     public static void main(String[] args) throws Exception {
-        coverage(); replay(); deltaT(); arraysAndErrors(); threads();
+        coverage(); replay(); deltaT(); disc(); arraysAndErrors(); threads();
         check(!Solar.version().isBlank(), "native version");
         check(Solar.errorKind(257) == SolarException.Kind.INVALID_INPUT, "status kind");
         check(Solar.errorKindName(257).equals("invalid_input"), "native error name");

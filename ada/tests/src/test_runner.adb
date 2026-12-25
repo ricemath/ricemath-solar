@@ -3,6 +3,7 @@ with AUnit;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Suites;
+with Decomposition_Tests;
 with Doc_Tests;
 with Error_Tests;
 with Uncertain_Tests;
@@ -19,6 +20,7 @@ procedure Test_Runner is
       Result.Add_Test (new Error_Tests.Error_Test_Case);
       Result.Add_Test (new Fixture_Tests.Fixture_Test_Case);
       Result.Add_Test (new Uncertain_Tests.Uncertain_Test_Case);
+      Result.Add_Test (new Decomposition_Tests.Decomposition_Test_Case);
       return Result;
    end Suite;
 

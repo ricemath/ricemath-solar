@@ -601,6 +601,91 @@ The R package has no call for the number operations above, and no `_f32` calls a
 
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
+### airmass_kasten1966
+
+**In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
+
+**Inputs:**
+
+- `zenith`: degrees; angle of the Sun from vertical; [0, 90).
+
+**Result:** Relative air mass, dimensionless, at least 1.
+
+**It fails when:** An input breaks its stated rule (R stops with an error that names the input), or a calculated result is not finite.
+
+**Example:**
+
+```r
+library(ricemathsolar)
+cat(sprintf("%.6f\n", airmass_kasten1966(60)))
+```
+
+Output:
+
+```text
+1.992764
+```
+
+The R package has no 32-bit form of this function: the R numeric type is 64-bit, so a `_f32` result would not differ in type.
+
+### disc_kn
+
+**In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
+
+**Inputs:**
+
+- `kt`: dimensionless; clearness index of the DISC model; [0, 1].
+- `airmass`: dimensionless; absolute air mass, above 12 is set to 12; greater than 0.
+
+**Result:** Direct beam transmittance, dimensionless, at least 0.
+
+**It fails when:** An input breaks its stated rule (R stops with an error that names the input), or a calculated result is not finite.
+
+**Example:**
+
+```r
+library(ricemathsolar)
+cat(sprintf("%.6f\n", disc_kn(0.5, 1.5)))
+```
+
+Output:
+
+```text
+0.160475
+```
+
+The R package has no 32-bit form of this function: the R numeric type is 64-bit, so a `_f32` result would not differ in type.
+
+### disc
+
+**In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
+
+**Inputs:**
+
+- `ghi`: W/m²; all sunlight on a horizontal surface; at least 0.
+- `zenith`: degrees; angle of the Sun from vertical; [0, 90).
+- `i0_normal`: W/m²; direct sunlight outside the atmosphere; greater than 0.
+- `airmass_absolute`: dimensionless; absolute air mass, above 12 is set to 12; greater than 0.
+
+**Result:** Direct normal irradiance in W/m², at least 0.
+
+**It fails when:** An input breaks its stated rule (R stops with an error that names the input), or a calculated result is not finite.
+
+**Example:**
+
+```r
+library(ricemathsolar)
+cat(sprintf("%.6f\n", disc(600, 40, 1361, 1.3)))
+```
+
+Output:
+
+```text
+333.365123
+```
+
+The R package has no 32-bit form of this function: the R numeric type is 64-bit, so a `_f32` result would not differ in type.
+
 ### tracker_ideal_rotation
 
 **In plain words:** Finds the turn that points a panel toward the Sun around one axis. Use it before you apply movement limits or row shade control.
@@ -900,6 +985,8 @@ The R package has no call for the number operations above, and no `_f32` calls a
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 ## Uncertain numbers
+
+For the plain and the uncertain call side by side, see the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
 Plain calls do not change. A call with plain numbers gives the same result, the same type and the same errors as before.
 
