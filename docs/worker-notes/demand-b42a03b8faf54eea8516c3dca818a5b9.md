@@ -4,3 +4,4 @@ t2: src/bulk.rs builds (48 fns). next: tests/bulk_rust.rs, tools/check_bulk_tabl
 t3: tools/check_bulk_table.py, spec/bulk.yaml, docs/missing-citations.txt done; writing tests/bulk_rust.rs
 t4: tests pass (8). next: gate step, fmt/clippy/specs/docs checks
 t5: pages/README entries added; fixing ruff lines + clippy cast
+t6: docs_functions fixed; running remaining related tests
