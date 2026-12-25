@@ -76,38 +76,41 @@ def mirror(name: str, part: str, a: list, dt: type, *, stable: bool = True) -> f
     return float(parts[int(part)])
 
 
+def bad_inputs(base: list) -> list:
+    """One invalid value per limited argument."""
+    limits = {"surface_tilt": (-1.0, 181.0), "solar_zenith": (-1.0, 181.0),
+              "surface_azimuth": (-361.0, 361.0), "solar_azimuth": (-361.0, 361.0),
+              "dni_extra": (-1.0, 0.0)}
+    cases = []
+    for i, param in enumerate(PARAMS):
+        for bad in (math.nan, math.inf, -math.inf, *limits.get(param, (-1.0,))):
+            a = base.copy()
+            a[i] = bad
+            cases.append((a, "InvalidInput:" + param))
+    return cases
+
+
 def inputs() -> list:
     """Normal cases, every clearness bin, the values at and below each bound, and errors."""
     base = [30.0, 180.0, 40.0, 150.0, 800.0, 100.0, 1361.0, 1.3]
     cases = []
     for tilt in (0.0, 1e-6, 30.0, 60.0, 90.0, 135.0, 180.0):
         for zen in (0.0, 30.0, 60.0, 84.9, 85.1, 89.0, 100.0):
-            a = base.copy()
-            a[0], a[2] = tilt, zen
-            cases.append((a, "-"))
+            cases.append(([tilt, *base[1:2], zen, *base[3:]], "-"))
     for dni in (0.0, 50.0, 300.0, 800.0, 3000.0):
         for dhi in (10.0, 100.0, 500.0):
             for am in (0.0, 1.0, 5.0):
-                a = base.copy()
-                a[4], a[5], a[7] = dni, dhi, am
-                cases.append((a, "-"))
+                cases.append(([*base[:4], dni, dhi, base[6], am], "-"))
     for dni in (6.5, 23.0, 50.0, 95.0, 180.0, 350.0, 520.0):
         for off in (0.0, -0.01, 0.01):
             for tilt in (0.0, 45.0):
-                a = [tilt, 180.0, 0.0, 180.0, dni + off, 100.0, 1361.0, 1.0]
-                cases.append((a, "-"))
-    cases.append(([90.0, 180.0, 40.0, 150.0, 3000.0, 500.0, 1361.0, 10.0], "-"))
-    cases.append(([90.0, 180.0, 40.0, 150.0, 800.0, 0.0, 1361.0, 1.3], "-"))
-    cases.append(([30.0, -360.0, 40.0, 360.0, 800.0, 100.0, 1361.0, 1.3], "-"))
-    for i, param in enumerate(PARAMS):
-        bounds = {"surface_tilt": (-1.0, 181.0), "solar_zenith": (-1.0, 181.0),
-                  "surface_azimuth": (-361.0, 361.0), "solar_azimuth": (-361.0, 361.0),
-                  "dni_extra": (-1.0, 0.0)}.get(param, (-1.0,))
-        for bad in (math.nan, math.inf, -math.inf, *bounds):
-            a = base.copy()
-            a[i] = bad
-            cases.append((a, "InvalidInput:" + param))
-    return cases
+                cases.append(([tilt, 180.0, 0.0, 180.0, dni + off, 100.0, 1361.0, 1.0], "-"))
+    cases.extend((
+        ([90.0, 180.0, 40.0, 150.0, 3000.0, 500.0, 1361.0, 10.0], "-"),
+        ([90.0, 180.0, 40.0, 150.0, 800.0, 0.0, 1361.0, 1.3], "-"),
+        ([30.0, -360.0, 40.0, 360.0, 800.0, 100.0, 1361.0, 1.3], "-"),
+    ))
+    return cases + bad_inputs(base)
 
 
 def write(date: str) -> None:
@@ -137,7 +140,7 @@ def write(date: str) -> None:
                     rows.append([*fields, "-", repr(float(o)), repr(scale), str(k), repr(x)])
             header = (f"# generator: tools/oracle/gen_perez.py 1.0; python {platform.python_version()}; "
                       f"mpmath {mp.__version__}; numpy {np.__version__}; date {date}\n"
-                      f"# {kind}; O: mpmath 70 digits, rounded; P: tests/perez_sky_diffuse.rs.\n"
+                      f"# {kind}; O: mpmath {mp.mp.dps} digits, rounded; P: tests/perez_sky_diffuse.rs.\n"
                       "# |y-o| <= k eps scale; eps=2^-52 or 2^-23; scale=dhi*(1+sum of |parts|"
                       " and |D|); k>=16, power of two covering 4x numpy mirror error.\n"
                       "# X: numpy float64, searchsorted bins and textbook tilt factor. No Rust.\n")

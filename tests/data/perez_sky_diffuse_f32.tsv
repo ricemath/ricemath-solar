@@ -1,4 +1,4 @@
-# generator: tools/oracle/gen_perez.py 1.0; python 3.14.4; mpmath 1.3.0; numpy 2.3.5; date 2026-12-24
+# generator: tools/oracle/gen_perez.py 1.0; python 3.14.6; mpmath 1.3.0; numpy 2.3.5; date 2026-12-25
 # f32; O: mpmath 70 digits, rounded; P: tests/perez_sky_diffuse.rs.
 # |y-o| <= k eps scale; eps=2^-52 or 2^-23; scale=dhi*(1+sum of |parts| and |D|); k>=16, power of two covering 4x numpy mirror error.
 # X: numpy float64, searchsorted bins and textbook tilt factor. No Rust.
