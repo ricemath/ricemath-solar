@@ -7,5 +7,3 @@ extend = "ruff.toml"
 "tools/gen_single_diode_bindings.py" = ["B007", "D401", "E501"]
 "tools/gen_single_diode_docs.py" = ["E501", "S603", "S607"]
 "tools/docgen/add_single_diode_c_page.py" = ["E501", "Q003", "RUF005", "S603", "S607"]
-"tools/fortran/add_single_diode.py" = ["E501"]
-"tools/r/add_single_diode.py" = ["E501"]
