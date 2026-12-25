@@ -692,6 +692,10 @@ fn perez_components_with(
     .map(PerezComponentsP::from_array)
 }
 
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one measured input per plain input"
+)]
 /// Calculates `perez_components` for numbers with an uncertainty. Pass one [`Measured`] for
 /// each input in the order of the plain function.
 ///
@@ -722,7 +726,6 @@ fn perez_components_with(
 /// # See also
 ///
 /// [`perez_components`] is the plain call; [`perez_components_propagate`] is the other form.
-#[expect(clippy::too_many_arguments, reason = "one measured input per plain input")]
 pub fn perez_components_u(
     surface_tilt: Measured<f64>,
     surface_azimuth: Measured<f64>,
