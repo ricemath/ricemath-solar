@@ -194,6 +194,8 @@ Angles are in degrees, irradiance is in W/m², temperature is in °C, wind speed
 | [`ReindlSkyDiffuse`](#reindlskydiffuse) | `reindl_sky_diffuse` | Estimates scattered sky light on a sloped panel with extra brightness near the Sun and horizon. |
 | [`KlucherSkyDiffuse`](#klucherskydiffuse) | `klucher_sky_diffuse` | Estimates scattered sky light on a sloped panel with uneven sky brightness. |
 | [`KingSkyDiffuse`](#kingskydiffuse) | `king_sky_diffuse` | Estimates scattered sky light on a sloped panel with a correction based on Sun height. |
+| [`PerezSkyDiffuse`](#perezskydiffuse) | `perez_sky_diffuse` | Estimates scattered sky light on a sloped panel with the Perez 1990 model. |
+| [`PerezComponents`](#perezcomponents) | `perez_components` | Gives the isotropic, circumsolar and horizon parts of the Perez sky light. |
 
 The batch functions are in the Rust library only.
 
@@ -2837,6 +2839,60 @@ The exported types hold inputs, results and error details:
   ```
 
 - **Method:** Uses the King sky-light model.
+
+### `PerezSkyDiffuse`
+
+- **In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model that most solar energy programs use as the standard.
+
+- **Call:**
+
+  ```go
+  func PerezSkyDiffuse[T Float](surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth, dni, dhi, dniExtra, airmassAbsolute T) (T, error)
+  ```
+
+- **Inputs:** Angles are in degrees: `surfaceTilt` and `solarZenith` in [0, 180], azimuths in [-360, 360]. `dni`, `dhi` and `dniExtra` are in W/m²; `dni` and `dhi` are at least 0, `dniExtra` is above 0. `airmassAbsolute` has no unit and is at least 0.
+
+- **Result:** Sky diffuse irradiance on the panel, in W/m².
+
+- **Errors:** `*solar.InvalidInputError` for the first input, in argument order, that breaks its rule. `*solar.NoValueError` when the result is not finite.
+
+- **Example:**
+
+  ```go
+  v, err := solar.PerezSkyDiffuse(30.0, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.3)
+  ```
+
+  Printed result (`%.10g`, checked by `ExamplePerezSkyDiffuse`):
+
+  ```text
+  119.9355632
+  ```
+
+### `PerezComponents`
+
+- **In plain words:** Gives the three parts of the Perez sky light on a sloped panel: even, around the Sun and at the horizon.
+
+- **Call:**
+
+  ```go
+  func PerezComponents[T Float](surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth, dni, dhi, dniExtra, airmassAbsolute T) (PerezComponentsResult[T], error)
+  ```
+
+  The result is a struct with the fields `Isotropic`, `Circumsolar` and `Horizon`.
+
+- **Inputs and errors:** As `PerezSkyDiffuse`.
+
+- **Example:**
+
+  ```go
+  p, err := solar.PerezComponents(30.0, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.3)
+  ```
+
+  Printed parts (`Isotropic Circumsolar Horizon`, checked by `ExamplePerezComponents`):
+
+  ```text
+  49.24136054 60.70906419 9.985138444
+  ```
 
 ## Errors
 

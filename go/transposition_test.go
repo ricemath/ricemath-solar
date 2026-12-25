@@ -25,6 +25,7 @@ func ports[T Float]() map[string]any {
 		"analytic_sun_position": AnalyticSunPosition[T], "sunset_hour_angle": SunsetHourAngle[T], "daily_extraterrestrial_horizontal": DailyExtraterrestrialHorizontal[T], "spa_geocentric": SpaGeocentric, "spa_topocentric": SpaTopocentric,
 		"julian_day": JulianDay, "unix_to_julian_day": UnixToJulianDay, "isotropic_sky_diffuse": IsotropicSkyDiffuse[T], "ground_diffuse": GroundDiffuse[T], "beam_component": BeamComponent[T],
 		"hay_davies_sky_diffuse": HayDaviesSkyDiffuse[T], "reindl_sky_diffuse": ReindlSkyDiffuse[T], "klucher_sky_diffuse": KlucherSkyDiffuse[T], "king_sky_diffuse": KingSkyDiffuse[T],
+		"perez_components": PerezComponents[T], "perez_sky_diffuse": PerezSkyDiffuse[T],
 	}
 }
 
@@ -103,8 +104,6 @@ var pendingGo = []string{
 	"airmass_kasten",
 	"disc_kn",
 	"disc",
-	"perez_components",
-	"perez_sky_diffuse",
 	"perez_sky_diffuse_u",
 	"perez_sky_diffuse_propagate",
 	"perez_components_u",
@@ -250,5 +249,5 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	for _, name := range pendingGo {
 		geometryCheck(t, names[name], "pendingGo name is not in Rust", name)
 	}
-	geometryCheck(t, len(names) == 54+len(pendingGo) && len(ports[float64]()) == 54, len(names), len(ports[float64]()))
+	geometryCheck(t, len(names) == 56+len(pendingGo) && len(ports[float64]()) == 56, len(names), len(ports[float64]()))
 }
