@@ -43,12 +43,7 @@ function test_replay()
     fprintf("Octave replay: %d rows, %d functions, %d differences\n", ...
             count, sum(seen), differences);
     assert(ended, "missing END");
-    % The WebAssembly module that writes the records does not hold the DISC functions yet, so they
-    % are bound here and have no record in the file; every other bound name must match.
-    disc_only = {"airmass_kasten1966"; "disc"; "disc_kn"};
-    bound = sort(ricemath_solar_call("functions"));
-    bound = bound(~ismember(bound, disc_only));
-    assert(isequal(sort(names(:)), bound(:)));
+    assert(isequal(sort(names(:)), sort(ricemath_solar_call("functions"))));
     assert(all(seen), "every bound function must have a record");
     assert(differences == 0, "native/Octave replay differences");
 end
