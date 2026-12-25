@@ -146,13 +146,16 @@ is
          return Measured_Result;
       function Profile_Angle
         (Solar_Zenith, Solar_Azimuth, Surface_Azimuth : Measured;
-         R : Correlation := M.No_Correlation) return Measured_Result;
+         R                                            : Correlation :=
+           M.No_Correlation) return Measured_Result;
       function Masking_Angle
         (Surface_Tilt, Gcr, Slant_Height : Measured;
-         R : Correlation := M.No_Correlation) return Measured_Result;
+         R                               : Correlation := M.No_Correlation)
+         return Measured_Result;
       function Masked_Sky_View_Factor
         (Surface_Tilt, Masking_Angle : Measured;
-         R : Correlation := M.No_Correlation) return Measured_Result;
+         R                           : Correlation := M.No_Correlation)
+         return Measured_Result;
       function Row_Shaded_Fraction
         (Profile_Angle, Surface_Tilt, Gcr : Measured;
          R                                : Correlation := M.No_Correlation)

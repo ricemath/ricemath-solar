@@ -779,7 +779,8 @@ is
 
       function Profile_Angle
         (Solar_Zenith, Solar_Azimuth, Surface_Azimuth : Measured;
-         R : Correlation := No_Correlation) return Measured_Result
+         R                                            : Correlation :=
+           No_Correlation) return Measured_Result
       is
          Z      : constant D.Dual := D.Rad (D.Var (Solar_Zenith.Value, 1));
          Across : constant D.Dual :=
@@ -796,9 +797,7 @@ is
                  Solar_Azimuth.Value,
                  Surface_Azimuth.Value),
               D.Deg (D.Atan2 (D.Cos (Z), Across)),
-              [Solar_Zenith.Value,
-               Solar_Azimuth.Value,
-               Surface_Azimuth.Value],
+              [Solar_Zenith.Value, Solar_Azimuth.Value, Surface_Azimuth.Value],
               [Solar_Zenith.Std_Dev,
                Solar_Azimuth.Std_Dev,
                Surface_Azimuth.Std_Dev],
@@ -813,7 +812,8 @@ is
 
       function Masking_Angle
         (Surface_Tilt, Gcr, Slant_Height : Measured;
-         R : Correlation := No_Correlation) return Measured_Result
+         R                               : Correlation := No_Correlation)
+         return Measured_Result
       is
          B    : constant D.Dual := D.Rad (D.Var (Surface_Tilt.Value, 1));
          Span : constant D.Dual :=
@@ -825,8 +825,7 @@ is
              (Masking_Angle
                 (Surface_Tilt.Value, Gcr.Value, Slant_Height.Value),
               D.Deg
-                (D.Atan2
-                   (Span * D.Sin (B), D.Const (1.0) - Span * D.Cos (B))),
+                (D.Atan2 (Span * D.Sin (B), D.Const (1.0) - Span * D.Cos (B))),
               [Surface_Tilt.Value, Gcr.Value, Slant_Height.Value],
               [Surface_Tilt.Std_Dev, Gcr.Std_Dev, Slant_Height.Std_Dev],
               [0.0, 0.0, 0.0],
@@ -840,7 +839,8 @@ is
 
       function Masked_Sky_View_Factor
         (Surface_Tilt, Masking_Angle : Measured;
-         R : Correlation := No_Correlation) return Measured_Result
+         R                           : Correlation := No_Correlation)
+         return Measured_Result
       is
          C : constant D.Dual :=
            D.Cos
@@ -852,8 +852,7 @@ is
       begin
          return
            Finish
-             (Masked_Sky_View_Factor
-                (Surface_Tilt.Value, Masking_Angle.Value),
+             (Masked_Sky_View_Factor (Surface_Tilt.Value, Masking_Angle.Value),
               C * C,
               [Surface_Tilt.Value, Masking_Angle.Value],
               [Surface_Tilt.Std_Dev, Masking_Angle.Std_Dev],
