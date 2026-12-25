@@ -10,15 +10,23 @@ use FindBin qw($Bin);
 plan( skip_all => 'repository checkout required' ) if !-e "$Bin/../../.git";
 use Math::RiceMath::Solar ();
 
+sub read_lines {
+    my ($path) = @_;
+    open my $in, '<', $path or croak "Cannot read $path: $!";
+    my @lines = <$in>;
+    close $in or croak "Cannot close $path: $!";
+    chomp @lines;
+    return @lines;
+}
+
 # Given the DISC reference files, when each row is called, then it agrees within the row tolerance.
 for my $file (qw(disc.tsv disc_f32.tsv)) {
     my $single = $file =~ /_f32/xms;
     my $eps    = $single ? 2**-23 : 2**-52;
     my $suffix = $single ? '_f32'  : q{};
-    open my $in, '<', "$Bin/../../tests/data/$file" or croak "Cannot read $file: $!";
+    my @lines = read_lines("$Bin/../../tests/data/$file");
     my ( $rows, $invalid, $bad ) = ( 0, 0, 0 );
-    while ( my $line = <$in> ) {
-        chomp $line;
+    for my $line (@lines) {
         next if $line =~ /\A\#/xms || $line =~ /\Afunction\t/xms;
         my @c    = split /\t/xms, $line;
         my @args = grep { $_ ne q{-} } @c[ 2 .. 11 ];
@@ -33,7 +41,6 @@ for my $file (qw(disc.tsv disc_f32.tsv)) {
             $bad++ if abs( $got - $c[13] ) > $c[16] * $eps * $c[15];
         }
     }
-    close $in or croak "Cannot close $file: $!";
     ok( $rows > 100 && $invalid > 0, "$file has rows and invalid rows" );
     is( $bad, 0, "$file: every row agrees" );
 }
