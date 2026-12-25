@@ -8,7 +8,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// Pointers to the exported C functions (never read by Rust code).
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 269] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 271] = [
     AtomicPtr::new(ricemath_solar_capi::rm_solar_absolute_air_mass as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_absolute_air_mass_f32 as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_absolute_air_mass_f32_u as *mut ()),
@@ -247,6 +247,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 269] = [
     AtomicPtr::new(ricemath_solar_capi::rm_solar_spa_geocentric_propagate as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_spa_geocentric_u as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_spa_topocentric as *mut ()),
+    AtomicPtr::new(ricemath_solar_capi::rm_solar_spa_topocentric_propagate as *mut ()),
+    AtomicPtr::new(ricemath_solar_capi::rm_solar_spa_topocentric_u as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_sun_rise_transit_set as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_sun_rise_transit_set_propagate as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_sun_rise_transit_set_u as *mut ()),

@@ -164,8 +164,6 @@ var pendingExpansion = []string{
 	"closure_dni", "closure_ghi", "closure_dhi", "clearsky_index",
 	"ross_temperature", "noct_simple_temperature", "generic_linear_temperature",
 	"delta_t",
-	"desoto_parameters", "current_at_voltage", "voltage_at_current",
-	"open_circuit_voltage", "short_circuit_current", "max_power_point",
 	"version",
 }
 
@@ -225,7 +223,7 @@ func TestEveryExportReplayedOrPending(t *testing.T) {
 	for name := range replayed {
 		check(t, wrapped[name], "%s is replayed but not wrapped", name)
 	}
-	check(t, len(header) == 64 && len(replayed) == 25 && len(pending) == 37, "header=%d replayed=%d pending=%d", len(header), len(replayed), len(pending))
+	check(t, len(header) == 58 && len(replayed) == 25 && len(pending) == 31, "header=%d replayed=%d pending=%d", len(header), len(replayed), len(pending))
 }
 
 // Both float forms of each wrapped family report typed errors with the same field name.

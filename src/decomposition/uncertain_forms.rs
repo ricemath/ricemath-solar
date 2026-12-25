@@ -5,8 +5,9 @@
 //! corner or jump, as `docs/uncertainty-scope.md` describes.
 
 use super::{
-    boland, boland_diffuse_fraction, clearness_index, clearsky_index, closure_dhi, closure_dni,
-    closure_ghi, erbs, erbs_diffuse_fraction, orgill_hollands, orgill_hollands_diffuse_fraction,
+    airmass_kasten1966, boland, boland_diffuse_fraction, clearness_index, clearsky_index,
+    closure_dhi, closure_dni, closure_ghi, erbs, erbs_diffuse_fraction, orgill_hollands,
+    orgill_hollands_diffuse_fraction,
 };
 use crate::uncertain::{
     Call, ComponentsP, ComponentsU, Correlation, Dual, Measured, Model, Propagated, Seam, Spec,
@@ -1283,4 +1284,48 @@ single_forms!(
         (max_index, 1.5, 0.05)
     ],
     "The cap at `max_index` is a corner (the value is continuous): a nominal point within 2 standard deviations gives the result with a near-limit warning. At `clearsky_ghi` 0 the plain result is 0 and the slope for `clearsky_ghi` has no finite value."
+);
+
+// ---------------------------------------------------------------- airmass_kasten1966
+
+const AIRMASS_KASTEN1966_SPEC: Spec<1> = Spec {
+    names: ["zenith"],
+    ranges: [(Some(0.0), Some(90.0))],
+};
+
+fn airmass_kasten1966_with<T: Float>(
+    values: &[T; 1],
+    std_devs: &[T; 1],
+    corr: Correlation<'_, T, 1>,
+    strict: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let call = Call {
+        values,
+        std_devs,
+        corr,
+        strict,
+    };
+    single(
+        &AIRMASS_KASTEN1966_SPEC,
+        airmass_kasten1966(values[0]),
+        &call,
+        &[],
+        |x: &[f64; 1], _sel| {
+            let z = Dual::var(x[0], 0);
+            let tail = (Dual::c(93.885) - z).powf_c(-1.253);
+            let am = (z.rad().cos() + tail.scale(0.15)).powf_c(-1.0);
+            Model { out: [am], dec: [] }
+        },
+    )
+}
+
+single_forms!(
+    decomposition,
+    airmass_kasten1966,
+    airmass_kasten1966_u,
+    airmass_kasten1966_propagate,
+    airmass_kasten1966_with,
+    1,
+    [(zenith, 40.0, 0.5)],
+    "One closed form on the whole domain: no seam. The zenith limit of 90 degrees is the edge of the range: a nominal zenith within 2 standard deviations of it gives the full result with a near-limit warning."
 );
