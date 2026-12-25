@@ -308,6 +308,217 @@ is
       end;
    end Sun_Rise_Transit_Set;
 
+   function Sun_Rise_Transit_Set
+     (Jd_0h_Ut, Delta_T : Topo.Measured;
+      Where             : Topo.Measured_Site;
+      R                 : Topo.Correlation := Topo.M.No_Correlation)
+      return Measured_Sun_Times
+   is
+      package Geo renames Ricemath_Solar.Spa_Geocentric;
+      package D is new Ricemath_Solar.Dual.Generic_Dual (Long_Float);
+      use type D.Dual;
+      Horizon : constant Long_Float := -0.8333;
+      V       : constant Topo.M.Real_Array :=
+        [Jd_0h_Ut.Value,
+         Delta_T.Value,
+         Where.Latitude.Value,
+         Where.Longitude.Value,
+         Where.Elevation.Value,
+         Where.Pressure.Value,
+         Where.Temperature.Value,
+         Where.Atmospheric_Refraction.Value];
+      S       : constant Topo.M.Real_Array :=
+        [Jd_0h_Ut.Std_Dev,
+         Delta_T.Std_Dev,
+         Where.Latitude.Std_Dev,
+         Where.Longitude.Std_Dev,
+         Where.Elevation.Std_Dev,
+         Where.Pressure.Std_Dev,
+         Where.Temperature.Std_Dev,
+         Where.Atmospheric_Refraction.Std_Dev];
+      Lo      : constant Topo.M.Real_Array :=
+        [990_557.5, -8000.0, -90.0, -180.0, -6_500_000.0, 0.0, -273.0, -5.0];
+      Hi      : constant Topo.M.Real_Array :=
+        [3_912_880.5,
+         8000.0,
+         90.0,
+         180.0,
+         Long_Float'Last,
+         5000.0,
+         6000.0,
+         5.0];
+      Names   : constant String :=
+        "jd_0h_ut,delta_t,latitude,longitude,elevation,pressure,temperature,"
+        & "atmospheric_refraction";
+      E       : constant Error :=
+        Topo.M.Check_Std_Dev (S) or Topo.M.Check_Correlation (R, 8);
+      Plain   : constant Sun_Times_Result :=
+        Sun_Rise_Transit_Set
+          (Jd_0h_Ut.Value,
+           Delta_T.Value,
+           (Where.Latitude.Value,
+            Where.Longitude.Value,
+            Where.Elevation.Value,
+            Where.Pressure.Value,
+            Where.Temperature.Value,
+            Where.Atmospheric_Refraction.Value));
+      function At_Day (Offset, Dt : Long_Float) return Geo.Measured_Geocentric
+      is (Geo.Spa_Geocentric
+            ((Jd_0h_Ut.Value + Offset, Jd_0h_Ut.Std_Dev), (Dt, 0.0)));
+      Mid     : constant Geo.Measured_Geocentric :=
+        Geo.Spa_Geocentric
+          ((Jd_0h_Ut.Value, Jd_0h_Ut.Std_Dev),
+           (Delta_T.Value, Delta_T.Std_Dev));
+      Prev    : constant Geo.Measured_Geocentric := At_Day (-1.0, 0.0);
+      Cur     : constant Geo.Measured_Geocentric := At_Day (0.0, 0.0);
+      Nxt     : constant Geo.Measured_Geocentric := At_Day (1.0, 0.0);
+   begin
+      if E.Kind /= No_Error then
+         return (Ok => False, Failure => E);
+      elsif not Plain.Ok then
+         return (Ok => False, Failure => Plain.Failure);
+      elsif not (Mid.Ok and then Prev.Ok and then Cur.Ok and then Nxt.Ok) then
+         return
+           (Ok      => False,
+            Failure =>
+              (if not Mid.Ok
+               then Mid.Failure
+               elsif not Prev.Ok
+               then Prev.Failure
+               elsif not Cur.Ok
+               then Cur.Failure
+               else Nxt.Failure));
+      end if;
+      declare
+         function C (X : Long_Float) return D.Dual renames D.Const;
+         function Of_Out (O : Geo.M.Output) return D.Dual;
+         function Of_Out (O : Geo.M.Output) return D.Dual is
+            Res : D.Dual := C (Geo.M.Value (O));
+         begin
+            Res.G (1) := Geo.M.Gradient (O, 1);
+            Res.G (2) := Geo.M.Gradient (O, 2);
+            return Res;
+         end Of_Out;
+         function Signed (A : D.Dual) return D.Dual
+         is (A - C (360.0 * Long_Float'Floor ((A.V + 180.0) / 360.0)));
+         Dt      : constant D.Dual := D.Var (Delta_T.Value, 2);
+         Lat     : constant D.Dual := D.Var (Where.Latitude.Value, 3);
+         Lon     : constant D.Dual := D.Var (Where.Longitude.Value, 4);
+         Nu_Mid  : constant D.Dual := Of_Out (Mid.Apparent_Sidereal_Time);
+         Alpha_P : constant D.Dual := Of_Out (Prev.Right_Ascension);
+         Alpha_C : constant D.Dual := Of_Out (Cur.Right_Ascension);
+         Alpha_N : constant D.Dual := Of_Out (Nxt.Right_Ascension);
+         Dec_P   : constant D.Dual := Of_Out (Prev.Declination);
+         Dec_C   : constant D.Dual := Of_Out (Cur.Declination);
+         Dec_N   : constant D.Dual := Of_Out (Nxt.Declination);
+         Phi     : constant D.Dual := D.Rad (Lat);
+         Delta   : constant D.Dual := D.Rad (Dec_C);
+         Arg     : constant D.Dual :=
+           (C (Wide.Sin (Horizon * Deg_Rad)) - D.Sin (Phi) * D.Sin (Delta))
+           / (D.Cos (Phi) * D.Cos (Delta));
+         Hi_D    : constant D.Dual := C (1.0) - Arg;
+         Lo_D    : constant D.Dual := Arg + C (1.0);
+         H0      : constant D.Dual :=
+           (if Hi_D.V < 0.0
+            then C (0.0)
+            elsif Lo_D.V < 0.0
+            then C (180.0)
+            else D.Deg (D.Arccos (Arg)));
+         M0      : constant D.Dual :=
+           D.Scale (Alpha_C - Lon - Nu_Mid, 1.0 / 360.0);
+         Raw     : constant array (0 .. 2) of D.Dual :=
+           [M0,
+            M0 - D.Scale (H0, 1.0 / 360.0),
+            M0 + D.Scale (H0, 1.0 / 360.0)];
+         Out_D   : array (0 .. 2) of D.Dual;
+         Cut     : array (0 .. 2) of D.Dual;
+         Polar   : constant D.Dual :=
+           (if abs Hi_D.V <= abs Lo_D.V then Hi_D else Lo_D);
+
+         function Out_Of (Index : Natural) return Topo.M.Output;
+         function Out_Of (Index : Natural) return Topo.M.Output is
+            use Topo.M;
+            Q   : constant D.Dual :=
+              (if Index > 0 and then abs Polar.V < abs Cut (Index).V
+               then Polar
+               else Cut (Index));
+            Go  : constant D.Grad := D.Gradient (Out_D (Index), 8);
+            Gq  : constant D.Grad := D.Gradient (Q, 8);
+            Nom : constant Long_Float :=
+              (case Index is
+                 when 0      => Plain.Value.Transit,
+                 when 1      => Plain.Value.Sunrise,
+                 when others => Plain.Value.Sunset);
+            Ob  : constant Output :=
+              Build
+                (V, S, Lo, Hi,
+                 [Go (1), Go (2), Go (3), Go (4), Go (5), Go (6), Go (7),
+                  Go (8)],
+                 Names, Nom, R);
+            Dv  : constant Output :=
+              Build
+                (V, S, Lo, Hi,
+                 [Gq (1), Gq (2), Gq (3), Gq (4), Gq (5), Gq (6), Gq (7),
+                  Gq (8)],
+                 Names, Q.V, R);
+         begin
+            return Seam_Note (Ob, 1, "jd_0h_ut", Q.V, Std_Dev (Dv));
+         end Out_Of;
+      begin
+         for Index in 0 .. 2 loop
+            declare
+               Rw    : constant D.Dual := Raw (Index);
+               Kn    : constant Long_Float := Long_Float'Floor (Rw.V + 0.5);
+               Dk    : constant D.Dual := Rw - C (Kn);
+               Turns : constant Long_Float :=
+                 (if Dk.V >= 0.0 then Kn else Kn - 1.0);
+               Mm    : constant D.Dual := Rw - C (Turns);
+               Nu    : constant D.Dual :=
+                 Nu_Mid + D.Scale (Mm, 360.985_647);
+               N     : constant D.Dual := Mm + D.Scale (Dt, 1.0 / 86_400.0);
+               function Interp (P, Cu, Nx : D.Dual) return D.Dual
+               is (Cu
+                   + D.Scale
+                       (N
+                        * (Signed (Cu - P)
+                           + Signed (Nx - Cu)
+                           + N * (Signed (Nx - Cu) - Signed (Cu - P))),
+                        0.5));
+               Alpha : constant D.Dual := Interp (Alpha_P, Alpha_C, Alpha_N);
+               Dd    : constant D.Dual :=
+                 D.Rad (Interp (Dec_P, Dec_C, Dec_N));
+               Hh    : constant D.Dual := Signed (Nu + Lon - Alpha);
+            begin
+               Cut (Index) := Dk;
+               if Index = 0 then
+                  Out_D (Index) := Mm - D.Scale (Hh, 1.0 / 360.0);
+               else
+                  declare
+                     Alt : constant D.Dual :=
+                       D.Deg
+                         (D.Arcsin
+                            (D.Sin (Phi) * D.Sin (Dd)
+                             + D.Cos (Phi) * D.Cos (Dd) * D.Cos (D.Rad (Hh))));
+                  begin
+                     Out_D (Index) :=
+                       Mm
+                       + (Alt - C (Horizon))
+                         / (C (360.0)
+                            * D.Cos (Dd)
+                            * D.Cos (Phi)
+                            * D.Sin (D.Rad (Hh)));
+                  end;
+               end if;
+            end;
+         end loop;
+         return
+           (Ok      => True,
+            Transit => Out_Of (0),
+            Sunrise => Out_Of (1),
+            Sunset  => Out_Of (2));
+      end;
+   end Sun_Rise_Transit_Set;
+
    package body Generic_Models is
       package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
       use Types;

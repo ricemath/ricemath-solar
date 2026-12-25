@@ -33,6 +33,7 @@ package body Uncertain_Tests is
    procedure Test_Geocentric (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Topocentric (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Solar_Position (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Sun_Times (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    function Plain_Of
      (Name : String; V : CT.M.Real_Array) return CT.Types.Result
@@ -450,6 +451,35 @@ package body Uncertain_Tests is
       Assert (not Bad.Ok, "jd out of range is an error");
    end Test_Solar_Position;
 
+   procedure Test_Sun_Times (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package P renames Ricemath_Solar.Position;
+      package Tp renames Ricemath_Solar.Spa_Topocentric;
+      Place : constant Ricemath_Solar.Long_Float_Types.Site :=
+        (39.74, -105.18, 1830.0, 820.0, 11.0, 0.5667);
+      Plain : constant P.Sun_Times_Result :=
+        P.Sun_Rise_Transit_Set (2_452_930.5, 67.0, Place);
+      Res   : constant P.Measured_Sun_Times :=
+        P.Sun_Rise_Transit_Set
+          ((2_452_930.5, 0.001), Tp.M.Exact (67.0),
+           ((39.74, 0.01), (-105.18, 0.01), Tp.M.Exact (1830.0),
+            Tp.M.Exact (820.0), Tp.M.Exact (11.0), Tp.M.Exact (0.5667)));
+      Bad   : constant P.Measured_Sun_Times :=
+        P.Sun_Rise_Transit_Set
+          ((1.0, 0.001), Tp.M.Exact (67.0),
+           (Tp.M.Exact (39.74), Tp.M.Exact (-105.18), Tp.M.Exact (1830.0),
+            Tp.M.Exact (820.0), Tp.M.Exact (11.0), Tp.M.Exact (0.5667)));
+   begin
+      Assert (Plain.Ok and then Res.Ok, "ok");
+      Assert
+        (Tp.M.Value (Res.Sunrise) = Plain.Value.Sunrise
+         and then Tp.M.Value (Res.Sunset) = Plain.Value.Sunset
+         and then Tp.M.Value (Res.Transit) = Plain.Value.Transit,
+         "nominal values are the plain values");
+      Assert (Tp.M.Std_Dev (Res.Sunrise) > 0.0, "sunrise std_dev");
+      Assert (not Bad.Ok, "jd out of range is an error");
+   end Test_Sun_Times;
+
    overriding
 
      function Name (T : Uncertain_Test_Case) return AUnit.Message_String
@@ -468,5 +498,7 @@ package body Uncertain_Tests is
         (T, Test_Topocentric'Access, "spa topocentric measured");
       Register_Routine
         (T, Test_Solar_Position'Access, "solar position measured");
+      Register_Routine
+        (T, Test_Sun_Times'Access, "sun rise transit set measured");
    end Register_Tests;
 end Uncertain_Tests;
