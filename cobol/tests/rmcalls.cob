@@ -289,6 +289,30 @@ MAIN-LOGIC.
             PERFORM F-DELTA-T
         WHEN "delta_t_f32"
             PERFORM F-DELTA-T-F32
+        WHEN "desoto_parameters"
+            PERFORM F-DESOTO-PARAMETERS
+        WHEN "desoto_parameters_f32"
+            PERFORM F-DESOTO-PARAMETERS-F32
+        WHEN "current_at_voltage"
+            PERFORM F-CURRENT-AT-VOLTAGE
+        WHEN "current_at_voltage_f32"
+            PERFORM F-CURRENT-AT-VOLTAGE-F32
+        WHEN "voltage_at_current"
+            PERFORM F-VOLTAGE-AT-CURRENT
+        WHEN "voltage_at_current_f32"
+            PERFORM F-VOLTAGE-AT-CURRENT-F32
+        WHEN "open_circuit_voltage"
+            PERFORM F-OPEN-CIRCUIT-VOLTAGE
+        WHEN "open_circuit_voltage_f32"
+            PERFORM F-OPEN-CIRCUIT-VOLTAGE-F32
+        WHEN "short_circuit_current"
+            PERFORM F-SHORT-CIRCUIT-CURRENT
+        WHEN "short_circuit_current_f32"
+            PERFORM F-SHORT-CIRCUIT-CURRENT-F32
+        WHEN "max_power_point"
+            PERFORM F-MAX-POWER-POINT
+        WHEN "max_power_point_f32"
+            PERFORM F-MAX-POWER-POINT-F32
         WHEN OTHER
             MOVE 0 TO L-KNOWN
     END-EVALUATE
@@ -2240,6 +2264,304 @@ F-DELTA-T-F32.
     IF L-STATUS = 0
         MOVE O-FB TO L-RES-B(1)
         MOVE 1 TO L-NRES
+    END-IF.
+
+F-DESOTO-PARAMETERS.
+    MOVE 0 TO W-M
+    MOVE L-ARG-B(1) TO P-B(1)
+    MOVE L-ARG-B(2) TO P-B(2)
+    MOVE L-ARG-B(3) TO P-B(3)
+    MOVE L-ARG-B(4) TO P-B(4)
+    MOVE L-ARG-B(5) TO P-B(5)
+    MOVE L-ARG-B(6) TO P-B(6)
+    MOVE L-ARG-B(7) TO P-B(7)
+    MOVE L-ARG-B(8) TO P-B(8)
+    MOVE L-ARG-B(9) TO P-B(9)
+    MOVE L-ARG-B(10) TO P-B(10)
+    CALL "rm_solar_desoto_parameters" USING
+        BY VALUE P-1
+        BY VALUE P-2
+        BY VALUE P-3
+        BY VALUE P-4
+        BY VALUE P-5
+        BY VALUE P-6
+        BY VALUE P-7
+        BY VALUE P-8
+        BY VALUE P-9
+        BY VALUE P-10
+        BY REFERENCE RM-DESOTO
+        BY REFERENCE RM-ERROR-DETAIL
+        RETURNING L-STATUS
+    IF L-STATUS = 0
+        MOVE RM-DESOTO-B(1) TO L-RES-B(1)
+        MOVE RM-DESOTO-B(2) TO L-RES-B(2)
+        MOVE RM-DESOTO-B(3) TO L-RES-B(3)
+        MOVE RM-DESOTO-B(4) TO L-RES-B(4)
+        MOVE RM-DESOTO-B(5) TO L-RES-B(5)
+        MOVE 5 TO L-NRES
+    END-IF.
+
+F-DESOTO-PARAMETERS-F32.
+    MOVE 0 TO W-M
+    MOVE L-ARGF-B(1) TO Q-B(1)
+    MOVE L-ARGF-B(2) TO Q-B(2)
+    MOVE L-ARGF-B(3) TO Q-B(3)
+    MOVE L-ARGF-B(4) TO Q-B(4)
+    MOVE L-ARGF-B(5) TO Q-B(5)
+    MOVE L-ARGF-B(6) TO Q-B(6)
+    MOVE L-ARGF-B(7) TO Q-B(7)
+    MOVE L-ARGF-B(8) TO Q-B(8)
+    MOVE L-ARGF-B(9) TO Q-B(9)
+    MOVE L-ARGF-B(10) TO Q-B(10)
+    CALL "rmcob_desoto_parameters_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
+        BY REFERENCE Q-5
+        BY REFERENCE Q-6
+        BY REFERENCE Q-7
+        BY REFERENCE Q-8
+        BY REFERENCE Q-9
+        BY REFERENCE Q-10
+        BY REFERENCE RM-DESOTO-F32
+        BY REFERENCE RM-ERROR-DETAIL
+        RETURNING L-STATUS
+    IF L-STATUS = 0
+        MOVE RM-DESOTO-F32-B(1) TO L-RES-B(1)
+        MOVE RM-DESOTO-F32-B(2) TO L-RES-B(2)
+        MOVE RM-DESOTO-F32-B(3) TO L-RES-B(3)
+        MOVE RM-DESOTO-F32-B(4) TO L-RES-B(4)
+        MOVE RM-DESOTO-F32-B(5) TO L-RES-B(5)
+        MOVE 5 TO L-NRES
+    END-IF.
+
+F-CURRENT-AT-VOLTAGE.
+    MOVE 0 TO W-M
+    MOVE L-ARG-B(1) TO P-B(1)
+    MOVE L-ARG-B(2) TO P-B(2)
+    MOVE L-ARG-B(3) TO P-B(3)
+    MOVE L-ARG-B(4) TO P-B(4)
+    MOVE L-ARG-B(5) TO P-B(5)
+    MOVE L-ARG-B(6) TO P-B(6)
+    CALL "rm_solar_current_at_voltage" USING
+        BY VALUE P-1
+        BY VALUE P-2
+        BY VALUE P-3
+        BY VALUE P-4
+        BY VALUE P-5
+        BY VALUE P-6
+        BY REFERENCE O-D
+        BY REFERENCE RM-ERROR-DETAIL
+        RETURNING L-STATUS
+    IF L-STATUS = 0
+        MOVE O-DB TO L-RES-B(1)
+        MOVE 1 TO L-NRES
+    END-IF.
+
+F-CURRENT-AT-VOLTAGE-F32.
+    MOVE 0 TO W-M
+    MOVE L-ARGF-B(1) TO Q-B(1)
+    MOVE L-ARGF-B(2) TO Q-B(2)
+    MOVE L-ARGF-B(3) TO Q-B(3)
+    MOVE L-ARGF-B(4) TO Q-B(4)
+    MOVE L-ARGF-B(5) TO Q-B(5)
+    MOVE L-ARGF-B(6) TO Q-B(6)
+    CALL "rmcob_current_at_voltage_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
+        BY REFERENCE Q-5
+        BY REFERENCE Q-6
+        BY REFERENCE O-F
+        BY REFERENCE RM-ERROR-DETAIL
+        RETURNING L-STATUS
+    IF L-STATUS = 0
+        MOVE O-FB TO L-RES-B(1)
+        MOVE 1 TO L-NRES
+    END-IF.
+
+F-VOLTAGE-AT-CURRENT.
+    MOVE 0 TO W-M
+    MOVE L-ARG-B(1) TO P-B(1)
+    MOVE L-ARG-B(2) TO P-B(2)
+    MOVE L-ARG-B(3) TO P-B(3)
+    MOVE L-ARG-B(4) TO P-B(4)
+    MOVE L-ARG-B(5) TO P-B(5)
+    MOVE L-ARG-B(6) TO P-B(6)
+    CALL "rm_solar_voltage_at_current" USING
+        BY VALUE P-1
+        BY VALUE P-2
+        BY VALUE P-3
+        BY VALUE P-4
+        BY VALUE P-5
+        BY VALUE P-6
+        BY REFERENCE O-D
+        BY REFERENCE RM-ERROR-DETAIL
+        RETURNING L-STATUS
+    IF L-STATUS = 0
+        MOVE O-DB TO L-RES-B(1)
+        MOVE 1 TO L-NRES
+    END-IF.
+
+F-VOLTAGE-AT-CURRENT-F32.
+    MOVE 0 TO W-M
+    MOVE L-ARGF-B(1) TO Q-B(1)
+    MOVE L-ARGF-B(2) TO Q-B(2)
+    MOVE L-ARGF-B(3) TO Q-B(3)
+    MOVE L-ARGF-B(4) TO Q-B(4)
+    MOVE L-ARGF-B(5) TO Q-B(5)
+    MOVE L-ARGF-B(6) TO Q-B(6)
+    CALL "rmcob_voltage_at_current_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
+        BY REFERENCE Q-5
+        BY REFERENCE Q-6
+        BY REFERENCE O-F
+        BY REFERENCE RM-ERROR-DETAIL
+        RETURNING L-STATUS
+    IF L-STATUS = 0
+        MOVE O-FB TO L-RES-B(1)
+        MOVE 1 TO L-NRES
+    END-IF.
+
+F-OPEN-CIRCUIT-VOLTAGE.
+    MOVE 0 TO W-M
+    MOVE L-ARG-B(1) TO P-B(1)
+    MOVE L-ARG-B(2) TO P-B(2)
+    MOVE L-ARG-B(3) TO P-B(3)
+    MOVE L-ARG-B(4) TO P-B(4)
+    MOVE L-ARG-B(5) TO P-B(5)
+    CALL "rm_solar_open_circuit_voltage" USING
+        BY VALUE P-1
+        BY VALUE P-2
+        BY VALUE P-3
+        BY VALUE P-4
+        BY VALUE P-5
+        BY REFERENCE O-D
+        BY REFERENCE RM-ERROR-DETAIL
+        RETURNING L-STATUS
+    IF L-STATUS = 0
+        MOVE O-DB TO L-RES-B(1)
+        MOVE 1 TO L-NRES
+    END-IF.
+
+F-OPEN-CIRCUIT-VOLTAGE-F32.
+    MOVE 0 TO W-M
+    MOVE L-ARGF-B(1) TO Q-B(1)
+    MOVE L-ARGF-B(2) TO Q-B(2)
+    MOVE L-ARGF-B(3) TO Q-B(3)
+    MOVE L-ARGF-B(4) TO Q-B(4)
+    MOVE L-ARGF-B(5) TO Q-B(5)
+    CALL "rmcob_open_circuit_voltage_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
+        BY REFERENCE Q-5
+        BY REFERENCE O-F
+        BY REFERENCE RM-ERROR-DETAIL
+        RETURNING L-STATUS
+    IF L-STATUS = 0
+        MOVE O-FB TO L-RES-B(1)
+        MOVE 1 TO L-NRES
+    END-IF.
+
+F-SHORT-CIRCUIT-CURRENT.
+    MOVE 0 TO W-M
+    MOVE L-ARG-B(1) TO P-B(1)
+    MOVE L-ARG-B(2) TO P-B(2)
+    MOVE L-ARG-B(3) TO P-B(3)
+    MOVE L-ARG-B(4) TO P-B(4)
+    MOVE L-ARG-B(5) TO P-B(5)
+    CALL "rm_solar_short_circuit_current" USING
+        BY VALUE P-1
+        BY VALUE P-2
+        BY VALUE P-3
+        BY VALUE P-4
+        BY VALUE P-5
+        BY REFERENCE O-D
+        BY REFERENCE RM-ERROR-DETAIL
+        RETURNING L-STATUS
+    IF L-STATUS = 0
+        MOVE O-DB TO L-RES-B(1)
+        MOVE 1 TO L-NRES
+    END-IF.
+
+F-SHORT-CIRCUIT-CURRENT-F32.
+    MOVE 0 TO W-M
+    MOVE L-ARGF-B(1) TO Q-B(1)
+    MOVE L-ARGF-B(2) TO Q-B(2)
+    MOVE L-ARGF-B(3) TO Q-B(3)
+    MOVE L-ARGF-B(4) TO Q-B(4)
+    MOVE L-ARGF-B(5) TO Q-B(5)
+    CALL "rmcob_short_circuit_current_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
+        BY REFERENCE Q-5
+        BY REFERENCE O-F
+        BY REFERENCE RM-ERROR-DETAIL
+        RETURNING L-STATUS
+    IF L-STATUS = 0
+        MOVE O-FB TO L-RES-B(1)
+        MOVE 1 TO L-NRES
+    END-IF.
+
+F-MAX-POWER-POINT.
+    MOVE 0 TO W-M
+    MOVE L-ARG-B(1) TO P-B(1)
+    MOVE L-ARG-B(2) TO P-B(2)
+    MOVE L-ARG-B(3) TO P-B(3)
+    MOVE L-ARG-B(4) TO P-B(4)
+    MOVE L-ARG-B(5) TO P-B(5)
+    CALL "rm_solar_max_power_point" USING
+        BY VALUE P-1
+        BY VALUE P-2
+        BY VALUE P-3
+        BY VALUE P-4
+        BY VALUE P-5
+        BY REFERENCE RM-MAX-POWER
+        BY REFERENCE RM-ERROR-DETAIL
+        RETURNING L-STATUS
+    IF L-STATUS = 0
+        MOVE RM-MAX-POWER-B(1) TO L-RES-B(1)
+        MOVE RM-MAX-POWER-B(2) TO L-RES-B(2)
+        MOVE RM-MAX-POWER-B(3) TO L-RES-B(3)
+        MOVE RM-MAX-POWER-B(4) TO L-RES-B(4)
+        MOVE RM-MAX-POWER-B(5) TO L-RES-B(5)
+        MOVE RM-MAX-POWER-B(6) TO L-RES-B(6)
+        MOVE 6 TO L-NRES
+    END-IF.
+
+F-MAX-POWER-POINT-F32.
+    MOVE 0 TO W-M
+    MOVE L-ARGF-B(1) TO Q-B(1)
+    MOVE L-ARGF-B(2) TO Q-B(2)
+    MOVE L-ARGF-B(3) TO Q-B(3)
+    MOVE L-ARGF-B(4) TO Q-B(4)
+    MOVE L-ARGF-B(5) TO Q-B(5)
+    CALL "rmcob_max_power_point_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
+        BY REFERENCE Q-5
+        BY REFERENCE RM-MAX-POWER-F32
+        BY REFERENCE RM-ERROR-DETAIL
+        RETURNING L-STATUS
+    IF L-STATUS = 0
+        MOVE RM-MAX-POWER-F32-B(1) TO L-RES-B(1)
+        MOVE RM-MAX-POWER-F32-B(2) TO L-RES-B(2)
+        MOVE RM-MAX-POWER-F32-B(3) TO L-RES-B(3)
+        MOVE RM-MAX-POWER-F32-B(4) TO L-RES-B(4)
+        MOVE RM-MAX-POWER-F32-B(5) TO L-RES-B(5)
+        MOVE RM-MAX-POWER-F32-B(6) TO L-RES-B(6)
+        MOVE 6 TO L-NRES
     END-IF.
 
 END PROGRAM RMCALLS.
