@@ -57,14 +57,18 @@ def rust_forms(src: pathlib.Path) -> set[str]:
         use_re = r"^pub use [\w:]*uncertain_forms::\{(.*?)\};"
         for block in re.findall(use_re, text, re.MULTILINE | re.DOTALL):
             names.update(re.findall(r"\b([a-z0-9_]+?)_(?:u|propagate)\b", block))
-        names.update(re.findall(r"^pub fn ([a-z0-9_]+?)_(?:u|propagate)\b", text, re.MULTILINE))
+        names.update(
+            re.findall(r"^pub fn ([a-z0-9_]+?)_(?:u|propagate)\b", text, re.MULTILINE)
+        )
     return names
 
 
 def rust_gaps(forms: set[str], plain: str, header: str) -> list[str]:
     """Rust functions with a form whose plain function is in the C header and the form is not."""
     in_plain = set(re.findall(r"\brm_solar_(\w+?)(?:_f32)?\(", plain))
-    in_header = set(re.findall(r"\brm_solar_(\w+?)(?:_f32)?(?:_u|_propagate)\(", header))
+    in_header = set(
+        re.findall(r"\brm_solar_(\w+?)(?:_f32)?(?:_u|_propagate)\(", header)
+    )
     gaps = [
         f"{n}: the plain function is in the C header and its _u or _propagate call is not"
         for n in sorted(forms)

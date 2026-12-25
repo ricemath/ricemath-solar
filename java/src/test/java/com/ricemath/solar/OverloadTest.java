@@ -71,7 +71,7 @@ public final class OverloadTest {
             for (Class<?> t : measured.getParameterTypes()) BindingTest.check(t == Measured.class, name + " all Measured");
             found++;
         }
-        BindingTest.check(found == 41, "41 overloads checked, found " + found);
+        BindingTest.check(found == 42, "42 overloads checked, found " + found);
         // In scope, but the first task has no Propagate method for these outputs (records of numbers).
         BindingTest.check(without.size() == new TreeSet<>(without).size(), "listed once: " + without);
     }
