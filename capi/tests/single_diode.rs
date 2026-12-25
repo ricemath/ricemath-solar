@@ -36,11 +36,32 @@ macro_rules! replay {
                 // SAFETY: every pointer is to a live local.
                 let code = unsafe {
                     match col[0] {
-                        "desoto_parameters" => $de(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], &raw mut dso, d),
-                        "current_at_voltage" => $cv(a[0], a[1], a[2], a[3], a[4], a[5], &raw mut one, d),
-                        "voltage_at_current" => $vc(a[0], a[1], a[2], a[3], a[4], a[5], &raw mut one, d),
-                        "open_circuit_voltage" => $oc(a[0], a[1], a[2], a[3], a[4], &raw mut one, d),
-                        "short_circuit_current" => $sc(a[0], a[1], a[2], a[3], a[4], &raw mut one, d),
+                        "desoto_parameters" => $de(
+                            a[0],
+                            a[1],
+                            a[2],
+                            a[3],
+                            a[4],
+                            a[5],
+                            a[6],
+                            a[7],
+                            a[8],
+                            a[9],
+                            &raw mut dso,
+                            d,
+                        ),
+                        "current_at_voltage" => {
+                            $cv(a[0], a[1], a[2], a[3], a[4], a[5], &raw mut one, d)
+                        }
+                        "voltage_at_current" => {
+                            $vc(a[0], a[1], a[2], a[3], a[4], a[5], &raw mut one, d)
+                        }
+                        "open_circuit_voltage" => {
+                            $oc(a[0], a[1], a[2], a[3], a[4], &raw mut one, d)
+                        }
+                        "short_circuit_current" => {
+                            $sc(a[0], a[1], a[2], a[3], a[4], &raw mut one, d)
+                        }
                         _ => $mp(a[0], a[1], a[2], a[3], a[4], &raw mut mpp, d),
                     }
                 };
@@ -80,14 +101,26 @@ macro_rules! replay {
     };
 }
 replay!(
-    c_replay_f64, f64, DATA_F64, c::rm_solar_desoto_parameters, c::rm_solar_current_at_voltage,
-    c::rm_solar_voltage_at_current, c::rm_solar_open_circuit_voltage,
-    c::rm_solar_short_circuit_current, c::rm_solar_max_power_point
+    c_replay_f64,
+    f64,
+    DATA_F64,
+    c::rm_solar_desoto_parameters,
+    c::rm_solar_current_at_voltage,
+    c::rm_solar_voltage_at_current,
+    c::rm_solar_open_circuit_voltage,
+    c::rm_solar_short_circuit_current,
+    c::rm_solar_max_power_point
 );
 replay!(
-    c_replay_f32, f32, DATA_F32, c::rm_solar_desoto_parameters_f32, c::rm_solar_current_at_voltage_f32,
-    c::rm_solar_voltage_at_current_f32, c::rm_solar_open_circuit_voltage_f32,
-    c::rm_solar_short_circuit_current_f32, c::rm_solar_max_power_point_f32
+    c_replay_f32,
+    f32,
+    DATA_F32,
+    c::rm_solar_desoto_parameters_f32,
+    c::rm_solar_current_at_voltage_f32,
+    c::rm_solar_voltage_at_current_f32,
+    c::rm_solar_open_circuit_voltage_f32,
+    c::rm_solar_short_circuit_current_f32,
+    c::rm_solar_max_power_point_f32
 );
 
 // Given a null out pointer and a bad input, when called, then the status names the argument.
@@ -97,8 +130,25 @@ fn c_invalid_input_and_null_pointer() {
     // SAFETY: out is a live local; detail is null.
     let (bad, null) = unsafe {
         (
-            c::rm_solar_current_at_voltage(f64::NAN, 5.0, 1e-10, 1.5, 0.3, 300.0, &raw mut out, ptr::null_mut()),
-            c::rm_solar_short_circuit_current(5.0, 1e-10, 1.5, 0.3, 300.0, ptr::null_mut(), ptr::null_mut()),
+            c::rm_solar_current_at_voltage(
+                f64::NAN,
+                5.0,
+                1e-10,
+                1.5,
+                0.3,
+                300.0,
+                &raw mut out,
+                ptr::null_mut(),
+            ),
+            c::rm_solar_short_circuit_current(
+                5.0,
+                1e-10,
+                1.5,
+                0.3,
+                300.0,
+                ptr::null_mut(),
+                ptr::null_mut(),
+            ),
         )
     };
     assert_eq!(bad, 1 + 256);

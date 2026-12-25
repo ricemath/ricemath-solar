@@ -7,8 +7,8 @@ pub use measured::exports::*;
 pub use measured::spa::*;
 pub use propagate::exports::*;
 use ricemath_solar as solar;
-use solar::single_diode::{DesotoParameters, MaxPowerPoint};
 use solar::position::SunTimes;
+use solar::single_diode::{DesotoParameters, MaxPowerPoint};
 use solar::{Components, Error, Geocentric, Site, Topocentric};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
