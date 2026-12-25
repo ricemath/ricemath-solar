@@ -88,8 +88,14 @@ ONE-ROW.
         W-F(7) W-F(8) W-F(9) W-F(10) W-F(11) W-F(12) W-F(13) W-F(14) W-F(15) W-F(16) W-F(17)
     END-UNSTRING
     MOVE 0 TO W-NARGS
+    *> NUMVAL-F cannot read nan or inf: those rows are left to the other languages.
     PERFORM VARYING W-I FROM 3 BY 1 UNTIL W-I > 12
-        IF W-F(W-I)(1:1) NOT = "-"
+        IF W-F(W-I)(1:1) = "n" OR W-F(W-I)(1:1) = "i" OR W-F(W-I)(1:2) = "-i"
+            EXIT PARAGRAPH
+        END-IF
+    END-PERFORM
+    PERFORM VARYING W-I FROM 3 BY 1 UNTIL W-I > 12
+        IF W-F(W-I) NOT = "-"
             ADD 1 TO W-NARGS
             COMPUTE W-A(W-NARGS) = FUNCTION NUMVAL-F(W-F(W-I))
             MOVE W-A(W-NARGS) TO W-A32(W-NARGS)
