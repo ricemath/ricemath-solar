@@ -13,7 +13,9 @@ fn main() {
         .skip(1)
         .find_map(|a| a.parse().ok())
         .unwrap_or(1000);
-    let ghi: Vec<f64> = (0..rows).map(|i| 100.0 + f64::from(u32::try_from(i % 900).unwrap_or(0))).collect();
+    let ghi: Vec<f64> = (0..rows)
+        .map(|i| 100.0 + f64::from(u32::try_from(i % 900).unwrap_or(0)))
+        .collect();
     let mut out = vec![0.0_f64; rows];
     let reps = (2_000_000 / rows).max(1);
     let mut least = f64::MAX;
