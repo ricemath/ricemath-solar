@@ -1,0 +1,1 @@
+refurb check: all changed .py files clean (refurb 2.3.1, per-file and whole-repo). ValueError report-error not reproducible; remaining hits are pre-existing in untouched files. No merge markers in tree. No change made.
