@@ -374,7 +374,8 @@ is
          if not P.Ok then
             return Fail (P.Failure);
          end if;
-         V := Value (P.Value.Isotropic + P.Value.Circumsolar + P.Value.Horizon);
+         V :=
+           Value (P.Value.Isotropic + P.Value.Circumsolar + P.Value.Horizon);
          if V.Ok then
             return (True, Pos (V.Value));
          end if;
