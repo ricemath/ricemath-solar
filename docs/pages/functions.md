@@ -1395,7 +1395,7 @@ Module: `cell_temperature`.
 
 **Method:** Solves the circuit equation by its diode voltage.
 
-**Example:** `voltage_at_current(0.0, 6.0, 1e-10, 1.8, 0.0, f64::INFINITY)` returns about 41.7 (that is `a ln(1 + il/i0)`).
+**Example:** `voltage_at_current(0.0, 6.0, 1e-10, 1.8, 0.0, f64::INFINITY)` returns about 44.67 (that is `a ln(1 + il/i0)`).
 
 ### open_circuit_voltage
 
@@ -1419,7 +1419,7 @@ Module: `cell_temperature`.
 
 **Method:** Solves `I = 0` for the diode voltage.
 
-**Example:** `open_circuit_voltage(6.0, 1e-10, 1.8, 0.0, f64::INFINITY)` returns about 41.7.
+**Example:** `open_circuit_voltage(6.0, 1e-10, 1.8, 0.0, f64::INFINITY)` returns about 44.67.
 
 ### short_circuit_current
 
