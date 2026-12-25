@@ -86,6 +86,9 @@ class LibraryNotFoundError(OSError):
 from dataclasses import make_dataclass
 
 Components = make_dataclass("Components", [(n, float) for n in ("ghi", "dni", "dhi")], frozen=True)
+PerezComponents = make_dataclass(
+    "PerezComponents", [(n, float) for n in ("isotropic", "circumsolar", "horizon")], frozen=True
+)
 TrackerSurface = make_dataclass(
     "TrackerSurface", [(n, float) for n in ("surface_tilt", "surface_azimuth")], frozen=True
 )
@@ -116,9 +119,10 @@ BY_STATUS = {
 "#;
 
 /// The names that [`CLASSES`] defines and the module exports.
-const EXPORTS: [&str; 16] = [
+const EXPORTS: [&str; 17] = [
     "LibraryNotFoundError",
     "Components",
+    "PerezComponents",
     "TrackerSurface",
     "Site",
     "Geocentric",

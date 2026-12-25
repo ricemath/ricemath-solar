@@ -23,6 +23,7 @@ public static class Program
 
             Coverage();
             Replay();
+            PerezReplay();
             DeltaT();
             ArraysAndErrors();
             Threads();
@@ -225,6 +226,62 @@ public static class Program
             "-inf" => double.NegativeInfinity,
             _ => double.Parse(text, CultureInfo.InvariantCulture),
         };
+
+    // Replays tests/data/perez_sky_diffuse*.tsv in place with the tolerance of the Rust test.
+    private static void PerezReplay()
+    {
+        int valid = 0, invalid = 0;
+        foreach (bool single in new[] { false, true })
+        {
+            string file = "tests/data/perez_sky_diffuse" + (single ? "_f32" : string.Empty) + ".tsv";
+            double eps = single ? Math.Pow(2, -23) : Math.Pow(2, -52);
+            foreach (string line in File.ReadLines(file).Where(l => !l.StartsWith('#') && !l.StartsWith("function", StringComparison.Ordinal)))
+            {
+                string[] c = line.Split('\t');
+                double[] a = c[1..9].Select(Number).ToArray();
+                double Call()
+                {
+                    if (single)
+                    {
+                        float[] f = a.Select(v => (float)v).ToArray();
+                        if (c[9] == "-")
+                        {
+                            return Solar.PerezSkyDiffuse(f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7]);
+                        }
+
+                        var q = Solar.PerezComponents(f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7]);
+                        return new[] { q.Isotropic, q.Circumsolar, q.Horizon }[int.Parse(c[9], CultureInfo.InvariantCulture)];
+                    }
+
+                    if (c[9] == "-")
+                    {
+                        return Solar.PerezSkyDiffuse(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]);
+                    }
+
+                    var p = Solar.PerezComponents(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]);
+                    return new[] { p.Isotropic, p.Circumsolar, p.Horizon }[int.Parse(c[9], CultureInfo.InvariantCulture)];
+                }
+
+                if (c[10] == "-")
+                {
+                    double o = double.Parse(c[11], CultureInfo.InvariantCulture);
+                    double scale = double.Parse(c[12], CultureInfo.InvariantCulture);
+                    double k = double.Parse(c[13], CultureInfo.InvariantCulture);
+                    Check(Math.Abs(Call() - o) <= k * eps * scale, "perez " + line);
+                    valid++;
+                }
+                else
+                {
+                    var error = Assert.Throws(() => Call());
+                    Check((int)error.Kind == (c[10] == "NoValue" ? 2 : 1), "perez error kind " + line);
+                    invalid++;
+                }
+            }
+        }
+
+        Check(valid > 200 && invalid > 0, "perez rows");
+        Console.WriteLine("perez: " + valid + " rows, " + invalid + " errors");
+    }
 
     private static void DeltaT()
     {

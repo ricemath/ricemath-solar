@@ -1214,6 +1214,58 @@ public static partial class Solar
         return result;
     }
 
+    /// <summary>Calls the C function rm_solar_perez_sky_diffuse. The user page gives inputs, units and result.</summary>
+    public static double PerezSkyDiffuse(double surfaceTilt, double surfaceAzimuth, double solarZenith, double solarAzimuth, double dni, double dhi, double dniExtra, double airmassAbsolute)
+    {
+        var detail = default(ErrorDetail);
+        int status = Native.rm_solar_perez_sky_diffuse(surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth, dni, dhi, dniExtra, airmassAbsolute, out double result, ref detail);
+        if (status != 0)
+        {
+            throw new SolarException(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls the C function rm_solar_perez_sky_diffuse_f32. The user page gives inputs, units and result.</summary>
+    public static float PerezSkyDiffuse(float surfaceTilt, float surfaceAzimuth, float solarZenith, float solarAzimuth, float dni, float dhi, float dniExtra, float airmassAbsolute)
+    {
+        var detail = default(ErrorDetail);
+        int status = Native.rm_solar_perez_sky_diffuse_f32(surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth, dni, dhi, dniExtra, airmassAbsolute, out float result, ref detail);
+        if (status != 0)
+        {
+            throw new SolarException(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls the C function rm_solar_perez_components. The user page gives inputs, units and result.</summary>
+    public static PerezParts PerezComponents(double surfaceTilt, double surfaceAzimuth, double solarZenith, double solarAzimuth, double dni, double dhi, double dniExtra, double airmassAbsolute)
+    {
+        var detail = default(ErrorDetail);
+        int status = Native.rm_solar_perez_components(surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth, dni, dhi, dniExtra, airmassAbsolute, out PerezParts result, ref detail);
+        if (status != 0)
+        {
+            throw new SolarException(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls the C function rm_solar_perez_components_f32. The user page gives inputs, units and result.</summary>
+    public static PerezPartsF32 PerezComponents(float surfaceTilt, float surfaceAzimuth, float solarZenith, float solarAzimuth, float dni, float dhi, float dniExtra, float airmassAbsolute)
+    {
+        var detail = default(ErrorDetail);
+        int status = Native.rm_solar_perez_components_f32(surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth, dni, dhi, dniExtra, airmassAbsolute, out PerezPartsF32 result, ref detail);
+        if (status != 0)
+        {
+            throw new SolarException(status, in detail);
+        }
+
+        return result;
+    }
+
     /// <summary>Calls the C function rm_solar_klucher_sky_diffuse. The user page gives inputs, units and result.</summary>
     public static double KlucherSkyDiffuse(double surfaceTilt, double surfaceAzimuth, double solarZenith, double solarAzimuth, double ghi, double dhi)
     {

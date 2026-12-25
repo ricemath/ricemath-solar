@@ -8,7 +8,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// Pointers to the exported C functions (never read by Rust code).
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 259] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 266] = [
     AtomicPtr::new(ricemath_solar_capi::rm_solar_absolute_air_mass as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_absolute_air_mass_f32 as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_absolute_air_mass_f32_u as *mut ()),
@@ -178,6 +178,13 @@ pub(crate) static KEEP: [AtomicPtr<()>; 259] = [
     AtomicPtr::new(ricemath_solar_capi::rm_solar_orgill_hollands_f32_u as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_orgill_hollands_propagate as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_orgill_hollands_u as *mut ()),
+    AtomicPtr::new(ricemath_solar_capi::rm_solar_perez_components as *mut ()),
+    AtomicPtr::new(ricemath_solar_capi::rm_solar_perez_components_f32 as *mut ()),
+    AtomicPtr::new(ricemath_solar_capi::rm_solar_perez_sky_diffuse as *mut ()),
+    AtomicPtr::new(ricemath_solar_capi::rm_solar_perez_sky_diffuse_f32 as *mut ()),
+    AtomicPtr::new(ricemath_solar_capi::rm_solar_perez_sky_diffuse_f32_u as *mut ()),
+    AtomicPtr::new(ricemath_solar_capi::rm_solar_perez_sky_diffuse_propagate as *mut ()),
+    AtomicPtr::new(ricemath_solar_capi::rm_solar_perez_sky_diffuse_u as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_physical_iam as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_physical_iam_f32 as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_physical_iam_f32_u as *mut ()),

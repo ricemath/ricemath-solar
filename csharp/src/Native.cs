@@ -380,6 +380,22 @@ internal static partial class Native
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int rm_solar_reindl_sky_diffuse_f32(float surface_tilt, float surface_azimuth, float solar_zenith, float solar_azimuth, float dni, float ghi, float dhi, float dni_extra, out float result, ref ErrorDetail detail);
 
+    [LibraryImport(Library, EntryPoint = "rm_solar_perez_sky_diffuse")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_solar_perez_sky_diffuse(double surface_tilt, double surface_azimuth, double solar_zenith, double solar_azimuth, double dni, double dhi, double dni_extra, double airmass_absolute, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_solar_perez_sky_diffuse_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_solar_perez_sky_diffuse_f32(float surface_tilt, float surface_azimuth, float solar_zenith, float solar_azimuth, float dni, float dhi, float dni_extra, float airmass_absolute, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_solar_perez_components")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_solar_perez_components(double surface_tilt, double surface_azimuth, double solar_zenith, double solar_azimuth, double dni, double dhi, double dni_extra, double airmass_absolute, out PerezParts result, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_solar_perez_components_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_solar_perez_components_f32(float surface_tilt, float surface_azimuth, float solar_zenith, float solar_azimuth, float dni, float dhi, float dni_extra, float airmass_absolute, out PerezPartsF32 result, ref ErrorDetail detail);
+
     [LibraryImport(Library, EntryPoint = "rm_solar_klucher_sky_diffuse")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int rm_solar_klucher_sky_diffuse(double surface_tilt, double surface_azimuth, double solar_zenith, double solar_azimuth, double ghi, double dhi, out double result, ref ErrorDetail detail);
