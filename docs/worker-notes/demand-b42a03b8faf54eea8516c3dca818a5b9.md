@@ -1,1 +1,2 @@
 Plan: read AGENTS.md, add src/bulk.rs table+call_batch, Rust test tests/bulk_rust.rs, docs. Project has no pytest so Rust tests prove criteria.
+t1: read AGENTS, design: src/bulk.rs (table via row! macro, call_batch), tests/bulk_rust.rs, tools/check_bulk_table.py, spec/bulk.yaml, docs/bulk ids. Next: write bulk.rs
