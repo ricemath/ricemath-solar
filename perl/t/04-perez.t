@@ -26,7 +26,9 @@ for my $single ( 0, 1 ) {
     my $file = "$Bin/../../tests/data/perez_sky_diffuse" . ( $single ? '_f32' : q{} ) . '.tsv';
     my $eps  = 2**( $single ? -23 : -52 );
     open my $in, '<', $file or croak "Cannot read $file: $!";
-    while ( my $line = <$in> ) {
+    my @lines = <$in>;
+    close $in or croak "Cannot close $file: $!";
+    for my $line (@lines) {
         chomp $line;
         next if $line =~ /\A(?:\#|function)/xms;
         my @c    = split /\t/xms, $line, -1;
@@ -56,7 +58,6 @@ for my $single ( 0, 1 ) {
             $invalid++;
         }
     }
-    close $in or croak "Cannot close $file: $!";
 }
 ok( $valid > 200 && $invalid > 0, "rows replayed: $valid valid, $invalid invalid" );
 
