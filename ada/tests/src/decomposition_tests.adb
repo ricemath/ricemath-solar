@@ -1,9 +1,11 @@
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
+with Ricemath_Solar.Clearsky;
 with Ricemath_Solar.Decomposition;
 with Ricemath_Solar.Geometry;
 with Ricemath_Solar.Position;
+with Ricemath_Solar.Transposition;
 with Ricemath_Solar.Uncertain;
 
 package body Decomposition_Tests is
@@ -11,9 +13,11 @@ package body Decomposition_Tests is
    package DM is new Ricemath_Solar.Decomposition.Generic_Models (Long_Float);
 
    package GM is new Ricemath_Solar.Geometry.Generic_Models (Long_Float);
+   package CM is new Ricemath_Solar.Clearsky.Generic_Models (Long_Float);
+   package TM is new Ricemath_Solar.Transposition.Generic_Models (Long_Float);
    package PM is new Ricemath_Solar.Position.Generic_Models (Long_Float);
 
-   type Reals is array (1 .. 5) of Long_Float;
+   type Reals is array (1 .. 7) of Long_Float;
 
    generic
       with package X is new Ricemath_Solar.Uncertain.Generic_Measured (<>);
@@ -34,6 +38,8 @@ package body Decomposition_Tests is
    procedure Take_D is new Take (DM.M);
    procedure Take_G is new Take (GM.M);
    procedure Take_P is new Take (PM.M);
+   procedure Take_C is new Take (CM.M);
+   procedure Take_T is new Take (TM.M);
 
    Reference : constant String := "../tests/data/uncertain_reference.tsv";
 
@@ -48,8 +54,18 @@ package body Decomposition_Tests is
        then 3
        elsif Name in "absolute_air_mass" | "extraterrestrial_irradiance"
        then 2
-       elsif Name = "cos_angle_of_incidence"
+       elsif Name in "cos_angle_of_incidence"
        then 4
+       elsif Name = "haurwitz_ghi"
+       then 1
+       elsif Name = "ground_diffuse"
+       then 3
+       elsif Name = "beam_component"
+       then 5
+       elsif Name = "hay_davies_sky_diffuse"
+       then 7
+       elsif Name = "ineichen_perez"
+       then 5
        elsif Name = "boland"
        then 5
        elsif Name in "erbs_diffuse_fraction"
@@ -107,6 +123,10 @@ package body Decomposition_Tests is
                         is ((Value => V (I), Std_Dev => U (I)));
                         function Mm (I : Positive) return GM.Measured
                         is ((Value => V (I), Std_Dev => U (I)));
+                        function Mm (I : Positive) return TM.Measured
+                        is ((Value => V (I), Std_Dev => U (I)));
+                        function Mm (I : Positive) return CM.Measured
+                        is ((Value => V (I), Std_Dev => U (I)));
                         function Mm (I : Positive) return PM.Measured
                         is ((Value => V (I), Std_Dev => U (I)));
                         Want  : constant Long_Float :=
@@ -120,6 +140,13 @@ package body Decomposition_Tests is
                         procedure Pick
                           (P : GM.Types.Result; M : GM.Measured_Result);
                         procedure Pick
+                          (P : TM.Types.Result; M : TM.Measured_Result);
+                        procedure Pick
+                          (P : CM.Types.Result; M : CM.Measured_Result);
+                        procedure Pick
+                          (P : CM.Components_Result;
+                           M : CM.Measured_Components);
+                        procedure Pick
                           (P : PM.Types.Result; M : PM.Measured_Result);
                         procedure Pick
                           (P : PM.Pair_Result; M : PM.Measured_Pair);
@@ -128,6 +155,48 @@ package body Decomposition_Tests is
                            M : DM.Measured_Components);
                         procedure Pick
                           (P : DM.Types.Result; M : DM.Measured_Result);
+                        procedure Pick
+                          (P : TM.Types.Result; M : TM.Measured_Result) is
+                        begin
+                           Ok := P.Ok and then M.Ok;
+                           if Ok then
+                              Plain := P.Value;
+                              Take_T (M.Out_Value, NIn, Val, Sd, Gr);
+                           end if;
+                        end Pick;
+
+                        procedure Pick
+                          (P : CM.Types.Result; M : CM.Measured_Result) is
+                        begin
+                           Ok := P.Ok and then M.Ok;
+                           if Ok then
+                              Plain := P.Value;
+                              Take_C (M.Out_Value, NIn, Val, Sd, Gr);
+                           end if;
+                        end Pick;
+
+                        procedure Pick
+                          (P : CM.Components_Result;
+                           M : CM.Measured_Components) is
+                        begin
+                           Ok := P.Ok and then M.Ok;
+                           if Ok then
+                              Plain :=
+                                (if Part = "dni"
+                                 then P.Value.Dni
+                                 elsif Part = "dhi"
+                                 then P.Value.Dhi
+                                 else P.Value.Ghi);
+                              Take_C
+                                ((if Part = "dni"
+                                  then M.Dni
+                                  elsif Part = "dhi"
+                                  then M.Dhi
+                                  else M.Ghi),
+                                 NIn, Val, Sd, Gr);
+                           end if;
+                        end Pick;
+
                         procedure Pick
                           (P : GM.Types.Result; M : GM.Measured_Result) is
                         begin
@@ -258,6 +327,34 @@ package body Decomposition_Tests is
                                 (V (1), V (2), V (3)),
                               PM.Daily_Extraterrestrial_Horizontal
                                 (Mm (1), Mm (2), Mm (3)));
+                        elsif Name = "haurwitz_ghi" then
+                           Pick
+                             (CM.Haurwitz_Ghi (V (1)),
+                              CM.Haurwitz_Ghi (Mm (1)));
+                        elsif Name = "ineichen_perez" then
+                           Pick
+                             (CM.Ineichen_Perez (V (1), V (2), V (3), V (4),
+                                                 V (5)),
+                              CM.Ineichen_Perez
+                                (Mm (1), Mm (2), Mm (3), Mm (4), Mm (5)));
+                        elsif Name = "ground_diffuse" then
+                           Pick
+                             (TM.Ground_Diffuse (V (1), V (2), V (3)),
+                              TM.Ground_Diffuse (Mm (1), Mm (2), Mm (3)));
+                        elsif Name = "beam_component" then
+                           Pick
+                             (TM.Beam_Component
+                                (V (1), V (2), V (3), V (4), V (5)),
+                              TM.Beam_Component
+                                (Mm (1), Mm (2), Mm (3), Mm (4), Mm (5)));
+                        elsif Name = "hay_davies_sky_diffuse" then
+                           Pick
+                             (TM.Hay_Davies_Sky_Diffuse
+                                (V (1), V (2), V (3), V (4), V (5), V (6),
+                                 V (7)),
+                              TM.Hay_Davies_Sky_Diffuse
+                                (Mm (1), Mm (2), Mm (3), Mm (4), Mm (5),
+                                 Mm (6), Mm (7)));
                         elsif Name = "erbs" then
                            Pick
                              (DM.Erbs (V (1), V (2), V (3)),
