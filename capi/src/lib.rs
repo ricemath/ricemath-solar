@@ -403,8 +403,8 @@ macro_rules! components {
 }
 macro_rules! perez_components {
     ($doc:literal, $f64:ident, $f32:ident, $core:path, $($arg:ident),+) => {
-        scalar!(@one $doc, $f64, $core, f64, RmSolarPerezComponents<f64>, $($arg),+);
-        scalar!(@one $doc, $f32, $core, f32, RmSolarPerezComponents<f32>, $($arg),+);
+        scalar!(@one $doc, $f64, $core, f64, RmSolarPerezParts<f64>, $($arg),+);
+        scalar!(@one $doc, $f32, $core, f32, RmSolarPerezParts<f32>, $($arg),+);
     };
 }
 #[rustfmt::skip]
@@ -761,7 +761,7 @@ perez_components!("Perez components in W/m^2.", rm_solar_perez_components, rm_so
 scalar!("Klucher sky diffuse.", rm_solar_klucher_sky_diffuse, rm_solar_klucher_sky_diffuse_f32, solar::transposition::klucher_sky_diffuse, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi);
 #[rustfmt::skip]
 scalar!("King sky diffuse.", rm_solar_king_sky_diffuse, rm_solar_king_sky_diffuse_f32, solar::transposition::king_sky_diffuse, surface_tilt, solar_zenith, ghi, dhi);
-c_struct!(RmSolarPerezComponents, PerezComponents<T>, _;
+c_struct!(RmSolarPerezParts, PerezComponents<T>, _;
     isotropic: T => "Isotropic part in W/m².", circumsolar: T => "Circumsolar part in W/m².", horizon: T => "Horizon-brightening part in W/m².",
 );
 c_struct!(RmSolarSunTimes, SunTimes, _;
