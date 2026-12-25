@@ -611,7 +611,11 @@ test("wheel workflow builds and publishes only on a py-v tag", () => {
   assert.ok(text.includes("https://pypi.org/p/pyrmathsolar"));
   assert.equal(text.match(/id-token: write/g)?.length, 1);
   assert.ok(text.indexOf("id-token: write") > text.indexOf("  publish:"));
-  assert.equal(text.match(/\.\.\/python\/tests\/test_replay\.py/g)?.length, 2);
+  assert.equal(text.match(/\.\.\/python\/tests\/test_replay\.py/g)?.length, 3);
+  // The extra jobs are named extra-* and are not in the publish job (it takes wheels-* only).
+  assert.ok(text.includes("name: extra-sdist"));
+  assert.ok(text.includes("name: extra-freethreaded-"));
+  assert.ok(text.includes("--no-default-features --features free-threaded"));
   assert.doesNotMatch(text, /catalog|ricemath.roots|pyrmathroots/);
 });
 
@@ -626,7 +630,7 @@ test("Python package uses maturin and documents the compiled module", () => {
     'bindings = "pyo3"',
     'module-name = "pyrmathsolar._native_pyo3"',
     'manifest-path = "pyo3/Cargo.toml"',
-    '"pyo3/abi3-py311"',
+    '"pyo3/extension-module"',
   ])
     assert.ok(project.includes(setting), setting);
   assert.match(project, /requires\s*=\s*\["maturin/);

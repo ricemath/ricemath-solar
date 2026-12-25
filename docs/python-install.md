@@ -111,11 +111,11 @@ The file is `libricemath_solar_capi.dylib` on macOS and `ricemath_solar_capi.dll
 ## Error: library not found
 
 When the ctypes layer cannot load the library, the import raises `LibraryNotFoundError`.
-The message names the variable and the two paths that the package knows.
+The message names the variable and the three paths that the package knows.
 The message has this form:
 
 ```text
-Cannot load RICEMATH_SOLAR_LIB=<value>; wheel library: <path>; repository library: <path>
+Cannot load RICEMATH_SOLAR_LIB=<value>; wheel library: <path>; repository library: <path>; pyo3 module file: <path>
 ```
 
 To fix the error, build the C library and set `RICEMATH_SOLAR_LIB`.
