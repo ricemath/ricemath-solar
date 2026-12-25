@@ -64,7 +64,7 @@ def check_examples(text: str) -> list[str]:
     problems = [f"example missing: {name}" for name in EXAMPLES if name not in found]
     for name, code in found.items():
         done = subprocess.run(
-            [sys.executable, "-I", "-c", code],
+            [sys.executable, "-P", "-c", code],
             env=environment(), capture_output=True, text=True, check=False, timeout=50,
         )
         if done.returncode != 0:
@@ -156,7 +156,7 @@ def test_benchmark_table() -> None:
 
 def test_benchmark_command() -> None:
     """Given the command with 50 rows, when it runs, then it exits 0 and prints three numbers."""
-    command = [sys.executable, "-I", str(ROOT / "tools/bench/bulk_bench.py"), "--rows", "50"]
+    command = [sys.executable, "-P", str(ROOT / "tools/bench/bulk_bench.py"), "--rows", "50"]
     done = subprocess.run(command, env=environment(), cwd=ROOT, capture_output=True, text=True,
                           check=False, timeout=55)
     assert done.returncode == 0, done.stderr[-300:]
