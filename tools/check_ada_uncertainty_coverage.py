@@ -1,36 +1,41 @@
-"""Coverage check: every C function with an uncertainty form (_u or _propagate, the _f32 form
-counted with its f64 form) must have a Measured overload in ada/src, or be in EXCEPTIONS with a
-reason. Reads only repo files; keeps no state. Usage: check_ada_uncertainty_coverage.py [--self-test]
+"""Check Ada coverage of the C uncertainty functions.
+
+Every C function with an uncertainty form (_u or _propagate, the _f32 form counted with its f64
+form) must have a Measured overload in ada/src, or be in EXCEPTIONS with a reason. The check reads
+only repo files and keeps no state. Usage: check_ada_uncertainty_coverage.py [--self-test]
 """
-import os
+
 import re
+import shutil
 import sys
 import tempfile
 from pathlib import Path
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = Path(__file__).resolve().parent.parent
 HEADER = "capi/include/ricemath_solar_uncertain.h"
 ADA_DIR = "ada/src"
 
-# function name -> reason it cannot have an Ada form. "Not written yet" is not a reason.
-EXCEPTIONS = {}
+# Function name -> reason it cannot have an Ada form. "Not written yet" is not a reason.
+EXCEPTIONS: dict[str, str] = {}
 
 BAD_REASONS = ("not written yet", "not yet written", "todo", "later")
 
 FORM = re.compile(r"\brm_solar_([a-z0-9_]+?)(?:_f32)?_(?:u|propagate)(?:_f32)?\(")
 
 
-def c_functions(header_text):
-    """Function names with an uncertainty form; the _f32 form counts with its f64 form."""
+def c_functions(header_text: str) -> list[str]:
+    """Return the function names with an uncertainty form; f32 counts with f64."""
     return sorted({m.group(1) for m in FORM.finditer(header_text)})
 
 
-def ada_has(name, ada_text):
+def ada_has(name: str, ada_text: str) -> bool:
+    """Return True when the Ada text declares a Measured form of the function."""
     pat = r"function\s+" + re.escape(name) + r"\b[^;]*?\bmeasured\b"
     return re.search(pat, ada_text, re.DOTALL | re.IGNORECASE) is not None
 
 
-def check_exceptions(exceptions):
+def check_exceptions(exceptions: dict[str, str]) -> list[str]:
+    """Return the errors for empty or rejected exception reasons."""
     errors = []
     for name, reason in exceptions.items():
         if not reason.strip():
@@ -40,68 +45,70 @@ def check_exceptions(exceptions):
     return errors
 
 
-def check(root, exceptions=None):
+def check(root: Path, exceptions: dict[str, str] | None = None) -> tuple[list[str], list[str]]:
+    """Return the function names and the coverage errors for the tree at root."""
     exceptions = EXCEPTIONS if exceptions is None else exceptions
-    with open(os.path.join(root, HEADER), encoding="utf-8") as fh:
-        funcs = c_functions(fh.read())
+    funcs = c_functions((root / HEADER).read_text(encoding="utf-8"))
     ada = ""
-    d = os.path.join(root, ADA_DIR)
-    for f in sorted(os.listdir(d)):
-        if f.endswith(".ads"):
-            with open(os.path.join(d, f), encoding="utf-8") as fh:
-                ada += fh.read() + "\n"
+    for f in sorted((root / ADA_DIR).glob("*.ads")):
+        ada += f.read_text(encoding="utf-8") + "\n"
     errors = check_exceptions(exceptions)
-    for n in funcs:
-        if n not in exceptions and not ada_has(n, ada):
-            errors.append(f"no Ada Measured form: {n}")
+    errors += [
+        f"no Ada Measured form: {n}" for n in funcs if n not in exceptions and not ada_has(n, ada)
+    ]
     return funcs, errors
 
 
-def self_test():
-    import shutil
+def _fail(message: str) -> None:
+    """Stop the self-test with a message."""
+    raise SystemExit(message)
 
-    # the f32 and f64 forms count as one function
-    assert c_functions("rm_solar_a_u(x); rm_solar_a_f32_u(x); rm_solar_b_propagate(x);") == ["a", "b"]
-    assert c_functions("rm_solar_a_propagate_f32(x);") == ["a"]
-    # reasons
-    assert check_exceptions({"x": ""}) and check_exceptions({"x": "Not written yet"})
-    assert not check_exceptions({"x": "takes ranges, not scalars"})
-    # a removed form is reported by name, in a temporary copy
+
+def self_test() -> None:
+    """Prove that the check passes on good input and fails, by name, on removed forms."""
+    sample = "rm_solar_a_u(x); rm_solar_a_f32_u(x); rm_solar_b_propagate(x);"
+    if c_functions(sample) != ["a", "b"]:
+        _fail("self-test: f32 and f64 forms must count as one function")
+    if c_functions("rm_solar_a_propagate_f32(x);") != ["a"]:
+        _fail("self-test: propagate f32 form not counted")
+    if not (check_exceptions({"x": ""}) and check_exceptions({"x": "Not written yet"})):
+        _fail("self-test: bad reasons must be rejected")
+    if check_exceptions({"x": "takes ranges, not scalars"}):
+        _fail("self-test: a real reason must be accepted")
     with tempfile.TemporaryDirectory() as tmp:
+        tmp_root = Path(tmp)
         for rel in (HEADER, ADA_DIR):
-            src = os.path.join(ROOT, rel)
-            dst = os.path.join(tmp, rel)
-            Path(dst).parent.mkdir(parents=True, exist_ok=True)
-            if os.path.isdir(src):
+            src = ROOT / rel
+            dst = tmp_root / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            if src.is_dir():
                 shutil.copytree(src, dst)
             else:
                 shutil.copy(src, dst)
-        funcs, _ = check(tmp, {})
-        covered = [n for n in funcs if _ == [] or (f"no Ada Measured form: {n}") not in _]
+        funcs, errs = check(tmp_root, {})
+        covered = [n for n in funcs if f"no Ada Measured form: {n}" not in errs]
         if not covered:
-            print("self-test: no covered function to remove (skipping removal case)")
-        else:
-            victim = covered[0]
-            with open(os.path.join(tmp, HEADER), "a", encoding="utf-8") as fh:
-                fh.write("\nint rm_solar_zz_fake_function_u(void);\n")
-            _, errs = check(tmp, {})
-            assert "no Ada Measured form: zz_fake_function" in errs, errs
-            del victim
-            # remove one real Ada form
-            vic = covered[0]
-            d = os.path.join(tmp, ADA_DIR)
-            for f in os.listdir(d):
-                p = os.path.join(d, f)
-                if f.endswith(".ads"):
-                    t = Path(p).read_text(encoding="utf-8")
-                    t2 = re.sub(r"(?i)function\s+" + re.escape(vic) + r"\b", "function Renamed_" + vic, t)
-                    Path(p).write_text(t2, encoding="utf-8")
-            _, errs = check(tmp, {})
-            assert f"no Ada Measured form: {vic}" in errs, errs
+            _fail("self-test: no covered function to remove")
+        with (tmp_root / HEADER).open("a", encoding="utf-8") as fh:
+            fh.write("\nint rm_solar_zz_fake_function_u(void);\n")
+        _, errs = check(tmp_root, {})
+        if "no Ada Measured form: zz_fake_function" not in errs:
+            _fail(f"self-test: fake function not reported: {errs}")
+        vic = covered[0]
+        for p in (tmp_root / ADA_DIR).glob("*.ads"):
+            text = p.read_text(encoding="utf-8")
+            p.write_text(
+                re.sub(r"(?i)function\s+" + re.escape(vic) + r"\b", "function Renamed_" + vic, text),
+                encoding="utf-8",
+            )
+        _, errs = check(tmp_root, {})
+        if f"no Ada Measured form: {vic}" not in errs:
+            _fail(f"self-test: removed form not reported: {errs}")
     print("self-test ok")
 
 
-def main():
+def main() -> int:
+    """Run the coverage check or its self-test."""
     if "--self-test" in sys.argv:
         self_test()
         return 0
