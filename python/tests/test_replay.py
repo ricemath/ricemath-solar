@@ -73,7 +73,9 @@ FUNCTIONS = {
     "king_sky_diffuse": (solar.king_sky_diffuse, ()),
 }
 ROOT = Path(__file__).resolve().parents[2]
-NAMES = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text().split("];", 1)[0])
+# The Perez functions have their own replay files (test_perez.py), not the shared fixture rows.
+NAMES = [n for n in re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text().split("];", 1)[0])
+         if not n.startswith("perez_")]
 
 
 def numbers(text: str) -> list[float]:
