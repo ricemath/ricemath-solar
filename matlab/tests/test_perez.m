@@ -60,3 +60,7 @@ function test_perez()
         assert(~isempty(strfind(failure.message, "surface_tilt")));
     end
 end
+
+%!test
+%! % Given the Perez reference files and an invalid tilt, both must agree with the Rust results.
+%! test_perez();
