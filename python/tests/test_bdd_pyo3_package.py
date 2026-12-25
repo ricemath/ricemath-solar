@@ -165,7 +165,10 @@ def test_crate_manifest_is_correct() -> None:
     assert manifest["lib"]["name"] == "_native_pyo3"
     dependencies = manifest["dependencies"]
     assert re.fullmatch(r"=\d+\.\d+\.\d+", dependencies["pyo3"]["version"])
-    assert set(dependencies["pyo3"]["features"]) == {"abi3-py311", "extension-module"}
+    assert set(dependencies["pyo3"]["features"]) == {"extension-module"}
+    assert manifest["features"]["default"] == ["abi3"]
+    assert manifest["features"]["abi3"] == ["pyo3/abi3-py311"]
+    assert manifest["features"]["free-threaded"] == []
     assert (PACKAGE / dependencies["ricemath-solar"]["path"]).resolve() == ROOT
     assert "numpy" not in dependencies
     lock = (PACKAGE / "Cargo.lock").read_text(encoding="utf-8")
