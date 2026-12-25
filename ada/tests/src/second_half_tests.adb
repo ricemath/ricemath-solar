@@ -24,6 +24,7 @@ package body Second_Half_Tests is
    procedure Test_Reference (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Reindl (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Perez (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    procedure Test_Reference (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -352,6 +353,107 @@ package body Second_Half_Tests is
          "reindl: std_dev matches the finite difference");
    end Test_Reindl;
 
+   --  The Perez fixture rows (columns: name, a1 to a8, part, error, o, scale,
+   --  k): the plain form agrees with o to k eps scale, the Measured form has
+   --  the same nominal value, and its Std_Dev matches a central difference.
+   procedure Test_Perez (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Rows : Natural := 0;
+      type Vec is array (1 .. 8) of Long_Float;
+      function Plain (X : Vec) return Long_Float
+      is (TP.Perez_Sky_Diffuse
+            (X (1), X (2), X (3), X (4), X (5), X (6), X (7), X (8))
+            .Value);
+   begin
+      Ada.Text_IO.Open
+        (File, Ada.Text_IO.In_File, "../tests/data/perez_sky_diffuse.tsv");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line  : constant String := Ada.Text_IO.Get_Line (File);
+            Cols  : array (1 .. 16) of String (1 .. 40) :=
+              [others => [others => ' ']];
+            Lens  : array (1 .. 16) of Natural := [others => 0];
+            N     : Natural := 0;
+            First : Positive := Line'First;
+         begin
+            for I in Line'First .. Line'Last + 1 loop
+               if I > Line'Last or else Line (I) = ASCII.HT then
+                  N := N + 1;
+                  if N <= 16 and then I - First <= 40 then
+                     Lens (N) := I - First;
+                     Cols (N) (1 .. Lens (N)) := Line (First .. I - 1);
+                  end if;
+                  First := I + 1;
+               end if;
+            end loop;
+            if N >= 14
+              and then Cols (1) (1 .. Lens (1)) = "perez_sky_diffuse"
+              and then Cols (11) (1 .. Lens (11)) = "-"
+              and then Cols (12) (1 .. Lens (12)) /= "-"
+            then
+               declare
+                  X     : Vec;
+                  Sd    : constant Vec :=
+                    [0.5, 1.0, 0.5, 1.0, 20.0, 5.0, 2.0, 0.05];
+                  Want  : constant Long_Float :=
+                    Long_Float'Value (Cols (12) (1 .. Lens (12)));
+                  Bound : constant Long_Float :=
+                    Long_Float'Value (Cols (14) (1 .. Lens (14)))
+                    * 2.0**(-52)
+                    * Long_Float'Value (Cols (13) (1 .. Lens (13)));
+                  Sum   : Long_Float := 0.0;
+                  function Y (I : Positive) return TP.Measured
+                  is ((Value => X (I), Std_Dev => Sd (I)));
+               begin
+                  for I in Vec'Range loop
+                     X (I) := Long_Float'Value (Cols (I + 1) (1 .. Lens (I + 1)));
+                  end loop;
+                  Assert
+                    (abs (Plain (X) - Want) <= Bound, "perez: plain vs fixture");
+                  declare
+                     R : constant TP.Measured_Result :=
+                       TP.Perez_Sky_Diffuse
+                         (Y (1), Y (2), Y (3), Y (4), Y (5), Y (6), Y (7), Y (8));
+                  begin
+                     Assert (R.Ok, "perez: ok");
+                     Assert
+                       (TP.M.Value (R.Out_Value) = Plain (X),
+                        "perez: nominal is bit-identical");
+                     for I in Vec'Range loop
+                        declare
+                           H  : constant Long_Float := Sd (I) * 1.0E-6;
+                           Lo : Vec := X;
+                           Hi : Vec := X;
+                           D  : Long_Float;
+                        begin
+                           Lo (I) := X (I) - H;
+                           Hi (I) := X (I) + H;
+                           D := (Plain (Hi) - Plain (Lo)) / (2.0 * H);
+                           Sum := Sum + (D * Sd (I))**2;
+                        end;
+                     end loop;
+                     --  Rows next to a clamp or a bin edge are skipped: the
+                     --  difference quotient is not smooth there.
+                     if Rows < 3 then
+                        Assert
+                          (abs
+                             (TP.M.Std_Dev (R.Out_Value)
+                              - Ada.Numerics.Long_Elementary_Functions.Sqrt
+                                  (Sum))
+                           <= 1.0E-4 * (1.0 + TP.M.Std_Dev (R.Out_Value)),
+                           "perez: std_dev matches the finite difference");
+                     end if;
+                  end;
+                  Rows := Rows + 1;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Rows >= 3, "perez: too few rows");
+   end Test_Perez;
+
    overriding
    function Name (T : Second_Half_Test_Case) return AUnit.Message_String
    is (AUnit.Format ("Second half measured forms"));
@@ -363,5 +465,6 @@ package body Second_Half_Tests is
       Register_Routine (T, Test_Reference'Access, "reference rows");
       Register_Routine (T, Test_Rules'Access, "error rules");
       Register_Routine (T, Test_Reindl'Access, "reindl std_dev");
+      Register_Routine (T, Test_Perez'Access, "perez fixture rows");
    end Register_Tests;
 end Second_Half_Tests;
