@@ -9,7 +9,7 @@ import argparse
 import math
 import pathlib
 import platform
-from typing import Any
+from collections.abc import Callable
 
 import mpmath as mp
 import numpy as np
@@ -24,12 +24,15 @@ HIGH = (["-5.743", "21.77", "-27.49", "11.56"], ["41.40", "-118.5", "66.05", "31
         ["-47.01", "184.2", "-222.0", "73.81"])
 
 
-def poly(coefs: list, x: Any, num: Any) -> Any:
+def poly(coefs: list, x: float, num: Callable[..., float]) -> float:
     """Evaluate sum c_i x^i with the constants made by num (a power sum, not Horner)."""
     return sum(num(c) * x ** i for i, c in enumerate(coefs))
 
 
-def kn(kt: Any, am: Any, num: Any, exp: Any, parts: bool = False) -> Any:
+def kn(
+    kt: float, am: float, num: Callable[..., float], exp: Callable[..., float],
+    *, parts: bool = False,
+) -> float:
     """Kn = max(Knc - dKn, 0) with the air mass capped at 12 (the form of the report)."""
     am = min(am, num("12"))
     a, b, c = LOW if kt <= num("0.60") else HIGH
@@ -40,24 +43,24 @@ def kn(kt: Any, am: Any, num: Any, exp: Any, parts: bool = False) -> Any:
     return max(k - d, num("0"))
 
 
-def mpnum(v: str) -> Any:
+def mpnum(v: str) -> float:
     """Exact decimal constant in mpmath."""
     return mp.mpf(v)
 
 
-def fl(v: str) -> Any:
+def fl(v: str) -> float:
     """Constant rounded once to float64."""
     return np.float64(v)
 
 
-def evaluate(function: str, args: list, kind: str, parts: bool = False) -> Any:
+def evaluate(function: str, args: list, kind: str, *, parts: bool = False) -> float:
     """Evaluate one function with mpmath (kind mp) or numpy float64 (kind x)."""
     num, exp, cos = (mpnum, mp.exp, mp.cos) if kind == "mp" else (fl, np.exp, np.cos)
     conv = mp.mpf if kind == "mp" else np.float64
     a = [conv(v) for v in args]
     rad = (mp.pi / 180) if kind == "mp" else np.float64(np.pi / 180)
     if function == "disc_kn":
-        return kn(a[0], a[1], num, exp, parts)
+        return kn(a[0], a[1], num, exp, parts=parts)
     if function == "airmass_kasten1966":
         z = a[0]
         return num("1") / (cos(z * rad) + num("0.15") * (num("93.885") - z) ** num("-1.253"))
@@ -65,7 +68,7 @@ def evaluate(function: str, args: list, kind: str, parts: bool = False) -> Any:
     if ghi == 0:
         return num("0")
     kt = min(ghi / (i0 * cos(zenith * rad)), num("1"))
-    return i0 * kn(kt, am, num, exp, parts)
+    return i0 * kn(kt, am, num, exp, parts=parts)
 
 
 def good_cases() -> list[tuple[str, list[float]]]:
@@ -81,22 +84,23 @@ def good_cases() -> list[tuple[str, list[float]]]:
     return cases
 
 
-def partial(function: str, args: list[float], j: int, t: Any) -> Any:
+def partial(function: str, args: list[float], j: int, t: float) -> float:
     """Evaluate with argument j replaced by t (binds its inputs, for numeric derivatives)."""
     return evaluate(function, [t if n == j else w for n, w in enumerate(args)], "mp")
 
 
-def sensitivity(function: str, args: list[float], j: int) -> Any:
+def sensitivity(function: str, args: list[float], j: int) -> float:
     """Return |a do/da| for argument j."""
     v = args[j]
     return abs(v * mp.diff(lambda t: partial(function, args, j, t), v))
 
 
-def scale_of(function: str, args: list[float], o: Any) -> float:
+def scale_of(function: str, args: list[float], o: float) -> float:
     """Size sum |o| + |a do/da| (+ the parts size) used to scale the tolerance."""
     scale = abs(o) + sum(sensitivity(function, args, i) for i, v in enumerate(args) if v != 0)
     if function != "airmass_kasten1966":
-        scale += abs(evaluate(function, args, "mp", True)) * (1361 if function == "disc" else 1)
+        weight = 1361 if function == "disc" else 1
+        scale += abs(evaluate(function, args, "mp", parts=True)) * weight
     return float(scale) or 1.0
 
 
@@ -122,7 +126,7 @@ BAD = {
 }
 
 
-def bad_rows(rnd: Any) -> list[list[str]]:
+def bad_rows(rnd: Callable[..., float]) -> list[list[str]]:
     """Make the invalid-input rows, one argument at a time."""
     out = []
     for function, (names, base_raw, invalid) in BAD.items():
