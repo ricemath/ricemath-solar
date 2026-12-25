@@ -1,7 +1,7 @@
 """Scenarios of features/bulk_bindings.feature, one plain pytest test per scenario.
 
 pytest-bdd is not installed in the gate, so each scenario is a plain test (as python/tests does);
-test_feature_lists_every_scenario keeps the feature file and this module equal. The table of
+test_feature_matches_scenarios keeps the feature file and this module equal. The table of
 functions is the Rust table: the names come from the C function that finds an id, never from a
 second list. The C library comes from RICEMATH_SOLAR_LIB or target/release.
 """
