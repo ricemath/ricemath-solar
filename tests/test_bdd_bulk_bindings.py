@@ -105,14 +105,12 @@ def c_call(number: int, rows: int, cols: list, out: array, status: array) -> int
     lib = native_lib.LIB
     code = ct.c_double
     call = lib.rm_solar_bulk_call
-    call.argtypes = [ct.c_uint32, ct.c_uint64] + [ct.c_void_p] * 5
-    call.restype = ct.c_int32
     held = [(code * len(c)).from_buffer(c) for c in cols]
     pointers = (ct.c_void_p * len(held))(*(ct.addressof(h) for h in held))
     lengths = (ct.c_uint64 * len(held))(*(len(c) for c in cols))
     results = (ct.c_void_p * 1)(ct.addressof((code * len(out)).from_buffer(out)) if rows else None)
     codes = (ct.c_int32 * rows).from_buffer(status) if rows else None
-    return call(number, rows, pointers, lengths, results, codes, None)
+    return call(ct.c_uint32(number), ct.c_uint64(rows), pointers, lengths, results, codes, None)
 
 
 def forms(native: ModuleType) -> dict:
@@ -138,13 +136,12 @@ def plain(name: str, row: list[float]) -> tuple[float, int]:
     return value, 0
 
 
-def test_feature_lists_every_scenario() -> None:
+def test_feature_matches_scenarios() -> None:
     """Given the feature file, when it is read, then each scenario has its test here."""
     text = FEATURE.read_text(encoding="utf-8")
-    names = re.findall(r"^\s*Scenario: (.+?)\s*$", text, re.MULTILINE)
-    assert sorted(names) == sorted(SCENARIOS)
-    for test in SCENARIOS.values():
-        assert callable(globals()[test])
+    listed = {m.group(1) for m in re.finditer(r"^\s*Scenario: (.+?)\s*$", text, re.M)}
+    assert listed == set(SCENARIOS)
+    assert all(callable(globals().get(test)) for test in SCENARIOS.values())
 
 
 def test_every_function(native: ModuleType) -> None:
@@ -179,8 +176,6 @@ def test_c_finds_the_id(native: ModuleType) -> None:
     """Given each name and one unknown name, then the C function gives the id or the error."""
     lib = native_lib.LIB
     find = lib.rm_solar_bulk_function_id
-    find.argtypes = [ct.c_char_p, ct.POINTER(ct.c_uint32), ct.c_void_p]
-    find.restype = ct.c_int32
     ids = []
     for name, number, _ in table():
         found = ct.c_uint32(0)
@@ -253,12 +248,14 @@ def test_call_array_forms(native: ModuleType) -> None:
         if pd is not None:
             inputs["pandas"] = [pd.Series(c) for c in rows]
         results = []
+        status = None
         for kind, value in inputs.items():
             calls.clear()
             (out,), status = call_array("ross_temperature", value)
             assert calls == [1], kind
             results.append((out.tobytes(), status.tobytes()))
         assert len(set(results)) == 1
+        assert status is not None
         assert list(status)[:3] == [0, 1, 0]
     if missing:
         pytest.skip(f"skipped the {' and '.join(missing)} part: not installed")

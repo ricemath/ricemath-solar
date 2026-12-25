@@ -12,10 +12,6 @@ import ctypes as ct
 import importlib
 from collections.abc import Callable, Sequence
 
-STATUS_OK = 0
-STATUS_INVALID_INPUT = 1
-STATUS_NO_VALUE = 2
-STATUS_OTHER = 3
 _KINDS = {"d": (ct.c_double, "f64"), "f": (ct.c_float, "f32")}
 _INT32 = ("i", "l")
 
@@ -50,8 +46,6 @@ def _function_id(function: str | int) -> int:
     if isinstance(function, int):
         return function
     number = ct.c_uint32()
-    lib.rm_solar_bulk_function_id.argtypes = [ct.c_char_p, ct.POINTER(ct.c_uint32), ct.c_void_p]
-    lib.rm_solar_bulk_function_id.restype = ct.c_int32
     if lib.rm_solar_bulk_function_id(function.encode(), ct.byref(number), None):
         message = f"unknown function {function!r}"
         raise ValueError(message)
@@ -66,7 +60,7 @@ def bulk_function_id(name: str) -> int:
 def _pointer(view: memoryview) -> tuple[ct.Array | None, int]:
     """Return a ctypes array over the items (a copy when the buffer is read-only)."""
     kind = _KINDS.get(view.format, (ct.c_int32, ""))[0]
-    n = view.shape[0]
+    n = len(view)
     if n == 0:
         return None, 0
     array_type = kind * n
@@ -94,7 +88,7 @@ def call_batch(
     suffix = "_f32" if kind is ct.c_float else ""
     holders = [_pointer(_view(a, ("d", "f"), writable=False)) for a in inputs]
     out_holders = [_pointer(_view(a, ("d", "f"), writable=True)) for a in outputs]
-    rows = status.shape[0]
+    rows = len(status)
     lengths = (ct.c_uint64 * len(holders))(*(n for _, n in holders))
     in_pointers = (ct.c_void_p * len(holders))(
         *(ct.addressof(h) if h is not None else None for h, _ in holders)
@@ -104,10 +98,8 @@ def call_batch(
     )
     codes = (ct.c_int32 * rows).from_buffer(status) if rows else None
     call = getattr(lib, f"rm_solar_bulk_call{suffix}")
-    call.argtypes = [ct.c_uint32, ct.c_uint64] + [ct.c_void_p] * 5
-    call.restype = ct.c_int32
     # ctypes releases the interpreter lock during this call.
-    result = call(_function_id(function), rows, in_pointers, lengths, out_pointers, codes, None)
+    result = call(ct.c_uint32(_function_id(function)), ct.c_uint64(rows), in_pointers, lengths, out_pointers, codes, None)
     if result:
         message = f"bulk call failed with status {result}"
         raise ValueError(message)
