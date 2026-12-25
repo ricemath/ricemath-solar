@@ -3,6 +3,9 @@ with AUnit.Assertions;
 with Ricemath_Solar;
 with Ricemath_Solar.Cell_Temperature;
 with Ricemath_Solar.Iam;
+with Ricemath_Solar.Spa_Geocentric;
+with Ricemath_Solar.Position;
+with Ricemath_Solar.Spa_Topocentric;
 
 package body Uncertain_Tests is
    use AUnit.Assertions;
@@ -27,6 +30,10 @@ package body Uncertain_Tests is
    procedure Test_Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Iam_Reference (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Iam_Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Geocentric (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Topocentric (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Solar_Position (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Sun_Times (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    function Plain_Of
      (Name : String; V : CT.M.Real_Array) return CT.Types.Result
@@ -356,8 +363,158 @@ package body Uncertain_Tests is
          "plain error kept");
    end Test_Iam_Rules;
 
+   procedure Test_Geocentric (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package G renames Ricemath_Solar.Spa_Geocentric;
+      Jd        : constant Long_Float := 2_451_545.0;
+      Dt        : constant Long_Float := 64.0;
+      P         : constant G.Geocentric_Result := G.Spa_Geocentric (Jd, Dt);
+      Res       : constant G.Measured_Geocentric :=
+        G.Spa_Geocentric ((Jd, 0.01), (Dt, 1.0));
+      Bad       : constant G.Measured_Geocentric :=
+        G.Spa_Geocentric ((Jd, -1.0), (Dt, 1.0));
+      Out_Range : constant G.Measured_Geocentric :=
+        G.Spa_Geocentric ((1.0, 0.01), (Dt, 1.0));
+   begin
+      Assert (P.Ok and then Res.Ok, "ok");
+      Assert
+        (G.M.Value (Res.Declination) = P.Value.Declination
+         and then G.M.Value (Res.Equation_Of_Time) = P.Value.Equation_Of_Time
+         and then G.M.Value (Res.Radius_Vector) = P.Value.Radius_Vector,
+         "nominal values are the plain values");
+      Assert (G.M.Std_Dev (Res.Declination) > 0.0, "declination std_dev");
+      Assert (G.M.Std_Dev (Res.Right_Ascension) > 0.0, "ra std_dev");
+      Assert (not Bad.Ok, "negative std_dev is an error");
+      Assert (not Out_Range.Ok, "jd out of range is an error");
+   end Test_Geocentric;
+
+   procedure Test_Topocentric (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package P renames Ricemath_Solar.Spa_Topocentric;
+      Sun   : constant Ricemath_Solar.Long_Float_Types.Geocentric :=
+        (Right_Ascension        => 202.0,
+         Declination            => -9.3,
+         Radius_Vector          => 0.996,
+         Apparent_Sidereal_Time => 318.0,
+         others                 => 0.0);
+      Place : constant Ricemath_Solar.Long_Float_Types.Site :=
+        (39.74, -105.18, 1830.0, 820.0, 11.0, 0.5667);
+      Plain : constant P.Topocentric_Result := P.Spa_Topocentric (Sun, Place);
+      Res   : constant P.Measured_Topocentric :=
+        P.Spa_Topocentric
+          ((202.0, 0.01),
+           P.M.Exact (-9.3),
+           P.M.Exact (0.996),
+           P.M.Exact (318.0),
+           ((39.74, 0.01),
+            (-105.18, 0.01),
+            P.M.Exact (1830.0),
+            P.M.Exact (820.0),
+            P.M.Exact (11.0),
+            P.M.Exact (0.5667)));
+      Bad   : constant P.Measured_Topocentric :=
+        P.Spa_Topocentric
+          ((202.0, -1.0),
+           P.M.Exact (-9.3),
+           P.M.Exact (0.996),
+           P.M.Exact (318.0),
+           (P.M.Exact (39.74),
+            P.M.Exact (-105.18),
+            P.M.Exact (1830.0),
+            P.M.Exact (820.0),
+            P.M.Exact (11.0),
+            P.M.Exact (0.5667)));
+   begin
+      Assert (Plain.Ok and then Res.Ok, "ok");
+      Assert
+        (P.M.Value (Res.Zenith) = Plain.Value.Zenith
+         and then P.M.Value (Res.Azimuth) = Plain.Value.Azimuth,
+         "nominal values are the plain values");
+      Assert (P.M.Std_Dev (Res.Zenith) > 0.0, "zenith std_dev");
+      Assert (not Bad.Ok, "negative std_dev is an error");
+   end Test_Topocentric;
+
+   procedure Test_Solar_Position (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      package P renames Ricemath_Solar.Position;
+      package Tp renames Ricemath_Solar.Spa_Topocentric;
+      Place : constant Ricemath_Solar.Long_Float_Types.Site :=
+        (39.74, -105.18, 1830.0, 820.0, 11.0, 0.5667);
+      Plain : constant Tp.Topocentric_Result :=
+        P.Solar_Position (2_452_930.5, 67.0, Place);
+      Res   : constant Tp.Measured_Topocentric :=
+        P.Solar_Position
+          ((2_452_930.5, 0.001),
+           Tp.M.Exact (67.0),
+           ((39.74, 0.01),
+            (-105.18, 0.01),
+            Tp.M.Exact (1830.0),
+            Tp.M.Exact (820.0),
+            Tp.M.Exact (11.0),
+            Tp.M.Exact (0.5667)));
+      Bad   : constant Tp.Measured_Topocentric :=
+        P.Solar_Position
+          ((1.0, 0.001),
+           Tp.M.Exact (67.0),
+           (Tp.M.Exact (39.74),
+            Tp.M.Exact (-105.18),
+            Tp.M.Exact (1830.0),
+            Tp.M.Exact (820.0),
+            Tp.M.Exact (11.0),
+            Tp.M.Exact (0.5667)));
+   begin
+      Assert (Plain.Ok and then Res.Ok, "ok");
+      Assert
+        (Tp.M.Value (Res.Zenith) = Plain.Value.Zenith
+         and then Tp.M.Value (Res.Azimuth) = Plain.Value.Azimuth,
+         "nominal values are the plain values");
+      Assert (Tp.M.Std_Dev (Res.Zenith) > 0.0, "zenith std_dev");
+      Assert (not Bad.Ok, "jd out of range is an error");
+   end Test_Solar_Position;
+
+   procedure Test_Sun_Times (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package P renames Ricemath_Solar.Position;
+      package Tp renames Ricemath_Solar.Spa_Topocentric;
+      Place : constant Ricemath_Solar.Long_Float_Types.Site :=
+        (39.74, -105.18, 1830.0, 820.0, 11.0, 0.5667);
+      Plain : constant P.Sun_Times_Result :=
+        P.Sun_Rise_Transit_Set (2_452_930.5, 67.0, Place);
+      Res   : constant P.Measured_Sun_Times :=
+        P.Sun_Rise_Transit_Set
+          ((2_452_930.5, 0.001),
+           Tp.M.Exact (67.0),
+           ((39.74, 0.01),
+            (-105.18, 0.01),
+            Tp.M.Exact (1830.0),
+            Tp.M.Exact (820.0),
+            Tp.M.Exact (11.0),
+            Tp.M.Exact (0.5667)));
+      Bad   : constant P.Measured_Sun_Times :=
+        P.Sun_Rise_Transit_Set
+          ((1.0, 0.001),
+           Tp.M.Exact (67.0),
+           (Tp.M.Exact (39.74),
+            Tp.M.Exact (-105.18),
+            Tp.M.Exact (1830.0),
+            Tp.M.Exact (820.0),
+            Tp.M.Exact (11.0),
+            Tp.M.Exact (0.5667)));
+   begin
+      Assert (Plain.Ok and then Res.Ok, "ok");
+      Assert
+        (Tp.M.Value (Res.Sunrise) = Plain.Value.Sunrise
+         and then Tp.M.Value (Res.Sunset) = Plain.Value.Sunset
+         and then Tp.M.Value (Res.Transit) = Plain.Value.Transit,
+         "nominal values are the plain values");
+      Assert (Tp.M.Std_Dev (Res.Sunrise) > 0.0, "sunrise std_dev");
+      Assert (not Bad.Ok, "jd out of range is an error");
+   end Test_Sun_Times;
+
    overriding
-   function Name (T : Uncertain_Test_Case) return AUnit.Message_String
+
+     function Name (T : Uncertain_Test_Case) return AUnit.Message_String
    is (AUnit.Format ("Uncertain"));
 
    overriding
@@ -368,5 +525,12 @@ package body Uncertain_Tests is
       Register_Routine (T, Test_Rules'Access, "exact, correlation, errors");
       Register_Routine (T, Test_Iam_Reference'Access, "iam reference rows");
       Register_Routine (T, Test_Iam_Rules'Access, "iam seam, correlation");
+      Register_Routine (T, Test_Geocentric'Access, "spa geocentric measured");
+      Register_Routine
+        (T, Test_Topocentric'Access, "spa topocentric measured");
+      Register_Routine
+        (T, Test_Solar_Position'Access, "solar position measured");
+      Register_Routine
+        (T, Test_Sun_Times'Access, "sun rise transit set measured");
    end Register_Tests;
 end Uncertain_Tests;

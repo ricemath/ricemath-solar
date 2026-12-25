@@ -41,6 +41,7 @@ RUST_ONLY = {
     "deltat", "perezcomponents", "perezskydiffuse",
     "desotoparameters", "currentatvoltage", "voltageatcurrent", "opencircuitvoltage",
     "shortcircuitcurrent", "maxpowerpoint",
+    "callbatch", "callbatchf32", "functionbyid", "functionbyname",
 }
 # The DISC functions: the pages of the languages that have them list them; the other pages list them
 # when their language has them.

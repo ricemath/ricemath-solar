@@ -456,6 +456,278 @@ is
               R);
       end Cos_Angle_Of_Incidence;
 
+      function Next_Seam
+        (O       : Output;
+         V, S    : Real_Array;
+         Lo, Hi  : Real_Array;
+         Names   : String;
+         Dec     : D.Dual;
+         Seam_In : Positive;
+         Seam_Nm : String;
+         R       : Correlation) return Output;
+      --  A further seam on an output that may already have a note.
+
+      function Next_Seam
+        (O       : Output;
+         V, S    : Real_Array;
+         Lo, Hi  : Real_Array;
+         Names   : String;
+         Dec     : D.Dual;
+         Seam_In : Positive;
+         Seam_Nm : String;
+         R       : Correlation) return Output
+      is
+         Dr : constant D.Grad := D.Gradient (Dec, V'Length);
+         Dg : constant Real_Array (1 .. V'Length) :=
+           Real_Array (Dr (1 .. V'Length));
+         Dv : constant Output := Build (V, S, Lo, Hi, Dg, Names, Dec.V, R);
+      begin
+         return Seam_Note (O, Seam_In, Seam_Nm, Dec.V, Std_Dev (Dv));
+      end Next_Seam;
+
+      function Ideal_Parts
+        (Zenith, Azimuth, Tilt, Axis_Azimuth : D.Dual) return D.Dual;
+      --  The angle in degrees; Across and Normal are rebuilt by callers.
+
+      function Ideal_Parts
+        (Zenith, Azimuth, Tilt, Axis_Azimuth : D.Dual) return D.Dual
+      is
+         Z      : constant D.Dual := D.Rad (Zenith);
+         Dd     : constant D.Dual := D.Rad (Azimuth - Axis_Azimuth);
+         B      : constant D.Dual := D.Rad (Tilt);
+         Across : constant D.Dual := D.Sin (Z) * D.Sin (Dd);
+         Normal : constant D.Dual :=
+           D.Cos (B) * D.Cos (Z) - D.Sin (B) * D.Sin (Z) * D.Cos (Dd);
+      begin
+         return D.Deg (D.Atan2 (Across, Normal));
+      end Ideal_Parts;
+
+      function Ideal_Cut
+        (Zenith, Azimuth, Tilt, Axis_Azimuth : D.Dual) return D.Dual;
+      --  The deciding quantity of the wrap at +-180 degrees: sin z sin d
+      --  where the normal is negative, else no seam.
+
+      function Ideal_Cut
+        (Zenith, Azimuth, Tilt, Axis_Azimuth : D.Dual) return D.Dual
+      is
+         Z      : constant D.Dual := D.Rad (Zenith);
+         Dd     : constant D.Dual := D.Rad (Azimuth - Axis_Azimuth);
+         B      : constant D.Dual := D.Rad (Tilt);
+         Across : constant D.Dual := D.Sin (Z) * D.Sin (Dd);
+         Normal : constant D.Dual :=
+           D.Cos (B) * D.Cos (Z) - D.Sin (B) * D.Sin (Z) * D.Cos (Dd);
+      begin
+         return (if Normal.V >= 0.0 then D.Const (No_Seam) else Across);
+      end Ideal_Cut;
+
+      function Tracker_Ideal_Rotation
+        (Solar_Zenith, Solar_Azimuth, Axis_Tilt, Axis_Azimuth : Measured;
+         R                                                    : Correlation :=
+           No_Correlation) return Measured_Result
+      is
+         Zd : constant D.Dual := D.Var (Solar_Zenith.Value, 1);
+         Ad : constant D.Dual := D.Var (Solar_Azimuth.Value, 2);
+         Td : constant D.Dual := D.Var (Axis_Tilt.Value, 3);
+         Xd : constant D.Dual := D.Var (Axis_Azimuth.Value, 4);
+      begin
+         return
+           Finish
+             (Tracker_Ideal_Rotation
+                (Solar_Zenith.Value,
+                 Solar_Azimuth.Value,
+                 Axis_Tilt.Value,
+                 Axis_Azimuth.Value),
+              Ideal_Parts (Zd, Ad, Td, Xd),
+              [Solar_Zenith.Value,
+               Solar_Azimuth.Value,
+               Axis_Tilt.Value,
+               Axis_Azimuth.Value],
+              [Solar_Zenith.Std_Dev,
+               Solar_Azimuth.Std_Dev,
+               Axis_Tilt.Std_Dev,
+               Axis_Azimuth.Std_Dev],
+              [0.0, -360.0, 0.0, -360.0],
+              [180.0, 360.0, 90.0, 360.0],
+              "solar_zenith,solar_azimuth,axis_tilt,axis_azimuth",
+              Ideal_Cut (Zd, Ad, Td, Xd),
+              2,
+              "solar_azimuth",
+              R);
+      end Tracker_Ideal_Rotation;
+
+      function Tracker_Rotation
+        (Solar_Zenith, Solar_Azimuth, Axis_Tilt, Axis_Azimuth : Measured;
+         Max_Angle, Gcr                                       : Measured;
+         Backtrack                                            : Boolean;
+         R                                                    : Correlation :=
+           No_Correlation) return Measured_Result
+      is
+         Zd    : constant D.Dual := D.Var (Solar_Zenith.Value, 1);
+         Ad    : constant D.Dual := D.Var (Solar_Azimuth.Value, 2);
+         Td    : constant D.Dual := D.Var (Axis_Tilt.Value, 3);
+         Xd    : constant D.Dual := D.Var (Axis_Azimuth.Value, 4);
+         Md    : constant D.Dual := D.Var (Max_Angle.Value, 5);
+         Gd    : constant D.Dual := D.Var (Gcr.Value, 6);
+         Ang   : constant D.Dual := Ideal_Parts (Zd, Ad, Td, Xd);
+         Cs    : constant D.Dual := D.Cos (D.Rad (Ang));
+         Ratio : constant D.Dual := (if Cs.V < 0.0 then -Cs else Cs) / Gd;
+         Back  : constant Boolean := Backtrack and then Ratio.V < 1.0;
+         Theta : constant D.Dual :=
+           (if not Back
+            then Ang
+            elsif Ang.V < 0.0
+            then Ang + D.Deg (D.Arccos (Ratio))
+            else Ang - D.Deg (D.Arccos (Ratio)));
+         Out_D : constant D.Dual :=
+           (if Theta.V > Md.V
+            then Md
+            elsif Theta.V < -Md.V
+            then -Md
+            else Theta);
+         V     : constant Real_Array :=
+           [Solar_Zenith.Value,
+            Solar_Azimuth.Value,
+            Axis_Tilt.Value,
+            Axis_Azimuth.Value,
+            Max_Angle.Value,
+            Gcr.Value];
+         S     : constant Real_Array :=
+           [Solar_Zenith.Std_Dev,
+            Solar_Azimuth.Std_Dev,
+            Axis_Tilt.Std_Dev,
+            Axis_Azimuth.Std_Dev,
+            Max_Angle.Std_Dev,
+            Gcr.Std_Dev];
+         Lo    : constant Real_Array := [0.0, -360.0, 0.0, -360.0, 0.0, 0.0];
+         Hi    : constant Real_Array := [90.0, 360.0, 90.0, 360.0, 90.0, 1.0];
+         Names : constant String :=
+           "solar_zenith,solar_azimuth,axis_tilt,axis_azimuth,max_angle,gcr";
+         Plain : constant Result :=
+           Tracker_Rotation
+             (Solar_Zenith.Value,
+              Solar_Azimuth.Value,
+              Axis_Tilt.Value,
+              Axis_Azimuth.Value,
+              Max_Angle.Value,
+              Gcr.Value,
+              Backtrack);
+         E     : constant Error := Input_Error (S, R);
+      begin
+         if E.Kind /= No_Error then
+            return (Ok => False, Failure => E);
+         elsif not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         --  Seams in order: the wrap, the start of backtracking, the two
+         --  clamps. The first one in reach gives the note.
+         declare
+            O1 : constant Output :=
+              Out_Of
+                (Plain.Value,
+                 Out_D,
+                 V,
+                 S,
+                 Lo,
+                 Hi,
+                 Names,
+                 Ideal_Cut (Zd, Ad, Td, Xd),
+                 2,
+                 "solar_azimuth",
+                 R);
+            O2 : constant Output :=
+              Next_Seam
+                (O1,
+                 V,
+                 S,
+                 Lo,
+                 Hi,
+                 Names,
+                 (if Backtrack
+                  then Ratio - D.Const (1.0)
+                  else D.Const (No_Seam)),
+                 1,
+                 "solar_zenith",
+                 R);
+            O3 : constant Output :=
+              Next_Seam
+                (O2, V, S, Lo, Hi, Names, Md - Theta, 5, "max_angle", R);
+            O4 : constant Output :=
+              Next_Seam
+                (O3, V, S, Lo, Hi, Names, Theta + Md, 5, "max_angle", R);
+         begin
+            return (Ok => True, Out_Value => O4);
+         end;
+      end Tracker_Rotation;
+
+      function Tracker_Surface
+        (Rotation, Axis_Tilt, Axis_Azimuth : Measured;
+         R                                 : Correlation := No_Correlation)
+         return Measured_Surface
+      is
+         Rd    : constant D.Dual := D.Var (Rotation.Value, 1);
+         Bd    : constant D.Dual := D.Var (Axis_Tilt.Value, 2);
+         Gd    : constant D.Dual := D.Var (Axis_Azimuth.Value, 3);
+         Sb    : constant D.Dual := D.Sin (D.Rad (Bd));
+         Cb    : constant D.Dual := D.Cos (D.Rad (Bd));
+         Sg    : constant D.Dual := D.Sin (D.Rad (Gd));
+         Cg    : constant D.Dual := D.Cos (D.Rad (Gd));
+         St    : constant D.Dual := D.Sin (D.Rad (Rd));
+         Ct    : constant D.Dual := D.Cos (D.Rad (Rd));
+         East  : constant D.Dual := Cg * St - Sb * Sg * Ct;
+         North : constant D.Dual := -(Sb * Cg * Ct) - Sg * St;
+         Up    : constant D.Dual := Cb * Ct;
+         Tilt  : constant D.Dual :=
+           D.Deg (D.Atan2 (D.Sqrt (East * East + North * North), Up));
+         Raw   : constant D.Dual := D.Deg (D.Atan2 (East, North));
+         Az    : constant D.Dual :=
+           (if Raw.V < 0.0 then Raw + D.Const (360.0) else Raw);
+         V     : constant Real_Array :=
+           [Rotation.Value, Axis_Tilt.Value, Axis_Azimuth.Value];
+         S     : constant Real_Array :=
+           [Rotation.Std_Dev, Axis_Tilt.Std_Dev, Axis_Azimuth.Std_Dev];
+         Lo    : constant Real_Array := [-180.0, 0.0, -360.0];
+         Hi    : constant Real_Array := [180.0, 90.0, 360.0];
+         Names : constant String := "rotation,axis_tilt,axis_azimuth";
+         Plain : constant Surface_Result :=
+           Tracker_Surface
+             (Rotation.Value, Axis_Tilt.Value, Axis_Azimuth.Value);
+         E     : constant Error := Input_Error (S, R);
+      begin
+         if E.Kind /= No_Error then
+            return (Ok => False, Failure => E);
+         elsif not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         return
+           (Ok      => True,
+            Tilt    =>
+              Out_Of
+                (Plain.Value.Tilt,
+                 Tilt,
+                 V,
+                 S,
+                 Lo,
+                 Hi,
+                 Names,
+                 D.Const (No_Seam),
+                 1,
+                 "rotation",
+                 R),
+            Azimuth =>
+              Out_Of
+                (Plain.Value.Azimuth,
+                 Az,
+                 V,
+                 S,
+                 Lo,
+                 Hi,
+                 Names,
+                 Raw,
+                 1,
+                 "rotation",
+                 R));
+      end Tracker_Surface;
+
       function Absolute_Air_Mass
         (Relative_Air_Mass, Pressure : Measured;
          R                           : Correlation := No_Correlation)
@@ -479,6 +751,154 @@ is
               "relative_air_mass",
               R);
       end Absolute_Air_Mass;
+
+      function Relative_Air_Mass
+        (Zenith : Measured; R : Correlation := No_Correlation)
+         return Measured_Result
+      is
+         Z     : constant D.Dual := D.Var (Zenith.Value, 1);
+         Tail  : constant D.Dual :=
+           D.Pow_C (D.Const (C (96.07995)) - Z, C (-1.6364));
+         Out_D : constant D.Dual :=
+           D.Pow_C (D.Cos (D.Rad (Z)) + D.Scale (Tail, C (0.50572)), -1.0);
+      begin
+         return
+           Finish
+             (Relative_Air_Mass (Zenith.Value),
+              Out_D,
+              [Zenith.Value],
+              [Zenith.Std_Dev],
+              [0.0],
+              [90.0],
+              "zenith",
+              D.Const (No_Seam),
+              1,
+              "zenith",
+              R);
+      end Relative_Air_Mass;
+
+      function Profile_Angle
+        (Solar_Zenith, Solar_Azimuth, Surface_Azimuth : Measured;
+         R                                            : Correlation :=
+           No_Correlation) return Measured_Result
+      is
+         Z      : constant D.Dual := D.Rad (D.Var (Solar_Zenith.Value, 1));
+         Across : constant D.Dual :=
+           D.Sin (Z)
+           * D.Cos
+               (D.Rad
+                  (D.Var (Solar_Azimuth.Value, 2)
+                   - D.Var (Surface_Azimuth.Value, 3)));
+      begin
+         return
+           Finish
+             (Profile_Angle
+                (Solar_Zenith.Value,
+                 Solar_Azimuth.Value,
+                 Surface_Azimuth.Value),
+              D.Deg (D.Atan2 (D.Cos (Z), Across)),
+              [Solar_Zenith.Value, Solar_Azimuth.Value, Surface_Azimuth.Value],
+              [Solar_Zenith.Std_Dev,
+               Solar_Azimuth.Std_Dev,
+               Surface_Azimuth.Std_Dev],
+              [0.0, -360.0, -360.0],
+              [90.0, 360.0, 360.0],
+              "solar_zenith,solar_azimuth,surface_azimuth",
+              D.Const (No_Seam),
+              1,
+              "solar_zenith",
+              R);
+      end Profile_Angle;
+
+      function Masking_Angle
+        (Surface_Tilt, Gcr, Slant_Height : Measured;
+         R                               : Correlation := No_Correlation)
+         return Measured_Result
+      is
+         B    : constant D.Dual := D.Rad (D.Var (Surface_Tilt.Value, 1));
+         Span : constant D.Dual :=
+           D.Var (Gcr.Value, 2)
+           * (D.Const (1.0) - D.Var (Slant_Height.Value, 3));
+      begin
+         return
+           Finish
+             (Masking_Angle
+                (Surface_Tilt.Value, Gcr.Value, Slant_Height.Value),
+              D.Deg
+                (D.Atan2 (Span * D.Sin (B), D.Const (1.0) - Span * D.Cos (B))),
+              [Surface_Tilt.Value, Gcr.Value, Slant_Height.Value],
+              [Surface_Tilt.Std_Dev, Gcr.Std_Dev, Slant_Height.Std_Dev],
+              [0.0, 0.0, 0.0],
+              [90.0, 1.0, 1.0],
+              "surface_tilt,gcr,slant_height",
+              D.Const (No_Seam),
+              1,
+              "surface_tilt",
+              R);
+      end Masking_Angle;
+
+      function Masked_Sky_View_Factor
+        (Surface_Tilt, Masking_Angle : Measured;
+         R                           : Correlation := No_Correlation)
+         return Measured_Result
+      is
+         C : constant D.Dual :=
+           D.Cos
+             (D.Scale
+                (D.Rad
+                   (D.Var (Surface_Tilt.Value, 1)
+                    + D.Var (Masking_Angle.Value, 2)),
+                 0.5));
+      begin
+         return
+           Finish
+             (Masked_Sky_View_Factor (Surface_Tilt.Value, Masking_Angle.Value),
+              C * C,
+              [Surface_Tilt.Value, Masking_Angle.Value],
+              [Surface_Tilt.Std_Dev, Masking_Angle.Std_Dev],
+              [0.0, 0.0],
+              [90.0, 90.0],
+              "surface_tilt,masking_angle",
+              D.Const (No_Seam),
+              1,
+              "surface_tilt",
+              R);
+      end Masked_Sky_View_Factor;
+
+      function Row_Shaded_Fraction
+        (Profile_Angle, Surface_Tilt, Gcr : Measured;
+         R                                : Correlation := No_Correlation)
+         return Measured_Result
+      is
+         P     : constant D.Dual := D.Var (Profile_Angle.Value, 1);
+         Sum   : constant D.Dual := P + D.Var (Surface_Tilt.Value, 2);
+         V     : constant D.Dual :=
+           D.Const (1.0)
+           - D.Sin (D.Rad (P)) / (D.Var (Gcr.Value, 3) * D.Sin (D.Rad (Sum)));
+         Out_D : constant D.Dual :=
+           (if V.V < 0.0
+            then D.Const (0.0)
+            elsif V.V > 1.0
+            then D.Const (1.0)
+            else V);
+      begin
+         return
+           Finish
+             (Row_Shaded_Fraction
+                (Profile_Angle.Value, Surface_Tilt.Value, Gcr.Value),
+              Out_D,
+              [Profile_Angle.Value, Surface_Tilt.Value, Gcr.Value],
+              [Profile_Angle.Std_Dev, Surface_Tilt.Std_Dev, Gcr.Std_Dev],
+              [0.0, 0.0, 0.0],
+              [180.0, 90.0, 1.0],
+              "profile_angle,surface_tilt,gcr",
+              (if V.V < 0.0 or else V.V > 1.0
+               then D.Const (No_Seam)
+               else D.Const (1.0) - V),
+              1,
+              "profile_angle",
+              R);
+      end Row_Shaded_Fraction;
 
       function Extraterrestrial_Irradiance
         (Day_Of_Year, Solar_Constant : Measured;

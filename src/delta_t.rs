@@ -2,7 +2,7 @@
 //! of Espenak and Meeus, as published on the NASA eclipse site (`docs/sources/` holds the fetched
 //! page; `PROVENANCE.md` has its row; `spec/delta_t.yaml` the citations).
 //!
-//! Row `SOLAR-DELTA-T-RS`; validated by `tests/delta_t.rs` and specified in `spec/delta_t.yaml`.
+//! The specification is in `spec/delta_t.yaml` and the tests are in `tests/delta_t.rs`.
 //!
 //! Public signatures:
 //!

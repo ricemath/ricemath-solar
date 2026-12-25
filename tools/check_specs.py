@@ -14,7 +14,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = ["time", "geometry", "spa_geocentric", "spa_topocentric", "position", "clearsky",
-           "decomposition", "delta_t", "transposition", "iam", "cell_temperature", "single_diode"]
+           "decomposition", "delta_t", "transposition", "iam", "cell_temperature",
+           "single_diode", "bulk"]
 KEYS = ["name", "module", "status", "row", "functions", "signatures", "summary", "fixture",
         "formula", "range_note", "citations", "validation", "types"]
 READ = {"direct", "via", "none"}
@@ -45,6 +46,8 @@ def public_functions(lib: str) -> tuple[dict[str, str], list[str]]:
 
 def fixture_faults(where: str, fixture: str, listed: list[str]) -> list[str]:
     """Return the faults of the fixture key of a spec."""
+    if fixture.strip() == "none":
+        return []
     parts = fixture.split()
     if len(parts) != 2:
         return [f"{where}: fixture must be '<file> <key>'"]

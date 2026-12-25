@@ -8,13 +8,16 @@ The library has no dependency. An error is a value, not an exception.
 
 ## Install
 
-With [Alire](https://alire.ada.dev/), run this command in your crate:
+The Ada library is not on the Alire index yet. Use a copy of this repository.
+
+With [Alire](https://alire.ada.dev/), make a copy of the repository. In your crate, run this command. The crate name is the name in `ada/alire.toml`. Replace `<path of the copy>` with the path of your copy:
 
 ```sh
-alr with ricemath_solar
+git clone https://github.com/ricemath/ricemath-solar
+alr with ricemath_solar --use=<path of the copy>/ada
 ```
 
-From a clone of the repository, add the project file to yours:
+Or use the project file `ada/ricemath_solar.gpr` with `gprbuild`. Add it to your project file:
 
 ```ada
 with "path/to/ricemath-solar/ada/ricemath_solar.gpr";

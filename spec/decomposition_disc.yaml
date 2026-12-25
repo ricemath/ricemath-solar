@@ -17,7 +17,7 @@ citations:
   - source: "Maxwell, E. L., A quasi-physical model for converting hourly global horizontal to direct normal insolation, SERI/TR-215-3087 (1987), https://docs.nlr.gov/docs/legosti/old/3087.pdf"
     locator: "eqs (3-3), (3-8) to (3-17)"
     read: via
-    via: task SOLAR-DISC-DIRECT-NORMAL-RS
+    via: the text that asked for this function; the source was not read
   - source: "numpy (BSD-3-Clause), numpy 2.5.5"
     locator: "route X values only (numpy float64 of the same equations); source not read"
     read: none
