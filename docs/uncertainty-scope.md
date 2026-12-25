@@ -85,9 +85,17 @@ Excel status: both add-ins have a `_U` function beside each in-scope function th
 | `position::sunset_hour_angle` | in scope | see the function doc | polar day and night branches (`src/position.rs:330-332`); step 0 (acos(-1) = 180, acos(1) = 0), slope infinite at the edge | corner |
 | `position::daily_extraterrestrial_horizontal` | in scope | see the function doc | polar day and night branches (`src/position.rs:376`); step 0 | corner |
 | `position::daily_extraterrestrial_horizontal` | in scope | see the function doc | integral clamped at 0 (`src/position.rs:376`); step 0 | corner |
+| `single_diode::desoto_parameters` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
+| `single_diode::current_at_voltage` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
+| `single_diode::voltage_at_current` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
+| `single_diode::open_circuit_voltage` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
+| `single_diode::short_circuit_current` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
+| `single_diode::max_power_point` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
 | `spa_geocentric::spa_geocentric` | in scope | jd in [990_557.5, 3_912_880.5]; delta_t in [-8000.0, 8000.0] | longitude, right ascension and sidereal time wrap (`src/spa_geocentric.rs:limit`); step 360 | jump |
 | `spa_geocentric::spa_geocentric` | in scope | jd in [990_557.5, 3_912_880.5]; delta_t in [-8000.0, 8000.0] | equation of time changes by 1440 minutes beyond +-20 (`src/spa_geocentric.rs:equation_of_time`); step 1440 | jump |
-| `spa_topocentric::spa_topocentric` | in scope | right_ascension finite; apparent_sidereal_time finite | none read in src/ (one closed form on the whole domain) | none |
+| `spa_topocentric::spa_topocentric` | in scope | right_ascension finite; apparent_sidereal_time finite | topocentric hour angle wraps by 360 degrees (`src/spa_topocentric/uncertain_forms.rs:topocentric_dual`); step 360 | jump |
+| `spa_topocentric::spa_topocentric` | in scope | right_ascension finite; apparent_sidereal_time finite | refraction switches on at -(0.26667 + refraction) (`src/spa_topocentric/uncertain_forms.rs:topocentric_dual`); step of the refraction at the horizon, about 0.5 degree | jump |
+| `spa_topocentric::spa_topocentric` | in scope | right_ascension finite; apparent_sidereal_time finite | azimuth wraps by 360 degrees (`src/spa_topocentric/uncertain_forms.rs:topocentric_dual`); step 360 | jump |
 | `time::julian_day` | not in scope | integer arguments (year, month): exact calendar function | | |
 | `time::unix_to_julian_day` | in scope | seconds finite | none read in src/ (one closed form on the whole domain) | none |
 | `transposition::isotropic_sky_diffuse` | in scope | surface_tilt in [T::ZERO, T::from_f64(180.0]; dhi in [T::ZERO, T::MAX] | none read in src/ (one closed form on the whole domain) | none |
@@ -99,12 +107,6 @@ Excel status: both add-ins have a `_U` function beside each in-scope function th
 | `transposition::king_sky_diffuse` | in scope | see the function doc | result clamped at 0 (`src/transposition.rs:437`) | open: step not yet calculated |
 | `transposition::perez_components` | in scope | dni in [T::ZERO, T::MAX]; dhi in [T::ZERO, T::MAX]; airmass_absolute in [T::ZERO, T::MAX] | dhi == 0 branch; e bin bounds (jump); cos(aoi) clamped at 0; cos(zenith) floor cos 85 deg (`src/transposition.rs:533-552`) | open: step not yet calculated |
 | `transposition::perez_sky_diffuse` | in scope | see the function doc | e bin bounds (jump); sum clamped at 0; dhi == 0 branch (`src/transposition.rs:599-620`) | open: step not yet calculated |
-| `single_diode::desoto_parameters` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
-| `single_diode::current_at_voltage` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
-| `single_diode::voltage_at_current` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
-| `single_diode::open_circuit_voltage` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
-| `single_diode::short_circuit_current` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
-| `single_diode::max_power_point` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
 
 Ada coverage: `tools/check_ada_uncertainty_coverage.py` (run by `tools/gate.sh`) reads
 `capi/include/ricemath_solar_uncertain.h` and fails when a function with a `_u` or `_propagate`
