@@ -107,6 +107,8 @@ var pendingGo = []string{
 	"perez_sky_diffuse",
 	"perez_sky_diffuse_u",
 	"perez_sky_diffuse_propagate",
+	"perez_components_u",
+	"perez_components_propagate",
 	"sandia_module_temperature_u",
 	"sandia_module_temperature_propagate",
 	"sandia_cell_temperature_u",
