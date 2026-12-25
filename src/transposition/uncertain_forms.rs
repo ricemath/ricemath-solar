@@ -6,7 +6,7 @@
 
 use super::{
     beam_component, ground_diffuse, hay_davies_sky_diffuse, isotropic_sky_diffuse,
-    king_sky_diffuse, klucher_sky_diffuse, reindl_sky_diffuse,
+    king_sky_diffuse, klucher_sky_diffuse, perez_sky_diffuse, reindl_sky_diffuse,
 };
 use crate::Float;
 use crate::uncertain::{
@@ -532,7 +532,7 @@ with_fn!(
             Dual::c(0.0)
         };
         let f2 = Dual::c(k[3]) + d.scale(k[4]) + zr.scale(k[5]);
-        let floor85 = Dual::c(85.0).rad().cos().v;
+        let floor85 = Dual::<0>::c(85.0).rad().cos().v;
         let cz = zr.cos();
         let b = if pick(cz.v >= floor85, sel, 12) {
             cz

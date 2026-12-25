@@ -83,6 +83,33 @@ fn properties_both_types() {
     properties::<f32>();
 }
 
+/// The `_propagate` form gives the plain value with the same bits, and a gradient that agrees with
+/// central differences of the plain function (route P for the first-order rule).
+#[test]
+fn propagate_matches_plain_and_differences() {
+    use ricemath_solar::transposition::perez_sky_diffuse_propagate;
+    let v = [30.0_f64, 180.0, 40.0, 150.0, 800.0, 100.0, 1361.0, 1.3];
+    let u = [0.5, 1.0, 0.5, 1.0, 20.0, 5.0, 2.0, 0.05];
+    let f = |x: &[f64; 8]| {
+        perez_sky_diffuse(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7]).unwrap()
+    };
+    let p = perez_sky_diffuse_propagate(&v, &u, None).unwrap();
+    assert_eq!(p.value.to_bits(), f(&v).to_bits());
+    assert!(p.std_dev > 0.0);
+    for i in 0..8 {
+        let h = 1e-6 * v[i].abs().max(1.0);
+        let (mut lo, mut hi) = (v, v);
+        lo[i] -= h;
+        hi[i] += h;
+        let d = (f(&hi) - f(&lo)) / (2.0 * h);
+        assert!(
+            (p.gradient[i] - d).abs() <= 1e-5 * d.abs().max(1e-3),
+            "input {i}: {} {d}",
+            p.gradient[i]
+        );
+    }
+}
+
 /// A negative sum gives 0 (large air mass in bin 8 at a vertical tilt), and the model jumps at a
 /// bound: the value at 1.065 uses the row of bin 2, the value just below uses bin 1.
 #[test]
