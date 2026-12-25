@@ -401,6 +401,12 @@ macro_rules! components {
         scalar!(@one $doc, $f32, $core, f32, RmSolarComponents<f32>, $($arg),+);
     };
 }
+macro_rules! perez_components {
+    ($doc:literal, $f64:ident, $f32:ident, $core:path, $($arg:ident),+) => {
+        scalar!(@one $doc, $f64, $core, f64, RmSolarPerezComponents<f64>, $($arg),+);
+        scalar!(@one $doc, $f32, $core, f32, RmSolarPerezComponents<f32>, $($arg),+);
+    };
+}
 #[rustfmt::skip]
 scalar!("Cosine of incidence (a ratio).", rm_solar_cos_angle_of_incidence, rm_solar_cos_angle_of_incidence_f32, solar::geometry::cos_angle_of_incidence, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth);
 #[rustfmt::skip]
@@ -750,9 +756,7 @@ scalar!("Reindl sky diffuse.", rm_solar_reindl_sky_diffuse, rm_solar_reindl_sky_
 #[rustfmt::skip]
 scalar!("Perez sky diffuse.", rm_solar_perez_sky_diffuse, rm_solar_perez_sky_diffuse_f32, solar::transposition::perez_sky_diffuse, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute);
 #[rustfmt::skip]
-scalar!(@one "Perez components.", rm_solar_perez_components, solar::transposition::perez_components, f64, RmSolarPerezComponents<f64>, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute);
-#[rustfmt::skip]
-scalar!(@one "Perez components.", rm_solar_perez_components_f32, solar::transposition::perez_components, f32, RmSolarPerezComponents<f32>, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute);
+perez_components!("Perez components in W/m^2.", rm_solar_perez_components, rm_solar_perez_components_f32, solar::transposition::perez_components, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute);
 #[rustfmt::skip]
 scalar!("Klucher sky diffuse.", rm_solar_klucher_sky_diffuse, rm_solar_klucher_sky_diffuse_f32, solar::transposition::klucher_sky_diffuse, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi);
 #[rustfmt::skip]

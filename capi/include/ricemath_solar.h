@@ -36,6 +36,8 @@ typedef struct rm_solar_components_f32 { float ghi; float dni; float dhi; } rm_s
 typedef struct rm_solar_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_solar_error_detail;
 typedef struct rm_solar_surface_orientation { double surface_tilt; double surface_azimuth; } rm_solar_surface_orientation;
 typedef struct rm_solar_surface_orientation_f32 { float surface_tilt; float surface_azimuth; } rm_solar_surface_orientation_f32;
+typedef struct rm_solar_perez_components { double isotropic; double circumsolar; double horizon; } rm_solar_perez_components;
+typedef struct rm_solar_perez_components_f32 { float isotropic; float circumsolar; float horizon; } rm_solar_perez_components_f32;
 typedef struct rm_solar_sun_times { double transit; double sunrise; double sunset; } rm_solar_sun_times;
 typedef struct rm_solar_analytic_position { double zenith; double azimuth; } rm_solar_analytic_position;
 typedef struct rm_solar_analytic_position_f32 { float zenith; float azimuth; } rm_solar_analytic_position_f32;
@@ -153,6 +155,10 @@ int32_t rm_solar_daily_extraterrestrial_horizontal_f32(float latitude, float dec
 /* transposition */
 int32_t rm_solar_reindl_sky_diffuse(double surface_tilt, double surface_azimuth, double solar_zenith, double solar_azimuth, double dni, double ghi, double dhi, double dni_extra, double *out, rm_solar_error_detail *detail);
 int32_t rm_solar_reindl_sky_diffuse_f32(float surface_tilt, float surface_azimuth, float solar_zenith, float solar_azimuth, float dni, float ghi, float dhi, float dni_extra, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_perez_sky_diffuse(double surface_tilt, double surface_azimuth, double solar_zenith, double solar_azimuth, double dni, double dhi, double dni_extra, double airmass_absolute, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_perez_sky_diffuse_f32(float surface_tilt, float surface_azimuth, float solar_zenith, float solar_azimuth, float dni, float dhi, float dni_extra, float airmass_absolute, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_perez_components(double surface_tilt, double surface_azimuth, double solar_zenith, double solar_azimuth, double dni, double dhi, double dni_extra, double airmass_absolute, rm_solar_perez_components *out, rm_solar_error_detail *detail);
+int32_t rm_solar_perez_components_f32(float surface_tilt, float surface_azimuth, float solar_zenith, float solar_azimuth, float dni, float dhi, float dni_extra, float airmass_absolute, rm_solar_perez_components_f32 *out, rm_solar_error_detail *detail);
 int32_t rm_solar_klucher_sky_diffuse(double surface_tilt, double surface_azimuth, double solar_zenith, double solar_azimuth, double ghi, double dhi, double *out, rm_solar_error_detail *detail);
 int32_t rm_solar_klucher_sky_diffuse_f32(float surface_tilt, float surface_azimuth, float solar_zenith, float solar_azimuth, float ghi, float dhi, float *out, rm_solar_error_detail *detail);
 int32_t rm_solar_king_sky_diffuse(double surface_tilt, double solar_zenith, double ghi, double dhi, double *out, rm_solar_error_detail *detail);

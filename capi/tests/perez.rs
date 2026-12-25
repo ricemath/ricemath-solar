@@ -1,0 +1,103 @@
+//! The Perez exports of the C library replay `tests/data/perez_sky_diffuse.tsv` (read in place) and
+//! `perez_sky_diffuse_f32.tsv` with the tolerance of `tests/perez_sky_diffuse.rs`.
+//! The functions take no callback, so no callback error can cross the C call.
+use ricemath_solar_capi::{self as c, RmSolarErrorDetail as Detail, RmSolarPerezComponents as Parts};
+
+const DATA_F64: &str = include_str!("../../tests/data/perez_sky_diffuse.tsv");
+const DATA_F32: &str = include_str!("../../tests/data/perez_sky_diffuse_f32.tsv");
+
+fn rows(data: &str) -> impl Iterator<Item = Vec<&str>> {
+    data.lines()
+        .filter(|s| !s.starts_with('#') && !s.starts_with("function"))
+        .map(|l| l.split('\t').collect())
+}
+
+fn call64(a: &[f64], part: &str) -> (i32, f64) {
+    let mut d = Detail::default();
+    let mut y = [0.0_f64; 1];
+    let mut p = Parts::<f64>::default();
+    // SAFETY: all pointers refer to live, aligned locals that do not overlap.
+    let code = unsafe {
+        if part == "-" {
+            c::rm_solar_perez_sky_diffuse(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], y.as_mut_ptr(), &raw mut d)
+        } else {
+            c::rm_solar_perez_components(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], &raw mut p, &raw mut d)
+        }
+    };
+    let v = match part {
+        "0" => p.isotropic,
+        "1" => p.circumsolar,
+        "2" => p.horizon,
+        _ => y[0],
+    };
+    (code, v)
+}
+
+fn call32(a: &[f32], part: &str) -> (i32, f64) {
+    let mut d = Detail::default();
+    let mut y = [0.0_f32; 1];
+    let mut p = Parts::<f32>::default();
+    // SAFETY: all pointers refer to live, aligned locals that do not overlap.
+    let code = unsafe {
+        if part == "-" {
+            c::rm_solar_perez_sky_diffuse_f32(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], y.as_mut_ptr(), &raw mut d)
+        } else {
+            c::rm_solar_perez_components_f32(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], &raw mut p, &raw mut d)
+        }
+    };
+    let v = match part {
+        "0" => p.isotropic,
+        "1" => p.circumsolar,
+        "2" => p.horizon,
+        _ => y[0],
+    };
+    (code, f64::from(v))
+}
+
+fn replay(data: &str, eps: f64, single: bool) -> (usize, usize) {
+    let (mut ok_rows, mut err_rows) = (0, 0);
+    for r in rows(data) {
+        let a: Vec<f64> = r[1..=8].iter().map(|s| s.parse().unwrap()).collect();
+        let (code, y) = if single {
+            let b: Vec<f32> = a.iter().map(|v| *v as f32).collect();
+            call32(&b, r[9])
+        } else {
+            call64(&a, r[9])
+        };
+        if r[10] == "-" {
+            let [o, scale, k]: [f64; 3] = core::array::from_fn(|i| r[11 + i].parse().unwrap());
+            assert_eq!(code, 0, "{r:?}");
+            assert!((y - o).abs() <= k * eps * scale, "{r:?}: y {y}");
+            ok_rows += 1;
+        } else {
+            assert_ne!(code, 0, "{r:?}");
+            assert_eq!(code & 255, if r[10] == "NoValue" { 2 } else { 1 }, "{r:?}");
+            err_rows += 1;
+        }
+    }
+    (ok_rows, err_rows)
+}
+
+#[test]
+fn replay_reference_rows_f64() {
+    let (ok, err) = replay(DATA_F64, f64::EPSILON, false);
+    assert!(ok > 100 && err > 0);
+}
+
+#[test]
+fn replay_reference_rows_f32() {
+    let (ok, err) = replay(DATA_F32, f64::from(f32::EPSILON) / 2.0, true);
+    assert!(ok > 100 && err > 0);
+}
+
+#[test]
+fn invalid_tilt_reports_position_zero() {
+    let mut d = Detail::default();
+    let mut y = 7.0_f64;
+    // SAFETY: pointers refer to live, aligned locals that do not overlap.
+    let code = unsafe {
+        c::rm_solar_perez_sky_diffuse(-1.0, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.5, &raw mut y, &raw mut d)
+    };
+    assert_eq!(code, 1 + 256);
+    assert!((y - 7.0).abs() < f64::EPSILON, "output untouched on error");
+}

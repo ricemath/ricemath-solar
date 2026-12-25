@@ -53,6 +53,10 @@ typedef struct rm_solar_surface_orientation_measured { rm_measured surface_tilt;
 typedef struct rm_solar_surface_orientation_measured_out { rm_measured_out surface_tilt; rm_measured_out surface_azimuth; } rm_solar_surface_orientation_measured_out;
 typedef struct rm_solar_surface_orientation_measured_f32 { rm_measured_f32 surface_tilt; rm_measured_f32 surface_azimuth; } rm_solar_surface_orientation_measured_f32;
 typedef struct rm_solar_surface_orientation_measured_out_f32 { rm_measured_out_f32 surface_tilt; rm_measured_out_f32 surface_azimuth; } rm_solar_surface_orientation_measured_out_f32;
+typedef struct rm_solar_perez_components_measured { rm_measured isotropic; rm_measured circumsolar; rm_measured horizon; } rm_solar_perez_components_measured;
+typedef struct rm_solar_perez_components_measured_out { rm_measured_out isotropic; rm_measured_out circumsolar; rm_measured_out horizon; } rm_solar_perez_components_measured_out;
+typedef struct rm_solar_perez_components_measured_f32 { rm_measured_f32 isotropic; rm_measured_f32 circumsolar; rm_measured_f32 horizon; } rm_solar_perez_components_measured_f32;
+typedef struct rm_solar_perez_components_measured_out_f32 { rm_measured_out_f32 isotropic; rm_measured_out_f32 circumsolar; rm_measured_out_f32 horizon; } rm_solar_perez_components_measured_out_f32;
 typedef struct rm_solar_sun_times_measured { rm_measured transit; rm_measured sunrise; rm_measured sunset; } rm_solar_sun_times_measured;
 typedef struct rm_solar_sun_times_measured_out { rm_measured_out transit; rm_measured_out sunrise; rm_measured_out sunset; } rm_solar_sun_times_measured_out;
 typedef struct rm_solar_analytic_position_measured { rm_measured zenith; rm_measured azimuth; } rm_solar_analytic_position_measured;
@@ -145,6 +149,8 @@ int32_t rm_solar_sunset_hour_angle_propagate(const double *value, const double *
 int32_t rm_solar_daily_extraterrestrial_horizontal_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
 /* 8 inputs, 1 outputs */
 int32_t rm_solar_reindl_sky_diffuse_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 8 inputs, 1 outputs */
+int32_t rm_solar_perez_sky_diffuse_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
 /* 6 inputs, 1 outputs */
 int32_t rm_solar_klucher_sky_diffuse_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
 /* 4 inputs, 1 outputs */
@@ -248,6 +254,8 @@ int32_t rm_solar_daily_extraterrestrial_horizontal_u(rm_measured latitude, rm_me
 int32_t rm_solar_daily_extraterrestrial_horizontal_f32_u(rm_measured_f32 latitude, rm_measured_f32 declination, rm_measured_f32 dni_extra, rm_measured_out_f32 *out, rm_solar_error_detail *detail);
 int32_t rm_solar_reindl_sky_diffuse_u(rm_measured surface_tilt, rm_measured surface_azimuth, rm_measured solar_zenith, rm_measured solar_azimuth, rm_measured dni, rm_measured ghi, rm_measured dhi, rm_measured dni_extra, rm_measured_out *out, rm_solar_error_detail *detail);
 int32_t rm_solar_reindl_sky_diffuse_f32_u(rm_measured_f32 surface_tilt, rm_measured_f32 surface_azimuth, rm_measured_f32 solar_zenith, rm_measured_f32 solar_azimuth, rm_measured_f32 dni, rm_measured_f32 ghi, rm_measured_f32 dhi, rm_measured_f32 dni_extra, rm_measured_out_f32 *out, rm_solar_error_detail *detail);
+int32_t rm_solar_perez_sky_diffuse_u(rm_measured surface_tilt, rm_measured surface_azimuth, rm_measured solar_zenith, rm_measured solar_azimuth, rm_measured dni, rm_measured dhi, rm_measured dni_extra, rm_measured airmass_absolute, rm_measured_out *out, rm_solar_error_detail *detail);
+int32_t rm_solar_perez_sky_diffuse_f32_u(rm_measured_f32 surface_tilt, rm_measured_f32 surface_azimuth, rm_measured_f32 solar_zenith, rm_measured_f32 solar_azimuth, rm_measured_f32 dni, rm_measured_f32 dhi, rm_measured_f32 dni_extra, rm_measured_f32 airmass_absolute, rm_measured_out_f32 *out, rm_solar_error_detail *detail);
 int32_t rm_solar_klucher_sky_diffuse_u(rm_measured surface_tilt, rm_measured surface_azimuth, rm_measured solar_zenith, rm_measured solar_azimuth, rm_measured ghi, rm_measured dhi, rm_measured_out *out, rm_solar_error_detail *detail);
 int32_t rm_solar_klucher_sky_diffuse_f32_u(rm_measured_f32 surface_tilt, rm_measured_f32 surface_azimuth, rm_measured_f32 solar_zenith, rm_measured_f32 solar_azimuth, rm_measured_f32 ghi, rm_measured_f32 dhi, rm_measured_out_f32 *out, rm_solar_error_detail *detail);
 int32_t rm_solar_king_sky_diffuse_u(rm_measured surface_tilt, rm_measured solar_zenith, rm_measured ghi, rm_measured dhi, rm_measured_out *out, rm_solar_error_detail *detail);
