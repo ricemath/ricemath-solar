@@ -44,7 +44,7 @@ fn buffers<T: Element>(
 }
 
 /// Run the call for one float type.
-fn run<T: Element + Copy + Default + Send>(
+fn run<T: Element + Copy + Default + Send + Sync>(
     py: Python<'_>,
     id: u32,
     (ins, outs): &Buffers<T>,
