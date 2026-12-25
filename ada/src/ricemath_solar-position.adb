@@ -503,8 +503,7 @@ is
       end Analytic_Sun_Position;
 
       function Sunset_Hour_Angle
-        (Latitude, Declination : Measured;
-         R                     : Correlation := No_Correlation)
+        (Latitude, Declination : Measured; R : Correlation := No_Correlation)
          return Measured_Result
       is
          P     : constant D.Dual := D.Rad (D.Var (Latitude.Value, 1));

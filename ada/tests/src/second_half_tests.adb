@@ -52,7 +52,8 @@ package body Second_Half_Tests is
                function X (I : Positive) return GM.Measured
                is ((Value => V (I), Std_Dev => U (I)));
                Want : constant Long_Float :=
-                 (if Name'Length > 0 and then Lens (24) > 0
+                 (if Name'Length > 0
+                    and then Lens (24) > 0
                     and then Cols (24) (1) /= '-'
                     and then Cols (24) (1) /= 's'
                   then Long_Float'Value (Cols (24) (1 .. Lens (24)))
@@ -91,9 +92,9 @@ package body Second_Half_Tests is
                elsif Name in "tracker_surface.tilt" | "tracker_surface.azimuth"
                then
                   declare
-                     P : constant GM.Surface_Result :=
+                     P    : constant GM.Surface_Result :=
                        GM.Tracker_Surface (V (1), V (2), V (3));
-                     R : constant GM.Measured_Surface :=
+                     R    : constant GM.Measured_Surface :=
                        GM.Tracker_Surface (X (1), X (2), X (3));
                      Tilt : constant Boolean := Name = "tracker_surface.tilt";
                   begin

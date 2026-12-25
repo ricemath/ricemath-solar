@@ -522,8 +522,8 @@ is
 
       function Tracker_Ideal_Rotation
         (Solar_Zenith, Solar_Azimuth, Axis_Tilt, Axis_Azimuth : Measured;
-         R                                                    :
-           Correlation := No_Correlation) return Measured_Result
+         R                                                    : Correlation :=
+           No_Correlation) return Measured_Result
       is
          Zd : constant D.Dual := D.Var (Solar_Zenith.Value, 1);
          Ad : constant D.Dual := D.Var (Solar_Azimuth.Value, 2);
@@ -559,8 +559,8 @@ is
         (Solar_Zenith, Solar_Azimuth, Axis_Tilt, Axis_Azimuth : Measured;
          Max_Angle, Gcr                                       : Measured;
          Backtrack                                            : Boolean;
-         R                                                    :
-           Correlation := No_Correlation) return Measured_Result
+         R                                                    : Correlation :=
+           No_Correlation) return Measured_Result
       is
          Zd    : constant D.Dual := D.Var (Solar_Zenith.Value, 1);
          Ad    : constant D.Dual := D.Var (Solar_Azimuth.Value, 2);

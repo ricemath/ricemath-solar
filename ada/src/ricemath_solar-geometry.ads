@@ -125,14 +125,14 @@ is
       end record;
       function Tracker_Ideal_Rotation
         (Solar_Zenith, Solar_Azimuth, Axis_Tilt, Axis_Azimuth : Measured;
-         R                                                    :
-           Correlation := M.No_Correlation) return Measured_Result;
+         R                                                    : Correlation :=
+           M.No_Correlation) return Measured_Result;
       function Tracker_Rotation
         (Solar_Zenith, Solar_Azimuth, Axis_Tilt, Axis_Azimuth : Measured;
          Max_Angle, Gcr                                       : Measured;
          Backtrack                                            : Boolean;
-         R                                                    :
-           Correlation := M.No_Correlation) return Measured_Result;
+         R                                                    : Correlation :=
+           M.No_Correlation) return Measured_Result;
       function Tracker_Surface
         (Rotation, Axis_Tilt, Axis_Azimuth : Measured;
          R                                 : Correlation := M.No_Correlation)
