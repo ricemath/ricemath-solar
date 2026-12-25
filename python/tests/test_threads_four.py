@@ -23,13 +23,20 @@ def test_four_threads_equal_one_thread_bits() -> None:
 
 def test_import_keeps_the_gil_off() -> None:
     """Given the GIL is off before the import, when pyrmathsolar is imported, then it stays off."""
-    code = (
-        "import sys\n"
-        "check = getattr(sys, '_is_gil_enabled', None)\n"
-        "before = check() if check else True\n"
-        "import pyrmathsolar\n"
-        "after = check() if check else True\n"
-        "assert before or not after, 'the import turned the GIL on'\n"
+    done = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys\n"
+            "check = getattr(sys, '_is_gil_enabled', None)\n"
+            "before = check() if check else True\n"
+            "import pyrmathsolar\n"
+            "after = check() if check else True\n"
+            "assert before or not after, 'the import turned the GIL on'\n",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=30,
     )
-    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
     assert done.returncode == 0, done.stderr
