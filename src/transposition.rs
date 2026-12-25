@@ -476,7 +476,8 @@ fn perez_row(bin: usize) -> [f64; 6] {
         .unwrap_or([0.0; 6])
 }
 
-/// Splits the Perez 1990 sky diffuse irradiance on a tilted plane into its three parts.
+/// Splits the Perez 1990 sky diffuse irradiance on a tilted plane into its three parts. Use it
+/// to see which part drives the result.
 ///
 /// Returns the isotropic, circumsolar and horizon parts in W/m². Angles are in degrees:
 /// `surface_tilt` and `solar_zenith` in `[0, 180]`, azimuths in `[-360, 360]`. `dni`, `dhi`
@@ -515,6 +516,9 @@ fn perez_row(bin: usize) -> [f64; 6] {
 /// # See also
 ///
 /// [`perez_sky_diffuse`], [`hay_davies_sky_diffuse`], [`reindl_sky_diffuse`].
+///
+/// Optional reading: [anisotropy](https://en.wikipedia.org/wiki/Anisotropy). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
 pub fn perez_components<T: Float>(
     surface_tilt: T,
     surface_azimuth: T,
@@ -589,6 +593,9 @@ pub fn perez_components<T: Float>(
 /// # See also
 ///
 /// [`perez_components`], [`reindl_sky_diffuse`], [`isotropic_sky_diffuse`].
+///
+/// Optional reading: [anisotropy](https://en.wikipedia.org/wiki/Anisotropy). These articles
+/// explain the ideas; they are not scientific citations for this implementation.
 pub fn perez_sky_diffuse<T: Float>(
     surface_tilt: T,
     surface_azimuth: T,
