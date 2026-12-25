@@ -91,20 +91,19 @@ def bad_inputs(base: list) -> list:
 
 
 def inputs() -> list:
-    """Normal cases, every clearness bin, the values at and below each bound, and errors."""
+    """Return normal cases, every clearness bin, the values at and below each bound, and errors."""
     base = [30.0, 180.0, 40.0, 150.0, 800.0, 100.0, 1361.0, 1.3]
     cases = []
     for tilt in (0.0, 1e-6, 30.0, 60.0, 90.0, 135.0, 180.0):
-        for zen in (0.0, 30.0, 60.0, 84.9, 85.1, 89.0, 100.0):
-            cases.append(([tilt, *base[1:2], zen, *base[3:]], "-"))
+        cases.extend(([tilt, *base[1:2], zen, *base[3:]], "-")
+                     for zen in (0.0, 30.0, 60.0, 84.9, 85.1, 89.0, 100.0))
     for dni in (0.0, 50.0, 300.0, 800.0, 3000.0):
         for dhi in (10.0, 100.0, 500.0):
-            for am in (0.0, 1.0, 5.0):
-                cases.append(([*base[:4], dni, dhi, base[6], am], "-"))
+            cases.extend(([*base[:4], dni, dhi, base[6], am], "-") for am in (0.0, 1.0, 5.0))
     for dni in (6.5, 23.0, 50.0, 95.0, 180.0, 350.0, 520.0):
         for off in (0.0, -0.01, 0.01):
-            for tilt in (0.0, 45.0):
-                cases.append(([tilt, 180.0, 0.0, 180.0, dni + off, 100.0, 1361.0, 1.0], "-"))
+            cases.extend(([tilt, 180.0, 0.0, 180.0, dni + off, 100.0, 1361.0, 1.0], "-")
+                         for tilt in (0.0, 45.0))
     cases.extend((
         ([90.0, 180.0, 40.0, 150.0, 3000.0, 500.0, 1361.0, 10.0], "-"),
         ([90.0, 180.0, 40.0, 150.0, 800.0, 0.0, 1361.0, 1.3], "-"),
@@ -125,7 +124,7 @@ def write(date: str) -> None:
             cases = [*inputs(), *((a, "NoValue") for a in novalue)]
             for name, part in PARTS:
                 for args, error in cases:
-                    if error != "-" and part != "-" and part != "0":
+                    if error != "-" and part not in {"-", "0"}:
                         continue
                     fields = [name, *[repr(v) for v in args], part]
                     if error != "-":
