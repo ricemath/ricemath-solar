@@ -75,12 +75,12 @@ def self_test() -> None:
     other = "pub fn beta<T: Float>(a: T, n: usize) -> Result<T, Error> {\n"
     bulk = '    row!(\n 1,\n m,\n alpha, ["a", "b"], [0, 1]),\n'
     assert not_in_table({"src/m.rs": plain + other}, "") == ["alpha"]
-    assert not_in_table({"src/m.rs": plain + other}, bulk) == []
+    assert not not_in_table({"src/m.rs": plain + other}, bulk)
     spec = 'functions: [alpha]\ncitations:\n  - source: s\n    locator: "eq. 1"\n    read: direct\n'
     gap = spec.replace("eq. 1", "missing")
-    assert no_citation({"s": spec}, bulk, "") == []
+    assert not no_citation({"s": spec}, bulk, "")
     assert no_citation({"s": gap}, bulk, "") == ["alpha"]
-    assert no_citation({"s": gap}, bulk, "alpha  # no source read\n") == []
+    assert not no_citation({"s": gap}, bulk, "alpha  # no source read\n")
     print("check_bulk_table: self-test ok")
 
 
