@@ -21,8 +21,12 @@ def catalog() -> dict[str, dict[str, str]]:
     text = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
     out = {}
     for name in EXAMPLES:
-        body = re.search(rf"^### {name}\n(.*?)(?=^### |^## )", text, re.M | re.S)[1]
-        fields = {m[1]: m[2].strip() for m in re.finditer(r"\*\*([^*:]+):\*\*\s*(.*?)(?=\n\*\*|\Z)", body, re.S)}
+        found = re.search(rf"^### {name}\n(.*?)(?=^### |^## )", text, re.MULTILINE | re.DOTALL)
+        body = found.group(1) if found else ""
+        fields = {
+            m[1]: m[2].strip()
+            for m in re.finditer(r"\*\*([^*:]+):\*\*\s*(.*?)(?=\n\*\*|\Z)", body, re.DOTALL)
+        }
         out[name] = fields
     return out
 
@@ -39,7 +43,10 @@ def section(name: str, fields: dict[str, str]) -> str:
     inputs = []
     for x in fields["Inputs"].splitlines():
         if x.startswith("- "):
-            n, rest = re.match(r"- `(\w+)`: (.*)", x).groups()
+            parsed = re.match(r"- `(\w+)`: (.*)", x)
+            if parsed is None:
+                continue
+            n, rest = parsed.groups()
             parts = [q.strip() for q in rest.split(";")]
             parts += ["no limit"] * (3 - len(parts))
             inputs.append((n, *parts[:3]))
