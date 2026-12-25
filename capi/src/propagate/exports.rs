@@ -1,6 +1,7 @@
 //! The exports of the `_propagate` functions. Each line is read by `tools/gen_capi.py`.
 use super::{Args, Layout, RmSolarErrorDetail, comps, done, one, run};
 use ricemath_solar as solar;
+use ricemath_solar::uncertain::{OutputP, UncertainError};
 #[rustfmt::skip]
 propagate!(rm_solar_cos_angle_of_incidence_propagate, 4, 1, (), ["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth"], ["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth"], |v, s, c| one(solar::geometry::cos_angle_of_incidence_propagate(v, s, c)));
 #[rustfmt::skip]
@@ -96,7 +97,7 @@ propagate!(rm_solar_spa_geocentric_propagate, 2, 11, (), ["jd", "delta_t"], ["jd
 #[rustfmt::skip]
 propagate!(rm_solar_solar_position_propagate, 8, 7, (), ["jd", "delta_t", "latitude", "longitude", "elevation", "pressure", "temperature", "atmospheric_refraction"], ["jd", "delta_t", "site"], |v, s, c| solar::position::solar_position_propagate(v, s, c).map(|r| [r.hour_angle, r.right_ascension, r.declination, r.elevation_uncorrected, r.elevation, r.zenith, r.azimuth]));
 #[rustfmt::skip]
-propagate!(rm_solar_spa_topocentric_propagate, 10, 7, (), ["right_ascension", "declination", "radius_vector", "apparent_sidereal_time", "latitude", "longitude", "elevation", "pressure", "temperature", "atmospheric_refraction"], ["right_ascension", "declination", "radius_vector", "apparent_sidereal_time", "site"], |v, s, c| solar::spa_topocentric::spa_topocentric_propagate(v, s, c).map(|r| [r.hour_angle, r.right_ascension, r.declination, r.elevation_uncorrected, r.elevation, r.zenith, r.azimuth]));
+propagate!(rm_solar_spa_topocentric_propagate, 17, 7, (), ["heliocentric_longitude", "heliocentric_latitude", "radius_vector", "nutation_longitude", "nutation_obliquity", "true_obliquity", "apparent_longitude", "apparent_sidereal_time", "right_ascension", "declination", "equation_of_time", "latitude", "longitude", "elevation", "pressure", "temperature", "atmospheric_refraction"], ["geocentric", "site"], |v, s, c| topocentric17(v, s, c));
 #[rustfmt::skip]
 propagate!(rm_solar_sun_rise_transit_set_propagate, 8, 3, (), ["jd_0h_ut", "delta_t", "latitude", "longitude", "elevation", "pressure", "temperature", "atmospheric_refraction"], ["jd_0h_ut", "delta_t", "site"], |v, s, c| solar::position::sun_rise_transit_set_propagate(v, s, c).map(|r| [r.transit, r.sunrise, r.sunset]));
 #[rustfmt::skip]
@@ -105,3 +106,48 @@ propagate!(rm_solar_analytic_sun_position_propagate, 3, 2, (), ["latitude", "dec
 propagate!(rm_solar_tracker_rotation_propagate, 6, 1, (backtrack: i32), ["solar_zenith", "solar_azimuth", "axis_tilt", "axis_azimuth", "max_angle", "gcr"], ["solar_zenith", "solar_azimuth", "axis_tilt", "axis_azimuth", "max_angle", "gcr", "backtrack"], |v, s, c, b| one(solar::geometry::tracker_rotation_propagate(v, s, c, b != 0)));
 #[rustfmt::skip]
 propagate!(rm_solar_tracker_surface_propagate, 3, 2, (), ["rotation", "axis_tilt", "axis_azimuth"], ["rotation", "axis_tilt", "axis_azimuth"], |v, s, c| solar::geometry::tracker_surface_propagate(v, s, c).map(|r| [r.surface_tilt, r.surface_azimuth]));
+
+/// Positions, in the 17 plain inputs, of the 10 inputs of `spa_topocentric_propagate`: right
+/// ascension, declination, radius vector, apparent sidereal time and the six site fields.
+const TOPO_AT: [usize; 10] = [8, 9, 2, 7, 11, 12, 13, 14, 15, 16];
+
+/// `spa_topocentric` on the 17 plain inputs (the geocentric structure, then the site). The
+/// other geocentric fields have gradient 0.
+fn topocentric17(
+    v: &[f64; 17],
+    s: &[f64; 17],
+    c: Option<&[[f64; 17]; 17]>,
+) -> Result<[OutputP<f64, 17>; 7], UncertainError> {
+    let pick = |a: &[f64; 17]| TOPO_AT.map(|i| a.get(i).copied().unwrap_or(0.0));
+    let corr = c.map(|m| {
+        TOPO_AT
+            .map(|i| TOPO_AT.map(|j| m.get(i).and_then(|row| row.get(j)).copied().unwrap_or(0.0)))
+    });
+    let r = solar::spa_topocentric::spa_topocentric_propagate(&pick(v), &pick(s), corr.as_ref())?;
+    let wide = |o: OutputP<f64, 10>| match o {
+        OutputP::Available(p) => {
+            let mut gradient = [0.0; 17];
+            for (k, g) in p.gradient.iter().enumerate() {
+                if let Some(slot) = TOPO_AT.get(k).and_then(|at| gradient.get_mut(*at)) {
+                    *slot = *g;
+                }
+            }
+            OutputP::Available(solar::uncertain::Propagated {
+                value: p.value,
+                std_dev: p.std_dev,
+                gradient,
+                warning: p.warning,
+            })
+        }
+        OutputP::Unavailable { reason } => OutputP::Unavailable { reason },
+    };
+    Ok([
+        wide(r.hour_angle),
+        wide(r.right_ascension),
+        wide(r.declination),
+        wide(r.elevation_uncorrected),
+        wide(r.elevation),
+        wide(r.zenith),
+        wide(r.azimuth),
+    ])
+}

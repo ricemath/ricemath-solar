@@ -488,7 +488,7 @@ mod tests {
         ("unix_to_julian_day", 1, 1),
         ("spa_geocentric", 2, 11),
         ("solar_position", 8, 7),
-        ("spa_topocentric", 10, 7),
+        ("spa_topocentric", 17, 7),
         ("sun_rise_transit_set", 8, 3),
         ("analytic_sun_position", 3, 2),
         ("tracker_rotation", 6, 1),
