@@ -124,6 +124,32 @@ package body Position_Checks is
                    (A (1), A (2), A (3), A (4), A (5), A (6)));
          elsif Name = "king_sky_diffuse" then
             return Done (Tg.King_Sky_Diffuse (A (1), A (2), A (3), A (4)));
+         elsif Name = "perez_sky_diffuse" then
+            return
+              Done
+                (Tg.Perez_Sky_Diffuse
+                   (A (1), A (2), A (3), A (4), A (5), A (6), A (7), A (8)));
+         elsif Name = "perez_components" then
+            --  Field 10 of the row (the part number) arrives as A (9).
+            declare
+               R : constant Tg.Perez_Result :=
+                 Tg.Perez_Components
+                   (A (1), A (2), A (3), A (4), A (5), A (6), A (7), A (8));
+            begin
+               if not R.Ok then
+                  return (True, False, 0.0, Tag_Of (R.Failure));
+               end if;
+               return
+                 (True,
+                  True,
+                  Long_Float
+                    (if A (9) = 0.0
+                     then R.Value.Isotropic
+                     elsif A (9) = 1.0
+                     then R.Value.Circumsolar
+                     else R.Value.Horizon),
+                  Texts.Null_Bounded_String);
+            end;
          elsif Name = "hour_angle" then
             return Done_P (Pg.Hour_Angle (A (1), A (2), A (3)));
          elsif Name = "sunset_hour_angle" then
