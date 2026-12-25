@@ -250,7 +250,8 @@ package body Decomposition_Tests is
                         elsif Name = "analytic_sun_position" then
                            Pick
                              (PM.Analytic_Sun_Position (V (1), V (2), V (3)),
-                              PM.Analytic_Sun_Position (Mm (1), Mm (2), Mm (3)));
+                              PM.Analytic_Sun_Position
+                                (Mm (1), Mm (2), Mm (3)));
                         elsif Name = "daily_extraterrestrial_horizontal" then
                            Pick
                              (PM.Daily_Extraterrestrial_Horizontal
