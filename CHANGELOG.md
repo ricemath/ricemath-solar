@@ -4,6 +4,7 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 
 ## Unreleased
 
+- C#: `Measured` and `UncertainResult`; an overload of `Solar` with the same name takes `Measured` arguments, and the class `Uncertain` has the `Propagate` methods over spans. Plain calls do not change. `SolarErrorKind` has the new kinds `InvalidStdDev`, `Unavailable` and `SeamJump`.
 - Go: `U` and `Propagate` forms for `BolandDiffuseFraction`, `MaskingAngle`, `UnixToJulianDay`, `TrackerIdealRotation`, `AnalyticSunPosition` and `TrackerSurface`, and a coverage test that compares the C header with go/. Plain calls do not change. `SpaGeocentric` and `SunRiseTransitSet` still lack a form.
 - Python: workflow jobs `sdist` (source package, installs with no built C library) and `freethreaded` (wheels for Python 3.14t); feature `free-threaded` of the pyo3 module; both build `extra-` artifacts that `publish` does not take.
 - Rust: DISC decomposition `disc`, `disc_kn` and `airmass_kasten1966` (Maxwell 1987) in `decomposition`. Present results do not change.
