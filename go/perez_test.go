@@ -84,5 +84,5 @@ func ExamplePerezComponents() {
 	}
 	fmt.Printf("%.10g %.10g %.10g\n", p.Isotropic, p.Circumsolar, p.Horizon)
 	// Output:
-	// 0 0 0
+	// 49.24136054 60.70906419 9.985138444
 }
