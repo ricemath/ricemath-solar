@@ -32,7 +32,8 @@ def missing(page: str, header: str) -> list[str]:
 
 def main() -> int:
     """Print each gap and return 1 when there is one."""
-    gaps = missing(PAGE.read_text(encoding="utf-8"), HEADER.read_text(encoding="utf-8"))
+    header = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else HEADER
+    gaps = missing(PAGE.read_text(encoding="utf-8"), header.read_text(encoding="utf-8"))
     for name in gaps:
         print(f"no _u or _propagate form in the C header for in-scope function: {name}",
               file=sys.stderr)
