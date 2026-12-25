@@ -1,5 +1,8 @@
-"""Gate check: each function that docs/uncertainty-scope.md names as in scope has a _u or
-_propagate form in capi/include/ricemath_solar_uncertain.h. Standard library only."""
+"""Gate check of the uncertainty scope page against the C header.
+
+Each function that docs/uncertainty-scope.md names as in scope needs a _u or _propagate form
+in capi/include/ricemath_solar_uncertain.h. Standard library only.
+"""
 import pathlib
 import re
 import sys
@@ -28,6 +31,7 @@ def missing(page: str, header: str) -> list[str]:
 
 
 def main() -> int:
+    """Print each gap and return 1 when there is one."""
     gaps = missing(PAGE.read_text(encoding="utf-8"), HEADER.read_text(encoding="utf-8"))
     for name in gaps:
         print(f"no _u or _propagate form in the C header for in-scope function: {name}",
