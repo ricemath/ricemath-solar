@@ -141,6 +141,13 @@ is
         (Relative_Air_Mass, Pressure : Measured;
          R                           : Correlation := M.No_Correlation)
          return Measured_Result;
+      function Relative_Air_Mass
+        (Zenith : Measured; R : Correlation := M.No_Correlation)
+         return Measured_Result;
+      function Row_Shaded_Fraction
+        (Profile_Angle, Surface_Tilt, Gcr : Measured;
+         R                                : Correlation := M.No_Correlation)
+         return Measured_Result;
       function Extraterrestrial_Irradiance
         (Day_Of_Year, Solar_Constant : Measured;
          R                           : Correlation := M.No_Correlation)

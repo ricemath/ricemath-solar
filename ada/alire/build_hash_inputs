@@ -1,0 +1,4 @@
+external:LIBRARY_TYPE=default
+external:RICEMATH_SOLAR_LIBRARY_TYPE=default
+profile:ricemath_solar=DEVELOPMENT
+switches:ricemath_solar=-Og,-fdata-sections,-ffunction-sections,-g,-gnat2022,-gnatVa,-gnatW8,-gnatw.X,-gnatwa,-gnaty-d,-gnaty3,-gnatyA,-gnatyB,-gnatyI,-gnatyO,-gnatyS,-gnatya,-gnatyb,-gnatyc,-gnatye,-gnatyf,-gnatyh,-gnatyi,-gnatyk,-gnatyl,-gnatym,-gnatyn,-gnatyp,-gnatyr,-gnatyt,-gnatyu,-gnatyx

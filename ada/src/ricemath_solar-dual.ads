@@ -33,6 +33,8 @@ is
       function Deg (A : Dual) return Dual;
       --  Radians to degrees.
       function Exp (A : Dual) return Dual;
+      function Pow_C (A : Dual; E : Real) return Dual;
+      --  A to the constant power E, for a positive A.
       function Rad (A : Dual) return Dual;
       --  Degrees to radians.
       function Half_Sin_Sq (T : Dual) return Dual;

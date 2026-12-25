@@ -124,6 +124,11 @@ is
          return Chain (A, E, E);
       end Exp;
 
+      function Pow_C (A : Dual; E : Real) return Dual is
+      begin
+         return Chain (A, Fn."**" (A.V, E), E * Fn."**" (A.V, E - 1.0));
+      end Pow_C;
+
       function Rad (A : Dual) return Dual
       is (Scale (A, Deg_Rad));
 

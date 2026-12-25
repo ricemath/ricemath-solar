@@ -752,6 +752,66 @@ is
               R);
       end Absolute_Air_Mass;
 
+      function Relative_Air_Mass
+        (Zenith : Measured; R : Correlation := No_Correlation)
+         return Measured_Result
+      is
+         Z    : constant D.Dual := D.Var (Zenith.Value, 1);
+         Tail : constant D.Dual :=
+           D.Pow_C (D.Const (C (96.07995)) - Z, C (-1.6364));
+         Out_D : constant D.Dual :=
+           D.Pow_C (D.Cos (D.Rad (Z)) + D.Scale (Tail, C (0.50572)), -1.0);
+      begin
+         return
+           Finish
+             (Relative_Air_Mass (Zenith.Value),
+              Out_D,
+              [Zenith.Value],
+              [Zenith.Std_Dev],
+              [0.0],
+              [90.0],
+              "zenith",
+              D.Const (No_Seam),
+              1,
+              "zenith",
+              R);
+      end Relative_Air_Mass;
+
+      function Row_Shaded_Fraction
+        (Profile_Angle, Surface_Tilt, Gcr : Measured;
+         R                                : Correlation := No_Correlation)
+         return Measured_Result
+      is
+         P   : constant D.Dual := D.Var (Profile_Angle.Value, 1);
+         Sum : constant D.Dual := P + D.Var (Surface_Tilt.Value, 2);
+         V   : constant D.Dual :=
+           D.Const (1.0)
+           - D.Sin (D.Rad (P)) / (D.Var (Gcr.Value, 3) * D.Sin (D.Rad (Sum)));
+         Out_D : constant D.Dual :=
+           (if V.V < 0.0
+            then D.Const (0.0)
+            elsif V.V > 1.0
+            then D.Const (1.0)
+            else V);
+      begin
+         return
+           Finish
+             (Row_Shaded_Fraction
+                (Profile_Angle.Value, Surface_Tilt.Value, Gcr.Value),
+              Out_D,
+              [Profile_Angle.Value, Surface_Tilt.Value, Gcr.Value],
+              [Profile_Angle.Std_Dev, Surface_Tilt.Std_Dev, Gcr.Std_Dev],
+              [0.0, 0.0, 0.0],
+              [180.0, 90.0, 1.0],
+              "profile_angle,surface_tilt,gcr",
+              (if V.V < 0.0 or else V.V > 1.0
+               then D.Const (No_Seam)
+               else D.Const (1.0) - V),
+              1,
+              "profile_angle",
+              R);
+      end Row_Shaded_Fraction;
+
       function Extraterrestrial_Irradiance
         (Day_Of_Year, Solar_Constant : Measured;
          R                           : Correlation := No_Correlation)
