@@ -56,3 +56,24 @@ cargo test --release --bench plain_calls -- --ignored --nocapture
 | solar_position | 5324.10 | not available |
 | cos_angle_of_incidence | 30.69 | 26.87 |
 | relative_air_mass | 76.37 | 111.99 |
+
+## Bulk call (Python loop, bulk call, Rust loop)
+
+Time for each row of `ross_temperature`, in nanoseconds. Each value is the best of seven runs.
+
+- Python loop: one plain call of the Python package for each row.
+- Bulk call: one `call_batch` call for all rows (ctypes form, `array.array` data, inputs of length 1 for the constants).
+- Rust loop: a loop in Rust that calls the plain function for each row.
+
+The numbers are from this project only. They were measured on 2026-12-25 with the release build of the C library. Times change from run to run: the gate does not measure them again.
+
+```sh
+cargo build --release -p ricemath-solar-capi
+python3 tools/bench/bulk_bench.py --rows 1000
+python3 tools/bench/bulk_bench.py --rows 100000
+```
+
+| function | rows | Python loop (ns) | bulk call (ns) | Rust loop (ns) |
+|---|---|---|---|---|
+| ross_temperature | 1000 | 10221.97 | 39.74 | 5.25 |
+| ross_temperature | 100000 | 10211.69 | 16.69 | 7.50 |
