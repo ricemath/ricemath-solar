@@ -178,7 +178,16 @@ fn replay_perez_components_u_and_propagate_rows() {
                 a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], &raw mut p, &raw mut d,
             );
             let code = c::measured::exports::rm_solar_perez_components_u(
-                m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], u.as_mut_ptr(), &raw mut d,
+                m[0],
+                m[1],
+                m[2],
+                m[3],
+                m[4],
+                m[5],
+                m[6],
+                m[7],
+                u.as_mut_ptr(),
+                &raw mut d,
             );
             let pcode = c::propagate::exports::rm_solar_perez_components_propagate(
                 a.as_ptr(),
@@ -209,7 +218,11 @@ fn replay_perez_components_u_and_propagate_rows() {
                 assert!(o.value.is_nan() && o.std_dev.is_nan(), "{r:?} part {i}");
                 continue;
             }
-            assert_eq!(o.value.to_bits(), plain_parts[i].to_bits(), "{r:?} part {i}");
+            assert_eq!(
+                o.value.to_bits(),
+                plain_parts[i].to_bits(),
+                "{r:?} part {i}"
+            );
             if ov[i].is_nan() {
                 // The strict propagate form has no value at a seam; the _u form still has one.
                 continue;
