@@ -86,11 +86,15 @@ def render(root: pathlib.Path = ROOT) -> str:
         pkg = info["pkg"]
         lines += [
             f"### {name} (uncertainty)", "",
-            f"Package `{pkg}`. Plain call, then the call with `Measured` "
-            "inputs:", "",
+            (
+                f"Package `{pkg}`. Plain call, then the call with "
+                "`Measured` inputs:"
+            ), "",
             "```ada",
-            f"Plain : constant {info['plain_ret']} := "
-            f"{name} ({plain_args});",
+            (
+                f"Plain : constant {info['plain_ret']} := "
+                f"{name} ({plain_args});"
+            ),
             f"Meas  : constant {info['ret']} := {name} ({call});",
             "```", "",
         ]
