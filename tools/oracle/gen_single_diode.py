@@ -14,7 +14,7 @@ import numpy as np
 
 mp.mp.dps = 60
 HERE = pathlib.Path(__file__).resolve().parent
-COLUMNS = ["function"] + [f"a{i}" for i in range(1, 11)] + ["error", "o", "tol", "x"]
+COLUMNS = ["function"] + [f"a{i}" for i in range(1, 11)] + ["error", "o", "tol", "x", "field"]
 K_EV = mp.mpf("1.380649e-23") / mp.mpf("1.602176634e-19")
 DESOTO = (0.003, 1.8, 6.0, 1e-10, 300.0, 0.3, 1.121, -0.0002677)
 CIRCUITS = [(6.0, 1e-10, 1.8, 0.3, 300.0), (6.0, 1e-10, 1.8, 0.0, float("inf")),
@@ -93,11 +93,15 @@ def rows_for(dtype, eps):
     def add(name, args, out, x="-"):
         tol = 256 * eps * max(abs(float(out)), 1.0)
         pad = ["-"] * (10 - len(args))
-        rows.append([name, *(repr(a) for a in args), *pad, "-", repr(float(out)), repr(tol), x])
+        fn, _, field = name.partition(".")
+        rows.append([fn, *(repr(a) for a in args), *pad, "-", repr(float(out)), repr(tol), x,
+                     field or "-"])
 
     def bad(name, args, which):
         pad = ["-"] * (10 - len(args))
-        rows.append([name, *(repr(a) for a in args), *pad, f"InvalidInput:{which}", "-", "-", "-"])
+        fn, _, field = name.partition(".")
+        rows.append([fn, *(repr(a) for a in args), *pad, f"InvalidInput:{which}", "-", "-", "-",
+                     field or "-"])
 
     names = ["il", "i0", "a", "rs", "rsh"]
     for s in (0, 150, 1000, 1100):

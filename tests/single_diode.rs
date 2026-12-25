@@ -8,8 +8,7 @@ use ricemath_solar::{Error, Float};
 const DATA_F64: &str = include_str!("data/single_diode.tsv");
 const DATA_F32: &str = include_str!("data/single_diode_f32.tsv");
 
-fn eval<T: Float>(function: &str, a: &[T]) -> Result<T, Error> {
-    let (name, field) = function.split_once('.').unwrap_or((function, ""));
+fn eval<T: Float>(name: &str, field: &str, a: &[T]) -> Result<T, Error> {
     match name {
         "desoto_parameters" => {
             let p = desoto_parameters(
@@ -39,7 +38,7 @@ fn eval<T: Float>(function: &str, a: &[T]) -> Result<T, Error> {
 }
 
 fn arity(function: &str) -> usize {
-    match function.split('.').next().unwrap_or("") {
+    match function {
         "desoto_parameters" => 10,
         "current_at_voltage" | "voltage_at_current" => 6,
         _ => 5,
@@ -57,7 +56,7 @@ fn replay<T: Float>(data: &str) -> usize {
             .iter()
             .map(|s| T::from_f64(s.parse().unwrap()))
             .collect();
-        let result = eval(c[0], &args);
+        let result = eval(c[0], c[15], &args);
         if c[11] == "-" {
             let y = result.unwrap_or_else(|e| panic!("{line}: {e}")).to_f64();
             let o: f64 = c[12].parse().unwrap();
