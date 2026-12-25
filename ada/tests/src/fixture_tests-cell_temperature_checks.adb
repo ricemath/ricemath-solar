@@ -371,6 +371,13 @@ package body Cell_Temperature_Checks is
            (Replay_Closure ("../tests/data/closure" & Suffix).Ok, "closure");
          Assert (Replay ("../tests/data/disc" & Suffix).Ok, "disc");
          Assert
+           (abs (D.Disc (600.0, 40.0, 1361.0, 1.3).Value - 333.3651227)
+            < 1.0e-3,
+            "disc documented example");
+         Assert
+           (abs (D.Disc_Kn (0.5, 1.5).Value - 0.1604753) < 1.0e-5,
+            "disc_kn documented example");
+         Assert
            (Rows (21) = 14 and Rows (22) = 88 and Rows (23) = 215,
             "disc rows");
          Assert
