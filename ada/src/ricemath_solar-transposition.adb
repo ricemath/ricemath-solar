@@ -222,6 +222,109 @@ is
          return V;
       end Klucher_Sky_Diffuse;
 
+      type Bin_Bounds is array (1 .. 7) of Real;
+      Perez_Bins : constant Bin_Bounds :=
+        [1.065, 1.230, 1.500, 1.950, 2.800, 4.500, 6.200];
+      type Perez_Row is array (1 .. 6) of Real;
+      type Perez_Table is array (0 .. 7) of Perez_Row;
+      Perez_Coef : constant Perez_Table :=
+        [[-0.008, 0.588, -0.062, -0.060, 0.072, -0.022],
+         [0.130, 0.683, -0.151, -0.019, 0.066, -0.029],
+         [0.330, 0.487, -0.221, 0.055, -0.064, -0.026],
+         [0.568, 0.187, -0.295, 0.109, -0.152, -0.014],
+         [0.873, -0.392, -0.362, 0.226, -0.462, 0.001],
+         [1.132, -1.237, -0.412, 0.288, -0.823, 0.056],
+         [1.060, -1.600, -0.359, 0.264, -1.127, 0.131],
+         [0.678, -0.327, -0.250, 0.156, -1.377, 0.251]];
+
+      --  The number of bin bounds at or below the clearness.
+      function Bin_Index (Ex : Real) return Natural;
+      function Bin_Index (Ex : Real) return Natural is
+         N : Natural := 0;
+      begin
+         for Bound of Perez_Bins loop
+            if Ex >= Bound then
+               N := N + 1;
+            end if;
+         end loop;
+         return N;
+      end Bin_Index;
+
+      function Perez_Sky_Diffuse
+        (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Real;
+         Dni, Dhi, Dni_Extra, Airmass_Absolute                      : Real)
+         return Result
+      is
+         E          : Error;
+         Ca         : constant Real :=
+           Cos_Aoi
+             (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth, E);
+         Z, Kz3, Ex : Real;
+         Bin        : Natural;
+         K          : Perez_Row;
+         Dd, F1, F2 : Real;
+         A, B, T, H : Real;
+         V          : Result;
+         Iso, Cir   : Real;
+      begin
+         if E.Kind /= No_Error then
+            return Fail (E);
+         end if;
+         E :=
+           Check ("dni", Dni, 0.0, Real'Last)
+           or Check ("dhi", Dhi, 0.0, Real'Last)
+           or Positive_Value ("dni_extra", Dni_Extra)
+           or Check ("airmass_absolute", Airmass_Absolute, 0.0, Real'Last);
+         if E.Kind /= No_Error then
+            return Fail (E);
+         end if;
+         if Dhi = 0.0 then
+            return Value (0.0);
+         end if;
+         Z := Radians (Solar_Zenith);
+         Kz3 := 1.041 * (Z * Z * Z);
+         V := Value (((Dhi + Dni) / Dhi + Kz3) / (1.0 + Kz3));
+         if not V.Ok then
+            return V;
+         end if;
+         Ex := V.Value;
+         Bin := Bin_Index (Ex);
+         K := Perez_Coef (Natural'Min (Bin, 7));
+         V := Value (Dhi * Airmass_Absolute / Dni_Extra);
+         if not V.Ok then
+            return V;
+         end if;
+         Dd := V.Value;
+         F1 := Pos (K (1) + K (2) * Dd + Z * K (3));
+         F2 := K (4) + K (5) * Dd + Z * K (6);
+         A := Pos (Ca);
+         B := Math.Cos (Z);
+         if not (B >= Math.Cos (Radians (85.0))) then
+            B := Math.Cos (Radians (85.0));
+         end if;
+         T := Radians (Surface_Tilt);
+         H := Math.Cos (T / 2.0);
+         V := Value (Dhi * (1.0 - F1) * (H * H));
+         if not V.Ok then
+            return V;
+         end if;
+         Iso := V.Value;
+         V := Value (Dhi * F1 * A / B);
+         if not V.Ok then
+            return V;
+         end if;
+         Cir := V.Value;
+         V := Value (Dhi * F2 * Math.Sin (T));
+         if not V.Ok then
+            return V;
+         end if;
+         V := Value (Iso + Cir + V.Value);
+         if V.Ok then
+            return (True, Pos (V.Value));
+         end if;
+         return V;
+      end Perez_Sky_Diffuse;
+
       function King_Sky_Diffuse
         (Surface_Tilt, Solar_Zenith, Ghi, Dhi : Real) return Result
       is
@@ -512,6 +615,90 @@ is
               "dhi",
               R);
       end Klucher_Sky_Diffuse;
+
+      function Perez_Sky_Diffuse
+        (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Measured;
+         Dni, Dhi, Dni_Extra, Airmass_Absolute                      : Measured;
+         R                                                          :
+           Correlation := No_Correlation) return Measured_Result
+      is
+         Tlt  : constant D.Dual := D.Var (Surface_Tilt.Value, 1);
+         Zr   : constant D.Dual := D.Rad (D.Var (Solar_Zenith.Value, 3));
+         Ca   : constant D.Dual :=
+           Cos_Aoi_D
+             (Tlt,
+              D.Var (Surface_Azimuth.Value, 2),
+              D.Var (Solar_Zenith.Value, 3),
+              D.Var (Solar_Azimuth.Value, 4));
+         A    : constant D.Dual := (if Ca.V > 0.0 then Ca else D.Const (0.0));
+         Dn   : constant D.Dual := D.Var (Dni.Value, 5);
+         Dh   : constant D.Dual := D.Var (Dhi.Value, 6);
+         Kz3  : constant D.Dual := D.Scale (Zr * Zr * Zr, 1.041);
+         Ex   : constant D.Dual :=
+           (if Dhi.Value > 0.0
+            then ((Dh + Dn) / Dh + Kz3) / (D.Const (1.0) + Kz3)
+            else D.Const (1.0));
+         Bin  : constant Natural := Bin_Index (Ex.V);
+         K    : constant Perez_Row := Perez_Coef (Natural'Min (Bin, 7));
+         Dd   : constant D.Dual :=
+           Dh * D.Var (Airmass_Absolute.Value, 8) / D.Var (Dni_Extra.Value, 7);
+         F1r  : constant D.Dual :=
+           D.Const (K (1)) + D.Scale (Dd, K (2)) + D.Scale (Zr, K (3));
+         F1   : constant D.Dual :=
+           (if F1r.V >= 0.0 then F1r else D.Const (0.0));
+         F2   : constant D.Dual :=
+           D.Const (K (4)) + D.Scale (Dd, K (5)) + D.Scale (Zr, K (6));
+         Fl85 : constant Real := Math.Cos (Radians (85.0));
+         Cz   : constant D.Dual := D.Cos (Zr);
+         B    : constant D.Dual :=
+           (if Cz.V >= Fl85 then Cz else D.Const (Fl85));
+         Hs   : constant D.Dual := D.Scale (D.Rad (Tlt), 0.5);
+         Hc   : constant D.Dual := D.Cos (Hs);
+         Raw  : constant D.Dual :=
+           Dh
+           * ((D.Const (1.0) - F1)
+              * Hc
+              * Hc
+              + F1 * A / B
+              + F2 * D.Sin (D.Rad (Tlt)));
+      begin
+         return
+           Finish
+             (Perez_Sky_Diffuse
+                (Surface_Tilt.Value,
+                 Surface_Azimuth.Value,
+                 Solar_Zenith.Value,
+                 Solar_Azimuth.Value,
+                 Dni.Value,
+                 Dhi.Value,
+                 Dni_Extra.Value,
+                 Airmass_Absolute.Value),
+              (if Raw.V > 0.0 then Raw else D.Const (0.0)),
+              [Surface_Tilt.Value,
+               Surface_Azimuth.Value,
+               Solar_Zenith.Value,
+               Solar_Azimuth.Value,
+               Dni.Value,
+               Dhi.Value,
+               Dni_Extra.Value,
+               Airmass_Absolute.Value],
+              [Surface_Tilt.Std_Dev,
+               Surface_Azimuth.Std_Dev,
+               Solar_Zenith.Std_Dev,
+               Solar_Azimuth.Std_Dev,
+               Dni.Std_Dev,
+               Dhi.Std_Dev,
+               Dni_Extra.Std_Dev,
+               Airmass_Absolute.Std_Dev],
+              [0.0, -360.0, 0.0, -360.0, 0.0, 0.0, 0.0, 0.0],
+              [180.0, 360.0, 180.0, 360.0, No_Hi, No_Hi, No_Hi, No_Hi],
+              "surface_tilt,surface_azimuth,solar_zenith,solar_azimuth,dni,"
+              & "dhi,dni_extra,airmass_absolute",
+              Raw,
+              6,
+              "dhi",
+              R);
+      end Perez_Sky_Diffuse;
 
       function Beam_Component
         (Surface_Tilt, Surface_Azimuth    : Measured;

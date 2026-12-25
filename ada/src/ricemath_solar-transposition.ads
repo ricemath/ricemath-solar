@@ -59,6 +59,12 @@ is
       --  [0,Real'Last].
       function King_Sky_Diffuse
         (Surface_Tilt, Solar_Zenith, Ghi, Dhi : Real) return Result;
+      --  Perez et al. 1990: dhi ((1 - F1) cos^2 (T/2) + F1 a / b + F2 sin T),
+      --  limited to [0, Real'Last]. The sky clearness bin sets F1 and F2.
+      function Perez_Sky_Diffuse
+        (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Real;
+         Dni, Dhi, Dni_Extra, Airmass_Absolute                      : Real)
+         return Result;
       --  Measured overloads: same names and argument order, Measured
       --  arguments and an optional Correlation (identity by default). The
       --  nominal value is the plain result. A clamp or branch is a corner: a
@@ -82,6 +88,11 @@ is
       function Klucher_Sky_Diffuse
         (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Measured;
          Ghi, Dhi                                                   : Measured;
+         R                                                          :
+           Correlation := M.No_Correlation) return Measured_Result;
+      function Perez_Sky_Diffuse
+        (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Measured;
+         Dni, Dhi, Dni_Extra, Airmass_Absolute                      : Measured;
          R                                                          :
            Correlation := M.No_Correlation) return Measured_Result;
       function Beam_Component
