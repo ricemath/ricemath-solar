@@ -2144,6 +2144,8 @@ Each function below has an uncertain form with the same name (Rust: the `_u` suf
 - `reindl_sky_diffuse`: limits that give a warning: dni in [0, the largest number]; ghi in [0, the largest number]; dhi in [0, the largest number]. Corners and jumps: cos(zenith) floor 0.01745; result clamped at 0: corner or jump, step not yet calculated; the call gives a warning or marks the output unavailable.
 - `klucher_sky_diffuse`: limits that give a warning: ghi in [0, the largest number]; dhi in [0, the largest number]. Corners and jumps: result clamped at 0: corner or jump, step not yet calculated; the call gives a warning or marks the output unavailable.
 - `king_sky_diffuse`: limits that give a warning: see the function doc. Corners and jumps: result clamped at 0: corner or jump, step not yet calculated; the call gives a warning or marks the output unavailable.
+- `airmass_kasten1966`: limits that give a warning: zenith in [0, 90]. No corner and no jump: one formula on the whole range. The C library has `rm_solar_airmass_kasten1966_u` and `rm_solar_airmass_kasten1966_propagate` (and the `_f32` forms) for it.
+- `perez_components`: limits that give a warning: dni, dhi and airmass_absolute in [0, the largest number]. Corners and jumps: the clamps of the cosine, of F1, of the cosine of the zenith are corners; each bound of the sky clearness bins is a jump, and the outputs are unavailable with a reason when a bound is within 2 standard deviations. The C library has `rm_solar_perez_components_u` and `rm_solar_perez_components_propagate` (`f64` only) for it.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
