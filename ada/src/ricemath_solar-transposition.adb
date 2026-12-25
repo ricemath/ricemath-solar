@@ -222,109 +222,6 @@ is
          return V;
       end Klucher_Sky_Diffuse;
 
-      type Bin_Bounds is array (1 .. 7) of Real;
-      Perez_Bins : constant Bin_Bounds :=
-        [1.065, 1.230, 1.500, 1.950, 2.800, 4.500, 6.200];
-      type Perez_Row is array (1 .. 6) of Real;
-      type Perez_Table is array (0 .. 7) of Perez_Row;
-      Perez_Coef : constant Perez_Table :=
-        [[-0.008, 0.588, -0.062, -0.060, 0.072, -0.022],
-         [0.130, 0.683, -0.151, -0.019, 0.066, -0.029],
-         [0.330, 0.487, -0.221, 0.055, -0.064, -0.026],
-         [0.568, 0.187, -0.295, 0.109, -0.152, -0.014],
-         [0.873, -0.392, -0.362, 0.226, -0.462, 0.001],
-         [1.132, -1.237, -0.412, 0.288, -0.823, 0.056],
-         [1.060, -1.600, -0.359, 0.264, -1.127, 0.131],
-         [0.678, -0.327, -0.250, 0.156, -1.377, 0.251]];
-
-      --  The number of bin bounds at or below the clearness.
-      function Bin_Index (Ex : Real) return Natural;
-      function Bin_Index (Ex : Real) return Natural is
-         N : Natural := 0;
-      begin
-         for Bound of Perez_Bins loop
-            if Ex >= Bound then
-               N := N + 1;
-            end if;
-         end loop;
-         return N;
-      end Bin_Index;
-
-      function Perez_Sky_Diffuse
-        (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Real;
-         Dni, Dhi, Dni_Extra, Airmass_Absolute                      : Real)
-         return Result
-      is
-         E          : Error;
-         Ca         : constant Real :=
-           Cos_Aoi
-             (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth, E);
-         Z, Kz3, Ex : Real;
-         Bin        : Natural;
-         K          : Perez_Row;
-         Dd, F1, F2 : Real;
-         A, B, T, H : Real;
-         V          : Result;
-         Iso, Cir   : Real;
-      begin
-         if E.Kind /= No_Error then
-            return Fail (E);
-         end if;
-         E :=
-           Check ("dni", Dni, 0.0, Real'Last)
-           or Check ("dhi", Dhi, 0.0, Real'Last)
-           or Positive_Value ("dni_extra", Dni_Extra)
-           or Check ("airmass_absolute", Airmass_Absolute, 0.0, Real'Last);
-         if E.Kind /= No_Error then
-            return Fail (E);
-         end if;
-         if Dhi = 0.0 then
-            return Value (0.0);
-         end if;
-         Z := Radians (Solar_Zenith);
-         Kz3 := 1.041 * (Z * Z * Z);
-         V := Value (((Dhi + Dni) / Dhi + Kz3) / (1.0 + Kz3));
-         if not V.Ok then
-            return V;
-         end if;
-         Ex := V.Value;
-         Bin := Bin_Index (Ex);
-         K := Perez_Coef (Natural'Min (Bin, 7));
-         V := Value (Dhi * Airmass_Absolute / Dni_Extra);
-         if not V.Ok then
-            return V;
-         end if;
-         Dd := V.Value;
-         F1 := Pos (K (1) + K (2) * Dd + Z * K (3));
-         F2 := K (4) + K (5) * Dd + Z * K (6);
-         A := Pos (Ca);
-         B := Math.Cos (Z);
-         if not (B >= Math.Cos (Radians (85.0))) then
-            B := Math.Cos (Radians (85.0));
-         end if;
-         T := Radians (Surface_Tilt);
-         H := Math.Cos (T / 2.0);
-         V := Value (Dhi * (1.0 - F1) * (H * H));
-         if not V.Ok then
-            return V;
-         end if;
-         Iso := V.Value;
-         V := Value (Dhi * F1 * A / B);
-         if not V.Ok then
-            return V;
-         end if;
-         Cir := V.Value;
-         V := Value (Dhi * F2 * Math.Sin (T));
-         if not V.Ok then
-            return V;
-         end if;
-         V := Value (Iso + Cir + V.Value);
-         if V.Ok then
-            return (True, Pos (V.Value));
-         end if;
-         return V;
-      end Perez_Sky_Diffuse;
-
       function King_Sky_Diffuse
         (Surface_Tilt, Solar_Zenith, Ghi, Dhi : Real) return Result
       is
@@ -380,6 +277,19 @@ is
          [1.132, -1.237, -0.412, 0.288, -0.823, 0.056],
          [1.060, -1.600, -0.359, 0.264, -1.127, 0.131],
          [0.678, -0.327, -0.250, 0.156, -1.377, 0.251]];
+
+      --  The one-based clearness bin: one plus the bounds at or below Ex.
+      function Bin_Index (Ex : Real) return Positive;
+      function Bin_Index (Ex : Real) return Positive is
+         N : Positive := 1;
+      begin
+         for Bound of Perez_Bins loop
+            if Ex >= Bound then
+               N := N + 1;
+            end if;
+         end loop;
+         return N;
+      end Bin_Index;
 
       function Perez_Components
         (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Real;
@@ -761,8 +671,8 @@ is
            (if Dhi.Value > 0.0
             then ((Dh + Dn) / Dh + Kz3) / (D.Const (1.0) + Kz3)
             else D.Const (1.0));
-         Bin  : constant Natural := Bin_Index (Ex.V);
-         K    : constant Perez_Row := Perez_Coef (Natural'Min (Bin, 7));
+         Bin  : constant Positive := Bin_Index (Ex.V);
+         K    : constant Coef_Row := Perez_Coef (Bin);
          Dd   : constant D.Dual :=
            Dh * D.Var (Airmass_Absolute.Value, 8) / D.Var (Dni_Extra.Value, 7);
          F1r  : constant D.Dual :=
