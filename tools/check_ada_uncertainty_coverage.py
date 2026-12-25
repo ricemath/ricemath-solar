@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Coverage check: every C function with an uncertainty form (_u or _propagate, the _f32 form
 counted with its f64 form) must have a Measured overload in ada/src, or be in EXCEPTIONS with a
 reason. Reads only repo files; keeps no state. Usage: check_ada_uncertainty_coverage.py [--self-test]
@@ -7,6 +6,7 @@ import os
 import re
 import sys
 import tempfile
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HEADER = "capi/include/ricemath_solar_uncertain.h"
@@ -27,16 +27,16 @@ def c_functions(header_text):
 
 def ada_has(name, ada_text):
     pat = r"function\s+" + re.escape(name) + r"\b[^;]*?\bmeasured\b"
-    return re.search(pat, ada_text, re.S | re.I) is not None
+    return re.search(pat, ada_text, re.DOTALL | re.IGNORECASE) is not None
 
 
 def check_exceptions(exceptions):
     errors = []
     for name, reason in exceptions.items():
         if not reason.strip():
-            errors.append("exception %s has an empty reason" % name)
+            errors.append(f"exception {name} has an empty reason")
         elif reason.strip().lower().rstrip(".") in BAD_REASONS:
-            errors.append("exception %s: reason %r is not accepted" % (name, reason))
+            errors.append(f"exception {name}: reason {reason!r} is not accepted")
     return errors
 
 
@@ -53,7 +53,7 @@ def check(root, exceptions=None):
     errors = check_exceptions(exceptions)
     for n in funcs:
         if n not in exceptions and not ada_has(n, ada):
-            errors.append("no Ada Measured form: %s" % n)
+            errors.append(f"no Ada Measured form: {n}")
     return funcs, errors
 
 
@@ -71,13 +71,13 @@ def self_test():
         for rel in (HEADER, ADA_DIR):
             src = os.path.join(ROOT, rel)
             dst = os.path.join(tmp, rel)
-            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            Path(dst).parent.mkdir(parents=True, exist_ok=True)
             if os.path.isdir(src):
                 shutil.copytree(src, dst)
             else:
                 shutil.copy(src, dst)
         funcs, _ = check(tmp, {})
-        covered = [n for n in funcs if _ == [] or ("no Ada Measured form: %s" % n) not in _]
+        covered = [n for n in funcs if _ == [] or (f"no Ada Measured form: {n}") not in _]
         if not covered:
             print("self-test: no covered function to remove (skipping removal case)")
         else:
@@ -93,11 +93,11 @@ def self_test():
             for f in os.listdir(d):
                 p = os.path.join(d, f)
                 if f.endswith(".ads"):
-                    t = open(p, encoding="utf-8").read()
+                    t = Path(p).read_text(encoding="utf-8")
                     t2 = re.sub(r"(?i)function\s+" + re.escape(vic) + r"\b", "function Renamed_" + vic, t)
-                    open(p, "w", encoding="utf-8").write(t2)
+                    Path(p).write_text(t2, encoding="utf-8")
             _, errs = check(tmp, {})
-            assert "no Ada Measured form: %s" % vic in errs, errs
+            assert f"no Ada Measured form: {vic}" in errs, errs
     print("self-test ok")
 
 
@@ -107,11 +107,11 @@ def main():
         return 0
     funcs, errors = check(ROOT)
     if errors:
-        print("Ada uncertainty coverage: FAIL (%d of %d functions)" % (len(errors), len(funcs)))
+        print(f"Ada uncertainty coverage: FAIL ({len(errors)} of {len(funcs)} functions)")
         for e in errors:
             print("  " + e)
         return 1
-    print("Ada uncertainty coverage ok: %d functions" % len(funcs))
+    print(f"Ada uncertainty coverage ok: {len(funcs)} functions")
     return 0
 
 
