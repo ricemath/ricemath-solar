@@ -2149,6 +2149,10 @@ Each function below has an uncertain form with the same name (Rust: the `_u` suf
 
 **In plain words:** Runs one function of the bulk table on many rows of numbers (f64) with one call. Use it when you have a large table and do not want one call for each row.
 
+**More detail:** The call goes over each row, takes the inputs of that row, and runs the plain function on them. A bad row gets NaN and a code that is not 0, and the next rows still run. This is a form of [batch processing](https://en.wikipedia.org/wiki/Batch_processing).
+
+**How it fits:** Use [call_batch_f32](#call_batch_f32) for single precision. Find the number of a function with [function_by_name](#function_by_name).
+
 **Inputs:** The number of the function, one array for each input of the function (an array of length 1 is used for every row), the result array and the status array.
 
 **Result:** The results and one status code for each row; 0 is a good row.
@@ -2162,6 +2166,10 @@ Each function below has an uncertain form with the same name (Rust: the `_u` suf
 ### call_batch_f32
 
 **In plain words:** Runs one function of the bulk table on many rows of numbers (f32) with one call. Use it when your table is in single precision.
+
+**More detail:** It works as the f64 call, with single precision numbers. Each row has the bits of the plain function in [single precision](https://en.wikipedia.org/wiki/Single-precision_floating-point_format). A bad row gets NaN and a code that is not 0.
+
+**How it fits:** Use [call_batch](#call_batch) for double precision. Find the number of a function with [function_by_id](#function_by_id).
 
 **Inputs:** The number of the function, one array for each input of the function (an array of length 1 is used for every row), the result array and the status array.
 
@@ -2177,6 +2185,10 @@ Each function below has an uncertain form with the same name (Rust: the `_u` suf
 
 **In plain words:** Finds a function of the bulk table by its number. Use it to read the input names of a function.
 
+**More detail:** The table is a list of functions, each with a number, a name and the names of its inputs and results. The call looks for the number in the list, like a [lookup table](https://en.wikipedia.org/wiki/Lookup_table). It gives nothing when no function has the number.
+
+**How it fits:** Use [function_by_name](#function_by_name) to look up by name. Pass the number to [call_batch](#call_batch).
+
 **Inputs:** The number of the function, one array for each input of the function (an array of length 1 is used for every row), the result array and the status array.
 
 **Result:** The results and one status code for each row; 0 is a good row.
@@ -2190,6 +2202,10 @@ Each function below has an uncertain form with the same name (Rust: the `_u` suf
 ### function_by_name
 
 **In plain words:** Finds a function of the bulk table by its name. Use it to get the number that a bulk call needs.
+
+**More detail:** The table is a list of functions, each with a number, a name and the names of its inputs and results. The call looks for the name in the list, like a [lookup table](https://en.wikipedia.org/wiki/Lookup_table). It gives nothing when no function has the name.
+
+**How it fits:** Use [function_by_id](#function_by_id) to look up by number. Pass the number to [call_batch](#call_batch).
 
 **Inputs:** The number of the function, one array for each input of the function (an array of length 1 is used for every row), the result array and the status array.
 
