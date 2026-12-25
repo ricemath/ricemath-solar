@@ -110,11 +110,11 @@ is
            M.No_Correlation) return Measured_Result;
       function Analytic_Sun_Position
         (Latitude, Declination, Hour_Angle : Measured;
-         R                                 : Correlation :=
-           M.No_Correlation) return Measured_Pair;
+         R                                 : Correlation := M.No_Correlation)
+         return Measured_Pair;
       function Daily_Extraterrestrial_Horizontal
         (Latitude, Declination, Dni_Extra : Measured;
-         R                                : Correlation :=
-           M.No_Correlation) return Measured_Result;
+         R                                : Correlation := M.No_Correlation)
+         return Measured_Result;
    end Generic_Models;
 end Ricemath_Solar.Position;

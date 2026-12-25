@@ -111,7 +111,8 @@ is
       subtype Correlation is M.Correlation;
       function Cos_Angle_Of_Incidence
         (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Measured;
-         R : Correlation := M.No_Correlation) return Measured_Result;
+         R                                                          :
+           Correlation := M.No_Correlation) return Measured_Result;
       function Absolute_Air_Mass
         (Relative_Air_Mass, Pressure : Measured;
          R                           : Correlation := M.No_Correlation)

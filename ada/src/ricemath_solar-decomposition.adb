@@ -194,7 +194,7 @@ is
       use M;
       use type D.Dual;
 
-      No_Hi  : constant Real := Real'Last;
+      No_Hi   : constant Real := Real'Last;
       No_Seam : constant Real := C (1.0E30);
 
       function Out_Of
@@ -232,8 +232,7 @@ is
          return Seam_Note (O, Seam_In, Seam_Nm, Dec.V, Std_Dev (Dv));
       end Out_Of;
 
-      function Input_Error
-        (S : Real_Array; R : Correlation) return Error
+      function Input_Error (S : Real_Array; R : Correlation) return Error
       is (Check_Std_Dev (S) or Check_Correlation (R, S'Length));
 
       function Finish
@@ -269,8 +268,17 @@ is
            (Ok        => True,
             Out_Value =>
               Out_Of
-                (Plain.Value, Out_D, V, S, Lo, Hi, Names, Dec, Seam_In,
-                 Seam_Nm, R));
+                (Plain.Value,
+                 Out_D,
+                 V,
+                 S,
+                 Lo,
+                 Hi,
+                 Names,
+                 Dec,
+                 Seam_In,
+                 Seam_Nm,
+                 R));
       end Finish;
 
       --  The Clearness_Index dual: min(ghi/(extra*max(cos z,0.065)),1).
@@ -285,8 +293,7 @@ is
       end K_Dual;
 
       function Clearness_Index
-        (Ghi, Zenith, Dni_Extra : Measured;
-         R                      : Correlation := No_Correlation)
+        (Ghi, Zenith, Dni_Extra : Measured; R : Correlation := No_Correlation)
          return Measured_Result
       is
          G  : constant D.Dual := D.Var (Ghi.Value, 1);
@@ -372,8 +379,7 @@ is
       end Erbs_Diffuse_Fraction;
 
       function Boland_Diffuse_Fraction
-        (Clearness_Index, A, B : Measured;
-         R                     : Correlation := No_Correlation)
+        (Clearness_Index, A, B : Measured; R : Correlation := No_Correlation)
          return Measured_Result
       is
          K : constant D.Dual := D.Var (Clearness_Index.Value, 1);
@@ -417,34 +423,36 @@ is
 
       --  The three outputs of a decomposition from the fraction dual F.
       function Parts
-        (Plain   : Components_Result;
-         F       : D.Dual;
-         Ghi, Z  : D.Dual;
-         V, S    : Real_Array;
-         Lo, Hi  : Real_Array;
-         Names   : String;
-         Kdec    : D.Dual;
-         R       : Correlation) return Measured_Components;
+        (Plain  : Components_Result;
+         F      : D.Dual;
+         Ghi, Z : D.Dual;
+         V, S   : Real_Array;
+         Lo, Hi : Real_Array;
+         Names  : String;
+         Kdec   : D.Dual;
+         R      : Correlation) return Measured_Components;
 
       function Parts
-        (Plain   : Components_Result;
-         F       : D.Dual;
-         Ghi, Z  : D.Dual;
-         V, S    : Real_Array;
-         Lo, Hi  : Real_Array;
-         Names   : String;
-         Kdec    : D.Dual;
-         R       : Correlation) return Measured_Components
+        (Plain  : Components_Result;
+         F      : D.Dual;
+         Ghi, Z : D.Dual;
+         V, S   : Real_Array;
+         Lo, Hi : Real_Array;
+         Names  : String;
+         Kdec   : D.Dual;
+         R      : Correlation) return Measured_Components
       is
          E   : constant Error := Input_Error (S, R);
          One : constant D.Dual := D.Const (1.0);
          Dni : constant D.Dual :=
-           (if Z.V < 87.0 then Ghi * (One - F) / D.Cos (D.Rad (Z))
+           (if Z.V < 87.0
+            then Ghi * (One - F) / D.Cos (D.Rad (Z))
             else D.Const (0.0));
          Dhi : constant D.Dual := (if Z.V < 87.0 then Ghi * F else Ghi);
          Zd  : constant D.Dual := Z - D.Const (87.0);
          Cut : constant D.Dual :=
-           (if abs Zd.V <= abs Kdec.V or else Kdec.V > 1.0E29 then Zd
+           (if abs Zd.V <= abs Kdec.V or else Kdec.V > 1.0E29
+            then Zd
             else Kdec);
          Sin : constant Positive := (if Cut.V = Zd.V then 2 else 1);
          Snm : constant String := (if Cut.V = Zd.V then "zenith" else "ghi");
@@ -458,27 +466,32 @@ is
            (Ok  => True,
             Ghi =>
               Out_Of
-                (Plain.Value.Ghi, Ghi, V, S, Lo, Hi, Names,
-                 D.Const (No_Seam), 1, "ghi", R),
+                (Plain.Value.Ghi,
+                 Ghi,
+                 V,
+                 S,
+                 Lo,
+                 Hi,
+                 Names,
+                 D.Const (No_Seam),
+                 1,
+                 "ghi",
+                 R),
             Dni =>
               Out_Of
-                (Plain.Value.Dni, Dni, V, S, Lo, Hi, Names, Cut, Sin, Snm,
-                 R),
+                (Plain.Value.Dni, Dni, V, S, Lo, Hi, Names, Cut, Sin, Snm, R),
             Dhi =>
               Out_Of
-                (Plain.Value.Dhi, Dhi, V, S, Lo, Hi, Names, Cut, Sin, Snm,
-                 R));
+                (Plain.Value.Dhi, Dhi, V, S, Lo, Hi, Names, Cut, Sin, Snm, R));
       end Parts;
 
       function Erbs
-        (Ghi, Zenith, Dni_Extra : Measured;
-         R                      : Correlation := No_Correlation)
+        (Ghi, Zenith, Dni_Extra : Measured; R : Correlation := No_Correlation)
          return Measured_Components
       is
          G : constant D.Dual := D.Var (Ghi.Value, 1);
          Z : constant D.Dual := D.Var (Zenith.Value, 2);
-         K : constant D.Dual :=
-           K_Dual (G, Z, D.Var (Dni_Extra.Value, 3));
+         K : constant D.Dual := K_Dual (G, Z, D.Var (Dni_Extra.Value, 3));
       begin
          return
            Parts
@@ -502,18 +515,20 @@ is
       is
          G : constant D.Dual := D.Var (Ghi.Value, 1);
          Z : constant D.Dual := D.Var (Zenith.Value, 2);
-         K : constant D.Dual :=
-           K_Dual (G, Z, D.Var (Dni_Extra.Value, 3));
+         K : constant D.Dual := K_Dual (G, Z, D.Var (Dni_Extra.Value, 3));
       begin
          return
            Parts
-             (Boland (Ghi.Value, Zenith.Value, Dni_Extra.Value, A.Value,
-                      B.Value),
+             (Boland
+                (Ghi.Value, Zenith.Value, Dni_Extra.Value, A.Value, B.Value),
               Boland_Dual (K, D.Var (A.Value, 4), D.Var (B.Value, 5)),
               G,
               Z,
               [Ghi.Value, Zenith.Value, Dni_Extra.Value, A.Value, B.Value],
-              [Ghi.Std_Dev, Zenith.Std_Dev, Dni_Extra.Std_Dev, A.Std_Dev,
+              [Ghi.Std_Dev,
+               Zenith.Std_Dev,
+               Dni_Extra.Std_Dev,
+               A.Std_Dev,
                B.Std_Dev],
               [0.0, 0.0, 0.0, -No_Hi, -No_Hi],
               [No_Hi, 180.0, No_Hi, No_Hi, No_Hi],
@@ -523,14 +538,12 @@ is
       end Boland;
 
       function Orgill_Hollands
-        (Ghi, Zenith, Dni_Extra : Measured;
-         R                      : Correlation := No_Correlation)
+        (Ghi, Zenith, Dni_Extra : Measured; R : Correlation := No_Correlation)
          return Measured_Components
       is
          G : constant D.Dual := D.Var (Ghi.Value, 1);
          Z : constant D.Dual := D.Var (Zenith.Value, 2);
-         K : constant D.Dual :=
-           K_Dual (G, Z, D.Var (Dni_Extra.Value, 3));
+         K : constant D.Dual := K_Dual (G, Z, D.Var (Dni_Extra.Value, 3));
       begin
          return
            Parts
@@ -632,8 +645,10 @@ is
          return
            Finish
              (Clearsky_Index (Ghi.Value, Clearsky_Ghi.Value, Max_Index.Value),
-              (if Cs.V = 0.0 then D.Const (0.0)
-               elsif Raw.V > Mx.V then Mx
+              (if Cs.V = 0.0
+               then D.Const (0.0)
+               elsif Raw.V > Mx.V
+               then Mx
                else Raw),
               [Ghi.Value, Clearsky_Ghi.Value, Max_Index.Value],
               [Ghi.Std_Dev, Clearsky_Ghi.Std_Dev, Max_Index.Std_Dev],

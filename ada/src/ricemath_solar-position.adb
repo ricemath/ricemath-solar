@@ -385,14 +385,23 @@ is
            (Ok        => True,
             Out_Value =>
               Out_Of
-                (Plain.Value, Out_D, V, S, Lo, Hi, Names, Dec, Seam_In,
-                 Seam_Nm, R));
+                (Plain.Value,
+                 Out_D,
+                 V,
+                 S,
+                 Lo,
+                 Hi,
+                 Names,
+                 Dec,
+                 Seam_In,
+                 Seam_Nm,
+                 R));
       end Finish;
 
       function Hour_Angle
         (Hours_Ut, Longitude, Equation_Of_Time : Measured;
-         R                                     : Correlation :=
-           No_Correlation) return Measured_Result
+         R                                     : Correlation := No_Correlation)
+         return Measured_Result
       is
          A  : constant D.Dual :=
            D.Scale (D.Var (Hours_Ut.Value, 1) - D.Const (12.0), 15.0)
@@ -407,12 +416,12 @@ is
                 (Hours_Ut.Value, Longitude.Value, Equation_Of_Time.Value),
               Od,
               [Hours_Ut.Value, Longitude.Value, Equation_Of_Time.Value],
-              [Hours_Ut.Std_Dev, Longitude.Std_Dev,
-               Equation_Of_Time.Std_Dev],
+              [Hours_Ut.Std_Dev, Longitude.Std_Dev, Equation_Of_Time.Std_Dev],
               [0.0, -180.0, -30.0],
               [24.0, 180.0, 30.0],
               "hours_ut,longitude,equation_of_time",
-              (if Od.V >= 0.0 then Od - D.Const (180.0)
+              (if Od.V >= 0.0
+               then Od - D.Const (180.0)
                else Od + D.Const (180.0)),
               1,
               "hours_ut",
@@ -421,8 +430,8 @@ is
 
       function Analytic_Sun_Position
         (Latitude, Declination, Hour_Angle : Measured;
-         R                                 : Correlation :=
-           No_Correlation) return Measured_Pair
+         R                                 : Correlation := No_Correlation)
+         return Measured_Pair
       is
          E     : constant Error :=
            Check_Std_Dev
@@ -465,21 +474,38 @@ is
            (Ok      => True,
             Zenith  =>
               Out_Of
-                (Pl.Value.Zenith, D.Deg (D.Arccos (Cl)), V, S, Lo, Hi, Names,
-                 (if Raw.V >= 0.0 then Raw - D.Const (1.0)
+                (Pl.Value.Zenith,
+                 D.Deg (D.Arccos (Cl)),
+                 V,
+                 S,
+                 Lo,
+                 Hi,
+                 Names,
+                 (if Raw.V >= 0.0
+                  then Raw - D.Const (1.0)
                   else -Raw - D.Const (1.0)),
-                 1, "latitude", R),
+                 1,
+                 "latitude",
+                 R),
             Azimuth =>
               Out_Of
-                (Pl.Value.Azimuth, Azw, V, S, Lo, Hi, Names,
+                (Pl.Value.Azimuth,
+                 Azw,
+                 V,
+                 S,
+                 Lo,
+                 Hi,
+                 Names,
                  (if Azw.V < 180.0 then Azw else Azw - D.Const (360.0)),
-                 3, "hour_angle", R));
+                 3,
+                 "hour_angle",
+                 R));
       end Analytic_Sun_Position;
 
       function Daily_Extraterrestrial_Horizontal
         (Latitude, Declination, Dni_Extra : Measured;
-         R                                : Correlation :=
-           No_Correlation) return Measured_Result
+         R                                : Correlation := No_Correlation)
+         return Measured_Result
       is
          P  : constant D.Dual := D.Rad (D.Var (Latitude.Value, 1));
          Dc : constant D.Dual := D.Rad (D.Var (Declination.Value, 2));
@@ -491,8 +517,7 @@ is
             elsif -A.V >= B.V
             then D.Const (0.0)
             else D.Arccos (-A / B));
-         I0 : constant D.Dual :=
-           B * D.Sin (W) + W * A;
+         I0 : constant D.Dual := B * D.Sin (W) + W * A;
          Ig : constant D.Dual := (if I0.V > 0.0 then I0 else D.Const (0.0));
       begin
          return

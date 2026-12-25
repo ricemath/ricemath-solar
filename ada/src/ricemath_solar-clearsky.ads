@@ -54,6 +54,7 @@ is
          return Measured_Result;
       function Ineichen_Perez
         (Zenith, Air_Mass, Linke_Turbidity, Altitude, Dni_Extra : Measured;
-         R : Correlation := M.No_Correlation) return Measured_Components;
+         R                                                      :
+           Correlation := M.No_Correlation) return Measured_Components;
    end Generic_Models;
 end Ricemath_Solar.Clearsky;

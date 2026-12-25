@@ -81,8 +81,7 @@ is
         (Clearness_Index : Measured; R : Correlation := M.No_Correlation)
          return Measured_Result;
       function Boland_Diffuse_Fraction
-        (Clearness_Index, A, B : Measured;
-         R                     : Correlation := M.No_Correlation)
+        (Clearness_Index, A, B : Measured; R : Correlation := M.No_Correlation)
          return Measured_Result;
       function Orgill_Hollands_Diffuse_Fraction
         (Clearness_Index : Measured; R : Correlation := M.No_Correlation)

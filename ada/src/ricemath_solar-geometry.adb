@@ -396,21 +396,31 @@ is
            (Ok        => True,
             Out_Value =>
               Out_Of
-                (Plain.Value, Out_D, V, S, Lo, Hi, Names, Dec, Seam_In,
-                 Seam_Nm, R));
+                (Plain.Value,
+                 Out_D,
+                 V,
+                 S,
+                 Lo,
+                 Hi,
+                 Names,
+                 Dec,
+                 Seam_In,
+                 Seam_Nm,
+                 R));
       end Finish;
 
       function Cos_Angle_Of_Incidence
         (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Measured;
-         R : Correlation := No_Correlation) return Measured_Result
+         R                                                          :
+           Correlation := No_Correlation) return Measured_Result
       is
-         B   : constant D.Dual := D.Rad (D.Var (Surface_Tilt.Value, 1));
-         Z   : constant D.Dual := D.Rad (D.Var (Solar_Zenith.Value, 3));
-         Dd  : constant D.Dual :=
+         B     : constant D.Dual := D.Rad (D.Var (Surface_Tilt.Value, 1));
+         Z     : constant D.Dual := D.Rad (D.Var (Solar_Zenith.Value, 3));
+         Dd    : constant D.Dual :=
            D.Rad
              (D.Var (Solar_Azimuth.Value, 4)
               - D.Var (Surface_Azimuth.Value, 2));
-         Raw : constant D.Dual :=
+         Raw   : constant D.Dual :=
            D.Cos (B) * D.Cos (Z) + D.Sin (B) * D.Sin (Z) * D.Cos (Dd);
          Out_D : constant D.Dual :=
            (if Raw.V > 1.0
@@ -422,17 +432,24 @@ is
          return
            Finish
              (Cos_Angle_Of_Incidence
-                (Surface_Tilt.Value, Surface_Azimuth.Value,
-                 Solar_Zenith.Value, Solar_Azimuth.Value),
+                (Surface_Tilt.Value,
+                 Surface_Azimuth.Value,
+                 Solar_Zenith.Value,
+                 Solar_Azimuth.Value),
               Out_D,
-              [Surface_Tilt.Value, Surface_Azimuth.Value,
-               Solar_Zenith.Value, Solar_Azimuth.Value],
-              [Surface_Tilt.Std_Dev, Surface_Azimuth.Std_Dev,
-               Solar_Zenith.Std_Dev, Solar_Azimuth.Std_Dev],
+              [Surface_Tilt.Value,
+               Surface_Azimuth.Value,
+               Solar_Zenith.Value,
+               Solar_Azimuth.Value],
+              [Surface_Tilt.Std_Dev,
+               Surface_Azimuth.Std_Dev,
+               Solar_Zenith.Std_Dev,
+               Solar_Azimuth.Std_Dev],
               [0.0, -360.0, 0.0, -360.0],
               [180.0, 360.0, 180.0, 360.0],
               "surface_tilt,surface_azimuth,solar_zenith,solar_azimuth",
-              (if Raw.V >= 0.0 then Raw - D.Const (1.0)
+              (if Raw.V >= 0.0
+               then Raw - D.Const (1.0)
                else -Raw - D.Const (1.0)),
               1,
               "surface_tilt",

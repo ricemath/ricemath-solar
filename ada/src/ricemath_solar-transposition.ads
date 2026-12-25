@@ -80,6 +80,7 @@ is
       function Hay_Davies_Sky_Diffuse
         (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Measured;
          Dni, Dhi, Dni_Extra                                        : Measured;
-         R : Correlation := M.No_Correlation) return Measured_Result;
+         R                                                          :
+           Correlation := M.No_Correlation) return Measured_Result;
    end Generic_Models;
 end Ricemath_Solar.Transposition;

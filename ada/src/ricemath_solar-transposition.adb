@@ -338,8 +338,17 @@ is
            (Ok        => True,
             Out_Value =>
               Out_Of
-                (Plain.Value, Out_D, V, S, Lo, Hi, Names, Dec, Seam_In,
-                 Seam_Nm, R));
+                (Plain.Value,
+                 Out_D,
+                 V,
+                 S,
+                 Lo,
+                 Hi,
+                 Names,
+                 Dec,
+                 Seam_In,
+                 Seam_Nm,
+                 R));
       end Finish;
 
       function Cos_Aoi_D (Tilt, Az, Zen, Sun_Az : D.Dual) return D.Dual;
@@ -347,7 +356,8 @@ is
          B   : constant D.Dual := D.Rad (Tilt);
          Z   : constant D.Dual := D.Rad (Zen);
          Raw : constant D.Dual :=
-           D.Cos (B) * D.Cos (Z)
+           D.Cos (B)
+           * D.Cos (Z)
            + D.Sin (B) * D.Sin (Z) * D.Cos (D.Rad (Sun_Az - Az));
       begin
          return
@@ -398,13 +408,22 @@ is
          return
            Finish
              (Beam_Component
-                (Surface_Tilt.Value, Surface_Azimuth.Value,
-                 Solar_Zenith.Value, Solar_Azimuth.Value, Dni.Value),
+                (Surface_Tilt.Value,
+                 Surface_Azimuth.Value,
+                 Solar_Zenith.Value,
+                 Solar_Azimuth.Value,
+                 Dni.Value),
               (if Ca.V > 0.0 then Nd * Ca else D.Const (0.0) * Nd),
-              [Surface_Tilt.Value, Surface_Azimuth.Value,
-               Solar_Zenith.Value, Solar_Azimuth.Value, Dni.Value],
-              [Surface_Tilt.Std_Dev, Surface_Azimuth.Std_Dev,
-               Solar_Zenith.Std_Dev, Solar_Azimuth.Std_Dev, Dni.Std_Dev],
+              [Surface_Tilt.Value,
+               Surface_Azimuth.Value,
+               Solar_Zenith.Value,
+               Solar_Azimuth.Value,
+               Dni.Value],
+              [Surface_Tilt.Std_Dev,
+               Surface_Azimuth.Std_Dev,
+               Solar_Zenith.Std_Dev,
+               Solar_Azimuth.Std_Dev,
+               Dni.Std_Dev],
               [0.0, -360.0, 0.0, -360.0, 0.0],
               [180.0, 360.0, 180.0, 360.0, No_Hi],
               "surface_tilt,surface_azimuth,solar_zenith,solar_azimuth,dni",
@@ -417,7 +436,8 @@ is
       function Hay_Davies_Sky_Diffuse
         (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Measured;
          Dni, Dhi, Dni_Extra                                        : Measured;
-         R : Correlation := No_Correlation) return Measured_Result
+         R                                                          :
+           Correlation := No_Correlation) return Measured_Result
       is
          Zen : constant D.Dual := D.Var (Solar_Zenith.Value, 3);
          Ca  : constant D.Dual :=
@@ -439,17 +459,29 @@ is
          return
            Finish
              (Hay_Davies_Sky_Diffuse
-                (Surface_Tilt.Value, Surface_Azimuth.Value,
-                 Solar_Zenith.Value, Solar_Azimuth.Value, Dni.Value,
-                 Dhi.Value, Dni_Extra.Value),
+                (Surface_Tilt.Value,
+                 Surface_Azimuth.Value,
+                 Solar_Zenith.Value,
+                 Solar_Azimuth.Value,
+                 Dni.Value,
+                 Dhi.Value,
+                 Dni_Extra.Value),
               D.Var (Dhi.Value, 6)
               * (Ai * Rb + (D.Const (1.0) - Ai) * (Cs * Cs)),
-              [Surface_Tilt.Value, Surface_Azimuth.Value,
-               Solar_Zenith.Value, Solar_Azimuth.Value, Dni.Value,
-               Dhi.Value, Dni_Extra.Value],
-              [Surface_Tilt.Std_Dev, Surface_Azimuth.Std_Dev,
-               Solar_Zenith.Std_Dev, Solar_Azimuth.Std_Dev, Dni.Std_Dev,
-               Dhi.Std_Dev, Dni_Extra.Std_Dev],
+              [Surface_Tilt.Value,
+               Surface_Azimuth.Value,
+               Solar_Zenith.Value,
+               Solar_Azimuth.Value,
+               Dni.Value,
+               Dhi.Value,
+               Dni_Extra.Value],
+              [Surface_Tilt.Std_Dev,
+               Surface_Azimuth.Std_Dev,
+               Solar_Zenith.Std_Dev,
+               Solar_Azimuth.Std_Dev,
+               Dni.Std_Dev,
+               Dhi.Std_Dev,
+               Dni_Extra.Std_Dev],
               [0.0, -360.0, 0.0, -360.0, 0.0, 0.0, 0.0],
               [180.0, 360.0, 180.0, 360.0, No_Hi, No_Hi, No_Hi],
               "surface_tilt,surface_azimuth,solar_zenith,solar_azimuth,dni,"

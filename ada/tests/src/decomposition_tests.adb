@@ -47,10 +47,18 @@ package body Decomposition_Tests is
    is (abs (A - B) <= 1.0e-9 * Long_Float'Max (1.0, abs B));
 
    function Count (Name : String) return Natural
-   is (if Name in "clearness_index" | "erbs" | "orgill_hollands"
-         | "closure_dni" | "closure_ghi" | "closure_dhi" | "clearsky_index"
-         | "boland_diffuse_fraction" | "analytic_sun_position"
-         | "hour_angle" | "daily_extraterrestrial_horizontal"
+   is (if Name
+          in "clearness_index"
+           | "erbs"
+           | "orgill_hollands"
+           | "closure_dni"
+           | "closure_ghi"
+           | "closure_dhi"
+           | "clearsky_index"
+           | "boland_diffuse_fraction"
+           | "analytic_sun_position"
+           | "hour_angle"
+           | "daily_extraterrestrial_horizontal"
        then 3
        elsif Name in "absolute_air_mass" | "extraterrestrial_irradiance"
        then 2
@@ -68,8 +76,8 @@ package body Decomposition_Tests is
        then 5
        elsif Name = "boland"
        then 5
-       elsif Name in "erbs_diffuse_fraction"
-         | "orgill_hollands_diffuse_fraction"
+       elsif Name
+             in "erbs_diffuse_fraction" | "orgill_hollands_diffuse_fraction"
        then 1
        else 0);
 
@@ -99,8 +107,7 @@ package body Decomposition_Tests is
             end loop;
             declare
                Full : constant String := Cols (1) (1 .. Lens (1));
-               Dot  : constant Natural :=
-                 Ada.Strings.Fixed.Index (Full, ".");
+               Dot  : constant Natural := Ada.Strings.Fixed.Index (Full, ".");
                Name : constant String :=
                  (if Dot = 0 then Full else Full (Full'First .. Dot - 1));
                Part : constant String :=
@@ -193,7 +200,10 @@ package body Decomposition_Tests is
                                   elsif Part = "dhi"
                                   then M.Dhi
                                   else M.Ghi),
-                                 NIn, Val, Sd, Gr);
+                                 NIn,
+                                 Val,
+                                 Sd,
+                                 Gr);
                            end if;
                         end Pick;
 
@@ -227,9 +237,13 @@ package body Decomposition_Tests is
                                  then P.Value.Zenith
                                  else P.Value.Azimuth);
                               Take_P
-                                ((if Part = "zenith" then M.Zenith
+                                ((if Part = "zenith"
+                                  then M.Zenith
                                   else M.Azimuth),
-                                 NIn, Val, Sd, Gr);
+                                 NIn,
+                                 Val,
+                                 Sd,
+                                 Gr);
                            end if;
                         end Pick;
 
@@ -251,7 +265,10 @@ package body Decomposition_Tests is
                                   elsif Part = "dhi"
                                   then M.Dhi
                                   else M.Ghi),
-                                 NIn, Val, Sd, Gr);
+                                 NIn,
+                                 Val,
+                                 Sd,
+                                 Gr);
                            end if;
                         end Pick;
 
@@ -333,8 +350,8 @@ package body Decomposition_Tests is
                               CM.Haurwitz_Ghi (Mm (1)));
                         elsif Name = "ineichen_perez" then
                            Pick
-                             (CM.Ineichen_Perez (V (1), V (2), V (3), V (4),
-                                                 V (5)),
+                             (CM.Ineichen_Perez
+                                (V (1), V (2), V (3), V (4), V (5)),
                               CM.Ineichen_Perez
                                 (Mm (1), Mm (2), Mm (3), Mm (4), Mm (5)));
                         elsif Name = "ground_diffuse" then
@@ -350,11 +367,21 @@ package body Decomposition_Tests is
                         elsif Name = "hay_davies_sky_diffuse" then
                            Pick
                              (TM.Hay_Davies_Sky_Diffuse
-                                (V (1), V (2), V (3), V (4), V (5), V (6),
+                                (V (1),
+                                 V (2),
+                                 V (3),
+                                 V (4),
+                                 V (5),
+                                 V (6),
                                  V (7)),
                               TM.Hay_Davies_Sky_Diffuse
-                                (Mm (1), Mm (2), Mm (3), Mm (4), Mm (5),
-                                 Mm (6), Mm (7)));
+                                (Mm (1),
+                                 Mm (2),
+                                 Mm (3),
+                                 Mm (4),
+                                 Mm (5),
+                                 Mm (6),
+                                 Mm (7)));
                         elsif Name = "erbs" then
                            Pick
                              (DM.Erbs (V (1), V (2), V (3)),
@@ -371,8 +398,7 @@ package body Decomposition_Tests is
                         end if;
                         Assert (Ok, Full & ": ok");
                         Assert
-                          (Val = Plain,
-                           Full & ": nominal is bit-identical");
+                          (Val = Plain, Full & ": nominal is bit-identical");
                         for I in 1 .. NIn loop
                            Assert
                              (Close
@@ -381,9 +407,7 @@ package body Decomposition_Tests is
                                    (Cols (16 + I) (1 .. Lens (16 + I)))),
                               Full & ": gradient" & I'Image);
                         end loop;
-                        Assert
-                          (Close (Sd, Want),
-                           Full & ": std_dev");
+                        Assert (Close (Sd, Want), Full & ": std_dev");
                      end;
                      Rows := Rows + 1;
                   end;

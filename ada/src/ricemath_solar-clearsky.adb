@@ -150,8 +150,17 @@ is
            (Ok        => True,
             Out_Value =>
               Out_Of
-                (Plain.Value, Out_D, V, S, Lo, Hi, Names, Dec, Seam_In,
-                 Seam_Nm, R));
+                (Plain.Value,
+                 Out_D,
+                 V,
+                 S,
+                 Lo,
+                 Hi,
+                 Names,
+                 Dec,
+                 Seam_In,
+                 Seam_Nm,
+                 R));
       end Finish;
 
       function Haurwitz_Ghi
@@ -167,8 +176,7 @@ is
               (if Zenith.Value >= 90.0
                then D.Const (0.0)
                else
-                 D.Scale
-                   (Cz * D.Exp (-(D.Const (C (0.059)) / Cz)), 1098.0)),
+                 D.Scale (Cz * D.Exp (-(D.Const (C (0.059)) / Cz)), 1098.0)),
               [Zenith.Value],
               [Zenith.Std_Dev],
               [0.0],
@@ -182,17 +190,24 @@ is
 
       function Ineichen_Perez
         (Zenith, Air_Mass, Linke_Turbidity, Altitude, Dni_Extra : Measured;
-         R : Correlation := No_Correlation) return Measured_Components
+         R                                                      :
+           Correlation := No_Correlation) return Measured_Components
       is
          E   : constant Error :=
            Check_Std_Dev
-             ([Zenith.Std_Dev, Air_Mass.Std_Dev, Linke_Turbidity.Std_Dev,
-               Altitude.Std_Dev, Dni_Extra.Std_Dev])
+             ([Zenith.Std_Dev,
+               Air_Mass.Std_Dev,
+               Linke_Turbidity.Std_Dev,
+               Altitude.Std_Dev,
+               Dni_Extra.Std_Dev])
            or Check_Correlation (R, 5);
          Pl  : constant Components_Result :=
            Ineichen_Perez
-             (Zenith.Value, Air_Mass.Value, Linke_Turbidity.Value,
-              Altitude.Value, Dni_Extra.Value);
+             (Zenith.Value,
+              Air_Mass.Value,
+              Linke_Turbidity.Value,
+              Altitude.Value,
+              Dni_Extra.Value);
          Z   : constant D.Dual := D.Var (Zenith.Value, 1);
          Am  : constant D.Dual := D.Var (Air_Mass.Value, 2);
          Tl  : constant D.Dual := D.Var (Linke_Turbidity.Value, 3);
@@ -229,11 +244,17 @@ is
            (if abs Zd.V <= abs Bd.V then "zenith" else "air_mass");
          Zro : constant D.Dual := D.Const (0.0);
          V   : constant Real_Array :=
-           [Zenith.Value, Air_Mass.Value, Linke_Turbidity.Value,
-            Altitude.Value, Dni_Extra.Value];
+           [Zenith.Value,
+            Air_Mass.Value,
+            Linke_Turbidity.Value,
+            Altitude.Value,
+            Dni_Extra.Value];
          S   : constant Real_Array :=
-           [Zenith.Std_Dev, Air_Mass.Std_Dev, Linke_Turbidity.Std_Dev,
-            Altitude.Std_Dev, Dni_Extra.Std_Dev];
+           [Zenith.Std_Dev,
+            Air_Mass.Std_Dev,
+            Linke_Turbidity.Std_Dev,
+            Altitude.Std_Dev,
+            Dni_Extra.Std_Dev];
          Lo  : constant Real_Array := [0.0, 0.0, 1.0, -1000.0, 0.0];
          Hi  : constant Real_Array := [180.0, No_Hi, No_Hi, 10000.0, No_Hi];
          Nm  : constant String :=
@@ -248,16 +269,43 @@ is
            (Ok  => True,
             Ghi =>
               Out_Of
-                (Pl.Value.Ghi, (if Day then Ghi else Zro), V, S, Lo, Hi, Nm,
-                 Zd, 1, "zenith", R),
+                (Pl.Value.Ghi,
+                 (if Day then Ghi else Zro),
+                 V,
+                 S,
+                 Lo,
+                 Hi,
+                 Nm,
+                 Zd,
+                 1,
+                 "zenith",
+                 R),
             Dni =>
               Out_Of
-                (Pl.Value.Dni, (if Day then Dni else Zro), V, S, Lo, Hi, Nm,
-                 Cut, Sin, Snm, R),
+                (Pl.Value.Dni,
+                 (if Day then Dni else Zro),
+                 V,
+                 S,
+                 Lo,
+                 Hi,
+                 Nm,
+                 Cut,
+                 Sin,
+                 Snm,
+                 R),
             Dhi =>
               Out_Of
-                (Pl.Value.Dhi, (if Day then Dhi else Zro), V, S, Lo, Hi, Nm,
-                 Cut, Sin, Snm, R));
+                (Pl.Value.Dhi,
+                 (if Day then Dhi else Zro),
+                 V,
+                 S,
+                 Lo,
+                 Hi,
+                 Nm,
+                 Cut,
+                 Sin,
+                 Snm,
+                 R));
       end Ineichen_Perez;
    end Generic_Models;
 end Ricemath_Solar.Clearsky;
