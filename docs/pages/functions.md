@@ -2147,7 +2147,9 @@ Each function below has an uncertain form with the same name (Rust: the `_u` suf
 
 ### call_batch
 
-**In plain words:** Runs one function of the bulk table on many rows of numbers (f64) with one call. Use it when you have a large table and do not want one call for each row. Read the [guide to bulk data](../guide/bulk-data.md) for examples, status codes and threads.
+**In plain words:** Runs one function of the bulk table on many rows of numbers (f64) with one call. Use it when you have a large table and do not want one call for each row.
+
+Read the [guide to bulk data](../guide/bulk-data.md) for examples, status codes and threads.
 
 **More detail:** The call goes over each row, takes the inputs of that row, and runs the plain function on them. A bad row gets NaN and a code that is not 0, and the next rows still run. This is a form of [batch processing](https://en.wikipedia.org/wiki/Batch_processing).
 
