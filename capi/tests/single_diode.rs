@@ -14,7 +14,7 @@ fn arity(function: &str) -> usize {
 }
 
 macro_rules! replay {
-    ($name:ident, $t:ty, $data:expr, $de:ident, $cv:ident, $vc:ident, $oc:ident, $sc:ident, $mp:ident) => {
+    ($name:ident, $t:ty, $data:expr, $de:path, $cv:path, $vc:path, $oc:path, $sc:path, $mp:path) => {
         // Given the reference rows, when each is called through C, then value and status agree.
         #[test]
         fn $name() {
@@ -26,7 +26,7 @@ macro_rules! replay {
                 let col: Vec<&str> = line.split('\t').collect();
                 let a: Vec<$t> = col[1..=arity(col[0])]
                     .iter()
-                    .map(|s| s.parse::<f64>().unwrap() as $t)
+                    .map(|s| <$t as ricemath_solar::Float>::from_f64(s.parse::<f64>().unwrap()))
                     .collect();
                 let mut one: $t = -1234.5;
                 let mut dso = c::RmSolarDesoto::<$t>::default();
@@ -102,5 +102,5 @@ fn c_invalid_input_and_null_pointer() {
         )
     };
     assert_eq!(bad, 1 + 256);
-    assert_eq!(null, 3 + 256 * 5);
+    assert_eq!(null, 3 + 256 * 6);
 }
