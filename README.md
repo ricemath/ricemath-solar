@@ -3297,6 +3297,15 @@ round the result once to the type of the caller. A general algorithm calculates 
 caller, because they compare their breakpoints in that type. The documentation of each function has an
 `f32 rule` section. This section states its rule, or says that the function is `f64` only.
 
+## Numbers with an uncertainty
+
+This section is optional. The calls above do not change. Use an uncertain call when your inputs have a known error. It takes one measured number (value, `std_dev`) for each input, in the same order, and its value equals the plain result.
+
+- Plain: `faiman_temperature(800.0, 25.0, 2.0, 25.0, 6.0)` gives 46.6216.
+- Uncertain: `faiman_temperature_u(Measured::new(800.0, 5.0)?, Measured::exact(25.0), Measured::exact(2.0), Measured::exact(25.0), Measured::exact(6.0))` gives 46.6216 +/- 0.1351.
+
+Near an input limit you get the result and a `near_limit` warning. At a jump, one output is unavailable, with the reason. Read the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/numbers-with-an-uncertainty.md) for both calls side by side, correlated inputs and the limits of the method.
+
 ## Accuracy
 
 This section says what was compared, and how large the largest error is.

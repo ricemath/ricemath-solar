@@ -986,6 +986,8 @@ The R package has no 32-bit form of this function: the R numeric type is 64-bit,
 
 ## Uncertain numbers
 
+For the plain and the uncertain call side by side, see the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Plain calls do not change. A call with plain numbers gives the same result, the same type and the same errors as before.
 
 You can pass a value that has an uncertainty to a function that has an uncertain form. The value must have the S3 class `uncertain`. You give the package two accessor functions, `nominal()` and `std_dev()`, and the operators `+`, `-` and `*` for your class. The package does not need any other package. If you define `covariance(x, y)`, the package uses it for linked inputs.

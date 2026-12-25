@@ -1165,6 +1165,8 @@ Not in this language: faiman_temperature_batch, pvsyst_temperature_batch, ross_t
 
 ## Numbers with an uncertainty
 
+For the plain and the uncertain call side by side, see the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 This section is optional. You need it only when your inputs have a known error.
 
 Plain calls do not change. A call with `double` or `float` arguments gives the same bits as before,
