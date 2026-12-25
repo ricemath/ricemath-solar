@@ -11,6 +11,8 @@ export interface Geocentric { readonly heliocentric_longitude: number; readonly 
 export interface Topocentric { readonly hour_angle: number; readonly right_ascension: number; readonly declination: number; readonly elevation_uncorrected: number; readonly elevation: number; readonly zenith: number; readonly azimuth: number }
 export interface Components { readonly ghi: number; readonly dni: number; readonly dhi: number }
 export interface PerezComponents { readonly isotropic: number; readonly circumsolar: number; readonly horizon: number }
+export interface DesotoParameters { readonly il: number; readonly i0: number; readonly a: number; readonly rs: number; readonly rsh: number }
+export interface MaxPowerPoint { readonly v_mp: number; readonly i_mp: number; readonly p_mp: number; readonly i_sc: number; readonly v_oc: number; readonly fill_factor: number }
 export interface SunTimes { readonly transit: number; readonly sunrise: number; readonly sunset: number }
 export interface Measure { readonly value: number; readonly stdDev: number }
 export type Measurable = number | Measure;
@@ -18,7 +20,7 @@ export interface Warning { readonly kind: "near_limit"; readonly input: string }
 export interface MeasuredOutput { readonly value: number | null; readonly stdDev: number | null; readonly gradient: readonly number[] | null; readonly warnings: readonly Warning[]; readonly unavailable?: string }
 export type MeasuredRecord<K extends string> = { readonly [P in K]: MeasuredOutput };
 export type MeasurableSite = { readonly [P in keyof Site]: Measurable };
-export type Result = number | readonly number[] | Geocentric | Topocentric | Components | PerezComponents | SunTimes;
+export type Result = number | readonly number[] | Geocentric | Topocentric | Components | PerezComponents | DesotoParameters | MaxPowerPoint | SunTimes;
 export interface Functions {
   call(name: string, args: ArrayLike<number>): Result;
   deltaT(year: number): number;
@@ -129,6 +131,12 @@ export interface Functions {
   kingSkyDiffuse(surface_tilt: Measurable, solar_zenith: Measurable, ghi: Measurable, dhi: Measurable): MeasuredOutput;
   perezSkyDiffuse(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, dhi: number, dni_extra: number, airmass_absolute: number): number;
   perezComponents(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, dhi: number, dni_extra: number, airmass_absolute: number): PerezComponents;
+  desotoParameters(s: number, t_cell: number, alpha_sc: number, a_ref: number, il_ref: number, i0_ref: number, rsh_ref: number, rs: number, eg_ref: number, deg_dt: number): DesotoParameters;
+  currentAtVoltage(v: number, il: number, i0: number, a: number, rs: number, rsh: number): number;
+  voltageAtCurrent(i: number, il: number, i0: number, a: number, rs: number, rsh: number): number;
+  openCircuitVoltage(il: number, i0: number, a: number, rs: number, rsh: number): number;
+  shortCircuitCurrent(il: number, i0: number, a: number, rs: number, rsh: number): number;
+  maxPowerPoint(il: number, i0: number, a: number, rs: number, rsh: number): MaxPowerPoint;
 }
 /**
  * These plain overloads repeat the ones above and merge in last. A type that takes the parameters of one
@@ -203,6 +211,12 @@ export interface PlainFunctions {
   kingSkyDiffuse(surface_tilt: number, solar_zenith: number, ghi: number, dhi: number): number;
   perezSkyDiffuse(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, dhi: number, dni_extra: number, airmass_absolute: number): number;
   perezComponents(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, dhi: number, dni_extra: number, airmass_absolute: number): PerezComponents;
+  desotoParameters(s: number, t_cell: number, alpha_sc: number, a_ref: number, il_ref: number, i0_ref: number, rsh_ref: number, rs: number, eg_ref: number, deg_dt: number): DesotoParameters;
+  currentAtVoltage(v: number, il: number, i0: number, a: number, rs: number, rsh: number): number;
+  voltageAtCurrent(i: number, il: number, i0: number, a: number, rs: number, rsh: number): number;
+  openCircuitVoltage(il: number, i0: number, a: number, rs: number, rsh: number): number;
+  shortCircuitCurrent(il: number, i0: number, a: number, rs: number, rsh: number): number;
+  maxPowerPoint(il: number, i0: number, a: number, rs: number, rsh: number): MaxPowerPoint;
 }
 export interface SolarModule {
   readonly version: string;
