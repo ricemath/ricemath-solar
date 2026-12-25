@@ -127,6 +127,34 @@ package body Second_Half_Tests is
                      Assert (Close (PM.M.Std_Dev (R.Out_Value), Want), Name);
                   end;
                   Rows := Rows + 1;
+               elsif Name = "relative_air_mass" then
+                  declare
+                     P : constant GM.Types.Result :=
+                       GM.Relative_Air_Mass (V (1));
+                     R : constant GM.Measured_Result :=
+                       GM.Relative_Air_Mass (X (1));
+                  begin
+                     Assert (P.Ok and then R.Ok, Name & ": ok");
+                     Assert
+                       (GM.M.Value (R.Out_Value) = P.Value,
+                        Name & ": nominal is bit-identical");
+                     Assert (Close (GM.M.Std_Dev (R.Out_Value), Want), Name);
+                  end;
+                  Rows := Rows + 1;
+               elsif Name = "row_shaded_fraction" then
+                  declare
+                     P : constant GM.Types.Result :=
+                       GM.Row_Shaded_Fraction (V (1), V (2), V (3));
+                     R : constant GM.Measured_Result :=
+                       GM.Row_Shaded_Fraction (X (1), X (2), X (3));
+                  begin
+                     Assert (P.Ok and then R.Ok, Name & ": ok");
+                     Assert
+                       (GM.M.Value (R.Out_Value) = P.Value,
+                        Name & ": nominal is bit-identical");
+                     Assert (Close (GM.M.Std_Dev (R.Out_Value), Want), Name);
+                  end;
+                  Rows := Rows + 1;
                elsif Name = "unix_to_julian_day" then
                   declare
                      P : constant Long_Float_Types.Result :=
