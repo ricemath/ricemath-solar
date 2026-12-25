@@ -82,7 +82,7 @@ is
          S    : Real := 0.0;
          N    : Note;
          Cnt  : Natural := 0;
-         Grad : Real_Array (1 .. 8) := [others => 0.0];
+         Grad : Real_Array (1 .. 10) := [others => 0.0];
       end record;
    end Generic_Measured;
 end Ricemath_Solar.Uncertain;

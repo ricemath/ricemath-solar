@@ -19,7 +19,7 @@ citations:
   - source: "Sandia PV Performance Modeling Collaborative, De Soto Five-Parameter Module Model, https://pvpmc.sandia.gov/modeling-guide/2-dc-module-iv/single-diode-equivalent-circuit-models/de-soto-five-parameter-module-model/"
     locator: missing
     read: via
-    via: "task SOLAR-SINGLE-DIODE-PV-MODEL-RS (equations given in its text; the page was not read)"
+    via: "the text that asked for this function (equations given in that text; the source was not read)"
 validation:
   - route: O
     what: "mpmath 60 digit bisection, f64 and f32 files, invalid inputs"

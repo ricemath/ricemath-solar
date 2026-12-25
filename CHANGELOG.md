@@ -8,9 +8,11 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 - Go: `PerezComponentsU` and `PerezComponentsPropagate`. `airmass_kasten1966` stays in the Go list of functions without a plain Go form.
 - R: `airmass_kasten1966` and `perez_components` take classed uncertain arguments. Perl: `perez_components` takes `{ value, std_dev }` records; `airmass_kasten1966` does as well.
 - Java and C#: `airmassKasten1966` / `AirmassKasten1966` for measured inputs. `perez_components` has three outputs and these two languages have no multi-output measured form yet.
+- Rust: module `bulk` with the table `FUNCTIONS` (48 functions with real inputs and one real result), `call_batch` and `call_batch_f32` (one call for many rows, a status code for each row, an input of length 1 for every row), and the gate check `tools/check_bulk_table.py`. Plain calls and the `*_batch` functions do not change. C and Python forms follow in later tasks.
 - C#: `Measured` and `UncertainResult`; an overload of `Solar` with the same name takes `Measured` arguments, and the class `Uncertain` has the `Propagate` methods over spans. Plain calls do not change. `SolarErrorKind` has the new kinds `InvalidStdDev`, `Unavailable` and `SeamJump`.
 - Go: `U` and `Propagate` forms for `BolandDiffuseFraction`, `MaskingAngle`, `UnixToJulianDay`, `TrackerIdealRotation`, `AnalyticSunPosition` and `TrackerSurface`, and a coverage test that compares the C header with go/. Plain calls do not change. `SpaGeocentric` and `SunRiseTransitSet` still lack a form.
 - Python: workflow jobs `sdist` (source package, installs with no built C library) and `freethreaded` (wheels for Python 3.14t); feature `free-threaded` of the pyo3 module; both build `extra-` artifacts that `publish` does not take.
+- Excel XLL: `SOLAR.PEREZ_COMPONENTS` (three cells in one row); the replay test covers it. Its `_U` form is not offered: the C header has none.
 - Rust: DISC decomposition `disc`, `disc_kn` and `airmass_kasten1966` (Maxwell 1987) in `decomposition`. Present results do not change.
 - Rust: `transposition::perez_sky_diffuse` and `perez_components` (Perez 1990 sky diffuse model, eight clearness bins).
 - Go, Ada, WebAssembly and JavaScript, and the Excel add-in: `perez_sky_diffuse` and `perez_components` (Perez 1990 sky diffuse model).

@@ -278,6 +278,19 @@ is
          [1.060, -1.600, -0.359, 0.264, -1.127, 0.131],
          [0.678, -0.327, -0.250, 0.156, -1.377, 0.251]];
 
+      --  The one-based clearness bin: one plus the bounds at or below Ex.
+      function Bin_Index (Ex : Real) return Positive;
+      function Bin_Index (Ex : Real) return Positive is
+         N : Positive := 1;
+      begin
+         for Bound of Perez_Bins loop
+            if Ex >= Bound then
+               N := N + 1;
+            end if;
+         end loop;
+         return N;
+      end Bin_Index;
+
       function Perez_Components
         (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Real;
          Dni, Dhi, Dni_Extra, Airmass_Absolute                      : Real)
@@ -514,6 +527,212 @@ is
               R);
       end Ground_Diffuse;
 
+      function Isotropic_Sky_Diffuse
+        (Surface_Tilt, Dhi : Measured; R : Correlation := No_Correlation)
+         return Measured_Result
+      is
+         S : constant D.Dual :=
+           D.Cos (D.Scale (D.Rad (D.Var (Surface_Tilt.Value, 1)), 0.5));
+      begin
+         return
+           Finish
+             (Isotropic_Sky_Diffuse (Surface_Tilt.Value, Dhi.Value),
+              D.Var (Dhi.Value, 2) * (S * S),
+              [Surface_Tilt.Value, Dhi.Value],
+              [Surface_Tilt.Std_Dev, Dhi.Std_Dev],
+              [0.0, 0.0],
+              [180.0, No_Hi],
+              "surface_tilt,dhi",
+              D.Const (No_Seam),
+              1,
+              "surface_tilt",
+              R);
+      end Isotropic_Sky_Diffuse;
+
+      function King_Sky_Diffuse
+        (Surface_Tilt, Solar_Zenith, Ghi, Dhi : Measured;
+         R                                    : Correlation := No_Correlation)
+         return Measured_Result
+      is
+         Hs  : constant D.Dual :=
+           D.Scale (D.Rad (D.Var (Surface_Tilt.Value, 1)), 0.5);
+         Sn  : constant D.Dual := D.Sin (Hs);
+         Cs  : constant D.Dual := D.Cos (Hs);
+         Raw : constant D.Dual :=
+           D.Var (Dhi.Value, 4)
+           * Cs
+           * Cs
+           + D.Var (Ghi.Value, 3)
+             * (D.Scale (D.Var (Solar_Zenith.Value, 2), C (0.012))
+                - D.Const (C (0.04)))
+             * Sn
+             * Sn;
+      begin
+         return
+           Finish
+             (King_Sky_Diffuse
+                (Surface_Tilt.Value, Solar_Zenith.Value, Ghi.Value, Dhi.Value),
+              (if Raw.V > 0.0 then Raw else D.Const (0.0)),
+              [Surface_Tilt.Value, Solar_Zenith.Value, Ghi.Value, Dhi.Value],
+              [Surface_Tilt.Std_Dev,
+               Solar_Zenith.Std_Dev,
+               Ghi.Std_Dev,
+               Dhi.Std_Dev],
+              [0.0, 0.0, 0.0, 0.0],
+              [180.0, 180.0, No_Hi, No_Hi],
+              "surface_tilt,solar_zenith,ghi,dhi",
+              Raw,
+              4,
+              "dhi",
+              R);
+      end King_Sky_Diffuse;
+
+      function Klucher_Sky_Diffuse
+        (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Measured;
+         Ghi, Dhi                                                   : Measured;
+         R                                                          :
+           Correlation := No_Correlation) return Measured_Result
+      is
+         Tlt   : constant D.Dual := D.Var (Surface_Tilt.Value, 1);
+         Zen   : constant D.Dual := D.Var (Solar_Zenith.Value, 3);
+         Ca    : constant D.Dual :=
+           Cos_Aoi_D
+             (Tlt,
+              D.Var (Surface_Azimuth.Value, 2),
+              Zen,
+              D.Var (Solar_Azimuth.Value, 4));
+         Gh    : constant D.Dual := D.Var (Ghi.Value, 5);
+         Dh    : constant D.Dual := D.Var (Dhi.Value, 6);
+         Ratio : constant D.Dual :=
+           (if Gh.V = 0.0 then D.Const (1.0) else Dh / Gh);
+         F     : constant D.Dual := D.Const (1.0) - Ratio * Ratio;
+         Hs    : constant D.Dual := D.Scale (D.Rad (Tlt), 0.5);
+         Sn    : constant D.Dual := D.Sin (Hs);
+         Cs    : constant D.Dual := D.Cos (Hs);
+         Sz    : constant D.Dual := D.Sin (D.Rad (Zen));
+         Raw   : constant D.Dual :=
+           Dh
+           * Cs
+           * Cs
+           * (D.Const (1.0) + F * Sn * Sn * Sn)
+           * (D.Const (1.0) + F * Ca * Ca * Sz * Sz * Sz);
+      begin
+         return
+           Finish
+             (Klucher_Sky_Diffuse
+                (Surface_Tilt.Value,
+                 Surface_Azimuth.Value,
+                 Solar_Zenith.Value,
+                 Solar_Azimuth.Value,
+                 Ghi.Value,
+                 Dhi.Value),
+              (if Raw.V > 0.0 then Raw else D.Const (0.0)),
+              [Surface_Tilt.Value,
+               Surface_Azimuth.Value,
+               Solar_Zenith.Value,
+               Solar_Azimuth.Value,
+               Ghi.Value,
+               Dhi.Value],
+              [Surface_Tilt.Std_Dev,
+               Surface_Azimuth.Std_Dev,
+               Solar_Zenith.Std_Dev,
+               Solar_Azimuth.Std_Dev,
+               Ghi.Std_Dev,
+               Dhi.Std_Dev],
+              [0.0, -360.0, 0.0, -360.0, 0.0, 0.0],
+              [180.0, 360.0, 180.0, 360.0, No_Hi, No_Hi],
+              "surface_tilt,surface_azimuth,solar_zenith,solar_azimuth,ghi,"
+              & "dhi",
+              Raw,
+              6,
+              "dhi",
+              R);
+      end Klucher_Sky_Diffuse;
+
+      function Perez_Sky_Diffuse
+        (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Measured;
+         Dni, Dhi, Dni_Extra, Airmass_Absolute                      : Measured;
+         R                                                          :
+           Correlation := No_Correlation) return Measured_Result
+      is
+         Tlt  : constant D.Dual := D.Var (Surface_Tilt.Value, 1);
+         Zr   : constant D.Dual := D.Rad (D.Var (Solar_Zenith.Value, 3));
+         Ca   : constant D.Dual :=
+           Cos_Aoi_D
+             (Tlt,
+              D.Var (Surface_Azimuth.Value, 2),
+              D.Var (Solar_Zenith.Value, 3),
+              D.Var (Solar_Azimuth.Value, 4));
+         A    : constant D.Dual := (if Ca.V > 0.0 then Ca else D.Const (0.0));
+         Dn   : constant D.Dual := D.Var (Dni.Value, 5);
+         Dh   : constant D.Dual := D.Var (Dhi.Value, 6);
+         Kz3  : constant D.Dual := D.Scale (Zr * Zr * Zr, 1.041);
+         Ex   : constant D.Dual :=
+           (if Dhi.Value > 0.0
+            then ((Dh + Dn) / Dh + Kz3) / (D.Const (1.0) + Kz3)
+            else D.Const (1.0));
+         Bin  : constant Positive := Bin_Index (Ex.V);
+         K    : constant Coef_Row := Perez_Coef (Bin);
+         Dd   : constant D.Dual :=
+           Dh * D.Var (Airmass_Absolute.Value, 8) / D.Var (Dni_Extra.Value, 7);
+         F1r  : constant D.Dual :=
+           D.Const (K (1)) + D.Scale (Dd, K (2)) + D.Scale (Zr, K (3));
+         F1   : constant D.Dual :=
+           (if F1r.V >= 0.0 then F1r else D.Const (0.0));
+         F2   : constant D.Dual :=
+           D.Const (K (4)) + D.Scale (Dd, K (5)) + D.Scale (Zr, K (6));
+         Fl85 : constant Real := Math.Cos (Radians (85.0));
+         Cz   : constant D.Dual := D.Cos (Zr);
+         B    : constant D.Dual :=
+           (if Cz.V >= Fl85 then Cz else D.Const (Fl85));
+         Hs   : constant D.Dual := D.Scale (D.Rad (Tlt), 0.5);
+         Hc   : constant D.Dual := D.Cos (Hs);
+         Raw  : constant D.Dual :=
+           Dh
+           * ((D.Const (1.0) - F1)
+              * Hc
+              * Hc
+              + F1 * A / B
+              + F2 * D.Sin (D.Rad (Tlt)));
+      begin
+         return
+           Finish
+             (Perez_Sky_Diffuse
+                (Surface_Tilt.Value,
+                 Surface_Azimuth.Value,
+                 Solar_Zenith.Value,
+                 Solar_Azimuth.Value,
+                 Dni.Value,
+                 Dhi.Value,
+                 Dni_Extra.Value,
+                 Airmass_Absolute.Value),
+              (if Raw.V > 0.0 then Raw else D.Const (0.0)),
+              [Surface_Tilt.Value,
+               Surface_Azimuth.Value,
+               Solar_Zenith.Value,
+               Solar_Azimuth.Value,
+               Dni.Value,
+               Dhi.Value,
+               Dni_Extra.Value,
+               Airmass_Absolute.Value],
+              [Surface_Tilt.Std_Dev,
+               Surface_Azimuth.Std_Dev,
+               Solar_Zenith.Std_Dev,
+               Solar_Azimuth.Std_Dev,
+               Dni.Std_Dev,
+               Dhi.Std_Dev,
+               Dni_Extra.Std_Dev,
+               Airmass_Absolute.Std_Dev],
+              [0.0, -360.0, 0.0, -360.0, 0.0, 0.0, 0.0, 0.0],
+              [180.0, 360.0, 180.0, 360.0, No_Hi, No_Hi, No_Hi, No_Hi],
+              "surface_tilt,surface_azimuth,solar_zenith,solar_azimuth,dni,"
+              & "dhi,dni_extra,airmass_absolute",
+              Raw,
+              6,
+              "dhi",
+              R);
+      end Perez_Sky_Diffuse;
+
       function Beam_Component
         (Surface_Tilt, Surface_Azimuth    : Measured;
          Solar_Zenith, Solar_Azimuth, Dni : Measured;
@@ -614,5 +833,78 @@ is
               "solar_zenith",
               R);
       end Hay_Davies_Sky_Diffuse;
+
+      function Reindl_Sky_Diffuse
+        (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Measured;
+         Dni, Ghi, Dhi, Dni_Extra                                   : Measured;
+         R                                                          :
+           Correlation := No_Correlation) return Measured_Result
+      is
+         Zen : constant D.Dual := D.Var (Solar_Zenith.Value, 3);
+         Tlt : constant D.Dual := D.Var (Surface_Tilt.Value, 1);
+         Ca  : constant D.Dual :=
+           Cos_Aoi_D
+             (Tlt,
+              D.Var (Surface_Azimuth.Value, 2),
+              Zen,
+              D.Var (Solar_Azimuth.Value, 4));
+         Dn  : constant D.Dual := D.Var (Dni.Value, 5);
+         Gh  : constant D.Dual := D.Var (Ghi.Value, 6);
+         Ai  : constant D.Dual := Dn / D.Var (Dni_Extra.Value, 8);
+         Cz0 : constant D.Dual := D.Cos (D.Rad (Zen));
+         Cz  : constant D.Dual :=
+           (if Cz0.V > C (0.01745) then Cz0 else D.Const (C (0.01745)));
+         Pa  : constant D.Dual := (if Ca.V > 0.0 then Ca else D.Const (0.0));
+         Rb  : constant D.Dual := Pa / Cz;
+         F   : constant D.Dual :=
+           (if Gh.V > 0.0 then D.Sqrt (Dn * Cz0 / Gh) else D.Const (0.0));
+         Hs  : constant D.Dual := D.Scale (D.Rad (Tlt), 0.5);
+         Sn  : constant D.Dual := D.Sin (Hs);
+         Cs  : constant D.Dual := D.Cos (Hs);
+         Raw : constant D.Dual :=
+           D.Var (Dhi.Value, 7)
+           * (Ai
+              * Rb
+              + (D.Const (1.0) - Ai)
+                * (Cs * Cs)
+                * (D.Const (1.0) + F * Sn * Sn * Sn));
+      begin
+         return
+           Finish
+             (Reindl_Sky_Diffuse
+                (Surface_Tilt.Value,
+                 Surface_Azimuth.Value,
+                 Solar_Zenith.Value,
+                 Solar_Azimuth.Value,
+                 Dni.Value,
+                 Ghi.Value,
+                 Dhi.Value,
+                 Dni_Extra.Value),
+              (if Raw.V > 0.0 then Raw else D.Const (0.0)),
+              [Surface_Tilt.Value,
+               Surface_Azimuth.Value,
+               Solar_Zenith.Value,
+               Solar_Azimuth.Value,
+               Dni.Value,
+               Ghi.Value,
+               Dhi.Value,
+               Dni_Extra.Value],
+              [Surface_Tilt.Std_Dev,
+               Surface_Azimuth.Std_Dev,
+               Solar_Zenith.Std_Dev,
+               Solar_Azimuth.Std_Dev,
+               Dni.Std_Dev,
+               Ghi.Std_Dev,
+               Dhi.Std_Dev,
+               Dni_Extra.Std_Dev],
+              [0.0, -360.0, 0.0, -360.0, 0.0, 0.0, 0.0, 0.0],
+              [180.0, 360.0, 180.0, 360.0, No_Hi, No_Hi, No_Hi, No_Hi],
+              "surface_tilt,surface_azimuth,solar_zenith,solar_azimuth,dni,"
+              & "ghi,dhi,dni_extra",
+              Ca,
+              3,
+              "solar_zenith",
+              R);
+      end Reindl_Sky_Diffuse;
    end Generic_Models;
 end Ricemath_Solar.Transposition;

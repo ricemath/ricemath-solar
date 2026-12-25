@@ -14,7 +14,7 @@ citations:
   - source: Sandia PV Performance Modeling Collaborative, page "Perez Sky Diffuse Model" (Tables 6 and 1 of Perez et al., Solar Energy 44 (1990) 271)
     locator: missing
     read: via
-    via: task SOLAR-PEREZ-SKY-DIFFUSE-RS
+    via: the text that asked for this function; the source was not read
 validation:
   - route: O
     what: mpmath 70 digits, bounds k eps scale and named error rows, both data files

@@ -293,6 +293,10 @@ python3 -I tools/oracle/gen_data_manifest.py --check
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "each public function that fits the bulk table is in it, and each has a citation or a listed gap"
+python3 -I tools/check_bulk_table.py --self-test
+python3 -I tools/check_bulk_table.py
+
 step "every public function has Usage, Examples and See also (and Errors) sections"
 python3 -I tools/lint/check_fn_docs.py
 python3 -I tools/lint/check_fn_docs.py --self-test
@@ -382,6 +386,9 @@ if python3 -I tools/check_uncertain_scope.py target/header_without_call.h 2>/dev
   echo "the Rust form check passed with a C call removed" >&2
   exit 1
 fi
+step "user text: no plan rows, task names or Row/task before a task name in user pages"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-solar-capi
 mkdir -p target/capi
