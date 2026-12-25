@@ -99,7 +99,15 @@ def call_batch(
     codes = (ct.c_int32 * rows).from_buffer(status) if rows else None
     call = getattr(lib, f"rm_solar_bulk_call{suffix}")
     # ctypes releases the interpreter lock during this call.
-    result = call(ct.c_uint32(_function_id(function)), ct.c_uint64(rows), in_pointers, lengths, out_pointers, codes, None)
+    result = call(
+        ct.c_uint32(_function_id(function)),
+        ct.c_uint64(rows),
+        in_pointers,
+        lengths,
+        out_pointers,
+        codes,
+        None,
+    )
     if result:
         message = f"bulk call failed with status {result}"
         raise ValueError(message)
