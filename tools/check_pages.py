@@ -37,6 +37,7 @@ BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
 GO_NAMES = {"position": "solarposition"}
 # Functions that only the Rust crate has so far; other language pages list them when ported.
 RUST_ONLY = {"deltat"}
+PLACEHOLDERS = ("under-construction.md", "numbers-with-an-uncertainty.md")
 FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 
@@ -145,7 +146,7 @@ def check(root: pathlib.Path) -> list[str]:
         if page == path or "<!-- user-page -->" in content.splitlines():
             faults.extend(f"{page.relative_to(root)}: {fault}" for fault in page_faults(
                 content, canonical, catalog=page == path,
-                placeholder=page.name in ("under-construction.md", "numbers-with-an-uncertainty.md"),
+                placeholder=page.name in PLACEHOLDERS,
                 rust=page in (path, root / "README.md")))
     return faults
 
