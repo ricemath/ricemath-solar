@@ -220,6 +220,9 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 | `SOLAR.REINDL_SKY_DIFFUSE` | [details](#reindl_sky_diffuse) | Estimates scattered sky light on a sloped panel with extra brightness near the Sun and horizon. |
 | `SOLAR.KLUCHER_SKY_DIFFUSE` | [details](#klucher_sky_diffuse) | Estimates scattered sky light on a sloped panel with uneven sky brightness. |
 | `SOLAR.KING_SKY_DIFFUSE` | [details](#king_sky_diffuse) | Estimates scattered sky light on a sloped panel with a correction based on Sun height. |
+| `SOLAR.AIRMASS_KASTEN1966` | [details](#airmass_kasten1966) | Estimates the relative air mass with the formula of the DISC report. |
+| `SOLAR.DISC_KN` | [details](#disc_kn) | Estimates the share of the outside sunlight that reaches the ground as a direct beam, with the DISC model. |
+| `SOLAR.DISC` | [details](#disc) | Estimates direct sunlight power from global horizontal sunlight with the DISC model. |
 
 ### delta_t
 
@@ -1618,6 +1621,79 @@ The Node acceptance test checks the displayed example and replays every referenc
   ```
 
 - **Method:** Uses the King sky-light model.
+
+### `AIRMASS_KASTEN1966`
+
+- **In plain words:** Estimates how much air the sunlight crosses, compared with a Sun straight overhead. Use it to get the air mass for the DISC functions.
+
+- **Call:** `=SOLAR.AIRMASS_KASTEN1966(zenith)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `zenith` | number | degrees from vertical | Sun position | at least 0 and below 90. |
+
+- **Result:** Relative air mass, no unit, at least 1. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.AIRMASS_KASTEN1966(40)
+  -> 1.30367954737
+  ```
+
+- **Method:** Uses the Kasten 1966 formula of the DISC report. It is not the same as `RELATIVE_AIR_MASS`.
+
+### `DISC_KN`
+
+- **In plain words:** Estimates the share of the outside sunlight that reaches the ground as a direct beam. Use it when you need the transmittance and not the power.
+
+- **Call:** `=SOLAR.DISC_KN(kt, airmass)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `kt` | number | none | clearness index | [0, 1]. |
+  | `airmass` | number | none | absolute air mass | above 0. A value above 12 is set to 12. |
+
+- **Result:** Direct beam transmittance, no unit, never below 0. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.DISC_KN(0.5,1.5)
+  -> 0.160475332728
+  ```
+
+- **Method:** Uses the DISC model of Maxwell (1987). The result has a small step at `kt` = 0.60.
+
+### `DISC`
+
+- **In plain words:** Estimates direct sunlight power from global horizontal sunlight. Use it to split hourly sunlight with a second model besides Erbs.
+
+- **Call:** `=SOLAR.DISC(ghi, zenith, i0_normal, airmass_absolute)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ghi` | number | W/m² | all sunlight on a horizontal surface | at least 0. |
+  | `zenith` | number | degrees from vertical | Sun position | at least 0 and below 90. |
+  | `i0_normal` | number | W/m² | sunlight outside the atmosphere, normal to the beam | above 0. |
+  | `airmass_absolute` | number | none | absolute air mass | above 0. A value above 12 is set to 12. |
+
+- **Result:** Direct normal irradiance in W/m², never below 0. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.DISC(600,40,1361,1.3)
+  -> 333.365122670
+  ```
+
+- **Method:** Uses the DISC model of Maxwell (1987). A clearness index above 1 is set to 1, and zero GHI gives 0.
 
 ## Errors
 
