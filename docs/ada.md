@@ -1067,7 +1067,7 @@ R : constant Model.Result := Model.Pvsyst_Temperature (Poa, Air, Wind, U_C, U_V,
 
 ### Perez_Sky_Diffuse
 
-**In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. It splits the sky into an even part, a bright part near the Sun and a bright band at the horizon. Use it when you need the most detailed of the sky models.
+**In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model that most solar energy programs use as the standard.
 
 **Ada call:**
 
