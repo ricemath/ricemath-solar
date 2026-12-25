@@ -33,7 +33,8 @@ def collect(root: pathlib.Path = ROOT) -> dict[str, dict]:
     plain: dict[tuple[str, str], tuple[list[str], str]] = {}
     meas: dict[str, dict] = {}
     for path in sorted((root / "ada/src").glob("*.ads")):
-        pkg = path.stem.split("-", 1)[1].title().replace("_", "_") if "-" in path.stem else ""
+        if "-" not in path.stem:
+            continue
         pkg = "Ricemath_Solar." + "_".join(w.capitalize() for w in path.stem.split("-", 1)[1].split("_"))
         for m in FUNC.finditer(path.read_text()):
             name, plist, ret = m.group(1), m.group(2), m.group(3)
@@ -59,7 +60,7 @@ def render(root: pathlib.Path = ROOT) -> str:
         "argument order. Each `Measured` is a `Value` and a `Std_Dev`; `M.Exact (X)` is a number "
         "with no uncertainty. The last argument `R` is an optional correlation matrix. A result "
         "that is `Ok` has the value, the standard deviation, the gradient and the note, as "
-        "described in the section below.", "",
+        "described in the section above. In the examples, each argument of the second call is a `Measured` such as `(800.0, 10.0)`.", "",
     ]
     for name in sorted(meas):
         info = meas[name]
