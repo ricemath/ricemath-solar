@@ -210,6 +210,8 @@ for parameter ranges and model units. `__version__` is the string from `rm_solar
 | `sunset_hour_angle` | `rm_solar_sunset_hour_angle` | `(latitude, declination) → float` |
 | `daily_extraterrestrial_horizontal` | `rm_solar_daily_extraterrestrial_horizontal` | `(latitude, declination, dni_extra) → float` |
 | `reindl_sky_diffuse` | `rm_solar_reindl_sky_diffuse` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra) → float` |
+| `perez_sky_diffuse` | `rm_solar_perez_sky_diffuse` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute) → float` |
+| `perez_components` | `rm_solar_perez_components` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute) → PerezComponents` |
 | `klucher_sky_diffuse` | `rm_solar_klucher_sky_diffuse` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi) → float` |
 | `king_sky_diffuse` | `rm_solar_king_sky_diffuse` | `(surface_tilt, solar_zenith, ghi, dhi) → float` |
 | `analytic_sun_position` | `rm_solar_analytic_sun_position` | `(latitude, declination, hour_angle) → AnalyticPosition` |
@@ -220,6 +222,8 @@ for parameter ranges and model units. `__version__` is the string from `rm_solar
 | `sunset_hour_angle_f32` | `rm_solar_sunset_hour_angle_f32` | `(latitude, declination) → float` |
 | `daily_extraterrestrial_horizontal_f32` | `rm_solar_daily_extraterrestrial_horizontal_f32` | `(latitude, declination, dni_extra) → float` |
 | `reindl_sky_diffuse_f32` | `rm_solar_reindl_sky_diffuse_f32` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra) → float` |
+| `perez_sky_diffuse_f32` | `rm_solar_perez_sky_diffuse_f32` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute) → float` |
+| `perez_components_f32` | `rm_solar_perez_components_f32` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute) → PerezComponents` |
 | `klucher_sky_diffuse_f32` | `rm_solar_klucher_sky_diffuse_f32` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi) → float` |
 | `king_sky_diffuse_f32` | `rm_solar_king_sky_diffuse_f32` | `(surface_tilt, solar_zenith, ghi, dhi) → float` |
 | `analytic_sun_position_f32` | `rm_solar_analytic_sun_position_f32` | `(latitude, declination, hour_angle) → AnalyticPosition` |
