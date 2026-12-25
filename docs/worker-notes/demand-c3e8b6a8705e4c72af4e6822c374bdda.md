@@ -4,3 +4,4 @@ Start: run gate, find why it exits 1 (Cargo.toml manifest path missing under XLL
 - 2026-12-25T12:44:05Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-c3e8b6a8705e4c72af4e6822c374bdda.md.
 - 2026-12-25T12:45:06Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-c3e8b6a8705e4c72af4e6822c374bdda.md.
 - 2026-12-25T12:46:06Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: docs/worker-notes/demand-c3e8b6a8705e4c72af4e6822c374bdda.md.
+- 2026-12-25T12:47:07Z launcher: no commit for 60 s; 393 s elapsed. Files changed so far: docs/worker-notes/demand-c3e8b6a8705e4c72af4e6822c374bdda.md.
