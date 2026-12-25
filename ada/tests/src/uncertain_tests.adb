@@ -402,16 +402,28 @@ package body Uncertain_Tests is
       Plain : constant P.Topocentric_Result := P.Spa_Topocentric (Sun, Place);
       Res   : constant P.Measured_Topocentric :=
         P.Spa_Topocentric
-          ((202.0, 0.01), P.M.Exact (-9.3), P.M.Exact (0.996),
+          ((202.0, 0.01),
+           P.M.Exact (-9.3),
+           P.M.Exact (0.996),
            P.M.Exact (318.0),
-           ((39.74, 0.01), (-105.18, 0.01), P.M.Exact (1830.0),
-            P.M.Exact (820.0), P.M.Exact (11.0), P.M.Exact (0.5667)));
+           ((39.74, 0.01),
+            (-105.18, 0.01),
+            P.M.Exact (1830.0),
+            P.M.Exact (820.0),
+            P.M.Exact (11.0),
+            P.M.Exact (0.5667)));
       Bad   : constant P.Measured_Topocentric :=
         P.Spa_Topocentric
-          ((202.0, -1.0), P.M.Exact (-9.3), P.M.Exact (0.996),
+          ((202.0, -1.0),
+           P.M.Exact (-9.3),
+           P.M.Exact (0.996),
            P.M.Exact (318.0),
-           (P.M.Exact (39.74), P.M.Exact (-105.18), P.M.Exact (1830.0),
-            P.M.Exact (820.0), P.M.Exact (11.0), P.M.Exact (0.5667)));
+           (P.M.Exact (39.74),
+            P.M.Exact (-105.18),
+            P.M.Exact (1830.0),
+            P.M.Exact (820.0),
+            P.M.Exact (11.0),
+            P.M.Exact (0.5667)));
    begin
       Assert (Plain.Ok and then Res.Ok, "ok");
       Assert
@@ -433,14 +445,24 @@ package body Uncertain_Tests is
         P.Solar_Position (2_452_930.5, 67.0, Place);
       Res   : constant Tp.Measured_Topocentric :=
         P.Solar_Position
-          ((2_452_930.5, 0.001), Tp.M.Exact (67.0),
-           ((39.74, 0.01), (-105.18, 0.01), Tp.M.Exact (1830.0),
-            Tp.M.Exact (820.0), Tp.M.Exact (11.0), Tp.M.Exact (0.5667)));
+          ((2_452_930.5, 0.001),
+           Tp.M.Exact (67.0),
+           ((39.74, 0.01),
+            (-105.18, 0.01),
+            Tp.M.Exact (1830.0),
+            Tp.M.Exact (820.0),
+            Tp.M.Exact (11.0),
+            Tp.M.Exact (0.5667)));
       Bad   : constant Tp.Measured_Topocentric :=
         P.Solar_Position
-          ((1.0, 0.001), Tp.M.Exact (67.0),
-           (Tp.M.Exact (39.74), Tp.M.Exact (-105.18), Tp.M.Exact (1830.0),
-            Tp.M.Exact (820.0), Tp.M.Exact (11.0), Tp.M.Exact (0.5667)));
+          ((1.0, 0.001),
+           Tp.M.Exact (67.0),
+           (Tp.M.Exact (39.74),
+            Tp.M.Exact (-105.18),
+            Tp.M.Exact (1830.0),
+            Tp.M.Exact (820.0),
+            Tp.M.Exact (11.0),
+            Tp.M.Exact (0.5667)));
    begin
       Assert (Plain.Ok and then Res.Ok, "ok");
       Assert
@@ -461,14 +483,24 @@ package body Uncertain_Tests is
         P.Sun_Rise_Transit_Set (2_452_930.5, 67.0, Place);
       Res   : constant P.Measured_Sun_Times :=
         P.Sun_Rise_Transit_Set
-          ((2_452_930.5, 0.001), Tp.M.Exact (67.0),
-           ((39.74, 0.01), (-105.18, 0.01), Tp.M.Exact (1830.0),
-            Tp.M.Exact (820.0), Tp.M.Exact (11.0), Tp.M.Exact (0.5667)));
+          ((2_452_930.5, 0.001),
+           Tp.M.Exact (67.0),
+           ((39.74, 0.01),
+            (-105.18, 0.01),
+            Tp.M.Exact (1830.0),
+            Tp.M.Exact (820.0),
+            Tp.M.Exact (11.0),
+            Tp.M.Exact (0.5667)));
       Bad   : constant P.Measured_Sun_Times :=
         P.Sun_Rise_Transit_Set
-          ((1.0, 0.001), Tp.M.Exact (67.0),
-           (Tp.M.Exact (39.74), Tp.M.Exact (-105.18), Tp.M.Exact (1830.0),
-            Tp.M.Exact (820.0), Tp.M.Exact (11.0), Tp.M.Exact (0.5667)));
+          ((1.0, 0.001),
+           Tp.M.Exact (67.0),
+           (Tp.M.Exact (39.74),
+            Tp.M.Exact (-105.18),
+            Tp.M.Exact (1830.0),
+            Tp.M.Exact (820.0),
+            Tp.M.Exact (11.0),
+            Tp.M.Exact (0.5667)));
    begin
       Assert (Plain.Ok and then Res.Ok, "ok");
       Assert
