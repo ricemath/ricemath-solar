@@ -1759,7 +1759,7 @@ code 0 result 114.303838129
 
 ### `perez_sky_diffuse`
 
-- **In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you need the sum of the three sky parts.
+- **In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model that most solar energy programs use as the standard.
 
 - **Call:**
 
@@ -1802,7 +1802,7 @@ code 0 result 119.668177605
 
 ### `perez_components`
 
-- **In plain words:** Gives the three parts of the Perez 1990 sky light on a sloped panel: isotropic, circumsolar and horizon. Use it to see where the light comes from.
+- **In plain words:** Gives the three parts of the Perez sky light on a sloped panel: even, around the Sun and at the horizon.
 
 - **Call:**
 

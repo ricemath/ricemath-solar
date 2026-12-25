@@ -777,7 +777,7 @@ The R package has no call for the number operations above, and no `_f32` calls a
 
 ### perez_sky_diffuse
 
-**In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. It splits the sky into eight clearness bins. Use it when you have DNI, DHI and air mass.
+**In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model that most solar energy programs use as the standard.
 
 **Call:** `perez_sky_diffuse(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute)`. R has double precision only, so there is no `_f32` form.
 
@@ -798,7 +798,7 @@ The R package has no call for the number operations above, and no `_f32` calls a
 
 ### perez_components
 
-**In plain words:** Gives the three parts of the Perez sky light on a sloped panel. The parts add up to the result of `perez_sky_diffuse` before its clamp at 0.
+**In plain words:** Gives the three parts of the Perez sky light on a sloped panel: even, around the Sun and at the horizon.
 
 **Call:** `perez_components(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute)`. The inputs are those of `perez_sky_diffuse`. R has double precision only.
 

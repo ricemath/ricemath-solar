@@ -38,7 +38,7 @@ BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
 GO_NAMES = {"position": "solarposition"}
 # Functions that only the Rust crate has so far; other language pages list them when ported.
 RUST_ONLY = {
-    "deltat", "perezcomponents", "perezskydiffuse", "desotoparameters",
+    "deltat", "desotoparameters",
     "currentatvoltage", "voltageatcurrent", "opencircuitvoltage", "shortcircuitcurrent",
     "maxpowerpoint",
 }

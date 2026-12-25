@@ -1132,7 +1132,7 @@ fprintf('%.12g\n', r);
 
 ### `perez_sky_diffuse`
 
-- **In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. It splits the sky into eight clearness bins. Use it when you have DNI, DHI and air mass.
+- **In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model that most solar energy programs use as the standard.
 
 - **Call:** `r = ricemath.solar.perez_sky_diffuse(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute)`. Use `[r, err] = ricemath.solar.perez_sky_diffuse(...)` to get the error as a value.
 - **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
@@ -1171,7 +1171,7 @@ fprintf('%.12g\n', r);
 
 ### `perez_components`
 
-- **In plain words:** Gives the three parts of the Perez sky light on a sloped panel. The parts add up to the result of `perez_sky_diffuse` before its clamp at 0.
+- **In plain words:** Gives the three parts of the Perez sky light on a sloped panel: even, around the Sun and at the horizon.
 
 - **Call:** `r = ricemath.solar.perez_components(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute)`. Use `[r, err] = ricemath.solar.perez_components(...)` to get the error as a value.
 - **Inputs:** Each cell is a class, then the unit, the meaning and the limits.

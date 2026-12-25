@@ -751,7 +751,7 @@ COBOL name: `rm_solar_reindl_sky_diffuse`. The `_f32` version takes and gives `C
 
 COBOL name: `rm_solar_perez_sky_diffuse`. The `_f32` version takes and gives `COMP-1`. The result is the last argument before the error record; the status is the return value.
 
-**In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it as the Perez alternative to a uniformly bright sky.
+**In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model that most solar energy programs use as the standard.
 
 **Inputs:**
 

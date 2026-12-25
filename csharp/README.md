@@ -757,7 +757,7 @@ All scalar inputs must be finite and satisfy the bounds below.
 
 ### PerezSkyDiffuse
 
-**In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it for the sum of the three sky parts.
+**In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model that most solar energy programs use as the standard.
 
 **Inputs:**
 
@@ -780,7 +780,7 @@ All scalar inputs must be finite and satisfy the bounds below.
 
 ### PerezComponents
 
-**In plain words:** Gives the three parts of the Perez 1990 sky light: isotropic, circumsolar and horizon. Use it to see where the light comes from.
+**In plain words:** Gives the three parts of the Perez sky light on a sloped panel: even, around the Sun and at the horizon.
 
 **Inputs:**
 
