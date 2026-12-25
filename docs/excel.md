@@ -223,9 +223,9 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 | `SOLAR.DESOTO_PARAMETERS` | [details](#desoto_parameters) | Calculates the five circuit values of a solar module at the sunlight and cell temperature you give. |
 | `SOLAR.CURRENT_AT_VOLTAGE` | [details](#current_at_voltage) | Calculates the current a solar module gives at a terminal voltage. |
 | `SOLAR.VOLTAGE_AT_CURRENT` | [details](#voltage_at_current) | Calculates the voltage a solar module gives at a current. |
-| `SOLAR.OPEN_CIRCUIT_VOLTAGE` | [details](#open_circuit_voltage) | Calculates the voltage of a solar module at zero current. |
-| `SOLAR.SHORT_CIRCUIT_CURRENT` | [details](#short_circuit_current) | Calculates the current of a solar module at zero voltage. |
-| `SOLAR.MAX_POWER_POINT` | [details](#max_power_point) | Finds the point of maximum power of a solar module. |
+| `SOLAR.OPEN_CIRCUIT_VOLTAGE` | [details](#open_circuit_voltage) | Calculates the voltage of a solar module with no current. |
+| `SOLAR.SHORT_CIRCUIT_CURRENT` | [details](#short_circuit_current) | Calculates the current of a solar module with no voltage. |
+| `SOLAR.MAX_POWER_POINT` | [details](#max_power_point) | Finds the voltage and current where a solar module gives the most power. |
 | `SOLAR.KLUCHER_SKY_DIFFUSE` | [details](#klucher_sky_diffuse) | Estimates scattered sky light on a sloped panel with uneven sky brightness. |
 | `SOLAR.KING_SKY_DIFFUSE` | [details](#king_sky_diffuse) | Estimates scattered sky light on a sloped panel with a correction based on Sun height. |
 
@@ -1777,7 +1777,7 @@ The Node acceptance test checks the displayed example and replays every referenc
 
 ### `OPEN_CIRCUIT_VOLTAGE`
 
-- **In plain words:** Calculates the voltage of a solar module at zero current.
+- **In plain words:** Calculates the voltage of a solar module with no current.
 
 - **Call:** `=SOLAR.OPEN_CIRCUIT_VOLTAGE(il, i0, a, rs, rsh)`
 - **Inputs:**
@@ -1804,7 +1804,7 @@ The Node acceptance test checks the displayed example and replays every referenc
 
 ### `SHORT_CIRCUIT_CURRENT`
 
-- **In plain words:** Calculates the current of a solar module at zero voltage.
+- **In plain words:** Calculates the current of a solar module with no voltage.
 
 - **Call:** `=SOLAR.SHORT_CIRCUIT_CURRENT(il, i0, a, rs, rsh)`
 - **Inputs:**
@@ -1831,7 +1831,7 @@ The Node acceptance test checks the displayed example and replays every referenc
 
 ### `MAX_POWER_POINT`
 
-- **In plain words:** Finds the point of maximum power of a solar module.
+- **In plain words:** Finds the voltage and current where a solar module gives the most power.
 
 - **Call:** `=SOLAR.MAX_POWER_POINT(il, i0, a, rs, rsh)`
 - **Inputs:**

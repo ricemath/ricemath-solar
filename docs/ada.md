@@ -1761,7 +1761,7 @@ R : constant Model.Result := Model.Voltage_At_Current (3.0, 6.0, 1.0E-10, 1.8, 0
 
 ### Open_Circuit_Voltage
 
-**In plain words:** Calculates the voltage of a solar module at zero current.
+**In plain words:** Calculates the voltage of a solar module with no current.
 
 **Ada call:**
 
@@ -1793,7 +1793,7 @@ R : constant Model.Result := Model.Open_Circuit_Voltage (6.0, 1.0E-10, 1.8, 0.3,
 
 ### Short_Circuit_Current
 
-**In plain words:** Calculates the current of a solar module at zero voltage.
+**In plain words:** Calculates the current of a solar module with no voltage.
 
 **Ada call:**
 
@@ -1825,7 +1825,7 @@ R : constant Model.Result := Model.Short_Circuit_Current (6.0, 1.0E-10, 1.8, 0.3
 
 ### Max_Power_Point
 
-**In plain words:** Finds the point of maximum power of a solar module.
+**In plain words:** Finds the voltage and current where a solar module gives the most power.
 
 **Ada call:**
 

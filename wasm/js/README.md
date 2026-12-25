@@ -2137,7 +2137,7 @@ console.log(solar.f64.voltageAtCurrent(3, 6, 1e-10, 1.8, 0.3, 300));
 
 ### `openCircuitVoltage`
 
-**In plain words:** Calculates the voltage of a solar module at zero current.
+**In plain words:** Calculates the voltage of a solar module with no current.
 
 **Call:** `solar.f64.openCircuitVoltage(il, i0, a, rs, rsh)`. TypeScript signature: `openCircuitVoltage(il: number, i0: number, a: number, rs: number, rsh: number): number`. Single precision: `solar.f32.openCircuitVoltage` takes the same arguments. It has no measured form.
 
@@ -2172,7 +2172,7 @@ console.log(solar.f64.openCircuitVoltage(6, 1e-10, 1.8, 0.3, 300));
 
 ### `shortCircuitCurrent`
 
-**In plain words:** Calculates the current of a solar module at zero voltage.
+**In plain words:** Calculates the current of a solar module with no voltage.
 
 **Call:** `solar.f64.shortCircuitCurrent(il, i0, a, rs, rsh)`. TypeScript signature: `shortCircuitCurrent(il: number, i0: number, a: number, rs: number, rsh: number): number`. Single precision: `solar.f32.shortCircuitCurrent` takes the same arguments. It has no measured form.
 
@@ -2207,7 +2207,7 @@ console.log(solar.f64.shortCircuitCurrent(6, 1e-10, 1.8, 0.3, 300));
 
 ### `maxPowerPoint`
 
-**In plain words:** Finds the point of maximum power of a solar module.
+**In plain words:** Finds the voltage and current where a solar module gives the most power.
 
 **Call:** `solar.f64.maxPowerPoint(il, i0, a, rs, rsh)`. TypeScript signature: `maxPowerPoint(il: number, i0: number, a: number, rs: number, rsh: number): MaxPowerPoint`. Single precision: `solar.f32.maxPowerPoint` takes the same arguments. It has no measured form.
 
