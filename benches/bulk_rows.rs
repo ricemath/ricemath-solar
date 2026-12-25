@@ -13,7 +13,7 @@ fn main() {
         .skip(1)
         .find_map(|a| a.parse().ok())
         .unwrap_or(1000);
-    let ghi: Vec<f64> = (0..rows).map(|i| 100.0 + (i % 900) as f64).collect();
+    let ghi: Vec<f64> = (0..rows).map(|i| 100.0 + f64::from(u32::try_from(i % 900).unwrap_or(0))).collect();
     let mut out = vec![0.0_f64; rows];
     let reps = (2_000_000 / rows).max(1);
     let mut least = f64::MAX;
@@ -26,7 +26,7 @@ fn main() {
             black_box(&out);
         }
         let ns = start.elapsed().as_secs_f64() * 1e9;
-        least = least.min(ns / (reps * rows) as f64);
+        least = least.min(ns / f64::from(u32::try_from(reps * rows).unwrap_or(u32::MAX)));
     }
     writeln!(std::io::stdout(), "rust_loop {rows} {least:.2}").ok();
 }
