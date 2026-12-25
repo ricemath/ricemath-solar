@@ -2,3 +2,4 @@ Plan: read AGENTS.md, then pyo3 features, keep.rs, gen_keep.py, sdist script, wo
 edited Cargo.toml, lib.rs, keep.rs, gen_keep.py; next cargo check
 committed step 1-4c
 sdist builds with exclude LICENSE in pyproject (root licences dedupe); next: sdist_install_check.sh, gate, workflow, docs
+- 2026-12-25T05:03:40Z launcher: no commit for 60 s; 459 s elapsed. Files changed so far: docs/python-install.md, docs/worker-notes/demand-cb1e78eee6bf41e2af0f70f1875e1b68.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/src/keep.rs, python/pyo3/src/lib.rs, python/pyproject.toml, python/pyrmathsolar/_native.py, python/tests/test_threads_four.py, tools/gen_keep.py, tools/python/build_sdist.sh, tools/python/sdist_install_check.sh.
