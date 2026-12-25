@@ -177,8 +177,9 @@ public static class Program
                     {
                         method.Invoke(null, converted);
                     }
-                    catch (TargetInvocationException { InnerException: SolarException thrown })
+                    catch (TargetInvocationException wrapper) when (wrapper.InnerException is SolarException)
                     {
+                        var thrown = (SolarException)wrapper.InnerException;
                         Check(thrown.Kind == SolarErrorKind.InvalidInput, "single-diode error kind " + line);
                         errors++;
                         continue;
