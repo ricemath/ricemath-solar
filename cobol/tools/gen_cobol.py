@@ -215,8 +215,8 @@ def shim_source() -> str:
             decl.append(f"const float *{pname}" if scalar else
                         f"{'const ' if const else ''}{ctype} {'*' if ptr else ''}{pname}")
             call.append(f"*{pname}" if scalar else pname)
-        out.append(f"{ret} {shim_name(cfun)}({', '.join(decl)})")
-        out.append(f"{{\n    return {cfun}({', '.join(call)});\n}}\n")
+        out.extend((f"{ret} {shim_name(cfun)}({', '.join(decl)})",
+                    f"{{\n    return {cfun}({', '.join(call)});\n}}\n"))
     return "\n".join(out)
 
 
