@@ -5,7 +5,7 @@
 use ricemath_solar::transposition::{
     perez_components, perez_components_propagate, perez_components_u,
 };
-use ricemath_solar::uncertain::{Measured, Output, OutputP};
+use ricemath_solar::uncertain::{Measured, Output, OutputP, UncertainError};
 
 const V: [f64; 8] = [30.0, 180.0, 40.0, 150.0, 800.0, 100.0, 1361.0, 1.3];
 
@@ -76,8 +76,12 @@ fn perez_components_clearness_bin_bound_is_unavailable() {
     v[4] = (bound * (1.0 + kz3) - kz3 - 1.0) * v[5];
     let mut u = [0.0; 8];
     u[4] = 10.0;
-    let r = perez_components_propagate(&v, &u, None).unwrap();
-    assert!(matches!(r.isotropic, OutputP::Unavailable { .. }));
+    // Every output jumps there, so no output is left.
+    let r = perez_components_propagate(&v, &u, None);
+    assert!(
+        matches!(r, Err(UncertainError::Unavailable { .. })),
+        "{r:?}"
+    );
 }
 
 #[test]
