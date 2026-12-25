@@ -36,6 +36,17 @@ Reference rows (`tools/oracle/gen_disc.py`, mpmath at 70 digits, and an independ
 code with the crate. `tests/disc.rs` replays them for `f64` and `f32`; the tolerance of each row is in
 the fixture file. Both types compute in `f64` and round once.
 
+## Languages that have the functions now
+
+- Rust (`decomposition`).
+- Go (`go/disc.go`): `AirmassKasten1966`, `DiscKn`, `Disc`. A native port of the Rust code.
+- Ada (`Ricemath_Solar.Decomposition.Generic_Models`): `Airmass_Kasten1966`, `Disc_Kn`, `Disc`. A native port.
+- WebAssembly and JavaScript (function numbers 55 to 57): `airmassKasten1966`, `discKn`, `disc`.
+- Excel add-in: `SOLAR.AIRMASS_KASTEN1966`, `SOLAR.DISC_KN`, `SOLAR.DISC`.
+
+JavaScript and Excel have no measured (`_u`) form, because Rust has none. The languages over the C library
+come with a separate task.
+
 ## Left out, with the reason
 
 - `_u` and `_propagate` versions: the fit is empirical with no stated input uncertainty and a step at
