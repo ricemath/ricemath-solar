@@ -467,99 +467,120 @@ fn data_columns(text: &str) -> io::Result<Vec<&str>> {
     Err(invalid("no column line"))
 }
 
+/// The difference of two values; an azimuth is compared modulo 360 degrees.
+fn gap(function: &str, a: f64, b: f64) -> f64 {
+    let d = (a - b).abs();
+    if function.ends_with("azimuth") {
+        d.min((360.0 - d).abs())
+    } else {
+        d
+    }
+}
+
+/// Checks routes O and X of a value row and returns the route O error in units of the row.
+/// The unit is `eps * scale`, or `eps * max(|o|, 1)` for a file with the column `tol`.
+fn data_value_row<T: Float>(row: &Row<'_>, function: &str, y: f64) -> io::Result<f64> {
+    let eps = T::EPSILON.to_f64();
+    let o = row.number("o")?;
+    let (bound, unit) = if row.columns.contains(&"tol") {
+        (row.number("tol")?, eps * o.abs().max(1.0))
+    } else {
+        let unit = eps * row.number("scale")?;
+        (row.number("k")? * unit, unit)
+    };
+    if gap(function, y, o) > bound || y.is_nan() {
+        return Err(invalid(format!(
+            "{function}: route O: got {y:e}, oracle {o:e}, bound {bound:e}"
+        )));
+    }
+    if row.field("x")? != "-" {
+        let x = row.number("x")?;
+        if gap(function, y, x) > bound + gap(function, x, o) {
+            return Err(invalid(format!(
+                "{function}: route X: got {y:e}, reference {x:e}"
+            )));
+        }
+    }
+    Ok(if unit > 0.0 {
+        gap(function, y, o) / unit
+    } else {
+        0.0
+    })
+}
+
+/// Checks that an error row got the error that it names.
+fn data_error_row<T: Float>(function: &str, want: &str, got: &Result<T, Error>) -> io::Result<()> {
+    let want = want.strip_prefix("InvalidInput:").unwrap_or(want);
+    let ok = match got {
+        Err(Error::InvalidInput { name, .. }) => *name == want,
+        Err(Error::NoValue { .. }) => want == "NoValue",
+        _ => false,
+    };
+    if ok {
+        Ok(())
+    } else {
+        Err(invalid(format!("{function}: expected {want}, got {got:?}")))
+    }
+}
+
 /// Replays the rows of one function (the row names `names`) of a file of `tests/data/`.
 ///
 /// Same rules as the test helper `tests/common/data.rs` and the single-diode test: route O is
-/// `|y - o| <= k * eps * scale` (or the column `tol`), route X adds `|x - o|`, and an azimuth
-/// is compared modulo 360 degrees. The largest route O error is in units of `eps * scale`
-/// (`eps * max(|o|, 1)` for a file with the column `tol`).
+/// `|y - o| <= k * eps * scale` (or the column `tol`), and route X adds `|x - o|`.
+/// The largest route O error is in the unit of `data_value_row`.
 fn data_text<T: Float, F: Fn(&str, &str, &[T]) -> Result<T, Error>>(
     text: &str,
     names: &[&str],
     f: F,
 ) -> io::Result<(usize, usize, f64)> {
     let columns = data_columns(text)?;
-    let at = |name: &str| columns.iter().position(|&c| c == name);
-    let pos = |name: &str| at(name).ok_or_else(|| invalid(format!("no column {name}")));
-    let (error, o, x) = (pos("error")?, pos("o")?, pos("x")?);
-    let (scale, k, tol) = (at("scale"), at("k"), at("tol"));
-    let variant = at("variant").or_else(|| at("part")).or_else(|| at("field"));
-    let eps = T::EPSILON.to_f64();
+    let header = Row {
+        columns: &columns,
+        fields: columns.clone(),
+    };
+    let last = header.fields.iter().position(|&c| c == "error");
+    let last = last.ok_or_else(|| invalid("no column error"))?;
+    let variant = ["variant", "part", "field"]
+        .into_iter()
+        .find(|name| columns.contains(name));
     let (mut rows, mut error_rows, mut worst) = (0, 0, 0.0_f64);
     for line in text
         .lines()
         .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
     {
-        let r: Vec<&str> = line.split('\t').collect();
-        if r.len() != columns.len() {
+        let row = Row {
+            columns: &columns,
+            fields: line.split('\t').collect(),
+        };
+        if row.fields.len() != columns.len() {
             return Err(invalid(format!("bad row {line:?}")));
         }
-        if !names.contains(&r[0]) {
+        let function = row.field("function")?;
+        if !names.contains(&function) {
             continue;
         }
         rows += 1;
-        let number = |i: usize| -> io::Result<f64> {
-            r[i].parse()
-                .map_err(|e| invalid(format!("bad number {:?}: {e}", r[i])))
-        };
         let mut args = Vec::new();
-        for i in 1..error {
-            if Some(i) != variant && r[i] != "-" {
-                args.push(T::from_f64(number(i)?));
+        for (name, field) in columns.iter().zip(&row.fields).take(last).skip(1) {
+            if Some(*name) != variant && *field != "-" {
+                args.push(T::from_f64(row.number(name)?));
             }
         }
-        let got = f(r[0], variant.map_or("-", |i| r[i]), &args);
-        if r[error] != "-" {
+        let variant_value = variant.map_or(Ok("-"), |name| row.field(name))?;
+        let got = f(function, variant_value, &args);
+        let want = row.field("error")?;
+        if want != "-" {
             error_rows += 1;
-            let want = r[error].strip_prefix("InvalidInput:").unwrap_or(r[error]);
-            let ok = match &got {
-                Err(Error::InvalidInput { name, .. }) => *name == want,
-                Err(Error::NoValue { .. }) => want == "NoValue",
-                _ => false,
-            };
-            if !ok {
-                return Err(invalid(format!("{}: expected {want}, got {got:?}", r[0])));
-            }
+            data_error_row(function, want, &got)?;
             continue;
         }
         let y = got
-            .map_err(|e| invalid(format!("{}: unexpected error {e}", r[0])))?
+            .map_err(|e| invalid(format!("{function}: unexpected error {e}")))?
             .to_f64();
-        let gap = |a: f64, b: f64| {
-            let d = (a - b).abs();
-            if r[0].ends_with("azimuth") {
-                d.min((360.0 - d).abs())
-            } else {
-                d
-            }
-        };
-        let o_value = number(o)?;
-        let (bound, unit) = match (tol, scale, k) {
-            (Some(t), _, _) => (number(t)?, eps * o_value.abs().max(1.0)),
-            (None, Some(s), Some(k)) => (number(k)? * eps * number(s)?, eps * number(s)?),
-            _ => return Err(invalid("no tolerance columns")),
-        };
-        if unit > 0.0 {
-            worst = worst.max(gap(y, o_value) / unit);
-        }
-        if gap(y, o_value) > bound || y.is_nan() {
-            return Err(invalid(format!(
-                "{}: route O: got {y:e}, oracle {o_value:e}, bound {bound:e}",
-                r[0]
-            )));
-        }
-        if r[x] != "-" {
-            let xv = number(x)?;
-            if gap(y, xv) > bound + gap(xv, o_value) || y.is_nan() {
-                return Err(invalid(format!(
-                    "{}: route X: got {y:e}, reference {xv:e}",
-                    r[0]
-                )));
-            }
-        }
+        worst = worst.max(data_value_row::<T>(&row, function, y)?);
     }
     if rows == 0 {
-        return Err(invalid(format!("no rows of {}", names[0])));
+        return Err(invalid(format!("no rows of {names:?}")));
     }
     Ok((rows, error_rows, worst))
 }
@@ -601,7 +622,7 @@ macro_rules! data_both {
     };
 }
 
-/// Cell temperature, decomposition and IAM models of the later releases.
+/// Cell temperature models of the later releases.
 fn models(lines: &mut Vec<String>) -> io::Result<()> {
     data_both!(
         lines,
@@ -630,6 +651,11 @@ fn models(lines: &mut Vec<String>) -> io::Result<()> {
             generic_linear_temperature(b, c, d, e, f, g, h)
         }
     );
+    Ok(())
+}
+
+/// Decomposition models of the later releases.
+fn decomposition(lines: &mut Vec<String>) -> io::Result<()> {
     data_both!(lines, "airmass_kasten1966", "disc.tsv", |_, _, a| {
         let [x] = take(a)?;
         airmass_kasten1966(x)
@@ -689,6 +715,11 @@ fn models(lines: &mut Vec<String>) -> io::Result<()> {
         let [x, y, z] = take(a)?;
         clearsky_index(x, y, z)
     });
+    Ok(())
+}
+
+/// Incidence angle modifiers of the later releases.
+fn iam(lines: &mut Vec<String>) -> io::Result<()> {
     data_both!(lines, "schlick_iam", "iam_more.tsv", |_, _, a| {
         let [x] = take(a)?;
         schlick_iam(x)
@@ -704,8 +735,8 @@ fn models(lines: &mut Vec<String>) -> io::Result<()> {
     Ok(())
 }
 
-/// Position, time, geometry, transposition and single-diode functions of the later releases.
-fn more(lines: &mut Vec<String>) -> io::Result<()> {
+/// Position and time functions of the later releases.
+fn position(lines: &mut Vec<String>) -> io::Result<()> {
     // There are no `f32` rows of `delta_t`.
     data_entry::<f64, _>(lines, "delta_t", "delta_t.tsv", &["delta_t"], |_, _, a| {
         let [x] = take(a)?;
@@ -740,6 +771,11 @@ fn more(lines: &mut Vec<String>) -> io::Result<()> {
         }
     );
     entry_sun_times(lines)?;
+    Ok(())
+}
+
+/// Row shading and tracker functions.
+fn geometry(lines: &mut Vec<String>) -> io::Result<()> {
     data_both!(lines, "profile_angle", "row_shading.tsv", |_, _, a| {
         let [x, y, z] = take(a)?;
         profile_angle(x, y, z)
@@ -924,6 +960,16 @@ fn single_diode_entry<T: Float>(lines: &mut Vec<String>, name: &str) -> io::Resu
     )
 }
 
+/// The functions of the later releases, in the order of the report.
+fn later(lines: &mut Vec<String>) -> io::Result<()> {
+    models(lines)?;
+    decomposition(lines)?;
+    iam(lines)?;
+    position(lines)?;
+    geometry(lines)?;
+    more(lines)
+}
+
 fn main() -> io::Result<()> {
     let path = std::env::args_os()
         .nth(1)
@@ -932,8 +978,7 @@ fn main() -> io::Result<()> {
     sun(&mut lines)?;
     irradiance(&mut lines)?;
     module(&mut lines)?;
-    models(&mut lines)?;
-    more(&mut lines)?;
+    later(&mut lines)?;
     std::fs::write(path, format!("[\n{}\n]\n", lines.join(",\n")))
 }
 
@@ -948,8 +993,7 @@ mod tests {
         sun(&mut lines)?;
         irradiance(&mut lines)?;
         module(&mut lines)?;
-        models(&mut lines)?;
-        more(&mut lines)?;
+        later(&mut lines)?;
         assert_eq!(
             format!("[\n{}\n]\n", lines.join(",\n")),
             include_str!("../docs/validation-report.json")
