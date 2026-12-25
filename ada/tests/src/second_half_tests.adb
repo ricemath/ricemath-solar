@@ -21,6 +21,7 @@ package body Second_Half_Tests is
 
    procedure Test_Reference (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Reindl (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    procedure Test_Reference (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -157,26 +158,6 @@ package body Second_Half_Tests is
                      Assert (Close (GM.M.Std_Dev (R.Out_Value), Want), Name);
                   end;
                   Rows := Rows + 1;
-               elsif Name = "reindl_sky_diffuse" then
-                  declare
-                     function Y (I : Positive) return TP.Measured
-                     is ((Value => V (I), Std_Dev => U (I)));
-                     P : constant TP.Result :=
-                       TP.Reindl_Sky_Diffuse
-                         (V (1), V (2), V (3), V (4), V (5), V (6), V (7),
-                          V (8));
-                     R : constant TP.Measured_Result :=
-                       TP.Reindl_Sky_Diffuse
-                         (Y (1), Y (2), Y (3), Y (4), Y (5), Y (6), Y (7),
-                          Y (8));
-                  begin
-                     Assert (P.Ok and then R.Ok, Name & ": ok");
-                     Assert
-                       (TP.M.Value (R.Out_Value) = P.Value,
-                        Name & ": nominal is bit-identical");
-                     Assert (Close (TP.M.Std_Dev (R.Out_Value), Want), Name);
-                  end;
-                  Rows := Rows + 1;
                elsif Name = "unix_to_julian_day" then
                   declare
                      P : constant Long_Float_Types.Result :=
@@ -212,6 +193,48 @@ package body Second_Half_Tests is
       Assert (not S.Ok, "rotation outside [-180, 180] is rejected");
    end Test_Rules;
 
+   --  The reference table holds 7 inputs per row; Reindl has 8. The standard
+   --  deviation is checked against a central difference of the plain form.
+   procedure Test_Reindl (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      type Vec is array (1 .. 8) of Long_Float;
+      Base : constant Vec :=
+        [30.0, 180.0, 40.0, 150.0, 800.0, 900.0, 100.0, 1361.0];
+      Sd   : constant Vec := [0.5, 1.0, 0.5, 1.0, 20.0, 20.0, 5.0, 2.0];
+      function Plain (X : Vec) return Long_Float
+      is (TP.Reindl_Sky_Diffuse
+            (X (1), X (2), X (3), X (4), X (5), X (6), X (7), X (8))
+            .Value);
+      function Y (I : Positive) return TP.Measured
+      is ((Value => Base (I), Std_Dev => Sd (I)));
+      R   : constant TP.Measured_Result :=
+        TP.Reindl_Sky_Diffuse
+          (Y (1), Y (2), Y (3), Y (4), Y (5), Y (6), Y (7), Y (8));
+      Sum : Long_Float := 0.0;
+   begin
+      Assert (R.Ok, "reindl: ok");
+      Assert
+        (TP.M.Value (R.Out_Value) = Plain (Base),
+         "reindl: nominal is bit-identical");
+      for I in Vec'Range loop
+         declare
+            H  : constant Long_Float := Sd (I) * 1.0E-4;
+            Lo : Vec := Base;
+            Hi : Vec := Base;
+            D  : Long_Float;
+         begin
+            Lo (I) := Base (I) - H;
+            Hi (I) := Base (I) + H;
+            D := (Plain (Hi) - Plain (Lo)) / (2.0 * H);
+            Sum := Sum + (D * Sd (I)) ** 2;
+         end;
+      end loop;
+      Assert
+        (abs (TP.M.Std_Dev (R.Out_Value) - Long_Float'Sqrt (Sum))
+         <= 1.0E-6 * Long_Float'Sqrt (Sum),
+         "reindl: std_dev matches the finite difference");
+   end Test_Reindl;
+
    overriding
    function Name (T : Second_Half_Test_Case) return AUnit.Message_String
    is (AUnit.Format ("Second half measured forms"));
@@ -222,5 +245,6 @@ package body Second_Half_Tests is
    begin
       Register_Routine (T, Test_Reference'Access, "reference rows");
       Register_Routine (T, Test_Rules'Access, "error rules");
+      Register_Routine (T, Test_Reindl'Access, "reindl std_dev");
    end Register_Tests;
 end Second_Half_Tests;
