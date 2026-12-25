@@ -11,7 +11,7 @@ fixture: values.tsv solar_position
 formula: "spa_topocentric(&spa_geocentric(jd, delta_t)?, site)"
 range_note: "the input rules of spa_geocentric, then of spa_topocentric; f64 only"
 citations:
-  - source: "Reda, I. and Andreas, A., Solar position algorithm for solar radiation applications, Solar Energy 76 (2004) (the paper that the plan row BUILD-4 names; not on this machine, not read)"
+  - source: "Reda, I. and Andreas, A., Solar position algorithm for solar radiation applications, Solar Energy 76 (2004) (not read)"
     locator: "missing"
     note: "not read"
     read: none
