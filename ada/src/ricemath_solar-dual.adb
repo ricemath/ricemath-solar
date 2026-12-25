@@ -107,6 +107,14 @@ is
          return R;
       end Atan2;
 
+      function Sqrt (A : Dual) return Dual is
+      begin
+         if A.V <= 0.0 then
+            return Const (0.0);
+         end if;
+         return Chain (A, Fn.Sqrt (A.V), 0.5 / Fn.Sqrt (A.V));
+      end Sqrt;
+
       function Deg (A : Dual) return Dual
       is (Scale (A, 1.0 / Deg_Rad));
 
@@ -115,6 +123,11 @@ is
       begin
          return Chain (A, E, E);
       end Exp;
+
+      function Pow_C (A : Dual; E : Real) return Dual is
+      begin
+         return Chain (A, Fn."**" (A.V, E), E * Fn."**" (A.V, E - 1.0));
+      end Pow_C;
 
       function Rad (A : Dual) return Dual
       is (Scale (A, Deg_Rad));
@@ -128,7 +141,7 @@ is
       function Gradient (A : Dual; N : Positive) return Grad is
          R : Grad := [others => 0.0];
       begin
-         for I in 1 .. Integer'Min (N, 8) loop
+         for I in 1 .. Integer'Min (N, 10) loop
             R (I) := A.G (I);
          end loop;
          return R;

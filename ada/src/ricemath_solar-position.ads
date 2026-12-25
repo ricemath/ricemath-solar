@@ -30,6 +30,42 @@ is
      (Jd, Delta_T : Long_Float; Where : Site)
       return Spa_Topocentric.Topocentric_Result;
 
+   --  Measured overload of Solar_Position: Measured jd, delta_t and site, an
+   --  optional Correlation over the eight inputs (jd, delta_t, latitude,
+   --  longitude, elevation, pressure, temperature, refraction). The result
+   --  chains the gradients of Spa_Geocentric and Spa_Topocentric; a corner
+   --  of either step gives the field with a near_limit note.
+   package Topo renames Ricemath_Solar.Spa_Topocentric;
+   function Solar_Position
+     (Jd, Delta_T : Topo.Measured;
+      Where       : Topo.Measured_Site;
+      R           : Topo.Correlation := Topo.M.No_Correlation)
+      return Topo.Measured_Topocentric;
+
+   type Measured_Sun_Times (Ok : Boolean := False) is record
+      case Ok is
+         when True =>
+            Transit : Topo.M.Output;
+            Sunrise : Topo.M.Output;
+            Sunset  : Topo.M.Output;
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+
+   --  Measured overload of Sun_Rise_Transit_Set: Measured jd_0h_ut,
+   --  delta_t and site, an optional Correlation over the eight inputs in
+   --  the order of Solar_Position. A move of a time to the next or the
+   --  previous day, and the polar day and night, are corners: a nominal
+   --  point within two standard deviations of one gives the field with a
+   --  near_limit note that names jd_0h_ut.
+   function Sun_Rise_Transit_Set
+     (Jd_0h_Ut, Delta_T : Topo.Measured;
+      Where             : Topo.Measured_Site;
+      R                 : Topo.Correlation := Topo.M.No_Correlation)
+      return Measured_Sun_Times;
+
    --  One-step SPA method with a horizon of -0.8333 degrees:
    --  cos H0 = (sin h0 - sin phi sin d) / (cos phi cos d), then the
    --  corrections of Reda and Andreas for transit, sunrise and sunset.
@@ -112,6 +148,9 @@ is
         (Latitude, Declination, Hour_Angle : Measured;
          R                                 : Correlation := M.No_Correlation)
          return Measured_Pair;
+      function Sunset_Hour_Angle
+        (Latitude, Declination : Measured; R : Correlation := M.No_Correlation)
+         return Measured_Result;
       function Daily_Extraterrestrial_Horizontal
         (Latitude, Declination, Dni_Extra : Measured;
          R                                : Correlation := M.No_Correlation)
