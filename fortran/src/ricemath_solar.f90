@@ -78,6 +78,40 @@ module ricemath_solar
     real(c_float) :: horizon
   end type rm_solar_perez_parts_f32
 
+  type, bind(C), public :: rm_solar_desoto
+    real(c_double) :: il
+    real(c_double) :: i0
+    real(c_double) :: a
+    real(c_double) :: rs
+    real(c_double) :: rsh
+  end type rm_solar_desoto
+
+  type, bind(C), public :: rm_solar_desoto_f32
+    real(c_float) :: il
+    real(c_float) :: i0
+    real(c_float) :: a
+    real(c_float) :: rs
+    real(c_float) :: rsh
+  end type rm_solar_desoto_f32
+
+  type, bind(C), public :: rm_solar_max_power
+    real(c_double) :: v_mp
+    real(c_double) :: i_mp
+    real(c_double) :: p_mp
+    real(c_double) :: i_sc
+    real(c_double) :: v_oc
+    real(c_double) :: fill_factor
+  end type rm_solar_max_power
+
+  type, bind(C), public :: rm_solar_max_power_f32
+    real(c_float) :: v_mp
+    real(c_float) :: i_mp
+    real(c_float) :: p_mp
+    real(c_float) :: i_sc
+    real(c_float) :: v_oc
+    real(c_float) :: fill_factor
+  end type rm_solar_max_power_f32
+
   type, bind(C), public :: rm_solar_error_detail
     integer(c_int32_t) :: code
     integer(c_int32_t) :: set
@@ -1951,6 +1985,262 @@ module ricemath_solar
       real(c_float), intent(out) :: out
       type(rm_solar_error_detail), optional, intent(inout) :: detail
     end function rm_solar_table_iam_f32
+    function rm_solar_desoto_parameters( &
+      s, &
+      t_cell, &
+      alpha_sc, &
+      a_ref, &
+      il_ref, &
+      i0_ref, &
+      rsh_ref, &
+      rs, &
+      eg_ref, &
+      deg_dt, &
+      out, &
+      detail) &
+      bind(C, name="rm_solar_desoto_parameters") result(status)
+      import
+      integer(c_int32_t) :: status
+      real(c_double), value :: s
+      real(c_double), value :: t_cell
+      real(c_double), value :: alpha_sc
+      real(c_double), value :: a_ref
+      real(c_double), value :: il_ref
+      real(c_double), value :: i0_ref
+      real(c_double), value :: rsh_ref
+      real(c_double), value :: rs
+      real(c_double), value :: eg_ref
+      real(c_double), value :: deg_dt
+      type(rm_solar_desoto), intent(out) :: out
+      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    end function rm_solar_desoto_parameters
+    function rm_solar_desoto_parameters_f32( &
+      s, &
+      t_cell, &
+      alpha_sc, &
+      a_ref, &
+      il_ref, &
+      i0_ref, &
+      rsh_ref, &
+      rs, &
+      eg_ref, &
+      deg_dt, &
+      out, &
+      detail) &
+      bind(C, name="rm_solar_desoto_parameters_f32") result(status)
+      import
+      integer(c_int32_t) :: status
+      real(c_float), value :: s
+      real(c_float), value :: t_cell
+      real(c_float), value :: alpha_sc
+      real(c_float), value :: a_ref
+      real(c_float), value :: il_ref
+      real(c_float), value :: i0_ref
+      real(c_float), value :: rsh_ref
+      real(c_float), value :: rs
+      real(c_float), value :: eg_ref
+      real(c_float), value :: deg_dt
+      type(rm_solar_desoto_f32), intent(out) :: out
+      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    end function rm_solar_desoto_parameters_f32
+    function rm_solar_current_at_voltage( &
+      v, &
+      il, &
+      i0, &
+      a, &
+      rs, &
+      rsh, &
+      out, &
+      detail) &
+      bind(C, name="rm_solar_current_at_voltage") result(status)
+      import
+      integer(c_int32_t) :: status
+      real(c_double), value :: v
+      real(c_double), value :: il
+      real(c_double), value :: i0
+      real(c_double), value :: a
+      real(c_double), value :: rs
+      real(c_double), value :: rsh
+      real(c_double), intent(out) :: out
+      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    end function rm_solar_current_at_voltage
+    function rm_solar_current_at_voltage_f32( &
+      v, &
+      il, &
+      i0, &
+      a, &
+      rs, &
+      rsh, &
+      out, &
+      detail) &
+      bind(C, name="rm_solar_current_at_voltage_f32") result(status)
+      import
+      integer(c_int32_t) :: status
+      real(c_float), value :: v
+      real(c_float), value :: il
+      real(c_float), value :: i0
+      real(c_float), value :: a
+      real(c_float), value :: rs
+      real(c_float), value :: rsh
+      real(c_float), intent(out) :: out
+      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    end function rm_solar_current_at_voltage_f32
+    function rm_solar_voltage_at_current( &
+      i, &
+      il, &
+      i0, &
+      a, &
+      rs, &
+      rsh, &
+      out, &
+      detail) &
+      bind(C, name="rm_solar_voltage_at_current") result(status)
+      import
+      integer(c_int32_t) :: status
+      real(c_double), value :: i
+      real(c_double), value :: il
+      real(c_double), value :: i0
+      real(c_double), value :: a
+      real(c_double), value :: rs
+      real(c_double), value :: rsh
+      real(c_double), intent(out) :: out
+      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    end function rm_solar_voltage_at_current
+    function rm_solar_voltage_at_current_f32( &
+      i, &
+      il, &
+      i0, &
+      a, &
+      rs, &
+      rsh, &
+      out, &
+      detail) &
+      bind(C, name="rm_solar_voltage_at_current_f32") result(status)
+      import
+      integer(c_int32_t) :: status
+      real(c_float), value :: i
+      real(c_float), value :: il
+      real(c_float), value :: i0
+      real(c_float), value :: a
+      real(c_float), value :: rs
+      real(c_float), value :: rsh
+      real(c_float), intent(out) :: out
+      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    end function rm_solar_voltage_at_current_f32
+    function rm_solar_open_circuit_voltage( &
+      il, &
+      i0, &
+      a, &
+      rs, &
+      rsh, &
+      out, &
+      detail) &
+      bind(C, name="rm_solar_open_circuit_voltage") result(status)
+      import
+      integer(c_int32_t) :: status
+      real(c_double), value :: il
+      real(c_double), value :: i0
+      real(c_double), value :: a
+      real(c_double), value :: rs
+      real(c_double), value :: rsh
+      real(c_double), intent(out) :: out
+      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    end function rm_solar_open_circuit_voltage
+    function rm_solar_open_circuit_voltage_f32( &
+      il, &
+      i0, &
+      a, &
+      rs, &
+      rsh, &
+      out, &
+      detail) &
+      bind(C, name="rm_solar_open_circuit_voltage_f32") result(status)
+      import
+      integer(c_int32_t) :: status
+      real(c_float), value :: il
+      real(c_float), value :: i0
+      real(c_float), value :: a
+      real(c_float), value :: rs
+      real(c_float), value :: rsh
+      real(c_float), intent(out) :: out
+      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    end function rm_solar_open_circuit_voltage_f32
+    function rm_solar_short_circuit_current( &
+      il, &
+      i0, &
+      a, &
+      rs, &
+      rsh, &
+      out, &
+      detail) &
+      bind(C, name="rm_solar_short_circuit_current") result(status)
+      import
+      integer(c_int32_t) :: status
+      real(c_double), value :: il
+      real(c_double), value :: i0
+      real(c_double), value :: a
+      real(c_double), value :: rs
+      real(c_double), value :: rsh
+      real(c_double), intent(out) :: out
+      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    end function rm_solar_short_circuit_current
+    function rm_solar_short_circuit_current_f32( &
+      il, &
+      i0, &
+      a, &
+      rs, &
+      rsh, &
+      out, &
+      detail) &
+      bind(C, name="rm_solar_short_circuit_current_f32") result(status)
+      import
+      integer(c_int32_t) :: status
+      real(c_float), value :: il
+      real(c_float), value :: i0
+      real(c_float), value :: a
+      real(c_float), value :: rs
+      real(c_float), value :: rsh
+      real(c_float), intent(out) :: out
+      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    end function rm_solar_short_circuit_current_f32
+    function rm_solar_max_power_point( &
+      il, &
+      i0, &
+      a, &
+      rs, &
+      rsh, &
+      out, &
+      detail) &
+      bind(C, name="rm_solar_max_power_point") result(status)
+      import
+      integer(c_int32_t) :: status
+      real(c_double), value :: il
+      real(c_double), value :: i0
+      real(c_double), value :: a
+      real(c_double), value :: rs
+      real(c_double), value :: rsh
+      type(rm_solar_max_power), intent(out) :: out
+      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    end function rm_solar_max_power_point
+    function rm_solar_max_power_point_f32( &
+      il, &
+      i0, &
+      a, &
+      rs, &
+      rsh, &
+      out, &
+      detail) &
+      bind(C, name="rm_solar_max_power_point_f32") result(status)
+      import
+      integer(c_int32_t) :: status
+      real(c_float), value :: il
+      real(c_float), value :: i0
+      real(c_float), value :: a
+      real(c_float), value :: rs
+      real(c_float), value :: rsh
+      type(rm_solar_max_power_f32), intent(out) :: out
+      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    end function rm_solar_max_power_point_f32
     function c_error_kind(code) bind(C, name="rm_solar_error_kind") result(kind)
       import
       integer(c_int32_t), value :: code
@@ -1967,6 +2257,18 @@ module ricemath_solar
     end function c_version
   end interface
   public :: c_error_kind, c_error_kind_name, c_version
+  public :: rm_solar_desoto_parameters
+  public :: rm_solar_desoto_parameters_f32
+  public :: rm_solar_current_at_voltage
+  public :: rm_solar_current_at_voltage_f32
+  public :: rm_solar_voltage_at_current
+  public :: rm_solar_voltage_at_current_f32
+  public :: rm_solar_open_circuit_voltage
+  public :: rm_solar_open_circuit_voltage_f32
+  public :: rm_solar_short_circuit_current
+  public :: rm_solar_short_circuit_current_f32
+  public :: rm_solar_max_power_point
+  public :: rm_solar_max_power_point_f32
 
   public :: rm_solar_julian_day, rm_solar_unix_to_julian_day, rm_solar_spa_geocentric
   public :: rm_solar_spa_topocentric, rm_solar_solar_position, rm_solar_cos_angle_of_incidence
