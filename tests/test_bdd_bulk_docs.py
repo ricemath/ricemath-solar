@@ -118,7 +118,7 @@ def bulk_table(text: str) -> dict[int, list[float]]:
 
 def test_docs_feature_has_tests() -> None:
     """Given bulk_docs.feature, when it is read, then each scenario has a test in this module."""
-    titles = re.findall(r"^\s*Scenario: (.+?)\s*$", FEATURE.read_text(encoding="utf-8"), re.M)
+    titles = re.findall(r"^\s*Scenario: (.+?)\s*$", FEATURE.read_text(encoding="utf-8"), re.MULTILINE)
     assert sorted(titles) == sorted(SCENARIOS)
     assert all(callable(globals().get(name)) for name in SCENARIOS.values())
 
