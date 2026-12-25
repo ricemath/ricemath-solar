@@ -259,16 +259,7 @@ fn decomposition<T: Float>(f: u32, a: &[f64], o: &mut Vec<f64>) -> Result<(), Fa
         34 => run!(put, a, o, m::closure_dhi, ghi, dni, zenith),
         55 => run!(put, a, o, m::airmass_kasten1966, zenith),
         56 => run!(put, a, o, m::disc_kn, kt, airmass),
-        57 => run!(
-            put,
-            a,
-            o,
-            m::disc,
-            ghi,
-            zenith,
-            i0_normal,
-            airmass_absolute
-        ),
+        57 => run!(put, a, o, m::disc, ghi, zenith, i0_normal, airmass_absolute),
         _ => run!(put, a, o, m::clearsky_index, ghi, clearsky_ghi, max_index),
     }
 }
