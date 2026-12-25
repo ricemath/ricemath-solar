@@ -31,5 +31,5 @@ def test_import_keeps_the_gil_off() -> None:
         "after = check() if check else True\n"
         "assert before or not after, 'the import turned the GIL on'\n"
     )
-    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)  # noqa: S603
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
     assert done.returncode == 0, done.stderr
