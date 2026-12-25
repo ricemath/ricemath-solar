@@ -37,7 +37,8 @@ BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
 # The Go function Position is the port of solar_position.
 GO_NAMES = {"position": "solarposition"}
 # Functions that only the Rust crate has so far; other language pages list them when ported.
-RUST_ONLY = {"deltat"}
+RUST_ONLY = {"deltat", "desotoparameters", "currentatvoltage", "voltageatcurrent",
+             "opencircuitvoltage", "shortcircuitcurrent", "maxpowerpoint"}
 FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 
