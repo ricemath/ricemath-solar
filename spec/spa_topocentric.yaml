@@ -11,7 +11,7 @@ fixture: values.tsv spa_topocentric
 formula: "the steps of the module doc of src/spa_topocentric.rs: the parallax in right ascension and declination, the topocentric hour angle, the elevation, the refraction correction and the azimuth eastward from north"
 range_note: "right_ascension and apparent_sidereal_time finite, declination in [-90, 90], radius_vector > 0, latitude in [-90, 90], longitude in [-180, 180], elevation >= -6500000 m, pressure in (0, 5000] mbar, temperature in [-273, 6000] C, atmospheric_refraction in [-5, 5] (else InvalidInput with the field name); f64 only"
 citations:
-  - source: "Reda, I. and Andreas, A., Solar position algorithm for solar radiation applications, Solar Energy 76 (2004) (the paper that the plan row BUILD-4 names; not on this machine, not read)"
+  - source: "Reda, I. and Andreas, A., Solar position algorithm for solar radiation applications, Solar Energy 76 (2004) (not read)"
     locator: "missing"
     note: "the topocentric equations of the paper; not read"
     read: none

@@ -113,9 +113,52 @@ is
         (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Measured;
          R                                                          :
            Correlation := M.No_Correlation) return Measured_Result;
+      type Measured_Surface (Ok : Boolean := False) is record
+         case Ok is
+            when True =>
+               Tilt    : M.Output;
+               Azimuth : M.Output;
+
+            when False =>
+               Failure : Error;
+         end case;
+      end record;
+      function Tracker_Ideal_Rotation
+        (Solar_Zenith, Solar_Azimuth, Axis_Tilt, Axis_Azimuth : Measured;
+         R                                                    : Correlation :=
+           M.No_Correlation) return Measured_Result;
+      function Tracker_Rotation
+        (Solar_Zenith, Solar_Azimuth, Axis_Tilt, Axis_Azimuth : Measured;
+         Max_Angle, Gcr                                       : Measured;
+         Backtrack                                            : Boolean;
+         R                                                    : Correlation :=
+           M.No_Correlation) return Measured_Result;
+      function Tracker_Surface
+        (Rotation, Axis_Tilt, Axis_Azimuth : Measured;
+         R                                 : Correlation := M.No_Correlation)
+         return Measured_Surface;
       function Absolute_Air_Mass
         (Relative_Air_Mass, Pressure : Measured;
          R                           : Correlation := M.No_Correlation)
+         return Measured_Result;
+      function Relative_Air_Mass
+        (Zenith : Measured; R : Correlation := M.No_Correlation)
+         return Measured_Result;
+      function Profile_Angle
+        (Solar_Zenith, Solar_Azimuth, Surface_Azimuth : Measured;
+         R                                            : Correlation :=
+           M.No_Correlation) return Measured_Result;
+      function Masking_Angle
+        (Surface_Tilt, Gcr, Slant_Height : Measured;
+         R                               : Correlation := M.No_Correlation)
+         return Measured_Result;
+      function Masked_Sky_View_Factor
+        (Surface_Tilt, Masking_Angle : Measured;
+         R                           : Correlation := M.No_Correlation)
+         return Measured_Result;
+      function Row_Shaded_Fraction
+        (Profile_Angle, Surface_Tilt, Gcr : Measured;
+         R                                : Correlation := M.No_Correlation)
          return Measured_Result;
       function Extraterrestrial_Irradiance
         (Day_Of_Year, Solar_Constant : Measured;

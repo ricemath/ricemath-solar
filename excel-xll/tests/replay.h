@@ -44,7 +44,10 @@ static XLOPER12 multi(XLOPER12 *items, const double *a, size_t count) {
 #define PREP_M5 if (count != 5) { return 1; } 
 #define INVOKE_M5 a[0], a[1], a[2], a[3], a[4]
 #define NATIVE_M5 a[0], a[1], a[2], a[3], a[4]
-#define PREP_C3 if (count != 3) { return 1; } 
+#define PREP_P8 if (count != 8) { return 1; }
+#define INVOKE_P8 a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]
+#define NATIVE_P8 a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]
+#define PREP_C3 if (count != 3) { return 1; }
 #define INVOKE_C3 a[0], a[1], a[2]
 #define NATIVE_C3 a[0], a[1], a[2]
 #define PREP_C5 if (count != 5) { return 1; } 
@@ -116,8 +119,6 @@ static int coverage(const char *fixtures) {
         char *name = strstr(line, "int32_t rm_solar_"); if (name == NULL) { continue; }
         name += strlen("int32_t rm_solar_"); char *end = strchr(name, '('); if (end == NULL) { continue; } *end = '\0';
         if (strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
-        /* perez_components has three outputs; the XLL has no shape for it (see the XLL page). */
-        if (strcmp(name, "perez_components") == 0) { continue; }
         missing += udf_problem(name);
     }
     (void)fclose(header); return missing;
