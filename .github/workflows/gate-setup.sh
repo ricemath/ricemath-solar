@@ -6,7 +6,7 @@ export GOMAXPROCS=2 GOFLAGS=-p=2
 sudo apt-get update
 sudo apt-get install -y gcc-aarch64-linux-gnu qemu-user build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 \
   libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl \
-  octave r-base r-cran-testthat perltidy python3-venv wine wine64 gfortran
+  octave r-base r-cran-testthat perltidy python3-venv wine wine64 gfortran gnucobol
 mkdir -p "$HOME/.local/bin"
 curl -fsSL -o "$HOME/.local/bin/fpm" https://github.com/fortran-lang/fpm/releases/download/v0.10.1/fpm-0.10.1-linux-x86_64
 chmod +x "$HOME/.local/bin/fpm"
