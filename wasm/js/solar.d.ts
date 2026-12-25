@@ -126,6 +126,8 @@ export interface Functions {
   klucherSkyDiffuse(surface_tilt: Measurable, surface_azimuth: Measurable, solar_zenith: Measurable, solar_azimuth: Measurable, ghi: Measurable, dhi: Measurable): MeasuredOutput;
   kingSkyDiffuse(surface_tilt: number, solar_zenith: number, ghi: number, dhi: number): number;
   kingSkyDiffuse(surface_tilt: Measurable, solar_zenith: Measurable, ghi: Measurable, dhi: Measurable): MeasuredOutput;
+  perezSkyDiffuse(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, dhi: number, dni_extra: number, airmass_absolute: number): number;
+  perezComponents(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, dhi: number, dni_extra: number, airmass_absolute: number): PerezComponents;
 }
 /**
  * These plain overloads repeat the ones above and merge in last. A type that takes the parameters of one
