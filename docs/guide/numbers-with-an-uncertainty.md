@@ -60,6 +60,14 @@ plain:     46.6216
 uncertain: 46.6216 +/- 0.1351
 ```
 
+C#, plain and uncertain (the type `Measured(Value, StdDev)` gives each input; `Measured.Exact(x)` is exact):
+
+```csharp
+double plain = Solar.FaimanTemperature(800.0, 25.0, 2.0, 25.0, 6.0);
+UncertainResult r = Solar.FaimanTemperature(
+    new Measured(800.0, 5.0), Measured.Exact(25.0), Measured.Exact(2.0), Measured.Exact(25.0), Measured.Exact(6.0));
+```
+
 In Java the same call takes `Measured` objects, as in the [function list](../pages/functions.md). In JavaScript, Perl and MATLAB the inputs count as independent: you cannot give a correlation there.
 
 ## A warning
