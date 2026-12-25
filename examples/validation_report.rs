@@ -551,7 +551,10 @@ fn data_text<T: Float, F: Fn(&str, &str, &[T]) -> Result<T, Error>>(
         if r[x] != "-" {
             let xv = number(x)?;
             if gap(y, xv) > bound + gap(xv, o_value) || y.is_nan() {
-                return Err(invalid(format!("{}: route X: got {y:e}, reference {xv:e}", r[0])));
+                return Err(invalid(format!(
+                    "{}: route X: got {y:e}, reference {xv:e}",
+                    r[0]
+                )));
             }
         }
     }
@@ -600,18 +603,33 @@ macro_rules! data_both {
 
 /// Cell temperature, decomposition and IAM models of the later releases.
 fn models(lines: &mut Vec<String>) -> io::Result<()> {
-    data_both!(lines, "ross_temperature", "cell_temperature_more.tsv", |_, _, a| {
-        let [x, y, z] = take(a)?;
-        ross_temperature(x, y, z)
-    });
-    data_both!(lines, "noct_simple_temperature", "cell_temperature_more.tsv", |_, _, a| {
-        let [b, c, d, e, f] = take(a)?;
-        noct_simple_temperature(b, c, d, e, f)
-    });
-    data_both!(lines, "generic_linear_temperature", "cell_temperature_more.tsv", |_, _, a| {
-        let [b, c, d, e, f, g, h] = take(a)?;
-        generic_linear_temperature(b, c, d, e, f, g, h)
-    });
+    data_both!(
+        lines,
+        "ross_temperature",
+        "cell_temperature_more.tsv",
+        |_, _, a| {
+            let [x, y, z] = take(a)?;
+            ross_temperature(x, y, z)
+        }
+    );
+    data_both!(
+        lines,
+        "noct_simple_temperature",
+        "cell_temperature_more.tsv",
+        |_, _, a| {
+            let [b, c, d, e, f] = take(a)?;
+            noct_simple_temperature(b, c, d, e, f)
+        }
+    );
+    data_both!(
+        lines,
+        "generic_linear_temperature",
+        "cell_temperature_more.tsv",
+        |_, _, a| {
+            let [b, c, d, e, f, g, h] = take(a)?;
+            generic_linear_temperature(b, c, d, e, f, g, h)
+        }
+    );
     data_both!(lines, "airmass_kasten1966", "disc.tsv", |_, _, a| {
         let [x] = take(a)?;
         airmass_kasten1966(x)
@@ -624,10 +642,15 @@ fn models(lines: &mut Vec<String>) -> io::Result<()> {
         let [x, y, z, w] = take(a)?;
         disc(x, y, z, w)
     });
-    data_both!(lines, "boland_diffuse_fraction", "decomposition_more.tsv", |_, _, a| {
-        let [x, y, z] = take(a)?;
-        boland_diffuse_fraction(x, y, z)
-    });
+    data_both!(
+        lines,
+        "boland_diffuse_fraction",
+        "decomposition_more.tsv",
+        |_, _, a| {
+            let [x, y, z] = take(a)?;
+            boland_diffuse_fraction(x, y, z)
+        }
+    );
     data_both!(lines, "boland", "decomposition_more.tsv", |_, v, a| {
         let [b, c, d, e, f] = take(a)?;
         boland(b, c, d, e, f).map(|p| pick(v, p))
@@ -641,10 +664,15 @@ fn models(lines: &mut Vec<String>) -> io::Result<()> {
             orgill_hollands_diffuse_fraction(x)
         }
     );
-    data_both!(lines, "orgill_hollands", "decomposition_more.tsv", |_, v, a| {
-        let [x, y, z] = take(a)?;
-        orgill_hollands(x, y, z).map(|p| pick(v, p))
-    });
+    data_both!(
+        lines,
+        "orgill_hollands",
+        "decomposition_more.tsv",
+        |_, v, a| {
+            let [x, y, z] = take(a)?;
+            orgill_hollands(x, y, z).map(|p| pick(v, p))
+        }
+    );
     data_both!(lines, "closure_dni", "closure.tsv", |_, _, a| {
         let [x, y, z] = take(a)?;
         closure_dni(x, y, z)
@@ -702,10 +730,15 @@ fn more(lines: &mut Vec<String>) -> io::Result<()> {
         let [x, y] = take(a.get(..2).unwrap_or(&[]))?;
         sunset_hour_angle(x, y)
     });
-    data_both!(lines, "daily_extraterrestrial_horizontal", "sun_geometry.tsv", |_, _, a| {
-        let [x, y, z] = take(a)?;
-        daily_extraterrestrial_horizontal(x, y, z)
-    });
+    data_both!(
+        lines,
+        "daily_extraterrestrial_horizontal",
+        "sun_geometry.tsv",
+        |_, _, a| {
+            let [x, y, z] = take(a)?;
+            daily_extraterrestrial_horizontal(x, y, z)
+        }
+    );
     entry_sun_times(lines)?;
     data_both!(lines, "profile_angle", "row_shading.tsv", |_, _, a| {
         let [x, y, z] = take(a)?;
@@ -715,15 +748,25 @@ fn more(lines: &mut Vec<String>) -> io::Result<()> {
         let [x, y, z] = take(a)?;
         masking_angle(x, y, z)
     });
-    data_both!(lines, "row_shaded_fraction", "row_shading.tsv", |_, _, a| {
-        let [x, y, z] = take(a)?;
-        row_shaded_fraction(x, y, z)
-    });
-    data_both!(lines, "masked_sky_view_factor", "row_shading.tsv", |_, _, a| {
-        // The rows hold a third argument that this function does not take.
-        let [x, y] = take(a.get(..2).unwrap_or(&[]))?;
-        masked_sky_view_factor(x, y)
-    });
+    data_both!(
+        lines,
+        "row_shaded_fraction",
+        "row_shading.tsv",
+        |_, _, a| {
+            let [x, y, z] = take(a)?;
+            row_shaded_fraction(x, y, z)
+        }
+    );
+    data_both!(
+        lines,
+        "masked_sky_view_factor",
+        "row_shading.tsv",
+        |_, _, a| {
+            // The rows hold a third argument that this function does not take.
+            let [x, y] = take(a.get(..2).unwrap_or(&[]))?;
+            masked_sky_view_factor(x, y)
+        }
+    );
     data_both!(lines, "tracker_ideal_rotation", "tracker.tsv", |_, _, a| {
         let [x, y, z, w] = take(a)?;
         tracker_ideal_rotation(x, y, z, w)
@@ -742,30 +785,55 @@ fn more(lines: &mut Vec<String>) -> io::Result<()> {
             tracker_surface(x, y, z).map(|s| if f == "tracker_surface" { s.0 } else { s.1 })
         }
     );
-    data_both!(lines, "reindl_sky_diffuse", "transposition_more.tsv", |_, _, a| {
-        let [b, c, d, e, f, g, h, i] = take(a)?;
-        reindl_sky_diffuse(b, c, d, e, f, g, h, i)
-    });
-    data_both!(lines, "klucher_sky_diffuse", "transposition_more.tsv", |_, _, a| {
-        let [b, c, d, e, f, g] = take(a)?;
-        klucher_sky_diffuse(b, c, d, e, f, g)
-    });
-    data_both!(lines, "king_sky_diffuse", "transposition_more.tsv", |_, _, a| {
-        let [b, c, d, e] = take(a)?;
-        king_sky_diffuse(b, c, d, e)
-    });
-    data_both!(lines, "perez_sky_diffuse", "perez_sky_diffuse.tsv", |_, _, a| {
-        let [b, c, d, e, f, g, h, i] = take(a)?;
-        perez_sky_diffuse(b, c, d, e, f, g, h, i)
-    });
-    data_both!(lines, "perez_components", "perez_sky_diffuse.tsv", |_, v, a| {
-        let [b, c, d, e, f, g, h, i] = take(a)?;
-        perez_components(b, c, d, e, f, g, h, i).map(|p| match v {
-            "0" => p.isotropic,
-            "1" => p.circumsolar,
-            _ => p.horizon,
-        })
-    });
+    data_both!(
+        lines,
+        "reindl_sky_diffuse",
+        "transposition_more.tsv",
+        |_, _, a| {
+            let [b, c, d, e, f, g, h, i] = take(a)?;
+            reindl_sky_diffuse(b, c, d, e, f, g, h, i)
+        }
+    );
+    data_both!(
+        lines,
+        "klucher_sky_diffuse",
+        "transposition_more.tsv",
+        |_, _, a| {
+            let [b, c, d, e, f, g] = take(a)?;
+            klucher_sky_diffuse(b, c, d, e, f, g)
+        }
+    );
+    data_both!(
+        lines,
+        "king_sky_diffuse",
+        "transposition_more.tsv",
+        |_, _, a| {
+            let [b, c, d, e] = take(a)?;
+            king_sky_diffuse(b, c, d, e)
+        }
+    );
+    data_both!(
+        lines,
+        "perez_sky_diffuse",
+        "perez_sky_diffuse.tsv",
+        |_, _, a| {
+            let [b, c, d, e, f, g, h, i] = take(a)?;
+            perez_sky_diffuse(b, c, d, e, f, g, h, i)
+        }
+    );
+    data_both!(
+        lines,
+        "perez_components",
+        "perez_sky_diffuse.tsv",
+        |_, v, a| {
+            let [b, c, d, e, f, g, h, i] = take(a)?;
+            perez_components(b, c, d, e, f, g, h, i).map(|p| match v {
+                "0" => p.isotropic,
+                "1" => p.circumsolar,
+                _ => p.horizon,
+            })
+        }
+    );
     for name in [
         "desoto_parameters",
         "current_at_voltage",
@@ -808,46 +876,52 @@ fn entry_sun_times(lines: &mut Vec<String>) -> io::Result<()> {
 
 /// One single-diode function; the column `field` picks the output of a struct.
 fn single_diode_entry<T: Float>(lines: &mut Vec<String>, name: &str) -> io::Result<()> {
-    data_entry::<T, _>(lines, name, "single_diode.tsv", &[name], |_, v, a| match name {
-        "desoto_parameters" => {
-            let [b, c, d, e, f, g, h, i, j, k] = take(a)?;
-            let p = desoto_parameters(b, c, d, e, f, g, h, i, j, k)?;
-            Ok(match v {
-                "il" => p.il,
-                "i0" => p.i0,
-                "a" => p.a,
-                "rs" => p.rs,
-                _ => p.rsh,
-            })
-        }
-        "current_at_voltage" => {
-            let [b, c, d, e, f, g] = take(a)?;
-            current_at_voltage(b, c, d, e, f, g)
-        }
-        "voltage_at_current" => {
-            let [b, c, d, e, f, g] = take(a)?;
-            voltage_at_current(b, c, d, e, f, g)
-        }
-        "open_circuit_voltage" => {
-            let [b, c, d, e, f] = take(a)?;
-            open_circuit_voltage(b, c, d, e, f)
-        }
-        "short_circuit_current" => {
-            let [b, c, d, e, f] = take(a)?;
-            short_circuit_current(b, c, d, e, f)
-        }
-        _ => {
-            let [b, c, d, e, f] = take(a)?;
-            max_power_point(b, c, d, e, f).map(|m| match v {
-                "v_mp" => m.v_mp,
-                "i_mp" => m.i_mp,
-                "p_mp" => m.p_mp,
-                "i_sc" => m.i_sc,
-                "v_oc" => m.v_oc,
-                _ => m.fill_factor,
-            })
-        }
-    })
+    data_entry::<T, _>(
+        lines,
+        name,
+        "single_diode.tsv",
+        &[name],
+        |_, v, a| match name {
+            "desoto_parameters" => {
+                let [b, c, d, e, f, g, h, i, j, k] = take(a)?;
+                let p = desoto_parameters(b, c, d, e, f, g, h, i, j, k)?;
+                Ok(match v {
+                    "il" => p.il,
+                    "i0" => p.i0,
+                    "a" => p.a,
+                    "rs" => p.rs,
+                    _ => p.rsh,
+                })
+            }
+            "current_at_voltage" => {
+                let [b, c, d, e, f, g] = take(a)?;
+                current_at_voltage(b, c, d, e, f, g)
+            }
+            "voltage_at_current" => {
+                let [b, c, d, e, f, g] = take(a)?;
+                voltage_at_current(b, c, d, e, f, g)
+            }
+            "open_circuit_voltage" => {
+                let [b, c, d, e, f] = take(a)?;
+                open_circuit_voltage(b, c, d, e, f)
+            }
+            "short_circuit_current" => {
+                let [b, c, d, e, f] = take(a)?;
+                short_circuit_current(b, c, d, e, f)
+            }
+            _ => {
+                let [b, c, d, e, f] = take(a)?;
+                max_power_point(b, c, d, e, f).map(|m| match v {
+                    "v_mp" => m.v_mp,
+                    "i_mp" => m.i_mp,
+                    "p_mp" => m.p_mp,
+                    "i_sc" => m.i_sc,
+                    "v_oc" => m.v_oc,
+                    _ => m.fill_factor,
+                })
+            }
+        },
+    )
 }
 
 fn main() -> io::Result<()> {
