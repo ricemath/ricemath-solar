@@ -205,6 +205,12 @@ The guides map common questions to functions and runnable examples. Start with [
 | [`ross_temperature`](#ross_temperature) | `cell_temperature::` | Estimates how hot the cells inside a panel will get in sunlight. |
 | [`noct_simple_temperature`](#noct_simple_temperature) | `cell_temperature::` | Estimates how hot the cells inside a panel will get in sunlight. |
 | [`generic_linear_temperature`](#generic_linear_temperature) | `cell_temperature::` | Estimates how hot the cells inside a panel will get in sunlight. |
+| [`desoto_parameters`](#desoto_parameters) | `single_diode::` | Calculates the five circuit values of a solar module at the sunlight and cell temperature you give. |
+| [`current_at_voltage`](#current_at_voltage) | `single_diode::` | Calculates the current a solar module gives at a terminal voltage. |
+| [`voltage_at_current`](#voltage_at_current) | `single_diode::` | Calculates the voltage a solar module gives at a current. |
+| [`open_circuit_voltage`](#open_circuit_voltage) | `single_diode::` | Calculates the voltage of a solar module with no current. |
+| [`short_circuit_current`](#short_circuit_current) | `single_diode::` | Calculates the current of a solar module with no voltage. |
+| [`max_power_point`](#max_power_point) | `single_diode::` | Finds the voltage and current where a solar module gives the most power. |
 
 ### Reach the other functions by module path
 
@@ -217,6 +223,7 @@ The guides map common questions to functions and runnable examples. Start with [
 | `transposition` | `king_sky_diffuse`, `klucher_sky_diffuse`, `reindl_sky_diffuse` |
 | `iam` | `sapm_iam`, `schlick_iam`, `table_iam` |
 | `cell_temperature` | `generic_linear_temperature`, `noct_simple_temperature`, `ross_temperature` |
+| `single_diode` | `current_at_voltage`, `desoto_parameters`, `max_power_point`, `open_circuit_voltage`, `short_circuit_current`, `voltage_at_current` |
 
 Each example below runs `println!("{:?}", ...)` on a call. The line after it is the real printed result.
 Every example uses `f64`. Use `f32` by writing `_f32` on the number literals; the call is the same.
@@ -2745,6 +2752,278 @@ Ok(50.0)
 ```
 
 - **Method:** Uses the Ross NOCT model.
+
+### desoto_parameters
+
+- **In plain words:** Calculates the five circuit values of a solar module at the sunlight and cell temperature you give.
+
+- **Call:** `ricemath_solar::single_diode::desoto_parameters`. `T` is `f32` or `f64`.
+
+```rust
+pub fn desoto_parameters<T: Float>(
+    s: T,
+    t_cell: T,
+    alpha_sc: T,
+    a_ref: T,
+    il_ref: T,
+    i0_ref: T,
+    rsh_ref: T,
+    rs: T,
+    eg_ref: T,
+    deg_dt: T,
+) -> Result<DesotoParameters<T>, Error>
+```
+
+- **Inputs:**
+
+- `s`: type `f32` or `f64`; unit W/m²; meaning effective irradiance, with the air mass modifier; limits at least 0.
+- `t_cell`: type `f32` or `f64`; unit °C; meaning cell temperature; limits above -273.15.
+- `alpha_sc`: unit A/K; meaning short-circuit current temperature coefficient; limits finite.
+- `a_ref`: unit V; meaning ideality factor at 25 °C; limits greater than 0.
+- `il_ref`: unit A; meaning photocurrent at 1000 W/m² and 25 °C; limits at least 0.
+- `i0_ref`: unit A; meaning saturation current at reference; limits greater than 0.
+- `rsh_ref`: unit ohm; meaning shunt resistance at reference; limits greater than 0, infinity allowed.
+- `rs`: unit ohm; meaning series resistance; limits at least 0.
+- `eg_ref`: unit eV; meaning band gap at 25 °C (1.121 for silicon); limits greater than 0.
+- `deg_dt`: unit 1/K; meaning band gap temperature coefficient (-0.0002677 for silicon); limits finite.
+
+- **Result:** `Ok` holds a `DesotoParameters` record with `il`, `i0`, `a`, `rs` and `rsh`.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN or outside its limit in the Inputs list. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::single_diode::desoto_parameters(800.0_f64, 50.0, 0.003, 1.8, 6.0, 1e-10, 300.0, 0.3, 1.121, -0.0002677));
+```
+
+The program prints:
+
+```text
+Ok(DesotoParameters { il: 4.86, i0: 4.873696868406619e-9, a: 1.950930739560624, rs: 0.3, rsh: 375.0 })
+```
+
+- **Method:** Uses the De Soto five-parameter equations.
+
+### current_at_voltage
+
+- **In plain words:** Calculates the current a solar module gives at a terminal voltage.
+
+- **Call:** `ricemath_solar::single_diode::current_at_voltage`. `T` is `f32` or `f64`.
+
+```rust
+pub fn current_at_voltage<T: Float>(
+    v: T,
+    il: T,
+    i0: T,
+    a: T,
+    rs: T,
+    rsh: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `v`: type `f32` or `f64`; unit V; meaning terminal voltage; limits at least 0.
+- `il`: type `f32` or `f64`; unit A; meaning photocurrent; limits at least 0.
+- `i0`: type `f32` or `f64`; unit A; meaning diode saturation current; limits greater than 0.
+- `a`: type `f32` or `f64`; unit V; meaning modified ideality factor; limits greater than 0.
+- `rs`: type `f32` or `f64`; unit ohm; meaning series resistance; limits at least 0.
+- `rsh`: type `f32` or `f64`; unit ohm; meaning shunt resistance; limits greater than 0, infinity allowed.
+
+- **Result:** `Ok` holds the current in A.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN or outside its limit in the Inputs list. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::single_diode::current_at_voltage(30.0_f64, 6.0, 1e-10, 1.8, 0.3, 300.0));
+```
+
+The program prints:
+
+```text
+Ok(5.889491625233302)
+```
+
+- **Method:** Solves the single-diode circuit equation by its diode voltage.
+
+### voltage_at_current
+
+- **In plain words:** Calculates the voltage a solar module gives at a current.
+
+- **Call:** `ricemath_solar::single_diode::voltage_at_current`. `T` is `f32` or `f64`.
+
+```rust
+pub fn voltage_at_current<T: Float>(
+    i: T,
+    il: T,
+    i0: T,
+    a: T,
+    rs: T,
+    rsh: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `i`: type `f32` or `f64`; unit A; meaning current; limits from 0 to `il`.
+- `il`: type `f32` or `f64`; unit A; meaning photocurrent; limits at least 0.
+- `i0`: type `f32` or `f64`; unit A; meaning diode saturation current; limits greater than 0.
+- `a`: type `f32` or `f64`; unit V; meaning modified ideality factor; limits greater than 0.
+- `rs`: type `f32` or `f64`; unit ohm; meaning series resistance; limits at least 0.
+- `rsh`: type `f32` or `f64`; unit ohm; meaning shunt resistance; limits greater than 0, infinity allowed.
+
+- **Result:** `Ok` holds the voltage in V.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN or outside its limit in the Inputs list. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::single_diode::voltage_at_current(3.0_f64, 6.0, 1e-10, 1.8, 0.3, 300.0));
+```
+
+The program prints:
+
+```text
+Ok(42.43520728268734)
+```
+
+- **Method:** Solves the single-diode circuit equation by its diode voltage.
+
+### open_circuit_voltage
+
+- **In plain words:** Calculates the voltage of a solar module with no current.
+
+- **Call:** `ricemath_solar::single_diode::open_circuit_voltage`. `T` is `f32` or `f64`.
+
+```rust
+pub fn open_circuit_voltage<T: Float>(
+    il: T,
+    i0: T,
+    a: T,
+    rs: T,
+    rsh: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `il`: type `f32` or `f64`; unit A; meaning photocurrent; limits at least 0.
+- `i0`: type `f32` or `f64`; unit A; meaning diode saturation current; limits greater than 0.
+- `a`: type `f32` or `f64`; unit V; meaning modified ideality factor; limits greater than 0.
+- `rs`: type `f32` or `f64`; unit ohm; meaning series resistance; limits at least 0.
+- `rsh`: type `f32` or `f64`; unit ohm; meaning shunt resistance; limits greater than 0, infinity allowed.
+
+- **Result:** `Ok` holds the voltage in V.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN or outside its limit in the Inputs list. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::single_diode::open_circuit_voltage(6.0_f64, 1e-10, 1.8, 0.3, 300.0));
+```
+
+The program prints:
+
+```text
+Ok(44.62650969039116)
+```
+
+- **Method:** Solves the zero-current case of the circuit equation.
+
+### short_circuit_current
+
+- **In plain words:** Calculates the current of a solar module with no voltage.
+
+- **Call:** `ricemath_solar::single_diode::short_circuit_current`. `T` is `f32` or `f64`.
+
+```rust
+pub fn short_circuit_current<T: Float>(
+    il: T,
+    i0: T,
+    a: T,
+    rs: T,
+    rsh: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `il`: type `f32` or `f64`; unit A; meaning photocurrent; limits at least 0.
+- `i0`: type `f32` or `f64`; unit A; meaning diode saturation current; limits greater than 0.
+- `a`: type `f32` or `f64`; unit V; meaning modified ideality factor; limits greater than 0.
+- `rs`: type `f32` or `f64`; unit ohm; meaning series resistance; limits at least 0.
+- `rsh`: type `f32` or `f64`; unit ohm; meaning shunt resistance; limits greater than 0, infinity allowed.
+
+- **Result:** `Ok` holds the current in A.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN or outside its limit in the Inputs list. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::single_diode::short_circuit_current(6.0_f64, 1e-10, 1.8, 0.3, 300.0));
+```
+
+The program prints:
+
+```text
+Ok(5.994005993834608)
+```
+
+- **Method:** Solves the zero-voltage case of the circuit equation.
+
+### max_power_point
+
+- **In plain words:** Finds the voltage and current where a solar module gives the most power.
+
+- **Call:** `ricemath_solar::single_diode::max_power_point`. `T` is `f32` or `f64`.
+
+```rust
+pub fn max_power_point<T: Float>(
+    il: T,
+    i0: T,
+    a: T,
+    rs: T,
+    rsh: T,
+) -> Result<MaxPowerPoint<T>, Error>
+```
+
+- **Inputs:**
+
+- `il`: type `f32` or `f64`; unit A; meaning photocurrent; limits at least 0.
+- `i0`: type `f32` or `f64`; unit A; meaning diode saturation current; limits greater than 0.
+- `a`: type `f32` or `f64`; unit V; meaning modified ideality factor; limits greater than 0.
+- `rs`: type `f32` or `f64`; unit ohm; meaning series resistance; limits at least 0.
+- `rsh`: type `f32` or `f64`; unit ohm; meaning shunt resistance; limits greater than 0, infinity allowed.
+
+- **Result:** `Ok` holds a `MaxPowerPoint` record with `v_mp`, `i_mp`, `p_mp`, `i_sc`, `v_oc` and `fill_factor`.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN or outside its limit in the Inputs list. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::single_diode::max_power_point(6.0_f64, 1e-10, 1.8, 0.3, 300.0));
+```
+
+The program prints:
+
+```text
+Ok(MaxPowerPoint { v_mp: 37.44784158265114, i_mp: 5.594074575024251, p_mp: 209.48601848704465, i_sc: 5.994005993834608, v_oc: 44.62650969039116, fill_factor: 0.7831499930062066 })
+```
+
+- **Method:** Finds the zero of the power slope between short circuit and open circuit.
 
 ### noct_simple_temperature
 
