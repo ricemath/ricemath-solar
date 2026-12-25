@@ -55,6 +55,17 @@ func ExampleAshraeIam() {
 	// iam: 1
 }
 
+func ExampleDisc() {
+	dni, err := solar.Disc(600.0, 40, 1361, 1.3)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("dni: %.10g\n", dni)
+	// Output:
+	// dni: 333.3651227
+}
+
 func Example_errors() {
 	// docs:start
 	_, err := solar.JulianDay(2000, 1, math.NaN())

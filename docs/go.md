@@ -65,6 +65,9 @@ Types: `Site`, `Geocentric`, `Topocentric`, `Components[T]` (the Rust structs of
 | `closure_ghi` | `ClosureGhi` |
 | `closure_dhi` | `ClosureDhi` |
 | `clearsky_index` | `ClearskyIndex` |
+| `airmass_kasten1966` | `AirmassKasten1966` |
+| `disc_kn` | `DiscKn` |
+| `disc` | `Disc` |
 | `cos_angle_of_incidence` | `CosAngleOfIncidence` |
 | `relative_air_mass` | `RelativeAirMass` |
 | `absolute_air_mass` | `AbsoluteAirMass` |
@@ -99,6 +102,23 @@ Types: `Site`, `Geocentric`, `Topocentric`, `Components[T]` (the Rust structs of
 | `reindl_sky_diffuse` | `ReindlSkyDiffuse` |
 | `klucher_sky_diffuse` | `KlucherSkyDiffuse` |
 | `king_sky_diffuse` | `KingSkyDiffuse` |
+
+### DISC direct normal irradiance
+
+`AirmassKasten1966(zenith)` gives the relative air mass for a zenith in degrees, at least 0 and below 90.
+`DiscKn(kt, airmass)` gives the direct beam transmittance `Kn` (no unit) for a clearness index in [0, 1] and an
+absolute air mass above 0; an air mass above 12 is set to 12. `Disc(ghi, zenith, i0Normal, airmassAbsolute)`
+gives the direct normal irradiance in W/m²: `ghi` and `i0Normal` in W/m², `zenith` in degrees. A clearness
+index above 1 is set to 1, and `ghi` of 0 gives 0. Each function returns an `*InvalidInputError` for a bad
+input (for example a zenith of 90) and a `*NoValueError` for a result that is not finite. The Go port is a
+translation of the Rust code and uses the standard library only. `ExampleDisc` checks this call:
+
+```go
+dni, err := solar.Disc(600.0, 40, 1361, 1.3)
+fmt.Printf("dni: %.10g\n", dni)
+```
+
+The output is `dni: 333.3651227`.
 
 ## Errors
 
