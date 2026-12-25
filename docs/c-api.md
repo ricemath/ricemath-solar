@@ -247,6 +247,8 @@ Index of the functions:
 | [`beam_component`](#beam_component) | transposition | `double` |
 | [`hay_davies_sky_diffuse`](#hay_davies_sky_diffuse) | transposition | `double` |
 | [`reindl_sky_diffuse`](#reindl_sky_diffuse) | transposition | `double` |
+| [`perez_sky_diffuse`](#perez_sky_diffuse) | transposition | `double` |
+| [`perez_components`](#perez_components) | transposition | `rm_solar_perez_parts` |
 | [`klucher_sky_diffuse`](#klucher_sky_diffuse) | transposition | `double` |
 | [`king_sky_diffuse`](#king_sky_diffuse) | transposition | `double` |
 | [`ashrae_iam`](#ashrae_iam) | iam | `double` |
@@ -1866,6 +1868,92 @@ code 0 result 114.303838129
 ```
 
 - **Method:** Uses the Reindl sky-light model.
+
+### `perez_sky_diffuse`
+
+- **In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model that most solar energy programs use as the standard.
+
+- **Call:**
+
+  ```c
+  int32_t rm_solar_perez_sky_diffuse(double surface_tilt, double surface_azimuth, double solar_zenith, double solar_azimuth, double dni, double dhi, double dni_extra, double airmass_absolute, double *out, rm_solar_error_detail *detail);
+  ```
+
+- **Single precision:** `rm_solar_perez_sky_diffuse_f32` has the same arguments, with `float` in place of `double`. Only the number type changes.
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `surface_tilt` | `double` | degrees | surface slope | [0, 180] |
+  | `surface_azimuth` | `double` | degrees eastward from north | surface direction | [-360, 360] |
+  | `solar_zenith` | `double` | degrees from vertical | Sun position | [0, 180] |
+  | `solar_azimuth` | `double` | degrees eastward from north | Sun direction | [-360, 360] |
+  | `dni` | `double` | W/m² | direct sunlight on a surface facing the Sun | at least 0 |
+  | `dhi` | `double` | W/m² | scattered sunlight on a horizontal surface | at least 0 |
+  | `dni_extra` | `double` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+  | `airmass_absolute` | `double` | none | pressure-corrected air mass | at least 0 |
+
+- **Result:** `double`, written to `out`. Sky diffuse irradiance on the panel in W/m². A sum below 0 gives 0.
+- **Errors:** the function returns a non-zero code.
+  - Cause: an input breaks its stated rule, or a calculated result is not finite. The code has kind 1 (`invalid_input`) or 2 (`no_value`).
+  - Cause: a required pointer (`out`) is null. The code has kind 3 (`null_pointer`).
+  - Correct: read `detail->field` and `detail->reason`, then change that input to be inside the limits of the Inputs table. `out` is not written on an error.
+- **Example:** the block is the body of `main`. Add `#include <stdio.h>` and `#include "ricemath_solar.h"` before it.
+
+```c
+double result = 0;
+int32_t code = rm_solar_perez_sky_diffuse(30, 180, 40, 170, 800, 100, 1367, 1.3, &result, NULL);
+printf("code %d result %.12g\n", (int)code, result);
+```
+
+```text
+code 0 result 119.668177605
+```
+
+- **Method:** Uses the Perez 1990 sky-light model.
+
+### `perez_components`
+
+- **In plain words:** Gives the three parts of the Perez sky light on a sloped panel: even, around the Sun and at the horizon.
+
+- **Call:**
+
+  ```c
+  int32_t rm_solar_perez_components(double surface_tilt, double surface_azimuth, double solar_zenith, double solar_azimuth, double dni, double dhi, double dni_extra, double airmass_absolute, rm_solar_perez_parts *out, rm_solar_error_detail *detail);
+  ```
+
+- **Single precision:** `rm_solar_perez_components_f32` has the same arguments, with `float` in place of `double`, and `rm_solar_perez_parts_f32` in place of `rm_solar_perez_parts`. Only the number type changes.
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `surface_tilt` | `double` | degrees | surface slope | [0, 180] |
+  | `surface_azimuth` | `double` | degrees eastward from north | surface direction | [-360, 360] |
+  | `solar_zenith` | `double` | degrees from vertical | Sun position | [0, 180] |
+  | `solar_azimuth` | `double` | degrees eastward from north | Sun direction | [-360, 360] |
+  | `dni` | `double` | W/m² | direct sunlight on a surface facing the Sun | at least 0 |
+  | `dhi` | `double` | W/m² | scattered sunlight on a horizontal surface | at least 0 |
+  | `dni_extra` | `double` | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+  | `airmass_absolute` | `double` | none | pressure-corrected air mass | at least 0 |
+
+- **Result:** `rm_solar_perez_parts`, written to `out`, with the fields `isotropic`, `circumsolar` and `horizon` in W/m². The parts are not clamped; they add up to the sum before the clamp of `perez_sky_diffuse`.
+- **Errors:** the function returns a non-zero code.
+  - Cause: an input breaks its stated rule, or a calculated result is not finite. The code has kind 1 (`invalid_input`) or 2 (`no_value`).
+  - Cause: a required pointer (`out`) is null. The code has kind 3 (`null_pointer`).
+  - Correct: read `detail->field` and `detail->reason`, then change that input to be inside the limits of the Inputs table. `out` is not written on an error.
+- **Example:** the block is the body of `main`. Add `#include <stdio.h>` and `#include "ricemath_solar.h"` before it.
+
+```c
+rm_solar_perez_parts parts = {0, 0, 0};
+int32_t code = rm_solar_perez_components(30, 180, 40, 170, 800, 100, 1367, 1.3, &parts, NULL);
+printf("code %d iso %.12g circ %.12g hor %.12g\n", (int)code, parts.isotropic, parts.circumsolar, parts.horizon);
+```
+
+```text
+code 0 iso 49.2285695802 circ 60.4256045584 hor 10.0140034668
+```
+
+- **Method:** Uses the Perez 1990 sky-light model.
 
 ### `klucher_sky_diffuse`
 

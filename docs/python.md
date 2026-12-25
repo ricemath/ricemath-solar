@@ -116,6 +116,7 @@ for parameter ranges and model units. `__version__` is the string from `rm_solar
 | `SunTimes` | `rm_solar_sun_times` | Frozen dataclass: `transit, sunrise, sunset` |
 | `Topocentric` | `rm_solar_topocentric` | Frozen dataclass: `hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth` |
 | `TrackerSurface` | `rm_solar_surface_orientation` | Frozen dataclass: `surface_tilt, surface_azimuth` |
+| `PerezComponents` | `rm_solar_perez_parts` | Frozen dataclass: `isotropic, circumsolar, horizon` |
 | `UnknownError` | `rm_solar_error_detail` | Kind 5 |
 | `NearLimitWarning` | `rm_solar_*_propagate` | UserWarning subclass; names the inputs that are near a range limit |
 | `UncertainAnalyticPosition` | `rm_solar_analytic_position_propagate` | Frozen dataclass: `zenith, azimuth, unavailable`; an unavailable field is None with its reason in `unavailable` |
@@ -216,6 +217,8 @@ for parameter ranges and model units. `__version__` is the string from `rm_solar
 | `sunset_hour_angle` | `rm_solar_sunset_hour_angle` | `(latitude, declination) → float` |
 | `daily_extraterrestrial_horizontal` | `rm_solar_daily_extraterrestrial_horizontal` | `(latitude, declination, dni_extra) → float` |
 | `reindl_sky_diffuse` | `rm_solar_reindl_sky_diffuse` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra) → float` |
+| `perez_sky_diffuse` | `rm_solar_perez_sky_diffuse` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute) → float` |
+| `perez_components` | `rm_solar_perez_components` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute) → PerezComponents` |
 | `klucher_sky_diffuse` | `rm_solar_klucher_sky_diffuse` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi) → float` |
 | `king_sky_diffuse` | `rm_solar_king_sky_diffuse` | `(surface_tilt, solar_zenith, ghi, dhi) → float` |
 | `analytic_sun_position` | `rm_solar_analytic_sun_position` | `(latitude, declination, hour_angle) → AnalyticPosition` |
@@ -226,6 +229,8 @@ for parameter ranges and model units. `__version__` is the string from `rm_solar
 | `sunset_hour_angle_f32` | `rm_solar_sunset_hour_angle_f32` | `(latitude, declination) → float` |
 | `daily_extraterrestrial_horizontal_f32` | `rm_solar_daily_extraterrestrial_horizontal_f32` | `(latitude, declination, dni_extra) → float` |
 | `reindl_sky_diffuse_f32` | `rm_solar_reindl_sky_diffuse_f32` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra) → float` |
+| `perez_sky_diffuse_f32` | `rm_solar_perez_sky_diffuse_f32` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute) → float` |
+| `perez_components_f32` | `rm_solar_perez_components_f32` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute) → PerezComponents` |
 | `klucher_sky_diffuse_f32` | `rm_solar_klucher_sky_diffuse_f32` | `(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi) → float` |
 | `king_sky_diffuse_f32` | `rm_solar_king_sky_diffuse_f32` | `(surface_tilt, solar_zenith, ghi, dhi) → float` |
 | `analytic_sun_position_f32` | `rm_solar_analytic_sun_position_f32` | `(latitude, declination, hour_angle) → AnalyticPosition` |

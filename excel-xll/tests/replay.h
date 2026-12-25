@@ -106,6 +106,8 @@ static int coverage(const char *fixtures) {
         char *name = strstr(line, "int32_t rm_solar_"); if (name == NULL) { continue; }
         name += strlen("int32_t rm_solar_"); char *end = strchr(name, '('); if (end == NULL) { continue; } *end = '\0';
         if (strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
+        /* perez_components has three outputs; the XLL has no shape for it (see the XLL page). */
+        if (strcmp(name, "perez_components") == 0) { continue; }
         int found = 0;
         for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { if (strcmp(rows[i].proc + 4, name) == 0) { found = 1; } }
         if (!found) { (void)fprintf(stderr, "Missing UDF: rm_solar_%s\n", name); ++missing; }

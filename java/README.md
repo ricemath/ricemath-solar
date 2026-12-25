@@ -827,6 +827,48 @@ The smallest positive normal value is `Double.MIN_NORMAL` or `Float.MIN_NORMAL`,
 
 **Method:** Uses the Reindl sky-light model.
 
+### perezSkyDiffuse
+
+**In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model that most solar energy programs use as the standard.
+
+**Inputs:**
+
+- `surfaceTilt`: degrees; surface slope; [0, 180].
+- `surfaceAzimuth`: degrees eastward from north; surface direction; [-360, 360].
+- `solarZenith`: degrees from vertical; Sun position; [0, 180].
+- `solarAzimuth`: degrees eastward from north; Sun direction; [-360, 360].
+- `dni`: W/m²; direct sunlight on a surface facing the Sun; at least 0.
+- `dhi`: W/m²; scattered sunlight on a horizontal surface; at least 0.
+- `dniExtra`: W/m²; direct sunlight outside the atmosphere; greater than 0.
+- `airmassAbsolute`: no unit; air mass corrected for pressure; at least 0.
+
+**Result:** Sky diffuse irradiance on the panel, in W/m².
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite. The call throws an exception.
+
+**Method:** Uses the Perez 1990 sky-light model. A `float` overload takes and gives `float`.
+
+### perezComponents
+
+**In plain words:** Gives the three parts of the Perez sky light on a sloped panel: even, around the Sun and at the horizon.
+
+**Inputs:**
+
+- `surfaceTilt`: degrees; surface slope; [0, 180].
+- `surfaceAzimuth`: degrees eastward from north; surface direction; [-360, 360].
+- `solarZenith`: degrees from vertical; Sun position; [0, 180].
+- `solarAzimuth`: degrees eastward from north; Sun direction; [-360, 360].
+- `dni`: W/m²; direct sunlight on a surface facing the Sun; at least 0.
+- `dhi`: W/m²; scattered sunlight on a horizontal surface; at least 0.
+- `dniExtra`: W/m²; direct sunlight outside the atmosphere; greater than 0.
+- `airmassAbsolute`: no unit; air mass corrected for pressure; at least 0.
+
+**Result:** A `PerezParts` record with `isotropic`, `circumsolar` and `horizon`, in W/m². The parts are not clamped. The `float` overload gives `PerezPartsF32`.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite. The call throws an exception.
+
+**Method:** Uses the Perez 1990 sky-light model.
+
 ### klucherSkyDiffuse
 
 **In plain words:** Estimates scattered sky light on a sloped panel with uneven sky brightness. Use it as the Klucher alternative to a uniformly bright sky.

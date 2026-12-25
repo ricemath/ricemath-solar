@@ -114,6 +114,7 @@ UDF(analytic_sun_position, ANALYTIC_SUN_POSITION, A3, "analytic sun position; an
 UDF(sunset_hour_angle, SUNSET_HOUR_ANGLE, 2, "sunset hour angle; angles deg, irradiance W/m^2, temperature C, wind m/s; fractions dimensionless.")
 UDF(daily_extraterrestrial_horizontal, DAILY_EXTRATERRESTRIAL_HORIZONTAL, 3, "daily extraterrestrial horizontal; angles deg, irradiance W/m^2, temperature C, wind m/s; fractions dimensionless. Result Wh/m^2.")
 UDF(reindl_sky_diffuse, REINDL_SKY_DIFFUSE, 8, "reindl sky diffuse; angles deg, irradiance W/m^2, temperature C, wind m/s; fractions dimensionless.")
+UDF(perez_sky_diffuse, PEREZ_SKY_DIFFUSE, 8, "perez sky diffuse; angles deg, irradiance W/m^2, airmass_absolute dimensionless.")
 UDF(klucher_sky_diffuse, KLUCHER_SKY_DIFFUSE, 6, "klucher sky diffuse; angles deg, irradiance W/m^2, temperature C, wind m/s; fractions dimensionless.")
 UDF(king_sky_diffuse, KING_SKY_DIFFUSE, 4, "king sky diffuse; angles deg, irradiance W/m^2, temperature C, wind m/s; fractions dimensionless.")
 UDF(delta_t, DELTA_T, 1, "TT minus UT in seconds; decimal year finite in [-2000, 6000]. Future values are predictions.")

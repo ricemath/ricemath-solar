@@ -87,6 +87,8 @@ propagate!(rm_solar_daily_extraterrestrial_horizontal_propagate, 3, 1, (), ["lat
 #[rustfmt::skip]
 propagate!(rm_solar_reindl_sky_diffuse_propagate, 8, 1, (), ["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth", "dni", "ghi", "dhi", "dni_extra"], ["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth", "dni", "ghi", "dhi", "dni_extra"], |v, s, c| one(solar::transposition::reindl_sky_diffuse_propagate(v, s, c)));
 #[rustfmt::skip]
+propagate!(rm_solar_perez_sky_diffuse_propagate, 8, 1, (), ["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth", "dni", "dhi", "dni_extra", "airmass_absolute"], ["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth", "dni", "dhi", "dni_extra", "airmass_absolute"], |v, s, c| one(solar::transposition::perez_sky_diffuse_propagate(v, s, c)));
+#[rustfmt::skip]
 propagate!(rm_solar_klucher_sky_diffuse_propagate, 6, 1, (), ["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth", "ghi", "dhi"], ["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth", "ghi", "dhi"], |v, s, c| one(solar::transposition::klucher_sky_diffuse_propagate(v, s, c)));
 #[rustfmt::skip]
 propagate!(rm_solar_king_sky_diffuse_propagate, 4, 1, (), ["surface_tilt", "solar_zenith", "ghi", "dhi"], ["surface_tilt", "solar_zenith", "ghi", "dhi"], |v, s, c| one(solar::transposition::king_sky_diffuse_propagate(v, s, c)));

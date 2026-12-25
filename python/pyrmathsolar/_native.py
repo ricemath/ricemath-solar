@@ -33,6 +33,8 @@ rm_solar_components ghi:d dni:d dhi:d
 rm_solar_components_f32 ghi:f dni:f dhi:f
 rm_solar_error_detail code:i set:u expected:q found:q index:q expected_value:d found_value:d
     field:c32 reason:c128
+rm_solar_perez_parts isotropic:d circumsolar:d horizon:d
+rm_solar_perez_parts_f32 isotropic:f circumsolar:f horizon:f
 rm_solar_surface_orientation surface_tilt:d surface_azimuth:d
 rm_solar_surface_orientation_f32 surface_tilt:f surface_azimuth:f
 """

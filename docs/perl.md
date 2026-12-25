@@ -242,9 +242,14 @@ printf "%.2f\n", Math::RiceMath::Solar::delta_t(2000.0);
 - [`reindl_sky_diffuse`](#reindl_sky_diffuse)
 - [`klucher_sky_diffuse`](#klucher_sky_diffuse)
 - [`king_sky_diffuse`](#king_sky_diffuse)
+<<<<<<< HEAD
 - [`airmass_kasten1966`](#airmass_kasten1966)
 - [`disc_kn`](#disc_kn)
 - [`disc`](#disc)
+=======
+- [`perez_sky_diffuse`](#perez_sky_diffuse)
+- [`perez_components`](#perez_components)
+>>>>>>> origin/dev-001
 - [`ashrae_iam`](#ashrae_iam)
 - [`martin_ruiz_iam`](#martin_ruiz_iam)
 - [`physical_iam`](#physical_iam)
@@ -1960,24 +1965,50 @@ printf "%.6f\n", $result;
 
 - **Method:** Uses the King sky-light model.
 
+<<<<<<< HEAD
 ### `airmass_kasten1966`
 
 - **In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
+=======
+### `perez_sky_diffuse`
+
+- **In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model that most solar energy programs use as the standard.
+>>>>>>> origin/dev-001
 
 - **Call:**
 
   ```perl
+<<<<<<< HEAD
   my $result = Math::RiceMath::Solar::airmass_kasten1966( $zenith );
   ```
 
   `airmass_kasten1966_f32` takes the same arguments, rounds them to single precision and returns single-precision numbers.
+=======
+  my $result = Math::RiceMath::Solar::perez_sky_diffuse( $surface_tilt, $surface_azimuth, $solar_zenith, $solar_azimuth, $dni, $dhi, $dni_extra, $airmass_absolute );
+  ```
+
+  `perez_sky_diffuse_f32` takes the same arguments, rounds them to single precision and returns single-precision numbers.
+>>>>>>> origin/dev-001
 - **Inputs:** Perl numbers, in this order.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
+<<<<<<< HEAD
 | `zenith` | Number | degrees | angle of the Sun from vertical | [0, 90). |
 
 - **Result:** Relative air mass, dimensionless, at least 1.
+=======
+| `surface_tilt` | Number | degrees | surface slope | [0, 180]. |
+| `surface_azimuth` | Number | degrees eastward from north | surface direction | [-360, 360]. |
+| `solar_zenith` | Number | degrees from vertical | Sun position | [0, 180]. |
+| `solar_azimuth` | Number | degrees eastward from north | Sun direction | [-360, 360]. |
+| `dni` | Number | W/m² | direct sunlight on a surface facing the Sun | at least 0. |
+| `dhi` | Number | W/m² | scattered sunlight on a horizontal surface | at least 0. |
+| `dni_extra` | Number | W/m² | direct sunlight outside the atmosphere | greater than 0. |
+| `airmass_absolute` | Number | none | absolute air mass | at least 0. |
+
+- **Result:** Sky diffuse irradiance on the panel, in W/m². A sum below 0 gives 0. A `dhi` of 0 gives 0.
+>>>>>>> origin/dev-001
 - **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
@@ -1987,11 +2018,16 @@ use strict;
 use warnings;
 use Math::RiceMath::Solar ();
 
+<<<<<<< HEAD
 my $result = Math::RiceMath::Solar::airmass_kasten1966(60);
+=======
+my $result = Math::RiceMath::Solar::perez_sky_diffuse(20, 180, 30, 170, 700, 100, 1367, 1.5);
+>>>>>>> origin/dev-001
 printf "%.6f\n", $result;
 ```
 
 ```text
+<<<<<<< HEAD
 1.992764
 ```
 
@@ -2000,22 +2036,52 @@ printf "%.6f\n", $result;
 ### `disc_kn`
 
 - **In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
+=======
+110.047183
+```
+
+- **Method:** Uses the Perez 1990 sky-light model.
+
+### `perez_components`
+
+- **In plain words:** Gives the three parts of the Perez sky light on a sloped panel: even, around the Sun and at the horizon.
+>>>>>>> origin/dev-001
 
 - **Call:**
 
   ```perl
+<<<<<<< HEAD
   my $result = Math::RiceMath::Solar::disc_kn( $kt, $airmass );
   ```
 
   `disc_kn_f32` takes the same arguments, rounds them to single precision and returns single-precision numbers.
+=======
+  my $parts = Math::RiceMath::Solar::perez_components( $surface_tilt, $surface_azimuth, $solar_zenith, $solar_azimuth, $dni, $dhi, $dni_extra, $airmass_absolute );
+  ```
+
+  `perez_components_f32` takes the same arguments, rounds them to single precision and returns single-precision numbers.
+>>>>>>> origin/dev-001
 - **Inputs:** Perl numbers, in this order.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
+<<<<<<< HEAD
 | `kt` | Number | dimensionless | clearness index of the DISC model | [0, 1]. |
 | `airmass` | Number | dimensionless | absolute air mass; above 12 is set to 12 | greater than 0. |
 
 - **Result:** Direct beam transmittance, dimensionless, at least 0.
+=======
+| `surface_tilt` | Number | degrees | surface slope | [0, 180]. |
+| `surface_azimuth` | Number | degrees eastward from north | surface direction | [-360, 360]. |
+| `solar_zenith` | Number | degrees from vertical | Sun position | [0, 180]. |
+| `solar_azimuth` | Number | degrees eastward from north | Sun direction | [-360, 360]. |
+| `dni` | Number | W/m² | direct sunlight on a surface facing the Sun | at least 0. |
+| `dhi` | Number | W/m² | scattered sunlight on a horizontal surface | at least 0. |
+| `dni_extra` | Number | W/m² | direct sunlight outside the atmosphere | greater than 0. |
+| `airmass_absolute` | Number | none | absolute air mass | at least 0. |
+
+- **Result:** A hash reference with the keys `isotropic`, `circumsolar` and `horizon`, in W/m².
+>>>>>>> origin/dev-001
 - **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
 - **Example:**
 
@@ -2025,6 +2091,7 @@ use strict;
 use warnings;
 use Math::RiceMath::Solar ();
 
+<<<<<<< HEAD
 my $result = Math::RiceMath::Solar::disc_kn(0.5, 1.5);
 printf "%.6f\n", $result;
 ```
@@ -2074,6 +2141,17 @@ printf "%.6f\n", $result;
 ```
 
 - **Method:** In = I0n Kn with Kt = GHI / (I0n cos Z) capped at 1.
+=======
+my $parts = Math::RiceMath::Solar::perez_components(20, 180, 30, 170, 700, 100, 1367, 1.5);
+printf "%.6f %.6f %.6f\n", @{$parts}{qw(isotropic circumsolar horizon)};
+```
+
+```text
+47.404263 57.980296 4.662624
+```
+
+- **Method:** Uses the Perez 1990 sky-light model.
+>>>>>>> origin/dev-001
 
 ### `ashrae_iam`
 
@@ -2870,9 +2948,14 @@ The wrapper supplies C array lengths and output/detail pointers.
 | `reindl_sky_diffuse` / `reindl_sky_diffuse_f32` | `surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra` | Number |
 | `klucher_sky_diffuse` / `klucher_sky_diffuse_f32` | `surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi` | Number |
 | `king_sky_diffuse` / `king_sky_diffuse_f32` | `surface_tilt, solar_zenith, ghi, dhi` | Number |
+<<<<<<< HEAD
 | `airmass_kasten1966` / `airmass_kasten1966_f32` | `zenith` | Number |
 | `disc_kn` / `disc_kn_f32` | `kt, airmass` | Number |
 | `disc` / `disc_f32` | `ghi, zenith, i0_normal, airmass_absolute` | Number |
+=======
+| `perez_sky_diffuse` / `perez_sky_diffuse_f32` | `surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute` | Number |
+| `perez_components` / `perez_components_f32` | `surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute` | Hash reference |
+>>>>>>> origin/dev-001
 
 ### Errors
 

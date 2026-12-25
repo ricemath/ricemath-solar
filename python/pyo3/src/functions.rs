@@ -11,6 +11,7 @@ use pyo3::prelude::*;
 use pyo3::types::{PyFloat, PyModule};
 use ricemath_solar as solar;
 use solar::position::SunTimes;
+use solar::transposition::PerezComponents;
 use solar::{Components, Error, Geocentric, Site, Topocentric};
 
 use crate::{error_at, make};
@@ -139,6 +140,15 @@ fn components_out<T: Into<f64>>(py: Python<'_>, v: Components<T>) -> PyResult<Py
         py,
         "Components",
         &[v.ghi.into(), v.dni.into(), v.dhi.into()],
+    )
+}
+
+/// A `PerezComponents` result.
+fn perez_out<T: Into<f64>>(py: Python<'_>, v: PerezComponents<T>) -> PyResult<Py<PyAny>> {
+    make(
+        py,
+        "PerezComponents",
+        &[v.isotropic.into(), v.circumsolar.into(), v.horizon.into()],
     )
 }
 
@@ -320,6 +330,10 @@ both!(ground_diffuse, ground_diffuse_f32, solar::transposition::ground_diffuse, 
 both!(beam_component, beam_component_f32, solar::transposition::beam_component, float_out, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni);
 #[rustfmt::skip]
 both!(hay_davies_sky_diffuse, hay_davies_sky_diffuse_f32, solar::transposition::hay_davies_sky_diffuse, float_out, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra);
+#[rustfmt::skip]
+both!(perez_sky_diffuse, perez_sky_diffuse_f32, solar::transposition::perez_sky_diffuse, float_out, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute);
+#[rustfmt::skip]
+both!(perez_components, perez_components_f32, solar::transposition::perez_components, perez_out, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute);
 #[rustfmt::skip]
 both!(reindl_sky_diffuse, reindl_sky_diffuse_f32, solar::transposition::reindl_sky_diffuse, float_out, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra);
 #[rustfmt::skip]
@@ -523,6 +537,7 @@ pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
         clearsky_index, clearsky_index_f32,
         isotropic_sky_diffuse, isotropic_sky_diffuse_f32, ground_diffuse, ground_diffuse_f32,
         beam_component, beam_component_f32, hay_davies_sky_diffuse, hay_davies_sky_diffuse_f32,
+        perez_sky_diffuse, perez_sky_diffuse_f32, perez_components, perez_components_f32,
         reindl_sky_diffuse, reindl_sky_diffuse_f32, klucher_sky_diffuse, klucher_sky_diffuse_f32,
         king_sky_diffuse, king_sky_diffuse_f32,
         ashrae_iam, ashrae_iam_f32, martin_ruiz_iam, martin_ruiz_iam_f32, physical_iam, physical_iam_f32,
