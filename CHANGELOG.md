@@ -4,6 +4,7 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 
 ## Unreleased
 
+- Rust: module `bulk` with the table `FUNCTIONS` (48 functions with real inputs and one real result), `call_batch` and `call_batch_f32` (one call for many rows, a status code for each row, an input of length 1 for every row), and the gate check `tools/check_bulk_table.py`. Plain calls and the `*_batch` functions do not change. C and Python forms follow in later tasks.
 - C#: `Measured` and `UncertainResult`; an overload of `Solar` with the same name takes `Measured` arguments, and the class `Uncertain` has the `Propagate` methods over spans. Plain calls do not change. `SolarErrorKind` has the new kinds `InvalidStdDev`, `Unavailable` and `SeamJump`.
 - Go: `U` and `Propagate` forms for `BolandDiffuseFraction`, `MaskingAngle`, `UnixToJulianDay`, `TrackerIdealRotation`, `AnalyticSunPosition` and `TrackerSurface`, and a coverage test that compares the C header with go/. Plain calls do not change. `SpaGeocentric` and `SunRiseTransitSet` still lack a form.
 - Python: workflow jobs `sdist` (source package, installs with no built C library) and `freethreaded` (wheels for Python 3.14t); feature `free-threaded` of the pyo3 module; both build `extra-` artifacts that `publish` does not take.

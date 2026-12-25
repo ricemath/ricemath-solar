@@ -95,6 +95,10 @@ Excel status: both add-ins have a `_U` function beside each in-scope function th
 | `single_diode::voltage_at_current` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
 | `single_diode::open_circuit_voltage` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
 | `single_diode::short_circuit_current` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
+| `bulk::call_batch` | not in scope | table lookup and a loop over rows; it adds no model, and each row uses the plain function | | |
+| `bulk::call_batch_f32` | not in scope | table lookup and a loop over rows; it adds no model, and each row uses the plain function | | |
+| `bulk::function_by_id` | not in scope | table lookup and a loop over rows; it adds no model, and each row uses the plain function | | |
+| `bulk::function_by_name` | not in scope | table lookup and a loop over rows; it adds no model, and each row uses the plain function | | |
 | `single_diode::max_power_point` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
 | `spa_geocentric::spa_geocentric` | in scope | jd in [990_557.5, 3_912_880.5]; delta_t in [-8000.0, 8000.0] | longitude, right ascension and sidereal time wrap (`src/spa_geocentric.rs:limit`); step 360 | jump |
 | `spa_geocentric::spa_geocentric` | in scope | jd in [990_557.5, 3_912_880.5]; delta_t in [-8000.0, 8000.0] | equation of time changes by 1440 minutes beyond +-20 (`src/spa_geocentric.rs:equation_of_time`); step 1440 | jump |
