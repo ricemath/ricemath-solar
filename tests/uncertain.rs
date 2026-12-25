@@ -189,7 +189,7 @@ fn reference_replay_matches_mpmath() {
         assert!(close(got_sd, sd, 1e-9), "{name} std_dev {got_sd} vs {sd}");
         rows += 1;
     }
-    assert_eq!(rows, 111);
+    assert_eq!(rows, 113);
 }
 
 #[test]
