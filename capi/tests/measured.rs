@@ -413,6 +413,92 @@ mod tests {
     }
 
     #[test]
+    fn spa_topocentric_u_agrees_with_the_plain_result_and_reports_null_pointers() {
+        // Given exact inputs, when spa_topocentric_u runs, then the zenith equals the plain zenith and
+        // has std_dev 0; given a null geocentric or site pointer, then the status names that pointer.
+        use ricemath_solar_capi::measured::spa::{GeocentricMeas, SiteMeas, TopocentricOut};
+        let m = |v: f64| Meas {
+            value: v,
+            std_dev: 0.0,
+        };
+        let g = GeocentricMeas {
+            heliocentric_longitude: m(0.0),
+            heliocentric_latitude: m(0.0),
+            radius_vector: m(0.996),
+            nutation_longitude: m(0.0),
+            nutation_obliquity: m(0.0),
+            true_obliquity: m(0.0),
+            apparent_longitude: m(0.0),
+            apparent_sidereal_time: m(318.0),
+            right_ascension: m(202.0),
+            declination: m(-9.3),
+            equation_of_time: m(0.0),
+        };
+        let site = SiteMeas {
+            latitude: m(39.74),
+            longitude: m(-105.18),
+            elevation: m(1830.0),
+            pressure: m(820.0),
+            temperature: m(11.0),
+            atmospheric_refraction: m(0.5667),
+        };
+        let plain = ricemath_solar::spa_topocentric(
+            &ricemath_solar::Geocentric {
+                radius_vector: 0.996,
+                apparent_sidereal_time: 318.0,
+                right_ascension: 202.0,
+                declination: -9.3,
+                ..ricemath_solar::Geocentric::default()
+            },
+            &ricemath_solar::Site {
+                latitude: 39.74,
+                longitude: -105.18,
+                elevation: 1830.0,
+                pressure: 820.0,
+                temperature: 11.0,
+                atmospheric_refraction: 0.5667,
+            },
+        )
+        .unwrap();
+        let mut out = core::mem::MaybeUninit::<TopocentricOut>::zeroed();
+        let mut d = detail();
+        // SAFETY: all pointers are valid for the call.
+        let code = unsafe {
+            c::measured::spa::rm_solar_spa_topocentric_u(
+                &raw const g,
+                &raw const site,
+                out.as_mut_ptr(),
+                &raw mut d,
+            )
+        };
+        assert_eq!(code, 0);
+        // SAFETY: the call succeeded and wrote `out`.
+        let out = unsafe { out.assume_init() };
+        assert_eq!(out.zenith.value.to_bits(), plain.zenith.to_bits());
+        assert_eq!(out.zenith.std_dev, 0.0);
+        // SAFETY: null pointers are checked by the export; `d` is writable.
+        let code = unsafe {
+            c::measured::spa::rm_solar_spa_topocentric_u(
+                ptr::null(),
+                &raw const site,
+                ptr::null_mut(),
+                &raw mut d,
+            )
+        };
+        assert_eq!(code, 3 + 256 * 1);
+        // SAFETY: as above.
+        let code = unsafe {
+            c::measured::spa::rm_solar_spa_topocentric_u(
+                &raw const g,
+                ptr::null(),
+                ptr::null_mut(),
+                &raw mut d,
+            )
+        };
+        assert_eq!(code, 3 + 256 * 2);
+    }
+
+    #[test]
     fn header_declares_every_export_in_both_precisions() {
         // Given the optional header, when every export of the table is looked up, then both the
         // _u and the _f32_u declaration exist, and the three solar-position exports too.
@@ -422,6 +508,7 @@ mod tests {
             }
         }
         for s in [
+            "rm_solar_spa_topocentric_u",
             "rm_solar_spa_geocentric_u",
             "rm_solar_solar_position_u",
             "rm_solar_sun_rise_transit_set_u",
