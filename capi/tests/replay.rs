@@ -651,9 +651,9 @@ mod tests {
             missing_f32.is_empty(),
             "f32 exports with no replay: {missing_f32:?}"
         );
-        // 55 numeric f64 exports plus the three exempt ones; 49 f32 exports.
+        // 58 numeric f64 exports plus the three exempt ones; 52 f32 exports.
         let counts = (f64_names.len(), f32_names.len());
-        assert_eq!(counts, (59, 49), "{f64_names:?} {f32_names:?}");
+        assert_eq!(counts, (62, 52), "{f64_names:?} {f32_names:?}");
     }
 
     #[test]
