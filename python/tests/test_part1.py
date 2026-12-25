@@ -42,7 +42,7 @@ def cases() -> list:
         )
     for row in FUNCTIONS:
         if row[0][9:].removesuffix("_f32") not in NAMES:
-            continue  # The single-diode functions have no WebAssembly row; test_single_diode.py covers them.
+            continue  # No WebAssembly row: test_single_diode.py covers it.
         assert len(groups.get((row[0][9:], True), {})) >= 2, row[0]
     selected = []
     for group in groups.values():
