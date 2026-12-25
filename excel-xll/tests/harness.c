@@ -7,6 +7,7 @@
 #include <stringapiset.h>
 #include <errhandlingapi.h>
 #include <float.h>
+#include <math.h>
 #include <string.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
@@ -81,6 +82,7 @@ static int same_bits(double left, double right) {
 #include "replay.h"
 #include "docs.h"
 #include "uncertain.h"
+#include "diode.h"
 static void adapter_checks(HMODULE library) {
     typedef XLOPER12 *(WINAPI *Julian)(double, double, double);
     typedef XLOPER12 *(WINAPI *Sapm)(double, const XLOPER12 *);
@@ -116,11 +118,12 @@ int main(int argc, char **argv) {
     check(open != NULL && close != NULL && manager != NULL, "lifecycle exports");
     if (open == NULL || close == NULL || manager == NULL) { (void)FreeLibrary(library); return 2; }
     check(open() == 1 && freed == 1, "open and free module name");
-    check(sizeof(rows) / sizeof(rows[0]) == 59, "all 59 C exports have UDF rows");
+    check(sizeof(rows) / sizeof(rows[0]) == 65, "all 65 C exports have UDF rows");
     for (size_t index = 0; index < sizeof(rows) / sizeof(rows[0]); ++index) { check(rows[index].seen == 1, "each UDF registered once"); }
     check(argc >= 4 && replay(library, argv[2], argv[3]) == 0, "fixture replay and C export coverage");
     for (size_t index = 0; index < sizeof(urows) / sizeof(urows[0]); ++index) { check(urows[index].seen == 1, "each _U UDF registered once"); }
     check(argc >= 4 && uncertain_replay(library, argv[3]) == 0, "uncertain reference replay");
+    check(argc >= 4 && diode_replay(library, argv[3]) == 0, "single-diode reference replay");
     adapter_checks(library);
     check(docs_check(library) == 0, "document function list and example");
     XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
