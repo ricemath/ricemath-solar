@@ -31,18 +31,15 @@ for my $single ( 0, 1 ) {
     for my $line (@lines) {
         chomp $line;
         next if $line =~ /\A(?:\#|function)/xms;
-        my @c    = split /\t/xms, $line, -1;
-        my @args = map { read_number($_) } @c[ 1 .. 8 ];
-        my $part = $c[9];
-        my $call = sub {
+        my @c      = split /\t/xms, $line, -1;
+        my @args   = map { read_number($_) } @c[ 1 .. 8 ];
+        my $part   = $c[9];
+        my $suffix = $single ? '_f32' : q{};
+        my $call   = sub {
             if ( $part eq q{-} ) {
-                my $name = 'Math::RiceMath::Solar::perez_sky_diffuse' . ( $single ? '_f32' : q{} );
-                no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Name built from the row.
-                return &{$name}(@args);
+                return Math::RiceMath::Solar->can( 'perez_sky_diffuse' . $suffix )->(@args);
             }
-            my $name = 'Math::RiceMath::Solar::perez_components' . ( $single ? '_f32' : q{} );
-            no strict 'refs';        ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Name built from the row.
-            my $parts = &{$name}(@args);
+            my $parts = Math::RiceMath::Solar->can( 'perez_components' . $suffix )->(@args);
             return $parts->{ (qw(isotropic circumsolar horizon))[$part] };
         };
         if ( $c[10] eq q{-} ) {
