@@ -289,6 +289,18 @@ MAIN-LOGIC.
             PERFORM F-DELTA-T
         WHEN "delta_t_f32"
             PERFORM F-DELTA-T-F32
+        WHEN "airmass_kasten1966"
+            PERFORM F-AIRMASS-KASTEN1966
+        WHEN "airmass_kasten1966_f32"
+            PERFORM F-AIRMASS-KASTEN1966-F32
+        WHEN "disc_kn"
+            PERFORM F-DISC-KN
+        WHEN "disc_kn_f32"
+            PERFORM F-DISC-KN-F32
+        WHEN "disc"
+            PERFORM F-DISC
+        WHEN "disc_f32"
+            PERFORM F-DISC-F32
         WHEN OTHER
             MOVE 0 TO L-KNOWN
     END-EVALUATE
@@ -2234,6 +2246,100 @@ F-DELTA-T-F32.
     MOVE L-ARGF-B(1) TO Q-B(1)
     CALL "rmcob_delta_t_f32" USING
         BY REFERENCE Q-1
+        BY REFERENCE O-F
+        BY REFERENCE RM-ERROR-DETAIL
+        RETURNING L-STATUS
+    IF L-STATUS = 0
+        MOVE O-FB TO L-RES-B(1)
+        MOVE 1 TO L-NRES
+    END-IF.
+
+F-AIRMASS-KASTEN1966.
+    MOVE 0 TO W-M
+    MOVE L-ARG-B(1) TO P-B(1)
+    CALL "rm_solar_airmass_kasten1966" USING
+        BY VALUE P-1
+        BY REFERENCE O-D
+        BY REFERENCE RM-ERROR-DETAIL
+        RETURNING L-STATUS
+    IF L-STATUS = 0
+        MOVE O-DB TO L-RES-B(1)
+        MOVE 1 TO L-NRES
+    END-IF.
+
+F-AIRMASS-KASTEN1966-F32.
+    MOVE 0 TO W-M
+    MOVE L-ARGF-B(1) TO Q-B(1)
+    CALL "rmcob_airmass_kasten1966_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE O-F
+        BY REFERENCE RM-ERROR-DETAIL
+        RETURNING L-STATUS
+    IF L-STATUS = 0
+        MOVE O-FB TO L-RES-B(1)
+        MOVE 1 TO L-NRES
+    END-IF.
+
+F-DISC-KN.
+    MOVE 0 TO W-M
+    MOVE L-ARG-B(1) TO P-B(1)
+    MOVE L-ARG-B(2) TO P-B(2)
+    CALL "rm_solar_disc_kn" USING
+        BY VALUE P-1
+        BY VALUE P-2
+        BY REFERENCE O-D
+        BY REFERENCE RM-ERROR-DETAIL
+        RETURNING L-STATUS
+    IF L-STATUS = 0
+        MOVE O-DB TO L-RES-B(1)
+        MOVE 1 TO L-NRES
+    END-IF.
+
+F-DISC-KN-F32.
+    MOVE 0 TO W-M
+    MOVE L-ARGF-B(1) TO Q-B(1)
+    MOVE L-ARGF-B(2) TO Q-B(2)
+    CALL "rmcob_disc_kn_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE O-F
+        BY REFERENCE RM-ERROR-DETAIL
+        RETURNING L-STATUS
+    IF L-STATUS = 0
+        MOVE O-FB TO L-RES-B(1)
+        MOVE 1 TO L-NRES
+    END-IF.
+
+F-DISC.
+    MOVE 0 TO W-M
+    MOVE L-ARG-B(1) TO P-B(1)
+    MOVE L-ARG-B(2) TO P-B(2)
+    MOVE L-ARG-B(3) TO P-B(3)
+    MOVE L-ARG-B(4) TO P-B(4)
+    CALL "rm_solar_disc" USING
+        BY VALUE P-1
+        BY VALUE P-2
+        BY VALUE P-3
+        BY VALUE P-4
+        BY REFERENCE O-D
+        BY REFERENCE RM-ERROR-DETAIL
+        RETURNING L-STATUS
+    IF L-STATUS = 0
+        MOVE O-DB TO L-RES-B(1)
+        MOVE 1 TO L-NRES
+    END-IF.
+
+F-DISC-F32.
+    MOVE 0 TO W-M
+    MOVE L-ARGF-B(1) TO Q-B(1)
+    MOVE L-ARGF-B(2) TO Q-B(2)
+    MOVE L-ARGF-B(3) TO Q-B(3)
+    MOVE L-ARGF-B(4) TO Q-B(4)
+    CALL "rmcob_disc_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
