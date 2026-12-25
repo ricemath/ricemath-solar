@@ -53,6 +53,23 @@ class Components:
     dhi: float
 
 @dataclass(frozen=True)
+class DesotoParameters:
+    il: float
+    i0: float
+    a: float
+    rs: float
+    rsh: float
+
+@dataclass(frozen=True)
+class MaxPowerPoint:
+    v_mp: float
+    i_mp: float
+    p_mp: float
+    i_sc: float
+    v_oc: float
+    fill_factor: float
+
+@dataclass(frozen=True)
 class PerezComponents:
     isotropic: float
     circumsolar: float
@@ -696,3 +713,45 @@ def delta_t(year: float) -> float: ...  # pyright: ignore[reportOverlappingOverl
 @overload
 def delta_t(year: float | _U) -> _U: ...
 def delta_t_f32(year: float) -> float: ...
+def desoto_parameters(
+    s: float,
+    t_cell: float,
+    alpha_sc: float,
+    a_ref: float,
+    il_ref: float,
+    i0_ref: float,
+    rsh_ref: float,
+    rs: float,
+    eg_ref: float,
+    deg_dt: float,
+) -> DesotoParameters: ...
+def desoto_parameters_f32(
+    s: float,
+    t_cell: float,
+    alpha_sc: float,
+    a_ref: float,
+    il_ref: float,
+    i0_ref: float,
+    rsh_ref: float,
+    rs: float,
+    eg_ref: float,
+    deg_dt: float,
+) -> DesotoParameters: ...
+def current_at_voltage(
+    v: float, il: float, i0: float, a: float, rs: float, rsh: float
+) -> float: ...
+def current_at_voltage_f32(
+    v: float, il: float, i0: float, a: float, rs: float, rsh: float
+) -> float: ...
+def voltage_at_current(
+    i: float, il: float, i0: float, a: float, rs: float, rsh: float
+) -> float: ...
+def voltage_at_current_f32(
+    i: float, il: float, i0: float, a: float, rs: float, rsh: float
+) -> float: ...
+def open_circuit_voltage(il: float, i0: float, a: float, rs: float, rsh: float) -> float: ...
+def open_circuit_voltage_f32(il: float, i0: float, a: float, rs: float, rsh: float) -> float: ...
+def short_circuit_current(il: float, i0: float, a: float, rs: float, rsh: float) -> float: ...
+def short_circuit_current_f32(il: float, i0: float, a: float, rs: float, rsh: float) -> float: ...
+def max_power_point(il: float, i0: float, a: float, rs: float, rsh: float) -> MaxPowerPoint: ...
+def max_power_point_f32(il: float, i0: float, a: float, rs: float, rsh: float) -> MaxPowerPoint: ...

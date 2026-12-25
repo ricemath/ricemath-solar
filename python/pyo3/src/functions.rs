@@ -143,6 +143,16 @@ fn components_out<T: Into<f64>>(py: Python<'_>, v: Components<T>) -> PyResult<Py
     )
 }
 
+/// A `DesotoParameters` result.
+fn desoto_out<T: Into<f64>>(py: Python<'_>, v: solar::single_diode::DesotoParameters<T>) -> PyResult<Py<PyAny>> {
+    make(py, "DesotoParameters", &[v.il.into(), v.i0.into(), v.a.into(), v.rs.into(), v.rsh.into()])
+}
+
+/// A `MaxPowerPoint` result.
+fn mpp_out<T: Into<f64>>(py: Python<'_>, v: solar::single_diode::MaxPowerPoint<T>) -> PyResult<Py<PyAny>> {
+    make(py, "MaxPowerPoint", &[v.v_mp.into(), v.i_mp.into(), v.p_mp.into(), v.i_sc.into(), v.v_oc.into(), v.fill_factor.into()])
+}
+
 /// A `PerezComponents` result.
 fn perez_out<T: Into<f64>>(py: Python<'_>, v: PerezComponents<T>) -> PyResult<Py<PyAny>> {
     make(
@@ -411,6 +421,18 @@ both!(sandia_module_temperature, sandia_module_temperature_f32, solar::cell_temp
 #[rustfmt::skip]
 both!(sandia_cell_temperature, sandia_cell_temperature_f32, solar::cell_temperature::sandia_cell_temperature, float_out, poa_global, temp_air, wind_speed, a, b, delta_t);
 #[rustfmt::skip]
+both!(desoto_parameters, desoto_parameters_f32, solar::single_diode::desoto_parameters, desoto_out, s, t_cell, alpha_sc, a_ref, il_ref, i0_ref, rsh_ref, rs, eg_ref, deg_dt);
+#[rustfmt::skip]
+both!(current_at_voltage, current_at_voltage_f32, solar::single_diode::current_at_voltage, float_out, v, il, i0, a, rs, rsh);
+#[rustfmt::skip]
+both!(voltage_at_current, voltage_at_current_f32, solar::single_diode::voltage_at_current, float_out, i, il, i0, a, rs, rsh);
+#[rustfmt::skip]
+both!(open_circuit_voltage, open_circuit_voltage_f32, solar::single_diode::open_circuit_voltage, float_out, il, i0, a, rs, rsh);
+#[rustfmt::skip]
+both!(short_circuit_current, short_circuit_current_f32, solar::single_diode::short_circuit_current, float_out, il, i0, a, rs, rsh);
+#[rustfmt::skip]
+both!(max_power_point, max_power_point_f32, solar::single_diode::max_power_point, mpp_out, il, i0, a, rs, rsh);
+#[rustfmt::skip]
 both!(faiman_temperature, faiman_temperature_f32, solar::cell_temperature::faiman_temperature, float_out, poa_global, temp_air, wind_speed, u0, u1);
 #[rustfmt::skip]
 both!(pvsyst_temperature, pvsyst_temperature_f32, solar::cell_temperature::pvsyst_temperature, float_out, poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption);
@@ -550,6 +572,9 @@ pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
         daily_extraterrestrial_horizontal, daily_extraterrestrial_horizontal_f32,
         analytic_sun_position, analytic_sun_position_f32, sun_rise_transit_set, solar_position,
         spa_geocentric, spa_topocentric, unix_to_julian_day, julian_day,
+        desoto_parameters, desoto_parameters_f32, current_at_voltage, current_at_voltage_f32,
+        voltage_at_current, voltage_at_current_f32, open_circuit_voltage, open_circuit_voltage_f32,
+        short_circuit_current, short_circuit_current_f32, max_power_point, max_power_point_f32,
     );
     Ok(())
 }

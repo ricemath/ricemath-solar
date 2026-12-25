@@ -33,6 +33,10 @@ typedef struct rm_solar_geocentric { double heliocentric_longitude; double helio
 typedef struct rm_solar_topocentric { double hour_angle; double right_ascension; double declination; double elevation_uncorrected; double elevation; double zenith; double azimuth; } rm_solar_topocentric;
 typedef struct rm_solar_components { double ghi; double dni; double dhi; } rm_solar_components;
 typedef struct rm_solar_components_f32 { float ghi; float dni; float dhi; } rm_solar_components_f32;
+typedef struct rm_solar_desoto { double il; double i0; double a; double rs; double rsh; } rm_solar_desoto;
+typedef struct rm_solar_desoto_f32 { float il; float i0; float a; float rs; float rsh; } rm_solar_desoto_f32;
+typedef struct rm_solar_max_power { double v_mp; double i_mp; double p_mp; double i_sc; double v_oc; double fill_factor; } rm_solar_max_power;
+typedef struct rm_solar_max_power_f32 { float v_mp; float i_mp; float p_mp; float i_sc; float v_oc; float fill_factor; } rm_solar_max_power_f32;
 typedef struct rm_solar_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_solar_error_detail;
 typedef struct rm_solar_surface_orientation { double surface_tilt; double surface_azimuth; } rm_solar_surface_orientation;
 typedef struct rm_solar_surface_orientation_f32 { float surface_tilt; float surface_azimuth; } rm_solar_surface_orientation_f32;
@@ -104,6 +108,19 @@ int32_t rm_solar_pvsyst_temperature_f32(float poa_global, float temp_air, float 
 /* delta_t */
 int32_t rm_solar_delta_t(double year, double *out, rm_solar_error_detail *detail);
 int32_t rm_solar_delta_t_f32(float year, float *out, rm_solar_error_detail *detail);
+/* single diode */
+int32_t rm_solar_desoto_parameters(double s, double t_cell, double alpha_sc, double a_ref, double il_ref, double i0_ref, double rsh_ref, double rs, double eg_ref, double deg_dt, rm_solar_desoto *out, rm_solar_error_detail *detail);
+int32_t rm_solar_desoto_parameters_f32(float s, float t_cell, float alpha_sc, float a_ref, float il_ref, float i0_ref, float rsh_ref, float rs, float eg_ref, float deg_dt, rm_solar_desoto_f32 *out, rm_solar_error_detail *detail);
+int32_t rm_solar_current_at_voltage(double v, double il, double i0, double a, double rs, double rsh, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_current_at_voltage_f32(float v, float il, float i0, float a, float rs, float rsh, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_voltage_at_current(double i, double il, double i0, double a, double rs, double rsh, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_voltage_at_current_f32(float i, float il, float i0, float a, float rs, float rsh, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_open_circuit_voltage(double il, double i0, double a, double rs, double rsh, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_open_circuit_voltage_f32(float il, float i0, float a, float rs, float rsh, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_short_circuit_current(double il, double i0, double a, double rs, double rsh, double *out, rm_solar_error_detail *detail);
+int32_t rm_solar_short_circuit_current_f32(float il, float i0, float a, float rs, float rsh, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_max_power_point(double il, double i0, double a, double rs, double rsh, rm_solar_max_power *out, rm_solar_error_detail *detail);
+int32_t rm_solar_max_power_point_f32(float il, float i0, float a, float rs, float rsh, rm_solar_max_power_f32 *out, rm_solar_error_detail *detail);
 /* status and version */
 int32_t rm_solar_error_kind(int32_t code);
 const char *rm_solar_error_kind_name(int32_t code);

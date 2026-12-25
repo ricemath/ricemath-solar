@@ -1142,6 +1142,121 @@ The smallest positive normal value is `Double.MIN_NORMAL` or `Float.MIN_NORMAL`,
 
 **Method:** Uses the linear absorbed-power heat balance.
 
+### desotoParameters
+
+**In plain words:** Calculates the five circuit values of a solar module at the sunlight and cell temperature you give.
+
+**Inputs:**
+
+- `s`: W/m²; effective irradiance; at least 0.
+- `tCell`: °C; cell temperature; above -273.15.
+- `alphaSc`: A/K; short-circuit current temperature coefficient.
+- `aRef`: V; ideality factor at 25 °C; greater than 0.
+- `ilRef`: A; photocurrent at 1000 W/m² and 25 °C; at least 0.
+- `i0Ref`: A; saturation current at reference; greater than 0.
+- `rshRef`: ohm; shunt resistance at reference; greater than 0, infinite allowed.
+- `rs`: ohm; series resistance; at least 0.
+- `egRef`: eV; band gap at 25 °C; greater than 0.
+- `degDt`: 1/K; band gap temperature coefficient.
+
+**Result:** A record with `il` (A), `i0` (A), `a` (V), `rs` (ohm) and `rsh` (ohm).
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Uses the De Soto five-parameter equations.
+
+### currentAtVoltage
+
+**In plain words:** Calculates the current a solar module gives at a terminal voltage.
+
+**Inputs:**
+
+- `v`: V; module voltage.
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** Current in A.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Solves the single-diode equation.
+
+### voltageAtCurrent
+
+**In plain words:** Calculates the voltage a solar module gives at a current.
+
+**Inputs:**
+
+- `i`: A; module current.
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** Voltage in V.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Solves the single-diode equation.
+
+### openCircuitVoltage
+
+**In plain words:** Calculates the voltage of a solar module with no current.
+
+**Inputs:**
+
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** Voltage in V.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Solves the single-diode equation at zero current.
+
+### shortCircuitCurrent
+
+**In plain words:** Calculates the current of a solar module with no voltage.
+
+**Inputs:**
+
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** Current in A.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Solves the single-diode equation at zero voltage.
+
+### maxPowerPoint
+
+**In plain words:** Finds the voltage and current where a solar module gives the most power.
+
+**Inputs:**
+
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** A record with `vMp` (V), `iMp` (A), `pMp` (W), `iSc` (A), `vOc` (V) and `fillFactor`.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Solves `I' V + I V' = 0` with a bracketed Newton step.
+
 ### errorKind
 
 Takes a C status as an `int` and returns the `SolarException.Kind` enum. No units.

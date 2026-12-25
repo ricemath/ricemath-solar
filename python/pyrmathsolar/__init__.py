@@ -23,10 +23,12 @@ else:
 __all__ = [
     "AnalyticPosition",
     "Components",
+    "DesotoParameters",
     "ErrorKind",
     "Geocentric",
     "InvalidInputError",
     "LibraryNotFoundError",
+    "MaxPowerPoint",
     "NearLimitWarning",
     "NoValueError",
     "NullPointerError",
@@ -51,6 +53,8 @@ for _name in __all__:
 for _name in FUNCTION_NAMES:
     globals()[_name] = getattr(_functions, _name)
 __all__ += list(FUNCTION_NAMES)
+DesotoParameters = _functions.DesotoParameters
+MaxPowerPoint = _functions.MaxPowerPoint
 PerezComponents = _functions.PerezComponents
 
 # Uncertain scalars: each f64 function takes caller-owned uncertain numbers; plain calls pass on.

@@ -84,22 +84,46 @@ package Math::RiceMath::Solar::FFI::Analytic {
 package Math::RiceMath::Solar::FFI::AnalyticF32 {
     FFI::Platypus::Record::record_layout_1( map { ( 'float', $_ ) } qw(zenith azimuth) );
 }
+
+package Math::RiceMath::Solar::FFI::Desoto {
+    FFI::Platypus::Record::record_layout_1( map { ( 'double', $_ ) } qw(il i0 a rs rsh) );
+}
+
+package Math::RiceMath::Solar::FFI::DesotoF32 {
+    FFI::Platypus::Record::record_layout_1( map { ( 'float', $_ ) } qw(il i0 a rs rsh) );
+}
+
+package Math::RiceMath::Solar::FFI::MaxPower {
+    FFI::Platypus::Record::record_layout_1( map { ( 'double', $_ ) }
+            qw(v_mp i_mp p_mp i_sc v_oc fill_factor) );
+}
+
+package Math::RiceMath::Solar::FFI::MaxPowerF32 {
+    FFI::Platypus::Record::record_layout_1( map { ( 'float', $_ ) }
+            qw(v_mp i_mp p_mp i_sc v_oc fill_factor) );
+}
 ## use critic (Modules::ProhibitMultiplePackages)
 my $ffi;
 my $prefix = 'Math::RiceMath::Solar::FFI::';
 
 # Name => [ argument kinds, result record class or empty ]. T is double or float.
 my %special = (
-    julian_day            => [ [qw(int32 uint32 T)],  q{} ],
-    unix_to_julian_day    => [ [qw(T)],               q{} ],
-    spa_geocentric        => [ [qw(T T)],             'Geocentric' ],
-    spa_topocentric       => [ [qw(Geocentric Site)], 'Topocentric' ],
-    solar_position        => [ [qw(T T Site)],        'Topocentric' ],
-    sun_rise_transit_set  => [ [qw(T T Site)],        'SunTimes' ],
-    analytic_sun_position => [ [qw(T T T)],           'Analytic' ],
-    sapm_iam              => [ [qw(T Fixed6)],        q{} ],
-    table_iam             => [ [qw(T Array Array)],   q{} ],
-    perez_components      => [ [qw(T T T T T T T T)], 'PerezParts' ],
+    julian_day            => [ [qw(int32 uint32 T)],      q{} ],
+    unix_to_julian_day    => [ [qw(T)],                   q{} ],
+    spa_geocentric        => [ [qw(T T)],                 'Geocentric' ],
+    spa_topocentric       => [ [qw(Geocentric Site)],     'Topocentric' ],
+    solar_position        => [ [qw(T T Site)],            'Topocentric' ],
+    sun_rise_transit_set  => [ [qw(T T Site)],            'SunTimes' ],
+    analytic_sun_position => [ [qw(T T T)],               'Analytic' ],
+    sapm_iam              => [ [qw(T Fixed6)],            q{} ],
+    table_iam             => [ [qw(T Array Array)],       q{} ],
+    desoto_parameters     => [ [qw(T T T T T T T T T T)], 'Desoto' ],
+    current_at_voltage    => [ [qw(T T T T T T)],         q{} ],
+    voltage_at_current    => [ [qw(T T T T T T)],         q{} ],
+    open_circuit_voltage  => [ [qw(T T T T T)],           q{} ],
+    short_circuit_current => [ [qw(T T T T T)],           q{} ],
+    max_power_point       => [ [qw(T T T T T)],           'MaxPower' ],
+    perez_components      => [ [qw(T T T T T T T T)],     'PerezParts' ],
 );
 my %fields = (
     PerezParts  => [qw(isotropic circumsolar horizon)],
@@ -112,6 +136,8 @@ my %fields = (
     ],
     SunTimes => [qw(transit sunrise sunset)],
     Analytic => [qw(zenith azimuth)],
+    Desoto   => [qw(il i0 a rs rsh)],
+    MaxPower => [qw(v_mp i_mp p_mp i_sc v_oc fill_factor)],
 );
 sub special_names { my @names = sort keys %special; return @names }
 my $root = File::Spec->rel2abs(__FILE__);

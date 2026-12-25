@@ -1497,4 +1497,160 @@ public static partial class Solar
         return result;
     }
 
+    /// <summary>Calls the C function rm_solar_desoto_parameters. The user page gives inputs, units and result.</summary>
+    public static DesotoParameters DesotoParameters(double s, double tCell, double alphaSc, double aRef, double ilRef, double i0Ref, double rshRef, double rs, double egRef, double degDt)
+    {
+        var detail = default(ErrorDetail);
+        int status = Native.rm_solar_desoto_parameters(s, tCell, alphaSc, aRef, ilRef, i0Ref, rshRef, rs, egRef, degDt, out DesotoParameters result, ref detail);
+        if (status != 0)
+        {
+            throw new SolarException(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls the C function rm_solar_desoto_parameters_f32. The user page gives inputs, units and result.</summary>
+    public static DesotoParametersF32 DesotoParameters(float s, float tCell, float alphaSc, float aRef, float ilRef, float i0Ref, float rshRef, float rs, float egRef, float degDt)
+    {
+        var detail = default(ErrorDetail);
+        int status = Native.rm_solar_desoto_parameters_f32(s, tCell, alphaSc, aRef, ilRef, i0Ref, rshRef, rs, egRef, degDt, out DesotoParametersF32 result, ref detail);
+        if (status != 0)
+        {
+            throw new SolarException(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls the C function rm_solar_current_at_voltage. The user page gives inputs, units and result.</summary>
+    public static double CurrentAtVoltage(double v, double il, double i0, double a, double rs, double rsh)
+    {
+        var detail = default(ErrorDetail);
+        int status = Native.rm_solar_current_at_voltage(v, il, i0, a, rs, rsh, out double result, ref detail);
+        if (status != 0)
+        {
+            throw new SolarException(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls the C function rm_solar_current_at_voltage_f32. The user page gives inputs, units and result.</summary>
+    public static float CurrentAtVoltage(float v, float il, float i0, float a, float rs, float rsh)
+    {
+        var detail = default(ErrorDetail);
+        int status = Native.rm_solar_current_at_voltage_f32(v, il, i0, a, rs, rsh, out float result, ref detail);
+        if (status != 0)
+        {
+            throw new SolarException(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls the C function rm_solar_voltage_at_current. The user page gives inputs, units and result.</summary>
+    public static double VoltageAtCurrent(double i, double il, double i0, double a, double rs, double rsh)
+    {
+        var detail = default(ErrorDetail);
+        int status = Native.rm_solar_voltage_at_current(i, il, i0, a, rs, rsh, out double result, ref detail);
+        if (status != 0)
+        {
+            throw new SolarException(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls the C function rm_solar_voltage_at_current_f32. The user page gives inputs, units and result.</summary>
+    public static float VoltageAtCurrent(float i, float il, float i0, float a, float rs, float rsh)
+    {
+        var detail = default(ErrorDetail);
+        int status = Native.rm_solar_voltage_at_current_f32(i, il, i0, a, rs, rsh, out float result, ref detail);
+        if (status != 0)
+        {
+            throw new SolarException(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls the C function rm_solar_open_circuit_voltage. The user page gives inputs, units and result.</summary>
+    public static double OpenCircuitVoltage(double il, double i0, double a, double rs, double rsh)
+    {
+        var detail = default(ErrorDetail);
+        int status = Native.rm_solar_open_circuit_voltage(il, i0, a, rs, rsh, out double result, ref detail);
+        if (status != 0)
+        {
+            throw new SolarException(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls the C function rm_solar_open_circuit_voltage_f32. The user page gives inputs, units and result.</summary>
+    public static float OpenCircuitVoltage(float il, float i0, float a, float rs, float rsh)
+    {
+        var detail = default(ErrorDetail);
+        int status = Native.rm_solar_open_circuit_voltage_f32(il, i0, a, rs, rsh, out float result, ref detail);
+        if (status != 0)
+        {
+            throw new SolarException(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls the C function rm_solar_short_circuit_current. The user page gives inputs, units and result.</summary>
+    public static double ShortCircuitCurrent(double il, double i0, double a, double rs, double rsh)
+    {
+        var detail = default(ErrorDetail);
+        int status = Native.rm_solar_short_circuit_current(il, i0, a, rs, rsh, out double result, ref detail);
+        if (status != 0)
+        {
+            throw new SolarException(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls the C function rm_solar_short_circuit_current_f32. The user page gives inputs, units and result.</summary>
+    public static float ShortCircuitCurrent(float il, float i0, float a, float rs, float rsh)
+    {
+        var detail = default(ErrorDetail);
+        int status = Native.rm_solar_short_circuit_current_f32(il, i0, a, rs, rsh, out float result, ref detail);
+        if (status != 0)
+        {
+            throw new SolarException(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls the C function rm_solar_max_power_point. The user page gives inputs, units and result.</summary>
+    public static MaxPowerPoint MaxPowerPoint(double il, double i0, double a, double rs, double rsh)
+    {
+        var detail = default(ErrorDetail);
+        int status = Native.rm_solar_max_power_point(il, i0, a, rs, rsh, out MaxPowerPoint result, ref detail);
+        if (status != 0)
+        {
+            throw new SolarException(status, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls the C function rm_solar_max_power_point_f32. The user page gives inputs, units and result.</summary>
+    public static MaxPowerPointF32 MaxPowerPoint(float il, float i0, float a, float rs, float rsh)
+    {
+        var detail = default(ErrorDetail);
+        int status = Native.rm_solar_max_power_point_f32(il, i0, a, rs, rsh, out MaxPowerPointF32 result, ref detail);
+        if (status != 0)
+        {
+            throw new SolarException(status, in detail);
+        }
+
+        return result;
+    }
+
 }

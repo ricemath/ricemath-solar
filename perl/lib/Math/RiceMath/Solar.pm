@@ -83,7 +83,9 @@ disc_kn rm_solar_disc_kn kt airmass
 disc rm_solar_disc ghi zenith i0_normal airmass_absolute
 perez_sky_diffuse rm_solar_perez_sky_diffuse surface_tilt surface_azimuth solar_zenith solar_azimuth dni dhi dni_extra airmass_absolute
 PART3
-my %twin = map { $_ => 1 } qw(analytic_sun_position sapm_iam table_iam perez_components);
+my %twin = map { $_ => 1 } qw(analytic_sun_position sapm_iam table_iam
+    desoto_parameters current_at_voltage voltage_at_current open_circuit_voltage
+    short_circuit_current max_power_point perez_components);
 
 sub install_part3 {
     my ( $name, $maker, $measured ) = @_;
@@ -2738,6 +2740,96 @@ B<Method.> Uses straight-line interpolation between adjacent table points.
 Single-precision example:
 
     my $result = Math::RiceMath::Solar::table_iam_f32(45, [0, 30, 60, 90], [1, 0.98, 0.9, 0]);
+
+=head2 desoto_parameters
+
+B<In plain words.> Finds the five single-diode model parameters of a module at one irradiance and cell temperature, from its reference values.
+
+B<Call.>
+
+      my $p = Math::RiceMath::Solar::desoto_parameters( $s, $t_cell, $alpha_sc, $a_ref, $il_ref, $i0_ref, $rsh_ref, $rs, $eg_ref, $deg_dt );
+
+C<desoto_parameters_f32> takes the same arguments and returns single-precision values.
+
+B<Inputs.> Ten Perl numbers: irradiance (W/m2), cell temperature (degrees C), short-circuit current coefficient (A/K), reference modified ideality factor (V), reference photocurrent (A), reference saturation current (A), reference shunt resistance (ohm), series resistance (ohm), band gap (eV) and band gap temperature coefficient (1/K).
+
+B<Result.> An object with the methods C<il>, C<i0>, C<a>, C<rs> and C<rsh>.
+
+B<Errors.> Perl throws an C<InvalidInput> error object for a bad input and a C<NoValue> error object when no finite result exists.
+
+Single-precision example:
+
+    my $p = Math::RiceMath::Solar::desoto_parameters_f32(1000, 25, 0.003, 1.8, 6, 1e-10, 300, 0.3, 1.121, -0.0002677);
+
+=head2 current_at_voltage
+
+B<In plain words.> Finds the module current at a given voltage.
+
+B<Call.>
+
+      my $i = Math::RiceMath::Solar::current_at_voltage( $v, $il, $i0, $a, $rs, $rsh );
+
+C<current_at_voltage_f32> takes the same arguments and returns a single-precision number. Inputs are volts, amperes, amperes, volts, ohms and ohms. The result is in amperes. Errors are as for C<desoto_parameters>.
+
+Single-precision example:
+
+    my $i = Math::RiceMath::Solar::current_at_voltage_f32(30, 6, 1e-10, 1.8, 0.3, 300);
+
+=head2 voltage_at_current
+
+B<In plain words.> Finds the module voltage at a given current.
+
+B<Call.>
+
+      my $v = Math::RiceMath::Solar::voltage_at_current( $i, $il, $i0, $a, $rs, $rsh );
+
+C<voltage_at_current_f32> takes the same arguments and returns a single-precision number. The result is in volts. Errors are as for C<desoto_parameters>.
+
+Single-precision example:
+
+    my $v = Math::RiceMath::Solar::voltage_at_current_f32(3, 6, 1e-10, 1.8, 0.3, 300);
+
+=head2 open_circuit_voltage
+
+B<In plain words.> Finds the module voltage at zero current.
+
+B<Call.>
+
+      my $v = Math::RiceMath::Solar::open_circuit_voltage( $il, $i0, $a, $rs, $rsh );
+
+C<open_circuit_voltage_f32> takes the same arguments and returns a single-precision number. The result is in volts. Errors are as for C<desoto_parameters>.
+
+Single-precision example:
+
+    my $v = Math::RiceMath::Solar::open_circuit_voltage_f32(6, 1e-10, 1.8, 0.3, 300);
+
+=head2 short_circuit_current
+
+B<In plain words.> Finds the module current at zero voltage.
+
+B<Call.>
+
+      my $i = Math::RiceMath::Solar::short_circuit_current( $il, $i0, $a, $rs, $rsh );
+
+C<short_circuit_current_f32> takes the same arguments and returns a single-precision number. The result is in amperes. Errors are as for C<desoto_parameters>.
+
+Single-precision example:
+
+    my $i = Math::RiceMath::Solar::short_circuit_current_f32(6, 1e-10, 1.8, 0.3, 300);
+
+=head2 max_power_point
+
+B<In plain words.> Finds the point of maximum power and the end points of the curve.
+
+B<Call.>
+
+      my $m = Math::RiceMath::Solar::max_power_point( $il, $i0, $a, $rs, $rsh );
+
+C<max_power_point_f32> takes the same arguments and returns single-precision values. The result is an object with the methods C<v_mp>, C<i_mp>, C<p_mp>, C<i_sc>, C<v_oc> and C<fill_factor>. Errors are as for C<desoto_parameters>.
+
+Single-precision example:
+
+    my $m = Math::RiceMath::Solar::max_power_point_f32(6, 1e-10, 1.8, 0.3, 300);
 
 =head2 sandia_module_temperature
 
