@@ -1372,6 +1372,157 @@ Module: `cell_temperature`.
 
 **Method:** Uses the Ross NOCT model.
 
+### desoto_parameters
+
+**In plain words:** Calculates the five circuit values of a solar module at the sunlight and cell temperature you give.
+
+**More detail:** The De Soto model scales the photocurrent with irradiance, moves the diode current and ideality factor with temperature, and raises the shunt resistance as the light falls. The silicon values 1.121 eV and -0.0002677 per K are common; you give both. The model is the [equivalent circuit](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell) of a cell with one diode.
+
+**How it fits:** The result feeds [max_power_point](#max_power_point), [current_at_voltage](#current_at_voltage) and the other circuit functions. [faiman_temperature](#faiman_temperature) can give `t_cell`.
+
+**Inputs:**
+
+- `s`: W/m²; effective irradiance, with the air mass modifier; at least 0.
+- `t_cell`: °C; cell temperature; above -273.15.
+- `alpha_sc`: A/K; short-circuit current temperature coefficient.
+- `a_ref`: V; ideality factor at 25 °C; greater than 0.
+- `il_ref`: A; photocurrent at 1000 W/m² and 25 °C; at least 0.
+- `i0_ref`: A; saturation current at reference; greater than 0.
+- `rsh_ref`: ohm; shunt resistance at reference; greater than 0, infinite allowed.
+- `rs`: ohm; series resistance; at least 0.
+- `eg_ref`: eV; band gap at 25 °C; greater than 0.
+- `deg_dt`: 1/K; band gap temperature coefficient.
+
+**Result:** A record with `il` (A), `i0` (A), `a` (V), `rs` (ohm) and `rsh` (ohm; infinite at zero irradiance).
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite. The photocurrent must not fall below 0.
+
+**Method:** Uses the De Soto five-parameter equations.
+
+**Example:** `desoto_parameters(1000.0, 25.0, 0.003, 1.8, 6.0, 1e-10, 300.0, 0.3, 1.121, -0.0002677)` returns `il` 6.0 and `rsh` 300.0.
+
+### current_at_voltage
+
+**In plain words:** Calculates the current a solar module gives at a terminal voltage.
+
+**More detail:** It solves the single-diode circuit equation for the diode voltage with a bracketed Newton step, so it always ends. Above the open-circuit voltage the current is negative. The model is the [equivalent circuit](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell) of a cell with one diode.
+
+**How it fits:** [voltage_at_current](#voltage_at_current) is the inverse. [short_circuit_current](#short_circuit_current) is the value at 0 V.
+
+**Inputs:**
+
+- `v`: V; terminal voltage; at least 0.
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** Current in A.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Solves `I = IL - I0 (exp((V + I Rs)/a) - 1) - (V + I Rs)/Rsh` by its diode voltage.
+
+**Example:** `current_at_voltage(0.0, 6.0, 1e-10, 1.8, 0.0, f64::INFINITY)` returns 6.0.
+
+### voltage_at_current
+
+**In plain words:** Calculates the voltage a solar module gives at a current.
+
+**More detail:** It solves the circuit equation for the diode voltage, then subtracts the drop over the series resistance. The model is the [equivalent circuit](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell) of a cell with one diode.
+
+**How it fits:** [current_at_voltage](#current_at_voltage) is the inverse. [open_circuit_voltage](#open_circuit_voltage) is the value at 0 A.
+
+**Inputs:**
+
+- `i`: A; current; from 0 to `il`.
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** Voltage in V.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite. `i` above `il` is an error.
+
+**Method:** Solves the circuit equation by its diode voltage.
+
+**Example:** `voltage_at_current(0.0, 6.0, 1e-10, 1.8, 0.0, f64::INFINITY)` returns about 44.67 (that is `a ln(1 + il/i0)`).
+
+### open_circuit_voltage
+
+**In plain words:** Calculates the voltage of a solar module with no current.
+
+**More detail:** With no series resistance and an infinite shunt resistance it equals `a ln(1 + IL/I0)`. The model is the [equivalent circuit](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell) of a cell with one diode.
+
+**How it fits:** [short_circuit_current](#short_circuit_current) is the other end point. [max_power_point](#max_power_point) gives both.
+
+**Inputs:**
+
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** Voltage in V.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Solves `I = 0` for the diode voltage.
+
+**Example:** `open_circuit_voltage(6.0, 1e-10, 1.8, 0.0, f64::INFINITY)` returns about 44.67.
+
+### short_circuit_current
+
+**In plain words:** Calculates the current of a solar module with no voltage.
+
+**More detail:** With no series resistance it equals the photocurrent. The model is the [equivalent circuit](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell) of a cell with one diode.
+
+**How it fits:** [open_circuit_voltage](#open_circuit_voltage) is the other end point.
+
+**Inputs:**
+
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** Current in A.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Solves `V = 0` for the diode voltage.
+
+**Example:** `short_circuit_current(6.0, 1e-10, 1.8, 0.0, 300.0)` returns 6.0.
+
+### max_power_point
+
+**In plain words:** Finds the voltage and current where a solar module gives the most power.
+
+**More detail:** It solves the zero of the power slope between short circuit and open circuit. At zero photocurrent all results are 0. The model is the [equivalent circuit](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell) of a cell with one diode.
+
+**How it fits:** [desoto_parameters](#desoto_parameters) gives the inputs.
+
+**Inputs:**
+
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** A record with `v_mp` (V), `i_mp` (A), `p_mp` (W), `i_sc` (A), `v_oc` (V) and `fill_factor` (`p_mp / (i_sc v_oc)`, 0 if that product is 0).
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Solves `I' V + I V' = 0` with a bracketed Newton step.
+
+**Example:** `max_power_point(6.0, 1e-10, 1.8, 0.3, 300.0)` gives a power above 0 and a fill factor between 0.5 and 1.
+
 ### faiman_temperature_batch
 
 **In plain words:** Estimates how hot the cells inside a panel will get in sunlight, for a list of inputs in one call. Use it to account for sunlight heating with a panel temperature rating.
