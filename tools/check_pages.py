@@ -15,6 +15,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Ada", "docs/ada.md"),
         ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
         ("Fortran", "fortran/README.md"),
+        ("COBOL", "cobol/README.md"),
         ("MATLAB and Octave", "docs/matlab.md"),
         ("C# and .NET", "csharp/README.md"),
         ("Excel", "docs/excel.md"),
@@ -133,7 +134,8 @@ def check(root: pathlib.Path) -> list[str]:
     entries = {normal(n): plain(b) for n, b in sections(text)}
     canonical = {normal(n): entries.get(normal(n), "") for n in public_names(root)}
     paths = {root / p for p in ("README.md", "python/README.md", "wasm/js/README.md",
-                               "go/README.md", "r/README.md", "java/README.md", "csharp/README.md")}
+                               "go/README.md", "r/README.md", "java/README.md", "csharp/README.md",
+                               "cobol/README.md")}
     paths.update((root / "docs").glob("*.md"))
     paths.update((root / "docs/pages").glob("*.md"))
     faults = []

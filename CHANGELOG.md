@@ -5,6 +5,7 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 ## Unreleased
 
 - Rust: DISC decomposition `disc`, `disc_kn` and `airmass_kasten1966` (Maxwell 1987) in `decomposition`. Present results do not change.
+- COBOL: user page `cobol/README.md`; `tools/gate.sh` now builds and runs the COBOL tests (fixture replay, errors, examples) and needs `cobc`. The f32 calls go through the generated C file `cobol/src/rmsolar_f32.c`, because GnuCOBOL passes a `COMP-1` value `BY VALUE` as a double. `delta_t` was already in COBOL; no function was missing.
 - COBOL: copybook RMSOLAR-UNCERTAIN and program `cobol/src/rmsolar_u.cob` with one `-U` entry for every C `_propagate` function (value, standard deviation, note, optional gradient and correlation) and `RM-NOTE-TEXT-U`. Plain calls do not change.
 - C release: archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline. Each archive is replayed against the baseline results before packing.
 

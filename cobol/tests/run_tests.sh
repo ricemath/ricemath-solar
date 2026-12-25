@@ -6,10 +6,10 @@ lib=$1
 results=$2
 out=$3
 mkdir -p "$out"
-flags="-free -I cobol/copy -static"
+flags="-free -I cobol/copy -I capi/include -static"
 ldf="-ldl -lpthread -lm"
 # shellcheck disable=SC2086
-cobc -x $flags -o "$out/replay" cobol/tests/replay.cob cobol/tests/rmcalls.cob "$lib" $ldf
+cobc -x $flags -o "$out/replay" cobol/tests/replay.cob cobol/tests/rmcalls.cob cobol/src/rmsolar_f32.c "$lib" $ldf
 RICEMATH_SOLAR_RESULTS="$results" "$out/replay"
 # shellcheck disable=SC2086
 cobc -x $flags -o "$out/errors" cobol/tests/errors.cob "$lib" $ldf
