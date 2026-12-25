@@ -11,7 +11,7 @@ fixture: values.tsv spa_geocentric
 formula: "the steps of the module doc of src/spa_geocentric.rs: the periodic term series of L, B, R; the nutation series; the obliquity polynomial; aberration; apparent sidereal time; the ecliptic to equatorial transform; the equation of time"
 range_note: "jd in [990557.5, 3912880.5] (years -2000 to 6000), delta_t in [-8000, 8000] s (else InvalidInput jd, delta_t); f64 only"
 citations:
-  - source: "Reda, I. and Andreas, A., Solar position algorithm for solar radiation applications, Solar Energy 76 (2004) (the paper that the plan row BUILD-4 names; not on this machine, not read)"
+  - source: "Reda, I. and Andreas, A., Solar position algorithm for solar radiation applications, Solar Energy 76 (2004) (not read)"
     locator: "missing"
     note: "the algorithm and its periodic term tables; not read: the tables in tools/oracle/spa_terms.py were written from memory and checked by values against route X"
     read: none

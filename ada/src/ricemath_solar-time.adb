@@ -1,3 +1,5 @@
+with Ricemath_Solar.Dual;
+
 package body Ricemath_Solar.Time
   with SPARK_Mode => Off --  Models use floating arithmetic and error strings.
 is
@@ -46,5 +48,39 @@ is
          return (False, Invalid ("seconds", "must be finite"));
       end if;
       return Value (Seconds / 86400.0 + 2_440_587.5);
+   end Unix_To_Julian_Day;
+
+   function Unix_To_Julian_Day
+     (Seconds : Measured; R : Correlation := M.No_Correlation)
+      return Measured_Result
+   is
+      package D is new Ricemath_Solar.Dual.Generic_Dual (Long_Float);
+      use D;
+      use M;
+      Plain : constant Long_Float_Types.Result :=
+        Unix_To_Julian_Day (Seconds.Value);
+      E     : constant Error :=
+        Check_Std_Dev ([Seconds.Std_Dev]) or Check_Correlation (R, 1);
+      Out_D : constant D.Dual :=
+        Scale (Var (Seconds.Value, 1), 1.0 / 86400.0) + Const (2_440_587.5);
+      Gr    : constant D.Grad := Gradient (Out_D, 1);
+   begin
+      if E.Kind /= No_Error then
+         return (Ok => False, Failure => E);
+      elsif not Plain.Ok then
+         return (Ok => False, Failure => Plain.Failure);
+      end if;
+      return
+        (Ok        => True,
+         Out_Value =>
+           Build
+             ([Seconds.Value],
+              [Seconds.Std_Dev],
+              [Long_Float'First],
+              [Long_Float'Last],
+              [Gr (1)],
+              "seconds",
+              Plain.Value,
+              R));
    end Unix_To_Julian_Day;
 end Ricemath_Solar.Time;

@@ -379,6 +379,9 @@ step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 step "C library: each in-scope function of docs/uncertainty-scope.md has a _u or _propagate form"
 python3 -I tools/check_uncertain_scope.py
+step "user text: no plan rows, task names or Row/task before a task name in user pages"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-solar-capi
 mkdir -p target/capi

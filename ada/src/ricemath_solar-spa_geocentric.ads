@@ -3,6 +3,8 @@
 --  Angles are degrees, the radius vector is in AU, the equation of time is
 --  in minutes, the Julian day is in days and delta T is in seconds.
 
+with Ricemath_Solar.Uncertain;
+
 package Ricemath_Solar.Spa_Geocentric
   with SPARK_Mode => Off --  Float arithmetic and error strings.
 is
@@ -36,4 +38,38 @@ is
    --  declination and equation of time. Invalid_Input: "jd" outside
    --  [990557.5, 3912880.5], then "delta_t" outside [-8000, 8000].
    --  No_Value: a nonfinite field.
+
+   --  Measured overload of Spa_Geocentric: Measured jd and delta_t, an
+   --  optional Correlation (identity by default). Each field is the plain
+   --  value with its standard deviation. A wrap of an angle by 360 degrees
+   --  and the move of the equation of time by 1440 minutes are corners: a
+   --  nominal point within two standard deviations of one gives the field
+   --  with a near_limit note that names jd.
+   package M is new Ricemath_Solar.Uncertain.Generic_Measured (Long_Float);
+   subtype Measured is M.Measured;
+   subtype Correlation is M.Correlation;
+
+   type Measured_Geocentric (Ok : Boolean := False) is record
+      case Ok is
+         when True =>
+            Heliocentric_Longitude : M.Output;
+            Heliocentric_Latitude  : M.Output;
+            Radius_Vector          : M.Output;
+            Nutation_Longitude     : M.Output;
+            Nutation_Obliquity     : M.Output;
+            True_Obliquity         : M.Output;
+            Apparent_Longitude     : M.Output;
+            Apparent_Sidereal_Time : M.Output;
+            Right_Ascension        : M.Output;
+            Declination            : M.Output;
+            Equation_Of_Time       : M.Output;
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+
+   function Spa_Geocentric
+     (Jd, Delta_T : Measured; R : Correlation := M.No_Correlation)
+      return Measured_Geocentric;
 end Ricemath_Solar.Spa_Geocentric;

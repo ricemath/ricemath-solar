@@ -24,7 +24,7 @@
 //! ends (at most 500 steps).
 //!
 //! Source: Sandia PV Performance Modeling Collaborative, "De Soto Five-Parameter Module
-//! Model" (`read: via` the task text `SOLAR-SINGLE-DIODE-PV-MODEL-RS`).
+//! Model" (`read: via` the text that asked for this function).
 
 use crate::error::{check_finite, check_positive, check_range, value};
 use crate::{Error, Float};

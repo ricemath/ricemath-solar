@@ -8,7 +8,24 @@ It needs no JNI code or third-party Java package.
 
 ## Install
 
-The jar on Maven Central holds the C library for each platform. You install no C library.
+The package is not on Maven Central yet. Until then, build it from the source. Download or clone the [Java source](https://github.com/ricemath/ricemath-solar/tree/main/java).
+Build the C library and Java classes from the repository root:
+
+```sh
+cargo build --release -p ricemath-solar-capi
+mkdir -p target/java/classes
+javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/solar/*.java
+jar --create --file target/java/ricemath-solar.jar -C target/java/classes .
+```
+
+Use `target/java/ricemath-solar.jar` on your class path.
+Set `-Dricemath.solar.lib` to the absolute path of the C shared library.
+Its name is `libricemath_solar_capi.so` on Linux, `libricemath_solar_capi.dylib` on macOS,
+and `ricemath_solar_capi.dll` on Windows.
+The Java and C libraries must have matching versions and the same machine architecture.
+Run Java with `--enable-native-access=ALL-UNNAMED`.
+
+When the package is on Maven Central, this command installs it. The jar will hold the C library for each platform:
 
 Maven:
 
@@ -34,25 +51,7 @@ Platforms in the jar (folder `native/<os>-<arch>/`):
 
 The loader writes the library of your platform to a private temporary folder of the process, loads it,
 and removes it when the process ends. On another platform it stops with an error that names the platform
-and the property `ricemath.solar.lib`. Run Java with `--enable-native-access=ALL-UNNAMED`.
-
-To build from the source instead:
-
-Download or clone the [Java source](https://github.com/ricemath/ricemath-solar/tree/main/java).
-Build the C library and Java classes from the repository root:
-
-```sh
-cargo build --offline --locked --release -j 2 -p ricemath-solar-capi
-mkdir -p target/java/classes
-javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/solar/*.java
-jar --create --file target/java/ricemath-solar.jar -C target/java/classes .
-```
-
-Use `target/java/ricemath-solar.jar` on your class path.
-Set `-Dricemath.solar.lib` to the absolute path of the C shared library.
-Its name is `libricemath_solar_capi.so` on Linux, `libricemath_solar_capi.dylib` on macOS,
-and `ricemath_solar_capi.dll` on Windows.
-The Java and C libraries must have matching versions and the same machine architecture.
+and the property `ricemath.solar.lib`.
 
 The loader first uses `ricemath.solar.lib`, then `RICEMATH_SOLAR_LIB`.
 If neither is set, it looks for `/native/<os>-<arch>/` followed by the shared library name in the jar.
