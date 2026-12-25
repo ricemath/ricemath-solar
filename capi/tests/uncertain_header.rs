@@ -5,11 +5,12 @@ mod tool_present;
 #[cfg(test)]
 mod tests {
     use core::ffi::CStr;
+    #[cfg(all(unix, not(target_env = "musl")))]
     use std::{path::Path, process::Command};
 
-    use ricemath_solar_capi::rm_solar_note_text;
     #[cfg(all(unix, not(target_env = "musl")))]
     use super::tool_present::tool_present;
+    use ricemath_solar_capi::rm_solar_note_text;
 
     const PLAIN: &str = include_str!("../include/ricemath_solar.h");
     const OPTIONAL: &str = include_str!("../include/ricemath_solar_uncertain.h");
@@ -21,7 +22,11 @@ mod tests {
             .unwrap()
     }
 
+    #[cfg(all(unix, not(target_env = "musl")))]
     fn compile(compiler: &str, std: &str, lang: &str, source: &str, run: bool) {
+        if !tool_present(compiler, "--version") {
+            return;
+        }
         static COUNT: core::sync::atomic::AtomicUsize = core::sync::atomic::AtomicUsize::new(0);
         let n = COUNT.fetch_add(1, core::sync::atomic::Ordering::SeqCst);
         let dir = std::env::temp_dir().join(format!("rm_unc_{}_{n}", std::process::id()));
@@ -44,7 +49,7 @@ mod tests {
             .arg("-o")
             .arg(&exe)
             .output();
-        let Ok(out) = out else { return };
+        let out = out.unwrap();
         assert!(
             out.status.success(),
             "{}",
@@ -70,12 +75,14 @@ int main(void) {
 "#;
 
     #[test]
+    #[cfg(all(unix, not(target_env = "musl")))]
     fn sizes_and_offsets_in_c99_and_cpp() {
         compile("cc", "c99", "c", LAYOUT, true);
         compile("c++", "c++11", "cpp", LAYOUT, true);
     }
 
     #[test]
+    #[cfg(all(unix, not(target_env = "musl")))]
     fn shared_types_coexist_in_both_orders() {
         // A second library header defines the same guarded types with the same guard names.
         let second = r"#ifndef RM_MEASURED_DEFINED
@@ -116,22 +123,25 @@ typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
     fn uncertainty_names_are_optional() {
         assert!(!PLAIN.contains("rm_measured") && !PLAIN.contains("note_text"));
         assert!(OPTIONAL.contains("#include \"ricemath_solar.h\""));
-        let plain_only =
-            "#include \"ricemath_solar.h\"\nrm_measured x;\nint main(void) { return 0; }\n";
-        let dir = std::env::temp_dir().join(format!("rm_unc_plain_{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(dir.join("p.c"), plain_only).unwrap();
-        let inc = Path::new(env!("CARGO_MANIFEST_DIR")).join("include");
-        if let Ok(out) = Command::new("cc")
-            .args(["-std=c99", "-fsyntax-only", "-I"])
-            .arg(&inc)
-            .arg(dir.join("p.c"))
-            .output()
-        {
-            assert!(
-                !out.status.success(),
-                "plain header must not define rm_measured"
-            );
+        #[cfg(all(unix, not(target_env = "musl")))]
+        if tool_present("cc", "--version") {
+            let plain_only =
+                "#include \"ricemath_solar.h\"\nrm_measured x;\nint main(void) { return 0; }\n";
+            let dir = std::env::temp_dir().join(format!("rm_unc_plain_{}", std::process::id()));
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("p.c"), plain_only).unwrap();
+            let inc = Path::new(env!("CARGO_MANIFEST_DIR")).join("include");
+            if let Ok(out) = Command::new("cc")
+                .args(["-std=c99", "-fsyntax-only", "-I"])
+                .arg(&inc)
+                .arg(dir.join("p.c"))
+                .output()
+            {
+                assert!(
+                    !out.status.success(),
+                    "plain header must not define rm_measured"
+                );
+            }
         }
         // Measured structures match the plain structures field by field.
         assert!(OPTIONAL.contains("typedef struct rm_solar_site_measured { rm_measured latitude;"));

@@ -80,6 +80,7 @@ Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testt
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
+export RICEMATH_REPO_TESTS=1
 require_tool eslint
 require_tool prettier
 [ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required JavaScript package @types/node is not installed"
@@ -403,7 +404,6 @@ step "C library: example of docs/c-api.md, static and shared library, output as 
   diff -u target/capi/example.expected target/capi/example-shared.out
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
-export RICEMATH_REPO_TESTS=1
 # The tag ricemath_capi builds go/cgo, which links the C library of this clone.
 GO_TAGS="ricemath_capi"
 GO_LINT_TAGS="ricemath_capi"
