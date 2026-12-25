@@ -289,6 +289,14 @@ MAIN-LOGIC.
             PERFORM F-DELTA-T
         WHEN "delta_t_f32"
             PERFORM F-DELTA-T-F32
+        WHEN "perez_sky_diffuse"
+            PERFORM F-PEREZ-SKY-DIFFUSE
+        WHEN "perez_sky_diffuse_f32"
+            PERFORM F-PEREZ-SKY-DIFFUSE-F32
+        WHEN "perez_components"
+            PERFORM F-PEREZ-COMPONENTS
+        WHEN "perez_components_f32"
+            PERFORM F-PEREZ-COMPONENTS-F32
         WHEN OTHER
             MOVE 0 TO L-KNOWN
     END-EVALUATE
@@ -2240,6 +2248,118 @@ F-DELTA-T-F32.
     IF L-STATUS = 0
         MOVE O-FB TO L-RES-B(1)
         MOVE 1 TO L-NRES
+    END-IF.
+
+F-PEREZ-SKY-DIFFUSE.
+    MOVE 0 TO W-M
+    MOVE L-ARG-B(1) TO P-B(1)
+    MOVE L-ARG-B(2) TO P-B(2)
+    MOVE L-ARG-B(3) TO P-B(3)
+    MOVE L-ARG-B(4) TO P-B(4)
+    MOVE L-ARG-B(5) TO P-B(5)
+    MOVE L-ARG-B(6) TO P-B(6)
+    MOVE L-ARG-B(7) TO P-B(7)
+    MOVE L-ARG-B(8) TO P-B(8)
+    CALL "rm_solar_perez_sky_diffuse" USING
+        BY VALUE P-1
+        BY VALUE P-2
+        BY VALUE P-3
+        BY VALUE P-4
+        BY VALUE P-5
+        BY VALUE P-6
+        BY VALUE P-7
+        BY VALUE P-8
+        BY REFERENCE O-D
+        BY REFERENCE RM-ERROR-DETAIL
+        RETURNING L-STATUS
+    IF L-STATUS = 0
+        MOVE O-DB TO L-RES-B(1)
+        MOVE 1 TO L-NRES
+    END-IF.
+
+F-PEREZ-SKY-DIFFUSE-F32.
+    MOVE 0 TO W-M
+    MOVE L-ARGF-B(1) TO Q-B(1)
+    MOVE L-ARGF-B(2) TO Q-B(2)
+    MOVE L-ARGF-B(3) TO Q-B(3)
+    MOVE L-ARGF-B(4) TO Q-B(4)
+    MOVE L-ARGF-B(5) TO Q-B(5)
+    MOVE L-ARGF-B(6) TO Q-B(6)
+    MOVE L-ARGF-B(7) TO Q-B(7)
+    MOVE L-ARGF-B(8) TO Q-B(8)
+    CALL "rmcob_perez_sky_diffuse_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
+        BY REFERENCE Q-5
+        BY REFERENCE Q-6
+        BY REFERENCE Q-7
+        BY REFERENCE Q-8
+        BY REFERENCE O-F
+        BY REFERENCE RM-ERROR-DETAIL
+        RETURNING L-STATUS
+    IF L-STATUS = 0
+        MOVE O-FB TO L-RES-B(1)
+        MOVE 1 TO L-NRES
+    END-IF.
+
+F-PEREZ-COMPONENTS.
+    MOVE 0 TO W-M
+    MOVE L-ARG-B(1) TO P-B(1)
+    MOVE L-ARG-B(2) TO P-B(2)
+    MOVE L-ARG-B(3) TO P-B(3)
+    MOVE L-ARG-B(4) TO P-B(4)
+    MOVE L-ARG-B(5) TO P-B(5)
+    MOVE L-ARG-B(6) TO P-B(6)
+    MOVE L-ARG-B(7) TO P-B(7)
+    MOVE L-ARG-B(8) TO P-B(8)
+    CALL "rm_solar_perez_components" USING
+        BY VALUE P-1
+        BY VALUE P-2
+        BY VALUE P-3
+        BY VALUE P-4
+        BY VALUE P-5
+        BY VALUE P-6
+        BY VALUE P-7
+        BY VALUE P-8
+        BY REFERENCE RM-PEREZ-PARTS
+        BY REFERENCE RM-ERROR-DETAIL
+        RETURNING L-STATUS
+    IF L-STATUS = 0
+        MOVE RM-PEREZ-PARTS-B(1) TO L-RES-B(1)
+        MOVE RM-PEREZ-PARTS-B(2) TO L-RES-B(2)
+        MOVE RM-PEREZ-PARTS-B(3) TO L-RES-B(3)
+        MOVE 3 TO L-NRES
+    END-IF.
+
+F-PEREZ-COMPONENTS-F32.
+    MOVE 0 TO W-M
+    MOVE L-ARGF-B(1) TO Q-B(1)
+    MOVE L-ARGF-B(2) TO Q-B(2)
+    MOVE L-ARGF-B(3) TO Q-B(3)
+    MOVE L-ARGF-B(4) TO Q-B(4)
+    MOVE L-ARGF-B(5) TO Q-B(5)
+    MOVE L-ARGF-B(6) TO Q-B(6)
+    MOVE L-ARGF-B(7) TO Q-B(7)
+    MOVE L-ARGF-B(8) TO Q-B(8)
+    CALL "rmcob_perez_components_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
+        BY REFERENCE Q-5
+        BY REFERENCE Q-6
+        BY REFERENCE Q-7
+        BY REFERENCE Q-8
+        BY REFERENCE RM-PEREZ-PARTS-F32
+        BY REFERENCE RM-ERROR-DETAIL
+        RETURNING L-STATUS
+    IF L-STATUS = 0
+        MOVE RM-PEREZ-PARTS-F32-B(1) TO L-RES-B(1)
+        MOVE RM-PEREZ-PARTS-F32-B(2) TO L-RES-B(2)
+        MOVE RM-PEREZ-PARTS-F32-B(3) TO L-RES-B(3)
+        MOVE 3 TO L-NRES
     END-IF.
 
 END PROGRAM RMCALLS.
