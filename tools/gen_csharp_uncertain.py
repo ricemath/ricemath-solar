@@ -68,12 +68,10 @@ def main() -> None:
          "the C library computes it.</summary>\n"),
         "public static class Uncertain\n{\n",
     ]
-    low.append("\n".join(propagate_text(s, inputs_of(i)) for s, i in ITEMS))
-    low.append("}\n")
+    low.extend(("\n".join(propagate_text(s, inputs_of(i)) for s, i in ITEMS), "}\n"))
     (ROOT / "csharp/src/Uncertain.cs").write_text("".join(low))
     over = [HEAD, "namespace RiceMath.Solar;\n\npublic static partial class Solar\n{\n"]
-    over.append("\n".join(overload_text(s, inputs_of(i)) for s, i in ITEMS))
-    over.append("}\n")
+    over.extend(("\n".join(overload_text(s, inputs_of(i)) for s, i in ITEMS), "}\n"))
     (ROOT / "csharp/src/Solar.Uncertain.cs").write_text("".join(over))
     print(len(ITEMS), "functions")
 
