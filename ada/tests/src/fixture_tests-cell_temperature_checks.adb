@@ -370,8 +370,12 @@ package body Cell_Temperature_Checks is
          Assert
            (Replay_Closure ("../tests/data/closure" & Suffix).Ok, "closure");
          Assert (Replay ("../tests/data/disc" & Suffix).Ok, "disc");
-         Assert (Rows (21) = 14 and Rows (22) = 88 and Rows (23) = 215, "disc rows");
-         Assert (Errors (21) = 5 and Errors (22) = 8 and Errors (23) = 15, "disc errors");
+         Assert
+           (Rows (21) = 14 and Rows (22) = 88 and Rows (23) = 215,
+            "disc rows");
+         Assert
+           (Errors (21) = 5 and Errors (22) = 8 and Errors (23) = 15,
+            "disc errors");
          Assert (Rows (8 .. 12) = [19, 272, 82, 15, 92], "irradiance rows");
          Assert (Errors (8 .. 12) = [4, 20, 12, 4, 12], "irradiance errors");
          for I in 13 .. 20 loop

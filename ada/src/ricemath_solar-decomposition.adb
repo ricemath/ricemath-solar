@@ -255,7 +255,8 @@ is
          if E.Kind /= No_Error then
             return (False, E);
          end if;
-         return Value (Real (Kn_Value (Long_Float (Kt), Long_Float (Airmass))));
+         return
+           Value (Real (Kn_Value (Long_Float (Kt), Long_Float (Airmass))));
       end Disc_Kn;
       function Disc
         (Ghi, Zenith, I0_Normal, Airmass_Absolute : Real) return Result
