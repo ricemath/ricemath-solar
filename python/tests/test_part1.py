@@ -41,6 +41,8 @@ def cases() -> list:
             label,
         )
     for row in FUNCTIONS:
+        if row[0][9:] not in NAMES:
+            continue  # the DISC functions have no wasm row; tests/test_disc.py replays them
         assert len(groups.get((row[0][9:], True), {})) >= 2, row[0]
     selected = []
     for group in groups.values():
