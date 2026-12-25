@@ -1,4 +1,5 @@
 /* Included by harness.c: Given tests/data/single_diode.tsv, When each row runs through the UDF, Then the value is inside the row tolerance and an invalid row gives an error cell. */
+#include <math.h>
 typedef XLOPER12 *(WINAPI *Diode5)(double, double, double, double, double);
 typedef XLOPER12 *(WINAPI *Diode6)(double, double, double, double, double, double);
 typedef XLOPER12 *(WINAPI *Diode10)(double, double, double, double, double, double, double, double, double, double);
@@ -10,22 +11,28 @@ static const XLOPER12 *diode_call(HMODULE library, unsigned which, const double 
     if (which == 1 || which == 2) { Diode6 f; LOAD(f, library, symbol); return f == NULL ? NULL : f(a[0], a[1], a[2], a[3], a[4], a[5]); }
     Diode5 f; LOAD(f, library, symbol); return f == NULL ? NULL : f(a[0], a[1], a[2], a[3], a[4]);
 }
-static int diode_row(HMODULE library, char *line, unsigned *valid, unsigned *invalid) {
-    char *c[16] = {0}; char *context = NULL; size_t columns = 0;
+static int diode_split(char *line, char **c) {
+    char *context = NULL; size_t columns = 0;
     for (char *part = strtok_s(line, "\t\r\n", &context); part != NULL && columns < 16; part = strtok_s(NULL, "\t\r\n", &context)) { c[columns++] = part; }
-    if (columns != 16) { return 1; }
+    return columns != 16;
+}
+static const XLOPER12 *diode_cell(const XLOPER12 *actual, unsigned which, const char *field) {
+    if (which != 0 && which != 5) { return actual; }
+    size_t index = 0; while (index < 11 && strcmp(field, diode_fields[index]) != 0) { ++index; }
+    if (index == 11 || actual->xltype != xltypeMulti || actual->val.array.lparray == NULL) { return NULL; }
+    return &actual->val.array.lparray[index - (which == 5 ? 5 : 0)];
+}
+static int diode_row(HMODULE library, char *line, unsigned *valid, unsigned *invalid) {
+    char *c[16] = {0};
+    if (diode_split(line, c) != 0) { return 1; }
     unsigned which = 0; while (which < 6 && strcmp(c[0], diode_names[which]) != 0) { ++which; }
     if (which == 6) { return 1; }
     double a[10] = {0}; for (size_t i = 0; i < 10; ++i) { if (strcmp(c[i + 1], "-") != 0) { a[i] = strtod(c[i + 1], NULL); } }
     const XLOPER12 *actual = diode_call(library, which, a);
     if (actual == NULL) { return 1; }
     if (strcmp(c[11], "-") != 0) { ++*invalid; return actual->xltype != xltypeErr; }
-    const XLOPER12 *cell = actual;
-    if (which == 0 || which == 5) {
-        size_t index = 0; while (index < 11 && strcmp(c[15], diode_fields[index]) != 0) { ++index; }
-        if (index == 11 || actual->xltype != xltypeMulti || actual->val.array.lparray == NULL) { return 1; }
-        cell = &actual->val.array.lparray[index - (which == 5 ? 5 : 0)];
-    }
+    const XLOPER12 *cell = diode_cell(actual, which, c[15]);
+    if (cell == NULL) { return 1; }
     ++*valid;
     return cell->xltype != xltypeNum || !(fabs(cell->val.num - strtod(c[12], NULL)) <= strtod(c[13], NULL));
 }

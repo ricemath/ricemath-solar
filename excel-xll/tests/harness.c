@@ -7,7 +7,6 @@
 #include <stringapiset.h>
 #include <errhandlingapi.h>
 #include <float.h>
-#include <math.h>
 #include <string.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
