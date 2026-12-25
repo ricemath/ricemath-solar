@@ -118,7 +118,7 @@ func geoDual(jd, deltaT dual, sel uint32, k0 int) (out [11]dual, dec [geoSeamCou
 	e := eps.rad()
 	nu := nu0.add(dpsi.mul(e.cos()))
 	l, b := lambda.rad(), beta.rad()
-	alpha, d3 := dualWrap(l.sin().mul(e.cos()).sub(b.tan().mul(e.sin())).atan2(l.cos()).deg(), sel, k0+3)
+	alpha, d3 := dualWrap(l.sin().mul(e.cos()).sub(b.tan().mul(e.sin())).atan2(l.cos()), sel, k0+3)
 	delta := b.sin().mul(e.cos()).add(b.cos().mul(e.sin()).mul(l.sin())).asin().deg()
 	meanLongitude, d4 := dualWrap(dualPoly(jme, []float64{280.4664567, 360007.6982779, 0.03032028, 1.0 / 49931.0, -(1.0 / 15300.0), -(1.0 / 2000000.0)}), sel, k0+4)
 	minutes := meanLongitude.sub(c(0.0057183)).sub(alpha).add(dpsi.mul(e.cos())).scale(4)
