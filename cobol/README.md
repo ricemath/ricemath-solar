@@ -661,7 +661,7 @@ COBOL name: `rm_solar_clearsky_index`. The `_f32` version takes and gives `COMP-
 
 COBOL name: `rm_solar_airmass_kasten1966`. The `_f32` version takes and gives `COMP-1`; call it as `rmcob_<name>_f32`. The result is the last argument before the error record; the status is the return value.
 
-**In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead, with the Kasten 1966 fit. Use it as the air mass input of the DISC model.
+**In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
 
 **Inputs:**
 
