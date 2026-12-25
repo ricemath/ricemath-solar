@@ -1,9 +1,10 @@
 """Write the section 'Functions with an uncertainty form' of docs/ada.md.
 
-Standard library only. Reads ada/src/*.ads. For each function that has a Measured overload, the
-section shows one plain call and one call with Measured inputs, with the argument names and the
-return types of the real signatures. The text between the two marker lines of docs/ada.md is
-replaced; nothing else is changed. With --check the file is not written: exit 1 when it differs.
+Standard library only. Reads ada/src/*.ads. For each function that has a
+Measured overload, the section shows one plain call and one call with Measured
+inputs, with the argument names and the return types of the real signatures.
+The text between the two marker lines of docs/ada.md is replaced; nothing else
+is changed. With --check the file is not written: exit 1 when it differs.
 """
 
 import pathlib
@@ -11,7 +12,10 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-BEGIN = "<!-- ada-uncertain-functions begin: written by tools/gen_ada_uncertain_docs.py -->"
+BEGIN = (
+    "<!-- ada-uncertain-functions begin: "
+    "written by tools/gen_ada_uncertain_docs.py -->"
+)
 END = "<!-- ada-uncertain-functions end -->"
 FUNC = re.compile(r"function\s+(\w+)\s*(\(.*?\))?\s*return\s+([\w.]+)\s*;", re.DOTALL)
 
@@ -24,18 +28,21 @@ def params(text: str) -> list[tuple[list[str], str]]:
         if ":" not in part:
             continue
         names, typ = part.split(":", 1)
-        out.append(([n.strip() for n in names.split(",")], " ".join(typ.split()).split(":=")[0].strip()))
+        typ = " ".join(typ.split()).split(":=")[0].strip()
+        out.append(([n.strip() for n in names.split(",")], typ))
     return out
 
 
 def collect(root: pathlib.Path = ROOT) -> dict[str, dict]:
     """Return {Name: info} for the functions that have a Measured overload."""
-    plain: dict[tuple[str, str], tuple[list[tuple[list[str], str]], str]] = {}
+    plain: dict[tuple[str, str], tuple[list[tuple[list[str], str]], str]]
+    plain = {}
     meas: dict[str, dict] = {}
     for path in sorted((root / "ada/src").glob("*.ads")):
         if "-" not in path.stem:
             continue
-        pkg = "Ricemath_Solar." + "_".join(w.capitalize() for w in path.stem.split("-", 1)[1].split("_"))
+        words = path.stem.split("-", 1)[1].split("_")
+        pkg = "Ricemath_Solar." + "_".join(w.capitalize() for w in words)
         for m in FUNC.finditer(path.read_text()):
             name, plist, ret = m.group(1), m.group(2), m.group(3)
             ps = params(plist) if plist else []
@@ -57,12 +64,14 @@ def render(root: pathlib.Path = ROOT) -> str:
         BEGIN, "",
         "## Functions with an uncertainty form", "",
         (
-            f"These {len(meas)} functions have a `Measured` overload with the same name and the same "
-            "argument order. Each `Measured` is a `Value` and a `Std_Dev`; `M.Exact (X)` is a number "
-            "with no uncertainty. The last argument `R` is an optional correlation matrix. A result "
-            "that is `Ok` has the value, the standard deviation, the gradient and the note, as "
-            "described in the section above. In the examples, each argument of the second call is "
-            "a `Measured` such as `(800.0, 10.0)`."
+            f"These {len(meas)} functions have a `Measured` overload with the "
+            "same name and the same argument order. Each `Measured` is a "
+            "`Value` and a `Std_Dev`; `M.Exact (X)` is a number with no "
+            "uncertainty. The last argument `R` is an optional correlation "
+            "matrix. A result that is `Ok` has the value, the standard "
+            "deviation, the gradient and the note, as described in the "
+            "section above. In the examples, each argument of the second "
+            "call is a `Measured` such as `(800.0, 10.0)`."
         ),
         "",
     ]
@@ -72,13 +81,16 @@ def render(root: pathlib.Path = ROOT) -> str:
         for names, typ in info["params"]:
             args += [n for n in names if n != "R" or "Correlation" not in typ]
         call = ", ".join(args)
-        plain_args = ", ".join(info["plain_names"] if info["plain_names"] is not None else args)
+        pn = info["plain_names"]
+        plain_args = ", ".join(pn if pn is not None else args)
         pkg = info["pkg"]
         lines += [
             f"### {name} (uncertainty)", "",
-            f"Package `{pkg}`. Plain call, then the call with `Measured` inputs:", "",
+            f"Package `{pkg}`. Plain call, then the call with `Measured` "
+            "inputs:", "",
             "```ada",
-            f"Plain : constant {info['plain_ret']} := {name} ({plain_args});",
+            f"Plain : constant {info['plain_ret']} := "
+            f"{name} ({plain_args});",
             f"Meas  : constant {info['ret']} := {name} ({call});",
             "```", "",
         ]
@@ -87,6 +99,7 @@ def render(root: pathlib.Path = ROOT) -> str:
 
 
 def main(argv: list[str]) -> int:
+    """Write or check the section of docs/ada.md; return the exit code."""
     path = ROOT / "docs/ada.md"
     text = path.read_text()
     section = render()
