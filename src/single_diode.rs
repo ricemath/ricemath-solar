@@ -364,7 +364,11 @@ pub fn voltage_at_current<T: Float>(
     check_range("i", i, T::ZERO, il)?;
     let c = Circuit::new(il, i0, a, rs, rsh);
     let hi = c.w_oc();
-    let w = solve(T::ZERO, hi, |w| (i - c.i(w), -c.di(w)));
+    // `I(w) = i` as `i0 expm1(w / a) + w / rsh = il - i`: no cancellation at `i = il`.
+    let gap = il - i;
+    let w = solve(T::ZERO, hi, |w| {
+        ((c.i0 * (w / c.a).exp_m1() + w * c.inv_rsh) - gap, -c.di(w))
+    });
     value(w - i * rs)
 }
 
