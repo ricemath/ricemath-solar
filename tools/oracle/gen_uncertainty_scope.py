@@ -89,6 +89,27 @@ CLOSED = [
         "jump",
     ),
     (
+        "spa_topocentric",
+        "topocentric hour angle wraps by 360 degrees",
+        "src/spa_topocentric/uncertain_forms.rs:topocentric_dual",
+        "step 360",
+        "jump",
+    ),
+    (
+        "spa_topocentric",
+        "refraction switches on at -(0.26667 + refraction)",
+        "src/spa_topocentric/uncertain_forms.rs:topocentric_dual",
+        "step of the refraction at the horizon, about 0.5 degree",
+        "jump",
+    ),
+    (
+        "spa_topocentric",
+        "azimuth wraps by 360 degrees",
+        "src/spa_topocentric/uncertain_forms.rs:topocentric_dual",
+        "step 360",
+        "jump",
+    ),
+    (
         "spa_geocentric",
         "longitude, right ascension and sidereal time wrap",
         "src/spa_geocentric.rs:limit",
