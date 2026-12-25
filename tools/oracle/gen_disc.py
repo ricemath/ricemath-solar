@@ -10,7 +10,6 @@ import math
 import pathlib
 import platform
 from collections.abc import Callable
-from typing import Any
 
 import mpmath as mp
 import numpy as np
@@ -54,7 +53,7 @@ def fl(v: str) -> float:
     return np.float64(v)
 
 
-def evaluate(function: str, args: list, kind: str, *, parts: bool = False) -> Any:
+def evaluate(function: str, args: list, kind: str, *, parts: bool = False) -> float | mp.mpf:
     """Evaluate one function with mpmath (kind mp) or numpy float64 (kind x)."""
     num, exp, cos = (mpnum, mp.exp, mp.cos) if kind == "mp" else (fl, np.exp, np.cos)
     conv = mp.mpf if kind == "mp" else np.float64
@@ -96,7 +95,7 @@ def sensitivity(function: str, args: list[float], j: int) -> float:
     return abs(v * mp.diff(lambda t: partial(function, args, j, t), v))
 
 
-def scale_of(function: str, args: list[float], o: Any) -> float:
+def scale_of(function: str, args: list[float], o: float | mp.mpf) -> float:
     """Size sum |o| + |a do/da| (+ the parts size) used to scale the tolerance."""
     scale = abs(o) + sum(sensitivity(function, args, i) for i, v in enumerate(args) if v != 0)
     if function != "airmass_kasten1966":
