@@ -1294,6 +1294,61 @@ static int32_t call_reindl_sky_diffuse_f32(const double *a, double *out,
   }
   return code;
 }
+static int32_t call_perez_sky_diffuse(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  (void)s;
+  (void)lengths;
+  double r = 0;
+  const int32_t code = rm_solar_perez_sky_diffuse((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], (double)a[5], (double)a[6], (double)a[7], &r, d);
+  if (code == 0) {
+    out[0] = r;
+  }
+  return code;
+}
+static int32_t call_perez_sky_diffuse_f32(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  (void)s;
+  (void)lengths;
+  float r = 0;
+  const int32_t code = rm_solar_perez_sky_diffuse_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], (float)a[6], (float)a[7], &r, d);
+  if (code == 0) {
+    out[0] = (double)r;
+  }
+  return code;
+}
+static int32_t call_perez_components(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  (void)s;
+  (void)lengths;
+  rm_solar_perez_parts r;
+  (void)memset(&r, 0, sizeof r);
+  const int32_t code = rm_solar_perez_components((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], (double)a[5], (double)a[6], (double)a[7], &r, d);
+  if (code == 0) {
+    out[0] = r.isotropic;
+    out[1] = r.circumsolar;
+    out[2] = r.horizon;
+  }
+  return code;
+}
+static int32_t call_perez_components_f32(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  (void)s;
+  (void)lengths;
+  rm_solar_perez_parts_f32 r;
+  (void)memset(&r, 0, sizeof r);
+  const int32_t code = rm_solar_perez_components_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], (float)a[6], (float)a[7], &r, d);
+  if (code == 0) {
+    out[0] = (double)r.isotropic;
+    out[1] = (double)r.circumsolar;
+    out[2] = (double)r.horizon;
+  }
+  return code;
+}
+static const char *fields_perez_components[] = {"isotropic", "circumsolar", "horizon"};
 static int32_t call_klucher_sky_diffuse(const double *a, double *out,
     const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
 {
@@ -1492,6 +1547,8 @@ static const rm_mex_entry rm_mex_table[] = {
   {"sunset_hour_angle", 2U, 1U, NULL, 0U, NULL, call_sunset_hour_angle, call_sunset_hour_angle_f32},
   {"daily_extraterrestrial_horizontal", 3U, 1U, NULL, 0U, NULL, call_daily_extraterrestrial_horizontal, call_daily_extraterrestrial_horizontal_f32},
   {"reindl_sky_diffuse", 8U, 1U, NULL, 0U, NULL, call_reindl_sky_diffuse, call_reindl_sky_diffuse_f32},
+  {"perez_sky_diffuse", 8U, 1U, NULL, 0U, NULL, call_perez_sky_diffuse, call_perez_sky_diffuse_f32},
+  {"perez_components", 8U, 3U, fields_perez_components, 0U, NULL, call_perez_components, call_perez_components_f32},
   {"klucher_sky_diffuse", 6U, 1U, NULL, 0U, NULL, call_klucher_sky_diffuse, call_klucher_sky_diffuse_f32},
   {"king_sky_diffuse", 4U, 1U, NULL, 0U, NULL, call_king_sky_diffuse, call_king_sky_diffuse_f32},
   {"sun_rise_transit_set", 3U, 3U, fields_sun_rise_transit_set, 4U, sizes_sun_rise_transit_set, call_sun_rise_transit_set, NULL},

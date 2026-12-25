@@ -43,7 +43,11 @@ function test_replay()
     fprintf("Octave replay: %d rows, %d functions, %d differences\n", ...
             count, sum(seen), differences);
     assert(ended, "missing END");
-    assert(isequal(sort(names(:)), sort(ricemath_solar_call("functions"))));
+    % The WebAssembly module that writes the records lacks the Perez functions: test_perez replays
+    % them from tests/data.
+    bound = sort(ricemath_solar_call("functions"));
+    bound = bound(cellfun(@isempty, regexp(bound, '^perez_', 'once')));
+    assert(isequal(sort(names(:)), bound(:)));
     assert(all(seen), "every bound function must have a record");
     assert(differences == 0, "native/Octave replay differences");
 end

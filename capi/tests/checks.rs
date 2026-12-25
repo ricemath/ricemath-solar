@@ -277,7 +277,7 @@ mod tests {
             .filter(|l| l.contains("_propagate(") || l.contains("_u("))
             .count();
         assert!(propagate > 0);
-        assert_eq!(table.len() + 65, declarations.len() - 4 - propagate);
+        assert_eq!(table.len() + 69, declarations.len() - 4 - propagate);
         assert!(
             optional
                 .lines()

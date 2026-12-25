@@ -12,6 +12,8 @@
 \alias{extraterrestrial_irradiance}
 \alias{haurwitz_ghi}
 \alias{ineichen_perez}
+\alias{perez_sky_diffuse}
+\alias{perez_components}
 \alias{clearness_index}
 \alias{erbs_diffuse_fraction}
 \alias{erbs}
@@ -73,6 +75,8 @@ absolute_air_mass(relative_air_mass, pressure)
 extraterrestrial_irradiance(day_of_year, solar_constant)
 haurwitz_ghi(zenith)
 ineichen_perez(zenith, air_mass, linke_turbidity, altitude, dni_extra)
+perez_sky_diffuse(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute)
+perez_components(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute)
 clearness_index(ghi, zenith, dni_extra)
 erbs_diffuse_fraction(clearness_index)
 erbs(ghi, zenith, dni_extra)
