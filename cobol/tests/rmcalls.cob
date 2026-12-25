@@ -285,6 +285,10 @@ MAIN-LOGIC.
             PERFORM F-KING-SKY-DIFFUSE
         WHEN "king_sky_diffuse_f32"
             PERFORM F-KING-SKY-DIFFUSE-F32
+        WHEN "delta_t"
+            PERFORM F-DELTA-T
+        WHEN "delta_t_f32"
+            PERFORM F-DELTA-T-F32
         WHEN OTHER
             MOVE 0 TO L-KNOWN
     END-EVALUATE
@@ -2204,6 +2208,32 @@ F-KING-SKY-DIFFUSE-F32.
         BY VALUE Q-2
         BY VALUE Q-3
         BY VALUE Q-4
+        BY REFERENCE O-F
+        BY REFERENCE RM-ERROR-DETAIL
+        RETURNING L-STATUS
+    IF L-STATUS = 0
+        MOVE O-FB TO L-RES-B(1)
+        MOVE 1 TO L-NRES
+    END-IF.
+
+F-DELTA-T.
+    MOVE 0 TO W-M
+    MOVE L-ARG-B(1) TO P-B(1)
+    CALL "rm_solar_delta_t" USING
+        BY VALUE P-1
+        BY REFERENCE O-D
+        BY REFERENCE RM-ERROR-DETAIL
+        RETURNING L-STATUS
+    IF L-STATUS = 0
+        MOVE O-DB TO L-RES-B(1)
+        MOVE 1 TO L-NRES
+    END-IF.
+
+F-DELTA-T-F32.
+    MOVE 0 TO W-M
+    MOVE L-ARGF-B(1) TO Q-B(1)
+    CALL "rm_solar_delta_t_f32" USING
+        BY VALUE Q-1
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS

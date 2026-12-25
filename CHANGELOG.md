@@ -4,6 +4,7 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 
 ## Unreleased
 
+- COBOL: copybook RMSOLAR-UNCERTAIN and program `cobol/src/rmsolar_u.cob` with one `-U` entry for every C `_propagate` function (value, standard deviation, note, optional gradient and correlation) and `RM-NOTE-TEXT-U`. Plain calls do not change.
 - C release: archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline. Each archive is replayed against the baseline results before packing.
 
 - Excel: both add-ins have a `_U` function beside each function that has a measured form. The arguments are the inputs, then one standard deviation for each input; the result is a row of value, std_dev and note for each output. Existing formulas do not change.
