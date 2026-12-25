@@ -140,7 +140,16 @@ fn ideal_cell_open_circuit_voltage_is_closed_form() {
 #[test]
 fn zero_irradiance_gives_zero_photocurrent_and_infinite_shunt() {
     let p = desoto_parameters(
-        0.0_f64, 25.0, 0.003, 1.8, 6.0, 1e-10, 300.0, 0.3, 1.121, -0.0002677,
+        0.0_f64,
+        25.0,
+        0.003,
+        1.8,
+        6.0,
+        1e-10,
+        300.0,
+        0.3,
+        1.121,
+        -0.000_267_7,
     )
     .unwrap();
     assert_eq!(p.il, 0.0);
@@ -155,7 +164,16 @@ fn zero_irradiance_gives_zero_photocurrent_and_infinite_shunt() {
 #[test]
 fn reference_conditions_keep_reference_values() {
     let p = desoto_parameters(
-        1000.0_f64, 25.0, 0.003, 1.8, 6.0, 1e-10, 300.0, 0.3, 1.121, -0.0002677,
+        1000.0_f64,
+        25.0,
+        0.003,
+        1.8,
+        6.0,
+        1e-10,
+        300.0,
+        0.3,
+        1.121,
+        -0.000_267_7,
     )
     .unwrap();
     assert_eq!((p.il, p.a, p.rs), (6.0, 1.8, 0.3));

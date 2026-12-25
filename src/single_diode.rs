@@ -230,7 +230,7 @@ fn solve<T: Float>(lo: T, hi: T, f: impl Fn(T) -> (T, T)) -> T {
 #[expect(
     clippy::too_many_arguments,
     clippy::similar_names,
-    reason = "ten De Soto reference values"
+    reason = "ten De Soto values"
 )]
 pub fn desoto_parameters<T: Float>(
     s: T,
