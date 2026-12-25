@@ -93,7 +93,7 @@ It is in the package `Ricemath_Solar.Decomposition` (`Generic_Models`).
 ```ada
 R : constant Model.Result := Model.Airmass_Kasten1966 (Zenith);
 ```
-The test `Fixture_Tests` checks this call: the result is about 1.3036795 for a zenith of 40 degrees, but that call is not run by the test; the replay of `tests/data/disc.tsv` checks the function.
+The test `Fixture_Tests` checks this call: the result is about 1.3036795 for a zenith of 40 degrees.
 
 ### Analytic_Sun_Position
 

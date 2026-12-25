@@ -375,6 +375,9 @@ package body Cell_Temperature_Checks is
             < 1.0e-3,
             "disc documented example");
          Assert
+           (abs (D.Airmass_Kasten1966 (40.0).Value - 1.3036795) < 1.0e-5,
+            "airmass_kasten1966 documented example");
+         Assert
            (abs (D.Disc_Kn (0.5, 1.5).Value - 0.1604753) < 1.0e-5,
             "disc_kn documented example");
          Assert
