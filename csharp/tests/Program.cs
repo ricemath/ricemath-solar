@@ -22,8 +22,8 @@ public static class Program
             }
 
             Coverage();
-            Replay();
             SingleDiode();
+            Replay();
             DeltaT();
             ArraysAndErrors();
             Threads();
@@ -148,6 +148,14 @@ public static class Program
             : Solar.TableIam(flat[0], flat[1..(1 + n)], flat[(1 + n)..]);
     }
 
+    private static double Reference(string text) => text switch
+    {
+        "inf" => double.PositiveInfinity,
+        "-inf" => double.NegativeInfinity,
+        "nan" => double.NaN,
+        _ => double.Parse(text, CultureInfo.InvariantCulture),
+    };
+
     // Given the single-diode reference files, when each row is called, then value and error agree.
     private static void SingleDiode()
     {
@@ -167,7 +175,7 @@ public static class Program
                 string[] col = line.Split('\t');
                 int index = Array.IndexOf(first, col[0]);
                 int count = index < 0 ? 5 : arity[index];
-                double[] args = col[1..(1 + count)].Select(s => double.Parse(s, CultureInfo.InvariantCulture)).ToArray();
+                double[] args = col[1..(1 + count)].Select(Reference).ToArray();
                 MethodInfo method = typeof(Solar).GetMethods(BindingFlags.Public | BindingFlags.Static)
                     .Single(m => m.Name == Pascal(col[0]) && IsSingle(m) == single);
                 object[] converted = method.GetParameters().Select((p, k) => Convert(p.ParameterType, args[k])).ToArray();
