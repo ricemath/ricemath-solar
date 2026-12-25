@@ -358,8 +358,8 @@ package body Second_Half_Tests is
    --  the same nominal value, and its Std_Dev matches a central difference.
    procedure Test_Perez (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      File : Ada.Text_IO.File_Type;
-      Rows : Natural := 0;
+      File    : Ada.Text_IO.File_Type;
+      Rows    : Natural := 0;
       Checked : Natural := 0;
       type Vec is array (1 .. 8) of Long_Float;
       function Plain (X : Vec) return Long_Float
@@ -431,7 +431,8 @@ package body Second_Half_Tests is
                        (TP.M.Value (R.Out_Value) = Plain (X),
                         "perez: nominal is bit-identical");
                      for I in Vec'Range loop
-                        exit when Checked >= 3
+                        exit when
+                          Checked >= 3
                           or else X (1) < 1.0
                           or else X (3) < 1.0
                           or else X (3) > 80.0;

@@ -124,11 +124,6 @@ package body Position_Checks is
                    (A (1), A (2), A (3), A (4), A (5), A (6)));
          elsif Name = "king_sky_diffuse" then
             return Done (Tg.King_Sky_Diffuse (A (1), A (2), A (3), A (4)));
-         elsif Name = "perez_sky_diffuse" then
-            return
-              Done
-                (Tg.Perez_Sky_Diffuse
-                   (A (1), A (2), A (3), A (4), A (5), A (6), A (7), A (8)));
          elsif Name = "hour_angle" then
             return Done_P (Pg.Hour_Angle (A (1), A (2), A (3)));
          elsif Name = "sunset_hour_angle" then
@@ -327,9 +322,6 @@ package body Position_Checks is
          Assert
            (Trans_Replay ("../tests/data/transposition_more" & Suffix).Ok,
             "transposition_more");
-         Assert
-           (Trans_Replay ("../tests/data/perez_sky_diffuse" & Suffix).Ok,
-            "perez_sky_diffuse");
          if Real'Machine_Mantissa /= 24 then
             Assert
               (Values_Replay ("../tests/data/sun_times.tsv").Ok, "sun_times");
