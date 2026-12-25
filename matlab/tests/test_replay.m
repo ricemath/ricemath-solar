@@ -43,7 +43,11 @@ function test_replay()
     fprintf("Octave replay: %d rows, %d functions, %d differences\n", ...
             count, sum(seen), differences);
     assert(ended, "missing END");
-    assert(isequal(sort(names(:)), sort(ricemath_solar_call("functions"))));
+    % The WASM table lacks the single-diode functions, which have their own reference test.
+    bound = ricemath_solar_call("functions");
+    extra = {"desoto_parameters", "current_at_voltage", "voltage_at_current", ...
+             "open_circuit_voltage", "short_circuit_current", "max_power_point"};
+    assert(isequal(sort(names(:)), sort(setdiff(bound(:), extra(:)))));
     assert(all(seen), "every bound function must have a record");
     assert(differences == 0, "native/Octave replay differences");
 end

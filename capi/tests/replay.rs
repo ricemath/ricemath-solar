@@ -617,8 +617,13 @@ mod tests {
             include_str!("../../tests/fixtures/values.tsv"),
             SUN_TIMES,
             DELTA_T,
+            include_str!("../../tests/data/single_diode.tsv"),
         ];
-        let mut f32_texts = vec![include_str!("../../tests/fixtures/values_f32.tsv"), DELTA_T];
+        let mut f32_texts = vec![
+            include_str!("../../tests/fixtures/values_f32.tsv"),
+            DELTA_T,
+            include_str!("../../tests/data/single_diode_f32.tsv"),
+        ];
         f64_texts.extend(DATA.iter().map(|d| d.1));
         f32_texts.extend(DATA.iter().map(|d| d.3));
         let (have_f64, have_f32) = (names(f64_texts), names(f32_texts));
@@ -648,9 +653,9 @@ mod tests {
             missing_f32.is_empty(),
             "f32 exports with no replay: {missing_f32:?}"
         );
-        // 55 numeric f64 exports plus the three exempt ones; 49 f32 exports.
+        // 61 numeric f64 exports plus the four exempt ones; 55 f32 exports.
         let counts = (f64_names.len(), f32_names.len());
-        assert_eq!(counts, (59, 49), "{f64_names:?} {f32_names:?}");
+        assert_eq!(counts, (65, 55), "{f64_names:?} {f32_names:?}");
     }
 
     #[test]

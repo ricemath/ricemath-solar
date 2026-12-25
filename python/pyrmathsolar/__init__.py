@@ -23,10 +23,12 @@ else:
 __all__ = [
     "AnalyticPosition",
     "Components",
+    "DesotoParameters",
     "ErrorKind",
     "Geocentric",
     "InvalidInputError",
     "LibraryNotFoundError",
+    "MaxPowerPoint",
     "NearLimitWarning",
     "NoValueError",
     "NullPointerError",
