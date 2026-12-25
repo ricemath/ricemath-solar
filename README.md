@@ -123,8 +123,8 @@ Angles are in degrees. Zenith is from vertical. Azimuth is eastward from north. 
 Decomposition and transposition keep the input irradiance unit when all inputs use the same unit.
 AOI means angle of incidence. POA means plane of array. The caller supplies the coefficients.
 
-The crate has 55 public functions. The 25 functions that [the crate root](https://github.com/ricemath/ricemath-solar/blob/main/src/lib.rs) re-exports
-have `crate root` in the Where column of the index. The other 30 are reached by their module path only, for example
+The crate has 57 public functions. The 25 functions that [the crate root](https://github.com/ricemath/ricemath-solar/blob/main/src/lib.rs) re-exports
+have `crate root` in the Where column of the index. The other 32 are reached by their module path only, for example
 `ricemath_solar::position::sun_rise_transit_set`. Each name in the index links to its section.
 The `Float` trait methods (`from_f64`, `to_f64`, `abs`, `min`, `max`, `floor`, `sqrt`, `powf`, `exp`, `exp_m1`,
 `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `radians`, `degrees`, `is_nan`, `is_finite`)
