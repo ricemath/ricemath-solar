@@ -128,27 +128,28 @@ replay!(
 fn c_invalid_input_and_null_pointer() {
     let mut out = 0.0_f64;
     // SAFETY: out is a live local; detail is null.
-    let (bad, null) = unsafe {
-        (
-            c::rm_solar_current_at_voltage(
-                f64::NAN,
-                5.0,
-                1e-10,
-                1.5,
-                0.3,
-                300.0,
-                &raw mut out,
-                ptr::null_mut(),
-            ),
-            c::rm_solar_short_circuit_current(
-                5.0,
-                1e-10,
-                1.5,
-                0.3,
-                300.0,
-                ptr::null_mut(),
-                ptr::null_mut(),
-            ),
+    let bad = unsafe {
+        c::rm_solar_current_at_voltage(
+            f64::NAN,
+            5.0,
+            1e-10,
+            1.5,
+            0.3,
+            300.0,
+            &raw mut out,
+            ptr::null_mut(),
+        )
+    };
+    // SAFETY: the null out pointer is the case under test; detail is null.
+    let null = unsafe {
+        c::rm_solar_short_circuit_current(
+            5.0,
+            1e-10,
+            1.5,
+            0.3,
+            300.0,
+            ptr::null_mut(),
+            ptr::null_mut(),
         )
     };
     assert_eq!(bad, 1 + 256);
