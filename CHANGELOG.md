@@ -4,6 +4,8 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 
 ## Unreleased
 
+- Rust: `transposition::perez_sky_diffuse` and `perez_components` (Perez 1990 sky diffuse model, eight clearness bins).
+
 - COBOL: copybook RMSOLAR-UNCERTAIN and program `cobol/src/rmsolar_u.cob` with one `-U` entry for every C `_propagate` function (value, standard deviation, note, optional gradient and correlation) and `RM-NOTE-TEXT-U`. Plain calls do not change.
 - C release: archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline. Each archive is replayed against the baseline results before packing.
 

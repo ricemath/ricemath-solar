@@ -1039,6 +1039,60 @@ Module: `transposition`.
 
 **Method:** Uses the Reindl sky-light model.
 
+### perez_sky_diffuse
+
+**In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model that most solar energy programs use as the standard.
+
+**More detail:** The Perez model splits sky light into an even part, a bright part around the Sun and a bright band at the horizon. Two brightness factors come from the sky clearness and the sky brightness, with coefficients that depend on one of eight clearness bins. The result jumps where the clearness crosses a bin bound; this is a property of the model. A sum below 0 gives 0, and a DHI of 0 gives 0.
+
+**How it fits:** Use [perez_components](#perez_components) to see the three parts. Compare with [reindl_sky_diffuse](#reindl_sky_diffuse) and [hay_davies_sky_diffuse](#hay_davies_sky_diffuse). Add [beam_component](#beam_component) and [ground_diffuse](#ground_diffuse) separately.
+
+**Inputs:**
+
+- `surface_tilt`: degrees; surface slope; [0, 180].
+- `surface_azimuth`: degrees eastward from north; surface direction; [-360, 360].
+- `solar_zenith`: degrees from vertical; Sun position; [0, 180].
+- `solar_azimuth`: degrees eastward from north; Sun direction; [-360, 360].
+- `dni`: W/m²; direct sunlight on a surface facing the Sun; at least 0.
+- `dhi`: W/m²; scattered sunlight on a horizontal surface; at least 0.
+- `dni_extra`: W/m²; direct sunlight outside the atmosphere; greater than 0.
+- `airmass_absolute`: no unit; air mass corrected for pressure; at least 0.
+
+**Result:** Sky diffuse irradiance on the panel, in W/m².
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Uses the Perez 1990 sky-light model (Sandia PV Performance Modeling Collaborative page "Perez Sky Diffuse Model").
+
+**Example:** `perez_sky_diffuse(0.0, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.3)` returns 100.0 (a flat panel sees all of the DHI).
+
+### perez_components
+
+**In plain words:** Gives the three parts of the Perez sky light on a sloped panel: even, around the Sun and at the horizon.
+
+**More detail:** The parts are not clamped, so a part, or their sum, can be below 0. [perez_sky_diffuse](#perez_sky_diffuse) adds them and clamps the sum at 0. All parts are 0 when DHI is 0. The parts jump where the clearness crosses a bin bound.
+
+**How it fits:** Use it to see which part drives the result of [perez_sky_diffuse](#perez_sky_diffuse).
+
+**Inputs:**
+
+- `surface_tilt`: degrees; surface slope; [0, 180].
+- `surface_azimuth`: degrees eastward from north; surface direction; [-360, 360].
+- `solar_zenith`: degrees from vertical; Sun position; [0, 180].
+- `solar_azimuth`: degrees eastward from north; Sun direction; [-360, 360].
+- `dni`: W/m²; direct sunlight on a surface facing the Sun; at least 0.
+- `dhi`: W/m²; scattered sunlight on a horizontal surface; at least 0.
+- `dni_extra`: W/m²; direct sunlight outside the atmosphere; greater than 0.
+- `airmass_absolute`: no unit; air mass corrected for pressure; at least 0.
+
+**Result:** The isotropic, circumsolar and horizon parts, in W/m².
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Uses the Perez 1990 sky-light model.
+
+**Example:** `perez_components(0.0, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.3)` returns parts that add up to 100.0.
+
 ### klucher_sky_diffuse
 
 **In plain words:** Estimates scattered sky light on a sloped panel with uneven sky brightness. Use it as the Klucher alternative to a uniformly bright sky.
