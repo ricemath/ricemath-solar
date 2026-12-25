@@ -13,7 +13,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIT = re.compile(r"^pub fn (\w+)<T: Float>\(([^)]*)\)\s*->\s*Result<T, Error>", re.M | re.S)
-ROW = re.compile(r"^\s*row!\(\d+,\s*\w+,\s*(\w+),", re.M)
+ROW = re.compile(r"^\s*row!\(\s*\d+,\s*\w+,\s*(\w+),", re.M)
 
 
 def fitting(sources: dict[str, str]) -> set[str]:
@@ -71,7 +71,7 @@ def self_test() -> None:
     """Run both checks on small texts."""
     plain = "pub fn alpha<T: Float>(a: T, b: T) -> Result<T, Error> {\n"
     other = "pub fn beta<T: Float>(a: T, n: usize) -> Result<T, Error> {\n"
-    bulk = "    row!(1, m, alpha, [\"a\", \"b\"], [0, 1]),\n"
+    bulk = "    row!(\n 1,\n m,\n alpha, [\"a\", \"b\"], [0, 1]),\n"
     assert not_in_table({"src/m.rs": plain + other}, "") == ["alpha"]
     assert not_in_table({"src/m.rs": plain + other}, bulk) == []
     spec = "functions: [alpha]\ncitations:\n  - source: s\n    locator: \"eq. 1\"\n    read: direct\n"
