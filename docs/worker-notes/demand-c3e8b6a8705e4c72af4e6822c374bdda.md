@@ -35,3 +35,4 @@ Fix: replay.h function_names lacked airmass_kasten1966, disc_kn, disc (ids 55-57
 - 2026-12-25T13:14:53Z launcher: no commit for 60 s; 2058 s elapsed. Files changed so far: docs/worker-notes/demand-c3e8b6a8705e4c72af4e6822c374bdda.md, excel-xll/tests/replay.h.
 - 2026-12-25T13:15:53Z launcher: no commit for 60 s; 2118 s elapsed. Files changed so far: docs/worker-notes/demand-c3e8b6a8705e4c72af4e6822c374bdda.md, excel-xll/tests/replay.h.
 - 2026-12-25T13:16:54Z launcher: no commit for 60 s; 2180 s elapsed. Files changed so far: docs/worker-notes/demand-c3e8b6a8705e4c72af4e6822c374bdda.md, excel-xll/tests/replay.h.
+- 2026-12-25T13:17:55Z launcher: no commit for 60 s; 2240 s elapsed. Files changed so far: docs/worker-notes/demand-c3e8b6a8705e4c72af4e6822c374bdda.md, excel-xll/tests/replay.h.
