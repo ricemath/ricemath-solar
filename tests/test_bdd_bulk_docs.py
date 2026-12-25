@@ -54,7 +54,7 @@ def examples(text: str) -> dict[str, str]:
     return {m.group(1): m.group(2) for m in re.finditer(pattern, text, re.DOTALL)}
 
 
-async def _spawn(args: list[str], timeout: int) -> tuple[int, str, str]:
+async def _spawn(args: list[str], seconds: int) -> tuple[int, str, str]:
     """Run a program with the test environment and return its status, stdout and stderr."""
     proc = await asyncio.create_subprocess_exec(
         *args,
@@ -63,13 +63,13 @@ async def _spawn(args: list[str], timeout: int) -> tuple[int, str, str]:
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
     )
-    out, err = await asyncio.wait_for(proc.communicate(), timeout)
+    out, err = await asyncio.wait_for(proc.communicate(), seconds)
     return proc.returncode or 0, out.decode(), err.decode()
 
 
-def run_process(args: list[str], timeout: int) -> tuple[int, str, str]:
+def run_process(args: list[str], seconds: int) -> tuple[int, str, str]:
     """Run a program and wait for it; a child of this test, not a shell."""
-    return asyncio.run(_spawn(args, timeout))
+    return asyncio.run(_spawn(args, seconds))
 
 
 def check_examples(text: str) -> list[str]:
@@ -121,8 +121,11 @@ def check_facts(text: str) -> list[str]:
         problems.append("measurements is empty")
     for row in measured:
         problems += [f"measurements: {k} is missing" for k in keys if k not in row]
-        problems += [f"measurements: {k} is not a positive number"
-                     for k in keys[2:] if not isinstance(row.get(k), (int, float)) or row[k] <= 0]
+        problems += [
+            f"measurements: {k} is not a positive number"
+            for k in keys[2:]
+            if not isinstance(row.get(k), (int, float)) or row[k] <= 0
+        ]
     if socket.gethostname().lower() in text.lower():
         problems.append("the file has the name of a machine")
     return problems
@@ -191,8 +194,11 @@ def test_facts_agree() -> None:
     assert {m["rows"] for m in json.loads(text)["measurements"]} >= {1000, 100000}
     table = bulk_table(BENCH.read_text(encoding="utf-8"))
     for m in json.loads(text)["measurements"]:
-        assert table[m["rows"]] == [m["python_loop_ns_per_row"], m["bulk_call_ns_per_row"],
-                                    m["rust_loop_ns_per_row"]]
+        assert table[m["rows"]] == [
+            m["python_loop_ns_per_row"],
+            m["bulk_call_ns_per_row"],
+            m["rust_loop_ns_per_row"],
+        ]
 
 
 def test_wrong_count() -> None:

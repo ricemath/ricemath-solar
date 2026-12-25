@@ -6,9 +6,9 @@ Needs the C library (RICEMATH_SOLAR_LIB or target/release) and cargo for the Rus
 """
 
 import argparse
+import asyncio
 import importlib
 import os
-import subprocess
 import sys
 import time
 from array import array
@@ -34,11 +34,21 @@ def best(run: Callable[[], None], rows: int, reps: int) -> float:
     return least
 
 
+async def _cargo(command: list[str]) -> str:
+    """Run the cargo command in the repository and return its stdout."""
+    proc = await asyncio.create_subprocess_exec(*command, cwd=ROOT, stdout=asyncio.subprocess.PIPE)
+    out, _ = await proc.communicate()
+    if proc.returncode:
+        message = f"cargo bench failed with status {proc.returncode}"
+        raise SystemExit(message)
+    return out.decode()
+
+
 def rust_loop(rows: int) -> float:
     """Run the Rust bench for the loop and return its ns for each row."""
     command = ["cargo", "bench", "--offline", "--bench", "bulk_rows", "--", str(rows)]
-    done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=True)
-    for line in done.stdout.splitlines():
+    done = asyncio.run(_cargo(command))
+    for line in done.splitlines():
         if line.startswith("rust_loop "):
             return float(line.split()[2])
     message = "no rust_loop line in the output of the bench"
