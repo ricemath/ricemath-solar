@@ -19,3 +19,4 @@ Start: run gate, find why it exits 1 (Cargo.toml manifest path missing under XLL
 Fix: replay.h function_names lacked airmass_kasten1966, disc_kn, disc (ids 55-57); appended. Rerun gate.
 - 2026-12-25T12:59:45Z launcher: no commit for 60 s; 1150 s elapsed. Files changed so far: docs/worker-notes/demand-c3e8b6a8705e4c72af4e6822c374bdda.md, excel-xll/tests/replay.h.
 - 2026-12-25T13:00:45Z launcher: no commit for 60 s; 1210 s elapsed. Files changed so far: docs/worker-notes/demand-c3e8b6a8705e4c72af4e6822c374bdda.md, excel-xll/tests/replay.h.
+- 2026-12-25T13:01:45Z launcher: no commit for 60 s; 1271 s elapsed. Files changed so far: docs/worker-notes/demand-c3e8b6a8705e4c72af4e6822c374bdda.md, excel-xll/tests/replay.h.
