@@ -1,9 +1,17 @@
 //! The gate check of the scope page against the C header: it passes for the real header and
 //! fails when the forms of an in-scope function are removed.
 
+#![cfg(unix)]
+
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn run(header: Option<&std::path::Path>) -> Option<(bool, String)> {
+    if !tool_present("python3", "--version") {
+        return None;
+    }
     let mut c = Command::new("python3");
     c.args(["-I", "tools/check_uncertain_scope.py"]);
     if let Some(h) = header {

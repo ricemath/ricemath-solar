@@ -1,5 +1,8 @@
 //! Acceptance checks for the public function reading guide.
 
+mod tool_present;
+use tool_present::tool_present;
+
 const PAGE: &str = include_str!("../docs/pages/functions.md");
 
 fn sections() -> Vec<(&'static str, &'static str)> {
@@ -39,7 +42,11 @@ fn preserve_function_facts() {
 }
 
 #[test]
+#[cfg(unix)]
 fn synchronized_explanations() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given the language pages, when compared with the catalog, then explanations agree.
     let output = std::process::Command::new("python3")
         .args(["-I", "tools/check_pages.py"])
@@ -163,6 +170,9 @@ fn function_reading_links() {
 #[test]
 #[ignore = "requires network; run explicitly to verify Wikipedia reading links"]
 fn function_reading_links_http() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given the reading links, when fetched, then each reaches an English article with HTTP 200.
     let check = r"
 from concurrent.futures import ThreadPoolExecutor
