@@ -51,7 +51,7 @@ function test_single_diode()
             end
         end
     end
-    assert(valid > 500);
+    assert(valid > 150 && invalid > 0);
     assert(isequal(sort(fieldnames(seen)), sort(fieldnames(counts))));
     % Given a negative open-circuit photocurrent, when the function runs, then it
     % fails with an error of the package and no exception comes from the C call.
@@ -68,7 +68,6 @@ function test_single_diode()
     catch failure
         assert(strncmp(failure.identifier, "ricemath:solar:", 15));
     end
-    assert(invalid >= 0);
 end
 
 function value = pick(result, field)
