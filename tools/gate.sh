@@ -38,7 +38,7 @@ $target
   done
 }
 
-for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
+for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
   prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
@@ -595,6 +595,17 @@ cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture
 )
 step "Fortran: the build left no file under fortran/ outside the ignore list"
 test -z "$(git ls-files --others --exclude-standard -- fortran)"
+
+step "COBOL: generated files are current; replay, error cases and examples with cobc (cobol/)"
+python3 -I cobol/tools/gen_cobol.py --check
+cobc_version=$(cobc --version | sed -n 's/^cobc (GnuCOBOL) \([0-9][0-9]*\)\..*/\1/p')
+test "${cobc_version:-0}" -ge 3 || fail "cobc must be GnuCOBOL 3 or later"
+cargo build --offline --locked $J --release -p ricemath-solar-capi
+mkdir -p target/cobol
+cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/cobol/fixture_results.tsv
+sh cobol/tests/run_tests.sh target/release/libricemath_solar_capi.a target/cobol/fixture_results.tsv target/cobol/out
+step "COBOL: the build left no file under cobol/ outside the ignore list"
+test -z "$(git ls-files --others --exclude-standard -- cobol)"
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-solar-wasm --target wasm32-unknown-unknown
