@@ -1442,8 +1442,6 @@ Module: `cell_temperature`.
 
 **More detail:** The De Soto model scales the photocurrent with irradiance, moves the diode current and ideality factor with temperature, and raises the shunt resistance as the light falls. The silicon values 1.121 eV and -0.0002677 per K are common; you give both. The model is the [equivalent circuit](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell) of a cell with one diode.
 
-**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
-
 **How it fits:** The result feeds [max_power_point](#max_power_point), [current_at_voltage](#current_at_voltage) and the other circuit functions. [faiman_temperature](#faiman_temperature) can give `t_cell`.
 
 **Inputs:**
@@ -1467,13 +1465,13 @@ Module: `cell_temperature`.
 
 **Example:** `desoto_parameters(1000.0, 25.0, 0.003, 1.8, 6.0, 1e-10, 300.0, 0.3, 1.121, -0.0002677)` returns `il` 6.0 and `rsh` 300.0.
 
+**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
+
 ### current_at_voltage
 
 **In plain words:** Calculates the current a solar module gives at a terminal voltage.
 
 **More detail:** It solves the single-diode circuit equation for the diode voltage with a bracketed Newton step, so it always ends. Above the open-circuit voltage the current is negative. The model is the [equivalent circuit](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell) of a cell with one diode.
-
-**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
 
 **How it fits:** [voltage_at_current](#voltage_at_current) is the inverse. [short_circuit_current](#short_circuit_current) is the value at 0 V.
 
@@ -1494,13 +1492,13 @@ Module: `cell_temperature`.
 
 **Example:** `current_at_voltage(0.0, 6.0, 1e-10, 1.8, 0.0, f64::INFINITY)` returns 6.0.
 
+**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
+
 ### voltage_at_current
 
 **In plain words:** Calculates the voltage a solar module gives at a current.
 
 **More detail:** It solves the circuit equation for the diode voltage, then subtracts the drop over the series resistance. The model is the [equivalent circuit](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell) of a cell with one diode.
-
-**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
 
 **How it fits:** [current_at_voltage](#current_at_voltage) is the inverse. [open_circuit_voltage](#open_circuit_voltage) is the value at 0 A.
 
@@ -1521,13 +1519,13 @@ Module: `cell_temperature`.
 
 **Example:** `voltage_at_current(0.0, 6.0, 1e-10, 1.8, 0.0, f64::INFINITY)` returns about 44.67 (that is `a ln(1 + il/i0)`).
 
+**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
+
 ### open_circuit_voltage
 
 **In plain words:** Calculates the voltage of a solar module with no current.
 
 **More detail:** With no series resistance and an infinite shunt resistance it equals `a ln(1 + IL/I0)`. The model is the [equivalent circuit](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell) of a cell with one diode.
-
-**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
 
 **How it fits:** [short_circuit_current](#short_circuit_current) is the other end point. [max_power_point](#max_power_point) gives both.
 
@@ -1547,13 +1545,13 @@ Module: `cell_temperature`.
 
 **Example:** `open_circuit_voltage(6.0, 1e-10, 1.8, 0.0, f64::INFINITY)` returns about 44.67.
 
+**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
+
 ### short_circuit_current
 
 **In plain words:** Calculates the current of a solar module with no voltage.
 
 **More detail:** With no series resistance it equals the photocurrent. The model is the [equivalent circuit](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell) of a cell with one diode.
-
-**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
 
 **How it fits:** [open_circuit_voltage](#open_circuit_voltage) is the other end point.
 
@@ -1573,13 +1571,13 @@ Module: `cell_temperature`.
 
 **Example:** `short_circuit_current(6.0, 1e-10, 1.8, 0.0, 300.0)` returns 6.0.
 
+**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
+
 ### max_power_point
 
 **In plain words:** Finds the voltage and current where a solar module gives the most power.
 
 **More detail:** It solves the zero of the power slope between short circuit and open circuit. At zero photocurrent all results are 0. The model is the [equivalent circuit](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell) of a cell with one diode.
-
-**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
 
 **How it fits:** [desoto_parameters](#desoto_parameters) gives the inputs.
 
@@ -1598,6 +1596,8 @@ Module: `cell_temperature`.
 **Method:** Solves `I' V + I V' = 0` with a bracketed Newton step.
 
 **Example:** `max_power_point(6.0, 1e-10, 1.8, 0.3, 300.0)` gives a power above 0 and a fill factor between 0.5 and 1.
+
+**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
 
 ### faiman_temperature_batch
 
