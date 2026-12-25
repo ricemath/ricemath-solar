@@ -12,8 +12,10 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-FIT = re.compile(r"^pub fn (\w+)<T: Float>\(([^)]*)\)\s*->\s*Result<T, Error>", re.M | re.S)
-ROW = re.compile(r"^\s*row!\(\s*\d+,\s*\w+,\s*(\w+),", re.M)
+FIT = re.compile(
+    r"^pub fn (\w+)<T: Float>\(([^)]*)\)\s*->\s*Result<T, Error>", re.MULTILINE | re.DOTALL
+)
+ROW = re.compile(r"^\s*row!\(\s*\d+,\s*\w+,\s*(\w+),", re.MULTILINE)
 
 
 def fitting(sources: dict[str, str]) -> set[str]:
@@ -43,10 +45,10 @@ def cited(specs: dict[str, str]) -> set[str]:
     """Names of the functions of the specs that have a citation with a locator."""
     names = set()
     for text in specs.values():
-        locs = re.findall(r"^\s+locator:\s*\"?([^\"\n]*)\"?", text, re.M)
+        locs = re.findall(r"^\s+locator:\s*\"?([^\"\n]*)\"?", text, re.MULTILINE)
         if not any(loc.strip() and loc.strip() != "missing" for loc in locs):
             continue
-        m = re.search(r"^functions:\s*\[(.*)\]", text, re.M)
+        m = re.search(r"^functions:\s*\[(.*)\]", text, re.MULTILINE)
         if m:
             names |= {f.strip() for f in m.group(1).split(",") if f.strip()}
     return names
@@ -71,10 +73,10 @@ def self_test() -> None:
     """Run both checks on small texts."""
     plain = "pub fn alpha<T: Float>(a: T, b: T) -> Result<T, Error> {\n"
     other = "pub fn beta<T: Float>(a: T, n: usize) -> Result<T, Error> {\n"
-    bulk = "    row!(\n 1,\n m,\n alpha, [\"a\", \"b\"], [0, 1]),\n"
+    bulk = '    row!(\n 1,\n m,\n alpha, ["a", "b"], [0, 1]),\n'
     assert not_in_table({"src/m.rs": plain + other}, "") == ["alpha"]
     assert not_in_table({"src/m.rs": plain + other}, bulk) == []
-    spec = "functions: [alpha]\ncitations:\n  - source: s\n    locator: \"eq. 1\"\n    read: direct\n"
+    spec = 'functions: [alpha]\ncitations:\n  - source: s\n    locator: "eq. 1"\n    read: direct\n'
     gap = spec.replace("eq. 1", "missing")
     assert no_citation({"s": spec}, bulk, "") == []
     assert no_citation({"s": gap}, bulk, "") == ["alpha"]
@@ -91,10 +93,14 @@ def main() -> None:
     if "--list-gaps" in sys.argv:
         print("\n".join(no_citation(specs, bulk, "")))
         return
-    errors = [f"function {n} fits the bulk table and is not in src/bulk.rs"
-              for n in not_in_table(srcs, bulk)]
-    errors += [f"function {n} has no citation in its spec and is not in docs/missing-citations.txt"
-               for n in no_citation(specs, bulk, listed)]
+    errors = [
+        f"function {n} fits the bulk table and is not in src/bulk.rs"
+        for n in not_in_table(srcs, bulk)
+    ]
+    errors += [
+        f"function {n} has no citation in its spec and is not in docs/missing-citations.txt"
+        for n in no_citation(specs, bulk, listed)
+    ]
     for e in errors:
         print(f"check_bulk_table: {e}", file=sys.stderr)
     if errors:

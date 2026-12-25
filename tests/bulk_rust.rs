@@ -1,6 +1,7 @@
 //! Tests of the bulk call (`ricemath_solar::bulk`): bits of the plain call, bad rows, constant
 //! inputs, call errors, four threads, and the two gate checks of `tools/check_bulk_table.py`.
 
+use ricemath_solar::Float;
 use ricemath_solar::bulk::{
     BulkError, FUNCTIONS, STATUS_INVALID_INPUT, STATUS_OK, call_batch, call_batch_f32,
     function_by_name,
@@ -188,7 +189,7 @@ fn every_table_function_has_the_bits_of_the_plain_call() {
             call_batch(f.id, &refs(&cols), &mut [&mut out], &mut st).unwrap();
             let cols32: Vec<Vec<f32>> = cols
                 .iter()
-                .map(|c| c.iter().map(|&v| v as f32).collect())
+                .map(|c| c.iter().map(|&v| <f32 as Float>::from_f64(v)).collect())
                 .collect();
             let mut out32 = vec![0.0_f32; rows];
             let mut st32 = vec![-1; rows];
