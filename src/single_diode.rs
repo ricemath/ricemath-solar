@@ -227,11 +227,7 @@ fn solve<T: Float>(lo: T, hi: T, f: impl Fn(T) -> (T, T)) -> T {
 /// # See also
 ///
 /// [`max_power_point`] takes the five parameters; [`crate::faiman_temperature`] gives `t_cell`.
-#[expect(
-    clippy::too_many_arguments,
-    clippy::similar_names,
-    reason = "ten De Soto values"
-)]
+#[expect(clippy::too_many_arguments, clippy::similar_names, reason = "De Soto")]
 pub fn desoto_parameters<T: Float>(
     s: T,
     t_cell: T,
