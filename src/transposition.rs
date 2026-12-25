@@ -441,7 +441,7 @@ fn king_sky_diffuse_in_f64<T: Float>(
 ///
 /// The parts are not clamped. Their sum is the Perez result before the clamp at zero that
 /// [`perez_sky_diffuse`] applies.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PerezComponents<T> {
     /// Isotropic part: `dhi (1 - F1) (1 + cos T) / 2`.
     pub isotropic: T,
@@ -517,7 +517,11 @@ pub fn perez_components<T: Float>(
     check_positive("dni_extra", dni_extra)?;
     check_range("airmass_absolute", airmass_absolute, T::ZERO, T::MAX)?;
     if dhi == T::ZERO {
-        return Ok(PerezComponents::default());
+        return Ok(PerezComponents {
+            isotropic: T::ZERO,
+            circumsolar: T::ZERO,
+            horizon: T::ZERO,
+        });
     }
     let z = solar_zenith.radians();
     let kz3 = T::from_f64(1.041) * (z * z * z);
