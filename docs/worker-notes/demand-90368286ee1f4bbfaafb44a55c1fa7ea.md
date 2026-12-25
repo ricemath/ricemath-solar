@@ -1,0 +1,2 @@
+- start: read AGENTS.md, check existing docs/bulk files; write guide, facts, bdd test, page links.
+- plan: benches/bulk_rows.rs (rust loop), tools/python/bulk_bench.py, guide, facts, tests/test_bdd_bulk_docs.py, link pages. capi build started.
