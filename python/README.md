@@ -1875,7 +1875,9 @@ Output:
 ```python
 import pyrmathsolar as solar
 
-result = solar.perez_sky_diffuse(30, 180, 40, 170, dni=800, dhi=100, dni_extra=1367, airmass_absolute=1.3)
+result = solar.perez_sky_diffuse(
+    30, 180, 40, 170, dni=800, dhi=100, dni_extra=1367, airmass_absolute=1.3
+)
 print(result)
 ```
 
@@ -1919,7 +1921,9 @@ Output:
 ```python
 import pyrmathsolar as solar
 
-result = solar.perez_components(30, 180, 40, 170, dni=800, dhi=100, dni_extra=1367, airmass_absolute=1.3)
+result = solar.perez_components(
+    30, 180, 40, 170, dni=800, dhi=100, dni_extra=1367, airmass_absolute=1.3
+)
 print(result)
 ```
 
