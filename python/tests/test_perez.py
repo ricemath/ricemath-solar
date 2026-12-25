@@ -10,11 +10,13 @@ EPS = {"": 2.0**-52, "_f32": 2.0**-23}
 
 
 def rows(suffix: str) -> list[list[str]]:
+    """Read the reference rows of one precision."""
     lines = (DATA / f"perez_sky_diffuse{suffix}.tsv").read_text().splitlines()
     return [x.split("\t") for x in lines if not x.startswith(("#", "function"))]
 
 
 def call(row: list[str], suffix: str) -> float:
+    """Call the function that the row names."""
     args = [float(v) for v in row[1:9]]
     if row[9] == "-":
         return getattr(solar, "perez_sky_diffuse" + suffix)(*args)
@@ -24,7 +26,7 @@ def call(row: list[str], suffix: str) -> float:
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 def test_reference_rows_match_the_oracle(suffix: str) -> None:
-    """Given the reference rows, when each is called, then it is within k eps scale of the oracle."""
+    """Given the reference rows, when each is called, then it is within k eps scale."""
     valid = 0
     for row in rows(suffix):
         if row[10] != "-":
