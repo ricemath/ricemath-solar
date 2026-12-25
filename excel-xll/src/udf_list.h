@@ -58,12 +58,6 @@
 #define PARAMS_8 double a, double b, double c, double d, double e, double f, double g, double h
 #define OUT_8 double
 #define TYPE_8 "QBBBBBBBB$"
-#define PARAMS_P10 double a, double b, double c, double d, double e, double f, double g, double h, double i, double j
-#define OUT_P10 rm_solar_desoto
-#define TYPE_P10 "QBBBBBBBBBB$"
-#define PARAMS_M5 double a, double b, double c, double d, double e
-#define OUT_M5 rm_solar_max_power
-#define TYPE_M5 "QBBBBB$"
 #endif
 UDF(julian_day, JULIAN_DAY, J3, "julian day; angles deg, irradiance W/m^2, temperature C, wind m/s; fractions dimensionless.")
 UDF(unix_to_julian_day, UNIX_TO_JULIAN_DAY, 1, "unix to julian day; angles deg, irradiance W/m^2, temperature C, wind m/s; fractions dimensionless. Unix seconds; result days.")
@@ -120,9 +114,3 @@ UDF(reindl_sky_diffuse, REINDL_SKY_DIFFUSE, 8, "reindl sky diffuse; angles deg, 
 UDF(klucher_sky_diffuse, KLUCHER_SKY_DIFFUSE, 6, "klucher sky diffuse; angles deg, irradiance W/m^2, temperature C, wind m/s; fractions dimensionless.")
 UDF(king_sky_diffuse, KING_SKY_DIFFUSE, 4, "king sky diffuse; angles deg, irradiance W/m^2, temperature C, wind m/s; fractions dimensionless.")
 UDF(delta_t, DELTA_T, 1, "TT minus UT in seconds; decimal year finite in [-2000, 6000]. Future values are predictions.")
-UDF(desoto_parameters, DESOTO_PARAMETERS, P10, "desoto parameters; irradiance W/m^2, cell temperature C, currents A, resistances ohm. Result: il, i0, a, rs, rsh.")
-UDF(current_at_voltage, CURRENT_AT_VOLTAGE, 6, "current at voltage; voltage V, currents A, ideality V, resistances ohm. Result A.")
-UDF(voltage_at_current, VOLTAGE_AT_CURRENT, 6, "voltage at current; current A, currents A, ideality V, resistances ohm. Result V.")
-UDF(open_circuit_voltage, OPEN_CIRCUIT_VOLTAGE, 5, "open circuit voltage; currents A, ideality V, resistances ohm. Result V.")
-UDF(short_circuit_current, SHORT_CIRCUIT_CURRENT, 5, "short circuit current; currents A, ideality V, resistances ohm. Result A.")
-UDF(max_power_point, MAX_POWER_POINT, M5, "max power point; currents A, ideality V, resistances ohm. Result: v_mp, i_mp, p_mp, i_sc, v_oc, fill_factor.")
