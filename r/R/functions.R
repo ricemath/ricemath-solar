@@ -220,3 +220,9 @@ perez_sky_diffuse <- function(surface_tilt, surface_azimuth, solar_zenith, solar
   .Call(C_perez_sky_diffuse, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute)
 }
 perez_components <- function(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute) .Call(C_perez_components, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute)
+desoto_parameters <- function(s, t_cell, alpha_sc, a_ref, il_ref, i0_ref, rsh_ref, rs, eg_ref, deg_dt) .Call(C_desoto_parameters, s, t_cell, alpha_sc, a_ref, il_ref, i0_ref, rsh_ref, rs, eg_ref, deg_dt)
+current_at_voltage <- function(v, il, i0, a, rs, rsh) .Call(C_current_at_voltage, v, il, i0, a, rs, rsh)
+voltage_at_current <- function(i, il, i0, a, rs, rsh) .Call(C_voltage_at_current, i, il, i0, a, rs, rsh)
+open_circuit_voltage <- function(il, i0, a, rs, rsh) .Call(C_open_circuit_voltage, il, i0, a, rs, rsh)
+short_circuit_current <- function(il, i0, a, rs, rsh) .Call(C_short_circuit_current, il, i0, a, rs, rsh)
+max_power_point <- function(il, i0, a, rs, rsh) .Call(C_max_power_point, il, i0, a, rs, rsh)

@@ -1727,6 +1727,504 @@ Meas  : constant Temperature.Measured_Result :=
 
 `Measured_Result` is a value or an error. When `Ok`, `Out_Value` has the nominal value (equal to the plain result), the standard deviation and the gradient. A `Note` tells you about the result: `Note_Of (Out_Value)` gives it and `Image` turns it into text. A near-limit note, such as `near_limit: input poa_global is within two standard deviations of its limit`, names the input; the result is still complete. Reading `Value` or `Std_Dev` of an unavailable output raises `Unavailable_Output`. The standard deviations must be finite and not negative (the error names `std_dev`). An optional `Correlation` matrix is the last argument; by default the inputs are independent. Plain calls do not change: their signatures, errors and result bits stay the same.
 
+<!-- ada-uncertain-functions begin: written by tools/gen_ada_uncertain_docs.py -->
+
+## Functions with an uncertainty form
+
+These 54 functions have a `Measured` overload with the same name and the same argument order. Each `Measured` is a `Value` and a `Std_Dev`; `M.Exact (X)` is a number with no uncertainty. The last argument `R` is an optional correlation matrix. A result that is `Ok` has the value, the standard deviation, the gradient and the note, as described in the section above. In the examples, each argument of the second call is a `Measured` such as `(800.0, 10.0)`.
+
+### Absolute_Air_Mass (uncertainty)
+
+Package `Ricemath_Solar.Geometry`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Absolute_Air_Mass (Relative_Air_Mass, Pressure);
+Meas  : constant Measured_Result := Absolute_Air_Mass (Relative_Air_Mass, Pressure);
+```
+
+### Analytic_Sun_Position (uncertainty)
+
+Package `Ricemath_Solar.Position`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Pair_Result := Analytic_Sun_Position (Latitude, Declination, Hour_Angle);
+Meas  : constant Measured_Pair := Analytic_Sun_Position (Latitude, Declination, Hour_Angle);
+```
+
+### Ashrae_Iam (uncertainty)
+
+Package `Ricemath_Solar.Iam`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Ashrae_Iam (Aoi, B0);
+Meas  : constant Measured_Result := Ashrae_Iam (Aoi, B0);
+```
+
+### Beam_Component (uncertainty)
+
+Package `Ricemath_Solar.Transposition`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Beam_Component (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth, Dni);
+Meas  : constant Measured_Result := Beam_Component (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth, Dni);
+```
+
+### Boland (uncertainty)
+
+Package `Ricemath_Solar.Decomposition`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Components_Result := Boland (Ghi, Zenith, Dni_Extra, A, B);
+Meas  : constant Measured_Components := Boland (Ghi, Zenith, Dni_Extra, A, B);
+```
+
+### Boland_Diffuse_Fraction (uncertainty)
+
+Package `Ricemath_Solar.Decomposition`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Boland_Diffuse_Fraction (Clearness_Index, A, B);
+Meas  : constant Measured_Result := Boland_Diffuse_Fraction (Clearness_Index, A, B);
+```
+
+### Clearness_Index (uncertainty)
+
+Package `Ricemath_Solar.Decomposition`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Clearness_Index (Ghi, Zenith, Dni_Extra);
+Meas  : constant Measured_Result := Clearness_Index (Ghi, Zenith, Dni_Extra);
+```
+
+### Clearsky_Index (uncertainty)
+
+Package `Ricemath_Solar.Decomposition`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Clearsky_Index (Ghi, Clearsky_Ghi, Max_Index);
+Meas  : constant Measured_Result := Clearsky_Index (Ghi, Clearsky_Ghi, Max_Index);
+```
+
+### Closure_Dhi (uncertainty)
+
+Package `Ricemath_Solar.Decomposition`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Closure_Dhi (Ghi, Dni, Zenith);
+Meas  : constant Measured_Result := Closure_Dhi (Ghi, Dni, Zenith);
+```
+
+### Closure_Dni (uncertainty)
+
+Package `Ricemath_Solar.Decomposition`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Closure_Dni (Ghi, Dhi, Zenith);
+Meas  : constant Measured_Result := Closure_Dni (Ghi, Dhi, Zenith);
+```
+
+### Closure_Ghi (uncertainty)
+
+Package `Ricemath_Solar.Decomposition`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Closure_Ghi (Dni, Dhi, Zenith);
+Meas  : constant Measured_Result := Closure_Ghi (Dni, Dhi, Zenith);
+```
+
+### Cos_Angle_Of_Incidence (uncertainty)
+
+Package `Ricemath_Solar.Geometry`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Cos_Angle_Of_Incidence (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth);
+Meas  : constant Measured_Result := Cos_Angle_Of_Incidence (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth);
+```
+
+### Daily_Extraterrestrial_Horizontal (uncertainty)
+
+Package `Ricemath_Solar.Position`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Daily_Extraterrestrial_Horizontal (Latitude, Declination, Dni_Extra);
+Meas  : constant Measured_Result := Daily_Extraterrestrial_Horizontal (Latitude, Declination, Dni_Extra);
+```
+
+### Delta_T (uncertainty)
+
+Package `Ricemath_Solar.Delta_T`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Delta_T (Year);
+Meas  : constant Measured_Result := Delta_T (Year);
+```
+
+### Erbs (uncertainty)
+
+Package `Ricemath_Solar.Decomposition`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Components_Result := Erbs (Ghi, Zenith, Dni_Extra);
+Meas  : constant Measured_Components := Erbs (Ghi, Zenith, Dni_Extra);
+```
+
+### Erbs_Diffuse_Fraction (uncertainty)
+
+Package `Ricemath_Solar.Decomposition`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Erbs_Diffuse_Fraction (Clearness_Index);
+Meas  : constant Measured_Result := Erbs_Diffuse_Fraction (Clearness_Index);
+```
+
+### Exact (uncertainty)
+
+Package `Ricemath_Solar.Uncertain`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Exact (V, No_Correlation, type Note is record
+         Kind, Input, --  position of the named input, 0 for none
+         Name, function Image (N);
+Meas  : constant String := Exact (V, No_Correlation, type Note is record
+         Kind, Input, --  position of the named input, 0 for none
+         Name, function Image (N);
+```
+
+### Extraterrestrial_Irradiance (uncertainty)
+
+Package `Ricemath_Solar.Geometry`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Extraterrestrial_Irradiance (Day_Of_Year, Solar_Constant);
+Meas  : constant Measured_Result := Extraterrestrial_Irradiance (Day_Of_Year, Solar_Constant);
+```
+
+### Faiman_Temperature (uncertainty)
+
+Package `Ricemath_Solar.Cell_Temperature`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Faiman_Temperature (Poa, Air, Wind, U0, U1);
+Meas  : constant Measured_Result := Faiman_Temperature (Poa, Air, Wind, U0, U1);
+```
+
+### Generic_Linear_Temperature (uncertainty)
+
+Package `Ricemath_Solar.Cell_Temperature`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Generic_Linear_Temperature (Poa, Air, Wind, U0, U1, Eff, Absorp);
+Meas  : constant Measured_Result := Generic_Linear_Temperature (Poa, Air, Wind, U0, U1, Eff, Absorp);
+```
+
+### Ground_Diffuse (uncertainty)
+
+Package `Ricemath_Solar.Transposition`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Ground_Diffuse (Surface_Tilt, Ghi, Albedo);
+Meas  : constant Measured_Result := Ground_Diffuse (Surface_Tilt, Ghi, Albedo);
+```
+
+### Haurwitz_Ghi (uncertainty)
+
+Package `Ricemath_Solar.Clearsky`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Haurwitz_Ghi (Zenith);
+Meas  : constant Measured_Result := Haurwitz_Ghi (Zenith);
+```
+
+### Hay_Davies_Sky_Diffuse (uncertainty)
+
+Package `Ricemath_Solar.Transposition`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Hay_Davies_Sky_Diffuse (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth, Dni, Dhi, Dni_Extra);
+Meas  : constant Measured_Result := Hay_Davies_Sky_Diffuse (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth, Dni, Dhi, Dni_Extra);
+```
+
+### Hour_Angle (uncertainty)
+
+Package `Ricemath_Solar.Position`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Hour_Angle (Hours_Ut, Longitude, Equation_Of_Time);
+Meas  : constant Measured_Result := Hour_Angle (Hours_Ut, Longitude, Equation_Of_Time);
+```
+
+### Ineichen_Perez (uncertainty)
+
+Package `Ricemath_Solar.Clearsky`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Components_Result := Ineichen_Perez (Zenith, Air_Mass, Linke_Turbidity, Altitude, Dni_Extra);
+Meas  : constant Measured_Components := Ineichen_Perez (Zenith, Air_Mass, Linke_Turbidity, Altitude, Dni_Extra);
+```
+
+### Isotropic_Sky_Diffuse (uncertainty)
+
+Package `Ricemath_Solar.Transposition`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Isotropic_Sky_Diffuse (Surface_Tilt, Dhi);
+Meas  : constant Measured_Result := Isotropic_Sky_Diffuse (Surface_Tilt, Dhi);
+```
+
+### King_Sky_Diffuse (uncertainty)
+
+Package `Ricemath_Solar.Transposition`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := King_Sky_Diffuse (Surface_Tilt, Solar_Zenith, Ghi, Dhi);
+Meas  : constant Measured_Result := King_Sky_Diffuse (Surface_Tilt, Solar_Zenith, Ghi, Dhi);
+```
+
+### Klucher_Sky_Diffuse (uncertainty)
+
+Package `Ricemath_Solar.Transposition`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Klucher_Sky_Diffuse (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth, Ghi, Dhi);
+Meas  : constant Measured_Result := Klucher_Sky_Diffuse (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth, Ghi, Dhi);
+```
+
+### Martin_Ruiz_Iam (uncertainty)
+
+Package `Ricemath_Solar.Iam`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Martin_Ruiz_Iam (Aoi, A_R);
+Meas  : constant Measured_Result := Martin_Ruiz_Iam (Aoi, A_R);
+```
+
+### Masked_Sky_View_Factor (uncertainty)
+
+Package `Ricemath_Solar.Geometry`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Masked_Sky_View_Factor (Surface_Tilt, Masking_Angle);
+Meas  : constant Measured_Result := Masked_Sky_View_Factor (Surface_Tilt, Masking_Angle);
+```
+
+### Masking_Angle (uncertainty)
+
+Package `Ricemath_Solar.Geometry`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Masking_Angle (Surface_Tilt, Gcr, Slant_Height);
+Meas  : constant Measured_Result := Masking_Angle (Surface_Tilt, Gcr, Slant_Height);
+```
+
+### Noct_Simple_Temperature (uncertainty)
+
+Package `Ricemath_Solar.Cell_Temperature`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Noct_Simple_Temperature (Poa, Air, Noct, Eff, Tau);
+Meas  : constant Measured_Result := Noct_Simple_Temperature (Poa, Air, Noct, Eff, Tau);
+```
+
+### Orgill_Hollands (uncertainty)
+
+Package `Ricemath_Solar.Decomposition`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Components_Result := Orgill_Hollands (Ghi, Zenith, Dni_Extra);
+Meas  : constant Measured_Components := Orgill_Hollands (Ghi, Zenith, Dni_Extra);
+```
+
+### Orgill_Hollands_Diffuse_Fraction (uncertainty)
+
+Package `Ricemath_Solar.Decomposition`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Orgill_Hollands_Diffuse_Fraction (Clearness_Index);
+Meas  : constant Measured_Result := Orgill_Hollands_Diffuse_Fraction (Clearness_Index);
+```
+
+### Perez_Sky_Diffuse (uncertainty)
+
+Package `Ricemath_Solar.Transposition`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Perez_Sky_Diffuse (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth, Dni, Dhi, Dni_Extra, Airmass_Absolute);
+Meas  : constant Measured_Result := Perez_Sky_Diffuse (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth, Dni, Dhi, Dni_Extra, Airmass_Absolute);
+```
+
+### Physical_Iam (uncertainty)
+
+Package `Ricemath_Solar.Iam`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Physical_Iam (Aoi, N, Extinction, Thickness);
+Meas  : constant Measured_Result := Physical_Iam (Aoi, N, Extinction, Thickness);
+```
+
+### Profile_Angle (uncertainty)
+
+Package `Ricemath_Solar.Geometry`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Profile_Angle (Solar_Zenith, Solar_Azimuth, Surface_Azimuth);
+Meas  : constant Measured_Result := Profile_Angle (Solar_Zenith, Solar_Azimuth, Surface_Azimuth);
+```
+
+### Pvsyst_Temperature (uncertainty)
+
+Package `Ricemath_Solar.Cell_Temperature`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Pvsyst_Temperature (Poa, Air, Wind, U_C, U_V, Eff, Alpha);
+Meas  : constant Measured_Result := Pvsyst_Temperature (Poa, Air, Wind, U_C, U_V, Eff, Alpha);
+```
+
+### Reindl_Sky_Diffuse (uncertainty)
+
+Package `Ricemath_Solar.Transposition`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Reindl_Sky_Diffuse (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth, Dni, Ghi, Dhi, Dni_Extra);
+Meas  : constant Measured_Result := Reindl_Sky_Diffuse (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth, Dni, Ghi, Dhi, Dni_Extra);
+```
+
+### Relative_Air_Mass (uncertainty)
+
+Package `Ricemath_Solar.Geometry`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Relative_Air_Mass (Zenith);
+Meas  : constant Measured_Result := Relative_Air_Mass (Zenith);
+```
+
+### Ross_Temperature (uncertainty)
+
+Package `Ricemath_Solar.Cell_Temperature`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Ross_Temperature (Poa, Air, Noct);
+Meas  : constant Measured_Result := Ross_Temperature (Poa, Air, Noct);
+```
+
+### Row_Shaded_Fraction (uncertainty)
+
+Package `Ricemath_Solar.Geometry`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Row_Shaded_Fraction (Profile_Angle, Surface_Tilt, Gcr);
+Meas  : constant Measured_Result := Row_Shaded_Fraction (Profile_Angle, Surface_Tilt, Gcr);
+```
+
+### Sandia_Cell_Temperature (uncertainty)
+
+Package `Ricemath_Solar.Cell_Temperature`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Sandia_Cell_Temperature (Poa, Air, Wind, A, B, Delta_T);
+Meas  : constant Measured_Result := Sandia_Cell_Temperature (Poa, Air, Wind, A, B, Delta_T);
+```
+
+### Sandia_Module_Temperature (uncertainty)
+
+Package `Ricemath_Solar.Cell_Temperature`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Sandia_Module_Temperature (Poa, Air, Wind, A, B);
+Meas  : constant Measured_Result := Sandia_Module_Temperature (Poa, Air, Wind, A, B);
+```
+
+### Schlick_Iam (uncertainty)
+
+Package `Ricemath_Solar.Iam`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Schlick_Iam (Aoi);
+Meas  : constant Measured_Result := Schlick_Iam (Aoi);
+```
+
+### Solar_Position (uncertainty)
+
+Package `Ricemath_Solar.Position`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Spa_Topocentric.Topocentric_Result := Solar_Position (Jd, Delta_T, Where);
+Meas  : constant Topo.Measured_Topocentric := Solar_Position (Jd, Delta_T, Where);
+```
+
+### Spa_Geocentric (uncertainty)
+
+Package `Ricemath_Solar.Spa_Geocentric`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Geocentric_Result := Spa_Geocentric (Jd, Delta_T);
+Meas  : constant Measured_Geocentric := Spa_Geocentric (Jd, Delta_T);
+```
+
+### Spa_Topocentric (uncertainty)
+
+Package `Ricemath_Solar.Spa_Topocentric`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Topocentric_Result := Spa_Topocentric (Sun, Where);
+Meas  : constant Measured_Topocentric := Spa_Topocentric (Right_Ascension, Declination, Radius_Vector, Apparent_Sidereal_Time, Where);
+```
+
+### Sun_Rise_Transit_Set (uncertainty)
+
+Package `Ricemath_Solar.Position`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Sun_Times_Result := Sun_Rise_Transit_Set (Jd_0h_Ut, Delta_T, Where);
+Meas  : constant Measured_Sun_Times := Sun_Rise_Transit_Set (Jd_0h_Ut, Delta_T, Where);
+```
+
+### Sunset_Hour_Angle (uncertainty)
+
+Package `Ricemath_Solar.Position`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Sunset_Hour_Angle (Latitude, Declination);
+Meas  : constant Measured_Result := Sunset_Hour_Angle (Latitude, Declination);
+```
+
+### Tracker_Ideal_Rotation (uncertainty)
+
+Package `Ricemath_Solar.Geometry`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Tracker_Ideal_Rotation (Solar_Zenith, Solar_Azimuth, Axis_Tilt, Axis_Azimuth);
+Meas  : constant Measured_Result := Tracker_Ideal_Rotation (Solar_Zenith, Solar_Azimuth, Axis_Tilt, Axis_Azimuth);
+```
+
+### Tracker_Rotation (uncertainty)
+
+Package `Ricemath_Solar.Geometry`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Tracker_Rotation (Solar_Zenith, Solar_Azimuth, Axis_Tilt, Axis_Azimuth, Max_Angle, Gcr, Backtrack);
+Meas  : constant Measured_Result := Tracker_Rotation (Solar_Zenith, Solar_Azimuth, Axis_Tilt, Axis_Azimuth, Max_Angle, Gcr, Backtrack);
+```
+
+### Tracker_Surface (uncertainty)
+
+Package `Ricemath_Solar.Geometry`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Surface_Result := Tracker_Surface (Rotation, Axis_Tilt, Axis_Azimuth);
+Meas  : constant Measured_Surface := Tracker_Surface (Rotation, Axis_Tilt, Axis_Azimuth);
+```
+
+### Unix_To_Julian_Day (uncertainty)
+
+Package `Ricemath_Solar.Time`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Result := Unix_To_Julian_Day (Seconds);
+Meas  : constant Measured_Result := Unix_To_Julian_Day (Seconds);
+```
+
+<!-- ada-uncertain-functions end -->
+
 ## Release notes
 
 - 0.1.1: the first Ada release. It has every public function of the Rust crate except the number operations above.
