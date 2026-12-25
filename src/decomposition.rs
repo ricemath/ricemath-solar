@@ -743,5 +743,7 @@ pub fn disc<T: Float>(ghi: T, zenith: T, i0_normal: T, airmass_absolute: T) -> R
         return value(T::ZERO);
     }
     let kt = (g / (i0 * libm::cos(Float::radians(zenith.to_f64())))).min(1.0);
-    value(T::from_f64(i0 * disc_fit::kn(kt, airmass_absolute.to_f64())))
+    value(T::from_f64(
+        i0 * disc_fit::kn(kt, airmass_absolute.to_f64()),
+    ))
 }

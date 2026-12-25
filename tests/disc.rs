@@ -24,7 +24,10 @@ fn routes<T: Float>(file: &str) {
         let s = &seen[f];
         assert!(s.value_rows > 8 && s.x_rows > 8, "{file}: {f}");
         for a in args {
-            assert!(s.invalid.contains(*a), "{file}: {f}: no invalid row for {a}");
+            assert!(
+                s.invalid.contains(*a),
+                "{file}: {f}: no invalid row for {a}"
+            );
         }
     }
 }
@@ -51,7 +54,10 @@ fn branches_at_kt_060_and_step() {
 #[test]
 fn limits() {
     // Air mass above 12 is set to 12; Kt above 1 is set to 1 in `disc`; zero GHI gives 0.
-    assert_eq!(disc_kn(0.5_f64, 30.0).unwrap(), disc_kn(0.5_f64, 12.0).unwrap());
+    assert_eq!(
+        disc_kn(0.5_f64, 30.0).unwrap(),
+        disc_kn(0.5_f64, 12.0).unwrap()
+    );
     assert_eq!(
         disc(5000.0_f64, 20.0, 1361.0, 2.0).unwrap(),
         disc(1361.0_f64 * 20.0_f64.to_radians().cos(), 20.0, 1361.0, 2.0).unwrap()
