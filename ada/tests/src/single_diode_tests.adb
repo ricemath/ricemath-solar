@@ -119,8 +119,10 @@ package body Single_Diode_Tests is
                     M.Voltage_At_Current
                       (A (1), A (2), A (3), A (4), A (5), A (6))
                   elsif Name = "open_circuit_voltage"
-                  then M.Open_Circuit_Voltage (A (1), A (2), A (3), A (4), A (5))
-                  else M.Short_Circuit_Current
+                  then
+                    M.Open_Circuit_Voltage (A (1), A (2), A (3), A (4), A (5))
+                  else
+                    M.Short_Circuit_Current
                       (A (1), A (2), A (3), A (4), A (5)));
             begin
                Ok := R.Ok;
