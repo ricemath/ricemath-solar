@@ -1569,7 +1569,7 @@ The Node acceptance test checks the displayed example and replays every referenc
 
 ### `PEREZ_SKY_DIFFUSE`
 
-- **In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model with eight sky-clearness bins.
+- **In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model that most solar energy programs use as the standard.
 
 - **Call:** `=SOLAR.PEREZ_SKY_DIFFUSE(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute)`
 - **Inputs:**
