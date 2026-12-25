@@ -25,7 +25,7 @@ dda69bff868100c1d28522f22303371be5ada2d04003ed9737af70d3eccd7a62  112  tests/dat
 735e10e65be4f04837397aa89ff2a361e30c24449d355a11fd20d6b8a5549212  0  tools/oracle/gen_closure.py
 1a9eb6f9be4c8e40bc22bef89fecd9f38adb477a99c01d6aa1dc5fb1c9f83aa3  0  tools/oracle/gen_decomposition_more.py
 da4e4368a9b1974ae2545a472913731c29eba8519ada392f2153633de59700ad  0  tools/oracle/gen_delta_t.py
-0e42eab83255657c1ec38627470076bc3559d466426501ae4351b421ba94a86b  0  tools/oracle/gen_disc.py
+e05d249bb632e30feb90717ee3c27edb90504586af455155ce25eefbfb122298  0  tools/oracle/gen_disc.py
 0e600c610dd5d9258858bf249b4bdecf0b4b53416bf0cb2a1564469427c7728b  0  tools/oracle/gen_iam_more.py
 b89940241da2e81fd2c31b9c7b69d87ef05fefaaeb9cabf873c1b6455bd27bc9  0  tools/oracle/gen_plain_api.py
 7e5fe2895f0ec790133cb947ebd06273cb3049d0567f96bf779f29a780843e07  0  tools/oracle/gen_row_shading.py
