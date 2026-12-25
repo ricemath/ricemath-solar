@@ -87,5 +87,77 @@ def perl() -> None:
     path.write_text(head.rstrip() + "\n\n" + new + marker + tail, encoding="utf-8")
 
 
+def py_section(name: str, fields: dict[str, str]) -> str:
+    """One section of python/README.md."""
+    import os
+
+    args, keys = EXAMPLES[name]
+    rows, names = "", []
+    for x in fields["Inputs"].splitlines():
+        parsed = re.match(r"- `(\w+)`: (.*)", x)
+        if parsed is None:
+            continue
+        n, rest = parsed.groups()
+        parts = [q.strip() for q in rest.split(";")]
+        parts += ["no limit"] * (3 - len(parts))
+        names.append(n)
+        rows += f"| `{n}` | `float` | {parts[0]} | {parts[1]} | {parts[2].rstrip('.')}. |\n"
+    call = ", ".join(f"{n}: float" for n in names)
+    ret = "MaxPowerPoint" if name == "max_power_point" else "DesotoParameters" if keys else "float"
+    show = "".join(f"print(result.{k})\n" for k in keys) if keys else "print(result)\n"
+    code = f"import pyrmathsolar as solar\n\nresult = solar.{name}({args})\n{show}"
+    done = subprocess.run(
+        [sys.executable, "-c", code],
+        capture_output=True, text=True, check=True,
+        env=os.environ | {"PYTHONPATH": str(ROOT / "python")},
+    )
+    result = fields["Result"]
+    return (
+        f"### `{name}`\n\n**In plain words:** {fields['In plain words']}\n\n"
+        f"**Call:** `def {name}({call}) -> {ret}: ...`\n\n"
+        f"**32-bit form:** `{name}_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.\n\n"
+        f"**Inputs:**\n\n| Name | Type | Unit | Meaning | Limits |\n|---|---|---|---|---|\n{rows}\n"
+        f"**Result:** `{ret}`. {result}\n\n"
+        "**Errors:**\n\n"
+        "- `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. "
+        "Read `error.name` to find the input, then correct it.\n"
+        "- `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. "
+        "Change the inputs.\n\n"
+        f"**Example:**\n\n```python\n{code}```\n\nOutput:\n\n```text\n{done.stdout}```\n\n"
+        f"**Method:** {fields['Method']}\n\n"
+    )
+
+
+def python() -> None:
+    """Add the sections to python/README.md and rows to docs/python.md."""
+    cat = catalog()
+    path = ROOT / "python/README.md"
+    text = path.read_text(encoding="utf-8")
+    anchor = "- [`haurwitz_ghi`](#haurwitz_ghi)\n"
+    assert anchor in text
+    text = text.replace(anchor, anchor + "".join(f"- [`{n}`](#{n})\n" for n in EXAMPLES), 1)
+    marker = "### `ineichen_perez`\n"
+    head, tail = text.split(marker, 1)
+    new = "".join(py_section(n, cat[n]) for n in EXAMPLES)
+    path.write_text(head + new + marker + tail, encoding="utf-8")
+    doc = ROOT / "docs/python.md"
+    text = doc.read_text(encoding="utf-8")
+    anchor = "| `haurwitz_ghi_f32` | `rm_solar_haurwitz_ghi_f32` | `(zenith) → float` |\n"
+    sig = {
+        "desoto_parameters": ("(s, t_cell, alpha_sc, a_ref, il_ref, i0_ref, rsh_ref, rs, eg_ref, deg_dt)", "DesotoParameters"),
+        "current_at_voltage": ("(v, il, i0, a, rs, rsh)", "float"),
+        "voltage_at_current": ("(i, il, i0, a, rs, rsh)", "float"),
+        "open_circuit_voltage": ("(il, i0, a, rs, rsh)", "float"),
+        "short_circuit_current": ("(il, i0, a, rs, rsh)", "float"),
+        "max_power_point": ("(il, i0, a, rs, rsh)", "MaxPowerPoint"),
+    }
+    rows = ""
+    for n, (a, r) in sig.items():
+        for suffix in ("", "_f32"):
+            rows += f"| `{n}{suffix}` | `rm_solar_{n}{suffix}` | `{a} → {r}` |\n"
+    assert anchor in text
+    doc.write_text(text.replace(anchor, anchor + rows, 1), encoding="utf-8")
+
+
 if __name__ == "__main__":
-    {"perl": perl}[sys.argv[1]]()
+    {"perl": perl, "python": python}[sys.argv[1]]()

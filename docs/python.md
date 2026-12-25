@@ -134,6 +134,18 @@ for parameter ranges and model units. `__version__` is the string from `rm_solar
 | `extraterrestrial_irradiance_f32` | `rm_solar_extraterrestrial_irradiance_f32` | `(day_of_year, solar_constant) → float` |
 | `haurwitz_ghi` | `rm_solar_haurwitz_ghi` | `(zenith) → float` |
 | `haurwitz_ghi_f32` | `rm_solar_haurwitz_ghi_f32` | `(zenith) → float` |
+| `desoto_parameters` | `rm_solar_desoto_parameters` | `(s, t_cell, alpha_sc, a_ref, il_ref, i0_ref, rsh_ref, rs, eg_ref, deg_dt) → DesotoParameters` |
+| `desoto_parameters_f32` | `rm_solar_desoto_parameters_f32` | `(s, t_cell, alpha_sc, a_ref, il_ref, i0_ref, rsh_ref, rs, eg_ref, deg_dt) → DesotoParameters` |
+| `current_at_voltage` | `rm_solar_current_at_voltage` | `(v, il, i0, a, rs, rsh) → float` |
+| `current_at_voltage_f32` | `rm_solar_current_at_voltage_f32` | `(v, il, i0, a, rs, rsh) → float` |
+| `voltage_at_current` | `rm_solar_voltage_at_current` | `(i, il, i0, a, rs, rsh) → float` |
+| `voltage_at_current_f32` | `rm_solar_voltage_at_current_f32` | `(i, il, i0, a, rs, rsh) → float` |
+| `open_circuit_voltage` | `rm_solar_open_circuit_voltage` | `(il, i0, a, rs, rsh) → float` |
+| `open_circuit_voltage_f32` | `rm_solar_open_circuit_voltage_f32` | `(il, i0, a, rs, rsh) → float` |
+| `short_circuit_current` | `rm_solar_short_circuit_current` | `(il, i0, a, rs, rsh) → float` |
+| `short_circuit_current_f32` | `rm_solar_short_circuit_current_f32` | `(il, i0, a, rs, rsh) → float` |
+| `max_power_point` | `rm_solar_max_power_point` | `(il, i0, a, rs, rsh) → MaxPowerPoint` |
+| `max_power_point_f32` | `rm_solar_max_power_point_f32` | `(il, i0, a, rs, rsh) → MaxPowerPoint` |
 | `ineichen_perez` | `rm_solar_ineichen_perez` | `(zenith, air_mass, linke_turbidity, altitude, dni_extra) → Components` |
 | `ineichen_perez_f32` | `rm_solar_ineichen_perez_f32` | `(zenith, air_mass, linke_turbidity, altitude, dni_extra) → Components` |
 | `clearness_index` | `rm_solar_clearness_index` | `(ghi, zenith, dni_extra) → float` |
