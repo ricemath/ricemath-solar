@@ -135,7 +135,7 @@ public final class BindingTest {
             rows++;
         }
         check(rows > 1000 && rows == end, "incomplete stream");
-        check(covered.size() == 103, "missing replay functions: " + covered.size());
+        check(covered.size() == 115, "missing replay functions: " + covered.size());
         System.out.println("replay: " + rows + " rows agree bit for bit, including native errors");
     }
     static double number(String t) {
