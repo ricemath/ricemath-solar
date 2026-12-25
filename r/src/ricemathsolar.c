@@ -525,6 +525,7 @@ typedef int32_t (*propagate_fn)(const double *, const double *, const double *, 
 typedef int32_t (*propagate_bt_fn)(const double *, const double *, const double *, int32_t, double *, double *, int32_t *, double *, rm_solar_error_detail *);
 static const struct { const char *name; propagate_fn fn; } propagate_table[] = {
   {"absolute_air_mass", rm_solar_absolute_air_mass_propagate},
+  {"airmass_kasten1966", rm_solar_airmass_kasten1966_propagate},
   {"analytic_sun_position", rm_solar_analytic_sun_position_propagate},
   {"ashrae_iam", rm_solar_ashrae_iam_propagate},
   {"beam_component", rm_solar_beam_component_propagate},
@@ -557,6 +558,7 @@ static const struct { const char *name; propagate_fn fn; } propagate_table[] = {
   {"noct_simple_temperature", rm_solar_noct_simple_temperature_propagate},
   {"orgill_hollands", rm_solar_orgill_hollands_propagate},
   {"orgill_hollands_diffuse_fraction", rm_solar_orgill_hollands_diffuse_fraction_propagate},
+  {"perez_components", rm_solar_perez_components_propagate},
   {"perez_sky_diffuse", rm_solar_perez_sky_diffuse_propagate},
   {"physical_iam", rm_solar_physical_iam_propagate},
   {"profile_angle", rm_solar_profile_angle_propagate},

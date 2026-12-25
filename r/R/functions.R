@@ -139,6 +139,7 @@ clearsky_index <- function(ghi, clearsky_ghi, max_index) {
   .Call(C_clearsky_index, ghi, clearsky_ghi, max_index)
 }
 airmass_kasten1966 <- function(zenith) {
+  if (is.list(zenith) || is.object(zenith)) { r <- .uncertain_call("airmass_kasten1966", list(zenith = zenith), parent.frame()); if (!identical(r, .plain_args)) return(r) }
   .Call(C_airmass_kasten1966, zenith)
 }
 disc_kn <- function(kt, airmass) {
@@ -219,4 +220,7 @@ perez_sky_diffuse <- function(surface_tilt, surface_azimuth, solar_zenith, solar
   if (is.list(surface_tilt) || is.object(surface_tilt) || is.list(surface_azimuth) || is.object(surface_azimuth) || is.list(solar_zenith) || is.object(solar_zenith) || is.list(solar_azimuth) || is.object(solar_azimuth) || is.list(dni) || is.object(dni) || is.list(dhi) || is.object(dhi) || is.list(dni_extra) || is.object(dni_extra) || is.list(airmass_absolute) || is.object(airmass_absolute)) { r <- .uncertain_call("perez_sky_diffuse", list(surface_tilt = surface_tilt, surface_azimuth = surface_azimuth, solar_zenith = solar_zenith, solar_azimuth = solar_azimuth, dni = dni, dhi = dhi, dni_extra = dni_extra, airmass_absolute = airmass_absolute), parent.frame()); if (!identical(r, .plain_args)) return(r) }
   .Call(C_perez_sky_diffuse, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute)
 }
-perez_components <- function(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute) .Call(C_perez_components, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute)
+perez_components <- function(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute) {
+  if (is.list(surface_tilt) || is.object(surface_tilt) || is.list(surface_azimuth) || is.object(surface_azimuth) || is.list(solar_zenith) || is.object(solar_zenith) || is.list(solar_azimuth) || is.object(solar_azimuth) || is.list(dni) || is.object(dni) || is.list(dhi) || is.object(dhi) || is.list(dni_extra) || is.object(dni_extra) || is.list(airmass_absolute) || is.object(airmass_absolute)) { r <- .uncertain_call("perez_components", list(surface_tilt = surface_tilt, surface_azimuth = surface_azimuth, solar_zenith = solar_zenith, solar_azimuth = solar_azimuth, dni = dni, dhi = dhi, dni_extra = dni_extra, airmass_absolute = airmass_absolute), parent.frame()); if (!identical(r, .plain_args)) return(r) }
+  .Call(C_perez_components, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute)
+}
