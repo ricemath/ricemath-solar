@@ -39,6 +39,9 @@
 \alias{closure_ghi}
 \alias{closure_dhi}
 \alias{clearsky_index}
+\alias{airmass_kasten1966}
+\alias{disc_kn}
+\alias{disc}
 \alias{tracker_ideal_rotation}
 \alias{profile_angle}
 \alias{masking_angle}
@@ -99,6 +102,9 @@ closure_dni(ghi, dhi, zenith)
 closure_ghi(dni, dhi, zenith)
 closure_dhi(ghi, dni, zenith)
 clearsky_index(ghi, clearsky_ghi, max_index)
+airmass_kasten1966(zenith)
+disc_kn(kt, airmass)
+disc(ghi, zenith, i0_normal, airmass_absolute)
 tracker_ideal_rotation(solar_zenith, solar_azimuth, axis_tilt, axis_azimuth)
 profile_angle(solar_zenith, solar_azimuth, surface_azimuth)
 masking_angle(surface_tilt, gcr, slant_height)

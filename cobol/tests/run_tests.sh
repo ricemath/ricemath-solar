@@ -18,6 +18,10 @@ cobc -x $flags -o "$out/errors" cobol/tests/errors.cob "$lib" $ldf
 cobc -x $flags -o "$out/example" cobol/examples/example.cob "$lib" $ldf
 "$out/example" > "$out/example.out"
 diff -u cobol/examples/example.expected "$out/example.out"
+# The DISC functions replay tests/data/disc.tsv and tests/data/disc_f32.tsv.
+# shellcheck disable=SC2086
+cobc -x $flags -o "$out/disc" cobol/tests/disc.cob cobol/src/rmsolar_f32.c "$lib" $ldf
+"$out/disc" tests/data/disc.tsv tests/data/disc_f32.tsv
 # The -U calls: the example and the replay of the uncertain reference table.
 # shellcheck disable=SC2086
 cobc -x $flags -o "$out/uexample" cobol/examples/uncertain_example.cob cobol/src/rmsolar_u.cob "$lib" $ldf

@@ -248,6 +248,9 @@ printf "%.2f\n", Math::RiceMath::Solar::delta_t(2000.0);
 - [`reindl_sky_diffuse`](#reindl_sky_diffuse)
 - [`klucher_sky_diffuse`](#klucher_sky_diffuse)
 - [`king_sky_diffuse`](#king_sky_diffuse)
+- [`airmass_kasten1966`](#airmass_kasten1966)
+- [`disc_kn`](#disc_kn)
+- [`disc`](#disc)
 - [`perez_sky_diffuse`](#perez_sky_diffuse)
 - [`perez_components`](#perez_components)
 - [`ashrae_iam`](#ashrae_iam)
@@ -1965,6 +1968,121 @@ printf "%.6f\n", $result;
 
 - **Method:** Uses the King sky-light model.
 
+### `airmass_kasten1966`
+
+- **In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
+
+- **Call:**
+
+  ```perl
+  my $result = Math::RiceMath::Solar::airmass_kasten1966( $zenith );
+  ```
+
+  `airmass_kasten1966_f32` takes the same arguments, rounds them to single precision and returns single-precision numbers.
+- **Inputs:** Perl numbers, in this order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | Number | degrees | angle of the Sun from vertical | [0, 90). |
+
+- **Result:** Relative air mass, dimensionless, at least 1.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Solar ();
+
+my $result = Math::RiceMath::Solar::airmass_kasten1966(60);
+printf "%.6f\n", $result;
+```
+
+```text
+1.992764
+```
+
+- **Method:** Computes 1 / (cos z + 0.15 (93.885 - z)^-1.253) (Maxwell 1987).
+
+### `disc_kn`
+
+- **In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
+
+- **Call:**
+
+  ```perl
+  my $result = Math::RiceMath::Solar::disc_kn( $kt, $airmass );
+  ```
+
+  `disc_kn_f32` takes the same arguments, rounds them to single precision and returns single-precision numbers.
+- **Inputs:** Perl numbers, in this order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `kt` | Number | dimensionless | clearness index of the DISC model | [0, 1]. |
+| `airmass` | Number | dimensionless | absolute air mass; above 12 is set to 12 | greater than 0. |
+
+- **Result:** Direct beam transmittance, dimensionless, at least 0.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Solar ();
+
+my $result = Math::RiceMath::Solar::disc_kn(0.5, 1.5);
+printf "%.6f\n", $result;
+```
+
+```text
+0.160475
+```
+
+- **Method:** Kn = Knc - dKn from the DISC fit (Maxwell 1987).
+
+### `disc`
+
+- **In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
+
+- **Call:**
+
+  ```perl
+  my $result = Math::RiceMath::Solar::disc( $ghi, $zenith, $i0_normal, $airmass_absolute );
+  ```
+
+  `disc_f32` takes the same arguments, rounds them to single precision and returns single-precision numbers.
+- **Inputs:** Perl numbers, in this order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ghi` | Number | W/m² | all sunlight on a horizontal surface | at least 0. |
+| `zenith` | Number | degrees | angle of the Sun from vertical | [0, 90). |
+| `i0_normal` | Number | W/m² | direct sunlight outside the atmosphere | greater than 0. |
+| `airmass_absolute` | Number | dimensionless | absolute air mass; above 12 is set to 12 | greater than 0. |
+
+- **Result:** Direct normal irradiance in W/m², at least 0.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Solar ();
+
+my $result = Math::RiceMath::Solar::disc(600, 40, 1361, 1.3);
+printf "%.6f\n", $result;
+```
+
+```text
+333.365123
+```
+
+- **Method:** In = I0n Kn with Kt = GHI / (I0n cos Z) capped at 1.
+
 ### `perez_sky_diffuse`
 
 - **In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model that most solar energy programs use as the standard.
@@ -3109,6 +3227,9 @@ The wrapper supplies C array lengths and output/detail pointers.
 | `reindl_sky_diffuse` / `reindl_sky_diffuse_f32` | `surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra` | Number |
 | `klucher_sky_diffuse` / `klucher_sky_diffuse_f32` | `surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi` | Number |
 | `king_sky_diffuse` / `king_sky_diffuse_f32` | `surface_tilt, solar_zenith, ghi, dhi` | Number |
+| `airmass_kasten1966` / `airmass_kasten1966_f32` | `zenith` | Number |
+| `disc_kn` / `disc_kn_f32` | `kt, airmass` | Number |
+| `disc` / `disc_f32` | `ghi, zenith, i0_normal, airmass_absolute` | Number |
 | `perez_sky_diffuse` / `perez_sky_diffuse_f32` | `surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute` | Number |
 | `perez_components` / `perez_components_f32` | `surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute` | Hash reference |
 

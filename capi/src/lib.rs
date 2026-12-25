@@ -445,6 +445,12 @@ components!("Ineichen-Perez irradiance components in W/m^2.", rm_solar_ineichen_
 #[rustfmt::skip]
 scalar!("Clearness index (a ratio).", rm_solar_clearness_index, rm_solar_clearness_index_f32, solar::decomposition::clearness_index, ghi, zenith, dni_extra);
 #[rustfmt::skip]
+scalar!("Kasten 1966 relative air mass (a ratio).", rm_solar_airmass_kasten1966, rm_solar_airmass_kasten1966_f32, solar::decomposition::airmass_kasten1966, zenith);
+#[rustfmt::skip]
+scalar!("DISC direct beam transmittance Kn (a ratio).", rm_solar_disc_kn, rm_solar_disc_kn_f32, solar::decomposition::disc_kn, kt, airmass);
+#[rustfmt::skip]
+scalar!("DISC direct normal irradiance in W/m^2.", rm_solar_disc, rm_solar_disc_f32, solar::decomposition::disc, ghi, zenith, i0_normal, airmass_absolute);
+#[rustfmt::skip]
 scalar!("Erbs diffuse fraction (a ratio).", rm_solar_erbs_diffuse_fraction, rm_solar_erbs_diffuse_fraction_f32, solar::decomposition::erbs_diffuse_fraction, clearness_index);
 #[rustfmt::skip]
 components!("Erbs irradiance components in W/m^2.", rm_solar_erbs, rm_solar_erbs_f32, solar::decomposition::erbs, ghi, zenith, dni_extra);
@@ -1377,6 +1383,9 @@ mod tests {
         components, rm_solar_ineichen_perez, solar::clearsky::ineichen_perez, (zenith, air_mass, linke_turbidity, altitude, dni_extra), [0.0, 0.999_711_991_855_838_1, 1.0, 0.0, 1367.0], [40.0, 1.5, 3.0, 500.0, 1361.0];
         scalar, rm_solar_clearness_index, solar::decomposition::clearness_index, (ghi, zenith, dni_extra), [0.0, 0.0, 1367.0], [700.0, 40.0, 1361.0];
         scalar, rm_solar_erbs_diffuse_fraction, solar::decomposition::erbs_diffuse_fraction, (clearness_index), [0.0], [0.65];
+        scalar, rm_solar_airmass_kasten1966, solar::decomposition::airmass_kasten1966, (zenith), [0.0], [60.0];
+        scalar, rm_solar_disc_kn, solar::decomposition::disc_kn, (kt, airmass), [0.0, 1.0], [0.5, 2.0];
+        scalar, rm_solar_disc, solar::decomposition::disc, (ghi, zenith, i0_normal, airmass_absolute), [0.0, 0.0, 1367.0, 1.0], [700.0, 40.0, 1361.0, 1.5];
         components, rm_solar_erbs, solar::decomposition::erbs, (ghi, zenith, dni_extra), [10.0, 0.0, 1367.0], [700.0, 40.0, 1361.0];
         scalar, rm_solar_isotropic_sky_diffuse, solar::transposition::isotropic_sky_diffuse, (surface_tilt, dhi), [0.0, 0.0], [40.0, 150.0];
         scalar, rm_solar_ground_diffuse, solar::transposition::ground_diffuse, (surface_tilt, ghi, albedo), [0.0, 0.0, 0.2], [40.0, 850.0, 0.25];
@@ -1400,6 +1409,9 @@ mod tests {
         components, rm_solar_ineichen_perez_f32, solar::clearsky::ineichen_perez, (zenith, air_mass, linke_turbidity, altitude, dni_extra), [0.0, 0.999_711_991_855_838_1, 1.0, 0.0, 1367.0], [40.0, 1.5, 3.0, 500.0, 1361.0];
         scalar, rm_solar_clearness_index_f32, solar::decomposition::clearness_index, (ghi, zenith, dni_extra), [0.0, 0.0, 1367.0], [700.0, 40.0, 1361.0];
         scalar, rm_solar_erbs_diffuse_fraction_f32, solar::decomposition::erbs_diffuse_fraction, (clearness_index), [0.0], [0.65];
+        scalar, rm_solar_airmass_kasten1966_f32, solar::decomposition::airmass_kasten1966, (zenith), [0.0], [60.0];
+        scalar, rm_solar_disc_kn_f32, solar::decomposition::disc_kn, (kt, airmass), [0.0, 1.0], [0.5, 2.0];
+        scalar, rm_solar_disc_f32, solar::decomposition::disc, (ghi, zenith, i0_normal, airmass_absolute), [0.0, 0.0, 1367.0, 1.0], [700.0, 40.0, 1361.0, 1.5];
         components, rm_solar_erbs_f32, solar::decomposition::erbs, (ghi, zenith, dni_extra), [10.0, 0.0, 1367.0], [700.0, 40.0, 1361.0];
         scalar, rm_solar_isotropic_sky_diffuse_f32, solar::transposition::isotropic_sky_diffuse, (surface_tilt, dhi), [0.0, 0.0], [40.0, 150.0];
         scalar, rm_solar_ground_diffuse_f32, solar::transposition::ground_diffuse, (surface_tilt, ghi, albedo), [0.0, 0.0, 0.2], [40.0, 850.0, 0.25];

@@ -78,6 +78,9 @@ hay_davies_sky_diffuse rm_solar_hay_davies_sky_diffuse surface_tilt surface_azim
 reindl_sky_diffuse rm_solar_reindl_sky_diffuse surface_tilt surface_azimuth solar_zenith solar_azimuth dni ghi dhi dni_extra
 klucher_sky_diffuse rm_solar_klucher_sky_diffuse surface_tilt surface_azimuth solar_zenith solar_azimuth ghi dhi
 king_sky_diffuse rm_solar_king_sky_diffuse surface_tilt solar_zenith ghi dhi
+airmass_kasten1966 rm_solar_airmass_kasten1966 zenith
+disc_kn rm_solar_disc_kn kt airmass
+disc rm_solar_disc ghi zenith i0_normal airmass_absolute
 perez_sky_diffuse rm_solar_perez_sky_diffuse surface_tilt surface_azimuth solar_zenith solar_azimuth dni dhi dni_extra airmass_absolute
 PART3
 my %twin = map { $_ => 1 } qw(analytic_sun_position sapm_iam table_iam
@@ -1921,6 +1924,152 @@ See C<clearsky_index> for the inputs, limits and errors.
 Single-precision example:
 
     my $result = Math::RiceMath::Solar::clearsky_index_f32(600, 800, 2);
+
+=head2 airmass_kasten1966
+
+B<In plain words.> Estimates how much air the sunlight crosses compared with a Sun straight overhead, with the Kasten 1966 fit. Use it as the air mass input of the DISC model.
+
+B<Call.> 
+
+      my $result = Math::RiceMath::Solar::airmass_kasten1966( $zenith );
+
+C<airmass_kasten1966_f32> takes the same arguments, rounds them to single precision and returns single-precision numbers.
+Call both by full name. The module does not export them.
+
+B<Inputs.> Perl numbers, in this order.
+
+C<zenith>. Type: Number Unit: degrees Meaning: angle of the Sun from vertical Limits: at least 0 and below 90.
+
+B<Result.> Relative air mass, dimensionless, at least 1.
+
+B<Errors.> An input breaks its stated rule, or a calculated result is not finite. Perl throws an C<InvalidInput> error object for a bad input. Its C<field> method names the input to correct. Perl throws a C<NoValue> error object when the inputs are valid but no finite result exists. See Errors for the full class names.
+
+B<Example.> 
+
+    use 5.020;
+    use strict;
+    use warnings;
+    use Math::RiceMath::Solar;
+
+    my $result = Math::RiceMath::Solar::airmass_kasten1966(60);
+    printf "%.6f\n", $result;
+
+Output:
+
+    1.992764
+
+B<Method.> Computes 1 / (cos z + 0.15 (93.885 - z)^-1.253) (Maxwell 1987).
+
+
+=head2 airmass_kasten1966_f32
+
+Single-precision twin of C<airmass_kasten1966>.
+It takes the same arguments, rounds them to single precision and returns single-precision numbers.
+See C<airmass_kasten1966> for the inputs, limits and errors.
+
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::airmass_kasten1966_f32(60);
+
+=head2 disc_kn
+
+B<In plain words.> Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
+
+B<Call.> 
+
+      my $result = Math::RiceMath::Solar::disc_kn( $kt, $airmass );
+
+C<disc_kn_f32> takes the same arguments, rounds them to single precision and returns single-precision numbers.
+Call both by full name. The module does not export them.
+
+B<Inputs.> Perl numbers, in this order.
+
+C<kt>. Type: Number Unit: dimensionless Meaning: clearness index of the DISC model Limits: at least 0 and at most 1.
+
+C<airmass>. Type: Number Unit: dimensionless Meaning: absolute air mass; above 12 is set to 12 Limits: greater than 0.
+
+B<Result.> Direct beam transmittance, dimensionless, at least 0.
+
+B<Errors.> An input breaks its stated rule, or a calculated result is not finite. Perl throws an C<InvalidInput> error object for a bad input. Its C<field> method names the input to correct. Perl throws a C<NoValue> error object when the inputs are valid but no finite result exists. See Errors for the full class names.
+
+B<Example.> 
+
+    use 5.020;
+    use strict;
+    use warnings;
+    use Math::RiceMath::Solar;
+
+    my $result = Math::RiceMath::Solar::disc_kn(0.5, 1.5);
+    printf "%.6f\n", $result;
+
+Output:
+
+    0.160475
+
+B<Method.> Kn = Knc - dKn from the DISC fit (Maxwell 1987).
+
+
+=head2 disc_kn_f32
+
+Single-precision twin of C<disc_kn>.
+It takes the same arguments, rounds them to single precision and returns single-precision numbers.
+See C<disc_kn> for the inputs, limits and errors.
+
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::disc_kn_f32(0.5, 1.5);
+
+=head2 disc
+
+B<In plain words.> Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
+
+B<Call.> 
+
+      my $result = Math::RiceMath::Solar::disc( $ghi, $zenith, $i0_normal, $airmass_absolute );
+
+C<disc_f32> takes the same arguments, rounds them to single precision and returns single-precision numbers.
+Call both by full name. The module does not export them.
+
+B<Inputs.> Perl numbers, in this order.
+
+C<ghi>. Type: Number Unit: W/m^2 Meaning: all sunlight on a horizontal surface Limits: at least 0.
+
+C<zenith>. Type: Number Unit: degrees Meaning: angle of the Sun from vertical Limits: at least 0 and below 90.
+
+C<i0_normal>. Type: Number Unit: W/m^2 Meaning: direct sunlight outside the atmosphere Limits: greater than 0.
+
+C<airmass_absolute>. Type: Number Unit: dimensionless Meaning: absolute air mass; above 12 is set to 12 Limits: greater than 0.
+
+B<Result.> Direct normal irradiance in W/m^2, at least 0.
+
+B<Errors.> An input breaks its stated rule, or a calculated result is not finite. Perl throws an C<InvalidInput> error object for a bad input. Its C<field> method names the input to correct. Perl throws a C<NoValue> error object when the inputs are valid but no finite result exists. See Errors for the full class names.
+
+B<Example.> 
+
+    use 5.020;
+    use strict;
+    use warnings;
+    use Math::RiceMath::Solar;
+
+    my $result = Math::RiceMath::Solar::disc(600, 40, 1361, 1.3);
+    printf "%.6f\n", $result;
+
+Output:
+
+    333.365123
+
+B<Method.> In = I0n Kn with Kt = GHI / (I0n cos Z) capped at 1.
+
+
+=head2 disc_f32
+
+Single-precision twin of C<disc>.
+It takes the same arguments, rounds them to single precision and returns single-precision numbers.
+See C<disc> for the inputs, limits and errors.
+
+Single-precision example:
+
+    my $result = Math::RiceMath::Solar::disc_f32(600, 40, 1361, 1.3);
 
 =head2 isotropic_sky_diffuse
 

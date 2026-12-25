@@ -161,6 +161,9 @@ Click a name to go to its section. All numeric inputs are `double` or `single` a
 | Function | What it does |
 |---|---|
 | [`absolute_air_mass`](#absolute_air_mass) | Adjusts the sunlight path through air for local pressure. |
+| [`airmass_kasten1966`](#airmass_kasten1966) | Estimates how much air the sunlight crosses compared with a Sun straight overhead. |
+| [`disc_kn`](#disc_kn) | Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. |
+| [`disc`](#disc) | Splits measured sunlight on level ground into its direct beam part with the DISC model. |
 | [`analytic_sun_position`](#analytic_sun_position) | Finds a simple Sun direction from its seasonal position and time of day. |
 | [`ashrae_iam`](#ashrae_iam) | Estimates how much light enters a panel when sunlight strikes at an angle. |
 | [`beam_component`](#beam_component) | Finds direct sunlight power on a panel with a given slope and direction. |
@@ -260,6 +263,106 @@ fprintf('%.12g\n', r);
   With `single` input, the function calls the single-precision core function and returns `single`.
 
 - **Method:** Scales relative air mass by pressure relative to 101325 Pa.
+
+### `airmass_kasten1966`
+
+- **In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
+
+- **Call:** `r = ricemath.solar.airmass_kasten1966(zenith)`. Use `[r, err] = ricemath.solar.airmass_kasten1966(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `double` or `single` array | degrees | angle of the Sun from vertical | [0, 90) |
+
+- **Result:** A numeric array of the input shape. Relative air mass, dimensionless, at least 1.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.airmass_kasten1966(60);
+fprintf('%.12g\n', r);
+```
+
+```text
+1.99276434562
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Computes 1 / (cos z + 0.15 (93.885 - z)^-1.253) (Maxwell 1987).
+
+### `disc_kn`
+
+- **In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
+
+- **Call:** `r = ricemath.solar.disc_kn(kt, airmass)`. Use `[r, err] = ricemath.solar.disc_kn(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `kt` | `double` or `single` array | dimensionless | clearness index of the DISC model | [0, 1] |
+| `airmass` | `double` or `single` array | dimensionless | absolute air mass; above 12 is set to 12 | greater than 0 |
+
+- **Result:** A numeric array of the input shape. Direct beam transmittance, dimensionless, at least 0.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.disc_kn(0.5, 1.5);
+fprintf('%.12g\n', r);
+```
+
+```text
+0.160475332728
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Kn = Knc - dKn from the DISC fit (Maxwell 1987).
+
+### `disc`
+
+- **In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
+
+- **Call:** `r = ricemath.solar.disc(ghi, zenith, i0_normal, airmass_absolute)`. Use `[r, err] = ricemath.solar.disc(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ghi` | `double` or `single` array | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `zenith` | `double` or `single` array | degrees | angle of the Sun from vertical | [0, 90) |
+| `i0_normal` | `double` or `single` array | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+| `airmass_absolute` | `double` or `single` array | dimensionless | absolute air mass; above 12 is set to 12 | greater than 0 |
+
+- **Result:** A numeric array of the input shape. Direct normal irradiance in W/m², at least 0.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.disc(600, 40, 1361, 1.3);
+fprintf('%.12g\n', r);
+```
+
+```text
+333.36512267
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** In = I0n Kn with Kt = GHI / (I0n cos Z) capped at 1.
 
 ### `analytic_sun_position`
 
