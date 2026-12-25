@@ -116,6 +116,7 @@ for parameter ranges and model units. `__version__` is the string from `rm_solar
 | `SunTimes` | `rm_solar_sun_times` | Frozen dataclass: `transit, sunrise, sunset` |
 | `Topocentric` | `rm_solar_topocentric` | Frozen dataclass: `hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth` |
 | `TrackerSurface` | `rm_solar_surface_orientation` | Frozen dataclass: `surface_tilt, surface_azimuth` |
+| `PerezComponents` | `rm_solar_perez_parts` | Frozen dataclass: `isotropic, circumsolar, horizon` |
 | `UnknownError` | `rm_solar_error_detail` | Kind 5 |
 | `NearLimitWarning` | `rm_solar_*_propagate` | UserWarning subclass; names the inputs that are near a range limit |
 | `UncertainAnalyticPosition` | `rm_solar_analytic_position_propagate` | Frozen dataclass: `zenith, azimuth, unavailable`; an unavailable field is None with its reason in `unavailable` |
