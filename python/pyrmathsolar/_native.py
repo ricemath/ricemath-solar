@@ -175,7 +175,8 @@ tracker_rotation_f32 i solar_zenith:f solar_azimuth:f axis_tilt:f axis_azimuth:f
 tracker_surface_f32 i rotation:f axis_tilt:f axis_azimuth:f out:*rm_solar_surface_orientation_f32
     detail:*rm_solar_error_detail
 desoto_parameters i
-    s:d t_cell:d alpha_sc:d a_ref:d il_ref:d i0_ref:d rsh_ref:d rs:d eg_ref:d deg_dt:d out:*rm_solar_desoto detail:*rm_solar_error_detail
+    s:d t_cell:d alpha_sc:d a_ref:d il_ref:d i0_ref:d rsh_ref:d rs:d
+    eg_ref:d deg_dt:d out:*rm_solar_desoto detail:*rm_solar_error_detail
 current_at_voltage i
     v:d il:d i0:d a:d rs:d rsh:d out:*d detail:*rm_solar_error_detail
 voltage_at_current i
@@ -187,7 +188,8 @@ short_circuit_current i
 max_power_point i
     il:d i0:d a:d rs:d rsh:d out:*rm_solar_max_power detail:*rm_solar_error_detail
 desoto_parameters_f32 i
-    s:f t_cell:f alpha_sc:f a_ref:f il_ref:f i0_ref:f rsh_ref:f rs:f eg_ref:f deg_dt:f out:*rm_solar_desoto_f32 detail:*rm_solar_error_detail
+    s:f t_cell:f alpha_sc:f a_ref:f il_ref:f i0_ref:f rsh_ref:f rs:f
+    eg_ref:f deg_dt:f out:*rm_solar_desoto_f32 detail:*rm_solar_error_detail
 current_at_voltage_f32 i
     v:f il:f i0:f a:f rs:f rsh:f out:*f detail:*rm_solar_error_detail
 voltage_at_current_f32 i

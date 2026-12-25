@@ -16,9 +16,11 @@ def rows(name: str) -> list[list[str]]:
     return [x.split("\t") for x in lines if not x.startswith(("#", "function"))]
 
 
-@pytest.mark.parametrize(("file", "suffix"), [("single_diode.tsv", ""), ("single_diode_f32.tsv", "_f32")])
+@pytest.mark.parametrize(
+    ("file", "suffix"), [("single_diode.tsv", ""), ("single_diode_f32.tsv", "_f32")]
+)
 def test_replay_matches_reference(file: str, suffix: str) -> None:
-    """Given the reference rows, when called, then values meet the tolerance and errors are raised."""
+    """Given the reference rows, when called, values meet the tolerance and errors are raised."""
     checked = raised = 0
     for col in rows(file):
         function = getattr(solar, col[0] + suffix)
