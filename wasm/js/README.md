@@ -2053,7 +2053,7 @@ A panic in the module traps as a `WebAssembly.RuntimeError`. The module cannot r
 - Angles are in degrees unless a table says other units. Use one module instance for each thread.
 - A call accepts at most 16,777,216 argument values.
 
-## Numbers with an uncertainty
+### Numbers with an uncertainty
 
 This section is optional. The calls above do not change and need nothing more. See the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 

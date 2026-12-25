@@ -16,7 +16,7 @@ const lines = readme.split("\n");
 
 const SECTIONS = [
   "# @ricemath/solar, for JavaScript and TypeScript", "## Install", "## Quick start", "## Functions",
-  "## Errors", "## Number types", "## Numbers with an uncertainty", "## Accuracy", "## Release notes", "## Measured inputs", "## Help", "## Technical notes",
+  "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Measured inputs", "## Help", "## Technical notes",
 ];
 
 /** Return the lines of README text that name the old repository, as "line N: text". */
