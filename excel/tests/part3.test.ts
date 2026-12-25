@@ -14,7 +14,7 @@ const names = [
   ...solar.functionNames.slice(0, 5),
   ...solar.functionNames.slice(14, 21),
   ...solar.functionNames.slice(41),
-];
+].filter((name) => !name.startsWith("perez_"));
 const rows = results(path);
 const bindings = new Map<string, (...args: never[]) => unknown>(Object.entries(functions));
 const fields = Object.keys(solar.f64.spaGeocentric(2451545, 0));
@@ -107,4 +107,19 @@ await test("Given delta-T years, when both JavaScript precisions run, then refer
   }
   assert.equal(solar.f64.deltaT(2000).toFixed(2), "63.86");
   assert.equal(functions.delta_t(2000).toFixed(2), "63.86");
+});
+
+await test("Given valid Perez inputs, when the Excel wrappers run, then bits match the engine and a bad input is NUM", (): void => {
+  const args = [30, 180, 40, 180, 800, 100, 1361, 1.3] as const;
+  const sum = functions.perez_sky_diffuse(...args);
+  assert.equal(bits(sum), bits(solar.f64.perezSkyDiffuse(...args)));
+  const row = functions.perez_components(...args);
+  const parts = solar.f64.perezComponents(...args);
+  assert.deepEqual(row, [[parts.isotropic, parts.circumsolar, parts.horizon]]);
+  assert.throws(() => functions.perez_sky_diffuse(-1, 180, 40, 180, 800, 100, 1361, 1.3), {
+    code: ExcelErrorCode.NUM,
+  });
+  assert.throws(() => functions.perez_components(-1, 180, 40, 180, 800, 100, 1361, 1.3), {
+    code: ExcelErrorCode.NUM,
+  });
 });
