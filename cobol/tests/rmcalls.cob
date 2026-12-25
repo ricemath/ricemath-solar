@@ -441,11 +441,11 @@ F-COS-ANGLE-OF-INCIDENCE-F32.
     MOVE L-ARGF-B(2) TO Q-B(2)
     MOVE L-ARGF-B(3) TO Q-B(3)
     MOVE L-ARGF-B(4) TO Q-B(4)
-    CALL "rm_solar_cos_angle_of_incidence_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
-        BY VALUE Q-4
+    CALL "rmcob_cos_angle_of_incidence_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -470,8 +470,8 @@ F-RELATIVE-AIR-MASS.
 F-RELATIVE-AIR-MASS-F32.
     MOVE 0 TO W-M
     MOVE L-ARGF-B(1) TO Q-B(1)
-    CALL "rm_solar_relative_air_mass_f32" USING
-        BY VALUE Q-1
+    CALL "rmcob_relative_air_mass_f32" USING
+        BY REFERENCE Q-1
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -499,9 +499,9 @@ F-ABSOLUTE-AIR-MASS-F32.
     MOVE 0 TO W-M
     MOVE L-ARGF-B(1) TO Q-B(1)
     MOVE L-ARGF-B(2) TO Q-B(2)
-    CALL "rm_solar_absolute_air_mass_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
+    CALL "rmcob_absolute_air_mass_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -529,9 +529,9 @@ F-EXTRATERRESTRIAL-IRRADIANCE-F32.
     MOVE 0 TO W-M
     MOVE L-ARGF-B(1) TO Q-B(1)
     MOVE L-ARGF-B(2) TO Q-B(2)
-    CALL "rm_solar_extraterrestrial_irradiance_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
+    CALL "rmcob_extraterrestrial_irradiance_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -556,8 +556,8 @@ F-HAURWITZ-GHI.
 F-HAURWITZ-GHI-F32.
     MOVE 0 TO W-M
     MOVE L-ARGF-B(1) TO Q-B(1)
-    CALL "rm_solar_haurwitz_ghi_f32" USING
-        BY VALUE Q-1
+    CALL "rmcob_haurwitz_ghi_f32" USING
+        BY REFERENCE Q-1
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -596,12 +596,12 @@ F-INEICHEN-PEREZ-F32.
     MOVE L-ARGF-B(3) TO Q-B(3)
     MOVE L-ARGF-B(4) TO Q-B(4)
     MOVE L-ARGF-B(5) TO Q-B(5)
-    CALL "rm_solar_ineichen_perez_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
-        BY VALUE Q-4
-        BY VALUE Q-5
+    CALL "rmcob_ineichen_perez_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
+        BY REFERENCE Q-5
         BY REFERENCE RM-COMPONENTS-F32
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -634,10 +634,10 @@ F-CLEARNESS-INDEX-F32.
     MOVE L-ARGF-B(1) TO Q-B(1)
     MOVE L-ARGF-B(2) TO Q-B(2)
     MOVE L-ARGF-B(3) TO Q-B(3)
-    CALL "rm_solar_clearness_index_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
+    CALL "rmcob_clearness_index_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -662,8 +662,8 @@ F-ERBS-DIFFUSE-FRACTION.
 F-ERBS-DIFFUSE-FRACTION-F32.
     MOVE 0 TO W-M
     MOVE L-ARGF-B(1) TO Q-B(1)
-    CALL "rm_solar_erbs_diffuse_fraction_f32" USING
-        BY VALUE Q-1
+    CALL "rmcob_erbs_diffuse_fraction_f32" USING
+        BY REFERENCE Q-1
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -696,10 +696,10 @@ F-ERBS-F32.
     MOVE L-ARGF-B(1) TO Q-B(1)
     MOVE L-ARGF-B(2) TO Q-B(2)
     MOVE L-ARGF-B(3) TO Q-B(3)
-    CALL "rm_solar_erbs_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
+    CALL "rmcob_erbs_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
         BY REFERENCE RM-COMPONENTS-F32
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -729,9 +729,9 @@ F-ISOTROPIC-SKY-DIFFUSE-F32.
     MOVE 0 TO W-M
     MOVE L-ARGF-B(1) TO Q-B(1)
     MOVE L-ARGF-B(2) TO Q-B(2)
-    CALL "rm_solar_isotropic_sky_diffuse_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
+    CALL "rmcob_isotropic_sky_diffuse_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -762,10 +762,10 @@ F-GROUND-DIFFUSE-F32.
     MOVE L-ARGF-B(1) TO Q-B(1)
     MOVE L-ARGF-B(2) TO Q-B(2)
     MOVE L-ARGF-B(3) TO Q-B(3)
-    CALL "rm_solar_ground_diffuse_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
+    CALL "rmcob_ground_diffuse_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -802,12 +802,12 @@ F-BEAM-COMPONENT-F32.
     MOVE L-ARGF-B(3) TO Q-B(3)
     MOVE L-ARGF-B(4) TO Q-B(4)
     MOVE L-ARGF-B(5) TO Q-B(5)
-    CALL "rm_solar_beam_component_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
-        BY VALUE Q-4
-        BY VALUE Q-5
+    CALL "rmcob_beam_component_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
+        BY REFERENCE Q-5
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -850,14 +850,14 @@ F-HAY-DAVIES-SKY-DIFFUSE-F32.
     MOVE L-ARGF-B(5) TO Q-B(5)
     MOVE L-ARGF-B(6) TO Q-B(6)
     MOVE L-ARGF-B(7) TO Q-B(7)
-    CALL "rm_solar_hay_davies_sky_diffuse_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
-        BY VALUE Q-4
-        BY VALUE Q-5
-        BY VALUE Q-6
-        BY VALUE Q-7
+    CALL "rmcob_hay_davies_sky_diffuse_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
+        BY REFERENCE Q-5
+        BY REFERENCE Q-6
+        BY REFERENCE Q-7
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -885,9 +885,9 @@ F-ASHRAE-IAM-F32.
     MOVE 0 TO W-M
     MOVE L-ARGF-B(1) TO Q-B(1)
     MOVE L-ARGF-B(2) TO Q-B(2)
-    CALL "rm_solar_ashrae_iam_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
+    CALL "rmcob_ashrae_iam_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -915,9 +915,9 @@ F-MARTIN-RUIZ-IAM-F32.
     MOVE 0 TO W-M
     MOVE L-ARGF-B(1) TO Q-B(1)
     MOVE L-ARGF-B(2) TO Q-B(2)
-    CALL "rm_solar_martin_ruiz_iam_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
+    CALL "rmcob_martin_ruiz_iam_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -951,11 +951,11 @@ F-PHYSICAL-IAM-F32.
     MOVE L-ARGF-B(2) TO Q-B(2)
     MOVE L-ARGF-B(3) TO Q-B(3)
     MOVE L-ARGF-B(4) TO Q-B(4)
-    CALL "rm_solar_physical_iam_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
-        BY VALUE Q-4
+    CALL "rmcob_physical_iam_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -992,12 +992,12 @@ F-SANDIA-MODULE-TEMPERATURE-F32.
     MOVE L-ARGF-B(3) TO Q-B(3)
     MOVE L-ARGF-B(4) TO Q-B(4)
     MOVE L-ARGF-B(5) TO Q-B(5)
-    CALL "rm_solar_sandia_module_temperature_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
-        BY VALUE Q-4
-        BY VALUE Q-5
+    CALL "rmcob_sandia_module_temperature_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
+        BY REFERENCE Q-5
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -1037,13 +1037,13 @@ F-SANDIA-CELL-TEMPERATURE-F32.
     MOVE L-ARGF-B(4) TO Q-B(4)
     MOVE L-ARGF-B(5) TO Q-B(5)
     MOVE L-ARGF-B(6) TO Q-B(6)
-    CALL "rm_solar_sandia_cell_temperature_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
-        BY VALUE Q-4
-        BY VALUE Q-5
-        BY VALUE Q-6
+    CALL "rmcob_sandia_cell_temperature_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
+        BY REFERENCE Q-5
+        BY REFERENCE Q-6
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -1080,12 +1080,12 @@ F-FAIMAN-TEMPERATURE-F32.
     MOVE L-ARGF-B(3) TO Q-B(3)
     MOVE L-ARGF-B(4) TO Q-B(4)
     MOVE L-ARGF-B(5) TO Q-B(5)
-    CALL "rm_solar_faiman_temperature_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
-        BY VALUE Q-4
-        BY VALUE Q-5
+    CALL "rmcob_faiman_temperature_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
+        BY REFERENCE Q-5
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -1128,14 +1128,14 @@ F-PVSYST-TEMPERATURE-F32.
     MOVE L-ARGF-B(5) TO Q-B(5)
     MOVE L-ARGF-B(6) TO Q-B(6)
     MOVE L-ARGF-B(7) TO Q-B(7)
-    CALL "rm_solar_pvsyst_temperature_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
-        BY VALUE Q-4
-        BY VALUE Q-5
-        BY VALUE Q-6
-        BY VALUE Q-7
+    CALL "rmcob_pvsyst_temperature_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
+        BY REFERENCE Q-5
+        BY REFERENCE Q-6
+        BY REFERENCE Q-7
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -1166,10 +1166,10 @@ F-ROSS-TEMPERATURE-F32.
     MOVE L-ARGF-B(1) TO Q-B(1)
     MOVE L-ARGF-B(2) TO Q-B(2)
     MOVE L-ARGF-B(3) TO Q-B(3)
-    CALL "rm_solar_ross_temperature_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
+    CALL "rmcob_ross_temperature_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -1206,12 +1206,12 @@ F-NOCT-SIMPLE-TEMPERATURE-F32.
     MOVE L-ARGF-B(3) TO Q-B(3)
     MOVE L-ARGF-B(4) TO Q-B(4)
     MOVE L-ARGF-B(5) TO Q-B(5)
-    CALL "rm_solar_noct_simple_temperature_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
-        BY VALUE Q-4
-        BY VALUE Q-5
+    CALL "rmcob_noct_simple_temperature_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
+        BY REFERENCE Q-5
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -1254,14 +1254,14 @@ F-GENERIC-LINEAR-TEMPERATURE-F32.
     MOVE L-ARGF-B(5) TO Q-B(5)
     MOVE L-ARGF-B(6) TO Q-B(6)
     MOVE L-ARGF-B(7) TO Q-B(7)
-    CALL "rm_solar_generic_linear_temperature_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
-        BY VALUE Q-4
-        BY VALUE Q-5
-        BY VALUE Q-6
-        BY VALUE Q-7
+    CALL "rmcob_generic_linear_temperature_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
+        BY REFERENCE Q-5
+        BY REFERENCE Q-6
+        BY REFERENCE Q-7
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -1292,10 +1292,10 @@ F-BOLAND-DIFFUSE-FRACTION-F32.
     MOVE L-ARGF-B(1) TO Q-B(1)
     MOVE L-ARGF-B(2) TO Q-B(2)
     MOVE L-ARGF-B(3) TO Q-B(3)
-    CALL "rm_solar_boland_diffuse_fraction_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
+    CALL "rmcob_boland_diffuse_fraction_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -1334,12 +1334,12 @@ F-BOLAND-F32.
     MOVE L-ARGF-B(3) TO Q-B(3)
     MOVE L-ARGF-B(4) TO Q-B(4)
     MOVE L-ARGF-B(5) TO Q-B(5)
-    CALL "rm_solar_boland_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
-        BY VALUE Q-4
-        BY VALUE Q-5
+    CALL "rmcob_boland_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
+        BY REFERENCE Q-5
         BY REFERENCE RM-COMPONENTS-F32
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -1366,8 +1366,8 @@ F-ORGILL-HOLLANDS-DIFFUSE-FRACTION.
 F-ORGILL-HOLLANDS-DIFFUSE-FRACTION-F32.
     MOVE 0 TO W-M
     MOVE L-ARGF-B(1) TO Q-B(1)
-    CALL "rm_solar_orgill_hollands_diffuse_fraction_f32" USING
-        BY VALUE Q-1
+    CALL "rmcob_orgill_hollands_diffuse_fraction_f32" USING
+        BY REFERENCE Q-1
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -1400,10 +1400,10 @@ F-ORGILL-HOLLANDS-F32.
     MOVE L-ARGF-B(1) TO Q-B(1)
     MOVE L-ARGF-B(2) TO Q-B(2)
     MOVE L-ARGF-B(3) TO Q-B(3)
-    CALL "rm_solar_orgill_hollands_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
+    CALL "rmcob_orgill_hollands_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
         BY REFERENCE RM-COMPONENTS-F32
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -1436,10 +1436,10 @@ F-CLOSURE-DNI-F32.
     MOVE L-ARGF-B(1) TO Q-B(1)
     MOVE L-ARGF-B(2) TO Q-B(2)
     MOVE L-ARGF-B(3) TO Q-B(3)
-    CALL "rm_solar_closure_dni_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
+    CALL "rmcob_closure_dni_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -1470,10 +1470,10 @@ F-CLOSURE-GHI-F32.
     MOVE L-ARGF-B(1) TO Q-B(1)
     MOVE L-ARGF-B(2) TO Q-B(2)
     MOVE L-ARGF-B(3) TO Q-B(3)
-    CALL "rm_solar_closure_ghi_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
+    CALL "rmcob_closure_ghi_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -1504,10 +1504,10 @@ F-CLOSURE-DHI-F32.
     MOVE L-ARGF-B(1) TO Q-B(1)
     MOVE L-ARGF-B(2) TO Q-B(2)
     MOVE L-ARGF-B(3) TO Q-B(3)
-    CALL "rm_solar_closure_dhi_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
+    CALL "rmcob_closure_dhi_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -1538,10 +1538,10 @@ F-CLEARSKY-INDEX-F32.
     MOVE L-ARGF-B(1) TO Q-B(1)
     MOVE L-ARGF-B(2) TO Q-B(2)
     MOVE L-ARGF-B(3) TO Q-B(3)
-    CALL "rm_solar_clearsky_index_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
+    CALL "rmcob_clearsky_index_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -1575,11 +1575,11 @@ F-TRACKER-IDEAL-ROTATION-F32.
     MOVE L-ARGF-B(2) TO Q-B(2)
     MOVE L-ARGF-B(3) TO Q-B(3)
     MOVE L-ARGF-B(4) TO Q-B(4)
-    CALL "rm_solar_tracker_ideal_rotation_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
-        BY VALUE Q-4
+    CALL "rmcob_tracker_ideal_rotation_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -1624,13 +1624,13 @@ F-TRACKER-ROTATION-F32.
     MOVE L-ARGF-B(6) TO Q-B(6)
     MOVE L-ARG-B(7) TO W-DB
     MOVE W-DV TO I-1
-    CALL "rm_solar_tracker_rotation_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
-        BY VALUE Q-4
-        BY VALUE Q-5
-        BY VALUE Q-6
+    CALL "rmcob_tracker_rotation_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
+        BY REFERENCE Q-5
+        BY REFERENCE Q-6
         BY VALUE I-1
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
@@ -1663,10 +1663,10 @@ F-TRACKER-SURFACE-F32.
     MOVE L-ARGF-B(1) TO Q-B(1)
     MOVE L-ARGF-B(2) TO Q-B(2)
     MOVE L-ARGF-B(3) TO Q-B(3)
-    CALL "rm_solar_tracker_surface_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
+    CALL "rmcob_tracker_surface_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
         BY REFERENCE RM-SURFACE-ORIENTATION-F32
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -1698,10 +1698,10 @@ F-PROFILE-ANGLE-F32.
     MOVE L-ARGF-B(1) TO Q-B(1)
     MOVE L-ARGF-B(2) TO Q-B(2)
     MOVE L-ARGF-B(3) TO Q-B(3)
-    CALL "rm_solar_profile_angle_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
+    CALL "rmcob_profile_angle_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -1732,10 +1732,10 @@ F-MASKING-ANGLE-F32.
     MOVE L-ARGF-B(1) TO Q-B(1)
     MOVE L-ARGF-B(2) TO Q-B(2)
     MOVE L-ARGF-B(3) TO Q-B(3)
-    CALL "rm_solar_masking_angle_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
+    CALL "rmcob_masking_angle_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -1766,10 +1766,10 @@ F-ROW-SHADED-FRACTION-F32.
     MOVE L-ARGF-B(1) TO Q-B(1)
     MOVE L-ARGF-B(2) TO Q-B(2)
     MOVE L-ARGF-B(3) TO Q-B(3)
-    CALL "rm_solar_row_shaded_fraction_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
+    CALL "rmcob_row_shaded_fraction_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -1797,9 +1797,9 @@ F-MASKED-SKY-VIEW-FACTOR-F32.
     MOVE 0 TO W-M
     MOVE L-ARGF-B(1) TO Q-B(1)
     MOVE L-ARGF-B(2) TO Q-B(2)
-    CALL "rm_solar_masked_sky_view_factor_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
+    CALL "rmcob_masked_sky_view_factor_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -1824,8 +1824,8 @@ F-SCHLICK-IAM.
 F-SCHLICK-IAM-F32.
     MOVE 0 TO W-M
     MOVE L-ARGF-B(1) TO Q-B(1)
-    CALL "rm_solar_schlick_iam_f32" USING
-        BY VALUE Q-1
+    CALL "rmcob_schlick_iam_f32" USING
+        BY REFERENCE Q-1
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -1859,8 +1859,8 @@ F-SAPM-IAM-F32.
     PERFORM VARYING W-J FROM 1 BY 1 UNTIL W-J > L-NARGS - 1
        MOVE L-ARGF-B(W-J + 1) TO A-F-B(W-J)
     END-PERFORM
-    CALL "rm_solar_sapm_iam_f32" USING
-        BY VALUE Q-1
+    CALL "rmcob_sapm_iam_f32" USING
+        BY REFERENCE Q-1
         BY REFERENCE A-F-TABLE
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
@@ -1906,8 +1906,8 @@ F-TABLE-IAM-F32.
     PERFORM VARYING W-J FROM 1 BY 1 UNTIL W-J > W-M
        MOVE L-ARGF-B(W-J + W-M + 1) TO B-F-B(W-J)
     END-PERFORM
-    CALL "rm_solar_table_iam_f32" USING
-        BY VALUE Q-1
+    CALL "rmcob_table_iam_f32" USING
+        BY REFERENCE Q-1
         BY REFERENCE A-F-TABLE
         BY VALUE W-M
         BY REFERENCE B-F-TABLE
@@ -1966,10 +1966,10 @@ F-HOUR-ANGLE-F32.
     MOVE L-ARGF-B(1) TO Q-B(1)
     MOVE L-ARGF-B(2) TO Q-B(2)
     MOVE L-ARGF-B(3) TO Q-B(3)
-    CALL "rm_solar_hour_angle_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
+    CALL "rmcob_hour_angle_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -2001,10 +2001,10 @@ F-ANALYTIC-SUN-POSITION-F32.
     MOVE L-ARGF-B(1) TO Q-B(1)
     MOVE L-ARGF-B(2) TO Q-B(2)
     MOVE L-ARGF-B(3) TO Q-B(3)
-    CALL "rm_solar_analytic_sun_position_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
+    CALL "rmcob_analytic_sun_position_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
         BY REFERENCE RM-ANALYTIC-POSITION-F32
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -2033,9 +2033,9 @@ F-SUNSET-HOUR-ANGLE-F32.
     MOVE 0 TO W-M
     MOVE L-ARGF-B(1) TO Q-B(1)
     MOVE L-ARGF-B(2) TO Q-B(2)
-    CALL "rm_solar_sunset_hour_angle_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
+    CALL "rmcob_sunset_hour_angle_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -2066,10 +2066,10 @@ F-DAILY-EXTRATERRESTRIAL-HORIZONTAL-F32.
     MOVE L-ARGF-B(1) TO Q-B(1)
     MOVE L-ARGF-B(2) TO Q-B(2)
     MOVE L-ARGF-B(3) TO Q-B(3)
-    CALL "rm_solar_daily_extraterrestrial_horizontal_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
+    CALL "rmcob_daily_extraterrestrial_horizontal_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -2115,15 +2115,15 @@ F-REINDL-SKY-DIFFUSE-F32.
     MOVE L-ARGF-B(6) TO Q-B(6)
     MOVE L-ARGF-B(7) TO Q-B(7)
     MOVE L-ARGF-B(8) TO Q-B(8)
-    CALL "rm_solar_reindl_sky_diffuse_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
-        BY VALUE Q-4
-        BY VALUE Q-5
-        BY VALUE Q-6
-        BY VALUE Q-7
-        BY VALUE Q-8
+    CALL "rmcob_reindl_sky_diffuse_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
+        BY REFERENCE Q-5
+        BY REFERENCE Q-6
+        BY REFERENCE Q-7
+        BY REFERENCE Q-8
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -2163,13 +2163,13 @@ F-KLUCHER-SKY-DIFFUSE-F32.
     MOVE L-ARGF-B(4) TO Q-B(4)
     MOVE L-ARGF-B(5) TO Q-B(5)
     MOVE L-ARGF-B(6) TO Q-B(6)
-    CALL "rm_solar_klucher_sky_diffuse_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
-        BY VALUE Q-4
-        BY VALUE Q-5
-        BY VALUE Q-6
+    CALL "rmcob_klucher_sky_diffuse_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
+        BY REFERENCE Q-5
+        BY REFERENCE Q-6
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -2203,11 +2203,11 @@ F-KING-SKY-DIFFUSE-F32.
     MOVE L-ARGF-B(2) TO Q-B(2)
     MOVE L-ARGF-B(3) TO Q-B(3)
     MOVE L-ARGF-B(4) TO Q-B(4)
-    CALL "rm_solar_king_sky_diffuse_f32" USING
-        BY VALUE Q-1
-        BY VALUE Q-2
-        BY VALUE Q-3
-        BY VALUE Q-4
+    CALL "rmcob_king_sky_diffuse_f32" USING
+        BY REFERENCE Q-1
+        BY REFERENCE Q-2
+        BY REFERENCE Q-3
+        BY REFERENCE Q-4
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
@@ -2232,8 +2232,8 @@ F-DELTA-T.
 F-DELTA-T-F32.
     MOVE 0 TO W-M
     MOVE L-ARGF-B(1) TO Q-B(1)
-    CALL "rm_solar_delta_t_f32" USING
-        BY VALUE Q-1
+    CALL "rmcob_delta_t_f32" USING
+        BY REFERENCE Q-1
         BY REFERENCE O-F
         BY REFERENCE RM-ERROR-DETAIL
         RETURNING L-STATUS
