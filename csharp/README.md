@@ -755,6 +755,52 @@ All scalar inputs must be finite and satisfy the bounds below.
 
 **Method:** Uses the Reindl sky-light model.
 
+### PerezSkyDiffuse
+
+**In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it for the sum of the three sky parts.
+
+**Inputs:**
+
+- `surfaceTilt`: degrees; surface slope; [0, 180].
+- `surfaceAzimuth`: degrees eastward from north; surface direction; [-360, 360].
+- `solarZenith`: degrees from vertical; Sun position; [0, 180].
+- `solarAzimuth`: degrees eastward from north; Sun direction; [-360, 360].
+- `dni`: W/m²; direct sunlight on a surface facing the Sun; at least 0.
+- `dhi`: W/m²; scattered sunlight on a horizontal surface; at least 0.
+- `dniExtra`: W/m²; direct sunlight outside the atmosphere; greater than 0.
+- `airmassAbsolute`: none; pressure-corrected air mass; at least 0.
+
+**Result:** Sky diffuse irradiance on the panel in W/m². A sum below 0 gives 0.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Example:** `Solar.PerezSkyDiffuse(30, 180, 40, 170, 800, 100, 1367, 1.3)`. The page of the C library gives the numbers.
+
+**Method:** Uses the Perez 1990 sky-light model.
+
+### PerezComponents
+
+**In plain words:** Gives the three parts of the Perez 1990 sky light: isotropic, circumsolar and horizon. Use it to see where the light comes from.
+
+**Inputs:**
+
+- `surfaceTilt`: degrees; surface slope; [0, 180].
+- `surfaceAzimuth`: degrees eastward from north; surface direction; [-360, 360].
+- `solarZenith`: degrees from vertical; Sun position; [0, 180].
+- `solarAzimuth`: degrees eastward from north; Sun direction; [-360, 360].
+- `dni`: W/m²; direct sunlight on a surface facing the Sun; at least 0.
+- `dhi`: W/m²; scattered sunlight on a horizontal surface; at least 0.
+- `dniExtra`: W/m²; direct sunlight outside the atmosphere; greater than 0.
+- `airmassAbsolute`: none; pressure-corrected air mass; at least 0.
+
+**Result:** A `PerezParts` record (`PerezPartsF32` for `float`) with `Isotropic`, `Circumsolar` and `Horizon` in W/m². The parts are not clamped.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Example:** `Solar.PerezComponents(30, 180, 40, 170, 800, 100, 1367, 1.3)`. The page of the C library gives the numbers.
+
+**Method:** Uses the Perez 1990 sky-light model.
+
 ### KlucherSkyDiffuse
 
 **In plain words:** Estimates scattered sky light on a sloped panel with uneven sky brightness. Use it as the Klucher alternative to a uniformly bright sky.
