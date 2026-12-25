@@ -21,7 +21,7 @@ static void check(int good, const char *name) {
     CALL(extraterrestrial_irradiance##suffix, (T)1, (T)1361); CALL(haurwitz_ghi##suffix, (T)0); \
     CHECK(rm_solar_ineichen_perez##suffix((T)0, (T)0.9997119918558381, (T)1, (T)0, (T)1367, &c, NULL) == 0); \
     CHECK(isfinite(c.ghi) && isfinite(c.dni) && isfinite(c.dhi)); \
-    CALL(clearness_index##suffix, (T)0, (T)0, (T)1367); CALL(erbs_diffuse_fraction##suffix, (T)0); \
+    CALL(clearness_index##suffix, (T)0, (T)0, (T)1367); CALL(erbs_diffuse_fraction##suffix, (T)0); CALL(airmass_kasten1966##suffix, (T)0); CALL(disc_kn##suffix, (T)0, (T)1); CALL(disc##suffix, (T)0, (T)0, (T)1367, (T)1); \
     CHECK(rm_solar_erbs##suffix((T)10, (T)0, (T)1367, &c, NULL) == 0); \
     CHECK(isfinite(c.ghi) && isfinite(c.dni) && isfinite(c.dhi)); \
     CALL(isotropic_sky_diffuse##suffix, (T)0, (T)0); CALL(ground_diffuse##suffix, (T)0, (T)0, (T)0.2); \
