@@ -579,7 +579,7 @@ mod tests {
     const DELTA_T: &str = include_str!("../../tests/data/delta_t.tsv");
     const SUN_TIMES: &str = include_str!("../../tests/data/sun_times.tsv");
     #[rustfmt::skip]
-    const DATA: [(&str, &str, &str, &str); 8] = data!("cell_temperature_more", "closure", "decomposition_more",
+    const DATA: [(&str, &str, &str, &str); 9] = data!("cell_temperature_more", "closure", "decomposition_more", "disc",
         "iam_more", "row_shading", "sun_geometry", "tracker", "transposition_more");
 
     #[test]

@@ -157,9 +157,6 @@ mod tests {
         clearsky::ineichen_perez, rm_solar_ineichen_perez, rm_solar_ineichen_perez_f32; zenith, air_mass, linke_turbidity, altitude, dni_extra;
         decomposition::clearness_index, rm_solar_clearness_index, rm_solar_clearness_index_f32; ghi, zenith, dni_extra;
         decomposition::erbs_diffuse_fraction, rm_solar_erbs_diffuse_fraction, rm_solar_erbs_diffuse_fraction_f32; clearness_index;
-        decomposition::airmass_kasten1966, rm_solar_airmass_kasten1966, rm_solar_airmass_kasten1966_f32; zenith;
-        decomposition::disc_kn, rm_solar_disc_kn, rm_solar_disc_kn_f32; kt, airmass;
-        decomposition::disc, rm_solar_disc, rm_solar_disc_f32; ghi, zenith, i0_normal, airmass_absolute;
         decomposition::erbs, rm_solar_erbs, rm_solar_erbs_f32; ghi, zenith, dni_extra;
         transposition::isotropic_sky_diffuse, rm_solar_isotropic_sky_diffuse, rm_solar_isotropic_sky_diffuse_f32; surface_tilt, dhi;
         transposition::ground_diffuse, rm_solar_ground_diffuse, rm_solar_ground_diffuse_f32; surface_tilt, ghi, albedo;
