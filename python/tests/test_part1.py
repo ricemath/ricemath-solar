@@ -89,7 +89,7 @@ def test_interface() -> None:
         a.asname or a.name for n in stub.body if isinstance(n, ast.ImportFrom) for a in n.names
     }
     assert set(solar.__all__) <= declared.keys() | imports
-    assert len(FUNCTIONS) == 62
+    assert len(FUNCTIONS) == 68
     for row in FUNCTIONS:
         name = row[0][9:]
         function = getattr(solar, name)
