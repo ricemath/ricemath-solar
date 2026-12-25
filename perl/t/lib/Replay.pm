@@ -20,7 +20,7 @@ my @names = qw(
     tracker_rotation tracker_surface profile_angle masking_angle row_shaded_fraction
     masked_sky_view_factor schlick_iam sapm_iam table_iam sun_rise_transit_set hour_angle
     analytic_sun_position sunset_hour_angle daily_extraterrestrial_horizontal
-    reindl_sky_diffuse klucher_sky_diffuse king_sky_diffuse delta_t
+    reindl_sky_diffuse klucher_sky_diffuse king_sky_diffuse delta_t airmass_kasten1966 disc_kn disc
 );
 my %integers = ( julian_day => [ 0, 1 ], tracker_rotation => [6] );
 my %table    = map { $_ => [ $_, $integers{$_} // [] ] } @names;
