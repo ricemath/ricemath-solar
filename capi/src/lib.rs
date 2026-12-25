@@ -468,13 +468,17 @@ scalar!("Delta-T (TT minus UT) in seconds.", rm_solar_delta_t, rm_solar_delta_t_
 #[rustfmt::skip]
 desoto!("De Soto single-diode parameters (A, V, ohm).", rm_solar_desoto_parameters, rm_solar_desoto_parameters_f32, solar::single_diode::desoto_parameters, s, t_cell, alpha_sc, a_ref, il_ref, i0_ref, rsh_ref, rs, eg_ref, deg_dt);
 #[rustfmt::skip]
-scalar!("Single-diode current in A at a voltage in V.", rm_solar_current_at_voltage, rm_solar_current_at_voltage_f32, solar::single_diode::current_at_voltage, v, il, i0, a, rs, rsh);
+scalar!(
+"Single-diode current in A at a voltage in V.", rm_solar_current_at_voltage, rm_solar_current_at_voltage_f32, solar::single_diode::current_at_voltage, v, il, i0, a, rs, rsh);
 #[rustfmt::skip]
-scalar!("Single-diode voltage in V at a current in A.", rm_solar_voltage_at_current, rm_solar_voltage_at_current_f32, solar::single_diode::voltage_at_current, i, il, i0, a, rs, rsh);
+scalar!(
+"Single-diode voltage in V at a current in A.", rm_solar_voltage_at_current, rm_solar_voltage_at_current_f32, solar::single_diode::voltage_at_current, i, il, i0, a, rs, rsh);
 #[rustfmt::skip]
-scalar!("Single-diode open-circuit voltage in V.", rm_solar_open_circuit_voltage, rm_solar_open_circuit_voltage_f32, solar::single_diode::open_circuit_voltage, il, i0, a, rs, rsh);
+scalar!(
+"Single-diode open-circuit voltage in V.", rm_solar_open_circuit_voltage, rm_solar_open_circuit_voltage_f32, solar::single_diode::open_circuit_voltage, il, i0, a, rs, rsh);
 #[rustfmt::skip]
-scalar!("Single-diode short-circuit current in A.", rm_solar_short_circuit_current, rm_solar_short_circuit_current_f32, solar::single_diode::short_circuit_current, il, i0, a, rs, rsh);
+scalar!(
+"Single-diode short-circuit current in A.", rm_solar_short_circuit_current, rm_solar_short_circuit_current_f32, solar::single_diode::short_circuit_current, il, i0, a, rs, rsh);
 #[rustfmt::skip]
 mpp!("Single-diode maximum power point (V, A, W).", rm_solar_max_power_point, rm_solar_max_power_point_f32, solar::single_diode::max_power_point, il, i0, a, rs, rsh);
 /// Extract the kind from an encoded status code (unitless).
