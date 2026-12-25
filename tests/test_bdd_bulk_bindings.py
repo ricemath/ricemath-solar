@@ -11,6 +11,7 @@ import importlib
 import importlib.machinery
 import importlib.util
 import inspect
+import itertools
 import math
 import os
 import re
@@ -20,6 +21,7 @@ import subprocess
 import sys
 import threading
 from array import array
+from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
 
@@ -87,15 +89,15 @@ def table() -> list[tuple[str, int, int]]:
 
 
 def column(k: int, rows: int) -> list[float]:
-    """A column of `rows` numbers for input k, from a fixed pattern."""
+    """Return a column of `rows` numbers for input k, from a fixed pattern."""
     return [GRID[(r * 3 + k * 7 + r // 10) % len(GRID)] for r in range(rows)]
 
 
-def c_call(number: int, rows: int, cols: list, out: array, status: array, *, f32: bool = False) -> int:
+def c_call(number: int, rows: int, cols: list, out: array, status: array) -> int:
     """Call the C export directly: the arrays are the C arrays."""
     lib = native_lib.LIB
-    code = ct.c_float if f32 else ct.c_double
-    call = lib.rm_solar_bulk_call_f32 if f32 else lib.rm_solar_bulk_call
+    code = ct.c_double
+    call = lib.rm_solar_bulk_call
     call.argtypes = [ct.c_uint32, ct.c_uint64] + [ct.c_void_p] * 5
     call.restype = ct.c_int32
     held = [(code * len(c)).from_buffer(c) for c in cols]
@@ -107,19 +109,19 @@ def c_call(number: int, rows: int, cols: list, out: array, status: array, *, f32
 
 
 def forms(native: ModuleType) -> dict:
-    """The three forms of a bulk call, each as call(number, rows, columns, out, status)."""
+    """Return the three forms of a bulk call: call(number, rows, columns, out, status)."""
 
     def c_form(number: int, rows: int, cols: list, out: array, status: array) -> None:
         assert c_call(number, rows, cols, out, status) == 0
 
     def py_form(batch):  # noqa: ANN001, ANN202
-        return lambda number, rows, cols, out, status: batch(number, cols, [out], status)
+        return lambda number, _rows, cols, out, status: batch(number, cols, [out], status)
 
     return {"c": c_form, "ctypes": py_form(bulk.call_batch), "compiled": py_form(native.call_batch)}
 
 
 def plain(name: str, row: list[float]) -> tuple[float, int]:
-    """The plain call of the Python layer: (value, status code of Rust)."""
+    """Return the plain call of the Python layer: (value, status code of Rust)."""
     try:
         value = getattr(solar, name)(*row)
     except solar.InvalidInputError:
@@ -192,7 +194,8 @@ sys.modules["pandas"] = None
 from array import array
 import pyrmathsolar as p
 out, status = array("d", [0.0]), array("i", [0])
-p.call_batch("ross_temperature", [array("d", [800.0]), array("d", [20.0]), array("d", [45.0])], [out], status)
+cols = [array("d", [800.0]), array("d", [20.0]), array("d", [45.0])]
+p.call_batch("ross_temperature", cols, [out], status)
 assert status[0] == 0 and out[0] == p.ross_temperature(800.0, 20.0, 45.0)
 try:
     p.call_array("ross_temperature", [[800.0], [20.0], [45.0]])
@@ -212,30 +215,36 @@ def test_python_without_numpy() -> None:
     assert done.returncode == 0, done.stderr + done.stdout
 
 
+def optional(module: str, missing: list[str], label: str) -> ModuleType | None:
+    """Import an optional module, or note in `missing` that its part is skipped."""
+    try:
+        return importlib.import_module(module)
+    except ImportError:
+        missing.append(label)
+        return None
+
+
+def counting(batch: Callable[..., None], calls: list[int]) -> Callable[..., None]:
+    """Return a bulk call that counts each call into the library."""
+
+    def run(*args: object) -> None:
+        calls.append(1)
+        batch(*args)
+
+    return run
+
+
 def test_call_array_forms(native: ModuleType) -> None:
     """Given the same rows in three forms, then call_array gives equal bits in one library call."""
     missing = []
     rows = [[800.0, -1.0, 400.0, 0.0], [20.0], [45.0]]
-    try:
-        import numpy as np
-    except ImportError:
-        np = None
-        missing.append("NumPy")
-    try:
-        import pandas as pd
-    except ImportError:
-        pd = None
-        missing.append("pandas")
+    np = optional("numpy", missing, "NumPy")
+    pd = optional("pandas", missing, "pandas")
     if np is None:
         pytest.skip("skipped the NumPy and pandas parts: NumPy is not installed")
     for batch in (bulk.call_batch, native.call_batch):
-        calls = []
-
-        def counting(*args, _batch=batch):  # noqa: ANN002, ANN202
-            calls.append(1)
-            return _batch(*args)
-
-        call_array = bulk.make_call_array(counting)
+        calls: list[int] = []
+        call_array = bulk.make_call_array(counting(batch, calls))
         inputs = {"list": rows, "numpy": [np.array(c) for c in rows]}
         if pd is not None:
             inputs["pandas"] = [pd.Series(c) for c in rows]
@@ -296,7 +305,7 @@ def test_four_threads(native: ModuleType) -> None:
             views = [memoryview(c)[a:b] for c in cols]
             batch(number, views, [memoryview(out)[a:b]], memoryview(status)[a:b])
 
-        threads = [threading.Thread(target=part, args=ab) for ab in zip(cuts, cuts[1:], strict=False)]
+        threads = [threading.Thread(target=part, args=ab) for ab in itertools.pairwise(cuts)]
         for t in threads:
             t.start()
         for t in threads:

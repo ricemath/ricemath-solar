@@ -119,7 +119,9 @@ def make_call_array(
     """Make ``call_array`` over a ``call_batch`` of one form (ctypes or compiled)."""
 
     def call_array(name: str, inputs: Sequence[object]) -> tuple[tuple[object, ...], object]:
-        """Run a function on columns (lists, NumPy arrays, pandas columns); return (results, status).
+        """Run a function on columns (lists, NumPy arrays, pandas columns).
+
+        Return (results, status).
 
         Needs NumPy (``pip install pyrmathsolar[numpy]``). An input of length 1 is used for every
         row. A bad row has NaN and a status code that is not 0 (1 invalid input, 2 no value).
@@ -127,7 +129,7 @@ def make_call_array(
         try:
             np = importlib.import_module("numpy")
         except ImportError as error:
-            message = "call_array needs NumPy: install the extra pip install 'pyrmathsolar[numpy]'"
+            message = "call_array needs NumPy: pip install 'pyrmathsolar[numpy]'"
             raise ImportError(message) from error
         columns = [
             np.ascontiguousarray(np.asarray(c, dtype=np.float64)).reshape(-1) for c in inputs

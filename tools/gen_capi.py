@@ -46,8 +46,12 @@ def snake(name: str) -> str:
 def ctype(ty: str) -> str:
     """Translate one supported Rust type, failing closed."""
     ty = ty.strip()
-    pointers = {"*const *const f64": "const double *const *", "*const *const f32": "const float *const *",
-                "*const *mut f64": "double *const *", "*const *mut f32": "float *const *"}
+    pointers = {
+        "*const *const f64": "const double *const *",
+        "*const *const f32": "const float *const *",
+        "*const *mut f64": "double *const *",
+        "*const *mut f32": "float *const *",
+    }
     if ty in pointers:
         return pointers[ty]
     if ty.startswith("*const "):
