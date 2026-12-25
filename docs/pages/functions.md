@@ -1153,7 +1153,7 @@ Module: `transposition`.
 
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
-**Method:** Uses the Perez 1990 sky-light model.
+**Method:** Uses the Perez 1990 sky-light model. In the Excel add-in, the function is `SOLAR.PEREZ_COMPONENTS`; it returns the three parts in three cells of one row. It has no uncertain form in the Excel add-in, because the C library has none for this function.
 
 **Example:** `perez_components(0.0, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.3)` returns parts that add up to 100.0.
 
