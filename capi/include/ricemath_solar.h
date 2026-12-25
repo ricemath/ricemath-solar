@@ -124,6 +124,11 @@ int32_t rm_solar_max_power_point_f32(float il, float i0, float a, float rs, floa
 /* status and version */
 int32_t rm_solar_error_kind(int32_t code);
 const char *rm_solar_error_kind_name(int32_t code);
+/* bulk */
+int32_t rm_solar_bulk_function_id(const char *name, uint32_t *out, rm_solar_error_detail *detail);
+int32_t rm_solar_bulk_call(uint32_t function, uint64_t rows, const double *const *inputs, const uint64_t *input_lengths, double *const *outputs, int32_t *row_status, rm_solar_error_detail *detail);
+int32_t rm_solar_bulk_call_f32(uint32_t function, uint64_t rows, const float *const *inputs, const uint64_t *input_lengths, float *const *outputs, int32_t *row_status, rm_solar_error_detail *detail);
+/* status and version */
 const char *rm_solar_version(void);
 /* cell temperature */
 int32_t rm_solar_ross_temperature(double poa_global, double temp_air, double noct, double *out, rm_solar_error_detail *detail);

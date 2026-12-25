@@ -46,6 +46,10 @@ def snake(name: str) -> str:
 def ctype(ty: str) -> str:
     """Translate one supported Rust type, failing closed."""
     ty = ty.strip()
+    pointers = {"*const *const f64": "const double *const *", "*const *const f32": "const float *const *",
+                "*const *mut f64": "double *const *", "*const *mut f32": "float *const *"}
+    if ty in pointers:
+        return pointers[ty]
     if ty.startswith("*const "):
         return "const " + ctype(ty[7:]) + " *"
     if ty.startswith("*mut "):
@@ -120,6 +124,8 @@ def exports(source: str) -> list[str]:
                 if name in OPTIONAL:
                     continue
                 module = "time" if "julian_day" in name else "spa"
+                if "_bulk_" in name:
+                    module = "bulk"
                 if name in FIXED:
                     module = "status and version"
                 elif name == "rm_solar_solar_position":
