@@ -58,6 +58,9 @@ fn glossary_hover_definitions() {
 /// accessible and all text has an explicit inherited size of at least 12 px.
 #[test]
 fn drawings_are_safe_xml() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let check = r"
 from pathlib import Path
 import re
