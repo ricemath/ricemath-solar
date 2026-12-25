@@ -2,15 +2,15 @@ package solar
 
 import "math"
 
-// PerezComponentsU is the U result of PerezComponents: the three parts, each with a standard deviation.
-type PerezComponentsU[T Float] struct{ Isotropic, Circumsolar, Horizon Output[T] }
+// PerezPartsU is the U result of PerezComponents: the three parts, each with a standard deviation.
+type PerezPartsU[T Float] struct{ Isotropic, Circumsolar, Horizon Output[T] }
 
-// PerezComponentsP is the Propagate result of PerezComponents: the three parts with their gradients.
-type PerezComponentsP[T Float] struct{ Isotropic, Circumsolar, Horizon OutputP[T] }
+// PerezPartsP is the Propagate result of PerezComponents: the three parts with their gradients.
+type PerezPartsP[T Float] struct{ Isotropic, Circumsolar, Horizon OutputP[T] }
 
 // Parts drops the gradients.
-func (c PerezComponentsP[T]) Parts() PerezComponentsU[T] {
-	return PerezComponentsU[T]{c.Isotropic.Output(), c.Circumsolar.Output(), c.Horizon.Output()}
+func (c PerezPartsP[T]) Parts() PerezPartsU[T] {
+	return PerezPartsU[T]{c.Isotropic.Output(), c.Circumsolar.Output(), c.Horizon.Output()}
 }
 
 var (
@@ -69,32 +69,32 @@ func perezModel(x []float64, sel uint32) seamModel {
 	}
 }
 
-func perezPropagate[T Float](values, stdDevs []T, corr [][]T, strict bool) (PerezComponentsP[T], error) {
+func perezPropagate[T Float](values, stdDevs []T, corr [][]T, strict bool) (PerezPartsP[T], error) {
 	if len(values) != 8 {
-		return PerezComponentsP[T]{}, &ShapeError{"values", 8, len(values)}
+		return PerezPartsP[T]{}, &ShapeError{"values", 8, len(values)}
 	}
 	o, err := seamMulti(perezSpec, func() ([]T, error) {
 		r, err := PerezComponents(values[0], values[1], values[2], values[3], values[4], values[5], values[6], values[7])
 		return []T{r.Isotropic, r.Circumsolar, r.Horizon}, err
 	}, values, stdDevs, corr, perezSeams, perezModel, 3, strict)
 	if err != nil {
-		return PerezComponentsP[T]{}, err
+		return PerezPartsP[T]{}, err
 	}
-	return PerezComponentsP[T]{Isotropic: o[0], Circumsolar: o[1], Horizon: o[2]}, nil
+	return PerezPartsP[T]{Isotropic: o[0], Circumsolar: o[1], Horizon: o[2]}, nil
 }
 
 // PerezComponentsPropagate is PerezComponents with slices, an optional correlation matrix and the full gradients.
 // The clamps are corners; a bound of a sky clearness bin is a jump and makes the outputs unavailable when it is within the uncertainty.
-func PerezComponentsPropagate[T Float](values, stdDevs []T, correlation [][]T) (PerezComponentsP[T], error) {
+func PerezComponentsPropagate[T Float](values, stdDevs []T, correlation [][]T) (PerezPartsP[T], error) {
 	return perezPropagate(values, stdDevs, correlation, true)
 }
 
 // PerezComponentsU is PerezComponents for measured inputs.
-func PerezComponentsU[T Float](surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth, dni, dhi, dniExtra, airmassAbsolute Measured[T]) (PerezComponentsU[T], error) {
+func PerezComponentsU[T Float](surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth, dni, dhi, dniExtra, airmassAbsolute Measured[T]) (PerezPartsU[T], error) {
 	vals, sds := split(surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth, dni, dhi, dniExtra, airmassAbsolute)
 	c, err := perezPropagate(vals, sds, nil, false)
 	if err != nil {
-		return PerezComponentsU[T]{}, err
+		return PerezPartsU[T]{}, err
 	}
 	return c.Parts(), nil
 }
