@@ -5,7 +5,7 @@ package body Ricemath_Solar.Dual
 is
    package body Generic_Dual is
       package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
-      Deg : constant Real := Real (0.017_453_292_519_943_295);
+      Deg_Rad : constant Real := Real (0.017_453_292_519_943_295);
 
       function Chain (A : Dual; F, D : Real) return Dual;
       function Chain (A : Dual; F, D : Real) return Dual is
@@ -90,6 +90,26 @@ is
       function Arcsin (A : Dual) return Dual
       is (Chain (A, Fn.Arcsin (A.V), 1.0 / Fn.Sqrt (1.0 - A.V * A.V)));
 
+      function Arccos (A : Dual) return Dual
+      is (Chain (A, Fn.Arccos (A.V), -1.0 / Fn.Sqrt (1.0 - A.V * A.V)));
+
+      function Atan2 (Y, X : Dual) return Dual is
+         R   : Dual;
+         Den : constant Real := X.V * X.V + Y.V * Y.V;
+      begin
+         if Den = 0.0 then
+            return Const (0.0);
+         end if;
+         R.V := Fn.Arctan (Y.V, X.V);
+         for I in Grad'Range loop
+            R.G (I) := (X.V * Y.G (I) - Y.V * X.G (I)) / Den;
+         end loop;
+         return R;
+      end Atan2;
+
+      function Deg (A : Dual) return Dual
+      is (Scale (A, 1.0 / Deg_Rad));
+
       function Exp (A : Dual) return Dual is
          E : constant Real := Fn.Exp (A.V);
       begin
@@ -97,7 +117,7 @@ is
       end Exp;
 
       function Rad (A : Dual) return Dual
-      is (Scale (A, Deg));
+      is (Scale (A, Deg_Rad));
 
       function Half_Sin_Sq (T : Dual) return Dual is
          S : constant Dual := Sin (Scale (T, 0.5));

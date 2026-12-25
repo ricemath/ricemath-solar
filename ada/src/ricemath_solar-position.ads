@@ -1,4 +1,5 @@
 with Ricemath_Solar.Spa_Topocentric;
+with Ricemath_Solar.Uncertain;
 
 --  Solar position at a site and simple position formulas. Angles are
 --  degrees, hours are UT, longitude is east positive. Inputs are checked in
@@ -84,5 +85,36 @@ is
       --  No_Value on overflow.
       function Daily_Extraterrestrial_Horizontal
         (Latitude, Declination, Dni_Extra : Real) return Result;
+      --  Measured overloads: same names and argument order, Measured
+      --  arguments and an optional Correlation (identity by default). The
+      --  nominal value is the plain result. A branch, clamp or wrap is a
+      --  corner: a nominal point within two standard deviations of it gives
+      --  the result with a near_limit note.
+      package M is new Ricemath_Solar.Uncertain.Generic_Measured (Real);
+      subtype Measured is M.Measured;
+      subtype Measured_Result is M.Result;
+      subtype Correlation is M.Correlation;
+      type Measured_Pair (Ok : Boolean := False) is record
+         case Ok is
+            when True =>
+               Zenith  : M.Output;
+               Azimuth : M.Output;
+
+            when False =>
+               Failure : Error;
+         end case;
+      end record;
+      function Hour_Angle
+        (Hours_Ut, Longitude, Equation_Of_Time : Measured;
+         R                                     : Correlation :=
+           M.No_Correlation) return Measured_Result;
+      function Analytic_Sun_Position
+        (Latitude, Declination, Hour_Angle : Measured;
+         R                                 : Correlation := M.No_Correlation)
+         return Measured_Pair;
+      function Daily_Extraterrestrial_Horizontal
+        (Latitude, Declination, Dni_Extra : Measured;
+         R                                : Correlation := M.No_Correlation)
+         return Measured_Result;
    end Generic_Models;
 end Ricemath_Solar.Position;

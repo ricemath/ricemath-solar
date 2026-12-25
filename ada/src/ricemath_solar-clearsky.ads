@@ -1,3 +1,5 @@
+with Ricemath_Solar.Uncertain;
+
 --  Clear-sky irradiance in W/m2. Zenith is degrees, altitude is metres.
 --  Inputs are checked in signature order, including at night.
 --  No_Value: a nonfinite output.
@@ -27,5 +29,32 @@ is
       function Ineichen_Perez
         (Zenith, Air_Mass, Linke_Turbidity, Altitude, Dni_Extra : Real)
          return Components_Result;
+      --  Measured overloads: same names and argument order, Measured
+      --  arguments and an optional Correlation (identity by default). The
+      --  nominal value is the plain result. A clamp or branch is a corner: a
+      --  nominal point within two standard deviations of it gives the
+      --  result with a near_limit note.
+      package M is new Ricemath_Solar.Uncertain.Generic_Measured (Real);
+      subtype Measured is M.Measured;
+      subtype Measured_Result is M.Result;
+      subtype Correlation is M.Correlation;
+      type Measured_Components (Ok : Boolean := False) is record
+         case Ok is
+            when True =>
+               Ghi : M.Output;
+               Dni : M.Output;
+               Dhi : M.Output;
+
+            when False =>
+               Failure : Error;
+         end case;
+      end record;
+      function Haurwitz_Ghi
+        (Zenith : Measured; R : Correlation := M.No_Correlation)
+         return Measured_Result;
+      function Ineichen_Perez
+        (Zenith, Air_Mass, Linke_Turbidity, Altitude, Dni_Extra : Measured;
+         R                                                      :
+           Correlation := M.No_Correlation) return Measured_Components;
    end Generic_Models;
 end Ricemath_Solar.Clearsky;
