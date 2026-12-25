@@ -112,6 +112,10 @@ is
         (Latitude, Declination, Hour_Angle : Measured;
          R                                 : Correlation := M.No_Correlation)
          return Measured_Pair;
+      function Sunset_Hour_Angle
+        (Latitude, Declination : Measured;
+         R                     : Correlation := M.No_Correlation)
+         return Measured_Result;
       function Daily_Extraterrestrial_Horizontal
         (Latitude, Declination, Dni_Extra : Measured;
          R                                : Correlation := M.No_Correlation)

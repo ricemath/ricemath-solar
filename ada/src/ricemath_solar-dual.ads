@@ -28,6 +28,8 @@ is
       function Arccos (A : Dual) return Dual;
       function Atan2 (Y, X : Dual) return Dual;
       --  Arctangent of Y/X in radians; (0, 0) gives 0 with no derivative.
+      function Sqrt (A : Dual) return Dual;
+      --  Square root; at 0 or below the value is 0 with no derivative.
       function Deg (A : Dual) return Dual;
       --  Radians to degrees.
       function Exp (A : Dual) return Dual;

@@ -107,6 +107,14 @@ is
          return R;
       end Atan2;
 
+      function Sqrt (A : Dual) return Dual is
+      begin
+         if A.V <= 0.0 then
+            return Const (0.0);
+         end if;
+         return Chain (A, Fn.Sqrt (A.V), 0.5 / Fn.Sqrt (A.V));
+      end Sqrt;
+
       function Deg (A : Dual) return Dual
       is (Scale (A, 1.0 / Deg_Rad));
 

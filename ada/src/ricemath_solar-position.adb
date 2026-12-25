@@ -502,6 +502,41 @@ is
                  R));
       end Analytic_Sun_Position;
 
+      function Sunset_Hour_Angle
+        (Latitude, Declination : Measured;
+         R                     : Correlation := No_Correlation)
+         return Measured_Result
+      is
+         P     : constant D.Dual := D.Rad (D.Var (Latitude.Value, 1));
+         Dc    : constant D.Dual := D.Rad (D.Var (Declination.Value, 2));
+         A     : constant D.Dual := D.Sin (P) * D.Sin (Dc);
+         B     : constant D.Dual := D.Cos (P) * D.Cos (Dc);
+         Day   : constant D.Dual := B - A;
+         Night : constant D.Dual := B + A;
+         W     : constant D.Dual :=
+           (if A.V >= B.V
+            then D.Const (180.0)
+            elsif -A.V >= B.V
+            then D.Const (0.0)
+            else D.Deg (D.Arccos (-A / B)));
+      begin
+         --  Polar day and polar night start where Day or Night is 0: the
+         --  nearer one is the deciding quantity.
+         return
+           Finish
+             (Sunset_Hour_Angle (Latitude.Value, Declination.Value),
+              W,
+              [Latitude.Value, Declination.Value],
+              [Latitude.Std_Dev, Declination.Std_Dev],
+              [-90.0, -24.0],
+              [90.0, 24.0],
+              "latitude,declination",
+              (if abs Day.V <= abs Night.V then Day else Night),
+              2,
+              "declination",
+              R);
+      end Sunset_Hour_Angle;
+
       function Daily_Extraterrestrial_Horizontal
         (Latitude, Declination, Dni_Extra : Measured;
          R                                : Correlation := No_Correlation)
