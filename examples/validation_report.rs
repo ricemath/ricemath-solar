@@ -821,6 +821,11 @@ fn geometry(lines: &mut Vec<String>) -> io::Result<()> {
             tracker_surface(x, y, z).map(|s| if f == "tracker_surface" { s.0 } else { s.1 })
         }
     );
+    Ok(())
+}
+
+/// Transposition and single-diode functions of the later releases.
+fn more(lines: &mut Vec<String>) -> io::Result<()> {
     data_both!(
         lines,
         "reindl_sky_diffuse",
