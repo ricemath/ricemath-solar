@@ -96,7 +96,11 @@ contains
         status = rm_solar_perez_sky_diffuse_f32(f(1), f(2), f(3), f(4), f(5), f(6), f(7), f(8), gf, detail)
       else
         status = rm_solar_perez_components_f32(f(1), f(2), f(3), f(4), f(5), f(6), f(7), f(8), partsf, detail)
-        gf = [partsf%isotropic, partsf%circumsolar, partsf%horizon](part + 1)
+        select case (part)
+        case (0); gf = partsf%isotropic
+        case (1); gf = partsf%circumsolar
+        case default; gf = partsf%horizon
+        end select
       end if
       got = real(gf, c_double)
     else
@@ -104,7 +108,11 @@ contains
         status = rm_solar_perez_sky_diffuse(a(1), a(2), a(3), a(4), a(5), a(6), a(7), a(8), got, detail)
       else
         status = rm_solar_perez_components(a(1), a(2), a(3), a(4), a(5), a(6), a(7), a(8), parts, detail)
-        got = [parts%isotropic, parts%circumsolar, parts%horizon](part + 1)
+        select case (part)
+        case (0); got = parts%isotropic
+        case (1); got = parts%circumsolar
+        case default; got = parts%horizon
+        end select
       end if
     end if
     if (trim(tok(11)) == '-') then
