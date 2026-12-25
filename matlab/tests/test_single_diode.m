@@ -79,5 +79,5 @@ function value = pick(result, field)
 end
 
 %!test
-%! % Given the single-diode reference files and invalid inputs, both must agree with the Rust results.
+%! % Given the single-diode reference files and invalid inputs, both must agree with Rust.
 %! test_single_diode();
