@@ -96,6 +96,8 @@ propagate!(rm_solar_spa_geocentric_propagate, 2, 11, (), ["jd", "delta_t"], ["jd
 #[rustfmt::skip]
 propagate!(rm_solar_solar_position_propagate, 8, 7, (), ["jd", "delta_t", "latitude", "longitude", "elevation", "pressure", "temperature", "atmospheric_refraction"], ["jd", "delta_t", "site"], |v, s, c| solar::position::solar_position_propagate(v, s, c).map(|r| [r.hour_angle, r.right_ascension, r.declination, r.elevation_uncorrected, r.elevation, r.zenith, r.azimuth]));
 #[rustfmt::skip]
+propagate!(rm_solar_spa_topocentric_propagate, 10, 7, (), ["right_ascension", "declination", "radius_vector", "apparent_sidereal_time", "latitude", "longitude", "elevation", "pressure", "temperature", "atmospheric_refraction"], ["right_ascension", "declination", "radius_vector", "apparent_sidereal_time", "site"], |v, s, c| solar::spa_topocentric::spa_topocentric_propagate(v, s, c).map(|r| [r.hour_angle, r.right_ascension, r.declination, r.elevation_uncorrected, r.elevation, r.zenith, r.azimuth]));
+#[rustfmt::skip]
 propagate!(rm_solar_sun_rise_transit_set_propagate, 8, 3, (), ["jd_0h_ut", "delta_t", "latitude", "longitude", "elevation", "pressure", "temperature", "atmospheric_refraction"], ["jd_0h_ut", "delta_t", "site"], |v, s, c| solar::position::sun_rise_transit_set_propagate(v, s, c).map(|r| [r.transit, r.sunrise, r.sunset]));
 #[rustfmt::skip]
 propagate!(rm_solar_analytic_sun_position_propagate, 3, 2, (), ["latitude", "declination", "hour_angle"], ["latitude", "declination", "hour_angle"], |v, s, c| solar::position::analytic_sun_position_propagate(v, s, c).map(|r| [r.zenith, r.azimuth]));

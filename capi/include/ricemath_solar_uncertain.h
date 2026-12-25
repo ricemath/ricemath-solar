@@ -155,6 +155,8 @@ int32_t rm_solar_unix_to_julian_day_propagate(const double *value, const double 
 int32_t rm_solar_spa_geocentric_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
 /* 8 inputs, 7 outputs */
 int32_t rm_solar_solar_position_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 10 inputs, 7 outputs */
+int32_t rm_solar_spa_topocentric_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
 /* 8 inputs, 3 outputs */
 int32_t rm_solar_sun_rise_transit_set_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
 /* 3 inputs, 2 outputs */
@@ -261,6 +263,7 @@ int32_t rm_solar_tracker_surface_u(rm_measured rotation, rm_measured axis_tilt, 
 int32_t rm_solar_tracker_surface_f32_u(rm_measured_f32 rotation, rm_measured_f32 axis_tilt, rm_measured_f32 axis_azimuth, rm_solar_surface_orientation_measured_out_f32 *out, rm_solar_error_detail *detail);
 int32_t rm_solar_spa_geocentric_u(rm_measured jd, rm_measured delta_t, rm_solar_geocentric_measured_out *out, rm_solar_error_detail *detail);
 int32_t rm_solar_solar_position_u(rm_measured jd, rm_measured delta_t, const rm_solar_site_measured *site, rm_solar_topocentric_measured_out *out, rm_solar_error_detail *detail);
+int32_t rm_solar_spa_topocentric_u(rm_measured right_ascension, rm_measured declination, rm_measured radius_vector, rm_measured apparent_sidereal_time, const rm_solar_site_measured *site, rm_solar_topocentric_measured_out *out, rm_solar_error_detail *detail);
 int32_t rm_solar_sun_rise_transit_set_u(rm_measured jd_0h_ut, rm_measured delta_t, const rm_solar_site_measured *site, rm_solar_sun_times_measured_out *out, rm_solar_error_detail *detail);
 #ifdef __cplusplus
 }

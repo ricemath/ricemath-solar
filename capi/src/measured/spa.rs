@@ -124,8 +124,12 @@ const SITE_FLAT: &[&str] = &[
 ];
 
 fn site_fault() -> Fault {
+    site_fault_at(2)
+}
+
+fn site_fault_at(index: usize) -> Fault {
     Fault {
-        code: indexed_code(RM_SOLAR_NULL_POINTER, 2),
+        code: indexed_code(RM_SOLAR_NULL_POINTER, index),
         field: "site",
         reason: "the pointer is null",
     }
@@ -154,6 +158,61 @@ pub unsafe extern "C" fn rm_solar_solar_position_u(
     let r = unsafe {
         call_u::<f64, _, TopocentricOut>(SITE_FLAT, NAMES, out, || {
             solar::position::solar_position_u(jd.into(), delta_t.into(), &s)
+        })
+    };
+    crate::finish(r, detail)
+}
+
+const TOPO_FLAT: &[&str] = &[
+    "right_ascension",
+    "declination",
+    "radius_vector",
+    "apparent_sidereal_time",
+    "latitude",
+    "longitude",
+    "elevation",
+    "pressure",
+    "temperature",
+    "atmospheric_refraction",
+];
+
+/// Measured topocentric position from a measured geocentric position.
+///
+/// # Safety
+/// A nonnull `site` is aligned and readable. A nonnull `out` is aligned and writable.
+/// `detail` is null or aligned and writable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_solar_spa_topocentric_u(
+    right_ascension: Meas<f64>,
+    declination: Meas<f64>,
+    radius_vector: Meas<f64>,
+    apparent_sidereal_time: Meas<f64>,
+    site: *const SiteMeas,
+    out: *mut TopocentricOut,
+    detail: *mut RmSolarErrorDetail,
+) -> i32 {
+    const NAMES: &[&str] = &[
+        "right_ascension",
+        "declination",
+        "radius_vector",
+        "apparent_sidereal_time",
+        "site",
+    ];
+    if site.is_null() {
+        return crate::finish(Err(site_fault_at(4)), detail);
+    }
+    // SAFETY: `site` is nonnull and the caller keeps it readable.
+    let s: SiteU = unsafe { *site }.into();
+    // SAFETY: the caller keeps `out` valid as documented above.
+    let r = unsafe {
+        call_u::<f64, _, TopocentricOut>(TOPO_FLAT, NAMES, out, || {
+            solar::spa_topocentric::spa_topocentric_u(
+                right_ascension.into(),
+                declination.into(),
+                radius_vector.into(),
+                apparent_sidereal_time.into(),
+                &s,
+            )
         })
     };
     crate::finish(r, detail)
