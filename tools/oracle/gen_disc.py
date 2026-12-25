@@ -101,7 +101,7 @@ def scale_of(function: str, args: list[float], o: float) -> float:
     if function != "airmass_kasten1966":
         weight = 1361 if function == "disc" else 1
         scale += abs(evaluate(function, args, "mp", parts=True)) * weight
-    return float(scale) or 1.0
+    return float(scale) or 1.0  # noqa: FURB123
 
 
 def good_row(function: str, args: list[float]) -> list[str]:
@@ -109,9 +109,9 @@ def good_row(function: str, args: list[float]) -> list[str]:
     pad = ["-"] * (10 - len(args))
     o = evaluate(function, args, "mp")
     scale = scale_of(function, args, o)
-    x = float(evaluate(function, args, "x"))
-    k = 2 ** math.ceil(math.log2(max(16, 4 * abs(x - float(o)) / (2.0**-52 * scale))))
-    return [function, "-", *map(repr, args), *pad, "-", repr(float(o)), str(mp.nstr(o, 30)),
+    x = float(evaluate(function, args, "x"))  # noqa: FURB123
+    k = 2 ** math.ceil(math.log2(max(16, 4 * abs(x - float(o)) / (2.0**-52 * scale))))  # noqa: FURB123
+    return [function, "-", *map(repr, args), *pad, "-", repr(float(o)), str(mp.nstr(o, 30)),  # noqa: FURB123
             repr(scale), str(k), repr(x), "-"]
 
 
@@ -130,7 +130,7 @@ def bad_rows(rnd: Callable[..., float]) -> list[list[str]]:
     """Make the invalid-input rows, one argument at a time."""
     out = []
     for function, (names, base_raw, invalid) in BAD.items():
-        base = [float(rnd(v)) for v in base_raw]
+        base = [rnd(v) for v in base_raw]
         for name, values in invalid.items():
             for v in values:
                 args = base.copy()
@@ -142,8 +142,13 @@ def bad_rows(rnd: Callable[..., float]) -> list[list[str]]:
 
 def rows_for(kind: str) -> list[list[str]]:
     """Make the rows of one number type (f64 or f32 inputs)."""
-    rnd = np.float32 if kind == "f32" else np.float64
-    out = [good_row(f, [float(rnd(v)) for v in args]) for f, args in good_cases()]
+    dtype = np.float32 if kind == "f32" else np.float64
+
+    def rnd(v: float) -> float:
+        """Round v to the number type."""
+        return float(dtype(v))
+
+    out = [good_row(f, [rnd(v) for v in args]) for f, args in good_cases()]
     return out + bad_rows(rnd)
 
 
