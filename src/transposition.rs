@@ -621,9 +621,11 @@ pub fn perez_sky_diffuse<T: Float>(
 
 mod uncertain_forms;
 pub use uncertain_forms::{
-    beam_component_propagate, beam_component_u, ground_diffuse_propagate, ground_diffuse_u,
-    hay_davies_sky_diffuse_propagate, hay_davies_sky_diffuse_u, isotropic_sky_diffuse_propagate,
-    isotropic_sky_diffuse_u, king_sky_diffuse_propagate, king_sky_diffuse_u,
-    klucher_sky_diffuse_propagate, klucher_sky_diffuse_u, perez_sky_diffuse_propagate,
-    perez_sky_diffuse_u, reindl_sky_diffuse_propagate, reindl_sky_diffuse_u,
+    PerezComponentsP, PerezComponentsU, beam_component_propagate, beam_component_u,
+    ground_diffuse_propagate, ground_diffuse_u, hay_davies_sky_diffuse_propagate,
+    hay_davies_sky_diffuse_u, isotropic_sky_diffuse_propagate, isotropic_sky_diffuse_u,
+    king_sky_diffuse_propagate, king_sky_diffuse_u, klucher_sky_diffuse_propagate,
+    klucher_sky_diffuse_u, perez_components_propagate, perez_components_u,
+    perez_sky_diffuse_propagate, perez_sky_diffuse_u, reindl_sky_diffuse_propagate,
+    reindl_sky_diffuse_u,
 };
