@@ -11,6 +11,8 @@ ee023394765fa8896cb9afb244ab0d7c458beb379989eae8a659772863d8389b  63  tests/data
 58f41f56576579a5c962d2dd9dec1a8e0c92db2f8d0f032e34fc6185124408ff  501  tests/data/plain_api.txt
 5a1c13048b560c18df69b70dfb95e9fcab5c93391e8b00bfeffde2236c31e206  28  tests/data/row_shading.tsv
 0fd1b3c3a516827bfb7a645dc02cf5684d5d82facf68a9497fc65415523e2be4  28  tests/data/row_shading_f32.tsv
+0ad93c53824c047bb1faf483088a1f04da11a9aec819bcdf813eaeb4f022f012  227  tests/data/single_diode.tsv
+92893350071d47cf39e88f5a4c7baef9c8092aba2cbc9ef1edbdac29abb9247b  227  tests/data/single_diode_f32.tsv
 1a8b68b7ce9e4fe70d6b3d9867e56b741f95e4e2928155d7acb229c092e30d95  29  tests/data/sun_geometry.tsv
 5d7ebb151ada6c3ee9ede8a67b16a4d18197027593504f3256b3e7209fc87f93  29  tests/data/sun_geometry_f32.tsv
 6bb41ffe629f1221fb74aff2c11aeb7e8f081c40e551130fcb1bb050ce940087  195  tests/data/sun_times.tsv
@@ -26,6 +28,7 @@ da4e4368a9b1974ae2545a472913731c29eba8519ada392f2153633de59700ad  0  tools/oracl
 0e600c610dd5d9258858bf249b4bdecf0b4b53416bf0cb2a1564469427c7728b  0  tools/oracle/gen_iam_more.py
 b89940241da2e81fd2c31b9c7b69d87ef05fefaaeb9cabf873c1b6455bd27bc9  0  tools/oracle/gen_plain_api.py
 7e5fe2895f0ec790133cb947ebd06273cb3049d0567f96bf779f29a780843e07  0  tools/oracle/gen_row_shading.py
+de56f9fe3de3ebe8d434477768603d0445b368d9dd9d949bf8c80fc35b7e6428  0  tools/oracle/gen_single_diode.py
 87b681ca5f57506ecce257bcb917f9ca7ea7d04534731dbc19a5902f15129ceb  0  tools/oracle/gen_sun_geometry.py
 0c7ad313c5ad50dbaadb99ac815f8da3a5443a44c4d8a8bc83319097b7960c82  0  tools/oracle/gen_sun_times.py
 ad86363baaa15982df322c0f847f5cd1f1e58dcfee705ab2d773a2fc9afabc42  0  tools/oracle/gen_tracker.py
