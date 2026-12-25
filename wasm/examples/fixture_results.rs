@@ -171,6 +171,7 @@ fn main() -> Result<(), Failure> {
         "data/cell_temperature_more_f32.tsv"
     );
     both!("data/closure.tsv", "data/closure_f32.tsv");
+    both!("data/disc.tsv", "data/disc_f32.tsv");
     both!(
         "data/decomposition_more.tsv",
         "data/decomposition_more_f32.tsv"
