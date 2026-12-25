@@ -1,10 +1,7 @@
 with Ada.Numerics.Generic_Elementary_Functions;
-<<<<<<< HEAD
 with Ada.Numerics.Long_Elementary_Functions;
-with Ricemath_Solar.Libm;
-=======
 with Ricemath_Solar.Dual;
->>>>>>> origin/dev-001
+with Ricemath_Solar.Libm;
 
 package body Ricemath_Solar.Decomposition
   with SPARK_Mode => Off --  Models use floating arithmetic and error strings.
@@ -195,7 +192,6 @@ is
          end if;
          return Value (Real'Min (Ghi / Clearsky_Ghi, Max_Index));
       end Clearsky_Index;
-<<<<<<< HEAD
       --  DISC (Maxwell 1987, SERI/TR-215-3087, eqs (3-3), (3-8) to (3-17)):
       --  computed in Long_Float, rounded once to Real. Knc starts with 0.866.
       type Poly is array (Positive range <>) of Long_Float;
@@ -290,7 +286,6 @@ is
          return
            Value (Real (I0 * Kn_Value (Kt, Long_Float (Airmass_Absolute))));
       end Disc;
-=======
       package D is new Ricemath_Solar.Dual.Generic_Dual (Real);
       use M;
       use type D.Dual;
@@ -761,6 +756,5 @@ is
               "ghi",
               R);
       end Clearsky_Index;
->>>>>>> origin/dev-001
    end Generic_Models;
 end Ricemath_Solar.Decomposition;

@@ -20,11 +20,7 @@ const BAD_COUNT: &str = "wrong argument count";
 
 /// The names of the functions; the index is the function number. Numbers 0 to 24 are the C
 /// exports in the order of `capi/src/lib.rs`; the rest are the core functions without a C export.
-<<<<<<< HEAD
-pub const FUNCTION_NAMES: [&CStr; 58] = [
-=======
-pub const FUNCTION_NAMES: [&CStr; 57] = [
->>>>>>> origin/dev-001
+pub const FUNCTION_NAMES: [&CStr; 60] = [
     c"julian_day",
     c"unix_to_julian_day",
     c"spa_geocentric",
@@ -80,14 +76,11 @@ pub const FUNCTION_NAMES: [&CStr; 57] = [
     c"klucher_sky_diffuse",
     c"king_sky_diffuse",
     c"delta_t",
-<<<<<<< HEAD
+    c"perez_sky_diffuse",
+    c"perez_components",
     c"airmass_kasten1966",
     c"disc_kn",
     c"disc",
-=======
-    c"perez_sky_diffuse",
-    c"perez_components",
->>>>>>> origin/dev-001
 ];
 
 /// Why a call failed.
@@ -280,9 +273,9 @@ fn decomposition<T: Float>(f: u32, a: &[f64], o: &mut Vec<f64>) -> Result<(), Fa
         32 => run!(put, a, o, m::closure_dni, ghi, dhi, zenith),
         33 => run!(put, a, o, m::closure_ghi, dni, dhi, zenith),
         34 => run!(put, a, o, m::closure_dhi, ghi, dni, zenith),
-        55 => run!(put, a, o, m::airmass_kasten1966, zenith),
-        56 => run!(put, a, o, m::disc_kn, kt, airmass),
-        57 => run!(put, a, o, m::disc, ghi, zenith, i0_normal, airmass_absolute),
+        57 => run!(put, a, o, m::airmass_kasten1966, zenith),
+        58 => run!(put, a, o, m::disc_kn, kt, airmass),
+        59 => run!(put, a, o, m::disc, ghi, zenith, i0_normal, airmass_absolute),
         _ => run!(put, a, o, m::clearsky_index, ghi, clearsky_ghi, max_index),
     }
 }
@@ -597,7 +590,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         ),
         21..=27 => cell_temperature::<T>(function, args, out),
         9 | 10 => clearsky::<T>(function, args, out),
-        11..=13 | 28..=35 | 55..=57 => decomposition::<T>(function, args, out),
+        11..=13 | 28..=35 | 57..=59 => decomposition::<T>(function, args, out),
         5..=8 | 36..=42 => geometry::<T>(function, args, out),
         _ => Err(Fault::BadCall("unknown function number")),
     }
@@ -1152,11 +1145,7 @@ mod tests {
     #[test]
     fn wrong_call_gives_100_and_empty_result() {
         assert_eq!(rm_solar_wasm_args(2), rm_solar_wasm_args(2));
-<<<<<<< HEAD
-        for function in [6, 0, 58, 1000, u32::MAX] {
-=======
-        for function in [6, 0, 57, 1000, u32::MAX] {
->>>>>>> origin/dev-001
+        for function in [6, 0, 60, 1000, u32::MAX] {
             assert_eq!(
                 rm_solar_wasm_call(function),
                 RM_SOLAR_WASM_BAD_CALL,
@@ -1192,14 +1181,8 @@ mod tests {
                     || l.starts_with("pub unsafe extern \"C\" fn rm_solar_")
             })
             .count();
-<<<<<<< HEAD
-        // 5 exports are not numeric functions; `rm_solar_perez_sky_diffuse` is not in the wasm module yet.
-        assert_eq!(c_exports - 5 - 1, FUNCTION_NAMES.len());
-        assert_eq!(rm_solar_wasm_function_count(), 58);
-=======
-        // 5 exports are not numeric functions; the 3 DISC exports are not in the wasm module yet.
-        assert_eq!(c_exports - 5 - 3, FUNCTION_NAMES.len());
-        assert_eq!(rm_solar_wasm_function_count(), 57);
->>>>>>> origin/dev-001
+        // 5 exports are not numeric functions.
+        assert_eq!(c_exports - 5, FUNCTION_NAMES.len());
+        assert_eq!(rm_solar_wasm_function_count(), 60);
     }
 }
