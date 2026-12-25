@@ -227,7 +227,11 @@ fn solve<T: Float>(lo: T, hi: T, f: impl Fn(T) -> (T, T)) -> T {
 /// # See also
 ///
 /// [`max_power_point`] takes the five parameters; [`crate::faiman_temperature`] gives `t_cell`.
-#[expect(clippy::too_many_arguments, reason = "ten De Soto reference values")]
+#[expect(
+    clippy::too_many_arguments,
+    clippy::similar_names,
+    reason = "ten De Soto reference values"
+)]
 pub fn desoto_parameters<T: Float>(
     s: T,
     t_cell: T,
@@ -459,9 +463,9 @@ pub fn max_power_point<T: Float>(
 ) -> Result<MaxPowerPoint<T>, Error> {
     check_circuit(il, i0, a, rs, rsh)?;
     let c = Circuit::new(il, i0, a, rs, rsh);
-    let w_sc = c.w_sc();
-    let w_oc = c.w_oc();
-    let w_mp = solve(w_sc, w_oc, |w| {
+    let w_short = c.w_sc();
+    let w_open = c.w_oc();
+    let w_mp = solve(w_short, w_open, |w| {
         let (i, di, v, dv) = (c.i(w), c.di(w), c.v(w), c.dv(w));
         let d2i = c.d2i(w);
         // Increasing form of -dP/dw and its slope.
@@ -471,8 +475,8 @@ pub fn max_power_point<T: Float>(
     });
     let i_mp = c.i(w_mp);
     let v_mp = c.v(w_mp);
-    let i_sc = c.i(w_sc);
-    let v_oc = c.v(w_oc);
+    let i_sc = c.i(w_short);
+    let v_oc = c.v(w_open);
     let p_mp = i_mp * v_mp;
     let denom = i_sc * v_oc;
     let fill_factor = if denom > T::ZERO {
