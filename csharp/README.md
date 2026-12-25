@@ -8,32 +8,34 @@ It calls the RiceMath Solar C library through `LibraryImport`.
 
 ## Install
 
-Add the package. It holds the C library for each platform, so you install no C library:
+The package is not on NuGet yet. Until then, build it from the source. Run these steps from the repository root:
+
+```sh
+cargo build --release -p ricemath-solar-capi
+dotnet build csharp/src/RiceMath.Solar.csproj -c Release -o target/csharp/lib
+dotnet add reference target/csharp/lib/RiceMath.Solar.dll
+```
+
+Run `dotnet add reference` in the folder of your project. The `cargo build` step makes the C library.
+The C library is `libricemath_solar_capi.so` on Linux, `libricemath_solar_capi.dylib` on macOS,
+and `ricemath_solar_capi.dll` on Windows. It must match the version and the machine architecture of the assembly.
+Set the environment variable `RICEMATH_SOLAR_LIB` to the absolute path of the C library.
+
+The loader uses the file named by `RICEMATH_SOLAR_LIB` first.
+Then it uses the library of the package in `runtimes/<platform>/native/` next to your program.
+Then it uses the system search path.
+If none works, the error message names `RICEMATH_SOLAR_LIB` and the expected file name.
+
+When the package is on NuGet, this command installs it:
 
 ```sh
 dotnet add package RiceMath.Solar
 ```
 
-The package has the C library in `runtimes/<platform>/native/` for these platforms:
+The package will have the C library in `runtimes/<platform>/native/` for these platforms:
 linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
 The platform win-arm64 is not built: the release workflows do not build it, so the package has no library for it.
 On win-arm64, build the C library yourself and set `RICEMATH_SOLAR_LIB`.
-
-To build from the [C# source](https://github.com/ricemath/ricemath-solar/tree/main/csharp) instead, build the C library and the assembly from the repository root:
-
-```sh
-cargo build --offline --locked --release -j 2 -p ricemath-solar-capi
-dotnet build csharp/src/RiceMath.Solar.csproj -c Release -o target/csharp/lib
-```
-
-Add a reference to `target/csharp/lib/RiceMath.Solar.dll` in your project.
-The C library is `libricemath_solar_capi.so` on Linux, `libricemath_solar_capi.dylib` on macOS,
-and `ricemath_solar_capi.dll` on Windows. It must match the version and the machine architecture of the assembly.
-
-The loader uses the file named by the environment variable `RICEMATH_SOLAR_LIB` first.
-Then it uses the library of the package in `runtimes/<platform>/native/` next to your program.
-Then it uses the system search path.
-If none works, the error message names `RICEMATH_SOLAR_LIB` and the expected file name.
 
 ## Complete example
 

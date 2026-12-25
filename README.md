@@ -10,7 +10,7 @@ For example, you can compare a flat panel with one that slopes toward the south.
 
 - `no_std` when you disable the default `std` feature.
 - No allocation. Transcendental functions use `libm`.
-- No unsafe code in the Rust crate.
+- No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 - Most functions accept `f32` or `f64`.
 - Every function returns `Result<_, Error>`.
 - Angles are in degrees, irradiance is in W/m² and temperature is in °C.
@@ -65,7 +65,7 @@ Read the [Go reference](https://pkg.go.dev/ricemath.com/solar) and the
 
 ### Ada
 
-Add the Ada port to your Alire crate with `alr with ricemath_solar`. Read the
+The Ada port is not on the Alire index yet. Use a copy of this repository. Read the
 [Ada page](https://github.com/ricemath/ricemath-solar/blob/main/docs/ada.md).
 
 ## Quick start
