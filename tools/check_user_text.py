@@ -36,11 +36,7 @@ RULES = [
 
 
 def problems_in_line(text):
-    found = []
-    for pattern, label in RULES:
-        if pattern.search(text):
-            found.append(label)
-    return found
+    return [label for pattern, label in RULES if pattern.search(text)]
 
 
 def markdown_lines(path):
@@ -54,29 +50,21 @@ def markdown_lines(path):
             yield number, line
 
 
-def citation_lines(path):
+def citation_lines(path, pattern=CITATION, group=2):
+    """Yield (line number, text) for each line that matches pattern."""
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        match = CITATION.match(line)
+        match = pattern.match(line)
         if match:
-            yield number, match.group(2)
-
-
-def comment_lines(path):
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        match = DOC_COMMENT.match(line)
-        if match:
-            yield number, match.group(1)
+            yield number, match.group(group)
 
 
 def files_to_check(root):
-    names = set()
-    for pattern in ["README.md", "CHANGELOG.md", "*/README.md", "docs/*.md"]:
-        names.update(p for p in root.glob(pattern) if p.is_file())
-    for folder in ["docs/pages", "docs/guide", "docs/validation"]:
-        names.update(p for p in (root / folder).rglob("*.md") if p.is_file())
-    markdown = sorted(names)
-    markdown = [p for p in markdown if not any(
-        p.relative_to(root).as_posix().startswith(skip) for skip in WORK_NOTES)]
+    globbed = [p for pattern in ["README.md", "CHANGELOG.md", "*/README.md", "docs/*.md"]
+               for p in root.glob(pattern)]
+    globbed += [p for folder in ["docs/pages", "docs/guide", "docs/validation"]
+                for p in (root / folder).rglob("*.md")]
+    markdown = sorted({p for p in globbed if p.is_file() and not any(
+        p.relative_to(root).as_posix().startswith(skip) for skip in WORK_NOTES)})
     specs = sorted((root / "spec").glob("*.yaml"))
     sources = sorted((root / "src").rglob("*.rs"))
     return markdown, specs, sources
@@ -94,7 +82,7 @@ def check(root):
             for label in problems_in_line(text):
                 failures.append((path, number, label, text.strip()))
     for path in sources:
-        for number, text in comment_lines(path):
+        for number, text in citation_lines(path, DOC_COMMENT, 1):
             for label in problems_in_line(text):
                 failures.append((path, number, label, text.strip()))
     return failures, len(markdown) + len(specs) + len(sources)
