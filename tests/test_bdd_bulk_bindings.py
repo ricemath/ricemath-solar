@@ -246,7 +246,7 @@ def test_call_array_forms(native: ModuleType) -> None:
             assert calls == [1], kind
             results.append((out.tobytes(), status.tobytes()))
         assert len(set(results)) == 1
-        assert list(status) == [0, 1, 0, 1][:0] or status[1] == 1
+        assert list(status)[:3] == [0, 1, 0]
     if missing:
         pytest.skip(f"skipped the {' and '.join(missing)} part: not installed")
 
@@ -317,7 +317,7 @@ def test_edge_cases(native: ModuleType) -> None:
         with pytest.raises(TypeError):
             batch(number, [array("i", [1, 2]), *good[1:]], [out], status)
         with pytest.raises(TypeError, match="read-only"):
-            batch(number, good, [b"\0" * 16], status)
+            batch(number, good, [memoryview(bytes(16)).cast("d")], status)
         with pytest.raises(ValueError, match=r"bulk call failed|input|length|arrays"):
             batch(number, good[:2], [out], status)
         assert list(out) == [7.0, 7.0]
