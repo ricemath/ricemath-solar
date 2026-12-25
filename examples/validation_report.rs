@@ -678,10 +678,11 @@ fn models(lines: &mut Vec<String>) -> io::Result<()> {
 
 /// Position, time, geometry, transposition and single-diode functions of the later releases.
 fn more(lines: &mut Vec<String>) -> io::Result<()> {
-    data_both!(lines, "delta_t", "delta_t.tsv", |_, _, a| {
+    // There are no `f32` rows of `delta_t`.
+    data_entry::<f64, _>(lines, "delta_t", "delta_t.tsv", &["delta_t"], |_, _, a| {
         let [x] = take(a)?;
         delta_t(x)
-    });
+    })?;
     data_both!(lines, "hour_angle", "sun_geometry.tsv", |_, _, a| {
         let [x, y, z] = take(a)?;
         hour_angle(x, y, z)
@@ -697,7 +698,8 @@ fn more(lines: &mut Vec<String>) -> io::Result<()> {
         }
     );
     data_both!(lines, "sunset_hour_angle", "sun_geometry.tsv", |_, _, a| {
-        let [x, y] = take(a)?;
+        // The rows hold a third argument that this function does not take.
+        let [x, y] = take(a.get(..2).unwrap_or(&[]))?;
         sunset_hour_angle(x, y)
     });
     data_both!(lines, "daily_extraterrestrial_horizontal", "sun_geometry.tsv", |_, _, a| {
@@ -718,7 +720,8 @@ fn more(lines: &mut Vec<String>) -> io::Result<()> {
         row_shaded_fraction(x, y, z)
     });
     data_both!(lines, "masked_sky_view_factor", "row_shading.tsv", |_, _, a| {
-        let [x, y] = take(a)?;
+        // The rows hold a third argument that this function does not take.
+        let [x, y] = take(a.get(..2).unwrap_or(&[]))?;
         masked_sky_view_factor(x, y)
     });
     data_both!(lines, "tracker_ideal_rotation", "tracker.tsv", |_, _, a| {
