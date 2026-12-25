@@ -83,7 +83,7 @@ def plain(body: str) -> str:
 
 
 def page_faults(text: str, canonical: dict[str, str], *, catalog: bool = False,
-                placeholder: bool = False, rust: bool = True, disc: bool = False) -> list[str]:
+                placeholder: bool = False, pending: frozenset[str] = frozenset()) -> list[str]:
     """Return observable faults for one marked page."""
     faults = []
     if LANGUAGES not in text.splitlines():
@@ -98,11 +98,11 @@ def page_faults(text: str, canonical: dict[str, str], *, catalog: bool = False,
     faults.extend(f"banned text: {word}" for word in BANNED if word.casefold() in front.casefold())
     if placeholder:
         return faults
-    return faults + coverage_faults(front, canonical, catalog=catalog, rust=rust, disc=disc)
+    return faults + coverage_faults(front, canonical, catalog=catalog, pending=pending)
 
 
 def coverage_faults(front: str, canonical: dict[str, str], *, catalog: bool,
-                    rust: bool = True, disc: bool = False) -> list[str]:
+                    pending: frozenset[str] = frozenset()) -> list[str]:
     """Check function sections and explicit omissions against the shared text."""
     faults = []
     omitted = set()
@@ -125,12 +125,18 @@ def coverage_faults(front: str, canonical: dict[str, str], *, catalog: bool,
         if catalog:
             faults.extend(f"{name}: missing {field}" for field in FIELDS
                           if f"**{field}:**" not in body)
-    pending = set() if rust else RUST_ONLY | (set() if disc else DISC_NAMES)
     faults.extend(f"missing function: {n}"
                   for n in sorted(canonical.keys() - seen - omitted - pending))
     if catalog and omitted:
         faults.append("catalog cannot omit functions")
     return faults
+
+
+def pending_names(page: pathlib.Path, catalog: pathlib.Path, root: pathlib.Path) -> frozenset[str]:
+    """Name the functions that a page may leave out because its language does not have them yet."""
+    if page in (catalog, root / "README.md"):
+        return frozenset()
+    return frozenset(RUST_ONLY | (set() if str(page.relative_to(root)) in DISC_PAGES else DISC_NAMES))
 
 
 def check(root: pathlib.Path) -> list[str]:
@@ -155,8 +161,7 @@ def check(root: pathlib.Path) -> list[str]:
             faults.extend(f"{page.relative_to(root)}: {fault}" for fault in page_faults(
                 content, canonical, catalog=page == path,
                 placeholder=page.name == "under-construction.md",
-                rust=page in (path, root / "README.md"),
-                disc=str(page.relative_to(root)) in DISC_PAGES))
+                pending=pending_names(page, path, root)))
     return faults
 
 
