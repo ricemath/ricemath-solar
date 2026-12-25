@@ -136,7 +136,8 @@ def pending_names(page: pathlib.Path, catalog: pathlib.Path, root: pathlib.Path)
     """Name the functions that a page may leave out because its language does not have them yet."""
     if page in (catalog, root / "README.md"):
         return frozenset()
-    return frozenset(RUST_ONLY | (set() if str(page.relative_to(root)) in DISC_PAGES else DISC_NAMES))
+    has_disc = str(page.relative_to(root)) in DISC_PAGES
+    return frozenset(RUST_ONLY | (set() if has_disc else DISC_NAMES))
 
 
 def check(root: pathlib.Path) -> list[str]:
