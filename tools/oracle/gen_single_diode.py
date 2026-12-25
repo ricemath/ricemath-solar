@@ -9,7 +9,6 @@ import datetime as dt
 import pathlib
 import platform
 from collections.abc import Callable
-from typing import Any
 
 import mpmath as mp
 import numpy as np
@@ -33,7 +32,7 @@ NAMES = ["il", "i0", "a", "rs", "rsh"]
 FIELDS = ("v_mp", "i_mp", "p_mp", "i_sc", "v_oc", "fill_factor")
 
 
-def desoto(args: list[float]) -> list[Any]:
+def desoto(args: list[float]) -> list[mp.mpf]:
     """Return [il, i0, a, rs, rsh] of the De Soto model in mpmath; args as the Rust function."""
     s, t, alpha, a_ref, il_ref, i0_ref, rsh_ref, rs, eg_ref, deg = (mp.mpf(x) for x in args)
     tk, tr = t + mp.mpf("273.15"), mp.mpf(25) + mp.mpf("273.15")
@@ -44,7 +43,7 @@ def desoto(args: list[float]) -> list[Any]:
     return [il, i0, a_ref * tk / tr, rs, rsh]
 
 
-def bisect(f: Callable[[Any], Any], lo: Any, hi: Any) -> Any:  # noqa: ANN401
+def bisect(f: Callable[[mp.mpf], mp.mpf], lo: mp.mpf, hi: mp.mpf) -> mp.mpf:
     """Root of an increasing f on [lo, hi] by bisection to 60 digits."""
     for _ in range(400):
         mid = (lo + hi) / 2
@@ -63,32 +62,32 @@ class Circuit:
         self.il, self.i0, self.a, self.rs = (mp.mpf(x) for x in params[:4])
         self.g = 0 if params[4] in (INF, mp.inf) else 1 / mp.mpf(params[4])
 
-    def i(self, w: Any) -> Any:  # noqa: ANN401
+    def i(self, w: mp.mpf) -> mp.mpf:
         """Return the current at diode voltage w."""
         return self.il - self.i0 * mp.expm1(w / self.a) - w * self.g
 
-    def v(self, w: Any) -> Any:  # noqa: ANN401
+    def v(self, w: mp.mpf) -> mp.mpf:
         """Return the voltage at diode voltage w."""
         return w - self.i(w) * self.rs
 
-    def w_oc(self) -> Any:  # noqa: ANN401
+    def w_oc(self) -> mp.mpf:
         """Return the diode voltage at open circuit."""
         return bisect(lambda w: -self.i(w), mp.mpf(0), self.a * mp.log1p(self.il / self.i0) + 1)
 
-    def w_sc(self) -> Any:  # noqa: ANN401
+    def w_sc(self) -> mp.mpf:
         """Return the diode voltage at short circuit."""
         return bisect(self.v, mp.mpf(0), self.il * self.rs + 1)
 
-    def i_at_v(self, v: Any) -> Any:  # noqa: ANN401
+    def i_at_v(self, v: mp.mpf) -> mp.mpf:
         """Return the current at voltage v."""
         return self.i(bisect(lambda w: self.v(w) - v, mp.mpf(0), v + self.il * self.rs + 1))
 
-    def v_at_i(self, cur: Any) -> Any:  # noqa: ANN401
+    def v_at_i(self, cur: mp.mpf) -> mp.mpf:
         """Return the voltage at current cur."""
         w = bisect(lambda w: cur - self.i(w), mp.mpf(0), self.w_oc() + 1)
         return w - cur * self.rs
 
-    def mpp(self) -> list[Any]:
+    def mpp(self) -> list[mp.mpf]:
         """Return the six maximum power point outputs."""
         lo, hi = self.w_sc(), self.w_oc()
         if hi <= lo:
@@ -109,7 +108,7 @@ class Rows:
         """Round x to the precision."""
         return float(self.dtype(x))
 
-    def add(self, name: str, args: list[float], out: Any, x: str = "-") -> None:  # noqa: ANN401
+    def add(self, name: str, args: list[float], out: mp.mpf, x: str = "-") -> None:
         """Add a value row; name may be function.field."""
         fn, _, field = name.partition(".")
         tol = 256 * self.eps * max(abs(float(out)), 1.0)
