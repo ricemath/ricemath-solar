@@ -3046,6 +3046,15 @@ The `worst` value of the report is the largest error divided by `eps × scale`.
 It is not in degrees, and it is not a universal relative-error bound.
 Read the [validation report](https://github.com/ricemath/ricemath-solar/blob/main/docs/validation-report.json).
 
+## Bulk calls
+
+Use one bulk call for a large table, not one call for each row.
+`call_batch` takes any object with the buffer protocol and needs no other package.
+`call_array` takes lists, NumPy arrays and pandas columns, and returns the arrays and the row status.
+NumPy is an optional extra: without it, `call_array` raises an ImportError that names the extra.
+`bulk_function_id` finds the id of a function from its name.
+Each row has the bits of the plain call. A bad row gives NaN and a status that is not 0.
+
 ## Release notes
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-solar/blob/main/CHANGELOG.md) has all releases.
