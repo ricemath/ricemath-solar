@@ -139,7 +139,7 @@ def plain(name: str, row: list[float]) -> tuple[float, int]:
 def test_feature_matches_scenarios() -> None:
     """Given the feature file, when it is read, then each scenario has its test here."""
     text = FEATURE.read_text(encoding="utf-8")
-    listed = {m.group(1) for m in re.finditer(r"^\s*Scenario: (.+?)\s*$", text, re.M)}
+    listed = {m.group(1) for m in re.finditer(r"^\s*Scenario: (.+?)\s*$", text, re.MULTILINE)}
     assert listed == set(SCENARIOS)
     assert all(callable(globals().get(test)) for test in SCENARIOS.values())
 
