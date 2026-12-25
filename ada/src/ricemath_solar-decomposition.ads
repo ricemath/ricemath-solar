@@ -50,5 +50,16 @@ is
       --  Errors: ghi,clear<0 or max_index<=0, even if clear=0; common errors.
       function Clearsky_Index
         (Ghi, Clearsky_Ghi, Max_Index : Real) return Result;
+      --  Relative air mass 1/(cos z+0.15*(93.885-z)**(-1.253)), z degrees.
+      --  Dimensionless, at least 1. Errors: z outside [0,90); common errors.
+      function Airmass_Kasten1966 (Zenith : Real) return Result;
+      --  DISC transmittance Kn=max(Knc-dKn,0), kt in [0,1], airmass > 0.
+      --  Air mass above 12 is set to 12. Errors: kt, airmass; common errors.
+      function Disc_Kn (Kt, Airmass : Real) return Result;
+      --  DISC direct normal irradiance I0n*Kn, W/m2. Kt above 1 is set to 1;
+      --  ghi=0 gives 0. Errors: ghi, zenith in [0,90), i0_normal,
+      --  airmass_absolute (all in argument order); common errors.
+      function Disc
+        (Ghi, Zenith, I0_Normal, Airmass_Absolute : Real) return Result;
    end Generic_Models;
 end Ricemath_Solar.Decomposition;

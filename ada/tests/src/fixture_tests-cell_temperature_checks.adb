@@ -26,7 +26,7 @@ package body Cell_Temperature_Checks is
       use type D.Types.Components;
       subtype Result is M.Result;
       type Args is array (1 .. 7) of Real;
-      type Counts is array (1 .. 20) of Natural;
+      type Counts is array (1 .. 23) of Natural;
       Rows, Errors : Counts := [others => 0];
       type Model is
         (Sandia_Module,
@@ -48,7 +48,10 @@ package body Cell_Temperature_Checks is
          Closure_Dni,
          Closure_Ghi,
          Closure_Dhi,
-         Clearsky_Index);
+         Clearsky_Index,
+         Airmass_Kasten1966,
+         Disc_Kn,
+         Disc);
       type Samples is array (Model) of Args;
       Defaults     : Samples;
       function Convert (V : D.Result) return Result
@@ -117,7 +120,13 @@ package body Cell_Temperature_Checks is
             when Closure_Dhi                      =>
               Convert (D.Closure_Dhi (A (1), A (2), A (3))),
             when Clearsky_Index                   =>
-              Convert (D.Clearsky_Index (A (1), A (2), A (3))));
+              Convert (D.Clearsky_Index (A (1), A (2), A (3))),
+            when Airmass_Kasten1966               =>
+              Convert (D.Airmass_Kasten1966 (A (1))),
+            when Disc_Kn                          =>
+              Convert (D.Disc_Kn (A (1), A (2))),
+            when Disc                             =>
+              Convert (D.Disc (A (1), A (2), A (3), A (4))));
       function Temp (N : Model; A : Args) return Real
       is (Eval (N, A).Value);
       function Tag (R : Result) return String
@@ -360,6 +369,9 @@ package body Cell_Temperature_Checks is
             "decomposition");
          Assert
            (Replay_Closure ("../tests/data/closure" & Suffix).Ok, "closure");
+         Assert (Replay ("../tests/data/disc" & Suffix).Ok, "disc");
+         Assert (Rows (21) = 14 and Rows (22) = 88 and Rows (23) = 215, "disc rows");
+         Assert (Errors (21) = 5 and Errors (22) = 8 and Errors (23) = 15, "disc errors");
          Assert (Rows (8 .. 12) = [19, 272, 82, 15, 92], "irradiance rows");
          Assert (Errors (8 .. 12) = [4, 20, 12, 4, 12], "irradiance errors");
          for I in 13 .. 20 loop
