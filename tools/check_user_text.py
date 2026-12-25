@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that the text a user reads has no words from the work on the library.
 
 Fails, with file and line, on:
@@ -27,6 +26,7 @@ TASK_NAME = re.compile(r"\bSOLAR-[A-Z0-9]+(?:-[A-Z0-9]+){2,}\b")
 ROW_OR_TASK = re.compile(r"\b(?:Row|task) +`?SOLAR-")
 CITATION = re.compile(r"^\s*(?:-\s+)?(source|via|read|locator|note):\s*(.*)$")
 DOC_COMMENT = re.compile(r"^\s*//[/!](.*)$")
+ANY_LINE = re.compile(r"(.*)")
 
 RULES = [
     (PLAN_ROW, "plan row"),
@@ -39,17 +39,6 @@ def problems_in_line(text):
     return [label for pattern, label in RULES if pattern.search(text)]
 
 
-def markdown_lines(path):
-    """Yield (line number, text) outside fenced code blocks."""
-    fenced = False
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        if line.lstrip().startswith("```"):
-            fenced = not fenced
-            continue
-        if not fenced:
-            yield number, line
-
-
 def citation_lines(path, pattern=CITATION, group=2):
     """Yield (line number, text) for each line that matches pattern."""
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -58,10 +47,20 @@ def citation_lines(path, pattern=CITATION, group=2):
             yield number, match.group(group)
 
 
+def markdown_lines(path):
+    """Yield (line number, text) outside fenced code blocks."""
+    fenced = False
+    for number, text in citation_lines(path, ANY_LINE, 1):
+        if text.lstrip().startswith("```"):
+            fenced = not fenced
+        elif not fenced:
+            yield number, text
+
+
 def files_to_check(root):
-    globbed = [p for pattern in ["README.md", "CHANGELOG.md", "*/README.md", "docs/*.md"]
+    globbed = [p for pattern in ("README.md", "CHANGELOG.md", "*/README.md", "docs/*.md")
                for p in root.glob(pattern)]
-    globbed += [p for folder in ["docs/pages", "docs/guide", "docs/validation"]
+    globbed += [p for folder in ("docs/pages", "docs/guide", "docs/validation")
                 for p in (root / folder).rglob("*.md")]
     markdown = sorted({p for p in globbed if p.is_file() and not any(
         p.relative_to(root).as_posix().startswith(skip) for skip in WORK_NOTES)})
@@ -103,13 +102,8 @@ def self_test():
         "The source was not read.",
         "SOLAR-DELTA is too short to be a task name.",
     ]
-    errors = []
-    for text in bad:
-        if not problems_in_line(text):
-            errors.append("self-test: should fail: " + text)
-    for text in good:
-        if problems_in_line(text):
-            errors.append("self-test: should pass: " + text)
+    errors = ["self-test: should fail: " + text for text in bad if not problems_in_line(text)]
+    errors += ["self-test: should pass: " + text for text in good if problems_in_line(text)]
     return errors
 
 
