@@ -54,7 +54,8 @@ def bits(x: float) -> bytes:
 
 def spawn(argv: tuple[str, ...], env: Mapping[str, str]) -> int:
     """Run argv in the repository root, wait for it and return its exit code."""
-    actions = [(os.POSIX_SPAWN_CHDIR, str(ROOT))] if hasattr(os, "POSIX_SPAWN_CHDIR") else []
+    chdir = getattr(os, "POSIX_SPAWN_CHDIR", None)
+    actions = [(chdir, str(ROOT))] if chdir is not None else []
     pid = os.posix_spawn(argv[0], list(argv), dict(env), file_actions=actions)
     return os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
 
