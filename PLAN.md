@@ -45,7 +45,7 @@ Adjustments to the plan row BUILD-4 (2026-12-01, owner may change):
    functions is numpy float64 of the textbook forms; route S (an independent mpmath calculation) is the
    main second route.
 
-Later, not in 0.1: Perez transposition (with its tables), the other
+Later, not in 0.1: the other
 parameter models (the single-diode model with the De Soto parameters is in `src/single_diode.rs`), a Linke turbidity climatology,
 spectral and soiling models, the Python package (its own repository), calculator pages, other
 languages, a comparison with pvlib or printed tables, the platform matrix of the owner decision of
