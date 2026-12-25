@@ -6,3 +6,4 @@ extend = "ruff.toml"
 "tests/test_bdd_solar_uncertainty_docs.py" = ["E501", "PT018", "S603"]
 "tools/gen_single_diode_bindings.py" = ["B007", "D401", "E501"]
 "tools/gen_single_diode_docs.py" = ["E501", "S603", "S607"]
+"tools/docgen/add_single_diode_c_page.py" = ["E501", "Q003", "RUF005", "S603", "S607"]
