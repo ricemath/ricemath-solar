@@ -52,17 +52,17 @@ is
    type Measured_Geocentric (Ok : Boolean := False) is record
       case Ok is
          when True =>
-            Heliocentric_Longitude  : M.Output;
-            Heliocentric_Latitude   : M.Output;
-            Radius_Vector           : M.Output;
-            Nutation_Longitude      : M.Output;
-            Nutation_Obliquity      : M.Output;
-            True_Obliquity          : M.Output;
-            Apparent_Longitude      : M.Output;
-            Apparent_Sidereal_Time  : M.Output;
-            Right_Ascension         : M.Output;
-            Declination             : M.Output;
-            Equation_Of_Time        : M.Output;
+            Heliocentric_Longitude : M.Output;
+            Heliocentric_Latitude  : M.Output;
+            Radius_Vector          : M.Output;
+            Nutation_Longitude     : M.Output;
+            Nutation_Obliquity     : M.Output;
+            True_Obliquity         : M.Output;
+            Apparent_Longitude     : M.Output;
+            Apparent_Sidereal_Time : M.Output;
+            Right_Ascension        : M.Output;
+            Declination            : M.Output;
+            Equation_Of_Time       : M.Output;
 
          when False =>
             Failure : Error;

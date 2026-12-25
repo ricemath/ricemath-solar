@@ -292,34 +292,62 @@ is
      (Jd, Delta_T : Measured; R : Correlation := M.No_Correlation)
       return Measured_Geocentric
    is
-      E  : constant Error :=
-        Check_Std_Dev ([Jd.Std_Dev, Delta_T.Std_Dev]) or Check_Correlation (R, 2);
-      Pl : constant Geocentric_Result := Spa_Geocentric (Jd.Value, Delta_T.Value);
-      V  : constant Real_Array := [Jd.Value, Delta_T.Value];
-      S  : constant Real_Array := [Jd.Std_Dev, Delta_T.Std_Dev];
+      E                                                        :
+        constant Error :=
+          Check_Std_Dev ([Jd.Std_Dev, Delta_T.Std_Dev])
+          or Check_Correlation (R, 2);
+      Pl                                                       :
+        constant Geocentric_Result := Spa_Geocentric (Jd.Value, Delta_T.Value);
+      V                                                        :
+        constant Real_Array := [Jd.Value, Delta_T.Value];
+      S                                                        :
+        constant Real_Array := [Jd.Std_Dev, Delta_T.Std_Dev];
       function C (X : Long_Float) return D.Dual renames D.Const;
-      T0 : constant D.Dual := C (2_451_545.0);
-      Jdd : constant D.Dual := D.Var (Jd.Value, 1);
-      Dtd : constant D.Dual := D.Var (Delta_T.Value, 2);
-      Jde : constant D.Dual := Jdd + D.Scale (Dtd, 1.0 / 86_400.0);
-      Jc  : constant D.Dual := D.Scale (Jdd - T0, 1.0 / 36_525.0);
-      Jce : constant D.Dual := D.Scale (Jde - T0, 1.0 / 36_525.0);
-      Jme : constant D.Dual := D.Scale (Jce, 0.1);
-      Lsum : constant D.Dual :=
-        D.Scale
-          ((((((C (0.0) * Jme + Dsum (L5, Jme)) * Jme + Dsum (L4, Jme)) * Jme
-              + Dsum (L3, Jme)) * Jme + Dsum (L2, Jme)) * Jme + Dsum (L1, Jme))
-           * Jme + Dsum (L0, Jme),
-           1.0E-8);
-      Bsum : constant D.Dual :=
-        D.Scale ((C (0.0) * Jme + Dsum (B1, Jme)) * Jme + Dsum (B0, Jme), 1.0E-8);
-      Rsum : constant D.Dual :=
-        D.Scale
-          (((((C (0.0) * Jme + Dsum (R4, Jme)) * Jme + Dsum (R3, Jme)) * Jme
-             + Dsum (R2, Jme)) * Jme + Dsum (R1, Jme)) * Jme + Dsum (R0, Jme),
-           1.0E-8);
+      T0                                                       :
+        constant D.Dual := C (2_451_545.0);
+      Jdd                                                      :
+        constant D.Dual := D.Var (Jd.Value, 1);
+      Dtd                                                      :
+        constant D.Dual := D.Var (Delta_T.Value, 2);
+      Jde                                                      :
+        constant D.Dual := Jdd + D.Scale (Dtd, 1.0 / 86_400.0);
+      Jc                                                       :
+        constant D.Dual := D.Scale (Jdd - T0, 1.0 / 36_525.0);
+      Jce                                                      :
+        constant D.Dual := D.Scale (Jde - T0, 1.0 / 36_525.0);
+      Jme                                                      :
+        constant D.Dual := D.Scale (Jce, 0.1);
+      Lsum                                                     :
+        constant D.Dual :=
+          D.Scale
+            ((((((C (0.0) * Jme + Dsum (L5, Jme)) * Jme + Dsum (L4, Jme))
+                * Jme
+                + Dsum (L3, Jme))
+               * Jme
+               + Dsum (L2, Jme))
+              * Jme
+              + Dsum (L1, Jme))
+             * Jme
+             + Dsum (L0, Jme),
+             1.0E-8);
+      Bsum                                                     :
+        constant D.Dual :=
+          D.Scale
+            ((C (0.0) * Jme + Dsum (B1, Jme)) * Jme + Dsum (B0, Jme), 1.0E-8);
+      Rsum                                                     :
+        constant D.Dual :=
+          D.Scale
+            (((((C (0.0) * Jme + Dsum (R4, Jme)) * Jme + Dsum (R3, Jme))
+               * Jme
+               + Dsum (R2, Jme))
+              * Jme
+              + Dsum (R1, Jme))
+             * Jme
+             + Dsum (R0, Jme),
+             1.0E-8);
       Longitude, D0, Theta, D1, Nu0, D2, Alpha, D3, Mean_L, D4 : D.Dual;
-      Dpsi, Deps : D.Dual := C (0.0);
+      Dpsi, Deps                                               : D.Dual :=
+        C (0.0);
    begin
       if E.Kind /= No_Error then
          return (Ok => False, Failure => E);
@@ -331,23 +359,33 @@ is
       declare
          Latitude : constant D.Dual := D.Deg (Bsum);
          Beta     : constant D.Dual := -Latitude;
-         A1 : constant D.Dual :=
-           Dpoly (Jce, [297.850_36, 445_267.111_480, -0.001_914_2, 1.0 / 189_474.0]);
-         A2 : constant D.Dual :=
-           Dpoly (Jce, [357.527_72, 35_999.050_340, -0.000_160_3, -(1.0 / 300_000.0)]);
-         A3 : constant D.Dual :=
-           Dpoly (Jce, [134.962_98, 477_198.867_398, 0.008_697_2, 1.0 / 56_250.0]);
-         A4 : constant D.Dual :=
-           Dpoly (Jce, [93.271_91, 483_202.017_538, -0.003_682_5, 1.0 / 327_270.0]);
-         A5 : constant D.Dual :=
-           Dpoly (Jce, [125.044_52, -1_934.136_261, 0.002_070_8, 1.0 / 450_000.0]);
-         Ps, Es : D.Dual := C (0.0);
-         Arg    : D.Dual;
+         A1       : constant D.Dual :=
+           Dpoly
+             (Jce,
+              [297.850_36, 445_267.111_480, -0.001_914_2, 1.0 / 189_474.0]);
+         A2       : constant D.Dual :=
+           Dpoly
+             (Jce,
+              [357.527_72, 35_999.050_340, -0.000_160_3, -(1.0 / 300_000.0)]);
+         A3       : constant D.Dual :=
+           Dpoly
+             (Jce, [134.962_98, 477_198.867_398, 0.008_697_2, 1.0 / 56_250.0]);
+         A4       : constant D.Dual :=
+           Dpoly
+             (Jce,
+              [93.271_91, 483_202.017_538, -0.003_682_5, 1.0 / 327_270.0]);
+         A5       : constant D.Dual :=
+           Dpoly
+             (Jce, [125.044_52, -1_934.136_261, 0.002_070_8, 1.0 / 450_000.0]);
+         Ps, Es   : D.Dual := C (0.0);
+         Arg      : D.Dual;
       begin
          for Row of Spa_Terms.Nutation loop
             Arg :=
-              D.Scale (A1, Row.Y0) + D.Scale (A2, Row.Y1)
-              + D.Scale (A3, Row.Y2) + D.Scale (A4, Row.Y3)
+              D.Scale (A1, Row.Y0)
+              + D.Scale (A2, Row.Y1)
+              + D.Scale (A3, Row.Y2)
+              + D.Scale (A4, Row.Y3)
               + D.Scale (A5, Row.Y4);
             Arg := D.Rad (Arg);
             Ps := Ps + (C (Row.A) + D.Scale (Jce, Row.B)) * D.Sin (Arg);
@@ -356,47 +394,70 @@ is
          Dpsi := D.Scale (Ps, 1.0 / 36_000_000.0);
          Deps := D.Scale (Es, 1.0 / 36_000_000.0);
          declare
-            Eps    : constant D.Dual :=
+            Eps             : constant D.Dual :=
               D.Scale
                 (Dpoly
                    (D.Scale (Jme, 0.1),
-                    [84_381.448, -4680.93, -1.55, 1999.25, -51.38, -249.67,
-                     -39.05, 7.12, 27.87, 5.79, 2.45]),
+                    [84_381.448,
+                     -4680.93,
+                     -1.55,
+                     1999.25,
+                     -51.38,
+                     -249.67,
+                     -39.05,
+                     7.12,
+                     27.87,
+                     5.79,
+                     2.45]),
                  1.0 / 3600.0)
               + Deps;
-            Dtau   : constant D.Dual := C (-20.4898) / (C (3600.0) * Rsum);
-            Lambda : constant D.Dual := Theta + Dpsi + Dtau;
-            Er     : constant D.Dual := D.Rad (Eps);
-            L      : constant D.Dual := D.Rad (Lambda);
-            B      : constant D.Dual := D.Rad (Beta);
-            Nu     : D.Dual;
-            Delta  : D.Dual;
-            Eot    : D.Dual;
+            Dtau            : constant D.Dual :=
+              C (-20.4898) / (C (3600.0) * Rsum);
+            Lambda          : constant D.Dual := Theta + Dpsi + Dtau;
+            Er              : constant D.Dual := D.Rad (Eps);
+            L               : constant D.Dual := D.Rad (Lambda);
+            B               : constant D.Dual := D.Rad (Beta);
+            Nu              : D.Dual;
+            Decl            : D.Dual;
+            Eot             : D.Dual;
             Minutes, Hi, Lo : D.Dual;
          begin
             Wrap
               (C (280.460_618_37)
                + D.Scale (Jdd - T0, 360.985_647_366_29)
-               + Jc * Jc * (C (0.000_387_933) - D.Scale (Jc, 1.0 / 38_710_000.0)),
-               Nu0, D2);
+               + Jc
+                 * Jc
+                 * (C (0.000_387_933) - D.Scale (Jc, 1.0 / 38_710_000.0)),
+               Nu0,
+               D2);
             Nu := Nu0 + Dpsi * D.Cos (Er);
             Wrap
               (D.Deg
                  (D.Atan2
-                    (D.Sin (L) * D.Cos (Er) - D.Tan (B) * D.Sin (Er), D.Cos (L))),
-               Alpha, D3);
-            Delta :=
+                    (D.Sin (L) * D.Cos (Er) - D.Tan (B) * D.Sin (Er),
+                     D.Cos (L))),
+               Alpha,
+               D3);
+            Decl :=
               D.Deg
                 (D.Arcsin
-                   (D.Sin (B) * D.Cos (Er) + D.Cos (B) * D.Sin (Er) * D.Sin (L)));
+                   (D.Sin (B)
+                    * D.Cos (Er)
+                    + D.Cos (B) * D.Sin (Er) * D.Sin (L)));
             Wrap
               (Dpoly
                  (Jme,
-                  [280.466_456_7, 360_007.698_277_9, 0.030_320_28,
-                   1.0 / 49_931.0, -(1.0 / 15_300.0), -(1.0 / 2_000_000.0)]),
-               Mean_L, D4);
+                  [280.466_456_7,
+                   360_007.698_277_9,
+                   0.030_320_28,
+                   1.0 / 49_931.0,
+                   -(1.0 / 15_300.0),
+                   -(1.0 / 2_000_000.0)]),
+               Mean_L,
+               D4);
             Minutes :=
-              D.Scale (Mean_L - C (0.005_718_3) - Alpha + Dpsi * D.Cos (Er), 4.0);
+              D.Scale
+                (Mean_L - C (0.005_718_3) - Alpha + Dpsi * D.Cos (Er), 4.0);
             Hi := C (20.0) - Minutes;
             Lo := Minutes + C (20.0);
             Eot :=
@@ -417,17 +478,53 @@ is
                return
                  (Ok                     => True,
                   Heliocentric_Longitude =>
-                    Out_Of (Pl.Value.Heliocentric_Longitude, Longitude, V, S, D0, R),
+                    Out_Of
+                      (Pl.Value.Heliocentric_Longitude,
+                       Longitude,
+                       V,
+                       S,
+                       D0,
+                       R),
                   Heliocentric_Latitude  =>
-                    Out_Of (Pl.Value.Heliocentric_Latitude, Latitude, V, S, D.Const (1.0E300), R),
+                    Out_Of
+                      (Pl.Value.Heliocentric_Latitude,
+                       Latitude,
+                       V,
+                       S,
+                       D.Const (1.0E300),
+                       R),
                   Radius_Vector          =>
-                    Out_Of (Pl.Value.Radius_Vector, Rsum, V, S, D.Const (1.0E300), R),
+                    Out_Of
+                      (Pl.Value.Radius_Vector,
+                       Rsum,
+                       V,
+                       S,
+                       D.Const (1.0E300),
+                       R),
                   Nutation_Longitude     =>
-                    Out_Of (Pl.Value.Nutation_Longitude, Dpsi, V, S, D.Const (1.0E300), R),
+                    Out_Of
+                      (Pl.Value.Nutation_Longitude,
+                       Dpsi,
+                       V,
+                       S,
+                       D.Const (1.0E300),
+                       R),
                   Nutation_Obliquity     =>
-                    Out_Of (Pl.Value.Nutation_Obliquity, Deps, V, S, D.Const (1.0E300), R),
+                    Out_Of
+                      (Pl.Value.Nutation_Obliquity,
+                       Deps,
+                       V,
+                       S,
+                       D.Const (1.0E300),
+                       R),
                   True_Obliquity         =>
-                    Out_Of (Pl.Value.True_Obliquity, Eps, V, S, D.Const (1.0E300), R),
+                    Out_Of
+                      (Pl.Value.True_Obliquity,
+                       Eps,
+                       V,
+                       S,
+                       D.Const (1.0E300),
+                       R),
                   Apparent_Longitude     =>
                     Out_Of (Pl.Value.Apparent_Longitude, Lambda, V, S, D1, R),
                   Apparent_Sidereal_Time =>
@@ -435,7 +532,8 @@ is
                   Right_Ascension        =>
                     Out_Of (Pl.Value.Right_Ascension, Alpha, V, S, D3, R),
                   Declination            =>
-                    Out_Of (Pl.Value.Declination, Delta, V, S, D.Const (1.0E300), R),
+                    Out_Of
+                      (Pl.Value.Declination, Decl, V, S, D.Const (1.0E300), R),
                   Equation_Of_Time       =>
                     Out_Of (Pl.Value.Equation_Of_Time, Eot, V, S, Dq, R));
             end;
