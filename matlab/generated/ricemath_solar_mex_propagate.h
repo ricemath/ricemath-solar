@@ -443,6 +443,15 @@ static int32_t prop_solar_position(const double *value, const double *std_dev,
 }
 static const char *in_solar_position[] = {"jd", "delta_t", "latitude", "longitude", "elevation", "pressure", "temperature", "atmospheric_refraction"};
 static const char *out_solar_position[] = {"hour_angle", "right_ascension", "declination", "elevation_uncorrected", "elevation", "zenith", "azimuth"};
+static int32_t prop_spa_topocentric(const double *value, const double *std_dev,
+    int32_t backtrack, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_solar_error_detail *d)
+{
+  (void)backtrack;
+  return rm_solar_spa_topocentric_propagate(value, std_dev, NULL, out_value, out_std_dev, out_note, out_grad, d);
+}
+static const char *in_spa_topocentric[] = {"heliocentric_longitude", "heliocentric_latitude", "radius_vector", "nutation_longitude", "nutation_obliquity", "true_obliquity", "apparent_longitude", "apparent_sidereal_time", "right_ascension", "declination", "equation_of_time", "latitude", "longitude", "elevation", "pressure", "temperature", "atmospheric_refraction"};
+static const char *out_spa_topocentric[] = {"hour_angle", "right_ascension", "declination", "elevation_uncorrected", "elevation", "zenith", "azimuth"};
 static int32_t prop_sun_rise_transit_set(const double *value, const double *std_dev,
     int32_t backtrack, double *out_value, double *out_std_dev, int32_t *out_note,
     double *out_grad, rm_solar_error_detail *d)
@@ -527,6 +536,7 @@ static const rm_prop_entry rm_prop_table[] = {
   {"unix_to_julian_day", 1U, 1U, in_unix_to_julian_day, out_unix_to_julian_day, 1U, 0U, 0U, prop_unix_to_julian_day},
   {"spa_geocentric", 2U, 11U, in_spa_geocentric, out_spa_geocentric, 2U, 0U, 0U, prop_spa_geocentric},
   {"solar_position", 8U, 7U, in_solar_position, out_solar_position, 3U, 0U, 4U, prop_solar_position},
+  {"spa_topocentric", 17U, 7U, in_spa_topocentric, out_spa_topocentric, 2U, 0U, 3U, prop_spa_topocentric},
   {"sun_rise_transit_set", 8U, 3U, in_sun_rise_transit_set, out_sun_rise_transit_set, 3U, 0U, 4U, prop_sun_rise_transit_set},
   {"analytic_sun_position", 3U, 2U, in_analytic_sun_position, out_analytic_sun_position, 3U, 0U, 0U, prop_analytic_sun_position},
   {"tracker_rotation", 6U, 1U, in_tracker_rotation, out_tracker_rotation, 7U, 7U, 0U, prop_tracker_rotation},

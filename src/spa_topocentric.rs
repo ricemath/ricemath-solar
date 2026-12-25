@@ -194,3 +194,7 @@ pub fn spa_topocentric(geocentric: &Geocentric, site: &Site) -> Result<Topocentr
 fn limit(angle: f64) -> f64 {
     angle - 360.0 * Float::floor(angle / 360.0)
 }
+
+mod uncertain_forms;
+pub(crate) use uncertain_forms::topocentric_dual;
+pub use uncertain_forms::{spa_topocentric_propagate, spa_topocentric_u};
