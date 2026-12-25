@@ -208,10 +208,10 @@ package body Second_Half_Tests is
             .Value);
       function Y (I : Positive) return TP.Measured
       is ((Value => Base (I), Std_Dev => Sd (I)));
-      R   : constant TP.Measured_Result :=
+      R    : constant TP.Measured_Result :=
         TP.Reindl_Sky_Diffuse
           (Y (1), Y (2), Y (3), Y (4), Y (5), Y (6), Y (7), Y (8));
-      Sum : Long_Float := 0.0;
+      Sum  : Long_Float := 0.0;
       function Root (X : Long_Float) return Long_Float
       renames Ada.Numerics.Long_Elementary_Functions.Sqrt;
    begin
@@ -229,12 +229,11 @@ package body Second_Half_Tests is
             Lo (I) := Base (I) - H;
             Hi (I) := Base (I) + H;
             D := (Plain (Hi) - Plain (Lo)) / (2.0 * H);
-            Sum := Sum + (D * Sd (I)) ** 2;
+            Sum := Sum + (D * Sd (I))**2;
          end;
       end loop;
       Assert
-        (abs (TP.M.Std_Dev (R.Out_Value) - Root (Sum))
-         <= 1.0E-6 * Root (Sum),
+        (abs (TP.M.Std_Dev (R.Out_Value) - Root (Sum)) <= 1.0E-6 * Root (Sum),
          "reindl: std_dev matches the finite difference");
    end Test_Reindl;
 

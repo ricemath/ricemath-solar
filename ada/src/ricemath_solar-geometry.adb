@@ -756,8 +756,8 @@ is
         (Zenith : Measured; R : Correlation := No_Correlation)
          return Measured_Result
       is
-         Z    : constant D.Dual := D.Var (Zenith.Value, 1);
-         Tail : constant D.Dual :=
+         Z     : constant D.Dual := D.Var (Zenith.Value, 1);
+         Tail  : constant D.Dual :=
            D.Pow_C (D.Const (C (96.07995)) - Z, C (-1.6364));
          Out_D : constant D.Dual :=
            D.Pow_C (D.Cos (D.Rad (Z)) + D.Scale (Tail, C (0.50572)), -1.0);
@@ -782,9 +782,9 @@ is
          R                                : Correlation := No_Correlation)
          return Measured_Result
       is
-         P   : constant D.Dual := D.Var (Profile_Angle.Value, 1);
-         Sum : constant D.Dual := P + D.Var (Surface_Tilt.Value, 2);
-         V   : constant D.Dual :=
+         P     : constant D.Dual := D.Var (Profile_Angle.Value, 1);
+         Sum   : constant D.Dual := P + D.Var (Surface_Tilt.Value, 2);
+         V     : constant D.Dual :=
            D.Const (1.0)
            - D.Sin (D.Rad (P)) / (D.Var (Gcr.Value, 3) * D.Sin (D.Rad (Sum)));
          Out_D : constant D.Dual :=

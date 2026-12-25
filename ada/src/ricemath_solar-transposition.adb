@@ -521,7 +521,8 @@ is
          Cs  : constant D.Dual := D.Cos (Hs);
          Raw : constant D.Dual :=
            D.Var (Dhi.Value, 7)
-           * (Ai * Rb
+           * (Ai
+              * Rb
               + (D.Const (1.0) - Ai)
                 * (Cs * Cs)
                 * (D.Const (1.0) + F * Sn * Sn * Sn));
