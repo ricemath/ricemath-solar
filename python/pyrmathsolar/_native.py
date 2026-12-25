@@ -1,6 +1,7 @@
 """C layouts, export prototypes and the repository library loader."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -191,27 +192,38 @@ PROTOTYPES = tuple(
 ErrorDetail = KINDS["rm_solar_error_detail"]
 
 
+def _module_file() -> Path | None:
+    """Return the file of the pyo3 module without importing it, or None."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return Path(spec.origin) if spec is not None and spec.origin else None
+
+
 def load() -> ct.CDLL:
-    """Load the explicit override, else the wheel's bundled library, else the release build."""
+    """Load the override, else the wheel library, else the release build, else the module file."""
     filename = {"darwin": "libricemath_solar_capi.dylib", "win32": "ricemath_solar_capi.dll"}.get(
         sys.platform, "libricemath_solar_capi.so"
     )
     here = Path(__file__).resolve().parent
     bundled = here / "_lib" / filename
     default = here.parents[1] / "target" / "release" / filename
+    module = _module_file()
     override = os.environ.get("RICEMATH_SOLAR_LIB")
     if override:
         path = Path(override).resolve()
-    elif bundled.is_file():
-        path = bundled
     else:
-        path = default
+        # The pyo3 module keeps every C export (the source package has no built C library).
+        path = next(
+            (p for p in (bundled, default, module) if p is not None and p.is_file()), default
+        )
     try:
         library = ct.CDLL(str(path))
     except OSError as error:
         message = (
             f"Cannot load RICEMATH_SOLAR_LIB={override!r}; wheel library: {bundled}; "
-            f"repository library: {default}"
+            f"repository library: {default}; pyo3 module file: {module}"
         )
         raise LibraryNotFoundError(message) from error
     for name, _, kinds, result in PROTOTYPES:

@@ -131,3 +131,9 @@ A Rust `Result` becomes a return value or an exception.
 A Rust struct, such as `Site` or `Topocentric`, becomes a frozen dataclass.
 A Rust slice becomes a Python sequence.
 Angles are in degrees, and pressure is in mbar for `Site` and in Pa for `absolute_air_mass`.
+
+## Source package and free-threaded wheels
+
+The workflow job `sdist` builds a source package with `maturin sdist`; the package holds the Rust sources of the root crate, `capi/` and `python/pyo3/`, and no built C library.
+The pyo3 module keeps every exported C function (the list `python/pyo3/src/keep.rs` comes from `tools/gen_keep.py`), so the ctypes layer loads the C functions from the module file when no other library exists.
+The job `freethreaded` builds wheels for Python 3.14t with `--no-default-features --features free-threaded`, which turns off abi3 and declares that the module does not need the GIL; the artifacts of both jobs are named `extra-...`, so `publish` does not take them.

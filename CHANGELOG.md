@@ -4,6 +4,7 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 
 ## Unreleased
 
+- Python: workflow jobs `sdist` (source package, installs with no built C library) and `freethreaded` (wheels for Python 3.14t); feature `free-threaded` of the pyo3 module; both build `extra-` artifacts that `publish` does not take.
 - Rust: DISC decomposition `disc`, `disc_kn` and `airmass_kasten1966` (Maxwell 1987) in `decomposition`. Present results do not change.
 - Rust: `transposition::perez_sky_diffuse` and `perez_components` (Perez 1990 sky diffuse model, eight clearness bins).
 - Languages: the Perez functions in the C library, C#, Java, Python, Perl, MATLAB and Octave, R, Fortran and COBOL, and `perez_sky_diffuse` in the Excel XLL.

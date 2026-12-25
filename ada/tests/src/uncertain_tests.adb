@@ -2,13 +2,16 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Solar;
 with Ricemath_Solar.Cell_Temperature;
+with Ricemath_Solar.Iam;
 
 package body Uncertain_Tests is
    use AUnit.Assertions;
    use Ricemath_Solar;
    package CT is new
      Ricemath_Solar.Cell_Temperature.Generic_Models (Long_Float);
+   package IM is new Ricemath_Solar.Iam.Generic_Models (Long_Float);
    use type CT.M.Note_Kind;
+   use type IM.M.Note_Kind;
 
    Reference : constant String := "../tests/data/uncertain_reference.tsv";
 
@@ -22,6 +25,8 @@ package body Uncertain_Tests is
       return CT.Measured_Result;
    procedure Test_Reference (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Iam_Reference (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Iam_Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    function Plain_Of
      (Name : String; V : CT.M.Real_Array) return CT.Types.Result
@@ -215,6 +220,142 @@ package body Uncertain_Tests is
          "image");
    end Test_Rules;
 
+   procedure Test_Iam_Reference (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Rows : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line  : constant String := Ada.Text_IO.Get_Line (File);
+            Cols  : array (1 .. 40) of String (1 .. 80) :=
+              [others => [others => ' ']];
+            Lens  : array (1 .. 40) of Natural := [others => 0];
+            N     : Natural := 0;
+            First : Positive := Line'First;
+         begin
+            for I in Line'First .. Line'Last + 1 loop
+               if I > Line'Last or else Line (I) = ASCII.HT then
+                  N := N + 1;
+                  Lens (N) := I - First;
+                  Cols (N) (1 .. Lens (N)) := Line (First .. I - 1);
+                  First := I + 1;
+               end if;
+            end loop;
+            declare
+               Name : constant String := Cols (1) (1 .. Lens (1));
+               NIn  : constant Natural :=
+                 (if Name = "schlick_iam"
+                  then 1
+                  elsif Name in "ashrae_iam" | "martin_ruiz_iam"
+                  then 2
+                  elsif Name = "physical_iam"
+                  then 4
+                  else 0);
+            begin
+               if NIn > 0 then
+                  declare
+                     V : IM.M.Real_Array (1 .. 4) := [others => 0.0];
+                     U : IM.M.Real_Array (1 .. 4) := [others => 0.0];
+                  begin
+                     for I in 1 .. NIn loop
+                        V (I) :=
+                          Long_Float'Value (Cols (2 + I) (1 .. Lens (2 + I)));
+                        U (I) :=
+                          Long_Float'Value (Cols (9 + I) (1 .. Lens (9 + I)));
+                     end loop;
+                     declare
+                        function Mm (I : Positive) return IM.Measured
+                        is ((Value => V (I), Std_Dev => U (I)));
+                        P    : constant IM.Types.Result :=
+                          (if Name = "schlick_iam"
+                           then IM.Schlick_Iam (V (1))
+                           elsif Name = "ashrae_iam"
+                           then IM.Ashrae_Iam (V (1), V (2))
+                           elsif Name = "martin_ruiz_iam"
+                           then IM.Martin_Ruiz_Iam (V (1), V (2))
+                           else IM.Physical_Iam (V (1), V (2), V (3), V (4)));
+                        R    : constant IM.Measured_Result :=
+                          (if Name = "schlick_iam"
+                           then IM.Schlick_Iam (Mm (1))
+                           elsif Name = "ashrae_iam"
+                           then IM.Ashrae_Iam (Mm (1), Mm (2))
+                           elsif Name = "martin_ruiz_iam"
+                           then IM.Martin_Ruiz_Iam (Mm (1), Mm (2))
+                           else
+                             IM.Physical_Iam (Mm (1), Mm (2), Mm (3), Mm (4)));
+                        Want : constant Long_Float :=
+                          Long_Float'Value (Cols (24) (1 .. Lens (24)));
+                     begin
+                        Assert (P.Ok and then R.Ok, Name & ": ok");
+                        Assert
+                          (IM.M.Value (R.Out_Value) = P.Value,
+                           Name & ": nominal is bit-identical");
+                        for I in 1 .. NIn loop
+                           Assert
+                             (Close
+                                (IM.M.Gradient (R.Out_Value, I),
+                                 Long_Float'Value
+                                   (Cols (16 + I) (1 .. Lens (16 + I)))),
+                              Name & ": gradient" & I'Image);
+                        end loop;
+                        Assert
+                          (Close (IM.M.Std_Dev (R.Out_Value), Want),
+                           Name & ": std_dev");
+                     end;
+                     Rows := Rows + 1;
+                  end;
+               end if;
+            end;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Rows >= 8, "iam reference rows");
+   end Test_Iam_Reference;
+
+   procedure Test_Iam_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use IM;
+      A      : constant Measured := (40.0, 1.0);
+      B      : constant Measured := (0.05, 0.005);
+      C      : constant Correlation (1 .. 2, 1 .. 2) :=
+        [[1.0, 0.5], [0.5, 1.0]];
+      I      : constant Measured_Result := Ashrae_Iam (A, B);
+      K      : constant Measured_Result := Ashrae_Iam (A, B, C);
+      G1, G2 : Long_Float;
+      R      : Measured_Result;
+   begin
+      G1 := M.Gradient (I.Out_Value, 1);
+      G2 := M.Gradient (I.Out_Value, 2);
+      Assert
+        (Close
+           (M.Std_Dev (K.Out_Value)**2,
+            G1 * G1 * 1.0 + G2 * G2 * 0.005**2 + 2.0 * G1 * G2 * 0.005 * 0.5),
+         "correlated variance");
+      Assert (M.Note_Of (I.Out_Value).Kind = M.None, "no note away from seam");
+      --  Seam at 90 degrees: success with a near_limit note naming aoi.
+      R := Schlick_Iam ((89.0, 1.0));
+      Assert
+        (R.Ok and then M.Note_Of (R.Out_Value).Kind = M.Near_Limit,
+         "seam note");
+      Assert
+        (M.Image (M.Note_Of (R.Out_Value))
+         = "near_limit: input aoi is within two standard "
+           & "deviations of its limit",
+         "seam image");
+      --  Invalid deviation and invalid nominal.
+      R := Schlick_Iam ((40.0, -1.0));
+      Assert
+        (not R.Ok and then Texts.To_String (R.Failure.Name) = "std_dev",
+         "std_dev");
+      R := Schlick_Iam ((200.0, 1.0));
+      Assert
+        (not R.Ok and then Texts.To_String (R.Failure.Name) = "aoi",
+         "plain error kept");
+   end Test_Iam_Rules;
+
    overriding
    function Name (T : Uncertain_Test_Case) return AUnit.Message_String
    is (AUnit.Format ("Uncertain"));
@@ -225,5 +366,7 @@ package body Uncertain_Tests is
    begin
       Register_Routine (T, Test_Reference'Access, "reference rows");
       Register_Routine (T, Test_Rules'Access, "exact, correlation, errors");
+      Register_Routine (T, Test_Iam_Reference'Access, "iam reference rows");
+      Register_Routine (T, Test_Iam_Rules'Access, "iam seam, correlation");
    end Register_Tests;
 end Uncertain_Tests;
