@@ -692,7 +692,7 @@ pub fn airmass_kasten1966<T: Float>(zenith: T) -> Result<T, Error> {
 /// Optional reading: [direct insolation](https://en.wikipedia.org/wiki/Solar_irradiance). These articles
 /// explain the ideas; they are not scientific citations for this implementation.
 ///
-/// Source: Maxwell (1987), SERI/TR-215-3087, eqs (3-3), (3-8) to (3-17), .
+/// Source: Maxwell (1987), SERI/TR-215-3087, eqs (3-3), (3-8) to (3-17).
 /// Maxwell eqs above are the source.
 pub fn disc_kn<T: Float>(kt: T, airmass: T) -> Result<T, Error> {
     check_range("kt", kt, T::ZERO, T::ONE)?;
