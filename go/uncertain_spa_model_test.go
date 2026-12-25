@@ -7,7 +7,7 @@ import (
 
 // The model of the uncertain forms gives the values of the plain functions (to rounding).
 func TestSpaModelsMatchPlain(t *testing.T) {
-	o, _ := geoDual(cn(2, 2458849.5), cn(2, 69), 0, 0)
+	o, _ := geoDual(cn(2, 2458849.5), cn(2, 69), 0)
 	g, _ := SpaGeocentric(2458849.5, 69)
 	plain := []float64{g.HeliocentricLongitude, g.HeliocentricLatitude, g.RadiusVector, g.NutationLongitude, g.NutationObliquity, g.TrueObliquity, g.ApparentLongitude, g.ApparentSiderealTime, g.RightAscension, g.Declination, g.EquationOfTime}
 	for i, x := range plain {

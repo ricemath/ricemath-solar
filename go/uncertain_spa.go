@@ -97,7 +97,7 @@ func dualNutation(jce dual) (dpsi, deps dual) {
 }
 
 // geoDual is the algorithm of SpaGeocentric; sel flips the seams (bits k0 to k0+6).
-func geoDual(jd, deltaT dual, sel uint32, k0 int) (out [11]dual, dec [geoSeamCount]dual) {
+func geoDual(jd, deltaT dual, sel uint32) (out [11]dual, dec [geoSeamCount]dual) {
 	n := len(jd.g)
 	c := func(v float64) dual { return cn(n, v) }
 	t0 := c(2451545)
@@ -105,28 +105,28 @@ func geoDual(jd, deltaT dual, sel uint32, k0 int) (out [11]dual, dec [geoSeamCou
 	jc := jd.sub(t0).scale(1.0 / 36525)
 	jce := jde.sub(t0).scale(1.0 / 36525)
 	jme := jce.scale(0.1)
-	longitude, d0 := dualWrap(dualSeries(jme, spaLTerms).deg(), sel, k0)
+	longitude, d0 := dualWrap(dualSeries(jme, spaLTerms).deg(), sel, 0)
 	latitude := dualSeries(jme, spaBTerms).deg()
 	radius := dualSeries(jme, spaRTerms)
-	theta, d1 := dualWrap(longitude.add(c(180)), sel, k0+1)
+	theta, d1 := dualWrap(longitude.add(c(180)), sel, 1)
 	beta := latitude.neg()
 	dpsi, deps := dualNutation(jce)
 	eps := dualPoly(jme.scale(0.1), []float64{84381.448, -4680.93, -1.55, 1999.25, -51.38, -249.67, -39.05, 7.12, 27.87, 5.79, 2.45}).scale(1.0 / 3600).add(deps)
 	dtau := c(-20.4898).div(c(3600).mul(radius))
 	lambda := theta.add(dpsi).add(dtau)
-	nu0, d2 := dualWrap(c(280.46061837).add(jd.sub(t0).scale(360.98564736629)).add(jc.mul(jc).mul(c(0.000387933).sub(jc.scale(1.0/38710000)))), sel, k0+2)
+	nu0, d2 := dualWrap(c(280.46061837).add(jd.sub(t0).scale(360.98564736629)).add(jc.mul(jc).mul(c(0.000387933).sub(jc.scale(1.0/38710000)))), sel, 2)
 	e := eps.rad()
 	nu := nu0.add(dpsi.mul(e.cos()))
 	l, b := lambda.rad(), beta.rad()
-	alpha, d3 := dualWrap(l.sin().mul(e.cos()).sub(b.tan().mul(e.sin())).atan2(l.cos()), sel, k0+3)
+	alpha, d3 := dualWrap(l.sin().mul(e.cos()).sub(b.tan().mul(e.sin())).atan2(l.cos()), sel, 3)
 	delta := b.sin().mul(e.cos()).add(b.cos().mul(e.sin()).mul(l.sin())).asin().deg()
-	meanLongitude, d4 := dualWrap(dualPoly(jme, []float64{280.4664567, 360007.6982779, 0.03032028, 1.0 / 49931.0, -(1.0 / 15300.0), -(1.0 / 2000000.0)}), sel, k0+4)
+	meanLongitude, d4 := dualWrap(dualPoly(jme, []float64{280.4664567, 360007.6982779, 0.03032028, 1.0 / 49931.0, -(1.0 / 15300.0), -(1.0 / 2000000.0)}), sel, 4)
 	minutes := meanLongitude.sub(c(0.0057183)).sub(alpha).add(dpsi.mul(e.cos())).scale(4)
 	hi, lo := c(20).sub(minutes), minutes.add(c(20))
 	eot := minutes
-	if !pick(hi.v >= 0, sel, k0+5) {
+	if !pick(hi.v >= 0, sel, 5) {
 		eot = minutes.sub(c(1440))
-	} else if !pick(lo.v >= 0, sel, k0+6) {
+	} else if !pick(lo.v >= 0, sel, 6) {
 		eot = minutes.add(c(1440))
 	}
 	return [11]dual{longitude, latitude, radius, dpsi, deps, eps, lambda, nu, alpha, delta, eot}, [geoSeamCount]dual{d0, d1, d2, d3, d4, hi, lo}
@@ -135,7 +135,7 @@ func geoDual(jd, deltaT dual, sel uint32, k0 int) (out [11]dual, dec [geoSeamCou
 var geoSpec = spec{[]string{"jd", "delta_t"}, []limit{{lo: 990557.5, hi: 3912880.5, hasLo: true, hasHi: true}, {lo: -8000, hi: 8000, hasLo: true, hasHi: true}}}
 
 func geoModel(x []float64, sel uint32) seamModel {
-	o, d := geoDual(dvar(2, x[0], 0), dvar(2, x[1], 1), sel, 0)
+	o, d := geoDual(dvar(2, x[0], 0), dvar(2, x[1], 1), sel)
 	return seamModel{out: o[:], dec: d[:]}
 }
 

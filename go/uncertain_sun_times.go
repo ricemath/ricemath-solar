@@ -66,10 +66,10 @@ func sunTimesModel(x []float64, sel uint32) seamModel {
 	c := func(v float64) dual { return cn(n, v) }
 	jd, dt, lat, lon := dvar(n, x[0], 0), dvar(n, x[1], 1), dvar(n, x[2], 2), dvar(n, x[3], 3)
 	// The wraps of the geocentric angles cancel in this function: sel is 0 for them.
-	midnight, _ := geoDual(jd, dt, 0, 0)
-	previous, _ := geoDual(jd.sub(c(1)), c(0), 0, 0)
-	current, _ := geoDual(jd, c(0), 0, 0)
-	next, _ := geoDual(jd.add(c(1)), c(0), 0, 0)
+	midnight, _ := geoDual(jd, dt, 0)
+	previous, _ := geoDual(jd.sub(c(1)), c(0), 0)
+	current, _ := geoDual(jd, c(0), 0)
+	next, _ := geoDual(jd.add(c(1)), c(0), 0)
 	phi := lat.rad()
 	delta := current[9].rad()
 	horizon := -0.8333
@@ -97,25 +97,33 @@ func sunTimesModel(x []float64, sel uint32) seamModel {
 		}
 		m := r.sub(c(turns))
 		dec[index] = dk
-		nu := midnight[7].add(m.scale(360.985647))
-		nn := m.add(dt.scale(1.0 / 86400))
-		interpolate := func(f int) dual {
-			a := dualSigned(current[f].sub(previous[f]))
-			b := dualSigned(next[f].sub(current[f]))
-			return current[f].add(nn.mul(a.add(b).add(nn.mul(b.sub(a)))).scale(0.5))
-		}
-		alpha := interpolate(8)
-		dd := interpolate(9).rad()
-		h := dualSigned(nu.add(lon).sub(alpha))
-		if index == 0 {
-			out[index] = m.add(h.scale(-1.0 / 360))
-		} else {
-			altitude := phi.sin().mul(dd.sin()).add(phi.cos().mul(dd.cos()).mul(h.rad().cos())).asin().deg()
-			out[index] = m.add(altitude.sub(c(horizon)).div(c(360).mul(dd.cos()).mul(phi.cos()).mul(h.rad().sin())))
-		}
+		out[index] = sunTimeAt(index, m, dt, lat, lon, midnight[7], previous, current, next)
 	}
 	dec[3], dec[4] = hi, lo
 	return seamModel{out: out, dec: dec}
+}
+
+// sunTimeAt is the interpolated transit, rise or set time (index 0, 1, 2) for the day fraction m.
+func sunTimeAt(index int, m, dt, lat, lon, nu0 dual, previous, current, next [11]dual) dual {
+	n := len(m.g)
+	c := func(v float64) dual { return cn(n, v) }
+	phi := lat.rad()
+	horizon := -0.8333
+	nu := nu0.add(m.scale(360.985647))
+	nn := m.add(dt.scale(1.0 / 86400))
+	interpolate := func(f int) dual {
+		a := dualSigned(current[f].sub(previous[f]))
+		b := dualSigned(next[f].sub(current[f]))
+		return current[f].add(nn.mul(a.add(b).add(nn.mul(b.sub(a)))).scale(0.5))
+	}
+	alpha := interpolate(8)
+	dd := interpolate(9).rad()
+	h := dualSigned(nu.add(lon).sub(alpha))
+	if index == 0 {
+		return m.add(h.scale(-1.0 / 360))
+	}
+	altitude := phi.sin().mul(dd.sin()).add(phi.cos().mul(dd.cos()).mul(h.rad().cos())).asin().deg()
+	return m.add(altitude.sub(c(horizon)).div(c(360).mul(dd.cos()).mul(phi.cos()).mul(h.rad().sin())))
 }
 
 func sunTimesWith(values, stdDevs []float64, corr [][]float64, strict bool) (SunTimesP, error) {
