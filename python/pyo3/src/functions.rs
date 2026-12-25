@@ -151,6 +151,8 @@ fn desoto_out<T: Into<f64>>(py: Python<'_>, v: solar::single_diode::DesotoParame
 /// A `MaxPowerPoint` result.
 fn mpp_out<T: Into<f64>>(py: Python<'_>, v: solar::single_diode::MaxPowerPoint<T>) -> PyResult<Py<PyAny>> {
     make(py, "MaxPowerPoint", &[v.v_mp.into(), v.i_mp.into(), v.p_mp.into(), v.i_sc.into(), v.v_oc.into(), v.fill_factor.into()])
+}
+
 /// A `PerezComponents` result.
 fn perez_out<T: Into<f64>>(py: Python<'_>, v: PerezComponents<T>) -> PyResult<Py<PyAny>> {
     make(

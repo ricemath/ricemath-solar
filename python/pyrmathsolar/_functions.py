@@ -16,6 +16,7 @@ MaxPowerPoint = make_dataclass(
     "MaxPowerPoint",
     [(n, float) for n in ("v_mp", "i_mp", "p_mp", "i_sc", "v_oc", "fill_factor")],
     frozen=True,
+)
 PerezComponents = make_dataclass(
     "PerezComponents", [(n, float) for n in ("isotropic", "circumsolar", "horizon")], frozen=True
 )

@@ -68,6 +68,8 @@ class MaxPowerPoint:
     i_sc: float
     v_oc: float
     fill_factor: float
+
+@dataclass(frozen=True)
 class PerezComponents:
     isotropic: float
     circumsolar: float
