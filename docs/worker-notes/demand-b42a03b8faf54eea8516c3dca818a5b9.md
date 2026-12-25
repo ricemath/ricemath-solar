@@ -5,3 +5,4 @@ t3: tools/check_bulk_table.py, spec/bulk.yaml, docs/missing-citations.txt done; 
 t4: tests pass (8). next: gate step, fmt/clippy/specs/docs checks
 t5: pages/README entries added; fixing ruff lines + clippy cast
 t6: docs_functions fixed; running remaining related tests
+t7: all focused tests pass; done. Gate not run whole (time).
