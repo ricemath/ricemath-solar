@@ -232,7 +232,7 @@ public static class Program
         foreach (string file in new[] { "tests/data/disc.tsv", "tests/data/disc_f32.tsv" })
         {
             bool single = file.EndsWith("_f32.tsv", StringComparison.Ordinal);
-            double eps = single ? Math.BitIncrement(1.0f) - 1.0f : Math.BitIncrement(1.0) - 1.0;
+            double eps = single ? MathF.BitIncrement(1.0f) - 1.0f : Math.BitIncrement(1.0) - 1.0;
             int rows = 0;
             int invalid = 0;
             foreach (string line in File.ReadAllLines(file))
