@@ -114,6 +114,8 @@ for parameter ranges and model units. `__version__` is the string from `rm_solar
 | `Site` | `rm_solar_site` | Frozen dataclass: `latitude, longitude, elevation, pressure, temperature, atmospheric_refraction` |
 | `SolarError` | `rm_solar_error_detail` | Base exception for nonzero C status |
 | `SunTimes` | `rm_solar_sun_times` | Frozen dataclass: `transit, sunrise, sunset` |
+| `DesotoParameters` | `rm_solar_desoto` | Frozen dataclass: `il, i0, a, rs, rsh` |
+| `MaxPowerPoint` | `rm_solar_max_power_point` | Frozen dataclass: `v_mp, i_mp, p_mp, i_sc, v_oc, fill_factor` |
 | `Topocentric` | `rm_solar_topocentric` | Frozen dataclass: `hour_angle, right_ascension, declination, elevation_uncorrected, elevation, zenith, azimuth` |
 | `TrackerSurface` | `rm_solar_surface_orientation` | Frozen dataclass: `surface_tilt, surface_azimuth` |
 | `UnknownError` | `rm_solar_error_detail` | Kind 5 |
