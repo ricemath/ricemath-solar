@@ -29,7 +29,7 @@ def test_import_keeps_the_gil_off() -> None:
     done = subprocess.run(
         [sys.executable, "-c", "import gil_probe"],
         cwd=here,
-        env=dict(os.environ, PYTHONPATH=os.pathsep.join(sys.path)),
+        env=os.environ | {"PYTHONPATH": os.pathsep.join(sys.path)},
         capture_output=True,
         text=True,
         check=False,
