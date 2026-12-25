@@ -358,7 +358,6 @@ package body Uncertain_Tests is
          "plain error kept");
    end Test_Iam_Rules;
 
-   overriding
    procedure Test_Geocentric (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       package G renames Ricemath_Solar.Spa_Geocentric;
@@ -384,7 +383,9 @@ package body Uncertain_Tests is
       Assert (not Out_Range.Ok, "jd out of range is an error");
    end Test_Geocentric;
 
-   function Name (T : Uncertain_Test_Case) return AUnit.Message_String
+   overriding
+
+     function Name (T : Uncertain_Test_Case) return AUnit.Message_String
    is (AUnit.Format ("Uncertain"));
 
    overriding
