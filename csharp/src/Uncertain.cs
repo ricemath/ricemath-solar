@@ -8,7 +8,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through UnixToJulianDay with rm_solar_unix_to_julian_day_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult UnixToJulianDayPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("unix_to_julian_day", values, stdDevs, corr, "seconds");
@@ -16,7 +16,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through CosAngleOfIncidence with rm_solar_cos_angle_of_incidence_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult CosAngleOfIncidencePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("cos_angle_of_incidence", values, stdDevs, corr, "surfaceTilt", "surfaceAzimuth", "solarZenith", "solarAzimuth");
@@ -24,7 +24,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through RelativeAirMass with rm_solar_relative_air_mass_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult RelativeAirMassPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("relative_air_mass", values, stdDevs, corr, "zenith");
@@ -32,7 +32,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through AbsoluteAirMass with rm_solar_absolute_air_mass_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult AbsoluteAirMassPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("absolute_air_mass", values, stdDevs, corr, "relativeAirMass", "pressure");
@@ -40,7 +40,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through ExtraterrestrialIrradiance with rm_solar_extraterrestrial_irradiance_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult ExtraterrestrialIrradiancePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("extraterrestrial_irradiance", values, stdDevs, corr, "dayOfYear", "solarConstant");
@@ -48,7 +48,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through HaurwitzGhi with rm_solar_haurwitz_ghi_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult HaurwitzGhiPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("haurwitz_ghi", values, stdDevs, corr, "zenith");
@@ -56,7 +56,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through ClearnessIndex with rm_solar_clearness_index_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult ClearnessIndexPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("clearness_index", values, stdDevs, corr, "ghi", "zenith", "dniExtra");
@@ -64,7 +64,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through ErbsDiffuseFraction with rm_solar_erbs_diffuse_fraction_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult ErbsDiffuseFractionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("erbs_diffuse_fraction", values, stdDevs, corr, "clearnessIndex");
@@ -72,7 +72,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through IsotropicSkyDiffuse with rm_solar_isotropic_sky_diffuse_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult IsotropicSkyDiffusePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("isotropic_sky_diffuse", values, stdDevs, corr, "surfaceTilt", "dhi");
@@ -80,7 +80,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through GroundDiffuse with rm_solar_ground_diffuse_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult GroundDiffusePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("ground_diffuse", values, stdDevs, corr, "surfaceTilt", "ghi", "albedo");
@@ -88,7 +88,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through BeamComponent with rm_solar_beam_component_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult BeamComponentPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("beam_component", values, stdDevs, corr, "surfaceTilt", "surfaceAzimuth", "solarZenith", "solarAzimuth", "dni");
@@ -96,7 +96,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through HayDaviesSkyDiffuse with rm_solar_hay_davies_sky_diffuse_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult HayDaviesSkyDiffusePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("hay_davies_sky_diffuse", values, stdDevs, corr, "surfaceTilt", "surfaceAzimuth", "solarZenith", "solarAzimuth", "dni", "dhi", "dniExtra");
@@ -104,7 +104,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through AshraeIam with rm_solar_ashrae_iam_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult AshraeIamPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("ashrae_iam", values, stdDevs, corr, "aoi", "b0");
@@ -112,7 +112,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through MartinRuizIam with rm_solar_martin_ruiz_iam_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult MartinRuizIamPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("martin_ruiz_iam", values, stdDevs, corr, "aoi", "aR");
@@ -120,7 +120,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through PhysicalIam with rm_solar_physical_iam_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult PhysicalIamPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("physical_iam", values, stdDevs, corr, "aoi", "n", "extinction", "thickness");
@@ -128,7 +128,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through SandiaModuleTemperature with rm_solar_sandia_module_temperature_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult SandiaModuleTemperaturePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("sandia_module_temperature", values, stdDevs, corr, "poaGlobal", "tempAir", "windSpeed", "a", "b");
@@ -136,7 +136,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through SandiaCellTemperature with rm_solar_sandia_cell_temperature_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult SandiaCellTemperaturePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("sandia_cell_temperature", values, stdDevs, corr, "poaGlobal", "tempAir", "windSpeed", "a", "b", "deltaT");
@@ -144,7 +144,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through FaimanTemperature with rm_solar_faiman_temperature_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult FaimanTemperaturePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("faiman_temperature", values, stdDevs, corr, "poaGlobal", "tempAir", "windSpeed", "u0", "u1");
@@ -152,7 +152,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through PvsystTemperature with rm_solar_pvsyst_temperature_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult PvsystTemperaturePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("pvsyst_temperature", values, stdDevs, corr, "poaGlobal", "tempAir", "windSpeed", "uC", "uV", "moduleEfficiency", "alphaAbsorption");
@@ -160,7 +160,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through RossTemperature with rm_solar_ross_temperature_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult RossTemperaturePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("ross_temperature", values, stdDevs, corr, "poaGlobal", "tempAir", "noct");
@@ -168,7 +168,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through NoctSimpleTemperature with rm_solar_noct_simple_temperature_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult NoctSimpleTemperaturePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("noct_simple_temperature", values, stdDevs, corr, "poaGlobal", "tempAir", "noct", "moduleEfficiency", "transmittanceAbsorptance");
@@ -176,7 +176,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through GenericLinearTemperature with rm_solar_generic_linear_temperature_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult GenericLinearTemperaturePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("generic_linear_temperature", values, stdDevs, corr, "poaGlobal", "tempAir", "windSpeed", "uConst", "duWind", "moduleEfficiency", "absorptance");
@@ -184,7 +184,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through BolandDiffuseFraction with rm_solar_boland_diffuse_fraction_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult BolandDiffuseFractionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("boland_diffuse_fraction", values, stdDevs, corr, "clearnessIndex", "a", "b");
@@ -192,7 +192,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through OrgillHollandsDiffuseFraction with rm_solar_orgill_hollands_diffuse_fraction_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult OrgillHollandsDiffuseFractionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("orgill_hollands_diffuse_fraction", values, stdDevs, corr, "clearnessIndex");
@@ -200,7 +200,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through ClosureDni with rm_solar_closure_dni_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult ClosureDniPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("closure_dni", values, stdDevs, corr, "ghi", "dhi", "zenith");
@@ -208,7 +208,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through ClosureGhi with rm_solar_closure_ghi_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult ClosureGhiPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("closure_ghi", values, stdDevs, corr, "dni", "dhi", "zenith");
@@ -216,7 +216,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through ClosureDhi with rm_solar_closure_dhi_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult ClosureDhiPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("closure_dhi", values, stdDevs, corr, "ghi", "dni", "zenith");
@@ -224,7 +224,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through ClearskyIndex with rm_solar_clearsky_index_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult ClearskyIndexPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("clearsky_index", values, stdDevs, corr, "ghi", "clearskyGhi", "maxIndex");
@@ -232,7 +232,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through TrackerIdealRotation with rm_solar_tracker_ideal_rotation_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult TrackerIdealRotationPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("tracker_ideal_rotation", values, stdDevs, corr, "solarZenith", "solarAzimuth", "axisTilt", "axisAzimuth");
@@ -240,7 +240,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through ProfileAngle with rm_solar_profile_angle_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult ProfileAnglePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("profile_angle", values, stdDevs, corr, "solarZenith", "solarAzimuth", "surfaceAzimuth");
@@ -248,7 +248,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through MaskingAngle with rm_solar_masking_angle_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult MaskingAnglePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("masking_angle", values, stdDevs, corr, "surfaceTilt", "gcr", "slantHeight");
@@ -256,7 +256,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through RowShadedFraction with rm_solar_row_shaded_fraction_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult RowShadedFractionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("row_shaded_fraction", values, stdDevs, corr, "profileAngle", "surfaceTilt", "gcr");
@@ -264,7 +264,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through MaskedSkyViewFactor with rm_solar_masked_sky_view_factor_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult MaskedSkyViewFactorPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("masked_sky_view_factor", values, stdDevs, corr, "surfaceTilt", "maskingAngle");
@@ -272,7 +272,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through SchlickIam with rm_solar_schlick_iam_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult SchlickIamPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("schlick_iam", values, stdDevs, corr, "aoi");
@@ -280,7 +280,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through HourAngle with rm_solar_hour_angle_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult HourAnglePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("hour_angle", values, stdDevs, corr, "hoursUt", "longitude", "equationOfTime");
@@ -288,7 +288,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through SunsetHourAngle with rm_solar_sunset_hour_angle_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult SunsetHourAnglePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("sunset_hour_angle", values, stdDevs, corr, "latitude", "declination");
@@ -296,7 +296,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through DailyExtraterrestrialHorizontal with rm_solar_daily_extraterrestrial_horizontal_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult DailyExtraterrestrialHorizontalPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("daily_extraterrestrial_horizontal", values, stdDevs, corr, "latitude", "declination", "dniExtra");
@@ -304,7 +304,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through ReindlSkyDiffuse with rm_solar_reindl_sky_diffuse_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult ReindlSkyDiffusePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("reindl_sky_diffuse", values, stdDevs, corr, "surfaceTilt", "surfaceAzimuth", "solarZenith", "solarAzimuth", "dni", "ghi", "dhi", "dniExtra");
@@ -312,7 +312,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through KlucherSkyDiffuse with rm_solar_klucher_sky_diffuse_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult KlucherSkyDiffusePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("klucher_sky_diffuse", values, stdDevs, corr, "surfaceTilt", "surfaceAzimuth", "solarZenith", "solarAzimuth", "ghi", "dhi");
@@ -320,7 +320,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through KingSkyDiffuse with rm_solar_king_sky_diffuse_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult KingSkyDiffusePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("king_sky_diffuse", values, stdDevs, corr, "surfaceTilt", "solarZenith", "ghi", "dhi");
@@ -328,7 +328,7 @@ public static class Uncertain
     /// <summary>Propagates uncertainty through DeltaT with rm_solar_delta_t_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
-    /// <param name="corr">Row-major correlation matrix, or empty for the identity.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
     /// <returns>The measured result.</returns>
     public static UncertainResult DeltaTPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("delta_t", values, stdDevs, corr, "year");
