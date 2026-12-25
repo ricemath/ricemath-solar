@@ -6,6 +6,10 @@ use ricemath_solar_capi::{self as c, RmSolarErrorDetail as Detail, RmSolarPerezC
 const DATA_F64: &str = include_str!("../../tests/data/perez_sky_diffuse.tsv");
 const DATA_F32: &str = include_str!("../../tests/data/perez_sky_diffuse_f32.tsv");
 
+fn detail() -> Detail {
+    Detail { code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
+}
+
 fn rows(data: &str) -> impl Iterator<Item = Vec<&str>> {
     data.lines()
         .filter(|s| !s.starts_with('#') && !s.starts_with("function"))
@@ -13,7 +17,7 @@ fn rows(data: &str) -> impl Iterator<Item = Vec<&str>> {
 }
 
 fn call64(a: &[f64], part: &str) -> (i32, f64) {
-    let mut d = Detail::default();
+    let mut d = detail();
     let mut y = [0.0_f64; 1];
     let mut p = Parts::<f64>::default();
     // SAFETY: all pointers refer to live, aligned locals that do not overlap.
@@ -34,7 +38,7 @@ fn call64(a: &[f64], part: &str) -> (i32, f64) {
 }
 
 fn call32(a: &[f32], part: &str) -> (i32, f64) {
-    let mut d = Detail::default();
+    let mut d = detail();
     let mut y = [0.0_f32; 1];
     let mut p = Parts::<f32>::default();
     // SAFETY: all pointers refer to live, aligned locals that do not overlap.
@@ -92,7 +96,7 @@ fn replay_reference_rows_f32() {
 
 #[test]
 fn invalid_tilt_reports_position_zero() {
-    let mut d = Detail::default();
+    let mut d = detail();
     let mut y = 7.0_f64;
     // SAFETY: pointers refer to live, aligned locals that do not overlap.
     let code = unsafe {
