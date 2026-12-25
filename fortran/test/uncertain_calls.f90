@@ -111,6 +111,8 @@ contains
     real(c_double) :: p_daily_extraterrestrial_horizontal
     type(rm_measured_out) :: o_reindl_sky_diffuse
     real(c_double) :: p_reindl_sky_diffuse
+    type(rm_measured_out) :: o_perez_sky_diffuse
+    real(c_double) :: p_perez_sky_diffuse
     type(rm_measured_out) :: o_klucher_sky_diffuse
     real(c_double) :: p_klucher_sky_diffuse
     type(rm_measured_out) :: o_king_sky_diffuse
@@ -517,6 +519,19 @@ contains
       pst = rm_solar_reindl_sky_diffuse(v(1), v(2), v(3), v(4), v(5), v(6), v(7), v(8), &
       p_reindl_sky_diffuse, detail)
       call put(1, o_reindl_sky_diffuse, ov, os, on); pv(1) = p_reindl_sky_diffuse; outs(1) = ''
+    case ('perez_sky_diffuse')
+      nout = 1
+      if (use_corr) then; st = rm_solar_perez_sky_diffuse(rm_measured(v(1), u(1)), rm_measured(v(2), u(2)), &
+      rm_measured(v(3), u(3)), rm_measured(v(4), u(4)), rm_measured(v(5), u(5)), rm_measured(v(6), u(6)), &
+      rm_measured(v(7), u(7)), rm_measured(v(8), u(8)), o_perez_sky_diffuse, detail, corr=corr(1:8, 1:8), &
+      grad=gr(1:1, 1:8))
+      else; st = rm_solar_perez_sky_diffuse(rm_measured(v(1), u(1)), rm_measured(v(2), u(2)), &
+      rm_measured(v(3), u(3)), rm_measured(v(4), u(4)), rm_measured(v(5), u(5)), rm_measured(v(6), u(6)), &
+      rm_measured(v(7), u(7)), rm_measured(v(8), u(8)), o_perez_sky_diffuse, detail, grad=gr(1:1, &
+      1:8)); end if
+      pst = rm_solar_perez_sky_diffuse(v(1), v(2), v(3), v(4), v(5), v(6), v(7), v(8), p_perez_sky_diffuse, &
+      detail)
+      call put(1, o_perez_sky_diffuse, ov, os, on); pv(1) = p_perez_sky_diffuse; outs(1) = ''
     case ('klucher_sky_diffuse')
       nout = 1
       if (use_corr) then; st = rm_solar_klucher_sky_diffuse(rm_measured(v(1), u(1)), rm_measured(v(2), &
