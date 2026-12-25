@@ -51,6 +51,7 @@ for _name in __all__:
 for _name in FUNCTION_NAMES:
     globals()[_name] = getattr(_functions, _name)
 __all__ += list(FUNCTION_NAMES)
+PerezComponents = getattr(_functions, "PerezComponents", None) or getattr(_errors, "PerezComponents")
 
 # Uncertain scalars: each f64 function takes caller-owned uncertain numbers; plain calls pass on.
 # The module reads the backend chosen above and loads the C library only on an uncertain call.
