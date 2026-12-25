@@ -30,6 +30,7 @@ __all__ = [
     "NearLimitWarning",
     "NoValueError",
     "NullPointerError",
+    "PerezComponents",
     "PanicError",
     "Site",
     "SolarError",

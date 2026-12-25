@@ -53,6 +53,12 @@ class Components:
     dhi: float
 
 @dataclass(frozen=True)
+class PerezComponents:
+    isotropic: float
+    circumsolar: float
+    horizon: float
+
+@dataclass(frozen=True)
 class TrackerSurface:
     surface_tilt: float
     surface_azimuth: float
