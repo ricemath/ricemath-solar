@@ -190,8 +190,8 @@ fn solve<T: Float>(lo: T, hi: T, f: impl Fn(T) -> (T, T)) -> T {
     w
 }
 
-/// Calculates the five parameters of a module at an irradiance and a cell temperature from
-/// its reference values (De Soto model).
+/// Calculate the five single-diode circuit values of a module at one irradiance and cell
+/// temperature from its reference values (De Soto model). Use it before the circuit functions.
 ///
 /// `IL = (S / 1000)(il_ref + alpha_sc (T - 25))`, `Eg = eg_ref (1 + deg_dt (T - 25))`,
 /// `I0 = i0_ref (T / T_ref)^3 exp((eg_ref / T_ref - Eg / T) / k)`, `a = a_ref T / T_ref`,
@@ -227,6 +227,9 @@ fn solve<T: Float>(lo: T, hi: T, f: impl Fn(T) -> (T, T)) -> T {
 /// # See also
 ///
 /// [`max_power_point`] takes the five parameters; [`crate::faiman_temperature`] gives `t_cell`.
+///
+/// Optional reading: [single-diode model](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell). These
+/// articles explain the ideas; they are not scientific citations for this implementation.
 #[expect(clippy::too_many_arguments, clippy::similar_names, reason = "De Soto")]
 pub fn desoto_parameters<T: Float>(
     s: T,
@@ -277,7 +280,8 @@ pub fn desoto_parameters<T: Float>(
     })
 }
 
-/// Calculates the current of a module at a voltage.
+/// Calculate the current of a solar module at a terminal voltage. Use it to draw the current
+/// voltage curve point by point.
 ///
 /// # Usage
 ///
@@ -306,6 +310,9 @@ pub fn desoto_parameters<T: Float>(
 /// # See also
 ///
 /// [`voltage_at_current`] is the inverse; [`short_circuit_current`] is the value at 0 V.
+///
+/// Optional reading: [single-diode model](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell). These
+/// articles explain the ideas; they are not scientific citations for this implementation.
 pub fn current_at_voltage<T: Float>(v: T, il: T, i0: T, a: T, rs: T, rsh: T) -> Result<T, Error> {
     check_range("v", v, T::ZERO, T::MAX)?;
     check_circuit(il, i0, a, rs, rsh)?;
@@ -314,7 +321,8 @@ pub fn current_at_voltage<T: Float>(v: T, il: T, i0: T, a: T, rs: T, rsh: T) -> 
     value(c.i(w))
 }
 
-/// Calculates the voltage of a module at a current.
+/// Calculate the voltage of a solar module at a given current. Use it to find a point of the
+/// curve when the current is known.
 ///
 /// # Usage
 ///
@@ -342,6 +350,9 @@ pub fn current_at_voltage<T: Float>(v: T, il: T, i0: T, a: T, rs: T, rsh: T) -> 
 /// # See also
 ///
 /// [`current_at_voltage`] is the inverse; [`open_circuit_voltage`] is the value at 0 A.
+///
+/// Optional reading: [single-diode model](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell). These
+/// articles explain the ideas; they are not scientific citations for this implementation.
 pub fn voltage_at_current<T: Float>(i: T, il: T, i0: T, a: T, rs: T, rsh: T) -> Result<T, Error> {
     check_circuit(il, i0, a, rs, rsh)?;
     check_range("i", i, T::ZERO, il)?;
@@ -355,7 +366,8 @@ pub fn voltage_at_current<T: Float>(i: T, il: T, i0: T, a: T, rs: T, rsh: T) -> 
     value(w - i * rs)
 }
 
-/// Calculates the open-circuit voltage (the voltage at 0 A).
+/// Calculate the open-circuit voltage of a solar module, the voltage at 0 A. Use it to find the
+/// right end of the current voltage curve.
 ///
 /// # Usage
 ///
@@ -383,12 +395,16 @@ pub fn voltage_at_current<T: Float>(i: T, il: T, i0: T, a: T, rs: T, rsh: T) -> 
 /// # See also
 ///
 /// [`short_circuit_current`] is the other end point; [`max_power_point`] gives both.
+///
+/// Optional reading: [single-diode model](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell). These
+/// articles explain the ideas; they are not scientific citations for this implementation.
 pub fn open_circuit_voltage<T: Float>(il: T, i0: T, a: T, rs: T, rsh: T) -> Result<T, Error> {
     check_circuit(il, i0, a, rs, rsh)?;
     value(Circuit::new(il, i0, a, rs, rsh).w_oc())
 }
 
-/// Calculates the short-circuit current (the current at 0 V).
+/// Calculate the short-circuit current of a solar module, the current at 0 V. Use it to find the
+/// left end of the current voltage curve.
 ///
 /// # Usage
 ///
@@ -414,13 +430,17 @@ pub fn open_circuit_voltage<T: Float>(il: T, i0: T, a: T, rs: T, rsh: T) -> Resu
 /// # See also
 ///
 /// [`open_circuit_voltage`] is the other end point; [`current_at_voltage`] takes any voltage.
+///
+/// Optional reading: [single-diode model](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell). These
+/// articles explain the ideas; they are not scientific citations for this implementation.
 pub fn short_circuit_current<T: Float>(il: T, i0: T, a: T, rs: T, rsh: T) -> Result<T, Error> {
     check_circuit(il, i0, a, rs, rsh)?;
     let c = Circuit::new(il, i0, a, rs, rsh);
     value(c.i(c.w_sc()))
 }
 
-/// Finds the maximum power point of a module and its end points.
+/// Calculate the maximum power point of a solar module and the two end points of its curve. Use
+/// it to find the electric power a module gives.
 ///
 /// Maximizes `P(w) = I(w) V(w)` between the diode voltage at 0 V and at 0 A, by the root of
 /// `dP/dw = I' V + I V'` with `I' = -(I0 / a) exp(w / a) - 1 / Rsh` and `V' = 1 - I' Rs`.
@@ -450,6 +470,9 @@ pub fn short_circuit_current<T: Float>(il: T, i0: T, a: T, rs: T, rsh: T) -> Res
 ///
 /// [`desoto_parameters`] gives the arguments; [`open_circuit_voltage`] and
 /// [`short_circuit_current`] give single end points.
+///
+/// Optional reading: [single-diode model](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell). These
+/// articles explain the ideas; they are not scientific citations for this implementation.
 pub fn max_power_point<T: Float>(
     il: T,
     i0: T,
