@@ -1,1 +1,2 @@
 Start: run gate, find why it exits 1 (Cargo.toml manifest path missing under XLL/wine step; 1 XLL UDF failure).
+- 2026-12-25T12:42:05Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-c3e8b6a8705e4c72af4e6822c374bdda.md.
