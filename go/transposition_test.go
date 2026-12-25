@@ -104,8 +104,6 @@ var pendingGo = []string{
 	"airmass_kasten",
 	"disc_kn",
 	"disc",
-	"perez_components",
-	"perez_sky_diffuse",
 	"perez_sky_diffuse_u",
 	"perez_sky_diffuse_propagate",
 	"perez_components_u",

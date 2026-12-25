@@ -1,6 +1,7 @@
 package solar
 
 import (
+	"fmt"
 	"errors"
 	"strings"
 	"testing"
@@ -62,4 +63,26 @@ func TestPerezFlatPlaneIsDhi(t *testing.T) {
 	if err != nil || y < 100-1e-9 || y > 100+1e-9 {
 		t.Fatalf("y=%v err=%v", y, err)
 	}
+}
+
+func ExamplePerezSkyDiffuse() {
+	v, err := PerezSkyDiffuse(30.0, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.3)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("%.10g\n", v)
+	// Output:
+	// 119.9355632
+}
+
+func ExamplePerezComponents() {
+	p, err := PerezComponents(30.0, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.3)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Printf("%.10g %.10g %.10g\n", p.Isotropic, p.Circumsolar, p.Horizon)
+	// Output:
+	// 0 0 0
 }
