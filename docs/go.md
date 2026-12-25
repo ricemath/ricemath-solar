@@ -229,6 +229,25 @@ angle modifiers, `CosAngleOfIncidence`, `BeamComponent`, the Hay-Davies, Reindl,
 closure functions, `ClearskyIndex`, `RelativeAirMass`, `ProfileAngle`, `RowShadedFraction`, `HourAngle`,
 `SunsetHourAngle`, `DailyExtraterrestrialHorizontal` and `TrackerRotation` (`TrackerRotationU` takes `backtrack` last).
 
+### Geometry and angle functions
+
+`BolandDiffuseFraction`, `MaskingAngle`, `UnixToJulianDay`, `TrackerIdealRotation`, `AnalyticSunPosition` and
+`TrackerSurface` have a `U` and a `Propagate` form too. The last two return two angles; each angle is available or
+has its own reason (`AnglesU`, `TrackerSurfaceOut`). A wrap of an angle is a jump seam: near it the angle is unavailable.
+
+```go
+// Plain call.
+z, a, err := solar.AnalyticSunPosition(40.0, 10.0, 30.0)
+
+// Uncertain call: the zenith has the bits of the plain zenith.
+r, err := solar.AnalyticSunPositionU(
+	solar.Measured[float64]{Value: 40, StdDev: 0.1},
+	solar.Measured[float64]{Value: 10, StdDev: 0.1},
+	solar.Measured[float64]{Value: 30, StdDev: 0.5},
+)
+fmt.Println(z, a, r.Zenith.Value, r.Zenith.StdDev)
+```
+
 ### Plain and uncertain calls side by side
 
 The plain call and the uncertain call take the same inputs in the same order. The uncertain call wraps each input
