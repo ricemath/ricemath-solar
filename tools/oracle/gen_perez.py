@@ -16,8 +16,10 @@ import numpy as np
 
 mp.mp.dps = 70
 HERE = pathlib.Path(__file__).resolve().parent
-COLUMNS = ["function", *(f"a{i}" for i in range(1, 9)), "error", "o", "scale", "k", "x"]
-NAMES = ["perez_sky_diffuse", "perez_isotropic", "perez_circumsolar", "perez_horizon"]
+COLUMNS = ["function", *(f"a{i}" for i in range(1, 9)), "part", "error", "o", "scale", "k", "x"]
+NAMES = ["perez_sky_diffuse", "perez_components"]
+PARTS = [("perez_sky_diffuse", "-"), ("perez_components", "0"), ("perez_components", "1"),
+         ("perez_components", "2")]
 PARAMS = ["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth",
           "dni", "dhi", "dni_extra", "airmass_absolute"]
 BOUNDS = ["1.065", "1.230", "1.500", "1.950", "2.800", "4.500", "6.200"]
@@ -29,7 +31,7 @@ COEF = [
 ]
 
 
-def oracle(name: str, a: list) -> tuple:
+def oracle(name: str, part: str, a: list) -> tuple:
     """Route O: textbook forms at 70 digits. Returns the value and a magnitude scale."""
     tilt, saz, zen, sun, dni, dhi, extra, am = a
     if dhi == 0:
@@ -48,10 +50,10 @@ def oracle(name: str, a: list) -> tuple:
     scale = dhi * (1 + abs(1 - f1) + f1 * max(ca, 0) / b + abs(f2) + abs(f1) + abs(d))
     if name == NAMES[0]:
         return max(sum(parts), mp.mpf(0)), scale
-    return parts[NAMES.index(name) - 1], scale
+    return parts[int(part)], scale
 
 
-def mirror(name: str, a: list, dt: type, *, stable: bool = True) -> float:
+def mirror(name: str, part: str, a: list, dt: type, *, stable: bool = True) -> float:
     """Numpy mirror in the type dt; route X uses searchsorted and the textbook tilt factor."""
     tilt, saz, zen, sun, dni, dhi, extra, am = (dt(v) for v in a)
     if dhi == 0:
@@ -71,7 +73,7 @@ def mirror(name: str, a: list, dt: type, *, stable: bool = True) -> float:
     parts = [dhi * (dt(1) - f1) * sky, dhi * f1 * max(ca, dt(0)) / b, dhi * f2 * np.sin(t)]
     if name == NAMES[0]:
         return float(max(sum(parts), dt(0)))
-    return float(parts[NAMES.index(name) - 1])
+    return float(parts[int(part)])
 
 
 def inputs() -> list:
@@ -118,22 +120,20 @@ def write(date: str) -> None:
             novalue = [[30.0, 180.0, 40.0, 150.0, 800.0, huge, 1361.0, huge]]
             rows = []
             cases = [*inputs(), *((a, "NoValue") for a in novalue)]
-            for name in NAMES:
+            for name, part in PARTS:
                 for args, error in cases:
-                    if error != "-" and name != NAMES[0] and error != "NoValue":
+                    if error != "-" and part != "-" and part != "0":
                         continue
-                    if error == "NoValue" and name != NAMES[0]:
-                        continue
-                    fields = [name, *[repr(v) for v in args]]
+                    fields = [name, *[repr(v) for v in args], part]
                     if error != "-":
                         rows.append([*fields, error, "-", "-", "-", "-"])
                         continue
                     rounded = [float(dt(v)) for v in args]
-                    o, scale = oracle(name, [mp.mpf(v) for v in rounded])
+                    o, scale = oracle(name, part, [mp.mpf(v) for v in rounded])
                     scale = float(scale)
-                    gap = abs(mirror(name, rounded, dt) - float(o))
+                    gap = abs(mirror(name, part, rounded, dt) - float(o))
                     k = 2 ** math.ceil(math.log2(max(16, 4 * gap / (eps * scale))))
-                    x = mirror(name, rounded, np.float64, stable=False)
+                    x = mirror(name, part, rounded, np.float64, stable=False)
                     rows.append([*fields, "-", repr(float(o)), repr(scale), str(k), repr(x)])
             header = (f"# generator: tools/oracle/gen_perez.py 1.0; python {platform.python_version()}; "
                       f"mpmath {mp.__version__}; numpy {np.__version__}; date {date}\n"

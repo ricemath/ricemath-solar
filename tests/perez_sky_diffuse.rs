@@ -23,16 +23,18 @@ fn replay<T: Float>(data: &str, eps: f64) -> usize {
             let p = perez_components(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7])?;
             Ok([p.isotropic, p.circumsolar, p.horizon][i])
         };
-        let result = match c[0] {
-            "perez_sky_diffuse" => perez_sky_diffuse(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]),
-            "perez_isotropic" => part(0),
-            "perez_circumsolar" => part(1),
-            "perez_horizon" => part(2),
-            other => panic!("unknown function {other}"),
+        let result = match (c[0], c[9]) {
+            ("perez_sky_diffuse", "-") => {
+                perez_sky_diffuse(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7])
+            }
+            ("perez_components", "0") => part(0),
+            ("perez_components", "1") => part(1),
+            ("perez_components", "2") => part(2),
+            other => panic!("unknown function {other:?}"),
         };
-        if c[9] == "-" {
+        if c[10] == "-" {
             let y = result.unwrap_or_else(|e| panic!("{line}: {e}")).to_f64();
-            let [o, scale, k, x]: [f64; 4] = core::array::from_fn(|i| c[10 + i].parse().unwrap());
+            let [o, scale, k, x]: [f64; 4] = core::array::from_fn(|i| c[11 + i].parse().unwrap());
             assert!((y - o).abs() <= k * eps * scale, "{line}: y {y}");
             assert!(
                 (y - x).abs() <= k * eps * scale + (x - o).abs(),
@@ -40,8 +42,8 @@ fn replay<T: Float>(data: &str, eps: f64) -> usize {
             );
         } else {
             assert!(
-                matches!(result, Err(Error::InvalidInput { name, .. }) if c[9] == format!("InvalidInput:{name}"))
-                    || matches!(result, Err(Error::NoValue { .. }) if c[9] == "NoValue"),
+                matches!(result, Err(Error::InvalidInput { name, .. }) if c[10] == format!("InvalidInput:{name}"))
+                    || matches!(result, Err(Error::NoValue { .. }) if c[10] == "NoValue"),
                 "{line}: {result:?}"
             );
         }
