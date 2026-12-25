@@ -2832,23 +2832,40 @@ code 0 v_mp 37.4478415827 i_mp 5.59407457502 p_mp 209.486018487
 
 ## Bulk calls
 
-Use a bulk call when you have a large table. One call runs one function on all rows, so you do not make one call for each row. Each row has the same bits as the plain call of the same name. The functions are in the table of the Rust crate (`ricemath_solar::bulk::FUNCTIONS`); the C calls use the same function numbers and the same row codes.
+Use a bulk call when you have a large table. One call runs one function on all rows, so you do not make one call for each row. Each row has the same bits as the plain call of the same name. The functions are in the table of the Rust crate (`ricemath_solar::bulk::FUNCTIONS`); the C calls use the same function numbers and the same row codes. A bulk call has no formula of its own: each row is the plain function, so the sources of the method are in the "Sources" line of that function in [the function catalog](pages/functions.md).
 
-```c
-int32_t rm_solar_bulk_function_id(const char *name, uint32_t *out, rm_solar_error_detail *detail);
-int32_t rm_solar_bulk_call(uint32_t function, uint64_t rows, const double *const *inputs, const uint64_t *input_lengths, double *const *outputs, int32_t *row_status, rm_solar_error_detail *detail);
-```
+### `bulk_function_id`
 
-`rm_solar_bulk_call_f32` has the same arguments with `float`.
+- **In plain words:** Gives the number of a function of the table from its name.
 
-- **Find the number:** `rm_solar_bulk_function_id` writes the number of the function whose name is `name` (the name of the plain function, for example `ross_temperature`). An unknown name gives kind 1 (`invalid_input`) and `out` is not written.
-- **Inputs:** `inputs` has one pointer for each input of the function, in the order of the plain function. Each array has `rows` values.
+- **Call:**
+
+  ```c
+  int32_t rm_solar_bulk_function_id(const char *name, uint32_t *out, rm_solar_error_detail *detail);
+  ```
+
+- **Inputs:** `name` is the name of the plain function, for example `ross_temperature`.
+- **Result:** `uint32_t`, written to `out`. The number is the same as in the Rust table and in Python.
+- **Errors:** an unknown name gives kind 1 (`invalid_input`) and `out` is not written. A null pointer gives kind 3 (`null_pointer`).
+
+### `bulk_call`
+
+- **In plain words:** Runs one function of the table on many rows with one call.
+
+- **Call:**
+
+  ```c
+  int32_t rm_solar_bulk_call(uint32_t function, uint64_t rows, const double *const *inputs, const uint64_t *input_lengths, double *const *outputs, int32_t *row_status, rm_solar_error_detail *detail);
+  ```
+
+- **Single precision:** `rm_solar_bulk_call_f32` has the same arguments with `float` in place of `double`.
+- **Inputs:** `inputs` has one pointer for each input of the function, in the order of the plain function.
 - **One value for every row:** set `input_lengths` to an array with one length for each input: `rows` for an array of rows, or `1` for an input whose one value is used for every row. Pass a null pointer for `input_lengths` when every input has `rows` values.
 - **Results:** `outputs` has one pointer to `rows` results. `row_status` has `rows` codes: 0 ok, 1 invalid input, 2 no value, 3 other.
 - **A bad row:** the call does not stop. The result of that row is NaN and its code is not 0. The other rows are computed.
-- **A call error:** an unknown function number or a length that is not `rows` or 1 gives kind 1, a null pointer gives kind 3. Nothing is written then. With `rows` equal to 0 no array is read or written.
+- **Errors:** an unknown function number or a length that is not `rows` or 1 gives kind 1 (`invalid_input`); a null pointer gives kind 3 (`null_pointer`). Nothing is written then. With `rows` equal to 0 no array is read or written.
 - **Threads:** the call has no state. Cut the rows into parts and call each part on its own thread; the arrays of results must not overlap.
-- **Sources:** a bulk call has no formula of its own. Each row is the plain function, so the sources of the method are in the "Sources" line of that function in [the function catalog](pages/functions.md).
+- **Example:** the block is the body of `main`. Add `#include <stdio.h>` and `#include "ricemath_solar.h"` before it.
 
 ```c
 uint32_t id = 0;
