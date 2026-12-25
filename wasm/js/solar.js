@@ -27,6 +27,7 @@ const fields = {
   topocentric: "hour_angle right_ascension declination elevation_uncorrected elevation zenith azimuth".split(" "),
   components: ["ghi", "dni", "dhi"],
   sunTimes: ["transit", "sunrise", "sunset"],
+  perezComponents: ["isotropic", "circumsolar", "horizon"],
 };
 
 // Member, module function name, positional argument names, optional result record.
@@ -87,6 +88,8 @@ const members = [
   ["reindlSkyDiffuse", "reindl_sky_diffuse", "surface_tilt surface_azimuth solar_zenith solar_azimuth dni ghi dhi dni_extra"],
   ["klucherSkyDiffuse", "klucher_sky_diffuse", "surface_tilt surface_azimuth solar_zenith solar_azimuth ghi dhi"],
   ["kingSkyDiffuse", "king_sky_diffuse", "surface_tilt solar_zenith ghi dhi"],
+  ["perezSkyDiffuse", "perez_sky_diffuse", "surface_tilt surface_azimuth solar_zenith solar_azimuth dni dhi dni_extra airmass_absolute"],
+  ["perezComponents", "perez_components", "surface_tilt surface_azimuth solar_zenith solar_azimuth dni dhi dni_extra airmass_absolute", "perezComponents"],
 ];
 
 /** @param {string} reason @returns {never} */
