@@ -1,0 +1,25 @@
+# Functions of the bulk table whose spec has no citation with a locator (written by tools/check_bulk_table.py --list-gaps).
+# A line is a function name; a gap is not hidden, and a new locator in the spec removes the line.
+boland_diffuse_fraction
+clearsky_index
+closure_dhi
+closure_dni
+closure_ghi
+current_at_voltage
+daily_extraterrestrial_horizontal
+hour_angle
+king_sky_diffuse
+klucher_sky_diffuse
+masked_sky_view_factor
+masking_angle
+open_circuit_voltage
+orgill_hollands_diffuse_fraction
+perez_sky_diffuse
+profile_angle
+reindl_sky_diffuse
+row_shaded_fraction
+schlick_iam
+short_circuit_current
+sunset_hour_angle
+tracker_ideal_rotation
+voltage_at_current

@@ -41,6 +41,7 @@ RUST_ONLY = {
     "deltat", "disc", "disckn", "airmasskasten1966", "perezcomponents", "perezskydiffuse",
     "desotoparameters", "currentatvoltage", "voltageatcurrent", "opencircuitvoltage",
     "shortcircuitcurrent", "maxpowerpoint",
+    "callbatch", "callbatchf32", "functionbyid", "functionbyname",
 }
 PLACEHOLDERS = ("under-construction.md", "numbers-with-an-uncertainty.md")
 FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")

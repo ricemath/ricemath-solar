@@ -293,6 +293,10 @@ python3 -I tools/oracle/gen_data_manifest.py --check
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "each public function that fits the bulk table is in it, and each has a citation or a listed gap"
+python3 -I tools/check_bulk_table.py --self-test
+python3 -I tools/check_bulk_table.py
+
 step "every public function has Usage, Examples and See also (and Errors) sections"
 python3 -I tools/lint/check_fn_docs.py
 python3 -I tools/lint/check_fn_docs.py --self-test

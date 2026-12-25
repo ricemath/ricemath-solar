@@ -1,0 +1,30 @@
+# Spec of the bulk call; checked by tools/check_specs.py.
+name: bulk
+module: bulk
+status: implemented
+row: SOLAR-BULK-1-ARRAY-CALLS-RS-C-PYTHON-1
+functions: [call_batch, call_batch_f32, function_by_id, function_by_name]
+signatures: |
+  pub fn call_batch(function: u32, inputs: &[&[f64]], outputs: &mut [&mut [f64]], row_status: &mut [i32]) -> Result<(), BulkError>
+  pub fn call_batch_f32(function: u32, inputs: &[&[f32]], outputs: &mut [&mut [f32]], row_status: &mut [i32]) -> Result<(), BulkError>
+  pub fn function_by_id(id: u32) -> Option<&'static Function>
+  pub fn function_by_name(name: &str) -> Option<&'static Function>
+summary: "bulk call: one call runs a function of the table on many rows, with a status code for each row"
+fixture: none
+formula: "none of its own: each row is the plain function of the same name; the sources are those of that function"
+range_note: "the lengths of the arrays are the number of rows, or 1 for an input; the codes are in the module doc of src/bulk.rs"
+citations:
+  - source: "The plain function of each row (its own spec in spec/ has the sources of the method); a bulk call adds no formula"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "each table function in f64 and f32 has the bits of the plain call (the plain call is the oracle of the loop; the values are those of the plain functions)"
+    test: tests/bulk_rust.rs
+  - route: X
+    what: "a call cut into four parts on four threads has the bits of one call"
+    test: tests/bulk_rust.rs
+  - route: P
+    what: "bad rows give NaN and a code that is not 0; a call error writes nothing; an input of length 1 is used for each row"
+    test: tests/bulk_rust.rs
+types: [f32, f64]
