@@ -1007,16 +1007,15 @@ The R package has no 32-bit form of this function: the R numeric type is 64-bit,
 
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite. The photocurrent must not fall below 0.
 
-**Record result:** A named numeric vector with `il`, `i0`, `a`, `rs`, `rsh`.
- R stops with an error that names the input.
+**Record result:** A named numeric vector with `il`, `i0`, `a`, `rs`, `rsh`. R stops with an error that names the input.
 
 **Example:**
 
 ```r
 library(ricemathsolar)
 r <- desoto_parameters(1000, 25, 0.003, 1.8, 6, 1e-10, 300, 0.3, 1.121, -0.0002677)
-cat("il", format(r[["il"]], nsmall = 6), "\n")
-cat("rsh", format(r[["rsh"]], nsmall = 6), "\n")
+cat("il", sprintf("%.6f", r[["il"]]), "\n")
+cat("rsh", sprintf("%.6f", r[["rsh"]]), "\n")
 ```
 
 ```text
@@ -1048,7 +1047,7 @@ rsh 300.000000
 ```r
 library(ricemathsolar)
 r <- current_at_voltage(30, 6, 1e-10, 1.8, 0.3, 300)
-cat(format(r, nsmall = 6), "\n")
+cat(sprintf("%.6f", r), "\n")
 ```
 
 ```text
@@ -1079,7 +1078,7 @@ cat(format(r, nsmall = 6), "\n")
 ```r
 library(ricemathsolar)
 r <- voltage_at_current(3, 6, 1e-10, 1.8, 0.3, 300)
-cat(format(r, nsmall = 6), "\n")
+cat(sprintf("%.6f", r), "\n")
 ```
 
 ```text
@@ -1109,7 +1108,7 @@ cat(format(r, nsmall = 6), "\n")
 ```r
 library(ricemathsolar)
 r <- open_circuit_voltage(6, 1e-10, 1.8, 0.3, 300)
-cat(format(r, nsmall = 6), "\n")
+cat(sprintf("%.6f", r), "\n")
 ```
 
 ```text
@@ -1139,7 +1138,7 @@ cat(format(r, nsmall = 6), "\n")
 ```r
 library(ricemathsolar)
 r <- short_circuit_current(6, 1e-10, 1.8, 0.3, 300)
-cat(format(r, nsmall = 6), "\n")
+cat(sprintf("%.6f", r), "\n")
 ```
 
 ```text
@@ -1164,18 +1163,17 @@ cat(format(r, nsmall = 6), "\n")
 
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
-**Record result:** A named numeric vector with `v_mp`, `i_mp`, `p_mp`, `i_sc`, `v_oc`, `fill_factor`.
- R stops with an error that names the input.
+**Record result:** A named numeric vector with `v_mp`, `i_mp`, `p_mp`, `i_sc`, `v_oc`, `fill_factor`. R stops with an error that names the input.
 
 **Example:**
 
 ```r
 library(ricemathsolar)
 r <- max_power_point(6, 1e-10, 1.8, 0.3, 300)
-cat("v_mp", format(r[["v_mp"]], nsmall = 6), "\n")
-cat("i_mp", format(r[["i_mp"]], nsmall = 6), "\n")
-cat("p_mp", format(r[["p_mp"]], nsmall = 6), "\n")
-cat("fill_factor", format(r[["fill_factor"]], nsmall = 6), "\n")
+cat("v_mp", sprintf("%.6f", r[["v_mp"]]), "\n")
+cat("i_mp", sprintf("%.6f", r[["i_mp"]]), "\n")
+cat("p_mp", sprintf("%.6f", r[["p_mp"]]), "\n")
+cat("fill_factor", sprintf("%.6f", r[["fill_factor"]]), "\n")
 ```
 
 ```text
