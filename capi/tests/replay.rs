@@ -181,9 +181,6 @@ mod tests {
         clearsky::ineichen_perez, rm_solar_ineichen_perez, rm_solar_ineichen_perez_f32; zenith, air_mass, linke_turbidity, altitude, dni_extra;
         decomposition::clearness_index, rm_solar_clearness_index, rm_solar_clearness_index_f32; ghi, zenith, dni_extra;
         decomposition::erbs_diffuse_fraction, rm_solar_erbs_diffuse_fraction, rm_solar_erbs_diffuse_fraction_f32; clearness_index;
-        decomposition::airmass_kasten1966, rm_solar_airmass_kasten1966, rm_solar_airmass_kasten1966_f32; zenith;
-        decomposition::disc_kn, rm_solar_disc_kn, rm_solar_disc_kn_f32; kt, airmass;
-        decomposition::disc, rm_solar_disc, rm_solar_disc_f32; ghi, zenith, i0_normal, airmass_absolute;
         decomposition::erbs, rm_solar_erbs, rm_solar_erbs_f32; ghi, zenith, dni_extra;
         transposition::isotropic_sky_diffuse, rm_solar_isotropic_sky_diffuse, rm_solar_isotropic_sky_diffuse_f32; surface_tilt, dhi;
         transposition::ground_diffuse, rm_solar_ground_diffuse, rm_solar_ground_diffuse_f32; surface_tilt, ghi, albedo;
@@ -369,6 +366,9 @@ mod tests {
                 cell_temperature::ross_temperature, rm_solar_ross_temperature, rm_solar_ross_temperature_f32; poa_global, temp_air, noct;
                 cell_temperature::noct_simple_temperature, rm_solar_noct_simple_temperature, rm_solar_noct_simple_temperature_f32; poa_global, temp_air, noct, module_efficiency, transmittance_absorptance;
                 cell_temperature::generic_linear_temperature, rm_solar_generic_linear_temperature, rm_solar_generic_linear_temperature_f32; poa_global, temp_air, wind_speed, u_const, du_wind, module_efficiency, absorptance;
+                decomposition::airmass_kasten1966, rm_solar_airmass_kasten1966, rm_solar_airmass_kasten1966_f32; zenith;
+                decomposition::disc_kn, rm_solar_disc_kn, rm_solar_disc_kn_f32; kt, airmass;
+                decomposition::disc, rm_solar_disc, rm_solar_disc_f32; ghi, zenith, i0_normal, airmass_absolute;
                 decomposition::boland, rm_solar_boland, rm_solar_boland_f32; ghi, zenith, dni_extra, a, b;
                 decomposition::boland_diffuse_fraction, rm_solar_boland_diffuse_fraction, rm_solar_boland_diffuse_fraction_f32; clearness_index, a, b;
                 decomposition::orgill_hollands_diffuse_fraction, rm_solar_orgill_hollands_diffuse_fraction, rm_solar_orgill_hollands_diffuse_fraction_f32; clearness_index;
