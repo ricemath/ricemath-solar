@@ -114,7 +114,7 @@ def test_interface() -> None:
 def test_missing_library(tmp_path: Path) -> None:
     """Given a missing override, when imported, then the exception names both paths."""
     missing = tmp_path / "missing.so"
-    env = dict(os.environ, RICEMATH_SOLAR_LIB=str(missing))
+    env = os.environ | {"RICEMATH_SOLAR_LIB": str(missing)}
     result = subprocess.run(
         [sys.executable, "-c", "import pyrmathsolar"],
         env=env,
