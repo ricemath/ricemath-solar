@@ -81,11 +81,13 @@ fn run<T: Element + Copy + Default + Send + Sync>(
 fn call_batch(
     py: Python<'_>,
     function: &Bound<'_, PyAny>,
-    inputs: Vec<Bound<'_, PyAny>>,
-    outputs: Vec<Bound<'_, PyAny>>,
+    inputs: &Bound<'_, PyAny>,
+    outputs: &Bound<'_, PyAny>,
     row_status: &Bound<'_, PyAny>,
 ) -> PyResult<()> {
     let id = function_id(function)?;
+    let inputs: Vec<Bound<'_, PyAny>> = inputs.extract()?;
+    let outputs: Vec<Bound<'_, PyAny>> = outputs.extract()?;
     let status = PyBuffer::<i32>::get(row_status)
         .map_err(|_| PyTypeError::new_err("row_status needs a buffer of 32-bit integers"))?;
     if let Some(b) = buffers::<f64>(&inputs, &outputs) {
