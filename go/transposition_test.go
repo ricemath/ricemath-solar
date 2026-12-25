@@ -209,6 +209,8 @@ var pendingGo = []string{
 	"spa_geocentric_propagate",
 	"sun_rise_transit_set_u",
 	"sun_rise_transit_set_propagate",
+	"spa_topocentric_u",
+	"spa_topocentric_propagate",
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
