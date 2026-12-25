@@ -14,10 +14,14 @@ HEADER = ROOT / "capi/include/ricemath_solar_uncertain.h"
 # In-scope functions whose plain C function is not in the header yet. Their rows add the plain
 # and the uncertain C forms together; the Rust forms exist. A name leaves this list when its C
 # forms arrive, and the check fails while a listed name already has a form.
-PENDING_C_BINDINGS = {
-    "airmass_kasten1966": "SOLAR-DISC-DIRECT-NORMAL-C-BINDINGS",
-    "perez_components": "SOLAR-PEREZ-SKY-DIFFUSE-C-BINDINGS",
-}
+PENDING_C_BINDINGS: dict[str, str] = {}
+
+# Rust functions with a _u or _propagate form, a plain C function and no uncertain C call. One
+# line each, with a technical reason ("not written yet" is not a reason).
+RUST_FORM_EXCEPTIONS: dict[str, str] = {}
+
+PLAIN_HEADER = ROOT / "capi/include/ricemath_solar.h"
+SRC = ROOT / "src"
 
 
 def in_scope(page: str) -> list[str]:
@@ -41,6 +45,29 @@ def missing(page: str, header: str) -> list[str]:
     return gaps
 
 
+def rust_forms(src: pathlib.Path) -> set[str]:
+    """Plain names of the public Rust `<name>_u` and `<name>_propagate` functions in `src`."""
+    names: set[str] = set()
+    for path in sorted(src.rglob("*.rs")):
+        text = path.read_text(encoding="utf-8")
+        for block in re.findall(r"^pub use [\w:]*uncertain_forms::\{(.*?)\};", text, re.M | re.S):
+            names.update(re.findall(r"\b([a-z0-9_]+?)_(?:u|propagate)\b", block))
+        names.update(re.findall(r"^pub fn ([a-z0-9_]+?)_(?:u|propagate)\b", text, re.M))
+    return names
+
+
+def rust_gaps(forms: set[str], plain: str, header: str) -> list[str]:
+    """Rust functions with a form whose plain function is in the C header and the form is not."""
+    in_plain = set(re.findall(r"\brm_solar_(\w+?)(?:_f32)?\(", plain))
+    in_header = set(re.findall(r"\brm_solar_(\w+?)(?:_f32)?(?:_u|_propagate)\(", header))
+    gaps = [f"{n}: the plain function is in the C header and its _u or _propagate call is not"
+            for n in sorted(forms) if n in in_plain and n not in in_header
+            and n not in RUST_FORM_EXCEPTIONS]
+    gaps += [f"{n}: listed as an exception but the C header has its call: remove it"
+             for n in sorted(RUST_FORM_EXCEPTIONS) if n in in_header]
+    return gaps
+
+
 def main() -> int:
     """Print each gap and return 1 when there is one."""
     header = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else HEADER
@@ -48,6 +75,11 @@ def main() -> int:
     for name in gaps:
         print(f"no _u or _propagate form in the C header for in-scope function: {name}",
               file=sys.stderr)
+    extra = rust_gaps(rust_forms(SRC), PLAIN_HEADER.read_text(encoding="utf-8"),
+                      header.read_text(encoding="utf-8"))
+    for line in extra:
+        print(f"Rust form without a C call: {line}", file=sys.stderr)
+    gaps += extra
     return 1 if gaps else 0
 
 
