@@ -14,6 +14,7 @@ public final class SingleDiodeTest {
         return switch (text) {
             case "inf" -> Double.POSITIVE_INFINITY;
             case "-inf" -> Double.NEGATIVE_INFINITY;
+            case "nan" -> Double.NaN;
             default -> Double.parseDouble(text);
         };
     }
