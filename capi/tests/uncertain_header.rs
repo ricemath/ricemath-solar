@@ -24,10 +24,10 @@ mod tests {
 
     #[cfg(all(unix, not(target_env = "musl")))]
     fn compile(compiler: &str, std: &str, lang: &str, source: &str, run: bool) {
+        static COUNT: core::sync::atomic::AtomicUsize = core::sync::atomic::AtomicUsize::new(0);
         if !tool_present(compiler, "--version") {
             return;
         }
-        static COUNT: core::sync::atomic::AtomicUsize = core::sync::atomic::AtomicUsize::new(0);
         let n = COUNT.fetch_add(1, core::sync::atomic::Ordering::SeqCst);
         let dir = std::env::temp_dir().join(format!("rm_unc_{}_{n}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
