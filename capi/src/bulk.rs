@@ -68,72 +68,107 @@ unsafe fn view_mut<'a, T>(p: *mut T, n: usize) -> &'a mut [T] {
     unsafe { core::slice::from_raw_parts_mut(p, n) }
 }
 
+/// Read the pointer and the length of input `k`, and make its slice.
+fn input_slice<'a, T>(
+    raw: &Raw<T>,
+    k: usize,
+    name: &'static str,
+    rows: usize,
+) -> Result<&'a [T], Fault> {
+    // SAFETY: the caller gives one pointer for each input of the function.
+    let p = unsafe { raw.inputs.wrapping_add(k).read() };
+    if p.is_null() {
+        return Err(fault(RM_SOLAR_NULL_POINTER, name, "the pointer is null"));
+    }
+    let len = if raw.lengths.is_null() {
+        rows
+    } else {
+        // SAFETY: the caller gives one length for each input of the function.
+        let l = unsafe { raw.lengths.wrapping_add(k).read() };
+        usize::try_from(l).unwrap_or(usize::MAX)
+    };
+    if len != rows && len != 1 {
+        return Err(fault(
+            RM_SOLAR_INVALID_INPUT,
+            name,
+            "the length is not the number of rows or 1",
+        ));
+    }
+    // SAFETY: `p` is non-null and the caller gives `len` readable values.
+    Ok(unsafe { view(p, len) })
+}
+
+/// Make the slices of the result and of the codes.
+fn result_slices<'a, T>(raw: &Raw<T>, rows: usize) -> Result<(&'a mut [T], &'a mut [i32]), Fault> {
+    if raw.outputs.is_null() {
+        return Err(fault(
+            RM_SOLAR_NULL_POINTER,
+            "outputs",
+            "the pointer is null",
+        ));
+    }
+    if raw.status.is_null() {
+        return Err(fault(
+            RM_SOLAR_NULL_POINTER,
+            "row_status",
+            "the pointer is null",
+        ));
+    }
+    // SAFETY: the caller gives one pointer for the result.
+    let o = unsafe { raw.outputs.read() };
+    if o.is_null() {
+        return Err(fault(
+            RM_SOLAR_NULL_POINTER,
+            "outputs",
+            "the pointer is null",
+        ));
+    }
+    // SAFETY: `o` is non-null and the caller gives `rows` writable values.
+    let out = unsafe { view_mut(o, rows) };
+    // SAFETY: the caller gives `rows` writable codes; null was checked.
+    let status = unsafe { view_mut(raw.status, rows) };
+    Ok((out, status))
+}
+
 /// Run one bulk call. Nothing is written when a fault is returned.
 pub(super) fn call<T: Copy>(raw: &Raw<T>, run: Batch<T>) -> Result<(), Fault> {
+    let unsupported = || {
+        fault(
+            RM_SOLAR_INVALID_INPUT,
+            "function",
+            "the function is not supported",
+        )
+    };
     let f = function_by_id(raw.function).ok_or(fault(
         RM_SOLAR_INVALID_INPUT,
         "function",
         "no function has this number",
     ))?;
-    let n = f.inputs.len();
-    if n > MAX_INPUTS || f.outputs.len() != 1 {
-        return Err(fault(
-            RM_SOLAR_INVALID_INPUT,
-            "function",
-            "the function is not supported",
-        ));
+    if f.inputs.len() > MAX_INPUTS || f.outputs.len() != 1 {
+        return Err(unsupported());
     }
     let rows = usize::try_from(raw.rows)
         .map_err(|_| fault(RM_SOLAR_INVALID_INPUT, "rows", "too many rows"))?;
     let mut ins: [&[T]; MAX_INPUTS] = [&[]; MAX_INPUTS];
     let mut empty: [T; 0] = [];
-    let mut outs: [&mut [T]; 1] = [&mut empty];
     let mut none: [i32; 0] = [];
-    let mut status: &mut [i32] = &mut none;
-    if rows > 0 {
+    let (out, status): (&mut [T], &mut [i32]) = if rows == 0 {
+        (&mut empty, &mut none)
+    } else {
         if raw.inputs.is_null() {
-            return Err(fault(RM_SOLAR_NULL_POINTER, "inputs", "the pointer is null"));
+            return Err(fault(
+                RM_SOLAR_NULL_POINTER,
+                "inputs",
+                "the pointer is null",
+            ));
         }
-        if raw.outputs.is_null() {
-            return Err(fault(RM_SOLAR_NULL_POINTER, "outputs", "the pointer is null"));
+        for (k, (slot, name)) in ins.iter_mut().zip(f.inputs).enumerate() {
+            *slot = input_slice(raw, k, name, rows)?;
         }
-        if raw.status.is_null() {
-            return Err(fault(RM_SOLAR_NULL_POINTER, "row_status", "the pointer is null"));
-        }
-        for (k, slot) in ins.iter_mut().take(n).enumerate() {
-            // SAFETY: the caller gives one pointer for each input of the function.
-            let p = unsafe { raw.inputs.wrapping_add(k).read() };
-            if p.is_null() {
-                return Err(fault(RM_SOLAR_NULL_POINTER, f.inputs[k], "the pointer is null"));
-            }
-            let len = if raw.lengths.is_null() {
-                rows
-            } else {
-                // SAFETY: the caller gives one length for each input of the function.
-                let l = unsafe { raw.lengths.wrapping_add(k).read() };
-                usize::try_from(l).unwrap_or(usize::MAX)
-            };
-            if len != rows && len != 1 {
-                return Err(fault(
-                    RM_SOLAR_INVALID_INPUT,
-                    f.inputs[k],
-                    "the length is not the number of rows or 1",
-                ));
-            }
-            // SAFETY: `p` is non-null and the caller gives `len` readable values.
-            *slot = unsafe { view(p, len) };
-        }
-        // SAFETY: the caller gives one pointer for the result.
-        let o = unsafe { raw.outputs.read() };
-        if o.is_null() {
-            return Err(fault(RM_SOLAR_NULL_POINTER, "outputs", "the pointer is null"));
-        }
-        // SAFETY: `o` is non-null and the caller gives `rows` writable values.
-        outs[0] = unsafe { view_mut(o, rows) };
-        // SAFETY: the caller gives `rows` writable codes; null was checked.
-        status = unsafe { view_mut(raw.status, rows) };
-    }
-    run(raw.function, &ins[..n], &mut outs, status).map_err(|_| {
+        result_slices(raw, rows)?
+    };
+    let used = ins.get(..f.inputs.len()).ok_or_else(unsupported)?;
+    run(raw.function, used, &mut [out], status).map_err(|_| {
         fault(
             RM_SOLAR_INVALID_INPUT,
             "function",
