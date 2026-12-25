@@ -14,7 +14,14 @@ crate-type = ["cdylib"]
 
 [dependencies]
 ricemath-solar = { path = "../.." }
-pyo3 = { version = "=0.30.1", features = ["abi3-py311", "extension-module"] }
+ricemath-solar-capi = { path = "../../capi" }
+pyo3 = { version = "=0.30.1", features = ["extension-module"] }
+
+[features]
+default = ["abi3"]
+abi3 = ["pyo3/abi3-py311"]
+# Free-threaded Python (3.14t): no abi3, and the module declares that it does not need the GIL.
+free-threaded = []
 
 [lints]
 workspace = true
