@@ -94,3 +94,9 @@ Excel status: both add-ins have a `_U` function beside each in-scope function th
 | `transposition::reindl_sky_diffuse` | in scope | dni in [T::ZERO, T::MAX]; ghi in [T::ZERO, T::MAX]; dhi in [T::ZERO, T::MAX] | cos(zenith) floor 0.01745; result clamped at 0 (`src/transposition.rs:315-323`) | open: step not yet calculated |
 | `transposition::klucher_sky_diffuse` | in scope | ghi in [T::ZERO, T::MAX]; dhi in [T::ZERO, T::MAX] | result clamped at 0 (`src/transposition.rs:372`) | open: step not yet calculated |
 | `transposition::king_sky_diffuse` | in scope | see the function doc | result clamped at 0 (`src/transposition.rs:437`) | open: step not yet calculated |
+| `single_diode::desoto_parameters` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
+| `single_diode::current_at_voltage` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
+| `single_diode::voltage_at_current` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
+| `single_diode::open_circuit_voltage` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
+| `single_diode::short_circuit_current` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
+| `single_diode::max_power_point` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
