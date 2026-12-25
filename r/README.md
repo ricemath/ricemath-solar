@@ -775,6 +775,37 @@ The R package has no call for the number operations above, and no `_f32` calls a
 
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
+### perez_sky_diffuse
+
+**In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. It splits the sky into eight clearness bins. Use it when you have DNI, DHI and air mass.
+
+**Call:** `perez_sky_diffuse(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute)`. R has double precision only, so there is no `_f32` form.
+
+**Inputs:**
+
+- `surface_tilt`: degrees; surface slope; [0, 180].
+- `surface_azimuth`: degrees eastward from north; surface direction; [-360, 360].
+- `solar_zenith`: degrees from vertical; Sun position; [0, 180].
+- `solar_azimuth`: degrees eastward from north; Sun direction; [-360, 360].
+- `dni`: W/m²; direct sunlight on a surface facing the Sun; at least 0.
+- `dhi`: W/m²; scattered sunlight on a horizontal surface; at least 0.
+- `dni_extra`: W/m²; direct sunlight outside the atmosphere; greater than 0.
+- `airmass_absolute`: none; absolute air mass; at least 0.
+
+**Result:** Sky diffuse irradiance on the panel, in W/m². A sum below 0 gives 0.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite. R stops with an error that names the input.
+
+### perez_components
+
+**In plain words:** Gives the three parts of the Perez sky light on a sloped panel. The parts add up to the result of `perez_sky_diffuse` before its clamp at 0.
+
+**Call:** `perez_components(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute)`. The inputs are those of `perez_sky_diffuse`. R has double precision only.
+
+**Result:** A named numeric vector with `isotropic`, `circumsolar` and `horizon`, in W/m².
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite. R stops with an error that names the input.
+
 ### klucher_sky_diffuse
 
 **In plain words:** Estimates scattered sky light on a sloped panel with uneven sky brightness. Use it as the Klucher alternative to a uniformly bright sky.
