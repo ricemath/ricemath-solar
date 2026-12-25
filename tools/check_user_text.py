@@ -10,6 +10,7 @@ docs/expansion/ and docs/sources/: names such as RM-...-OK are real COBOL names 
 
 Run from anywhere: python3 tools/check_user_text.py [--self-test]
 """
+
 import re
 import sys
 from pathlib import Path
@@ -35,29 +36,37 @@ RULES = [
 ]
 
 
-def problems_in_line(text):
+def problems_in_line(text: str) -> list[str]:
+    """Return the labels of the rules that the line breaks."""
     return [label for pattern, label in RULES if pattern.search(text)]
 
 
-def citation_lines(path, pattern=CITATION, group=2):
-    """Yield (line number, text) for each line that matches pattern."""
+def citation_lines(
+    path: Path, pattern: re.Pattern[str] = CITATION, group: int = 2
+) -> list[tuple[int, str]]:
+    """Return (line number, text) for each line that matches pattern."""
+    found = []
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         match = pattern.match(line)
         if match:
-            yield number, match.group(group)
+            found.append((number, match.group(group)))
+    return found
 
 
-def markdown_lines(path):
-    """Yield (line number, text) outside fenced code blocks."""
+def markdown_lines(path: Path) -> list[tuple[int, str]]:
+    """Return (line number, text) outside fenced code blocks."""
     fenced = False
+    kept = []
     for number, text in citation_lines(path, ANY_LINE, 1):
         if text.lstrip().startswith("```"):
             fenced = not fenced
         elif not fenced:
-            yield number, text
+            kept.append((number, text))
+    return kept
 
 
-def files_to_check(root):
+def files_to_check(root: Path) -> tuple[list[Path], list[Path], list[Path]]:
+    """Return the markdown files, the spec files and the Rust sources to check."""
     globbed = [p for pattern in ("README.md", "CHANGELOG.md", "*/README.md", "docs/*.md")
                for p in root.glob(pattern)]
     globbed += [p for folder in ("docs/pages", "docs/guide", "docs/validation")
@@ -69,25 +78,24 @@ def files_to_check(root):
     return markdown, specs, sources
 
 
-def check(root):
+def check(root: Path) -> tuple[list[tuple[Path, int, str, str]], int]:
+    """Return the failures (path, line, rule, text) and the number of files read."""
     failures = []
     markdown, specs, sources = files_to_check(root)
     for path in markdown:
         for number, text in markdown_lines(path):
-            for label in problems_in_line(text):
-                failures.append((path, number, label, text.strip()))
+            failures.extend((path, number, label, text.strip()) for label in problems_in_line(text))
     for path in specs:
         for number, text in citation_lines(path):
-            for label in problems_in_line(text):
-                failures.append((path, number, label, text.strip()))
+            failures.extend((path, number, label, text.strip()) for label in problems_in_line(text))
     for path in sources:
         for number, text in citation_lines(path, DOC_COMMENT, 1):
-            for label in problems_in_line(text):
-                failures.append((path, number, label, text.strip()))
+            failures.extend((path, number, label, text.strip()) for label in problems_in_line(text))
     return failures, len(markdown) + len(specs) + len(sources)
 
 
-def self_test():
+def self_test() -> list[str]:
+    """Return the errors of the built-in cases; an empty list means the rules work."""
     bad = [
         "Method (see the plan row for this).",
         "The plan rows are listed below.",
@@ -107,7 +115,8 @@ def self_test():
     return errors
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test, then the check of the repository unless --self-test is given."""
     errors = self_test()
     if errors:
         for error in errors:
