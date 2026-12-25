@@ -1647,7 +1647,7 @@ The program prints:
 Ok(0.9994939325912029)
 ```
 
-- **Method:** Computes 1 / (cos z + 0.15 (93.885 - z)^-1.253), z in degrees (Maxwell 1987, read via task SOLAR-DISC-DIRECT-NORMAL-RS).
+- **Method:** Computes 1 / (cos z + 0.15 (93.885 - z)^-1.253), z in degrees (Maxwell 1987).
 
 ### disc_kn
 

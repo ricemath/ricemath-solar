@@ -1,6 +1,6 @@
 //! Decomposition of global horizontal irradiance: the clearness index and the Erbs model.
 //!
-//! Row `DECOMPOSITION-ERBS`. Spec: `spec/decomposition.yaml`.
+//! The specification is in `spec/decomposition.yaml`.
 //! Tests: `tests/decomposition.rs`.
 //!
 //! Public signatures:
@@ -640,7 +640,7 @@ mod disc_fit {
 /// Optional reading: [air mass](https://en.wikipedia.org/wiki/Air_mass_(solar_energy)). These articles
 /// explain the ideas; they are not scientific citations for this implementation.
 ///
-/// Source: Maxwell (1987), SERI/TR-215-3087, read via task SOLAR-DISC-DIRECT-NORMAL-RS.
+/// Source: Maxwell (1987), SERI/TR-215-3087.
 pub fn airmass_kasten1966<T: Float>(zenith: T) -> Result<T, Error> {
     check_range("zenith", zenith, T::ZERO, T::from_f64(90.0))?;
     if zenith >= T::from_f64(90.0) {
@@ -692,8 +692,8 @@ pub fn airmass_kasten1966<T: Float>(zenith: T) -> Result<T, Error> {
 /// Optional reading: [direct insolation](https://en.wikipedia.org/wiki/Solar_irradiance). These articles
 /// explain the ideas; they are not scientific citations for this implementation.
 ///
-/// Source: Maxwell (1987), SERI/TR-215-3087, eqs (3-3), (3-8) to (3-17), read via task
-/// SOLAR-DISC-DIRECT-NORMAL-RS.
+/// Source: Maxwell (1987), SERI/TR-215-3087, eqs (3-3), (3-8) to (3-17), .
+/// Maxwell eqs above are the source.
 pub fn disc_kn<T: Float>(kt: T, airmass: T) -> Result<T, Error> {
     check_range("kt", kt, T::ZERO, T::ONE)?;
     check_positive("airmass", airmass)?;
@@ -739,7 +739,7 @@ pub fn disc_kn<T: Float>(kt: T, airmass: T) -> Result<T, Error> {
 /// Optional reading: [direct insolation](https://en.wikipedia.org/wiki/Solar_irradiance). These articles
 /// explain the ideas; they are not scientific citations for this implementation.
 ///
-/// Source: Maxwell (1987), SERI/TR-215-3087, read via task SOLAR-DISC-DIRECT-NORMAL-RS.
+/// Source: Maxwell (1987), SERI/TR-215-3087.
 pub fn disc<T: Float>(ghi: T, zenith: T, i0_normal: T, airmass_absolute: T) -> Result<T, Error> {
     check_range("ghi", ghi, T::ZERO, T::MAX)?;
     check_range("zenith", zenith, T::ZERO, T::from_f64(90.0))?;
