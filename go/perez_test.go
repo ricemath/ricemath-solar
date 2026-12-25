@@ -1,8 +1,8 @@
 package solar
 
 import (
-	"fmt"
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 
