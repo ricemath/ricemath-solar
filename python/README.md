@@ -2720,6 +2720,8 @@ None None
 
 ### Uncertain numbers
 
+For the plain and the uncertain call side by side, see the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Plain calls do not change. A call with plain numbers gives the same result and the same type as before, and the package does not import an uncertainty package.
 
 You can pass a caller-owned value that has `nominal` and `std_dev` attributes and supports `+`, `-` and `*` with floats. The same call with a plain number and with an uncertain number:
