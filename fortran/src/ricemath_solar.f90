@@ -66,6 +66,18 @@ module ricemath_solar
     real(c_float) :: dhi
   end type rm_solar_components_f32
 
+  type, bind(C), public :: rm_solar_perez_parts
+    real(c_double) :: isotropic
+    real(c_double) :: circumsolar
+    real(c_double) :: horizon
+  end type rm_solar_perez_parts
+
+  type, bind(C), public :: rm_solar_perez_parts_f32
+    real(c_float) :: isotropic
+    real(c_float) :: circumsolar
+    real(c_float) :: horizon
+  end type rm_solar_perez_parts_f32
+
   type, bind(C), public :: rm_solar_error_detail
     integer(c_int32_t) :: code
     integer(c_int32_t) :: set
@@ -1572,6 +1584,106 @@ module ricemath_solar
       real(c_float), intent(out) :: out
       type(rm_solar_error_detail), optional, intent(inout) :: detail
     end function rm_solar_reindl_sky_diffuse_f32
+    function rm_solar_perez_sky_diffuse( &
+      surface_tilt, &
+      surface_azimuth, &
+      solar_zenith, &
+      solar_azimuth, &
+      dni, &
+      dhi, &
+      dni_extra, &
+      airmass_absolute, &
+      out, &
+      detail) &
+      bind(C, name="rm_solar_perez_sky_diffuse") result(status)
+      import
+      integer(c_int32_t) :: status
+      real(c_double), value :: surface_tilt
+      real(c_double), value :: surface_azimuth
+      real(c_double), value :: solar_zenith
+      real(c_double), value :: solar_azimuth
+      real(c_double), value :: dni
+      real(c_double), value :: dhi
+      real(c_double), value :: dni_extra
+      real(c_double), value :: airmass_absolute
+      real(c_double), intent(out) :: out
+      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    end function rm_solar_perez_sky_diffuse
+    function rm_solar_perez_components( &
+      surface_tilt, &
+      surface_azimuth, &
+      solar_zenith, &
+      solar_azimuth, &
+      dni, &
+      dhi, &
+      dni_extra, &
+      airmass_absolute, &
+      out, &
+      detail) &
+      bind(C, name="rm_solar_perez_components") result(status)
+      import
+      integer(c_int32_t) :: status
+      real(c_double), value :: surface_tilt
+      real(c_double), value :: surface_azimuth
+      real(c_double), value :: solar_zenith
+      real(c_double), value :: solar_azimuth
+      real(c_double), value :: dni
+      real(c_double), value :: dhi
+      real(c_double), value :: dni_extra
+      real(c_double), value :: airmass_absolute
+      type(rm_solar_perez_parts), intent(out) :: out
+      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    end function rm_solar_perez_components
+    function rm_solar_perez_sky_diffuse_f32( &
+      surface_tilt, &
+      surface_azimuth, &
+      solar_zenith, &
+      solar_azimuth, &
+      dni, &
+      dhi, &
+      dni_extra, &
+      airmass_absolute, &
+      out, &
+      detail) &
+      bind(C, name="rm_solar_perez_sky_diffuse_f32") result(status)
+      import
+      integer(c_int32_t) :: status
+      real(c_float), value :: surface_tilt
+      real(c_float), value :: surface_azimuth
+      real(c_float), value :: solar_zenith
+      real(c_float), value :: solar_azimuth
+      real(c_float), value :: dni
+      real(c_float), value :: dhi
+      real(c_float), value :: dni_extra
+      real(c_float), value :: airmass_absolute
+      real(c_float), intent(out) :: out
+      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    end function rm_solar_perez_sky_diffuse_f32
+    function rm_solar_perez_components_f32( &
+      surface_tilt, &
+      surface_azimuth, &
+      solar_zenith, &
+      solar_azimuth, &
+      dni, &
+      dhi, &
+      dni_extra, &
+      airmass_absolute, &
+      out, &
+      detail) &
+      bind(C, name="rm_solar_perez_components_f32") result(status)
+      import
+      integer(c_int32_t) :: status
+      real(c_float), value :: surface_tilt
+      real(c_float), value :: surface_azimuth
+      real(c_float), value :: solar_zenith
+      real(c_float), value :: solar_azimuth
+      real(c_float), value :: dni
+      real(c_float), value :: dhi
+      real(c_float), value :: dni_extra
+      real(c_float), value :: airmass_absolute
+      type(rm_solar_perez_parts_f32), intent(out) :: out
+      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    end function rm_solar_perez_components_f32
     function rm_solar_klucher_sky_diffuse( &
       surface_tilt, &
       surface_azimuth, &
@@ -1806,6 +1918,8 @@ module ricemath_solar
   public :: rm_solar_delta_t, rm_solar_delta_t_f32
   public :: rm_solar_daily_extraterrestrial_horizontal, rm_solar_daily_extraterrestrial_horizontal_f32, rm_solar_reindl_sky_diffuse
   public :: rm_solar_reindl_sky_diffuse_f32, rm_solar_klucher_sky_diffuse, rm_solar_klucher_sky_diffuse_f32
+  public :: rm_solar_perez_sky_diffuse, rm_solar_perez_sky_diffuse_f32, rm_solar_perez_components
+  public :: rm_solar_perez_components_f32
   public :: rm_solar_king_sky_diffuse, rm_solar_king_sky_diffuse_f32, rm_solar_sun_rise_transit_set
   public :: rm_solar_analytic_sun_position, rm_solar_sapm_iam, rm_solar_table_iam
   public :: rm_solar_analytic_sun_position_f32, rm_solar_sapm_iam_f32, rm_solar_table_iam_f32

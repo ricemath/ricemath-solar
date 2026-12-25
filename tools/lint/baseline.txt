@@ -14,3 +14,4 @@ tests/uncertain_part2.rs 2
 tests/uncertain_part3.rs 2
 src/position/uncertain_spa.rs 2
 capi/tests/measured.rs 2
+capi/tests/perez.rs 4

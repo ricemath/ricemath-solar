@@ -425,6 +425,24 @@ SEXP C_reindl_sky_diffuse(SEXP surface_tilt, SEXP surface_azimuth, SEXP solar_ze
   return Rf_ScalarReal(o);
 }
 
+SEXP C_perez_sky_diffuse(SEXP surface_tilt, SEXP surface_azimuth, SEXP solar_zenith, SEXP solar_azimuth, SEXP dni, SEXP dhi, SEXP dni_extra, SEXP airmass_absolute) {
+  rm_solar_error_detail d;
+  memset(&d, 0, sizeof d);
+  double o = 0;
+  check(rm_solar_perez_sky_diffuse(num(surface_tilt, "surface_tilt"), num(surface_azimuth, "surface_azimuth"), num(solar_zenith, "solar_zenith"), num(solar_azimuth, "solar_azimuth"), num(dni, "dni"), num(dhi, "dhi"), num(dni_extra, "dni_extra"), num(airmass_absolute, "airmass_absolute"), &o, &d), &d);
+  return Rf_ScalarReal(o);
+}
+
+SEXP C_perez_components(SEXP surface_tilt, SEXP surface_azimuth, SEXP solar_zenith, SEXP solar_azimuth, SEXP dni, SEXP dhi, SEXP dni_extra, SEXP airmass_absolute) {
+  rm_solar_error_detail d;
+  memset(&d, 0, sizeof d);
+  rm_solar_perez_parts o;
+  memset(&o, 0, sizeof o);
+  check(rm_solar_perez_components(num(surface_tilt, "surface_tilt"), num(surface_azimuth, "surface_azimuth"), num(solar_zenith, "solar_zenith"), num(solar_azimuth, "solar_azimuth"), num(dni, "dni"), num(dhi, "dhi"), num(dni_extra, "dni_extra"), num(airmass_absolute, "airmass_absolute"), &o, &d), &d);
+  static const char *const names[] = {"isotropic", "circumsolar", "horizon"};
+  return named((const double *)&o, names, 3);
+}
+
 SEXP C_klucher_sky_diffuse(SEXP surface_tilt, SEXP surface_azimuth, SEXP solar_zenith, SEXP solar_azimuth, SEXP ghi, SEXP dhi) {
   rm_solar_error_detail d;
   memset(&d, 0, sizeof d);
@@ -515,6 +533,7 @@ static const struct { const char *name; propagate_fn fn; } propagate_table[] = {
   {"noct_simple_temperature", rm_solar_noct_simple_temperature_propagate},
   {"orgill_hollands", rm_solar_orgill_hollands_propagate},
   {"orgill_hollands_diffuse_fraction", rm_solar_orgill_hollands_diffuse_fraction_propagate},
+  {"perez_sky_diffuse", rm_solar_perez_sky_diffuse_propagate},
   {"physical_iam", rm_solar_physical_iam_propagate},
   {"profile_angle", rm_solar_profile_angle_propagate},
   {"pvsyst_temperature", rm_solar_pvsyst_temperature_propagate},
@@ -596,6 +615,8 @@ static const R_CallMethodDef calls[] = {
   {"C_extraterrestrial_irradiance", (DL_FUNC)&C_extraterrestrial_irradiance, 2},
   {"C_haurwitz_ghi", (DL_FUNC)&C_haurwitz_ghi, 1},
   {"C_ineichen_perez", (DL_FUNC)&C_ineichen_perez, 5},
+  {"C_perez_sky_diffuse", (DL_FUNC)&C_perez_sky_diffuse, 8},
+  {"C_perez_components", (DL_FUNC)&C_perez_components, 8},
   {"C_clearness_index", (DL_FUNC)&C_clearness_index, 3},
   {"C_erbs_diffuse_fraction", (DL_FUNC)&C_erbs_diffuse_fraction, 1},
   {"C_erbs", (DL_FUNC)&C_erbs, 3},

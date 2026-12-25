@@ -222,6 +222,16 @@ int32_t rmcob_reindl_sky_diffuse_f32(const float *surface_tilt, const float *sur
     return rm_solar_reindl_sky_diffuse_f32(*surface_tilt, *surface_azimuth, *solar_zenith, *solar_azimuth, *dni, *ghi, *dhi, *dni_extra, out, detail);
 }
 
+int32_t rmcob_perez_sky_diffuse_f32(const float *surface_tilt, const float *surface_azimuth, const float *solar_zenith, const float *solar_azimuth, const float *dni, const float *dhi, const float *dni_extra, const float *airmass_absolute, float *out, rm_solar_error_detail *detail)
+{
+    return rm_solar_perez_sky_diffuse_f32(*surface_tilt, *surface_azimuth, *solar_zenith, *solar_azimuth, *dni, *dhi, *dni_extra, *airmass_absolute, out, detail);
+}
+
+int32_t rmcob_perez_components_f32(const float *surface_tilt, const float *surface_azimuth, const float *solar_zenith, const float *solar_azimuth, const float *dni, const float *dhi, const float *dni_extra, const float *airmass_absolute, rm_solar_perez_parts_f32 *out, rm_solar_error_detail *detail)
+{
+    return rm_solar_perez_components_f32(*surface_tilt, *surface_azimuth, *solar_zenith, *solar_azimuth, *dni, *dhi, *dni_extra, *airmass_absolute, out, detail);
+}
+
 int32_t rmcob_klucher_sky_diffuse_f32(const float *surface_tilt, const float *surface_azimuth, const float *solar_zenith, const float *solar_azimuth, const float *ghi, const float *dhi, float *out, rm_solar_error_detail *detail)
 {
     return rm_solar_klucher_sky_diffuse_f32(*surface_tilt, *surface_azimuth, *solar_zenith, *solar_azimuth, *ghi, *dhi, out, detail);

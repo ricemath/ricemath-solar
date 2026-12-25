@@ -428,6 +428,14 @@ module ricemath_solar_uncertain
       integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
       intent(inout) :: detail
     end function c_rm_solar_reindl_sky_diffuse
+    function c_rm_solar_perez_sky_diffuse(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) &
+        bind(C, name="rm_solar_perez_sky_diffuse_propagate") result(status)
+      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)
+      integer(c_int32_t), intent(out) :: out_note(*); type(rm_solar_error_detail), optional, &
+      intent(inout) :: detail
+    end function c_rm_solar_perez_sky_diffuse
     function c_rm_solar_klucher_sky_diffuse(value, std_dev, corr, out_value, out_std_dev, out_note, &
       out_grad, detail) &
         bind(C, name="rm_solar_klucher_sky_diffuse_propagate") result(status)
@@ -721,6 +729,11 @@ module ricemath_solar_uncertain
     module procedure rm_solar_reindl_sky_diffuse_measured
   end interface rm_solar_reindl_sky_diffuse
   public :: rm_solar_reindl_sky_diffuse
+  interface rm_solar_perez_sky_diffuse
+    procedure :: rm_solar_perez_sky_diffuse
+    module procedure rm_solar_perez_sky_diffuse_measured
+  end interface rm_solar_perez_sky_diffuse
+  public :: rm_solar_perez_sky_diffuse
   interface rm_solar_klucher_sky_diffuse
     procedure :: rm_solar_klucher_sky_diffuse
     module procedure rm_solar_klucher_sky_diffuse_measured
@@ -815,6 +828,7 @@ module ricemath_solar_uncertain
   private :: c_rm_solar_sunset_hour_angle
   private :: c_rm_solar_daily_extraterrestrial_horizontal
   private :: c_rm_solar_reindl_sky_diffuse
+  private :: c_rm_solar_perez_sky_diffuse
   private :: c_rm_solar_klucher_sky_diffuse
   private :: c_rm_solar_king_sky_diffuse
   private :: c_rm_solar_unix_to_julian_day
@@ -1913,6 +1927,33 @@ contains
     out = rm_measured_out(ov(1), os(1), on(1))
     if (present(grad)) call store_grad(g, 1, 8, grad)
   end function rm_solar_reindl_sky_diffuse_measured
+
+  function rm_solar_perez_sky_diffuse_measured(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, &
+      dni, dhi, dni_extra, airmass_absolute, out, detail, corr, grad) result(status)
+    integer(c_int32_t) :: status
+    type(rm_measured), intent(in) :: surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, &
+      dni_extra, airmass_absolute
+    type(rm_measured_out), intent(out) :: out
+    type(rm_solar_error_detail), optional, intent(inout) :: detail
+    real(c_double), optional, intent(in) :: corr(:, :)
+    real(c_double), optional, intent(out) :: grad(:, :)
+    real(c_double) :: v(8), s(8), ov(1), os(1)
+    real(c_double), target :: cf(64), g(8)
+    integer(c_int32_t) :: on(1)
+    type(c_ptr) :: pc, pg
+    v = [surface_tilt%value, surface_azimuth%value, solar_zenith%value, solar_azimuth%value, dni%value, &
+      dhi%value, dni_extra%value, airmass_absolute%value]
+    s = [surface_tilt%std_dev, surface_azimuth%std_dev, solar_zenith%std_dev, solar_azimuth%std_dev, &
+      dni%std_dev, dhi%std_dev, dni_extra%std_dev, airmass_absolute%std_dev]
+    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT
+    if (.not. shapes_ok(8, 1, corr, grad)) return
+    if (present(corr)) then; call load_corr(corr, 8, cf); pc = c_loc(cf); end if
+    if (present(grad)) pg = c_loc(g)
+    status = c_rm_solar_perez_sky_diffuse(v, s, pc, ov, os, on, pg, detail)
+    if (status /= RM_SOLAR_OK) return
+    out = rm_measured_out(ov(1), os(1), on(1))
+    if (present(grad)) call store_grad(g, 1, 8, grad)
+  end function rm_solar_perez_sky_diffuse_measured
 
   function rm_solar_klucher_sky_diffuse_measured(surface_tilt, surface_azimuth, solar_zenith, &
       solar_azimuth, ghi, dhi, out, detail, corr, grad) result(status)
