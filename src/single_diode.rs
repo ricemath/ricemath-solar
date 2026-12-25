@@ -138,7 +138,7 @@ impl<T: Float> Circuit<T> {
         -(self.i0 / (self.a * self.a)) * (w / self.a).exp()
     }
 
-    /// `I` that is 0 at `w_oc`: the diode voltage at open circuit.
+    /// The diode voltage at open circuit.
     fn w_oc(&self) -> T {
         let hi = self.a * (self.il / self.i0).ln_1p();
         solve(T::ZERO, hi, |w| (-self.i(w), -self.di(w)))
@@ -155,7 +155,7 @@ impl<T: Float> Circuit<T> {
 /// or the bracket does not halve in two steps. Always ends within `MAX_STEPS` steps.
 fn solve<T: Float>(lo: T, hi: T, f: impl Fn(T) -> (T, T)) -> T {
     let (mut lo, mut hi) = (lo, hi);
-    if !(hi > lo) {
+    if hi.is_nan() || hi <= lo {
         return lo;
     }
     let mut w = hi;
@@ -227,6 +227,10 @@ fn solve<T: Float>(lo: T, hi: T, f: impl Fn(T) -> (T, T)) -> T {
 /// # See also
 ///
 /// [`max_power_point`] takes the five parameters; [`crate::faiman_temperature`] gives `t_cell`.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the ten De Soto reference values are the published interface"
+)]
 pub fn desoto_parameters<T: Float>(
     s: T,
     t_cell: T,
