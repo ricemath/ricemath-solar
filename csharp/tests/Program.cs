@@ -31,6 +31,7 @@ public static class Program
             PlainCallsStayPlain();
             UncertainReplay();
             UncertainEdges();
+            UncertainPage();
             UserPage();
             Check(Solar.Version().Length > 0, "native version");
             Check(Solar.ErrorKind(257) == SolarErrorKind.InvalidInput, "status kind");
@@ -530,6 +531,32 @@ public static class Program
         Check(linked.StdDev != indep.StdDev, "correlation changes the std_dev");
         Check(Assert.ThrowsAny(() => Uncertain.AbsoluteAirMassPropagate([1.5], [0.1])) is ArgumentException, "bad span length");
         Console.WriteLine("uncertain edges: ok");
+    }
+
+    // The examples of the section "Numbers with an uncertainty" of csharp/README.md: the lines that they print must
+    // be on the page.
+    private static void UncertainPage()
+    {
+        string page = File.ReadAllText("csharp/README.md");
+        double plain = Solar.FaimanTemperature(800.0, 25.0, 2.0, 25.0, 6.0);
+        UncertainResult r = Solar.FaimanTemperature(new Measured(800.0, 5.0), Measured.Exact(25.0), Measured.Exact(2.0), Measured.Exact(25.0), Measured.Exact(6.0));
+        UncertainResult edge = Solar.RelativeAirMass(new Measured(89.0, 1.0));
+        string[] lines =
+        [
+            string.Create(CultureInfo.InvariantCulture, $"plain:     {plain:F4}"),
+            string.Create(CultureInfo.InvariantCulture, $"uncertain: {r.Value:F4} +/- {r.StdDev:F4}"),
+            string.Create(CultureInfo.InvariantCulture, $"warning:   {edge.Warnings[0]}"),
+        ];
+        foreach (string line in lines)
+        {
+            Console.WriteLine(line);
+            Check(page.Contains(line, StringComparison.Ordinal), "page lacks the output line: " + line);
+        }
+
+        Check(page.Contains("## Numbers with an uncertainty", StringComparison.Ordinal), "uncertainty section");
+        Check(page.Contains("Plain calls do not change.", StringComparison.Ordinal), "plain calls sentence");
+        Check(page.IndexOf("## Complete example", StringComparison.Ordinal) < page.IndexOf("## Numbers with an uncertainty", StringComparison.Ordinal), "plain call comes first");
+        Console.WriteLine("uncertain page: ok");
     }
 
     private static void UserPage()
