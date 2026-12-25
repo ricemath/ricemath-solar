@@ -1,6 +1,7 @@
 package solar
 
 import (
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -52,7 +53,7 @@ func goSource(t *testing.T) string {
 		if strings.HasSuffix(f, "_test.go") {
 			continue
 		}
-		data, err := os.ReadFile(f) //nolint:gosec // f comes from Glob of the package directory
+		data, err := fs.ReadFile(os.DirFS("."), f)
 		if err != nil {
 			t.Fatal(err)
 		}
