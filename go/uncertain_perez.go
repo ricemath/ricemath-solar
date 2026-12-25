@@ -65,7 +65,8 @@ func perezModel(x []float64, sel uint32) seamModel {
 	hc := d[0].rad().scale(0.5).cos()
 	tiltSin := d[0].rad().sin()
 	one := cn(n, 1)
-	dec := []dual{dd[0], dd[1], ca, dhi}
+	dec := make([]dual, 0, 6+len(bins))
+	dec = append(dec, dd[0], dd[1], ca, dhi)
 	dec = append(dec, bins...)
 	dec = append(dec, f1raw, cz.sub(cn(n, floor85)))
 	return seamModel{
