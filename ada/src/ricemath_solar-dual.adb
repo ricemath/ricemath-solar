@@ -141,7 +141,7 @@ is
       function Gradient (A : Dual; N : Positive) return Grad is
          R : Grad := [others => 0.0];
       begin
-         for I in 1 .. Integer'Min (N, 8) loop
+         for I in 1 .. Integer'Min (N, 10) loop
             R (I) := A.G (I);
          end loop;
          return R;
