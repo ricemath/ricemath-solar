@@ -30,6 +30,7 @@ package body Uncertain_Tests is
    procedure Test_Iam_Reference (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Iam_Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Geocentric (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Topocentric (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    function Plain_Of
      (Name : String; V : CT.M.Real_Array) return CT.Types.Result
@@ -432,6 +433,7 @@ package body Uncertain_Tests is
       Register_Routine (T, Test_Iam_Reference'Access, "iam reference rows");
       Register_Routine (T, Test_Iam_Rules'Access, "iam seam, correlation");
       Register_Routine (T, Test_Geocentric'Access, "spa geocentric measured");
-      Register_Routine (T, Test_Topocentric'Access, "spa topocentric measured");
+      Register_Routine
+        (T, Test_Topocentric'Access, "spa topocentric measured");
    end Register_Tests;
 end Uncertain_Tests;

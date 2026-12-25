@@ -218,7 +218,7 @@ is
       function C (X : Long_Float) return D.Dual renames D.Const;
       function Var (I : Positive) return D.Dual is (D.Var (V (I), I));
       Alpha   : constant D.Dual := Var (1);
-      Delta   : constant D.Dual := Var (2);
+      Decl   : constant D.Dual := Var (2);
       Radius  : constant D.Dual := Var (3);
       Nu      : constant D.Dual := Var (4);
       Lat     : constant D.Dual := Var (5);
@@ -247,7 +247,7 @@ is
          Y     : constant D.Dual :=
            D.Scale (D.Sin (U), 0.996_647_19) + He * D.Sin (Phi);
          H     : constant D.Dual := D.Rad (Ha);
-         Dd    : constant D.Dual := D.Rad (Delta);
+         Dd    : constant D.Dual := D.Rad (Decl);
          Sx    : constant D.Dual := X * D.Sin (Xi);
          Den   : constant D.Dual := D.Cos (Dd) - Sx * D.Cos (H);
          Dalpha : constant D.Dual := D.Atan2 (-Sx * D.Sin (H), Den);
@@ -277,6 +277,7 @@ is
          Dq    : D.Dual;
          function Nearer (A, B : D.Dual) return D.Dual
          is (if abs A.V <= abs B.V then A else B);
+         function Out_Of (Nominal : Long_Float; O : D.Dual) return Output;
          function Out_Of (Nominal : Long_Float; O : D.Dual) return Output is
             Gr : constant D.Grad := D.Gradient (O, 10);
             Gd : constant D.Grad := D.Gradient (Dq, 10);
@@ -311,7 +312,8 @@ is
             Right_Ascension       =>
               Out_Of (Pl.Value.Right_Ascension, Alpha + Da),
             Declination           => Out_Of (Pl.Value.Declination, D.Deg (Dt)),
-            Elevation_Uncorrected => Out_Of (Pl.Value.Elevation_Uncorrected, E0),
+            Elevation_Uncorrected =>
+              Out_Of (Pl.Value.Elevation_Uncorrected, E0),
             Elevation             => Out_Of (Pl.Value.Elevation, Elevation),
             Zenith                =>
               Out_Of (Pl.Value.Zenith, C (90.0) - Elevation),
