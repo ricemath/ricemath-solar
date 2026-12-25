@@ -2,3 +2,4 @@ Start: gate fails on MANIFEST sha mismatch for perez tsv + gen_perez.py. Plan: r
 Added perez seams to gen_uncertainty_scope.py, regenerated doc; rerun gate
 - 2026-12-25T02:11:38Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/uncertainty-scope.md, docs/worker-notes/demand-49ceaa0a9e134d0cba66ff97285ed2e8.md, tools/oracle/gen_uncertainty_scope.py.
 - 2026-12-25T02:12:39Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: docs/uncertainty-scope.md, docs/worker-notes/demand-49ceaa0a9e134d0cba66ff97285ed2e8.md, tools/oracle/gen_uncertainty_scope.py.
+- 2026-12-25T02:13:41Z launcher: no commit for 60 s; 303 s elapsed. Files changed so far: docs/uncertainty-scope.md, docs/worker-notes/demand-49ceaa0a9e134d0cba66ff97285ed2e8.md, tools/oracle/gen_uncertainty_scope.py.
