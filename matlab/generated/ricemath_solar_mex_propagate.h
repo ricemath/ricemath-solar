@@ -398,6 +398,15 @@ static int32_t prop_reindl_sky_diffuse(const double *value, const double *std_de
 }
 static const char *in_reindl_sky_diffuse[] = {"surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth", "dni", "ghi", "dhi", "dni_extra"};
 static const char *out_reindl_sky_diffuse[] = {"reindl_sky_diffuse"};
+static int32_t prop_perez_sky_diffuse(const double *value, const double *std_dev,
+    int32_t backtrack, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_solar_error_detail *d)
+{
+  (void)backtrack;
+  return rm_solar_perez_sky_diffuse_propagate(value, std_dev, NULL, out_value, out_std_dev, out_note, out_grad, d);
+}
+static const char *in_perez_sky_diffuse[] = {"surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth", "dni", "dhi", "dni_extra", "airmass_absolute"};
+static const char *out_perez_sky_diffuse[] = {"perez_sky_diffuse"};
 static int32_t prop_klucher_sky_diffuse(const double *value, const double *std_dev,
     int32_t backtrack, double *out_value, double *out_std_dev, int32_t *out_note,
     double *out_grad, rm_solar_error_detail *d)
@@ -522,6 +531,7 @@ static const rm_prop_entry rm_prop_table[] = {
   {"sunset_hour_angle", 2U, 1U, in_sunset_hour_angle, out_sunset_hour_angle, 2U, 0U, 0U, prop_sunset_hour_angle},
   {"daily_extraterrestrial_horizontal", 3U, 1U, in_daily_extraterrestrial_horizontal, out_daily_extraterrestrial_horizontal, 3U, 0U, 0U, prop_daily_extraterrestrial_horizontal},
   {"reindl_sky_diffuse", 8U, 1U, in_reindl_sky_diffuse, out_reindl_sky_diffuse, 8U, 0U, 0U, prop_reindl_sky_diffuse},
+  {"perez_sky_diffuse", 8U, 1U, in_perez_sky_diffuse, out_perez_sky_diffuse, 8U, 0U, 0U, prop_perez_sky_diffuse},
   {"klucher_sky_diffuse", 6U, 1U, in_klucher_sky_diffuse, out_klucher_sky_diffuse, 6U, 0U, 0U, prop_klucher_sky_diffuse},
   {"king_sky_diffuse", 4U, 1U, in_king_sky_diffuse, out_king_sky_diffuse, 4U, 0U, 0U, prop_king_sky_diffuse},
   {"unix_to_julian_day", 1U, 1U, in_unix_to_julian_day, out_unix_to_julian_day, 1U, 0U, 0U, prop_unix_to_julian_day},
