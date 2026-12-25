@@ -7,6 +7,15 @@ import java.nio.file.Path;
 public final class PerezTest {
     private PerezTest() {}
 
+    private static double number(String text) {
+        return switch (text.toLowerCase(java.util.Locale.ROOT)) {
+            case "nan" -> Double.NaN;
+            case "inf", "+inf" -> Double.POSITIVE_INFINITY;
+            case "-inf" -> Double.NEGATIVE_INFINITY;
+            default -> Double.parseDouble(text);
+        };
+    }
+
     private static double call(boolean single, String part, double[] a) {
         if (single) {
             float[] f = new float[8];
@@ -32,7 +41,7 @@ public final class PerezTest {
                 if (line.startsWith("#") || line.startsWith("function")) continue;
                 String[] c = line.split("\t", -1);
                 double[] a = new double[8];
-                for (int i = 0; i < 8; i++) a[i] = Double.parseDouble(c[1 + i]);
+                for (int i = 0; i < 8; i++) a[i] = number(c[1 + i]);
                 if (c[10].equals("-")) {
                     double y = call(single, c[9], a);
                     double o = Double.parseDouble(c[11]);

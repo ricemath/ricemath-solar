@@ -238,7 +238,7 @@ public static class Program
             foreach (string line in File.ReadLines(file).Where(l => !l.StartsWith('#') && !l.StartsWith("function", StringComparison.Ordinal)))
             {
                 string[] c = line.Split('\t');
-                double[] a = c[1..9].Select(v => double.Parse(v, CultureInfo.InvariantCulture)).ToArray();
+                double[] a = c[1..9].Select(Number).ToArray();
                 double Call()
                 {
                     if (single)
