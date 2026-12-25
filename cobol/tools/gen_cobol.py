@@ -95,7 +95,8 @@ def prototypes() -> dict[str, tuple[str, list[tuple[str, bool, bool, str]]]]:
 def function_names() -> list[str]:
     """Read the 54 base names in the order of the replay rows."""
     block = LIB.split("pub const FUNCTION_NAMES", 1)[1].split("];", 1)[0]
-    return re.findall(r'c"(\w+)"', block)
+    # The Perez functions have their own replay file, not the shared fixture rows.
+    return [n for n in re.findall(r'c"(\w+)"', block) if not n.startswith("perez_")]
 
 
 def _out_param(ctype: str, call: list[str]) -> list[str]:
