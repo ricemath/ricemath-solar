@@ -64,6 +64,7 @@ is
    is
       package Geo renames Ricemath_Solar.Spa_Geocentric;
       use type Topo.M.Note_Kind;
+      use type Geo.M.Note_Kind;
       V     : constant Topo.M.Real_Array :=
         [Jd.Value,
          Delta_T.Value,
@@ -135,11 +136,12 @@ is
          begin
             for J in 1 .. 2 loop
                for K in 1 .. 4 loop
-                  Gr (J) := Gr (J) + Gradient (O, K) * Geo.M.Gradient (Geo_Out (K), J);
+                  Gr (J) :=
+                    Gr (J) + Gradient (O, K) * Geo.M.Gradient (Geo_Out (K), J);
                end loop;
             end loop;
             for J in 3 .. 8 loop
-               Gr (J) := Gr (J - 0) * 0.0 + Gradient (O, J + 2);
+               Gr (J) := Gradient (O, J + 2);
             end loop;
             B := Build (V, S, Lo, Hi, Gr, Names, Value (O), R);
             if N.Kind = Near_Limit or else Geo_Seam then
