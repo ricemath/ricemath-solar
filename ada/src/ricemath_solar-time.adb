@@ -57,7 +57,8 @@ is
       package D is new Ricemath_Solar.Dual.Generic_Dual (Long_Float);
       use D;
       use M;
-      Plain : constant Result := Unix_To_Julian_Day (Seconds.Value);
+      Plain : constant Long_Float_Types.Result :=
+        Unix_To_Julian_Day (Seconds.Value);
       E     : constant Error :=
         Check_Std_Dev ([Seconds.Std_Dev]) or Check_Correlation (R, 1);
       Out_D : constant D.Dual :=
