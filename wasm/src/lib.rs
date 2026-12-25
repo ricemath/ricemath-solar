@@ -784,6 +784,10 @@ mod tests {
         );
         case!(one, decomposition::orgill_hollands_diffuse_fraction, [0.5]);
         case!(comps, decomposition::orgill_hollands, [500.0, 40.0, 1360.0]);
+    }
+
+    #[test]
+    fn disc_bits() {
         case!(one, decomposition::airmass_kasten1966, [40.0]);
         case!(one, decomposition::disc_kn, [0.5, 1.5]);
         case!(one, decomposition::disc, [600.0, 40.0, 1361.0, 1.3]);
