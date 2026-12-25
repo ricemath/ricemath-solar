@@ -3,6 +3,7 @@ with AUnit.Assertions;
 with Ricemath_Solar;
 with Ricemath_Solar.Cell_Temperature;
 with Ricemath_Solar.Iam;
+with Ricemath_Solar.Spa_Geocentric;
 
 package body Uncertain_Tests is
    use AUnit.Assertions;
@@ -27,6 +28,7 @@ package body Uncertain_Tests is
    procedure Test_Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Iam_Reference (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Iam_Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Geocentric (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    function Plain_Of
      (Name : String; V : CT.M.Real_Array) return CT.Types.Result
@@ -357,6 +359,31 @@ package body Uncertain_Tests is
    end Test_Iam_Rules;
 
    overriding
+   procedure Test_Geocentric (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package G renames Ricemath_Solar.Spa_Geocentric;
+      Jd        : constant Long_Float := 2_451_545.0;
+      Dt        : constant Long_Float := 64.0;
+      P         : constant G.Geocentric_Result := G.Spa_Geocentric (Jd, Dt);
+      Res       : constant G.Measured_Geocentric :=
+        G.Spa_Geocentric ((Jd, 0.01), (Dt, 1.0));
+      Bad       : constant G.Measured_Geocentric :=
+        G.Spa_Geocentric ((Jd, -1.0), (Dt, 1.0));
+      Out_Range : constant G.Measured_Geocentric :=
+        G.Spa_Geocentric ((1.0, 0.01), (Dt, 1.0));
+   begin
+      Assert (P.Ok and then Res.Ok, "ok");
+      Assert
+        (G.M.Value (Res.Declination) = P.Value.Declination
+         and then G.M.Value (Res.Equation_Of_Time) = P.Value.Equation_Of_Time
+         and then G.M.Value (Res.Radius_Vector) = P.Value.Radius_Vector,
+         "nominal values are the plain values");
+      Assert (G.M.Std_Dev (Res.Declination) > 0.0, "declination std_dev");
+      Assert (G.M.Std_Dev (Res.Right_Ascension) > 0.0, "ra std_dev");
+      Assert (not Bad.Ok, "negative std_dev is an error");
+      Assert (not Out_Range.Ok, "jd out of range is an error");
+   end Test_Geocentric;
+
    function Name (T : Uncertain_Test_Case) return AUnit.Message_String
    is (AUnit.Format ("Uncertain"));
 
@@ -368,5 +395,6 @@ package body Uncertain_Tests is
       Register_Routine (T, Test_Rules'Access, "exact, correlation, errors");
       Register_Routine (T, Test_Iam_Reference'Access, "iam reference rows");
       Register_Routine (T, Test_Iam_Rules'Access, "iam seam, correlation");
+      Register_Routine (T, Test_Geocentric'Access, "spa geocentric measured");
    end Register_Tests;
 end Uncertain_Tests;
