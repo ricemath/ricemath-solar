@@ -1828,6 +1828,294 @@
       }
     },
     {
+      "id": "DESOTO_PARAMETERS",
+      "name": "DESOTO_PARAMETERS",
+      "description": "Calculate the five single-diode circuit values of a module (De Soto model).",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Effective irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cell",
+          "description": "Cell temperature in °C, finite and above -273.15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha_sc",
+          "description": "Short-circuit current temperature coefficient in A/K, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_ref",
+          "description": "Modified ideality factor in V at 25 °C, finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "il_ref",
+          "description": "Photocurrent in A at 1000 W/m² and 25 °C, finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i0_ref",
+          "description": "Saturation current in A at 1000 W/m² and 25 °C, finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rsh_ref",
+          "description": "Shunt resistance in ohm at 1000 W/m², > 0 (infinite allowed).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rs",
+          "description": "Series resistance in ohm, finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eg_ref",
+          "description": "Band gap in eV, finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "deg_dt",
+          "description": "Band gap temperature coefficient in 1/K, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CURRENT_AT_VOLTAGE",
+      "name": "CURRENT_AT_VOLTAGE",
+      "description": "Calculate the current of a module at a terminal voltage.",
+      "parameters": [
+        {
+          "name": "v",
+          "description": "Voltage in V, finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "il",
+          "description": "Photocurrent in A, finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i0",
+          "description": "Saturation current in A, finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Modified ideality factor in V, finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rs",
+          "description": "Series resistance in ohm, finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rsh",
+          "description": "Shunt resistance in ohm, > 0 (infinite allowed).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VOLTAGE_AT_CURRENT",
+      "name": "VOLTAGE_AT_CURRENT",
+      "description": "Calculate the voltage of a module at a given current.",
+      "parameters": [
+        {
+          "name": "i",
+          "description": "Current in A, in [0, il].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "il",
+          "description": "Photocurrent in A, finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i0",
+          "description": "Saturation current in A, finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Modified ideality factor in V, finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rs",
+          "description": "Series resistance in ohm, finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rsh",
+          "description": "Shunt resistance in ohm, > 0 (infinite allowed).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OPEN_CIRCUIT_VOLTAGE",
+      "name": "OPEN_CIRCUIT_VOLTAGE",
+      "description": "Calculate the open-circuit voltage of a module.",
+      "parameters": [
+        {
+          "name": "il",
+          "description": "Photocurrent in A, finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i0",
+          "description": "Saturation current in A, finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Modified ideality factor in V, finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rs",
+          "description": "Series resistance in ohm, finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rsh",
+          "description": "Shunt resistance in ohm, > 0 (infinite allowed).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHORT_CIRCUIT_CURRENT",
+      "name": "SHORT_CIRCUIT_CURRENT",
+      "description": "Calculate the short-circuit current of a module.",
+      "parameters": [
+        {
+          "name": "il",
+          "description": "Photocurrent in A, finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i0",
+          "description": "Saturation current in A, finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Modified ideality factor in V, finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rs",
+          "description": "Series resistance in ohm, finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rsh",
+          "description": "Shunt resistance in ohm, > 0 (infinite allowed).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MAX_POWER_POINT",
+      "name": "MAX_POWER_POINT",
+      "description": "Calculate the maximum power point of a module.",
+      "parameters": [
+        {
+          "name": "il",
+          "description": "Photocurrent in A, finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i0",
+          "description": "Saturation current in A, finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Modified ideality factor in V, finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rs",
+          "description": "Series resistance in ohm, finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rsh",
+          "description": "Shunt resistance in ohm, > 0 (infinite allowed).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "DELTA_T_U",
       "name": "DELTA_T_U",
       "description": "Estimate TT minus UT from a decimal year. Future values are predictions. With a standard deviation for each input.",
