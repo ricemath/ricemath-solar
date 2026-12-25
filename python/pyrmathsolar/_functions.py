@@ -9,7 +9,6 @@ from ._errors import check
 from ._native import KINDS, LIB, PROTOTYPES, ErrorDetail, _prototype
 
 Components = make_dataclass("Components", [(n, float) for n in ("ghi", "dni", "dhi")], frozen=True)
-<<<<<<< HEAD
 DesotoParameters = make_dataclass(
     "DesotoParameters", [(n, float) for n in ("il", "i0", "a", "rs", "rsh")], frozen=True
 )
@@ -17,10 +16,9 @@ MaxPowerPoint = make_dataclass(
     "MaxPowerPoint",
     [(n, float) for n in ("v_mp", "i_mp", "p_mp", "i_sc", "v_oc", "fill_factor")],
     frozen=True,
-=======
+)
 PerezComponents = make_dataclass(
     "PerezComponents", [(n, float) for n in ("isotropic", "circumsolar", "horizon")], frozen=True
->>>>>>> origin/dev-001
 )
 TrackerSurface = make_dataclass(
     "TrackerSurface", [(n, float) for n in ("surface_tilt", "surface_azimuth")], frozen=True
@@ -183,15 +181,12 @@ for _name, _, _kinds, _result in PART2_FUNCTIONS + PEREZ_FUNCTIONS:
 _RESULT_TYPES = {
     "rm_solar_components": Components,
     "rm_solar_components_f32": Components,
-<<<<<<< HEAD
     "rm_solar_desoto": DesotoParameters,
     "rm_solar_desoto_f32": DesotoParameters,
     "rm_solar_max_power": MaxPowerPoint,
     "rm_solar_max_power_f32": MaxPowerPoint,
-=======
     "rm_solar_perez_parts": PerezComponents,
     "rm_solar_perez_parts_f32": PerezComponents,
->>>>>>> origin/dev-001
     "rm_solar_surface_orientation": TrackerSurface,
     "rm_solar_surface_orientation_f32": TrackerSurface,
     "rm_solar_geocentric": Geocentric,

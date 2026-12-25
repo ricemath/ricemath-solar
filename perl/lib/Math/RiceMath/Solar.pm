@@ -80,13 +80,9 @@ klucher_sky_diffuse rm_solar_klucher_sky_diffuse surface_tilt surface_azimuth so
 king_sky_diffuse rm_solar_king_sky_diffuse surface_tilt solar_zenith ghi dhi
 perez_sky_diffuse rm_solar_perez_sky_diffuse surface_tilt surface_azimuth solar_zenith solar_azimuth dni dhi dni_extra airmass_absolute
 PART3
-<<<<<<< HEAD
 my %twin = map { $_ => 1 } qw(analytic_sun_position sapm_iam table_iam
     desoto_parameters current_at_voltage voltage_at_current open_circuit_voltage
-    short_circuit_current max_power_point);
-=======
-my %twin = map { $_ => 1 } qw(analytic_sun_position sapm_iam table_iam perez_components);
->>>>>>> origin/dev-001
+    short_circuit_current max_power_point perez_components);
 
 sub install_part3 {
     my ( $name, $maker, $measured ) = @_;

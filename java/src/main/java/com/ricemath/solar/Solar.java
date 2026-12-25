@@ -55,7 +55,6 @@ public final class Solar {
      * @param dhi dhi
      */
     public record ComponentsF32(float ghi, float dni, float dhi) {}
-<<<<<<< HEAD
     /** Value copied from the native rm_solar_desoto.
      * @param il il
      * @param i0 i0
@@ -90,7 +89,6 @@ public final class Solar {
      * @param fillFactor fill_factor
      */
     public record MaxPowerPointF32(float vMp, float iMp, float pMp, float iSc, float vOc, float fillFactor) {}
-=======
     /** Parts of the Perez sky diffuse irradiance in W/m2.
      * @param isotropic isotropic part
      * @param circumsolar circumsolar part
@@ -103,7 +101,6 @@ public final class Solar {
      * @param horizon horizon part
      */
     public record PerezPartsF32(float isotropic, float circumsolar, float horizon) {}
->>>>>>> origin/dev-001
     /** Value copied from the native rm_solar_surface_orientation.
      * @param surfaceTilt surface tilt
      * @param surfaceAzimuth surface azimuth

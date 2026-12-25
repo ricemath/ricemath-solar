@@ -108,7 +108,6 @@ my $prefix = 'Math::RiceMath::Solar::FFI::';
 
 # Name => [ argument kinds, result record class or empty ]. T is double or float.
 my %special = (
-<<<<<<< HEAD
     julian_day            => [ [qw(int32 uint32 T)],      q{} ],
     unix_to_julian_day    => [ [qw(T)],                   q{} ],
     spa_geocentric        => [ [qw(T T)],                 'Geocentric' ],
@@ -124,18 +123,7 @@ my %special = (
     open_circuit_voltage  => [ [qw(T T T T T)],           q{} ],
     short_circuit_current => [ [qw(T T T T T)],           q{} ],
     max_power_point       => [ [qw(T T T T T)],           'MaxPower' ],
-=======
-    julian_day            => [ [qw(int32 uint32 T)],  q{} ],
-    unix_to_julian_day    => [ [qw(T)],               q{} ],
-    spa_geocentric        => [ [qw(T T)],             'Geocentric' ],
-    spa_topocentric       => [ [qw(Geocentric Site)], 'Topocentric' ],
-    solar_position        => [ [qw(T T Site)],        'Topocentric' ],
-    sun_rise_transit_set  => [ [qw(T T Site)],        'SunTimes' ],
-    analytic_sun_position => [ [qw(T T T)],           'Analytic' ],
-    sapm_iam              => [ [qw(T Fixed6)],        q{} ],
-    table_iam             => [ [qw(T Array Array)],   q{} ],
-    perez_components      => [ [qw(T T T T T T T T)], 'PerezParts' ],
->>>>>>> origin/dev-001
+    perez_components      => [ [qw(T T T T T T T T)],     'PerezParts' ],
 );
 my %fields = (
     PerezParts  => [qw(isotropic circumsolar horizon)],

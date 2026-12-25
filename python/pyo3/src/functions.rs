@@ -143,7 +143,6 @@ fn components_out<T: Into<f64>>(py: Python<'_>, v: Components<T>) -> PyResult<Py
     )
 }
 
-<<<<<<< HEAD
 /// A `DesotoParameters` result.
 fn desoto_out<T: Into<f64>>(py: Python<'_>, v: solar::single_diode::DesotoParameters<T>) -> PyResult<Py<PyAny>> {
     make(py, "DesotoParameters", &[v.il.into(), v.i0.into(), v.a.into(), v.rs.into(), v.rsh.into()])
@@ -152,7 +151,8 @@ fn desoto_out<T: Into<f64>>(py: Python<'_>, v: solar::single_diode::DesotoParame
 /// A `MaxPowerPoint` result.
 fn mpp_out<T: Into<f64>>(py: Python<'_>, v: solar::single_diode::MaxPowerPoint<T>) -> PyResult<Py<PyAny>> {
     make(py, "MaxPowerPoint", &[v.v_mp.into(), v.i_mp.into(), v.p_mp.into(), v.i_sc.into(), v.v_oc.into(), v.fill_factor.into()])
-=======
+}
+
 /// A `PerezComponents` result.
 fn perez_out<T: Into<f64>>(py: Python<'_>, v: PerezComponents<T>) -> PyResult<Py<PyAny>> {
     make(
@@ -160,7 +160,6 @@ fn perez_out<T: Into<f64>>(py: Python<'_>, v: PerezComponents<T>) -> PyResult<Py
         "PerezComponents",
         &[v.isotropic.into(), v.circumsolar.into(), v.horizon.into()],
     )
->>>>>>> origin/dev-001
 }
 
 /// A `TrackerSurface` result.

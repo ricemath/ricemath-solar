@@ -53,7 +53,6 @@ class Components:
     dhi: float
 
 @dataclass(frozen=True)
-<<<<<<< HEAD
 class DesotoParameters:
     il: float
     i0: float
@@ -69,12 +68,12 @@ class MaxPowerPoint:
     i_sc: float
     v_oc: float
     fill_factor: float
-=======
+
+@dataclass(frozen=True)
 class PerezComponents:
     isotropic: float
     circumsolar: float
     horizon: float
->>>>>>> origin/dev-001
 
 @dataclass(frozen=True)
 class TrackerSurface:
