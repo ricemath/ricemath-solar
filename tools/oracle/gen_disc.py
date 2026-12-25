@@ -107,7 +107,7 @@ def good_row(function: str, args: list[float]) -> list[str]:
     scale = scale_of(function, args, o)
     x = float(evaluate(function, args, "x"))
     k = 2 ** math.ceil(math.log2(max(16, 4 * abs(x - float(o)) / (2.0**-52 * scale))))
-    return [function, "-", *map(repr, args), *pad, "-", repr(float(o)), mp.nstr(o, 30),
+    return [function, "-", *map(repr, args), *pad, "-", repr(float(o)), str(mp.nstr(o, 30)),
             repr(scale), str(k), repr(x), "-"]
 
 
@@ -148,19 +148,19 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    mp.mp.dps = 70
-    target = HERE.parent.parent / "tests" / "data"
-    for kind, suffix in (("f64", ""), ("f32", "_f32")):
-        header = (f"# generator: tools/oracle/gen_disc.py 1.0; python {platform.python_version()}; "
-                  f"mpmath {mp.__version__}; numpy {np.__version__}; date {date}\n"
-                  f"# {kind}; route O: mpmath 70 digits; f32 inputs rounded before O.\n"
-                  "# C8: |y-o| <= k eps scale; eps=2^-52 or 2^-23; scale=|o|+sum |a do/da|"
-                  "+ the size of Knc and dKn (1 for exact zero); k >=16, power of two.\n"
-                  "# Route X: numpy float64 power-sum form; |y-x| <= k eps scale + |x-o|. "
-                  "No Rust is called.\n")
-        text = header + "\t".join(COLUMNS) + "\n"
-        text += "".join("\t".join(r) + "\n" for r in rows_for(kind))
-        (target / f"disc{suffix}.tsv").write_text(text, encoding="utf-8")
+    with mp.workdps(70):
+        target = HERE.parent.parent / "tests" / "data"
+        for kind, suffix in (("f64", ""), ("f32", "_f32")):
+            header = (f"# generator: tools/oracle/gen_disc.py 1.0; python {platform.python_version()}; "
+                      f"mpmath {mp.__version__}; numpy {np.__version__}; date {date}\n"
+                      f"# {kind}; route O: mpmath 70 digits; f32 inputs rounded before O.\n"
+                      "# C8: |y-o| <= k eps scale; eps=2^-52 or 2^-23; scale=|o|+sum |a do/da|"
+                      "+ the size of Knc and dKn (1 for exact zero); k >=16, power of two.\n"
+                      "# Route X: numpy float64 power-sum form; |y-x| <= k eps scale + |x-o|. "
+                      "No Rust is called.\n")
+            text = header + "\t".join(COLUMNS) + "\n"
+            text += "".join("\t".join(r) + "\n" for r in rows_for(kind))
+            (target / f"disc{suffix}.tsv").write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":
