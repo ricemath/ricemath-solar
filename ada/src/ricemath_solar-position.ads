@@ -1,4 +1,3 @@
-with Ricemath_Solar.Spa_Geocentric;
 with Ricemath_Solar.Spa_Topocentric;
 with Ricemath_Solar.Uncertain;
 
