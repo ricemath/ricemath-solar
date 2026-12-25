@@ -38,7 +38,7 @@ $target
   done
 }
 
-for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
+for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
   prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
@@ -236,7 +236,7 @@ ALLOWED = (
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 )
-ALLOWED_FOLDERS = ("src/", "tests/", "examples/")
+ALLOWED_FOLDERS = ("src/", "tests/", "examples/", "benches/")
 # Extra paths of the Cargo.toml include list; each is read by a test or an example (a folder ends in /).
 EXTRA = (
     "docs/guide/", "docs/go.md", "docs/validation-report.json",
@@ -373,6 +373,8 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
+step "C library: each in-scope function of docs/uncertainty-scope.md has a _u or _propagate form"
+python3 -I tools/check_uncertain_scope.py
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-solar-capi
 mkdir -p target/capi
@@ -596,6 +598,17 @@ cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture
 step "Fortran: the build left no file under fortran/ outside the ignore list"
 test -z "$(git ls-files --others --exclude-standard -- fortran)"
 
+step "COBOL: generated files are current; replay, error cases and examples with cobc (cobol/)"
+python3 -I cobol/tools/gen_cobol.py --check
+cobc_version=$(cobc --version | sed -n 's/^cobc (GnuCOBOL) \([0-9][0-9]*\)\..*/\1/p')
+test "${cobc_version:-0}" -ge 3 || fail "cobc must be GnuCOBOL 3 or later"
+cargo build --offline --locked $J --release -p ricemath-solar-capi
+mkdir -p target/cobol
+cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/cobol/fixture_results.tsv
+sh cobol/tests/run_tests.sh target/release/libricemath_solar_capi.a target/cobol/fixture_results.tsv target/cobol/out
+step "COBOL: the build left no file under cobol/ outside the ignore list"
+test -z "$(git ls-files --others --exclude-standard -- cobol)"
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-solar-wasm --target wasm32-unknown-unknown
 mkdir -p target/wasm
@@ -630,6 +643,30 @@ bash tools/python/version_check.sh
 step "Python: pyo3 module and wheel (maturin, abi3): build, install in a fresh venv, replay through pyo3"
 # Not skipped: a missing maturin, venv or pytest fails the step.
 bash tools/python/wheel_step.sh
+
+step "Python: source package (no built C library), keep.rs current, free-threaded feature check"
+python3 -I tools/gen_keep.py --check
+(cd python/pyo3 && CARGO_TARGET_DIR="$PWD/../../target/pyo3-free-threaded" cargo check --offline --locked --quiet --no-default-features --features free-threaded)
+rm -rf target/sdist-out
+bash tools/python/build_sdist.sh target/sdist-out
+python3 -I - target/sdist-out <<'SDIST_FILES'
+import glob
+import sys
+import tarfile
+
+(archive,) = glob.glob(sys.argv[1] + "/pyrmathsolar-*.tar.gz")
+with tarfile.open(archive) as tar:
+    names = [n.split("/", 1)[1] for n in tar.getnames() if "/" in n]
+for need in ("Cargo.toml", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "capi/Cargo.toml",
+             "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/keep.rs"):
+    assert need in names, f"source package lacks {need}"
+for folder in ("src/", "capi/src/", "python/pyo3/src/"):
+    assert any(n.startswith(folder) and n.endswith(".rs") for n in names), f"no Rust source in {folder}"
+bad = [n for n in names if n.lower().endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+assert not bad, f"built files in the source package: {bad}"
+print(f"source package: {len(names)} files, Rust sources and licences present, no built library")
+SDIST_FILES
+bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
 
 step "Perl: perl -c and podchecker (perl/)"
 while IFS= read -r -d '' f; do

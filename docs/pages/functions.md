@@ -1,5 +1,5 @@
 # ricemath-solar
-**Languages:** [Rust](https://github.com/ricemath/ricemath-solar/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-solar/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-solar/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-solar/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-solar/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-solar/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-solar/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-solar/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-solar/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-solar/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-solar/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-solar/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-solar/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-solar/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-solar/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-solar/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-solar/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-solar/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-solar/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-solar/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-solar/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-solar/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-solar/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-solar/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-solar/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-solar/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-solar/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#vb)
 
 ## In plain words
 
@@ -845,6 +845,70 @@ Module: `decomposition`.
 
 **Method:** Applies the Orgill and Hollands diffuse fraction and the 87-degree direct-light cutoff.
 
+### airmass_kasten1966
+
+**In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
+
+**More detail:** The formula is the Kasten 1966 fit, which the DISC report uses. It divides 1 by the zenith cosine plus a small correction for the curved [atmosphere](https://en.wikipedia.org/wiki/Air_mass_(solar_energy)). The result is at least 1 for zenith angles below 90 degrees.
+
+**How it fits:** It differs from [relative_air_mass](#relative_air_mass), which uses the Kasten and Young 1989 fit. Pass the result through [absolute_air_mass](#absolute_air_mass) before [disc](#disc).
+
+**Inputs:**
+
+- `zenith`: degrees from vertical; Sun position; [0, 90).
+
+**Result:** Relative air mass, dimensionless, at least 1.
+
+**It fails when:** `zenith` is not finite or is outside [0, 90), or the result is not finite.
+
+**Method:** Computes 1 / (cos z + 0.15 (93.885 - z)^-1.253), z in degrees (Maxwell 1987, read via task SOLAR-DISC-DIRECT-NORMAL-RS).
+
+**Example:** `airmass_kasten1966(0.0_f64)` is about 0.9995.
+
+### disc_kn
+
+**In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
+
+**More detail:** The DISC model subtracts a fitted correction from a clear-sky [transmittance](https://en.wikipedia.org/wiki/Transmittance) that depends on air mass. The correction has two coefficient sets with a change at clearness index 0.60, where the result steps by at most 0.0085. Air mass above 12 is set to 12 and a negative result is set to 0.
+
+**How it fits:** [disc](#disc) multiplies this value by the outside-air direct irradiance. [clearness_index](#clearness_index) gives an index but with a cosine floor, so compute the DISC index as the report does.
+
+**Inputs:**
+
+- `kt`: dimensionless; clearness index GHI / (I0n cos Z); [0, 1].
+- `airmass`: dimensionless; absolute air mass; greater than 0 (values above 12 are set to 12).
+
+**Result:** Direct beam transmittance `Kn`, dimensionless, at least 0.
+
+**It fails when:** An input breaks its stated rule, or the result is not finite.
+
+**Method:** Kn = Knc - dKn, equations (3-3) and (3-8) to (3-17) of Maxwell 1987. The first constant of Knc is 0.866: the scanned report prints 0.886, struck out by hand and written as 0.866.
+
+**Example:** `disc_kn(0.5_f64, 1.5)` is between 0 and 1.
+
+### disc
+
+**In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
+
+**More detail:** The function forms the clearness index from total sunlight, the zenith angle and the outside-air irradiance, then applies [disc_kn](#disc_kn). An index above 1 is set to 1. The method is an empirical fit by Maxwell, the [DISC](https://en.wikipedia.org/wiki/Solar_irradiance) model, so it estimates and does not measure.
+
+**How it fits:** Get the air mass from [airmass_kasten1966](#airmass_kasten1966) and [absolute_air_mass](#absolute_air_mass). Compare with [erbs](#erbs) when choosing a decomposition model.
+
+**Inputs:**
+
+- `ghi`: W/m²; all sunlight on a horizontal surface; at least 0.
+- `zenith`: degrees from vertical; Sun position; [0, 90).
+- `i0_normal`: W/m²; direct sunlight outside the atmosphere on a surface facing the Sun; greater than 0.
+- `airmass_absolute`: dimensionless; absolute air mass; greater than 0 (values above 12 are set to 12).
+
+**Result:** Direct normal irradiance in W/m², at least 0; zero when `ghi` is zero.
+
+**It fails when:** An input breaks its stated rule, or the result is not finite.
+
+**Method:** In = I0n Kn with Kt = GHI / (I0n cos Z) capped at 1.
+
+**Example:** `disc(600.0_f64, 40.0, 1361.0, 1.3)` is between 0 and 1361.
+
 ### closure_dni
 
 **In plain words:** Finds direct sunlight when total and scattered sunlight are known. Use it to fill a missing measurement.
@@ -1038,6 +1102,60 @@ Module: `transposition`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the Reindl sky-light model.
+
+### perez_sky_diffuse
+
+**In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model that most solar energy programs use as the standard.
+
+**More detail:** The Perez model splits sky light into an even part, a bright part around the Sun and a bright band at the horizon, a [nonuniform sky](https://en.wikipedia.org/wiki/Anisotropy). Two brightness factors come from the sky clearness and the sky brightness, with coefficients that depend on one of eight clearness bins. The result jumps where the clearness crosses a bin bound; this is a property of the model. A sum below 0 gives 0, and a DHI of 0 gives 0.
+
+**How it fits:** Use [perez_components](#perez_components) to see the three parts. Compare with [reindl_sky_diffuse](#reindl_sky_diffuse) and [hay_davies_sky_diffuse](#hay_davies_sky_diffuse). Add [beam_component](#beam_component) and [ground_diffuse](#ground_diffuse) separately.
+
+**Inputs:**
+
+- `surface_tilt`: degrees; surface slope; [0, 180].
+- `surface_azimuth`: degrees eastward from north; surface direction; [-360, 360].
+- `solar_zenith`: degrees from vertical; Sun position; [0, 180].
+- `solar_azimuth`: degrees eastward from north; Sun direction; [-360, 360].
+- `dni`: W/m²; direct sunlight on a surface facing the Sun; at least 0.
+- `dhi`: W/m²; scattered sunlight on a horizontal surface; at least 0.
+- `dni_extra`: W/m²; direct sunlight outside the atmosphere; greater than 0.
+- `airmass_absolute`: no unit; air mass corrected for pressure; at least 0.
+
+**Result:** Sky diffuse irradiance on the panel, in W/m².
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Uses the Perez 1990 sky-light model (Sandia PV Performance Modeling Collaborative page "Perez Sky Diffuse Model").
+
+**Example:** `perez_sky_diffuse(0.0, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.3)` returns 100.0 (a flat panel sees all of the DHI).
+
+### perez_components
+
+**In plain words:** Gives the three parts of the Perez sky light on a sloped panel: even, around the Sun and at the horizon.
+
+**More detail:** The parts of a [nonuniform sky](https://en.wikipedia.org/wiki/Anisotropy) are not clamped, so a part, or their sum, can be below 0. [perez_sky_diffuse](#perez_sky_diffuse) adds them and clamps the sum at 0. All parts are 0 when DHI is 0. The parts jump where the clearness crosses a bin bound.
+
+**How it fits:** Use it to see which part drives the result of [perez_sky_diffuse](#perez_sky_diffuse).
+
+**Inputs:**
+
+- `surface_tilt`: degrees; surface slope; [0, 180].
+- `surface_azimuth`: degrees eastward from north; surface direction; [-360, 360].
+- `solar_zenith`: degrees from vertical; Sun position; [0, 180].
+- `solar_azimuth`: degrees eastward from north; Sun direction; [-360, 360].
+- `dni`: W/m²; direct sunlight on a surface facing the Sun; at least 0.
+- `dhi`: W/m²; scattered sunlight on a horizontal surface; at least 0.
+- `dni_extra`: W/m²; direct sunlight outside the atmosphere; greater than 0.
+- `airmass_absolute`: no unit; air mass corrected for pressure; at least 0.
+
+**Result:** The isotropic, circumsolar and horizon parts, in W/m².
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Uses the Perez 1990 sky-light model.
+
+**Example:** `perez_components(0.0, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.3)` returns parts that add up to 100.0.
 
 ### klucher_sky_diffuse
 
@@ -1317,6 +1435,157 @@ Module: `cell_temperature`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the Ross NOCT model.
+
+### desoto_parameters
+
+**In plain words:** Calculates the five circuit values of a solar module at the sunlight and cell temperature you give.
+
+**More detail:** The De Soto model scales the photocurrent with irradiance, moves the diode current and ideality factor with temperature, and raises the shunt resistance as the light falls. The silicon values 1.121 eV and -0.0002677 per K are common; you give both. The model is the [equivalent circuit](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell) of a cell with one diode.
+
+**How it fits:** The result feeds [max_power_point](#max_power_point), [current_at_voltage](#current_at_voltage) and the other circuit functions. [faiman_temperature](#faiman_temperature) can give `t_cell`.
+
+**Inputs:**
+
+- `s`: W/m²; effective irradiance, with the air mass modifier; at least 0.
+- `t_cell`: °C; cell temperature; above -273.15.
+- `alpha_sc`: A/K; short-circuit current temperature coefficient.
+- `a_ref`: V; ideality factor at 25 °C; greater than 0.
+- `il_ref`: A; photocurrent at 1000 W/m² and 25 °C; at least 0.
+- `i0_ref`: A; saturation current at reference; greater than 0.
+- `rsh_ref`: ohm; shunt resistance at reference; greater than 0, infinite allowed.
+- `rs`: ohm; series resistance; at least 0.
+- `eg_ref`: eV; band gap at 25 °C; greater than 0.
+- `deg_dt`: 1/K; band gap temperature coefficient.
+
+**Result:** A record with `il` (A), `i0` (A), `a` (V), `rs` (ohm) and `rsh` (ohm; infinite at zero irradiance).
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite. The photocurrent must not fall below 0.
+
+**Method:** Uses the De Soto five-parameter equations.
+
+**Example:** `desoto_parameters(1000.0, 25.0, 0.003, 1.8, 6.0, 1e-10, 300.0, 0.3, 1.121, -0.0002677)` returns `il` 6.0 and `rsh` 300.0.
+
+### current_at_voltage
+
+**In plain words:** Calculates the current a solar module gives at a terminal voltage.
+
+**More detail:** It solves the single-diode circuit equation for the diode voltage with a bracketed Newton step, so it always ends. Above the open-circuit voltage the current is negative. The model is the [equivalent circuit](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell) of a cell with one diode.
+
+**How it fits:** [voltage_at_current](#voltage_at_current) is the inverse. [short_circuit_current](#short_circuit_current) is the value at 0 V.
+
+**Inputs:**
+
+- `v`: V; terminal voltage; at least 0.
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** Current in A.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Solves `I = IL - I0 (exp((V + I Rs)/a) - 1) - (V + I Rs)/Rsh` by its diode voltage.
+
+**Example:** `current_at_voltage(0.0, 6.0, 1e-10, 1.8, 0.0, f64::INFINITY)` returns 6.0.
+
+### voltage_at_current
+
+**In plain words:** Calculates the voltage a solar module gives at a current.
+
+**More detail:** It solves the circuit equation for the diode voltage, then subtracts the drop over the series resistance. The model is the [equivalent circuit](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell) of a cell with one diode.
+
+**How it fits:** [current_at_voltage](#current_at_voltage) is the inverse. [open_circuit_voltage](#open_circuit_voltage) is the value at 0 A.
+
+**Inputs:**
+
+- `i`: A; current; from 0 to `il`.
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** Voltage in V.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite. `i` above `il` is an error.
+
+**Method:** Solves the circuit equation by its diode voltage.
+
+**Example:** `voltage_at_current(0.0, 6.0, 1e-10, 1.8, 0.0, f64::INFINITY)` returns about 44.67 (that is `a ln(1 + il/i0)`).
+
+### open_circuit_voltage
+
+**In plain words:** Calculates the voltage of a solar module with no current.
+
+**More detail:** With no series resistance and an infinite shunt resistance it equals `a ln(1 + IL/I0)`. The model is the [equivalent circuit](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell) of a cell with one diode.
+
+**How it fits:** [short_circuit_current](#short_circuit_current) is the other end point. [max_power_point](#max_power_point) gives both.
+
+**Inputs:**
+
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** Voltage in V.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Solves `I = 0` for the diode voltage.
+
+**Example:** `open_circuit_voltage(6.0, 1e-10, 1.8, 0.0, f64::INFINITY)` returns about 44.67.
+
+### short_circuit_current
+
+**In plain words:** Calculates the current of a solar module with no voltage.
+
+**More detail:** With no series resistance it equals the photocurrent. The model is the [equivalent circuit](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell) of a cell with one diode.
+
+**How it fits:** [open_circuit_voltage](#open_circuit_voltage) is the other end point.
+
+**Inputs:**
+
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** Current in A.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Solves `V = 0` for the diode voltage.
+
+**Example:** `short_circuit_current(6.0, 1e-10, 1.8, 0.0, 300.0)` returns 6.0.
+
+### max_power_point
+
+**In plain words:** Finds the voltage and current where a solar module gives the most power.
+
+**More detail:** It solves the zero of the power slope between short circuit and open circuit. At zero photocurrent all results are 0. The model is the [equivalent circuit](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell) of a cell with one diode.
+
+**How it fits:** [desoto_parameters](#desoto_parameters) gives the inputs.
+
+**Inputs:**
+
+- `il`: A; photocurrent; at least 0.
+- `i0`: A; diode saturation current; greater than 0.
+- `a`: V; modified ideality factor; greater than 0.
+- `rs`: ohm; series resistance; at least 0.
+- `rsh`: ohm; shunt resistance; greater than 0, infinite allowed.
+
+**Result:** A record with `v_mp` (V), `i_mp` (A), `p_mp` (W), `i_sc` (A), `v_oc` (V) and `fill_factor` (`p_mp / (i_sc v_oc)`, 0 if that product is 0).
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite.
+
+**Method:** Solves `I' V + I V' = 0` with a bracketed Newton step.
+
+**Example:** `max_power_point(6.0, 1e-10, 1.8, 0.3, 300.0)` gives a power above 0 and a fill factor between 0.5 and 1.
 
 ### faiman_temperature_batch
 

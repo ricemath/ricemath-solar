@@ -1,5 +1,5 @@
 # ricemath-solar
-**Languages:** [Rust](https://github.com/ricemath/ricemath-solar/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-solar/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-solar/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-solar/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-solar/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-solar/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-solar/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-solar/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-solar/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-solar/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-solar/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-solar/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-solar/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-solar/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-solar/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-solar/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-solar/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-solar/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-solar/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-solar/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-solar/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-solar/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-solar/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-solar/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-solar/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-solar/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-solar/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/under-construction.md#vb)
 
 This library helps you estimate sunlight on a solar panel.
 It tells you where the Sun will be for a place and time.
@@ -49,7 +49,7 @@ use ricemath_solar::{Error, Site, julian_day, solar_position};
 ```
 
 Releases 0.1.0, 0.1.1 and 0.1.2 on crates.io have the 25 functions at the crate root.
-The other 30 functions are reached by module path, for example `ricemath_solar::position::sun_rise_transit_set`.
+The other 33 functions are reached by module path, for example `ricemath_solar::position::sun_rise_transit_set`.
 They are in the next release.
 
 ### Go
@@ -123,8 +123,8 @@ Angles are in degrees. Zenith is from vertical. Azimuth is eastward from north. 
 Decomposition and transposition keep the input irradiance unit when all inputs use the same unit.
 AOI means angle of incidence. POA means plane of array. The caller supplies the coefficients.
 
-The crate has 55 public functions. The 25 functions that [the crate root](https://github.com/ricemath/ricemath-solar/blob/main/src/lib.rs) re-exports
-have `crate root` in the Where column of the index. The other 30 are reached by their module path only, for example
+The crate has 60 public functions. The 25 functions that [the crate root](https://github.com/ricemath/ricemath-solar/blob/main/src/lib.rs) re-exports
+have `crate root` in the Where column of the index. The other 35 are reached by their module path only, for example
 `ricemath_solar::position::sun_rise_transit_set`. Each name in the index links to its section.
 The `Float` trait methods (`from_f64`, `to_f64`, `abs`, `min`, `max`, `floor`, `sqrt`, `powf`, `exp`, `exp_m1`,
 `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `radians`, `degrees`, `is_nan`, `is_finite`)
@@ -178,6 +178,9 @@ The guides map common questions to functions and runnable examples. Start with [
 | [`boland`](#boland) | `decomposition::` | Splits measured sunlight on level ground into direct and scattered parts. |
 | [`orgill_hollands_diffuse_fraction`](#orgill_hollands_diffuse_fraction) | `decomposition::` | Estimates the share of sunlight that comes from the sky rather than straight from the Sun. |
 | [`orgill_hollands`](#orgill_hollands) | `decomposition::` | Splits measured sunlight on level ground into direct and scattered parts. |
+| [`airmass_kasten1966`](#airmass_kasten1966) | `decomposition::` | Estimates how much air the sunlight crosses compared with a Sun straight overhead. |
+| [`disc_kn`](#disc_kn) | `decomposition::` | Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. |
+| [`disc`](#disc) | `decomposition::` | Splits measured sunlight on level ground into its direct beam part with the DISC model. |
 | [`closure_dni`](#closure_dni) | `decomposition::` | Finds direct sunlight when total and scattered sunlight are known. |
 | [`closure_ghi`](#closure_ghi) | `decomposition::` | Finds total sunlight on level ground from direct and scattered light. |
 | [`closure_dhi`](#closure_dhi) | `decomposition::` | Finds scattered sunlight when total and direct sunlight are known. |
@@ -187,6 +190,8 @@ The guides map common questions to functions and runnable examples. Start with [
 | [`beam_component`](#beam_component) | crate root | Finds direct sunlight power on a panel with a given slope and direction. |
 | [`hay_davies_sky_diffuse`](#hay_davies_sky_diffuse) | crate root | Estimates scattered sky light on a sloped panel with extra brightness around the Sun. |
 | [`reindl_sky_diffuse`](#reindl_sky_diffuse) | `transposition::` | Estimates scattered sky light on a sloped panel with extra brightness near the Sun and horizon. |
+| [`perez_sky_diffuse`](#perez_sky_diffuse) | `transposition::` | Estimates scattered sky light on a sloped panel with the Perez 1990 model. |
+| [`perez_components`](#perez_components) | `transposition::` | Gives the three parts of the Perez sky light on a sloped panel. |
 | [`klucher_sky_diffuse`](#klucher_sky_diffuse) | `transposition::` | Estimates scattered sky light on a sloped panel with uneven sky brightness. |
 | [`king_sky_diffuse`](#king_sky_diffuse) | `transposition::` | Estimates scattered sky light on a sloped panel with a correction based on Sun height. |
 | [`ashrae_iam`](#ashrae_iam) | crate root | Estimates how much light enters a panel when sunlight strikes at an angle. |
@@ -202,6 +207,12 @@ The guides map common questions to functions and runnable examples. Start with [
 | [`ross_temperature`](#ross_temperature) | `cell_temperature::` | Estimates how hot the cells inside a panel will get in sunlight. |
 | [`noct_simple_temperature`](#noct_simple_temperature) | `cell_temperature::` | Estimates how hot the cells inside a panel will get in sunlight. |
 | [`generic_linear_temperature`](#generic_linear_temperature) | `cell_temperature::` | Estimates how hot the cells inside a panel will get in sunlight. |
+| [`desoto_parameters`](#desoto_parameters) | `single_diode::` | Calculates the five circuit values of a solar module at the sunlight and cell temperature you give. |
+| [`current_at_voltage`](#current_at_voltage) | `single_diode::` | Calculates the current a solar module gives at a terminal voltage. |
+| [`voltage_at_current`](#voltage_at_current) | `single_diode::` | Calculates the voltage a solar module gives at a current. |
+| [`open_circuit_voltage`](#open_circuit_voltage) | `single_diode::` | Calculates the voltage of a solar module with no current. |
+| [`short_circuit_current`](#short_circuit_current) | `single_diode::` | Calculates the current of a solar module with no voltage. |
+| [`max_power_point`](#max_power_point) | `single_diode::` | Finds the voltage and current where a solar module gives the most power. |
 
 ### Reach the other functions by module path
 
@@ -210,10 +221,11 @@ The guides map common questions to functions and runnable examples. Start with [
 | `geometry` | `masked_sky_view_factor`, `masking_angle`, `profile_angle`, `row_shaded_fraction`, `tracker_ideal_rotation`, `tracker_rotation`, `tracker_surface` |
 | `position` | `sun_rise_transit_set`, `hour_angle`, `analytic_sun_position`, `sunset_hour_angle`, `daily_extraterrestrial_horizontal` |
 | `delta_t` | `delta_t` |
-| `decomposition` | `boland`, `boland_diffuse_fraction`, `clearsky_index`, `closure_dhi`, `closure_dni`, `closure_ghi`, `orgill_hollands`, `orgill_hollands_diffuse_fraction` |
-| `transposition` | `king_sky_diffuse`, `klucher_sky_diffuse`, `reindl_sky_diffuse` |
+| `decomposition` | `airmass_kasten1966`, `boland`, `boland_diffuse_fraction`, `clearsky_index`, `closure_dhi`, `closure_dni`, `closure_ghi`, `disc`, `disc_kn`, `orgill_hollands`, `orgill_hollands_diffuse_fraction` |
+| `transposition` | `king_sky_diffuse`, `klucher_sky_diffuse`, `perez_components`, `perez_sky_diffuse`, `reindl_sky_diffuse` |
 | `iam` | `sapm_iam`, `schlick_iam`, `table_iam` |
 | `cell_temperature` | `generic_linear_temperature`, `noct_simple_temperature`, `ross_temperature` |
+| `single_diode` | `current_at_voltage`, `desoto_parameters`, `max_power_point`, `open_circuit_voltage`, `short_circuit_current`, `voltage_at_current` |
 
 Each example below runs `println!("{:?}", ...)` on a call. The line after it is the real printed result.
 Every example uses `f64`. Use `f32` by writing `_f32` on the number literals; the call is the same.
@@ -1601,6 +1613,128 @@ Ok(Components { ghi: 600.0, dni: 393.114234196203, dhi: 298.8570253830262 })
 
 - **Method:** Applies the Orgill and Hollands diffuse fraction and the 87-degree direct-light cutoff.
 
+### airmass_kasten1966
+
+- **In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
+
+- **Call:** `ricemath_solar::decomposition::airmass_kasten1966`. `T` is `f32` or `f64`.
+
+```rust
+pub fn airmass_kasten1966<T: Float>(zenith: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 90).
+
+- **Result:** `Ok` holds `f32` or `f64`. Relative air mass, dimensionless, at least 1.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!(
+    "{:?}",
+    ricemath_solar::decomposition::airmass_kasten1966(0.0_f64)
+);
+```
+
+The program prints:
+
+```text
+Ok(0.9994939325912029)
+```
+
+- **Method:** Computes 1 / (cos z + 0.15 (93.885 - z)^-1.253), z in degrees (Maxwell 1987, read via task SOLAR-DISC-DIRECT-NORMAL-RS).
+
+### disc_kn
+
+- **In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
+
+- **Call:** `ricemath_solar::decomposition::disc_kn`. `T` is `f32` or `f64`.
+
+```rust
+pub fn disc_kn<T: Float>(kt: T, airmass: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `kt`: type `f32` or `f64`; unit dimensionless; meaning clearness index GHI / (I0n cos Z); limits [0, 1].
+- `airmass`: type `f32` or `f64`; unit dimensionless; meaning absolute air mass; limits greater than 0 (values above 12 are set to 12).
+
+- **Result:** `Ok` holds `f32` or `f64`. Direct beam transmittance `Kn`, dimensionless, at least 0.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!(
+    "{:?}",
+    ricemath_solar::decomposition::disc_kn(0.5_f64, 1.5)
+);
+```
+
+The program prints:
+
+```text
+Ok(0.1604753327281676)
+```
+
+- **Method:** Kn = Knc - dKn, equations (3-3) and (3-8) to (3-17) of Maxwell 1987. The first constant of Knc is 0.866: the scanned report prints 0.886, struck out by hand and written as 0.866.
+
+### disc
+
+- **In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
+
+- **Call:** `ricemath_solar::decomposition::disc`. `T` is `f32` or `f64`.
+
+```rust
+pub fn disc<T: Float>(
+    ghi: T,
+    zenith: T,
+    i0_normal: T,
+    airmass_absolute: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `ghi`: type `f32` or `f64`; unit W/m²; meaning all sunlight on a horizontal surface; limits at least 0.
+- `zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 90).
+- `i0_normal`: type `f32` or `f64`; unit W/m²; meaning direct sunlight outside the atmosphere on a surface facing the Sun; limits greater than 0.
+- `airmass_absolute`: type `f32` or `f64`; unit dimensionless; meaning absolute air mass; limits greater than 0 (values above 12 are set to 12).
+
+- **Result:** `Ok` holds `f32` or `f64`. Direct normal irradiance in W/m², at least 0; zero when `ghi` is zero.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!(
+    "{:?}",
+    ricemath_solar::decomposition::disc(
+        600.0_f64,
+        40.0,
+        1361.0,
+        1.3,
+    )
+);
+```
+
+The program prints:
+
+```text
+Ok(333.365122669632)
+```
+
+- **Method:** In = I0n Kn with Kt = GHI / (I0n cos Z) capped at 1.
+
 ### closure_dni
 
 - **In plain words:** Finds direct sunlight when total and scattered sunlight are known. Use it to fill a missing measurement.
@@ -2012,6 +2146,128 @@ Ok(167.774131030579)
 ```
 
 - **Method:** Uses the Reindl sky-light model.
+
+### perez_sky_diffuse
+
+- **In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model that most solar energy programs use as the standard.
+
+- **Call:** `ricemath_solar::transposition::perez_sky_diffuse`. `T` is `f32` or `f64`.
+
+```rust
+pub fn perez_sky_diffuse<T: Float>(
+    surface_tilt: T,
+    surface_azimuth: T,
+    solar_zenith: T,
+    solar_azimuth: T,
+    dni: T,
+    dhi: T,
+    dni_extra: T,
+    airmass_absolute: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `surface_tilt`: type `f32` or `f64`; unit degrees; meaning surface slope; limits [0, 180].
+- `surface_azimuth`: type `f32` or `f64`; unit degrees eastward from north; meaning surface direction; limits [-360, 360].
+- `solar_zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 180].
+- `solar_azimuth`: type `f32` or `f64`; unit degrees eastward from north; meaning Sun direction; limits [-360, 360].
+- `dni`: type `f32` or `f64`; unit W/m²; meaning direct sunlight on a surface facing the Sun; limits at least 0.
+- `dhi`: type `f32` or `f64`; unit W/m²; meaning scattered sunlight on a horizontal surface; limits at least 0.
+- `dni_extra`: type `f32` or `f64`; unit W/m²; meaning direct sunlight outside the atmosphere; limits greater than 0.
+- `airmass_absolute`: type `f32` or `f64`; no unit; meaning air mass corrected for pressure; limits at least 0.
+
+- **Result:** `Ok` holds `f32` or `f64`. Sky diffuse irradiance on the panel, in W/m². A sum below 0 gives 0, and a DHI of 0 gives 0. The result jumps where the sky clearness crosses a bin bound.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!(
+    "{:?}",
+    ricemath_solar::transposition::perez_sky_diffuse(
+        30.0_f64,
+        180.0,
+        40.0,
+        170.0,
+        800.0,
+        150.0,
+        1361.0,
+        1.3,
+    )
+);
+```
+
+The program prints:
+
+```text
+Ok(184.62559165116593)
+```
+
+- **Method:** Uses the Perez 1990 sky-light model (Sandia PV Performance Modeling Collaborative page "Perez Sky Diffuse Model").
+
+### perez_components
+
+- **In plain words:** Gives the three parts of the Perez sky light on a sloped panel: even, around the Sun and at the horizon.
+
+- **Call:** `ricemath_solar::transposition::perez_components`. `T` is `f32` or `f64`.
+
+```rust
+pub fn perez_components<T: Float>(
+    surface_tilt: T,
+    surface_azimuth: T,
+    solar_zenith: T,
+    solar_azimuth: T,
+    dni: T,
+    dhi: T,
+    dni_extra: T,
+    airmass_absolute: T,
+) -> Result<PerezComponents<T>, Error>
+```
+
+- **Inputs:**
+
+- `surface_tilt`: type `f32` or `f64`; unit degrees; meaning surface slope; limits [0, 180].
+- `surface_azimuth`: type `f32` or `f64`; unit degrees eastward from north; meaning surface direction; limits [-360, 360].
+- `solar_zenith`: type `f32` or `f64`; unit degrees from vertical; meaning Sun position; limits [0, 180].
+- `solar_azimuth`: type `f32` or `f64`; unit degrees eastward from north; meaning Sun direction; limits [-360, 360].
+- `dni`: type `f32` or `f64`; unit W/m²; meaning direct sunlight on a surface facing the Sun; limits at least 0.
+- `dhi`: type `f32` or `f64`; unit W/m²; meaning scattered sunlight on a horizontal surface; limits at least 0.
+- `dni_extra`: type `f32` or `f64`; unit W/m²; meaning direct sunlight outside the atmosphere; limits greater than 0.
+- `airmass_absolute`: type `f32` or `f64`; no unit; meaning air mass corrected for pressure; limits at least 0.
+
+- **Result:** `Ok` holds a `PerezComponents` with the fields `isotropic`, `circumsolar` and `horizon`, in W/m². The parts are not clamped.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN, infinite or outside its limit in the Inputs table. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!(
+    "{:?}",
+    ricemath_solar::transposition::perez_components(
+        30.0_f64,
+        180.0,
+        40.0,
+        170.0,
+        800.0,
+        150.0,
+        1361.0,
+        1.3,
+    )
+);
+```
+
+The program prints:
+
+```text
+Ok(PerezComponents { isotropic: 58.7619541278988, circumsolar: 111.31498217424462, horizon: 14.548655349022505 })
+```
+
+- **Method:** Uses the Perez 1990 sky-light model.
 
 ### klucher_sky_diffuse
 
@@ -2621,6 +2877,278 @@ Ok(50.0)
 
 - **Method:** Uses the Ross NOCT model.
 
+### desoto_parameters
+
+- **In plain words:** Calculates the five circuit values of a solar module at the sunlight and cell temperature you give.
+
+- **Call:** `ricemath_solar::single_diode::desoto_parameters`. `T` is `f32` or `f64`.
+
+```rust
+pub fn desoto_parameters<T: Float>(
+    s: T,
+    t_cell: T,
+    alpha_sc: T,
+    a_ref: T,
+    il_ref: T,
+    i0_ref: T,
+    rsh_ref: T,
+    rs: T,
+    eg_ref: T,
+    deg_dt: T,
+) -> Result<DesotoParameters<T>, Error>
+```
+
+- **Inputs:**
+
+- `s`: type `f32` or `f64`; unit W/m²; meaning effective irradiance, with the air mass modifier; limits at least 0.
+- `t_cell`: type `f32` or `f64`; unit °C; meaning cell temperature; limits above -273.15.
+- `alpha_sc`: unit A/K; meaning short-circuit current temperature coefficient; limits finite.
+- `a_ref`: unit V; meaning ideality factor at 25 °C; limits greater than 0.
+- `il_ref`: unit A; meaning photocurrent at 1000 W/m² and 25 °C; limits at least 0.
+- `i0_ref`: unit A; meaning saturation current at reference; limits greater than 0.
+- `rsh_ref`: unit ohm; meaning shunt resistance at reference; limits greater than 0, infinity allowed.
+- `rs`: unit ohm; meaning series resistance; limits at least 0.
+- `eg_ref`: unit eV; meaning band gap at 25 °C (1.121 for silicon); limits greater than 0.
+- `deg_dt`: unit 1/K; meaning band gap temperature coefficient (-0.0002677 for silicon); limits finite.
+
+- **Result:** `Ok` holds a `DesotoParameters` record with `il`, `i0`, `a`, `rs` and `rsh`.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN or outside its limit in the Inputs list. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::single_diode::desoto_parameters(800.0_f64, 50.0, 0.003, 1.8, 6.0, 1e-10, 300.0, 0.3, 1.121, -0.0002677));
+```
+
+The program prints:
+
+```text
+Ok(DesotoParameters { il: 4.86, i0: 4.873696868406619e-9, a: 1.950930739560624, rs: 0.3, rsh: 375.0 })
+```
+
+- **Method:** Uses the De Soto five-parameter equations.
+
+### current_at_voltage
+
+- **In plain words:** Calculates the current a solar module gives at a terminal voltage.
+
+- **Call:** `ricemath_solar::single_diode::current_at_voltage`. `T` is `f32` or `f64`.
+
+```rust
+pub fn current_at_voltage<T: Float>(
+    v: T,
+    il: T,
+    i0: T,
+    a: T,
+    rs: T,
+    rsh: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `v`: type `f32` or `f64`; unit V; meaning terminal voltage; limits at least 0.
+- `il`: type `f32` or `f64`; unit A; meaning photocurrent; limits at least 0.
+- `i0`: type `f32` or `f64`; unit A; meaning diode saturation current; limits greater than 0.
+- `a`: type `f32` or `f64`; unit V; meaning modified ideality factor; limits greater than 0.
+- `rs`: type `f32` or `f64`; unit ohm; meaning series resistance; limits at least 0.
+- `rsh`: type `f32` or `f64`; unit ohm; meaning shunt resistance; limits greater than 0, infinity allowed.
+
+- **Result:** `Ok` holds the current in A.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN or outside its limit in the Inputs list. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::single_diode::current_at_voltage(30.0_f64, 6.0, 1e-10, 1.8, 0.3, 300.0));
+```
+
+The program prints:
+
+```text
+Ok(5.889491625233302)
+```
+
+- **Method:** Solves the single-diode circuit equation by its diode voltage.
+
+### voltage_at_current
+
+- **In plain words:** Calculates the voltage a solar module gives at a current.
+
+- **Call:** `ricemath_solar::single_diode::voltage_at_current`. `T` is `f32` or `f64`.
+
+```rust
+pub fn voltage_at_current<T: Float>(
+    i: T,
+    il: T,
+    i0: T,
+    a: T,
+    rs: T,
+    rsh: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `i`: type `f32` or `f64`; unit A; meaning current; limits from 0 to `il`.
+- `il`: type `f32` or `f64`; unit A; meaning photocurrent; limits at least 0.
+- `i0`: type `f32` or `f64`; unit A; meaning diode saturation current; limits greater than 0.
+- `a`: type `f32` or `f64`; unit V; meaning modified ideality factor; limits greater than 0.
+- `rs`: type `f32` or `f64`; unit ohm; meaning series resistance; limits at least 0.
+- `rsh`: type `f32` or `f64`; unit ohm; meaning shunt resistance; limits greater than 0, infinity allowed.
+
+- **Result:** `Ok` holds the voltage in V.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN or outside its limit in the Inputs list. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::single_diode::voltage_at_current(3.0_f64, 6.0, 1e-10, 1.8, 0.3, 300.0));
+```
+
+The program prints:
+
+```text
+Ok(42.43520728268734)
+```
+
+- **Method:** Solves the single-diode circuit equation by its diode voltage.
+
+### open_circuit_voltage
+
+- **In plain words:** Calculates the voltage of a solar module with no current.
+
+- **Call:** `ricemath_solar::single_diode::open_circuit_voltage`. `T` is `f32` or `f64`.
+
+```rust
+pub fn open_circuit_voltage<T: Float>(
+    il: T,
+    i0: T,
+    a: T,
+    rs: T,
+    rsh: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `il`: type `f32` or `f64`; unit A; meaning photocurrent; limits at least 0.
+- `i0`: type `f32` or `f64`; unit A; meaning diode saturation current; limits greater than 0.
+- `a`: type `f32` or `f64`; unit V; meaning modified ideality factor; limits greater than 0.
+- `rs`: type `f32` or `f64`; unit ohm; meaning series resistance; limits at least 0.
+- `rsh`: type `f32` or `f64`; unit ohm; meaning shunt resistance; limits greater than 0, infinity allowed.
+
+- **Result:** `Ok` holds the voltage in V.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN or outside its limit in the Inputs list. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::single_diode::open_circuit_voltage(6.0_f64, 1e-10, 1.8, 0.3, 300.0));
+```
+
+The program prints:
+
+```text
+Ok(44.62650969039116)
+```
+
+- **Method:** Solves the zero-current case of the circuit equation.
+
+### short_circuit_current
+
+- **In plain words:** Calculates the current of a solar module with no voltage.
+
+- **Call:** `ricemath_solar::single_diode::short_circuit_current`. `T` is `f32` or `f64`.
+
+```rust
+pub fn short_circuit_current<T: Float>(
+    il: T,
+    i0: T,
+    a: T,
+    rs: T,
+    rsh: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `il`: type `f32` or `f64`; unit A; meaning photocurrent; limits at least 0.
+- `i0`: type `f32` or `f64`; unit A; meaning diode saturation current; limits greater than 0.
+- `a`: type `f32` or `f64`; unit V; meaning modified ideality factor; limits greater than 0.
+- `rs`: type `f32` or `f64`; unit ohm; meaning series resistance; limits at least 0.
+- `rsh`: type `f32` or `f64`; unit ohm; meaning shunt resistance; limits greater than 0, infinity allowed.
+
+- **Result:** `Ok` holds the current in A.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN or outside its limit in the Inputs list. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::single_diode::short_circuit_current(6.0_f64, 1e-10, 1.8, 0.3, 300.0));
+```
+
+The program prints:
+
+```text
+Ok(5.994005993834608)
+```
+
+- **Method:** Solves the zero-voltage case of the circuit equation.
+
+### max_power_point
+
+- **In plain words:** Finds the voltage and current where a solar module gives the most power.
+
+- **Call:** `ricemath_solar::single_diode::max_power_point`. `T` is `f32` or `f64`.
+
+```rust
+pub fn max_power_point<T: Float>(
+    il: T,
+    i0: T,
+    a: T,
+    rs: T,
+    rsh: T,
+) -> Result<MaxPowerPoint<T>, Error>
+```
+
+- **Inputs:**
+
+- `il`: type `f32` or `f64`; unit A; meaning photocurrent; limits at least 0.
+- `i0`: type `f32` or `f64`; unit A; meaning diode saturation current; limits greater than 0.
+- `a`: type `f32` or `f64`; unit V; meaning modified ideality factor; limits greater than 0.
+- `rs`: type `f32` or `f64`; unit ohm; meaning series resistance; limits at least 0.
+- `rsh`: type `f32` or `f64`; unit ohm; meaning shunt resistance; limits greater than 0, infinity allowed.
+
+- **Result:** `Ok` holds a `MaxPowerPoint` record with `v_mp`, `i_mp`, `p_mp`, `i_sc`, `v_oc` and `fill_factor`.
+
+- **Errors:** The function returns `Err(Error)` in two cases.
+  - `Error::InvalidInput { name, reason }`: an input is NaN or outside its limit in the Inputs list. `name` is the first input that fails. Give a finite value inside the limit.
+  - `Error::NoValue { reason }`: a calculated result is not finite. Use inputs that are less extreme, so that the result stays finite.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::single_diode::max_power_point(6.0_f64, 1e-10, 1.8, 0.3, 300.0));
+```
+
+The program prints:
+
+```text
+Ok(MaxPowerPoint { v_mp: 37.44784158265114, i_mp: 5.594074575024251, p_mp: 209.48601848704465, i_sc: 5.994005993834608, v_oc: 44.62650969039116, fill_factor: 0.7831499930062066 })
+```
+
+- **Method:** Finds the zero of the power slope between short circuit and open circuit.
+
 ### noct_simple_temperature
 
 - **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
@@ -2803,7 +3331,7 @@ The methods are published models. The code is new: no code of another program wa
 - Air mass: Kasten and Young. Extraterrestrial irradiance: Spencer.
 - Clear sky: Haurwitz, and Ineichen and Perez.
 - Splitting sunlight: Erbs, Klein and Duffie; Boland; Orgill and Hollands.
-- Sloped panels: Hay and Davies; Reindl; Klucher; King.
+- Sloped panels: Hay and Davies; Reindl; Perez; Klucher; King.
 - Light entry losses: ASHRAE; Martin and Ruiz; Fresnel and Beer–Lambert; Schlick; Sandia.
 - Temperature: Sandia (King, Boyson and Kratochvil), Faiman, PVsyst, Ross and NOCT.
 

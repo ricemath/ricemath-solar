@@ -87,6 +87,7 @@ pub mod delta_t;
 pub mod geometry;
 pub mod iam;
 pub mod position;
+pub mod single_diode;
 pub mod spa_geocentric;
 pub mod spa_topocentric;
 pub mod time;

@@ -89,6 +89,27 @@ CLOSED = [
         "jump",
     ),
     (
+        "spa_topocentric",
+        "topocentric hour angle wraps by 360 degrees",
+        "src/spa_topocentric/uncertain_forms.rs:topocentric_dual",
+        "step 360",
+        "jump",
+    ),
+    (
+        "spa_topocentric",
+        "refraction switches on at -(0.26667 + refraction)",
+        "src/spa_topocentric/uncertain_forms.rs:topocentric_dual",
+        "step of the refraction at the horizon, about 0.5 degree",
+        "jump",
+    ),
+    (
+        "spa_topocentric",
+        "azimuth wraps by 360 degrees",
+        "src/spa_topocentric/uncertain_forms.rs:topocentric_dual",
+        "step 360",
+        "jump",
+    ),
+    (
         "spa_geocentric",
         "longitude, right ascension and sidereal time wrap",
         "src/spa_geocentric.rs:limit",
@@ -212,18 +233,40 @@ OPEN = [
         "src/transposition.rs:315-323",
     ),
     ("klucher_sky_diffuse", "result clamped at 0", "src/transposition.rs:372"),
+    (
+        "perez_components",
+        "dhi == 0 branch; e bin bounds (jump); cos(aoi) clamped at 0; cos(zenith) floor cos 85 deg",
+        "src/transposition.rs:533-552",
+    ),
+    (
+        "perez_sky_diffuse",
+        "e bin bounds (jump); sum clamped at 0; dhi == 0 branch",
+        "src/transposition.rs:599-620",
+    ),
     ("king_sky_diffuse", "result clamped at 0", "src/transposition.rs:437"),
 ]
 NO_SEAM_NOTE = "none read in src/ (one closed form on the whole domain)"
 
 # Reasons for the functions that are not in scope.
+IMPLICIT_ROOT = (
+    "implicit root found by iteration; the first-order rule needs implicit-function "
+    "derivatives, left to a later task (docs/expansion/single-diode-pv-model.md)"
+)
 OUT = {
+    "desoto_parameters": IMPLICIT_ROOT,
+    "current_at_voltage": IMPLICIT_ROOT,
+    "voltage_at_current": IMPLICIT_ROOT,
+    "open_circuit_voltage": IMPLICIT_ROOT,
+    "short_circuit_current": IMPLICIT_ROOT,
+    "max_power_point": IMPLICIT_ROOT,
     "julian_day": "integer arguments (year, month): exact calendar function",
     "sapm_iam": "takes an array of coefficients",
     "table_iam": "takes slices (table of angles and values)",
     "faiman_temperature_batch": "batch function (slices)",
     "pvsyst_temperature_batch": "batch function (slices)",
     "ross_temperature_batch": "batch function (slices)",
+    "disc_kn": "empirical fit with a step at kt = 0.60 and no stated input uncertainty",
+    "disc": "empirical fit with a step at kt = 0.60 and no stated input uncertainty",
     "batch_kernel": "helper: returns a name, no number",
 }
 

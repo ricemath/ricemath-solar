@@ -97,8 +97,18 @@ func TestIsotropicSkyDiffuseGroundDiffuseBeamComponentHayDaviesSkyDiffuse(t *tes
 }
 
 // pendingGo lists the Rust functions for uncertain numbers (`_u` and `_propagate`) that Go does not
-// have yet. The Go row for uncertain numbers empties this list.
+// have yet. The Go row for uncertain numbers empties this list. The DISC functions of
+// SOLAR-DISC-DIRECT-NORMAL-RS are also here until the Go row for them is done.
 var pendingGo = []string{
+	"airmass_kasten",
+	"disc_kn",
+	"disc",
+	"perez_components",
+	"perez_sky_diffuse",
+	"perez_sky_diffuse_u",
+	"perez_sky_diffuse_propagate",
+	"perez_components_u",
+	"perez_components_propagate",
 	"sandia_module_temperature_u",
 	"sandia_module_temperature_propagate",
 	"sandia_cell_temperature_u",
@@ -201,6 +211,8 @@ var pendingGo = []string{
 	"spa_geocentric_propagate",
 	"sun_rise_transit_set_u",
 	"sun_rise_transit_set_propagate",
+	"spa_topocentric_u",
+	"spa_topocentric_propagate",
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {

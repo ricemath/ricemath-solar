@@ -155,5 +155,26 @@ is
          end loop;
          return O;
       end Build;
+
+      function Seam_Note
+        (O      : Output;
+         Input  : Positive;
+         Name   : String;
+         Dec    : Real;
+         Dec_Sd : Real) return Output
+      is
+         R : Output := O;
+      begin
+         if R.N.Kind = None
+           and then Dec_Sd > 0.0
+           and then abs Dec <= 2.0 * Dec_Sd
+         then
+            R.N :=
+              (Kind  => Near_Limit,
+               Input => Input,
+               Name  => Texts.To_Bounded_String (Name));
+         end if;
+         return R;
+      end Seam_Note;
    end Generic_Measured;
 end Ricemath_Solar.Uncertain;

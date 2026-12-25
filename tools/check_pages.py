@@ -15,6 +15,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Ada", "docs/ada.md"),
         ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
         ("Fortran", "fortran/README.md"),
+        ("COBOL", "cobol/README.md"),
         ("MATLAB and Octave", "docs/matlab.md"),
         ("C# and .NET", "csharp/README.md"),
         ("Excel", "docs/excel.md"),
@@ -36,7 +37,11 @@ BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
 # The Go function Position is the port of solar_position.
 GO_NAMES = {"position": "solarposition"}
 # Functions that only the Rust crate has so far; other language pages list them when ported.
-RUST_ONLY = {"deltat"}
+RUST_ONLY = {
+    "deltat", "disc", "disckn", "airmasskasten1966", "perezcomponents", "perezskydiffuse",
+    "desotoparameters", "currentatvoltage", "voltageatcurrent", "opencircuitvoltage",
+    "shortcircuitcurrent", "maxpowerpoint",
+}
 PLACEHOLDERS = ("under-construction.md", "numbers-with-an-uncertainty.md")
 FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
@@ -134,7 +139,8 @@ def check(root: pathlib.Path) -> list[str]:
     entries = {normal(n): plain(b) for n, b in sections(text)}
     canonical = {normal(n): entries.get(normal(n), "") for n in public_names(root)}
     paths = {root / p for p in ("README.md", "python/README.md", "wasm/js/README.md",
-                               "go/README.md", "r/README.md", "java/README.md", "csharp/README.md")}
+                               "go/README.md", "r/README.md", "java/README.md", "csharp/README.md",
+                               "cobol/README.md")}
     paths.update((root / "docs").glob("*.md"))
     paths.update((root / "docs/pages").glob("*.md"))
     paths.add(root / "docs/guide/numbers-with-an-uncertainty.md")

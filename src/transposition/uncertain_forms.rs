@@ -6,12 +6,12 @@
 
 use super::{
     beam_component, ground_diffuse, hay_davies_sky_diffuse, isotropic_sky_diffuse,
-    king_sky_diffuse, klucher_sky_diffuse, reindl_sky_diffuse,
+    king_sky_diffuse, klucher_sky_diffuse, perez_components, perez_sky_diffuse, reindl_sky_diffuse,
 };
 use crate::Float;
 use crate::uncertain::{
     Call, Correlation, Dual, Measured, Model, Propagated, Range, Seam, Spec, Uncertain,
-    UncertainError, pick, single, single_forms,
+    UncertainError, multi, output_structs, pick, single, single_forms,
 };
 
 const POS: Range = (Some(0.0), None);
@@ -448,3 +448,340 @@ single_forms!(
     ],
     "The clamp of the result at 0 is a corner (the value is continuous): a nominal point within 2 standard deviations gives the result with a near-limit warning."
 );
+
+// ---------------------------------------------------------------- perez_sky_diffuse
+
+const PEREZ_SPEC: Spec<8> = Spec {
+    names: [
+        "surface_tilt",
+        "surface_azimuth",
+        "solar_zenith",
+        "solar_azimuth",
+        "dni",
+        "dhi",
+        "dni_extra",
+        "airmass_absolute",
+    ],
+    ranges: [TILT, ANGLE_360, TILT, ANGLE_360, POS, POS, POS, POS],
+};
+
+const BIN_JUMP: Seam = Seam {
+    input: "dni",
+    reason: "the sky clearness crosses a bound of a Perez bin and the coefficients change",
+};
+const DHI_ZERO: Seam = Seam {
+    input: "dhi",
+    reason: "the formula changes at dhi 0",
+};
+const F1_FLOOR: Seam = Seam {
+    input: "airmass_absolute",
+    reason: "the circumsolar factor F1 is clamped at 0",
+};
+const HORIZON_FLOOR: Seam = Seam {
+    input: "solar_zenith",
+    reason: "the cosine of the zenith has the floor cos 85 degrees",
+};
+
+with_fn!(
+    perez_with,
+    8,
+    PEREZ_SPEC,
+    [
+        CLAMP_HI,
+        CLAMP_LO,
+        AOI_FLOOR,
+        DHI_ZERO,
+        BIN_JUMP,
+        BIN_JUMP,
+        BIN_JUMP,
+        BIN_JUMP,
+        BIN_JUMP,
+        BIN_JUMP,
+        BIN_JUMP,
+        F1_FLOOR,
+        HORIZON_FLOOR,
+        RESULT_FLOOR
+    ],
+    |v| perez_sky_diffuse(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7]),
+    |x: &[f64; 8], sel| {
+        let (c, [d0, d1]) = cos_aoi(x, sel, 0);
+        let a = floor0(c, sel, 2);
+        let zr = Dual::var(x[2], 2).rad();
+        let (dni, dhi) = (Dual::var(x[4], 4), Dual::var(x[5], 5));
+        let kz3 = (zr * zr * zr).scale(1.041);
+        let on = pick(x[5] > 0.0, sel, 3);
+        let e = if on {
+            ((dhi + dni) / dhi + kz3) / (Dual::c(1.0) + kz3)
+        } else {
+            Dual::c(1.0)
+        };
+        let bin = super::PEREZ_BINS
+            .iter()
+            .enumerate()
+            .filter(|(i, bound)| pick(e.v >= **bound, sel, 4 + *i))
+            .count();
+        let bins = super::PEREZ_BINS.map(|bound| e - Dual::c(bound));
+        let k = super::perez_row(bin);
+        let d = dhi * Dual::var(x[7], 7) / Dual::var(x[6], 6);
+        let f1_raw = Dual::c(k[0]) + d.scale(k[1]) + zr.scale(k[2]);
+        let f1 = if pick(f1_raw.v >= 0.0, sel, 11) {
+            f1_raw
+        } else {
+            Dual::c(0.0)
+        };
+        let f2 = Dual::c(k[3]) + d.scale(k[4]) + zr.scale(k[5]);
+        let floor85 = Dual::<0>::c(85.0).rad().cos().v;
+        let cz = zr.cos();
+        let b = if pick(cz.v >= floor85, sel, 12) {
+            cz
+        } else {
+            Dual::c(floor85)
+        };
+        let (_, hc) = half(x[0], 0);
+        let raw = dhi
+            * ((Dual::c(1.0) - f1) * hc * hc + f1 * a / b + f2 * Dual::var(x[0], 0).rad().sin());
+        Model {
+            out: [floor0(raw, sel, 13)],
+            dec: [
+                d0,
+                d1,
+                c,
+                dhi,
+                bins[0],
+                bins[1],
+                bins[2],
+                bins[3],
+                bins[4],
+                bins[5],
+                bins[6],
+                f1_raw,
+                cz - Dual::c(floor85),
+                raw,
+            ],
+        }
+    }
+);
+
+single_forms!(
+    transposition,
+    perez_sky_diffuse,
+    perez_sky_diffuse_u,
+    perez_sky_diffuse_propagate,
+    perez_with,
+    8,
+    [
+        (surface_tilt, 30.0, 0.5),
+        (surface_azimuth, 180.0, 1.0),
+        (solar_zenith, 40.0, 0.5),
+        (solar_azimuth, 150.0, 1.0),
+        (dni, 800.0, 20.0),
+        (dhi, 100.0, 5.0),
+        (dni_extra, 1361.0, 2.0),
+        (airmass_absolute, 1.3, 0.05)
+    ],
+    "The clamps of the cosine, of F1, of the cosine of the zenith and of the result are corners (the value is continuous). The coefficients change at each bound of the sky clearness bins: that is a jump, and the output is unavailable with a reason when a bound is within the uncertainty."
+);
+
+// ---------------------------------------------------------------- perez_components
+
+output_structs!(
+    PerezComponentsU,
+    PerezComponentsP,
+    3,
+    "let r = ricemath_solar::transposition::perez_components_propagate(&[30.0, 180.0, 40.0, 150.0, 800.0, 100.0, 1361.0, 1.3], &[0.5, 1.0, 0.5, 1.0, 20.0, 5.0, 2.0, 0.05], None)?;",
+    [
+        (isotropic, "Isotropic part of the sky diffuse in W/m²."),
+        (circumsolar, "Circumsolar part of the sky diffuse in W/m²."),
+        (
+            horizon,
+            "Horizon-brightening part of the sky diffuse in W/m²."
+        )
+    ]
+);
+
+#[expect(
+    clippy::too_many_lines,
+    reason = "one table of eight inputs and six outputs"
+)]
+fn perez_components_with(
+    values: &[f64; 8],
+    std_devs: &[f64; 8],
+    corr: Correlation<'_, f64, 8>,
+    strict: bool,
+) -> Result<PerezComponentsP<8>, UncertainError> {
+    let call = Call {
+        values,
+        std_devs,
+        corr,
+        strict,
+    };
+    let seams = [
+        CLAMP_HI,
+        CLAMP_LO,
+        AOI_FLOOR,
+        DHI_ZERO,
+        BIN_JUMP,
+        BIN_JUMP,
+        BIN_JUMP,
+        BIN_JUMP,
+        BIN_JUMP,
+        BIN_JUMP,
+        BIN_JUMP,
+        F1_FLOOR,
+        HORIZON_FLOOR,
+    ];
+    let plain = perez_components(
+        values[0], values[1], values[2], values[3], values[4], values[5], values[6], values[7],
+    )
+    .map(|p| [p.isotropic, p.circumsolar, p.horizon]);
+    multi(&PEREZ_SPEC, plain, &call, &seams, |x: &[f64; 8], sel| {
+        let (c, [d0, d1]) = cos_aoi(x, sel, 0);
+        let a = floor0(c, sel, 2);
+        let zr = Dual::var(x[2], 2).rad();
+        let (dni, dhi) = (Dual::var(x[4], 4), Dual::var(x[5], 5));
+        let kz3 = (zr * zr * zr).scale(1.041);
+        let on = pick(x[5] > 0.0, sel, 3);
+        let e = if on {
+            ((dhi + dni) / dhi + kz3) / (Dual::c(1.0) + kz3)
+        } else {
+            Dual::c(1.0)
+        };
+        let bin = super::PEREZ_BINS
+            .iter()
+            .enumerate()
+            .filter(|(i, bound)| pick(e.v >= **bound, sel, 4 + *i))
+            .count();
+        let bins = super::PEREZ_BINS.map(|bound| e - Dual::c(bound));
+        let k = super::perez_row(bin);
+        let d = dhi * Dual::var(x[7], 7) / Dual::var(x[6], 6);
+        let f1_raw = Dual::c(k[0]) + d.scale(k[1]) + zr.scale(k[2]);
+        let f1 = if pick(f1_raw.v >= 0.0, sel, 11) {
+            f1_raw
+        } else {
+            Dual::c(0.0)
+        };
+        let f2 = Dual::c(k[3]) + d.scale(k[4]) + zr.scale(k[5]);
+        let floor85 = Dual::<0>::c(85.0).rad().cos().v;
+        let cz = zr.cos();
+        let b = if pick(cz.v >= floor85, sel, 12) {
+            cz
+        } else {
+            Dual::c(floor85)
+        };
+        let (_, hc) = half(x[0], 0);
+        let tilt_sin = Dual::var(x[0], 0).rad().sin();
+        Model {
+            out: [
+                dhi * (Dual::c(1.0) - f1) * hc * hc,
+                dhi * f1 * a / b,
+                dhi * f2 * tilt_sin,
+            ],
+            dec: [
+                d0,
+                d1,
+                c,
+                dhi,
+                bins[0],
+                bins[1],
+                bins[2],
+                bins[3],
+                bins[4],
+                bins[5],
+                bins[6],
+                f1_raw,
+                cz - Dual::c(floor85),
+            ],
+        }
+    })
+    .map(PerezComponentsP::from_array)
+}
+
+/// Calculates `perez_components` for numbers with an uncertainty. Pass one [`Measured`] for
+/// each input in the order of the plain function.
+///
+/// # Usage
+///
+/// The values have the same bits as the plain call. The clamps are corners. The coefficients
+/// change at each bound of the sky clearness bins: that is a jump, and the outputs are
+/// unavailable with a reason when a bound is within 2 standard deviations. When no output is
+/// left the call gives [`UncertainError::Unavailable`]. `f64` only.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] for the errors of [`perez_components`]; other variants name a bad
+/// `std_dev` or an unavailable result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_solar::transposition::perez_components_u;
+/// use ricemath_solar::uncertain::Measured;
+/// let m = |v, s| Measured::new(v, s);
+/// let r = perez_components_u(m(30.0, 0.5)?, m(180.0, 1.0)?, m(40.0, 0.5)?, m(150.0, 1.0)?,
+///     m(800.0, 20.0)?, m(100.0, 5.0)?, m(1361.0, 2.0)?, m(1.3, 0.05)?)?;
+/// let _ = r.horizon;
+/// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// [`perez_components`] is the plain call; [`perez_components_propagate`] is the other form.
+pub fn perez_components_u(
+    surface_tilt: Measured<f64>,
+    surface_azimuth: Measured<f64>,
+    solar_zenith: Measured<f64>,
+    solar_azimuth: Measured<f64>,
+    dni: Measured<f64>,
+    dhi: Measured<f64>,
+    dni_extra: Measured<f64>,
+    airmass_absolute: Measured<f64>,
+) -> Result<PerezComponentsU, UncertainError> {
+    let all = [
+        surface_tilt,
+        surface_azimuth,
+        solar_zenith,
+        solar_azimuth,
+        dni,
+        dhi,
+        dni_extra,
+        airmass_absolute,
+    ];
+    perez_components_with(&all.map(|m| m.value), &all.map(|m| m.std_dev), None, false)
+        .map(PerezComponentsP::into_outputs)
+}
+
+/// Calculates `perez_components` from arrays of values and standard deviations, with an
+/// optional correlation matrix, and gives the full gradient of each output.
+///
+/// # Usage
+///
+/// Pass arrays in the order of the plain function.
+///
+/// # Errors
+///
+/// [`UncertainError`] for a bad `std_dev` or correlation; [`UncertainError::Plain`] for the
+/// errors of [`perez_components`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_solar::transposition::perez_components_propagate;
+/// let r = perez_components_propagate(
+///     &[30.0, 180.0, 40.0, 150.0, 800.0, 100.0, 1361.0, 1.3],
+///     &[0.5, 1.0, 0.5, 1.0, 20.0, 5.0, 2.0, 0.05],
+///     None,
+/// )?;
+/// let _ = r.isotropic;
+/// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// [`perez_components`] is the plain call; [`perez_components_u`] is the other form.
+pub fn perez_components_propagate(
+    values: &[f64; 8],
+    std_devs: &[f64; 8],
+    correlation: Correlation<'_, f64, 8>,
+) -> Result<PerezComponentsP<8>, UncertainError> {
+    perez_components_with(values, std_devs, correlation, true)
+}

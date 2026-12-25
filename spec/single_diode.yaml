@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: single_diode
+module: single_diode
+status: implemented
+row: SOLAR-SINGLE-DIODE-PV-MODEL-RS
+functions: [desoto_parameters, current_at_voltage, voltage_at_current, open_circuit_voltage, short_circuit_current, max_power_point]
+signatures: |
+  pub fn desoto_parameters<T: Float>(s: T, t_cell: T, alpha_sc: T, a_ref: T, il_ref: T, i0_ref: T, rsh_ref: T, rs: T, eg_ref: T, deg_dt: T) -> Result<DesotoParameters<T>, Error>
+  pub fn current_at_voltage<T: Float>(v: T, il: T, i0: T, a: T, rs: T, rsh: T) -> Result<T, Error>
+  pub fn voltage_at_current<T: Float>(i: T, il: T, i0: T, a: T, rs: T, rsh: T) -> Result<T, Error>
+  pub fn open_circuit_voltage<T: Float>(il: T, i0: T, a: T, rs: T, rsh: T) -> Result<T, Error>
+  pub fn short_circuit_current<T: Float>(il: T, i0: T, a: T, rs: T, rsh: T) -> Result<T, Error>
+  pub fn max_power_point<T: Float>(il: T, i0: T, a: T, rs: T, rsh: T) -> Result<MaxPowerPoint<T>, Error>
+summary: "single-diode module model with the De Soto parameters: curve points, end points, maximum power point"
+fixture: ../data/single_diode.tsv open_circuit_voltage
+formula: "IL = S/Sref (IL_ref + alpha (T - Tref)); Eg = Eg_ref (1 + deg (T - Tref)); I0 = I0_ref (T/Tref)^3 exp((Eg_ref/Tref - Eg/T)/k); a = a_ref T/Tref; Rsh = Rsh_ref Sref/S; I(w) = IL - I0 expm1(w/a) - w/Rsh; V(w) = w - I(w) Rs"
+range_note: "s >= 0; t_cell > -273.15; il >= 0; i0 > 0; a > 0; rs >= 0; rsh > 0 and may be infinite; v >= 0; 0 <= i <= il"
+citations:
+  - source: "Sandia PV Performance Modeling Collaborative, De Soto Five-Parameter Module Model, https://pvpmc.sandia.gov/modeling-guide/2-dc-module-iv/single-diode-equivalent-circuit-models/de-soto-five-parameter-module-model/"
+    locator: missing
+    read: via
+    via: "task SOLAR-SINGLE-DIODE-PV-MODEL-RS (equations given in its text; the page was not read)"
+validation:
+  - route: O
+    what: "mpmath 60 digit bisection, f64 and f32 files, invalid inputs"
+    test: tests/single_diode.rs
+  - route: X
+    what: "numpy closed form a ln(1 + IL/I0) of the open-circuit voltage at Rs = 0 and infinite Rsh"
+    test: tests/single_diode.rs
+  - route: P
+    what: "circuit equation residual, 1000-point power scan, zero irradiance, reference conditions"
+    test: tests/single_diode.rs
+types: [f32, f64]

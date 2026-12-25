@@ -54,6 +54,9 @@ Excel status: both add-ins have a `_U` function beside each in-scope function th
 | `decomposition::closure_ghi` | in scope | dni in [T::ZERO, T::MAX]; dhi in [T::ZERO, T::MAX]; zenith in [T::ZERO, T::from_f64(180.0] | cos(zenith) clamped at 0 (`src/decomposition.rs:473`) | open: step not yet calculated |
 | `decomposition::closure_dhi` | in scope | ghi in [T::ZERO, T::MAX]; dni in [T::ZERO, T::MAX]; zenith in [T::ZERO, T::from_f64(180.0] | cos(zenith) clamped at 0; negative dhi branch (`src/decomposition.rs:507-508`) | open: step not yet calculated |
 | `decomposition::clearsky_index` | in scope | ghi in [T::ZERO, T::MAX]; clearsky_ghi in [T::ZERO, T::MAX] | ratio capped at max_index (`src/decomposition.rs:551`) | open: step not yet calculated |
+| `decomposition::airmass_kasten1966` | in scope | zenith in [T::ZERO, T::from_f64(90.0] | none read in src/ (one closed form on the whole domain) | none |
+| `decomposition::disc_kn` | not in scope | empirical fit with a step at kt = 0.60 and no stated input uncertainty | | |
+| `decomposition::disc` | not in scope | empirical fit with a step at kt = 0.60 and no stated input uncertainty | | |
 | `delta_t::delta_t` | in scope | year in [T::from_f64(-2000.0), T::from_f64(6000.0] | polynomial pieces at the year edges (-500, 500, 1600, 1700, 1800, 1860, 1900, 1920, 1941, 1961, 1986, 2005, 2050, 2150) (`src/delta_t.rs:85-184`) | open: step not yet calculated |
 | `geometry::cos_angle_of_incidence` | in scope | surface_tilt in [T::ZERO, d180]; surface_azimuth in [-d360, d360]; solar_zenith in [T::ZERO, d180]; solar_azimuth in [-d360, d360] | result clamped to [-1, 1] (`src/geometry.rs:72`) | open: step not yet calculated |
 | `geometry::relative_air_mass` | in scope | zenith in [T::ZERO, T::from_f64(180.0] | zenith > 90 is an error (the domain edge) (`src/geometry.rs:121`) | open: step not yet calculated |
@@ -82,9 +85,17 @@ Excel status: both add-ins have a `_U` function beside each in-scope function th
 | `position::sunset_hour_angle` | in scope | see the function doc | polar day and night branches (`src/position.rs:330-332`); step 0 (acos(-1) = 180, acos(1) = 0), slope infinite at the edge | corner |
 | `position::daily_extraterrestrial_horizontal` | in scope | see the function doc | polar day and night branches (`src/position.rs:376`); step 0 | corner |
 | `position::daily_extraterrestrial_horizontal` | in scope | see the function doc | integral clamped at 0 (`src/position.rs:376`); step 0 | corner |
+| `single_diode::desoto_parameters` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
+| `single_diode::current_at_voltage` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
+| `single_diode::voltage_at_current` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
+| `single_diode::open_circuit_voltage` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
+| `single_diode::short_circuit_current` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
+| `single_diode::max_power_point` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
 | `spa_geocentric::spa_geocentric` | in scope | jd in [990_557.5, 3_912_880.5]; delta_t in [-8000.0, 8000.0] | longitude, right ascension and sidereal time wrap (`src/spa_geocentric.rs:limit`); step 360 | jump |
 | `spa_geocentric::spa_geocentric` | in scope | jd in [990_557.5, 3_912_880.5]; delta_t in [-8000.0, 8000.0] | equation of time changes by 1440 minutes beyond +-20 (`src/spa_geocentric.rs:equation_of_time`); step 1440 | jump |
-| `spa_topocentric::spa_topocentric` | in scope | right_ascension finite; apparent_sidereal_time finite | none read in src/ (one closed form on the whole domain) | none |
+| `spa_topocentric::spa_topocentric` | in scope | right_ascension finite; apparent_sidereal_time finite | topocentric hour angle wraps by 360 degrees (`src/spa_topocentric/uncertain_forms.rs:topocentric_dual`); step 360 | jump |
+| `spa_topocentric::spa_topocentric` | in scope | right_ascension finite; apparent_sidereal_time finite | refraction switches on at -(0.26667 + refraction) (`src/spa_topocentric/uncertain_forms.rs:topocentric_dual`); step of the refraction at the horizon, about 0.5 degree | jump |
+| `spa_topocentric::spa_topocentric` | in scope | right_ascension finite; apparent_sidereal_time finite | azimuth wraps by 360 degrees (`src/spa_topocentric/uncertain_forms.rs:topocentric_dual`); step 360 | jump |
 | `time::julian_day` | not in scope | integer arguments (year, month): exact calendar function | | |
 | `time::unix_to_julian_day` | in scope | seconds finite | none read in src/ (one closed form on the whole domain) | none |
 | `transposition::isotropic_sky_diffuse` | in scope | surface_tilt in [T::ZERO, T::from_f64(180.0]; dhi in [T::ZERO, T::MAX] | none read in src/ (one closed form on the whole domain) | none |
@@ -94,3 +105,5 @@ Excel status: both add-ins have a `_U` function beside each in-scope function th
 | `transposition::reindl_sky_diffuse` | in scope | dni in [T::ZERO, T::MAX]; ghi in [T::ZERO, T::MAX]; dhi in [T::ZERO, T::MAX] | cos(zenith) floor 0.01745; result clamped at 0 (`src/transposition.rs:315-323`) | open: step not yet calculated |
 | `transposition::klucher_sky_diffuse` | in scope | ghi in [T::ZERO, T::MAX]; dhi in [T::ZERO, T::MAX] | result clamped at 0 (`src/transposition.rs:372`) | open: step not yet calculated |
 | `transposition::king_sky_diffuse` | in scope | see the function doc | result clamped at 0 (`src/transposition.rs:437`) | open: step not yet calculated |
+| `transposition::perez_components` | in scope | dni in [T::ZERO, T::MAX]; dhi in [T::ZERO, T::MAX]; airmass_absolute in [T::ZERO, T::MAX] | dhi == 0 branch; e bin bounds (jump); cos(aoi) clamped at 0; cos(zenith) floor cos 85 deg (`src/transposition.rs:533-552`) | open: step not yet calculated |
+| `transposition::perez_sky_diffuse` | in scope | see the function doc | e bin bounds (jump); sum clamped at 0; dhi == 0 branch (`src/transposition.rs:599-620`) | open: step not yet calculated |
