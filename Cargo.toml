@@ -12,7 +12,7 @@ repository = "https://github.com/ricemath/ricemath-solar"
 # Files of the crates.io package. The docs/ paths are read by tests/doc_examples.rs, tests/sverif.rs
 # and examples/validation_report.rs; tools/gate.sh checks the list (tuple EXTRA).
 include = [
-    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/src/**", "/tests/**", "/examples/**", "/benches/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     "/docs/guide/**", "/docs/go.md", "/docs/validation-report.json",

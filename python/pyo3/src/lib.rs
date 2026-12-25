@@ -6,6 +6,7 @@
 //! gives every public function of the ctypes layer.
 
 mod functions;
+mod keep;
 
 use core::ffi::CStr;
 
@@ -244,7 +245,8 @@ fn _raise_core_error(py: Python<'_>, kind: &str) -> PyResult<()> {
 }
 
 /// The module `pyrmathsolar._native_pyo3`.
-#[pymodule]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
 fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let ns = namespace(m.py())?;
     for name in EXPORTS {

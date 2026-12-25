@@ -1,3 +1,5 @@
+with Ricemath_Solar.Uncertain;
+
 --  Incidence angle modifiers (IAM), without units. The angle of incidence
 --  (Aoi) is in degrees. Every model gives 0 at Aoi >= 90.
 --  Invalid_Input: checks in signature order. No_Value: a nonfinite output.
@@ -42,5 +44,28 @@ is
       --  "angles" (outside [0,90]); "angles" (not strictly rising);
       --  "values" (outside [0,Real'Last]).
       function Table_Iam (Aoi : Real; Angles, Values : Reals) return Result;
+
+      --  Measured overloads: same names and argument order, Measured
+      --  arguments and an optional Correlation (identity by default). The
+      --  nominal value is the plain result. The branch at 90 degrees and the
+      --  clamp at 0 are corners: a nominal point within two standard
+      --  deviations gives the result with a near_limit note.
+      package M is new Ricemath_Solar.Uncertain.Generic_Measured (Real);
+      subtype Measured is M.Measured;
+      subtype Measured_Result is M.Result;
+      subtype Correlation is M.Correlation;
+      function Ashrae_Iam
+        (Aoi, B0 : Measured; R : Correlation := M.No_Correlation)
+         return Measured_Result;
+      function Martin_Ruiz_Iam
+        (Aoi, A_R : Measured; R : Correlation := M.No_Correlation)
+         return Measured_Result;
+      function Physical_Iam
+        (Aoi, N, Extinction, Thickness : Measured;
+         R                             : Correlation := M.No_Correlation)
+         return Measured_Result;
+      function Schlick_Iam
+        (Aoi : Measured; R : Correlation := M.No_Correlation)
+         return Measured_Result;
    end Generic_Models;
 end Ricemath_Solar.Iam;

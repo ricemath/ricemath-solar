@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: decomposition_disc
+module: decomposition
+types: [f32, f64]
+status: implemented
+row: SOLAR-DISC-DIRECT-NORMAL-RS
+functions: [airmass_kasten1966, disc_kn, disc]
+signatures: |
+  pub fn airmass_kasten1966<T: Float>(zenith: T) -> Result<T, Error>
+  pub fn disc_kn<T: Float>(kt: T, airmass: T) -> Result<T, Error>
+  pub fn disc<T: Float>(ghi: T, zenith: T, i0_normal: T, airmass_absolute: T) -> Result<T, Error>
+summary: "the Kasten 1966 air mass, the DISC beam transmittance, and the DISC direct normal irradiance from GHI"
+fixture: ../data/disc.tsv disc_kn
+formula: "kt = ghi / (i0n cos z); Knc = 0.866 - 0.122 am + 0.0121 am^2 - 0.000653 am^3 + 0.000014 am^4; Kn = max(Knc - (a + b exp(c am)), 0); am capped at 12; kt capped at 1 in disc; In = i0n Kn"
+range_note: "zenith in [0, 90), ghi >= 0, i0_normal > 0, airmass > 0, kt in [0, 1] for disc_kn"
+citations:
+  - source: "Maxwell, E. L., A quasi-physical model for converting hourly global horizontal to direct normal insolation, SERI/TR-215-3087 (1987), https://docs.nlr.gov/docs/legosti/old/3087.pdf"
+    locator: "eqs (3-3), (3-8) to (3-17)"
+    read: via
+    via: task SOLAR-DISC-DIRECT-NORMAL-RS
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "route X values only (numpy float64 of the same equations); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits, tests/data/disc.tsv and its _f32 twin, with one invalid row per limited argument"
+    test: tests/disc.rs
+  - route: X
+    what: "numpy float64 of the same equations, the x column"
+    test: tests/disc.rs
+  - route: P
+    what: "both branches near kt = 0.60 differ by less than 0.02; Kn in [0, 1]; air mass above 12 gives the value at 12; zenith 90 is an error"
+    test: tests/disc.rs

@@ -65,6 +65,15 @@ is
          Names           : String;
          Nominal         : Real;
          R               : Correlation) return Output;
+      function Seam_Note
+        (O      : Output;
+         Input  : Positive;
+         Name   : String;
+         Dec    : Real;
+         Dec_Sd : Real) return Output;
+      --  A corner seam: when |Dec| (the deciding quantity minus its
+      --  threshold) is within two Dec_Sd, an output with no note gets a
+      --  Near_Limit note that names the input.
       --  Names: the input names separated by a comma. Lo and Hi are the
       --  input limits; Real'First and Real'Last mean no limit.
    private
