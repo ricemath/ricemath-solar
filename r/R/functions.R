@@ -138,6 +138,15 @@ clearsky_index <- function(ghi, clearsky_ghi, max_index) {
   if (is.list(ghi) || is.object(ghi) || is.list(clearsky_ghi) || is.object(clearsky_ghi) || is.list(max_index) || is.object(max_index)) { r <- .uncertain_call("clearsky_index", list(ghi = ghi, clearsky_ghi = clearsky_ghi, max_index = max_index), parent.frame()); if (!identical(r, .plain_args)) return(r) }
   .Call(C_clearsky_index, ghi, clearsky_ghi, max_index)
 }
+airmass_kasten1966 <- function(zenith) {
+  .Call(C_airmass_kasten1966, zenith)
+}
+disc_kn <- function(kt, airmass) {
+  .Call(C_disc_kn, kt, airmass)
+}
+disc <- function(ghi, zenith, i0_normal, airmass_absolute) {
+  .Call(C_disc, ghi, zenith, i0_normal, airmass_absolute)
+}
 tracker_ideal_rotation <- function(solar_zenith, solar_azimuth, axis_tilt, axis_azimuth) {
   if (is.list(solar_zenith) || is.object(solar_zenith) || is.list(solar_azimuth) || is.object(solar_azimuth) || is.list(axis_tilt) || is.object(axis_tilt) || is.list(axis_azimuth) || is.object(axis_azimuth)) { r <- .uncertain_call("tracker_ideal_rotation", list(solar_zenith = solar_zenith, solar_azimuth = solar_azimuth, axis_tilt = axis_tilt, axis_azimuth = axis_azimuth), parent.frame()); if (!identical(r, .plain_args)) return(r) }
   .Call(C_tracker_ideal_rotation, solar_zenith, solar_azimuth, axis_tilt, axis_azimuth)
