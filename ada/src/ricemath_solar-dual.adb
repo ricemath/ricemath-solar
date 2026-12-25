@@ -1,0 +1,117 @@
+with Ada.Numerics.Generic_Elementary_Functions;
+
+package body Ricemath_Solar.Dual
+  with SPARK_Mode => Off --  Floating arithmetic in generic form.
+is
+   package body Generic_Dual is
+      package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
+      Deg : constant Real := Real (0.017_453_292_519_943_295);
+
+      function Chain (A : Dual; F, D : Real) return Dual;
+      function Chain (A : Dual; F, D : Real) return Dual is
+         R : Dual;
+      begin
+         R.V := F;
+         for I in Grad'Range loop
+            R.G (I) := D * A.G (I);
+         end loop;
+         return R;
+      end Chain;
+
+      function Const (X : Real) return Dual
+      is ((V => X, G => [others => 0.0]));
+
+      function Var (X : Real; I : Positive) return Dual is
+         R : Dual;
+      begin
+         R.V := X;
+         R.G (I) := 1.0;
+         return R;
+      end Var;
+
+      function "+" (A, B : Dual) return Dual is
+         R : Dual;
+      begin
+         R.V := A.V + B.V;
+         for I in Grad'Range loop
+            R.G (I) := A.G (I) + B.G (I);
+         end loop;
+         return R;
+      end "+";
+
+      function "-" (A, B : Dual) return Dual is
+         R : Dual;
+      begin
+         R.V := A.V - B.V;
+         for I in Grad'Range loop
+            R.G (I) := A.G (I) - B.G (I);
+         end loop;
+         return R;
+      end "-";
+
+      function "-" (A : Dual) return Dual
+      is (Chain (A, -A.V, -1.0));
+
+      function "*" (A, B : Dual) return Dual is
+         R : Dual;
+      begin
+         R.V := A.V * B.V;
+         for I in Grad'Range loop
+            R.G (I) := A.G (I) * B.V + A.V * B.G (I);
+         end loop;
+         return R;
+      end "*";
+
+      function "/" (A, B : Dual) return Dual is
+         R : Dual;
+      begin
+         R.V := A.V / B.V;
+         for I in Grad'Range loop
+            R.G (I) := (A.G (I) - R.V * B.G (I)) / B.V;
+         end loop;
+         return R;
+      end "/";
+
+      function Scale (A : Dual; K : Real) return Dual
+      is (Chain (A, A.V * K, K));
+
+      function Sin (A : Dual) return Dual
+      is (Chain (A, Fn.Sin (A.V), Fn.Cos (A.V)));
+
+      function Cos (A : Dual) return Dual
+      is (Chain (A, Fn.Cos (A.V), -Fn.Sin (A.V)));
+
+      function Tan (A : Dual) return Dual is
+         T : constant Real := Fn.Tan (A.V);
+      begin
+         return Chain (A, T, 1.0 + T * T);
+      end Tan;
+
+      function Arcsin (A : Dual) return Dual
+      is (Chain (A, Fn.Arcsin (A.V), 1.0 / Fn.Sqrt (1.0 - A.V * A.V)));
+
+      function Exp (A : Dual) return Dual is
+         E : constant Real := Fn.Exp (A.V);
+      begin
+         return Chain (A, E, E);
+      end Exp;
+
+      function Rad (A : Dual) return Dual
+      is (Scale (A, Deg));
+
+      function Half_Sin_Sq (T : Dual) return Dual is
+         S : constant Dual := Sin (Scale (T, 0.5));
+      begin
+         return Scale (S * S, 2.0);
+      end Half_Sin_Sq;
+
+      function Gradient (A : Dual; N : Positive) return Grad is
+         R : Grad := [others => 0.0];
+      begin
+         for I in 1 .. Integer'Min (N, 8) loop
+            R (I) := A.G (I);
+         end loop;
+         return R;
+      end Gradient;
+   end Generic_Dual;
+end Ricemath_Solar.Dual;

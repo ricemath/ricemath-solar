@@ -1,4 +1,5 @@
 with Ada.Numerics.Generic_Elementary_Functions;
+with Ricemath_Solar.Dual;
 
 package body Ricemath_Solar.Iam
   with SPARK_Mode => Off --  Models use floating arithmetic and error strings.
@@ -175,5 +176,171 @@ is
          end loop;
          return Value (Values (V0 + N));
       end Table_Iam;
+      package D is new Ricemath_Solar.Dual.Generic_Dual (Real);
+      use M;
+      use type D.Dual;
+
+      function Finish
+        (Plain  : Result;
+         Out_D  : D.Dual;
+         V, S   : Real_Array;
+         Lo, Hi : Real_Array;
+         Names  : String;
+         Dec    : D.Dual;
+         R      : Correlation) return Measured_Result;
+
+      function Finish
+        (Plain  : Result;
+         Out_D  : D.Dual;
+         V, S   : Real_Array;
+         Lo, Hi : Real_Array;
+         Names  : String;
+         Dec    : D.Dual;
+         R      : Correlation) return Measured_Result
+      is
+         E : constant Error :=
+           Check_Std_Dev (S) or Check_Correlation (R, V'Length);
+      begin
+         if E.Kind /= No_Error then
+            return (Ok => False, Failure => E);
+         elsif not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         declare
+            Gr : constant D.Grad := D.Gradient (Out_D, V'Length);
+            Dr : constant D.Grad := D.Gradient (Dec, V'Length);
+            G  : constant Real_Array (1 .. V'Length) :=
+              Real_Array (Gr (1 .. V'Length));
+            Dg : constant Real_Array (1 .. V'Length) :=
+              Real_Array (Dr (1 .. V'Length));
+            O  : constant Output :=
+              Build (V, S, Lo, Hi, G, Names, Plain.Value, R);
+            Dv : constant Output := Build (V, S, Lo, Hi, Dg, Names, Dec.V, R);
+         begin
+            return
+              (Ok        => True,
+               Out_Value => Seam_Note (O, 1, "aoi", Dec.V, Std_Dev (Dv)));
+         end;
+      end Finish;
+
+      No_Hi : constant Real := Real'Last;
+
+      function Ashrae_Iam
+        (Aoi, B0 : Measured; R : Correlation := No_Correlation)
+         return Measured_Result
+      is
+         A    : constant D.Dual := D.Var (Aoi.Value, 1);
+         T    : constant D.Dual := D.Rad (A);
+         Raw  : constant D.Dual :=
+           D.Const (1.0) - D.Var (B0.Value, 2) * D.Half_Sin_Sq (T) / D.Cos (T);
+         Live : constant Boolean := Aoi.Value < 90.0 and then Raw.V >= 0.0;
+      begin
+         return
+           Finish
+             (Ashrae_Iam (Aoi.Value, B0.Value),
+              (if Live then Raw else D.Const (0.0)),
+              [Aoi.Value, B0.Value],
+              [Aoi.Std_Dev, B0.Std_Dev],
+              [0.0, 0.0],
+              [180.0, No_Hi],
+              "aoi,b0",
+              A - D.Const (90.0),
+              R);
+      end Ashrae_Iam;
+
+      function Martin_Ruiz_Iam
+        (Aoi, A_R : Measured; R : Correlation := No_Correlation)
+         return Measured_Result
+      is
+         A   : constant D.Dual := D.Var (Aoi.Value, 1);
+         Ar  : constant D.Dual := D.Var (A_R.Value, 2);
+         One : constant D.Dual := D.Const (1.0);
+         X   : constant D.Dual := -(D.Cos (D.Rad (A)) / Ar);
+         Y   : constant D.Dual := -(One / Ar);
+         Raw : constant D.Dual := (D.Exp (X) - One) / (D.Exp (Y) - One);
+      begin
+         return
+           Finish
+             (Martin_Ruiz_Iam (Aoi.Value, A_R.Value),
+              (if Aoi.Value < 90.0 then Raw else D.Const (0.0)),
+              [Aoi.Value, A_R.Value],
+              [Aoi.Std_Dev, A_R.Std_Dev],
+              [0.0, 0.0],
+              [180.0, No_Hi],
+              "aoi,a_r",
+              A - D.Const (90.0),
+              R);
+      end Martin_Ruiz_Iam;
+
+      function Physical_Iam
+        (Aoi, N, Extinction, Thickness : Measured;
+         R                             : Correlation := No_Correlation)
+         return Measured_Result
+      is
+         A     : constant D.Dual := D.Var (Aoi.Value, 1);
+         Nd    : constant D.Dual := D.Var (N.Value, 2);
+         One   : constant D.Dual := D.Const (1.0);
+         T     : constant D.Dual := D.Rad (A);
+         Out_D : D.Dual := D.Const (0.0);
+      begin
+         if Aoi.Value = 0.0 then
+            Out_D := One;
+         elsif Aoi.Value > 0.0 and then Aoi.Value < 90.0 then
+            declare
+               Tr : constant D.Dual := D.Arcsin (D.Sin (T) / Nd);
+               Sm : constant D.Dual := D.Sin (Tr - T);
+               Sp : constant D.Dual := D.Sin (Tr + T);
+               Tm : constant D.Dual := D.Tan (Tr - T);
+               Tp : constant D.Dual := D.Tan (Tr + T);
+               Rs : constant D.Dual := (Sm * Sm) / (Sp * Sp);
+               Rp : constant D.Dual := (Tm * Tm) / (Tp * Tp);
+               Ab : constant D.Dual :=
+                 D.Exp
+                   (-(D.Var (Extinction.Value, 3) * D.Var (Thickness.Value, 4))
+                    * D.Half_Sin_Sq (Tr)
+                    / D.Cos (Tr));
+               N1 : constant D.Dual := Nd + One;
+            begin
+               Out_D :=
+                 Ab
+                 * (One - D.Scale (Rs + Rp, 0.5))
+                 * ((N1 * N1) / D.Scale (Nd, 4.0));
+            end;
+         end if;
+         return
+           Finish
+             (Physical_Iam
+                (Aoi.Value, N.Value, Extinction.Value, Thickness.Value),
+              Out_D,
+              [Aoi.Value, N.Value, Extinction.Value, Thickness.Value],
+              [Aoi.Std_Dev, N.Std_Dev, Extinction.Std_Dev, Thickness.Std_Dev],
+              [0.0, 1.0, 0.0, 0.0],
+              [180.0, No_Hi, No_Hi, No_Hi],
+              "aoi,n,extinction,thickness",
+              A - D.Const (90.0),
+              R);
+      end Physical_Iam;
+
+      function Schlick_Iam
+        (Aoi : Measured; R : Correlation := No_Correlation)
+         return Measured_Result
+      is
+         A   : constant D.Dual := D.Var (Aoi.Value, 1);
+         H   : constant D.Dual := D.Half_Sin_Sq (D.Rad (A));
+         H2  : constant D.Dual := H * H;
+         Raw : constant D.Dual := D.Const (1.0) - H2 * H2 * H;
+      begin
+         return
+           Finish
+             (Schlick_Iam (Aoi.Value),
+              (if Aoi.Value < 90.0 then Raw else D.Const (0.0)),
+              [Aoi.Value],
+              [Aoi.Std_Dev],
+              [0.0],
+              [180.0],
+              "aoi",
+              A - D.Const (90.0),
+              R);
+      end Schlick_Iam;
    end Generic_Models;
 end Ricemath_Solar.Iam;
