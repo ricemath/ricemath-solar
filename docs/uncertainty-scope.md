@@ -54,6 +54,9 @@ Excel status: both add-ins have a `_U` function beside each in-scope function th
 | `decomposition::closure_ghi` | in scope | dni in [T::ZERO, T::MAX]; dhi in [T::ZERO, T::MAX]; zenith in [T::ZERO, T::from_f64(180.0] | cos(zenith) clamped at 0 (`src/decomposition.rs:473`) | open: step not yet calculated |
 | `decomposition::closure_dhi` | in scope | ghi in [T::ZERO, T::MAX]; dni in [T::ZERO, T::MAX]; zenith in [T::ZERO, T::from_f64(180.0] | cos(zenith) clamped at 0; negative dhi branch (`src/decomposition.rs:507-508`) | open: step not yet calculated |
 | `decomposition::clearsky_index` | in scope | ghi in [T::ZERO, T::MAX]; clearsky_ghi in [T::ZERO, T::MAX] | ratio capped at max_index (`src/decomposition.rs:551`) | open: step not yet calculated |
+| `decomposition::airmass_kasten1966` | in scope | zenith in [T::ZERO, T::from_f64(90.0] | none read in src/ (one closed form on the whole domain) | none |
+| `decomposition::disc_kn` | not in scope | empirical fit with a step at kt = 0.60 and no stated input uncertainty | | |
+| `decomposition::disc` | not in scope | empirical fit with a step at kt = 0.60 and no stated input uncertainty | | |
 | `delta_t::delta_t` | in scope | year in [T::from_f64(-2000.0), T::from_f64(6000.0] | polynomial pieces at the year edges (-500, 500, 1600, 1700, 1800, 1860, 1900, 1920, 1941, 1961, 1986, 2005, 2050, 2150) (`src/delta_t.rs:85-184`) | open: step not yet calculated |
 | `geometry::cos_angle_of_incidence` | in scope | surface_tilt in [T::ZERO, d180]; surface_azimuth in [-d360, d360]; solar_zenith in [T::ZERO, d180]; solar_azimuth in [-d360, d360] | result clamped to [-1, 1] (`src/geometry.rs:72`) | open: step not yet calculated |
 | `geometry::relative_air_mass` | in scope | zenith in [T::ZERO, T::from_f64(180.0] | zenith > 90 is an error (the domain edge) (`src/geometry.rs:121`) | open: step not yet calculated |

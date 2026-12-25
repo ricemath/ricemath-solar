@@ -4,6 +4,7 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 
 ## Unreleased
 
+- Rust: DISC decomposition `disc`, `disc_kn` and `airmass_kasten1966` (Maxwell 1987) in `decomposition`. Present results do not change.
 - Rust: `transposition::perez_sky_diffuse` and `perez_components` (Perez 1990 sky diffuse model, eight clearness bins).
 - Languages: the Perez functions in the C library, C#, Java, Python, Perl, MATLAB and Octave, R, Fortran and COBOL, and `perez_sky_diffuse` in the Excel XLL.
 - Rust: module `single_diode` with `desoto_parameters`, `current_at_voltage`, `voltage_at_current`, `open_circuit_voltage`, `short_circuit_current` and `max_power_point` (single-diode model, De Soto parameters). New names only.
