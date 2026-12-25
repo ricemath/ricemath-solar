@@ -85,12 +85,12 @@ Excel status: both add-ins have a `_U` function beside each in-scope function th
 | `position::sunset_hour_angle` | in scope | see the function doc | polar day and night branches (`src/position.rs:330-332`); step 0 (acos(-1) = 180, acos(1) = 0), slope infinite at the edge | corner |
 | `position::daily_extraterrestrial_horizontal` | in scope | see the function doc | polar day and night branches (`src/position.rs:376`); step 0 | corner |
 | `position::daily_extraterrestrial_horizontal` | in scope | see the function doc | integral clamped at 0 (`src/position.rs:376`); step 0 | corner |
-| `single_diode::desoto_parameters` | in scope | s in [T::ZERO, T::MAX]; t_cell in [T::from_f64(-KELVIN + 1e-6), T::MAX]; il_ref in [T::ZERO, T::MAX]; rs in [T::ZERO, T::MAX]; alpha_sc finite; deg_dt finite | none read in src/ (one closed form on the whole domain) | none |
-| `single_diode::current_at_voltage` | in scope | v in [T::ZERO, T::MAX] | none read in src/ (one closed form on the whole domain) | none |
-| `single_diode::voltage_at_current` | in scope | i in [T::ZERO, il] | none read in src/ (one closed form on the whole domain) | none |
-| `single_diode::open_circuit_voltage` | in scope | see the function doc | none read in src/ (one closed form on the whole domain) | none |
-| `single_diode::short_circuit_current` | in scope | see the function doc | none read in src/ (one closed form on the whole domain) | none |
-| `single_diode::max_power_point` | in scope | see the function doc | none read in src/ (one closed form on the whole domain) | none |
+| `single_diode::desoto_parameters` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
+| `single_diode::current_at_voltage` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
+| `single_diode::voltage_at_current` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
+| `single_diode::open_circuit_voltage` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
+| `single_diode::short_circuit_current` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
+| `single_diode::max_power_point` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
 | `spa_geocentric::spa_geocentric` | in scope | jd in [990_557.5, 3_912_880.5]; delta_t in [-8000.0, 8000.0] | longitude, right ascension and sidereal time wrap (`src/spa_geocentric.rs:limit`); step 360 | jump |
 | `spa_geocentric::spa_geocentric` | in scope | jd in [990_557.5, 3_912_880.5]; delta_t in [-8000.0, 8000.0] | equation of time changes by 1440 minutes beyond +-20 (`src/spa_geocentric.rs:equation_of_time`); step 1440 | jump |
 | `spa_topocentric::spa_topocentric` | in scope | right_ascension finite; apparent_sidereal_time finite | topocentric hour angle wraps by 360 degrees (`src/spa_topocentric/uncertain_forms.rs:topocentric_dual`); step 360 | jump |

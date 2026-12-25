@@ -90,6 +90,12 @@ propagate!(rm_solar_klucher_sky_diffuse_propagate, 6, 1, (), ["surface_tilt", "s
 #[rustfmt::skip]
 propagate!(rm_solar_king_sky_diffuse_propagate, 4, 1, (), ["surface_tilt", "solar_zenith", "ghi", "dhi"], ["surface_tilt", "solar_zenith", "ghi", "dhi"], |v, s, c| one(solar::transposition::king_sky_diffuse_propagate(v, s, c)));
 #[rustfmt::skip]
+propagate!(rm_solar_airmass_kasten1966_propagate, 1, 1, (), ["zenith"], ["zenith"], |v, s, c| one(solar::decomposition::airmass_kasten1966_propagate(v, s, c)));
+#[rustfmt::skip]
+propagate!(rm_solar_perez_sky_diffuse_propagate, 8, 1, (), ["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth", "dni", "dhi", "dni_extra", "airmass_absolute"], ["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth", "dni", "dhi", "dni_extra", "airmass_absolute"], |v, s, c| one(solar::transposition::perez_sky_diffuse_propagate(v, s, c)));
+#[rustfmt::skip]
+propagate!(rm_solar_perez_components_propagate, 8, 3, (), ["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth", "dni", "dhi", "dni_extra", "airmass_absolute"], ["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth", "dni", "dhi", "dni_extra", "airmass_absolute"], |v, s, c| solar::transposition::perez_components_propagate(v, s, c).map(|r| [r.isotropic, r.circumsolar, r.horizon]));
+#[rustfmt::skip]
 propagate!(rm_solar_unix_to_julian_day_propagate, 1, 1, (), ["seconds"], ["seconds"], |v, s, c| one(solar::time::unix_to_julian_day_propagate(v, s, c)));
 #[rustfmt::skip]
 propagate!(rm_solar_spa_geocentric_propagate, 2, 11, (), ["jd", "delta_t"], ["jd", "delta_t"], |v, s, c| solar::spa_geocentric::spa_geocentric_propagate(v, s, c).map(|r| [r.heliocentric_longitude, r.heliocentric_latitude, r.radius_vector, r.nutation_longitude, r.nutation_obliquity, r.true_obliquity, r.apparent_longitude, r.apparent_sidereal_time, r.right_ascension, r.declination, r.equation_of_time]));

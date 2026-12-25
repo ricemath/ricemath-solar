@@ -248,7 +248,17 @@ OPEN = [
 NO_SEAM_NOTE = "none read in src/ (one closed form on the whole domain)"
 
 # Reasons for the functions that are not in scope.
+IMPLICIT_ROOT = (
+    "implicit root found by iteration; the first-order rule needs implicit-function "
+    "derivatives, left to a later task (docs/expansion/single-diode-pv-model.md)"
+)
 OUT = {
+    "desoto_parameters": IMPLICIT_ROOT,
+    "current_at_voltage": IMPLICIT_ROOT,
+    "voltage_at_current": IMPLICIT_ROOT,
+    "open_circuit_voltage": IMPLICIT_ROOT,
+    "short_circuit_current": IMPLICIT_ROOT,
+    "max_power_point": IMPLICIT_ROOT,
     "julian_day": "integer arguments (year, month): exact calendar function",
     "sapm_iam": "takes an array of coefficients",
     "table_iam": "takes slices (table of angles and values)",

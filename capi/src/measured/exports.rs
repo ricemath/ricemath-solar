@@ -89,6 +89,10 @@ measured!(rm_solar_reindl_sky_diffuse_u, rm_solar_reindl_sky_diffuse_f32_u, MOut
 #[rustfmt::skip]
 measured!(rm_solar_klucher_sky_diffuse_u, rm_solar_klucher_sky_diffuse_f32_u, MOut, solar::transposition::klucher_sky_diffuse_u, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi);
 #[rustfmt::skip]
+measured!(rm_solar_airmass_kasten1966_u, rm_solar_airmass_kasten1966_f32_u, MOut, solar::decomposition::airmass_kasten1966_u, zenith);
+#[rustfmt::skip]
+measured!(rm_solar_perez_sky_diffuse_u, rm_solar_perez_sky_diffuse_f32_u, MOut, solar::transposition::perez_sky_diffuse_u, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute);
+#[rustfmt::skip]
 measured!(rm_solar_king_sky_diffuse_u, rm_solar_king_sky_diffuse_f32_u, MOut, solar::transposition::king_sky_diffuse_u, surface_tilt, solar_zenith, ghi, dhi);
 #[rustfmt::skip]
 measured!(@f64 rm_solar_unix_to_julian_day_u, MOut, solar::time::unix_to_julian_day_u, seconds);
