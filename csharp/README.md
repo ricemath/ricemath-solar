@@ -8,7 +8,7 @@ It calls the RiceMath Solar C library through `LibraryImport`.
 
 ## Install
 
-The package is not on NuGet yet. Until then, build it from the source. Run these steps from the repository root:
+The package is not on NuGet yet. Until then, build it from the [C# source](https://github.com/ricemath/ricemath-solar/tree/main/csharp). Run these steps from the repository root:
 
 ```sh
 cargo build --release -p ricemath-solar-capi
