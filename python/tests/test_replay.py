@@ -71,6 +71,8 @@ FUNCTIONS = {
     "reindl_sky_diffuse": (solar.reindl_sky_diffuse, ()),
     "klucher_sky_diffuse": (solar.klucher_sky_diffuse, ()),
     "king_sky_diffuse": (solar.king_sky_diffuse, ()),
+    "perez_sky_diffuse": (solar.perez_sky_diffuse, ()),
+    "perez_components": (solar.perez_components, ()),
 }
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text().split("];", 1)[0])
