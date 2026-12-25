@@ -1,5 +1,8 @@
 //! Acceptance checks for the public function reading guide.
 
+mod tool_present;
+use tool_present::tool_present;
+
 const PAGE: &str = include_str!("../docs/pages/functions.md");
 
 fn sections() -> Vec<(&'static str, &'static str)> {
@@ -39,6 +42,7 @@ fn preserve_function_facts() {
 }
 
 #[test]
+#[cfg(unix)]
 fn synchronized_explanations() {
     if !tool_present("python3", "--version") {
         return;

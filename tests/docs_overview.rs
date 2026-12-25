@@ -1,5 +1,8 @@
 //! Checks for reading links, hover definitions and safe overview illustrations.
 
+mod tool_present;
+use tool_present::tool_present;
+
 const PAGE: &str = include_str!("../docs/pages/functions.md");
 
 /// Given the reading links, when checked offline against the supplied title

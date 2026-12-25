@@ -1,10 +1,15 @@
 //! The optional C uncertainty header: layouts, coexistence, note text and packaging.
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
+
 #[cfg(test)]
 mod tests {
     use core::ffi::CStr;
     use std::{path::Path, process::Command};
 
     use ricemath_solar_capi::rm_solar_note_text;
+    #[cfg(all(unix, not(target_env = "musl")))]
+    use super::tool_present::tool_present;
 
     const PLAIN: &str = include_str!("../include/ricemath_solar.h");
     const OPTIONAL: &str = include_str!("../include/ricemath_solar_uncertain.h");
@@ -39,7 +44,7 @@ mod tests {
             .arg("-o")
             .arg(&exe)
             .output();
-        let Ok(out) = out else { return }; // no compiler on this machine
+        let Ok(out) = out else { return };
         assert!(
             out.status.success(),
             "{}",

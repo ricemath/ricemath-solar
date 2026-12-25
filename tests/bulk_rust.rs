@@ -6,9 +6,12 @@ use ricemath_solar::bulk::{
     BulkError, FUNCTIONS, STATUS_INVALID_INPUT, STATUS_OK, call_batch, call_batch_f32,
     function_by_name,
 };
+#[cfg(unix)]
 use std::process::Command;
 
+#[cfg(unix)]
 mod tool_present;
+#[cfg(unix)]
 use tool_present::tool_present;
 
 macro_rules! plain {
@@ -339,6 +342,7 @@ fn four_threads_give_the_result_of_one_call() {
     }
 }
 
+#[cfg(unix)]
 fn python(args: &[&str]) -> std::process::Output {
     Command::new("python3")
         .arg("-I")
@@ -349,6 +353,7 @@ fn python(args: &[&str]) -> std::process::Output {
 
 /// Given a function that fits the table and is not in it, the check fails and names it.
 #[test]
+#[cfg(unix)]
 fn the_check_names_a_function_that_is_not_in_the_table() {
     if !tool_present("python3", "--version") {
         return;
@@ -370,6 +375,7 @@ fn the_check_names_a_function_that_is_not_in_the_table() {
 /// Given a table function with no citation and no line in the list, the check fails; the
 /// present repository passes (the self-test covers the failing text).
 #[test]
+#[cfg(unix)]
 fn the_check_names_a_function_with_no_citation() {
     if !tool_present("python3", "--version") {
         return;

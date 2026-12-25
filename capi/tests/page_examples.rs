@@ -1,12 +1,21 @@
 //! The examples of `docs/c-api.md`: each C block is built, run and compared with the output block after it.
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
+
 #[cfg(test)]
 mod tests {
+    #[cfg(all(unix, not(target_env = "musl")))]
     use std::path::{Path, PathBuf};
+    #[cfg(all(unix, not(target_env = "musl")))]
     use std::process::Command;
+
+    #[cfg(all(unix, not(target_env = "musl")))]
+    use super::tool_present::tool_present;
 
     const PAGE: &str = include_str!("../../docs/c-api.md");
     const HEADER: &str = include_str!("../include/ricemath_solar.h");
 
+    #[cfg(all(unix, not(target_env = "musl")))]
     /// Fenced blocks that start at column 0, as (language, text) in page order.
     fn blocks() -> Vec<(String, String)> {
         let mut out = Vec::new();
@@ -25,6 +34,7 @@ mod tests {
         out
     }
 
+    #[cfg(all(unix, not(target_env = "musl")))]
     /// Pairs of (C block, text block) where the text block is the next block of the page.
     fn pairs() -> Vec<(String, String)> {
         let all = blocks();
@@ -37,6 +47,7 @@ mod tests {
         out
     }
 
+    #[cfg(all(unix, not(target_env = "musl")))]
     fn library() -> PathBuf {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
         let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
@@ -62,7 +73,11 @@ mod tests {
     /// Given each C block of the page that has a text block after it, when it is built and run,
     /// then its output is the text block.
     #[test]
+    #[cfg(all(unix, not(target_env = "musl")))]
     fn each_example_prints_the_text_after_it() {
+        if !tool_present("cc", "--version") {
+            return;
+        }
         let lib = library();
         let dir = std::env::temp_dir().join(format!("rm_solar_page_{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("temp dir");

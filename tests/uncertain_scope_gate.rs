@@ -1,6 +1,8 @@
 //! The gate check of the scope page against the C header: it passes for the real header and
 //! fails when the forms of an in-scope function are removed.
 
+#![cfg(unix)]
+
 use std::process::Command;
 
 mod tool_present;
