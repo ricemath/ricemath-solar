@@ -31,7 +31,7 @@ Adjustments to the plan row BUILD-4 (2026-12-01, owner may change):
 1. Transposition: Hay-Davies, not Perez. The Perez model needs its table of brightness coefficients (several
    published sets), and no source text was on the machine of the seed. Perez is a later row that reads and
    cites the coefficient table.
-2. Decomposition: Erbs only. DISC needs its empirical polynomial tables (same reason). DISC is later.
+2. Decomposition: Erbs, and DISC (Maxwell 1987, added by SOLAR-DISC-DIRECT-NORMAL-RS).
 3. The single-diode PV model is not in 0.1: it needs a solver for the implicit diode equation and the
    parameter models (De Soto and others). It is a later release (or a crate of its own).
 4. The SPA is `f64` only: a Julian day near 2.45e6 in `f32` has a resolution of 0.25 day. `delta_t` is an
@@ -45,7 +45,7 @@ Adjustments to the plan row BUILD-4 (2026-12-01, owner may change):
    functions is numpy float64 of the textbook forms; route S (an independent mpmath calculation) is the
    main second route.
 
-Later, not in 0.1: Perez transposition and DISC decomposition (with their tables), the single-diode model
+Later, not in 0.1: Perez transposition (with its tables), the single-diode model
 and the parameter models, a Linke turbidity climatology,
 spectral and soiling models, the Python package (its own repository), calculator pages, other
 languages, a comparison with pvlib or printed tables, the platform matrix of the owner decision of
