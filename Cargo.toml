@@ -78,3 +78,7 @@ unwrap_used = "deny"
 [[bench]]
 name = "batch"
 harness = false
+
+[[bench]]
+name = "bulk_rows"
+harness = false
