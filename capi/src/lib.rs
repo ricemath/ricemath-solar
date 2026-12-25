@@ -8,6 +8,7 @@ pub use measured::spa::*;
 pub use propagate::exports::*;
 use ricemath_solar as solar;
 use solar::position::SunTimes;
+use solar::single_diode::{DesotoParameters, MaxPowerPoint};
 use solar::transposition::PerezComponents;
 use solar::{Components, Error, Geocentric, Site, Topocentric};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -74,6 +75,16 @@ c_struct!(RmSolarTopocentric, Topocentric, _;
 c_struct!(RmSolarComponents, Components<T>, _;
     ghi: T => "Global horizontal irradiance in W/m² (GHI).", dni: T => "Direct normal irradiance in W/m² (DNI).",
     dhi: T => "Diffuse horizontal irradiance in W/m² (DHI).",
+);
+c_struct!(RmSolarDesoto, DesotoParameters<T>, _;
+    il: T => "Light current in A.", i0: T => "Diode saturation current in A.",
+    a: T => "Modified ideality factor in V.", rs: T => "Series resistance in ohm.",
+    rsh: T => "Shunt resistance in ohm; infinite at zero irradiance.",
+);
+c_struct!(RmSolarMaxPower, MaxPowerPoint<T>, _;
+    v_mp: T => "Voltage at maximum power in V.", i_mp: T => "Current at maximum power in A.",
+    p_mp: T => "Maximum power in W.", i_sc: T => "Short-circuit current in A.",
+    v_oc: T => "Open-circuit voltage in V.", fill_factor: T => "Fill factor (a ratio).",
 );
 /// Encode an error kind and the position of its named input.
 /// Input names are in C argument order; struct fields map to their containing argument.
@@ -395,6 +406,18 @@ macro_rules! scalar {
     };
 }
 // Export invocations stay on one line for the C declaration generator.
+macro_rules! desoto {
+    ($doc:literal, $f64:ident, $f32:ident, $core:path, $($arg:ident),+) => {
+        scalar!(@one $doc, $f64, $core, f64, RmSolarDesoto<f64>, $($arg),+);
+        scalar!(@one $doc, $f32, $core, f32, RmSolarDesoto<f32>, $($arg),+);
+    };
+}
+macro_rules! mpp {
+    ($doc:literal, $f64:ident, $f32:ident, $core:path, $($arg:ident),+) => {
+        scalar!(@one $doc, $f64, $core, f64, RmSolarMaxPower<f64>, $($arg),+);
+        scalar!(@one $doc, $f32, $core, f32, RmSolarMaxPower<f32>, $($arg),+);
+    };
+}
 macro_rules! components {
     ($doc:literal, $f64:ident, $f32:ident, $core:path, $($arg:ident),+) => {
         scalar!(@one $doc, $f64, $core, f64, RmSolarComponents<f64>, $($arg),+);
@@ -455,6 +478,22 @@ scalar!("Faiman temperature in degrees Celsius.", rm_solar_faiman_temperature, r
 scalar!("`PVsyst` temperature in degrees Celsius.", rm_solar_pvsyst_temperature, rm_solar_pvsyst_temperature_f32, solar::cell_temperature::pvsyst_temperature, poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption);
 #[rustfmt::skip]
 scalar!("Delta-T (TT minus UT) in seconds.", rm_solar_delta_t, rm_solar_delta_t_f32, solar::delta_t::delta_t, year);
+#[rustfmt::skip]
+desoto!("De Soto single-diode parameters (A, V, ohm).", rm_solar_desoto_parameters, rm_solar_desoto_parameters_f32, solar::single_diode::desoto_parameters, s, t_cell, alpha_sc, a_ref, il_ref, i0_ref, rsh_ref, rs, eg_ref, deg_dt);
+#[rustfmt::skip]
+scalar!(
+"Single-diode current in A at a voltage in V.", rm_solar_current_at_voltage, rm_solar_current_at_voltage_f32, solar::single_diode::current_at_voltage, v, il, i0, a, rs, rsh);
+#[rustfmt::skip]
+scalar!(
+"Single-diode voltage in V at a current in A.", rm_solar_voltage_at_current, rm_solar_voltage_at_current_f32, solar::single_diode::voltage_at_current, i, il, i0, a, rs, rsh);
+#[rustfmt::skip]
+scalar!(
+"Single-diode open-circuit voltage in V.", rm_solar_open_circuit_voltage, rm_solar_open_circuit_voltage_f32, solar::single_diode::open_circuit_voltage, il, i0, a, rs, rsh);
+#[rustfmt::skip]
+scalar!(
+"Single-diode short-circuit current in A.", rm_solar_short_circuit_current, rm_solar_short_circuit_current_f32, solar::single_diode::short_circuit_current, il, i0, a, rs, rsh);
+#[rustfmt::skip]
+mpp!("Single-diode maximum power point (V, A, W).", rm_solar_max_power_point, rm_solar_max_power_point_f32, solar::single_diode::max_power_point, il, i0, a, rs, rsh);
 /// Extract the kind from an encoded status code (unitless).
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_solar_error_kind(code: i32) -> i32 {

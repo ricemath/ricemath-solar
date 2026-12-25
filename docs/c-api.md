@@ -2583,6 +2583,253 @@ code 0 result 37.245508982
 
 - **Method:** Uses the linear absorbed-power heat balance.
 
+### `desoto_parameters`
+
+- **In plain words:** Calculates the five circuit values of a solar module at the sunlight and cell temperature you give.
+
+- **Call:**
+
+  ```c
+  int32_t rm_solar_desoto_parameters(double s, double t_cell, double alpha_sc, double a_ref, double il_ref, double i0_ref, double rsh_ref, double rs, double eg_ref, double deg_dt, rm_solar_desoto *out, rm_solar_error_detail *detail);
+  ```
+
+- **Single precision:** `rm_solar_desoto_parameters_f32` has the same arguments, with `float` in place of `double`. Only the number type changes.
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `s` | `double` | W/m² | effective irradiance | at least 0 |
+  | `t_cell` | `double` | °C | cell temperature | above -273.15 |
+  | `alpha_sc` | `double` | A/K | short-circuit current temperature coefficient | any finite value |
+  | `a_ref` | `double` | V | ideality factor at 25 °C | greater than 0 |
+  | `il_ref` | `double` | A | photocurrent at 1000 W/m² and 25 °C | at least 0 |
+  | `i0_ref` | `double` | A | saturation current at reference | greater than 0 |
+  | `rsh_ref` | `double` | ohm | shunt resistance at reference | greater than 0, infinity allowed |
+  | `rs` | `double` | ohm | series resistance | at least 0 |
+  | `eg_ref` | `double` | eV | band gap at 25 °C | greater than 0 |
+  | `deg_dt` | `double` | 1/K | band gap temperature coefficient | any finite value |
+
+- **Result:** `rm_solar_desoto`, written to `out`. Fields: `il` (A), `i0` (A), `a` (V), `rs` (ohm), `rsh` (ohm).
+- **Errors:** the function returns a non-zero code.
+  - Cause: an input breaks its stated rule, or a calculated result is not finite. The code has kind 1 (`invalid_input`) or 2 (`no_value`).
+  - Cause: a required pointer (`out`) is null. The code has kind 3 (`null_pointer`).
+  - Correct: read `detail->field` and `detail->reason`, then change that input to be inside the limits of the Inputs table. `out` is not written on an error.
+- **Example:** the block is the body of `main`. Add `#include <stdio.h>` and `#include "ricemath_solar.h"` before it.
+
+```c
+rm_solar_desoto r;
+int32_t code = rm_solar_desoto_parameters(1000, 25, 0.003, 1.8, 6, 1e-10, 300, 0.3, 1.121, -0.0002677, &r, NULL);
+printf("code %d il %.12g rsh %.12g\n", (int)code, r.il, r.rsh);
+```
+
+```text
+code 0 il 6 rsh 300
+```
+
+- **Method:** Solves the single-diode circuit equation.
+
+### `current_at_voltage`
+
+- **In plain words:** Calculates the current a solar module gives at a terminal voltage.
+
+- **Call:**
+
+  ```c
+  int32_t rm_solar_current_at_voltage(double v, double il, double i0, double a, double rs, double rsh, double *out, rm_solar_error_detail *detail);
+  ```
+
+- **Single precision:** `rm_solar_current_at_voltage_f32` has the same arguments, with `float` in place of `double`. Only the number type changes.
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `v` | `double` | V | terminal voltage | at least 0 |
+  | `il` | `double` | A | photocurrent | at least 0 |
+  | `i0` | `double` | A | diode saturation current | greater than 0 |
+  | `a` | `double` | V | modified ideality factor | greater than 0 |
+  | `rs` | `double` | ohm | series resistance | at least 0 |
+  | `rsh` | `double` | ohm | shunt resistance | greater than 0, infinity allowed |
+
+- **Result:** `double`, written to `out`. Current in A.
+- **Errors:** the function returns a non-zero code.
+  - Cause: an input breaks its stated rule, or a calculated result is not finite. The code has kind 1 (`invalid_input`) or 2 (`no_value`).
+  - Cause: a required pointer (`out`) is null. The code has kind 3 (`null_pointer`).
+  - Correct: read `detail->field` and `detail->reason`, then change that input to be inside the limits of the Inputs table. `out` is not written on an error.
+- **Example:** the block is the body of `main`. Add `#include <stdio.h>` and `#include "ricemath_solar.h"` before it.
+
+```c
+double result = 0;
+int32_t code = rm_solar_current_at_voltage(30, 6, 1e-10, 1.8, 0.3, 300, &result, NULL);
+printf("code %d result %.12g\n", (int)code, result);
+```
+
+```text
+code 0 result 5.88949162523
+```
+
+- **Method:** Solves the single-diode circuit equation.
+
+### `voltage_at_current`
+
+- **In plain words:** Calculates the voltage a solar module gives at a current.
+
+- **Call:**
+
+  ```c
+  int32_t rm_solar_voltage_at_current(double i, double il, double i0, double a, double rs, double rsh, double *out, rm_solar_error_detail *detail);
+  ```
+
+- **Single precision:** `rm_solar_voltage_at_current_f32` has the same arguments, with `float` in place of `double`. Only the number type changes.
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `i` | `double` | A | current | from 0 to `il` |
+  | `il` | `double` | A | photocurrent | at least 0 |
+  | `i0` | `double` | A | diode saturation current | greater than 0 |
+  | `a` | `double` | V | modified ideality factor | greater than 0 |
+  | `rs` | `double` | ohm | series resistance | at least 0 |
+  | `rsh` | `double` | ohm | shunt resistance | greater than 0, infinity allowed |
+
+- **Result:** `double`, written to `out`. Voltage in V.
+- **Errors:** the function returns a non-zero code.
+  - Cause: an input breaks its stated rule, or a calculated result is not finite. The code has kind 1 (`invalid_input`) or 2 (`no_value`).
+  - Cause: a required pointer (`out`) is null. The code has kind 3 (`null_pointer`).
+  - Correct: read `detail->field` and `detail->reason`, then change that input to be inside the limits of the Inputs table. `out` is not written on an error.
+- **Example:** the block is the body of `main`. Add `#include <stdio.h>` and `#include "ricemath_solar.h"` before it.
+
+```c
+double result = 0;
+int32_t code = rm_solar_voltage_at_current(3, 6, 1e-10, 1.8, 0.3, 300, &result, NULL);
+printf("code %d result %.12g\n", (int)code, result);
+```
+
+```text
+code 0 result 42.4352072827
+```
+
+- **Method:** Solves the single-diode circuit equation.
+
+### `open_circuit_voltage`
+
+- **In plain words:** Calculates the voltage of a solar module with no current.
+
+- **Call:**
+
+  ```c
+  int32_t rm_solar_open_circuit_voltage(double il, double i0, double a, double rs, double rsh, double *out, rm_solar_error_detail *detail);
+  ```
+
+- **Single precision:** `rm_solar_open_circuit_voltage_f32` has the same arguments, with `float` in place of `double`. Only the number type changes.
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `il` | `double` | A | photocurrent | at least 0 |
+  | `i0` | `double` | A | diode saturation current | greater than 0 |
+  | `a` | `double` | V | modified ideality factor | greater than 0 |
+  | `rs` | `double` | ohm | series resistance | at least 0 |
+  | `rsh` | `double` | ohm | shunt resistance | greater than 0, infinity allowed |
+
+- **Result:** `double`, written to `out`. Voltage in V.
+- **Errors:** the function returns a non-zero code.
+  - Cause: an input breaks its stated rule, or a calculated result is not finite. The code has kind 1 (`invalid_input`) or 2 (`no_value`).
+  - Cause: a required pointer (`out`) is null. The code has kind 3 (`null_pointer`).
+  - Correct: read `detail->field` and `detail->reason`, then change that input to be inside the limits of the Inputs table. `out` is not written on an error.
+- **Example:** the block is the body of `main`. Add `#include <stdio.h>` and `#include "ricemath_solar.h"` before it.
+
+```c
+double result = 0;
+int32_t code = rm_solar_open_circuit_voltage(6, 1e-10, 1.8, 0.3, 300, &result, NULL);
+printf("code %d result %.12g\n", (int)code, result);
+```
+
+```text
+code 0 result 44.6265096904
+```
+
+- **Method:** Solves the single-diode circuit equation.
+
+### `short_circuit_current`
+
+- **In plain words:** Calculates the current of a solar module with no voltage.
+
+- **Call:**
+
+  ```c
+  int32_t rm_solar_short_circuit_current(double il, double i0, double a, double rs, double rsh, double *out, rm_solar_error_detail *detail);
+  ```
+
+- **Single precision:** `rm_solar_short_circuit_current_f32` has the same arguments, with `float` in place of `double`. Only the number type changes.
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `il` | `double` | A | photocurrent | at least 0 |
+  | `i0` | `double` | A | diode saturation current | greater than 0 |
+  | `a` | `double` | V | modified ideality factor | greater than 0 |
+  | `rs` | `double` | ohm | series resistance | at least 0 |
+  | `rsh` | `double` | ohm | shunt resistance | greater than 0, infinity allowed |
+
+- **Result:** `double`, written to `out`. Current in A.
+- **Errors:** the function returns a non-zero code.
+  - Cause: an input breaks its stated rule, or a calculated result is not finite. The code has kind 1 (`invalid_input`) or 2 (`no_value`).
+  - Cause: a required pointer (`out`) is null. The code has kind 3 (`null_pointer`).
+  - Correct: read `detail->field` and `detail->reason`, then change that input to be inside the limits of the Inputs table. `out` is not written on an error.
+- **Example:** the block is the body of `main`. Add `#include <stdio.h>` and `#include "ricemath_solar.h"` before it.
+
+```c
+double result = 0;
+int32_t code = rm_solar_short_circuit_current(6, 1e-10, 1.8, 0.3, 300, &result, NULL);
+printf("code %d result %.12g\n", (int)code, result);
+```
+
+```text
+code 0 result 5.99400599383
+```
+
+- **Method:** Solves the single-diode circuit equation.
+
+### `max_power_point`
+
+- **In plain words:** Finds the voltage and current where a solar module gives the most power.
+
+- **Call:**
+
+  ```c
+  int32_t rm_solar_max_power_point(double il, double i0, double a, double rs, double rsh, rm_solar_max_power *out, rm_solar_error_detail *detail);
+  ```
+
+- **Single precision:** `rm_solar_max_power_point_f32` has the same arguments, with `float` in place of `double`. Only the number type changes.
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `il` | `double` | A | photocurrent | at least 0 |
+  | `i0` | `double` | A | diode saturation current | greater than 0 |
+  | `a` | `double` | V | modified ideality factor | greater than 0 |
+  | `rs` | `double` | ohm | series resistance | at least 0 |
+  | `rsh` | `double` | ohm | shunt resistance | greater than 0, infinity allowed |
+
+- **Result:** `rm_solar_max_power`, written to `out`. Fields: `v_mp` (V), `i_mp` (A), `p_mp` (W), `i_sc` (A), `v_oc` (V), `fill_factor` (no unit).
+- **Errors:** the function returns a non-zero code.
+  - Cause: an input breaks its stated rule, or a calculated result is not finite. The code has kind 1 (`invalid_input`) or 2 (`no_value`).
+  - Cause: a required pointer (`out`) is null. The code has kind 3 (`null_pointer`).
+  - Correct: read `detail->field` and `detail->reason`, then change that input to be inside the limits of the Inputs table. `out` is not written on an error.
+- **Example:** the block is the body of `main`. Add `#include <stdio.h>` and `#include "ricemath_solar.h"` before it.
+
+```c
+rm_solar_max_power r;
+int32_t code = rm_solar_max_power_point(6, 1e-10, 1.8, 0.3, 300, &r, NULL);
+printf("code %d v_mp %.12g i_mp %.12g p_mp %.12g\n", (int)code, r.v_mp, r.i_mp, r.p_mp);
+```
+
+```text
+code 0 v_mp 37.4478415827 i_mp 5.59407457502 p_mp 209.486018487
+```
+
+- **Method:** Solves the single-diode circuit equation.
+
 ## Errors
 
 Every function returns an `int32_t` code:

@@ -209,6 +209,12 @@ printf "%.2f\n", Math::RiceMath::Solar::delta_t(2000.0);
 - [`sun_rise_transit_set`](#sun_rise_transit_set)
 - [`hour_angle`](#hour_angle)
 - [`analytic_sun_position`](#analytic_sun_position)
+- [`desoto_parameters`](#desoto_parameters)
+- [`current_at_voltage`](#current_at_voltage)
+- [`voltage_at_current`](#voltage_at_current)
+- [`open_circuit_voltage`](#open_circuit_voltage)
+- [`short_circuit_current`](#short_circuit_current)
+- [`max_power_point`](#max_power_point)
 - [`sunset_hour_angle`](#sunset_hour_angle)
 - [`daily_extraterrestrial_horizontal`](#daily_extraterrestrial_horizontal)
 - [`cos_angle_of_incidence`](#cos_angle_of_incidence)
@@ -2684,6 +2690,267 @@ printf "%.6f\n", $result;
 ```
 
 - **Method:** Uses the linear absorbed-power heat balance.
+
+### `desoto_parameters`
+
+- **In plain words:** Calculates the five circuit values of a solar module at the sunlight and cell temperature you give.
+
+- **Call:**
+
+  ```perl
+  my $result = Math::RiceMath::Solar::desoto_parameters( $s, $t_cell, $alpha_sc, $a_ref, $il_ref, $i0_ref, $rsh_ref, $rs, $eg_ref, $deg_dt );
+  ```
+
+  `desoto_parameters_f32` takes the same arguments, rounds them to single precision and returns single-precision numbers.
+- **Inputs:** Perl numbers, in this order. Use `9**9**9` for an infinite shunt resistance.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | Number | W/m² | effective irradiance, with the air mass modifier | at least 0. |
+| `t_cell` | Number | °C | cell temperature | above -273.15. |
+| `alpha_sc` | Number | A/K | short-circuit current temperature coefficient. | no limit. |
+| `a_ref` | Number | V | ideality factor at 25 °C | greater than 0. |
+| `il_ref` | Number | A | photocurrent at 1000 W/m² and 25 °C | at least 0. |
+| `i0_ref` | Number | A | saturation current at reference | greater than 0. |
+| `rsh_ref` | Number | ohm | shunt resistance at reference | greater than 0, infinite allowed. |
+| `rs` | Number | ohm | series resistance | at least 0. |
+| `eg_ref` | Number | eV | band gap at 25 °C | greater than 0. |
+| `deg_dt` | Number | 1/K | band gap temperature coefficient. | no limit. |
+
+- **Result:** A record with `il` (A), `i0` (A), `a` (V), `rs` (ohm) and `rsh` (ohm; infinite at zero irradiance). A record result is a hash reference with those keys.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. The photocurrent must not fall below 0. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Solar ();
+
+my $result = Math::RiceMath::Solar::desoto_parameters(1000, 25, 0.003, 1.8, 6, 1e-10, 300, 0.3, 1.121, -0.0002677);
+printf "il: %.6f\n", $result->{il};
+printf "rsh: %.6f\n", $result->{rsh};
+```
+
+```text
+il: 6.000000
+rsh: 300.000000
+```
+
+- **Method:** Uses the De Soto five-parameter equations.
+
+### `current_at_voltage`
+
+- **In plain words:** Calculates the current a solar module gives at a terminal voltage.
+
+- **Call:**
+
+  ```perl
+  my $result = Math::RiceMath::Solar::current_at_voltage( $v, $il, $i0, $a, $rs, $rsh );
+  ```
+
+  `current_at_voltage_f32` takes the same arguments, rounds them to single precision and returns single-precision numbers.
+- **Inputs:** Perl numbers, in this order. Use `9**9**9` for an infinite shunt resistance.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v` | Number | V | terminal voltage | at least 0. |
+| `il` | Number | A | photocurrent | at least 0. |
+| `i0` | Number | A | diode saturation current | greater than 0. |
+| `a` | Number | V | modified ideality factor | greater than 0. |
+| `rs` | Number | ohm | series resistance | at least 0. |
+| `rsh` | Number | ohm | shunt resistance | greater than 0, infinite allowed. |
+
+- **Result:** Current in A. A record result is a hash reference with those keys.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Solar ();
+
+my $result = Math::RiceMath::Solar::current_at_voltage(30, 6, 1e-10, 1.8, 0.3, 300);
+printf "result: %.6f\n", $result;
+```
+
+```text
+result: 5.889492
+```
+
+- **Method:** Solves `I = IL - I0 (exp((V + I Rs)/a) - 1) - (V + I Rs)/Rsh` by its diode voltage.
+
+### `voltage_at_current`
+
+- **In plain words:** Calculates the voltage a solar module gives at a current.
+
+- **Call:**
+
+  ```perl
+  my $result = Math::RiceMath::Solar::voltage_at_current( $i, $il, $i0, $a, $rs, $rsh );
+  ```
+
+  `voltage_at_current_f32` takes the same arguments, rounds them to single precision and returns single-precision numbers.
+- **Inputs:** Perl numbers, in this order. Use `9**9**9` for an infinite shunt resistance.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `i` | Number | A | current | from 0 to `il`. |
+| `il` | Number | A | photocurrent | at least 0. |
+| `i0` | Number | A | diode saturation current | greater than 0. |
+| `a` | Number | V | modified ideality factor | greater than 0. |
+| `rs` | Number | ohm | series resistance | at least 0. |
+| `rsh` | Number | ohm | shunt resistance | greater than 0, infinite allowed. |
+
+- **Result:** Voltage in V. A record result is a hash reference with those keys.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. `i` above `il` is an error. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Solar ();
+
+my $result = Math::RiceMath::Solar::voltage_at_current(3, 6, 1e-10, 1.8, 0.3, 300);
+printf "result: %.6f\n", $result;
+```
+
+```text
+result: 42.435207
+```
+
+- **Method:** Solves the circuit equation by its diode voltage.
+
+### `open_circuit_voltage`
+
+- **In plain words:** Calculates the voltage of a solar module with no current.
+
+- **Call:**
+
+  ```perl
+  my $result = Math::RiceMath::Solar::open_circuit_voltage( $il, $i0, $a, $rs, $rsh );
+  ```
+
+  `open_circuit_voltage_f32` takes the same arguments, rounds them to single precision and returns single-precision numbers.
+- **Inputs:** Perl numbers, in this order. Use `9**9**9` for an infinite shunt resistance.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `il` | Number | A | photocurrent | at least 0. |
+| `i0` | Number | A | diode saturation current | greater than 0. |
+| `a` | Number | V | modified ideality factor | greater than 0. |
+| `rs` | Number | ohm | series resistance | at least 0. |
+| `rsh` | Number | ohm | shunt resistance | greater than 0, infinite allowed. |
+
+- **Result:** Voltage in V. A record result is a hash reference with those keys.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Solar ();
+
+my $result = Math::RiceMath::Solar::open_circuit_voltage(6, 1e-10, 1.8, 0.3, 300);
+printf "result: %.6f\n", $result;
+```
+
+```text
+result: 44.626510
+```
+
+- **Method:** Solves `I = 0` for the diode voltage.
+
+### `short_circuit_current`
+
+- **In plain words:** Calculates the current of a solar module with no voltage.
+
+- **Call:**
+
+  ```perl
+  my $result = Math::RiceMath::Solar::short_circuit_current( $il, $i0, $a, $rs, $rsh );
+  ```
+
+  `short_circuit_current_f32` takes the same arguments, rounds them to single precision and returns single-precision numbers.
+- **Inputs:** Perl numbers, in this order. Use `9**9**9` for an infinite shunt resistance.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `il` | Number | A | photocurrent | at least 0. |
+| `i0` | Number | A | diode saturation current | greater than 0. |
+| `a` | Number | V | modified ideality factor | greater than 0. |
+| `rs` | Number | ohm | series resistance | at least 0. |
+| `rsh` | Number | ohm | shunt resistance | greater than 0, infinite allowed. |
+
+- **Result:** Current in A. A record result is a hash reference with those keys.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Solar ();
+
+my $result = Math::RiceMath::Solar::short_circuit_current(6, 1e-10, 1.8, 0.3, 300);
+printf "result: %.6f\n", $result;
+```
+
+```text
+result: 5.994006
+```
+
+- **Method:** Solves `V = 0` for the diode voltage.
+
+### `max_power_point`
+
+- **In plain words:** Finds the voltage and current where a solar module gives the most power.
+
+- **Call:**
+
+  ```perl
+  my $result = Math::RiceMath::Solar::max_power_point( $il, $i0, $a, $rs, $rsh );
+  ```
+
+  `max_power_point_f32` takes the same arguments, rounds them to single precision and returns single-precision numbers.
+- **Inputs:** Perl numbers, in this order. Use `9**9**9` for an infinite shunt resistance.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `il` | Number | A | photocurrent | at least 0. |
+| `i0` | Number | A | diode saturation current | greater than 0. |
+| `a` | Number | V | modified ideality factor | greater than 0. |
+| `rs` | Number | ohm | series resistance | at least 0. |
+| `rsh` | Number | ohm | shunt resistance | greater than 0, infinite allowed. |
+
+- **Result:** A record with `v_mp` (V), `i_mp` (A), `p_mp` (W), `i_sc` (A), `v_oc` (V) and `fill_factor` (`p_mp / (i_sc v_oc)`, 0 if that product is 0). A record result is a hash reference with those keys.
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite. Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.
+- **Example:**
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Solar ();
+
+my $result = Math::RiceMath::Solar::max_power_point(6, 1e-10, 1.8, 0.3, 300);
+printf "v_mp: %.6f\n", $result->{v_mp};
+printf "i_mp: %.6f\n", $result->{i_mp};
+printf "p_mp: %.6f\n", $result->{p_mp};
+printf "fill_factor: %.6f\n", $result->{fill_factor};
+```
+
+```text
+v_mp: 37.447842
+i_mp: 5.594075
+p_mp: 209.486018
+fill_factor: 0.783150
+```
+
+- **Method:** Solves `I' V + I V' = 0` with a bracketed Newton step.
 
 ## Measured inputs
 

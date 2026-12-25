@@ -43,9 +43,12 @@ function test_replay()
     fprintf("Octave replay: %d rows, %d functions, %d differences\n", ...
             count, sum(seen), differences);
     assert(ended, "missing END");
-    % The WebAssembly module that writes the records lacks the DISC and Perez functions: the DISC
-    % ones have no record in the file and test_perez replays the Perez ones from tests/data.
-    disc_only = {"airmass_kasten1966"; "disc"; "disc_kn"};
+    % The WebAssembly module that writes the records lacks the DISC, single-diode
+    % and Perez functions: the DISC ones have no record, test_perez replays the
+    % Perez ones, single-diode has its own test.
+    disc_only = {"airmass_kasten1966"; "disc"; "disc_kn"; "desoto_parameters"; ...
+                 "current_at_voltage"; "voltage_at_current"; ...
+                 "open_circuit_voltage"; "short_circuit_current"; "max_power_point"};
     bound = sort(ricemath_solar_call("functions"));
     bound = bound(~ismember(bound, disc_only));
     bound = bound(cellfun(@isempty, regexp(bound, '^perez_', 'once')));

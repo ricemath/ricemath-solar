@@ -208,6 +208,12 @@ Click a name to go to its section. All numeric inputs are `double` or `single` a
 | [`sandia_cell_temperature`](#sandia_cell_temperature) | Estimates how hot the cells inside a panel will get in sunlight. |
 | [`sandia_module_temperature`](#sandia_module_temperature) | Estimates how hot the panel back will get in sunlight. |
 | [`sapm_iam`](#sapm_iam) | Estimates how much light enters a panel when sunlight strikes at an angle. |
+| [`desoto_parameters`](#desoto_parameters) | Calculates the five circuit values of a solar module. |
+| [`current_at_voltage`](#current_at_voltage) | Finds the module current at a given voltage. |
+| [`voltage_at_current`](#voltage_at_current) | Finds the module voltage at a given current. |
+| [`open_circuit_voltage`](#open_circuit_voltage) | Finds the module voltage at zero current. |
+| [`short_circuit_current`](#short_circuit_current) | Finds the module current at zero voltage. |
+| [`max_power_point`](#max_power_point) | Finds the point of maximum power. |
 | [`schlick_iam`](#schlick_iam) | Estimates how much light enters a panel when sunlight strikes at an angle. |
 | [`solar_position`](#solar_position) | Finds where the Sun appears in the sky at a place and time. |
 | [`spa_geocentric`](#spa_geocentric) | Finds the Sun position as seen from the centre of Earth. |
@@ -2218,6 +2224,131 @@ fprintf('%.12g\n', r);
   With `single` input, the function calls the single-precision core function and returns `single`.
 
 - **Method:** Uses straight-line interpolation between adjacent table points.
+
+### `desoto_parameters`
+
+- **In plain words:** Calculates the five circuit values of a solar module at the sunlight and cell temperature you give.
+
+- **Call:** `r = ricemath.solar.desoto_parameters(s, t_cell, alpha_sc, a_ref, il_ref, i0_ref, rsh_ref, rs, eg_ref, deg_dt)`. Use `[r, err] = ricemath.solar.desoto_parameters(...)` to get the error as a value.
+- **Inputs:** Ten numbers: irradiance (W/m²), cell temperature (°C), short-circuit current coefficient (A/K), ideality factor (V), photocurrent (A), saturation current (A), shunt resistance (ohm), series resistance (ohm), band gap (eV) and band gap coefficient (1/K).
+- **Result:** A struct with `il` (A), `i0` (A), `a` (V), `rs` (ohm) and `rsh` (ohm).
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule. Correct the input named by `err.field`.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.desoto_parameters(1000, 25, 0.003, 1.8, 6, 1e-10, 300, 0.3, 1.121, -0.0002677);
+fprintf('il %.12g\n', r.il);
+fprintf('rsh %.12g\n', r.rsh);
+```
+
+```text
+il 6
+rsh 300
+```
+
+### `current_at_voltage`
+
+- **In plain words:** Calculates the current a solar module gives at a terminal voltage.
+
+- **Call:** `r = ricemath.solar.current_at_voltage(v, il, i0, a, rs, rsh)`. Use `[r, err] = ricemath.solar.current_at_voltage(...)` to get the error as a value.
+- **Inputs:** Six numbers: voltage (V), photocurrent (A), saturation current (A), ideality factor (V), series resistance (ohm) and shunt resistance (ohm).
+- **Result:** The current in A.
+- **Errors:** The same codes as `desoto_parameters`.
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.current_at_voltage(0, 6, 1e-10, 1.8, 0.3, 300);
+fprintf('%.12g\n', r);
+```
+
+```text
+5.99400599383
+```
+
+### `voltage_at_current`
+
+- **In plain words:** Calculates the voltage a solar module gives at a current.
+
+- **Call:** `r = ricemath.solar.voltage_at_current(i, il, i0, a, rs, rsh)`. Use `[r, err] = ricemath.solar.voltage_at_current(...)` to get the error as a value.
+- **Inputs:** Six numbers: current (A), photocurrent (A), saturation current (A), ideality factor (V), series resistance (ohm) and shunt resistance (ohm).
+- **Result:** The voltage in V.
+- **Errors:** The same codes as `desoto_parameters`.
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.voltage_at_current(0, 6, 1e-10, 1.8, 0.3, 300);
+fprintf('%.12g\n', r);
+```
+
+```text
+44.6265096904
+```
+
+### `open_circuit_voltage`
+
+- **In plain words:** Calculates the voltage of a solar module with no current.
+
+- **Call:** `r = ricemath.solar.open_circuit_voltage(il, i0, a, rs, rsh)`. Use `[r, err] = ricemath.solar.open_circuit_voltage(...)` to get the error as a value.
+- **Inputs:** Five numbers: photocurrent (A), saturation current (A), ideality factor (V), series resistance (ohm) and shunt resistance (ohm).
+- **Result:** The voltage in V.
+- **Errors:** The same codes as `desoto_parameters`.
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.open_circuit_voltage(6, 1e-10, 1.8, 0.3, 300);
+fprintf('%.12g\n', r);
+```
+
+```text
+44.6265096904
+```
+
+### `short_circuit_current`
+
+- **In plain words:** Calculates the current of a solar module with no voltage.
+
+- **Call:** `r = ricemath.solar.short_circuit_current(il, i0, a, rs, rsh)`. Use `[r, err] = ricemath.solar.short_circuit_current(...)` to get the error as a value.
+- **Inputs:** Five numbers: photocurrent (A), saturation current (A), ideality factor (V), series resistance (ohm) and shunt resistance (ohm).
+- **Result:** The current in A.
+- **Errors:** The same codes as `desoto_parameters`.
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.short_circuit_current(6, 1e-10, 1.8, 0.3, 300);
+fprintf('%.12g\n', r);
+```
+
+```text
+5.99400599383
+```
+
+### `max_power_point`
+
+- **In plain words:** Finds the voltage and current where a solar module gives the most power.
+
+- **Call:** `r = ricemath.solar.max_power_point(il, i0, a, rs, rsh)`. Use `[r, err] = ricemath.solar.max_power_point(...)` to get the error as a value.
+- **Inputs:** Five numbers: photocurrent (A), saturation current (A), ideality factor (V), series resistance (ohm) and shunt resistance (ohm).
+- **Result:** A struct with `v_mp`, `i_mp`, `p_mp`, `i_sc`, `v_oc` and `fill_factor`.
+- **Errors:** The same codes as `desoto_parameters`.
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.max_power_point(6, 1e-10, 1.8, 0.3, 300);
+fprintf('p_mp %.6g\n', r.p_mp);
+```
+
+```text
+p_mp 209.486
+```
 
 ### `tracker_ideal_rotation`
 

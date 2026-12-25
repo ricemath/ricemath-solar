@@ -50,3 +50,19 @@ public readonly record struct AnalyticPosition(double Zenith, double Azimuth);
 /// <summary>Record of the C struct rm_solar_analytic_position_f32.</summary>
 [StructLayout(LayoutKind.Sequential)]
 public readonly record struct AnalyticPositionF32(float Zenith, float Azimuth);
+
+/// <summary>Record of the C struct rm_solar_desoto.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct DesotoParameters(double Il, double I0, double A, double Rs, double Rsh);
+
+/// <summary>Record of the C struct rm_solar_desoto_f32.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct DesotoParametersF32(float Il, float I0, float A, float Rs, float Rsh);
+
+/// <summary>Record of the C struct rm_solar_max_power.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct MaxPowerPoint(double VMp, double IMp, double PMp, double ISc, double VOc, double FillFactor);
+
+/// <summary>Record of the C struct rm_solar_max_power_f32.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct MaxPowerPointF32(float VMp, float IMp, float PMp, float ISc, float VOc, float FillFactor);

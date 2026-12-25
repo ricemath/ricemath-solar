@@ -621,8 +621,13 @@ mod tests {
             include_str!("../../tests/fixtures/values.tsv"),
             SUN_TIMES,
             DELTA_T,
+            include_str!("../../tests/data/single_diode.tsv"),
         ];
-        let mut f32_texts = vec![include_str!("../../tests/fixtures/values_f32.tsv"), DELTA_T];
+        let mut f32_texts = vec![
+            include_str!("../../tests/fixtures/values_f32.tsv"),
+            DELTA_T,
+            include_str!("../../tests/data/single_diode_f32.tsv"),
+        ];
         // The Perez rows have their own column layout and are replayed by tests/perez.rs.
         f64_texts.push(include_str!("../../tests/data/perez_sky_diffuse.tsv"));
         f32_texts.push(include_str!("../../tests/data/perez_sky_diffuse_f32.tsv"));
@@ -655,9 +660,9 @@ mod tests {
             missing_f32.is_empty(),
             "f32 exports with no replay: {missing_f32:?}"
         );
-        // 58 numeric f64 exports plus the three exempt ones; 52 f32 exports.
+        // Numeric f64 exports plus the exempt ones; f32 exports.
         let counts = (f64_names.len(), f32_names.len());
-        assert_eq!(counts, (64, 54), "{f64_names:?} {f32_names:?}");
+        assert_eq!(counts, (70, 60), "{f64_names:?} {f32_names:?}");
     }
 
     #[test]

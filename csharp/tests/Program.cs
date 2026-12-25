@@ -22,6 +22,7 @@ public static class Program
             }
 
             Coverage();
+            SingleDiode();
             Replay();
             PerezReplay();
             DeltaT();
@@ -147,6 +148,68 @@ public static class Program
         return single
             ? Solar.TableIam((float)flat[0], flat[1..(1 + n)].Select(v => (float)v).ToArray(), flat[(1 + n)..].Select(v => (float)v).ToArray())
             : Solar.TableIam(flat[0], flat[1..(1 + n)], flat[(1 + n)..]);
+    }
+
+    private static double Reference(string text) => text switch
+    {
+        "inf" => double.PositiveInfinity,
+        "-inf" => double.NegativeInfinity,
+        "nan" => double.NaN,
+        _ => double.Parse(text, CultureInfo.InvariantCulture),
+    };
+
+    // Given the single-diode reference files, when each row is called, then value and error agree.
+    private static void SingleDiode()
+    {
+        int[] arity = [10, 6, 6];
+        string[] first = ["desoto_parameters", "current_at_voltage", "voltage_at_current"];
+        foreach (bool single in new[] { false, true })
+        {
+            string file = single ? "single_diode_f32.tsv" : "single_diode.tsv";
+            int checkedRows = 0, errors = 0;
+            foreach (string line in File.ReadLines("tests/data/" + file))
+            {
+                if (line.StartsWith('#') || line.StartsWith("function", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                string[] col = line.Split('\t');
+                int index = Array.IndexOf(first, col[0]);
+                int count = index < 0 ? 5 : arity[index];
+                double[] args = col[1..(1 + count)].Select(Reference).ToArray();
+                MethodInfo method = typeof(Solar).GetMethods(BindingFlags.Public | BindingFlags.Static)
+                    .Single(m => m.Name == Pascal(col[0]) && IsSingle(m) == single);
+                object[] converted = method.GetParameters().Select((p, k) => Convert(p.ParameterType, args[k])).ToArray();
+                if (col[11] != "-")
+                {
+                    try
+                    {
+                        method.Invoke(null, converted);
+                    }
+                    catch (TargetInvocationException wrapper) when (wrapper.InnerException is SolarException)
+                    {
+                        var thrown = (SolarException)wrapper.InnerException;
+                        Check(thrown.Kind == SolarErrorKind.InvalidInput, "single-diode error kind " + line);
+                        errors++;
+                        continue;
+                    }
+
+                    throw new InvalidOperationException("single-diode call did not fail: " + line);
+                }
+
+                object result = method.Invoke(null, converted)!;
+                double got = result.GetType().IsPrimitive
+                    ? System.Convert.ToDouble(result, CultureInfo.InvariantCulture)
+                    : System.Convert.ToDouble(result.GetType().GetProperty(Pascal(col[15]))!.GetValue(result), CultureInfo.InvariantCulture);
+                double expected = double.Parse(col[12], CultureInfo.InvariantCulture);
+                double tol = double.Parse(col[13], CultureInfo.InvariantCulture);
+                Check(got == expected || Math.Abs(got - expected) <= tol, "single-diode value " + line);
+                checkedRows++;
+            }
+
+            Check(checkedRows > 100 && errors > 0, "single-diode rows " + file);
+        }
     }
 
     private static void Replay()

@@ -8,7 +8,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// Pointers to the exported C functions (never read by Rust code).
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 272] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 284] = [
     AtomicPtr::new(ricemath_solar_capi::rm_solar_absolute_air_mass as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_absolute_air_mass_f32 as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_absolute_air_mass_f32_u as *mut ()),
@@ -71,6 +71,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 272] = [
     AtomicPtr::new(ricemath_solar_capi::rm_solar_cos_angle_of_incidence_f32_u as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_cos_angle_of_incidence_propagate as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_cos_angle_of_incidence_u as *mut ()),
+    AtomicPtr::new(ricemath_solar_capi::rm_solar_current_at_voltage as *mut ()),
+    AtomicPtr::new(ricemath_solar_capi::rm_solar_current_at_voltage_f32 as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_daily_extraterrestrial_horizontal as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_daily_extraterrestrial_horizontal_f32 as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_daily_extraterrestrial_horizontal_f32_u as *mut ()),
@@ -81,6 +83,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 272] = [
     AtomicPtr::new(ricemath_solar_capi::rm_solar_delta_t_f32_u as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_delta_t_propagate as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_delta_t_u as *mut ()),
+    AtomicPtr::new(ricemath_solar_capi::rm_solar_desoto_parameters as *mut ()),
+    AtomicPtr::new(ricemath_solar_capi::rm_solar_desoto_parameters_f32 as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_disc as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_disc_f32 as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_disc_kn as *mut ()),
@@ -168,12 +172,16 @@ pub(crate) static KEEP: [AtomicPtr<()>; 272] = [
     AtomicPtr::new(ricemath_solar_capi::rm_solar_masking_angle_f32_u as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_masking_angle_propagate as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_masking_angle_u as *mut ()),
+    AtomicPtr::new(ricemath_solar_capi::rm_solar_max_power_point as *mut ()),
+    AtomicPtr::new(ricemath_solar_capi::rm_solar_max_power_point_f32 as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_noct_simple_temperature as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_noct_simple_temperature_f32 as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_noct_simple_temperature_f32_u as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_noct_simple_temperature_propagate as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_noct_simple_temperature_u as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_note_text as *mut ()),
+    AtomicPtr::new(ricemath_solar_capi::rm_solar_open_circuit_voltage as *mut ()),
+    AtomicPtr::new(ricemath_solar_capi::rm_solar_open_circuit_voltage_f32 as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_orgill_hollands as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_orgill_hollands_diffuse_fraction as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_orgill_hollands_diffuse_fraction_f32 as *mut ()),
@@ -243,6 +251,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 272] = [
     AtomicPtr::new(ricemath_solar_capi::rm_solar_schlick_iam_f32_u as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_schlick_iam_propagate as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_schlick_iam_u as *mut ()),
+    AtomicPtr::new(ricemath_solar_capi::rm_solar_short_circuit_current as *mut ()),
+    AtomicPtr::new(ricemath_solar_capi::rm_solar_short_circuit_current_f32 as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_solar_position as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_solar_position_propagate as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_solar_position_u as *mut ()),
@@ -281,4 +291,6 @@ pub(crate) static KEEP: [AtomicPtr<()>; 272] = [
     AtomicPtr::new(ricemath_solar_capi::rm_solar_unix_to_julian_day_propagate as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_unix_to_julian_day_u as *mut ()),
     AtomicPtr::new(ricemath_solar_capi::rm_solar_version as *mut ()),
+    AtomicPtr::new(ricemath_solar_capi::rm_solar_voltage_at_current as *mut ()),
+    AtomicPtr::new(ricemath_solar_capi::rm_solar_voltage_at_current_f32 as *mut ()),
 ];

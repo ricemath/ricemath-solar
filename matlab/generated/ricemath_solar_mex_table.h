@@ -723,6 +723,174 @@ static int32_t call_delta_t_f32(const double *a, double *out,
   }
   return code;
 }
+static int32_t call_desoto_parameters(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  (void)s;
+  (void)lengths;
+  rm_solar_desoto r;
+  (void)memset(&r, 0, sizeof r);
+  const int32_t code = rm_solar_desoto_parameters((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], (double)a[5], (double)a[6], (double)a[7], (double)a[8], (double)a[9], &r, d);
+  if (code == 0) {
+    out[0] = r.il;
+    out[1] = r.i0;
+    out[2] = r.a;
+    out[3] = r.rs;
+    out[4] = r.rsh;
+  }
+  return code;
+}
+static int32_t call_desoto_parameters_f32(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  (void)s;
+  (void)lengths;
+  rm_solar_desoto_f32 r;
+  (void)memset(&r, 0, sizeof r);
+  const int32_t code = rm_solar_desoto_parameters_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], (float)a[6], (float)a[7], (float)a[8], (float)a[9], &r, d);
+  if (code == 0) {
+    out[0] = (double)r.il;
+    out[1] = (double)r.i0;
+    out[2] = (double)r.a;
+    out[3] = (double)r.rs;
+    out[4] = (double)r.rsh;
+  }
+  return code;
+}
+static const char *fields_desoto_parameters[] = {"il", "i0", "a", "rs", "rsh"};
+static int32_t call_current_at_voltage(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  (void)s;
+  (void)lengths;
+  double r = 0;
+  const int32_t code = rm_solar_current_at_voltage((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], (double)a[5], &r, d);
+  if (code == 0) {
+    out[0] = r;
+  }
+  return code;
+}
+static int32_t call_current_at_voltage_f32(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  (void)s;
+  (void)lengths;
+  float r = 0;
+  const int32_t code = rm_solar_current_at_voltage_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], &r, d);
+  if (code == 0) {
+    out[0] = (double)r;
+  }
+  return code;
+}
+static int32_t call_voltage_at_current(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  (void)s;
+  (void)lengths;
+  double r = 0;
+  const int32_t code = rm_solar_voltage_at_current((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], (double)a[5], &r, d);
+  if (code == 0) {
+    out[0] = r;
+  }
+  return code;
+}
+static int32_t call_voltage_at_current_f32(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  (void)s;
+  (void)lengths;
+  float r = 0;
+  const int32_t code = rm_solar_voltage_at_current_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], &r, d);
+  if (code == 0) {
+    out[0] = (double)r;
+  }
+  return code;
+}
+static int32_t call_open_circuit_voltage(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  (void)s;
+  (void)lengths;
+  double r = 0;
+  const int32_t code = rm_solar_open_circuit_voltage((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], &r, d);
+  if (code == 0) {
+    out[0] = r;
+  }
+  return code;
+}
+static int32_t call_open_circuit_voltage_f32(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  (void)s;
+  (void)lengths;
+  float r = 0;
+  const int32_t code = rm_solar_open_circuit_voltage_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], &r, d);
+  if (code == 0) {
+    out[0] = (double)r;
+  }
+  return code;
+}
+static int32_t call_short_circuit_current(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  (void)s;
+  (void)lengths;
+  double r = 0;
+  const int32_t code = rm_solar_short_circuit_current((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], &r, d);
+  if (code == 0) {
+    out[0] = r;
+  }
+  return code;
+}
+static int32_t call_short_circuit_current_f32(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  (void)s;
+  (void)lengths;
+  float r = 0;
+  const int32_t code = rm_solar_short_circuit_current_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], &r, d);
+  if (code == 0) {
+    out[0] = (double)r;
+  }
+  return code;
+}
+static int32_t call_max_power_point(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  (void)s;
+  (void)lengths;
+  rm_solar_max_power r;
+  (void)memset(&r, 0, sizeof r);
+  const int32_t code = rm_solar_max_power_point((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], &r, d);
+  if (code == 0) {
+    out[0] = r.v_mp;
+    out[1] = r.i_mp;
+    out[2] = r.p_mp;
+    out[3] = r.i_sc;
+    out[4] = r.v_oc;
+    out[5] = r.fill_factor;
+  }
+  return code;
+}
+static int32_t call_max_power_point_f32(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  (void)s;
+  (void)lengths;
+  rm_solar_max_power_f32 r;
+  (void)memset(&r, 0, sizeof r);
+  const int32_t code = rm_solar_max_power_point_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], &r, d);
+  if (code == 0) {
+    out[0] = (double)r.v_mp;
+    out[1] = (double)r.i_mp;
+    out[2] = (double)r.p_mp;
+    out[3] = (double)r.i_sc;
+    out[4] = (double)r.v_oc;
+    out[5] = (double)r.fill_factor;
+  }
+  return code;
+}
+static const char *fields_max_power_point[] = {"v_mp", "i_mp", "p_mp", "i_sc", "v_oc", "fill_factor"};
 static int32_t call_ross_temperature(const double *a, double *out,
     const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
 {
@@ -1524,6 +1692,12 @@ static const rm_mex_entry rm_mex_table[] = {
   {"faiman_temperature", 5U, 1U, NULL, 0U, NULL, call_faiman_temperature, call_faiman_temperature_f32},
   {"pvsyst_temperature", 7U, 1U, NULL, 0U, NULL, call_pvsyst_temperature, call_pvsyst_temperature_f32},
   {"delta_t", 1U, 1U, NULL, 0U, NULL, call_delta_t, call_delta_t_f32},
+  {"desoto_parameters", 10U, 5U, fields_desoto_parameters, 0U, NULL, call_desoto_parameters, call_desoto_parameters_f32},
+  {"current_at_voltage", 6U, 1U, NULL, 0U, NULL, call_current_at_voltage, call_current_at_voltage_f32},
+  {"voltage_at_current", 6U, 1U, NULL, 0U, NULL, call_voltage_at_current, call_voltage_at_current_f32},
+  {"open_circuit_voltage", 5U, 1U, NULL, 0U, NULL, call_open_circuit_voltage, call_open_circuit_voltage_f32},
+  {"short_circuit_current", 5U, 1U, NULL, 0U, NULL, call_short_circuit_current, call_short_circuit_current_f32},
+  {"max_power_point", 5U, 6U, fields_max_power_point, 0U, NULL, call_max_power_point, call_max_power_point_f32},
   {"ross_temperature", 3U, 1U, NULL, 0U, NULL, call_ross_temperature, call_ross_temperature_f32},
   {"noct_simple_temperature", 5U, 1U, NULL, 0U, NULL, call_noct_simple_temperature, call_noct_simple_temperature_f32},
   {"generic_linear_temperature", 7U, 1U, NULL, 0U, NULL, call_generic_linear_temperature, call_generic_linear_temperature_f32},
