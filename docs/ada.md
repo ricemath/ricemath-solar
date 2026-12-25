@@ -1065,6 +1065,39 @@ It is in the package `Ricemath_Solar.Cell_Temperature` (`Generic_Models`).
 R : constant Model.Result := Model.Pvsyst_Temperature (Poa, Air, Wind, U_C, U_V, Eff, Alpha);
 ```
 
+### Perez_Sky_Diffuse
+
+**In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. It splits the sky into an even part, a bright part near the Sun and a bright band at the horizon. Use it when you need the most detailed of the sky models.
+
+**Ada call:**
+
+```ada
+function Perez_Sky_Diffuse (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Real; Dni, Dhi, Dni_Extra, Airmass_Absolute : Real) return Result;
+```
+
+It is in the package `Ricemath_Solar.Transposition` (`Generic_Models`).
+
+**Inputs and units:**
+
+- `surface_tilt`: degrees; surface slope; [0, 180].
+- `surface_azimuth`: degrees eastward from north; surface direction; [-360, 360].
+- `solar_zenith`: degrees from vertical; Sun position; [0, 180].
+- `solar_azimuth`: degrees eastward from north; Sun direction; [-360, 360].
+- `dni`: W/m²; direct sunlight on a surface facing the Sun; at least 0.
+- `dhi`: W/m²; scattered sunlight on a horizontal surface; at least 0.
+- `dni_extra`: W/m²; direct sunlight outside the atmosphere; greater than 0.
+- `airmass_absolute`: no unit; air mass corrected for pressure; at least 0.
+
+**Result:** Sky diffuse irradiance on the panel, in the input irradiance unit. The type is `Result`.
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite. The error is in the field `Failure`.
+
+**Example:**
+
+```ada
+R : constant Model.Result := Model.Perez_Sky_Diffuse (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth, Dni, Dhi, Dni_Extra, Airmass_Absolute);
+```
+
 ### Reindl_Sky_Diffuse
 
 **In plain words:** Estimates scattered sky light on a sloped panel with extra brightness near the Sun and horizon. Use it as the Reindl alternative to a uniformly bright sky.

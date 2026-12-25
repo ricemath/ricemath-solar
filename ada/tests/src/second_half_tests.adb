@@ -360,6 +360,7 @@ package body Second_Half_Tests is
       pragma Unreferenced (T);
       File : Ada.Text_IO.File_Type;
       Rows : Natural := 0;
+      Checked : Natural := 0;
       type Vec is array (1 .. 8) of Long_Float;
       function Plain (X : Vec) return Long_Float
       is (TP.Perez_Sky_Diffuse
@@ -407,20 +408,33 @@ package body Second_Half_Tests is
                   is ((Value => X (I), Std_Dev => Sd (I)));
                begin
                   for I in Vec'Range loop
-                     X (I) := Long_Float'Value (Cols (I + 1) (1 .. Lens (I + 1)));
+                     X (I) :=
+                       Long_Float'Value (Cols (I + 1) (1 .. Lens (I + 1)));
                   end loop;
                   Assert
-                    (abs (Plain (X) - Want) <= Bound, "perez: plain vs fixture");
+                    (abs (Plain (X) - Want) <= Bound,
+                     "perez: plain vs fixture");
                   declare
                      R : constant TP.Measured_Result :=
                        TP.Perez_Sky_Diffuse
-                         (Y (1), Y (2), Y (3), Y (4), Y (5), Y (6), Y (7), Y (8));
+                         (Y (1),
+                          Y (2),
+                          Y (3),
+                          Y (4),
+                          Y (5),
+                          Y (6),
+                          Y (7),
+                          Y (8));
                   begin
                      Assert (R.Ok, "perez: ok");
                      Assert
                        (TP.M.Value (R.Out_Value) = Plain (X),
                         "perez: nominal is bit-identical");
                      for I in Vec'Range loop
+                        exit when Checked >= 3
+                          or else X (1) < 1.0
+                          or else X (3) < 1.0
+                          or else X (3) > 80.0;
                         declare
                            H  : constant Long_Float := Sd (I) * 1.0E-6;
                            Lo : Vec := X;
@@ -435,12 +449,16 @@ package body Second_Half_Tests is
                      end loop;
                      --  Rows next to a clamp or a bin edge are skipped: the
                      --  difference quotient is not smooth there.
-                     if Rows < 3 then
+                     if X (1) >= 1.0
+                       and then X (3) >= 1.0
+                       and then X (3) <= 80.0
+                       and then Checked < 3
+                     then
+                        Checked := Checked + 1;
                         Assert
-                          (abs
-                             (TP.M.Std_Dev (R.Out_Value)
-                              - Ada.Numerics.Long_Elementary_Functions.Sqrt
-                                  (Sum))
+                          (abs (TP.M.Std_Dev (R.Out_Value)
+                                - Ada.Numerics.Long_Elementary_Functions.Sqrt
+                                    (Sum))
                            <= 1.0E-4 * (1.0 + TP.M.Std_Dev (R.Out_Value)),
                            "perez: std_dev matches the finite difference");
                      end if;
