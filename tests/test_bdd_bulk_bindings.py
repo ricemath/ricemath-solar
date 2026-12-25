@@ -17,11 +17,10 @@ import os
 import re
 import shutil
 import struct
-import subprocess
 import sys
 import threading
 from array import array
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from types import ModuleType
 
@@ -53,6 +52,13 @@ def bits(x: float) -> bytes:
     return struct.pack("<d", x)
 
 
+def spawn(argv: tuple[str, ...], env: Mapping[str, str]) -> int:
+    """Run argv in the repository root, wait for it and return its exit code."""
+    actions = [(os.POSIX_SPAWN_CHDIR, str(ROOT))] if hasattr(os, "POSIX_SPAWN_CHDIR") else []
+    pid = os.posix_spawn(argv[0], list(argv), dict(env), file_actions=actions)
+    return os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
+
+
 @pytest.fixture(scope="module")
 def native() -> ModuleType:
     """Build python/pyo3 with cargo (offline) and import it as the compiled module."""
@@ -61,7 +67,7 @@ def native() -> ModuleType:
     manifest = str(ROOT / "python" / "pyo3" / "Cargo.toml")
     locked = ("--locked",) if (ROOT / "python/pyo3/Cargo.lock").is_file() else ()
     command = (cargo, "build", "--offline", *locked, "-j", "2", "--manifest-path", manifest)
-    subprocess.run((*command, "--target-dir", str(target)), cwd=ROOT, check=True)  # noqa: S603
+    assert spawn((*command, "--target-dir", str(target)), os.environ) == 0
     library = target / "debug" / "lib_native_pyo3.so"
     name = "pyrmathsolar._native_pyo3"
     loader = importlib.machinery.ExtensionFileLoader(name, str(library))
@@ -114,7 +120,7 @@ def forms(native: ModuleType) -> dict:
     def c_form(number: int, rows: int, cols: list, out: array, status: array) -> None:
         assert c_call(number, rows, cols, out, status) == 0
 
-    def py_form(batch):  # noqa: ANN001, ANN202
+    def py_form(batch: Callable[..., None]) -> Callable[..., None]:
         return lambda number, _rows, cols, out, status: batch(number, cols, [out], status)
 
     return {"c": c_form, "ctypes": py_form(bulk.call_batch), "compiled": py_form(native.call_batch)}
@@ -209,10 +215,7 @@ else:
 def test_python_without_numpy() -> None:
     """Given Python without NumPy, then call_batch works and call_array names the extra."""
     env = {**os.environ, "PYTHONPATH": str(ROOT / "python")}
-    done = subprocess.run(  # noqa: S603
-        [sys.executable, "-c", NO_NUMPY], env=env, capture_output=True, text=True, check=False
-    )
-    assert done.returncode == 0, done.stderr + done.stdout
+    assert spawn((sys.executable, "-c", NO_NUMPY), env) == 0
 
 
 def optional(module: str, missing: list[str], label: str) -> ModuleType | None:
@@ -269,7 +272,7 @@ def test_the_lock_is_released(native: ModuleType) -> None:
         out, status = array("d", bytes(8 * rows)), array("i", bytes(4 * rows))
         counter, stop, seen = [0], threading.Event(), {}
 
-        def count(counter=counter, stop=stop) -> None:  # noqa: ANN001
+        def count(counter: list[int] = counter, stop: threading.Event = stop) -> None:
             while not stop.is_set():
                 counter[0] += 1
 
@@ -301,7 +304,8 @@ def test_four_threads(native: ModuleType) -> None:
         out, status = array("d", bytes(8 * rows)), array("i", bytes(4 * rows))
         cuts = [0, 1000, 2000, 3000, rows]
 
-        def part(a: int, b: int, batch=batch, out=out, status=status) -> None:  # noqa: ANN001
+        def part(a: int, b: int, batch: Callable[..., None] = batch, out: array = out,
+                 status: array = status) -> None:
             views = [memoryview(c)[a:b] for c in cols]
             batch(number, views, [memoryview(out)[a:b]], memoryview(status)[a:b])
 
