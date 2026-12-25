@@ -75,6 +75,10 @@ is
       function Isotropic_Sky_Diffuse
         (Surface_Tilt, Dhi : Measured; R : Correlation := M.No_Correlation)
          return Measured_Result;
+      function King_Sky_Diffuse
+        (Surface_Tilt, Solar_Zenith, Ghi, Dhi : Measured;
+         R                                    : Correlation :=
+           M.No_Correlation) return Measured_Result;
       function Beam_Component
         (Surface_Tilt, Surface_Azimuth    : Measured;
          Solar_Zenith, Solar_Azimuth, Dni : Measured;

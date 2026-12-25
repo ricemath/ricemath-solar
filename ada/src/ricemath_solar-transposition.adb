@@ -413,6 +413,44 @@ is
               R);
       end Isotropic_Sky_Diffuse;
 
+      function King_Sky_Diffuse
+        (Surface_Tilt, Solar_Zenith, Ghi, Dhi : Measured;
+         R                                    : Correlation := No_Correlation)
+         return Measured_Result
+      is
+         Hs  : constant D.Dual :=
+           D.Scale (D.Rad (D.Var (Surface_Tilt.Value, 1)), 0.5);
+         Sn  : constant D.Dual := D.Sin (Hs);
+         Cs  : constant D.Dual := D.Cos (Hs);
+         Raw : constant D.Dual :=
+           D.Var (Dhi.Value, 4)
+           * Cs
+           * Cs
+           + D.Var (Ghi.Value, 3)
+             * (D.Scale (D.Var (Solar_Zenith.Value, 2), C (0.012))
+                - D.Const (C (0.04)))
+             * Sn
+             * Sn;
+      begin
+         return
+           Finish
+             (King_Sky_Diffuse
+                (Surface_Tilt.Value, Solar_Zenith.Value, Ghi.Value, Dhi.Value),
+              (if Raw.V > 0.0 then Raw else D.Const (0.0)),
+              [Surface_Tilt.Value, Solar_Zenith.Value, Ghi.Value, Dhi.Value],
+              [Surface_Tilt.Std_Dev,
+               Solar_Zenith.Std_Dev,
+               Ghi.Std_Dev,
+               Dhi.Std_Dev],
+              [0.0, 0.0, 0.0, 0.0],
+              [180.0, 180.0, No_Hi, No_Hi],
+              "surface_tilt,solar_zenith,ghi,dhi",
+              Raw,
+              4,
+              "dhi",
+              R);
+      end King_Sky_Diffuse;
+
       function Beam_Component
         (Surface_Tilt, Surface_Azimuth    : Measured;
          Solar_Zenith, Solar_Azimuth, Dni : Measured;

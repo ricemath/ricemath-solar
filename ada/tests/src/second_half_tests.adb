@@ -231,6 +231,24 @@ package body Second_Half_Tests is
                      Assert (Close (TP.M.Std_Dev (R.Out_Value), Want), Name);
                   end;
                   Rows := Rows + 1;
+               elsif Name = "king_sky_diffuse" then
+                  declare
+                     P : constant TP.Types.Result :=
+                       TP.King_Sky_Diffuse (V (1), V (2), V (3), V (4));
+                     R : constant TP.Measured_Result :=
+                       TP.King_Sky_Diffuse
+                         ((V (1), U (1)),
+                          (V (2), U (2)),
+                          (V (3), U (3)),
+                          (V (4), U (4)));
+                  begin
+                     Assert (P.Ok and then R.Ok, Name & ": ok");
+                     Assert
+                       (TP.M.Value (R.Out_Value) = P.Value,
+                        Name & ": nominal is bit-identical");
+                     Assert (Close (TP.M.Std_Dev (R.Out_Value), Want), Name);
+                  end;
+                  Rows := Rows + 1;
                end if;
             end;
          end;
