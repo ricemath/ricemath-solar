@@ -128,7 +128,7 @@ fn put_perez<T: Float>(
             p.isotropic.to_f64(),
             p.circumsolar.to_f64(),
             p.horizon.to_f64(),
-        ])
+        ]);
     })
     .map_err(|e| core_fault(&e, names))
 }
@@ -929,7 +929,7 @@ mod tests {
         let bad = [30.1, 180.0, 40.1, 170.0, 800.1, 120.1, 0.0, 1.3];
         assert!(call::<f64>(56, &bad, &mut out).is_err());
         assert!(call::<f64>(55, &bad, &mut out).is_err());
-        assert!(out.is_empty());
+        assert_eq!(out.len(), 0);
     }
 
     macro_rules! check {
