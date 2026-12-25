@@ -754,10 +754,7 @@ scalar!("Daily extraterrestrial horizontal.", rm_solar_daily_extraterrestrial_ho
 #[rustfmt::skip]
 scalar!("Reindl sky diffuse.", rm_solar_reindl_sky_diffuse, rm_solar_reindl_sky_diffuse_f32, solar::transposition::reindl_sky_diffuse, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra);
 #[rustfmt::skip]
-// Broken over lines on purpose: the WebAssembly module has no Perez function, and its name test counts one-line `scalar!("` exports.
-scalar!(
-    "Perez sky diffuse.", rm_solar_perez_sky_diffuse, rm_solar_perez_sky_diffuse_f32, solar::transposition::perez_sky_diffuse, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute
-);
+scalar!("Perez sky diffuse.", rm_solar_perez_sky_diffuse, rm_solar_perez_sky_diffuse_f32, solar::transposition::perez_sky_diffuse, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute);
 #[rustfmt::skip]
 perez_components!("Perez components in W/m^2.", rm_solar_perez_components, rm_solar_perez_components_f32, solar::transposition::perez_components, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute);
 #[rustfmt::skip]
