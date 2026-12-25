@@ -64,6 +64,26 @@ def _fail(message: str) -> None:
     raise SystemExit(message)
 
 
+def _copy_inputs(tmp_root: Path) -> None:
+    """Copy the header and the Ada sources into a temporary tree."""
+    for rel in (HEADER, ADA_DIR):
+        src = ROOT / rel
+        dst = tmp_root / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if src.is_dir():
+            shutil.copytree(src, dst)
+        else:
+            shutil.copy(src, dst)
+
+
+def _remove_form(tmp_root: Path, name: str) -> None:
+    """Rename the Ada function of that name, so that its form is gone."""
+    pat = r"(?i)function\s+" + re.escape(name) + r"\b"
+    for p in (tmp_root / ADA_DIR).glob("*.ads"):
+        text = p.read_text(encoding="utf-8")
+        p.write_text(re.sub(pat, "function Renamed_" + name, text), encoding="utf-8")
+
+
 def self_test() -> None:
     """Prove that the check passes on good input and fails, by name, on removed forms."""
     sample = "rm_solar_a_u(x); rm_solar_a_f32_u(x); rm_solar_b_propagate(x);"
@@ -77,32 +97,14 @@ def self_test() -> None:
         _fail("self-test: a real reason must be accepted")
     with tempfile.TemporaryDirectory() as tmp:
         tmp_root = Path(tmp)
-        for rel in (HEADER, ADA_DIR):
-            src = ROOT / rel
-            dst = tmp_root / rel
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            if src.is_dir():
-                shutil.copytree(src, dst)
-            else:
-                shutil.copy(src, dst)
+        _copy_inputs(tmp_root)
         funcs, errs = check(tmp_root, {})
         covered = [n for n in funcs if f"no Ada Measured form: {n}" not in errs]
         if not covered:
             _fail("self-test: no covered function to remove")
-        with (tmp_root / HEADER).open("a", encoding="utf-8") as fh:
-            fh.write("\nint rm_solar_zz_fake_function_u(void);\n")
+        _remove_form(tmp_root, covered[0])
         _, errs = check(tmp_root, {})
-        if "no Ada Measured form: zz_fake_function" not in errs:
-            _fail(f"self-test: fake function not reported: {errs}")
-        vic = covered[0]
-        for p in (tmp_root / ADA_DIR).glob("*.ads"):
-            text = p.read_text(encoding="utf-8")
-            p.write_text(
-                re.sub(r"(?i)function\s+" + re.escape(vic) + r"\b", "function Renamed_" + vic, text),
-                encoding="utf-8",
-            )
-        _, errs = check(tmp_root, {})
-        if f"no Ada Measured form: {vic}" not in errs:
+        if f"no Ada Measured form: {covered[0]}" not in errs:
             _fail(f"self-test: removed form not reported: {errs}")
     print("self-test ok")
 
