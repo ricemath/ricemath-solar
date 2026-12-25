@@ -221,7 +221,8 @@ package body Second_Half_Tests is
                      P : constant TP.Types.Result :=
                        TP.Isotropic_Sky_Diffuse (V (1), V (2));
                      R : constant TP.Measured_Result :=
-                       TP.Isotropic_Sky_Diffuse (X (1), X (2));
+                       TP.Isotropic_Sky_Diffuse
+                         ((V (1), U (1)), (V (2), U (2)));
                   begin
                      Assert (P.Ok and then R.Ok, Name & ": ok");
                      Assert
