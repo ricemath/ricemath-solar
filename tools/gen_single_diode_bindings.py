@@ -19,7 +19,6 @@ FIELDS = {
     "desoto": ["il", "i0", "a", "rs", "rsh"],
     "mpp": ["v_mp", "i_mp", "p_mp", "i_sc", "v_oc", "fill_factor"],
 }
-STRUCT = {"desoto": "desoto", "mpp": "max_power"}
 
 
 def pascal(name: str) -> str:
@@ -37,7 +36,7 @@ def csharp() -> None:
     """Native imports, public methods and record types for C#."""
     native, solar, types = [], [], []
     for kind, cname, ctype in (("desoto", "DesotoParameters", "desoto"), ("mpp", "MaxPowerPoint", "max_power")):
-        for sfx, cs, scalar in (("", "double", "Double"), ("_f32", "float", "Single")):
+        for sfx, cs in (("", "double"), ("_f32", "float")):
             fields = ", ".join(f"{cs} {pascal(f)}" for f in FIELDS[kind])
             types.append(
                 f"/// <summary>Record of the C struct rm_solar_{ctype}{sfx}.</summary>\n"
