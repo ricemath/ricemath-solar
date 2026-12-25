@@ -733,6 +733,110 @@ is
               R);
       end Perez_Sky_Diffuse;
 
+      function Perez_Components
+        (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Measured;
+         Dni, Dhi, Dni_Extra, Airmass_Absolute                      : Measured;
+         R                                                          :
+           Correlation := No_Correlation) return Perez_Measured_Result
+      is
+         Plain : constant Perez_Result :=
+           Perez_Components
+             (Surface_Tilt.Value,
+              Surface_Azimuth.Value,
+              Solar_Zenith.Value,
+              Solar_Azimuth.Value,
+              Dni.Value,
+              Dhi.Value,
+              Dni_Extra.Value,
+              Airmass_Absolute.Value);
+         S     : constant Real_Array :=
+           [Surface_Tilt.Std_Dev,
+            Surface_Azimuth.Std_Dev,
+            Solar_Zenith.Std_Dev,
+            Solar_Azimuth.Std_Dev,
+            Dni.Std_Dev,
+            Dhi.Std_Dev,
+            Dni_Extra.Std_Dev,
+            Airmass_Absolute.Std_Dev];
+         E     : constant Error := Input_Error (S, R);
+      begin
+         if E.Kind /= No_Error then
+            return (Ok => False, Failure => E);
+         elsif not Plain.Ok then
+            return (Ok => False, Failure => Plain.Failure);
+         end if;
+         declare
+            Tlt  : constant D.Dual := D.Var (Surface_Tilt.Value, 1);
+            Zr   : constant D.Dual := D.Rad (D.Var (Solar_Zenith.Value, 3));
+            Ca   : constant D.Dual :=
+              Cos_Aoi_D
+                (Tlt,
+                 D.Var (Surface_Azimuth.Value, 2),
+                 D.Var (Solar_Zenith.Value, 3),
+                 D.Var (Solar_Azimuth.Value, 4));
+            A    : constant D.Dual :=
+              (if Ca.V > 0.0 then Ca else D.Const (0.0));
+            Dn   : constant D.Dual := D.Var (Dni.Value, 5);
+            Dh   : constant D.Dual := D.Var (Dhi.Value, 6);
+            Kz3  : constant D.Dual := D.Scale (Zr * Zr * Zr, 1.041);
+            Ex   : constant D.Dual :=
+              (if Dhi.Value > 0.0
+               then ((Dh + Dn) / Dh + Kz3) / (D.Const (1.0) + Kz3)
+               else D.Const (1.0));
+            K    : constant Coef_Row := Perez_Coef (Bin_Index (Ex.V));
+            Dd   : constant D.Dual :=
+              Dh * D.Var (Airmass_Absolute.Value, 8)
+              / D.Var (Dni_Extra.Value, 7);
+            F1r  : constant D.Dual :=
+              D.Const (K (1)) + D.Scale (Dd, K (2)) + D.Scale (Zr, K (3));
+            F1   : constant D.Dual :=
+              (if F1r.V >= 0.0 then F1r else D.Const (0.0));
+            F2   : constant D.Dual :=
+              D.Const (K (4)) + D.Scale (Dd, K (5)) + D.Scale (Zr, K (6));
+            Fl85 : constant Real := Math.Cos (Radians (85.0));
+            Cz   : constant D.Dual := D.Cos (Zr);
+            B    : constant D.Dual :=
+              (if Cz.V >= Fl85 then Cz else D.Const (Fl85));
+            Hs   : constant D.Dual := D.Scale (D.Rad (Tlt), 0.5);
+            Hc   : constant D.Dual := D.Cos (Hs);
+            Lo   : constant Real_Array :=
+              [0.0, -360.0, 0.0, -360.0, 0.0, 0.0, 0.0, 0.0];
+            Hi   : constant Real_Array :=
+              [180.0, 360.0, 180.0, 360.0, No_Hi, No_Hi, No_Hi, No_Hi];
+            Nm   : constant String :=
+              "surface_tilt,surface_azimuth,solar_zenith,solar_azimuth,dni,"
+              & "dhi,dni_extra,airmass_absolute";
+            V    : constant Real_Array :=
+              [Surface_Tilt.Value,
+               Surface_Azimuth.Value,
+               Solar_Zenith.Value,
+               Solar_Azimuth.Value,
+               Dni.Value,
+               Dhi.Value,
+               Dni_Extra.Value,
+               Airmass_Absolute.Value];
+         begin
+            return
+              (Ok    => True,
+               Value =>
+                 (Isotropic   =>
+                    Out_Of
+                      (Plain.Value.Isotropic,
+                       Dh * (D.Const (1.0) - F1) * Hc * Hc,
+                       V, S, Lo, Hi, Nm, Dh, 6, "dhi", R),
+                  Circumsolar =>
+                    Out_Of
+                      (Plain.Value.Circumsolar,
+                       Dh * F1 * A / B,
+                       V, S, Lo, Hi, Nm, Dh, 6, "dhi", R),
+                  Horizon     =>
+                    Out_Of
+                      (Plain.Value.Horizon,
+                       Dh * F2 * D.Sin (D.Rad (Tlt)),
+                       V, S, Lo, Hi, Nm, Dh, 6, "dhi", R)));
+         end;
+      end Perez_Components;
+
       function Beam_Component
         (Surface_Tilt, Surface_Azimuth    : Measured;
          Solar_Zenith, Solar_Azimuth, Dni : Measured;
