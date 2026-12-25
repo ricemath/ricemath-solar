@@ -30,7 +30,7 @@ def params(text: str) -> list[tuple[list[str], str]]:
 
 def collect(root: pathlib.Path = ROOT) -> dict[str, dict]:
     """Return {Name: info} for the functions that have a Measured overload."""
-    plain: dict[tuple[str, str], tuple[list[str], str]] = {}
+    plain: dict[tuple[str, str], tuple[list[tuple[list[str], str]], str]] = {}
     meas: dict[str, dict] = {}
     for path in sorted((root / "ada/src").glob("*.ads")):
         if "-" not in path.stem:
@@ -56,11 +56,15 @@ def render(root: pathlib.Path = ROOT) -> str:
     lines = [
         BEGIN, "",
         "## Functions with an uncertainty form", "",
-        f"These {len(meas)} functions have a `Measured` overload with the same name and the same "
-        "argument order. Each `Measured` is a `Value` and a `Std_Dev`; `M.Exact (X)` is a number "
-        "with no uncertainty. The last argument `R` is an optional correlation matrix. A result "
-        "that is `Ok` has the value, the standard deviation, the gradient and the note, as "
-        "described in the section above. In the examples, each argument of the second call is a `Measured` such as `(800.0, 10.0)`.", "",
+        (
+            f"These {len(meas)} functions have a `Measured` overload with the same name and the same "
+            "argument order. Each `Measured` is a `Value` and a `Std_Dev`; `M.Exact (X)` is a number "
+            "with no uncertainty. The last argument `R` is an optional correlation matrix. A result "
+            "that is `Ok` has the value, the standard deviation, the gradient and the note, as "
+            "described in the section above. In the examples, each argument of the second call is "
+            "a `Measured` such as `(800.0, 10.0)`."
+        ),
+        "",
     ]
     for name in sorted(meas):
         info = meas[name]
