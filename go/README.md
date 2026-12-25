@@ -2842,7 +2842,7 @@ The exported types hold inputs, results and error details:
 
 ### `PerezSkyDiffuse`
 
-- **In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. The result is never below 0.
+- **In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model that most solar energy programs use as the standard.
 
 - **Call:**
 
@@ -2870,7 +2870,7 @@ The exported types hold inputs, results and error details:
 
 ### `PerezComponents`
 
-- **In plain words:** Gives the three parts of the Perez sky light: isotropic, circumsolar and horizon. The parts are not clamped.
+- **In plain words:** Gives the three parts of the Perez sky light on a sloped panel: even, around the Sun and at the horizon.
 
 - **Call:**
 
