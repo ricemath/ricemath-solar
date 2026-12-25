@@ -65,6 +65,11 @@ COPY RMSOLAR-NAMES.
 01 W-ACTUAL PIC X(64).
 01 W-EXPECTED-FIELD PIC X(64).
 01 W-SHOWN PIC 9(3) VALUE 0.
+01 W-RBIT PIC S9(9) COMP-5.
+01 W-STICKY PIC S9(9) COMP-5.
+01 W-Q PIC S9(18) COMP-5.
+01 W-REM PIC S9(18) COMP-5.
+01 W-DIV PIC S9(18) COMP-5.
 PROCEDURE DIVISION.
 MAIN-LOGIC.
     ACCEPT W-PATH FROM ENVIRONMENT "RICEMATH_SOLAR_RESULTS"
@@ -245,7 +250,7 @@ HEX-TO-BYTES.
     END-PERFORM.
 
 *>  Convert the double in W-WORD, which holds a single precision value, to the four
-*>  bytes of a float. The low 29 bits of the double mantissa are zero for such a value.
+*>  bytes of a float. The double is rounded to the nearest float, ties to even, as `as f32` does.
 WORD-TO-FLOAT.
     MOVE 0 TO W-HEAD
     PERFORM VARYING W-POS FROM 0 BY 1 UNTIL W-POS > 8
@@ -257,7 +262,13 @@ WORD-TO-FLOAT.
     COMPUTE W-MANT = FUNCTION MOD(W-HEAD, 16777216)
     COMPUTE W-EXP = FUNCTION MOD(FUNCTION INTEGER-PART(W-HEAD / 16777216), 2048)
     COMPUTE W-SIGN = FUNCTION INTEGER-PART(W-HEAD / 34359738368)
+*>  The lowest of the 24 bits is the rounding bit; the seven last digits are the sticky bits.
+    COMPUTE W-RBIT = FUNCTION MOD(W-MANT, 2)
     COMPUTE W-MANT = FUNCTION INTEGER-PART(W-MANT / 2)
+    MOVE 0 TO W-STICKY
+    IF W-WORD(10:7) NOT = "0000000"
+        MOVE 1 TO W-STICKY
+    END-IF
     IF W-EXP = 0
         COMPUTE W-BITS = W-SIGN * 2147483648
     ELSE
@@ -265,15 +276,29 @@ WORD-TO-FLOAT.
             COMPUTE W-BITS = W-SIGN * 2147483648 + 255 * 8388608 + W-MANT
         ELSE
             COMPUTE W-EXP = W-EXP - 896
-            IF W-EXP >= 255
-                COMPUTE W-BITS = W-SIGN * 2147483648 + 255 * 8388608
+            IF W-EXP >= 1
+                COMPUTE W-BITS = W-EXP * 8388608 + W-MANT
+                IF W-RBIT = 1 AND (W-STICKY = 1 OR FUNCTION MOD(W-MANT, 2) = 1)
+                    ADD 1 TO W-BITS
+                END-IF
+                IF W-BITS >= 2139095040
+                    MOVE 2139095040 TO W-BITS
+                END-IF
+                COMPUTE W-BITS = W-BITS + W-SIGN * 2147483648
             ELSE
-                IF W-EXP >= 1
-                    COMPUTE W-BITS = W-SIGN * 2147483648 + W-EXP * 8388608 + W-MANT
+                COMPUTE W-SHIFT = 1 - W-EXP
+                IF W-SHIFT > 25
+                    COMPUTE W-BITS = W-SIGN * 2147483648
                 ELSE
-                    COMPUTE W-SHIFT = 1 - W-EXP
-                    COMPUTE W-MANT = FUNCTION INTEGER-PART((8388608 + W-MANT) / (2 ** W-SHIFT))
-                    COMPUTE W-BITS = W-SIGN * 2147483648 + W-MANT
+                    COMPUTE W-DIV = 2 ** (W-SHIFT + 1)
+                    COMPUTE W-MANT = (8388608 + W-MANT) * 2 + W-RBIT
+                    COMPUTE W-Q = FUNCTION INTEGER-PART(W-MANT / W-DIV)
+                    COMPUTE W-REM = FUNCTION MOD(W-MANT, W-DIV)
+                    IF W-REM * 2 > W-DIV
+                        OR (W-REM * 2 = W-DIV AND (W-STICKY = 1 OR FUNCTION MOD(W-Q, 2) = 1))
+                        ADD 1 TO W-Q
+                    END-IF
+                    COMPUTE W-BITS = W-SIGN * 2147483648 + W-Q
                 END-IF
             END-IF
         END-IF
