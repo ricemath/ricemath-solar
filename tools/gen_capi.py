@@ -127,7 +127,7 @@ def exports(source: str) -> list[str]:
                 lines = [function(name, m[2], m[3].strip())]
             else:
                 parts = required_match(
-                    r'"[^"\n]*", (\w+), (\w+), solar::(\w+)::\w+, ([\w, ]+)', m[5])
+                    r'"[^"\n]*", (\w+), (\w+), solar::(\w+)::\w+, ([\w, ]+)', m[5].strip())
                 groups = {"clearsky": "clear sky", "cell_temperature": "cell temperature",
                           "single_diode": "single diode"}
                 module = groups.get(parts[3], parts[3])
