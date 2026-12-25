@@ -617,8 +617,13 @@ mod tests {
             include_str!("../../tests/fixtures/values.tsv"),
             SUN_TIMES,
             DELTA_T,
+            include_str!("../../tests/data/single_diode.tsv"),
         ];
-        let mut f32_texts = vec![include_str!("../../tests/fixtures/values_f32.tsv"), DELTA_T];
+        let mut f32_texts = vec![
+            include_str!("../../tests/fixtures/values_f32.tsv"),
+            DELTA_T,
+            include_str!("../../tests/data/single_diode_f32.tsv"),
+        ];
         f64_texts.extend(DATA.iter().map(|d| d.1));
         f32_texts.extend(DATA.iter().map(|d| d.3));
         let (have_f64, have_f32) = (names(f64_texts), names(f32_texts));
