@@ -74,8 +74,8 @@ FUNCTIONS = {
 }
 ROOT = Path(__file__).resolve().parents[2]
 # The Perez functions have their own replay files (test_perez.py), not the shared fixture rows.
-NAMES = [n for n in re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text().split("];", 1)[0])
-         if not n.startswith("perez_")]
+_LIB = (ROOT / "wasm/src/lib.rs").read_text().split("];", 1)[0]
+NAMES = [n for n in re.findall(r'c"(\w+)"', _LIB) if not n.startswith("perez_")]
 
 
 def numbers(text: str) -> list[float]:
@@ -118,7 +118,9 @@ def read_records() -> tuple[list[Record], int]:
         assert kind in {"f32", "f64"}, kind
         index = int(number)
         assert 0 <= index < len(NAMES), f"unknown function number: {number}"
-        records.append(Record(kind, NAMES[index], case, args, expected, int(status), field))
+        records.append(
+            Record(kind, NAMES[index], case, args, expected, int(status), field)
+        )
     assert end is not None, "missing END record"
     assert records, "empty fixture stream"
     return records, end
@@ -152,7 +154,11 @@ def expected_status(record: Record) -> int:
     The Rust stream reports the invalid `values` array of `table_iam` at logical position 2;
     the C function reports it at position 3, after the length parameter of the `angles` array.
     """
-    if record.name == "table_iam" and record.status == 0x301 and record.field == "values":
+    if (
+        record.name == "table_iam"
+        and record.status == 0x301
+        and record.field == "values"
+    ):
         return 0x401
     return record.status
 
@@ -164,12 +170,18 @@ def compare_call(record: Record) -> str | None:
     try:
         result = function(*args)
         values = (
-            astuple(result) if is_dataclass(result) and not isinstance(result, type) else (result,)
+            astuple(result)
+            if is_dataclass(result) and not isinstance(result, type)
+            else (result,)
         )
         actual = ",".join(struct.pack(">d", value).hex() for value in values) or "-"
     except solar.SolarError as error:
         status, field = error.status, error.name or "-"
-    if (actual, status, field) != (record.expected, expected_status(record), record.field):
+    if (actual, status, field) != (
+        record.expected,
+        expected_status(record),
+        record.field,
+    ):
         return (
             f"{record.kind} {record.name} {record.case}: "
             f"{actual}/{status}/{field} != {record.expected}/{record.status}/{record.field}"
@@ -190,7 +202,9 @@ def test_fixture_rows_replay() -> None:
                 examples.append(difference)
     translated = sum(expected_status(record) != record.status for record in records)
     print(f"translated rows: {translated}")
-    assert differences == 0, f"{differences} replay differences:\n" + "\n".join(examples)
+    assert differences == 0, f"{differences} replay differences:\n" + "\n".join(
+        examples
+    )
 
 
 def test_replay_backend() -> None:
@@ -202,7 +216,9 @@ def test_replay_backend() -> None:
     assert backend is not None, "pyrmathsolar fell back to the ctypes layer"
     assert backend.__name__ == "pyrmathsolar._native_pyo3", backend.__name__
     for name, (function, _) in FUNCTIONS.items():
-        assert getattr(function, "__wrapped__", function) is getattr(backend, name), name
+        assert getattr(function, "__wrapped__", function) is getattr(backend, name), (
+            name
+        )
 
 
 def test_every_function_covered() -> None:
@@ -224,8 +240,12 @@ def test_missing_results(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_comparison_rejects_differences(kind: str) -> None:
     """Given changed expectations, when compared, then bits, status and field fail."""
     records, _ = read_records()
-    success = next(record for record in records if record.kind == kind and record.status == 0)
-    failure = next(record for record in records if record.kind == kind and record.status != 0)
+    success = next(
+        record for record in records if record.kind == kind and record.status == 0
+    )
+    failure = next(
+        record for record in records if record.kind == kind and record.status != 0
+    )
     # Flip one bit of an actual result; the reference values remain generator-owned.
     changed = f"{int(success.expected[:16], 16) ^ 1:016x}" + success.expected[16:]
     assert compare_call(replace(success, expected=changed)) is not None
@@ -234,7 +254,9 @@ def test_comparison_rejects_differences(kind: str) -> None:
     assert compare_call(replace(failure, field="different_field")) is not None
 
 
-@pytest.mark.parametrize("damage", ["missing_end", "trailing", "unknown", "columns", "kind"])
+@pytest.mark.parametrize(
+    "damage", ["missing_end", "trailing", "unknown", "columns", "kind"]
+)
 def test_malformed_stream(damage: str, monkeypatch: pytest.MonkeyPatch) -> None:
     """Given a damaged stream, when decoded, then reject incomplete or unknown records."""
     path = os.environ.get("RICEMATH_SOLAR_RESULTS")
@@ -261,7 +283,9 @@ def test_malformed_stream(damage: str, monkeypatch: pytest.MonkeyPatch) -> None:
 # Installed-wheel checks also run in the gate wheel step and platform workflows.
 WHEEL = os.environ.get("RICEMATH_SOLAR_WHEEL", "")
 NAME = "pyrmathsolar._native_pyo3"
-installed = pytest.mark.skipif(not WHEEL, reason="RICEMATH_SOLAR_WHEEL names no installed wheel")
+installed = pytest.mark.skipif(
+    not WHEEL, reason="RICEMATH_SOLAR_WHEEL names no installed wheel"
+)
 
 
 @installed
@@ -284,7 +308,9 @@ def test_replay_through_pyo3_has_equal_bits() -> None:
     backend = vars(solar)["_backend"]
     assert backend is not None, "pyrmathsolar fell back to the ctypes layer"
     for name, (function, _) in FUNCTIONS.items():
-        assert getattr(function, "__wrapped__", function) is getattr(backend, name), name
+        assert getattr(function, "__wrapped__", function) is getattr(backend, name), (
+            name
+        )
     differences = [d for d in map(compare_call, records) if d is not None]
     assert not differences, differences[:10]
 
@@ -293,9 +319,19 @@ def test_replay_through_pyo3_has_equal_bits() -> None:
 def test_wheel_holds_both_layers() -> None:
     """Given the wheel, when its file list is read, then it holds the pyo3 and ctypes layers."""
     names = set(zipfile.ZipFile(WHEEL).namelist())
-    native = [n for n in names if re.fullmatch(r"pyrmathsolar/_native_pyo3\.(abi3\.so|pyd)", n)]
+    native = [
+        n
+        for n in names
+        if re.fullmatch(r"pyrmathsolar/_native_pyo3\.(abi3\.so|pyd)", n)
+    ]
     assert native, sorted(names)
-    for layer in ("_native.py", "_functions.py", "_errors.py", "_names.py", "__init__.py"):
+    for layer in (
+        "_native.py",
+        "_functions.py",
+        "_errors.py",
+        "_names.py",
+        "__init__.py",
+    ):
         assert f"pyrmathsolar/{layer}" in names, layer
     assert "pyrmathsolar/py.typed" in names
     assert "pyrmathsolar/__init__.pyi" in names
