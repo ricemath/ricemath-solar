@@ -485,7 +485,7 @@ mod tests {
                 &raw mut d,
             )
         };
-        assert_eq!(code, 3 + 256 * 1);
+        assert_eq!(code, 3 + 256);
         // SAFETY: as above.
         let code = unsafe {
             c::measured::spa::rm_solar_spa_topocentric_u(
