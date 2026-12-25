@@ -70,7 +70,7 @@ R : constant Model.Result := Model.Absolute_Air_Mass (Relative_Air_Mass, Pressur
 
 ### Airmass_Kasten1966
 
-**In plain words:** Estimates how much air the sunlight crosses, compared with a Sun straight overhead. Use it to get the air mass for the DISC functions.
+**In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
 
 **Ada call:**
 
@@ -93,7 +93,7 @@ It is in the package `Ricemath_Solar.Decomposition` (`Generic_Models`).
 ```ada
 R : constant Model.Result := Model.Airmass_Kasten1966 (Zenith);
 ```
-The test `Fixture_Tests` checks this call: the result is about 1.3036795 for a zenith of 40 degrees.
+The Ada test suite checks this call: the result is about 1.3036795 for a zenith of 40 degrees.
 
 ### Analytic_Sun_Position
 
@@ -437,7 +437,7 @@ R : constant Model.Result := Model.Daily_Extraterrestrial_Horizontal (Latitude, 
 
 ### Disc
 
-**In plain words:** Estimates direct sunlight power from global horizontal sunlight. Use it to split hourly sunlight with a second model besides Erbs.
+**In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
 
 **Ada call:**
 
@@ -463,11 +463,11 @@ It is in the package `Ricemath_Solar.Decomposition` (`Generic_Models`).
 ```ada
 R : constant Model.Result := Model.Disc (Ghi, Zenith, I0_Normal, Airmass_Absolute);
 ```
-The test `Fixture_Tests` checks this call: the result is about 333.3651 W/m² for 600, 40, 1361 and 1.3.
+The Ada test suite checks this call: the result is about 333.3651 W/m² for 600, 40, 1361 and 1.3.
 
 ### Disc_Kn
 
-**In plain words:** Estimates the share of the outside sunlight that reaches the ground as a direct beam. Use it when you need the transmittance and not the power.
+**In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
 
 **Ada call:**
 
@@ -491,7 +491,7 @@ It is in the package `Ricemath_Solar.Decomposition` (`Generic_Models`).
 ```ada
 R : constant Model.Result := Model.Disc_Kn (Kt, Airmass);
 ```
-The test `Fixture_Tests` checks this call: the result is about 0.1604753 for `Kt` 0.5 and `Airmass` 1.5.
+The Ada test suite checks this call: the result is about 0.1604753 for `Kt` 0.5 and `Airmass` 1.5.
 
 ### Erbs
 

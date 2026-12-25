@@ -1581,7 +1581,7 @@ console.log(solar.f64.kingSkyDiffuse(30, 40, 600, 100));
 
 ### `airmassKasten1966`
 
-**In plain words:** Estimates how much air the sunlight crosses, compared with a Sun straight overhead. Use it to get the air mass for the DISC functions.
+**In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
 
 **Call:** `solar.f64.airmassKasten1966(zenith)`. TypeScript signature: `airmassKasten1966(zenith: number): number`. Single precision: `solar.f32.airmassKasten1966` takes the same arguments and rounds each one to `f32` first. This function has no measured form.
 
@@ -1612,7 +1612,7 @@ console.log(solar.f64.airmassKasten1966(40));
 
 ### `discKn`
 
-**In plain words:** Estimates the share of the outside sunlight that reaches the ground as a direct beam. Use it when you need the transmittance and not the power.
+**In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
 
 **Call:** `solar.f64.discKn(kt, airmass)`. TypeScript signature: `discKn(kt: number, airmass: number): number`. Single precision: `solar.f32.discKn` takes the same arguments and rounds each one to `f32` first. This function has no measured form.
 
@@ -1644,7 +1644,7 @@ console.log(solar.f64.discKn(0.5, 1.5));
 
 ### `disc`
 
-**In plain words:** Estimates direct sunlight power from global horizontal sunlight. Use it to split hourly sunlight with a second model besides Erbs.
+**In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
 
 **Call:** `solar.f64.disc(ghi, zenith, i0_normal, airmass_absolute)`. TypeScript signature: `disc(ghi: number, zenith: number, i0_normal: number, airmass_absolute: number): number`. Single precision: `solar.f32.disc` takes the same arguments and rounds each one to `f32` first. This function has no measured form.
 

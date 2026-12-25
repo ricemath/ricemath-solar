@@ -1624,7 +1624,7 @@ The Node acceptance test checks the displayed example and replays every referenc
 
 ### `AIRMASS_KASTEN1966`
 
-- **In plain words:** Estimates how much air the sunlight crosses, compared with a Sun straight overhead. Use it to get the air mass for the DISC functions.
+- **In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
 
 - **Call:** `=SOLAR.AIRMASS_KASTEN1966(zenith)`
 - **Inputs:**
@@ -1647,7 +1647,7 @@ The Node acceptance test checks the displayed example and replays every referenc
 
 ### `DISC_KN`
 
-- **In plain words:** Estimates the share of the outside sunlight that reaches the ground as a direct beam. Use it when you need the transmittance and not the power.
+- **In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
 
 - **Call:** `=SOLAR.DISC_KN(kt, airmass)`
 - **Inputs:**
@@ -1671,7 +1671,7 @@ The Node acceptance test checks the displayed example and replays every referenc
 
 ### `DISC`
 
-- **In plain words:** Estimates direct sunlight power from global horizontal sunlight. Use it to split hourly sunlight with a second model besides Erbs.
+- **In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
 
 - **Call:** `=SOLAR.DISC(ghi, zenith, i0_normal, airmass_absolute)`
 - **Inputs:**

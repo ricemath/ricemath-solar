@@ -1005,6 +1005,145 @@ The exported types hold inputs, results and error details:
 
 - **Method:** Applies the Orgill and Hollands diffuse fraction and the 87-degree direct-light cutoff.
 
+### `AirmassKasten1966`
+
+- **In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
+
+- **Call:**
+
+  ```go
+  func AirmassKasten1966[T Float](zenith T) (T, error)
+  ```
+
+  Use `float64` arguments for double precision, or `float32` arguments for single precision. All floating-point arguments must have the same type, and the result has that type.
+
+- **Inputs:**
+
+  `T` means `float32` or `float64`.
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `zenith` | `T` | degrees from vertical | Sun position | at least 0 and below 90 |
+
+- **Result:** Go return type `(T, error)`. Relative air mass, dimensionless, at least 1.
+
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite.
+  - An input breaks its rule: the function returns a `*solar.InvalidInputError`. Test it with `errors.Is(err, solar.ErrInvalidInput)`. The `Name` field is the input to correct, and `Reason` tells the rule.
+  - A calculated result is not finite: the function returns a `*solar.NoValueError`. Test it with `errors.Is(err, solar.ErrNoValue)`. Change the inputs so that the result stays in the range of the type.
+
+- **Example:**
+
+  ```go
+  v, err := solar.AirmassKasten1966(40.0)
+  if err != nil {
+  	fmt.Println("error:", err)
+  	return
+  }
+  fmt.Printf("%.10g\n", v)
+  ```
+
+  Printed result:
+
+  ```text
+  1.303679547
+  ```
+
+- **Method:** Uses the Kasten 1966 formula of the DISC report.
+
+### `DiscKn`
+
+- **In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
+
+- **Call:**
+
+  ```go
+  func DiscKn[T Float](kt, airmass T) (T, error)
+  ```
+
+  Use `float64` arguments for double precision, or `float32` arguments for single precision. All floating-point arguments must have the same type, and the result has that type.
+
+- **Inputs:**
+
+  `T` means `float32` or `float64`.
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `kt` | `T` | dimensionless | clearness index | [0, 1] |
+  | `airmass` | `T` | dimensionless | absolute air mass | greater than 0; above 12 is set to 12 |
+
+- **Result:** Go return type `(T, error)`. Direct beam transmittance, dimensionless, never below 0.
+
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite.
+  - An input breaks its rule: the function returns a `*solar.InvalidInputError`. Test it with `errors.Is(err, solar.ErrInvalidInput)`. The `Name` field is the input to correct, and `Reason` tells the rule.
+  - A calculated result is not finite: the function returns a `*solar.NoValueError`. Test it with `errors.Is(err, solar.ErrNoValue)`. Change the inputs so that the result stays in the range of the type.
+
+- **Example:**
+
+  ```go
+  v, err := solar.DiscKn(0.5, 1.5)
+  if err != nil {
+  	fmt.Println("error:", err)
+  	return
+  }
+  fmt.Printf("%.10g\n", v)
+  ```
+
+  Printed result:
+
+  ```text
+  0.1604753327
+  ```
+
+- **Method:** Uses the DISC model of Maxwell (1987).
+
+### `Disc`
+
+- **In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
+
+- **Call:**
+
+  ```go
+  func Disc[T Float](ghi, zenith, i0Normal, airmassAbsolute T) (T, error)
+  ```
+
+  Use `float64` arguments for double precision, or `float32` arguments for single precision. All floating-point arguments must have the same type, and the result has that type.
+
+- **Inputs:**
+
+  `T` means `float32` or `float64`.
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ghi` | `T` | W/m² | all sunlight on a horizontal surface | at least 0 |
+  | `zenith` | `T` | degrees from vertical | Sun position | at least 0 and below 90 |
+  | `i0Normal` | `T` | W/m² | sunlight outside the atmosphere, normal to the beam | greater than 0 |
+  | `airmassAbsolute` | `T` | dimensionless | absolute air mass | greater than 0; above 12 is set to 12 |
+
+- **Result:** Go return type `(T, error)`. Direct normal irradiance in W/m², never below 0. A clearness index above 1 is set to 1, and `ghi` of 0 gives 0.
+
+- **Errors:** An input breaks its stated rule, or a calculated result is not finite.
+  - An input breaks its rule: the function returns a `*solar.InvalidInputError`. Test it with `errors.Is(err, solar.ErrInvalidInput)`. The `Name` field is the input to correct, and `Reason` tells the rule.
+  - A calculated result is not finite: the function returns a `*solar.NoValueError`. Test it with `errors.Is(err, solar.ErrNoValue)`. Change the inputs so that the result stays in the range of the type.
+
+- **Example:**
+
+  ```go
+  v, err := solar.Disc(600.0, 40.0, 1361.0, 1.3)
+  if err != nil {
+  	fmt.Println("error:", err)
+  	return
+  }
+  fmt.Printf("%.10g\n", v)
+  ```
+
+  Printed result:
+
+  ```text
+  333.3651227
+  ```
+
+- **Method:** Uses the DISC model of Maxwell (1987).
+
 ### `ClosureDni`
 
 - **In plain words:** Finds direct sunlight when total and scattered sunlight are known. Use it to fill a missing measurement.
