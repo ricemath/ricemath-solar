@@ -621,6 +621,35 @@ export const hay_davies_sky_diffuse = (
  * @returns Irradiance in W/m². */
 export const reindl_sky_diffuse = (...args: Parameters<Functions["reindlSkyDiffuse"]>): number =>
   call(() => engine().f64.reindlSkyDiffuse(...args));
+/** Calculate Perez sky diffuse irradiance.
+ * @customfunction PEREZ_SKY_DIFFUSE
+ * @param surface_tilt Tilt in degrees, finite in [0, 180].
+ * @param surface_azimuth Azimuth east of north in degrees, finite in [-360, 360].
+ * @param solar_zenith Zenith in degrees, finite in [0, 180].
+ * @param solar_azimuth Azimuth east of north in degrees, finite in [-360, 360].
+ * @param dni Direct normal irradiance in W/m², finite >= 0.
+ * @param dhi Diffuse horizontal irradiance in W/m², finite >= 0.
+ * @param dni_extra Extraterrestrial normal irradiance in W/m², finite > 0.
+ * @param airmass_absolute Absolute air mass, dimensionless, finite >= 0.
+ * @returns Irradiance in W/m². */
+export const perez_sky_diffuse = (...args: Parameters<Functions["perezSkyDiffuse"]>): number =>
+  call(() => engine().f64.perezSkyDiffuse(...args));
+/** Calculate the three parts of Perez sky diffuse irradiance.
+ * @customfunction PEREZ_COMPONENTS
+ * @param surface_tilt Tilt in degrees, finite in [0, 180].
+ * @param surface_azimuth Azimuth east of north in degrees, finite in [-360, 360].
+ * @param solar_zenith Zenith in degrees, finite in [0, 180].
+ * @param solar_azimuth Azimuth east of north in degrees, finite in [-360, 360].
+ * @param dni Direct normal irradiance in W/m², finite >= 0.
+ * @param dhi Diffuse horizontal irradiance in W/m², finite >= 0.
+ * @param dni_extra Extraterrestrial normal irradiance in W/m², finite > 0.
+ * @param airmass_absolute Absolute air mass, dimensionless, finite >= 0.
+ * @returns One row: isotropic, circumsolar, horizon in W/m². */
+export const perez_components = (...args: Parameters<Functions["perezComponents"]>): number[][] =>
+  call(() => {
+    const { isotropic, circumsolar, horizon } = engine().f64.perezComponents(...args);
+    return [[isotropic, circumsolar, horizon]];
+  });
 /** Calculate Klucher sky diffuse irradiance.
  * @customfunction KLUCHER_SKY_DIFFUSE
  * @param surface_tilt Tilt in degrees, finite in [0, 180].
