@@ -23,8 +23,8 @@ sub read_lines {
 for my $file (qw(disc.tsv disc_f32.tsv)) {
     my $single = $file =~ /_f32/xms;
     my $eps    = $single ? 2**-23 : 2**-52;
-    my $suffix = $single ? '_f32'  : q{};
-    my @lines = read_lines("$Bin/../../tests/data/$file");
+    my $suffix = $single ? '_f32' : q{};
+    my @lines  = read_lines("$Bin/../../tests/data/$file");
     my ( $rows, $invalid, $bad ) = ( 0, 0, 0 );
     for my $line (@lines) {
         next if $line =~ /\A\#/xms || $line =~ /\Afunction\t/xms;
