@@ -130,12 +130,6 @@ int32_t rm_solar_closure_dhi(double ghi, double dni, double zenith, double *out,
 int32_t rm_solar_closure_dhi_f32(float ghi, float dni, float zenith, float *out, rm_solar_error_detail *detail);
 int32_t rm_solar_clearsky_index(double ghi, double clearsky_ghi, double max_index, double *out, rm_solar_error_detail *detail);
 int32_t rm_solar_clearsky_index_f32(float ghi, float clearsky_ghi, float max_index, float *out, rm_solar_error_detail *detail);
-int32_t rm_solar_airmass_kasten1966(double zenith, double *out, rm_solar_error_detail *detail);
-int32_t rm_solar_airmass_kasten1966_f32(float zenith, float *out, rm_solar_error_detail *detail);
-int32_t rm_solar_disc_kn(double kt, double airmass, double *out, rm_solar_error_detail *detail);
-int32_t rm_solar_disc_kn_f32(float kt, float airmass, float *out, rm_solar_error_detail *detail);
-int32_t rm_solar_disc(double ghi, double zenith, double i0_normal, double airmass_absolute, double *out, rm_solar_error_detail *detail);
-int32_t rm_solar_disc_f32(float ghi, float zenith, float i0_normal, float airmass_absolute, float *out, rm_solar_error_detail *detail);
 /* geometry */
 int32_t rm_solar_tracker_ideal_rotation(double solar_zenith, double solar_azimuth, double axis_tilt, double axis_azimuth, double *out, rm_solar_error_detail *detail);
 int32_t rm_solar_tracker_ideal_rotation_f32(float solar_zenith, float solar_azimuth, float axis_tilt, float axis_azimuth, float *out, rm_solar_error_detail *detail);
