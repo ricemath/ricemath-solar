@@ -23,6 +23,14 @@ public readonly record struct Components(double Ghi, double Dni, double Dhi);
 [StructLayout(LayoutKind.Sequential)]
 public readonly record struct ComponentsF32(float Ghi, float Dni, float Dhi);
 
+/// <summary>Record of the C struct rm_solar_perez_parts.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct PerezParts(double Isotropic, double Circumsolar, double Horizon);
+
+/// <summary>Record of the C struct rm_solar_perez_parts_f32.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct PerezPartsF32(float Isotropic, float Circumsolar, float Horizon);
+
 /// <summary>Record of the C struct rm_solar_surface_orientation.</summary>
 [StructLayout(LayoutKind.Sequential)]
 public readonly record struct SurfaceOrientation(double SurfaceTilt, double SurfaceAzimuth);

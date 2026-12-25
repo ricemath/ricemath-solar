@@ -37,6 +37,8 @@ rm_solar_max_power v_mp:d i_mp:d p_mp:d i_sc:d v_oc:d fill_factor:d
 rm_solar_max_power_f32 v_mp:f i_mp:f p_mp:f i_sc:f v_oc:f fill_factor:f
 rm_solar_error_detail code:i set:u expected:q found:q index:q expected_value:d found_value:d
     field:c32 reason:c128
+rm_solar_perez_parts isotropic:d circumsolar:d horizon:d
+rm_solar_perez_parts_f32 isotropic:f circumsolar:f horizon:f
 rm_solar_surface_orientation surface_tilt:d surface_azimuth:d
 rm_solar_surface_orientation_f32 surface_tilt:f surface_azimuth:f
 """

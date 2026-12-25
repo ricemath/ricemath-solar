@@ -9,6 +9,7 @@ pub use propagate::exports::*;
 use ricemath_solar as solar;
 use solar::position::SunTimes;
 use solar::single_diode::{DesotoParameters, MaxPowerPoint};
+use solar::transposition::PerezComponents;
 use solar::{Components, Error, Geocentric, Site, Topocentric};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -423,6 +424,12 @@ macro_rules! components {
         scalar!(@one $doc, $f32, $core, f32, RmSolarComponents<f32>, $($arg),+);
     };
 }
+macro_rules! perez_components {
+    ($doc:literal, $f64:ident, $f32:ident, $core:path, $($arg:ident),+) => {
+        scalar!(@one $doc, $f64, $core, f64, RmSolarPerezParts<f64>, $($arg),+);
+        scalar!(@one $doc, $f32, $core, f32, RmSolarPerezParts<f32>, $($arg),+);
+    };
+}
 #[rustfmt::skip]
 scalar!("Cosine of incidence (a ratio).", rm_solar_cos_angle_of_incidence, rm_solar_cos_angle_of_incidence_f32, solar::geometry::cos_angle_of_incidence, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth);
 #[rustfmt::skip]
@@ -786,9 +793,16 @@ scalar!("Daily extraterrestrial horizontal.", rm_solar_daily_extraterrestrial_ho
 #[rustfmt::skip]
 scalar!("Reindl sky diffuse.", rm_solar_reindl_sky_diffuse, rm_solar_reindl_sky_diffuse_f32, solar::transposition::reindl_sky_diffuse, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra);
 #[rustfmt::skip]
+scalar!("Perez sky diffuse.", rm_solar_perez_sky_diffuse, rm_solar_perez_sky_diffuse_f32, solar::transposition::perez_sky_diffuse, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute);
+#[rustfmt::skip]
+perez_components!("Perez components in W/m^2.", rm_solar_perez_components, rm_solar_perez_components_f32, solar::transposition::perez_components, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute);
+#[rustfmt::skip]
 scalar!("Klucher sky diffuse.", rm_solar_klucher_sky_diffuse, rm_solar_klucher_sky_diffuse_f32, solar::transposition::klucher_sky_diffuse, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi);
 #[rustfmt::skip]
 scalar!("King sky diffuse.", rm_solar_king_sky_diffuse, rm_solar_king_sky_diffuse_f32, solar::transposition::king_sky_diffuse, surface_tilt, solar_zenith, ghi, dhi);
+c_struct!(RmSolarPerezParts, PerezComponents<T>, _;
+    isotropic: T => "Isotropic part in W/m².", circumsolar: T => "Circumsolar part in W/m².", horizon: T => "Horizon-brightening part in W/m².",
+);
 c_struct!(RmSolarSunTimes, SunTimes, _;
     transit: f64 => "Transit UT day fraction.", sunrise: f64 => "Sunrise UT day fraction.", sunset: f64 => "Sunset UT day fraction.",
 );

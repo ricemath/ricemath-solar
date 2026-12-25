@@ -47,5 +47,14 @@ just below each bound, a negative sum, `dhi = 0`, and one invalid input for each
 |---|---|---|
 | `perez_components` uncertain forms | left out | It has three outputs; the sum has the forms and covers the useful case. |
 | `_f32` named functions | not needed | The functions are generic over `f32` and `f64`, like `reindl_sky_diffuse`. |
-| C API, other languages | left out | Later tasks; this task does not change `capi/` or a language folder. |
+| C API, other languages | done later | The task SOLAR-PEREZ-SKY-DIFFUSE-C-BINDINGS added them (see below). |
 | Other Perez coefficient sets (1988, Allen) | left out | Not in the task text; no source was read. |
+
+## Languages that have the functions now
+
+The C library (`rm_solar_perez_sky_diffuse`, `rm_solar_perez_components`, each with `_f32`, and the uncertain
+forms of the sum), C#, Java, Python, Perl, MATLAB and Octave, R and Fortran have both functions. COBOL has both
+in the library and its `_f32` wrapper; its page names `perez_components` as not offered in the replay table.
+The Excel XLL has `SOLAR.PEREZ_SKY_DIFFUSE` only: `perez_components` has three outputs and the XLL has no
+shape for that. The replay tests of COBOL and the XLL read the WebAssembly function list, which does not hold
+the Perez functions; the WebAssembly module is outside this task.

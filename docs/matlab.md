@@ -188,6 +188,8 @@ Click a name to go to its section. All numeric inputs are `double` or `single` a
 | [`king_sky_diffuse`](#king_sky_diffuse) | Estimates scattered sky light on a sloped panel with a correction based on Sun height. |
 | [`klucher_sky_diffuse`](#klucher_sky_diffuse) | Estimates scattered sky light on a sloped panel with uneven sky brightness. |
 | [`martin_ruiz_iam`](#martin_ruiz_iam) | Estimates how much light enters a panel when sunlight strikes at an angle. |
+| [`perez_components`](#perez_components) | Gives the three parts of the Perez sky light on a sloped panel. |
+| [`perez_sky_diffuse`](#perez_sky_diffuse) | Estimates scattered sky light on a sloped panel with the Perez 1990 model. |
 | [`masked_sky_view_factor`](#masked_sky_view_factor) | Estimates how much sky light remains after another row blocks part of the view. |
 | [`masking_angle`](#masking_angle) | Finds how high the next row blocks the sky from a point on a panel. |
 | [`noct_simple_temperature`](#noct_simple_temperature) | Estimates how hot the cells inside a panel will get in sunlight. |
@@ -1133,6 +1135,84 @@ fprintf('%.12g\n', r);
   With `single` input, the function calls the single-precision core function and returns `single`.
 
 - **Method:** Uses the King sky-light model.
+
+### `perez_sky_diffuse`
+
+- **In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model that most solar energy programs use as the standard.
+
+- **Call:** `r = ricemath.solar.perez_sky_diffuse(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute)`. Use `[r, err] = ricemath.solar.perez_sky_diffuse(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_tilt` | `double` or `single` array | degrees | surface slope | [0, 180] |
+| `surface_azimuth` | `double` or `single` array | degrees eastward from north | surface direction | [-360, 360] |
+| `solar_zenith` | `double` or `single` array | degrees from vertical | Sun position | [0, 180] |
+| `solar_azimuth` | `double` or `single` array | degrees eastward from north | Sun direction | [-360, 360] |
+| `dni` | `double` or `single` array | W/m² | direct sunlight on a surface facing the Sun | at least 0 |
+| `dhi` | `double` or `single` array | W/m² | scattered sunlight on a horizontal surface | at least 0 |
+| `dni_extra` | `double` or `single` array | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+| `airmass_absolute` | `double` or `single` array | none | absolute air mass | at least 0 |
+
+- **Result:** A numeric array of the input shape. Sky diffuse irradiance on the panel, in W/m². A sum below 0 gives 0.
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+r = ricemath.solar.perez_sky_diffuse(20, 180, 30, 170, 700, 100, 1367, 1.5);
+fprintf('%.12g\n', r);
+```
+
+```text
+110.047182596
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the Perez 1990 sky-light model.
+
+### `perez_components`
+
+- **In plain words:** Gives the three parts of the Perez sky light on a sloped panel: even, around the Sun and at the horizon.
+
+- **Call:** `r = ricemath.solar.perez_components(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute)`. Use `[r, err] = ricemath.solar.perez_components(...)` to get the error as a value.
+- **Inputs:** Each cell is a class, then the unit, the meaning and the limits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_tilt` | `double` or `single` array | degrees | surface slope | [0, 180] |
+| `surface_azimuth` | `double` or `single` array | degrees eastward from north | surface direction | [-360, 360] |
+| `solar_zenith` | `double` or `single` array | degrees from vertical | Sun position | [0, 180] |
+| `solar_azimuth` | `double` or `single` array | degrees eastward from north | Sun direction | [-360, 360] |
+| `dni` | `double` or `single` array | W/m² | direct sunlight on a surface facing the Sun | at least 0 |
+| `dhi` | `double` or `single` array | W/m² | scattered sunlight on a horizontal surface | at least 0 |
+| `dni_extra` | `double` or `single` array | W/m² | direct sunlight outside the atmosphere | greater than 0 |
+| `airmass_absolute` | `double` or `single` array | none | absolute air mass | at least 0 |
+
+- **Result:** A struct with the fields `isotropic`, `circumsolar` and `horizon`, each an array of the input shape, in W/m².
+- **Errors:**
+  - `ricemath:solar:invalid_input`: An input breaks its stated rule, or a calculated result is not finite. Correct the input so that it is inside the limits of the table.
+  - `ricemath:solar:no_value`: the model has no result for these inputs. Change the inputs.
+  - `ricemath:solar:type`, `size` and `nargin`: wrong array class, shape or argument count. See [Errors](#errors).
+
+- **Example:**
+
+```matlab
+p = ricemath.solar.perez_components(20, 180, 30, 170, 700, 100, 1367, 1.5);
+fprintf('%.12g %.12g %.12g\n', p.isotropic, p.circumsolar, p.horizon);
+```
+
+```text
+47.4042630044 57.9802958085 4.66262378306
+```
+
+  With `single` input, the function calls the single-precision core function and returns `single`.
+
+- **Method:** Uses the Perez 1990 sky-light model.
 
 ### `klucher_sky_diffuse`
 

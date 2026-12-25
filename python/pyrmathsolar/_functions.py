@@ -9,6 +9,7 @@ from ._errors import check
 from ._native import KINDS, LIB, PROTOTYPES, ErrorDetail, _prototype
 
 Components = make_dataclass("Components", [(n, float) for n in ("ghi", "dni", "dhi")], frozen=True)
+<<<<<<< HEAD
 DesotoParameters = make_dataclass(
     "DesotoParameters", [(n, float) for n in ("il", "i0", "a", "rs", "rsh")], frozen=True
 )
@@ -16,6 +17,10 @@ MaxPowerPoint = make_dataclass(
     "MaxPowerPoint",
     [(n, float) for n in ("v_mp", "i_mp", "p_mp", "i_sc", "v_oc", "fill_factor")],
     frozen=True,
+=======
+PerezComponents = make_dataclass(
+    "PerezComponents", [(n, float) for n in ("isotropic", "circumsolar", "horizon")], frozen=True
+>>>>>>> origin/dev-001
 )
 TrackerSurface = make_dataclass(
     "TrackerSurface", [(n, float) for n in ("surface_tilt", "surface_azimuth")], frozen=True
@@ -113,6 +118,8 @@ _PART2 = {
     "reindl_sky_diffuse",
     "klucher_sky_diffuse",
     "king_sky_diffuse",
+    "perez_sky_diffuse",
+    "perez_components",
 }
 _EXTRA = """
 schlick_iam i aoi:d out:*d detail:*rm_solar_error_detail
@@ -126,6 +133,15 @@ klucher_sky_diffuse i surface_tilt:d surface_azimuth:d solar_zenith:d solar_azim
     out:*d detail:*rm_solar_error_detail
 king_sky_diffuse i surface_tilt:d solar_zenith:d ghi:d dhi:d out:*d detail:*rm_solar_error_detail
 analytic_sun_position i latitude:d declination:d hour_angle:d out:*rm_solar_analytic_position
+    detail:*rm_solar_error_detail
+perez_sky_diffuse i surface_tilt:d surface_azimuth:d solar_zenith:d solar_azimuth:d dni:d dhi:d
+    dni_extra:d airmass_absolute:d out:*d detail:*rm_solar_error_detail
+perez_sky_diffuse_f32 i surface_tilt:f surface_azimuth:f solar_zenith:f solar_azimuth:f dni:f
+    dhi:f dni_extra:f airmass_absolute:f out:*f detail:*rm_solar_error_detail
+perez_components i surface_tilt:d surface_azimuth:d solar_zenith:d solar_azimuth:d dni:d dhi:d
+    dni_extra:d airmass_absolute:d out:*rm_solar_perez_parts detail:*rm_solar_error_detail
+perez_components_f32 i surface_tilt:f surface_azimuth:f solar_zenith:f solar_azimuth:f dni:f
+    dhi:f dni_extra:f airmass_absolute:f out:*rm_solar_perez_parts_f32
     detail:*rm_solar_error_detail
 sapm_iam i aoi:d b:*d out:*d detail:*rm_solar_error_detail
 table_iam i aoi:d angles:*d angles_len:u values:*d values_len:u out:*d detail:*rm_solar_error_detail
@@ -148,19 +164,34 @@ table_iam_f32 i aoi:f angles:*f angles_len:u values:*f values_len:u out:*f
 sun_rise_transit_set i jd_0h_ut:d delta_t:d site:*rm_solar_site out:*rm_solar_sun_times
     detail:*rm_solar_error_detail
 """
-PART2_FUNCTIONS = tuple(r for r in PROTOTYPES if r[0][9:].removesuffix("_f32") in _PART2) + tuple(
+_ALL2 = tuple(r for r in PROTOTYPES if r[0][9:].removesuffix("_f32") in _PART2) + tuple(
     _prototype(line) for line in _EXTRA.replace("\n    ", " ").splitlines() if line
 )
-for _name, _, _kinds, _result in PART2_FUNCTIONS:
+# The WebAssembly replay of test_part2 does not hold the Perez functions; test_perez replays them.
+
+
+def _is_perez(row: tuple) -> bool:
+    """Tell whether a prototype row is a Perez function."""
+    return row[0][9:].startswith("perez_")
+
+
+PART2_FUNCTIONS = tuple(r for r in _ALL2 if not _is_perez(r))
+PEREZ_FUNCTIONS = tuple(r for r in _ALL2 if _is_perez(r))
+for _name, _, _kinds, _result in PART2_FUNCTIONS + PEREZ_FUNCTIONS:
     getattr(LIB, _name).argtypes = _kinds
     getattr(LIB, _name).restype = _result
 _RESULT_TYPES = {
     "rm_solar_components": Components,
     "rm_solar_components_f32": Components,
+<<<<<<< HEAD
     "rm_solar_desoto": DesotoParameters,
     "rm_solar_desoto_f32": DesotoParameters,
     "rm_solar_max_power": MaxPowerPoint,
     "rm_solar_max_power_f32": MaxPowerPoint,
+=======
+    "rm_solar_perez_parts": PerezComponents,
+    "rm_solar_perez_parts_f32": PerezComponents,
+>>>>>>> origin/dev-001
     "rm_solar_surface_orientation": TrackerSurface,
     "rm_solar_surface_orientation_f32": TrackerSurface,
     "rm_solar_geocentric": Geocentric,
@@ -244,5 +275,5 @@ def _factory(row: tuple) -> Callable:
 
 DELTA_T_FUNCTIONS = tuple(row for row in PROTOTYPES if row[0][9:].removesuffix("_f32") == "delta_t")
 
-for _row in FUNCTIONS + PART2_FUNCTIONS + DELTA_T_FUNCTIONS:
+for _row in FUNCTIONS + PART2_FUNCTIONS + PEREZ_FUNCTIONS + DELTA_T_FUNCTIONS:
     globals()[_row[0][9:]] = _factory(_row)

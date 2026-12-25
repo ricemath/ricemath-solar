@@ -384,6 +384,7 @@ mod tests {
                 position::sunset_hour_angle, rm_solar_sunset_hour_angle, rm_solar_sunset_hour_angle_f32; latitude, declination;
                 position::daily_extraterrestrial_horizontal, rm_solar_daily_extraterrestrial_horizontal, rm_solar_daily_extraterrestrial_horizontal_f32; latitude, declination, dni_extra;
                 transposition::reindl_sky_diffuse, rm_solar_reindl_sky_diffuse, rm_solar_reindl_sky_diffuse_f32; surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, ghi, dhi, dni_extra;
+                transposition::perez_sky_diffuse, rm_solar_perez_sky_diffuse, rm_solar_perez_sky_diffuse_f32; surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute;
                 transposition::klucher_sky_diffuse, rm_solar_klucher_sky_diffuse, rm_solar_klucher_sky_diffuse_f32; surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi;
                 transposition::king_sky_diffuse, rm_solar_king_sky_diffuse, rm_solar_king_sky_diffuse_f32; surface_tilt, solar_zenith, ghi, dhi;
             )
@@ -624,6 +625,9 @@ mod tests {
             DELTA_T,
             include_str!("../../tests/data/single_diode_f32.tsv"),
         ];
+        // The Perez rows have their own column layout and are replayed by tests/perez.rs.
+        f64_texts.push(include_str!("../../tests/data/perez_sky_diffuse.tsv"));
+        f32_texts.push(include_str!("../../tests/data/perez_sky_diffuse_f32.tsv"));
         f64_texts.extend(DATA.iter().map(|d| d.1));
         f32_texts.extend(DATA.iter().map(|d| d.3));
         let (have_f64, have_f32) = (names(f64_texts), names(f32_texts));
@@ -655,7 +659,7 @@ mod tests {
         );
         // 61 numeric f64 exports plus the four exempt ones; 55 f32 exports.
         let counts = (f64_names.len(), f32_names.len());
-        assert_eq!(counts, (65, 55), "{f64_names:?} {f32_names:?}");
+        assert_eq!(counts, (67, 57), "{f64_names:?} {f32_names:?}");
     }
 
     #[test]

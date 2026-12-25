@@ -278,7 +278,7 @@ mod tests {
             .count();
         assert!(propagate > 0);
         // 12 single-diode declarations (6 double, 6 float) are checked by tests/single_diode.rs.
-        assert_eq!(table.len() + 59 + 12, declarations.len() - 4 - propagate);
+        assert_eq!(table.len() + 63 + 12, declarations.len() - 4 - propagate);
         assert!(
             optional
                 .lines()

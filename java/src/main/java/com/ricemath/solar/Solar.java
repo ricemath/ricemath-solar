@@ -55,6 +55,7 @@ public final class Solar {
      * @param dhi dhi
      */
     public record ComponentsF32(float ghi, float dni, float dhi) {}
+<<<<<<< HEAD
     /** Value copied from the native rm_solar_desoto.
      * @param il il
      * @param i0 i0
@@ -89,6 +90,20 @@ public final class Solar {
      * @param fillFactor fill_factor
      */
     public record MaxPowerPointF32(float vMp, float iMp, float pMp, float iSc, float vOc, float fillFactor) {}
+=======
+    /** Parts of the Perez sky diffuse irradiance in W/m2.
+     * @param isotropic isotropic part
+     * @param circumsolar circumsolar part
+     * @param horizon horizon part
+     */
+    public record PerezParts(double isotropic, double circumsolar, double horizon) {}
+    /** Single precision parts of the Perez sky diffuse irradiance in W/m2.
+     * @param isotropic isotropic part
+     * @param circumsolar circumsolar part
+     * @param horizon horizon part
+     */
+    public record PerezPartsF32(float isotropic, float circumsolar, float horizon) {}
+>>>>>>> origin/dev-001
     /** Value copied from the native rm_solar_surface_orientation.
      * @param surfaceTilt surface tilt
      * @param surfaceAzimuth surface azimuth
@@ -1257,6 +1272,80 @@ public final class Solar {
      */
     public static float reindlSkyDiffuse(float surfaceTilt, float surfaceAzimuth, float solarZenith, float solarAzimuth, float dni, float ghi, float dhi, float dniExtra) {
         return Native.scalar("rm_solar_reindl_sky_diffuse_f32", true, surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth, dni, ghi, dhi, dniExtra).floatValue();
+    }
+    /** Calls rm_solar_perez_sky_diffuse.
+     * @param surfaceTilt surface tilt in degrees, 0 to 180
+     * @param surfaceAzimuth surface azimuth in degrees, -360 to 360
+     * @param solarZenith solar zenith in degrees, 0 to 180
+     * @param solarAzimuth solar azimuth in degrees, -360 to 360
+     * @param dni direct normal irradiance in W/m2, at least 0
+     * @param dhi diffuse horizontal irradiance in W/m2, at least 0
+     * @param dniExtra extraterrestrial irradiance in W/m2, above 0
+     * @param airmassAbsolute absolute air mass, at least 0
+     *
+     * @return the sky diffuse irradiance on the tilted plane in W/m2
+     * @throws SolarException if the native library rejects an input or cannot produce a value
+     */
+    public static double perezSkyDiffuse(double surfaceTilt, double surfaceAzimuth, double solarZenith, double solarAzimuth, double dni, double dhi, double dniExtra, double airmassAbsolute) {
+        return Native.scalar("rm_solar_perez_sky_diffuse", false, surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth, dni, dhi, dniExtra, airmassAbsolute).doubleValue();
+    }
+    /** Calls rm_solar_perez_components.
+     * @param surfaceTilt surface tilt in degrees, 0 to 180
+     * @param surfaceAzimuth surface azimuth in degrees, -360 to 360
+     * @param solarZenith solar zenith in degrees, 0 to 180
+     * @param solarAzimuth solar azimuth in degrees, -360 to 360
+     * @param dni direct normal irradiance in W/m2, at least 0
+     * @param dhi diffuse horizontal irradiance in W/m2, at least 0
+     * @param dniExtra extraterrestrial irradiance in W/m2, above 0
+     * @param airmassAbsolute absolute air mass, at least 0
+     *
+     * @return the isotropic, circumsolar and horizon parts in W/m2, before the clamp at 0
+     * @throws SolarException if the native library rejects an input or cannot produce a value
+     */
+    public static PerezParts perezComponents(double surfaceTilt, double surfaceAzimuth, double solarZenith, double solarAzimuth, double dni, double dhi, double dniExtra, double airmassAbsolute) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(24, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            Native.check(Native.call("rm_solar_perez_components", surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth, dni, dhi, dniExtra, airmassAbsolute, out, detail), detail);
+            return new PerezParts(out.get(JAVA_DOUBLE, 0), out.get(JAVA_DOUBLE, 8), out.get(JAVA_DOUBLE, 16));
+        }
+    }
+    /** Calls rm_solar_perez_sky_diffuse_f32.
+     * @param surfaceTilt surface tilt in degrees, 0 to 180
+     * @param surfaceAzimuth surface azimuth in degrees, -360 to 360
+     * @param solarZenith solar zenith in degrees, 0 to 180
+     * @param solarAzimuth solar azimuth in degrees, -360 to 360
+     * @param dni direct normal irradiance in W/m2, at least 0
+     * @param dhi diffuse horizontal irradiance in W/m2, at least 0
+     * @param dniExtra extraterrestrial irradiance in W/m2, above 0
+     * @param airmassAbsolute absolute air mass, at least 0
+     *
+     * @return the sky diffuse irradiance on the tilted plane in W/m2
+     * @throws SolarException if the native library rejects an input or cannot produce a value
+     */
+    public static float perezSkyDiffuse(float surfaceTilt, float surfaceAzimuth, float solarZenith, float solarAzimuth, float dni, float dhi, float dniExtra, float airmassAbsolute) {
+        return Native.scalar("rm_solar_perez_sky_diffuse_f32", true, surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth, dni, dhi, dniExtra, airmassAbsolute).floatValue();
+    }
+    /** Calls rm_solar_perez_components_f32.
+     * @param surfaceTilt surface tilt in degrees, 0 to 180
+     * @param surfaceAzimuth surface azimuth in degrees, -360 to 360
+     * @param solarZenith solar zenith in degrees, 0 to 180
+     * @param solarAzimuth solar azimuth in degrees, -360 to 360
+     * @param dni direct normal irradiance in W/m2, at least 0
+     * @param dhi diffuse horizontal irradiance in W/m2, at least 0
+     * @param dniExtra extraterrestrial irradiance in W/m2, above 0
+     * @param airmassAbsolute absolute air mass, at least 0
+     *
+     * @return the isotropic, circumsolar and horizon parts in W/m2, before the clamp at 0
+     * @throws SolarException if the native library rejects an input or cannot produce a value
+     */
+    public static PerezPartsF32 perezComponents(float surfaceTilt, float surfaceAzimuth, float solarZenith, float solarAzimuth, float dni, float dhi, float dniExtra, float airmassAbsolute) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(12, 4);
+            MemorySegment detail = arena.allocate(208, 8);
+            Native.check(Native.call("rm_solar_perez_components_f32", surfaceTilt, surfaceAzimuth, solarZenith, solarAzimuth, dni, dhi, dniExtra, airmassAbsolute, out, detail), detail);
+            return new PerezPartsF32(out.get(JAVA_FLOAT, 0), out.get(JAVA_FLOAT, 4), out.get(JAVA_FLOAT, 8));
+        }
     }
     /** Calls rm_solar_klucher_sky_diffuse.
      * @param surfaceTilt surface tilt; see the user page for units and ranges
