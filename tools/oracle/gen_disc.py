@@ -9,11 +9,11 @@ import argparse
 import math
 import pathlib
 import platform
+from typing import Any
 
 import mpmath as mp
 import numpy as np
 
-mp.mp.dps = 70
 HERE = pathlib.Path(__file__).resolve().parent
 COLUMNS = ["function", "variant"] + [f"a{i}" for i in range(1, 11)] + [
     "error", "o", "o_dec", "scale", "k", "x", "mono",
@@ -24,12 +24,12 @@ HIGH = (["-5.743", "21.77", "-27.49", "11.56"], ["41.40", "-118.5", "66.05", "31
         ["-47.01", "184.2", "-222.0", "73.81"])
 
 
-def poly(coefs: list, x: object, num: object) -> object:
+def poly(coefs: list, x: Any, num: Any) -> Any:
     """Evaluate sum c_i x^i with the constants made by num (a power sum, not Horner)."""
     return sum(num(c) * x ** i for i, c in enumerate(coefs))
 
 
-def kn(kt: object, am: object, num: object, exp: object, parts: bool = False) -> object:
+def kn(kt: Any, am: Any, num: Any, exp: Any, parts: bool = False) -> Any:
     """Kn = max(Knc - dKn, 0) with the air mass capped at 12 (the form of the report)."""
     am = min(am, num("12"))
     a, b, c = LOW if kt <= num("0.60") else HIGH
@@ -40,17 +40,17 @@ def kn(kt: object, am: object, num: object, exp: object, parts: bool = False) ->
     return max(k - d, num("0"))
 
 
-def mpnum(v: str) -> object:
+def mpnum(v: str) -> Any:
     """Exact decimal constant in mpmath."""
     return mp.mpf(v)
 
 
-def fl(v: str) -> object:
+def fl(v: str) -> Any:
     """Constant rounded once to float64."""
     return np.float64(v)
 
 
-def evaluate(function: str, args: list, kind: str, parts: bool = False) -> object:
+def evaluate(function: str, args: list, kind: str, parts: bool = False) -> Any:
     """Evaluate one function with mpmath (kind mp) or numpy float64 (kind x)."""
     num, exp, cos = (mpnum, mp.exp, mp.cos) if kind == "mp" else (fl, np.exp, np.cos)
     conv = mp.mpf if kind == "mp" else np.float64
@@ -68,58 +68,79 @@ def evaluate(function: str, args: list, kind: str, parts: bool = False) -> objec
     return i0 * kn(kt, am, num, exp, parts)
 
 
+def good_cases() -> list[tuple[str, list[float]]]:
+    """List the valid (function, arguments) cases."""
+    cases: list[tuple[str, list[float]]] = [
+        ("airmass_kasten1966", [z]) for z in (0, 10, 30, 45, 60, 75, 85, 89, 89.9)
+    ]
+    for kt in (0, 0.05, 0.2, 0.4, 0.59, 0.6, 0.61, 0.7, 0.85, 1):
+        cases += [("disc_kn", [kt, am]) for am in (1, 1.5, 2.5, 5, 8, 12, 15, 30)]
+    for z in (0, 30, 60, 80, 88):
+        for ghi in (0, 20, 100, 300, 500, 800, 1100, 1500):
+            cases += [("disc", [ghi, z, 1361.0, am]) for am in (1, 2, 5, 11, 20)]
+    return cases
+
+
+def partial(function: str, args: list[float], j: int, t: Any) -> Any:
+    """Evaluate with argument j replaced by t (binds its inputs, for numeric derivatives)."""
+    return evaluate(function, [t if n == j else w for n, w in enumerate(args)], "mp")
+
+
+def sensitivity(function: str, args: list[float], j: int) -> Any:
+    """Return |a do/da| for argument j."""
+    v = args[j]
+    return abs(v * mp.diff(lambda t: partial(function, args, j, t), v))
+
+
+def scale_of(function: str, args: list[float], o: Any) -> float:
+    """Size sum |o| + |a do/da| (+ the parts size) used to scale the tolerance."""
+    scale = abs(o) + sum(sensitivity(function, args, i) for i, v in enumerate(args) if v != 0)
+    if function != "airmass_kasten1966":
+        scale += abs(evaluate(function, args, "mp", True)) * (1361 if function == "disc" else 1)
+    return float(scale) or 1.0
+
+
+def good_row(function: str, args: list[float]) -> list[str]:
+    """Make one valid row."""
+    pad = ["-"] * (10 - len(args))
+    o = evaluate(function, args, "mp")
+    scale = scale_of(function, args, o)
+    x = float(evaluate(function, args, "x"))
+    k = 2 ** math.ceil(math.log2(max(16, 4 * abs(x - float(o)) / (2.0**-52 * scale))))
+    return [function, "-", *map(repr, args), *pad, "-", repr(float(o)), mp.nstr(o, 30),
+            repr(scale), str(k), repr(x), "-"]
+
+
+BAD = {
+    "airmass_kasten1966": (["zenith"], [45.0], {"zenith": (math.nan, math.inf, -1.0, 90.0, 91.0)}),
+    "disc_kn": (["kt", "airmass"], [0.5, 2.0], {
+        "kt": (math.nan, -0.1, 1.1, math.inf), "airmass": (math.nan, 0.0, -1.0, math.inf)}),
+    "disc": (["ghi", "zenith", "i0_normal", "airmass_absolute"], [500.0, 40.0, 1361.0, 1.5], {
+        "ghi": (math.nan, -1.0, math.inf), "zenith": (math.nan, -1.0, 90.0, 120.0),
+        "i0_normal": (math.nan, 0.0, -5.0, math.inf),
+        "airmass_absolute": (math.nan, 0.0, -1.0, math.inf)}),
+}
+
+
+def bad_rows(rnd: Any) -> list[list[str]]:
+    """Make the invalid-input rows, one argument at a time."""
+    out = []
+    for function, (names, base_raw, invalid) in BAD.items():
+        base = [float(rnd(v)) for v in base_raw]
+        for name, values in invalid.items():
+            for v in values:
+                args = base.copy()
+                args[names.index(name)] = v
+                out.append([function, "-", *map(repr, args), *(["-"] * (10 - len(args))),
+                            f"InvalidInput:{name}", "-", "-", "-", "-", "-", "-"])
+    return out
+
+
 def rows_for(kind: str) -> list[list[str]]:
     """Make the rows of one number type (f64 or f32 inputs)."""
     rnd = np.float32 if kind == "f32" else np.float64
-    eps = 2.0 ** (-23 if kind == "f32" else -52)
-    cases = []
-    for z in (0, 10, 30, 45, 60, 75, 85, 89, 89.9):
-        cases.append(("airmass_kasten1966", [z]))
-    for kt in (0, 0.05, 0.2, 0.4, 0.59, 0.6, 0.61, 0.7, 0.85, 1):
-        for am in (1, 1.5, 2.5, 5, 8, 12, 15, 30):
-            cases.append(("disc_kn", [kt, am]))
-    for z in (0, 30, 60, 80, 88):
-        for ghi in (0, 20, 100, 300, 500, 800, 1100, 1500):
-            for am in (1, 2, 5, 11, 20):
-                cases.append(("disc", [ghi, z, 1361.0, am]))
-    bad = {
-        "airmass_kasten1966": ([("zenith", v) for v in (math.nan, math.inf, -1.0, 90.0, 91.0)],
-                               [45.0]),
-        "disc_kn": ([("kt", v) for v in (math.nan, -0.1, 1.1, math.inf)]
-                    + [("airmass", v) for v in (math.nan, 0.0, -1.0, math.inf)], [0.5, 2.0]),
-        "disc": ([("ghi", v) for v in (math.nan, -1.0, math.inf)]
-                 + [("zenith", v) for v in (math.nan, -1.0, 90.0, 120.0)]
-                 + [("i0_normal", v) for v in (math.nan, 0.0, -5.0, math.inf)]
-                 + [("airmass_absolute", v) for v in (math.nan, 0.0, -1.0, math.inf)],
-                 [500.0, 40.0, 1361.0, 1.5]),
-    }
-    names = {"airmass_kasten1966": ["zenith"], "disc_kn": ["kt", "airmass"],
-             "disc": ["ghi", "zenith", "i0_normal", "airmass_absolute"]}
-    out = []
-    for function, args in cases:
-        args = [float(rnd(v)) for v in args]
-        pad = ["-"] * (10 - len(args))
-        o = evaluate(function, args, "mp")
-        scale = abs(o) + sum(abs(v * mp.diff(
-            lambda t, j=i: evaluate(function, [t if n == j else w for n, w in enumerate(args)],
-                                    "mp"), v)) for i, v in enumerate(args) if v != 0)
-        if function != "airmass_kasten1966":
-            scale += abs(evaluate(function, args, "mp", True)) * (
-                1361 if function == "disc" else 1)
-        scale = float(scale) or 1.0
-        x = float(evaluate(function, args, "x"))
-        k = 2 ** math.ceil(math.log2(max(16, 4 * abs(x - float(o)) / (2.0 ** -52 * scale))))
-        out.append([function, "-", *map(repr, args), *pad, "-", repr(float(o)), mp.nstr(o, 30),
-                    repr(scale), str(k), repr(x), "-"])
-    for function, (invalid, base) in bad.items():
-        base = [float(rnd(v)) for v in base]
-        for name, v in invalid:
-            args = list(base)
-            args[names[function].index(name)] = v
-            out.append([function, "-", *map(repr, args), *(["-"] * (10 - len(args))),
-                        f"InvalidInput:{name}", "-", "-", "-", "-", "-", "-"])
-    del eps
-    return out
+    out = [good_row(f, [float(rnd(v)) for v in args]) for f, args in good_cases()]
+    return out + bad_rows(rnd)
 
 
 def main() -> None:
@@ -127,6 +148,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
+    mp.mp.dps = 70
     target = HERE.parent.parent / "tests" / "data"
     for kind, suffix in (("f64", ""), ("f32", "_f32")):
         header = (f"# generator: tools/oracle/gen_disc.py 1.0; python {platform.python_version()}; "
