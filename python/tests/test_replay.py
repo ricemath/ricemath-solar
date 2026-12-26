@@ -81,6 +81,8 @@ FUNCTIONS = {
 ROOT = Path(__file__).resolve().parents[2]
 # The index is the function number of the stream, so the list keeps every name.
 # The Perez functions have their own replay files (test_perez.py), not the shared fixture rows.
+# The DISC functions have their own replay file (test_disc.py), not the shared fixture rows.
+OWN_REPLAY = {"airmass_kasten1966", "disc_kn", "disc"}
 _LIB = (ROOT / "wasm/src/lib.rs").read_text().split("];", 1)[0]
 NAMES = re.findall(r'c"(\w+)"', _LIB)
 
@@ -126,7 +128,7 @@ def read_records() -> tuple[list[Record], int]:
         assert kind in {"f32", "f64"}, kind
         index = int(number)
         assert 0 <= index < len(NAMES), f"unknown function number: {number}"
-        if NAMES[index].startswith("perez_"):
+        if NAMES[index].startswith("perez_") or NAMES[index] in OWN_REPLAY:
             skipped += 1  # The Perez functions have their own tests.
             continue
         records.append(Record(kind, NAMES[index], case, args, expected, int(status), field))
@@ -225,7 +227,8 @@ def test_every_function_covered() -> None:
     """Given the stream, when counted, then every function is mapped and END agrees."""
     records, end = read_records()
     assert len(records) == end, f"{len(records)} R records != END {end}"
-    assert {n for n in NAMES if not n.startswith("perez_")} == set(FUNCTIONS)
+    shared = {n for n in NAMES if not n.startswith("perez_") and n not in OWN_REPLAY}
+    assert shared == set(FUNCTIONS)
     assert {record.name for record in records} == set(FUNCTIONS)
 
 

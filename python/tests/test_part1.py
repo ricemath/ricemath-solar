@@ -41,8 +41,9 @@ def cases() -> list:
             label,
         )
     for row in FUNCTIONS:
-        if row[0][9:].removesuffix("_f32") not in NAMES:
-            continue  # No WebAssembly row: test_single_diode.py and test_disc.py cover it.
+        name = row[0][9:].removesuffix("_f32")
+        if name not in NAMES or name in {"airmass_kasten1966", "disc_kn", "disc"}:
+            continue  # No shared WebAssembly row: test_single_diode.py and test_disc.py cover it.
         assert len(groups.get((row[0][9:], True), {})) >= 2, row[0]
     selected = []
     for group in groups.values():

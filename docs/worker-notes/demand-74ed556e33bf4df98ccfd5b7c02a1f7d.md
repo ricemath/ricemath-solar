@@ -5,3 +5,4 @@ t22: go committed; editing wasm/src/lib.rs (names 63..65), solar.js, solar.d.ts,
 t25: wasm/src/lib.rs edited (63-65); next solar.js/.d.ts, fixture_results.rs, tests/disc.mjs, gate.sh line
 t28: wasm js/d.ts/disc.mjs/gate.sh written; next build wasm + cargo test -p wasm, fix coupled harnesses (python names regex in lib.rs, xll replay.h)
 t31: wasm committed; next python/xll/excel harness coupling, excel, ada, docs
+t33: python test_replay patched (own replay set); chasing test_part1 collection error + ruff; then other harnesses reading wasm lib.rs (matlab, cobol gen, java, csharp)
