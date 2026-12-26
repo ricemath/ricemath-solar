@@ -113,6 +113,7 @@ def read_records() -> tuple[list[Record], int]:
     assert path, "RICEMATH_SOLAR_RESULTS must name the Rust fixture_results.tsv"
     records = []
     end = None
+    skipped = 0
     for line in Path(path).read_text().splitlines():
         assert end is None, "data after END"
         if line.startswith("END "):
@@ -125,8 +126,12 @@ def read_records() -> tuple[list[Record], int]:
         assert kind in {"f32", "f64"}, kind
         index = int(number)
         assert 0 <= index < len(NAMES), f"unknown function number: {number}"
+        if NAMES[index].startswith("perez_"):
+            skipped += 1  # The Perez functions have their own tests.
+            continue
         records.append(Record(kind, NAMES[index], case, args, expected, int(status), field))
     assert end is not None, "missing END record"
+    end -= skipped
     assert records, "empty fixture stream"
     return records, end
 
