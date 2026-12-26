@@ -20,7 +20,7 @@ const BAD_COUNT: &str = "wrong argument count";
 
 /// The names of the functions; the index is the function number. Numbers 0 to 24 are the C
 /// exports in the order of `capi/src/lib.rs`; the rest are the core functions without a C export.
-pub const FUNCTION_NAMES: [&CStr; 57] = [
+pub const FUNCTION_NAMES: [&CStr; 60] = [
     c"julian_day",
     c"unix_to_julian_day",
     c"spa_geocentric",
@@ -78,6 +78,9 @@ pub const FUNCTION_NAMES: [&CStr; 57] = [
     c"delta_t",
     c"perez_sky_diffuse",
     c"perez_components",
+    c"airmass_kasten1966",
+    c"disc_kn",
+    c"disc",
 ];
 
 /// Why a call failed.
@@ -582,6 +585,24 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             dni_extra,
             airmass_absolute
         ),
+        57 => run!(
+            put,
+            args,
+            out,
+            solar::decomposition::airmass_kasten1966,
+            zenith
+        ),
+        58 => run!(put, args, out, solar::decomposition::disc_kn, kt, airmass),
+        59 => run!(
+            put,
+            args,
+            out,
+            solar::decomposition::disc,
+            ghi,
+            zenith,
+            i0_normal,
+            airmass_absolute
+        ),
         21..=27 => cell_temperature::<T>(function, args, out),
         9 | 10 => clearsky::<T>(function, args, out),
         11..=13 | 28..=35 => decomposition::<T>(function, args, out),
@@ -921,6 +942,9 @@ mod tests {
         case!(one, decomposition::closure_ghi, [400.0, 100.0, 40.0]);
         case!(one, decomposition::closure_dhi, [500.0, 400.0, 40.0]);
         case!(one, decomposition::clearsky_index, [500.0, 800.0, 2.0]);
+        case!(one, decomposition::airmass_kasten1966, [40.0]);
+        case!(one, decomposition::disc_kn, [0.5, 1.5]);
+        case!(one, decomposition::disc, [600.0, 40.0, 1361.0, 1.3]);
     }
 
     #[test]
@@ -1259,9 +1283,9 @@ mod tests {
                     || l.starts_with("pub unsafe extern \"C\" fn rm_solar_")
             })
             .count();
-        // 5 exports are not numeric functions; the 3 DISC exports are not in the wasm module yet; the 3 bulk exports take column pointers and are not in the wasm module.
-        assert_eq!(c_exports - 5 - 3 - 3, FUNCTION_NAMES.len());
-        assert_eq!(rm_solar_wasm_function_count(), 57);
+        // 5 exports are not numeric functions; the 3 bulk exports take column pointers and are not in the wasm module.
+        assert_eq!(c_exports - 5 - 3, FUNCTION_NAMES.len());
+        assert_eq!(rm_solar_wasm_function_count(), 60);
     }
 
     #[test]

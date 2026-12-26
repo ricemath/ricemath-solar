@@ -326,6 +326,88 @@ It is in the package `Ricemath_Solar.Decomposition` (`Generic_Models`).
 R : constant Model.Result := Model.Closure_Dni (Ghi, Dhi, Zenith);
 ```
 
+### Airmass_Kasten1966
+
+**In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
+
+**Ada call:**
+
+```ada
+function Airmass_Kasten1966 (Zenith : Real) return Result;
+```
+
+It is in the package `Ricemath_Solar.Decomposition` (`Generic_Models`). It computes in `Long_Float` and rounds once to `Real`.
+
+**Inputs and units:**
+
+- `zenith`: degrees from vertical; Sun position; [0, 90).
+
+**Result:** Relative air mass, dimensionless, at least 1. The type is `Result`.
+
+**It fails when:** `zenith` is not finite or is outside [0, 90), or the result is not finite. The error is in the field `Failure`.
+
+**Example:**
+
+```ada
+R : constant Model.Result := Model.Airmass_Kasten1966 (Zenith);
+```
+
+### Disc_Kn
+
+**In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
+
+**Ada call:**
+
+```ada
+function Disc_Kn (Kt, Airmass : Real) return Result;
+```
+
+It is in the package `Ricemath_Solar.Decomposition` (`Generic_Models`). It computes in `Long_Float` and rounds once to `Real`.
+
+**Inputs and units:**
+
+- `kt`: dimensionless; clearness index GHI / (I0n cos Z); [0, 1].
+- `airmass`: dimensionless; absolute air mass; greater than 0 (values above 12 are set to 12).
+
+**Result:** Direct beam transmittance `Kn`, dimensionless, at least 0. The type is `Result`.
+
+**It fails when:** An input breaks its stated rule, or the result is not finite. The error is in the field `Failure`.
+
+**Example:**
+
+```ada
+R : constant Model.Result := Model.Disc_Kn (Kt, Airmass);
+```
+
+### Disc
+
+**In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
+
+**Ada call:**
+
+```ada
+function Disc (Ghi, Zenith, I0_Normal, Airmass_Absolute : Real) return Result;
+```
+
+It is in the package `Ricemath_Solar.Decomposition` (`Generic_Models`). It computes in `Long_Float` and rounds once to `Real`.
+
+**Inputs and units:**
+
+- `ghi`: W/m²; all sunlight on a horizontal surface; at least 0.
+- `zenith`: degrees from vertical; Sun position; [0, 90).
+- `i0_normal`: W/m²; direct sunlight outside the atmosphere on a surface facing the Sun; greater than 0.
+- `airmass_absolute`: dimensionless; absolute air mass; greater than 0 (values above 12 are set to 12).
+
+**Result:** Direct normal irradiance in W/m², at least 0; zero when `ghi` is zero. The type is `Result`.
+
+**It fails when:** An input breaks its stated rule, or the result is not finite. The error is in the field `Failure`.
+
+**Example:**
+
+```ada
+R : constant Model.Result := Model.Disc (Ghi, Zenith, I0_Normal, Airmass_Absolute);
+```
+
 ### Closure_Ghi
 
 **In plain words:** Finds total sunlight on level ground from direct and scattered light. Use it to combine the two measured parts.

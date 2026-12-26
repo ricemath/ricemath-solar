@@ -90,6 +90,9 @@ const members = [
   ["kingSkyDiffuse", "king_sky_diffuse", "surface_tilt solar_zenith ghi dhi"],
   ["perezSkyDiffuse", "perez_sky_diffuse", "surface_tilt surface_azimuth solar_zenith solar_azimuth dni dhi dni_extra airmass_absolute"],
   ["perezComponents", "perez_components", "surface_tilt surface_azimuth solar_zenith solar_azimuth dni dhi dni_extra airmass_absolute", "perezComponents"],
+  ["airmassKasten1966", "airmass_kasten1966", "zenith"],
+  ["discKn", "disc_kn", "kt airmass"],
+  ["disc", "disc", "ghi zenith i0_normal airmass_absolute"],
 ];
 
 /** @param {string} reason @returns {never} */
