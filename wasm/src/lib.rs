@@ -754,7 +754,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             airmass_absolute
         ),
         57..=62 => single_diode::<T>(function, args, out),
-        63 => panel_energy_day::<T>(args, out),
+        66 => panel_energy_day::<T>(args, out),
         21..=27 => cell_temperature::<T>(function, args, out),
         9 | 10 => clearsky::<T>(function, args, out),
         11..=13 | 28..=35 | 63..=65 => decomposition::<T>(function, args, out),
