@@ -145,6 +145,8 @@ def test_workspace_excludes_python_pyo3() -> None:
         "+[[bench]]",
         '+name = "batch"',
         "+harness = false",
+        # the bulk-call benchmark target (same shape)
+        '+name = "bulk_rows"',
         # the publish guard that a release removes
         (
             "-# Guard: refuses `cargo publish`. "

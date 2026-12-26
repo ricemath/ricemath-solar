@@ -2832,6 +2832,8 @@ code 0 v_mp 37.4478415827 i_mp 5.59407457502 p_mp 209.486018487
 
 ## Bulk calls
 
+The [guide to bulk data](guide/bulk-data.md) has examples for one column, a constant input, failed rows, chunks of a large file and threads, and a table of measured times.
+
 Use a bulk call when you have a large table. The optional header `ricemath_solar_bulk.h` declares the calls. One call runs one function on all rows, so you do not make one call for each row. Each row has the same bits as the plain call of the same name. The functions are in the table of the Rust crate (`ricemath_solar::bulk::FUNCTIONS`); the C calls use the same function numbers and the same row codes. A bulk call has no formula of its own: each row is the plain function, so the sources of the method are in the "Sources" line of that function in [the function catalog](pages/functions.md).
 
 ### `bulk_function_id`

@@ -3048,6 +3048,8 @@ Read the [validation report](https://github.com/ricemath/ricemath-solar/blob/mai
 
 ## Bulk calls
 
+The [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md) has examples for one column, a constant input, failed rows, chunks of a large file and threads, and a table of measured times.
+
 Use one bulk call for a large table, not one call for each row.
 `call_batch` takes any object with the buffer protocol and needs no other package.
 `call_array` takes lists, NumPy arrays and pandas columns, and returns the arrays and the row status.

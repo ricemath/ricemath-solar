@@ -280,6 +280,8 @@ array length occupies a C argument. Python conversion errors can also raise `Typ
 
 ## Bulk calls
 
+The [guide to bulk data](guide/bulk-data.md) has examples for one column, a constant input, failed rows, chunks of a large file and threads, and a table of measured times.
+
 Use a bulk call for a large table: one call runs one function on all rows. Each row has the bits of the plain call of the same name. A bad row has NaN and a code that is not 0 in the status (1 invalid input, 2 no value, 3 other); the other rows are computed. An input of length 1 is used for every row. The call has no state and releases the interpreter lock, so you can cut the rows into parts and call each part on its own thread.
 
 - `call_batch(function, inputs, outputs, row_status)` takes anything with the buffer protocol (`array.array`, `memoryview`, NumPy arrays) and needs no package. `function` is a name or a number from `bulk_function_id`. `inputs` is a list of buffers of float64 (or all float32), `outputs` is a list with one writable buffer, `row_status` is a writable buffer of int32 with one value for each row. A buffer of another item type, or a read-only output, raises `TypeError`; an unknown name raises `ValueError`. Nothing is written then.
