@@ -40,6 +40,10 @@ use core::fmt;
 use crate::error::Error;
 use crate::float::Float;
 
+pub use num_core::bulk::{
+    BulkError as StatisticsError, BulkStatistics, Groups, Histogram, LimitCount, RunningSummary,
+};
+
 /// Code of a row that has a value.
 pub const STATUS_OK: i32 = 0;
 /// Code of a row with an input that is not valid.
@@ -713,4 +717,230 @@ pub fn call_batch_f32(
         run(f.f32_fn, inputs, out, row_status);
     }
     Ok(())
+}
+
+/// Why a bulk call with statistics did not run. Nothing is written when it is returned.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum StatsCallError {
+    /// The call itself is wrong: unknown function, or arrays with wrong counts or lengths.
+    Call(BulkError),
+    /// The statistics are wrong: a group number is out of range or a row has no group number.
+    Statistics(StatisticsError),
+}
+
+impl fmt::Display for StatsCallError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Call(e) => e.fmt(f),
+            Self::Statistics(e) => write!(f, "statistics: {e}"),
+        }
+    }
+}
+
+impl core::error::Error for StatsCallError {}
+
+impl From<BulkError> for StatsCallError {
+    fn from(e: BulkError) -> Self {
+        Self::Call(e)
+    }
+}
+
+impl From<StatisticsError> for StatsCallError {
+    fn from(e: StatisticsError) -> Self {
+        Self::Statistics(e)
+    }
+}
+
+/// Checks the arrays of a call whose result array may be absent.
+fn check_stats_call<T>(
+    f: &Function,
+    inputs: &[&[T]],
+    output: &Option<&mut [T]>,
+    rows: usize,
+    first_row: u64,
+    stats: &BulkStatistics<'_, '_>,
+) -> Result<(), StatsCallError> {
+    if inputs.len() != f.inputs.len() {
+        return Err(BulkError::InputCount {
+            expected: f.inputs.len(),
+            found: inputs.len(),
+        }
+        .into());
+    }
+    for a in inputs {
+        if a.len() != rows && a.len() != 1 {
+            return Err(BulkError::LengthMismatch {
+                rows,
+                found: a.len(),
+            }
+            .into());
+        }
+    }
+    if let Some(o) = output {
+        if o.len() != rows {
+            return Err(BulkError::LengthMismatch {
+                rows,
+                found: o.len(),
+            }
+            .into());
+        }
+    }
+    stats.check()?;
+    if let Some(g) = &stats.groups {
+        // The last row of the call must have a group number.
+        let last = first_row.saturating_add(rows as u64);
+        if rows > 0 && (g.ids.len() as u64) < last {
+            return Err(StatisticsError::RowOutOfRange { row: g.ids.len() as u64 }.into());
+        }
+    }
+    Ok(())
+}
+
+fn run_stats<T: Float>(
+    f: fn(&[T; MAX_ARGS]) -> Result<T, Error>,
+    inputs: &[&[T]],
+    mut out: Option<&mut [T]>,
+    row_status: &mut [i32],
+    first_row: u64,
+    stats: &mut BulkStatistics<'_, '_>,
+) -> Result<(), StatsCallError> {
+    let nan = T::from_f64(f64::NAN);
+    for (r, s) in row_status.iter_mut().enumerate() {
+        let mut x = [nan; MAX_ARGS];
+        for (slot, col) in x.iter_mut().zip(inputs) {
+            *slot = col.get(r).or_else(|| col.first()).copied().unwrap_or(nan);
+        }
+        let value = match f(&x) {
+            Ok(v) => {
+                *s = STATUS_OK;
+                Some(v)
+            }
+            Err(e) => {
+                *s = status_of(e);
+                None
+            }
+        };
+        if let Some(slot) = out.as_deref_mut().and_then(|o| o.get_mut(r)) {
+            *slot = value.unwrap_or(nan);
+        }
+        stats.record(first_row + r as u64, value.map(Float::to_f64))?;
+    }
+    Ok(())
+}
+
+/// Runs one function of the table on many rows in f64 and fills statistics in the same pass.
+/// The result array may be absent: then only the statistics and `row_status` are written, and
+/// nothing is allocated.
+///
+/// The statistics describe the results of the formula, not the uncertainty of the inputs. A
+/// failed row (a code that is not 0, or a result that is not finite) is counted as failed and
+/// left out of every other statistic. A percentile that is read from a histogram is a range
+/// between two bin edges, not one number.
+///
+/// `first_row` is the number of the first row of this call in the whole table. The rows of the
+/// statistics are `first_row`, `first_row + 1`, and so on, so a file read in chunks has correct
+/// row numbers and the same statistics continue over the chunks. If groups are used, `ids` holds
+/// a group number for each row of the whole table (the row `r` uses `ids[r]`).
+///
+/// With no part in `stats` the results are the bits of [`call_batch`].
+/// Two statistics of the same form from parts of the rows can be merged with
+/// [`RunningSummary::merge`], [`LimitCount::merge`] and [`Histogram::merge`]; each thread
+/// then has its own statistics.
+///
+/// # Usage
+///
+/// Build a [`BulkStatistics`] with the parts that you want (`summary`, `limits`, `histogram`,
+/// `groups`) and pass it with `result: None` when you do not need the values.
+///
+/// # Errors
+///
+/// Returns a [`StatsCallError`] for a call that [`call_batch`] refuses, a group number that is
+/// out of range, or a row with no group number; nothing is written then.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_solar::bulk::{BulkStatistics, RunningSummary, call_batch_stats, function_by_name};
+/// let id = function_by_name("ross_temperature").unwrap().id;
+/// let mut summary = RunningSummary::new();
+/// let mut stats = BulkStatistics { summary: Some(&mut summary), ..Default::default() };
+/// let mut status = [0; 2];
+/// call_batch_stats(id, &[&[800.0, -1.0], &[20.0], &[45.0]], None, &mut status, 0, &mut stats)
+///     .unwrap();
+/// assert_eq!((summary.count(), summary.failed()), (1, 1));
+/// ```
+///
+/// # See also
+///
+/// [`call_batch_stats_f32`] is the f32 form; [`call_batch`] has no statistics.
+///
+/// # References
+///
+/// - Welford, B. P. (1962). Note on a Method for Calculating Corrected Sums of Squares and
+///   Products. Technometrics 4(3), 419-420. doi:10.1080/00401706.1962.10490022. Locator:
+///   missing. Read: none. Cited for the one-value update of the mean and of the sum of squares.
+/// - Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983). Algorithms for Computing the Sample
+///   Variance: Analysis and Recommendations. The American Statistician 37(3), 242-247.
+///   doi:10.1080/00031305.1983.10483115. Locator: missing. Read: none. Cited for the pairwise
+///   merge of two parts.
+///
+/// The derivation of both formulas is in the documents of `ricemath-core` (`bulk` module).
+/// The limits and the histogram are plain counting.
+pub fn call_batch_stats(
+    function: u32,
+    inputs: &[&[f64]],
+    result: Option<&mut [f64]>,
+    row_status: &mut [i32],
+    first_row: u64,
+    stats: &mut BulkStatistics<'_, '_>,
+) -> Result<(), StatsCallError> {
+    let f = function_by_id(function).ok_or(BulkError::UnknownFunction(function))?;
+    check_stats_call(f, inputs, &result, row_status.len(), first_row, stats)?;
+    run_stats(f.f64_fn, inputs, result, row_status, first_row, stats)
+}
+
+/// Runs one function of the table on many rows in f32 and fills statistics in the same pass.
+/// It works as [`call_batch_stats`]; each result is widened to f64 (exact) for the statistics.
+///
+/// # Usage
+///
+/// Use it with the arguments of [`call_batch_stats`], in `f32`.
+///
+/// # Errors
+///
+/// Returns a [`StatsCallError`] as [`call_batch_stats`] does; nothing is written then.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_solar::bulk::{BulkStatistics, RunningSummary, call_batch_stats_f32, function_by_name};
+/// let id = function_by_name("ross_temperature").unwrap().id;
+/// let mut summary = RunningSummary::new();
+/// let mut stats = BulkStatistics { summary: Some(&mut summary), ..Default::default() };
+/// let mut status = [0; 1];
+/// call_batch_stats_f32(id, &[&[800.0], &[20.0], &[45.0]], None, &mut status, 0, &mut stats)
+///     .unwrap();
+/// assert_eq!(summary.count(), 1);
+/// ```
+///
+/// # See also
+///
+/// [`call_batch_stats`] is the f64 form.
+///
+/// # References
+///
+/// The sources are those of [`call_batch_stats`] (Welford 1962, doi:10.1080/00401706.1962.10490022;
+/// Chan, Golub and LeVeque 1983, doi:10.1080/00031305.1983.10483115; locator missing, read none).
+pub fn call_batch_stats_f32(
+    function: u32,
+    inputs: &[&[f32]],
+    result: Option<&mut [f32]>,
+    row_status: &mut [i32],
+    first_row: u64,
+    stats: &mut BulkStatistics<'_, '_>,
+) -> Result<(), StatsCallError> {
+    let f = function_by_id(function).ok_or(BulkError::UnknownFunction(function))?;
+    check_stats_call(f, inputs, &result, row_status.len(), first_row, stats)?;
+    run_stats(f.f32_fn, inputs, result, row_status, first_row, stats)
 }
