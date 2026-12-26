@@ -436,6 +436,7 @@ RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" java --enable
 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.solar.ReferenceTest
 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.solar.SingleDiodeTest
 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.solar.PerezTest
+RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.solar.BulkTest
 java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.solar.LoaderTest
 java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.solar.UserPageTest
 

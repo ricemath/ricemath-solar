@@ -34,6 +34,8 @@ public static class Program
             UncertainEdges();
             UncertainPage();
             UserPage();
+            BulkTests.FixtureRows();
+            BulkTests.Shape();
             Check(Solar.Version().Length > 0, "native version");
             Check(Solar.ErrorKind(257) == SolarErrorKind.InvalidInput, "status kind");
             Check(Solar.ErrorKindName(257) == "invalid_input", "native error name");

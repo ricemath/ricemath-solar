@@ -46,6 +46,7 @@ final class Native {
         if (value instanceof Double) return JAVA_DOUBLE;
         if (value instanceof Float) return JAVA_FLOAT;
         if (value instanceof Integer) return JAVA_INT;
+        if (value instanceof Long) return JAVA_LONG;
         if (value instanceof MemorySegment) return ADDRESS;
         throw new IllegalArgumentException("unsupported native argument");
     }
@@ -77,6 +78,37 @@ final class Native {
             check(call(name, args), detail);
             if (single) return out.get(JAVA_FLOAT, 0);
             return out.get(JAVA_DOUBLE, 0);
+        }
+    }
+    private static final java.util.concurrent.atomic.AtomicLong BULK_CALLS = new java.util.concurrent.atomic.AtomicLong();
+    static long bulkCalls() { return BULK_CALLS.get(); }
+    // One call of rm_solar_bulk_call for the whole column; the loop over the rows is in the C library.
+    static void bulk(String name, double[][] inputs, double[] out, int[] status) {
+        if (inputs.length > 8 || status.length != out.length)
+            throw new IllegalArgumentException("too many inputs, or a status array of another length");
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment id = arena.allocate(JAVA_INT);
+            if (call("rm_solar_bulk_function_id", arena.allocateFrom(name), id, MemorySegment.NULL) != 0)
+                throw new IllegalArgumentException("unknown function " + name);
+            int rows = out.length;
+            if (rows == 0) return;
+            MemorySegment pointers = arena.allocate(ADDRESS, 8);
+            MemorySegment lengths = arena.allocate(JAVA_LONG, 8);
+            for (int i = 0; i < 8; i++) lengths.setAtIndex(JAVA_LONG, i, 1L);
+            for (int i = 0; i < inputs.length; i++) {
+                lengths.setAtIndex(JAVA_LONG, i, (long) inputs[i].length);
+                pointers.setAtIndex(ADDRESS, i, inputs[i].length == 0 ? MemorySegment.NULL : arena.allocateFrom(JAVA_DOUBLE, inputs[i]));
+            }
+            MemorySegment result = arena.allocate(JAVA_DOUBLE, rows);
+            MemorySegment outputs = arena.allocate(ADDRESS);
+            outputs.set(ADDRESS, 0, result);
+            MemorySegment codes = arena.allocate(JAVA_INT, rows);
+            MemorySegment detail = arena.allocate(208, 8);
+            BULK_CALLS.incrementAndGet();
+            int code = call("rm_solar_bulk_call", id.get(JAVA_INT, 0), (long) rows, pointers, lengths, outputs, codes, detail);
+            check(code, detail);
+            MemorySegment.copy(result, JAVA_DOUBLE, 0, out, 0, rows);
+            MemorySegment.copy(codes, JAVA_INT, 0, status, 0, rows);
         }
     }
     static void check(int code, MemorySegment detail) {

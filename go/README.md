@@ -2932,6 +2932,14 @@ The tests of the Go package replay a set of reference values. A reference value 
 - The validation report of the library covers 45 groups of results. Its largest value is 82.17 for `erbs` with `float64`. The report gives the error divided by (machine epsilon × the size of the value). So 82.17 means about 82 times the smallest step of the type. It is not a number of degrees.
 - The Go tests compare each result with the reference value, row by row, with the limit of that row.
 
+## Bulk calls
+
+Use `BulkCall(name, inputs, out, status)` for a table with many rows: one call runs the plain function `name` on every row, and the loop is in the library. `inputs` is a slice of columns (`[][]float64`), one for each input of the function. A column of length 1 is used for every row; any other column has `len(out)` values. `out` and `status` have one element for each row. A bad row has NaN in `out` and a code that is not 0 in `status`: 1 invalid input, 2 no value, 3 other (the constants `BulkOK`, `BulkInvalidInput`, `BulkNoValue` and `BulkOther`). The other rows are computed. An unknown name or a wrong length gives an error that wraps `ErrBulkCall`, and nothing is written. `BulkFunctions()` is the number of functions; the pure Go package has 40 of the 48 functions of the table, and does not have `airmass_kasten1966`, `disc_kn`, `disc`, `delta_t`, `current_at_voltage`, `voltage_at_current`, `open_circuit_voltage` and `short_circuit_current`.
+
+The subpackage `solarcgo` has `BulkCall` with the same arguments. It makes one call of the C function `rm_solar_bulk_call` for the whole column and has all 48 functions; `BulkCalls()` counts the C calls.
+
+Each row is the plain function of the same name, so its sources are those of that function. The [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md) has the rules for every language.
+
 ## Release notes
 
 The version is the version of the Rust crate, available as `solar.Version`.
