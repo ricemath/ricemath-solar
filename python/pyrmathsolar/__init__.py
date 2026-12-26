@@ -2,6 +2,7 @@
 
 # The public names are those of the ctypes layer; the pyo3 module gives each of them.
 import importlib
+from collections.abc import Sequence
 
 from . import _bulk
 from ._names import FUNCTION_NAMES
@@ -61,7 +62,13 @@ Statistics = _bulk.Statistics
 Summary = _bulk.Summary
 
 
-def call_batch(function, inputs, outputs, row_status, **statistics):
+def call_batch(
+    function: str | int,
+    inputs: Sequence[object],
+    outputs: Sequence[object],
+    row_status: object,
+    **statistics: object,
+) -> object:
     """Run a function of the table on many rows with one call into the library.
 
     With no keyword the call returns None. The keywords ``summary``, ``limits``, ``histogram``,
