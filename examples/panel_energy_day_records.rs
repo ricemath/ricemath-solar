@@ -3,7 +3,7 @@ use ricemath_solar::Site;
 use ricemath_solar::whole_task::{ClearSky, Panel, panel_energy_day};
 use std::io::{self, Write};
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn core::error::Error>> {
     let mut out = io::BufWriter::new(io::stdout().lock());
     for (month, tilt, turbidity, steps, latitude) in [
         (6, 30.0, 3.0, 1440, 48.0),
