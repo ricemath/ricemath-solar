@@ -4,6 +4,7 @@
 #include <string.h>
 #include "ricemath_solar.h"
 #include "ricemath_solar_uncertain.h"
+#include "ricemath_solar_bulk.h"
 
 static double num(SEXP x, const char *what) {
   if ((TYPEOF(x) != REALSXP && TYPEOF(x) != INTSXP) || XLENGTH(x) != 1) Rf_error("%s must be one number", what);
@@ -679,7 +680,49 @@ SEXP C_propagate(SEXP name, SEXP value, SEXP std_dev, SEXP corr, SEXP backtrack,
   return r;
 }
 
+#define BULK_MAX_INPUTS 8
+static int bulk_calls_made = 0;
+SEXP C_bulk_calls_made(void) { return Rf_ScalarInteger(bulk_calls_made); }
+
+/* One C call for a whole column. inputs is a list of numeric vectors; a vector of length 1 is
+ * used for every row. The result is list(value, status); a row with a status that is not 0 has NA. */
+SEXP C_bulk_call(SEXP name, SEXP inputs) {
+  if (TYPEOF(name) != STRSXP || XLENGTH(name) != 1) Rf_error("name must be one string");
+  if (TYPEOF(inputs) != VECSXP || XLENGTH(inputs) > BULK_MAX_INPUTS) Rf_error("inputs must be a list of at most %d vectors", BULK_MAX_INPUTS);
+  R_xlen_t n_in = XLENGTH(inputs), rows = 0;
+  const double *in[BULK_MAX_INPUTS] = {0};
+  uint64_t lengths[BULK_MAX_INPUTS];
+  for (int i = 0; i < BULK_MAX_INPUTS; i++) lengths[i] = 1;
+  for (R_xlen_t i = 0; i < n_in; i++) {
+    SEXP col = VECTOR_ELT(inputs, i);
+    if (TYPEOF(col) != REALSXP) Rf_error("each input must be a numeric (double) vector");
+    in[i] = XLENGTH(col) > 0 ? REAL(col) : NULL;
+    lengths[i] = (uint64_t)XLENGTH(col);
+    if (XLENGTH(col) > rows) rows = XLENGTH(col);
+  }
+  rm_solar_error_detail d;
+  memset(&d, 0, sizeof d);
+  uint32_t id = 0;
+  check(rm_solar_bulk_function_id(CHAR(STRING_ELT(name, 0)), &id, &d), &d);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, rows));
+  SEXP status = PROTECT(Rf_allocVector(INTSXP, rows));
+  double *out = rows > 0 ? REAL(value) : NULL;
+  double *const outs[1] = {out};
+  bulk_calls_made++;
+  check(rm_solar_bulk_call(id, (uint64_t)rows, in, lengths, outs, rows > 0 ? INTEGER(status) : NULL, &d), &d);
+  for (R_xlen_t i = 0; i < rows; i++)
+    if (INTEGER(status)[i] != 0) REAL(value)[i] = NA_REAL;
+  SEXP r = PROTECT(Rf_allocVector(VECSXP, 2)); SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+  SET_VECTOR_ELT(r, 0, value); SET_VECTOR_ELT(r, 1, status);
+  SET_STRING_ELT(nm, 0, Rf_mkChar("value")); SET_STRING_ELT(nm, 1, Rf_mkChar("status"));
+  Rf_setAttrib(r, R_NamesSymbol, nm);
+  UNPROTECT(4);
+  return r;
+}
+
 static const R_CallMethodDef calls[] = {
+  {"C_bulk_call", (DL_FUNC)&C_bulk_call, 2},
+  {"C_bulk_calls_made", (DL_FUNC)&C_bulk_calls_made, 0},
   {"C_propagate", (DL_FUNC)&C_propagate, 6},
   {"C_version", (DL_FUNC)&C_version, 0},
   {"C_julian_day", (DL_FUNC)&C_julian_day, 3},

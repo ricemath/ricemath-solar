@@ -612,7 +612,7 @@ mkdir -p target/fortran
 cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/fortran/fixture_results.tsv
 (
   cd fortran
-  RICEMATH_SOLAR_RESULTS="$PWD/../target/fortran/fixture_results.tsv" fpm test --flag "-Wall -Wextra -std=f2018" \
+  RICEMATH_SOLAR_FIXTURES="$PWD/../tests/fixtures/values.tsv" RICEMATH_SOLAR_RESULTS="$PWD/../target/fortran/fixture_results.tsv" fpm test --flag "-Wall -Wextra -std=f2018" \
     --link-flag "-Wl,--whole-archive $PWD/../target/release/libricemath_solar_capi.a -Wl,--no-whole-archive -ldl -lpthread -lm"
 )
 step "Fortran: the build left no file under fortran/ outside the ignore list"
