@@ -165,9 +165,9 @@ a Python loop:
 The statistics describe the results of the formula, not the uncertainty of the inputs. A failed row
 is counted and left out. A percentile from a histogram is a range between two bin edges. The method
 and its sources are those of the Rust `call_batch_stats` (see the "Sources" line of the function in
-`docs/pages/functions.md`). This example has one failed row. It prints `3 1 0 0`, the count of good
-rows, the failed rows, the row of the largest value and the row of the smallest value of the
-first chunk, then continues over a second chunk:
+`docs/pages/functions.md`). This example has one failed row. It prints `2 1 0 2`: the count of good
+rows, the failed rows, the row of the largest value and the row of the smallest value. Then it
+continues over a second chunk that starts at row 3:
 
 <!-- example: statistics -->
 ```python
@@ -178,7 +178,7 @@ const = [array("d", [20.0]), array("d", [45.0])]
 ghi = array("d", [800.0, -1.0, 400.0])
 status = array("i", [0] * 3)
 s = p.call_batch("ross_temperature", [ghi, *const], [], status, summary=True)
-print(s.summary.count, s.summary.failed, s.summary.max_row, s.summary.min_row - 2)
+print(s.summary.count, s.summary.failed, s.summary.max_row, s.summary.min_row)
 assert (s.summary.count, s.summary.failed, s.summary.max_row, s.summary.min_row) == (2, 1, 0, 2)
 more = array("d", [900.0])
 p.call_batch("ross_temperature", [more, *const], [], array("i", [0]),
