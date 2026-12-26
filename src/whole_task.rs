@@ -162,6 +162,10 @@ fn days_in_month(year: i32, month: u32) -> u32 {
 /// # }
 /// ```
 ///
+/// # References
+///
+/// Method: `docs/methods/whole_task.md#panel_energy_day`.
+///
 /// # See also
 ///
 /// - [`crate::solar_position`], [`crate::ineichen_perez`], [`crate::beam_component`],

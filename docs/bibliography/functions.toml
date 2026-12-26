@@ -933,3 +933,18 @@ note = "The one-value update and the pairwise merge are derived in the method se
 ["call_batch_stats_f32"]
 kind = "same-as"
 of = "call_batch_stats"
+
+["panel_energy_day"]
+kind = "definition"
+method = "docs/methods/whole_task.md#panel_energy_day"
+note = "A sum over the steps of a day of the plain functions; no formula of its own."
+
+["Panel::new"]
+kind = "definition"
+method = "docs/methods/whole_task.md#panel_energy_day"
+note = "A constructor of a record; no calculation."
+
+["ClearSky::new"]
+kind = "definition"
+method = "docs/methods/whole_task.md#panel_energy_day"
+note = "A constructor of a record; no calculation."

@@ -2413,6 +2413,28 @@ Read the [guide to bulk data](../guide/bulk-data.md) for examples, status codes 
 
 **Example:** `println!("{:?}", ricemath_solar::bulk::function_by_name("nothing").map(|f| f.id));` prints None.
 
+## Whole tasks in one call
+
+### panel_energy_day
+
+**In plain words:** Gives the clear-sky energy that one panel receives in one day, in one record. Use it when you want the answer for a whole task and not the small functions one by one.
+
+**More detail:** For each step of the day the call finds the Sun, the clear-sky sunlight, and the parts on the tilted plane (direct, sky diffuse and ground reflected). It adds the steps and gives energies in Wh/m2, the peak, the hours of sun and the output of the panel in kWh. It is a clear sky only: no clouds, no temperature, wiring or inverter loss. A real day gives less. In Rust now; the other languages follow.
+
+**How it fits:** It calls [solar_position](#solar_position), [ineichen_perez](#ineichen_perez), [beam_component](#beam_component), [hay_davies_sky_diffuse](#hay_davies_sky_diffuse) and [ground_diffuse](#ground_diffuse). There is no form for uncertain numbers; to see the effect of `linke_turbidity`, call two times with the value plus and minus its standard deviation.
+
+**Inputs:** The date, the offset from UTC in hours, the site, the panel (tilt, azimuth, area in m2, efficiency), the sky (Linke turbidity, albedo, solar constant in W/m2, delta_t in s) and the number of steps (24 to 86400).
+
+**Result:** `beam`, `sky_diffuse`, `ground_reflected`, `plane_energy`, `horizontal_energy` (Wh/m2), `peak_irradiance` (W/m2), `peak_hour`, `sun_hours` and `output_kwh`.
+
+**It fails when:** An input is outside its range, NaN or infinite; the error names the argument. A polar night is not an error: the energies are 0 and `peak_hour` is None.
+
+**Method:** The parts are the plain functions named above. Sources: those functions (see their entries and spec/whole_task.yaml).
+
+**Sources:** definition; method: `docs/methods/whole_task.md#panel_energy_day`.
+
+**Example:** For latitude 48, longitude 11, 2026-06-21, tilt 30, azimuth 180, Linke turbidity 3 and 1440 steps, `plane_energy` is about 8262.16 Wh/m2 and `output_kwh` is about 16.52 for 10 m2 at 0.2.
+
 **Bulk call in other languages**
 
 R, MATLAB, Go, JavaScript (WebAssembly), Java, C# and Fortran also have a bulk call for a whole column, with the same table, status codes and rule for an input of length 1. Statistics of the results in the same call are done in Rust, C, Python, R, MATLAB, Go, JavaScript, Java, C# and Fortran; Ada, Perl, COBOL and Excel list them as missing. Read the [guide to bulk data](../guide/bulk-data.md) for each language.
