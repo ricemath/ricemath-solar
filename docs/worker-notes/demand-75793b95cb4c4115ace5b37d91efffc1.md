@@ -3,3 +3,5 @@ Resolve retained Excel coverage failures and check affected consumers.
 Run focused gate steps only; the full gate is reserved for the factory.
 The index contains no code symbols, so code lookup uses repository files. Excel needs the record wrapper and dedicated replay coverage.
 Added tests first for native Rust bit parity, polar night, invalid numbers, and malformed ranges. Building wasm to reproduce the missing Excel export.
+The new Excel tests pass against four native Rust records. Added the worksheet documentation and corrected the integration-count bounds from Rust validation.
+Excel suite reached 66/67 passing; the only remaining failure was its fixed function count. Updated count to 67 and explicitly checked that panel energy has no measured form.

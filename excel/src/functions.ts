@@ -425,7 +425,7 @@ function rangeRecord<K extends string>(range: number[][], keys: readonly K[]): R
  * @param site Six cells: latitude and longitude in degrees, elevation in m, pressure in hPa, temperature in °C, atmospheric_refraction in degrees.
  * @param panel Four cells: tilt and azimuth in degrees, area_m2 in m², efficiency as a fraction.
  * @param sky Four cells: linke_turbidity, albedo, solar_constant in W/m², delta_t in seconds.
- * @param steps Even integration count in [24, 100000].
+ * @param steps Integer integration count in [24, 86400].
  * @returns One row: beam, sky_diffuse, ground_reflected, plane_energy, horizontal_energy in Wh/m², peak_irradiance in W/m², peak_hour in local hours (0 if absent), sun_hours in h, output_kwh in kWh. */
 export const panel_energy_day = (
   year: number,
