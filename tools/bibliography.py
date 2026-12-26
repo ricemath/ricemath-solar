@@ -248,7 +248,7 @@ def readme_text(root: pathlib.Path, line: str) -> str:
 
 def sources_page(text: str, works: dict, funcs: dict) -> str:
     """Put a Sources line after the Method line of each documented function."""
-    text = re.sub(r"\n\*\*Sources:\*\*[^\n]*\n", "\n", text)
+    text = re.sub(r"\n\n\*\*Sources:\*\*[^\n]*(?=\n)", "", text)
     out, cur = [], None
     for ln in text.split("\n"):
         out.append(ln)
@@ -256,9 +256,10 @@ def sources_page(text: str, works: dict, funcs: dict) -> str:
             cur = ln[4:].strip()
         elif ln.startswith("**Method:**") and cur and entry_of(funcs, cur) and funcs.get(cur, {}).get("kind") != "same-as":
             e = funcs[cur]
-            refs = "; ".join(f"{works[r['work']]['authors'][0].split(',')[0]} {works[r['work']].get('year', 'n.d.')} ({r['read']})"
+            refs = "; ".join(f"{works[r['work']]['authors'][0].split(',')[0]} {works[r['work']].get('year', 'n.d.')} ({ {'none': 'not read', 'direct': 'read directly', 'via': 'taken via ' + str(r.get('via'))}[r['read']] })"
                              for r in e.get("refs", []))
-            out += ["", f"**Sources:** {refs or 'derived in this repository'}; method: `{e['method']}`."]
+            refs = refs or ("derived in this repository" if e["kind"] == "derived" else "definition")
+            out += ["", f"**Sources:** {refs}; method: `{e['method']}`."]
     return "\n".join(out)
 
 

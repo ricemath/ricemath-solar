@@ -381,7 +381,7 @@ fn the_check_names_a_function_with_no_citation() {
         return;
     }
     let list = std::fs::read_to_string("docs/missing-citations.txt").unwrap();
-    assert!(list.lines().any(|l| l == "perez_sky_diffuse"));
+    assert!(list.lines().any(|l| l.split('\t').next() == Some("perez_sky_diffuse")));
     let ok = python(&["tools/check_bulk_table.py"]);
     assert!(
         ok.status.success(),

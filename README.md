@@ -3509,6 +3509,10 @@ R, MATLAB, Go, JavaScript (WebAssembly), Java, C# and Fortran also have a bulk c
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
+<!-- bibliography:start -->
+Sources: 39 of 191 public functions show a complete source and method; 152 are in the gap list. See [the bibliography](docs/pages/bibliography.md).
+<!-- bibliography:end -->
+
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->

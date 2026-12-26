@@ -1,0 +1,336 @@
+# One table for each public function of the parts that are done. See README.md.
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+note = "A helper that reports a run-time choice; no publication."
+
+["sandia_module_temperature"]
+kind = "published"
+method = "docs/methods/cell_temperature.md#sandia_module_temperature"
+refs = [
+  {work = "king2004", locator = "missing", read = "none", role = "formula"},
+]
+note = "Fitted exponential coefficients cannot be derived."
+
+["sandia_cell_temperature"]
+kind = "published"
+method = "docs/methods/cell_temperature.md#sandia_cell_temperature"
+refs = [
+  {work = "king2004", locator = "missing", read = "none", role = "formula"},
+]
+note = "Fitted exponential coefficients cannot be derived."
+
+["faiman_temperature"]
+kind = "derived"
+method = "docs/methods/cell_temperature.md#faiman_temperature"
+refs = [
+  {work = "faiman2008", locator = "missing", read = "none", role = "see-also"},
+]
+note = "Derived from a steady heat balance; see the method section."
+
+["pvsyst_temperature"]
+kind = "derived"
+method = "docs/methods/cell_temperature.md#pvsyst_temperature"
+note = "Derived from a steady heat balance; see the method section."
+
+["ross_temperature"]
+kind = "derived"
+method = "docs/methods/cell_temperature.md#ross_temperature"
+note = "Derived from a steady heat balance; see the method section."
+
+["noct_simple_temperature"]
+kind = "derived"
+method = "docs/methods/cell_temperature.md#noct_simple_temperature"
+note = "Derived from a steady heat balance; see the method section."
+
+["generic_linear_temperature"]
+kind = "derived"
+method = "docs/methods/cell_temperature.md#generic_linear_temperature"
+note = "Derived from a steady heat balance; see the method section."
+
+["haurwitz_ghi"]
+kind = "published"
+method = "docs/methods/clearsky.md#haurwitz_ghi"
+refs = [
+  {work = "haurwitz1945", locator = "missing", read = "none", role = "formula"},
+]
+
+["ineichen_perez"]
+kind = "published"
+method = "docs/methods/clearsky.md#ineichen_perez"
+refs = [
+  {work = "ineichen2002", locator = "missing", read = "none", role = "formula"},
+]
+
+["clearness_index"]
+kind = "definition"
+method = "docs/methods/decomposition.md#clearness_index"
+
+["erbs_diffuse_fraction"]
+kind = "published"
+method = "docs/methods/decomposition.md#erbs_diffuse_fraction"
+refs = [
+  {work = "erbs1982", locator = "missing", read = "none", role = "formula"},
+]
+
+["erbs"]
+kind = "published"
+method = "docs/methods/decomposition.md#erbs"
+refs = [
+  {work = "erbs1982", locator = "missing", read = "none", role = "formula"},
+]
+
+["boland_diffuse_fraction"]
+kind = "published"
+method = "docs/methods/decomposition.md#boland_diffuse_fraction"
+refs = [
+  {work = "boland2008", locator = "missing", read = "none", role = "formula"},
+]
+
+["boland"]
+kind = "published"
+method = "docs/methods/decomposition.md#boland"
+refs = [
+  {work = "boland2008", locator = "missing", read = "none", role = "formula"},
+]
+
+["orgill_hollands_diffuse_fraction"]
+kind = "published"
+method = "docs/methods/decomposition.md#orgill_hollands_diffuse_fraction"
+refs = [
+  {work = "orgill1977", locator = "missing", read = "none", role = "formula"},
+]
+
+["orgill_hollands"]
+kind = "published"
+method = "docs/methods/decomposition.md#orgill_hollands"
+refs = [
+  {work = "orgill1977", locator = "missing", read = "none", role = "formula"},
+]
+
+["closure_dni"]
+kind = "definition"
+method = "docs/methods/decomposition.md#closure_dni"
+note = "The spec cites Duffie and Beckman for the closure relation (read: none); it is not registered because no publication data were checked."
+
+["closure_ghi"]
+kind = "definition"
+method = "docs/methods/decomposition.md#closure_ghi"
+note = "The spec cites Duffie and Beckman for the closure relation (read: none); it is not registered because no publication data were checked."
+
+["closure_dhi"]
+kind = "definition"
+method = "docs/methods/decomposition.md#closure_dhi"
+note = "The spec cites Duffie and Beckman for the closure relation (read: none); it is not registered because no publication data were checked."
+
+["clearsky_index"]
+kind = "definition"
+method = "docs/methods/decomposition.md#clearsky_index"
+
+["airmass_kasten1966"]
+kind = "published"
+method = "docs/methods/decomposition.md#airmass_kasten1966"
+refs = [
+  {work = "maxwell1987", locator = "eqs (3-3), (3-8) to (3-17)", read = "via", role = "formula", via = "disc-request-text"},
+]
+note = "The spec says read: via, and the via text is the request that asked for the function; the report itself was not read. airmass_kasten1966 is a Kasten (1966) air mass; the spec cites Maxwell for it."
+
+["disc_kn"]
+kind = "published"
+method = "docs/methods/decomposition.md#disc_kn"
+refs = [
+  {work = "maxwell1987", locator = "eqs (3-3), (3-8) to (3-17)", read = "via", role = "formula", via = "disc-request-text"},
+]
+note = "The spec says read: via, and the via text is the request that asked for the function; the report itself was not read. airmass_kasten1966 is a Kasten (1966) air mass; the spec cites Maxwell for it."
+
+["disc"]
+kind = "published"
+method = "docs/methods/decomposition.md#disc"
+refs = [
+  {work = "maxwell1987", locator = "eqs (3-3), (3-8) to (3-17)", read = "via", role = "formula", via = "disc-request-text"},
+]
+note = "The spec says read: via, and the via text is the request that asked for the function; the report itself was not read. airmass_kasten1966 is a Kasten (1966) air mass; the spec cites Maxwell for it."
+
+["delta_t"]
+kind = "published"
+method = "docs/methods/delta_t.md#delta_t"
+refs = [
+  {work = "nasa-deltat-polynomials", locator = "section: expressions by year range (the page has no equation numbers)", read = "direct", role = "formula"},
+]
+
+["sandia_module_temperature_u"]
+kind = "same-as"
+of = "sandia_module_temperature"
+
+["sandia_module_temperature_propagate"]
+kind = "same-as"
+of = "sandia_module_temperature"
+
+["sandia_cell_temperature_u"]
+kind = "same-as"
+of = "sandia_cell_temperature"
+
+["sandia_cell_temperature_propagate"]
+kind = "same-as"
+of = "sandia_cell_temperature"
+
+["faiman_temperature_u"]
+kind = "same-as"
+of = "faiman_temperature"
+
+["faiman_temperature_propagate"]
+kind = "same-as"
+of = "faiman_temperature"
+
+["pvsyst_temperature_u"]
+kind = "same-as"
+of = "pvsyst_temperature"
+
+["pvsyst_temperature_propagate"]
+kind = "same-as"
+of = "pvsyst_temperature"
+
+["ross_temperature_u"]
+kind = "same-as"
+of = "ross_temperature"
+
+["ross_temperature_propagate"]
+kind = "same-as"
+of = "ross_temperature"
+
+["noct_simple_temperature_u"]
+kind = "same-as"
+of = "noct_simple_temperature"
+
+["noct_simple_temperature_propagate"]
+kind = "same-as"
+of = "noct_simple_temperature"
+
+["generic_linear_temperature_u"]
+kind = "same-as"
+of = "generic_linear_temperature"
+
+["generic_linear_temperature_propagate"]
+kind = "same-as"
+of = "generic_linear_temperature"
+
+["haurwitz_ghi_u"]
+kind = "same-as"
+of = "haurwitz_ghi"
+
+["haurwitz_ghi_propagate"]
+kind = "same-as"
+of = "haurwitz_ghi"
+
+["ineichen_perez_u"]
+kind = "same-as"
+of = "ineichen_perez"
+
+["ineichen_perez_propagate"]
+kind = "same-as"
+of = "ineichen_perez"
+
+["delta_t_u"]
+kind = "same-as"
+of = "delta_t"
+
+["delta_t_propagate"]
+kind = "same-as"
+of = "delta_t"
+
+["airmass_kasten1966_u"]
+kind = "same-as"
+of = "airmass_kasten1966"
+
+["airmass_kasten1966_propagate"]
+kind = "same-as"
+of = "airmass_kasten1966"
+
+["clearness_index_u"]
+kind = "same-as"
+of = "clearness_index"
+
+["clearness_index_propagate"]
+kind = "same-as"
+of = "clearness_index"
+
+["erbs_diffuse_fraction_u"]
+kind = "same-as"
+of = "erbs_diffuse_fraction"
+
+["erbs_diffuse_fraction_propagate"]
+kind = "same-as"
+of = "erbs_diffuse_fraction"
+
+["erbs_u"]
+kind = "same-as"
+of = "erbs"
+
+["erbs_propagate"]
+kind = "same-as"
+of = "erbs"
+
+["boland_diffuse_fraction_u"]
+kind = "same-as"
+of = "boland_diffuse_fraction"
+
+["boland_diffuse_fraction_propagate"]
+kind = "same-as"
+of = "boland_diffuse_fraction"
+
+["boland_u"]
+kind = "same-as"
+of = "boland"
+
+["boland_propagate"]
+kind = "same-as"
+of = "boland"
+
+["orgill_hollands_diffuse_fraction_u"]
+kind = "same-as"
+of = "orgill_hollands_diffuse_fraction"
+
+["orgill_hollands_diffuse_fraction_propagate"]
+kind = "same-as"
+of = "orgill_hollands_diffuse_fraction"
+
+["orgill_hollands_u"]
+kind = "same-as"
+of = "orgill_hollands"
+
+["orgill_hollands_propagate"]
+kind = "same-as"
+of = "orgill_hollands"
+
+["closure_dni_u"]
+kind = "same-as"
+of = "closure_dni"
+
+["closure_dni_propagate"]
+kind = "same-as"
+of = "closure_dni"
+
+["closure_ghi_u"]
+kind = "same-as"
+of = "closure_ghi"
+
+["closure_ghi_propagate"]
+kind = "same-as"
+of = "closure_ghi"
+
+["closure_dhi_u"]
+kind = "same-as"
+of = "closure_dhi"
+
+["closure_dhi_propagate"]
+kind = "same-as"
+of = "closure_dhi"
+
+["clearsky_index_u"]
+kind = "same-as"
+of = "clearsky_index"
+
+["clearsky_index_propagate"]
+kind = "same-as"
+of = "clearsky_index"
