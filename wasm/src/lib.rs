@@ -984,6 +984,10 @@ mod tests {
             decomposition::boland,
             [500.0, 40.0, 1360.0, 8.645, 0.613]
         );
+    }
+
+    #[test]
+    fn decomposition_disc_bits() {
         case!(one, decomposition::orgill_hollands_diffuse_fraction, [0.5]);
         case!(comps, decomposition::orgill_hollands, [500.0, 40.0, 1360.0]);
         case!(one, decomposition::airmass_kasten1966, [40.0]);
