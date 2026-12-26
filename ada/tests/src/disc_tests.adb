@@ -1,6 +1,7 @@
 with AUnit.Assertions;
 with Ricemath_Solar.Decomposition;
 with Ricemath_Solar.Fixtures;
+with Ricemath_Solar.Libm;
 
 package body Disc_Tests is
    use AUnit.Assertions;
@@ -88,7 +89,7 @@ package body Disc_Tests is
       procedure Check is
          Suffix : constant String :=
            (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
-         Nan    : constant Real := Real'Last * 2.0;
+         Nan    : constant Real := Real (Ricemath_Solar.Libm.Log (-1.0));
       begin
          Assert (Replay ("../tests/data/disc" & Suffix).Ok, "disc replay");
          Assert (Rows = [14, 88, 215], "disc rows");
