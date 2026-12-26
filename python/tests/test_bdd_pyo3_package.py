@@ -110,6 +110,9 @@ def test_native_module_imports(native: ModuleType) -> None:
     assert Path(imported.__file__).suffix == ".so"
 
 
+PACKAGE_LEFT_OUT = ('+    "!/', "+    # Tests that read a file", "+    # compiler stay")
+
+
 def test_workspace_excludes_python_pyo3() -> None:
     """Given the root Cargo.toml, when compared with the base, then only the exclude is new."""
     manifest = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
@@ -158,6 +161,8 @@ def test_workspace_excludes_python_pyo3() -> None:
         "+[patch.crates-io]",
         '+ricemath-core = { path = "vendor/generated/num-core" }',
     }
+    # the package include list leaves out the repository tests ("!" lines and their comment)
+    changed = [line for line in changed if not line.startswith(PACKAGE_LEFT_OUT)]
     assert set(changed) <= allowed, changed
     assert manifest["features"] == {"default": ["std"], "std": [], "simd": []}
     metadata = json.loads(
