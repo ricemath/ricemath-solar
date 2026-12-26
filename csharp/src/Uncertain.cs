@@ -29,6 +29,14 @@ public static class Uncertain
     public static UncertainResult RelativeAirMassPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
         Native.Propagate("relative_air_mass", values, stdDevs, corr, "zenith");
 
+    /// <summary>Propagates uncertainty through AirmassKasten1966 with rm_solar_airmass_kasten1966_propagate.</summary>
+    /// <param name="values">Nominal inputs in plain order.</param>
+    /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>
+    /// <param name="corr">Row-major correlation matrix, or empty for identity.</param>
+    /// <returns>The measured result.</returns>
+    public static UncertainResult AirmassKasten1966Propagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr = default) =>
+        Native.Propagate("airmass_kasten1966", values, stdDevs, corr, "zenith");
+
     /// <summary>Propagates uncertainty through AbsoluteAirMass with rm_solar_absolute_air_mass_propagate.</summary>
     /// <param name="values">Nominal inputs in plain order.</param>
     /// <param name="stdDevs">Standard deviations, 0 for an exact input.</param>

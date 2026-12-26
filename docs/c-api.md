@@ -3032,6 +3032,14 @@ The error detail pointer stays last, where the plain call has it. It can be NULL
 | `double poa = 800;` | `rm_measured poa = {800, 5};` |
 | `double out;` | `rm_measured_out out;` |
 
+Two functions that the Rust library had in the measured form before the C library are now in the header.
+`rm_solar_airmass_kasten1966_u` and `rm_solar_airmass_kasten1966_f32_u` take one `rm_measured` zenith and give
+one `rm_measured_out`. `rm_solar_perez_components_u` takes the eight inputs of `rm_solar_perez_components` as
+`rm_measured` values and gives an `rm_solar_perez_parts_measured_out` (`isotropic`, `circumsolar`, `horizon`).
+The Perez measured form has no `f32` form, because the Rust form takes `f64` only. The calls
+`rm_solar_airmass_kasten1966_propagate` and `rm_solar_perez_components_propagate` take arrays of values and
+standard deviations, an optional correlation matrix, and give the gradient.
+
 Units are the same as in the plain call. The std_dev has the unit of its value, and it is 0 or more.
 A std_dev of 0 means the input is exact. The nominal values follow the same limits as the plain call.
 

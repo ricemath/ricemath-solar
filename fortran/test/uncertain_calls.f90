@@ -133,6 +133,10 @@ contains
     real(c_double) :: p_tracker_rotation
     type(rm_solar_surface_orientation_measured_out) :: o_tracker_surface
     type(rm_solar_surface_orientation) :: p_tracker_surface
+    type(rm_measured_out) :: o_airmass_kasten1966
+    real(c_double) :: p_airmass_kasten1966
+    type(rm_solar_perez_parts_measured_out) :: o_perez_components
+    type(rm_solar_perez_parts) :: p_perez_components
     found = .true.; st = 0; pst = 0; ov = 0; os = 0; pv = 0; gr = 0; on = 0; outs = ''
     select case (name)
     case ('cos_angle_of_incidence')
@@ -696,6 +700,31 @@ contains
       on); pv(1) = p_tracker_surface%surface_tilt; outs(1) = 'surface_tilt'
       call put(2, o_tracker_surface%surface_azimuth, ov, os, &
       on); pv(2) = p_tracker_surface%surface_azimuth; outs(2) = 'surface_azimuth'
+    case ('airmass_kasten1966')
+      nout = 1
+      if (use_corr) then; st = rm_solar_airmass_kasten1966(rm_measured(v(1), u(1)), o_airmass_kasten1966, &
+      detail, corr=corr(1:1, 1:1), grad=gr(1:1, 1:1))
+      else; st = rm_solar_airmass_kasten1966(rm_measured(v(1), u(1)), o_airmass_kasten1966, detail, &
+      grad=gr(1:1, 1:1)); end if
+      pst = rm_solar_airmass_kasten1966(v(1), p_airmass_kasten1966, detail)
+      call put(1, o_airmass_kasten1966, ov, os, on); pv(1) = p_airmass_kasten1966; outs(1) = ''
+    case ('perez_components')
+      nout = 3
+      if (use_corr) then; st = rm_solar_perez_components(rm_measured(v(1), u(1)), rm_measured(v(2), u(2)), &
+      rm_measured(v(3), u(3)), rm_measured(v(4), u(4)), rm_measured(v(5), u(5)), rm_measured(v(6), u(6)), &
+      rm_measured(v(7), u(7)), rm_measured(v(8), u(8)), o_perez_components, detail, corr=corr(1:8, 1:8), &
+      grad=gr(1:3, 1:8))
+      else; st = rm_solar_perez_components(rm_measured(v(1), u(1)), rm_measured(v(2), u(2)), &
+      rm_measured(v(3), u(3)), rm_measured(v(4), u(4)), rm_measured(v(5), u(5)), rm_measured(v(6), u(6)), &
+      rm_measured(v(7), u(7)), rm_measured(v(8), u(8)), o_perez_components, detail, grad=gr(1:3, 1:8)); end if
+      pst = rm_solar_perez_components(v(1), v(2), v(3), v(4), v(5), v(6), v(7), v(8), p_perez_components, &
+      detail)
+      call put(1, o_perez_components%isotropic, ov, os, &
+      on); pv(1) = p_perez_components%isotropic; outs(1) = 'isotropic'
+      call put(2, o_perez_components%circumsolar, ov, os, &
+      on); pv(2) = p_perez_components%circumsolar; outs(2) = 'circumsolar'
+      call put(3, o_perez_components%horizon, ov, os, &
+      on); pv(3) = p_perez_components%horizon; outs(3) = 'horizon'
     case default
       found = .false.
     end select
