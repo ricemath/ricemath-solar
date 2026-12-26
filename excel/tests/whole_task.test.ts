@@ -12,14 +12,35 @@ assert.ok(wasm);
 setEngine(await load(await readFile(wasm)));
 const records = execFileSync(
   "nice",
-  ["-n", "10", "cargo", "run", "--offline", "--locked", "-j", "2", "--quiet", "--example", "panel_energy_day_records"],
+  [
+    "-n",
+    "10",
+    "cargo",
+    "run",
+    "--offline",
+    "--locked",
+    "-j",
+    "2",
+    "--quiet",
+    "--example",
+    "panel_energy_day_records",
+  ],
   { encoding: "utf8", timeout: 50_000 },
-).trim().split("\n").map((line) => numbers(line.trim().split(/\s+/).join(",")));
+)
+  .trim()
+  .split("\n")
+  .map((line) => numbers(line.trim().split(/\s+/).join(",")));
 
 function run(args: number[]): number[][] {
   const fn = Reflect.get(functions, "panel_energy_day") as (...args: unknown[]) => number[][];
   assert.equal(typeof fn, "function", "panel_energy_day must be exported");
-  return fn(...args.slice(0, 4), [args.slice(4, 10)], [args.slice(10, 14)], [args.slice(14, 18)], args[18]);
+  return fn(
+    ...args.slice(0, 4),
+    [args.slice(4, 10)],
+    [args.slice(10, 14)],
+    [args.slice(14, 18)],
+    args[18],
+  );
 }
 
 await test("Given summer, winter, coarse steps and polar night, when panel energy runs, then every cell matches native Rust bits", (): void => {
@@ -27,7 +48,7 @@ await test("Given summer, winter, coarse steps and polar night, when panel energ
   for (const record of records) {
     const actual = run(record.slice(0, 19));
     assert.equal(actual.length, 1);
-    const expected = record.slice(19, 28).map((value) => Number.isNaN(value) ? 0 : value);
+    const expected = record.slice(19, 28).map((value) => (Number.isNaN(value) ? 0 : value));
     assert.deepEqual(actual.flat().map(bits), expected.map(bits));
   }
 });

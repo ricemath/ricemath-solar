@@ -944,6 +944,65 @@
       }
     },
     {
+      "id": "PANEL_ENERGY_DAY",
+      "name": "PANEL_ENERGY_DAY",
+      "description": "Estimate clear-sky panel energy over one local calendar day.",
+      "parameters": [
+        {
+          "name": "year",
+          "description": "Calendar year in the SPA range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "month",
+          "description": "Calendar month in [1, 12].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "day",
+          "description": "Valid day of the calendar month.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "utc_offset_hours",
+          "description": "Local time minus UTC in hours, finite in [-14, 14].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "site",
+          "description": "Six cells: latitude and longitude in degrees, elevation in m, pressure in hPa, temperature in °C, atmospheric_refraction in degrees.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "panel",
+          "description": "Four cells: tilt and azimuth in degrees, area_m2 in m², efficiency as a fraction.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sky",
+          "description": "Four cells: linke_turbidity, albedo, solar_constant in W/m², delta_t in seconds.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "steps",
+          "description": "Even integration count in [24, 100000].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "ROW_SHADED_FRACTION",
       "name": "ROW_SHADED_FRACTION",
       "description": "Calculate the shaded fraction of a row.",
