@@ -15,7 +15,7 @@ read_rows <- function() {
 
 in_table <- function(fn) {
   r <- tryCatch(bulk_call(fn, list(1)), error = function(e) conditionMessage(e))
-  !(is.character(r) && grepl("unknown", r))
+  !(is.character(r) && grepl("no function of the table", r))
 }
 
 args_of <- function(r) {
@@ -84,7 +84,7 @@ test_that("a failed row is NA, the others are not changed", {
 })
 
 test_that("call errors are R errors", {
-  expect_error(bulk_call("no_such_function", list(1)), "unknown")
+  expect_error(bulk_call("no_such_function", list(1)), "no function of the table")
   expect_error(bulk_call("ross_temperature", list(c(1, 2, 3), c(1, 2))))
   expect_error(bulk_call("ross_temperature", list(1, 2)))
   expect_length(bulk_call("ross_temperature", list(numeric(0), numeric(0), numeric(0)))$value, 0)
