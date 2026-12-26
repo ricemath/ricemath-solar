@@ -25,3 +25,15 @@ if python3 -c 'import maturin' >/dev/null 2>&1; then
 else
   (cd python && maturin sdist --out "$out_abs")
 fi
+
+# The root Cargo.toml patches ricemath-core to the checked copy in vendor/generated/num-core until
+# version 0.1.3 is published. The crates.io package keeps vendor/ out, so the source package gets
+# the copy added here; without it the patch path does not resolve after unpacking.
+for archive in "$out_abs"/pyrmathsolar-*.tar.gz; do
+  name="$(basename "$archive" .tar.gz)"
+  tmp="$(mktemp -d)"
+  gzip -dc "$archive" > "$tmp/pkg.tar"
+  tar -rf "$tmp/pkg.tar" --transform "s,^,$name/," vendor/generated/num-core
+  gzip -nc "$tmp/pkg.tar" > "$archive"
+  rm -rf "$tmp"
+done
