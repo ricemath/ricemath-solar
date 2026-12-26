@@ -2585,6 +2585,17 @@ Newest first. This list shows only what a MATLAB or Octave user can see. The [fu
 
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-solar/issues).
 
+## Bulk calls
+
+Use `ricemath_solar_bulk(name, a1, a2, ...)` for a table with many rows: one call of the C library runs the function on every element. It returns `[value, status]`. `value` has the size of the arrays and NaN for a bad row. `status` is an `int32` array with the code of each row. The inputs are real double arrays of one size, or single numbers.
+
+```matlab
+[v, s] = ricemath_solar_bulk('ross_temperature', [800; -1; 400], 20, 45);
+% s is int32([0; 1; 0]) and v(2) is NaN
+```
+
+Each row is the plain function of the same name, so its sources are those of that function. An input of length 1 is used for every row. A function has at most 8 inputs. The status codes are 0 ok, 1 invalid input, 2 no value. The [guide to bulk data](guide/bulk-data.md) has the rules for every language.
+
 ## Technical notes
 
 The `ricemath.solar` functions call the Rust core through one MEX gateway and the C library. Each function is a generated wrapper in `matlab/generated/`. Do not edit those files by hand.
