@@ -205,6 +205,8 @@ Module: `time`.
 
 **Method:** Uses the Julian calendar before 1582-10-15 and the Gregorian calendar from that date.
 
+**Sources:** Reda 2004 (not read); method: `docs/methods/time.md#julian_day`.
+
 ### unix_to_julian_day
 
 **In plain words:** Turns a computer time stamp into a continuous day count. Use it when your time is in seconds since 1970.
@@ -222,6 +224,8 @@ Module: `time`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Converts Unix seconds to days and adds the epoch offset.
+
+**Sources:** definition; method: `docs/methods/time.md#unix_to_julian_day`.
 
 ## Delta-T by year
 
@@ -272,6 +276,8 @@ Module: `spa_geocentric`.
 
 **Method:** Uses the geocentric part of the Reda and Andreas solar position algorithm.
 
+**Sources:** Reda 2004 (not read); Reda 2004 (not read); method: `docs/methods/spa_geocentric.md#spa_geocentric`.
+
 ## Sun position at a site
 
 Module: `spa_topocentric`.
@@ -300,6 +306,8 @@ Module: `spa_topocentric`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Applies SPA parallax and air refraction corrections.
+
+**Sources:** Reda 2004 (not read); method: `docs/methods/spa_topocentric.md#spa_topocentric`.
 
 ## Sun direction and daylight
 
@@ -331,6 +339,8 @@ Module: `position`.
 
 **Method:** Runs both parts of the Reda and Andreas solar position algorithm.
 
+**Sources:** Reda 2004 (not read); method: `docs/methods/position.md#solar_position`.
+
 ### sun_rise_transit_set
 
 **In plain words:** Estimates sunrise, local solar noon and sunset for one day. Use it to find the hours with daylight.
@@ -357,6 +367,8 @@ Module: `position`.
 
 **Method:** Interpolates three SPA days and applies one event correction at a fixed -0.8333 degree horizon.
 
+**Sources:** Reda 2004 (not read); method: `docs/methods/position.md#sun_rise_transit_set`.
+
 ### hour_angle
 
 **In plain words:** Tells you how far the Sun is from local solar noon. Use it before a simple Sun direction calculation.
@@ -376,6 +388,8 @@ Module: `position`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Adjusts UT for longitude and the equation of time.
+
+**Sources:** derived in this repository; method: `docs/methods/position.md#hour_angle`.
 
 ### analytic_sun_position
 
@@ -397,6 +411,8 @@ Module: `position`.
 
 **Method:** Rotates equatorial coordinates into the local sky.
 
+**Sources:** derived in this repository; method: `docs/methods/position.md#analytic_sun_position`.
+
 ### sunset_hour_angle
 
 **In plain words:** Finds how far after solar noon sunset occurs. Use it to estimate day length without air bending.
@@ -415,6 +431,8 @@ Module: `position`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the geometric horizon with polar limits.
+
+**Sources:** derived in this repository; method: `docs/methods/position.md#sunset_hour_angle`.
 
 ### daily_extraterrestrial_horizontal
 
@@ -435,6 +453,8 @@ Module: `position`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Integrates geometric sunlight from sunrise to sunset.
+
+**Sources:** derived in this repository; method: `docs/methods/position.md#daily_extraterrestrial_horizontal`.
 
 ## Panel direction, air and row shade
 
@@ -461,6 +481,8 @@ Module: `geometry`.
 
 **Method:** Takes the dot product of the Sun direction and the surface normal.
 
+**Sources:** derived in this repository; method: `docs/methods/geometry.md#cos_angle_of_incidence`.
+
 ### relative_air_mass
 
 **In plain words:** Estimates how much air sunlight passes through. Use it to estimate how strongly the air weakens sunlight.
@@ -478,6 +500,8 @@ Module: `geometry`.
 **It fails when:** Zenith is not finite or outside [0, 180], or the Sun is below the horizon (zenith greater than 90 degrees).
 
 **Method:** Uses the Kasten and Young model.
+
+**Sources:** Kasten 1989 (not read); Young 1994 (not read); method: `docs/methods/geometry.md#relative_air_mass`.
 
 ### absolute_air_mass
 
@@ -498,6 +522,8 @@ Module: `geometry`.
 
 **Method:** Scales relative air mass by pressure relative to 101325 Pa.
 
+**Sources:** definition; method: `docs/methods/geometry.md#absolute_air_mass`.
+
 ### extraterrestrial_irradiance
 
 **In plain words:** Estimates sunlight power outside the air around Earth for a day of the year. Use it as the starting light level for a sunlight model.
@@ -516,6 +542,8 @@ Module: `geometry`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the Spencer seasonal series.
+
+**Sources:** Spencer 1971 (not read); method: `docs/methods/geometry.md#extraterrestrial_irradiance`.
 
 ### tracker_ideal_rotation
 
@@ -537,6 +565,8 @@ Module: `geometry`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Projects the Sun direction into the tracker frame.
+
+**Sources:** Marion 2013 (not read); Anderson 2020 (not read); method: `docs/methods/geometry.md#tracker_ideal_rotation`.
 
 ### tracker_rotation
 
@@ -562,6 +592,8 @@ Module: `geometry`.
 
 **Method:** Applies optional backtracking to the ideal turn, then limits the movement.
 
+**Sources:** Marion 2013 (not read); Anderson 2020 (not read); method: `docs/methods/geometry.md#tracker_rotation`.
+
 ### tracker_surface
 
 **In plain words:** Tells you the slope and direction of a panel after a tracker turns it. Use these angles to calculate light on the panel.
@@ -581,6 +613,8 @@ Module: `geometry`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Rotates the panel normal around the tracker axis.
+
+**Sources:** derived in this repository; method: `docs/methods/geometry.md#tracker_surface`.
 
 ### profile_angle
 
@@ -602,6 +636,8 @@ Module: `geometry`.
 
 **Method:** Projects the Sun direction onto the vertical plane across the row.
 
+**Sources:** Passias 1984 (not read); method: `docs/methods/geometry.md#profile_angle`.
+
 ### masking_angle
 
 **In plain words:** Finds how high the next row blocks the sky from a point on a panel. Use it to estimate lost sky light.
@@ -621,6 +657,8 @@ Module: `geometry`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the line from the panel point to the neighbouring row edge.
+
+**Sources:** definition; method: `docs/methods/geometry.md#masking_angle`.
 
 ### row_shaded_fraction
 
@@ -642,6 +680,8 @@ Module: `geometry`.
 
 **Method:** Intersects the Sun ray with the next row in a vertical slice.
 
+**Sources:** Passias 1984 (not read); method: `docs/methods/geometry.md#row_shaded_fraction`.
+
 ### masked_sky_view_factor
 
 **In plain words:** Estimates how much sky light remains after another row blocks part of the view. Use it to reduce sky light on a fixed row.
@@ -660,6 +700,8 @@ Module: `geometry`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the cosine half-angle form for the visible sky.
+
+**Sources:** definition; method: `docs/methods/geometry.md#masked_sky_view_factor`.
 
 ## Sunlight under a clear sky
 
@@ -1046,6 +1088,8 @@ Module: `transposition`.
 
 **Method:** Uses the visible-sky share of a uniformly bright sky.
 
+**Sources:** derived in this repository; method: `docs/methods/transposition.md#isotropic_sky_diffuse`.
+
 ### ground_diffuse
 
 **In plain words:** Estimates light that reflects from the ground onto a panel. Add it to the direct and sky light on the panel.
@@ -1065,6 +1109,8 @@ Module: `transposition`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses ground reflection and the surface view of the ground.
+
+**Sources:** derived in this repository; method: `docs/methods/transposition.md#ground_diffuse`.
 
 ### beam_component
 
@@ -1087,6 +1133,8 @@ Module: `transposition`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Projects direct normal light onto the front of the panel.
+
+**Sources:** derived in this repository; method: `docs/methods/transposition.md#beam_component`.
 
 ### hay_davies_sky_diffuse
 
@@ -1111,6 +1159,8 @@ Module: `transposition`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the Hay and Davies sky-light model.
+
+**Sources:** Hay 1980 (not read); method: `docs/methods/transposition.md#hay_davies_sky_diffuse`.
 
 ### reindl_sky_diffuse
 
@@ -1137,6 +1187,8 @@ Module: `transposition`.
 
 **Method:** Uses the Reindl sky-light model.
 
+**Sources:** definition; method: `docs/methods/transposition.md#reindl_sky_diffuse`.
+
 ### perez_sky_diffuse
 
 **In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model that most solar energy programs use as the standard.
@@ -1161,6 +1213,8 @@ Module: `transposition`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the Perez 1990 sky-light model (Sandia PV Performance Modeling Collaborative page "Perez Sky Diffuse Model").
+
+**Sources:** definition; method: `docs/methods/transposition.md#perez_sky_diffuse`.
 
 **Example:** `perez_sky_diffuse(0.0, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.3)` returns 100.0 (a flat panel sees all of the DHI).
 
@@ -1189,6 +1243,8 @@ Module: `transposition`.
 
 **Method:** Uses the Perez 1990 sky-light model. In the Excel add-in, the function is `SOLAR.PEREZ_COMPONENTS`; it returns the three parts in three cells of one row. It has no uncertain form in the Excel add-in, because the C library has none for this function.
 
+**Sources:** definition; method: `docs/methods/transposition.md#perez_components`.
+
 **Example:** `perez_components(0.0, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.3)` returns parts that add up to 100.0.
 
 ### klucher_sky_diffuse
@@ -1214,6 +1270,8 @@ Module: `transposition`.
 
 **Method:** Uses the Klucher sky-light model.
 
+**Sources:** definition; method: `docs/methods/transposition.md#klucher_sky_diffuse`.
+
 ### king_sky_diffuse
 
 **In plain words:** Estimates scattered sky light on a sloped panel with a correction based on Sun height. Use it as the King alternative to a uniformly bright sky.
@@ -1234,6 +1292,8 @@ Module: `transposition`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the King sky-light model.
+
+**Sources:** definition; method: `docs/methods/transposition.md#king_sky_diffuse`.
 
 ## Light entry losses
 
@@ -1258,6 +1318,8 @@ Module: `iam`.
 
 **Method:** Uses the ASHRAE light-entry fit based on the incidence angle cosine.
 
+**Sources:** definition; method: `docs/methods/iam.md#ashrae_iam`.
+
 ### martin_ruiz_iam
 
 **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Martin and Ruiz model to adjust direct light for this loss.
@@ -1276,6 +1338,8 @@ Module: `iam`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the Martin and Ruiz angle-loss model.
+
+**Sources:** Martin 2001 (not read); method: `docs/methods/iam.md#martin_ruiz_iam`.
 
 ### physical_iam
 
@@ -1298,6 +1362,8 @@ Module: `iam`.
 
 **Method:** Combines Fresnel reflection at glass surfaces with Beer–Lambert absorption within the glass.
 
+**Sources:** derived in this repository; method: `docs/methods/iam.md#physical_iam`.
+
 ### schlick_iam
 
 **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Schlick model to adjust direct light for this loss.
@@ -1315,6 +1381,8 @@ Module: `iam`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the Schlick angle-loss model.
+
+**Sources:** Schlick 1994 (not read); method: `docs/methods/iam.md#schlick_iam`.
 
 ### sapm_iam
 
@@ -1335,6 +1403,8 @@ Module: `iam`.
 
 **Method:** Evaluates the six supplied Sandia coefficients as a polynomial in the incidence angle.
 
+**Sources:** Kratochvil 2004 (not read); method: `docs/methods/iam.md#sapm_iam`.
+
 ### table_iam
 
 **In plain words:** Finds an angle loss factor from your own measurements. Use it when you have a table for the panel instead of model coefficients.
@@ -1354,6 +1424,8 @@ Module: `iam`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses straight-line interpolation between adjacent table points.
+
+**Sources:** definition; method: `docs/methods/iam.md#table_iam`.
 
 ## Panel and cell temperature
 
@@ -1507,6 +1579,8 @@ Module: `cell_temperature`.
 
 **Method:** Uses the De Soto five-parameter equations.
 
+**Sources:** definition; method: `docs/methods/single_diode.md#desoto_parameters`.
+
 **Example:** `desoto_parameters(1000.0, 25.0, 0.003, 1.8, 6.0, 1e-10, 300.0, 0.3, 1.121, -0.0002677)` returns `il` 6.0 and `rsh` 300.0.
 
 **Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
@@ -1533,6 +1607,8 @@ Module: `cell_temperature`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Solves `I = IL - I0 (exp((V + I Rs)/a) - 1) - (V + I Rs)/Rsh` by its diode voltage.
+
+**Sources:** definition; method: `docs/methods/single_diode.md#current_at_voltage`.
 
 **Example:** `current_at_voltage(0.0, 6.0, 1e-10, 1.8, 0.0, f64::INFINITY)` returns 6.0.
 
@@ -1561,6 +1637,8 @@ Module: `cell_temperature`.
 
 **Method:** Solves the circuit equation by its diode voltage.
 
+**Sources:** definition; method: `docs/methods/single_diode.md#voltage_at_current`.
+
 **Example:** `voltage_at_current(0.0, 6.0, 1e-10, 1.8, 0.0, f64::INFINITY)` returns about 44.67 (that is `a ln(1 + il/i0)`).
 
 **Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
@@ -1586,6 +1664,8 @@ Module: `cell_temperature`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Solves `I = 0` for the diode voltage.
+
+**Sources:** definition; method: `docs/methods/single_diode.md#open_circuit_voltage`.
 
 **Example:** `open_circuit_voltage(6.0, 1e-10, 1.8, 0.0, f64::INFINITY)` returns about 44.67.
 
@@ -1613,6 +1693,8 @@ Module: `cell_temperature`.
 
 **Method:** Solves `V = 0` for the diode voltage.
 
+**Sources:** definition; method: `docs/methods/single_diode.md#short_circuit_current`.
+
 **Example:** `short_circuit_current(6.0, 1e-10, 1.8, 0.0, 300.0)` returns 6.0.
 
 **Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
@@ -1638,6 +1720,8 @@ Module: `cell_temperature`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Solves `I' V + I V' = 0` with a bracketed Newton step.
+
+**Sources:** definition; method: `docs/methods/single_diode.md#max_power_point`.
 
 **Example:** `max_power_point(6.0, 1e-10, 1.8, 0.3, 300.0)` gives a power above 0 and a fill factor between 0.5 and 1.
 
@@ -2223,6 +2307,8 @@ Each function below has an uncertain form with the same name (Rust: the `_u` suf
 
 **Method:** Each row uses the plain function of the same name. Sources: a bulk call has no formula of its own; each row is the plain function, so the sources are those of that function (see its own entry and spec/bulk.yaml).
 
+**Sources:** definition; method: `docs/methods/bulk.md#call_batch`.
+
 **Example:** `println!("{:?}", ricemath_solar::bulk::function_by_name("ross_temperature").map(|f| f.id));` prints Some(5).
 
 Read the [guide to bulk data](../guide/bulk-data.md) for examples, status codes and threads.
@@ -2242,6 +2328,8 @@ Read the [guide to bulk data](../guide/bulk-data.md) for examples, status codes 
 **It fails when:** The function is unknown or an array has a wrong length. A bad row does not fail the call: it has NaN and a code that is not 0.
 
 **Method:** Each row uses the plain function of the same name. Sources: a bulk call has no formula of its own; each row is the plain function, so the sources are those of that function (see its own entry and spec/bulk.yaml).
+
+**Sources:** definition; method: `docs/methods/bulk.md#call_batch_f32`.
 
 **Example:** `println!("{:?}", ricemath_solar::bulk::function_by_name("ross_temperature").map(|f| f.inputs.len()));` prints Some(3).
 
@@ -2301,6 +2389,8 @@ Read the [guide to bulk data](../guide/bulk-data.md) for examples, status codes 
 
 **Method:** Each row uses the plain function of the same name. Sources: a bulk call has no formula of its own; each row is the plain function, so the sources are those of that function (see its own entry and spec/bulk.yaml).
 
+**Sources:** definition; method: `docs/methods/bulk.md#function_by_id`.
+
 **Example:** `println!("{:?}", ricemath_solar::bulk::function_by_id(1).map(|f| f.id));` prints Some(1).
 
 ### function_by_name
@@ -2318,6 +2408,8 @@ Read the [guide to bulk data](../guide/bulk-data.md) for examples, status codes 
 **It fails when:** The function is unknown or an array has a wrong length. A bad row does not fail the call: it has NaN and a code that is not 0.
 
 **Method:** Each row uses the plain function of the same name. Sources: a bulk call has no formula of its own; each row is the plain function, so the sources are those of that function (see its own entry and spec/bulk.yaml).
+
+**Sources:** definition; method: `docs/methods/bulk.md#function_by_name`.
 
 **Example:** `println!("{:?}", ricemath_solar::bulk::function_by_name("nothing").map(|f| f.id));` prints None.
 

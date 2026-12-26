@@ -187,6 +187,10 @@ pub fn martin_ruiz_iam<T: Float>(aoi: T, a_r: T) -> Result<T, Error> {
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
 ///
+/// # References
+///
+/// Method: `docs/methods/iam.md#physical_iam` (derived in this repository).
+///
 /// # See also
 ///
 /// [`ashrae_iam`] uses a single empirical coefficient;
@@ -371,6 +375,10 @@ pub fn sapm_iam<T: Float>(aoi: T, b: &[T; 6]) -> Result<T, Error> {
 /// assert!((modifier - 0.75).abs() < 1e-12);
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/iam.md#table_iam`.
 ///
 /// # See also
 ///

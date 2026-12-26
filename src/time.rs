@@ -134,6 +134,10 @@ pub fn julian_day(year: i32, month: u32, day: f64) -> Result<f64, Error> {
 /// # }
 /// ```
 ///
+/// # References
+///
+/// Method: `docs/methods/time.md#unix_to_julian_day`.
+///
 /// # See also
 ///
 /// - [`julian_day`]: the same quantity from a calendar date.

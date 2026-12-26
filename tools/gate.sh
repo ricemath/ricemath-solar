@@ -582,6 +582,10 @@ rm -rf "$tmp"
 
 # Ada (ada/): the build writes only under target/ada. A missing tool prints one SKIPPED line.
 export ADA_OBJ_DIR="$PWD/target/ada"
+# The gnatcheck wrapper folder is not on the default PATH; put it first when it exists.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; fi
+# AUnit is installed as /usr/share/gpr/aunit.gpr.
+export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
 ada_have() { command -v "$1" >/dev/null 2>&1; }
 ada_aunit() {
   mkdir -p target/ada/probe
@@ -598,7 +602,8 @@ if ada_have gnatformat; then
 else echo "SKIPPED: gnatformat"; fi
 step "Ada: gnatcheck"
 if ada_have gnatcheck; then
-  gnatcheck -P ada/ricemath_solar.gpr -rules -from=ada/gnatcheck.rules
+  # gnatcheck resolves -from relative to the project folder, so pass the absolute path.
+  gnatcheck -P ada/ricemath_solar.gpr -rules -from="$PWD/ada/gnatcheck.rules" || { echo "gnatcheck failed; findings:"; cat target/ada/lib/gnatcheck.out 2>/dev/null; exit 1; }
 else echo "SKIPPED: gnatcheck"; fi
 step "Ada: gnatprove level 2, silver, on the SPARK units"
 # Bounded strings put the initial units outside SPARK; later rows add SPARK units.
@@ -607,7 +612,8 @@ if ada_have gnatprove &&
   gnatprove -P ada/ricemath_solar.gpr --level=2 --mode=silver --warnings=error -j2 --subdirs=prove
 else echo "SKIPPED: gnatprove"; fi
 step "Ada: AUnit tests (Float and Long_Float)"
-if ada_have gprbuild && ada_aunit; then
+if ada_have gprbuild; then
+  if ! ada_aunit; then echo "ERROR: AUnit not found (aunit.gpr) for the Ada tests"; exit 1; fi
   gprbuild -j2 -P ada/tests/ricemath_solar_tests.gpr -p -q
   (cd ada && "$ADA_OBJ_DIR/bin/test_runner")
 else echo "SKIPPED: aunit"; fi

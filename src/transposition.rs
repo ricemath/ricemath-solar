@@ -44,6 +44,10 @@ use crate::geometry::cos_angle_of_incidence;
 /// # }
 /// ```
 ///
+/// # References
+///
+/// Method: `docs/methods/transposition.md#isotropic_sky_diffuse` (derived in this repository).
+///
 /// # See also
 ///
 /// - [`hay_davies_sky_diffuse`]: sky diffuse with a circumsolar part.
@@ -99,6 +103,10 @@ pub fn isotropic_sky_diffuse<T: Float>(surface_tilt: T, dhi: T) -> Result<T, Err
 /// # Ok(())
 /// # }
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/transposition.md#ground_diffuse` (derived in this repository).
 ///
 /// # See also
 ///
@@ -160,6 +168,10 @@ pub fn ground_diffuse<T: Float>(surface_tilt: T, ghi: T, albedo: T) -> Result<T,
 /// # Ok(())
 /// # }
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/transposition.md#beam_component` (derived in this repository).
 ///
 /// # See also
 ///
