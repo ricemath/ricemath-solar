@@ -111,6 +111,30 @@ static int32_t position_sun_rise_transit_set(double jd, double dt, const double 
     }
 #include "udf_list.h"
 #undef UDF
+__declspec(dllexport) XLOPER12 *WINAPI xll_panel_energy_day(PARAMS_PD);
+XLOPER12 *WINAPI xll_panel_energy_day(PARAMS_PD) {
+    Slice s = {0}; Slice p = {0}; Slice k = {0};
+    int32_t code = RM_SOLAR_BAD_CALL;
+    rm_solar_panel_energy_day_record out = {0};
+    double values[9] = {0};
+    if (read_values(site, &s) && s.count == 6 && read_values(panel, &p) && p.count == 4 && read_values(sky, &k) && k.count == 4) {
+        code = RM_SOLAR_INVALID_INPUT;
+        if (integer(year, INT32_MIN, INT32_MAX) && integer(month, 0, UINT32_MAX) && integer(day, 0, UINT32_MAX) && integer(steps, 0, UINT32_MAX)) {
+            rm_solar_site native_site; rm_solar_panel native_panel; rm_solar_clear_sky native_sky;
+            (void)memcpy(&native_site, s.values, sizeof(native_site));
+            (void)memcpy(&native_panel, p.values, sizeof(native_panel));
+            (void)memcpy(&native_sky, k.values, sizeof(native_sky));
+            code = rm_solar_panel_energy_day((int32_t)year, (uint32_t)month, (uint32_t)day, offset, &native_site, &native_panel, &native_sky, (uint32_t)steps, &out, NULL);
+            if (code == 0) {
+                (void)memcpy(values, &out, sizeof(values));
+                if (!out.has_peak_hour) { values[6] = 0.0; }
+            }
+        }
+    }
+    free(s.values); free(p.values); free(k.values);
+    return finish_values(code, values, sizeof(values));
+}
+
 /* Excel strings have a UTF-16 length prefix, with no terminator requirement. */
 static void string(XLOPER12 *value, XCHAR *buffer, const char *text) {
     size_t length = strlen(text);
@@ -163,6 +187,7 @@ int WINAPI xlAutoOpen(void) {
     XLOPER12 module = {0};
     if (Excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int success = 1;
+    success &= register_udf(&module, "xll_panel_energy_day", TYPE_PD, "SOLAR.PANEL_ENERGY_DAY", HELP_PD);
 #define UDF(fn, id, shape, help) success &= register_udf(&module, "xll_" #fn, TYPE_##shape, "SOLAR." #id, help);
 #include "udf_list.h"
 #undef UDF
