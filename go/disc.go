@@ -6,7 +6,7 @@ import "math"
 func discHorner(c []float64, x float64) float64 {
 	t := 0.0
 	for _, k := range c {
-		t = t*x + k
+		t = float64(t*x) + k
 	}
 	return t
 }
@@ -26,7 +26,7 @@ func discKnFit(kt, am float64) float64 {
 		b = discHorner([]float64{31.90, 66.05, -118.5, 41.40}, kt)
 		c = discHorner([]float64{73.81, -222.0, 184.2, -47.01}, kt)
 	}
-	return math.Max(knc-(a+b*math.Exp(c*am)), 0)
+	return math.Max(knc-(a+float64(b*math.Exp(c*am))), 0)
 }
 
 func discZenith[T Float](zenith T) error {
@@ -48,7 +48,7 @@ func AirmassKasten1966[T Float](zenith T) (T, error) {
 		return 0, err
 	}
 	z := float64(zenith)
-	return value(T(1 / (math.Cos(radians(z)) + 0.15*math.Pow(93.885-z, -1.253))))
+	return value(T(1 / (math.Cos(radians(z)) + float64(0.15*math.Pow(93.885-z, -1.253)))))
 }
 
 // DiscKn returns the dimensionless DISC beam transmittance Kn = Knc - dKn, never below 0.

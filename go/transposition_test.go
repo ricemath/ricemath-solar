@@ -26,6 +26,7 @@ func ports[T Float]() map[string]any {
 		"julian_day": JulianDay, "unix_to_julian_day": UnixToJulianDay, "isotropic_sky_diffuse": IsotropicSkyDiffuse[T], "ground_diffuse": GroundDiffuse[T], "beam_component": BeamComponent[T],
 		"hay_davies_sky_diffuse": HayDaviesSkyDiffuse[T], "reindl_sky_diffuse": ReindlSkyDiffuse[T], "klucher_sky_diffuse": KlucherSkyDiffuse[T], "king_sky_diffuse": KingSkyDiffuse[T],
 		"perez_components": PerezComponents[T], "perez_sky_diffuse": PerezSkyDiffuse[T],
+		"airmass_kasten1966": AirmassKasten1966[T], "disc_kn": DiscKn[T], "disc": Disc[T],
 	}
 }
 
@@ -98,12 +99,8 @@ func TestIsotropicSkyDiffuseGroundDiffuseBeamComponentHayDaviesSkyDiffuse(t *tes
 }
 
 // pendingGo lists the Rust functions for uncertain numbers (`_u` and `_propagate`) that Go does not
-// have yet. The Go row for uncertain numbers empties this list. The DISC functions of
-// SOLAR-DISC-DIRECT-NORMAL-RS are also here until the Go row for them is done.
+// have yet. The Go row for uncertain numbers empties this list.
 var pendingGo = []string{
-	"airmass_kasten",
-	"disc_kn",
-	"disc",
 	"perez_sky_diffuse_u",
 	"perez_sky_diffuse_propagate",
 	"perez_components_u",
@@ -217,7 +214,7 @@ var pendingGo = []string{
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	// A function written by a macro of the uncertain forms is named on a line of the macro call.
-	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)|^    ([a-z_]+_(?:u|propagate)),$`)
+	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)|^    ([a-z_]+_(?:u|propagate)),$`)
 	for _, module := range strings.Fields("cell_temperature clearsky decomposition geometry iam position spa_geocentric spa_topocentric time transposition") {
 		data, e := fs.ReadFile(repoDir(t, "src"), module+".rs")
 		geometryCheck(t, e == nil, e)
@@ -249,5 +246,5 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	for _, name := range pendingGo {
 		geometryCheck(t, names[name], "pendingGo name is not in Rust", name)
 	}
-	geometryCheck(t, len(names) == 56+len(pendingGo) && len(ports[float64]()) == 56, len(names), len(ports[float64]()))
+	geometryCheck(t, len(names) == 59+len(pendingGo) && len(ports[float64]()) == 59, len(names), len(ports[float64]()))
 }
