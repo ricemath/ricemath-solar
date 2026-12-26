@@ -1230,6 +1230,14 @@ r$value   # the second value is NA
 r$status  # 0 1 0
 ```
 
+Statistics of the results are optional named arguments; the C library calculates them in the same pass, not R. `summary = TRUE` gives count, failed, mean, std_dev and the smallest and largest value with their row. `limits = c(25, 40)` counts the rows below and at or above each limit. `histogram = c(low, high, bins)` gives the bin counts and the rows below and above. `first_row` is the number of the first row of the call in the whole table (rows count from 0), and `values = FALSE` returns no `value` vector. The result then has a field `stats`. `bulk_stats_merge(a$stats, b$stats)` joins the statistics of two parts; the result equals the statistics of the joined rows. A call with no statistics argument is as before.
+
+```r
+r <- bulk_call("ross_temperature", list(c(800, -1, 400), 20, 45), summary = TRUE)
+r$stats$summary$count   # 2
+r$stats$summary$failed  # 1
+```
+
 Each row is the plain function of the same name, so its sources are those of that function. An input of length 1 is used for every row. A function has at most 8 inputs. The status codes are 0 ok, 1 invalid input, 2 no value. The [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md) has the rules for every language.
 
 ## Release notes

@@ -17,7 +17,8 @@ project.
 - An input of length 1 is used for every row. All other inputs have one value for each row.
 - A bad row does not stop the call. Its results are `NaN` and its status is not 0.
 - A caller can cut the rows into parts and calculate them on many threads.
-- The same call can fill statistics of the results (Rust, C and Python); see
+- The same call can fill statistics of the results (Rust, C, Python, R, MATLAB and Fortran; the other languages
+  are not done yet); see
   [Statistics in the same call](#statistics-in-the-same-call).
 - NumPy is an optional extra, and only `call_array` needs it. `call_batch` works with `array.array`.
 
@@ -163,6 +164,20 @@ a Python loop:
 - `first_row=N`: the number of the first row of this call in the whole file. Give the object of the
   earlier chunk as `statistics=` and the statistics continue over the chunks with whole-file row
   numbers. `merge` joins the objects of parts that ran in different threads.
+
+### Statistics in R, MATLAB and Fortran
+
+These three languages take the statistics as optional arguments of the bulk call that they have
+already. The library calculates them in the same pass, never a loop in the slow language. They offer
+`summary`, `limits`, `histogram`, `first_row` and `values` (not `groups` in this part), and a merge
+function that joins the statistics of two parts. A call with none of them is as before.
+
+- R: named arguments `bulk_call(name, inputs, summary = TRUE, limits = c(25, 40), histogram = c(20, 60, 8))`;
+  the result list has the field `stats`; `bulk_stats_merge(a, b)` joins two.
+- MATLAB: name-value arguments `[v, s, st] = ricemath_solar_bulk(name, a1, ..., 'Summary', true)`;
+  `ricemath_solar_bulk_merge(a, b)` joins two.
+- Fortran: the optional argument `stats` of `rm_solar_bulk_column`, prepared by
+  `rm_solar_stats_setup`; `rm_solar_stats_merge(dst, src, status)` joins two.
 
 The statistics describe the results of the formula, not the uncertainty of the inputs. A failed row
 is counted and left out. A percentile from a histogram is a range between two bin edges. The method

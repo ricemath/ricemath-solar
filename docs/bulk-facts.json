@@ -2,7 +2,10 @@
   "functions_with_bulk_call": 48,
   "languages": ["rust", "c", "python", "r", "matlab", "go", "javascript", "java", "csharp", "fortran"],
   "statistics": {
-    "languages": ["rust", "c", "python"],
+    "languages": ["rust", "c", "python", "r", "matlab", "fortran"],
+    "r_arguments": ["summary", "limits", "histogram", "first_row", "values"],
+    "matlab_arguments": ["Summary", "Limits", "Histogram", "FirstRow", "Values"],
+    "fortran_optional_argument": "stats",
     "python_keywords": ["summary", "limits", "histogram", "groups", "values", "first_row", "statistics"],
     "parts": ["summary", "limits", "histogram", "groups"],
     "describes": "the results of the formula, not the uncertainty of the inputs",

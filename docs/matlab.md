@@ -2594,6 +2594,13 @@ Use `ricemath_solar_bulk(name, a1, a2, ...)` for a table with many rows: one cal
 % s is int32([0; 1; 0]) and v(2) is NaN
 ```
 
+Statistics of the results are optional name-value arguments after the inputs; the C library calculates them in the same pass. `'Summary', true` gives count, failed, mean, std_dev and the smallest and largest value with their row. `'Limits', [25 40]` counts the rows below and at or above each limit (at most 64). `'Histogram', [low high bins]` gives the bin counts and the rows below and above (at most 4096 bins). `'FirstRow'` is the number of the first row of the call in the whole table (rows count from 0), and `'Values', false` returns an empty `value`. The third output `st` is a struct with the fields `summary`, `limits` and `histogram`. `ricemath_solar_bulk_merge(a, b)` joins the statistics of two parts; the result equals the statistics of the joined rows. A call with no statistics is as before.
+
+```matlab
+[v, s, st] = ricemath_solar_bulk('ross_temperature', [800; -1; 400], 20, 45, 'Summary', true);
+% st.summary.count is 2 and st.summary.failed is 1
+```
+
 Each row is the plain function of the same name, so its sources are those of that function. An input of length 1 is used for every row. A function has at most 8 inputs. The status codes are 0 ok, 1 invalid input, 2 no value. The [guide to bulk data](guide/bulk-data.md) has the rules for every language.
 
 ## Technical notes
