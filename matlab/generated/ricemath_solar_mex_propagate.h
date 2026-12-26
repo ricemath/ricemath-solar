@@ -496,6 +496,24 @@ static int32_t prop_tracker_surface(const double *value, const double *std_dev,
 }
 static const char *in_tracker_surface[] = {"rotation", "axis_tilt", "axis_azimuth"};
 static const char *out_tracker_surface[] = {"surface_tilt", "surface_azimuth"};
+static int32_t prop_airmass_kasten1966(const double *value, const double *std_dev,
+    int32_t backtrack, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_solar_error_detail *d)
+{
+  (void)backtrack;
+  return rm_solar_airmass_kasten1966_propagate(value, std_dev, NULL, out_value, out_std_dev, out_note, out_grad, d);
+}
+static const char *in_airmass_kasten1966[] = {"zenith"};
+static const char *out_airmass_kasten1966[] = {"airmass_kasten1966"};
+static int32_t prop_perez_components(const double *value, const double *std_dev,
+    int32_t backtrack, double *out_value, double *out_std_dev, int32_t *out_note,
+    double *out_grad, rm_solar_error_detail *d)
+{
+  (void)backtrack;
+  return rm_solar_perez_components_propagate(value, std_dev, NULL, out_value, out_std_dev, out_note, out_grad, d);
+}
+static const char *in_perez_components[] = {"surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth", "dni", "dhi", "dni_extra", "airmass_absolute"};
+static const char *out_perez_components[] = {"isotropic", "circumsolar", "horizon"};
 
 static const rm_prop_entry rm_prop_table[] = {
   {"cos_angle_of_incidence", 4U, 1U, in_cos_angle_of_incidence, out_cos_angle_of_incidence, 4U, 0U, 0U, prop_cos_angle_of_incidence},
@@ -551,5 +569,7 @@ static const rm_prop_entry rm_prop_table[] = {
   {"analytic_sun_position", 3U, 2U, in_analytic_sun_position, out_analytic_sun_position, 3U, 0U, 0U, prop_analytic_sun_position},
   {"tracker_rotation", 6U, 1U, in_tracker_rotation, out_tracker_rotation, 7U, 7U, 0U, prop_tracker_rotation},
   {"tracker_surface", 3U, 2U, in_tracker_surface, out_tracker_surface, 3U, 0U, 0U, prop_tracker_surface},
+  {"airmass_kasten1966", 1U, 1U, in_airmass_kasten1966, out_airmass_kasten1966, 1U, 0U, 0U, prop_airmass_kasten1966},
+  {"perez_components", 8U, 3U, in_perez_components, out_perez_components, 8U, 0U, 0U, prop_perez_components},
 };
 #endif

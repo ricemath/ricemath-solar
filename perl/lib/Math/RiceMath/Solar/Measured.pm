@@ -28,6 +28,7 @@ my %outputs    = (
         [qw(hour_angle right_ascension declination elevation_uncorrected elevation zenith azimuth)],
     sun_rise_transit_set  => [qw(transit sunrise sunset)],
     analytic_sun_position => [qw(zenith azimuth)],
+    perez_components      => [qw(isotropic circumsolar horizon)],
 );
 
 # Functions that take a site record: the record fields follow the two leading inputs.
@@ -40,6 +41,9 @@ my %special_inputs = (
     solar_position        => [ qw(jd delta_t),       @site ],
     sun_rise_transit_set  => [ qw(jd_0h_ut delta_t), @site ],
     analytic_sun_position => [qw(latitude declination hour_angle)],
+    perez_components      => [
+        qw(surface_tilt surface_azimuth solar_zenith solar_azimuth dni dhi dni_extra airmass_absolute)
+    ],
 );
 
 sub special_inputs { my ($name) = @_; return $special_inputs{$name} }

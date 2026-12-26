@@ -17,6 +17,7 @@
 .unc_outputs <- list(
   ineichen_perez = c("ghi", "dni", "dhi"), erbs = c("ghi", "dni", "dhi"),
   boland = c("ghi", "dni", "dhi"), orgill_hollands = c("ghi", "dni", "dhi"),
+  perez_components = c("isotropic", "circumsolar", "horizon"),
   tracker_surface = c("surface_tilt", "surface_azimuth"),
   spa_geocentric = c("heliocentric_longitude", "heliocentric_latitude", "radius_vector",
                      "nutation_longitude", "nutation_obliquity", "true_obliquity",

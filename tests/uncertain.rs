@@ -115,6 +115,7 @@ fn dispatch(name: &str) -> Prop {
         "delta_t" => |v, u| run::<1>(ricemath_solar::delta_t::delta_t_propagate, v, u),
         "cos_angle_of_incidence" => |v, u| run::<4>(gm::cos_angle_of_incidence_propagate, v, u),
         "relative_air_mass" => |v, u| run::<1>(gm::relative_air_mass_propagate, v, u),
+        "airmass_kasten1966" => |v, u| run::<1>(dc::airmass_kasten1966_propagate, v, u),
         "absolute_air_mass" => |v, u| run::<2>(gm::absolute_air_mass_propagate, v, u),
         "extraterrestrial_irradiance" => {
             |v, u| run::<2>(gm::extraterrestrial_irradiance_propagate, v, u)
@@ -188,7 +189,7 @@ fn reference_replay_matches_mpmath() {
         assert!(close(got_sd, sd, 1e-9), "{name} std_dev {got_sd} vs {sd}");
         rows += 1;
     }
-    assert_eq!(rows, 111);
+    assert_eq!(rows, 113);
 }
 
 #[test]

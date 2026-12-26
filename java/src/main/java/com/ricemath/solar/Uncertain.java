@@ -69,6 +69,14 @@ public final class Uncertain {
     public static UncertainResult relativeAirMassPropagate(double[] values, double[] stdDevs, double[] corr) {
         return run("relative_air_mass", values, stdDevs, corr, "zenith");
     }
+    /** Propagates uncertainty through airmassKasten1966 with rm_solar_airmass_kasten1966_propagate.
+     * @param values nominal inputs in plain order
+     * @param stdDevs standard deviations, 0 for an exact input
+     * @param corr row-major correlation matrix, or null for the identity
+     * @return the measured result */
+    public static UncertainResult airmassKasten1966Propagate(double[] values, double[] stdDevs, double[] corr) {
+        return run("airmass_kasten1966", values, stdDevs, corr, "zenith");
+    }
     /** Propagates uncertainty through absoluteAirMass with rm_solar_absolute_air_mass_propagate.
      * @param values nominal inputs in plain order
      * @param stdDevs standard deviations, 0 for an exact input
