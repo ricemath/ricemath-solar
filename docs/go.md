@@ -107,6 +107,9 @@ Types: `Site`, `Geocentric`, `Topocentric`, `Components[T]` (the Rust structs of
 | `open_circuit_voltage` | `OpenCircuitVoltage` |
 | `short_circuit_current` | `ShortCircuitCurrent` |
 | `max_power_point` | `MaxPowerPoint` (returns a `MaxPowerPointResult` struct with `VMp`, `IMp`, `PMp`, `ISc`, `VOc`, `FillFactor`) |
+| `airmass_kasten1966` | `AirmassKasten1966` |
+| `disc_kn` | `DiscKn` |
+| `disc` | `Disc` |
 
 ### Single-diode module functions
 
@@ -120,6 +123,15 @@ m, err := solar.MaxPowerPoint(p.Il, p.I0, p.A, p.Rs, p.Rsh)
 ```
 
 The same circuit gives these values; `TestSingleDiodeExample` checks the call.
+
+### DISC direct normal irradiance
+
+`AirmassKasten1966(zenith)` gives the relative air mass for a zenith angle in degrees (at least 0 and below 90). `DiscKn(kt, airmass)` gives the direct beam transmittance Kn (no unit, at least 0) for a clearness index from 0 to 1 and an absolute air mass above 0 (above 12 is set to 12). `Disc(ghi, zenith, i0Normal, airmassAbsolute)` gives the direct normal irradiance in W/m² from the global horizontal irradiance in W/m² (at least 0), the zenith in degrees, the irradiance outside the air on a surface facing the Sun in W/m² (above 0) and the absolute air mass; it is 0 when `ghi` is 0. An input outside its limits gives `ErrInvalidInput` with the name of the input; a result that is not finite gives `ErrNoValue`. The tests `TestDiscReplayF64` and `TestDiscReplayF32` replay `tests/data/disc.tsv` and `disc_f32.tsv` with the tolerance of the Rust test, and `TestDiscInvalidInput` checks bad inputs. `TestDiscExample` checks the call below.
+
+```go
+dni, err := solar.Disc(600.0, 40, 1361, 1.3)
+// err is nil; dni is about 333.365 W/m².
+```
 
 ## Errors
 

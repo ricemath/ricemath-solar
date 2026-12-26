@@ -65,7 +65,7 @@ func TestDiscLimits(t *testing.T) {
 
 func TestDiscExample(t *testing.T) {
 	dni, err := Disc(600.0, 40, 1361, 1.3)
-	if err != nil || dni <= 0 || dni >= 1361 {
+	if err != nil || math.Abs(dni-333.365) > 0.001 {
 		t.Fatalf("%g %v", dni, err)
 	}
 }
