@@ -105,6 +105,112 @@ publisher = "NASA Goddard Space Flight Center"
 url = "https://eclipse.gsfc.nasa.gov/SEhelp/deltatpoly2004.html"
 checked = "no; page saved 2026-12-22 as docs/sources/nasa-delta-t-polynomials.html"
 
+[kasten1989]
+kind = "paper"
+authors = ["Kasten, F.", "Young, A. T."]
+title = "Revised optical air mass tables and approximation formula"
+year = 1989
+container = "Applied Optics"
+volume = "28"
+issue = "22"
+pages = "4735"
+doi = "10.1364/ao.28.004735"
+checked = "Crossref register, 2026-12-25"
+
+[young1994]
+kind = "paper"
+authors = ["Young, A. T."]
+title = "Air mass and refraction"
+year = 1994
+container = "Applied Optics"
+volume = "33"
+issue = "6"
+pages = "1108"
+doi = "10.1364/ao.33.001108"
+checked = "Crossref register, 2026-12-25"
+
+[anderson2020]
+kind = "report"
+authors = ["Anderson, K.", "Mikofski, M."]
+title = "Slope-Aware Backtracking for Single-Axis Trackers"
+year = 2020
+publisher = "Office of Scientific and Technical Information (OSTI)"
+doi = "10.2172/1660126"
+checked = "Crossref register, 2026-12-25"
+
+[marion2013]
+kind = "report"
+authors = ["Marion, W.", "Dobos, A."]
+title = "Rotation Angle for the Optimum Tracking of One-Axis Trackers"
+year = 2013
+publisher = "Office of Scientific and Technical Information (OSTI)"
+doi = "10.2172/1089596"
+checked = "Crossref register, 2026-12-25"
+
+[passias1984]
+kind = "paper"
+authors = ["Passias, D.", "Källbäck, B."]
+title = "Shading effects in rows of solar cell panels"
+year = 1984
+container = "Solar Cells"
+volume = "11"
+issue = "3"
+pages = "281-291"
+doi = "10.1016/0379-6787(84)90017-6"
+checked = "Crossref register, 2026-12-25"
+
+[martin2001]
+kind = "paper"
+authors = ["Martin, N.", "Ruiz, J. M."]
+title = "Calculation of the PV modules angular losses under field conditions by means of an analytical model"
+year = 2001
+container = "Solar Energy Materials and Solar Cells"
+volume = "70"
+issue = "1"
+pages = "25-38"
+doi = "10.1016/s0927-0248(00)00408-6"
+checked = "Crossref register, 2026-12-25"
+
+[schlick1994]
+kind = "paper"
+authors = ["Schlick, C."]
+title = "An Inexpensive BRDF Model for Physically-based Rendering"
+year = 1994
+container = "Computer Graphics Forum"
+volume = "13"
+issue = "3"
+pages = "233-246"
+doi = "10.1111/1467-8659.1330233"
+checked = "Crossref register, 2026-12-25"
+
+[reda2004]
+kind = "paper"
+authors = ["Reda, I.", "Andreas, A."]
+title = "Solar position algorithm for solar radiation applications"
+year = 2004
+container = "Solar Energy"
+volume = "76"
+issue = "5"
+pages = "577-589"
+doi = "10.1016/j.solener.2003.12.003"
+checked = "Crossref register, 2026-12-25"
+
+[spencer1971]
+kind = "paper"
+authors = ["Spencer, J. W."]
+title = "Fourier series representation of the position of the sun"
+year = 1971
+container = "Search"
+volume = "2"
+checked = "no"
+
+[hay1980]
+kind = "paper"
+authors = ["Hay, J. E.", "Davies, J. A."]
+title = "Calculation of the solar radiation incident on an inclined surface"
+year = 1980
+checked = "no"
+
 [welford1962]
 kind = "paper"
 authors = ["Welford, B. P."]

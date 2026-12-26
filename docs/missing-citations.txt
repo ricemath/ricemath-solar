@@ -1,152 +1,97 @@
 # Functions that are not complete: name<TAB>reason. Written for tools/bibliography.py --check and tools/check_bulk_table.py.
 # A gap is not hidden; a new locator or a full derivation removes the line.
-AnglesP::into_angles	next part
-ComponentsP::into_components	next part
-OutputP::into_output	next part
-SiteU::exact	next part
-absolute_air_mass	next part
-absolute_air_mass_propagate	next part
-absolute_air_mass_u	next part
-analytic_sun_position	next part
-analytic_sun_position_propagate	next part
-analytic_sun_position_u	next part
-ashrae_iam	next part
-ashrae_iam_propagate	next part
-ashrae_iam_u	next part
-beam_component	next part
-beam_component_propagate	next part
-beam_component_u	next part
+ashrae_iam	no work is registered; b0 is an empirical constant
+ashrae_iam_propagate	same-as ashrae_iam, which is not complete
+ashrae_iam_u	same-as ashrae_iam, which is not complete
 boland	the work was not read and no locator is known; not derived
 boland_diffuse_fraction	the work was not read and no locator is known; not derived
 boland_diffuse_fraction_propagate	same-as boland_diffuse_fraction, which is not complete
 boland_diffuse_fraction_u	same-as boland_diffuse_fraction, which is not complete
 boland_propagate	same-as boland, which is not complete
 boland_u	same-as boland, which is not complete
-call_batch	next part
-call_batch_f32	next part
-cos_angle_of_incidence	next part
-cos_angle_of_incidence_propagate	next part
-cos_angle_of_incidence_u	next part
-current_at_voltage	next part
-daily_extraterrestrial_horizontal	next part
-daily_extraterrestrial_horizontal_propagate	next part
-daily_extraterrestrial_horizontal_u	next part
-desoto_parameters	next part
+current_at_voltage	numerical solution of the single-diode equation; no work is registered
+desoto_parameters	the equations came from the request text; no work was read or registered
 erbs	the work was not read and no locator is known; not derived
 erbs_diffuse_fraction	the work was not read and no locator is known; not derived
 erbs_diffuse_fraction_propagate	same-as erbs_diffuse_fraction, which is not complete
 erbs_diffuse_fraction_u	same-as erbs_diffuse_fraction, which is not complete
 erbs_propagate	same-as erbs, which is not complete
 erbs_u	same-as erbs, which is not complete
-extraterrestrial_irradiance	next part
-extraterrestrial_irradiance_propagate	next part
-extraterrestrial_irradiance_u	next part
-faiman_temperature_batch	next part
-force_scalar_kernel	next part
-function_by_id	next part
-function_by_name	next part
-ground_diffuse	next part
-ground_diffuse_propagate	next part
-ground_diffuse_u	next part
+extraterrestrial_irradiance	the work was not read and no locator is known; not derived
+extraterrestrial_irradiance_propagate	same-as extraterrestrial_irradiance, which is not complete
+extraterrestrial_irradiance_u	same-as extraterrestrial_irradiance, which is not complete
 haurwitz_ghi	the work was not read and no locator is known; not derived
 haurwitz_ghi_propagate	same-as haurwitz_ghi, which is not complete
 haurwitz_ghi_u	same-as haurwitz_ghi, which is not complete
-hay_davies_sky_diffuse	next part
-hay_davies_sky_diffuse_propagate	next part
-hay_davies_sky_diffuse_u	next part
-hour_angle	next part
-hour_angle_propagate	next part
-hour_angle_u	next part
+hay_davies_sky_diffuse	the work was not read and no locator is known; not derived
+hay_davies_sky_diffuse_propagate	same-as hay_davies_sky_diffuse, which is not complete
+hay_davies_sky_diffuse_u	same-as hay_davies_sky_diffuse, which is not complete
 ineichen_perez	the work was not read and no locator is known; not derived
 ineichen_perez_propagate	same-as ineichen_perez, which is not complete
 ineichen_perez_u	same-as ineichen_perez, which is not complete
-isotropic_sky_diffuse	next part
-isotropic_sky_diffuse_propagate	next part
-isotropic_sky_diffuse_u	next part
-julian_day	next part
-king_sky_diffuse	next part
-king_sky_diffuse_propagate	next part
-king_sky_diffuse_u	next part
-klucher_sky_diffuse	next part
-klucher_sky_diffuse_propagate	next part
-klucher_sky_diffuse_u	next part
-martin_ruiz_iam	next part
-martin_ruiz_iam_propagate	next part
-martin_ruiz_iam_u	next part
-masked_sky_view_factor	next part
-masked_sky_view_factor_propagate	next part
-masked_sky_view_factor_u	next part
-masking_angle	next part
-masking_angle_propagate	next part
-masking_angle_u	next part
-max_power_point	next part
-open_circuit_voltage	next part
+julian_day	the work was not read and no locator is known; not derived
+king_sky_diffuse	no work is registered for the model; none was read; fitted constants
+king_sky_diffuse_propagate	same-as king_sky_diffuse, which is not complete
+king_sky_diffuse_u	same-as king_sky_diffuse, which is not complete
+klucher_sky_diffuse	no work is registered for the model; none was read
+klucher_sky_diffuse_propagate	same-as klucher_sky_diffuse, which is not complete
+klucher_sky_diffuse_u	same-as klucher_sky_diffuse, which is not complete
+martin_ruiz_iam	the work was not read and no locator is known; not derived
+martin_ruiz_iam_propagate	same-as martin_ruiz_iam, which is not complete
+martin_ruiz_iam_u	same-as martin_ruiz_iam, which is not complete
+masked_sky_view_factor	the step that adds the masking angle to the tilt is stated, not derived; no work is registered
+masked_sky_view_factor_propagate	same-as masked_sky_view_factor, which is not complete
+masked_sky_view_factor_u	same-as masked_sky_view_factor, which is not complete
+masking_angle	no work is registered and the row geometry is stated, not derived
+masking_angle_propagate	same-as masking_angle, which is not complete
+masking_angle_u	same-as masking_angle, which is not complete
+max_power_point	numerical solution of the single-diode equation; no work is registered
+open_circuit_voltage	numerical solution of the single-diode equation; no work is registered
 orgill_hollands	the work was not read and no locator is known; not derived
 orgill_hollands_diffuse_fraction	the work was not read and no locator is known; not derived
 orgill_hollands_diffuse_fraction_propagate	same-as orgill_hollands_diffuse_fraction, which is not complete
 orgill_hollands_diffuse_fraction_u	same-as orgill_hollands_diffuse_fraction, which is not complete
 orgill_hollands_propagate	same-as orgill_hollands, which is not complete
 orgill_hollands_u	same-as orgill_hollands, which is not complete
-perez_components	next part
-perez_components_propagate	next part
-perez_components_u	next part
-perez_sky_diffuse	next part
-perez_sky_diffuse_propagate	next part
-perez_sky_diffuse_u	next part
-physical_iam	next part
-physical_iam_propagate	next part
-physical_iam_u	next part
-profile_angle	next part
-profile_angle_propagate	next part
-profile_angle_u	next part
-pvsyst_temperature_batch	next part
-reindl_sky_diffuse	next part
-reindl_sky_diffuse_propagate	next part
-reindl_sky_diffuse_u	next part
-relative_air_mass	next part
-relative_air_mass_propagate	next part
-relative_air_mass_u	next part
-ross_temperature_batch	next part
-row_shaded_fraction	next part
-row_shaded_fraction_propagate	next part
-row_shaded_fraction_u	next part
+perez_components	no work is registered for the model; none was read; fitted table
+perez_components_propagate	same-as perez_components, which is not complete
+perez_components_u	same-as perez_components, which is not complete
+perez_sky_diffuse	no work is registered for the model; none was read; fitted table
+perez_sky_diffuse_propagate	same-as perez_sky_diffuse, which is not complete
+perez_sky_diffuse_u	same-as perez_sky_diffuse, which is not complete
+reindl_sky_diffuse	no work is registered for the model; none was read
+reindl_sky_diffuse_propagate	same-as reindl_sky_diffuse, which is not complete
+reindl_sky_diffuse_u	same-as reindl_sky_diffuse, which is not complete
+relative_air_mass	the work was not read and no locator is known; not derived
+relative_air_mass_propagate	same-as relative_air_mass, which is not complete
+relative_air_mass_u	same-as relative_air_mass, which is not complete
+row_shaded_fraction	the work was not read and no locator is known; not derived
+row_shaded_fraction_propagate	same-as row_shaded_fraction, which is not complete
+row_shaded_fraction_u	same-as row_shaded_fraction, which is not complete
 sandia_cell_temperature	the work was not read and no locator is known; not derived
 sandia_cell_temperature_propagate	same-as sandia_cell_temperature, which is not complete
 sandia_cell_temperature_u	same-as sandia_cell_temperature, which is not complete
 sandia_module_temperature	the work was not read and no locator is known; not derived
 sandia_module_temperature_propagate	same-as sandia_module_temperature, which is not complete
 sandia_module_temperature_u	same-as sandia_module_temperature, which is not complete
-sapm_iam	next part
-schlick_iam	next part
-schlick_iam_propagate	next part
-schlick_iam_u	next part
-short_circuit_current	next part
-solar_position	next part
-solar_position_propagate	next part
-solar_position_u	next part
-spa_geocentric	next part
-spa_geocentric_propagate	next part
-spa_geocentric_u	next part
-spa_topocentric	next part
-spa_topocentric_propagate	next part
-spa_topocentric_u	next part
-sun_rise_transit_set	next part
-sun_rise_transit_set_propagate	next part
-sun_rise_transit_set_u	next part
-sunset_hour_angle	next part
-sunset_hour_angle_propagate	next part
-sunset_hour_angle_u	next part
-table_iam	next part
-tracker_ideal_rotation	next part
-tracker_ideal_rotation_propagate	next part
-tracker_ideal_rotation_u	next part
-tracker_rotation	next part
-tracker_rotation_propagate	next part
-tracker_rotation_u	next part
-tracker_surface	next part
-tracker_surface_propagate	next part
-tracker_surface_u	next part
-unix_to_julian_day	next part
-unix_to_julian_day_propagate	next part
-unix_to_julian_day_u	next part
-voltage_at_current	next part
+sapm_iam	the work was not read and no locator is known; not derived
+schlick_iam	the work was not read and no locator is known; not derived
+schlick_iam_propagate	same-as schlick_iam, which is not complete
+schlick_iam_u	same-as schlick_iam, which is not complete
+short_circuit_current	numerical solution of the single-diode equation; no work is registered
+solar_position	the work was not read and no locator is known; not derived
+solar_position_propagate	same-as solar_position, which is not complete
+solar_position_u	same-as solar_position, which is not complete
+spa_geocentric	the work was not read and no locator is known; not derived
+spa_geocentric_propagate	same-as spa_geocentric, which is not complete
+spa_geocentric_u	same-as spa_geocentric, which is not complete
+spa_topocentric	the work was not read and no locator is known; not derived
+spa_topocentric_propagate	same-as spa_topocentric, which is not complete
+spa_topocentric_u	same-as spa_topocentric, which is not complete
+sun_rise_transit_set	the work was not read and no locator is known; not derived
+sun_rise_transit_set_propagate	same-as sun_rise_transit_set, which is not complete
+sun_rise_transit_set_u	same-as sun_rise_transit_set, which is not complete
+tracker_rotation	the work was not read and no locator is known; not derived
+tracker_rotation_propagate	same-as tracker_rotation, which is not complete
+tracker_rotation_u	same-as tracker_rotation, which is not complete
+voltage_at_current	numerical solution of the single-diode equation; no work is registered
