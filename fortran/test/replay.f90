@@ -114,8 +114,9 @@ contains
       error stop 1
     end if
     read (cols(3), *) index
-    ! Function numbers 57 to 62 are the single-diode functions; test/single_diode.f90 replays them.
-    if (index >= 57) return
+    ! Function numbers 55 and 56 are the Perez functions and 57 to 62 the single-diode functions;
+    ! test/perez.f90 and test/single_diode.f90 replay them.
+    if (index >= 55) return
     if (index < 0 .or. index >= n_names) then
       write (*, '(2a)') 'unknown function number: ', trim(cols(3))
       error stop 1
