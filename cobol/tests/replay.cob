@@ -101,7 +101,8 @@ MAIN-LOGIC.
         MOVE 1 TO RETURN-CODE
         STOP RUN
     END-IF
-    PERFORM VARYING W-K FROM 1 BY 1 UNTIL W-K > RM-NAME-COUNT
+    *>  The first 55 names have rows in the shared fixtures; the single-diode names have their own replay.
+    PERFORM VARYING W-K FROM 1 BY 1 UNTIL W-K > 55
         IF W-SEEN(W-K) = 0
             DISPLAY "no row for function " FUNCTION TRIM(RM-NAME(W-K))
             MOVE 1 TO RETURN-CODE
