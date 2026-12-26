@@ -834,7 +834,7 @@ fn run_stats<T: Float>(
 
 /// Runs one function of the table on many rows in f64 and fills statistics in the same pass.
 /// The result array may be absent: then only the statistics and `row_status` are written, and
-/// nothing is allocated.
+/// nothing is allocated. Use it when you want only an answer about the results of a large table.
 ///
 /// The statistics describe the results of the formula, not the uncertainty of the inputs. A
 /// failed row (a code that is not 0, or a result that is not finite) is counted as failed and
@@ -883,6 +883,9 @@ fn run_stats<T: Float>(
 /// # See also
 ///
 /// [`call_batch_stats_f32`] is the f32 form; [`call_batch`] has no statistics.
+///
+/// Optional reading: [standard deviation](https://en.wikipedia.org/wiki/Standard_deviation).
+/// This article explains the idea; it is not a scientific citation for this implementation.
 pub fn call_batch_stats(
     function: u32,
     inputs: &[&[f64]],
@@ -898,6 +901,7 @@ pub fn call_batch_stats(
 
 /// Runs one function of the table on many rows in f32 and fills statistics in the same pass.
 /// It works as [`call_batch_stats`]; each result is widened to f64 (exact) for the statistics.
+/// Use it when your input columns are in single precision.
 ///
 /// # Usage
 ///
@@ -923,6 +927,9 @@ pub fn call_batch_stats(
 /// # See also
 ///
 /// [`call_batch_stats`] is the f64 form.
+///
+/// Optional reading: [single precision](https://en.wikipedia.org/wiki/Single-precision_floating-point_format).
+/// This article explains the idea; it is not a scientific citation for this implementation.
 pub fn call_batch_stats_f32(
     function: u32,
     inputs: &[&[f32]],
