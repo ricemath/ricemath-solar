@@ -1220,6 +1220,18 @@ uncertain: 46.6216 +/- 0.1351
 
 The result is `value + sum(g * (x - nominal(x)))`, made with your operators. So the links that your class keeps between values survive the call. A result near a limit gives a warning of class `near_limit`; its field `inputs` names the input. A function with several results (for example `erbs`) returns an object of class `uncertain_record`: a field that has no value is `NA`, and `print` shows the reason. A list of uncertain values in an array argument gives an error of class `ricemathsolar_type_error`. A bad `std_dev` gives an error that names `std_dev`.
 
+## Bulk calls
+
+Use `bulk_call(name, inputs)` for a table with many rows: one call of the C library runs the function on every row. `inputs` is a list, or a data frame, of numeric columns in the order of the plain function. It returns a list with `value` and `status`. A bad row is `NA` in `value` and its code is in `status`; the other rows are computed.
+
+```r
+r <- bulk_call("ross_temperature", list(c(800, -1, 400), 20, 45))
+r$value   # the second value is NA
+r$status  # 0 1 0
+```
+
+Each row is the plain function of the same name, so its sources are those of that function. An input of length 1 is used for every row. A function has at most 8 inputs. The status codes are 0 ok, 1 invalid input, 2 no value. The [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md) has the rules for every language.
+
 ## Release notes
 
 Newest first. These notes list only what an R user can see.

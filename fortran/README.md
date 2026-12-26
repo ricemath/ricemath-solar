@@ -1239,6 +1239,23 @@ a call with no available output returns an error.
 The generic interfaces are made by `tools/gen_fortran_uncertain.py` from the C header; do not edit
 `fortran/src/ricemath_solar_uncertain.f90` by hand.
 
+## Bulk calls
+
+Use `rm_solar_bulk_column(name, inputs, output, row_status, status)` from the module `ricemath_solar_bulk` for a table with many rows: one call of the C library runs the function on every row. `inputs` is an array of `rm_solar_input`; the component `v` of each holds one column, or one value that is used for every row. `output` and `row_status` have one element for each row. A bad row has NaN and its code in `row_status`; the other rows are computed. `status` is 0, or 1 for an unknown name or a bad length (nothing is written), or 3 for a missing input.
+
+```fortran
+use ricemath_solar_bulk
+type(rm_solar_input) :: cols(3)
+real(c_double) :: out(3)
+integer(c_int32_t) :: codes(3), status
+cols(1)%v = [800.0_c_double, -1.0_c_double, 400.0_c_double]
+cols(2)%v = [20.0_c_double]
+cols(3)%v = [45.0_c_double]
+call rm_solar_bulk_column('ross_temperature', cols, out, codes, status)
+```
+
+Each row is the plain function of the same name, so its sources are those of that function. An input of length 1 is used for every row. A function has at most 8 inputs. The status codes are 0 ok, 1 invalid input, 2 no value. The [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md) has the rules for every language.
+
 ## Release notes
 
 The version of the library is given by `rm_solar_version_string()`.
