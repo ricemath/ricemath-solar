@@ -9,7 +9,8 @@ function test_replay()
     names = cellfun(@(item) item{1}, names, "UniformOutput", false);
     % Function numbers 56 to 63 (one-based) are the Perez and single-diode functions:
     % test_perez and test_single_diode replay them, so these rows only count here.
-    shared = find(cellfun(@isempty, regexp(names, '^(perez_|desoto_|current_at_|voltage_at_|open_circuit_|short_circuit_|max_power_)', 'once')));
+    later = '^(perez_|desoto_|current_at_|voltage_at_|open_circuit_|short_circuit_|max_power_)';
+    shared = find(cellfun(@isempty, regexp(names, later, 'once')));
     assert(isequal(shared(:)', 1:numel(shared)), "shared names come first");
     lines = regexp(strtrim(fileread(path)), "\n", "split");
     seen = false(numel(shared), 1);
