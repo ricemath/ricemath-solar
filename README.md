@@ -3500,6 +3500,22 @@ None
 
 - **Method:** Each row uses the plain function of the same name. Sources: a bulk call has no formula of its own; each row is the plain function, so the sources are those of that function (see its own entry and spec/bulk.yaml).
 
+### panel_energy_day
+
+- **In plain words:** Gives the clear-sky energy that one panel receives in one day, in one record. Use it when you want the answer for a whole task and not the small functions one by one.
+
+- **Call:** `ricemath_solar::whole_task::panel_energy_day` (in Rust now; the other languages follow).
+
+```rust
+pub fn panel_energy_day(year: i32, month: u32, day: u32, utc_offset_hours: f64, site: &Site, panel: &Panel, sky: &ClearSky, steps: u32) -> Result<PanelEnergyDay, Error>
+```
+
+- **Inputs:** the date, the offset from UTC in hours, the site, the panel (tilt, azimuth, area in m2, efficiency), the sky (Linke turbidity, albedo, solar constant in W/m2, delta_t in s) and the number of steps (24 to 86400).
+
+- **Result:** `beam`, `sky_diffuse`, `ground_reflected`, `plane_energy`, `horizontal_energy` (Wh/m2), `peak_irradiance` (W/m2), `peak_hour`, `sun_hours` and `output_kwh`.
+
+- **Errors:** `Err(Error::InvalidInput)` that names the argument. A polar night is not an error: the energies are 0 and `peak_hour` is None.
+
 ## Sources
 
 The methods are published models. The code is new: no code of another program was ported.
@@ -3566,7 +3582,7 @@ Report a problem or ask a question on [the issues page](https://github.com/ricem
 R, MATLAB, Go, JavaScript (WebAssembly), Java, C# and Fortran also have a bulk call for a whole column, with the same table, status codes and rule for an input of length 1. Statistics of the results in the same call are done in Rust, C, Python, R, MATLAB, Go, JavaScript, Java, C# and Fortran; Ada, Perl, COBOL and Excel list them as missing. Read the [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md) for each language.
 
 <!-- bibliography:start -->
-Sources: 96 of 191 public functions show a complete source and method; 95 are in the gap list. See [the bibliography](docs/pages/bibliography.md).
+Sources: 97 of 192 public functions show a complete source and method; 95 are in the gap list. See [the bibliography](docs/pages/bibliography.md).
 <!-- bibliography:end -->
 
 ---

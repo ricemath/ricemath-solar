@@ -94,6 +94,7 @@ pub mod spa_topocentric;
 pub mod time;
 pub mod transposition;
 pub mod uncertain;
+pub mod whole_task;
 
 pub use error::Error;
 pub use float::Float;
