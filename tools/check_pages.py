@@ -137,8 +137,8 @@ def coverage_faults(front: str, canonical: dict[str, str], *, catalog: bool,
 
 def pending_for(page: pathlib.Path, path: pathlib.Path, root: pathlib.Path) -> set:
     """Functions a page may leave out for now."""
-    pending = set() if page in (path, root / "README.md") else set(RUST_ONLY)
-    return pending | (set(GO_PENDING) if page == root / "go/README.md" else set())
+    pending = set() if page in (path, root / "README.md") else RUST_ONLY.copy()
+    return pending | (GO_PENDING.copy() if page == root / "go/README.md" else set())
 
 
 def check(root: pathlib.Path) -> list[str]:
