@@ -499,7 +499,11 @@ def main() -> None:
     """Draw the points and write the tsv."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
+    ap.add_argument("--new-scope", action="store_true", help="append the rows of SVERIF recheck 4")
     opts = ap.parse_args()
+    if opts.new_scope:
+        new_scope_main()
+        return
     rng = np.random.default_rng(20261206)
     keys, limits = fixture_keys(), fixture_limits()
     today = dt.datetime.now(tz=dt.UTC).date().isoformat()
@@ -860,5 +864,218 @@ def original_rows(rng: object, keys: dict, limits: dict) -> list:
                     xv = None if x is None or abs(float(x) - float(o)) > 1e-6 * scale else x
                 rows.append(out_row(name, field, p, (o, xv), (lim, scale)))
     return rows
+
+
+# ---- Scope added since 2026-12-07 (SVERIF recheck 4) --------------------------------------------
+NEW_MARK = "# new scope rows (SVERIF recheck 4): "
+NEW_K = {"k64": 256.0, "k32": 256.0}
+GD: Any = importlib.import_module("gen_delta_t")
+GS: Any = importlib.import_module("gen_disc")
+GP: Any = importlib.import_module("gen_perez")
+
+
+def fixture_lines(names: tuple) -> list:
+    """Float token sets of every line of tests/fixtures and tests/data that names a function."""
+    out = []
+    for folder in ("fixtures", "data"):
+        for path in sorted((ROOT / "tests" / folder).glob("*.tsv")):
+            for line in path.read_text().splitlines():
+                tok = line.split("\t")
+                if tok[0] in names:
+                    vals = set()
+                    for t in tok[1:]:
+                        try:
+                            vals.add(float(t))
+                        except ValueError:
+                            pass
+                    out.append(vals)
+    return out
+
+
+def i_curve(w: object, c: list) -> object:
+    """I(w) = IL - I0 expm1(w/a) - w/Rsh (c = il, i0, a, rs, rsh; rsh 0 means infinite)."""
+    il, i0, a, _rs, g = c
+    return il - i0 * mp.expm1(w / a) - w * g
+
+
+def bisect(f: object, lo: object, hi: object) -> object:
+    """Root of an increasing f on [lo, hi] (f(lo) < 0 < f(hi)), 260 steps."""
+    for _ in range(260):
+        mid = (lo + hi) / 2
+        if f(mid) > 0:
+            hi = mid
+        else:
+            lo = mid
+    return (lo + hi) / 2
+
+
+def diode(name: str, a: list) -> object:
+    """Route O of the four single-diode functions: bisection on the spec equation at 70 digits."""
+    q = [m(v) for v in a]
+    if name == "current_at_voltage":
+        v, il, i0, ad, rs, rsh = q
+        c = [il, i0, ad, rs, 1 / rsh]
+        hi = v + rs * il + ad * mp.log1p(il / i0) + 1
+        w = bisect(lambda w: w - v - rs * i_curve(w, c), -(v + rs * il) - 1, hi)
+        return i_curve(w, c)
+    if name == "voltage_at_current":
+        i, il, i0, ad, rs, rsh = q
+        c = [il, i0, ad, rs, 1 / rsh]
+        w = bisect(lambda w: i - i_curve(w, c), mp.mpf(0), ad * mp.log1p(il / i0) + 1)
+        return w - i * rs
+    il, i0, ad, rs, rsh = q
+    c = [il, i0, ad, rs, 1 / rsh]
+    if name == "short_circuit_current":
+        return diode("current_at_voltage", [0.0, *a])
+    return diode("voltage_at_current", [0.0, *a])
+
+
+def lambert_current(a: list) -> object:
+    """Second method for I(v) with rs > 0 and finite rsh: the Lambert W closed form."""
+    v, il, i0, ad, rs, rsh = (m(x) for x in a)
+    arg = rs * rsh * i0 / (ad * (rs + rsh)) * mp.exp(rsh * (rs * (il + i0) + v) / (ad * (rs + rsh)))
+    return (rsh * (il + i0) - v) / (rs + rsh) - ad / rs * mp.lambertw(arg).real
+
+
+def sd_scale(name: str, p: tuple, o: object) -> float:
+    """|o| + sum |a do/da| over the finite non-zero inputs."""
+    total = abs(o)
+    for i, v in enumerate(p):
+        if v == 0:
+            continue
+        h = abs(m(v)) * mp.mpf("1e-25")
+        up = [m(w) + (h if j == i else 0) for j, w in enumerate(p)]
+        dn = [m(w) - (h if j == i else 0) for j, w in enumerate(p)]
+        total += abs(m(v) * (diode(name, up) - diode(name, dn)) / (2 * h))
+    return max(float(total), 1.0)
+
+
+def new_scope_rows() -> list:
+    """Rows of the functions added since 2026-12-07: draws plus edges (range ends, regime sides)."""
+    rng = np.random.default_rng(20261226)
+    rows: list = []
+    names = (
+        "delta_t", "airmass_kasten1966", "disc_kn", "disc", "perez_sky_diffuse",
+        "perez_components", "current_at_voltage", "voltage_at_current",
+        "open_circuit_voltage", "short_circuit_current",
+    )
+    taken = fixture_lines(names)
+
+    def fresh(name: str, fixed: list, draw: object, count: int) -> list:
+        out: list = []
+        pend = list(fixed)
+        while len(out) < count:
+            raw = pend.pop(0) if pend else draw(rng)
+            p = tuple(to_f32(v) for v in raw)
+            if p in out:
+                continue
+            if any(all(v == 0 or v in line for v in p) for line in taken):
+                continue
+            out.append(p)
+        return out
+
+    def add(name: str, field: str, p: tuple, o: object, x: object, scale: float) -> None:
+        if x is not None and abs(float(x) - float(o)) > 1e-9 * scale:
+            raise SystemExit(f"{name} {p}: second method differs from mpmath")
+        rows.append(out_row(name, field, p, (o, x), (NEW_K, scale)))
+
+    # delta_t: both ends, each side of each border of the spec, draws.
+    edge = [-1999.9, 5999.9]
+    for b in GD.BORDERS:
+        edge += [b - 0.0625, b + 0.0625]
+    for p in fresh("delta_t", [(y,) for y in edge], u((-2000, 6000)), 44):
+        o = GD.oracle(m(p[0]))
+        add("delta_t", "-", p, o, GD.numpy_value(p[0]), point_scale(lambda a: GD.oracle(a[0]), p, o))
+    # airmass_kasten1966: range ends, steep end, draws.
+    zf = [(0.0007,), (89.9,), (89.99,), (85.3,), (60.2,)]
+    for p in fresh("k", zf, u((0, 89.95)), 20):
+        o = GS.evaluate("airmass_kasten1966", list(p), "mp")
+        x = GS.evaluate("airmass_kasten1966", list(p), "x")
+        add("airmass_kasten1966", "-", p, o, x,
+            point_scale(lambda a: GS.evaluate("airmass_kasten1966", a, "mp"), p, o))
+    # disc_kn: kt each side of 0.60 and of 1, am each side of 12.
+    kf = [(0.5999, 3.3), (0.6001, 3.3), (0.9999, 1.7), (1.0, 12.2), (0.31, 11.9), (0.31, 12.1),
+          (0.0003, 0.51), (0.7, 20.5)]
+    for p in fresh("k", kf, u((0, 1), (0.2, 14)), 30):
+        f = lambda a: GS.evaluate("disc_kn", a, "mp")  # noqa: E731
+        o = f(list(p))
+        add("disc_kn", "-", p, o, GS.evaluate("disc_kn", list(p), "x"), point_scale(f, p, o))
+    # disc: kt capped, am capped, ghi 0.
+    df = [(0.0, 50.2, 1361.3, 1.5), (1100.1, 10.3, 1361.3, 1.0123), (900.7, 80.2, 1411.1, 12.4),
+          (900.7, 80.2, 1411.1, 11.6), (300.3, 70.1, 1361.7, 3.3), (5.5, 88.7, 1322.9, 14.7)]
+    for p in fresh("k", df, u((0, 1200), (0, 89), (1300, 1420), (1, 15)), 30):
+        f = lambda a: GS.evaluate("disc", a, "mp")  # noqa: E731
+        o = f(list(p))
+        add("disc", "-", p, o, GS.evaluate("disc", list(p), "x"), point_scale(f, p, o))
+    # perez: sky diffuse and the three components, dhi 0 edge, draws.
+    pf = [(35.3, 181.3, 40.1, 175.7, 700.3, 90.1, 1361.3, 1.5),
+          (0.0, 0.0, 88.1, 10.2, 5.5, 3.3, 1411.1, 20.5),
+          (90.1, 270.3, 20.2, 270.3, 0.5, 400.7, 1361.3, 1.1)]
+    pr = u((0, 180), (0, 360), (0, 89), (0, 360), (0, 900), (1, 300), (1300, 1420), (1, 10))
+    for p in fresh("k", pf, pr, 36):
+        for name, part, field in (("perez_sky_diffuse", "-", "-"), ("perez_components", "0", "0"),
+                                  ("perez_components", "1", "1"), ("perez_components", "2", "2")):
+            if name == "perez_components" and p not in [q for q in pts_cache(p)][:12]:
+                continue
+            f = lambda a, n=name, pt=part: GP.oracle(n, pt, a)[0]  # noqa: E731
+            o, sc = GP.oracle(name, part, [m(v) for v in p])
+            x = GP.mirror(name, part, list(p), np.float64)
+            add(name, field, p, o, x, float(max(sc, abs(o), 1)))
+    # single diode: circuits with rs 0, rsh large, draws; v and i inside the curve.
+    cf = [(5.9, 1.3e-10, 1.7, 0.31, 310.0), (0.5, 1e-7, 0.9, 0.0, 25.0), (9.9, 3e-12, 2.9, 0.97, 9000.0)]
+    cr = u((0.5, 10), (1e-12, 1e-7), (0.8, 3), (0, 1), (20, 1e4))
+    for c in fresh("k", cf, cr, 20):
+        il, i0, ad, rs, rsh = c
+        voc = diode("open_circuit_voltage", list(c))
+        isc = diode("short_circuit_current", list(c))
+        for name, args in (("open_circuit_voltage", list(c)), ("short_circuit_current", list(c))):
+            p = tuple(args)
+            o = diode(name, args)
+            x = float(mp.mpf(ad) * mp.log1p(m(il) / m(i0))) if (name == "open_circuit_voltage" and rs == 0) else None
+            if x is not None:
+                x = None  # closed form holds only at infinite rsh
+            add(name, "-", p, o, x, sd_scale(name, p, o))
+        for name, frac in (("current_at_voltage", float(rng.uniform(0.05, 0.95))),
+                           ("voltage_at_current", float(rng.uniform(0.05, 0.95)))):
+            lead = to_f32(frac * float(voc if name == "current_at_voltage" else isc))
+            args = [lead, *c]
+            p = tuple(args)
+            o = diode(name, args)
+            x = lambert_current(args) if name == "current_at_voltage" and rs > 0 else None
+            add(name, "-", p, o, x, sd_scale(name, p, o))
+    return rows
+
+
+def pts_cache(p: tuple) -> list:
+    """Placeholder that keeps the component rows to the first twelve perez points."""
+    PEREZ_SEEN.setdefault("n", [])
+    if p not in PEREZ_SEEN["n"]:
+        PEREZ_SEEN["n"].append(p)
+    return PEREZ_SEEN["n"]
+
+
+PEREZ_SEEN: dict = {}
+
+
+def new_scope_main() -> None:
+    """Append the new-scope rows to the tsv; the rows before the marker line stay as they are."""
+    out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
+    lines = out.read_text().splitlines()
+    cut = next((i for i, ln in enumerate(lines) if ln.startswith(NEW_MARK)), len(lines))
+    lines = lines[:cut]
+    today = dt.datetime.now(tz=dt.UTC).date().isoformat()
+    lines[0] = (
+        f"# generator: tools/sverif/fresh_points.py {today} mpmath {mp.__version__} "
+        "(rows before the marker line: 2026-12-08, mpmath 1.3.0)"
+    )
+    rows = new_scope_rows()
+    lines.append(
+        NEW_MARK + f"{len(rows)} rows; functions added since 2026-12-07; inputs exact f32 values; "
+        "route O mpmath 70 digits (bisection of the spec equation, formulas of tools/oracle); "
+        "route X column: numpy or the Lambert W form, '-' when none; k64 = k32 = 256"
+    )
+    body = ["\t".join(map(str, r)) for r in rows]
+    out.write_text("\n".join(lines + body) + "\n")
+    print(f"{len(rows)} new rows")
 
 main()
