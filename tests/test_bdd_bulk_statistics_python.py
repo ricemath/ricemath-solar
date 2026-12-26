@@ -114,10 +114,9 @@ def test_python_summary_equals_a_second_pass() -> None:
 def test_statistics_only() -> None:
     """values=False makes no result array and gives the same statistics."""
     np = pytest.importorskip("numpy")
-    ghi = np.array(column(300, bad=(5,)))
-    args = [ghi, [20.0], [45.0]]
+    args = [np.array(column(300, bad=(5,))), [20.0], [45.0]]
     full = p.call_array(NAME, args, summary=True)
-    only = p.call_array(NAME, [ghi, [20.0], [45.0]], summary=True, values=False)
+    only = p.call_array(NAME, args, summary=True, values=False)
     assert only[0] == ()
     a, b = full[2].summary, only[2].summary
     assert (a.count, a.failed, a.min, a.min_row, a.max, a.max_row) == (
