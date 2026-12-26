@@ -138,6 +138,12 @@ REPLAY-ROW.
         STOP RUN
     END-IF
     COMPUTE W-INDEX = FUNCTION NUMVAL(C3)
+*>  Function numbers 57 to 62 are the single-diode functions; single_diode.cob replays them.
+    IF W-INDEX < 57
+        PERFORM REPLAY-KNOWN-ROW
+    END-IF.
+
+REPLAY-KNOWN-ROW.
     IF W-INDEX < 0 OR W-INDEX >= RM-NAME-COUNT
         DISPLAY "unknown function number: " C3
         MOVE 1 TO RETURN-CODE
