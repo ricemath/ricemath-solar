@@ -29,6 +29,9 @@ extern "C" {
 #define RM_SOLAR_DETAIL_EXPECTED_VALUE 8U
 #define RM_SOLAR_DETAIL_FOUND_VALUE 16U
 typedef struct rm_solar_site { double latitude; double longitude; double elevation; double pressure; double temperature; double atmospheric_refraction; } rm_solar_site;
+typedef struct rm_solar_panel { double tilt; double azimuth; double area_m2; double efficiency; } rm_solar_panel;
+typedef struct rm_solar_clear_sky { double linke_turbidity; double albedo; double solar_constant; double delta_t; } rm_solar_clear_sky;
+typedef struct rm_solar_panel_energy_day { double beam; double sky_diffuse; double ground_reflected; double plane_energy; double horizontal_energy; double peak_irradiance; double peak_hour; double sun_hours; double output_kwh; int32_t has_peak_hour; } rm_solar_panel_energy_day;
 typedef struct rm_solar_geocentric { double heliocentric_longitude; double heliocentric_latitude; double radius_vector; double nutation_longitude; double nutation_obliquity; double true_obliquity; double apparent_longitude; double apparent_sidereal_time; double right_ascension; double declination; double equation_of_time; } rm_solar_geocentric;
 typedef struct rm_solar_topocentric { double hour_angle; double right_ascension; double declination; double elevation_uncorrected; double elevation; double zenith; double azimuth; } rm_solar_topocentric;
 typedef struct rm_solar_components { double ghi; double dni; double dhi; } rm_solar_components;
@@ -53,6 +56,8 @@ int32_t rm_solar_spa_geocentric(double jd, double delta_t, rm_solar_geocentric *
 int32_t rm_solar_spa_topocentric(const rm_solar_geocentric *geocentric, const rm_solar_site *site, rm_solar_topocentric *out, rm_solar_error_detail *detail);
 /* position */
 int32_t rm_solar_solar_position(double jd, double delta_t, const rm_solar_site *site, rm_solar_topocentric *out, rm_solar_error_detail *detail);
+/* whole task */
+int32_t rm_solar_panel_energy_day(int32_t year, uint32_t month, uint32_t day, double utc_offset_hours, const rm_solar_site *site, const rm_solar_panel *panel, const rm_solar_clear_sky *sky, uint32_t steps, rm_solar_panel_energy_day *out, rm_solar_error_detail *detail);
 /* geometry */
 int32_t rm_solar_cos_angle_of_incidence(double surface_tilt, double surface_azimuth, double solar_zenith, double solar_azimuth, double *out, rm_solar_error_detail *detail);
 int32_t rm_solar_cos_angle_of_incidence_f32(float surface_tilt, float surface_azimuth, float solar_zenith, float solar_azimuth, float *out, rm_solar_error_detail *detail);

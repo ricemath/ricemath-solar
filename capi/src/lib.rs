@@ -12,6 +12,7 @@ use ricemath_solar as solar;
 use solar::position::SunTimes;
 use solar::single_diode::{DesotoParameters, MaxPowerPoint};
 use solar::transposition::PerezComponents;
+use solar::whole_task::{ClearSky, Panel, PanelEnergyDay};
 use solar::{Components, Error, Geocentric, Site, Topocentric};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -60,6 +61,56 @@ c_struct!(RmSolarSite, Site, SITE_FIELDS;
     elevation: f64 => "Elevation above sea level in metres, at least `-6_500_000`.", pressure: f64 => "Mean local air pressure in millibar (hPa), greater than 0 and at most 5000.",
     temperature: f64 => "Mean local air temperature in degrees Celsius, in `[-273, 6000]`.", atmospheric_refraction: f64 => "The atmospheric refraction at sunrise and sunset in degrees (0.5667 is the usual value), in `[-5, 5]`.",
 );
+c_struct!(RmSolarPanel, Panel, PANEL_FIELDS;
+    tilt: f64 => "Tilt from the horizontal in degrees, in `[0, 180]`.", azimuth: f64 => "Azimuth of the panel face in degrees, in `[0, 360]`.",
+    area_m2: f64 => "Area in m^2, greater than 0.", efficiency: f64 => "Efficiency as a fraction, greater than 0 and at most 1.",
+);
+c_struct!(RmSolarClearSky, ClearSky, SKY_FIELDS;
+    linke_turbidity: f64 => "Linke turbidity, at least 1.", albedo: f64 => "Ground albedo as a fraction, in `[0, 1]`.",
+    solar_constant: f64 => "Solar constant in W/m^2, greater than 0.", delta_t: f64 => "TT minus UT1 in seconds.",
+);
+/// C representation of the energy of a panel in one day. `peak_hour` is NaN and `has_peak_hour`
+/// is 0 when no step has sun; else `has_peak_hour` is 1.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmSolarPanelEnergyDay {
+    /// Direct energy on the plane, Wh/m^2.
+    pub beam: f64,
+    /// Sky diffuse energy on the plane, Wh/m^2.
+    pub sky_diffuse: f64,
+    /// Ground-reflected energy on the plane, Wh/m^2.
+    pub ground_reflected: f64,
+    /// Total energy on the plane, Wh/m^2.
+    pub plane_energy: f64,
+    /// Global horizontal energy, Wh/m^2.
+    pub horizontal_energy: f64,
+    /// The largest irradiance on the plane of a step, W/m^2.
+    pub peak_irradiance: f64,
+    /// Local hour of the middle of the step of the peak, or NaN.
+    pub peak_hour: f64,
+    /// Hours of the steps with the sun up.
+    pub sun_hours: f64,
+    /// Output of the panel in kWh.
+    pub output_kwh: f64,
+    /// 1 when `peak_hour` is a value, else 0.
+    pub has_peak_hour: i32,
+}
+impl From<PanelEnergyDay> for RmSolarPanelEnergyDay {
+    fn from(v: PanelEnergyDay) -> Self {
+        Self {
+            beam: v.beam,
+            sky_diffuse: v.sky_diffuse,
+            ground_reflected: v.ground_reflected,
+            plane_energy: v.plane_energy,
+            horizontal_energy: v.horizontal_energy,
+            peak_irradiance: v.peak_irradiance,
+            peak_hour: v.peak_hour.unwrap_or(f64::NAN),
+            sun_hours: v.sun_hours,
+            output_kwh: v.output_kwh,
+            has_peak_hour: i32::from(v.peak_hour.is_some()),
+        }
+    }
+}
 c_struct!(RmSolarGeocentric, Geocentric, GEOCENTRIC_FIELDS;
     heliocentric_longitude: f64 => "Heliocentric longitude of the Earth, in `[0, 360]`. Angles in degrees.", heliocentric_latitude: f64 => "Heliocentric latitude of the Earth. Angles in degrees.",
     radius_vector: f64 => "Earth-Sun distance in astronomical units.", nutation_longitude: f64 => "Nutation in longitude. Angles in degrees.",
@@ -100,6 +151,8 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
                 input == name
                     || (*input == "site" && SITE_FIELDS.contains(name))
                     || (*input == "geocentric" && GEOCENTRIC_FIELDS.contains(name))
+                    || (*input == "panel" && PANEL_FIELDS.contains(name))
+                    || (*input == "sky" && SKY_FIELDS.contains(name))
             })
             .map_or(RM_SOLAR_INVALID_INPUT, |k| {
                 indexed_code(RM_SOLAR_INVALID_INPUT, k)
@@ -385,6 +438,48 @@ pub unsafe extern "C" fn rm_solar_solar_position(
             &["jd", "delta_t", "site"],
             out,
             &[(2, site.is_null())],
+        ),
+        detail,
+    )
+}
+/// Clear-sky energy of a panel in one local day, in one record (Wh/m^2, W/m^2, kWh).
+/// # Safety
+/// `detail` is null, or aligned and valid for a write of one struct, and it does not overlap
+/// another argument (not checked). A thread or task uses its own struct for each call.
+/// Nonnull `site`, `panel` and `sky` must be aligned and readable for one initialized struct;
+/// nonnull `out` must be aligned and writable for one result.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_solar_panel_energy_day(
+    year: i32,
+    month: u32,
+    day: u32,
+    utc_offset_hours: f64,
+    site: *const RmSolarSite,
+    panel: *const RmSolarPanel,
+    sky: *const RmSolarClearSky,
+    steps: u32,
+    out: *mut RmSolarPanelEnergyDay,
+    detail: *mut RmSolarErrorDetail,
+) -> i32 {
+    finish(
+        run(
+            || {
+                // SAFETY: caller guarantees readable storage, and run checked for null.
+                let (s, p, k) = unsafe { (*site, *panel, *sky) };
+                solar::whole_task::panel_energy_day(
+                    year,
+                    month,
+                    day,
+                    utc_offset_hours,
+                    &s.into(),
+                    &p.into(),
+                    &k.into(),
+                    steps,
+                )
+            },
+            &["year", "month", "day", "utc_offset_hours", "site", "panel", "sky", "steps"],
+            out,
+            &[(4, site.is_null()), (5, panel.is_null()), (6, sky.is_null())],
         ),
         detail,
     )

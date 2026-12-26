@@ -137,6 +137,8 @@ def exports(source: str) -> list[str]:
                     module = "status and version"
                 elif name == "rm_solar_solar_position":
                     module = "position"
+                elif name == "rm_solar_panel_energy_day":
+                    module = "whole task"
                 lines = [function(name, m[2], m[3].strip())]
             else:
                 parts = required_match(
