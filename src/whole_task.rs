@@ -166,10 +166,6 @@ fn days_in_month(year: i32, month: u32) -> u32 {
 ///
 /// - [`crate::solar_position`], [`crate::ineichen_perez`], [`crate::beam_component`],
 ///   [`crate::hay_davies_sky_diffuse`], [`crate::ground_diffuse`]: the parts of one step.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the signature of the whole-task call is fixed by its row"
-)]
 pub fn panel_energy_day(
     year: i32,
     month: u32,

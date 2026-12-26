@@ -43,17 +43,17 @@ fn call(
 #[test]
 fn summer_example() {
     let r = call(6, 21, 30.0, 3.0, 1440).unwrap();
-    close(r.beam, 7152.971, 1e-6);
+    close(r.beam, 7_152.971, 1e-6);
     close(r.sky_diffuse, 996.253, 1e-6);
     close(r.ground_reflected, 112.939, 1e-6);
-    close(r.plane_energy, 8262.164, 1e-6);
-    close(r.horizontal_energy, 8429.909, 1e-6);
-    close(r.peak_irradiance, 1028.0986, 1e-6);
-    close(r.peak_hour.unwrap(), 12.2917, 1e-4);
-    close(r.output_kwh, 16.52433, 1e-6);
+    close(r.plane_energy, 8_262.164, 1e-6);
+    close(r.horizontal_energy, 8_429.909, 1e-6);
+    close(r.peak_irradiance, 1_028.098_6, 1e-6);
+    close(r.peak_hour.unwrap(), 12.291_7, 1e-4);
+    close(r.output_kwh, 16.524_33, 1e-6);
     close(
         call(6, 21, 30.0, 3.0, 288).unwrap().plane_energy,
-        8262.233,
+        8_262.233,
         1e-6,
     );
 }
@@ -61,14 +61,14 @@ fn summer_example() {
 #[test]
 fn winter_example() {
     let r = call(12, 21, 60.0, 2.5, 1440).unwrap();
-    close(r.beam, 4224.028, 1e-6);
+    close(r.beam, 4_224.028, 1e-6);
     close(r.sky_diffuse, 398.818, 1e-6);
     close(r.ground_reflected, 68.632, 1e-6);
-    close(r.plane_energy, 4691.478, 1e-6);
-    close(r.horizontal_energy, 1372.640, 1e-6);
-    close(r.peak_irradiance, 863.8157, 1e-6);
-    close(r.peak_hour.unwrap(), 12.2417, 1e-4);
-    close(r.output_kwh, 9.382956, 1e-6);
+    close(r.plane_energy, 4_691.478, 1e-6);
+    close(r.horizontal_energy, 1_372.640, 1e-6);
+    close(r.peak_irradiance, 863.815_7, 1e-6);
+    close(r.peak_hour.unwrap(), 12.241_7, 1e-4);
+    close(r.output_kwh, 9.382_956, 1e-6);
 }
 
 #[test]
@@ -123,234 +123,62 @@ fn polar_night_is_not_an_error() {
     assert_eq!(r.sun_hours, 0.0);
 }
 
-#[test]
-fn bad_inputs_name_the_argument() {
-    let bad = [f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
-    let panel = Panel::new(30.0, 180.0, 10.0, 0.2);
-    let sky = ClearSky::new(3.0, 0.2, 1361.0, 69.2);
-    let run = |y, m, d, o, p: Panel, s: ClearSky, n| panel_energy_day(y, m, d, o, &SITE, &p, &s, n);
-    let name = |r: Result<_, Error>| match r {
+type Case = (&'static str, fn(f64, &mut Panel, &mut ClearSky, &mut f64));
+
+fn run(offset: f64, panel: &Panel, sky: &ClearSky, steps: u32) -> &'static str {
+    match panel_energy_day(2026, 6, 21, offset, &SITE, panel, sky, steps) {
         Err(Error::InvalidInput { name, .. }) => name,
         _ => "none",
-    };
-    assert_eq!(name(run(2026, 6, 21, 1.0, panel, sky, 23)), "steps");
-    assert_eq!(name(run(2026, 6, 21, 1.0, panel, sky, 86_401)), "steps");
-    assert_eq!(name(run(2026, 13, 21, 1.0, panel, sky, 24)), "month");
-    assert_eq!(name(run(2026, 2, 30, 1.0, panel, sky, 24)), "day");
-    assert_eq!(name(run(7000, 2, 3, 1.0, panel, sky, 24)), "year");
-    assert_eq!(
-        name(run(2026, 6, 21, 14.5, panel, sky, 24)),
-        "utc_offset_hours"
-    );
-    assert_eq!(
-        name(run(
-            2026,
-            6,
-            21,
-            1.0,
-            Panel {
-                tilt: 181.0,
-                ..panel
-            },
-            sky,
-            24
-        )),
-        "tilt"
-    );
-    assert_eq!(
-        name(run(
-            2026,
-            6,
-            21,
-            1.0,
-            Panel {
-                azimuth: 361.0,
-                ..panel
-            },
-            sky,
-            24
-        )),
-        "azimuth"
-    );
-    assert_eq!(
-        name(run(
-            2026,
-            6,
-            21,
-            1.0,
-            Panel {
-                area_m2: 0.0,
-                ..panel
-            },
-            sky,
-            24
-        )),
-        "area_m2"
-    );
-    assert_eq!(
-        name(run(
-            2026,
-            6,
-            21,
-            1.0,
-            Panel {
-                efficiency: 1.5,
-                ..panel
-            },
-            sky,
-            24
-        )),
-        "efficiency"
-    );
-    assert_eq!(
-        name(run(
-            2026,
-            6,
-            21,
-            1.0,
-            panel,
-            ClearSky {
-                linke_turbidity: 0.5,
-                ..sky
-            },
-            24
-        )),
-        "linke_turbidity"
-    );
-    assert_eq!(
-        name(run(
-            2026,
-            6,
-            21,
-            1.0,
-            panel,
-            ClearSky { albedo: 1.5, ..sky },
-            24
-        )),
-        "albedo"
-    );
-    assert_eq!(
-        name(run(
-            2026,
-            6,
-            21,
-            1.0,
-            panel,
-            ClearSky {
-                solar_constant: 0.0,
-                ..sky
-            },
-            24
-        )),
-        "solar_constant"
-    );
-    for v in bad {
-        assert_eq!(
-            name(run(2026, 6, 21, v, panel, sky, 24)),
-            "utc_offset_hours"
-        );
-        assert_eq!(
-            name(run(2026, 6, 21, 1.0, Panel { tilt: v, ..panel }, sky, 24)),
-            "tilt"
-        );
-        assert_eq!(
-            name(run(
-                2026,
-                6,
-                21,
-                1.0,
-                Panel {
-                    azimuth: v,
-                    ..panel
-                },
-                sky,
-                24
-            )),
-            "azimuth"
-        );
-        assert_eq!(
-            name(run(
-                2026,
-                6,
-                21,
-                1.0,
-                Panel {
-                    area_m2: v,
-                    ..panel
-                },
-                sky,
-                24
-            )),
-            "area_m2"
-        );
-        assert_eq!(
-            name(run(
-                2026,
-                6,
-                21,
-                1.0,
-                Panel {
-                    efficiency: v,
-                    ..panel
-                },
-                sky,
-                24
-            )),
-            "efficiency"
-        );
-        assert_eq!(
-            name(run(
-                2026,
-                6,
-                21,
-                1.0,
-                panel,
-                ClearSky {
-                    linke_turbidity: v,
-                    ..sky
-                },
-                24
-            )),
-            "linke_turbidity"
-        );
-        assert_eq!(
-            name(run(
-                2026,
-                6,
-                21,
-                1.0,
-                panel,
-                ClearSky { albedo: v, ..sky },
-                24
-            )),
-            "albedo"
-        );
-        assert_eq!(
-            name(run(
-                2026,
-                6,
-                21,
-                1.0,
-                panel,
-                ClearSky {
-                    solar_constant: v,
-                    ..sky
-                },
-                24
-            )),
-            "solar_constant"
-        );
-        assert_ne!(
-            name(run(
-                2026,
-                6,
-                21,
-                1.0,
-                panel,
-                ClearSky { delta_t: v, ..sky },
-                24
-            )),
-            "none"
-        );
+    }
+}
+
+fn date_name(y: i32, m: u32, d: u32) -> &'static str {
+    let panel = Panel::new(30.0, 180.0, 10.0, 0.2);
+    let sky = ClearSky::new(3.0, 0.2, 1361.0, 69.2);
+    match panel_energy_day(y, m, d, 1.0, &SITE, &panel, &sky, 24) {
+        Err(Error::InvalidInput { name, .. }) => name,
+        _ => "none",
+    }
+}
+
+#[test]
+fn bad_steps_and_dates() {
+    let panel = Panel::new(30.0, 180.0, 10.0, 0.2);
+    let sky = ClearSky::new(3.0, 0.2, 1361.0, 69.2);
+    assert_eq!(run(1.0, &panel, &sky, 23), "steps");
+    assert_eq!(run(1.0, &panel, &sky, 86_401), "steps");
+    assert_eq!(date_name(2026, 13, 21), "month");
+    assert_eq!(date_name(2026, 2, 30), "day");
+    assert_eq!(date_name(7000, 2, 3), "year");
+}
+
+#[test]
+fn bad_values_name_the_argument() {
+    let cases: [Case; 9] = [
+        ("utc_offset_hours", |v, _, _, o| *o = v),
+        ("tilt", |v, p, _, _| p.tilt = v),
+        ("azimuth", |v, p, _, _| p.azimuth = v),
+        ("area_m2", |v, p, _, _| p.area_m2 = v),
+        ("efficiency", |v, p, _, _| p.efficiency = v),
+        ("linke_turbidity", |v, _, s, _| s.linke_turbidity = v),
+        ("albedo", |v, _, s, _| s.albedo = v),
+        ("solar_constant", |v, _, s, _| s.solar_constant = v),
+        ("delta_t", |v, _, s, _| s.delta_t = v),
+    ];
+    // One value outside the range of each argument, then NaN and the two infinities.
+    let outside = [14.5, 181.0, 361.0, 0.0, 1.5, 0.5, 1.5, 0.0, f64::NAN];
+    for (i, (name, set)) in cases.iter().enumerate() {
+        for v in [outside[i], f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            let mut panel = Panel::new(30.0, 180.0, 10.0, 0.2);
+            let mut sky = ClearSky::new(3.0, 0.2, 1361.0, 69.2);
+            let mut offset = 1.0;
+            set(v, &mut panel, &mut sky, &mut offset);
+            let got = run(offset, &panel, &sky, 24);
+            if *name == "delta_t" {
+                assert_ne!(got, "none", "{name} {v}");
+            } else {
+                assert_eq!(got, *name, "{name} {v}");
+            }
+        }
     }
 }
