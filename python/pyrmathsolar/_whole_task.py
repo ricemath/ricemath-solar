@@ -27,8 +27,7 @@ class _CPanel(ct.Structure):
 
 class _CSky(ct.Structure):
     _fields_ = [
-        (n, ct.c_double)
-        for n in ("linke_turbidity", "albedo", "solar_constant", "delta_t")
+        (n, ct.c_double) for n in ("linke_turbidity", "albedo", "solar_constant", "delta_t")
     ]
 
 
@@ -64,6 +63,7 @@ class Panel:
         azimuth: Azimuth of the panel face in degrees, in [0, 360] (180 is south).
         area_m2: Area in m^2, greater than 0.
         efficiency: Efficiency as a fraction, greater than 0 and at most 1.
+
     """
 
     tilt: float
@@ -81,6 +81,7 @@ class ClearSky:
         albedo: Ground albedo as a fraction, in [0, 1].
         solar_constant: Solar constant in W/m^2, greater than 0.
         delta_t: TT minus UT1 in seconds.
+
     """
 
     linke_turbidity: float
@@ -104,6 +105,7 @@ class PanelEnergyDay:
             step has sun.
         sun_hours: Hours of the steps with the sun up.
         output_kwh: ``plane_energy * area_m2 * efficiency / 1000``, kWh.
+
     """
 
     beam: float
@@ -127,18 +129,14 @@ def _integer(name: str, value: float) -> int:
     return value
 
 
-def panel_energy_day(
-    *,
-    year: int,
-    month: int,
-    day: int,
-    utc_offset_hours: float,
-    site: object,
-    panel: Panel,
-    sky: ClearSky,
-    steps: int,
-) -> PanelEnergyDay:
+_INPUTS = ("year", "month", "day", "utc_offset_hours", "site", "panel", "sky", "steps")
+
+
+def panel_energy_day(**inputs: object) -> PanelEnergyDay:
     """Give the clear-sky energy that a tilted panel receives in one local day, in one record.
+
+    Keyword arguments only: ``year``, ``month``, ``day``, ``utc_offset_hours``, ``site``,
+    ``panel``, ``sky`` and ``steps`` (the stub file gives the typed signature).
 
     Inputs: ``year``, ``month`` and ``day`` of a real calendar date; ``utc_offset_hours`` (hours,
     local minus UTC, in [-14, 14]); ``site`` (a ``Site``); ``panel`` (tilt and azimuth in degrees,
@@ -157,7 +155,16 @@ def panel_energy_day(
         ...     sky=ClearSky(3.0, 0.2, 1361.0, 69.2), steps=1440)
         >>> round(day.plane_energy, 1), round(day.output_kwh, 2)
         (8262.2, 16.52)
+
     """
+    unknown = sorted(set(inputs) - set(_INPUTS))
+    missing = [n for n in _INPUTS if n not in inputs]
+    if unknown or missing:
+        message = f"unexpected arguments {unknown}, missing arguments {missing}"
+        raise TypeError(message)
+    year, month, day, steps = (inputs[n] for n in ("year", "month", "day", "steps"))
+    utc_offset_hours = inputs["utc_offset_hours"]
+    site, panel, sky = inputs["site"], inputs["panel"], inputs["sky"]
     c_site = _CSite(*(getattr(site, n) for n in _SITE_FIELDS))
     c_panel = _CPanel(panel.tilt, panel.azimuth, panel.area_m2, panel.efficiency)
     c_sky = _CSky(sky.linke_turbidity, sky.albedo, sky.solar_constant, sky.delta_t)

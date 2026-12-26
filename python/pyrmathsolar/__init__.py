@@ -6,6 +6,7 @@ from collections.abc import Sequence
 
 from . import _bulk
 from ._names import FUNCTION_NAMES
+from ._whole_task import ClearSky, Panel, PanelEnergyDay, panel_energy_day
 
 try:
     from . import _native_pyo3 as _backend
@@ -57,8 +58,6 @@ for _name in FUNCTION_NAMES:
 __all__ += list(FUNCTION_NAMES)
 
 # Whole-task call: one record for a whole task (always the ctypes layer over the C export).
-from ._whole_task import ClearSky, Panel, PanelEnergyDay, panel_energy_day
-
 __all__ += ["ClearSky", "Panel", "PanelEnergyDay", "panel_energy_day"]
 
 # Bulk calls: the compiled form when the pyo3 module is present, else the ctypes form.

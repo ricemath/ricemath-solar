@@ -26,7 +26,7 @@ def day(
 
 
 def close(got: float | None, want: float, rel: float) -> None:
-    """The worked values have 3 to 4 decimals: half of the last digit is also allowed."""
+    """Check a worked value; half of its last digit is also allowed, as it has 3 to 4 decimals."""
     assert got is not None
     assert abs(got - want) <= rel * abs(want) or abs(got - want) <= 6e-4, (got, want)
 
@@ -59,8 +59,8 @@ def test_record_is_frozen_and_peak_hour_can_be_none() -> None:
     r = day(12, 30.0, 3.0, site=polar)
     assert r.peak_hour is None
     assert r.plane_energy == 0.0
+    field = "beam"
     with pytest.raises(dataclasses.FrozenInstanceError):
-        field = "beam"
         setattr(r, field, 1.0)
 
 

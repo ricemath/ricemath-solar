@@ -1475,9 +1475,14 @@ import pyrmathsolar as solar
 
 site = solar.Site(48.0, 11.0, 500.0, 954.6, 12.0, 0.5667)
 day = solar.panel_energy_day(
-    year=2026, month=6, day=21, utc_offset_hours=1.0, site=site,
+    year=2026,
+    month=6,
+    day=21,
+    utc_offset_hours=1.0,
+    site=site,
     panel=solar.Panel(30.0, 180.0, 10.0, 0.2),
-    sky=solar.ClearSky(3.0, 0.2, 1361.0, 69.2), steps=1440,
+    sky=solar.ClearSky(3.0, 0.2, 1361.0, 69.2),
+    steps=1440,
 )
 print(round(day.plane_energy, 1), round(day.output_kwh, 2))
 ```
