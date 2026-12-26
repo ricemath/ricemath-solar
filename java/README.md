@@ -1265,6 +1265,25 @@ The smallest positive normal value is `Double.MIN_NORMAL` or `Float.MIN_NORMAL`,
 
 **Method:** Solves `I' V + I V' = 0` with a bracketed Newton step.
 
+### panelEnergyDay
+
+**In plain words:** Gives the clear-sky energy of a panel in one local day, in one record.
+
+**Inputs:**
+
+- `year`, `month`, `day`: the local date.
+- `utcOffsetHours`: h; local time minus UTC.
+- `site`: a `Site` record (latitude, longitude, elevation, pressure, temperature, refraction).
+- `panel`: a `Panel` record: tilt (deg), azimuth (deg), `areaM2` (m^2), efficiency (fraction).
+- `sky`: a `ClearSky` record: `linkeTurbidity`, `albedo` (fraction), `solarConstant` (W/m^2), `deltaT` (s).
+- `steps`: steps in the day, 24 to 86400.
+
+**Result:** A `PanelEnergyDay` record with `beam`, `skyDiffuse`, `groundReflected`, `planeEnergy`, `horizontalEnergy` (Wh/m^2), `peakIrradiance` (W/m^2), `peakHour` (`null` when no step has sun), `sunHours` and `outputKwh` (kWh).
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite. The exception names the argument.
+
+**Method:** Adds the clear-sky irradiance on the plane at each step of the day; see docs/methods/whole_task.md.
+
 ### errorKind
 
 Takes a C status as an `int` and returns the `SolarException.Kind` enum. No units.
