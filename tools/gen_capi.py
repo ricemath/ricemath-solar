@@ -121,6 +121,18 @@ def required_match(pattern: str, text: str) -> re.Match[str]:
     return match
 
 
+def export_module(name: str) -> str:
+    """Name the header group of one explicit export."""
+    if name in FIXED:
+        return "status and version"
+    special = {"rm_solar_solar_position": "position", "rm_solar_panel_energy_day": "whole task"}
+    if name in special:
+        return special[name]
+    if "_bulk_" in name:
+        return "bulk"
+    return "time" if "julian_day" in name else "spa"
+
+
 def exports(source: str) -> list[str]:
     """Translate explicit exports and macro invocations, preserving their source order."""
     out, group = [], ""
@@ -132,15 +144,7 @@ def exports(source: str) -> list[str]:
                 name = m[1].strip()
                 if name in OPTIONAL or name.startswith(BULK_PREFIX):
                     continue
-                module = "time" if "julian_day" in name else "spa"
-                if "_bulk_" in name:
-                    module = "bulk"
-                if name in FIXED:
-                    module = "status and version"
-                elif name == "rm_solar_solar_position":
-                    module = "position"
-                elif name == "rm_solar_panel_energy_day":
-                    module = "whole task"
+                module = export_module(name)
                 lines = [function(name, m[2], m[3].strip())]
             else:
                 parts = required_match(
