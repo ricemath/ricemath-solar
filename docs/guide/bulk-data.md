@@ -17,7 +17,7 @@ project.
 - An input of length 1 is used for every row. All other inputs have one value for each row.
 - A bad row does not stop the call. Its results are `NaN` and its status is not 0.
 - A caller can cut the rows into parts and calculate them on many threads.
-- The same call can fill statistics of the results (Rust, C, Python, R, MATLAB and Fortran; the other languages
+- The same call can fill statistics of the results (Rust, C, Python, R, MATLAB, Fortran, Go and Java; the other languages
   are not done yet); see
   [Statistics in the same call](#statistics-in-the-same-call).
 - NumPy is an optional extra, and only `call_array` needs it. `call_batch` works with `array.array`.
@@ -245,6 +245,19 @@ out, status := make([]float64, 3), make([]int32, 3)
 err := solarcgo.BulkCall("ross_temperature", [][]float64{{800, -1, 400}, {20}, {45}}, out, status)
 ```
 
+Go has no optional parameters, so the statistics have a second function in `solarcgo`:
+`BulkCallStats(name, inputs, out, status, &BulkStatsOptions{...})`. `BulkCall` does not change. The
+options value has the fields `Summary`, `Limits`, `Histogram`, `Groups`, `GroupIDs` and `FirstRow`. The
+result has the named fields `Summary`, `Limits`, `Histogram` and `Groups`. The C library calculates them
+in the same pass. `MergeBulkStats(dst, src)` joins the statistics of two parts. An options value that asks
+for nothing gives the result of `BulkCall`.
+
+```go
+st, err := solarcgo.BulkCallStats("ross_temperature", cols, out, status,
+	&solarcgo.BulkStatsOptions{Summary: true, Limits: []float64{40}})
+fmt.Println(st.Summary.Count, st.Summary.Mean, st.Limits[0].Below)
+```
+
 ### JavaScript (WebAssembly)
 
 `module.bulk(name, inputs)` takes `Float64Array` columns (or any array of numbers) and gives
@@ -265,6 +278,19 @@ const {values, status} = module.bulk("ross_temperature", [Float64Array.of(800, -
 double[] out = new double[3];
 int[] status = new int[3];
 Bulk.call("ross_temperature", new double[][] {{800, -1, 400}, {20}, {45}}, out, status);
+```
+
+Java has no optional parameters, so the statistics have a second method:
+`Bulk.callStats(name, inputs, out, status, options)`. `Bulk.call` does not change. The options value is a
+`Bulk.StatsOptions` (`summary`, `limits`, histogram edges and bins, `groups`, `groupIds`, `firstRow`;
+`StatsOptions.none()` asks for nothing and gives the result of `Bulk.call`). The result is a `Bulk.Stats`
+with the named fields `summary()`, `limits()`, `histogramCounts()` and `groups()`. The C library calculates
+them in the same pass. `Bulk.merge(first, second)` joins the statistics of two parts.
+
+```java
+Bulk.Stats st = Bulk.callStats("ross_temperature", cols, out, status,
+    new Bulk.StatsOptions(true, new double[] {40}, 0, 0, 0, 0, null, 0));
+long count = st.summary().count();
 ```
 
 ### C#
