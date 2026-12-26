@@ -2894,6 +2894,96 @@ The exported types hold inputs, results and error details:
   49.24136054 60.70906419 9.985138444
   ```
 
+### `AirmassKasten1966`
+
+- **In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
+
+- **Call:**
+
+  ```go
+  func AirmassKasten1966[T Float](zenith T) (T, error)
+  ```
+
+- **Inputs:** `zenith` is the apparent zenith angle in degrees, at least 0 and below 90.
+
+- **Result:** Relative air mass, dimensionless, at least 1.
+
+- **Errors:** `*solar.InvalidInputError` when `zenith` is not finite or is outside [0, 90). `*solar.NoValueError` when the result is not finite.
+
+- **Example:**
+
+  ```go
+  v, err := solar.AirmassKasten1966(40.0)
+  ```
+
+  Printed result (`%.10g`, checked by `ExampleAirmassKasten1966`):
+
+  ```text
+  1.303679547
+  ```
+
+- **Method:** Computes 1 / (cos z + 0.15 (93.885 - z)^-1.253), z in degrees (Maxwell 1987).
+
+### `DiscKn`
+
+- **In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
+
+- **Call:**
+
+  ```go
+  func DiscKn[T Float](kt, airmass T) (T, error)
+  ```
+
+- **Inputs:** `kt` is the clearness index in [0, 1]. `airmass` is the absolute air mass, above 0; a value above 12 is set to 12.
+
+- **Result:** Direct beam transmittance `Kn`, dimensionless, at least 0.
+
+- **Errors:** `*solar.InvalidInputError` for the first input (`kt`, then `airmass`) that breaks its rule. `*solar.NoValueError` when the result is not finite.
+
+- **Example:**
+
+  ```go
+  v, err := solar.DiscKn(0.5, 1.5)
+  ```
+
+  Printed result (`%.10g`, checked by `ExampleDiscKn`):
+
+  ```text
+  0.1604753327
+  ```
+
+- **Method:** Kn = Knc - dKn, equations (3-3) and (3-8) to (3-17) of Maxwell 1987. The first constant of Knc is 0.866: the scanned report prints 0.886, struck out by hand and written as 0.866.
+
+### `Disc`
+
+- **In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
+
+- **Call:**
+
+  ```go
+  func Disc[T Float](ghi, zenith, i0Normal, airmassAbsolute T) (T, error)
+  ```
+
+- **Inputs:** `ghi` is in W/m², at least 0 (zero gives 0). `zenith` is in degrees, at least 0 and below 90. `i0Normal` is in W/m², above 0. `airmassAbsolute` is dimensionless and above 0; a value above 12 is set to 12.
+
+- **Result:** Direct normal irradiance in W/m², at least 0.
+
+- **Errors:** `*solar.InvalidInputError` for the first input, in argument order, that breaks its rule. `*solar.NoValueError` when the result is not finite.
+
+- **Example:**
+
+  ```go
+  v, err := solar.Disc(600.0, 40.0, 1361.0, 1.3)
+  ```
+
+  Printed result (`%.10g`, checked by `ExampleDisc`):
+
+  ```text
+  333.3651227
+  ```
+
+- **Method:** In = I0n Kn with Kt = GHI / (I0n cos Z) capped at 1.
+
 ## Errors
 
 Every function returns an `error` as its last value. It is `nil` when the call worked. A non-nil error is one of two kinds:
