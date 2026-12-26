@@ -1,1 +1,2 @@
 Plan: replace local Measured with num_core::measured::Measured (Warning/Uncertain/Output differ from shared so stay local); add dep+patch, snapshot checker, tests, docs. Gate not run (too long).
+- 2026-12-26T09:43:36Z launcher: no commit for 74 s; 148 s elapsed. Files changed so far: Cargo.lock, Cargo.toml, docs/worker-notes/demand-baa00fa2446c4abcab7f9b1b890ad39a.md, python/pyo3/Cargo.toml, src/float.rs, src/uncertain.rs.
