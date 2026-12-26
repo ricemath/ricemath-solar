@@ -9,7 +9,8 @@ use ricemath_solar::bulk::{
     BulkStatistics, Groups, Histogram, LimitCount, RunningSummary, call_batch_stats,
 };
 use ricemath_solar::{
-    self as solar, Components, Error, Float, Geocentric, Site, Topocentric, position::SunTimes,
+    self as solar, Components, Error, Float, Geocentric, Site, Topocentric,
+    position::SunTimes,
     whole_task::{ClearSky, Panel},
 };
 use ricemath_solar_capi::{
@@ -604,22 +605,48 @@ fn time_spa<T: Float>(f: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fa
 // The core is f64 only: inputs are rounded to T, then the core result bits are kept. The result
 // has 9 values in field order; an absent `peak_hour` is NaN.
 fn panel_energy_day<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let names = ["year", "month", "day", "utc_offset_hours", "site", "panel", "sky", "steps"];
-    let [year, month, day, offset, site @ .., steps] = args else {
+    let names = [
+        "year",
+        "month",
+        "day",
+        "utc_offset_hours",
+        "site",
+        "panel",
+        "sky",
+        "steps",
+    ];
+    let [
+        year,
+        month,
+        day,
+        offset,
+        latitude,
+        longitude,
+        elevation,
+        pressure,
+        temperature,
+        atmospheric_refraction,
+        tilt,
+        azimuth,
+        area_m2,
+        efficiency,
+        linke_turbidity,
+        albedo,
+        solar_constant,
+        delta_t,
+        steps,
+    ] = *args
+    else {
         return Err(bad());
     };
-    if site.len() != 14 {
-        return Err(bad());
-    }
-    let r: Vec<f64> = [*offset]
-        .iter()
-        .chain(site)
-        .map(|&x| T::from_f64(x).to_f64())
-        .collect();
+    let q = |x: f64| T::from_f64(x).to_f64();
     let whole = |name: &'static str, v: f64| -> Result<i64, Fault> {
         let n = v.to_string().parse::<i64>().map_err(|_| {
             core_fault(
-                &Error::InvalidInput { name, reason: "must be an integer in range" },
+                &Error::InvalidInput {
+                    name,
+                    reason: "must be an integer in range",
+                },
                 &names,
             )
         })?;
@@ -630,38 +657,59 @@ fn panel_energy_day<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fa
             Ok(())
         } else {
             Err(core_fault(
-                &Error::InvalidInput { name, reason: "must be an integer in range" },
+                &Error::InvalidInput {
+                    name,
+                    reason: "must be an integer in range",
+                },
                 &names,
             ))
         }
     };
     let (y, m, d, st) = (
-        whole("year", *year)?,
-        whole("month", *month)?,
-        whole("day", *day)?,
-        whole("steps", *steps)?,
+        whole("year", year)?,
+        whole("month", month)?,
+        whole("day", day)?,
+        whole("steps", steps)?,
     );
     for (name, n) in [("year", y), ("month", m), ("day", d), ("steps", st)] {
         range(name, n)?;
     }
     let u = |name: &'static str, n: i64| {
         u32::try_from(n).map_err(|_| {
-            core_fault(&Error::InvalidInput { name, reason: "must not be negative" }, &names)
+            core_fault(
+                &Error::InvalidInput {
+                    name,
+                    reason: "must not be negative",
+                },
+                &names,
+            )
         })
     };
-    let site = Site::read(&r[1..7])?;
-    let panel = Panel { tilt: r[7], azimuth: r[8], area_m2: r[9], efficiency: r[10] };
+    let site = Site {
+        latitude: q(latitude),
+        longitude: q(longitude),
+        elevation: q(elevation),
+        pressure: q(pressure),
+        temperature: q(temperature),
+        atmospheric_refraction: q(atmospheric_refraction),
+    };
+    let panel = Panel {
+        tilt: q(tilt),
+        azimuth: q(azimuth),
+        area_m2: q(area_m2),
+        efficiency: q(efficiency),
+    };
     let sky = ClearSky {
-        linke_turbidity: r[11],
-        albedo: r[12],
-        solar_constant: r[13],
-        delta_t: r[14],
+        linke_turbidity: q(linke_turbidity),
+        albedo: q(albedo),
+        solar_constant: q(solar_constant),
+        delta_t: q(delta_t),
     };
     let e = solar::whole_task::panel_energy_day(
         i32::try_from(y).map_err(|_| bad())?,
         u("month", m)?,
         u("day", d)?,
-        r[0],
+        q(offset),
         &site,
         &panel,
         &sky,
@@ -1674,8 +1722,8 @@ mod tests {
     #[test]
     fn panel_energy_day_matches_the_core_bits_and_names_bad_input() {
         let args = [
-            2026.0, 6.0, 21.0, 1.0, 48.0, 11.0, 500.0, 954.6, 12.0, 0.5667, 30.0, 180.0, 10.0,
-            0.2, 3.0, 0.2, 1361.0, 69.2, 288.0,
+            2026.0, 6.0, 21.0, 1.0, 48.0, 11.0, 500.0, 954.6, 12.0, 0.5667, 30.0, 180.0, 10.0, 0.2,
+            3.0, 0.2, 1361.0, 69.2, 288.0,
         ];
         let site = Site {
             latitude: 48.0,
@@ -1685,9 +1733,20 @@ mod tests {
             temperature: 12.0,
             atmospheric_refraction: 0.5667,
         };
-        let panel = Panel { tilt: 30.0, azimuth: 180.0, area_m2: 10.0, efficiency: 0.2 };
-        let sky = ClearSky { linke_turbidity: 3.0, albedo: 0.2, solar_constant: 1361.0, delta_t: 69.2 };
-        let e = solar::whole_task::panel_energy_day(2026, 6, 21, 1.0, &site, &panel, &sky, 288).unwrap();
+        let panel = Panel {
+            tilt: 30.0,
+            azimuth: 180.0,
+            area_m2: 10.0,
+            efficiency: 0.2,
+        };
+        let sky = ClearSky {
+            linke_turbidity: 3.0,
+            albedo: 0.2,
+            solar_constant: 1361.0,
+            delta_t: 69.2,
+        };
+        let e = solar::whole_task::panel_energy_day(2026, 6, 21, 1.0, &site, &panel, &sky, 288)
+            .unwrap();
         let mut out = Vec::new();
         call::<f64>(index("panel_energy_day"), &args, &mut out).unwrap();
         assert_eq!(out.len(), 9);
@@ -1699,7 +1758,13 @@ mod tests {
         let Err(Fault::Core(f)) = call::<f64>(index("panel_energy_day"), &bad, &mut out) else {
             panic!("expected a core error");
         };
-        assert_eq!(f.detail().field[..14].iter().map(|&c| c as u8 as char).collect::<String>(), "solar_constant");
+        assert_eq!(
+            f.detail().field[..14]
+                .iter()
+                .map(|&c| c as u8 as char)
+                .collect::<String>(),
+            "solar_constant"
+        );
         assert!(call::<f64>(index("panel_energy_day"), &args[..18], &mut out).is_err());
     }
 

@@ -481,9 +481,22 @@ pub unsafe extern "C" fn rm_solar_panel_energy_day(
                     steps,
                 )
             },
-            &["year", "month", "day", "utc_offset_hours", "site", "panel", "sky", "steps"],
+            &[
+                "year",
+                "month",
+                "day",
+                "utc_offset_hours",
+                "site",
+                "panel",
+                "sky",
+                "steps",
+            ],
             out,
-            &[(4, site.is_null()), (5, panel.is_null()), (6, sky.is_null())],
+            &[
+                (4, site.is_null()),
+                (5, panel.is_null()),
+                (6, sky.is_null()),
+            ],
         ),
         detail,
     )
