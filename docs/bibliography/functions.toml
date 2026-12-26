@@ -334,3 +334,16 @@ of = "clearsky_index"
 ["clearsky_index_propagate"]
 kind = "same-as"
 of = "clearsky_index"
+
+["call_batch_stats"]
+kind = "derived"
+method = "docs/methods/bulk.md#call_batch_stats"
+refs = [
+  {work = "welford1962", locator = "missing", read = "none", role = "see-also"},
+  {work = "chan1983", locator = "missing", read = "none", role = "see-also"},
+]
+note = "The one-value update and the pairwise merge are derived in the method section; the limits and the histogram are counting."
+
+["call_batch_stats_f32"]
+kind = "same-as"
+of = "call_batch_stats"

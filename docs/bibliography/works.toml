@@ -104,3 +104,27 @@ title = "Polynomial Expressions for Delta T"
 publisher = "NASA Goddard Space Flight Center"
 url = "https://eclipse.gsfc.nasa.gov/SEhelp/deltatpoly2004.html"
 checked = "no; page saved 2026-12-22 as docs/sources/nasa-delta-t-polynomials.html"
+
+[welford1962]
+kind = "paper"
+authors = ["Welford, B. P."]
+title = "Note on a Method for Calculating Corrected Sums of Squares and Products"
+year = 1962
+container = "Technometrics"
+volume = "4"
+issue = "3"
+pages = "419-420"
+doi = "10.1080/00401706.1962.10490022"
+checked = "Crossref register, 2026-12-25"
+
+[chan1983]
+kind = "paper"
+authors = ["Chan, T. F.", "Golub, G. H.", "LeVeque, R. J."]
+title = "Algorithms for Computing the Sample Variance: Analysis and Recommendations"
+year = 1983
+container = "The American Statistician"
+volume = "37"
+issue = "3"
+pages = "242-247"
+doi = "10.1080/00031305.1983.10483115"
+checked = "Crossref register, 2026-12-25"

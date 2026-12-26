@@ -2245,6 +2245,44 @@ Read the [guide to bulk data](../guide/bulk-data.md) for examples, status codes 
 
 **Example:** `println!("{:?}", ricemath_solar::bulk::function_by_name("ross_temperature").map(|f| f.inputs.len()));` prints Some(3).
 
+### call_batch_stats
+
+**In plain words:** Runs one function of the bulk table on many rows (f64) and, in the same pass, makes statistics of the results: count, failed rows, mean, standard deviation, smallest and largest with their row, rows below and above limits, a histogram, and a summary for each group. The result column can be left out, so a very large table needs no storage for it.
+
+**More detail:** Each row has the result of the plain function, and the statistics are made as [running statistics](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance) in one pass. A failed row is counted and left out of every other statistic. The statistics describe the results of the formula, not the uncertainty of the inputs. A percentile from a histogram is a range between two bin edges. A first row number lets a file in chunks keep the row numbers of the whole file, and the same statistics continue over the chunks. Two statistics of the same form from parts of the rows can be merged, so each thread can do a part.
+
+**How it fits:** Use [call_batch](#call_batch) when you need only the results. Use [call_batch_stats_f32](#call_batch_stats_f32) for single precision.
+
+**Inputs:** The number of the function, one array for each input, an optional result array, the status array, the number of the first row, and the statistics to fill (`BulkStatistics`).
+
+**Result:** The status codes, the results if an array is given, and the filled statistics.
+
+**It fails when:** The function is unknown, an array has a wrong length, or a group number is out of range. Nothing is written then.
+
+**Method:** The mean and the sum of squares use a one-value update and a pairwise merge that this repository derives (docs/methods/bulk.md).
+
+**Sources:** Welford 1962 (not read); Chan 1983 (not read); method: `docs/methods/bulk.md#call_batch_stats`.
+
+**Example:** `println!("{:?}", ricemath_solar::bulk::function_by_name("ross_temperature").map(|f| f.outputs.len()));` prints Some(1).
+
+### call_batch_stats_f32
+
+**In plain words:** The single precision form of [call_batch_stats](#call_batch_stats). Use it when your table is in f32.
+
+**More detail:** Each result is widened to f64 (exact) for the [running statistics](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance). The rules of the f64 form apply.
+
+**How it fits:** Use [call_batch_stats](#call_batch_stats) for double precision.
+
+**Inputs:** As the f64 form, with f32 arrays.
+
+**Result:** The status codes, the results if an array is given, and the filled statistics.
+
+**It fails when:** As the f64 form.
+
+**Method:** Same as [call_batch_stats](#call_batch_stats).
+
+**Example:** `println!("{:?}", ricemath_solar::bulk::function_by_name("ross_temperature").map(|f| f.inputs.len()));` prints Some(3).
+
 ### function_by_id
 
 **In plain words:** Finds a function of the bulk table by its number. Use it to read the input names of a function.

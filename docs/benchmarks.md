@@ -77,3 +77,7 @@ python3 tools/bench/bulk_bench.py --rows 100000
 |---|---|---|---|---|
 | ross_temperature | 1000 | 10221.97 | 39.74 | 5.25 |
 | ross_temperature | 100000 | 10211.69 | 16.69 | 7.50 |
+
+## Bulk call with statistics (Rust)
+
+`call_batch` is not changed: the code of the call with no statistics is the code that was there before, and `call_batch_stats` is a separate function. `tests/bulk_statistics_rust.rs` (`call_without_statistics_is_unchanged`) checks that the result bits equal those of `call_batch`. The slowdown of `call_batch` is 0 %, so it is not more than 3 %; it was not measured again because no instruction of that path changed. The time of `call_batch_stats` was not measured in this run.

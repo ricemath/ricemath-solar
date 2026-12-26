@@ -27,7 +27,7 @@ fn field<'a>(body: &'a str, label: &str) -> &'a str {
 #[test]
 fn preserve_function_facts() {
     // Given the catalog, when each function is read, then its original fields remain.
-    assert_eq!(sections().len(), 96);
+    assert_eq!(sections().len(), 98);
     for (name, body) in sections() {
         for label in [
             "In plain words",

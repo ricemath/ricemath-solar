@@ -3,17 +3,25 @@ name: bulk
 module: bulk
 status: implemented
 row: SOLAR-BULK-1-ARRAY-CALLS-RS-C-PYTHON-1
-functions: [call_batch, call_batch_f32, function_by_id, function_by_name]
+functions: [call_batch, call_batch_f32, call_batch_stats, call_batch_stats_f32, function_by_id, function_by_name]
 signatures: |
   pub fn call_batch(function: u32, inputs: &[&[f64]], outputs: &mut [&mut [f64]], row_status: &mut [i32]) -> Result<(), BulkError>
   pub fn call_batch_f32(function: u32, inputs: &[&[f32]], outputs: &mut [&mut [f32]], row_status: &mut [i32]) -> Result<(), BulkError>
+  pub fn call_batch_stats(function: u32, inputs: &[&[f64]], result: Option<&mut [f64]>, row_status: &mut [i32], first_row: u64, stats: &mut BulkStatistics<'_, '_>) -> Result<(), StatsCallError>
+  pub fn call_batch_stats_f32(function: u32, inputs: &[&[f32]], result: Option<&mut [f32]>, row_status: &mut [i32], first_row: u64, stats: &mut BulkStatistics<'_, '_>) -> Result<(), StatsCallError>
   pub fn function_by_id(id: u32) -> Option<&'static Function>
   pub fn function_by_name(name: &str) -> Option<&'static Function>
 summary: "bulk call: one call runs a function of the table on many rows, with a status code for each row"
 fixture: none
 formula: "none of its own: each row is the plain function of the same name; the sources are those of that function"
-range_note: "the lengths of the arrays are the number of rows, or 1 for an input; the codes are in the module doc of src/bulk.rs; the C calls rm_solar_bulk_function_id, rm_solar_bulk_call and rm_solar_bulk_call_f32 (capi/tests/bulk.rs) and the Python calls call_batch and call_array (tests/test_bdd_bulk_bindings.py) use the same function numbers and codes"
+range_note: "call_batch_stats and call_batch_stats_f32 (tests/bulk_statistics_rust.rs) equal a second pass over the stored results; the lengths of the arrays are the number of rows, or 1 for an input; the codes are in the module doc of src/bulk.rs; the C calls rm_solar_bulk_function_id, rm_solar_bulk_call and rm_solar_bulk_call_f32 (capi/tests/bulk.rs) and the Python calls call_batch and call_array (tests/test_bdd_bulk_bindings.py) use the same function numbers and codes"
 citations:
+  - source: "Welford, B. P. (1962). Note on a Method for Calculating Corrected Sums of Squares and Products. Technometrics 4(3), 419-420. doi:10.1080/00401706.1962.10490022; used for the one-value update of the mean and the sum of squares; the derivation is in docs/methods/bulk.md"
+    locator: "missing"
+    read: none
+  - source: "Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983). Algorithms for Computing the Sample Variance: Analysis and Recommendations. The American Statistician 37(3), 242-247. doi:10.1080/00031305.1983.10483115; used for the pairwise merge of two parts; the derivation is in docs/methods/bulk.md"
+    locator: "missing"
+    read: none
   - source: "The plain function of each row (its own spec in spec/ has the sources of the method); a bulk call adds no formula"
     locator: "missing"
     read: none
