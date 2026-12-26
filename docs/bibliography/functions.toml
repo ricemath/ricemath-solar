@@ -412,28 +412,93 @@ kind = "textbook"
 method = "docs/methods/geometry.md#masked_sky_view_factor"
 note = "The step that adds the masking angle to the tilt is stated, not derived or sourced."
 
-"tracker_rotation_u" = {kind = "same-as", of = "tracker_rotation"}
-"tracker_rotation_propagate" = {kind = "same-as", of = "tracker_rotation"}
-"tracker_surface_u" = {kind = "same-as", of = "tracker_surface"}
-"tracker_surface_propagate" = {kind = "same-as", of = "tracker_surface"}
-"cos_angle_of_incidence_u" = {kind = "same-as", of = "cos_angle_of_incidence"}
-"cos_angle_of_incidence_propagate" = {kind = "same-as", of = "cos_angle_of_incidence"}
-"relative_air_mass_u" = {kind = "same-as", of = "relative_air_mass"}
-"relative_air_mass_propagate" = {kind = "same-as", of = "relative_air_mass"}
-"absolute_air_mass_u" = {kind = "same-as", of = "absolute_air_mass"}
-"absolute_air_mass_propagate" = {kind = "same-as", of = "absolute_air_mass"}
-"extraterrestrial_irradiance_u" = {kind = "same-as", of = "extraterrestrial_irradiance"}
-"extraterrestrial_irradiance_propagate" = {kind = "same-as", of = "extraterrestrial_irradiance"}
-"tracker_ideal_rotation_u" = {kind = "same-as", of = "tracker_ideal_rotation"}
-"tracker_ideal_rotation_propagate" = {kind = "same-as", of = "tracker_ideal_rotation"}
-"profile_angle_u" = {kind = "same-as", of = "profile_angle"}
-"profile_angle_propagate" = {kind = "same-as", of = "profile_angle"}
-"masking_angle_u" = {kind = "same-as", of = "masking_angle"}
-"masking_angle_propagate" = {kind = "same-as", of = "masking_angle"}
-"row_shaded_fraction_u" = {kind = "same-as", of = "row_shaded_fraction"}
-"row_shaded_fraction_propagate" = {kind = "same-as", of = "row_shaded_fraction"}
-"masked_sky_view_factor_u" = {kind = "same-as", of = "masked_sky_view_factor"}
-"masked_sky_view_factor_propagate" = {kind = "same-as", of = "masked_sky_view_factor"}
+["tracker_rotation_u"]
+kind = "same-as"
+of = "tracker_rotation"
+
+["tracker_rotation_propagate"]
+kind = "same-as"
+of = "tracker_rotation"
+
+["tracker_surface_u"]
+kind = "same-as"
+of = "tracker_surface"
+
+["tracker_surface_propagate"]
+kind = "same-as"
+of = "tracker_surface"
+
+["cos_angle_of_incidence_u"]
+kind = "same-as"
+of = "cos_angle_of_incidence"
+
+["cos_angle_of_incidence_propagate"]
+kind = "same-as"
+of = "cos_angle_of_incidence"
+
+["relative_air_mass_u"]
+kind = "same-as"
+of = "relative_air_mass"
+
+["relative_air_mass_propagate"]
+kind = "same-as"
+of = "relative_air_mass"
+
+["absolute_air_mass_u"]
+kind = "same-as"
+of = "absolute_air_mass"
+
+["absolute_air_mass_propagate"]
+kind = "same-as"
+of = "absolute_air_mass"
+
+["extraterrestrial_irradiance_u"]
+kind = "same-as"
+of = "extraterrestrial_irradiance"
+
+["extraterrestrial_irradiance_propagate"]
+kind = "same-as"
+of = "extraterrestrial_irradiance"
+
+["tracker_ideal_rotation_u"]
+kind = "same-as"
+of = "tracker_ideal_rotation"
+
+["tracker_ideal_rotation_propagate"]
+kind = "same-as"
+of = "tracker_ideal_rotation"
+
+["profile_angle_u"]
+kind = "same-as"
+of = "profile_angle"
+
+["profile_angle_propagate"]
+kind = "same-as"
+of = "profile_angle"
+
+["masking_angle_u"]
+kind = "same-as"
+of = "masking_angle"
+
+["masking_angle_propagate"]
+kind = "same-as"
+of = "masking_angle"
+
+["row_shaded_fraction_u"]
+kind = "same-as"
+of = "row_shaded_fraction"
+
+["row_shaded_fraction_propagate"]
+kind = "same-as"
+of = "row_shaded_fraction"
+
+["masked_sky_view_factor_u"]
+kind = "same-as"
+of = "masked_sky_view_factor"
+
+["masked_sky_view_factor_propagate"]
+kind = "same-as"
+of = "masked_sky_view_factor"
 
 # Part 2: iam
 ["ashrae_iam"]
@@ -475,14 +540,37 @@ kind = "definition"
 method = "docs/methods/iam.md#table_iam"
 note = "Linear interpolation of a user table."
 
-"ashrae_iam_u" = {kind = "same-as", of = "ashrae_iam"}
-"ashrae_iam_propagate" = {kind = "same-as", of = "ashrae_iam"}
-"martin_ruiz_iam_u" = {kind = "same-as", of = "martin_ruiz_iam"}
-"martin_ruiz_iam_propagate" = {kind = "same-as", of = "martin_ruiz_iam"}
-"physical_iam_u" = {kind = "same-as", of = "physical_iam"}
-"physical_iam_propagate" = {kind = "same-as", of = "physical_iam"}
-"schlick_iam_u" = {kind = "same-as", of = "schlick_iam"}
-"schlick_iam_propagate" = {kind = "same-as", of = "schlick_iam"}
+["ashrae_iam_u"]
+kind = "same-as"
+of = "ashrae_iam"
+
+["ashrae_iam_propagate"]
+kind = "same-as"
+of = "ashrae_iam"
+
+["martin_ruiz_iam_u"]
+kind = "same-as"
+of = "martin_ruiz_iam"
+
+["martin_ruiz_iam_propagate"]
+kind = "same-as"
+of = "martin_ruiz_iam"
+
+["physical_iam_u"]
+kind = "same-as"
+of = "physical_iam"
+
+["physical_iam_propagate"]
+kind = "same-as"
+of = "physical_iam"
+
+["schlick_iam_u"]
+kind = "same-as"
+of = "schlick_iam"
+
+["schlick_iam_propagate"]
+kind = "same-as"
+of = "schlick_iam"
 
 # Part 2: position, SPA and time
 ["solar_position"]
@@ -551,24 +639,77 @@ kind = "definition"
 method = "docs/methods/time.md#unix_to_julian_day"
 note = "Unix epoch is Julian day 2440587.5; a day has 86400 s."
 
-"solar_position_u" = {kind = "same-as", of = "solar_position"}
-"solar_position_propagate" = {kind = "same-as", of = "solar_position"}
-"sun_rise_transit_set_u" = {kind = "same-as", of = "sun_rise_transit_set"}
-"sun_rise_transit_set_propagate" = {kind = "same-as", of = "sun_rise_transit_set"}
-"analytic_sun_position_u" = {kind = "same-as", of = "analytic_sun_position"}
-"analytic_sun_position_propagate" = {kind = "same-as", of = "analytic_sun_position"}
-"hour_angle_u" = {kind = "same-as", of = "hour_angle"}
-"hour_angle_propagate" = {kind = "same-as", of = "hour_angle"}
-"sunset_hour_angle_u" = {kind = "same-as", of = "sunset_hour_angle"}
-"sunset_hour_angle_propagate" = {kind = "same-as", of = "sunset_hour_angle"}
-"daily_extraterrestrial_horizontal_u" = {kind = "same-as", of = "daily_extraterrestrial_horizontal"}
-"daily_extraterrestrial_horizontal_propagate" = {kind = "same-as", of = "daily_extraterrestrial_horizontal"}
-"spa_geocentric_u" = {kind = "same-as", of = "spa_geocentric"}
-"spa_geocentric_propagate" = {kind = "same-as", of = "spa_geocentric"}
-"spa_topocentric_u" = {kind = "same-as", of = "spa_topocentric"}
-"spa_topocentric_propagate" = {kind = "same-as", of = "spa_topocentric"}
-"unix_to_julian_day_u" = {kind = "same-as", of = "unix_to_julian_day"}
-"unix_to_julian_day_propagate" = {kind = "same-as", of = "unix_to_julian_day"}
+["solar_position_u"]
+kind = "same-as"
+of = "solar_position"
+
+["solar_position_propagate"]
+kind = "same-as"
+of = "solar_position"
+
+["sun_rise_transit_set_u"]
+kind = "same-as"
+of = "sun_rise_transit_set"
+
+["sun_rise_transit_set_propagate"]
+kind = "same-as"
+of = "sun_rise_transit_set"
+
+["analytic_sun_position_u"]
+kind = "same-as"
+of = "analytic_sun_position"
+
+["analytic_sun_position_propagate"]
+kind = "same-as"
+of = "analytic_sun_position"
+
+["hour_angle_u"]
+kind = "same-as"
+of = "hour_angle"
+
+["hour_angle_propagate"]
+kind = "same-as"
+of = "hour_angle"
+
+["sunset_hour_angle_u"]
+kind = "same-as"
+of = "sunset_hour_angle"
+
+["sunset_hour_angle_propagate"]
+kind = "same-as"
+of = "sunset_hour_angle"
+
+["daily_extraterrestrial_horizontal_u"]
+kind = "same-as"
+of = "daily_extraterrestrial_horizontal"
+
+["daily_extraterrestrial_horizontal_propagate"]
+kind = "same-as"
+of = "daily_extraterrestrial_horizontal"
+
+["spa_geocentric_u"]
+kind = "same-as"
+of = "spa_geocentric"
+
+["spa_geocentric_propagate"]
+kind = "same-as"
+of = "spa_geocentric"
+
+["spa_topocentric_u"]
+kind = "same-as"
+of = "spa_topocentric"
+
+["spa_topocentric_propagate"]
+kind = "same-as"
+of = "spa_topocentric"
+
+["unix_to_julian_day_u"]
+kind = "same-as"
+of = "unix_to_julian_day"
+
+["unix_to_julian_day_propagate"]
+kind = "same-as"
+of = "unix_to_julian_day"
 
 # Part 2: transposition
 ["isotropic_sky_diffuse"]
@@ -619,24 +760,77 @@ kind = "published"
 method = "docs/methods/transposition.md#perez_sky_diffuse"
 note = "Sum of the parts of perez_components; no work is registered."
 
-"isotropic_sky_diffuse_u" = {kind = "same-as", of = "isotropic_sky_diffuse"}
-"isotropic_sky_diffuse_propagate" = {kind = "same-as", of = "isotropic_sky_diffuse"}
-"ground_diffuse_u" = {kind = "same-as", of = "ground_diffuse"}
-"ground_diffuse_propagate" = {kind = "same-as", of = "ground_diffuse"}
-"beam_component_u" = {kind = "same-as", of = "beam_component"}
-"beam_component_propagate" = {kind = "same-as", of = "beam_component"}
-"hay_davies_sky_diffuse_u" = {kind = "same-as", of = "hay_davies_sky_diffuse"}
-"hay_davies_sky_diffuse_propagate" = {kind = "same-as", of = "hay_davies_sky_diffuse"}
-"reindl_sky_diffuse_u" = {kind = "same-as", of = "reindl_sky_diffuse"}
-"reindl_sky_diffuse_propagate" = {kind = "same-as", of = "reindl_sky_diffuse"}
-"klucher_sky_diffuse_u" = {kind = "same-as", of = "klucher_sky_diffuse"}
-"klucher_sky_diffuse_propagate" = {kind = "same-as", of = "klucher_sky_diffuse"}
-"king_sky_diffuse_u" = {kind = "same-as", of = "king_sky_diffuse"}
-"king_sky_diffuse_propagate" = {kind = "same-as", of = "king_sky_diffuse"}
-"perez_components_u" = {kind = "same-as", of = "perez_components"}
-"perez_components_propagate" = {kind = "same-as", of = "perez_components"}
-"perez_sky_diffuse_u" = {kind = "same-as", of = "perez_sky_diffuse"}
-"perez_sky_diffuse_propagate" = {kind = "same-as", of = "perez_sky_diffuse"}
+["isotropic_sky_diffuse_u"]
+kind = "same-as"
+of = "isotropic_sky_diffuse"
+
+["isotropic_sky_diffuse_propagate"]
+kind = "same-as"
+of = "isotropic_sky_diffuse"
+
+["ground_diffuse_u"]
+kind = "same-as"
+of = "ground_diffuse"
+
+["ground_diffuse_propagate"]
+kind = "same-as"
+of = "ground_diffuse"
+
+["beam_component_u"]
+kind = "same-as"
+of = "beam_component"
+
+["beam_component_propagate"]
+kind = "same-as"
+of = "beam_component"
+
+["hay_davies_sky_diffuse_u"]
+kind = "same-as"
+of = "hay_davies_sky_diffuse"
+
+["hay_davies_sky_diffuse_propagate"]
+kind = "same-as"
+of = "hay_davies_sky_diffuse"
+
+["reindl_sky_diffuse_u"]
+kind = "same-as"
+of = "reindl_sky_diffuse"
+
+["reindl_sky_diffuse_propagate"]
+kind = "same-as"
+of = "reindl_sky_diffuse"
+
+["klucher_sky_diffuse_u"]
+kind = "same-as"
+of = "klucher_sky_diffuse"
+
+["klucher_sky_diffuse_propagate"]
+kind = "same-as"
+of = "klucher_sky_diffuse"
+
+["king_sky_diffuse_u"]
+kind = "same-as"
+of = "king_sky_diffuse"
+
+["king_sky_diffuse_propagate"]
+kind = "same-as"
+of = "king_sky_diffuse"
+
+["perez_components_u"]
+kind = "same-as"
+of = "perez_components"
+
+["perez_components_propagate"]
+kind = "same-as"
+of = "perez_components"
+
+["perez_sky_diffuse_u"]
+kind = "same-as"
+of = "perez_sky_diffuse"
+
+["perez_sky_diffuse_propagate"]
+kind = "same-as"
+of = "perez_sky_diffuse"
 
 # Part 2: single diode
 ["desoto_parameters"]
@@ -670,9 +864,17 @@ method = "docs/methods/single_diode.md#max_power_point"
 note = "Numerical solution of the single-diode equation; no work is registered."
 
 # Part 2: batch, bulk, kernel switch and uncertain helpers
-"faiman_temperature_batch" = {kind = "same-as", of = "faiman_temperature"}
-"pvsyst_temperature_batch" = {kind = "same-as", of = "pvsyst_temperature"}
-"ross_temperature_batch" = {kind = "same-as", of = "ross_temperature"}
+["faiman_temperature_batch"]
+kind = "same-as"
+of = "faiman_temperature"
+
+["pvsyst_temperature_batch"]
+kind = "same-as"
+of = "pvsyst_temperature"
+
+["ross_temperature_batch"]
+kind = "same-as"
+of = "ross_temperature"
 
 ["function_by_id"]
 kind = "definition"
