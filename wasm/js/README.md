@@ -91,7 +91,7 @@ Not in this language: abs, acos, asin, atan, atan2, cos, degrees, exp, exp_m1, f
 | Dates and time | [`julianDay`](#julianday), [`unixToJulianDay`](#unixtojulianday) |
 | Sun position | [`spaGeocentric`](#spageocentric), [`spaTopocentric`](#spatopocentric), [`solarPosition`](#solarposition) |
 | Daylight and sun geometry | [`sunRiseTransitSet`](#sunrisetransitset), [`hourAngle`](#hourangle), [`analyticSunPosition`](#analyticsunposition), [`sunsetHourAngle`](#sunsethourangle), [`dailyExtraterrestrialHorizontal`](#dailyextraterrestrialhorizontal) |
-| Air mass and sunlight outside the air | [`relativeAirMass`](#relativeairmass), [`absoluteAirMass`](#absoluteairmass), [`extraterrestrialIrradiance`](#extraterrestrialirradiance) |
+| Air mass and sunlight outside the air | [`relativeAirMass`](#relativeairmass), [`absoluteAirMass`](#absoluteairmass), [`extraterrestrialIrradiance`](#extraterrestrialirradiance), [`airmassKasten1966`](#airmasskasten1966), [`discKn`](#disckn), [`disc`](#disc) |
 | Clear-sky sunlight and indices | [`haurwitzGhi`](#haurwitzghi), [`ineichenPerez`](#ineichenperez), [`clearnessIndex`](#clearnessindex), [`clearskyIndex`](#clearskyindex) |
 | Split global light into direct and scattered parts | [`erbs`](#erbs), [`erbsDiffuseFraction`](#erbsdiffusefraction), [`boland`](#boland), [`bolandDiffuseFraction`](#bolanddiffusefraction), [`orgillHollands`](#orgillhollands), [`orgillHollandsDiffuseFraction`](#orgillhollandsdiffusefraction), [`closureDni`](#closuredni), [`closureGhi`](#closureghi), [`closureDhi`](#closuredhi) |
 | Light on a tilted surface | [`cosAngleOfIncidence`](#cosangleofincidence), [`beamComponent`](#beamcomponent), [`isotropicSkyDiffuse`](#isotropicskydiffuse), [`hayDaviesSkyDiffuse`](#haydaviesskydiffuse), [`reindlSkyDiffuse`](#reindlskydiffuse), [`klucherSkyDiffuse`](#klucherskydiffuse), [`kingSkyDiffuse`](#kingskydiffuse), [`groundDiffuse`](#grounddiffuse) |
@@ -640,6 +640,100 @@ console.log(solar.f64.absoluteAirMass(1.3, 84000));
 ```
 
 **Method:** Scales relative air mass by pressure relative to 101325 Pa.
+
+### `airmassKasten1966`
+
+**In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
+
+**Call:** `solar.f64.airmassKasten1966(zenith)`. TypeScript signature: `airmassKasten1966(zenith: number): number`. Single precision: `solar.f32.airmassKasten1966` takes the same arguments and rounds each one to `f32` first.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `zenith` | number | degrees | apparent zenith angle of the Sun | [0, 90) |
+
+**Result:** The relative air mass, dimensionless, at least 1. Type: `number`.
+
+**Errors:**
+
+- It throws a `SolarError` when an input is outside its limits, or the result has no finite value. The message names the input. Change that input to a value in its limits.
+
+**Example:**
+
+```js
+console.log(solar.f64.airmassKasten1966(60).toFixed(6));
+```
+
+```text
+1.992764
+```
+
+**Method:** Kasten 1966 formula, as in Maxwell (1987), SERI/TR-215-3087.
+
+### `discKn`
+
+**In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
+
+**Call:** `solar.f64.discKn(kt, airmass)`. TypeScript signature: `discKn(kt: number, airmass: number): number`. Single precision: `solar.f32.discKn` takes the same arguments and rounds each one to `f32` first.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `kt` | number | no unit | clearness index | [0, 1] |
+| `airmass` | number | no unit | absolute air mass | above 0 (above 12 is set to 12) |
+
+**Result:** The direct beam transmittance Kn, dimensionless, at least 0. Type: `number`.
+
+**Errors:**
+
+- It throws a `SolarError` when an input is outside its limits, or the result has no finite value. The message names the input. Change that input to a value in its limits.
+
+**Example:**
+
+```js
+console.log(solar.f64.discKn(0.5, 1.5).toFixed(6));
+```
+
+```text
+0.160475
+```
+
+**Method:** Kn = Knc - dKn, equations (3-3) and (3-8) to (3-17) of Maxwell (1987). The coefficients change at `kt` 0.60.
+
+### `disc`
+
+**In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
+
+**Call:** `solar.f64.disc(ghi, zenith, i0_normal, airmass_absolute)`. TypeScript signature: `disc(ghi: number, zenith: number, i0_normal: number, airmass_absolute: number): number`. Single precision: `solar.f32.disc` takes the same arguments and rounds each one to `f32` first.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `ghi` | number | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `zenith` | number | degrees | apparent zenith angle of the Sun | [0, 90) |
+| `i0_normal` | number | W/m² | direct sunlight outside the atmosphere on a surface facing the Sun | above 0 |
+| `airmass_absolute` | number | no unit | absolute air mass | above 0 (above 12 is set to 12) |
+
+**Result:** The direct normal irradiance in W/m², at least 0; zero when `ghi` is zero. Type: `number`.
+
+**Errors:**
+
+- It throws a `SolarError` when an input is outside its limits, or the result has no finite value. The message names the input. Change that input to a value in its limits.
+
+**Example:**
+
+```js
+console.log(solar.f64.disc(600, 40, 1361, 1.3).toFixed(3));
+```
+
+```text
+333.365
+```
+
+**Method:** DISC model of Maxwell (1987): direct normal irradiance is `i0_normal` times Kn, with the clearness index capped at 1.
 
 ### `extraterrestrialIrradiance`
 
