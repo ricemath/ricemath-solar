@@ -697,9 +697,7 @@ export function delta_t(year: number): number {
  * @param eg_ref Band gap in eV, finite > 0.
  * @param deg_dt Band gap temperature coefficient in 1/K, finite.
  * @returns One row: il (A), i0 (A), a (V), rs (ohm), rsh (ohm). */
-export const desoto_parameters = (
-  ...args: Parameters<Functions["desotoParameters"]>
-): number[][] =>
+export const desoto_parameters = (...args: Parameters<Functions["desotoParameters"]>): number[][] =>
   call(() => {
     const { il, i0, a, rs, rsh } = engine().f64.desotoParameters(...args);
     return [[il, i0, a, rs, rsh]];
@@ -734,8 +732,9 @@ export const voltage_at_current = (...args: Parameters<Functions["voltageAtCurre
  * @param rs Series resistance in ohm, finite >= 0.
  * @param rsh Shunt resistance in ohm, > 0 (infinite allowed).
  * @returns Voltage in V. */
-export const open_circuit_voltage = (...args: Parameters<Functions["openCircuitVoltage"]>): number =>
-  call(() => engine().f64.openCircuitVoltage(...args));
+export const open_circuit_voltage = (
+  ...args: Parameters<Functions["openCircuitVoltage"]>
+): number => call(() => engine().f64.openCircuitVoltage(...args));
 /** Calculate the short-circuit current of a module.
  * @customfunction SHORT_CIRCUIT_CURRENT
  * @param il Photocurrent in A, finite >= 0.
