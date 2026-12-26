@@ -200,57 +200,91 @@ const _: () = assert!(
 /// A summary in C: plain numbers to read, and the state of the Rust value for later calls.
 /// A zero-filled value is an empty summary. Do not edit `state`.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct RmSolarSummary {
+    /// Rows with a value.
     pub count: u64,
+    /// Failed rows (counted, left out).
     pub failed: u64,
+    /// Mean (NaN if no row).
     pub mean: f64,
+    /// Sample standard deviation (NaN if fewer than 2 rows).
     pub std_dev: f64,
+    /// 1 if `min` is set.
     pub has_min: u32,
+    /// 1 if `max` is set.
     pub has_max: u32,
+    /// Row of the smallest value.
     pub min_row: u64,
+    /// Smallest value.
     pub min: f64,
+    /// Row of the largest value.
     pub max_row: u64,
+    /// Largest value.
     pub max: f64,
+    /// 0 for an empty summary; 1 when `state` holds the state.
     pub state_valid: u64,
+    /// State of the Rust value; do not edit.
     pub state: [MaybeUninit<u64>; STATE_WORDS],
 }
 
 /// The counts on each side of one limit.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct RmSolarLimit {
+    /// The limit.
     pub limit: f64,
+    /// Rows below.
     pub below: u64,
+    /// Rows at or above.
     pub at_or_above: u64,
 }
 
 /// A histogram in C: `bins` counts at `counts` (written by the call, added to what is there).
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct RmSolarHistogram {
+    /// Lower edge.
     pub low: f64,
+    /// Upper edge.
     pub high: f64,
+    /// Number of bins.
     pub bins: u64,
+    /// The bin counts.
     pub counts: *mut u64,
+    /// Rows below.
     pub below: u64,
+    /// Rows at or above `high`.
     pub above: u64,
 }
 
 /// The statistics of one bulk call. `size` is the first field: the size of this structure.
 #[repr(C)]
+#[derive(Debug)]
 pub struct RmSolarBulkStats {
+    /// Size of this structure in bytes; must be the size that the library knows.
     pub size: u64,
+    /// Number of the first row of this call in the whole table.
     pub first_row: u64,
+    /// Bits: 1 summary, 2 limits, 4 histogram, 8 groups.
     pub parts: u32,
+    /// Must be 0.
     pub reserved: u32,
+    /// The summary of all rows.
     pub summary: RmSolarSummary,
+    /// Number of limits.
     pub limit_count: u64,
+    /// The limits.
     pub limits: *mut RmSolarLimit,
+    /// The histogram.
     pub histogram: RmSolarHistogram,
+    /// Number of groups.
     pub group_count: u64,
+    /// The summary of each group.
     pub groups: *mut RmSolarSummary,
+    /// Number of group numbers.
     pub id_count: u64,
+    /// The group number of each row of the whole table.
     pub group_ids: *const u32,
 }
 
