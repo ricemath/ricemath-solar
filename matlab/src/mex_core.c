@@ -364,6 +364,39 @@ static void propagate_call(int nrhs, const mxArray *prhs[], int nlhs, mxArray *p
 
 static unsigned long bulk_calls_made = 0UL;
 
+typedef struct {
+  const double *in[RM_BULK_MAX_INPUTS];
+  uint64_t lengths[RM_BULK_MAX_INPUTS];
+  const mwSize *dims;
+  mwSize ndim;
+  size_t rows;
+} rm_bulk_args;
+
+/* Check the input arrays and find the common shape. */
+static void bulk_inputs(int nrhs, const mxArray *prhs[], rm_bulk_args *b)
+{
+  for (size_t k = 0; k < (size_t)nrhs - 2U; k++) {
+    const mxArray *a = prhs[k + 2U];
+    if (!mxIsDouble(a) || mxIsComplex(a) || mxIsSparse(a)) {
+      mexErrMsgIdAndTxt("ricemath:solar:type", "argument %d must be a real double array",
+                        (int)k + 2);
+    }
+    b->lengths[k] = (uint64_t)mxGetNumberOfElements(a);
+    b->in[k] = mxGetNumberOfElements(a) > 0U ? mxGetPr(a) : NULL;
+    if (b->lengths[k] == 1U) {
+      continue;
+    }
+    if (b->dims == NULL) {
+      b->dims = mxGetDimensions(a);
+      b->ndim = mxGetNumberOfDimensions(a);
+      b->rows = mxGetNumberOfElements(a);
+    } else if (mxGetNumberOfDimensions(a) != b->ndim ||
+               memcmp(mxGetDimensions(a), b->dims, (size_t)b->ndim * sizeof *b->dims) != 0) {
+      mexErrMsgIdAndTxt("ricemath:solar:size", "argument %d has a different size", (int)k + 2);
+    }
+  }
+}
+
 /* bulk, name, in1, ...: one call of the C library for the whole column. An input with one element
  * is used for every row; every other input has the size of the first one that is not scalar.
  * The results are the values (NaN for a bad row) and the int32 status of each row. */
@@ -374,35 +407,13 @@ static void bulk_command(int nrhs, const mxArray *prhs[], int nlhs, mxArray *plh
       (size_t)nrhs - 2U > RM_BULK_MAX_INPUTS) {
     mexErrMsgIdAndTxt("ricemath:solar:nargin", "bulk takes a name and at most 8 inputs");
   }
-  const size_t nin = (size_t)nrhs - 2U;
-  const double *in[RM_BULK_MAX_INPUTS] = {NULL};
-  uint64_t lengths[RM_BULK_MAX_INPUTS];
-  const mwSize *dims = NULL;
-  mwSize ndim = 2;
-  size_t rows = 1U;
-  for (size_t k = 0; k < RM_BULK_MAX_INPUTS; k++) {
-    lengths[k] = 1U;
-  }
-  for (size_t k = 0; k < nin; k++) {
-    const mxArray *a = prhs[k + 2U];
-    if (!mxIsDouble(a) || mxIsComplex(a) || mxIsSparse(a)) {
-      mexErrMsgIdAndTxt("ricemath:solar:type", "argument %d must be a real double array",
-                        (int)k + 2);
-    }
-    lengths[k] = (uint64_t)mxGetNumberOfElements(a);
-    in[k] = mxGetNumberOfElements(a) > 0U ? mxGetPr(a) : NULL;
-    if (lengths[k] == 1U) {
-      continue;
-    }
-    if (dims == NULL) {
-      dims = mxGetDimensions(a);
-      ndim = mxGetNumberOfDimensions(a);
-      rows = mxGetNumberOfElements(a);
-    } else if (mxGetNumberOfDimensions(a) != ndim ||
-               memcmp(mxGetDimensions(a), dims, (size_t)ndim * sizeof *dims) != 0) {
-      mexErrMsgIdAndTxt("ricemath:solar:size", "argument %d has a different size", (int)k + 2);
-    }
-  }
+  rm_bulk_args b = {{NULL}, {1U, 1U, 1U, 1U, 1U, 1U, 1U, 1U}, NULL, 2, 1U};
+  bulk_inputs(nrhs, prhs, &b);
+  const mwSize *dims = b.dims;
+  const mwSize ndim = b.ndim;
+  const size_t rows = b.rows;
+  const double *const *in = b.in;
+  const uint64_t *lengths = b.lengths;
   const mwSize scalar_dims[2] = {1, 1};
   uint32_t id = 0U;
   if (rm_solar_bulk_function_id(name, &id, NULL) != 0) {
