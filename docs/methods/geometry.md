@@ -108,7 +108,7 @@ Angles are in degrees at the interface. The code converts them to radians inside
 
 **Valid range and errors.** As above; other values give `InvalidInput`.
 
-**Source.** The geometry of rows of equal height on flat ground, in the form of a row-to-row obstruction angle. The code states the equation; the work that it follows is `passias1984` (Passias and Källbäck, 1984), which was not read here. The locator is missing.
+**Source.** The geometry of rows of equal height on flat ground. The equation is stated here from the code. No work is registered for it and no derivation is written, so the function stays in the gap list.
 
 ## row_shaded_fraction
 
@@ -132,4 +132,4 @@ Angles are in degrees at the interface. The code converts them to radians inside
 
 **Valid range and errors.** Both angles in `[0, 90]`. Other values give `InvalidInput`.
 
-**Derivation.** The view factor of a plane with tilt `b` to an open isotropic sky is `(1 + cos b) / 2` (the unit hemisphere cut by the plane, in cosine-weighted area). A mask raises the visible horizon edge by `psi`, which acts as a plane with tilt `b + psi`. The half-angle identity `(1 + cos x) / 2 = cos^2(x / 2)` gives the form that the code evaluates. The step that treats the mask as an added tilt is a model assumption for long rows, stated here and not checked against a publication.
+**Source.** The view factor of a plane with tilt `b` to an open isotropic sky is `(1 + cos b) / 2`. The half-angle identity `(1 + cos x) / 2 = cos^2(x / 2)` gives the form that the code evaluates. The code uses `b + psi` in place of `b`; this step (the mask acts as an added tilt) is stated, not derived, and no work is registered for it. The function stays in the gap list.
