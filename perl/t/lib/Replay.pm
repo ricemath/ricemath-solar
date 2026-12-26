@@ -20,7 +20,8 @@ my @names = qw(
     tracker_rotation tracker_surface profile_angle masking_angle row_shaded_fraction
     masked_sky_view_factor schlick_iam sapm_iam table_iam sun_rise_transit_set hour_angle
     analytic_sun_position sunset_hour_angle daily_extraterrestrial_horizontal
-    reindl_sky_diffuse klucher_sky_diffuse king_sky_diffuse delta_t
+    reindl_sky_diffuse klucher_sky_diffuse king_sky_diffuse delta_t perez_sky_diffuse perez_components desoto_parameters
+    current_at_voltage voltage_at_current open_circuit_voltage short_circuit_current max_power_point
 );
 my %integers = ( julian_day => [ 0, 1 ], tracker_rotation => [6] );
 my %table    = map { $_ => [ $_, $integers{$_} // [] ] } @names;
@@ -34,6 +35,8 @@ my %fields   = (
         [qw(hour_angle right_ascension declination elevation_uncorrected elevation zenith azimuth)],
     sun_rise_transit_set  => [qw(transit sunrise sunset)],
     analytic_sun_position => [qw(zenith azimuth)],
+    desoto_parameters     => [qw(il i0 a rs rsh)],
+    max_power_point       => [qw(v_mp i_mp p_mp i_sc v_oc fill_factor)],
     tracker_surface       => [qw(surface_tilt surface_azimuth)],
 );
 $fields{solar_position} = $fields{spa_topocentric};
