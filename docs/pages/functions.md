@@ -2219,7 +2219,7 @@ Read the [guide to bulk data](../guide/bulk-data.md) for examples, status codes 
 
 **Example:** `println!("{:?}", ricemath_solar::bulk::function_by_name("nothing").map(|f| f.id));` prints None.
 
-### Bulk call in other languages
+**Bulk call in other languages**
 
 R, MATLAB, Go, JavaScript (WebAssembly), Java, C# and Fortran also have a bulk call for a whole column, with the same table, status codes and rule for an input of length 1. Read the [guide to bulk data](../guide/bulk-data.md) for each language.
 
