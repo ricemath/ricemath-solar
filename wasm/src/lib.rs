@@ -604,118 +604,80 @@ fn time_spa<T: Float>(f: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fa
 // A whole-task call: 19 values (year, month, day, utc_offset_hours, site 6, panel 4, sky 4, steps).
 // The core is f64 only: inputs are rounded to T, then the core result bits are kept. The result
 // has 9 values in field order; an absent `peak_hour` is NaN.
+const DAY_NAMES: [&str; 8] = [
+    "year",
+    "month",
+    "day",
+    "utc_offset_hours",
+    "site",
+    "panel",
+    "sky",
+    "steps",
+];
+fn whole_number<I: TryFrom<i64>>(name: &'static str, v: f64) -> Result<I, Fault> {
+    v.to_string()
+        .parse::<i64>()
+        .ok()
+        .and_then(|n| I::try_from(n).ok())
+        .ok_or_else(|| {
+            let reason = "must be an integer in range";
+            core_fault(&Error::InvalidInput { name, reason }, &DAY_NAMES)
+        })
+}
 fn panel_energy_day<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let names = [
-        "year",
-        "month",
-        "day",
-        "utc_offset_hours",
-        "site",
-        "panel",
-        "sky",
-        "steps",
-    ];
-    let [
-        year,
-        month,
-        day,
-        offset,
-        latitude,
-        longitude,
-        elevation,
-        pressure,
-        temperature,
-        atmospheric_refraction,
-        tilt,
-        azimuth,
-        area_m2,
-        efficiency,
-        linke_turbidity,
-        albedo,
-        solar_constant,
-        delta_t,
-        steps,
-    ] = *args
-    else {
+    let [year, month, day, offset, site @ .., steps] = args else {
         return Err(bad());
     };
-    let q = |x: f64| T::from_f64(x).to_f64();
-    let whole = |name: &'static str, v: f64| -> Result<i64, Fault> {
-        let n = v.to_string().parse::<i64>().map_err(|_| {
-            core_fault(
-                &Error::InvalidInput {
-                    name,
-                    reason: "must be an integer in range",
-                },
-                &names,
-            )
-        })?;
-        Ok(n)
-    };
-    let range = |name: &'static str, n: i64| -> Result<(), Fault> {
-        if i32::try_from(n).is_ok() {
-            Ok(())
-        } else {
-            Err(core_fault(
-                &Error::InvalidInput {
-                    name,
-                    reason: "must be an integer in range",
-                },
-                &names,
-            ))
-        }
-    };
-    let (y, m, d, st) = (
-        whole("year", year)?,
-        whole("month", month)?,
-        whole("day", day)?,
-        whole("steps", steps)?,
-    );
-    for (name, n) in [("year", y), ("month", m), ("day", d), ("steps", st)] {
-        range(name, n)?;
-    }
-    let u = |name: &'static str, n: i64| {
-        u32::try_from(n).map_err(|_| {
-            core_fault(
-                &Error::InvalidInput {
-                    name,
-                    reason: "must not be negative",
-                },
-                &names,
-            )
-        })
-    };
+    let q = |x: &f64| T::from_f64(*x).to_f64();
+    let [
+        lat,
+        lon,
+        elev,
+        press,
+        temp,
+        refr,
+        tilt,
+        az,
+        area,
+        eff,
+        turb,
+        alb,
+        sc,
+        dt,
+    ] = <[f64; 14]>::try_from(site)
+        .map_err(|_| bad())?
+        .map(|x| q(&x));
     let site = Site {
-        latitude: q(latitude),
-        longitude: q(longitude),
-        elevation: q(elevation),
-        pressure: q(pressure),
-        temperature: q(temperature),
-        atmospheric_refraction: q(atmospheric_refraction),
+        latitude: lat,
+        longitude: lon,
+        elevation: elev,
+        pressure: press,
+        temperature: temp,
+        atmospheric_refraction: refr,
     };
     let panel = Panel {
-        tilt: q(tilt),
-        azimuth: q(azimuth),
-        area_m2: q(area_m2),
-        efficiency: q(efficiency),
+        tilt,
+        azimuth: az,
+        area_m2: area,
+        efficiency: eff,
     };
     let sky = ClearSky {
-        linke_turbidity: q(linke_turbidity),
-        albedo: q(albedo),
-        solar_constant: q(solar_constant),
-        delta_t: q(delta_t),
+        linke_turbidity: turb,
+        albedo: alb,
+        solar_constant: sc,
+        delta_t: dt,
     };
     let e = solar::whole_task::panel_energy_day(
-        i32::try_from(y).map_err(|_| bad())?,
-        u("month", m)?,
-        u("day", d)?,
+        whole_number("year", *year)?,
+        whole_number("month", *month)?,
+        whole_number("day", *day)?,
         q(offset),
         &site,
         &panel,
         &sky,
-        u("steps", st)?,
+        whole_number("steps", *steps)?,
     )
-    .map_err(|e| core_fault(&e, &names))?;
+    .map_err(|e| core_fault(&e, &DAY_NAMES))?;
     out.extend([
         e.beam,
         e.sky_diffuse,
@@ -1761,7 +1723,7 @@ mod tests {
         assert_eq!(
             f.detail().field[..14]
                 .iter()
-                .map(|&c| c as u8 as char)
+                .map(|&c| char::from(c.to_ne_bytes()[0]))
                 .collect::<String>(),
             "solar_constant"
         );
