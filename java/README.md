@@ -1304,6 +1304,19 @@ UncertainResult measured = Solar.faimanTemperature(
 When the C function gives an error, the method throws `SolarException` with the same reason.
 At a jump of the formula, the method throws `SolarException` that names the reason and the input.
 
+## Bulk calls
+
+Use `Bulk.call(name, inputs, out, status)` for a table with many rows: one call of the C library runs the plain function `name` on every row. `inputs` is a `double[][]`, one array for each input. An array of length 1 is used for every row; any other array has `out.length` values. `out` and `status` have one element for each row. A bad row has NaN in `out` and a code that is not 0 in `status`: 1 invalid input, 2 no value, 3 other. The other rows are computed. An unknown name or a wrong length throws `IllegalArgumentException`, and nothing is written. `Bulk.callsMade()` counts the C calls (for tests).
+
+```java
+double[] out = new double[3];
+int[] status = new int[3];
+Bulk.call("ross_temperature", new double[][] {{800, -1, 400}, {20}, {45}}, out, status);
+// status is {0, 1, 0}; out[1] is NaN
+```
+
+Each row is the plain function of the same name, so its sources are those of that function. The [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md) has the rules for every language.
+
 ## Release notes
 
 - Java: `Measured` overloads of the in-scope functions, with `UncertainResult`. Plain calls do not change.
