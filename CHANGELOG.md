@@ -4,6 +4,7 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 
 ## Unreleased
 
+- Go, Ada, JavaScript (WebAssembly) and the Excel add-in: `airmass_kasten1966`, `disc_kn` and `disc` (DISC model, Maxwell 1987), with pages and tests that replay the reference files.
 - Rust: `whole_task::panel_energy_day`, the clear-sky energy of a panel in one day in one call, with the records `Panel`, `ClearSky` and `PanelEnergyDay`. It is not at the crate root and has no form for uncertain numbers. Test: `tests/whole_task.rs`.
 - Gate and release CI: the crate package is unpacked in a new folder and its tests run there (gate: `tools/ci/package_test.sh` with only cargo and the C tools on PATH; release-ci: jobs native, Alpine and emulated). Tests that read files outside the package or start python3 stay in the repository and out of `include`.
 - JavaScript (WebAssembly) and C#: statistics in the bulk call. JavaScript: `module.bulk(name, inputs, options)` with `summary`, `limits`, `histogram`, `groups`, `groupIds` and `firstRow`, a result field `stats`, and `module.mergeStats` and `module.freeStats`, over the new exports `rm_solar_wasm_bulk_call_stats`, `rm_solar_wasm_stats_*`. C#: optional named parameters on `Bulk.Call` (the same names), a `BulkStats` result and `Bulk.Merge`. The library calculates the statistics in the same pass; a call with no statistics is as before. Ada, Perl, COBOL and Excel list the statistics as missing. Tests: `wasm/tests/bulk.mjs`, `csharp/tests/BulkTests.cs`.

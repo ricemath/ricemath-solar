@@ -655,6 +655,7 @@ node wasm/tests/uncertain.mjs target/wasm/solar.wasm
 node wasm/tests/perez.mjs target/wasm/solar.wasm
 node wasm/tests/single_diode.mjs target/wasm/solar.wasm
 node wasm/tests/whole_task.mjs target/wasm/solar.wasm
+node wasm/tests/disc.mjs target/wasm/solar.wasm
 node wasm/tests/bulk.mjs target/wasm/solar.wasm
 cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/solar.wasm target/wasm/fixture_results.tsv

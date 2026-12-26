@@ -51,9 +51,8 @@ for (const line of text.trimEnd().split("\n")) {
   count++;
 }
 assert(end, "END record exists");
-// The whole-task function takes sites, panels and skies: no shared fixture row has that shape.
-// wasm/tests/whole_task.mjs and the Rust test in wasm/src/lib.rs check its bits instead.
-const dedicated = new Set(["panel_energy_day"]);
+// The DISC functions and the whole-task function have their own tests (disc.mjs, whole_task.mjs).
+const dedicated = new Set(["airmass_kasten1966", "disc_kn", "disc", "panel_energy_day"]);
 const names = module.functionNames.filter((name) => !dedicated.has(name));
 assert.equal(seen.size, names.length, "every function has a record");
 for (const name of dedicated) assert(module.functionNames.includes(name), `${name} is exported`);
