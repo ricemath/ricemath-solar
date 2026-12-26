@@ -2263,6 +2263,8 @@ Read the [guide to bulk data](../guide/bulk-data.md) for examples, status codes 
 
 **Sources:** Welford 1962 (not read); Chan 1983 (not read); method: `docs/methods/bulk.md#call_batch_stats`.
 
+**C:** `rm_solar_bulk_call_stats` (and `_f32`) is the C form, with a pointer to a `rm_solar_bulk_stats` whose first field is its own size (NULL means no statistics); `rm_solar_bulk_stats_merge` merges two structures. It calls this function, so the method and the Sources are the same. The statistics describe the results of the formula, not the uncertainty of the inputs; a failed row is counted and left out; a percentile from a histogram is a range between two bin edges. See `docs/c-api.md`.
+
 **Example:** `println!("{:?}", ricemath_solar::bulk::function_by_name("ross_temperature").map(|f| f.outputs.len()));` prints Some(1).
 
 ### call_batch_stats_f32

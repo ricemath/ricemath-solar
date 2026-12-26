@@ -14,7 +14,7 @@ signatures: |
 summary: "bulk call: one call runs a function of the table on many rows, with a status code for each row"
 fixture: none
 formula: "none of its own: each row is the plain function of the same name; the sources are those of that function"
-range_note: "call_batch_stats and call_batch_stats_f32 (tests/bulk_statistics_rust.rs) equal a second pass over the stored results; the lengths of the arrays are the number of rows, or 1 for an input; the codes are in the module doc of src/bulk.rs; the C calls rm_solar_bulk_function_id, rm_solar_bulk_call and rm_solar_bulk_call_f32 (capi/tests/bulk.rs) and the Python calls call_batch and call_array (tests/test_bdd_bulk_bindings.py) use the same function numbers and codes"
+range_note: "call_batch_stats and call_batch_stats_f32 (tests/bulk_statistics_rust.rs) equal a second pass over the stored results; the lengths of the arrays are the number of rows, or 1 for an input; the codes are in the module doc of src/bulk.rs; the C calls rm_solar_bulk_function_id, rm_solar_bulk_call and rm_solar_bulk_call_f32 (capi/tests/bulk.rs) and the C statistics calls rm_solar_bulk_call_stats, rm_solar_bulk_call_stats_f32 and rm_solar_bulk_stats_merge (capi/tests/bulk_stats.rs; they call call_batch_stats, so the sources are the entries above) and the Python calls call_batch and call_array (tests/test_bdd_bulk_bindings.py) use the same function numbers and codes"
 citations:
   - source: "Welford, B. P. (1962). Note on a Method for Calculating Corrected Sums of Squares and Products. Technometrics 4(3), 419-420. doi:10.1080/00401706.1962.10490022; used for the one-value update of the mean and the sum of squares; the derivation is in docs/methods/bulk.md"
     locator: "missing"

@@ -2,6 +2,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 mod bulk;
+pub use bulk::{RmSolarBulkStats, RmSolarHistogram, RmSolarLimit, RmSolarSummary};
 pub mod measured;
 pub mod propagate;
 pub use measured::exports::*;
@@ -1104,6 +1105,79 @@ pub unsafe extern "C" fn rm_solar_table_iam_f32(
         ),
         detail,
     )
+}
+/// Run a bulk function in f64 with optional statistics. `stats` is null (none, the bits of
+/// `rm_solar_bulk_call`) or a `rm_solar_bulk_stats` whose first field is its own size. `outputs`
+/// may be null, or point to a null result: only the statistics are then wanted. `row_status`
+/// has `rows` codes. The statistics describe the results of the formula, not the uncertainty
+/// of the inputs; a failed row is counted and left out. An unknown size gives kind 1 and
+/// nothing is written. Statistics need the std feature.
+/// # Safety
+/// As `rm_solar_bulk_call`; `stats` is null or valid for reads and writes of its size, and its
+/// arrays are valid for the counts that it gives. `detail` is null or valid for one write.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_solar_bulk_call_stats(
+    function: u32,
+    rows: u64,
+    inputs: *const *const f64,
+    input_lengths: *const u64,
+    outputs: *const *mut f64,
+    row_status: *mut i32,
+    stats: *mut RmSolarBulkStats,
+    detail: *mut RmSolarErrorDetail,
+) -> i32 {
+    let raw = bulk::Raw {
+        function,
+        rows,
+        inputs,
+        lengths: input_lengths,
+        outputs,
+        status: row_status,
+    };
+    finish(
+        bulk::call_stats(&raw, stats, solar::bulk::call_batch_stats),
+        detail,
+    )
+}
+/// The f32 form of `rm_solar_bulk_call_stats`.
+/// # Safety
+/// As `rm_solar_bulk_call_stats`, with float arrays.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_solar_bulk_call_stats_f32(
+    function: u32,
+    rows: u64,
+    inputs: *const *const f32,
+    input_lengths: *const u64,
+    outputs: *const *mut f32,
+    row_status: *mut i32,
+    stats: *mut RmSolarBulkStats,
+    detail: *mut RmSolarErrorDetail,
+) -> i32 {
+    let raw = bulk::Raw {
+        function,
+        rows,
+        inputs,
+        lengths: input_lengths,
+        outputs,
+        status: row_status,
+    };
+    finish(
+        bulk::call_stats(&raw, stats, solar::bulk::call_batch_stats_f32),
+        detail,
+    )
+}
+/// Merge `src` into `dst`: counts add, and the smallest and largest keep their row. Both must
+/// have the same parts, limits, histogram bins and edges, and group count; otherwise kind 1 and
+/// `dst` is not changed. A size that is not known gives kind 1. `dst` and `src` are distinct.
+/// # Safety
+/// Both are valid statistics structures with valid arrays. `detail` is null or valid.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_solar_bulk_stats_merge(
+    dst: *mut RmSolarBulkStats,
+    src: *const RmSolarBulkStats,
+    detail: *mut RmSolarErrorDetail,
+) -> i32 {
+    finish(bulk::merge(dst, src), detail)
 }
 #[cfg(test)]
 mod tests {
