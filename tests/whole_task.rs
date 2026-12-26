@@ -3,11 +3,21 @@
 use ricemath_solar::whole_task::{ClearSky, Panel, panel_energy_day};
 
 const fn panel(tilt: f64, azimuth: f64, area_m2: f64, efficiency: f64) -> Panel {
-    Panel { tilt, azimuth, area_m2, efficiency }
+    Panel {
+        tilt,
+        azimuth,
+        area_m2,
+        efficiency,
+    }
 }
 
 const fn sky(linke_turbidity: f64, albedo: f64, solar_constant: f64, delta_t: f64) -> ClearSky {
-    ClearSky { linke_turbidity, albedo, solar_constant, delta_t }
+    ClearSky {
+        linke_turbidity,
+        albedo,
+        solar_constant,
+        delta_t,
+    }
 }
 use ricemath_solar::{Error, Site};
 
