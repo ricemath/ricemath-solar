@@ -17,6 +17,7 @@ import sys
 import tempfile
 import threading
 from array import array
+from operator import itemgetter
 from pathlib import Path
 from typing import Any
 
@@ -64,7 +65,7 @@ def second_pass(out: array, status: array, first: int = 0) -> dict[str, Any]:
     vals = [v for v, _ in good]
     mean = math.fsum(vals) / len(vals) if vals else math.nan
     var = math.fsum((v - mean) ** 2 for v in vals) / (len(vals) - 1) if len(vals) > 1 else math.nan
-    lo = min(good, key=lambda g: (g[0], g[1]), default=None)
+    lo = min(good, key=itemgetter(0, 1), default=None)
     hi = max(good, key=lambda g: (g[0], -g[1]), default=None)
     std = math.sqrt(var) if vals and len(vals) > 1 else math.nan
     return {
@@ -114,7 +115,8 @@ def test_statistics_only() -> None:
     """values=False makes no result array and gives the same statistics."""
     np = pytest.importorskip("numpy")
     ghi = np.array(column(300, bad=(5,)))
-    full = p.call_array(NAME, [ghi, [20.0], [45.0]], summary=True)
+    args = [ghi, [20.0], [45.0]]
+    full = p.call_array(NAME, args, summary=True)
     only = p.call_array(NAME, [ghi, [20.0], [45.0]], summary=True, values=False)
     assert only[0] == ()
     a, b = full[2].summary, only[2].summary
