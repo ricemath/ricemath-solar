@@ -28,3 +28,7 @@ cell("=SOLAR.FAIMAN_TEMPERATURE(800,25,2,25,6.84)", (): number =>
 );
 cell("=SOLAR.RELATIVE_AIR_MASS(-1)", (): number => solar.relative_air_mass(-1));
 cell("=SOLAR.SAPM_IAM(30,{1,0})", (): number => solar.sapm_iam(30, [[1, 0]]));
+cell("=SOLAR.AIRMASS_KASTEN1966(30)", (): number => solar.airmass_kasten1966(30));
+cell("=SOLAR.DISC_KN(0.5,1.5)", (): number => solar.disc_kn(0.5, 1.5));
+cell("=SOLAR.DISC(600,40,1361,1.3)", (): number => solar.disc(600, 40, 1361, 1.3));
+cell("=SOLAR.DISC(600,90,1361,1.3)", (): number => solar.disc(600, 90, 1361, 1.3));

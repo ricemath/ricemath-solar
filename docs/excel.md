@@ -222,6 +222,9 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 | `SOLAR.PEREZ_COMPONENTS` | [details](#perez_components) | Gives the even, Sun-side and horizon parts of the Perez sky light. |
 | `SOLAR.KLUCHER_SKY_DIFFUSE` | [details](#klucher_sky_diffuse) | Estimates scattered sky light on a sloped panel with uneven sky brightness. |
 | `SOLAR.KING_SKY_DIFFUSE` | [details](#king_sky_diffuse) | Estimates scattered sky light on a sloped panel with a correction based on Sun height. |
+| `SOLAR.AIRMASS_KASTEN1966` | [details](#airmass_kasten1966) | Estimates how much air the sunlight crosses compared with a Sun straight overhead. |
+| `SOLAR.DISC_KN` | [details](#disc_kn) | Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. |
+| `SOLAR.DISC` | [details](#disc) | Splits measured sunlight on level ground into its direct beam part with the DISC model. |
 
 ### delta_t
 
@@ -1710,9 +1713,83 @@ The largest error is in the `worst` value of the [validation report](https://git
 
 Newest first. The Excel add-ins have no registry release. You build them from a checkout.
 
+### `AIRMASS_KASTEN1966`
+
+- **In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
+
+- **Call:** `=SOLAR.AIRMASS_KASTEN1966(zenith)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `zenith` | number | degrees from vertical | Sun position | [0, 90). |
+
+- **Result:** Relative air mass, no unit, at least 1. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.AIRMASS_KASTEN1966(30)
+  -> 1.15360795636
+  ```
+
+- **Method:** Uses the Kasten 1966 fit of the DISC report. Pass the result through `SOLAR.ABSOLUTE_AIR_MASS` before `SOLAR.DISC`.
+
+### `DISC_KN`
+
+- **In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
+
+- **Call:** `=SOLAR.DISC_KN(kt, airmass)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `kt` | number | no unit | clearness index | [0, 1]. |
+  | `airmass` | number | no unit | absolute air mass | greater than 0; above 12 it is set to 12. |
+
+- **Result:** Direct beam transmittance `Kn`, no unit, at least 0. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.DISC_KN(0.5,1.5)
+  -> 0.160475332728
+  ```
+
+- **Method:** Uses the DISC fit of Maxwell 1987. A negative result is set to 0.
+
+### `DISC`
+
+- **In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
+
+- **Call:** `=SOLAR.DISC(ghi, zenith, i0_normal, airmass_absolute)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ghi` | number | W/m² | all sunlight on a horizontal surface | at least 0. |
+  | `zenith` | number | degrees from vertical | Sun position | [0, 90). |
+  | `i0_normal` | number | W/m² | direct sunlight outside the atmosphere on a surface facing the Sun | greater than 0. |
+  | `airmass_absolute` | number | no unit | air mass corrected for pressure | greater than 0; above 12 it is set to 12. |
+
+- **Result:** Direct normal irradiance in W/m², at least 0. It is 0 when `ghi` is 0. In Excel the result is one number.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.DISC(600,40,1361,1.3)
+  -> 333.365122670
+  ```
+
+- **Method:** Uses the DISC model of Maxwell 1987. The clearness index is set to 1 when it is above 1.
+
 ### Unreleased
 
 - Excel users can build the Office add-in and the XLL add-in from a checkout. See this page and the [XLL page](https://github.com/ricemath/ricemath-solar/blob/main/docs/excel-xll.md).
+- Three functions for direct normal irradiance with the DISC model: `SOLAR.AIRMASS_KASTEN1966`, `SOLAR.DISC_KN` and `SOLAR.DISC`.
 - More functions are available: sunrise and sunset, simple Sun directions, daily sunlight energy, tracker movement, row shade, more models to split sunlight into direct and scattered parts, more models for scattered light on sloped panels, light entry losses and cell temperature.
 
 Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-solar/blob/main/CHANGELOG.md).
@@ -1850,6 +1927,10 @@ Formula | Value | Hover message (errors only)
 =SOLAR.FAIMAN_TEMPERATURE(800,25,2,25,6.84) | 45.6825232678
 =SOLAR.RELATIVE_AIR_MASS(-1) | #NUM! | invalid_input (zenith): must be finite and in its stated interval
 =SOLAR.SAPM_IAM(30,{1,0}) | #VALUE! | bad_call
+=SOLAR.AIRMASS_KASTEN1966(30) | 1.15360795636
+=SOLAR.DISC_KN(0.5,1.5) | 0.160475332728
+=SOLAR.DISC(600,40,1361,1.3) | 333.365122670
+=SOLAR.DISC(600,90,1361,1.3) | #NUM! | invalid_input (zenith): must be below 90 degrees
 ```
 
 The complete source of `excel/examples/example.ts`:
@@ -1885,6 +1966,10 @@ cell("=SOLAR.FAIMAN_TEMPERATURE(800,25,2,25,6.84)", (): number =>
 );
 cell("=SOLAR.RELATIVE_AIR_MASS(-1)", (): number => solar.relative_air_mass(-1));
 cell("=SOLAR.SAPM_IAM(30,{1,0})", (): number => solar.sapm_iam(30, [[1, 0]]));
+cell("=SOLAR.AIRMASS_KASTEN1966(30)", (): number => solar.airmass_kasten1966(30));
+cell("=SOLAR.DISC_KN(0.5,1.5)", (): number => solar.disc_kn(0.5, 1.5));
+cell("=SOLAR.DISC(600,40,1361,1.3)", (): number => solar.disc(600, 40, 1361, 1.3));
+cell("=SOLAR.DISC(600,90,1361,1.3)", (): number => solar.disc(600, 90, 1361, 1.3));
 ```
 
 ---

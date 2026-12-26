@@ -1811,6 +1811,81 @@
       }
     },
     {
+      "id": "AIRMASS_KASTEN1966",
+      "name": "AIRMASS_KASTEN1966",
+      "description": "Estimate relative air mass with the Kasten 1966 fit used by the DISC model.",
+      "parameters": [
+        {
+          "name": "zenith",
+          "description": "Zenith in degrees, finite in [0, 90).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DISC_KN",
+      "name": "DISC_KN",
+      "description": "Find the DISC direct beam transmittance Kn.",
+      "parameters": [
+        {
+          "name": "kt",
+          "description": "Clearness index, dimensionless, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "airmass",
+          "description": "Absolute air mass, dimensionless, finite > 0; above 12 it is set to 12.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DISC",
+      "name": "DISC",
+      "description": "Estimate direct normal irradiance from global horizontal irradiance with the DISC model.",
+      "parameters": [
+        {
+          "name": "ghi",
+          "description": "Global horizontal irradiance in W/m², finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zenith",
+          "description": "Zenith in degrees, finite in [0, 90).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i0_normal",
+          "description": "Extraterrestrial normal irradiance in W/m², finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "airmass_absolute",
+          "description": "Absolute air mass, dimensionless, finite > 0; above 12 it is set to 12.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "DELTA_T",
       "name": "DELTA_T",
       "description": "Estimate TT minus UT from a decimal year. Future values are predictions.",

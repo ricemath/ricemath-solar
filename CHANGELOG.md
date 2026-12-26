@@ -4,6 +4,7 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 
 ## Unreleased
 
+- CI: the GitHub `gate` workflow runs for pushes to `main`, `dev-*` and `release/**` and for tags, and for pull requests, not for each `task/...` branch push; a newer push cancels the older run of the same ref except for tags and `release/` refs.
 - JavaScript (WebAssembly): bulk call `module.bulk(name, inputs)` with `Float64Array` columns, over the new exports `rm_solar_wasm_bulk_*` (one boundary crossing for a whole column; same table, codes and constant-input rule as Rust, C and Python). Docs: the guide `docs/guide/bulk-data.md` has a section for R, MATLAB, Go, JavaScript, Java, C# and Fortran; `docs/bulk-facts.json` lists these languages. Ada, Perl, COBOL and Excel list the bulk call as missing.
 - C library: `rm_solar_airmass_kasten1966_u`, `rm_solar_airmass_kasten1966_f32_u`, `rm_solar_perez_components_u` and the two `_propagate` calls for `airmass_kasten1966` and `perez_components`. The gate fails when a Rust `_u` or `_propagate` function whose plain function is in the C header has no call in `ricemath_solar_uncertain.h`.
 - Go: `PerezComponentsU` and `PerezComponentsPropagate`. `airmass_kasten1966` stays in the Go list of functions without a plain Go form.
@@ -19,6 +20,7 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 - Go: `U` and `Propagate` forms for `BolandDiffuseFraction`, `MaskingAngle`, `UnixToJulianDay`, `TrackerIdealRotation`, `AnalyticSunPosition` and `TrackerSurface`, and a coverage test that compares the C header with go/. Plain calls do not change. `SpaGeocentric` and `SunRiseTransitSet` still lack a form.
 - Python: workflow jobs `sdist` (source package, installs with no built C library) and `freethreaded` (wheels for Python 3.14t); feature `free-threaded` of the pyo3 module; both build `extra-` artifacts that `publish` does not take.
 - Excel XLL: `SOLAR.PEREZ_COMPONENTS` (three cells in one row); the replay test covers it. Its `_U` form is not offered: the C header has none.
+- Go, Ada, WebAssembly and JavaScript, and the Excel add-in: `airmass_kasten1966`, `disc_kn` and `disc` (DISC direct normal irradiance, Maxwell 1987). The Go bulk call does not have them yet.
 - Rust: DISC decomposition `disc`, `disc_kn` and `airmass_kasten1966` (Maxwell 1987) in `decomposition`. Present results do not change.
 - Rust: `transposition::perez_sky_diffuse` and `perez_components` (Perez 1990 sky diffuse model, eight clearness bins).
 - Go, Ada, WebAssembly and JavaScript, and the Excel add-in: `perez_sky_diffuse` and `perez_components` (Perez 1990 sky diffuse model).

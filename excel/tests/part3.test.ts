@@ -10,11 +10,13 @@ const path = process.env.RICEMATH_SOLAR_RESULTS;
 assert.ok(wasm && path);
 const solar = await load(await readFile(wasm));
 setEngine(solar);
+// The DISC functions replay the files of tests/data (see the DISC test below), not the shared rows.
+const discNames = ["airmass_kasten1966", "disc_kn", "disc"];
 const names = [
   ...solar.functionNames.slice(0, 5),
   ...solar.functionNames.slice(14, 21),
   ...solar.functionNames.slice(41),
-].filter((name) => !name.startsWith("perez_"));
+].filter((name) => !name.startsWith("perez_") && !discNames.includes(name));
 const rows = results(path);
 const bindings = new Map<string, (...args: never[]) => unknown>(Object.entries(functions));
 const fields = Object.keys(solar.f64.spaGeocentric(2451545, 0));
@@ -122,4 +124,38 @@ await test("Given valid Perez inputs, when the Excel wrappers run, then bits mat
   assert.throws(() => functions.perez_components(-1, 180, 40, 180, 800, 100, 1361, 1.3), {
     code: ExcelErrorCode.NUM,
   });
+});
+
+await test("Given the DISC reference files, when the Excel wrappers run, then values match within the file tolerance and a bad input is NUM", async (): Promise<void> => {
+  const bound: Record<string, (...args: number[]) => number> = {
+    airmass_kasten1966: functions.airmass_kasten1966,
+    disc_kn: functions.disc_kn,
+    disc: functions.disc,
+  };
+  const count: Record<string, number> = { airmass_kasten1966: 1, disc_kn: 2, disc: 4 };
+  let checked = 0;
+  let errors = 0;
+  const text = await readFile("tests/data/disc.tsv", "utf8");
+  const lines = text.split("\n").filter((line) => line !== "" && !line.startsWith("#"));
+  const head = (lines.shift() ?? "").split("\t");
+  for (const line of lines) {
+    const cell = Object.fromEntries(line.split("\t").map((v, i) => [head[i] ?? "", v]));
+    const name = cell.function ?? "";
+    const input = Array.from({ length: count[name] ?? 0 }, (_, i) =>
+      Number(cell[`a${String(i + 1)}`]),
+    );
+    const fn = bound[name];
+    assert.ok(fn, name);
+    if (cell.error !== "-") {
+      assert.throws(() => fn(...input), { code: ExcelErrorCode.NUM }, line);
+      errors++;
+    } else {
+      const limit = Number(cell.k) * 2 ** -52 * Number(cell.scale);
+      assert.ok(Math.abs(fn(...input) - Number(cell.o)) <= limit, line);
+      checked++;
+    }
+  }
+  assert.ok(checked > 0 && errors > 0);
+  assert.throws(() => functions.disc(600, 90, 1361, 1.3), { code: ExcelErrorCode.NUM });
+  assert.equal(bits(functions.disc(600, 40, 1361, 1.3)), bits(solar.f64.disc(600, 40, 1361, 1.3)));
 });

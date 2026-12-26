@@ -40,5 +40,14 @@ the fixture file. Both types compute in `f64` and round once.
 
 - `_u` and `_propagate` versions: the fit is empirical with no stated input uncertainty and a step at
   `kt = 0.60`, so a first-order rule gives no trustworthy value. Not added.
-- `capi/` and language bindings: later tasks read the signatures above.
+- Bulk calls: the Go bulk table does not have the three functions yet.
 - Cap of `In` by `ghi / cos z`: the report gives no rule. Not applied.
+
+## Languages that have the functions now
+
+Rust, the C library and the languages over it, Go, Ada, WebAssembly with JavaScript, and the Excel
+add-in. Go and Ada are native ports of the Rust code. JavaScript calls the WebAssembly module as
+`airmassKasten1966`, `discKn` and `disc`. Excel has `SOLAR.AIRMASS_KASTEN1966`, `SOLAR.DISC_KN` and
+`SOLAR.DISC`. Each test replays `tests/data/disc.tsv` and `tests/data/disc_f32.tsv` (Go, Ada and
+JavaScript; Excel uses the f64 file) and tests invalid input. Every language page has the three
+functions.
