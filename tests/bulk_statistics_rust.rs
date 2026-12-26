@@ -2,6 +2,7 @@
 //! stored results, zero rows, all rows failed, limits and bin edges, chunks, groups, four
 //! threads with merge, no stored column, and bits equal to the call with no statistics.
 
+use ricemath_solar::Float;
 use ricemath_solar::bulk::{
     BulkStatistics, Groups, Histogram, LimitCount, RunningSummary, StatsCallError, call_batch,
     call_batch_stats, call_batch_stats_f32, function_by_name,
@@ -13,12 +14,17 @@ fn id() -> u32 {
     function_by_name("ross_temperature").unwrap().id
 }
 
+/// A small count as a float, exactly.
+fn small(n: usize) -> f64 {
+    f64::from(u32::try_from(n).unwrap())
+}
+
 /// The first input of row `r`: a ramp with a bad row (negative) every 17th row.
 fn ghi(r: usize) -> f64 {
     if r % 17 == 5 {
         -1.0
     } else {
-        100.0 + 4.0 * (r % 50) as f64 + (r / 50) as f64
+        100.0 + 4.0 * small(r % 50) + small(r / 50)
     }
 }
 
@@ -42,7 +48,7 @@ fn second_pass(out: &[f64], st: &[i32]) -> (u64, u64, f64, f64, usize, f64, usiz
         .filter(|(r, _)| st[*r] == 0)
         .map(|(r, v)| (r, *v))
         .collect();
-    let n = good.len() as f64;
+    let n = small(good.len());
     let mean = good.iter().map(|g| g.1).sum::<f64>() / n;
     let var = good.iter().map(|g| (g.1 - mean).powi(2)).sum::<f64>() / (n - 1.0);
     let mut lo = good[0];
@@ -142,7 +148,7 @@ fn limits_and_histogram_equal_a_second_pass() {
     let limit = good[3];
     let (low, high) = (
         good[0].min(good[1]),
-        good.iter().cloned().fold(f64::MIN, f64::max),
+        good.iter().copied().fold(f64::MIN, f64::max),
     );
     let mut lim = [LimitCount::new(limit)];
     let mut counts = [0_u64; 8];
@@ -170,7 +176,11 @@ fn limits_and_histogram_equal_a_second_pass() {
         } else if *v >= high {
             a += 1;
         } else {
-            expect[(((v - low) / width) as usize).min(7)] += 1;
+            let bin = (0..8_u32)
+                .rev()
+                .find(|k| *v >= low + width * f64::from(*k))
+                .unwrap();
+            expect[usize::try_from(bin).unwrap()] += 1;
         }
     }
     assert_eq!((h.below(), h.above()), (b, a));
@@ -214,7 +224,7 @@ fn chunks_keep_whole_file_row_numbers() {
 fn each_group_has_its_summary() {
     let x = column(ROWS);
     let (out, st) = stored(&x);
-    let ids: Vec<u32> = (0..ROWS).map(|r| (r % 3) as u32).collect();
+    let ids: Vec<u32> = (0..ROWS).map(|r| u32::try_from(r % 3).unwrap()).collect();
     let mut sums = [RunningSummary::new(); 3];
     let mut stats = BulkStatistics {
         groups: Some(Groups {
@@ -225,13 +235,13 @@ fn each_group_has_its_summary() {
     };
     let mut st2 = vec![0; ROWS];
     call_batch_stats(id(), &[&x, &[20.0], &[45.0]], None, &mut st2, 0, &mut stats).unwrap();
-    for g in 0..3 {
+    for (g, sum) in sums.iter().enumerate() {
         let o: Vec<f64> = (0..ROWS).filter(|r| r % 3 == g).map(|r| out[r]).collect();
         let s: Vec<i32> = (0..ROWS).filter(|r| r % 3 == g).map(|r| st[r]).collect();
         let (n, failed, mean, _, _, _, _, hv) = second_pass(&o, &s);
-        assert_eq!((sums[g].count(), sums[g].failed()), (n, failed));
-        assert!(close(sums[g].mean().unwrap(), mean));
-        assert_eq!(sums[g].max().unwrap().1, hv);
+        assert_eq!((sum.count(), sum.failed()), (n, failed));
+        assert!(close(sum.mean().unwrap(), mean));
+        assert_eq!(sum.max().unwrap().1, hv);
     }
 }
 
@@ -349,7 +359,7 @@ fn statistics_without_a_stored_column() {
         assert_eq!(p.to_bits(), q.to_bits());
     }
     // The f32 form gives statistics too.
-    let x32: Vec<f32> = x.iter().map(|v| *v as f32).collect();
+    let x32: Vec<f32> = x.iter().map(|v| <f32 as Float>::from_f64(*v)).collect();
     let mut c = RunningSummary::new();
     let mut stats = BulkStatistics {
         summary: Some(&mut c),
