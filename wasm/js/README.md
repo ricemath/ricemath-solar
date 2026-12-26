@@ -98,6 +98,7 @@ Not in this language: abs, acos, asin, atan, atan2, cos, degrees, exp, exp_m1, f
 | Incidence angle modifier | [`ashraeIam`](#ashraeiam), [`martinRuizIam`](#martinruiziam), [`physicalIam`](#physicaliam), [`schlickIam`](#schlickiam), [`sapmIam`](#sapmiam), [`tableIam`](#tableiam) |
 | Module and cell temperature | [`sandiaModuleTemperature`](#sandiamoduletemperature), [`sandiaCellTemperature`](#sandiacelltemperature), [`faimanTemperature`](#faimantemperature), [`pvsystTemperature`](#pvsysttemperature), [`rossTemperature`](#rosstemperature), [`noctSimpleTemperature`](#noctsimpletemperature), [`genericLinearTemperature`](#genericlineartemperature) |
 | Single-diode module current and voltage | [`desotoParameters`](#desotoparameters), [`currentAtVoltage`](#currentatvoltage), [`voltageAtCurrent`](#voltageatcurrent), [`openCircuitVoltage`](#opencircuitvoltage), [`shortCircuitCurrent`](#shortcircuitcurrent), [`maxPowerPoint`](#maxpowerpoint) |
+| Whole task: clear-sky energy of a panel in one day | [`panelEnergyDay`](#panelenergyday) |
 | Trackers and row shade | [`trackerIdealRotation`](#trackeridealrotation), [`trackerRotation`](#trackerrotation), [`trackerSurface`](#trackersurface), [`profileAngle`](#profileangle), [`maskingAngle`](#maskingangle), [`rowShadedFraction`](#rowshadedfraction), [`maskedSkyViewFactor`](#maskedskyviewfactor) |
 
 Words used on this page:
@@ -2240,6 +2241,48 @@ console.log(m.v_mp, m.p_mp, m.fill_factor);
 ```
 
 **Method:** Uses the single-diode model and the De Soto equations.
+
+### `panelEnergyDay`
+
+**In plain words:** Gives the clear-sky energy that one tilted panel receives in one local day, in one object.
+
+**Call:** `solar.f64.panelEnergyDay(input)`. TypeScript signature: `panelEnergyDay(input: PanelEnergyDayInput): PanelEnergyDay`. Single precision: `solar.f32.panelEnergyDay` takes the same argument and rounds the inputs to single precision. It has no measured form: to see the effect of the least known input, call two times, with `linke_turbidity` plus and minus its standard deviation.
+
+**Inputs:** one object with these names.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `year`, `month`, `day` | number | no unit | a real calendar date | year in -2000 to 6000, month 1 to 12 |
+| `utc_offset_hours` | number | hours | local time minus UTC | -14 to 14 |
+| `site` | object | see `solarPosition` | latitude, longitude, elevation, pressure, temperature, atmospheric_refraction | as for `solarPosition` |
+| `panel` | object | degrees, m2, fraction | `tilt` 0 to 180, `azimuth` 0 to 360, `area_m2` greater than 0, `efficiency` greater than 0 and at most 1 | see the unit |
+| `sky` | object | see the field | `linke_turbidity` at least 1, `albedo` 0 to 1, `solar_constant` (W/m2) greater than 0, `delta_t` (s) | see the field |
+| `steps` | number | no unit | steps in the day | 24 to 86400 (1440 is one minute) |
+
+**Result:** An object with beam, sky_diffuse, ground_reflected, plane_energy and horizontal_energy (Wh/m2), peak_irradiance (W/m2), peak_hour (local hour 0 to 24, or `null` when no step has sun), sun_hours (h) and output_kwh (kWh). Type: `PanelEnergyDay`.
+
+**Errors:**
+
+- `invalid_input`: an input breaks a rule in the Inputs table. The `input` member names the field (for example `steps`, `month` or `linke_turbidity`). Give a value inside the limits.
+- `bad_call`: an input is missing or is not a number.
+
+**Example:**
+
+```js
+const site = {latitude: 48, longitude: 11, elevation: 500, pressure: 954.6, temperature: 12, atmospheric_refraction: 0.5667};
+const day = solar.f64.panelEnergyDay({
+  year: 2026, month: 6, day: 21, utc_offset_hours: 1, site,
+  panel: {tilt: 30, azimuth: 180, area_m2: 10, efficiency: 0.2},
+  sky: {linke_turbidity: 3, albedo: 0.2, solar_constant: 1361, delta_t: 69.2}, steps: 1440,
+});
+console.log(day.plane_energy.toFixed(1), day.output_kwh.toFixed(2));
+```
+
+```text
+8262.2 16.52
+```
+
+**Method:** For each step of the day it calls the plain functions of this package (`solarPosition`, `relativeAirMass`, `absoluteAirMass`, `ineichenPerez`, `beamComponent`, `hayDaviesSkyDiffuse`, `groundDiffuse`) and adds the irradiances over the day. Clear sky only: no clouds, no temperature, wiring or inverter loss. The method page is `docs/methods/whole_task.md`.
 
 ### Bulk calls
 
