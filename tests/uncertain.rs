@@ -3,14 +3,6 @@
 //! bit equality with the plain call, exact inputs, near-limit warnings, correlation checks and
 //! fixed-seed Monte Carlo runs.
 
-#![expect(
-    clippy::float_cmp,
-    clippy::cast_precision_loss,
-    clippy::type_complexity,
-    clippy::doc_markdown,
-    reason = "test code: reference replay and a sampler"
-)]
-
 use ricemath_solar::cell_temperature as ct;
 use ricemath_solar::position as po;
 use ricemath_solar::uncertain::{
@@ -22,17 +14,12 @@ use ricemath_solar::{
 
 const DATA: &str = include_str!("data/uncertain_reference.tsv");
 
+type PropFn<const N: usize> =
+    fn(&[f64; N], &[f64; N], Option<&[[f64; N]; N]>) -> Result<Propagated<f64, N>, UncertainError>;
+type Out = (f64, f64, Vec<f64>);
 type Prop = fn(&[f64; 7], &[f64; 7]) -> (f64, f64, Vec<f64>);
 
-fn run<const N: usize>(
-    f: fn(
-        &[f64; N],
-        &[f64; N],
-        Option<&[[f64; N]; N]>,
-    ) -> Result<Propagated<f64, N>, UncertainError>,
-    v: &[f64; 7],
-    u: &[f64; 7],
-) -> (f64, f64, Vec<f64>) {
+fn run<const N: usize>(f: PropFn<N>, v: &[f64; 7], u: &[f64; 7]) -> Out {
     let vv: [f64; N] = core::array::from_fn(|i| v[i]);
     let uu: [f64; N] = core::array::from_fn(|i| u[i]);
     let r = f(&vv, &uu, None).unwrap();
@@ -164,7 +151,8 @@ fn cells(line: &str, from: usize) -> [f64; 7] {
 }
 
 fn close(a: f64, b: f64, tol: f64) -> bool {
-    (a - b).abs() <= tol * b.abs().max(1e-300) || a == b
+    (a - b).abs() <= tol * b.abs().max(1e-300)
+        || a.partial_cmp(&b) == Some(core::cmp::Ordering::Equal)
 }
 
 #[test]
@@ -299,7 +287,11 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        let m = self.0 >> 11;
+        let hi = u32::try_from(m >> 32).unwrap();
+        let lo = u32::try_from(m & 0xFFFF_FFFF).unwrap();
+        // exact: m has 53 bits, so the two parts and their sum are exact in f64
+        (f64::from(hi) * 4_294_967_296.0 + f64::from(lo) + 0.5) / 9_007_199_254_740_992.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.uniform(), self.uniform());
@@ -307,7 +299,7 @@ impl Rng {
     }
 }
 
-/// Sample standard deviation of `f` for inputs `v` with std_devs `u`, where inputs 0 and 2 have correlation `rho`.
+/// Sample standard deviation of `f` for inputs `v` with `std_devs` `u`, where inputs 0 and 2 have correlation `rho`.
 fn monte_carlo<const N: usize>(
     v: [f64; N],
     u: [f64; N],

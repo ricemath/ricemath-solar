@@ -20,6 +20,10 @@ Each file has one `env` block at the top. Change only these values for another l
 The `publish` job of `wheels.yml` has fixed text, because PyPI and `tools/gate.sh` check it.
 Change its package name and URL by hand.
 
+## Package test
+
+In the jobs native, Alpine and emulated of `release-ci.yml`, the main crate is tested from its unpacked `.crate` package, as a user gets it. The core crate is copied into the unpacked folder only for this test, with `LIB_CORE_PATCH`, until its release is on crates.io. The other crates of the workspace keep their tests (`--workspace --exclude`). The emulated job needs `.github/cross.toml`.
+
 ## Layers a library may lack
 
 - No C library: delete `c-release.yml` and the C steps of `release-ci.yml`.

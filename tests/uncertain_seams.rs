@@ -2,11 +2,6 @@
 //! exact inputs, near-limit warnings, corners and jumps at each seam, and fixed-seed Monte Carlo
 //! runs (one with linked inputs).
 
-#![expect(
-    clippy::cast_precision_loss,
-    reason = "test code: a sampler and exact comparisons of bits"
-)]
-
 use ricemath_solar::uncertain::{Measured, Output, OutputP, Uncertain, UncertainError, Warning};
 use ricemath_solar::{clearsky as cs, decomposition as dc};
 
@@ -29,7 +24,11 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        let m = self.0 >> 11;
+        let hi = u32::try_from(m >> 32).unwrap();
+        let lo = u32::try_from(m & 0xFFFF_FFFF).unwrap();
+        // exact: m has 53 bits, so the two parts and their sum are exact in f64
+        (f64::from(hi) * 4_294_967_296.0 + f64::from(lo) + 0.5) / 9_007_199_254_740_992.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.uniform(), self.uniform());
