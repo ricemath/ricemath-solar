@@ -12,13 +12,13 @@ func replayDisc[T Float](t *testing.T) {
 		f            func(string, []T) (T, error)
 		rows, errors int
 	}{
-		{"airmass_kasten1966", func(_ string, a []T) (T, error) { return AirmassKasten1966(a[0]) }, 14, 0},
-		{"disc_kn", func(_ string, a []T) (T, error) { return DiscKn(a[0], a[1]) }, 88, 0},
-		{"disc", func(_ string, a []T) (T, error) { return Disc(a[0], a[1], a[2], a[3]) }, 215, 0},
+		{"airmass_kasten1966", func(_ string, a []T) (T, error) { return AirmassKasten1966(a[0]) }, 14, 5},
+		{"disc_kn", func(_ string, a []T) (T, error) { return DiscKn(a[0], a[1]) }, 88, 8},
+		{"disc", func(_ string, a []T) (T, error) { return Disc(a[0], a[1], a[2], a[3]) }, 215, 15},
 	} {
 		rows, bad, worst := replay(t, path, c.name, c.f)
 		t.Logf("%s %s: rows=%d error rows=%d worst=%g", path, c.name, rows, bad, worst)
-		if rows != c.rows || bad < 1 && c.name != "airmass_kasten1966" {
+		if rows != c.rows || bad != c.errors {
 			t.Errorf("%s: counts %d %d", c.name, rows, bad)
 		}
 	}
