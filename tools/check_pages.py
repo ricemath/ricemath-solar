@@ -42,7 +42,7 @@ RUST_ONLY = {
     "desotoparameters", "currentatvoltage", "voltageatcurrent", "opencircuitvoltage",
     "shortcircuitcurrent", "maxpowerpoint",
     "callbatch", "callbatchf32", "callbatchstats", "callbatchstatsf32", "functionbyid",
-    "functionbyname",
+    "functionbyname", "panelenergyday",
 }
 PLACEHOLDERS = ("under-construction.md", "numbers-with-an-uncertainty.md")
 FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")

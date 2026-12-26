@@ -1,6 +1,14 @@
 //! Tests of `ricemath_solar::whole_task::panel_energy_day`.
 
 use ricemath_solar::whole_task::{ClearSky, Panel, panel_energy_day};
+
+const fn panel(tilt: f64, azimuth: f64, area_m2: f64, efficiency: f64) -> Panel {
+    Panel { tilt, azimuth, area_m2, efficiency }
+}
+
+const fn sky(linke_turbidity: f64, albedo: f64, solar_constant: f64, delta_t: f64) -> ClearSky {
+    ClearSky { linke_turbidity, albedo, solar_constant, delta_t }
+}
 use ricemath_solar::{Error, Site};
 
 const SITE: Site = Site {
@@ -34,8 +42,8 @@ fn call(
         d,
         1.0,
         &SITE,
-        &Panel::new(tilt, 180.0, 10.0, 0.2),
-        &ClearSky::new(turb, 0.2, 1361.0, 69.2),
+        &panel(tilt, 180.0, 10.0, 0.2),
+        &sky(turb, 0.2, 1361.0, 69.2),
         steps,
     )
 }
@@ -113,8 +121,8 @@ fn polar_night_is_not_an_error() {
         21,
         0.0,
         &site,
-        &Panel::new(30.0, 180.0, 10.0, 0.2),
-        &ClearSky::new(3.0, 0.2, 1361.0, 69.2),
+        &panel(30.0, 180.0, 10.0, 0.2),
+        &sky(3.0, 0.2, 1361.0, 69.2),
         24,
     )
     .unwrap();
@@ -133,8 +141,8 @@ fn run(offset: f64, panel: &Panel, sky: &ClearSky, steps: u32) -> &'static str {
 }
 
 fn date_name(y: i32, m: u32, d: u32) -> &'static str {
-    let panel = Panel::new(30.0, 180.0, 10.0, 0.2);
-    let sky = ClearSky::new(3.0, 0.2, 1361.0, 69.2);
+    let panel = panel(30.0, 180.0, 10.0, 0.2);
+    let sky = sky(3.0, 0.2, 1361.0, 69.2);
     match panel_energy_day(y, m, d, 1.0, &SITE, &panel, &sky, 24) {
         Err(Error::InvalidInput { name, .. }) => name,
         _ => "none",
@@ -143,8 +151,8 @@ fn date_name(y: i32, m: u32, d: u32) -> &'static str {
 
 #[test]
 fn bad_steps_and_dates() {
-    let panel = Panel::new(30.0, 180.0, 10.0, 0.2);
-    let sky = ClearSky::new(3.0, 0.2, 1361.0, 69.2);
+    let panel = panel(30.0, 180.0, 10.0, 0.2);
+    let sky = sky(3.0, 0.2, 1361.0, 69.2);
     assert_eq!(run(1.0, &panel, &sky, 23), "steps");
     assert_eq!(run(1.0, &panel, &sky, 86_401), "steps");
     assert_eq!(date_name(2026, 13, 21), "month");
@@ -169,8 +177,8 @@ fn bad_values_name_the_argument() {
     let outside = [14.5, 181.0, 361.0, 0.0, 1.5, 0.5, 1.5, 0.0, f64::NAN];
     for (i, (name, set)) in cases.iter().enumerate() {
         for v in [outside[i], f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-            let mut panel = Panel::new(30.0, 180.0, 10.0, 0.2);
-            let mut sky = ClearSky::new(3.0, 0.2, 1361.0, 69.2);
+            let mut panel = panel(30.0, 180.0, 10.0, 0.2);
+            let mut sky = sky(3.0, 0.2, 1361.0, 69.2);
             let mut offset = 1.0;
             set(v, &mut panel, &mut sky, &mut offset);
             let got = run(offset, &panel, &sky, 24);

@@ -27,19 +27,6 @@ pub struct Panel {
     pub efficiency: f64,
 }
 
-impl Panel {
-    /// Makes a panel. The values are checked by [`panel_energy_day`].
-    #[must_use]
-    pub const fn new(tilt: f64, azimuth: f64, area_m2: f64, efficiency: f64) -> Self {
-        Self {
-            tilt,
-            azimuth,
-            area_m2,
-            efficiency,
-        }
-    }
-}
-
 /// The clear sky of a day. The caller gives every value; the crate has no default.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ClearSky {
@@ -51,19 +38,6 @@ pub struct ClearSky {
     pub solar_constant: f64,
     /// `delta_t` (TT minus UT1) in seconds, as for [`crate::solar_position`].
     pub delta_t: f64,
-}
-
-impl ClearSky {
-    /// Makes a clear sky. The values are checked by [`panel_energy_day`].
-    #[must_use]
-    pub const fn new(linke_turbidity: f64, albedo: f64, solar_constant: f64, delta_t: f64) -> Self {
-        Self {
-            linke_turbidity,
-            albedo,
-            solar_constant,
-            delta_t,
-        }
-    }
 }
 
 /// The energy of a panel in one day.
@@ -138,6 +112,11 @@ fn days_in_month(year: i32, month: u32) -> u32 {
 /// the effect of the least known input, `linke_turbidity`, call two times, with the value plus
 /// and minus its standard deviation.
 ///
+/// # Usage
+///
+/// Use it to get the answer for a whole day of one panel in one record. Use the plain functions
+/// named in the method when you need one step or one part.
+///
 /// # Examples
 ///
 /// ```
@@ -152,8 +131,8 @@ fn days_in_month(year: i32, month: u32) -> u32 {
 ///     temperature: 12.0,
 ///     atmospheric_refraction: 0.5667,
 /// };
-/// let panel = Panel::new(30.0, 180.0, 10.0, 0.2);
-/// let sky = ClearSky::new(3.0, 0.2, 1361.0, 69.2);
+/// let panel = Panel { tilt: 30.0, azimuth: 180.0, area_m2: 10.0, efficiency: 0.2 };
+/// let sky = ClearSky { linke_turbidity: 3.0, albedo: 0.2, solar_constant: 1361.0, delta_t: 69.2 };
 /// let day = panel_energy_day(2026, 6, 21, 1.0, &site, &panel, &sky, 1440)?;
 /// // about 8262 Wh/m^2 on the plane and 16.5 kWh from the panel
 /// assert!((day.plane_energy - 8262.164).abs() < 0.01);
