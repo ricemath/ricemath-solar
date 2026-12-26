@@ -11,3 +11,18 @@ CRITERIA:
 2. Given the owner-supplied paper, when the D2.17 example is read, then the report row is yes or no with a read locator for the site, time and `delta_t`.
 3. Given no owner-supplied source, when the row runs, then it stops with an owner question and writes no locator it did not read.
 4. Given the change, when tools/gate.sh runs, then it ends GATE GREEN, each new test runs in under 5 seconds, with no whole-board read and no Petri change.
+
+KEY_TAIL: SVERIF-FIX-R5-1-CHECK-NEW-SCOPE-SKIPPED
+TITLE: Check the SKIPPED statements of the new scope of the SVERIF report
+SIZE: m
+DEPENDS_ON: none
+TEXT:
+Finding F6 (B): D1.28, D2.24 to D2.29, D3.17, D3.19, D3.21, D3.22, D4.24, D4.25, D4.27, D5.14, D5.15, D6.10 and D6.11 are SKIPPED with the reason "not checked in this row". No ignored tests exist to turn on. Add fresh points for `desoto_parameters`, `pvsyst_temperature_batch` and `ross_temperature_batch`; compare `call_batch*`, `call_batch_stats*` and `panel_energy_day` with a sum of the plain functions; compare the `_u` forms with a derivative that mpmath calculates and the `_propagate` forms with the `_u` forms; test the epsilon bin bounds of `perez_sky_diffuse`; then set each report row to yes or no with evidence. A check that fails stays as a test with `#[ignore = "<finding id>"]`.
+Files it may change: docs/sverif/report.md, docs/sverif/followups.md, tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given the fresh points of `desoto_parameters` and of the batch temperature functions, when `cargo test --offline --test sverif` runs, then each point is within the spec tolerance of mpmath.
+2. Given the `_u` forms of two families, when their `std_dev` is compared with the derivative that mpmath calculates, then the two agree within the tolerance of the uncertainty guide.
+3. Given the `_propagate` forms with no correlation, when they run, then value and `std_dev` equal those of the `_u` form.
+4. Given the report, when it is read, then D2.24 to D2.29, D3.17, D3.19, D3.21 and D3.22 are each yes or no with evidence, or SKIPPED with a reason that names a missing source.
+5. Given the change, when tools/gate.sh runs, then it ends GATE GREEN, each new test runs in under 5 seconds, with no whole-board read and no Petri change.
