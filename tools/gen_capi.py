@@ -14,6 +14,8 @@ MEASURED = ROOT / "capi/src/measured/exports.rs"
 MEASURED_SPA = ROOT / "capi/src/measured/spa.rs"
 # Exports that only the optional uncertainty header declares.
 OPTIONAL = {"rm_solar_note_text"}
+# Whole-task records (inputs of a day, not measured quantities): no measured twin.
+WHOLE_TASK_TYPES = {"rm_solar_panel", "rm_solar_clear_sky", "rm_solar_panel_energy_day"}
 # Exports that only the optional bulk header declares (the plain header does not change).
 BULK_PREFIX = "rm_solar_bulk_"
 FIXED = {"rm_solar_error_kind", "rm_solar_error_kind_name", "rm_solar_version"}
@@ -369,7 +371,7 @@ def uncertain(plain: str, exports_source: str, measured_source: str = "",
     for m in re.finditer(r"^typedef struct (\w+) \{ (.*?) \} \1;$", plain, re.MULTILINE):
         base, body = m[1], m[2]
         fields = re.findall(r"(double|float) (\w+);", body)
-        if base.endswith("_error_detail") or not fields:
+        if base.endswith("_error_detail") or not fields or base in WHOLE_TASK_TYPES:
             continue
         f32 = base.endswith("_f32")
         stem = base[:-4] if f32 else base
