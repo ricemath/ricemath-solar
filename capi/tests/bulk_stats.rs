@@ -3,7 +3,8 @@
 //! the task (C summary equals a second pass; NULL means no statistics; unknown size is refused;
 //! merge of two structures; structures that do not match; limits, histogram and groups; no stored
 //! column) has one test. The expected values come from the plain bulk call and a second pass.
-#[cfg(all(test, feature = "std"))]
+#![cfg(feature = "std")]
+#[cfg(test)]
 mod tests {
     use ricemath_solar::bulk::{call_batch, function_by_name};
     use ricemath_solar_capi as c;
@@ -46,7 +47,7 @@ mod tests {
         let ptrs = [x.as_ptr(), [20.0_f64].as_ptr(), [45.0_f64].as_ptr()];
         let lens = [x.len() as u64, 1, 1];
         let outs = [out.as_mut_ptr()];
-        let outp = if want {
+        let result = if want {
             outs.as_ptr()
         } else {
             core::ptr::null()
@@ -58,7 +59,7 @@ mod tests {
                 x.len() as u64,
                 ptrs.as_ptr(),
                 lens.as_ptr(),
-                outp,
+                result,
                 st.as_mut_ptr(),
                 stats,
                 core::ptr::null_mut(),
@@ -78,9 +79,13 @@ mod tests {
         let x: Vec<f64> = (0..ROWS).map(ghi).collect();
         let (out, st) = stored(&x);
         let mut s = zero_stats(1);
-        let (code, got, _) = run(&x, true, &mut s);
+        let (code, got, _) = run(&x, true, &raw mut s);
         assert_eq!(code, 0);
-        assert!(got.iter().zip(&out).all(|(a, b)| a.to_bits() == b.to_bits()));
+        assert!(
+            got.iter()
+                .zip(&out)
+                .all(|(a, b)| a.to_bits() == b.to_bits())
+        );
         let good: Vec<(usize, f64)> = (0..ROWS)
             .filter(|r| st[*r] == 0)
             .map(|r| (r, out[r]))
@@ -124,7 +129,7 @@ mod tests {
         s.size -= 8;
         s.summary.count = 77;
         s.first_row = 3;
-        let (code, _, _) = run(&x, true, &mut s);
+        let (code, _, _) = run(&x, true, &raw mut s);
         assert_eq!(code, 1);
         assert_eq!(
             (s.summary.count, s.summary.failed, s.summary.state_valid),
@@ -132,7 +137,7 @@ mod tests {
         );
         let mut big = zero_stats(1);
         big.size += 8;
-        assert_eq!(run(&x, true, &mut big).0, 1);
+        assert_eq!(run(&x, true, &raw mut big).0, 1);
         assert_eq!(big.summary.count, 0);
     }
 
@@ -144,8 +149,8 @@ mod tests {
         assert_eq!(run(&x, true, &mut whole).0, 0);
         let (mut a, mut b) = (zero_stats(1), zero_stats(1));
         b.first_row = 50;
-        assert_eq!(run(&x[..50], true, &mut a).0, 0);
-        assert_eq!(run(&x[50..], true, &mut b).0, 0);
+        assert_eq!(run(&x[..50], true, &raw mut a).0, 0);
+        assert_eq!(run(&x[50..], true, &raw mut b).0, 0);
         assert_eq!(merge(&mut a, &b), 0);
         let (m, w) = (&a.summary, &whole.summary);
         assert_eq!((m.count, m.failed), (w.count, w.failed));
@@ -177,8 +182,8 @@ mod tests {
             below: 0,
             above: 0,
         };
-        assert_eq!(run(&x, false, &mut a).0, 0);
-        assert_eq!(run(&x, false, &mut b).0, 0);
+        assert_eq!(run(&x, false, &raw mut a).0, 0);
+        assert_eq!(run(&x, false, &raw mut b).0, 0);
         let (before, count) = (ca, a.summary.count);
         assert_eq!(merge(&mut a, &b), 1);
         assert_eq!((ca, a.summary.count), (before, count));
@@ -217,7 +222,7 @@ mod tests {
         s.groups = groups.as_mut_ptr();
         s.id_count = ROWS as u64;
         s.group_ids = ids.as_ptr();
-        assert_eq!(run(&x, true, &mut s).0, 0);
+        assert_eq!(run(&x, true, &raw mut s).0, 0);
         let ok = |r: usize| st[r] == 0;
         let mid = limits[0].limit;
         let below = (0..ROWS).filter(|r| ok(*r) && out[*r] < mid).count() as u64;
@@ -237,8 +242,8 @@ mod tests {
     fn c_statistics_without_a_stored_column() {
         let x: Vec<f64> = (0..ROWS).map(ghi).collect();
         let (mut a, mut b) = (zero_stats(1), zero_stats(1));
-        assert_eq!(run(&x, true, &mut a).0, 0);
-        let (code, out, _) = run(&x, false, &mut b);
+        assert_eq!(run(&x, true, &raw mut a).0, 0);
+        let (code, out, _) = run(&x, false, &raw mut b);
         assert_eq!(code, 0);
         assert!(out.iter().all(|v| *v == 0.0), "nothing is stored");
         let (p, q) = (&a.summary, &b.summary);

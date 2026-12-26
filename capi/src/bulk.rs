@@ -7,8 +7,7 @@ use super::{Fault, RM_SOLAR_INVALID_INPUT, RM_SOLAR_NULL_POINTER};
 use core::ffi::{CStr, c_char};
 use core::mem::MaybeUninit;
 use ricemath_solar::bulk::{
-    BulkError, BulkStatistics, LimitCount, RunningSummary, StatsCallError, function_by_id,
-    function_by_name,
+    BulkError, BulkStatistics, RunningSummary, StatsCallError, function_by_id, function_by_name,
 };
 
 /// The most inputs of one function of the table.
@@ -369,6 +368,60 @@ fn lengths(s: &RmSolarBulkStats) -> Result<(usize, usize, usize, usize), Fault> 
     ))
 }
 
+#[cfg(feature = "std")]
+struct Done {
+    summary: RunningSummary,
+    limits: Vec<ricemath_solar::bulk::LimitCount>,
+    counts: Vec<u64>,
+    below: u64,
+    above: u64,
+    groups: Vec<RunningSummary>,
+}
+
+/// Add the results of one call to the structure.
+#[cfg(feature = "std")]
+fn write_back(st: *mut RmSolarBulkStats, done: &Done) {
+    let Done {
+        summary,
+        limits,
+        counts,
+        below,
+        above,
+        groups,
+    } = done;
+    let (below, above) = (*below, *above);
+    // SAFETY: the structure was checked by the caller of this function.
+    let s = unsafe { &mut *st };
+    let parts = s.parts;
+    let (nl, nb, ng) = (limits.len(), counts.len(), groups.len());
+    if parts & PART_SUMMARY != 0 {
+        store(&mut s.summary, summary);
+    }
+    if !limits.is_empty() {
+        // SAFETY: as above for `limit_count` limits.
+        for (d, l) in unsafe { view_mut(s.limits, nl) }.iter_mut().zip(limits) {
+            (d.below, d.at_or_above) = (l.below, l.at_or_above);
+        }
+    }
+    if parts & PART_HISTOGRAM != 0 {
+        // SAFETY: the caller gives `bins` writable counts; null was checked.
+        for (d, c) in unsafe { view_mut(s.histogram.counts, nb) }
+            .iter_mut()
+            .zip(counts)
+        {
+            *d = d.saturating_add(*c);
+        }
+        s.histogram.below = s.histogram.below.saturating_add(below);
+        s.histogram.above = s.histogram.above.saturating_add(above);
+    }
+    if !groups.is_empty() {
+        // SAFETY: as above for `group_count` summaries.
+        for (d, g) in unsafe { view_mut(s.groups, ng) }.iter_mut().zip(groups) {
+            store(d, g);
+        }
+    }
+}
+
 /// Run the statistics of one call, then add them to the structure. Nothing is written on error.
 fn with_stats(
     st: *mut RmSolarBulkStats,
@@ -388,6 +441,7 @@ fn with_stats(
     }
     #[cfg(feature = "std")]
     {
+        use ricemath_solar::bulk::LimitCount;
         let s = check_stats(st)?;
         let (nl, nb, ng, ni) = lengths(s)?;
         let parts = s.parts;
@@ -436,34 +490,15 @@ fn with_stats(
             run(s.first_row, &mut stats)?;
         }
         let (below, above) = hist.as_ref().map_or((0, 0), |h| (h.below(), h.above()));
-        // SAFETY: the size is known and the caller gives writable storage; nothing else reads it.
-        let s = unsafe { &mut *st };
-        if parts & PART_SUMMARY != 0 {
-            store(&mut s.summary, &summary);
-        }
-        if !limits.is_empty() {
-            // SAFETY: as above for `limit_count` limits.
-            for (d, l) in unsafe { view_mut(s.limits, nl) }.iter_mut().zip(&limits) {
-                (d.below, d.at_or_above) = (l.below, l.at_or_above);
-            }
-        }
-        if parts & PART_HISTOGRAM != 0 {
-            // SAFETY: the caller gives `bins` writable counts; null was checked.
-            for (d, c) in unsafe { view_mut(s.histogram.counts, nb) }
-                .iter_mut()
-                .zip(&counts)
-            {
-                *d = d.saturating_add(*c);
-            }
-            s.histogram.below = s.histogram.below.saturating_add(below);
-            s.histogram.above = s.histogram.above.saturating_add(above);
-        }
-        if !groups.is_empty() {
-            // SAFETY: as above for `group_count` summaries.
-            for (d, g) in unsafe { view_mut(s.groups, ng) }.iter_mut().zip(&groups) {
-                store(d, g);
-            }
-        }
+        let done = Done {
+            summary,
+            limits,
+            counts,
+            below,
+            above,
+            groups,
+        };
+        write_back(st, &done);
         Ok(())
     }
 }
@@ -490,7 +525,7 @@ pub(super) fn call_stats<T: Copy>(
         .map_err(|_| fault(RM_SOLAR_INVALID_INPUT, "rows", "too many rows"))?;
     let mut ins: [&[T]; MAX_INPUTS] = [&[]; MAX_INPUTS];
     let mut none: [i32; 0] = [];
-    let mut status: &mut [i32] = &mut none;
+    let mut codes: &mut [i32] = &mut none;
     let mut out: Option<&mut [T]> = None;
     if rows > 0 {
         if raw.inputs.is_null() {
@@ -511,7 +546,7 @@ pub(super) fn call_stats<T: Copy>(
             ));
         }
         // SAFETY: the caller gives `rows` writable codes; null was checked.
-        status = unsafe { view_mut(raw.status, rows) };
+        codes = unsafe { view_mut(raw.status, rows) };
         if !raw.outputs.is_null() {
             // SAFETY: the caller gives one pointer for the result.
             let o = unsafe { raw.outputs.read() };
@@ -527,7 +562,7 @@ pub(super) fn call_stats<T: Copy>(
         "the function is not supported",
     ))?;
     with_stats(stats, |first_row, s| {
-        run(raw.function, used, out, status, first_row, s).map_err(|_| {
+        run(raw.function, used, out, codes, first_row, s).map_err(|_| {
             fault(
                 RM_SOLAR_INVALID_INPUT,
                 "function",
@@ -552,10 +587,17 @@ pub(super) fn merge(dst: *mut RmSolarBulkStats, src: *const RmSolarBulkStats) ->
             return bad("the number of limits differs");
         }
         // SAFETY: both give `limit_count` limits (null with a count of 0 is not read).
-        let same = nl == 0
-            || unsafe { view(d.limits, nl).iter().zip(view(s.limits, nl)) }
-                .all(|(a, b)| a.limit.to_bits() == b.limit.to_bits());
-        if !same {
+        let (da, sa) = if nl == 0 {
+            (&[][..], &[][..])
+        } else {
+            // SAFETY: as above.
+            (unsafe { view(d.limits, nl) }, unsafe { view(s.limits, nl) })
+        };
+        if !da
+            .iter()
+            .zip(sa)
+            .all(|(a, b)| a.limit.to_bits() == b.limit.to_bits())
+        {
             return bad("the limits differ");
         }
     }
@@ -582,18 +624,20 @@ pub(super) fn merge(dst: *mut RmSolarBulkStats, src: *const RmSolarBulkStats) ->
     }
     if d.parts & PART_LIMITS != 0 && nl > 0 {
         // SAFETY: as checked above for `limit_count` limits.
-        for (a, b) in unsafe { view_mut(d.limits, nl).iter_mut().zip(view(s.limits, nl)) } {
+        let (da, sa) = (unsafe { view_mut(d.limits, nl) }, unsafe {
+            view(s.limits, nl)
+        });
+        for (a, b) in da.iter_mut().zip(sa) {
             a.below = a.below.saturating_add(b.below);
             a.at_or_above = a.at_or_above.saturating_add(b.at_or_above);
         }
     }
     if d.parts & PART_HISTOGRAM != 0 {
         // SAFETY: both give `bins` counts (checked non-null and equal).
-        for (a, b) in unsafe {
-            view_mut(d.histogram.counts, nb)
-                .iter_mut()
-                .zip(view(hs.counts, nb))
-        } {
+        let (da, sa) = (unsafe { view_mut(d.histogram.counts, nb) }, unsafe {
+            view(hs.counts, nb)
+        });
+        for (a, b) in da.iter_mut().zip(sa) {
             *a = a.saturating_add(*b);
         }
         d.histogram.below = d.histogram.below.saturating_add(hs.below);
@@ -601,7 +645,10 @@ pub(super) fn merge(dst: *mut RmSolarBulkStats, src: *const RmSolarBulkStats) ->
     }
     if d.parts & PART_GROUPS != 0 && ng > 0 {
         // SAFETY: as checked above for `group_count` summaries.
-        for (a, b) in unsafe { view_mut(d.groups, ng).iter_mut().zip(view(s.groups, ng)) } {
+        let (da, sa) = (unsafe { view_mut(d.groups, ng) }, unsafe {
+            view(s.groups, ng)
+        });
+        for (a, b) in da.iter_mut().zip(sa) {
             let mut m = load(a);
             m.merge(&load(b));
             store(a, &m);
