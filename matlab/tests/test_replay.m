@@ -7,10 +7,12 @@ function test_replay()
     table = regexp(source, 'FUNCTION_NAMES[^=]*= \[([^]]+)\]', 'tokens', 'once');
     names = regexp(table{1}, 'c"([^"]+)"', 'tokens');
     names = cellfun(@(item) item{1}, names, "UniformOutput", false);
-    % The shared replay rows lack the Perez functions; test_perez replays them from tests/data.
-    names = names(cellfun(@isempty, regexp(names, '^perez_', 'once')));
+    % Function numbers 56 to 63 (one-based) are the Perez and single-diode functions:
+    % test_perez and test_single_diode replay them, so these rows only count here.
+    shared = find(cellfun(@isempty, regexp(names, '^(perez_|desoto_|current_at_|voltage_at_|open_circuit_|short_circuit_|max_power_)', 'once')));
+    assert(isequal(shared(:)', 1:numel(shared)), "shared names come first");
     lines = regexp(strtrim(fileread(path)), "\n", "split");
-    seen = false(size(names));
+    seen = false(numel(shared), 1);
     count = 0;
     differences = 0;
     ended = false;
@@ -25,6 +27,10 @@ function test_replay()
         assert(numel(columns) == 8 && strcmp(columns{1}, "R"), "bad record");
         number = str2double(columns{3}) + 1;
         assert(number >= 1 && number <= numel(names) && number == fix(number));
+        if number > numel(shared)
+            count = count + 1;
+            continue
+        end
         name = names{number};
         message = "status, bits or detail differ";
         try
@@ -54,7 +60,7 @@ function test_replay()
     bound = sort(ricemath_solar_call("functions"));
     bound = bound(~ismember(bound, disc_only));
     bound = bound(cellfun(@isempty, regexp(bound, '^perez_', 'once')));
-    assert(isequal(sort(names(:)), bound(:)));
+    assert(isequal(sort(names(shared)(:)), bound(:)));
     assert(all(seen), "every bound function must have a record");
     assert(differences == 0, "native/Octave replay differences");
 end
