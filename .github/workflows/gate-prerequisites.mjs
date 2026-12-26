@@ -80,6 +80,14 @@ function runGate(
   mkdirSync(join(root, "tools"));
   writeFileSync(join(root, "tools/gate.sh"), gate);
   symlinkSync("/usr/bin/dirname", join(bin, "dirname"));
+  symlinkSync("/usr/bin/rm", join(bin, "rm"));
+  mkdirSync(join(root, "tools/ci"));
+  writeFileSync(
+    join(root, "tools/ci/package_test.sh"),
+    readFileSync(
+      resolve(import.meta.dirname, "../../tools/ci/package_test.sh"),
+    ),
+  );
   const packages = join(root, ".local/share/ricemath-js-tools/node_modules");
   for (const name of ["@types/node", "typescript-eslint"]) {
     if (name !== missingPackage)
@@ -332,7 +340,10 @@ test("release workflow runs setup, prerequisite tests and the gate", (t) => {
   assert.ifError(pins.error);
   assert.equal(pins.status, 0, pins.stderr);
   assert.match(workflow, /^name: gate$/m);
-  assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:$/m);
+  assert.match(
+    workflow,
+    /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:$/m,
+  );
   assert.match(workflow, /^permissions:\n  contents: read$/m);
   assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24\.04$/m);
   assert.match(workflow, /RUSTUP_TOOLCHAIN: 1\.100\.1/);
@@ -461,7 +472,10 @@ test("release.yml publishes from a v tag by trusted publishing only", (t) => {
   const check = workflow.slice(workflow.indexOf("\n  check:\n"), at);
   const publish = workflow.slice(at);
   assert.match(publish, /^    needs: check$/m);
-  assert.match(publish, /^    if: startsWith\(github\.ref, 'refs\/tags\/v'\)$/m);
+  assert.match(
+    publish,
+    /^    if: startsWith\(github\.ref, 'refs\/tags\/v'\)$/m,
+  );
   assert.match(publish, /^    environment: crates-io$/m);
   assert.match(publish, /id: exists/);
   assert.equal(

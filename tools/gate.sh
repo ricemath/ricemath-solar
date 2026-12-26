@@ -288,6 +288,9 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 CRATE_PACKAGE
 
+step "crates.io package: unpack it in a new folder and run its tests there (no python3, node or git)"
+"$BASH" tools/ci/package_test.sh
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 # The checker must find hand edits made in a temporary copy (under 1 s).
