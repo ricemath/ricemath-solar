@@ -585,7 +585,13 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             dni_extra,
             airmass_absolute
         ),
-        57 => run!(put, args, out, solar::decomposition::airmass_kasten1966, zenith),
+        57 => run!(
+            put,
+            args,
+            out,
+            solar::decomposition::airmass_kasten1966,
+            zenith
+        ),
         58 => run!(put, args, out, solar::decomposition::disc_kn, kt, airmass),
         59 => run!(
             put,
