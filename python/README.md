@@ -185,6 +185,7 @@ Index of functions:
 - [`open_circuit_voltage`](#open_circuit_voltage)
 - [`short_circuit_current`](#short_circuit_current)
 - [`max_power_point`](#max_power_point)
+- [`panel_energy_day`](#panel_energy_day)
 - [`ineichen_perez`](#ineichen_perez)
 - [`clearness_index`](#clearness_index)
 - [`erbs_diffuse_fraction`](#erbs_diffuse_fraction)
@@ -1443,6 +1444,51 @@ Output:
 ```
 
 **Method:** Solves `I' V + I V' = 0` with a bracketed Newton step.
+
+### `panel_energy_day`
+
+**In plain words:** Gives the clear-sky energy that one tilted panel receives in one local day, in one record.
+
+**Call:** `def panel_energy_day(*, year: int, month: int, day: int, utc_offset_hours: float, site: Site, panel: Panel, sky: ClearSky, steps: int) -> PanelEnergyDay: ...` Use keyword arguments. It has no 32-bit form and no measured form: to see the effect of the least known input, call two times, with `linke_turbidity` plus and minus its standard deviation.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `year`, `month`, `day` | `int` | no unit | a real calendar date | year in -2000 to 6000, month 1 to 12. |
+| `utc_offset_hours` | `float` | hours | local time minus UTC | -14 to 14. |
+| `site` | `Site` | see `solar_position` | place and air | as for `solar_position`. |
+| `panel` | `Panel` | degrees, m2, fraction | `tilt` 0 to 180, `azimuth` 0 to 360, `area_m2` greater than 0, `efficiency` greater than 0 and at most 1 | see the unit. |
+| `sky` | `ClearSky` | see the field | `linke_turbidity` at least 1, `albedo` 0 to 1, `solar_constant` (W/m2) greater than 0, `delta_t` (s) | see the field. |
+| `steps` | `int` | no unit | steps in the day | 24 to 86400 (1440 is one minute). |
+
+**Result:** `PanelEnergyDay`, a frozen record with `beam`, `sky_diffuse`, `ground_reflected`, `plane_energy` and `horizontal_energy` (Wh/m2), `peak_irradiance` (W/m2), `peak_hour` (local hour 0 to 24, or `None` when no step has sun), `sun_hours` (h) and `output_kwh` (kWh).
+
+**Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. Read `error.name` to find the input (for example `steps` or `linke_turbidity`), then correct it.
+
+**Example:**
+
+```python
+import pyrmathsolar as solar
+
+site = solar.Site(48.0, 11.0, 500.0, 954.6, 12.0, 0.5667)
+day = solar.panel_energy_day(
+    year=2026, month=6, day=21, utc_offset_hours=1.0, site=site,
+    panel=solar.Panel(30.0, 180.0, 10.0, 0.2),
+    sky=solar.ClearSky(3.0, 0.2, 1361.0, 69.2), steps=1440,
+)
+print(round(day.plane_energy, 1), round(day.output_kwh, 2))
+```
+
+Output:
+
+```text
+8262.2 16.52
+```
+
+**Method:** For each step of the day it calls the plain functions of this package and adds the irradiances over the day. Clear sky only: no clouds, no temperature, wiring or inverter loss.
 
 ### `ineichen_perez`
 
