@@ -787,7 +787,13 @@ pub fn boland_u<T: Float>(
     b: Measured<T>,
 ) -> Result<ComponentsU<T>, UncertainError> {
     boland_with(
-        &[ghi.value(), zenith.value(), dni_extra.value(), a.value(), b.value()],
+        &[
+            ghi.value(),
+            zenith.value(),
+            dni_extra.value(),
+            a.value(),
+            b.value(),
+        ],
         &[
             ghi.std_dev(),
             zenith.std_dev(),

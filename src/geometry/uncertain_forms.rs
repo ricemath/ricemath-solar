@@ -658,7 +658,11 @@ pub fn tracker_surface_u<T: Float>(
 ) -> Result<TrackerSurfaceU<T>, UncertainError> {
     let p = surface_with(
         &[rotation.value(), axis_tilt.value(), axis_azimuth.value()],
-        &[rotation.std_dev(), axis_tilt.std_dev(), axis_azimuth.std_dev()],
+        &[
+            rotation.std_dev(),
+            axis_tilt.std_dev(),
+            axis_azimuth.std_dev(),
+        ],
         None,
         false,
     )?;

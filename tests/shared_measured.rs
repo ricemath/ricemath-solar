@@ -1,14 +1,14 @@
 //! The measured-value type is the shared one of `ricemath-core`: it goes into a `_u` function with
 //! no conversion, and `from_fraction` gives an input with no uncertainty.
 
-use num_core::Fraction;
-use num_core::measured::Measured;
 use ricemath_solar::clearsky::{haurwitz_ghi, haurwitz_ghi_u};
 use ricemath_solar::uncertain::UncertainError;
+use ricemath_solar::uncertain::{Fraction, Measured};
 
 #[test]
 fn shared_measured_goes_into_u_function() {
-    let m: Measured<f64> = Measured::new(30.0, 0.3).unwrap();
+    let m: num_core::measured::Measured<f64> =
+        num_core::measured::Measured::new(30.0, 0.3).unwrap();
     let r = haurwitz_ghi_u(m).unwrap();
     let plain: f64 = haurwitz_ghi(30.0).unwrap();
     assert_eq!(r.value.to_bits(), plain.to_bits());
@@ -26,9 +26,9 @@ fn from_fraction_gives_no_uncertainty() {
 
 #[test]
 fn reexported_type_is_the_shared_type() {
-    let m: ricemath_solar::uncertain::Measured<f64> = Measured::exact(1.0);
+    let m: num_core::measured::Measured<f64> = Measured::exact(1.0);
     assert_eq!(m.std_dev(), 0.0);
-    let _ = ricemath_solar::uncertain::Fraction::new(1, 3).unwrap();
+    let _: num_core::Fraction = Fraction::new(1, 3).unwrap();
 }
 
 #[test]
@@ -38,5 +38,8 @@ fn bad_std_dev_error_text_is_the_same() {
     }
     let e = make().unwrap_err();
     assert_eq!(e, UncertainError::InvalidStdDev);
-    assert_eq!(e.to_string(), "invalid std_dev: must be finite and not negative");
+    assert_eq!(
+        e.to_string(),
+        "invalid std_dev: must be finite and not negative"
+    );
 }

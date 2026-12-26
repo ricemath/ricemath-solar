@@ -746,8 +746,13 @@ pub fn perez_components_u(
         dni_extra,
         airmass_absolute,
     ];
-    perez_components_with(&all.map(|m| m.value()), &all.map(|m| m.std_dev()), None, false)
-        .map(PerezComponentsP::into_outputs)
+    perez_components_with(
+        &all.map(|m| m.value()),
+        &all.map(|m| m.std_dev()),
+        None,
+        false,
+    )
+    .map(PerezComponentsP::into_outputs)
 }
 
 /// Calculates `perez_components` from arrays of values and standard deviations, with an
