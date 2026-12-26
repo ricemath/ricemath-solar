@@ -216,6 +216,9 @@ export interface SolarModule {
   readonly functionNames: readonly string[];
   readonly f64: Functions;
   readonly f32: Functions;
+  /** One function on a whole column of Float64Array values; an input of length 1 is used for every row. */
+  bulk(name: string, inputs: ArrayLike<number>[]): BulkResult;
 }
+export interface BulkResult { readonly values: Float64Array; readonly status: Int32Array }
 /** With no argument, load the `solar.wasm` file packaged next to `solar.js`. */
 export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<SolarModule>;

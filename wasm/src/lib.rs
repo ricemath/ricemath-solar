@@ -615,6 +615,9 @@ struct State {
     args: Vec<f64>,
     result: Vec<f64>,
     detail: RmSolarErrorDetail,
+    bulk_in: Vec<f64>,
+    bulk_out: Vec<f64>,
+    bulk_status: Vec<i32>,
 }
 
 const ZERO_DETAIL: RmSolarErrorDetail = RmSolarErrorDetail {
@@ -631,7 +634,14 @@ const ZERO_DETAIL: RmSolarErrorDetail = RmSolarErrorDetail {
 
 std::thread_local! {
     static STATE: RefCell<State> = const {
-        RefCell::new(State { args: Vec::new(), result: Vec::new(), detail: ZERO_DETAIL })
+        RefCell::new(State {
+            args: Vec::new(),
+            result: Vec::new(),
+            detail: ZERO_DETAIL,
+            bulk_in: Vec::new(),
+            bulk_out: Vec::new(),
+            bulk_status: Vec::new(),
+        })
     };
 }
 
@@ -735,6 +745,87 @@ pub extern "C" fn rm_solar_wasm_status_name(status: i32) -> u32 {
         return address(c"bad_call".as_ptr());
     }
     address(rm_solar_error_kind_name(status))
+}
+
+/// The number of the bulk table function that has the name of wasm function `function`, or 0 when
+/// the function has no bulk form (the bulk numbers start at 1).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_solar_wasm_bulk_id(function: u32) -> u32 {
+    let name = usize::try_from(function)
+        .ok()
+        .and_then(|i| FUNCTION_NAMES.get(i))
+        .and_then(|n| n.to_str().ok());
+    name.and_then(ricemath_solar::bulk::function_by_name)
+        .map_or(0, |f| f.id)
+}
+
+/// The number of inputs of a bulk function, or 0 for an unknown number.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_solar_wasm_bulk_input_count(bulk_id: u32) -> u32 {
+    ricemath_solar::bulk::function_by_id(bulk_id)
+        .map_or(0, |f| u32::try_from(f.inputs.len()).unwrap_or(0))
+}
+
+/// Make room for `rows` rows of bulk function `bulk_id`. The input block holds one column of
+/// `rows` values for each input, one after the other. Gives the address of the input block, or 0
+/// for an unknown function, no row or too many values.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_solar_wasm_bulk_alloc(bulk_id: u32, rows: u32) -> u32 {
+    let Some(f) = ricemath_solar::bulk::function_by_id(bulk_id) else {
+        return 0;
+    };
+    let rows = usize::try_from(rows).unwrap_or(usize::MAX);
+    let total = rows.saturating_mul(f.inputs.len());
+    if rows == 0 || total > MAX_VALUES {
+        return 0;
+    }
+    with_state(|st| {
+        st.bulk_in.clear();
+        st.bulk_in.resize(total, 0.0);
+        st.bulk_out.clear();
+        st.bulk_out.resize(rows, 0.0);
+        st.bulk_status.clear();
+        st.bulk_status.resize(rows, 0);
+        address(st.bulk_in.as_ptr())
+    })
+    .unwrap_or(0)
+}
+
+/// Run bulk function `bulk_id` on the rows that `rm_solar_wasm_bulk_alloc` made. One call
+/// handles the whole column. Gives 0, or `RM_SOLAR_WASM_BAD_CALL` for an unknown function or
+/// a block of another size (the results are then empty).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_solar_wasm_bulk_call(bulk_id: u32) -> i32 {
+    with_state(|st| {
+        let Some(f) = ricemath_solar::bulk::function_by_id(bulk_id) else {
+            return RM_SOLAR_WASM_BAD_CALL;
+        };
+        let rows = st.bulk_out.len();
+        let n = f.inputs.len();
+        if rows == 0 || st.bulk_in.len() != rows * n || st.bulk_status.len() != rows {
+            return RM_SOLAR_WASM_BAD_CALL;
+        }
+        let columns: Vec<&[f64]> = st.bulk_in.chunks_exact(rows).collect();
+        let mut outputs = [st.bulk_out.as_mut_slice()];
+        match ricemath_solar::bulk::call_batch(bulk_id, &columns, &mut outputs, &mut st.bulk_status)
+        {
+            Ok(()) => 0,
+            Err(_) => RM_SOLAR_WASM_BAD_CALL,
+        }
+    })
+    .unwrap_or(RM_SOLAR_WASM_BAD_CALL)
+}
+
+/// The address of the bulk results (`f64`, one for each row).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_solar_wasm_bulk_result_ptr() -> u32 {
+    with_state(|st| address(st.bulk_out.as_ptr())).unwrap_or(0)
+}
+
+/// The address of the bulk row codes (`i32`, one for each row).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_solar_wasm_bulk_status_ptr() -> u32 {
+    with_state(|st| address(st.bulk_status.as_ptr())).unwrap_or(0)
 }
 
 /// The address of the NUL-terminated version of the core library.
@@ -1195,5 +1286,31 @@ mod tests {
         // 5 exports are not numeric functions; the 3 bulk exports take column pointers and are not in the wasm module.
         assert_eq!(c_exports - 5 - 3, FUNCTION_NAMES.len());
         assert_eq!(rm_solar_wasm_function_count(), 60);
+    }
+
+    #[test]
+    fn bulk_call_matches_the_plain_call() {
+        let id = rm_solar_wasm_bulk_id(index("ross_temperature"));
+        assert_ne!(id, 0);
+        assert_eq!(rm_solar_wasm_bulk_input_count(id), 3);
+        rm_solar_wasm_bulk_alloc(id, 3); // a native address may not fit in 32 bits
+        let ghi = [800.0, -1.0, 400.0];
+        with_state(|st| {
+            st.bulk_in[..3].copy_from_slice(&ghi);
+            st.bulk_in[3..6].fill(20.0);
+            st.bulk_in[6..9].fill(45.0);
+        });
+        assert_eq!(rm_solar_wasm_bulk_call(id), 0);
+        let (out, status) = with_state(|st| (st.bulk_out.clone(), st.bulk_status.clone())).unwrap();
+        assert_eq!(status, [0, 1, 0]);
+        assert!(out[1].is_nan());
+        for r in [0, 2] {
+            let mut plain = Vec::new();
+            call::<f64>(index("ross_temperature"), &[ghi[r], 20.0, 45.0], &mut plain).unwrap();
+            assert_eq!(out[r].to_bits(), plain[0].to_bits());
+        }
+        assert_eq!(rm_solar_wasm_bulk_alloc(id, 0), 0);
+        assert_eq!(rm_solar_wasm_bulk_call(9999), RM_SOLAR_WASM_BAD_CALL);
+        assert_eq!(rm_solar_wasm_bulk_id(index("julian_day")), 0);
     }
 }

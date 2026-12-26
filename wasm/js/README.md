@@ -2119,6 +2119,16 @@ console.log(solar.f64.disc(600, 40, 1361, 1.3));
 
 **Method:** In = I0n Kn with Kt = GHI / (I0n cos Z) capped at 1.
 
+### Bulk calls
+
+Use `module.bulk(name, inputs)` for a table with many rows: one call into the WebAssembly module
+runs the function on the whole column. `inputs` is one `Float64Array` for each input; an array of
+length 1 is used for every row. It returns `{values, status}`. A bad row has `NaN` in `values` and a
+code that is not 0 in `status`. Each row is the plain function of the same name, so its sources are those
+of that function. The [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md) has the rules for every language.
+
+Example call: `module.bulk("ross_temperature", [Float64Array.of(800, -1, 400), [20], [45]])`.
+
 ## Errors
 
 A failed call throws `SolarError`. It extends `Error`. It has these members:
