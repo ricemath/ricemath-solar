@@ -1066,7 +1066,7 @@ def new_scope_main() -> None:
     today = dt.datetime.now(tz=dt.UTC).date().isoformat()
     lines[0] = (
         f"# generator: tools/sverif/fresh_points.py {today} mpmath {mp.__version__} "
-        "(rows before the marker line: 2026-12-08, mpmath 1.3.0)"
+        "upstream none (rows before the marker line: 2026-12-08, mpmath 1.3.0)"
     )
     rows = new_scope_rows()
     lines.append(

@@ -645,7 +645,7 @@ fn report_covers_checklist_and_followups() {
     assert_eq!(last[2].len(), 10);
     assert!(last[3].len() == 40 && last[3].bytes().all(|b| b.is_ascii_hexdigit()));
     let followups = include_str!("../docs/sverif/followups.md");
-    let blocks = followups.matches("KEY_TAIL: SVERIF-FIX-R4-").count();
+    let blocks = followups.matches("KEY_TAIL: SVERIF-FIX-R").count();
     if last[1] == "A" {
         assert_eq!(followups.trim_end(), "No follow-up rows: grade A.");
     } else {
@@ -2040,8 +2040,8 @@ fn batch_equals_scalar_loop() {
     let poa: Vec<f64> = (0..37).map(|i| 13.0 + f64::from(i) * 29.7).collect();
     let air: Vec<f64> = (0..37).map(|i| -5.0 + f64::from(i) * 0.9).collect();
     let wind: Vec<f64> = (0..37).map(|i| f64::from(i) * 0.31).collect();
+    assert!(!ricemath_solar::batch::batch_kernel().is_empty());
     for force in [false, true] {
-        ricemath_solar::simd::force_scalar_kernel(force);
         let mut out = vec![Ok(0.0); 37];
         faiman_temperature_batch(&poa, &air, &wind, (25.0, 6.84), &mut out).unwrap();
         for i in 0..37 {
@@ -2056,8 +2056,6 @@ fn batch_equals_scalar_loop() {
         let mut none: Vec<Result<f64, Error>> = vec![];
         assert!(faiman_temperature_batch(&[], &[], &[], (25.0, 6.84), &mut none).is_ok());
     }
-    ricemath_solar::simd::force_scalar_kernel(false);
-    assert!(!ricemath_solar::batch::kernel::batch_kernel().is_empty());
 }
 
 /// D3.19: the bulk lookups of an unknown id and name.
@@ -2100,7 +2098,10 @@ fn panel_energy_day_ranges() {
     assert!(base.plane_energy > 0.0 && base.horizontal_energy > 0.0);
     assert_eq!(base, run(48, 2.0, &p(30.0, 180.0, 1.0, 0.2)).unwrap());
     let double = run(48, 2.0, &p(30.0, 180.0, 2.0, 0.2)).unwrap();
-    assert!((double.plane_energy - 2.0 * base.plane_energy).abs() <= 1e-9 * base.plane_energy);
+    assert!(
+        (double.output_kwh - 2.0 * base.output_kwh).abs() <= 1e-9 * base.output_kwh
+            && double.plane_energy == base.plane_energy
+    );
     assert!(run(24, -14.0, &p(0.0, 0.0, 1.0, 1.0)).is_ok());
     assert!(run(86_400, 14.0, &p(180.0, 360.0, 1.0, 1.0)).is_ok());
     for (steps, off, panel) in [

@@ -1,4 +1,4 @@
-# generator: tools/sverif/fresh_points.py 2026-12-26 mpmath 1.4.1 (rows before the marker line: 2026-12-08, mpmath 1.3.0)
+# generator: tools/sverif/fresh_points.py 2026-12-26 mpmath 1.4.1 upstream none (rows before the marker line: 2026-12-08, mpmath 1.3.0)
 # route X column: numpy 2.3.5 float64 textbook form of tools/oracle/formulas.py, or '-'
 # inputs are exact f32 values (f64 only: julian_day, unix_to_julian_day, SPA); original and extended rows: scale = |o| + sum |a do/da| (SPA: at least the field floor of gen_fixtures.py), sun times 1; k64 and k32 are the largest k of the fixture files
 # route X of spa_geocentric, spa_topocentric and solar_position: fluids 1.3.1 (fluids.optional.spa, called for values only), largest |x - o| 2.339e-07 (bound 1e-06); julian_day x is route S (formulas.julian_day_s, calendar day count)
