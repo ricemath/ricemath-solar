@@ -97,6 +97,8 @@ Excel status: both add-ins have a `_U` function beside each in-scope function th
 | `single_diode::short_circuit_current` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
 | `bulk::call_batch` | not in scope | table lookup and a loop over rows; it adds no model, and each row uses the plain function | | |
 | `bulk::call_batch_f32` | not in scope | table lookup and a loop over rows; it adds no model, and each row uses the plain function | | |
+| `bulk::call_batch_stats` | not in scope | the statistics describe the results of the formula, not the uncertainty of the inputs | | |
+| `bulk::call_batch_stats_f32` | not in scope | the statistics describe the results of the formula, not the uncertainty of the inputs | | |
 | `bulk::function_by_id` | not in scope | table lookup and a loop over rows; it adds no model, and each row uses the plain function | | |
 | `bulk::function_by_name` | not in scope | table lookup and a loop over rows; it adds no model, and each row uses the plain function | | |
 | `single_diode::max_power_point` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
