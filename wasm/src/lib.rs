@@ -952,7 +952,7 @@ fn run_stats_call(st: &mut State, bulk_id: u32) -> Option<StoredStats> {
     }
     let cfg = &st.stats_cfg;
     let parts = whole(cfg_at(cfg, 0))?;
-    let first = u64::from(whole(cfg_at(cfg, 1))?) ;
+    let first = u64::from(whole(cfg_at(cfg, 1))?);
     let n_limits = usize::try_from(whole(cfg_at(cfg, 2))?).ok()?;
     let bins = usize::try_from(whole(cfg_at(cfg, 3))?).ok()?;
     let n_groups = usize::try_from(whole(cfg_at(cfg, 6))?).ok()?;
@@ -960,10 +960,7 @@ fn run_stats_call(st: &mut State, bulk_id: u32) -> Option<StoredStats> {
     let limit_values = cfg.get(8..8usize.checked_add(n_limits)?)?;
     let id_values = cfg.get(8 + n_limits..8usize.checked_add(n_limits)?.checked_add(n_ids)?)?;
     let mut limits: Vec<LimitCount> = limit_values.iter().map(|&l| LimitCount::new(l)).collect();
-    let ids: Vec<u32> = id_values
-        .iter()
-        .map(|&x| whole(x))
-        .collect::<Option<_>>()?;
+    let ids: Vec<u32> = id_values.iter().map(|&x| whole(x)).collect::<Option<_>>()?;
     let mut groups = vec![RunningSummary::new(); n_groups];
     let mut counts = vec![0_u64; bins];
     let (low, high) = (cfg_at(cfg, 4), cfg_at(cfg, 5));
