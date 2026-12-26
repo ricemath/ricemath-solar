@@ -24,6 +24,10 @@ pub(super) const LANES: usize = 64;
 /// assert!(["scalar", "avx2", "neon"].contains(&ricemath_solar::batch::batch_kernel()));
 /// ```
 ///
+/// # References
+///
+/// Method: `docs/methods/batch.md#batch_kernel`.
+///
 /// # See also
 ///
 /// [`crate::batch::faiman_temperature_batch`] runs this kernel.

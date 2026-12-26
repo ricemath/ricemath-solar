@@ -54,9 +54,17 @@ def cited(specs: dict[str, str]) -> set[str]:
     return names
 
 
-def no_citation(specs: dict[str, str], bulk: str, listed: str) -> list[str]:
+def registered(text: str) -> set[str]:
+    """Names with an entry in docs/bibliography/functions.toml (the text of the file)."""
+    return set(re.findall(r'^\["([^"]+)"\]', text, re.MULTILINE))
+
+
+def no_citation(
+    specs: dict[str, str], bulk: str, listed: str, listed_register: str = ""
+) -> list[str]:
     """Names of the table functions with no citation and no line in the missing list."""
-    allowed = {ln.split("#")[0].strip() for ln in listed.splitlines()}
+    allowed = {ln.split("#")[0].split("\t")[0].strip() for ln in listed.splitlines()}
+    allowed |= registered(listed_register)
     return sorted(table_names(bulk) - cited(specs) - allowed)
 
 
@@ -67,6 +75,12 @@ def load() -> tuple[dict[str, str], str, dict[str, str], str]:
     specs = {str(p): p.read_text(encoding="utf-8") for p in (ROOT / "spec").glob("*.yaml")}
     path = ROOT / "docs" / "missing-citations.txt"
     return srcs, bulk, specs, path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
+def register_text() -> str:
+    """Text of docs/bibliography/functions.toml, or an empty text."""
+    path = ROOT / "docs" / "bibliography" / "functions.toml"
+    return path.read_text(encoding="utf-8") if path.is_file() else ""
 
 
 def self_test() -> None:
@@ -99,7 +113,7 @@ def main() -> None:
     ]
     errors += [
         f"function {n} has no citation in its spec and is not in docs/missing-citations.txt"
-        for n in no_citation(specs, bulk, listed)
+        for n in no_citation(specs, bulk, listed, register_text())
     ]
     for e in errors:
         print(f"check_bulk_table: {e}", file=sys.stderr)
