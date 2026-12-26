@@ -22,7 +22,7 @@ def day(
         "sky": solar.ClearSky(turbidity, 0.2, 1361.0, 69.2),
         "steps": steps,
     }
-    return solar.panel_energy_day(**{**args, **change})
+    return solar.panel_energy_day(**args | change)
 
 
 def close(got: float | None, want: float, rel: float) -> None:
