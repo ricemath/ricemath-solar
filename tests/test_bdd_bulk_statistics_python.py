@@ -6,6 +6,7 @@ this module equal. The C library comes from RICEMATH_SOLAR_LIB or target/release
 compare the library statistics with a second pass over the stored results.
 """
 
+import importlib
 import math
 import os
 import re
@@ -14,14 +15,14 @@ import sys
 import threading
 from array import array
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 os.environ.setdefault("RICEMATH_SOLAR_LIB", str(ROOT / "target/release/libricemath_solar_capi.so"))
 sys.path.insert(0, str(ROOT / "python"))
-import pyrmathsolar as p  # pyright: ignore[reportMissingImports]
+p = importlib.import_module("pyrmathsolar")
 
 FEATURE = Path(__file__).with_name("features") / "bulk_statistics_python.feature"
 GUIDE = ROOT / "docs/guide/bulk-data.md"
@@ -35,16 +36,30 @@ SCENARIOS = [
     "Zero rows and all rows failed",
     "Guide example runs",
 ]
+
+
+class Summary(Protocol):
+    """Fields of the statistics object that the checks read."""
+
+    count: int
+    failed: int
+    mean: float
+    min: float | None
+    min_row: int | None
+    max: float | None
+    max_row: int | None
+
+
 NAME = "ross_temperature"
 CONST = [[20.0], [45.0]]
 
 
 def column(rows: int, bad: tuple[int, ...] = ()) -> list[float]:
-    """A column of irradiance values; a negative value is a failed row."""
+    """Return irradiance values; a negative value is a failed row."""
     return [-1.0 if r in bad else 100.0 + (r * 37) % 900 for r in range(rows)]
 
 
-def run_batch(ghi: list[float], **kw: Any) -> tuple[array, array, Any]:
+def run_batch(ghi: list[float], **kw: object) -> tuple[array, array, Summary]:
     """Run call_batch on a column; return (results, status, statistics)."""
     out, status = array("d", [0.0] * len(ghi)), array("i", [0] * len(ghi))
     cols = [array("d", ghi), *(array("d", c) for c in CONST)]
@@ -53,19 +68,20 @@ def run_batch(ghi: list[float], **kw: Any) -> tuple[array, array, Any]:
 
 
 def second_pass(out: array, status: array, first: int = 0) -> dict[str, Any]:
-    """The summary of the stored results, calculated in Python."""
+    """Return the summary of the stored results, calculated in Python."""
     good = [(v, first + r) for r, (v, s) in enumerate(zip(out, status, strict=True)) if s == 0]
     vals = [v for v, _ in good]
     mean = math.fsum(vals) / len(vals) if vals else math.nan
     var = math.fsum((v - mean) ** 2 for v in vals) / (len(vals) - 1) if len(vals) > 1 else math.nan
     lo = min(good, key=lambda g: (g[0], g[1]), default=None)
     hi = max(good, key=lambda g: (g[0], -g[1]), default=None)
-    return {"count": len(vals), "failed": len(out) - len(vals), "mean": mean,
-            "std": math.sqrt(var) if vals and len(vals) > 1 else math.nan, "min": lo, "max": hi}  # fmt: skip
+    std = math.sqrt(var) if vals and len(vals) > 1 else math.nan
+    return {"count": len(vals), "failed": len(out) - len(vals), "mean": mean, "std": std,
+            "min": lo, "max": hi}
 
 
-def check_summary(s: Any, ref: dict[str, Any]) -> None:
-    """The summary equals the second pass (mean and deviation within 1e-9 relative)."""
+def check_summary(s: Summary, ref: dict[str, Any]) -> None:
+    """Check the summary equals the second pass (mean within 1e-9 relative)."""
     assert (s.count, s.failed) == (ref["count"], ref["failed"])
     if ref["count"]:
         assert s.mean == pytest.approx(ref["mean"], rel=1e-9)
@@ -208,7 +224,7 @@ def test_guide_example_runs() -> None:
     assert m
     assert "prints `2 1 0 2`" in text
     env = os.environ | {"PYTHONPATH": str(ROOT / "python"), "PYTHONDONTWRITEBYTECODE": "1"}
-    done = subprocess.run([sys.executable, "-P", "-c", m.group(1)], env=env, capture_output=True,
+    done = subprocess.run([  # noqa: S603sys.executable, "-P", "-c", m.group(1)], env=env, capture_output=True,
                           text=True, timeout=50, check=False)  # fmt: skip
     assert done.returncode == 0, done.stderr
     assert done.stdout.strip() == "2 1 0 2"
