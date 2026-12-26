@@ -51,7 +51,7 @@ for (const line of text.trimEnd().split("\n")) {
   count++;
 }
 assert(end, "END record exists");
-assert.equal(seen.size, module.functionNames.filter((n) => !n.startsWith("perez_") && !["airmass_kasten1966", "disc_kn", "disc"].includes(n)).length, "every function has a record (the DISC functions are replayed by disc.mjs)");
+assert.equal(seen.size, module.functionNames.filter((n) => !n.startsWith("perez_")).length, "every function has a record");
 assert.equal(differences, 0, "native/wasm differences");
 // Named scalar, record and tuple members must agree with the generic call.
 for (const [member, name] of [["haurwitzGhi", "haurwitz_ghi"], ["erbs", "erbs"], ["trackerSurface", "tracker_surface"]]) {

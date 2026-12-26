@@ -175,6 +175,7 @@ fn main() -> Result<(), Failure> {
         "data/decomposition_more.tsv",
         "data/decomposition_more_f32.tsv"
     );
+    both!("data/disc.tsv", "data/disc_f32.tsv");
     both!("data/iam_more.tsv", "data/iam_more_f32.tsv");
     both!("data/row_shading.tsv", "data/row_shading_f32.tsv");
     both!("data/sun_geometry.tsv", "data/sun_geometry_f32.tsv");
