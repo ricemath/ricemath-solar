@@ -2021,6 +2021,16 @@ console.log(solar.f64.genericLinearTemperature(800, 20, 1, 25, 6.84, 0.15, 0.9))
 
 **Method:** Uses the linear absorbed-power heat balance.
 
+### Bulk calls
+
+Use `module.bulk(name, inputs)` for a table with many rows: one call into the WebAssembly module
+runs the function on the whole column. `inputs` is one `Float64Array` for each input; an array of
+length 1 is used for every row. It returns `{values, status}`. A bad row has `NaN` in `values` and a
+code that is not 0 in `status`. Each row is the plain function of the same name, so its sources are those
+of that function. The [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md) has the rules for every language.
+
+Example call: `module.bulk("ross_temperature", [Float64Array.of(800, -1, 400), [20], [45]])`.
+
 ## Errors
 
 A failed call throws `SolarError`. It extends `Error`. It has these members:
