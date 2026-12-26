@@ -8,3 +8,4 @@ Excel suite reached 66/67 passing; the only remaining failure was its fixed func
 All 67 Excel tests now pass. The shared-page checker requires the canonical plain-words paragraph; aligning that wording before final checks.
 Excel checks and shared-page checks pass. XLL coverage has no exception form and also requires the new C export; adding its worksheet binding and focused harness checks.
 Added the XLL export, registration, documentation, and native-bit/error harness checks. Cross-compiling under the gate warning flags before Wine execution.
+The XLL compiles with all gate warning flags; shared page coverage passes for both Excel add-ins. Running the full XLL harness under Wine and both C analyzers.
