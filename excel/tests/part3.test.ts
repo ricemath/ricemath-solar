@@ -14,7 +14,9 @@ const names = [
   ...solar.functionNames.slice(0, 5),
   ...solar.functionNames.slice(14, 21),
   ...solar.functionNames.slice(41),
-].filter((name) => !name.startsWith("perez_") && !["airmass_kasten1966", "disc_kn", "disc"].includes(name));
+].filter(
+  (name) => !name.startsWith("perez_") && !["airmass_kasten1966", "disc_kn", "disc"].includes(name),
+);
 const rows = results(path);
 const bindings = new Map<string, (...args: never[]) => unknown>(Object.entries(functions));
 const fields = Object.keys(solar.f64.spaGeocentric(2451545, 0));

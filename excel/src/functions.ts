@@ -763,9 +763,8 @@ export const max_power_point = (...args: Parameters<Functions["maxPowerPoint"]>)
  * @customfunction AIRMASS_KASTEN1966
  * @param zenith Apparent zenith angle in degrees, finite and in [0, 90).
  * @returns Relative air mass, dimensionless, at least 1. */
-export const airmass_kasten1966 = (
-  ...args: Parameters<Functions["airmassKasten1966"]>
-): number => call(() => engine().f64.airmassKasten1966(...args));
+export const airmass_kasten1966 = (...args: Parameters<Functions["airmassKasten1966"]>): number =>
+  call(() => engine().f64.airmassKasten1966(...args));
 /** Calculate the DISC direct beam transmittance Kn.
  * @customfunction DISC_KN
  * @param kt Clearness index, finite and in [0, 1].
