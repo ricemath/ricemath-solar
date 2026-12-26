@@ -19,6 +19,7 @@ import importlib
 import importlib.util
 import sys
 import types
+from contextlib import suppress
 from pathlib import Path
 from typing import Any
 
@@ -219,7 +220,7 @@ def sun_times_point(rng: object) -> tuple:
     )
 
 
-def u(*ranges: tuple) -> object:
+def u(*ranges: tuple) -> Any:
     """Uniform draw in each range."""
     return lambda rng: tuple(rng.uniform(lo, hi) for lo, hi in ranges)
 
@@ -996,21 +997,19 @@ def fixture_lines(names: tuple) -> list:
                 if tok[0] in names:
                     vals = set()
                     for t in tok[1:]:
-                        try:
+                        with suppress(ValueError):
                             vals.add(float(t))
-                        except ValueError:
-                            pass
                     out.append(vals)
     return out
 
 
-def i_curve(w: object, c: list) -> object:
+def i_curve(w: Any, c: list) -> Any:
     """I(w) = IL - I0 expm1(w/a) - w/Rsh (c = il, i0, a, rs, rsh; rsh 0 means infinite)."""
     il, i0, a, _rs, g = c
     return il - i0 * mp.expm1(w / a) - w * g
 
 
-def bisect(f: object, lo: object, hi: object) -> object:
+def bisect(f: Any, lo: Any, hi: Any) -> Any:
     """Root of an increasing f on [lo, hi] (f(lo) < 0 < f(hi)), 260 steps."""
     for _ in range(260):
         mid = (lo + hi) / 2
@@ -1021,7 +1020,7 @@ def bisect(f: object, lo: object, hi: object) -> object:
     return (lo + hi) / 2
 
 
-def diode(name: str, a: list) -> object:
+def diode(name: str, a: list) -> Any:
     """Route O of the four single-diode functions: bisection on the spec equation at 70 digits."""
     q = [m(v) for v in a]
     if name == "current_at_voltage":
@@ -1042,7 +1041,7 @@ def diode(name: str, a: list) -> object:
     return diode("voltage_at_current", [0.0, *a])
 
 
-def lambert_current(a: list) -> object:
+def lambert_current(a: list) -> Any:
     """Second method for I(v) with rs > 0 and finite rsh: the Lambert W closed form."""
     v, il, i0, ad, rs, rsh = (m(x) for x in a)
     arg = (
@@ -1055,7 +1054,7 @@ def lambert_current(a: list) -> object:
     return (rsh * (il + i0) - v) / (rs + rsh) - ad / rs * mp.lambertw(arg).real
 
 
-def sd_scale(name: str, p: tuple, o: object) -> float:
+def sd_scale(name: str, p: tuple, o: Any) -> float:
     """|o| + sum |a do/da| over the finite non-zero inputs."""
     total = abs(o)
     for i, v in enumerate(p):
@@ -1068,45 +1067,8 @@ def sd_scale(name: str, p: tuple, o: object) -> float:
     return max(float(total), 1.0)
 
 
-def new_scope_rows() -> list:
-    """Rows of the functions added since 2026-12-07: draws plus edges (range ends, regime sides)."""
-    rng = np.random.default_rng(20261226)
-    rows: list = []
-    names = (
-        "delta_t",
-        "airmass_kasten1966",
-        "disc_kn",
-        "disc",
-        "perez_sky_diffuse",
-        "perez_components",
-        "current_at_voltage",
-        "voltage_at_current",
-        "open_circuit_voltage",
-        "short_circuit_current",
-    )
-    taken = fixture_lines(names)
-
-    def fresh(name: str, fixed: list, draw: object, count: int) -> list:
-        out: list = []
-        pend = list(fixed)
-        while len(out) < count:
-            raw = pend.pop(0) if pend else draw(rng)
-            p = tuple(to_f32(v) for v in raw)
-            if p in out:
-                continue
-            if any(all(v == 0 or v in line for v in p) for line in taken):
-                continue
-            out.append(p)
-        return out
-
-    def add(
-        name: str, field: str, p: tuple, o: object, x: object, scale: float
-    ) -> None:
-        if x is not None and abs(float(x) - float(o)) > 1e-9 * scale:
-            raise SystemExit(f"{name} {p}: second method differs from mpmath")
-        rows.append(out_row(name, field, p, (o, x), (NEW_K, scale)))
-
-    # delta_t: both ends, each side of each border of the spec, draws.
+def rows_delta_t(fresh: Any, add: Any, u: Any) -> None:
+    """delta_t: both ends, each side of each border, draws."""
     edge = [-1999.9, 5999.9]
     for b in GD.BORDERS:
         edge += [b - 0.0625, b + 0.0625]
@@ -1120,6 +1082,10 @@ def new_scope_rows() -> list:
             GD.numpy_value(p[0]),
             point_scale(lambda a: GD.oracle(a[0]), p, o),
         )
+
+
+def rows_airmass(fresh: Any, add: Any, u: Any) -> None:
+    """airmass_kasten1966: range ends, steep end, draws."""
     # airmass_kasten1966: range ends, steep end, draws.
     zf = [(0.0007,), (89.9,), (89.99,), (85.3,), (60.2,)]
     for p in fresh("k", zf, u((0, 89.95)), 20):
@@ -1133,6 +1099,10 @@ def new_scope_rows() -> list:
             x,
             point_scale(lambda a: GS.evaluate("airmass_kasten1966", a, "mp"), p, o),
         )
+
+
+def rows_disc_kn(fresh: Any, add: Any, u: Any) -> None:
+    """disc_kn: kt each side of 0.60 and 1, am each side of 12."""
     # disc_kn: kt each side of 0.60 and of 1, am each side of 12.
     kf = [
         (0.5999, 3.3),
@@ -1155,6 +1125,10 @@ def new_scope_rows() -> list:
             GS.evaluate("disc_kn", list(p), "x"),
             point_scale(f, p, o),
         )
+
+
+def rows_disc(fresh: Any, add: Any, u: Any) -> None:
+    """disc: kt capped, am capped, ghi 0."""
     # disc: kt capped, am capped, ghi 0.
     df = [
         (0.0, 50.2, 1361.3, 1.5),
@@ -1168,6 +1142,10 @@ def new_scope_rows() -> list:
         f = lambda a: GS.evaluate("disc", a, "mp")
         o = f(list(p))
         add("disc", "-", p, o, GS.evaluate("disc", list(p), "x"), point_scale(f, p, o))
+
+
+def rows_perez(fresh: Any, add: Any, u: Any) -> None:
+    """perez sky diffuse and components."""
     # perez: sky diffuse and the three components, dhi 0 edge, draws.
     pf = [
         (35.3, 181.3, 40.1, 175.7, 700.3, 90.1, 1361.3, 1.5),
@@ -1190,6 +1168,10 @@ def new_scope_rows() -> list:
             o, sc = GP.oracle(name, part, [m(v) for v in p])
             x = GP.mirror(name, part, list(p), np.float64)
             add(name, field, p, o, x, float(max(sc, abs(o), 1)))
+
+
+def rows_diode(fresh: Any, add: Any, u: Any, rng: Any) -> None:
+    """single diode: circuits with rs 0, rsh large, draws."""
     # single diode: circuits with rs 0, rsh large, draws; v and i inside the curve.
     cf = [
         (5.9, 1.3e-10, 1.7, 0.31, 310.0),
@@ -1198,7 +1180,7 @@ def new_scope_rows() -> list:
     ]
     cr = u((0.5, 10), (1e-12, 1e-7), (0.8, 3), (0, 1), (20, 1e4))
     for c in fresh("k", cf, cr, 20):
-        il, i0, ad, rs, _rsh = c
+        rs = c[3]
         voc = diode("open_circuit_voltage", list(c))
         isc = diode("short_circuit_current", list(c))
         for name, args in (
@@ -1207,13 +1189,7 @@ def new_scope_rows() -> list:
         ):
             p = tuple(args)
             o = diode(name, args)
-            x = (
-                float(mp.mpf(ad) * mp.log1p(m(il) / m(i0)))
-                if (name == "open_circuit_voltage" and rs == 0)
-                else None
-            )
-            if x is not None:
-                x = None  # closed form holds only at infinite rsh
+            x = None  # closed form holds only at infinite rsh
             add(name, "-", p, o, x, sd_scale(name, p, o))
         for name, frac in (
             ("current_at_voltage", float(rng.uniform(0.05, 0.95))),
@@ -1229,6 +1205,59 @@ def new_scope_rows() -> list:
                 else None
             )
             add(name, "-", p, o, x, sd_scale(name, p, o))
+
+
+class Maker:
+    """Draws fresh points and appends rows."""
+
+    def __init__(self, rows: list, rng: Any, taken: list) -> None:
+        self.rows = rows
+        self.rng = rng
+        self.taken = taken
+
+    def fresh(self, _name: str, fixed: list, draw: Any, count: int) -> list:
+        """Fixed points first, then draws; none that a fixture line holds."""
+        out: list = []
+        pend = fixed.copy()
+        while len(out) < count:
+            raw = pend.pop(0) if pend else draw(self.rng)
+            p = tuple(to_f32(v) for v in raw)
+            if p in out:
+                continue
+            if any(all(v == 0 or v in line for v in p) for line in self.taken):
+                continue
+            out.append(p)
+        return out
+
+    def add(
+        self, name: str, field: str, p: tuple, o: Any, x: Any, scale: float
+    ) -> None:
+        """Check the second method against mpmath, then keep the row."""
+        if x is not None and abs(float(x) - float(o)) > 1e-9 * scale:
+            raise SystemExit(f"{name} {p}: second method differs from mpmath")
+        self.rows.append(out_row(name, field, p, (o, x), (NEW_K, scale)))
+
+
+def new_scope_rows() -> list:
+    """Rows of the functions added since 2026-12-07."""
+    rng = np.random.default_rng(20261226)
+    rows: list = []
+    names = (
+        "delta_t",
+        "airmass_kasten1966",
+        "disc_kn",
+        "disc",
+        "perez_sky_diffuse",
+        "perez_components",
+        "current_at_voltage",
+        "voltage_at_current",
+        "open_circuit_voltage",
+        "short_circuit_current",
+    )
+    mk = Maker(rows, rng, fixture_lines(names))
+    for f in (rows_delta_t, rows_airmass, rows_disc_kn, rows_disc, rows_perez):
+        f(mk.fresh, mk.add, u)
+    rows_diode(mk.fresh, mk.add, u, rng)
     return rows
 
 
