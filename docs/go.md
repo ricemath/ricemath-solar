@@ -230,6 +230,15 @@ Choose `solarcgo` when the exact Rust results are required for the functions exp
 library. With `CGO_ENABLED=0`, this subpackage builds its documentation alone and exports no
 wrappers; the pure Go package remains available.
 
+### Statistics in a bulk call
+
+Go has no optional parameters, so `solarcgo.BulkCallStats(name, inputs, out, status, opt)` is a second
+function; `solarcgo.BulkCall` does not change. `opt` is a `*BulkStatsOptions` (`Summary`, `Limits`,
+`Histogram`, `Groups`, `GroupIDs`, `FirstRow`); a nil value or one that asks for nothing gives the result of
+`BulkCall`. The result has the named fields `Summary`, `Limits`, `Histogram` and `Groups`, calculated by the
+C library in the same pass. `solarcgo.MergeBulkStats(dst, src)` joins the statistics of two parts. The
+statistics describe the results of the formula, not the uncertainty of the inputs.
+
 ## Uncertain numbers (smooth functions)
 
 `Measured[T]{Value, StdDev}` is an input with a standard deviation. Each `...U` function takes one
