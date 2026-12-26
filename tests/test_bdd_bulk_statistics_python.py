@@ -170,7 +170,7 @@ def test_four_threads_with_merge() -> None:
     rows = 2000
     ghi = column(rows, bad=(100, 1500))
     whole = run_batch(ghi, summary=True)[2].summary
-    parts: list[object] = [None] * 4
+    parts: list[Any] = [None] * 4
 
     def work(k: int) -> None:
         first = k * 500
