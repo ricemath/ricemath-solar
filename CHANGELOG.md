@@ -4,6 +4,7 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 
 ## Unreleased
 
+- Go, Ada, JavaScript (WebAssembly) and the Excel add-in: `airmass_kasten1966`, `disc_kn` and `disc` (DISC model, Maxwell 1987), with pages and tests that replay the reference files.
 - Go, Ada, JavaScript (WebAssembly) and the Excel add-in: the six single-diode functions `desoto_parameters`, `current_at_voltage`, `voltage_at_current`, `open_circuit_voltage`, `short_circuit_current` and `max_power_point`; the tests replay `tests/data/single_diode.tsv` and `single_diode_f32.tsv`. Present results do not change.
 - CI: the GitHub `gate` workflow runs for pushes to `main`, `dev-*` and `release/**` and for tags, and for pull requests, not for each `task/...` branch push; a newer push cancels the older run of the same ref except for tags and `release/` refs.
 - JavaScript (WebAssembly): bulk call `module.bulk(name, inputs)` with `Float64Array` columns, over the new exports `rm_solar_wasm_bulk_*` (one boundary crossing for a whole column; same table, codes and constant-input rule as Rust, C and Python). Docs: the guide `docs/guide/bulk-data.md` has a section for R, MATLAB, Go, JavaScript, Java, C# and Fortran; `docs/bulk-facts.json` lists these languages. Ada, Perl, COBOL and Excel list the bulk call as missing.

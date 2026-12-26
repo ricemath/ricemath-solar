@@ -849,6 +849,8 @@ Module: `decomposition`.
 
 **In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
 
+**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
+
 **More detail:** The formula is the Kasten 1966 fit, which the DISC report uses. It divides 1 by the zenith cosine plus a small correction for the curved [atmosphere](https://en.wikipedia.org/wiki/Air_mass_(solar_energy)). The result is at least 1 for zenith angles below 90 degrees.
 
 **How it fits:** It differs from [relative_air_mass](#relative_air_mass), which uses the Kasten and Young 1989 fit. Pass the result through [absolute_air_mass](#absolute_air_mass) before [disc](#disc).
@@ -868,6 +870,8 @@ Module: `decomposition`.
 ### disc_kn
 
 **In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
+
+**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
 
 **More detail:** The DISC model subtracts a fitted correction from a clear-sky [transmittance](https://en.wikipedia.org/wiki/Transmittance) that depends on air mass. The correction has two coefficient sets with a change at clearness index 0.60, where the result steps by at most 0.0085. Air mass above 12 is set to 12 and a negative result is set to 0.
 
@@ -889,6 +893,8 @@ Module: `decomposition`.
 ### disc
 
 **In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
+
+**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
 
 **More detail:** The function forms the clearness index from total sunlight, the zenith angle and the outside-air irradiance, then applies [disc_kn](#disc_kn). An index above 1 is set to 1. The method is an empirical fit by Maxwell, the [DISC](https://en.wikipedia.org/wiki/Solar_irradiance) model, so it estimates and does not measure.
 
