@@ -139,6 +139,9 @@ functions with no C export (owner decision 2026-12-03). All numbers below are ca
 | 53 | `king_sky_diffuse` | yes | surface_tilt, solar_zenith, ghi, dhi | 1 |
 | 55 | `perez_sky_diffuse` | yes | surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute | 1 |
 | 56 | `perez_components` | yes | surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute | isotropic, circumsolar, horizon |
+| 57 | `airmass_kasten1966` | yes | zenith | 1 |
+| 58 | `disc_kn` | yes | kt, airmass | 1 |
+| 59 | `disc` | yes | ghi, zenith, i0_normal, airmass_absolute | 1 |
 
 Struct arguments follow core field order. `Site`: latitude, longitude, elevation, pressure, temperature, atmospheric_refraction.
 `Geocentric`: heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time.
