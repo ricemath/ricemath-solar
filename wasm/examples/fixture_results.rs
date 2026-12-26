@@ -147,6 +147,28 @@ fn replay<T: Float>(file: &str, text: &str, out: &mut impl Write) -> Result<usiz
     Ok(count)
 }
 
+/// One native record for the whole-task function, which no shared fixture file covers.
+/// The inputs are the site, panel and sky of the task text; the result comes from the call.
+fn whole_task_record(out: &mut impl Write) -> Result<usize, Failure> {
+    let args = [
+        2026.0, 6.0, 21.0, 1.0, 48.0, 11.0, 500.0, 954.6, 12.0, 0.5667, 30.0, 180.0, 10.0, 0.2,
+        3.0, 0.2, 1361.0, 69.2, 288.0,
+    ];
+    let number = FUNCTION_NAMES
+        .iter()
+        .position(|n| n.to_bytes() == b"panel_energy_day")
+        .ok_or("unknown function panel_energy_day")?;
+    let mut values = Vec::new();
+    call::<f64>(u32::try_from(number)?, &args, &mut values).map_err(|e| format!("{e:?}"))?;
+    writeln!(
+        out,
+        "R\tf64\t{number}\twhole_task:{number}:-\t{}\t{}\t0\t-",
+        hex(&args),
+        hex(&values)
+    )?;
+    Ok(1)
+}
+
 fn main() -> Result<(), Failure> {
     let mut out = io::BufWriter::new(io::stdout().lock());
     let mut count = 0;
@@ -190,6 +212,7 @@ fn main() -> Result<(), Failure> {
         "data/transposition_more.tsv",
         "data/transposition_more_f32.tsv"
     );
+    count += whole_task_record(&mut out)?;
     writeln!(out, "END {count}")?;
     out.flush()?;
     Ok(())
