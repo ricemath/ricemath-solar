@@ -129,6 +129,9 @@ export interface Functions {
   kingSkyDiffuse(surface_tilt: Measurable, solar_zenith: Measurable, ghi: Measurable, dhi: Measurable): MeasuredOutput;
   perezSkyDiffuse(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, dhi: number, dni_extra: number, airmass_absolute: number): number;
   perezComponents(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, dhi: number, dni_extra: number, airmass_absolute: number): PerezComponents;
+  airmassKasten1966(zenith: number): number;
+  discKn(kt: number, airmass: number): number;
+  disc(ghi: number, zenith: number, i0_normal: number, airmass_absolute: number): number;
 }
 /**
  * These plain overloads repeat the ones above and merge in last. A type that takes the parameters of one
@@ -203,6 +206,9 @@ export interface PlainFunctions {
   kingSkyDiffuse(surface_tilt: number, solar_zenith: number, ghi: number, dhi: number): number;
   perezSkyDiffuse(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, dhi: number, dni_extra: number, airmass_absolute: number): number;
   perezComponents(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, dhi: number, dni_extra: number, airmass_absolute: number): PerezComponents;
+  airmassKasten1966(zenith: number): number;
+  discKn(kt: number, airmass: number): number;
+  disc(ghi: number, zenith: number, i0_normal: number, airmass_absolute: number): number;
 }
 export interface SolarModule {
   readonly version: string;
