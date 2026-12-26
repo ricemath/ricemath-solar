@@ -293,7 +293,46 @@ export async function load(source) {
    * @param {string} name @param {ArrayLike<number>[]} inputs
    * @returns {{values: Float64Array, status: Int32Array}}
    */
-  const bulk = (name, inputs) => {
+  const SUMMARY = 10;
+  const summaryOf = (w, at) => {
+    const hasMin = w[at + 4] === 1, hasMax = w[at + 5] === 1;
+    return {count: w[at], failed: w[at + 1], mean: w[at + 2], stdDev: w[at + 3], hasMin, hasMax,
+      minRow: w[at + 6], min: w[at + 7], maxRow: w[at + 8], max: w[at + 9]};
+  };
+  // Read the statistics of a handle; the handle stays inside the module so that a merge is exact.
+  const statsOf = (handle) => {
+    const length = e.rm_solar_wasm_stats_wire(handle);
+    const w = new Float64Array(new Float64Array(e.memory.buffer, e.rm_solar_wasm_stats_wire_ptr(), length));
+    const [, nLimits, bins, nGroups, low, high, below, above] = w;
+    let at = 8;
+    const summary = summaryOf(w, at); at += SUMMARY;
+    const limits = [];
+    for (let k = 0; k < nLimits; k++, at += 3) limits.push({limit: w[at], below: w[at + 1], atOrAbove: w[at + 2]});
+    const counts = Array.from(w.subarray(at, at + bins)); at += bins;
+    const groups = [];
+    for (let k = 0; k < nGroups; k++, at += SUMMARY) groups.push(summaryOf(w, at));
+    const result = {summary, limits, histogram: {low, high, counts, below, above}, groups};
+    Object.defineProperty(result, "handle", {value: handle});
+    return result;
+  };
+  const freeStats = (stats) => { e.rm_solar_wasm_stats_free(stats.handle); };
+  const mergeStats = (first, second) => {
+    const handle = e.rm_solar_wasm_stats_merge(first?.handle ?? -1, second?.handle ?? -1);
+    if (handle < 0) return badCall("statistics cannot be merged: other parts, limits, bins, edges or groups");
+    return statsOf(handle);
+  };
+  const statsConfig = (options, rows) => {
+    const limits = Array.from(options.limits ?? []);
+    const ids = Array.from(options.groupIds ?? []);
+    const groups = options.groups ?? 0;
+    const h = options.histogram;
+    const parts = (options.summary ? 1 : 0) | (limits.length ? 2 : 0) | (h ? 4 : 0) | (groups ? 8 : 0);
+    if (!parts) return null;
+    if (groups && ids.length !== rows) return badCall("groupIds needs one group number for each row");
+    return [parts, options.firstRow ?? 0, limits.length, h?.bins ?? 0, h?.low ?? 0, h?.high ?? 0, groups,
+      ids.length, ...limits, ...ids];
+  };
+  const bulk = (name, inputs, options) => {
     const index = functionNames.indexOf(name);
     if (index < 0) return badCall(`unknown function: ${name}`);
     const id = e.rm_solar_wasm_bulk_id(index);
@@ -303,6 +342,7 @@ export async function load(source) {
     const rows = Math.max(...inputs.map((column) => column.length));
     if (!inputs.every((column) => column.length === rows || column.length === 1)) return badCall("input lengths differ");
     if (rows === 0) return {values: new Float64Array(0), status: new Int32Array(0)};
+    const config = options ? statsConfig(options, rows) : null;
     const ptr = e.rm_solar_wasm_bulk_alloc(id, rows);
     if (!ptr) return badCall("bulk allocation failed");
     const block = new Float64Array(e.memory.buffer, ptr, rows * count);
@@ -310,6 +350,17 @@ export async function load(source) {
       const part = block.subarray(k * rows, (k + 1) * rows);
       if (column.length === 1) part.fill(column[0]); else part.set(column);
     });
+    if (config) {
+      const cfg = e.rm_solar_wasm_stats_cfg_alloc(config.length);
+      new Float64Array(e.memory.buffer, cfg, config.length).set(config);
+      const handle = e.rm_solar_wasm_bulk_call_stats(id);
+      if (handle < 0) return badCall("bulk statistics call refused");
+      return {
+        values: new Float64Array(new Float64Array(e.memory.buffer, e.rm_solar_wasm_bulk_result_ptr(), rows)),
+        status: new Int32Array(new Int32Array(e.memory.buffer, e.rm_solar_wasm_bulk_status_ptr(), rows)),
+        stats: statsOf(handle),
+      };
+    }
     if (e.rm_solar_wasm_bulk_call(id) !== STATUS.OK) return badCall("bulk call refused");
     return {
       values: new Float64Array(new Float64Array(e.memory.buffer, e.rm_solar_wasm_bulk_result_ptr(), rows)),
@@ -317,5 +368,5 @@ export async function load(source) {
     };
   };
   return Object.freeze({version: text(e.rm_solar_wasm_version()), exports: e, functionNames,
-    f64: precision(false), f32: precision(true), bulk});
+    f64: precision(false), f32: precision(true), bulk, mergeStats, freeStats});
 }
