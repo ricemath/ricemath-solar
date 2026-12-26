@@ -51,8 +51,7 @@ def public_names(root: pathlib.Path) -> dict[str, str]:
 
 def slug(heading: str) -> str:
     """Return the anchor of a markdown heading."""
-    s = re.sub(r"[^\w\- ]", "", heading.strip().lower().replace("`", ""))
-    return s.replace(" ", "-")
+    return re.sub(r"[^\w\- ]", "", heading.strip().lower().replace("`", "")).replace(" ", "-")
 
 
 def headings(path: pathlib.Path) -> set[str]:
