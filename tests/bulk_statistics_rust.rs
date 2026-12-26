@@ -15,7 +15,11 @@ fn id() -> u32 {
 
 /// The first input of row `r`: a ramp with a bad row (negative) every 17th row.
 fn ghi(r: usize) -> f64 {
-    if r % 17 == 5 { -1.0 } else { 100.0 + 4.0 * (r % 50) as f64 + (r / 50) as f64 }
+    if r % 17 == 5 {
+        -1.0
+    } else {
+        100.0 + 4.0 * (r % 50) as f64 + (r / 50) as f64
+    }
 }
 
 fn column(rows: usize) -> Vec<f64> {
@@ -32,8 +36,12 @@ fn stored(x: &[f64]) -> (Vec<f64>, Vec<i32>) {
 
 /// The second pass: (count, failed, mean, std, min row, min, max row, max).
 fn second_pass(out: &[f64], st: &[i32]) -> (u64, u64, f64, f64, usize, f64, usize, f64) {
-    let good: Vec<(usize, f64)> =
-        out.iter().enumerate().filter(|(r, _)| st[*r] == 0).map(|(r, v)| (r, *v)).collect();
+    let good: Vec<(usize, f64)> = out
+        .iter()
+        .enumerate()
+        .filter(|(r, _)| st[*r] == 0)
+        .map(|(r, v)| (r, *v))
+        .collect();
     let n = good.len() as f64;
     let mean = good.iter().map(|g| g.1).sum::<f64>() / n;
     let var = good.iter().map(|g| (g.1 - mean).powi(2)).sum::<f64>() / (n - 1.0);
@@ -47,7 +55,16 @@ fn second_pass(out: &[f64], st: &[i32]) -> (u64, u64, f64, f64, usize, f64, usiz
             hi = *g;
         }
     }
-    (good.len() as u64, (out.len() - good.len()) as u64, mean, var.sqrt(), lo.0, lo.1, hi.0, hi.1)
+    (
+        good.len() as u64,
+        (out.len() - good.len()) as u64,
+        mean,
+        var.sqrt(),
+        lo.0,
+        lo.1,
+        hi.0,
+        hi.1,
+    )
 }
 
 fn close(a: f64, b: f64) -> bool {
@@ -60,7 +77,10 @@ fn summary_equals_a_second_pass() {
     let (out, st) = stored(&x);
     let (n, failed, mean, sd, lr, lv, hr, hv) = second_pass(&out, &st);
     let mut s = RunningSummary::new();
-    let mut stats = BulkStatistics { summary: Some(&mut s), ..Default::default() };
+    let mut stats = BulkStatistics {
+        summary: Some(&mut s),
+        ..Default::default()
+    };
     let mut st2 = vec![0; ROWS];
     call_batch_stats(id(), &[&x, &[20.0], &[45.0]], None, &mut st2, 0, &mut stats).unwrap();
     assert_eq!(st2, st);
@@ -75,16 +95,36 @@ fn summary_equals_a_second_pass() {
 #[test]
 fn zero_rows_and_all_rows_failed() {
     let mut s = RunningSummary::new();
-    let mut stats = BulkStatistics { summary: Some(&mut s), ..Default::default() };
+    let mut stats = BulkStatistics {
+        summary: Some(&mut s),
+        ..Default::default()
+    };
     call_batch_stats(id(), &[&[], &[20.0], &[45.0]], None, &mut [], 0, &mut stats).unwrap();
-    assert_eq!((s.count(), s.failed(), s.min(), s.max()), (0, 0, None, None));
+    assert_eq!(
+        (s.count(), s.failed(), s.min(), s.max()),
+        (0, 0, None, None)
+    );
 
     let bad = [-1.0; 7];
     let mut s = RunningSummary::new();
-    let mut stats = BulkStatistics { summary: Some(&mut s), ..Default::default() };
+    let mut stats = BulkStatistics {
+        summary: Some(&mut s),
+        ..Default::default()
+    };
     let mut st = [0; 7];
-    call_batch_stats(id(), &[&bad, &[20.0], &[45.0]], None, &mut st, 0, &mut stats).unwrap();
-    assert_eq!((s.count(), s.failed(), s.min(), s.max()), (0, 7, None, None));
+    call_batch_stats(
+        id(),
+        &[&bad, &[20.0], &[45.0]],
+        None,
+        &mut st,
+        0,
+        &mut stats,
+    )
+    .unwrap();
+    assert_eq!(
+        (s.count(), s.failed(), s.min(), s.max()),
+        (0, 7, None, None)
+    );
     assert_eq!(s.mean(), None);
 }
 
@@ -92,20 +132,35 @@ fn zero_rows_and_all_rows_failed() {
 fn limits_and_histogram_equal_a_second_pass() {
     let x = column(ROWS);
     let (out, st) = stored(&x);
-    let good: Vec<f64> = out.iter().zip(&st).filter(|p| *p.1 == 0).map(|p| *p.0).collect();
+    let good: Vec<f64> = out
+        .iter()
+        .zip(&st)
+        .filter(|p| *p.1 == 0)
+        .map(|p| *p.0)
+        .collect();
     // The bins are [low, high): a value on high is above. A limit and the first and last bin edge are values that the column holds.
     let limit = good[3];
-    let (low, high) = (good[0].min(good[1]), good.iter().cloned().fold(f64::MIN, f64::max));
+    let (low, high) = (
+        good[0].min(good[1]),
+        good.iter().cloned().fold(f64::MIN, f64::max),
+    );
     let mut lim = [LimitCount::new(limit)];
     let mut counts = [0_u64; 8];
     let mut h = Histogram::new(low, high, &mut counts).unwrap();
-    let mut stats = BulkStatistics { limits: &mut lim, histogram: Some(&mut h), ..Default::default() };
+    let mut stats = BulkStatistics {
+        limits: &mut lim,
+        histogram: Some(&mut h),
+        ..Default::default()
+    };
     let mut st2 = vec![0; ROWS];
     call_batch_stats(id(), &[&x, &[20.0], &[45.0]], None, &mut st2, 0, &mut stats).unwrap();
     let below = good.iter().filter(|v| **v < limit).count() as u64;
     assert_eq!(lim[0].below, below);
     assert_eq!(lim[0].at_or_above, good.len() as u64 - below);
-    assert_eq!(h.below() + h.above() + h.counts().iter().sum::<u64>(), good.len() as u64);
+    assert_eq!(
+        h.below() + h.above() + h.counts().iter().sum::<u64>(),
+        good.len() as u64
+    );
     let width = (high - low) / 8.0;
     let mut expect = [0_u64; 8];
     let (mut b, mut a) = (0, 0);
@@ -127,14 +182,27 @@ fn chunks_keep_whole_file_row_numbers() {
     let x = column(ROWS);
     let mut whole = RunningSummary::new();
     let mut st = vec![0; ROWS];
-    let mut stats = BulkStatistics { summary: Some(&mut whole), ..Default::default() };
+    let mut stats = BulkStatistics {
+        summary: Some(&mut whole),
+        ..Default::default()
+    };
     call_batch_stats(id(), &[&x, &[20.0], &[45.0]], None, &mut st, 0, &mut stats).unwrap();
     let mut parts = RunningSummary::new();
     for (i, chunk) in x.chunks(33).enumerate() {
         let mut stc = vec![0; chunk.len()];
-        let mut stats = BulkStatistics { summary: Some(&mut parts), ..Default::default() };
-        call_batch_stats(id(), &[chunk, &[20.0], &[45.0]], None, &mut stc, (i * 33) as u64, &mut stats)
-            .unwrap();
+        let mut stats = BulkStatistics {
+            summary: Some(&mut parts),
+            ..Default::default()
+        };
+        call_batch_stats(
+            id(),
+            &[chunk, &[20.0], &[45.0]],
+            None,
+            &mut stc,
+            (i * 33) as u64,
+            &mut stats,
+        )
+        .unwrap();
     }
     // Rows pushed in order give equal bits whatever the chunk size.
     assert_eq!(parts, whole);
@@ -149,7 +217,10 @@ fn each_group_has_its_summary() {
     let ids: Vec<u32> = (0..ROWS).map(|r| (r % 3) as u32).collect();
     let mut sums = [RunningSummary::new(); 3];
     let mut stats = BulkStatistics {
-        groups: Some(Groups { ids: &ids, summaries: &mut sums }),
+        groups: Some(Groups {
+            ids: &ids,
+            summaries: &mut sums,
+        }),
         ..Default::default()
     };
     let mut st2 = vec![0; ROWS];
@@ -169,7 +240,10 @@ fn group_errors_write_nothing() {
     let x = [1.0, 2.0];
     let mut sums = [RunningSummary::new(); 2];
     let mut stats = BulkStatistics {
-        groups: Some(Groups { ids: &[0, 5], summaries: &mut sums }),
+        groups: Some(Groups {
+            ids: &[0, 5],
+            summaries: &mut sums,
+        }),
         ..Default::default()
     };
     let mut st = [9; 2];
@@ -178,7 +252,10 @@ fn group_errors_write_nothing() {
     assert_eq!(st, [9, 9]);
     let mut sums = [RunningSummary::new(); 2];
     let mut stats = BulkStatistics {
-        groups: Some(Groups { ids: &[0], summaries: &mut sums }),
+        groups: Some(Groups {
+            ids: &[0],
+            summaries: &mut sums,
+        }),
         ..Default::default()
     };
     assert!(call_batch_stats(id(), &[&x, &[20.0], &[45.0]], None, &mut st, 0, &mut stats).is_err());
@@ -193,7 +270,10 @@ fn four_threads_with_merge() {
     let x = column(ROWS);
     let mut whole = RunningSummary::new();
     let mut st = vec![0; ROWS];
-    let mut stats = BulkStatistics { summary: Some(&mut whole), ..Default::default() };
+    let mut stats = BulkStatistics {
+        summary: Some(&mut whole),
+        ..Default::default()
+    };
     call_batch_stats(id(), &[&x, &[20.0], &[45.0]], None, &mut st, 0, &mut stats).unwrap();
     let mut merged = RunningSummary::new();
     let parts: Vec<RunningSummary> = std::thread::scope(|sc| {
@@ -204,10 +284,20 @@ fn four_threads_with_merge() {
                 sc.spawn(move || {
                     let mut s = RunningSummary::new();
                     let mut stc = vec![0; c.len()];
-                    let mut stats = BulkStatistics { summary: Some(&mut s), ..Default::default() };
+                    let mut stats = BulkStatistics {
+                        summary: Some(&mut s),
+                        ..Default::default()
+                    };
                     let first = (i * (ROWS / 4)) as u64;
-                    call_batch_stats(id(), &[c, &[20.0], &[45.0]], None, &mut stc, first, &mut stats)
-                        .unwrap();
+                    call_batch_stats(
+                        id(),
+                        &[c, &[20.0], &[45.0]],
+                        None,
+                        &mut stc,
+                        first,
+                        &mut stats,
+                    )
+                    .unwrap();
                     s
                 })
             })
@@ -217,7 +307,10 @@ fn four_threads_with_merge() {
     for p in &parts {
         merged.merge(p);
     }
-    assert_eq!((merged.count(), merged.failed()), (whole.count(), whole.failed()));
+    assert_eq!(
+        (merged.count(), merged.failed()),
+        (whole.count(), whole.failed())
+    );
     assert_eq!((merged.min(), merged.max()), (whole.min(), whole.max()));
     // Tolerance: the merge differs from one pass in the last bits only.
     assert!(close(merged.mean().unwrap(), whole.mean().unwrap()));
@@ -231,9 +324,23 @@ fn statistics_without_a_stored_column() {
     let mut b = RunningSummary::new();
     let mut out = vec![0.0; ROWS];
     let (mut s1, mut s2) = (vec![0; ROWS], vec![0; ROWS]);
-    let mut stats = BulkStatistics { summary: Some(&mut a), ..Default::default() };
-    call_batch_stats(id(), &[&x, &[20.0], &[45.0]], Some(&mut out), &mut s1, 0, &mut stats).unwrap();
-    let mut stats = BulkStatistics { summary: Some(&mut b), ..Default::default() };
+    let mut stats = BulkStatistics {
+        summary: Some(&mut a),
+        ..Default::default()
+    };
+    call_batch_stats(
+        id(),
+        &[&x, &[20.0], &[45.0]],
+        Some(&mut out),
+        &mut s1,
+        0,
+        &mut stats,
+    )
+    .unwrap();
+    let mut stats = BulkStatistics {
+        summary: Some(&mut b),
+        ..Default::default()
+    };
     call_batch_stats(id(), &[&x, &[20.0], &[45.0]], None, &mut s2, 0, &mut stats).unwrap();
     assert_eq!(a, b);
     assert_eq!(s1, s2);
@@ -244,9 +351,20 @@ fn statistics_without_a_stored_column() {
     // The f32 form gives statistics too.
     let x32: Vec<f32> = x.iter().map(|v| *v as f32).collect();
     let mut c = RunningSummary::new();
-    let mut stats = BulkStatistics { summary: Some(&mut c), ..Default::default() };
+    let mut stats = BulkStatistics {
+        summary: Some(&mut c),
+        ..Default::default()
+    };
     let mut s3 = vec![0; ROWS];
-    call_batch_stats_f32(id(), &[&x32, &[20.0], &[45.0]], None, &mut s3, 0, &mut stats).unwrap();
+    call_batch_stats_f32(
+        id(),
+        &[&x32, &[20.0], &[45.0]],
+        None,
+        &mut s3,
+        0,
+        &mut stats,
+    )
+    .unwrap();
     assert_eq!(c.count(), a.count());
 }
 

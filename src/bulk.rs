@@ -791,7 +791,10 @@ fn check_stats_call<T>(
         // The last row of the call must have a group number.
         let last = first_row.saturating_add(rows as u64);
         if rows > 0 && (g.ids.len() as u64) < last {
-            return Err(StatisticsError::RowOutOfRange { row: g.ids.len() as u64 }.into());
+            return Err(StatisticsError::RowOutOfRange {
+                row: g.ids.len() as u64,
+            }
+            .into());
         }
     }
     Ok(())
