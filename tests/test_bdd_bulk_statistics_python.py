@@ -19,7 +19,7 @@ import threading
 from array import array
 from operator import itemgetter
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 import pytest
 
@@ -40,6 +40,19 @@ SCENARIOS = [
     "Zero rows and all rows failed",
     "Guide example runs",
 ]
+
+
+class Summary(Protocol):
+    """The fields of the summary object that the checks read."""
+
+    count: int
+    failed: int
+    mean: float
+    std_dev: float
+    min: float | None
+    min_row: int
+    max: float | None
+    max_row: int
 
 
 NAME = "ross_temperature"
@@ -78,7 +91,7 @@ def second_pass(out: array, status: array, first: int = 0) -> dict[str, Any]:
     }
 
 
-def check_summary(s: Any, ref: dict[str, Any]) -> None:
+def check_summary(s: Summary, ref: dict[str, Any]) -> None:
     """Check the summary equals the second pass (mean within 1e-9 relative)."""
     assert (s.count, s.failed) == (ref["count"], ref["failed"])
     if ref["count"]:
