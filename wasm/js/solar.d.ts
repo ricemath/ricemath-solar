@@ -223,6 +223,7 @@ export interface PlainFunctions {
   openCircuitVoltage(il: number, i0: number, a: number, rs: number, rsh: number): number;
   shortCircuitCurrent(il: number, i0: number, a: number, rs: number, rsh: number): number;
   maxPowerPoint(il: number, i0: number, a: number, rs: number, rsh: number): MaxPowerPoint;
+  panelEnergyDay(input: PanelEnergyDayInput): PanelEnergyDay;
 }
 export interface SolarModule {
   readonly version: string;
