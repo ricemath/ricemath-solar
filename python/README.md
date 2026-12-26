@@ -1447,7 +1447,7 @@ Output:
 
 ### `panel_energy_day`
 
-**In plain words:** Gives the clear-sky energy that one tilted panel receives in one local day, in one record.
+**In plain words:** Gives the clear-sky energy that one panel receives in one day, in one record. Use it when you want the answer for a whole task and not the small functions one by one.
 
 **Call:** `def panel_energy_day(*, year: int, month: int, day: int, utc_offset_hours: float, site: Site, panel: Panel, sky: ClearSky, steps: int) -> PanelEnergyDay: ...` Use keyword arguments. It has no 32-bit form and no measured form: to see the effect of the least known input, call two times, with `linke_turbidity` plus and minus its standard deviation.
 

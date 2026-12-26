@@ -2244,7 +2244,7 @@ console.log(m.v_mp, m.p_mp, m.fill_factor);
 
 ### `panelEnergyDay`
 
-**In plain words:** Gives the clear-sky energy that one tilted panel receives in one local day, in one object.
+**In plain words:** Gives the clear-sky energy that one panel receives in one day, in one record. Use it when you want the answer for a whole task and not the small functions one by one.
 
 **Call:** `solar.f64.panelEnergyDay(input)`. TypeScript signature: `panelEnergyDay(input: PanelEnergyDayInput): PanelEnergyDay`. Single precision: `solar.f32.panelEnergyDay` takes the same argument and rounds the inputs to single precision. It has no measured form: to see the effect of the least known input, call two times, with `linke_turbidity` plus and minus its standard deviation.
 
