@@ -324,6 +324,7 @@ def main() -> int:
     if a.write:
         works, funcs, gaps, _ = load(root)
         for rel, text in render(root, works, funcs, gaps, public_names(root)).items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
             (root / rel).write_text(text, encoding="utf-8")
         return 0
     faults = check(root)
