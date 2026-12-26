@@ -20,7 +20,7 @@ const BAD_COUNT: &str = "wrong argument count";
 
 /// The names of the functions; the index is the function number. Numbers 0 to 24 are the C
 /// exports in the order of `capi/src/lib.rs`; the rest are the core functions without a C export.
-pub const FUNCTION_NAMES: [&CStr; 63] = [
+pub const FUNCTION_NAMES: [&CStr; 66] = [
     c"julian_day",
     c"unix_to_julian_day",
     c"spa_geocentric",
@@ -84,6 +84,9 @@ pub const FUNCTION_NAMES: [&CStr; 63] = [
     c"open_circuit_voltage",
     c"short_circuit_current",
     c"max_power_point",
+    c"airmass_kasten1966",
+    c"disc_kn",
+    c"disc",
 ];
 
 /// Why a call failed.
@@ -336,6 +339,9 @@ fn decomposition<T: Float>(f: u32, a: &[f64], o: &mut Vec<f64>) -> Result<(), Fa
         32 => run!(put, a, o, m::closure_dni, ghi, dhi, zenith),
         33 => run!(put, a, o, m::closure_ghi, dni, dhi, zenith),
         34 => run!(put, a, o, m::closure_dhi, ghi, dni, zenith),
+        63 => run!(put, a, o, m::airmass_kasten1966, zenith),
+        64 => run!(put, a, o, m::disc_kn, kt, airmass),
+        65 => run!(put, a, o, m::disc, ghi, zenith, i0_normal, airmass_absolute),
         _ => run!(put, a, o, m::clearsky_index, ghi, clearsky_ghi, max_index),
     }
 }
@@ -651,7 +657,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         57..=62 => single_diode::<T>(function, args, out),
         21..=27 => cell_temperature::<T>(function, args, out),
         9 | 10 => clearsky::<T>(function, args, out),
-        11..=13 | 28..=35 => decomposition::<T>(function, args, out),
+        11..=13 | 28..=35 | 63..=65 => decomposition::<T>(function, args, out),
         5..=8 | 36..=42 => geometry::<T>(function, args, out),
         _ => Err(Fault::BadCall("unknown function number")),
     }
@@ -980,6 +986,9 @@ mod tests {
         );
         case!(one, decomposition::orgill_hollands_diffuse_fraction, [0.5]);
         case!(comps, decomposition::orgill_hollands, [500.0, 40.0, 1360.0]);
+        case!(one, decomposition::airmass_kasten1966, [40.0]);
+        case!(one, decomposition::disc_kn, [0.5, 1.5]);
+        case!(one, decomposition::disc, [600.0, 40.0, 1361.0, 1.3]);
     }
 
     #[test]
@@ -1290,7 +1299,7 @@ mod tests {
     #[test]
     fn wrong_call_gives_100_and_empty_result() {
         assert_eq!(rm_solar_wasm_args(2), rm_solar_wasm_args(2));
-        for function in [6, 0, 63, 1000, u32::MAX] {
+        for function in [6, 0, 66, 1000, u32::MAX] {
             assert_eq!(
                 rm_solar_wasm_call(function),
                 RM_SOLAR_WASM_BAD_CALL,
@@ -1329,9 +1338,9 @@ mod tests {
                     || l.starts_with("pub unsafe extern \"C\" fn rm_solar_")
             })
             .count();
-        // 5 exports are not numeric functions; the 3 DISC exports are not in the wasm module yet; the 3 bulk exports take column pointers and are not in the wasm module.
-        assert_eq!(c_exports - 5 - 3 - 3, FUNCTION_NAMES.len());
-        assert_eq!(rm_solar_wasm_function_count(), 63);
+        // 5 exports are not numeric functions; the 3 bulk exports take column pointers and are not in the wasm module.
+        assert_eq!(c_exports - 5 - 3, FUNCTION_NAMES.len());
+        assert_eq!(rm_solar_wasm_function_count(), 66);
     }
 
     #[test]

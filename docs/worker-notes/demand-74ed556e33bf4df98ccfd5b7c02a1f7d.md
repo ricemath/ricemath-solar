@@ -2,3 +2,4 @@ start: read AGENTS.md, docs/expansion/disc-direct-normal.md; port DISC fns to go
 t10: read Rust disc + go templates; writing go/disc.go + go/disc_test.go next
 t16: go/disc.go + disc_test.go pass; running full go test, then docs, commit; then ada, wasm, excel
 t22: go committed; editing wasm/src/lib.rs (names 63..65), solar.js, solar.d.ts, tests
+t25: wasm/src/lib.rs edited (63-65); next solar.js/.d.ts, fixture_results.rs, tests/disc.mjs, gate.sh line
