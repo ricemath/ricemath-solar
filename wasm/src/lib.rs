@@ -10,6 +10,7 @@ use ricemath_solar::bulk::{
 };
 use ricemath_solar::{
     self as solar, Components, Error, Float, Geocentric, Site, Topocentric, position::SunTimes,
+    whole_task::{ClearSky, Panel},
 };
 use ricemath_solar_capi::{
     RmSolarErrorDetail, fault_of, rm_solar_error_kind_name, rm_solar_version,
@@ -22,8 +23,10 @@ pub const MAX_VALUES: usize = 16_777_216;
 const BAD_COUNT: &str = "wrong argument count";
 
 /// The names of the functions; the index is the function number. Numbers 0 to 24 are the C
-/// exports in the order of `capi/src/lib.rs`; the rest are the core functions without a C export.
-pub const FUNCTION_NAMES: [&CStr; 63] = [
+/// exports in the order of `capi/src/lib.rs`; the rest are the core functions without a C export,
+/// and the last, `panel_energy_day`, is the C export `rm_solar_panel_energy_day` (added at the end
+/// so that the numbers of the other functions stay the same).
+pub const FUNCTION_NAMES: [&CStr; 64] = [
     c"julian_day",
     c"unix_to_julian_day",
     c"spa_geocentric",
@@ -87,6 +90,7 @@ pub const FUNCTION_NAMES: [&CStr; 63] = [
     c"open_circuit_voltage",
     c"short_circuit_current",
     c"max_power_point",
+    c"panel_energy_day",
 ];
 
 /// Why a call failed.
@@ -596,6 +600,88 @@ fn time_spa<T: Float>(f: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fa
     }
 }
 
+// A whole-task call: 19 values (year, month, day, utc_offset_hours, site 6, panel 4, sky 4, steps).
+// The core is f64 only: inputs are rounded to T, then the core result bits are kept. The result
+// has 9 values in field order; an absent `peak_hour` is NaN.
+fn panel_energy_day<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let names = ["year", "month", "day", "utc_offset_hours", "site", "panel", "sky", "steps"];
+    let [year, month, day, offset, site @ .., steps] = args else {
+        return Err(bad());
+    };
+    if site.len() != 14 {
+        return Err(bad());
+    }
+    let r: Vec<f64> = [*offset]
+        .iter()
+        .chain(site)
+        .map(|&x| T::from_f64(x).to_f64())
+        .collect();
+    let whole = |name: &'static str, v: f64| -> Result<i64, Fault> {
+        let n = v.to_string().parse::<i64>().map_err(|_| {
+            core_fault(
+                &Error::InvalidInput { name, reason: "must be an integer in range" },
+                &names,
+            )
+        })?;
+        Ok(n)
+    };
+    let range = |name: &'static str, n: i64| -> Result<(), Fault> {
+        if i32::try_from(n).is_ok() {
+            Ok(())
+        } else {
+            Err(core_fault(
+                &Error::InvalidInput { name, reason: "must be an integer in range" },
+                &names,
+            ))
+        }
+    };
+    let (y, m, d, st) = (
+        whole("year", *year)?,
+        whole("month", *month)?,
+        whole("day", *day)?,
+        whole("steps", *steps)?,
+    );
+    for (name, n) in [("year", y), ("month", m), ("day", d), ("steps", st)] {
+        range(name, n)?;
+    }
+    let u = |name: &'static str, n: i64| {
+        u32::try_from(n).map_err(|_| {
+            core_fault(&Error::InvalidInput { name, reason: "must not be negative" }, &names)
+        })
+    };
+    let site = Site::read(&r[1..7])?;
+    let panel = Panel { tilt: r[7], azimuth: r[8], area_m2: r[9], efficiency: r[10] };
+    let sky = ClearSky {
+        linke_turbidity: r[11],
+        albedo: r[12],
+        solar_constant: r[13],
+        delta_t: r[14],
+    };
+    let e = solar::whole_task::panel_energy_day(
+        i32::try_from(y).map_err(|_| bad())?,
+        u("month", m)?,
+        u("day", d)?,
+        r[0],
+        &site,
+        &panel,
+        &sky,
+        u("steps", st)?,
+    )
+    .map_err(|e| core_fault(&e, &names))?;
+    out.extend([
+        e.beam,
+        e.sky_diffuse,
+        e.ground_reflected,
+        e.plane_energy,
+        e.horizontal_energy,
+        e.peak_irradiance,
+        e.peak_hour.unwrap_or(f64::NAN),
+        e.sun_hours,
+        e.output_kwh,
+    ]);
+    Ok(())
+}
+
 /// Call the function with the number `function`. The result values go to `out`, which the call
 /// empties first. Each argument is rounded to `T`; each result is widened to `f64`. A result
 /// struct gives its fields in field order. There is no formula here: the core does the work.
@@ -652,6 +738,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             airmass_absolute
         ),
         57..=62 => single_diode::<T>(function, args, out),
+        63 => panel_energy_day::<T>(args, out),
         21..=27 => cell_temperature::<T>(function, args, out),
         9 | 10 => clearsky::<T>(function, args, out),
         11..=13 | 28..=35 => decomposition::<T>(function, args, out),
@@ -1540,7 +1627,7 @@ mod tests {
     #[test]
     fn wrong_call_gives_100_and_empty_result() {
         assert_eq!(rm_solar_wasm_args(2), rm_solar_wasm_args(2));
-        for function in [6, 0, 63, 1000, u32::MAX] {
+        for function in [6, 0, 64, 1000, u32::MAX] {
             assert_eq!(
                 rm_solar_wasm_call(function),
                 RM_SOLAR_WASM_BAD_CALL,
@@ -1581,7 +1668,39 @@ mod tests {
             .count();
         // 5 exports are not numeric functions; the 3 DISC exports are not in the wasm module yet; the 3 bulk exports and the 3 bulk statistics exports take column pointers and are not in the wasm module.
         assert_eq!(c_exports - 5 - 3 - 3 - 3, FUNCTION_NAMES.len());
-        assert_eq!(rm_solar_wasm_function_count(), 63);
+        assert_eq!(rm_solar_wasm_function_count(), 64);
+    }
+
+    #[test]
+    fn panel_energy_day_matches_the_core_bits_and_names_bad_input() {
+        let args = [
+            2026.0, 6.0, 21.0, 1.0, 48.0, 11.0, 500.0, 954.6, 12.0, 0.5667, 30.0, 180.0, 10.0,
+            0.2, 3.0, 0.2, 1361.0, 69.2, 288.0,
+        ];
+        let site = Site {
+            latitude: 48.0,
+            longitude: 11.0,
+            elevation: 500.0,
+            pressure: 954.6,
+            temperature: 12.0,
+            atmospheric_refraction: 0.5667,
+        };
+        let panel = Panel { tilt: 30.0, azimuth: 180.0, area_m2: 10.0, efficiency: 0.2 };
+        let sky = ClearSky { linke_turbidity: 3.0, albedo: 0.2, solar_constant: 1361.0, delta_t: 69.2 };
+        let e = solar::whole_task::panel_energy_day(2026, 6, 21, 1.0, &site, &panel, &sky, 288).unwrap();
+        let mut out = Vec::new();
+        call::<f64>(index("panel_energy_day"), &args, &mut out).unwrap();
+        assert_eq!(out.len(), 9);
+        assert_eq!(out[3].to_bits(), e.plane_energy.to_bits());
+        assert_eq!(out[6].to_bits(), e.peak_hour.unwrap().to_bits());
+        assert_eq!(out[8].to_bits(), e.output_kwh.to_bits());
+        let mut bad = args;
+        bad[16] = f64::NAN;
+        let Err(Fault::Core(f)) = call::<f64>(index("panel_energy_day"), &bad, &mut out) else {
+            panic!("expected a core error");
+        };
+        assert_eq!(f.detail().field[..14].iter().map(|&c| c as u8 as char).collect::<String>(), "solar_constant");
+        assert!(call::<f64>(index("panel_energy_day"), &args[..18], &mut out).is_err());
     }
 
     #[test]
