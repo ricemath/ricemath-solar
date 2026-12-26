@@ -1267,7 +1267,7 @@ The smallest positive normal value is `Double.MIN_NORMAL` or `Float.MIN_NORMAL`,
 
 ### panelEnergyDay
 
-**In plain words:** Gives the clear-sky energy of a panel in one local day, in one record.
+**In plain words:** Gives the clear-sky energy that one panel receives in one day, in one record. Use it when you want the answer for a whole task and not the small functions one by one.
 
 **Inputs:**
 
