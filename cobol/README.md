@@ -1280,6 +1280,10 @@ standard deviation are NaN). Get the text with `CALL "RM-NOTE-TEXT-U" USING RM-U
 The program `cobol/examples/uncertain_example.cob` shows the note text and the status;
 its output is in `cobol/examples/uncertain_example.expected`.
 
+### Missing: bulk call
+
+The bulk call (one call for a whole column) is missing in COBOL. Rust, C, Python, R, MATLAB, Go, JavaScript, Java, C# and Fortran have it; read the [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md).
+
 ## Release notes
 
 The first COBOL page. All calls of the C library are tested against the shared reference results:
@@ -1297,7 +1301,3 @@ Read the [source folder](https://github.com/ricemath/ricemath-solar/tree/main/co
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-## Missing: bulk call
-
-The bulk call (one call for a whole column) is missing in COBOL. Rust, C, Python, R, MATLAB, Go, JavaScript, Java, C# and Fortran have it; read the [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md).

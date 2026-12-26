@@ -3084,6 +3084,10 @@ The Rust core does all calculations. The Perl results keep the exact bits of the
 
 The validation report of the core compares 2941 double-precision rows and 1994 single-precision rows with reference values. The references come from independent calculations, for example the mpmath library at 70 digits. The report covers 25 functions. It gives the error of each row as a multiple of the machine epsilon (the size of the smallest relative step of the number type) times the size of the values. The largest such error is 82.17 for double precision and 70.56 for single precision. This is not an error in degrees. It is not one bound for all inputs. Read the [validation report](https://github.com/ricemath/ricemath-solar/blob/main/docs/validation-report.json).
 
+### Missing: bulk call
+
+The bulk call (one call for a whole column) is missing in Perl. Rust, C, Python, R, MATLAB, Go, JavaScript, Java, C# and Fortran have it; read the [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md).
+
 ## Release notes
 
 Newest first. These notes list only what a Perl user can see.
@@ -3304,7 +3308,3 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-## Missing: bulk call
-
-The bulk call (one call for a whole column) is missing in Perl. Rust, C, Python, R, MATLAB, Go, JavaScript, Java, C# and Fortran have it; read the [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md).
