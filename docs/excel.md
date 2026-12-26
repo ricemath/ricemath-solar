@@ -228,7 +228,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 | `SOLAR.MAX_POWER_POINT` | [details](#max_power_point) | Finds the voltage and current where a solar module gives the most power. |
 | `SOLAR.KLUCHER_SKY_DIFFUSE` | [details](#klucher_sky_diffuse) | Estimates scattered sky light on a sloped panel with uneven sky brightness. |
 | `SOLAR.KING_SKY_DIFFUSE` | [details](#king_sky_diffuse) | Estimates scattered sky light on a sloped panel with a correction based on Sun height. |
-| `SOLAR.AIRMASS_KASTEN1966` | [details](#airmass_kasten1966) | Calculates the relative air mass with the formula of the DISC report. |
+| `SOLAR.AIRMASS_KASTEN1966` | [details](#airmass_kasten1966) | Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model. |
 | `SOLAR.DISC_KN` | [details](#disc_kn) | Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. |
 | `SOLAR.DISC` | [details](#disc) | Splits measured sunlight on level ground into its direct beam part with the DISC model. |
 
@@ -1861,7 +1861,7 @@ The Node acceptance test checks the displayed example and replays every referenc
 
 ### `AIRMASS_KASTEN1966`
 
-- **In plain words:** Calculates the relative air mass with the formula of the DISC report. Pass the result through `SOLAR.ABSOLUTE_AIR_MASS` before you use `SOLAR.DISC`.
+- **In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
 
 - **Call:** `=SOLAR.AIRMASS_KASTEN1966(zenith)`
 - **Inputs:**
