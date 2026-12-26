@@ -33,7 +33,7 @@ class _CSky(ct.Structure):
 
 
 class _COut(ct.Structure):
-    _fields_ = [  # noqa: RUF012
+    _fields_ = [
         ("beam", ct.c_double),
         ("sky_diffuse", ct.c_double),
         ("ground_reflected", ct.c_double),
@@ -47,12 +47,12 @@ class _COut(ct.Structure):
     ]
 
 
-_FUNCTION = LIB.rm_solar_panel_energy_day
-_FUNCTION.argtypes = [
-    ct.c_int32, ct.c_uint32, ct.c_uint32, ct.c_double, ct.POINTER(_CSite), ct.POINTER(_CPanel),
-    ct.POINTER(_CSky), ct.c_uint32, ct.POINTER(_COut), ct.POINTER(ErrorDetail),
-]  # fmt: skip
-_FUNCTION.restype = ct.c_int32
+_PROTOTYPE = ct.CFUNCTYPE(
+    ct.c_int32, ct.c_int32, ct.c_uint32, ct.c_uint32, ct.c_double, ct.POINTER(_CSite),
+    ct.POINTER(_CPanel), ct.POINTER(_CSky), ct.c_uint32, ct.POINTER(_COut),
+    ct.POINTER(ErrorDetail),
+)  # fmt: skip
+_FUNCTION = _PROTOTYPE(("rm_solar_panel_energy_day", LIB))
 
 
 @dataclass(frozen=True)
