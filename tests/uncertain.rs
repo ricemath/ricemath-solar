@@ -271,7 +271,10 @@ fn near_limit_warns_and_never_fails() {
 fn bad_std_dev_and_bad_correlation_are_errors() {
     // Given a bad std_dev or a bad matrix, when run, then an error names the cause.
     for s in [-1.0, f64::NAN, f64::INFINITY] {
-        assert_eq!(Measured::new(1.0, s), Err(UncertainError::InvalidStdDev));
+        assert_eq!(
+            Measured::new(1.0, s).map_err(UncertainError::from),
+            Err(UncertainError::InvalidStdDev)
+        );
     }
     let v = [800.0, 25.0, 45.0];
     let u = [1.0, 1.0, 1.0];

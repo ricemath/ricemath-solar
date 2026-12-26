@@ -71,18 +71,18 @@ pub fn sandia_module_temperature_u<T: Float>(
     b: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let values = [
-        poa_global.value,
-        temp_air.value,
-        wind_speed.value,
-        a.value,
-        b.value,
+        poa_global.value(),
+        temp_air.value(),
+        wind_speed.value(),
+        a.value(),
+        b.value(),
     ];
     let std_devs = [
-        poa_global.std_dev,
-        temp_air.std_dev,
-        wind_speed.std_dev,
-        a.std_dev,
-        b.std_dev,
+        poa_global.std_dev(),
+        temp_air.std_dev(),
+        wind_speed.std_dev(),
+        a.std_dev(),
+        b.std_dev(),
     ];
     let v = &values;
     assemble(
@@ -215,20 +215,20 @@ pub fn sandia_cell_temperature_u<T: Float>(
     delta_t: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let values = [
-        poa_global.value,
-        temp_air.value,
-        wind_speed.value,
-        a.value,
-        b.value,
-        delta_t.value,
+        poa_global.value(),
+        temp_air.value(),
+        wind_speed.value(),
+        a.value(),
+        b.value(),
+        delta_t.value(),
     ];
     let std_devs = [
-        poa_global.std_dev,
-        temp_air.std_dev,
-        wind_speed.std_dev,
-        a.std_dev,
-        b.std_dev,
-        delta_t.std_dev,
+        poa_global.std_dev(),
+        temp_air.std_dev(),
+        wind_speed.std_dev(),
+        a.std_dev(),
+        b.std_dev(),
+        delta_t.std_dev(),
     ];
     let v = &values;
     assemble(
@@ -359,18 +359,18 @@ pub fn faiman_temperature_u<T: Float>(
     u1: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let values = [
-        poa_global.value,
-        temp_air.value,
-        wind_speed.value,
-        u0.value,
-        u1.value,
+        poa_global.value(),
+        temp_air.value(),
+        wind_speed.value(),
+        u0.value(),
+        u1.value(),
     ];
     let std_devs = [
-        poa_global.std_dev,
-        temp_air.std_dev,
-        wind_speed.std_dev,
-        u0.std_dev,
-        u1.std_dev,
+        poa_global.std_dev(),
+        temp_air.std_dev(),
+        wind_speed.std_dev(),
+        u0.std_dev(),
+        u1.std_dev(),
     ];
     let v = &values;
     assemble(
@@ -516,22 +516,22 @@ pub fn pvsyst_temperature_u<T: Float>(
     alpha_absorption: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let values = [
-        poa_global.value,
-        temp_air.value,
-        wind_speed.value,
-        u_c.value,
-        u_v.value,
-        module_efficiency.value,
-        alpha_absorption.value,
+        poa_global.value(),
+        temp_air.value(),
+        wind_speed.value(),
+        u_c.value(),
+        u_v.value(),
+        module_efficiency.value(),
+        alpha_absorption.value(),
     ];
     let std_devs = [
-        poa_global.std_dev,
-        temp_air.std_dev,
-        wind_speed.std_dev,
-        u_c.std_dev,
-        u_v.std_dev,
-        module_efficiency.std_dev,
-        alpha_absorption.std_dev,
+        poa_global.std_dev(),
+        temp_air.std_dev(),
+        wind_speed.std_dev(),
+        u_c.std_dev(),
+        u_v.std_dev(),
+        module_efficiency.std_dev(),
+        alpha_absorption.std_dev(),
     ];
     let v = &values;
     assemble(
@@ -645,8 +645,8 @@ pub fn ross_temperature_u<T: Float>(
     temp_air: Measured<T>,
     noct: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let values = [poa_global.value, temp_air.value, noct.value];
-    let std_devs = [poa_global.std_dev, temp_air.std_dev, noct.std_dev];
+    let values = [poa_global.value(), temp_air.value(), noct.value()];
+    let std_devs = [poa_global.std_dev(), temp_air.std_dev(), noct.std_dev()];
     let v = &values;
     assemble(
         &ROSS_TEMPERATURE_SPEC,
@@ -781,18 +781,18 @@ pub fn noct_simple_temperature_u<T: Float>(
     transmittance_absorptance: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let values = [
-        poa_global.value,
-        temp_air.value,
-        noct.value,
-        module_efficiency.value,
-        transmittance_absorptance.value,
+        poa_global.value(),
+        temp_air.value(),
+        noct.value(),
+        module_efficiency.value(),
+        transmittance_absorptance.value(),
     ];
     let std_devs = [
-        poa_global.std_dev,
-        temp_air.std_dev,
-        noct.std_dev,
-        module_efficiency.std_dev,
-        transmittance_absorptance.std_dev,
+        poa_global.std_dev(),
+        temp_air.std_dev(),
+        noct.std_dev(),
+        module_efficiency.std_dev(),
+        transmittance_absorptance.std_dev(),
     ];
     let v = &values;
     assemble(
@@ -938,22 +938,22 @@ pub fn generic_linear_temperature_u<T: Float>(
     absorptance: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let values = [
-        poa_global.value,
-        temp_air.value,
-        wind_speed.value,
-        u_const.value,
-        du_wind.value,
-        module_efficiency.value,
-        absorptance.value,
+        poa_global.value(),
+        temp_air.value(),
+        wind_speed.value(),
+        u_const.value(),
+        du_wind.value(),
+        module_efficiency.value(),
+        absorptance.value(),
     ];
     let std_devs = [
-        poa_global.std_dev,
-        temp_air.std_dev,
-        wind_speed.std_dev,
-        u_const.std_dev,
-        du_wind.std_dev,
-        module_efficiency.std_dev,
-        absorptance.std_dev,
+        poa_global.std_dev(),
+        temp_air.std_dev(),
+        wind_speed.std_dev(),
+        u_const.std_dev(),
+        du_wind.std_dev(),
+        module_efficiency.std_dev(),
+        absorptance.std_dev(),
     ];
     let v = &values;
     assemble(

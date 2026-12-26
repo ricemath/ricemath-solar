@@ -60,10 +60,9 @@ trait Bad {
 }
 impl Bad for Measured<f64> {
     fn into_bad(self) -> Self {
-        Measured {
-            value: self.value,
-            std_dev: f64::NAN,
-        }
+        // SAFETY: `Measured<f64>` is `repr(C)` with two `f64` fields, the layout of `[f64; 2]`.
+        // The shared type has no private invariant in memory; the `_u` function checks the value.
+        unsafe { core::mem::transmute::<[f64; 2], Self>([self.value(), f64::NAN]) }
     }
 }
 

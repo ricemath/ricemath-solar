@@ -33,8 +33,8 @@ macro_rules! single_forms {
         #[doc = concat!("[`", stringify!($plain), "`] is the plain call; [`", stringify!($prop), "`] is the other uncertain form.")]
         pub fn $u<T: Float>($($arg: Measured<T>),+) -> Result<Uncertain<T>, UncertainError> {
             $with(
-                &[$($arg.value),+],
-                &[$($arg.std_dev),+],
+                &[$($arg.value()),+],
+                &[$($arg.std_dev()),+],
                 None,
                 false,
             )

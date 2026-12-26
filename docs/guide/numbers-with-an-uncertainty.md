@@ -4,6 +4,8 @@
 
 Use this page when your inputs come from measurements and you want to know how large the error of the result is. If you do not need that, skip this page: the plain calls in the other guides do the whole job.
 
+In Rust, the type `Measured` is shared by the ricemath libraries (`ricemath_core::measured::Measured`); read it with `value()` and `std_dev()`.
+
 ## When to use it
 
 Use an uncertain call when you know the error of an input, for example a pyranometer with an error of 5 W/m². The result then has a value and a `std_dev`.

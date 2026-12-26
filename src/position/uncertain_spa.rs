@@ -125,7 +125,7 @@ fn arrays(jd: Measured<f64>, delta_t: Measured<f64>, s: &SiteU) -> ([f64; 8], [f
         s.temperature,
         s.atmospheric_refraction,
     ];
-    (all.map(|m| m.value), all.map(|m| m.std_dev))
+    (all.map(|m| m.value()), all.map(|m| m.std_dev()))
 }
 
 const fn spec(first: &'static str, jd: (f64, f64)) -> Spec<8> {

@@ -3302,6 +3302,7 @@ caller, because they compare their breakpoints in that type. The documentation o
 This section is optional. The calls above do not change. Use an uncertain call when your inputs have a known error. It takes one measured number (value, `std_dev`) for each input, in the same order, and its value equals the plain result.
 
 - Plain: `faiman_temperature(800.0, 25.0, 2.0, 25.0, 6.0)` gives 46.6216.
+- The measured type is shared by the ricemath libraries (`ricemath_core::measured::Measured`); read it with `value()` and `std_dev()`.
 - Uncertain: `faiman_temperature_u(Measured::new(800.0, 5.0)?, Measured::exact(25.0), Measured::exact(2.0), Measured::exact(25.0), Measured::exact(6.0))` gives 46.6216 +/- 0.1351.
 
 Near an input limit you get the result and a `near_limit` warning. At a jump, one output is unavailable, with the reason. Read the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/numbers-with-an-uncertainty.md) for both calls side by side, correlated inputs and the limits of the method.
@@ -3507,7 +3508,7 @@ Report a problem or ask a question on [the issues page](https://github.com/ricem
 R, MATLAB, Go, JavaScript (WebAssembly), Java, C# and Fortran also have a bulk call for a whole column, with the same table, status codes and rule for an input of length 1. Read the [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md) for each language.
 
 <!-- bibliography:start -->
-Sources: 39 of 191 public functions show a complete source and method; 152 are in the gap list. See [the bibliography](docs/pages/bibliography.md).
+Sources: 39 of 189 public functions show a complete source and method; 150 are in the gap list. See [the bibliography](docs/pages/bibliography.md).
 <!-- bibliography:end -->
 
 ---

@@ -153,6 +153,10 @@ def test_workspace_excludes_python_pyo3() -> None:
             "The owner removes it for the first publish of the name."
         ),
         "-publish = false",
+        # the shared number crate and its patch until version 0.1.3 is published
+        '+num_core = { package = "ricemath-core", version = "0.1.3" }',
+        "+[patch.crates-io]",
+        '+ricemath-core = { path = "vendor/generated/num-core" }',
     }
     assert set(changed) <= allowed, changed
     assert manifest["features"] == {"default": ["std"], "std": [], "simd": []}

@@ -2,8 +2,6 @@
 # A gap is not hidden; a new locator or a full derivation removes the line.
 AnglesP::into_angles	next part
 ComponentsP::into_components	next part
-Measured::exact	next part
-Measured::new	next part
 OutputP::into_output	next part
 SiteU::exact	next part
 absolute_air_mass	next part

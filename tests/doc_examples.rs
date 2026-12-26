@@ -49,7 +49,7 @@ fn readme_rust_blocks_match_tests() {
     let dir = std::path::Path::new(root).join("target/readme-examples");
     std::fs::create_dir_all(dir.join("src")).unwrap();
     let manifest = format!(
-        "[package]\nname = \"readme-examples\"\nversion = \"0.0.0\"\nedition = \"2024\"\npublish = false\n\n[dependencies]\nricemath-solar = {{ path = \"{root}\" }}\n\n[workspace]\n"
+        "[package]\nname = \"readme-examples\"\nversion = \"0.0.0\"\nedition = \"2024\"\npublish = false\n\n[dependencies]\nricemath-solar = {{ path = \"{root}\" }}\n\n[patch.crates-io]\nricemath-core = {{ path = \"{root}/vendor/generated/num-core\" }}\n\n[workspace]\n"
     );
     std::fs::write(dir.join("Cargo.toml"), manifest).unwrap();
     std::fs::write(dir.join("src/main.rs"), code).unwrap();
