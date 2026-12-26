@@ -77,7 +77,7 @@ def self_test() -> int:
 
     try:
         ok = fresh("ok")
-        assert check(ok) == [], check(ok)
+        assert not check(ok), check(ok)
         changed = fresh("changed")
         with (changed / "src" / "lib.rs").open("ab") as fh:
             fh.write(b" ")
