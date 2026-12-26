@@ -46,3 +46,14 @@ await test("Given the DISC reference file, when the functions run, then each val
 await test("Given a zenith of 90 degrees, when disc runs, then the result is #NUM!", (): void => {
   assert.throws((): number => functions.disc(100, 90, 1361, 5), { code: ExcelErrorCode.NUM });
 });
+await test("Given the examples of docs/excel.md, when the DISC functions run, then the documented values appear", async (): Promise<void> => {
+  const doc = await readFile(new URL("../../docs/excel.md", import.meta.url), "utf8");
+  const shown = (value: number): string => String(Number(value.toPrecision(10)));
+  for (const [call, value] of [
+    ["=SOLAR.AIRMASS_KASTEN1966(60)", functions.airmass_kasten1966(60)],
+    ["=SOLAR.DISC_KN(0.5,1.5)", functions.disc_kn(0.5, 1.5)],
+    ["=SOLAR.DISC(600,40,1361,1.3)", functions.disc(600, 40, 1361, 1.3)],
+  ] as const) {
+    assert.ok(doc.includes(`${call}\n  -> ${shown(value)}\n`), call);
+  }
+});

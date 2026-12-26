@@ -228,6 +228,9 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 | `SOLAR.MAX_POWER_POINT` | [details](#max_power_point) | Finds the voltage and current where a solar module gives the most power. |
 | `SOLAR.KLUCHER_SKY_DIFFUSE` | [details](#klucher_sky_diffuse) | Estimates scattered sky light on a sloped panel with uneven sky brightness. |
 | `SOLAR.KING_SKY_DIFFUSE` | [details](#king_sky_diffuse) | Estimates scattered sky light on a sloped panel with a correction based on Sun height. |
+| `SOLAR.AIRMASS_KASTEN1966` | [details](#airmass_kasten1966) | Calculates the relative air mass with the formula of the DISC report. |
+| `SOLAR.DISC_KN` | [details](#disc_kn) | Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. |
+| `SOLAR.DISC` | [details](#disc) | Splits measured sunlight on level ground into its direct beam part with the DISC model. |
 
 ### delta_t
 
@@ -1855,6 +1858,79 @@ The Node acceptance test checks the displayed example and replays every referenc
   ```
 
 - **Method:** Uses the single-diode model and the De Soto equations.
+
+### `AIRMASS_KASTEN1966`
+
+- **In plain words:** Calculates the relative air mass with the formula of the DISC report. Pass the result through `SOLAR.ABSOLUTE_AIR_MASS` before you use `SOLAR.DISC`.
+
+- **Call:** `=SOLAR.AIRMASS_KASTEN1966(zenith)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `zenith` | number | degrees | apparent zenith angle of the Sun | at least 0 and below 90 |
+
+- **Result:** the relative air mass, no unit, at least 1.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.AIRMASS_KASTEN1966(60)
+  -> 1.992764346
+  ```
+
+- **Method:** Kasten 1966 formula, as in Maxwell (1987), SERI/TR-215-3087.
+
+### `DISC_KN`
+
+- **In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
+
+- **Call:** `=SOLAR.DISC_KN(kt, airmass)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `kt` | number | no unit | clearness index | 0 to 1 |
+  | `airmass` | number | no unit | absolute air mass | greater than 0 (above 12 is set to 12) |
+
+- **Result:** the direct beam transmittance Kn, no unit, at least 0.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.DISC_KN(0.5,1.5)
+  -> 0.1604753327
+  ```
+
+- **Method:** Kn = Knc - dKn, equations (3-3) and (3-8) to (3-17) of Maxwell (1987). The coefficients change at `kt` 0.60.
+
+### `DISC`
+
+- **In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
+
+- **Call:** `=SOLAR.DISC(ghi, zenith, i0_normal, airmass_absolute)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ghi` | number | W/m² | all sunlight on a horizontal surface | at least 0 |
+  | `zenith` | number | degrees | apparent zenith angle of the Sun | at least 0 and below 90 |
+  | `i0_normal` | number | W/m² | direct sunlight outside the atmosphere on a surface facing the Sun | greater than 0 |
+  | `airmass_absolute` | number | no unit | absolute air mass | greater than 0 (above 12 is set to 12) |
+
+- **Result:** the direct normal irradiance in W/m², at least 0; zero when `ghi` is zero.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.DISC(600,40,1361,1.3)
+  -> 333.3651227
+  ```
+
+- **Method:** DISC model of Maxwell (1987): direct normal irradiance is i0_normal times Kn, with the clearness index capped at 1.
 
 
 ## Errors

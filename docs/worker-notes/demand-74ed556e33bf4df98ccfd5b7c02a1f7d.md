@@ -8,3 +8,4 @@ t31: wasm committed; next python/xll/excel harness coupling, excel, ada, docs
 t33: python test_replay patched (own replay set); chasing test_part1 collection error + ruff; then other harnesses reading wasm lib.rs (matlab, cobol gen, java, csharp)
 t40: matlab regex, cobol gen own-set patched; next excel (functions.ts, generated json, tests), ada, docs
 t47: excel functions.ts, json, disc.test.ts written; fixing docs/excel.md table check; then ada, docs
+t52: excel done+docs/excel.md; now tsc/eslint, commit, then ada (biggest), docs/pages, wasm.md go.md ada.md, CHANGELOG, note
