@@ -13,9 +13,9 @@ function test_panel_energy_day()
         bits = strsplit(strtrim(rows{index}));
         assert(numel(bits) == 29, "expected 19 inputs and 10 result fields");
         values = hex2num(char(bits(1:19)));
-        [result, err] = ricemath.solar.panel_energy_day( ...
-                                                        values(1), values(2), values(3), values(4), values(5:10), ...
-                                                        values(11:14), values(15:18), values(19));
+        args = {values(1), values(2), values(3), values(4), values(5:10), ...
+                values(11:14), values(15:18), values(19)};
+        [result, err] = ricemath.solar.panel_energy_day(args{:});
         assert(isempty(err));
         assert(isequal(sort(fieldnames(result)), sort(fields(:))));
         for field = 1:numel(fields)
