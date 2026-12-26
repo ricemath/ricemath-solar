@@ -33,21 +33,16 @@ class _CSky(ct.Structure):
 
 
 class _COut(ct.Structure):
-    _fields_ = [
-        *(
-            (n, ct.c_double)
-            for n in (
-                "beam",
-                "sky_diffuse",
-                "ground_reflected",
-                "plane_energy",
-                "horizontal_energy",
-                "peak_irradiance",
-                "peak_hour",
-                "sun_hours",
-                "output_kwh",
-            )
-        ),
+    _fields_ = [  # noqa: RUF012
+        ("beam", ct.c_double),
+        ("sky_diffuse", ct.c_double),
+        ("ground_reflected", ct.c_double),
+        ("plane_energy", ct.c_double),
+        ("horizontal_energy", ct.c_double),
+        ("peak_irradiance", ct.c_double),
+        ("peak_hour", ct.c_double),
+        ("sun_hours", ct.c_double),
+        ("output_kwh", ct.c_double),
         ("has_peak_hour", ct.c_int32),
     ]
 
@@ -180,6 +175,14 @@ def panel_energy_day(
         ct.byref(detail),
     )
     _errors.check(code, detail)
-    values = [getattr(out, n) for n, _ in _COut._fields_[:-1]]
-    values[6] = values[6] if out.has_peak_hour else None
-    return PanelEnergyDay(*values)
+    return PanelEnergyDay(
+        out.beam,
+        out.sky_diffuse,
+        out.ground_reflected,
+        out.plane_energy,
+        out.horizontal_energy,
+        out.peak_irradiance,
+        out.peak_hour if out.has_peak_hour else None,
+        out.sun_hours,
+        out.output_kwh,
+    )

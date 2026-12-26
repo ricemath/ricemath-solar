@@ -10,7 +10,7 @@ SITE = solar.Site(48.0, 11.0, 500.0, 954.6, 12.0, 0.5667)
 
 def day(
     m: int, tilt: float, turbidity: float, steps: int = 1440, **change: object
-) -> object:
+) -> solar.PanelEnergyDay:
     """Call the function for 2026, day 21, with the worked inputs."""
     args = {
         "year": 2026,
