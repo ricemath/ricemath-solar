@@ -225,7 +225,10 @@ def test_every_function_covered() -> None:
     """Given the stream, when counted, then every function is mapped and END agrees."""
     records, end = read_records()
     assert len(records) == end, f"{len(records)} R records != END {end}"
-    assert {n for n in NAMES if not n.startswith("perez_")} == set(FUNCTIONS)
+    # The whole-task call has its own tests (test_whole_task.py), not the shared fixture rows.
+    assert {n for n in NAMES if not n.startswith("perez_") and n != "panel_energy_day"} == set(
+        FUNCTIONS
+    )
     assert {record.name for record in records} == set(FUNCTIONS)
 
 
