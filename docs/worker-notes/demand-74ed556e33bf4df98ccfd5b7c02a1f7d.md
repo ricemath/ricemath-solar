@@ -10,3 +10,4 @@ t40: matlab regex, cobol gen own-set patched; next excel (functions.ts, generate
 t47: excel functions.ts, json, disc.test.ts written; fixing docs/excel.md table check; then ada, docs
 t52: excel done+docs/excel.md; now tsc/eslint, commit, then ada (biggest), docs/pages, wasm.md go.md ada.md, CHANGELOG, note
 t55: excel committed; ada: editing ricemath_solar-decomposition.ads/.adb + tests
+t60: writing ada/src/ricemath_solar-disc.ads/.adb, ada/tests/src/disc_tests.*, doc_tests Modules, test_runner
