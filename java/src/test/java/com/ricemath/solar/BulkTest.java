@@ -113,12 +113,80 @@ public final class BulkTest {
         check(threw, "an unknown name did not throw");
     }
 
+    static double[] statsGhi() {
+        double[] ghi = new double[200];
+        for (int r = 0; r < ghi.length; r++) ghi[r] = 100 + r % 900;
+        ghi[7] = -1; // a failed row
+        return ghi;
+    }
+
+    static Bulk.StatsOptions statsOptions(long first) {
+        return new Bulk.StatsOptions(true, new double[] {40}, 20, 60, 4, 0, null, first);
+    }
+
+    /** Given an options value, when the statistics function runs, then the named fields agree with the result column; no part gives the plain result.
+     * @throws Exception on a failed check */
+    static void statistics() throws Exception {
+        double[] ghi = statsGhi();
+        double[] out = new double[ghi.length];
+        int[] status = new int[ghi.length];
+        Bulk.Stats st = Bulk.callStats("ross_temperature", new double[][] {ghi, {20}, {45}}, out, status, statsOptions(0));
+        long good = 0;
+        long below = 0;
+        double sum = 0;
+        double lo = Double.POSITIVE_INFINITY;
+        double hi = Double.NEGATIVE_INFINITY;
+        for (int r = 0; r < out.length; r++) {
+            if (status[r] != 0) continue;
+            good++;
+            sum += out[r];
+            lo = Math.min(lo, out[r]);
+            hi = Math.max(hi, out[r]);
+            if (out[r] < 40) below++;
+        }
+        check(st.summary().count() == good && st.summary().failed() == 1, "count " + st.summary());
+        check(st.summary().min() == lo && st.summary().max() == hi && st.summary().hasMin(), "min or max");
+        check(Math.abs(st.summary().mean() - sum / good) < 1e-9, "mean");
+        check(st.limits().length == 1 && st.limits()[0].below() == below && st.limits()[0].below() + st.limits()[0].atOrAbove() == good, "limits");
+        long n = st.histogramBelow() + st.histogramAbove();
+        for (long c : st.histogramCounts()) n += c;
+        check(st.histogramCounts().length == 4 && n == good, "histogram");
+        double[] plain = new double[ghi.length];
+        int[] plainStatus = new int[ghi.length];
+        Bulk.call("ross_temperature", new double[][] {ghi, {20}, {45}}, plain, plainStatus);
+        double[] none = new double[ghi.length];
+        int[] noneStatus = new int[ghi.length];
+        Bulk.callStats("ross_temperature", new double[][] {ghi, {20}, {45}}, none, noneStatus, Bulk.StatsOptions.none());
+        check(java.util.Arrays.equals(plain, none) && java.util.Arrays.equals(plainStatus, noneStatus), "no statistics differs from the plain call");
+    }
+
+    /** Given two halves of a column, when the statistics are merged, then they equal the statistics of the whole column.
+     * @throws Exception on a failed check */
+    static void merge() throws Exception {
+        double[] ghi = statsGhi();
+        Bulk.Stats whole = Bulk.callStats("ross_temperature", new double[][] {ghi, {20}, {45}}, new double[200], new int[200], statsOptions(0));
+        Bulk.Stats[] half = new Bulk.Stats[2];
+        for (int h = 0; h < 2; h++) {
+            double[] part = java.util.Arrays.copyOfRange(ghi, h * 100, h * 100 + 100);
+            half[h] = Bulk.callStats("ross_temperature", new double[][] {part, {20}, {45}}, new double[100], new int[100], statsOptions(h * 100L));
+        }
+        Bulk.Stats m = Bulk.merge(half[0], half[1]);
+        Bulk.Summary w = whole.summary();
+        Bulk.Summary s = m.summary();
+        check(w.count() == s.count() && w.failed() == s.failed() && w.min() == s.min() && w.max() == s.max() && w.minRow() == s.minRow(), "merged summary");
+        check(Math.abs(w.mean() - s.mean()) < 1e-9 && Math.abs(w.stdDev() - s.stdDev()) < 1e-9, "merged mean or deviation");
+        check(w.count() == s.count() && whole.limits()[0].equals(m.limits()[0]), "merged limits");
+        check(java.util.Arrays.equals(whole.histogramCounts(), m.histogramCounts()) && whole.histogramBelow() == m.histogramBelow(), "merged histogram");
+    }
+
     /** Runs the checks.
      * @param args unused
      * @throws Exception on a failed check */
     public static void main(String[] args) throws Exception {
         fixtureRows();
         shape();
+        statistics();
+        merge();
         System.out.println("Java bulk: ok");
     }
 }

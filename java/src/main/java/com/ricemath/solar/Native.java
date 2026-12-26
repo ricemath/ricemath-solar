@@ -151,6 +151,8 @@ final class Native {
         }
         return m;
     }
+    // FFM requires native access; the pointers come from the structure that the C library filled.
+    @SuppressWarnings("restricted")
     private static Bulk.Stats readStats(MemorySegment m) {
         int parts = m.get(JAVA_INT, 16);
         Bulk.LimitCount[] limits = new Bulk.LimitCount[(int) m.get(JAVA_LONG, 200)];
@@ -218,6 +220,8 @@ final class Native {
             return readStats(x);
         }
     }
+    // FFM requires native access; the pointers come from the structure that the C library filled.
+    @SuppressWarnings("restricted")
     private static MemorySegment toC(Arena arena, Bulk.Stats s) {
         double[] limits = new double[s.limits().length];
         for (int i = 0; i < limits.length; i++) limits[i] = s.limits()[i].limit();
