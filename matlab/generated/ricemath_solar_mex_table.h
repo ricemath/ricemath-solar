@@ -133,6 +133,46 @@ static int32_t call_solar_position(const double *a, double *out,
 }
 static const char *fields_solar_position[] = {"hour_angle", "right_ascension", "declination", "elevation_uncorrected", "elevation", "zenith", "azimuth"};
 static const size_t sizes_solar_position[] = {0U, 0U, 6U};
+static int32_t call_panel_energy_day(const double *a, double *out,
+    const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
+{
+  rm_solar_site input_4;
+  input_4.latitude = ((const double *)s[4])[0];
+  input_4.longitude = ((const double *)s[4])[1];
+  input_4.elevation = ((const double *)s[4])[2];
+  input_4.pressure = ((const double *)s[4])[3];
+  input_4.temperature = ((const double *)s[4])[4];
+  input_4.atmospheric_refraction = ((const double *)s[4])[5];
+  rm_solar_panel input_5;
+  input_5.tilt = ((const double *)s[5])[0];
+  input_5.azimuth = ((const double *)s[5])[1];
+  input_5.area_m2 = ((const double *)s[5])[2];
+  input_5.efficiency = ((const double *)s[5])[3];
+  rm_solar_clear_sky input_6;
+  input_6.linke_turbidity = ((const double *)s[6])[0];
+  input_6.albedo = ((const double *)s[6])[1];
+  input_6.solar_constant = ((const double *)s[6])[2];
+  input_6.delta_t = ((const double *)s[6])[3];
+  (void)lengths;
+  rm_solar_panel_energy_day_record r;
+  (void)memset(&r, 0, sizeof r);
+  const int32_t code = rm_solar_panel_energy_day((int32_t)a[0], (uint32_t)a[1], (uint32_t)a[2], (double)a[3], &input_4, &input_5, &input_6, (uint32_t)a[7], &r, d);
+  if (code == 0) {
+    out[0] = r.beam;
+    out[1] = r.sky_diffuse;
+    out[2] = r.ground_reflected;
+    out[3] = r.plane_energy;
+    out[4] = r.horizontal_energy;
+    out[5] = r.peak_irradiance;
+    out[6] = r.peak_hour;
+    out[7] = r.sun_hours;
+    out[8] = r.output_kwh;
+    out[9] = r.has_peak_hour;
+  }
+  return code;
+}
+static const char *fields_panel_energy_day[] = {"beam", "sky_diffuse", "ground_reflected", "plane_energy", "horizontal_energy", "peak_irradiance", "peak_hour", "sun_hours", "output_kwh", "has_peak_hour"};
+static const size_t sizes_panel_energy_day[] = {0U, 0U, 0U, 0U, 6U, 4U, 4U, 0U};
 static int32_t call_cos_angle_of_incidence(const double *a, double *out,
     const void *const *s, const size_t *lengths, rm_solar_error_detail *d)
 {
@@ -1668,6 +1708,7 @@ static const rm_mex_entry rm_mex_table[] = {
   {"spa_geocentric", 2U, 11U, fields_spa_geocentric, 0U, NULL, call_spa_geocentric, NULL},
   {"spa_topocentric", 2U, 7U, fields_spa_topocentric, 3U, sizes_spa_topocentric, call_spa_topocentric, NULL},
   {"solar_position", 3U, 7U, fields_solar_position, 4U, sizes_solar_position, call_solar_position, NULL},
+  {"panel_energy_day", 8U, 10U, fields_panel_energy_day, 112U, sizes_panel_energy_day, call_panel_energy_day, NULL},
   {"cos_angle_of_incidence", 4U, 1U, NULL, 0U, NULL, call_cos_angle_of_incidence, call_cos_angle_of_incidence_f32},
   {"relative_air_mass", 1U, 1U, NULL, 0U, NULL, call_relative_air_mass, call_relative_air_mass_f32},
   {"absolute_air_mass", 2U, 1U, NULL, 0U, NULL, call_absolute_air_mass, call_absolute_air_mass_f32},
