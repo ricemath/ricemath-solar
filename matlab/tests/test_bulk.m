@@ -8,7 +8,7 @@ end
 %! % call and a bad row is NaN with its status code.
 %! path = getenv('RICEMATH_SOLAR_FIXTURES');
 %! if isempty(path)
-%!   path = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'tests', 'fixtures', 'values.tsv');
+%!   path = fullfile(fileparts(which('test_bulk')), '..', '..', 'tests', 'fixtures', 'values.tsv');
 %! end
 %! text = fileread(path);
 %! lines = strsplit(text, "\n");
