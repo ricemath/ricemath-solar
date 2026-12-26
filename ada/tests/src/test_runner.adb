@@ -10,6 +10,7 @@ with Second_Half_Tests;
 with Uncertain_Tests;
 with Fixture_Tests;
 with Single_Diode_Tests;
+with Disc_Tests;
 
 procedure Test_Runner is
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
@@ -25,6 +26,7 @@ procedure Test_Runner is
       Result.Add_Test (new Decomposition_Tests.Decomposition_Test_Case);
       Result.Add_Test (new Second_Half_Tests.Second_Half_Test_Case);
       Result.Add_Test (new Single_Diode_Tests.Single_Diode_Test_Case);
+      Result.Add_Test (new Disc_Tests.Disc_Test_Case);
       return Result;
    end Suite;
 

@@ -137,6 +137,9 @@ export interface Functions {
   openCircuitVoltage(il: number, i0: number, a: number, rs: number, rsh: number): number;
   shortCircuitCurrent(il: number, i0: number, a: number, rs: number, rsh: number): number;
   maxPowerPoint(il: number, i0: number, a: number, rs: number, rsh: number): MaxPowerPoint;
+  airmassKasten1966(zenith: number): number;
+  discKn(kt: number, airmass: number): number;
+  disc(ghi: number, zenith: number, i0_normal: number, airmass_absolute: number): number;
 }
 /**
  * These plain overloads repeat the ones above and merge in last. A type that takes the parameters of one
@@ -217,6 +220,9 @@ export interface PlainFunctions {
   openCircuitVoltage(il: number, i0: number, a: number, rs: number, rsh: number): number;
   shortCircuitCurrent(il: number, i0: number, a: number, rs: number, rsh: number): number;
   maxPowerPoint(il: number, i0: number, a: number, rs: number, rsh: number): MaxPowerPoint;
+  airmassKasten1966(zenith: number): number;
+  discKn(kt: number, airmass: number): number;
+  disc(ghi: number, zenith: number, i0_normal: number, airmass_absolute: number): number;
 }
 export interface SolarModule {
   readonly version: string;

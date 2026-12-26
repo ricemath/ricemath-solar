@@ -40,5 +40,8 @@ the fixture file. Both types compute in `f64` and round once.
 
 - `_u` and `_propagate` versions: the fit is empirical with no stated input uncertainty and a step at
   `kt = 0.60`, so a first-order rule gives no trustworthy value. Not added.
-- `capi/` and language bindings: later tasks read the signatures above.
 - Cap of `In` by `ghi / cos z`: the report gives no rule. Not applied.
+
+## Languages
+
+Rust, the C library and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in have `airmass_kasten1966`, `disc_kn` and `disc`. Each language page names them; each test replays the reference files and checks one invalid input.
