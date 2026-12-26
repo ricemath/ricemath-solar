@@ -163,9 +163,9 @@ def panel_energy_day(**inputs: object) -> PanelEnergyDay:
     if unknown or missing:
         message = f"unexpected arguments {unknown}, missing arguments {missing}"
         raise TypeError(message)
-    year, month, day, steps = (cast("Any", inputs[n]) for n in ("year", "month", "day", "steps"))
-    utc_offset_hours = cast("Any", inputs["utc_offset_hours"])
-    site = cast("Any", inputs["site"])
+    year, month, day, steps = (cast(Any, inputs[n]) for n in ("year", "month", "day", "steps"))
+    utc_offset_hours = cast(Any, inputs["utc_offset_hours"])
+    site = cast(Any, inputs["site"])
     panel = cast("Panel", inputs["panel"])
     sky = cast("ClearSky", inputs["sky"])
     c_site = _CSite(*(getattr(site, n) for n in _SITE_FIELDS))
