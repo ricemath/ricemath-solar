@@ -644,7 +644,7 @@ mod tests {
                 };
             }
         }
-        // The bulk exports take column pointers, not rows of a fixture; capi/tests/bulk.rs covers them.
+        // The bulk exports take column pointers, not rows of a fixture; capi/tests/bulk.rs and capi/tests/bulk_stats.rs cover them.
         let exempt = [
             "error_kind",
             "error_kind_name",
@@ -652,6 +652,9 @@ mod tests {
             "version",
             "bulk_function_id",
             "bulk_call",
+            "bulk_call_stats",
+            "bulk_stats",
+            "bulk_stats_merge",
         ];
         let missing_f64: Vec<_> = (f64_names.iter())
             .filter(|n| !exempt.contains(n) && !have_f64.contains(*n))
