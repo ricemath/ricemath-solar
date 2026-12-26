@@ -104,6 +104,25 @@ Types: `Site`, `Geocentric`, `Topocentric`, `Components[T]` (the Rust structs of
 | `airmass_kasten1966` | `AirmassKasten1966` |
 | `disc_kn` | `DiscKn` |
 | `disc` | `Disc` |
+| `desoto_parameters` | `DesotoParameters` (returns a `DesotoParametersResult` struct with `Il`, `I0`, `A`, `Rs`, `Rsh`) |
+| `current_at_voltage` | `CurrentAtVoltage` |
+| `voltage_at_current` | `VoltageAtCurrent` |
+| `open_circuit_voltage` | `OpenCircuitVoltage` |
+| `short_circuit_current` | `ShortCircuitCurrent` |
+| `max_power_point` | `MaxPowerPoint` (returns a `MaxPowerPointResult` struct with `VMp`, `IMp`, `PMp`, `ISc`, `VOc`, `FillFactor`) |
+
+### Single-diode module functions
+
+The six single-diode functions take the circuit values in A, V and ohm: `DesotoParameters(s, tCell, alphaSc, aRef, ilRef, i0Ref, rshRef, rs, egRef, degDt)` gives the five values of the module at one irradiance (W/m²) and cell temperature (°C). `CurrentAtVoltage(v, il, i0, a, rs, rsh)` and `VoltageAtCurrent(i, il, i0, a, rs, rsh)` give one point of the curve. `OpenCircuitVoltage`, `ShortCircuitCurrent` and `MaxPowerPoint` take `(il, i0, a, rs, rsh)`. `rsh` may be `math.Inf(1)`. An invalid input gives `ErrInvalidInput` with the name of the input; a result that is not finite gives `ErrNoValue`. The tests `TestSingleDiodeReplayF64` and `TestSingleDiodeReplayF32` replay `tests/data/single_diode.tsv` and `single_diode_f32.tsv` with the tolerance of the Rust test.
+
+```go
+p, err := solar.DesotoParameters(1000.0, 25, 0.003, 1.8, 6, 1e-10, 300, 0.3, 1.121, -0.0002677)
+// err is nil; p.Il is 6 and p.Rsh is 300.
+m, err := solar.MaxPowerPoint(p.Il, p.I0, p.A, p.Rs, p.Rsh)
+// err is nil; m.PMp is about 209.5 W and m.FillFactor is about 0.783.
+```
+
+The same circuit gives these values; `TestSingleDiodeExample` checks the call.
 
 ## Errors
 

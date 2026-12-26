@@ -284,7 +284,7 @@ public static class Program
         }
 
         Check(rows > 1000 && rows == end, "incomplete stream");
-        Check(covered.Count == 103, "missing replay functions: " + covered.Count);
+        Check(covered.Count == 119, "missing replay functions: " + covered.Count);
         Console.WriteLine("replay: " + rows + " rows agree bit for bit, including native errors");
     }
 

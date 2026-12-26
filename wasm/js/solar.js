@@ -28,6 +28,8 @@ const fields = {
   components: ["ghi", "dni", "dhi"],
   sunTimes: ["transit", "sunrise", "sunset"],
   perezComponents: ["isotropic", "circumsolar", "horizon"],
+  desotoParameters: ["il", "i0", "a", "rs", "rsh"],
+  maxPowerPoint: ["v_mp", "i_mp", "p_mp", "i_sc", "v_oc", "fill_factor"],
 };
 
 // Member, module function name, positional argument names, optional result record.
@@ -93,6 +95,12 @@ const members = [
   ["airmassKasten1966", "airmass_kasten1966", "zenith"],
   ["discKn", "disc_kn", "kt airmass"],
   ["disc", "disc", "ghi zenith i0_normal airmass_absolute"],
+  ["desotoParameters", "desoto_parameters", "s t_cell alpha_sc a_ref il_ref i0_ref rsh_ref rs eg_ref deg_dt", "desotoParameters"],
+  ["currentAtVoltage", "current_at_voltage", "v il i0 a rs rsh"],
+  ["voltageAtCurrent", "voltage_at_current", "i il i0 a rs rsh"],
+  ["openCircuitVoltage", "open_circuit_voltage", "il i0 a rs rsh"],
+  ["shortCircuitCurrent", "short_circuit_current", "il i0 a rs rsh"],
+  ["maxPowerPoint", "max_power_point", "il i0 a rs rsh", "maxPowerPoint"],
 ];
 
 /** @param {string} reason @returns {never} */

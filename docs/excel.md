@@ -220,6 +220,12 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 | `SOLAR.REINDL_SKY_DIFFUSE` | [details](#reindl_sky_diffuse) | Estimates scattered sky light on a sloped panel with extra brightness near the Sun and horizon. |
 | `SOLAR.PEREZ_SKY_DIFFUSE` | [details](#perez_sky_diffuse) | Estimates scattered sky light on a sloped panel with the Perez 1990 model. |
 | `SOLAR.PEREZ_COMPONENTS` | [details](#perez_components) | Gives the even, Sun-side and horizon parts of the Perez sky light. |
+| `SOLAR.DESOTO_PARAMETERS` | [details](#desoto_parameters) | Calculates the five circuit values of a solar module at the sunlight and cell temperature you give. |
+| `SOLAR.CURRENT_AT_VOLTAGE` | [details](#current_at_voltage) | Calculates the current a solar module gives at a terminal voltage. |
+| `SOLAR.VOLTAGE_AT_CURRENT` | [details](#voltage_at_current) | Calculates the voltage a solar module gives at a current. |
+| `SOLAR.OPEN_CIRCUIT_VOLTAGE` | [details](#open_circuit_voltage) | Calculates the voltage of a solar module with no current. |
+| `SOLAR.SHORT_CIRCUIT_CURRENT` | [details](#short_circuit_current) | Calculates the current of a solar module with no voltage. |
+| `SOLAR.MAX_POWER_POINT` | [details](#max_power_point) | Finds the voltage and current where a solar module gives the most power. |
 | `SOLAR.KLUCHER_SKY_DIFFUSE` | [details](#klucher_sky_diffuse) | Estimates scattered sky light on a sloped panel with uneven sky brightness. |
 | `SOLAR.KING_SKY_DIFFUSE` | [details](#king_sky_diffuse) | Estimates scattered sky light on a sloped panel with a correction based on Sun height. |
 | `SOLAR.AIRMASS_KASTEN1966` | [details](#airmass_kasten1966) | Estimates how much air the sunlight crosses compared with a Sun straight overhead. |
@@ -1683,6 +1689,176 @@ The Node acceptance test checks the displayed example and replays every referenc
   ```
 
 - **Method:** Uses the King sky-light model.
+
+### `DESOTO_PARAMETERS`
+
+- **In plain words:** Calculates the five circuit values of a solar module at the sunlight and cell temperature you give.
+
+- **Call:** `=SOLAR.DESOTO_PARAMETERS(s, t_cell, alpha_sc, a_ref, il_ref, i0_ref, rsh_ref, rs, eg_ref, deg_dt)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `s` | number | W/m² | effective irradiance | at least 0 |
+  | `t_cell` | number | °C | cell temperature | above -273.15 |
+  | `alpha_sc` | number | A/K | short-circuit current temperature coefficient | any finite value |
+  | `a_ref` | number | V | ideality factor at 25 °C | greater than 0 |
+  | `il_ref` | number | A | photocurrent at 1000 W/m² and 25 °C | at least 0 |
+  | `i0_ref` | number | A | saturation current at reference | greater than 0 |
+  | `rsh_ref` | number | ohm | shunt resistance at reference | greater than 0, infinite allowed |
+  | `rs` | number | ohm | series resistance | at least 0 |
+  | `eg_ref` | number | eV | band gap at 25 °C | greater than 0 |
+  | `deg_dt` | number | 1/K | band gap temperature coefficient | any finite value |
+
+- **Result:** One row: il (A), i0 (A), a (V), rs (ohm) and rsh (ohm; infinite at zero irradiance).
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.DESOTO_PARAMETERS(1000,25,0.003,1.8,6,1E-10,300,0.3,1.121,-0.0002677)
+  -> 6, 1E-10, 1.8, 0.3, 300 (one row)
+  ```
+
+- **Method:** Uses the single-diode model and the De Soto equations.
+
+### `CURRENT_AT_VOLTAGE`
+
+- **In plain words:** Calculates the current a solar module gives at a terminal voltage.
+
+- **Call:** `=SOLAR.CURRENT_AT_VOLTAGE(v, il, i0, a, rs, rsh)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `v` | number | V | terminal voltage | at least 0 |
+  | `il` | number | A | photocurrent | at least 0 |
+  | `i0` | number | A | diode saturation current | greater than 0 |
+  | `a` | number | V | modified ideality factor | greater than 0 |
+  | `rs` | number | ohm | series resistance | at least 0 |
+  | `rsh` | number | ohm | shunt resistance | greater than 0, infinite allowed |
+
+- **Result:** the current in A.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.CURRENT_AT_VOLTAGE(30,6,1E-10,1.8,0.3,300)
+  -> 5.889491625
+  ```
+
+- **Method:** Uses the single-diode model and the De Soto equations.
+
+### `VOLTAGE_AT_CURRENT`
+
+- **In plain words:** Calculates the voltage a solar module gives at a current.
+
+- **Call:** `=SOLAR.VOLTAGE_AT_CURRENT(i, il, i0, a, rs, rsh)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `i` | number | A | current | between 0 and `il` |
+  | `il` | number | A | photocurrent | at least 0 |
+  | `i0` | number | A | diode saturation current | greater than 0 |
+  | `a` | number | V | modified ideality factor | greater than 0 |
+  | `rs` | number | ohm | series resistance | at least 0 |
+  | `rsh` | number | ohm | shunt resistance | greater than 0, infinite allowed |
+
+- **Result:** the voltage in V.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.VOLTAGE_AT_CURRENT(3,6,1E-10,1.8,0.3,300)
+  -> 42.43520728
+  ```
+
+- **Method:** Uses the single-diode model and the De Soto equations.
+
+### `OPEN_CIRCUIT_VOLTAGE`
+
+- **In plain words:** Calculates the voltage of a solar module with no current.
+
+- **Call:** `=SOLAR.OPEN_CIRCUIT_VOLTAGE(il, i0, a, rs, rsh)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `il` | number | A | photocurrent | at least 0 |
+  | `i0` | number | A | diode saturation current | greater than 0 |
+  | `a` | number | V | modified ideality factor | greater than 0 |
+  | `rs` | number | ohm | series resistance | at least 0 |
+  | `rsh` | number | ohm | shunt resistance | greater than 0, infinite allowed |
+
+- **Result:** the voltage in V.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.OPEN_CIRCUIT_VOLTAGE(6,1E-10,1.8,0.3,300)
+  -> 44.62650969
+  ```
+
+- **Method:** Uses the single-diode model and the De Soto equations.
+
+### `SHORT_CIRCUIT_CURRENT`
+
+- **In plain words:** Calculates the current of a solar module with no voltage.
+
+- **Call:** `=SOLAR.SHORT_CIRCUIT_CURRENT(il, i0, a, rs, rsh)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `il` | number | A | photocurrent | at least 0 |
+  | `i0` | number | A | diode saturation current | greater than 0 |
+  | `a` | number | V | modified ideality factor | greater than 0 |
+  | `rs` | number | ohm | series resistance | at least 0 |
+  | `rsh` | number | ohm | shunt resistance | greater than 0, infinite allowed |
+
+- **Result:** the current in A.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.SHORT_CIRCUIT_CURRENT(6,1E-10,1.8,0.3,300)
+  -> 5.994005994
+  ```
+
+- **Method:** Uses the single-diode model and the De Soto equations.
+
+### `MAX_POWER_POINT`
+
+- **In plain words:** Finds the voltage and current where a solar module gives the most power.
+
+- **Call:** `=SOLAR.MAX_POWER_POINT(il, i0, a, rs, rsh)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `il` | number | A | photocurrent | at least 0 |
+  | `i0` | number | A | diode saturation current | greater than 0 |
+  | `a` | number | V | modified ideality factor | greater than 0 |
+  | `rs` | number | ohm | series resistance | at least 0 |
+  | `rsh` | number | ohm | shunt resistance | greater than 0, infinite allowed |
+
+- **Result:** One row: v_mp (V), i_mp (A), p_mp (W), i_sc (A), v_oc (V) and fill_factor (no unit; 0 when i_sc times v_oc is 0).
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.MAX_POWER_POINT(6,1E-10,1.8,0.3,300)
+  -> 37.44784158, 5.594074575, 209.4860185, 5.994005994, 44.62650969, 0.783149993 (one row)
+  ```
+
+- **Method:** Uses the single-diode model and the De Soto equations.
+
 
 ## Errors
 

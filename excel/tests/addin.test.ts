@@ -26,7 +26,7 @@ await test("Given JSDoc, when checked, then the 60 plain functions and their _U 
   const metadata = JSON.parse(readFileSync("excel/generated/functions.json", "utf8")) as {
     functions: { id: string; result: { dimensionality: string } }[];
   };
-  assert.equal(metadata.functions.filter((fn) => !fn.id.endsWith("_U")).length, 60);
+  assert.equal(metadata.functions.filter((fn) => !fn.id.endsWith("_U")).length, 66);
   assert.equal(
     metadata.functions.filter((fn) => fn.id.endsWith("_U")).length,
     Object.keys(uncertain).length,

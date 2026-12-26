@@ -20,7 +20,7 @@ const BAD_COUNT: &str = "wrong argument count";
 
 /// The names of the functions; the index is the function number. Numbers 0 to 24 are the C
 /// exports in the order of `capi/src/lib.rs`; the rest are the core functions without a C export.
-pub const FUNCTION_NAMES: [&CStr; 60] = [
+pub const FUNCTION_NAMES: [&CStr; 66] = [
     c"julian_day",
     c"unix_to_julian_day",
     c"spa_geocentric",
@@ -81,6 +81,12 @@ pub const FUNCTION_NAMES: [&CStr; 60] = [
     c"airmass_kasten1966",
     c"disc_kn",
     c"disc",
+    c"desoto_parameters",
+    c"current_at_voltage",
+    c"voltage_at_current",
+    c"open_circuit_voltage",
+    c"short_circuit_current",
+    c"max_power_point",
 ];
 
 /// Why a call failed.
@@ -135,6 +141,39 @@ fn put_perez<T: Float>(
     })
     .map_err(|e| core_fault(&e, names))
 }
+fn put_desoto<T: Float>(
+    r: Result<solar::single_diode::DesotoParameters<T>, Error>,
+    names: &[&str],
+    out: &mut Vec<f64>,
+) -> Result<(), Fault> {
+    r.map(|p| {
+        out.extend([
+            p.il.to_f64(),
+            p.i0.to_f64(),
+            p.a.to_f64(),
+            p.rs.to_f64(),
+            p.rsh.to_f64(),
+        ]);
+    })
+    .map_err(|e| core_fault(&e, names))
+}
+fn put_mpp<T: Float>(
+    r: Result<solar::single_diode::MaxPowerPoint<T>, Error>,
+    names: &[&str],
+    out: &mut Vec<f64>,
+) -> Result<(), Fault> {
+    r.map(|m| {
+        out.extend([
+            m.v_mp.to_f64(),
+            m.i_mp.to_f64(),
+            m.p_mp.to_f64(),
+            m.i_sc.to_f64(),
+            m.v_oc.to_f64(),
+            m.fill_factor.to_f64(),
+        ]);
+    })
+    .map_err(|e| core_fault(&e, names))
+}
 fn put_p<T: Float>(
     r: Result<(T, T), Error>,
     names: &[&str],
@@ -155,6 +194,33 @@ macro_rules! run {
         $(let Some($name) = it.next() else { return Err(bad()) };)+
         $put($core($($name),+), &names, $out)
     }};
+}
+
+fn single_diode<T: Float>(f: u32, a: &[f64], o: &mut Vec<f64>) -> Result<(), Fault> {
+    use solar::single_diode as m;
+    match f {
+        60 => run!(
+            put_desoto,
+            a,
+            o,
+            m::desoto_parameters,
+            s,
+            t_cell,
+            alpha_sc,
+            a_ref,
+            il_ref,
+            i0_ref,
+            rsh_ref,
+            rs,
+            eg_ref,
+            deg_dt
+        ),
+        61 => run!(put, a, o, m::current_at_voltage, v, il, i0, a, rs, rsh),
+        62 => run!(put, a, o, m::voltage_at_current, i, il, i0, a, rs, rsh),
+        63 => run!(put, a, o, m::open_circuit_voltage, il, i0, a, rs, rsh),
+        64 => run!(put, a, o, m::short_circuit_current, il, i0, a, rs, rsh),
+        _ => run!(put_mpp, a, o, m::max_power_point, il, i0, a, rs, rsh),
+    }
 }
 
 fn cell_temperature<T: Float>(f: u32, a: &[f64], o: &mut Vec<f64>) -> Result<(), Fault> {
@@ -603,6 +669,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             i0_normal,
             airmass_absolute
         ),
+        60..=65 => single_diode::<T>(function, args, out),
         21..=27 => cell_temperature::<T>(function, args, out),
         9 | 10 => clearsky::<T>(function, args, out),
         11..=13 | 28..=35 => decomposition::<T>(function, args, out),
@@ -1247,7 +1314,7 @@ mod tests {
     #[test]
     fn wrong_call_gives_100_and_empty_result() {
         assert_eq!(rm_solar_wasm_args(2), rm_solar_wasm_args(2));
-        for function in [6, 0, 57, 1000, u32::MAX] {
+        for function in [6, 0, 66, 1000, u32::MAX] {
             assert_eq!(
                 rm_solar_wasm_call(function),
                 RM_SOLAR_WASM_BAD_CALL,
@@ -1280,12 +1347,15 @@ mod tests {
                 l.starts_with("scalar!(\"")
                     || l.starts_with("components!(\"")
                     || l.starts_with("perez_components!(\"")
+                    || l.starts_with("desoto!(\"")
+                    || l.starts_with("mpp!(\"")
+                    || l.starts_with("\"Single-diode ")
                     || l.starts_with("pub unsafe extern \"C\" fn rm_solar_")
             })
             .count();
         // 5 exports are not numeric functions; the 3 bulk exports take column pointers and are not in the wasm module.
         assert_eq!(c_exports - 5 - 3, FUNCTION_NAMES.len());
-        assert_eq!(rm_solar_wasm_function_count(), 60);
+        assert_eq!(rm_solar_wasm_function_count(), 66);
     }
 
     #[test]
