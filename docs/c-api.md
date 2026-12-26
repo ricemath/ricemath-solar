@@ -2868,6 +2868,26 @@ Use a bulk call when you have a large table. The optional header `ricemath_solar
 - **Errors:** an unknown function number or a length that is not `rows` or 1 gives kind 1 (`invalid_input`); a null pointer gives kind 3 (`null_pointer`). Nothing is written then. With `rows` equal to 0 no array is read or written.
 - **Threads:** the call has no state. Cut the rows into parts and call each part on its own thread; the arrays of results must not overlap.
 - **Header:** the declarations are in the optional header `ricemath_solar_bulk.h`, which includes the plain header; the plain header does not change.
+
+### `bulk_call_stats`
+
+- **In plain words:** Runs a bulk call and makes statistics of the results in the same pass, for a very large table where you want only an answer about the results.
+
+- **Call:**
+
+  ```c
+  int32_t rm_solar_bulk_call_stats(uint32_t function, uint64_t rows, const double *const *inputs, const uint64_t *input_lengths, double *const *outputs, int32_t *row_status, rm_solar_bulk_stats *stats, rm_solar_error_detail *detail);
+  ```
+
+- **Single precision:** `rm_solar_bulk_call_stats_f32` has `float` arrays.
+- **No statistics:** `stats` NULL gives the status and the result bits of `rm_solar_bulk_call`.
+- **The structure:** `size` is the first field: set it to `sizeof(rm_solar_bulk_stats)`. Another size gives kind 1 and nothing is written (the structure may grow in a later version). `parts` is a set of bits: 1 summary, 2 limits, 4 histogram, 8 groups. Zero the structure first: a zero summary is empty. The call adds to what the structure holds, so you can call it again for the next chunk.
+- **Row numbers:** `first_row` is the number of the first row of this call in the whole file. The smallest and largest keep that whole-file row. For groups, `group_ids` has one group number for each row of the whole table.
+- **Only the statistics:** pass NULL for `outputs` (or a NULL result pointer). `row_status` is still needed.
+- **Merge:** `rm_solar_bulk_stats_merge(dst, src, detail)` adds `src` to `dst` (for example one structure for each thread). The two need the same parts, limits, histogram bins and edges, and group count. If not, you get kind 1 and `dst` is not changed.
+- **What the statistics mean:** they describe the results of the formula, not the uncertainty of the inputs. A failed row is counted and left out. A percentile from a histogram is a range between two bin edges.
+- **Sources:** the method and the references are those of `call_batch_stats` in [the function catalog](pages/functions.md) and in spec/bulk.yaml; the C layer calculates nothing a second time.
+- **Build:** statistics need the `std` feature of the C library (the default); without it a non-NULL `stats` gives kind 1.
 - **Example:**
 
 ```c
