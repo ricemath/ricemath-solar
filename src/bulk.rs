@@ -874,19 +874,6 @@ fn run_stats<T: Float>(
 /// # See also
 ///
 /// [`call_batch_stats_f32`] is the f32 form; [`call_batch`] has no statistics.
-///
-/// # References
-///
-/// - Welford, B. P. (1962). Note on a Method for Calculating Corrected Sums of Squares and
-///   Products. Technometrics 4(3), 419-420. doi:10.1080/00401706.1962.10490022. Locator:
-///   missing. Read: none. Cited for the one-value update of the mean and of the sum of squares.
-/// - Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983). Algorithms for Computing the Sample
-///   Variance: Analysis and Recommendations. The American Statistician 37(3), 242-247.
-///   doi:10.1080/00031305.1983.10483115. Locator: missing. Read: none. Cited for the pairwise
-///   merge of two parts.
-///
-/// The derivation of both formulas is in the documents of `ricemath-core` (`bulk` module).
-/// The limits and the histogram are plain counting.
 pub fn call_batch_stats(
     function: u32,
     inputs: &[&[f64]],
@@ -927,11 +914,6 @@ pub fn call_batch_stats(
 /// # See also
 ///
 /// [`call_batch_stats`] is the f64 form.
-///
-/// # References
-///
-/// The sources are those of [`call_batch_stats`] (Welford 1962, doi:10.1080/00401706.1962.10490022;
-/// Chan, Golub and LeVeque 1983, doi:10.1080/00031305.1983.10483115; locator missing, read none).
 pub fn call_batch_stats_f32(
     function: u32,
     inputs: &[&[f32]],
