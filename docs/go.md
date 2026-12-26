@@ -237,7 +237,7 @@ function; `solarcgo.BulkCall` does not change. `opt` is a `*BulkStatsOptions` (`
 `Histogram`, `Groups`, `GroupIDs`, `FirstRow`); a nil value or one that asks for nothing gives the result of
 `BulkCall`. The result has the named fields `Summary`, `Limits`, `Histogram` and `Groups`, calculated by the
 C library in the same pass. `solarcgo.MergeBulkStats(dst, src)` joins the statistics of two parts. The
-statistics describe the results of the formula, not the uncertainty of the inputs.
+statistics describe the results of the formula only.
 
 ## Uncertain numbers (smooth functions)
 
