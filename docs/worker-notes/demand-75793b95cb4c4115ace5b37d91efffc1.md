@@ -11,3 +11,4 @@ Added the XLL export, registration, documentation, and native-bit/error harness 
 The XLL compiles with all gate warning flags; shared page coverage passes for both Excel add-ins. Running the full XLL harness under Wine and both C analyzers.
 XLL harness passed: 67 UDFs, 0 failures; replay had 0 differences. Clang-tidy and cppcheck exited 0. Wasm whole-task tests and MATLAB generator check also pass.
 Updated release notes and removed the stale Rust-only claim from the function catalog. Final verification covers Excel, XLL, Rust/C whole-task tests, wasm whole-task tests, and page checks; the full gate is intentionally not run here.
+Complete: Excel has 67 passing Node tests and clean TypeScript, ESLint, Prettier, metadata, manifest and build checks. XLL has 67 UDFs and 0 harness failures; analyzers pass. Rust whole-task tests: 6 passed; C: 4 passed; wasm whole-task and page checks pass. Full gate remains for the factory as required.
