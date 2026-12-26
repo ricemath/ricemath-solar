@@ -168,6 +168,8 @@ var pendingExpansion = []string{
 	"open_circuit_voltage", "short_circuit_current", "max_power_point",
 	"airmass_kasten1966", "disc_kn", "disc",
 	"version",
+	// panel_energy_day: "It gives a record of several results; the single functions that it joins are in this language."
+	"panel_energy_day",
 }
 
 // statusHelpers decode every status; each error row of TestFixtureAgreement goes through them.
