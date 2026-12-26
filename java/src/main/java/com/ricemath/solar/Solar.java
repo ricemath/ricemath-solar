@@ -220,12 +220,32 @@ public final class Solar {
             return new Topocentric(out.get(JAVA_DOUBLE, 0), out.get(JAVA_DOUBLE, 8), out.get(JAVA_DOUBLE, 16), out.get(JAVA_DOUBLE, 24), out.get(JAVA_DOUBLE, 32), out.get(JAVA_DOUBLE, 40), out.get(JAVA_DOUBLE, 48));
         }
     }
-    /** A flat or tilted panel: tilt and azimuth in degrees, area in m^2, efficiency as a fraction. */
+    /** A flat or tilted panel: tilt and azimuth in degrees, area in m^2, efficiency as a fraction.
+     * @param tilt tilt from horizontal in degrees
+     * @param azimuth azimuth in degrees
+     * @param areaM2 area in m^2
+     * @param efficiency efficiency as a fraction
+     */
     public record Panel(double tilt, double azimuth, double areaM2, double efficiency) {}
-    /** The clear sky of a day: Linke turbidity, albedo (fraction), solar constant (W/m^2), delta t (s). */
+    /** The clear sky of a day: Linke turbidity, albedo (fraction), solar constant (W/m^2), delta t (s).
+     * @param linkeTurbidity Linke turbidity, dimensionless
+     * @param albedo ground albedo as a fraction
+     * @param solarConstant solar constant in W/m^2
+     * @param deltaT delta t in seconds
+     */
     public record ClearSky(double linkeTurbidity, double albedo, double solarConstant, double deltaT) {}
     /** The energy of a panel in one day: energies in Wh/m^2, peak irradiance in W/m^2, output in kWh.
-     * peakHour is null when no step has sun. */
+     * peakHour is null when no step has sun.
+     * @param beam beam energy on the plane in Wh/m^2
+     * @param skyDiffuse sky-diffuse energy on the plane in Wh/m^2
+     * @param groundReflected ground-reflected energy on the plane in Wh/m^2
+     * @param planeEnergy total energy on the plane in Wh/m^2
+     * @param horizontalEnergy energy on a horizontal plane in Wh/m^2
+     * @param peakIrradiance peak plane irradiance in W/m^2
+     * @param peakHour local hour of the peak, or null when no step has sun
+     * @param sunHours hours with the sun above the horizon
+     * @param outputKwh electrical output in kWh
+     */
     public record PanelEnergyDay(double beam, double skyDiffuse, double groundReflected, double planeEnergy, double horizontalEnergy, double peakIrradiance, Double peakHour, double sunHours, double outputKwh) {}
     /** Calls rm_solar_panel_energy_day: the clear-sky energy of a panel in one local day, in one record.
      * @param year year; see the user page for units and ranges
