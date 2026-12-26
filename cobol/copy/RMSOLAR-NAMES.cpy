@@ -1,5 +1,5 @@
 *> Function numbers of the fixture result rows (generated).
-78 RM-NAME-COUNT VALUE 55.
+78 RM-NAME-COUNT VALUE 61.
 01 RM-NAME-VALUES.
     05 FILLER PIC X(40) VALUE "julian_day".
     05 FILLER PIC X(40) VALUE "unix_to_julian_day".
@@ -56,5 +56,11 @@
     05 FILLER PIC X(40) VALUE "klucher_sky_diffuse".
     05 FILLER PIC X(40) VALUE "king_sky_diffuse".
     05 FILLER PIC X(40) VALUE "delta_t".
+    05 FILLER PIC X(40) VALUE "desoto_parameters".
+    05 FILLER PIC X(40) VALUE "current_at_voltage".
+    05 FILLER PIC X(40) VALUE "voltage_at_current".
+    05 FILLER PIC X(40) VALUE "open_circuit_voltage".
+    05 FILLER PIC X(40) VALUE "short_circuit_current".
+    05 FILLER PIC X(40) VALUE "max_power_point".
 01 RM-NAME-TABLE REDEFINES RM-NAME-VALUES.
-    05 RM-NAME PIC X(40) OCCURS 55.
+    05 RM-NAME PIC X(40) OCCURS 61.

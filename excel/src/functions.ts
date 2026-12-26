@@ -684,3 +684,78 @@ export const king_sky_diffuse = (
 export function delta_t(year: number): number {
   return call(() => engine().f64.deltaT(year));
 }
+/** Calculate the five single-diode circuit values of a module (De Soto model).
+ * @customfunction DESOTO_PARAMETERS
+ * @param s Effective irradiance in W/m², finite >= 0.
+ * @param t_cell Cell temperature in °C, finite and above -273.15.
+ * @param alpha_sc Short-circuit current temperature coefficient in A/K, finite.
+ * @param a_ref Modified ideality factor in V at 25 °C, finite > 0.
+ * @param il_ref Photocurrent in A at 1000 W/m² and 25 °C, finite >= 0.
+ * @param i0_ref Saturation current in A at 1000 W/m² and 25 °C, finite > 0.
+ * @param rsh_ref Shunt resistance in ohm at 1000 W/m², > 0 (infinite allowed).
+ * @param rs Series resistance in ohm, finite >= 0.
+ * @param eg_ref Band gap in eV, finite > 0.
+ * @param deg_dt Band gap temperature coefficient in 1/K, finite.
+ * @returns One row: il (A), i0 (A), a (V), rs (ohm), rsh (ohm). */
+export const desoto_parameters = (...args: Parameters<Functions["desotoParameters"]>): number[][] =>
+  call(() => {
+    const { il, i0, a, rs, rsh } = engine().f64.desotoParameters(...args);
+    return [[il, i0, a, rs, rsh]];
+  });
+/** Calculate the current of a module at a terminal voltage.
+ * @customfunction CURRENT_AT_VOLTAGE
+ * @param v Voltage in V, finite >= 0.
+ * @param il Photocurrent in A, finite >= 0.
+ * @param i0 Saturation current in A, finite > 0.
+ * @param a Modified ideality factor in V, finite > 0.
+ * @param rs Series resistance in ohm, finite >= 0.
+ * @param rsh Shunt resistance in ohm, > 0 (infinite allowed).
+ * @returns Current in A. */
+export const current_at_voltage = (...args: Parameters<Functions["currentAtVoltage"]>): number =>
+  call(() => engine().f64.currentAtVoltage(...args));
+/** Calculate the voltage of a module at a given current.
+ * @customfunction VOLTAGE_AT_CURRENT
+ * @param i Current in A, in [0, il].
+ * @param il Photocurrent in A, finite >= 0.
+ * @param i0 Saturation current in A, finite > 0.
+ * @param a Modified ideality factor in V, finite > 0.
+ * @param rs Series resistance in ohm, finite >= 0.
+ * @param rsh Shunt resistance in ohm, > 0 (infinite allowed).
+ * @returns Voltage in V. */
+export const voltage_at_current = (...args: Parameters<Functions["voltageAtCurrent"]>): number =>
+  call(() => engine().f64.voltageAtCurrent(...args));
+/** Calculate the open-circuit voltage of a module.
+ * @customfunction OPEN_CIRCUIT_VOLTAGE
+ * @param il Photocurrent in A, finite >= 0.
+ * @param i0 Saturation current in A, finite > 0.
+ * @param a Modified ideality factor in V, finite > 0.
+ * @param rs Series resistance in ohm, finite >= 0.
+ * @param rsh Shunt resistance in ohm, > 0 (infinite allowed).
+ * @returns Voltage in V. */
+export const open_circuit_voltage = (
+  ...args: Parameters<Functions["openCircuitVoltage"]>
+): number => call(() => engine().f64.openCircuitVoltage(...args));
+/** Calculate the short-circuit current of a module.
+ * @customfunction SHORT_CIRCUIT_CURRENT
+ * @param il Photocurrent in A, finite >= 0.
+ * @param i0 Saturation current in A, finite > 0.
+ * @param a Modified ideality factor in V, finite > 0.
+ * @param rs Series resistance in ohm, finite >= 0.
+ * @param rsh Shunt resistance in ohm, > 0 (infinite allowed).
+ * @returns Current in A. */
+export const short_circuit_current = (
+  ...args: Parameters<Functions["shortCircuitCurrent"]>
+): number => call(() => engine().f64.shortCircuitCurrent(...args));
+/** Calculate the maximum power point of a module.
+ * @customfunction MAX_POWER_POINT
+ * @param il Photocurrent in A, finite >= 0.
+ * @param i0 Saturation current in A, finite > 0.
+ * @param a Modified ideality factor in V, finite > 0.
+ * @param rs Series resistance in ohm, finite >= 0.
+ * @param rsh Shunt resistance in ohm, > 0 (infinite allowed).
+ * @returns One row: v_mp (V), i_mp (A), p_mp (W), i_sc (A), v_oc (V), fill_factor. */
+export const max_power_point = (...args: Parameters<Functions["maxPowerPoint"]>): number[][] =>
+  call(() => {
+    const { v_mp, i_mp, p_mp, i_sc, v_oc, fill_factor } = engine().f64.maxPowerPoint(...args);
+    return [[v_mp, i_mp, p_mp, i_sc, v_oc, fill_factor]];
+  });

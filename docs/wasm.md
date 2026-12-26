@@ -14,6 +14,7 @@ argument to `f32` and widens each result.
 | 3 | JavaScript wrapper | done |
 | 4 | Gate step with the types check and the fixture replay | done |
 | 5 | This document in full and the example | done |
+| 6 | Single-diode functions 57 to 62 (`desotoParameters`, `currentAtVoltage`, `voltageAtCurrent`, `openCircuitVoltage`, `shortCircuitCurrent`, `maxPowerPoint`); the replay test `wasm/tests/single_diode.mjs` reads `tests/data/single_diode.tsv` and `single_diode_f32.tsv`. They have no measured form. | done |
 
 ## Tests and proof of equal bits
 
@@ -139,6 +140,12 @@ functions with no C export (owner decision 2026-12-03). All numbers below are ca
 | 53 | `king_sky_diffuse` | yes | surface_tilt, solar_zenith, ghi, dhi | 1 |
 | 55 | `perez_sky_diffuse` | yes | surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute | 1 |
 | 56 | `perez_components` | yes | surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute | isotropic, circumsolar, horizon |
+| 57 | `desoto_parameters` | yes | s, t_cell, alpha_sc, a_ref, il_ref, i0_ref, rsh_ref, rs, eg_ref, deg_dt | il, i0, a, rs, rsh |
+| 58 | `current_at_voltage` | yes | v, il, i0, a, rs, rsh | 1 |
+| 59 | `voltage_at_current` | yes | i, il, i0, a, rs, rsh | 1 |
+| 60 | `open_circuit_voltage` | yes | il, i0, a, rs, rsh | 1 |
+| 61 | `short_circuit_current` | yes | il, i0, a, rs, rsh | 1 |
+| 62 | `max_power_point` | yes | il, i0, a, rs, rsh | v_mp, i_mp, p_mp, i_sc, v_oc, fill_factor |
 
 Struct arguments follow core field order. `Site`: latitude, longitude, elevation, pressure, temperature, atmospheric_refraction.
 `Geocentric`: heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time.
@@ -231,6 +238,12 @@ core order. The latter tuple holds zenith and azimuth.
 | `kingSkyDiffuse` | `king_sky_diffuse` | surface_tilt, solar_zenith, ghi, dhi |
 | `perezSkyDiffuse` | `perez_sky_diffuse` | surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute |
 | `perezComponents` | `perez_components` | surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute |
+| `desotoParameters` | `desoto_parameters` | s, t_cell, alpha_sc, a_ref, il_ref, i0_ref, rsh_ref, rs, eg_ref, deg_dt |
+| `currentAtVoltage` | `current_at_voltage` | v, il, i0, a, rs, rsh |
+| `voltageAtCurrent` | `voltage_at_current` | i, il, i0, a, rs, rsh |
+| `openCircuitVoltage` | `open_circuit_voltage` | il, i0, a, rs, rsh |
+| `shortCircuitCurrent` | `short_circuit_current` | il, i0, a, rs, rsh |
+| `maxPowerPoint` | `max_power_point` | il, i0, a, rs, rsh |
 
 `call(name, args)` takes a module function name and a flat array-like list of numbers in
 ABI order. It returns the same result shape as its named member. Unknown names throw

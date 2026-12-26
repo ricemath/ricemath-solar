@@ -1465,6 +1465,8 @@ Module: `cell_temperature`.
 
 **Example:** `desoto_parameters(1000.0, 25.0, 0.003, 1.8, 6.0, 1e-10, 300.0, 0.3, 1.121, -0.0002677)` returns `il` 6.0 and `rsh` 300.0.
 
+**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
+
 ### current_at_voltage
 
 **In plain words:** Calculates the current a solar module gives at a terminal voltage.
@@ -1489,6 +1491,8 @@ Module: `cell_temperature`.
 **Method:** Solves `I = IL - I0 (exp((V + I Rs)/a) - 1) - (V + I Rs)/Rsh` by its diode voltage.
 
 **Example:** `current_at_voltage(0.0, 6.0, 1e-10, 1.8, 0.0, f64::INFINITY)` returns 6.0.
+
+**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
 
 ### voltage_at_current
 
@@ -1515,6 +1519,8 @@ Module: `cell_temperature`.
 
 **Example:** `voltage_at_current(0.0, 6.0, 1e-10, 1.8, 0.0, f64::INFINITY)` returns about 44.67 (that is `a ln(1 + il/i0)`).
 
+**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
+
 ### open_circuit_voltage
 
 **In plain words:** Calculates the voltage of a solar module with no current.
@@ -1538,6 +1544,8 @@ Module: `cell_temperature`.
 **Method:** Solves `I = 0` for the diode voltage.
 
 **Example:** `open_circuit_voltage(6.0, 1e-10, 1.8, 0.0, f64::INFINITY)` returns about 44.67.
+
+**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
 
 ### short_circuit_current
 
@@ -1563,6 +1571,8 @@ Module: `cell_temperature`.
 
 **Example:** `short_circuit_current(6.0, 1e-10, 1.8, 0.0, 300.0)` returns 6.0.
 
+**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
+
 ### max_power_point
 
 **In plain words:** Finds the voltage and current where a solar module gives the most power.
@@ -1586,6 +1596,8 @@ Module: `cell_temperature`.
 **Method:** Solves `I' V + I V' = 0` with a bracketed Newton step.
 
 **Example:** `max_power_point(6.0, 1e-10, 1.8, 0.3, 300.0)` gives a power above 0 and a fill factor between 0.5 and 1.
+
+**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
 
 ### faiman_temperature_batch
 

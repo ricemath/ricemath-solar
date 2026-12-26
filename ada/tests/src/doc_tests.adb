@@ -18,13 +18,14 @@ package body Doc_Tests is
 
    --  The modules whose functions the page must describe. The root package
    --  and the helper packages hold no public model function.
-   Modules : constant array (1 .. 10) of Unbounded_String :=
+   Modules : constant array (1 .. 11) of Unbounded_String :=
      [To_Unbounded_String ("cell_temperature"),
       To_Unbounded_String ("clearsky"),
       To_Unbounded_String ("decomposition"),
       To_Unbounded_String ("geometry"),
       To_Unbounded_String ("iam"),
       To_Unbounded_String ("position"),
+      To_Unbounded_String ("single_diode"),
       To_Unbounded_String ("spa_geocentric"),
       To_Unbounded_String ("spa_topocentric"),
       To_Unbounded_String ("time"),
