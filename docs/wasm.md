@@ -353,3 +353,17 @@ erbs_f32 ghi 500 dni 192.58834838867188 dhi 352.46875
 faimanTemperature 45.12562814070352
 error status 257 code invalid_input input zenith reason must be finite and in its stated interval
 ```
+
+## Bulk call
+
+`module.bulk(name, inputs)` runs one function on a whole column. `inputs` has one `Float64Array` (or
+array of numbers) for each input; a column of length 1 is used for every row. The result is
+`{values: Float64Array, status: Int32Array}`: a bad row has `NaN` and a status that is not 0 (1 invalid
+input, 2 no value). The function table, the codes and the rule for a constant input are those of the
+Rust, C and Python bulk calls; read the [guide to bulk data](guide/bulk-data.md).
+
+The module exports `rm_solar_wasm_bulk_id`, `rm_solar_wasm_bulk_input_count`,
+`rm_solar_wasm_bulk_alloc`, `rm_solar_wasm_bulk_call`, `rm_solar_wasm_bulk_result_ptr` and
+`rm_solar_wasm_bulk_status_ptr`. The wrapper writes the columns into the module memory, then crosses the
+boundary one time with `rm_solar_wasm_bulk_call` for the whole column. `wasm/tests/bulk.mjs` checks this
+under Node.
