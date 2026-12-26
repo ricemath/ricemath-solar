@@ -192,6 +192,11 @@ pub fn sandia_cell_temperature<T: Float>(
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
 ///
+/// # References
+///
+/// Method: `docs/methods/cell_temperature.md#faiman_temperature` (derived in this repository).
+/// - Faiman (2008), Assessing the outdoor operating temperature of photovoltaic modules; see-also; locator: missing; read: none.
+///
 /// # See also
 ///
 /// [`crate::pvsyst_temperature`] accounts for absorption and module efficiency;
@@ -253,6 +258,10 @@ pub fn faiman_temperature<T: Float>(
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
 ///
+/// # References
+///
+/// Method: `docs/methods/cell_temperature.md#pvsyst_temperature` (derived in this repository).
+///
 /// # See also
 ///
 /// [`crate::faiman_temperature`] omits explicit absorption and efficiency;
@@ -312,6 +321,10 @@ pub fn pvsyst_temperature<T: Float>(
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
 ///
+/// # References
+///
+/// Method: `docs/methods/cell_temperature.md#ross_temperature` (derived in this repository).
+///
 /// # See also
 ///
 /// [`noct_simple_temperature`] includes optical and electrical efficiency corrections.
@@ -354,6 +367,10 @@ pub fn ross_temperature<T: Float>(poa_global: T, temp_air: T, noct: T) -> Result
 /// assert_eq!(noct_simple_temperature(800.0_f64, 25.0, 45.0, 0.0, 1.0)?, 50.0);
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/cell_temperature.md#noct_simple_temperature` (derived in this repository).
 ///
 /// # See also
 ///
@@ -415,6 +432,10 @@ pub fn noct_simple_temperature<T: Float>(
 /// assert_eq!(generic_linear_temperature(800.0_f64, 25.0, 0.0, 20.0, 0.0, 0.1, 0.6)?, 45.0);
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/cell_temperature.md#generic_linear_temperature` (derived in this repository).
 ///
 /// # See also
 ///
