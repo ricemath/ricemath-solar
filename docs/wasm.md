@@ -78,7 +78,7 @@ wrong argument count, an unknown function number, or more than 16777216 values; 
 ### Function numbers
 
 Numbers 0 to 24 are the C exports in the order of `capi/src/lib.rs`; 25 to 53 are the core
-functions with no C export (owner decision 2026-12-03). All numbers below are callable.
+functions with no C export (owner decision 2026-12-03); 54 to 59 are later additions. All numbers below are callable.
 
 | No. | Function | Call | Arguments (in order) | Results |
 | --- | --- | --- | --- | --- |
@@ -139,6 +139,9 @@ functions with no C export (owner decision 2026-12-03). All numbers below are ca
 | 53 | `king_sky_diffuse` | yes | surface_tilt, solar_zenith, ghi, dhi | 1 |
 | 55 | `perez_sky_diffuse` | yes | surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute | 1 |
 | 56 | `perez_components` | yes | surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute | isotropic, circumsolar, horizon |
+| 57 | `airmass_kasten1966` | yes | zenith | 1 |
+| 58 | `disc_kn` | yes | kt, airmass | 1 |
+| 59 | `disc` | yes | ghi, zenith, i0_normal, airmass_absolute | 1 |
 
 Struct arguments follow core field order. `Site`: latitude, longitude, elevation, pressure, temperature, atmospheric_refraction.
 `Geocentric`: heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time.
@@ -210,6 +213,9 @@ core order. The latter tuple holds zenith and azimuth.
 | `closureGhi` | `closure_ghi` | dni, dhi, zenith |
 | `closureDhi` | `closure_dhi` | ghi, dni, zenith |
 | `clearskyIndex` | `clearsky_index` | ghi, clearsky_ghi, max_index |
+| `airmassKasten1966` | `airmass_kasten1966` | zenith |
+| `discKn` | `disc_kn` | kt, airmass |
+| `disc` | `disc` | ghi, zenith, i0_normal, airmass_absolute |
 | `trackerIdealRotation` | `tracker_ideal_rotation` | solar_zenith, solar_azimuth, axis_tilt, axis_azimuth |
 | `trackerRotation` | `tracker_rotation` | solar_zenith, solar_azimuth, axis_tilt, axis_azimuth, max_angle, gcr, backtrack |
 | `trackerSurface` | `tracker_surface` | rotation, axis_tilt, axis_azimuth |
