@@ -2,7 +2,7 @@
   "functions_with_bulk_call": 48,
   "languages": ["rust", "c", "python", "r", "matlab", "go", "javascript", "java", "csharp", "fortran"],
   "statistics": {
-    "languages": ["rust", "c", "python", "r", "matlab", "fortran"],
+    "languages": ["rust", "c", "python", "r", "matlab", "fortran", "go", "java"],
     "r_arguments": ["summary", "limits", "histogram", "first_row", "values"],
     "matlab_arguments": ["Summary", "Limits", "Histogram", "FirstRow", "Values"],
     "fortran_optional_argument": "stats",
