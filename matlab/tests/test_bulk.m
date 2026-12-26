@@ -59,3 +59,70 @@ end
 %!error <real double> ricemath_solar_bulk('ross_temperature', single(1), 1, 1)
 
 %!error <do not fit> ricemath_solar_bulk('ross_temperature', 1, 2)
+
+%!test
+%! % Given a column with failed rows, when the statistics are asked for, then the named fields
+%! % agree with a second pass over the stored results and the values are not changed.
+%! col = [linspace(100, 1099, 40), -1, 5000]';
+%! [w, t] = ricemath_solar_bulk('ross_temperature', col, 20, 45);
+%! [v, s, st] = ricemath_solar_bulk('ross_temperature', col, 20, 45, 'Summary', true, ...
+%!                                  'Limits', [25 40], 'Histogram', [20 60 8]);
+%! assert(v, w);
+%! assert(s, t);
+%! ok = (t == 0);
+%! x = w(ok);
+%! assert(st.summary.count, sum(ok));
+%! assert(st.summary.failed, sum(~ok));
+%! assert(st.summary.mean, mean(x), 1e-12 * abs(mean(x)));
+%! assert(st.summary.std_dev, std(x), 1e-10 * std(x));
+%! assert(st.summary.min, min(x));
+%! assert(st.summary.max, max(x));
+%! rows = find(ok) - 1;
+%! [~, i] = min(x);
+%! assert(st.summary.min_row, rows(i));
+%! [~, i] = max(x);
+%! assert(st.summary.max_row, rows(i));
+%! assert(st.limits.below, [sum(x < 25); sum(x < 40)]);
+%! assert(st.limits.at_or_above, [sum(x >= 25); sum(x >= 40)]);
+%! assert(st.histogram.below, sum(x < 20));
+%! assert(st.histogram.above, sum(x >= 60));
+%! assert(sum(st.histogram.counts) + st.histogram.below + st.histogram.above, sum(ok));
+
+%!test
+%! % Given Values false, then VALUE is empty and the statistics are the same.
+%! col = linspace(100, 1099, 30)';
+%! [~, ~, a] = ricemath_solar_bulk('ross_temperature', col, 20, 45, 'Summary', true);
+%! [v, ~, b] = ricemath_solar_bulk('ross_temperature', col, 20, 45, 'Summary', true, ...
+%!                                 'Values', false);
+%! assert(isempty(v));
+%! assert(a.summary.count, b.summary.count);
+%! assert(a.summary.max, b.summary.max);
+
+%!test
+%! % Given two partial statistics, when merged, then the result equals the statistics of the
+%! % joined rows.
+%! col = [linspace(100, 1099, 40), -1, 5000]';
+%! opts = {'Summary', true, 'Limits', [25 40], 'Histogram', [20 60 8]};
+%! [~, ~, whole] = ricemath_solar_bulk('ross_temperature', col, 20, 45, opts{:});
+%! [~, ~, a] = ricemath_solar_bulk('ross_temperature', col(1:17), 20, 45, opts{:});
+%! [~, ~, b] = ricemath_solar_bulk('ross_temperature', col(18:end), 20, 45, opts{:}, ...
+%!                                 'FirstRow', 17);
+%! m = ricemath_solar_bulk_merge(a, b);
+%! assert(m.summary.count, whole.summary.count);
+%! assert(m.summary.failed, whole.summary.failed);
+%! assert(m.summary.min, whole.summary.min);
+%! assert(m.summary.max, whole.summary.max);
+%! assert(m.summary.min_row, whole.summary.min_row);
+%! assert(m.summary.max_row, whole.summary.max_row);
+%! assert(m.summary.mean, whole.summary.mean, 1e-12 * abs(whole.summary.mean));
+%! assert(m.summary.std_dev, whole.summary.std_dev, 1e-10 * whole.summary.std_dev);
+%! assert(m.limits, whole.limits);
+%! assert(m.histogram.counts, whole.histogram.counts);
+
+%!test
+%! % Given zero good rows, then the call raises no error and the count is 0.
+%! [~, ~, st] = ricemath_solar_bulk('ross_temperature', [-1; -2; -3], 20, 45, 'Summary', true);
+%! assert(st.summary.count, 0);
+%! assert(st.summary.failed, 3);
+
+%!error <unknown option> ricemath_solar_bulk('ross_temperature', 1, 20, 45, 'Nope', 1)

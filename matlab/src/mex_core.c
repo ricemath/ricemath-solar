@@ -394,7 +394,8 @@ static void bulk_inputs(int nrhs, const mxArray *prhs[], size_t first, rm_bulk_a
       b->rows = mxGetNumberOfElements(a);
     } else if (mxGetNumberOfDimensions(a) != b->ndim ||
                memcmp(mxGetDimensions(a), b->dims, (size_t)b->ndim * sizeof *b->dims) != 0) {
-      mexErrMsgIdAndTxt("ricemath:solar:size", "argument %d has a different size", (int)(k + first));
+      mexErrMsgIdAndTxt("ricemath:solar:size", "argument %d has a different size",
+                        (int)(k + first));
     }
   }
 }
