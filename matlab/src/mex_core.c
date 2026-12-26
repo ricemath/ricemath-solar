@@ -632,7 +632,7 @@ static void bulk_stats_command(int nrhs, const mxArray *prhs[], int nlhs, mxArra
   if (rm_solar_bulk_function_id(name, &id, NULL) != 0) {
     mexErrMsgIdAndTxt("ricemath:solar:unknown", "unknown function %s", name);
   }
-  static rm_stats_store store;
+  static rm_stats_store bufs;
   rm_solar_bulk_stats st;
   memset(&st, 0, sizeof st);
   st.size = sizeof st;
@@ -648,10 +648,10 @@ static void bulk_stats_command(int nrhs, const mxArray *prhs[], int nlhs, mxArra
     }
     st.parts |= RM_PART_LIMITS;
     st.limit_count = (uint64_t)mxGetNumberOfElements(lim);
-    st.limits = store.limits;
-    memset(store.limits, 0, sizeof store.limits);
+    st.limits = bufs.limits;
+    memset(bufs.limits, 0, sizeof bufs.limits);
     for (size_t i = 0; i < mxGetNumberOfElements(lim); i++) {
-      store.limits[i].limit = mxGetPr(lim)[i];
+      bufs.limits[i].limit = mxGetPr(lim)[i];
     }
   }
   if (mxGetNumberOfElements(hist) > 0U) {
@@ -663,8 +663,8 @@ static void bulk_stats_command(int nrhs, const mxArray *prhs[], int nlhs, mxArra
     st.histogram.low = mxGetPr(hist)[0];
     st.histogram.high = mxGetPr(hist)[1];
     st.histogram.bins = (uint64_t)mxGetPr(hist)[2];
-    memset(store.counts, 0, sizeof store.counts);
-    st.histogram.counts = store.counts;
+    memset(bufs.counts, 0, sizeof bufs.counts);
+    st.histogram.counts = bufs.counts;
   }
   const mwSize scalar_dims[2] = {1, 1};
   const int want = real_of(prhs[2], "values") != 0.0;
