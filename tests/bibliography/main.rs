@@ -75,7 +75,7 @@ fn new_public_function_without_entry_fails_and_is_named() {
                 r,
                 "src/lib.rs",
                 "pub fn alpha(x: f64) -> f64 {\n    x\n}\npub fn beta() {}\n",
-            )
+            );
         },
         false,
         "beta: no entry",
@@ -165,7 +165,7 @@ fn entry_for_missing_function_fails() {
                 r,
                 "docs/bibliography/functions.toml",
                 &format!("{FUNCS}\n[\"gamma\"]\nkind = \"same-as\"\nof = \"alpha\"\n"),
-            )
+            );
         },
         true,
         "gamma: does not exist in src/",
@@ -181,7 +181,7 @@ fn ref_with_no_work_fails() {
                 r,
                 "docs/bibliography/functions.toml",
                 &FUNCS.replace("w1", "w9"),
-            )
+            );
         },
         false,
         "ref names no work (w9)",
@@ -197,7 +197,7 @@ fn via_without_key_fails() {
                 r,
                 "docs/bibliography/functions.toml",
                 &FUNCS.replace("read = \"direct\"", "read = \"via\""),
-            )
+            );
         },
         false,
         "read = via",
@@ -213,7 +213,7 @@ fn direct_ref_without_locator_fails() {
                 r,
                 "docs/bibliography/functions.toml",
                 &FUNCS.replace("\"eq. 1\"", "\"missing\""),
-            )
+            );
         },
         false,
         "needs a locator",

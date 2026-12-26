@@ -1,10 +1,12 @@
-"""Bibliography register tool (standard library only): python3 -I tools/bibliography.py --check | --write.
+"""Bibliography register tool (standard library only): tools/bibliography.py --check | --write.
 
 Reads docs/bibliography/works.toml, docs/bibliography/functions.toml, docs/missing-citations.txt,
 docs/bibliography/first-gaps.txt, docs/methods/*.md and the public functions of src/.
 --check fails with the name and what to write. --write makes works.bib, docs/pages/bibliography.md,
-the `# References` part of the rustdoc, the Sources lines of docs/pages/functions.md and one README line.
-Option --root DIR works on another tree (used by the tests). Option --list-public prints the names.
+the `# References` part of the rustdoc, the Sources lines of docs/pages/functions.md and one
+README line.
+Option --root DIR works on another tree (used by the tests). Option --list-public prints the
+names.
 """
 
 import argparse
@@ -12,6 +14,7 @@ import pathlib
 import re
 import sys
 import tomllib
+from typing import Any
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 FN = re.compile(r"^(\s*)pub (?:const )?fn (\w+)")
@@ -47,13 +50,13 @@ def public_names(root: pathlib.Path) -> dict[str, str]:
 
 
 def slug(heading: str) -> str:
-    """The anchor of a markdown heading."""
+    """Return the anchor of a markdown heading."""
     s = re.sub(r"[^\w\- ]", "", heading.strip().lower().replace("`", ""))
     return s.replace(" ", "-")
 
 
 def headings(path: pathlib.Path) -> set[str]:
-    """The anchors of the headings of a markdown file."""
+    """Return the anchors of the headings of a markdown file."""
     if not path.is_file():
         return set()
     return {
@@ -62,14 +65,14 @@ def headings(path: pathlib.Path) -> set[str]:
     }
 
 
-def load(root: pathlib.Path):
+def load(root: pathlib.Path) -> tuple[dict[str, Any], dict[str, Any], dict[str, str], set[str]]:
     """Read the register files."""
     b = root / "docs" / "bibliography"
 
-    def toml(p):
+    def toml(p: pathlib.Path) -> dict[str, Any]:
         return tomllib.loads(p.read_text("utf-8")) if p.is_file() else {}
 
-    def names(p):
+    def names(p: pathlib.Path) -> dict[str, str]:
         out = {}
         if p.is_file():
             for ln in p.read_text("utf-8").splitlines():
@@ -87,12 +90,12 @@ def load(root: pathlib.Path):
 
 
 def covers(entry_name: str, name: str) -> bool:
-    """True when the entry name is the function or a `Type::*` that covers it."""
+    """Return True when the entry name is the function or a `Type::*` that covers it."""
     return entry_name == name or (entry_name.endswith("::*") and name.startswith(entry_name[:-1]))
 
 
-def entry_of(funcs: dict, name: str):
-    """The entry for a function name, or None."""
+def entry_of(funcs: dict, name: str) -> dict[str, Any] | None:
+    """Return the entry for a function name, or None."""
     if name in funcs:
         return funcs[name]
     return next((e for k, e in funcs.items() if covers(k, name)), None)
@@ -130,8 +133,10 @@ def faults_of(entry: dict, works: dict, root: pathlib.Path, name: str) -> list[s
     return out
 
 
-def complete(name: str, funcs: dict, works: dict, root: pathlib.Path, seen=()) -> bool:
-    """True when the function is complete by the rule of the README."""
+def complete(
+    name: str, funcs: dict, works: dict, root: pathlib.Path, seen: tuple[str, ...] = ()
+) -> bool:
+    """Return True when the function is complete by the rule of the README."""
     entry = entry_of(funcs, name)
     if entry is None or name in seen or faults_of(entry, works, root, name):
         return False
@@ -149,7 +154,7 @@ def complete(name: str, funcs: dict, works: dict, root: pathlib.Path, seen=()) -
 
 
 def spec_faults(root: pathlib.Path, works: dict, funcs: dict) -> list[str]:
-    """A spec citation with `work:` may not say more than the register."""
+    """Return the faults of spec citations that say more than the register."""
     best: dict[str, int] = {}
     for e in funcs.values():
         for r in e.get("refs", []):
@@ -163,31 +168,14 @@ def spec_faults(root: pathlib.Path, works: dict, funcs: dict) -> list[str]:
                 w.group(1) not in works or (r and RANK.get(r.group(1), 0) > best.get(w.group(1), 0))
             ):
                 out.append(
-                    f"{p.name}: citation work {w.group(1)} is not in the register or says more than it"
+                    f"{p.name}: citation work {w.group(1)} is not in the register or says more"
                 )
     return out
 
 
-def check(root: pathlib.Path) -> list[str]:
-    """All faults of the register."""
-    works, funcs, gaps, first = load(root)
-    pub = public_names(root)
+def gap_faults(gaps: dict, first: set, pub: dict) -> list[str]:
+    """Return the faults of the gap list."""
     out = []
-    for name in sorted(pub):
-        if entry_of(funcs, name) is None and name not in gaps:
-            out.append(
-                f"{name}: no entry; write an entry in functions.toml or a line in missing-citations.txt"
-            )
-    for key, entry in sorted(funcs.items()):
-        if not any(covers(key, n) for n in pub):
-            out.append(f"{key}: does not exist in src/; remove the entry")
-        out += faults_of(entry, works, root, key)
-    for name in sorted(pub):
-        done = entry_of(funcs, name) is not None and complete(name, funcs, works, root)
-        if done and name in gaps:
-            out.append(f"{name}: is complete; remove it from missing-citations.txt")
-        if not done and entry_of(funcs, name) is not None and name not in gaps:
-            out.append(f"{name}: is not complete; add `{name}<TAB>reason` to missing-citations.txt")
     for name in sorted(gaps):
         if name not in first:
             out.append(f"{name}: gap name is not in first-gaps.txt; the list only gets shorter")
@@ -195,6 +183,38 @@ def check(root: pathlib.Path) -> list[str]:
             out.append(f"{name}: gap name does not exist in src/")
         if not gaps[name]:
             out.append(f"{name}: gap line needs a reason after a TAB")
+    return out
+
+
+def listing_faults(
+    funcs: dict, works: dict, gaps: dict, pub: dict, root: pathlib.Path
+) -> list[str]:
+    """Return the faults of the match between the entries and the gap list."""
+    out = [
+        f"{n}: no entry; write an entry in functions.toml or a gap line"
+        for n in sorted(pub)
+        if entry_of(funcs, n) is None and n not in gaps
+    ]
+    for name in sorted(pub):
+        has = entry_of(funcs, name) is not None
+        done = has and complete(name, funcs, works, root)
+        if done and name in gaps:
+            out.append(f"{name}: is complete; remove it from missing-citations.txt")
+        if has and not done and name not in gaps:
+            out.append(f"{name}: is not complete; add `{name}<TAB>reason` to the gap list")
+    return out
+
+
+def check(root: pathlib.Path) -> list[str]:
+    """Return all faults of the register."""
+    works, funcs, gaps, first = load(root)
+    pub = public_names(root)
+    out = listing_faults(funcs, works, gaps, pub, root)
+    for key, entry in sorted(funcs.items()):
+        if not any(covers(key, n) for n in pub):
+            out.append(f"{key}: does not exist in src/; remove the entry")
+        out += faults_of(entry, works, root, key)
+    out += gap_faults(gaps, first, pub)
     out += spec_faults(root, works, funcs)
     if not out:
         out += stale(root, works, funcs, gaps, pub)
@@ -218,7 +238,7 @@ def cite(w: dict) -> str:
 
 
 def work_state(key: str, funcs: dict) -> str:
-    """The read state of a work in plain words."""
+    """Return the read state of a work in plain words."""
     rs = [r for e in funcs.values() for r in e.get("refs", []) if r.get("work") == key]
     if any(r["read"] == "direct" for r in rs):
         return "read directly"
@@ -227,8 +247,8 @@ def work_state(key: str, funcs: dict) -> str:
     return "not read: no one has read this work for this library"
 
 
-def ref_lines(name: str, entry: dict, works: dict) -> list[str]:
-    """The text lines of the `# References` part of a function."""
+def ref_lines(entry: dict, works: dict) -> list[str]:
+    """Return the text lines of the `# References` part of a function."""
     out = [
         f"Method: `{entry['method']}`"
         + (" (derived in this repository)." if entry["kind"] == "derived" else ".")
@@ -238,12 +258,13 @@ def ref_lines(name: str, entry: dict, works: dict) -> list[str]:
         via = f" via {r['via']}" if r["read"] == "via" else ""
         au = w["authors"][0].split(",")[0] + (" et al." if len(w["authors"]) > 1 else "")
         out.append(
-            f"- {au} ({w.get('year', 'n.d.')}), {w['title']}; {r['role']}; locator: {r['locator']}; read: {r['read']}{via}."
+            f"- {au} ({w.get('year', 'n.d.')}), {w['title']}; {r['role']}; "
+            f"locator: {r['locator']}; read: {r['read']}{via}."
         )
     return out
 
 
-def render(root: pathlib.Path, works: dict, funcs: dict, gaps: dict, pub: dict):
+def render(root: pathlib.Path, works: dict, funcs: dict, gaps: dict, pub: dict) -> dict[str, str]:
     """Return {relative path: new text} for the generated files."""
     bib = []
     for k, w in sorted(works.items()):
@@ -311,6 +332,16 @@ def readme_text(root: pathlib.Path, line: str) -> str:
     return text.rstrip("\n") + "\n\n" + block + "\n"
 
 
+READ_WORDS = {"none": "not read", "direct": "read directly"}
+
+
+def source_text(r: dict, works: dict) -> str:
+    """Return a short source text for the Sources line of a function."""
+    w = works[r["work"]]
+    state = READ_WORDS.get(r["read"]) or f"taken via {r.get('via')}"
+    return f"{w['authors'][0].split(',')[0]} {w.get('year', 'n.d.')} ({state})"
+
+
 def sources_page(text: str, works: dict, funcs: dict) -> str:
     """Put a Sources line after the Method line of each documented function."""
     text = re.sub(r"\n\n\*\*Sources:\*\*[^\n]*(?=\n)", "", text)
@@ -326,10 +357,7 @@ def sources_page(text: str, works: dict, funcs: dict) -> str:
             and funcs.get(cur, {}).get("kind") != "same-as"
         ):
             e = funcs[cur]
-            refs = "; ".join(
-                f"{works[r['work']]['authors'][0].split(',')[0]} {works[r['work']].get('year', 'n.d.')} ({ {'none': 'not read', 'direct': 'read directly', 'via': 'taken via ' + str(r.get('via'))}[r['read']] })"
-                for r in e.get("refs", [])
-            )
+            refs = "; ".join(source_text(r, works) for r in e.get("refs", []))
             refs = refs or (
                 "derived in this repository" if e["kind"] == "derived" else "definition"
             )
@@ -337,54 +365,62 @@ def sources_page(text: str, works: dict, funcs: dict) -> str:
     return "\n".join(out)
 
 
-def rustdoc_files(root: pathlib.Path, works: dict, funcs: dict, pub: dict) -> dict:
-    """Rewrite the `# References` part of the rustdoc of the complete functions that have an entry."""
+def drop_references(lines: list[str]) -> list[str]:
+    """Return the lines without the old `# References` blocks."""
+    out: list[str] = []
+    i = 0
+    while i < len(lines):
+        if lines[i] != "/// # References":
+            out.append(lines[i])
+            i += 1
+            continue
+        j = i + 1
+        while j < len(lines) and lines[j].startswith("///") and not lines[j].startswith("/// # "):
+            j += 1
+        if (j >= len(lines) or not lines[j].startswith("///")) and out and out[-1] == "///":
+            out.pop()
+        i = j
+    return out
+
+
+def add_references(lines: list[str], works: dict, funcs: dict, root: pathlib.Path) -> list[str]:
+    """Return the lines with a `# References` block in the rustdoc of each complete function."""
+    res: list[str] = []
+    for ln in lines:
+        m = re.match(r"^pub (?:const )?fn (\w+)", ln)
+        name = m.group(1) if m else ""
+        if (
+            m
+            and entry_of(funcs, name)
+            and funcs[name]["kind"] != "same-as"
+            and complete(name, funcs, works, root)
+        ):
+            d = len(res)
+            while d > 0 and res[d - 1].startswith(("#[", "///")):
+                d -= 1
+            end = next((q for q in range(d, len(res)) if res[q].startswith("#[")), len(res))
+            see = next((q for q in range(d, end) if res[q] == "/// # See also"), None)
+            text = [f"/// {t}" for t in ref_lines(funcs[name], works)]
+            if see is not None:
+                res[see:see] = ["/// # References", "///", *text, "///"]
+            else:
+                res[end:end] = ["///", "/// # References", "///", *text]
+        res.append(ln)
+    return res
+
+
+def rustdoc_files(root: pathlib.Path, works: dict, funcs: dict, pub: dict) -> dict[str, str]:
+    """Rewrite the `# References` part of the rustdoc of the complete functions."""
     files = {}
     for rel in sorted(set(pub.values())):
         lines = (root / rel).read_text("utf-8").split("\n")
-        out, i = [], 0
-        while i < len(lines):
-            if lines[i] == "/// # References":
-                j = i + 1
-                while (
-                    j < len(lines)
-                    and lines[j].startswith("///")
-                    and not lines[j].startswith("/// # ")
-                ):
-                    j += 1
-                if (j >= len(lines) or not lines[j].startswith("///")) and out and out[-1] == "///":
-                    out.pop()
-                i = j
-                continue
-            out.append(lines[i])
-            i += 1
-        res = []
-        for ln in out:
-            m = re.match(r"^pub (?:const )?fn (\w+)", ln)
-            if (
-                m
-                and entry_of(funcs, m.group(1))
-                and funcs[m.group(1)]["kind"] != "same-as"
-                and complete(m.group(1), funcs, works, root)
-            ):
-                d = len(res)
-                while d > 0 and res[d - 1].startswith(("#[", "///")):
-                    d -= 1
-                end = next((q for q in range(d, len(res)) if res[q].startswith("#[")), len(res))
-                see = next((q for q in range(d, end) if res[q] == "/// # See also"), None)
-                text = [f"/// {t}" for t in ref_lines(m.group(1), funcs[m.group(1)], works)]
-                if see is not None:
-                    res[see:see] = ["/// # References", "///", *text, "///"]
-                else:
-                    res[end:end] = ["///", "/// # References", "///", *text]
-            res.append(ln)
-        new = "\n".join(res)
+        new = "\n".join(add_references(drop_references(lines), works, funcs, root))
         if new != "\n".join(lines):
             files[rel] = new
     return files
 
 
-def stale(root, works, funcs, gaps, pub) -> list[str]:
+def stale(root: pathlib.Path, works: dict, funcs: dict, gaps: dict, pub: dict) -> list[str]:
     """Written files that differ from what --write gives."""
     return [
         f"{rel}: differs from the generated text; run tools/bibliography.py --write"
