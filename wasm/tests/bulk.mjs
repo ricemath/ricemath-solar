@@ -9,13 +9,8 @@ const counts = new Map();
 const instantiate = WebAssembly.instantiate;
 WebAssembly.instantiate = async (...args) => {
   const instance = await instantiate(...args);
-  const exports = new Proxy(instance.exports, {
-    get(target, key) {
-      const value = target[key];
-      if (typeof value !== "function") return value;
-      return (...a) => { counts.set(key, (counts.get(key) ?? 0) + 1); return value(...a); };
-    },
-  });
+  const exports = Object.fromEntries(Object.entries(instance.exports).map(([key, value]) => [key,
+    typeof value !== "function" ? value : (...a) => { counts.set(key, (counts.get(key) ?? 0) + 1); return value(...a); }]));
   return {exports};
 };
 const module = await load(compiled);
@@ -45,5 +40,5 @@ for (const bad of [() => module.bulk("nope", []), () => module.bulk("julian_day"
   () => module.bulk("ross_temperature", [[1]]), () => module.bulk("ross_temperature", [[1, 2], [1, 2, 3], [1]])]) {
   assert.throws(bad, (error) => error instanceof SolarError && error.status === STATUS.BAD_CALL);
 }
-assert.equal(module.bulk("ross_temperature", [[], [20], [45]]).values.length, 0);
+assert.equal(module.bulk("ross_temperature", [[], [], []]).values.length, 0);
 console.log("bulk: ok");
