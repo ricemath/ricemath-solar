@@ -255,6 +255,8 @@ for parameter ranges and model units. `__version__` is the string from `rm_solar
 | `bulk_function_id` | `rm_solar_bulk_function_id` | `(name) → int` |
 | `call_batch` | `rm_solar_bulk_call`, `rm_solar_bulk_call_f32` | `(function, inputs, outputs, row_status) → None` |
 | `call_array` | `rm_solar_bulk_call` | `(name, inputs) → (results, status)` |
+| `Statistics` | `rm_solar_bulk_call_stats`, `rm_solar_bulk_stats_merge` | object with named fields and `merge`; returned when a statistics keyword is given |
+| `Summary` | `rm_solar_bulk_call_stats`, `rm_solar_bulk_stats_merge` | count, failed rows, smallest and largest with their row, mean, standard deviation |
 | `sun_rise_transit_set` | `rm_solar_sun_rise_transit_set` | `(jd_0h_ut, delta_t, site) → SunTimes` |
 
 All dataclass fields are Python floats. `Site` is the input to the position calls;
@@ -285,6 +287,7 @@ The [guide to bulk data](guide/bulk-data.md) has examples for one column, a cons
 Use a bulk call for a large table: one call runs one function on all rows. Each row has the bits of the plain call of the same name. A bad row has NaN and a code that is not 0 in the status (1 invalid input, 2 no value, 3 other); the other rows are computed. An input of length 1 is used for every row. The call has no state and releases the interpreter lock, so you can cut the rows into parts and call each part on its own thread.
 
 - `call_batch(function, inputs, outputs, row_status)` takes anything with the buffer protocol (`array.array`, `memoryview`, NumPy arrays) and needs no package. `function` is a name or a number from `bulk_function_id`. `inputs` is a list of buffers of float64 (or all float32), `outputs` is a list with one writable buffer, `row_status` is a writable buffer of int32 with one value for each row. A buffer of another item type, or a read-only output, raises `TypeError`; an unknown name raises `ValueError`. Nothing is written then.
+- Statistics keywords of `call_batch` and `call_array`: `summary=True`, `limits`, `histogram=(low, high, bins)`, `groups`, `values=False` and `first_row` (the number of the first row in the whole file, for chunks). They return a `Statistics` object. The statistics describe the results of the formula, not the uncertainty of the inputs; a failed row is counted and left out; a percentile from a histogram is a range between two bin edges.
 - `call_array(name, inputs)` takes lists, NumPy arrays and pandas columns and returns `(results, status)` as NumPy arrays. It needs NumPy, which is an optional extra: `pip install "pyrmathsolar[numpy]"`. Without NumPy it raises `ImportError` with that text; `call_batch` does not need it.
 
 The compiled module and the ctypes layer both give these calls, with one call into the library for the whole array. A bulk call has no formula of its own: the sources of the method are in the "Sources" line of the plain function in [the function catalog](pages/functions.md).
