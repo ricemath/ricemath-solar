@@ -252,6 +252,12 @@ IMPLICIT_ROOT = (
     "implicit root found by iteration; the first-order rule needs implicit-function "
     "derivatives, left to a later task (docs/expansion/single-diode-pv-model.md)"
 )
+BULK_LOOP = (
+    "table lookup and a loop over rows; it adds no model, and each row uses the plain function"
+)
+BULK_STATS = (
+    "the statistics describe the results of the formula, not the uncertainty of the inputs"
+)
 OUT = {
     "desoto_parameters": IMPLICIT_ROOT,
     "current_at_voltage": IMPLICIT_ROOT,
@@ -268,6 +274,15 @@ OUT = {
     "disc_kn": "empirical fit with a step at kt = 0.60 and no stated input uncertainty",
     "disc": "empirical fit with a step at kt = 0.60 and no stated input uncertainty",
     "batch_kernel": "helper: returns a name, no number",
+    "call_batch": BULK_LOOP,
+    "call_batch_f32": BULK_LOOP,
+    "function_by_id": BULK_LOOP,
+    "function_by_name": BULK_LOOP,
+    "call_batch_stats": BULK_STATS,
+    "call_batch_stats_f32": BULK_STATS,
+    "panel_energy_day": (
+        "the result is a record; each part has its own form for uncertain numbers"
+    ),
 }
 
 
