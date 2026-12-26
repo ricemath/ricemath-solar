@@ -3327,6 +3327,8 @@ The [specs](https://github.com/ricemath/ricemath-solar/blob/main/spec/) give the
 
 - **In plain words:** Runs one function of the bulk table on many rows of numbers (f64) with one call. Use it when you have a large table and do not want one call for each row.
 
+Read the [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md) for examples, status codes and threads.
+
 - **Call:** `ricemath_solar::bulk::call_batch`.
 
 ```rust

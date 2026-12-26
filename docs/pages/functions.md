@@ -2165,6 +2165,8 @@ Each function below has an uncertain form with the same name (Rust: the `_u` suf
 
 **Example:** `println!("{:?}", ricemath_solar::bulk::function_by_name("ross_temperature").map(|f| f.id));` prints Some(5).
 
+Read the [guide to bulk data](../guide/bulk-data.md) for examples, status codes and threads.
+
 ### call_batch_f32
 
 **In plain words:** Runs one function of the bulk table on many rows of numbers (f32) with one call. Use it when your table is in single precision.
