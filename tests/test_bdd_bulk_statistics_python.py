@@ -14,13 +14,14 @@ import sys
 import threading
 from array import array
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 os.environ.setdefault("RICEMATH_SOLAR_LIB", str(ROOT / "target/release/libricemath_solar_capi.so"))
 sys.path.insert(0, str(ROOT / "python"))
-import pyrmathsolar as p  # noqa: E402
+import pyrmathsolar as p  # pyright: ignore[reportMissingImports]
 
 FEATURE = Path(__file__).with_name("features") / "bulk_statistics_python.feature"
 GUIDE = ROOT / "docs/guide/bulk-data.md"
@@ -43,7 +44,7 @@ def column(rows: int, bad: tuple[int, ...] = ()) -> list[float]:
     return [-1.0 if r in bad else 100.0 + (r * 37) % 900 for r in range(rows)]
 
 
-def run_batch(ghi: list[float], **kw: object):  # noqa: ANN201
+def run_batch(ghi: list[float], **kw: Any) -> tuple[array, array, Any]:
     """Run call_batch on a column; return (results, status, statistics)."""
     out, status = array("d", [0.0] * len(ghi)), array("i", [0] * len(ghi))
     cols = [array("d", ghi), *(array("d", c) for c in CONST)]
@@ -51,7 +52,7 @@ def run_batch(ghi: list[float], **kw: object):  # noqa: ANN201
     return out, status, stats
 
 
-def second_pass(out: array, status: array, first: int = 0) -> dict[str, object]:
+def second_pass(out: array, status: array, first: int = 0) -> dict[str, Any]:
     """The summary of the stored results, calculated in Python."""
     good = [(v, first + r) for r, (v, s) in enumerate(zip(out, status, strict=True)) if s == 0]
     vals = [v for v, _ in good]
@@ -63,7 +64,7 @@ def second_pass(out: array, status: array, first: int = 0) -> dict[str, object]:
             "std": math.sqrt(var) if vals and len(vals) > 1 else math.nan, "min": lo, "max": hi}  # fmt: skip
 
 
-def check_summary(s: object, ref: dict[str, object]) -> None:
+def check_summary(s: Any, ref: dict[str, Any]) -> None:
     """The summary equals the second pass (mean and deviation within 1e-9 relative)."""
     assert (s.count, s.failed) == (ref["count"], ref["failed"])
     if ref["count"]:
@@ -127,7 +128,7 @@ def test_chunks_keep_whole_file_row_numbers() -> None:
     """Statistics continued over chunks name the row in the whole file."""
     ghi = column(1000, bad=(10,))
     whole = run_batch(ghi, summary=True)[2].summary
-    stats = None
+    stats: Any = None
     for first in range(0, 1000, 256):
         _, _, stats = run_batch(ghi[first : first + 256], summary=True, first_row=first,
                                 statistics=stats)  # fmt: skip

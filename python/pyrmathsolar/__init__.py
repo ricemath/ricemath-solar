@@ -61,7 +61,7 @@ Statistics = _bulk.Statistics
 Summary = _bulk.Summary
 
 
-def call_batch(function, inputs, outputs, row_status, **statistics):  # noqa: ANN001, ANN003, ANN201
+def call_batch(function, inputs, outputs, row_status, **statistics):
     """Run a function of the table on many rows with one call into the library.
 
     With no keyword the call returns None. The keywords ``summary``, ``limits``, ``histogram``,

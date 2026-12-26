@@ -177,19 +177,20 @@ class Statistics:
         bins = int(histogram[2]) if histogram else 0
         self._counts = (ct.c_uint64 * max(bins, 1))()
         self._ids = (ct.c_uint32 * len(groups or ()))(*(groups or ()))
+        parts = (1 if summary else 0) | (2 if limits is not None else 0)
+        parts |= (4 if histogram else 0) | (8 if groups is not None else 0)
         n_groups = (max(groups) + 1) if groups else 0
         self._gs = (_CSummary * n_groups)()
-        c = _CStats()
-        c.size, c.first_row = ct.sizeof(_CStats), first_row
-        c.parts = (1 if summary else 0) | (2 if limits is not None else 0)
-        c.parts |= (4 if histogram else 0) | (8 if groups is not None else 0)
-        c.limit_count, c.limits = len(self._lims), ct.cast(self._lims, ct.POINTER(_CLimit))
+        c = _CStats(
+            size=ct.sizeof(_CStats), first_row=first_row, parts=parts,
+            limit_count=len(self._lims), limits=ct.cast(self._lims, ct.POINTER(_CLimit)),
+            group_count=n_groups, groups=ct.cast(self._gs, ct.POINTER(_CSummary)),
+            id_count=len(self._ids), group_ids=ct.cast(self._ids, ct.POINTER(ct.c_uint32)),
+        )  # fmt: skip
         if histogram:
             c.histogram.low, c.histogram.high = float(histogram[0]), float(histogram[1])
             c.histogram.bins = bins
             c.histogram.counts = ct.cast(self._counts, ct.POINTER(ct.c_uint64))
-        c.group_count, c.groups = n_groups, ct.cast(self._gs, ct.POINTER(_CSummary))
-        c.id_count, c.group_ids = len(self._ids), ct.cast(self._ids, ct.POINTER(ct.c_uint32))
         self._c = c
 
     @property
@@ -217,7 +218,7 @@ class Statistics:
     def merge(self, other: "Statistics") -> "Statistics":
         """Add the statistics of ``other`` to this object (same parts, limits, bins, groups)."""
         result = _library().rm_solar_bulk_stats_merge(
-            ct.byref(self._c), ct.byref(other._c), None  # noqa: SLF001
+            ct.byref(self._c), ct.byref(other._c), None
         )
         if result:
             message = "the statistics do not have the same parts, limits, bins or groups"
@@ -258,7 +259,7 @@ def _call_stats(
     codes = (ct.c_int32 * rows).from_buffer(status) if rows else None
     result = getattr(lib, f"rm_solar_bulk_call_stats{suffix}")(
         ct.c_uint32(_function_id(function)), ct.c_uint64(rows), ins, lengths,
-        outp if out_holders else None, codes, ct.byref(stats._c), None,  # noqa: SLF001
+        outp if out_holders else None, codes, ct.byref(stats._c), None,
     )  # fmt: skip
     if result:
         message = f"bulk call failed with status {result}"
@@ -279,7 +280,7 @@ def call_batch_stats(
     """
     stats = statistics or Statistics(summary, limits, histogram, groups, first_row)
     if statistics is not None:
-        stats._c.first_row = first_row  # noqa: SLF001
+        stats._c.first_row = first_row
     _call_stats(function, inputs, outputs, row_status, stats)
     return stats
 
