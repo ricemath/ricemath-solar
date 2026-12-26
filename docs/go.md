@@ -101,6 +101,9 @@ Types: `Site`, `Geocentric`, `Topocentric`, `Components[T]` (the Rust structs of
 | `king_sky_diffuse` | `KingSkyDiffuse` |
 | `perez_sky_diffuse` | `PerezSkyDiffuse` |
 | `perez_components` | `PerezComponents` (returns a `PerezComponentsResult` struct) |
+| `airmass_kasten1966` | `AirmassKasten1966` |
+| `disc_kn` | `DiscKn` |
+| `disc` | `Disc` |
 
 ## Errors
 
