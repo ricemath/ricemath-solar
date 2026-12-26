@@ -102,7 +102,10 @@ sub outcome {
     my ( $bits, $status, $kind, $field ) = ( '-', 0, 0, '-' );
     my $ok = eval {
         my $value  = $call->( call_arguments( $name, numbers($args) ) );
-        my @values = ref $value eq 'HASH' ? @{$value}{ @{ $fields{$name} } } : ($value);
+        my @values
+            = ref $value eq 'HASH'                  ? @{$value}{ @{ $fields{$name} } }
+            : blessed $value && $fields{$name} ? map { $value->$_ } @{ $fields{$name} }
+            :                                          ($value);
         $bits = result_bits( $precision, @values );
         1;
     };
