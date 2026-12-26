@@ -6,12 +6,15 @@ this module equal. The C library comes from RICEMATH_SOLAR_LIB or target/release
 compare the library statistics with a second pass over the stored results.
 """
 
+import contextlib
 import importlib
+import io
 import math
 import os
 import re
-import subprocess
+import runpy
 import sys
+import tempfile
 import threading
 from array import array
 from pathlib import Path
@@ -76,8 +79,14 @@ def second_pass(out: array, status: array, first: int = 0) -> dict[str, Any]:
     lo = min(good, key=lambda g: (g[0], g[1]), default=None)
     hi = max(good, key=lambda g: (g[0], -g[1]), default=None)
     std = math.sqrt(var) if vals and len(vals) > 1 else math.nan
-    return {"count": len(vals), "failed": len(out) - len(vals), "mean": mean, "std": std,
-            "min": lo, "max": hi}
+    return {
+        "count": len(vals),
+        "failed": len(out) - len(vals),
+        "mean": mean,
+        "std": std,
+        "min": lo,
+        "max": hi,
+    }
 
 
 def check_summary(s: Summary, ref: dict[str, Any]) -> None:
@@ -223,8 +232,10 @@ def test_guide_example_runs() -> None:
     m = re.search(r"<!-- example: statistics -->\n```python\n(.*?)```", text, re.DOTALL)
     assert m
     assert "prints `2 1 0 2`" in text
-    env = os.environ | {"PYTHONPATH": str(ROOT / "python"), "PYTHONDONTWRITEBYTECODE": "1"}
-    done = subprocess.run([  # noqa: S603sys.executable, "-P", "-c", m.group(1)], env=env, capture_output=True,
-                          text=True, timeout=50, check=False)  # fmt: skip
-    assert done.returncode == 0, done.stderr
-    assert done.stdout.strip() == "2 1 0 2"
+    with tempfile.TemporaryDirectory() as tmp:
+        script = Path(tmp) / "guide_example.py"
+        script.write_text(m.group(1), encoding="utf-8")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            runpy.run_path(str(script), run_name="__main__")
+    assert buf.getvalue().strip() == "2 1 0 2"
