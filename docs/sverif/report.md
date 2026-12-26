@@ -227,4 +227,68 @@ Base: `3468301fa4fe9b534effc5c85b461ea73f56c95b`, after the rows SVERIF-FIX-R3-1
 Grade: B, the lowest grade of the open finding F4.
 
 Gate: `bash tools/gate.sh` with run-local temporary and cache folders exits 0; its last line is `GATE GREEN`.
-SVERIF: B 2026-12-07 3468301fa4fe9b534effc5c85b461ea73f56c95b
+
+## Recheck 4 (2026-12-26)
+
+Base commit `7c2dac43fc2f7ee43e622f896d10a7fc661bb905`. The old base of the last check, `3468301fa4fe9b534effc5c85b461ea73f56c95b`, is in the clone: 81 public names are new (133 against 54 by the count of the task text). The section "Scope added since 2026-12-07" of `dod.md` has 44 new statements (D1.17 to D1.29, D2.19 to D2.29, D3.15 to D3.22, D4.21 to D4.27, D5.14, D5.15, D6.10, D6.11, D7.11), written before any function body of `src/` was read.
+
+Old statements: `cargo test --offline --test sverif` ran again on the code of today (all tests that were not ignored pass). The table above is unchanged for D1.1 to D7.10: the two old SKIPPED items, D1.14 and D2.17 (finding F4), were looked at again; the source that they need (the index of `fluids.optional.spa` and the paper text) is still not in the clone, so they stay SKIPPED.
+
+Fresh points: `python3 -I tools/sverif/fresh_points.py --new-scope` (mpmath 1.4.1) appended 276 rows to `tests/sverif/generated/fresh_points.tsv` after the marker line "# new scope rows". The inputs are exact f32 values; no input is on a line of `tests/fixtures/` or `tests/data/` for the same function (checked by the generator). Tests: `new_scope_fresh_points_f64`, `new_scope_fresh_points_f32`, `new_scope_points_file_header`, and eleven tests of edges and properties. The old `check_fresh` test skips the new functions.
+
+Code findings: none. No test is ignored. A check that was not run is SKIPPED with the reason "not checked in this row".
+
+Open findings:
+- F4 (B, old): D1.14 and D2.17 need an external source. Follow-up `SVERIF-FIX-R4-1`.
+- F6 (B, new): a check is missing. D1.28, D2.24 to D2.29, D3.17, D3.19, D3.21, D3.22, D4.24, D4.25, D4.27, D5.14, D5.15, D6.10 and D6.11 are SKIPPED (not checked in this row), among them the D2 and D3 statements of the uncertain forms, the bulk calls, the whole-task sum and `desoto_parameters`. Input: none. Expected: a yes or a no with evidence for each. Found: SKIPPED. Follow-up `SVERIF-FIX-R5-1`.
+
+The grade is B, the lowest grade of the open findings. It is not A, since statements of class D2 and D3 are SKIPPED.
+
+| Statement | Result | Evidence |
+|---|---|---|
+| D1.17 | yes | `git grep -hoE '^ *pub (const )?fn delta_t' HEAD -- src` lists `delta_t`; `tests/sverif.rs::delta_t_range_ends` calls it with f32 and f64. |
+| D1.18 | yes | `src/decomposition.rs` has `airmass_kasten1966`, `disc_kn`, `disc`; `tests/sverif.rs::disc_edges_and_monotonic` and `new_scope_fresh_points_f64` and `_f32` call them for both types. |
+| D1.19 | yes | `perez_sky_diffuse`, `perez_components` in `src/transposition.rs`; called for f64 in `perez_components_sum_and_zero` and for both types in `new_scope_fresh_points_*`. |
+| D1.20 | yes | Six names in `src/single_diode.rs` (`python3 -I tools/check_specs.py`: 25 specs, 73 functions, all consistent); five are called in `single_diode_edges_and_properties` and `new_scope_fresh_points_*`; `desoto_parameters` is listed in the spec only (not called here, see F6). |
+| D1.21 | yes | `src/batch.rs` has the three `*_batch` names; `batch_kernel` is re-exported as `batch::batch_kernel` and called in `batch_equals_scalar_loop`; `force_scalar_kernel` is public only with the features `simd` and `std` (`src/batch.rs:15-16`), so it is not reachable in the default build and was not called. |
+| D1.22 | yes | `git grep` lists the six names in `src/bulk.rs`; `bulk_lookup_unknown_is_none` calls `function_by_id` and `function_by_name`. |
+| D1.23 | yes | `panel_energy_day` in `src/whole_task.rs` with the date, offset, `Site`, `Panel`, `ClearSky`, steps; `panel_energy_day_ranges` calls it. |
+| D1.24 | yes | The 14 names are in `src/cell_temperature/uncertain_forms.rs` (git grep list); named one by one in D1.29. |
+| D1.25 | yes | The 6 names are in `src/clearsky/uncertain_forms.rs` and `src/transposition/uncertain_forms.rs`; named in D1.29. |
+| D1.26 | yes | The 18 names are in `src/decomposition/uncertain_forms.rs`; named in D1.29. |
+| D1.27 | yes | The 10 names are in `src/geometry/uncertain_forms.rs`, `src/position/uncertain_forms.rs`, `src/position/uncertain_spa.rs`; named in D1.29. |
+| D1.28 | SKIPPED | not checked in this row: the five helper names exist (`into_angles`, `into_outputs`, `into_components`, `into_output`, `exact`), but the claim that they lose no field was not tested. |
+| D1.29 | yes | A script compared the 81 new public names of `git grep` with this file: each name is in the new section (none missing). |
+| D2.19 | yes | `new_scope_fresh_points_f64` and `_f32`: 44 `delta_t` points (both ends, each side of every border, draws) against mpmath 1.4.1 (route O) and numpy (route X); bound 256 eps scale. |
+| D2.20 | yes | `new_scope_fresh_points_f64` and `_f32`: 20 `airmass_kasten1966` points, route O and X. |
+| D2.21 | yes | `new_scope_fresh_points_*`: 30 `disc_kn` and 30 `disc` points on each side of kt 0.6, kt 1 and am 12. |
+| D2.22 | yes | `new_scope_fresh_points_*`: 36 points of `perez_sky_diffuse` and 12 points of each component; `perez_components_sum_and_zero`: the sum of the three parts equals the sky value on 30 points. |
+| D2.23 | yes | `new_scope_fresh_points_*`: 20 circuits for `open_circuit_voltage` and `short_circuit_current`, 20 each for `current_at_voltage` and `voltage_at_current`; mpmath bisection at 70 digits, and the Lambert W form as a second method for `current_at_voltage`. |
+| D2.24 | SKIPPED | not checked in this row for `desoto_parameters` (no fresh point); `max_power_point` is covered by D4.23 only. |
+| D2.25 | SKIPPED | not checked in this row for `pvsyst_temperature_batch` and `ross_temperature_batch`; `batch_equals_scalar_loop` shows bit equality for `faiman_temperature_batch` on 37 elements (default kernel). |
+| D2.26 | SKIPPED | not checked in this row: only the two lookups were run. |
+| D2.27 | SKIPPED | not checked in this row: the sum of the five parts was not recomputed; only range, scaling and repeat were run (D3.20, D4.26). |
+| D2.28 | SKIPPED | not checked in this row: no derivative of mpmath was compared with a `std_dev`. |
+| D2.29 | SKIPPED | not checked in this row: no `_propagate` form was run. |
+| D3.15 | yes | `delta_t_range_ends`: -2000 and 6000 accepted; the next values outside, NaN, infinity and the largest finite value rejected; the fresh points have a value on each side of every border. |
+| D3.16 | yes | `disc_edges_and_monotonic`: NaN, infinity, negative, 90 and 95 degrees, kt outside [0, 1], am at or below 0; Kn in [0, 1] on both sides of am 12 and kt 0.6 and 1. |
+| D3.17 | SKIPPED | not checked in this row: dhi 0 gives 0 and NaN is rejected (`perez_components_sum_and_zero`), but the sides of the epsilon bin bounds have no test. |
+| D3.18 | yes | `single_diode_edges_and_properties`: infinite `rsh`, `rs` 0, `i0` 0, `a` 0, `rs` below 0, `rsh` 0, NaN, `i` above `il` and `v` below 0 are rejected or accepted as the spec says; `f64::MAX` and 1e300 give an error or a finite value. |
+| D3.19 | SKIPPED | not checked in this row: the length error, the empty batch (`batch_equals_scalar_loop`) and the unknown id and name were run; a NaN element, `call_batch*` were not. |
+| D3.20 | yes | `panel_energy_day_ranges`: steps 23, 24, 86400, 86401; offsets -14, 14 and beyond; tilt 180.1; azimuth 360.1; area 0; efficiency 0 and 1.01; 30 February; the range ends are accepted. |
+| D3.21 | SKIPPED | not checked in this row: only `faiman_temperature_u` (exact inputs, bad spread) and `erbs_diffuse_fraction_u` (NaN) were run, in `uncertain_forms_exact_and_bad_spread`. |
+| D3.22 | SKIPPED | not checked in this row. |
+| D4.21 | yes | `delta_t_range_ends` (finite on a grid of step 7.3 years) and `disc_edges_and_monotonic` (`disc` between 0 and i0n, non-decreasing in ghi). |
+| D4.22 | yes | `single_diode_edges_and_properties`: non-increasing on 51 points, `I(0)` equals the short-circuit current, `I(Voc)` near 0, round trip on 49 points to 1e-6 Voc. |
+| D4.23 | yes | `single_diode_edges_and_properties`: `p_mp` at least the best of 51 grid points; `v_mp` in [0, Voc]. |
+| D4.24 | SKIPPED | not checked in this row: the sum identity passes (`perez_components_sum_and_zero`); the scaling by `(1 - F1)` was not tested. |
+| D4.25 | SKIPPED | not checked in this row: `faiman_temperature_u` shows the exact case and the scaling of `std_dev` by 2; other forms were not run. |
+| D4.26 | yes | `panel_energy_day_ranges`: energy above 0, repeat equal, `output_kwh` doubles with the area, `plane_energy` is per m2. |
+| D4.27 | SKIPPED | not checked in this row: `force_scalar_kernel` needs the features `simd` and `std`; the default kernel was compared with the plain loop in D2.25. |
+| D5.14 | SKIPPED | not checked in this row. |
+| D5.15 | SKIPPED | not checked in this row. |
+| D6.10 | SKIPPED | not checked in this row: `missing_docs = "deny"` (Cargo.toml:56) and `tools/check_specs.py` (73 functions listed) show a doc comment and a spec entry; the range and error text was not read. |
+| D6.11 | SKIPPED | not checked in this row. |
+| D7.11 | yes | `ls tests`: `delta_t.rs`, `disc.rs`, `perez_sky_diffuse.rs`, `single_diode.rs`, `batch.rs`, `bulk_rust.rs`, `whole_task.rs`, `uncertain*.rs`; the spec `validation` fields name routes O, X and P. |
+
+SVERIF: B 2026-12-26 7c2dac43fc2f7ee43e622f896d10a7fc661bb905

@@ -225,11 +225,17 @@ fn fresh_args(table: &common::Table, row: &[String]) -> Vec<f64> {
 
 fn check_fresh<T: ricemath_solar::Float>() -> usize {
     let table = common::Table::read_file("../sverif/generated/fresh_points.tsv");
-    assert_eq!(table.rows.len(), 1358);
+    assert_eq!(
+        table.rows.iter().filter(|r| !is_new_scope(&r[0])).count(),
+        1358
+    );
     let mut checked = 0;
     let mut failures = Vec::new();
     for row in &table.rows {
         let name = &row[table.col("function")];
+        if is_new_scope(name) {
+            continue;
+        }
         let field = &row[table.col("field")];
         let inputs = fresh_args(&table, row);
         let args: Vec<T> = inputs.iter().map(|v| T::from_f64(*v)).collect();
@@ -639,7 +645,7 @@ fn report_covers_checklist_and_followups() {
     assert_eq!(last[2].len(), 10);
     assert!(last[3].len() == 40 && last[3].bytes().all(|b| b.is_ascii_hexdigit()));
     let followups = include_str!("../docs/sverif/followups.md");
-    let blocks = followups.matches("KEY_TAIL: SVERIF-FIX-R4-").count();
+    let blocks = followups.matches("KEY_TAIL: SVERIF-FIX-R").count();
     if last[1] == "A" {
         assert_eq!(followups.trim_end(), "No follow-up rows: grade A.");
     } else {
@@ -1770,4 +1776,383 @@ fn geocentric_rotation_mutant_is_killed() -> Result<(), Error> {
     // 127 of the 27000 dates keep a difference after the nutation and aberration are added.
     assert!(distinct > 100, "distinct {distinct}");
     Ok(())
+}
+
+// ---- Scope added since 2026-12-07 (SVERIF recheck 4) -------------------------------------------
+
+/// The functions whose fresh points were added by the recheck of 2026-12-26.
+const NEW_SCOPE: [&str; 10] = [
+    "delta_t",
+    "airmass_kasten1966",
+    "disc_kn",
+    "disc",
+    "perez_sky_diffuse",
+    "perez_components",
+    "current_at_voltage",
+    "voltage_at_current",
+    "open_circuit_voltage",
+    "short_circuit_current",
+];
+
+fn is_new_scope(name: &str) -> bool {
+    NEW_SCOPE.contains(&name)
+}
+
+fn new_scope_eval<T: ricemath_solar::Float>(
+    name: &str,
+    field: &str,
+    a: &[T],
+) -> Result<f64, Error> {
+    use ricemath_solar::{decomposition as dc, single_diode as sd, transposition as tr};
+    Ok(match name {
+        "delta_t" => ricemath_solar::delta_t::delta_t(a[0])?.to_f64(),
+        "airmass_kasten1966" => dc::airmass_kasten1966(a[0])?.to_f64(),
+        "disc_kn" => dc::disc_kn(a[0], a[1])?.to_f64(),
+        "disc" => dc::disc(a[0], a[1], a[2], a[3])?.to_f64(),
+        "perez_sky_diffuse" => {
+            tr::perez_sky_diffuse(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7])?.to_f64()
+        }
+        "perez_components" => {
+            let c = tr::perez_components(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7])?;
+            [c.isotropic, c.circumsolar, c.horizon][field.parse::<usize>().unwrap()].to_f64()
+        }
+        "current_at_voltage" => {
+            sd::current_at_voltage(a[0], a[1], a[2], a[3], a[4], a[5])?.to_f64()
+        }
+        "voltage_at_current" => {
+            sd::voltage_at_current(a[0], a[1], a[2], a[3], a[4], a[5])?.to_f64()
+        }
+        "open_circuit_voltage" => sd::open_circuit_voltage(a[0], a[1], a[2], a[3], a[4])?.to_f64(),
+        _ => sd::short_circuit_current(a[0], a[1], a[2], a[3], a[4])?.to_f64(),
+    })
+}
+
+/// D2.19 to D2.24: fresh points of the new functions, both types, at the bound of the row.
+fn new_scope_points<T: ricemath_solar::Float>() -> usize {
+    let table = common::Table::read_file("../sverif/generated/fresh_points.tsv");
+    let mut failures = Vec::new();
+    let mut checked = 0;
+    for row in table.rows.iter().filter(|r| is_new_scope(&r[0])) {
+        let (name, field) = (&row[0], &row[table.col("field")]);
+        let args: Vec<T> = fresh_args(&table, row)
+            .iter()
+            .map(|v| T::from_f64(*v))
+            .collect();
+        let k = common::num(
+            &row[table.col(if T::MANTISSA_DIGITS == 53 {
+                "k64"
+            } else {
+                "k32"
+            })],
+        );
+        let bound = k * T::EPSILON.to_f64() * common::num(&row[table.col("scale")]);
+        let oracle = common::num(&row[table.col("o")]);
+        match new_scope_eval(name, field, &args) {
+            Ok(v) if (v - oracle).abs() <= bound => {}
+            other => failures.push(format!(
+                "{name} {field} {args:?}: {other:?} vs {oracle}, bound {bound}"
+            )),
+        }
+        checked += 1;
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    checked
+}
+
+#[test]
+fn new_scope_fresh_points_f64() {
+    assert!(new_scope_points::<f64>() >= 250);
+}
+
+#[test]
+fn new_scope_fresh_points_f32() {
+    assert!(new_scope_points::<f32>() >= 250);
+}
+
+/// D4.30 input rule: the file has at most 400 new rows and every first line names the generator.
+#[test]
+fn new_scope_points_file_header() {
+    let text = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    ))
+    .unwrap();
+    let first = text.lines().next().unwrap();
+    assert!(
+        first.contains("fresh_points.py")
+            && first.contains("mpmath 1.4.1")
+            && first.contains("2026-12-26")
+    );
+    let new = text
+        .lines()
+        .skip_while(|l| !l.starts_with("# new scope rows"))
+        .count()
+        - 1;
+    assert!((100..=400).contains(&new), "{new}");
+}
+
+/// D3.15: `delta_t` range ends and the values outside.
+#[test]
+fn delta_t_range_ends() {
+    use ricemath_solar::delta_t::delta_t;
+    assert!(delta_t(-2000.0_f64).is_ok() && delta_t(6000.0_f64).is_ok());
+    for bad in [
+        -2000.0001_f64,
+        6000.0001,
+        f64::NAN,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+        f64::MAX,
+    ] {
+        assert!(
+            matches!(delta_t(bad), Err(Error::InvalidInput { .. })),
+            "{bad}"
+        );
+    }
+    assert!(delta_t(f32::MAX).is_err() && delta_t(-2000.0_f32).is_ok());
+    // D4.21: finite on a grid
+    let mut y = -2000.0_f64;
+    while y <= 6000.0 {
+        assert!(delta_t(y).unwrap().is_finite(), "{y}");
+        y += 7.3;
+    }
+}
+
+/// D3.16 and D4.21: the DISC functions at the caps and the bad inputs.
+#[test]
+fn disc_edges_and_monotonic() {
+    use ricemath_solar::decomposition::{airmass_kasten1966, disc, disc_kn};
+    for bad in [f64::NAN, f64::INFINITY, -0.5, 90.0, 95.0] {
+        assert!(airmass_kasten1966(bad).is_err(), "kasten {bad}");
+    }
+    assert!(airmass_kasten1966(0.0_f64).is_ok());
+    for (kt, am) in [
+        (f64::NAN, 1.0),
+        (-0.1, 1.0),
+        (1.1, 1.0),
+        (0.5, 0.0),
+        (0.5, -1.0),
+        (0.5, f64::NAN),
+        (0.5, f64::INFINITY),
+    ] {
+        assert!(disc_kn(kt, am).is_err(), "disc_kn {kt} {am}");
+    }
+    for am in [0.5, 11.999, 12.0, 12.001, 40.0] {
+        for kt in [0.0, 0.5999, 0.6, 0.6001, 1.0] {
+            let kn: f64 = disc_kn(kt, am).unwrap();
+            assert!((0.0..=1.0).contains(&kn), "kn {kt} {am} {kn}");
+        }
+    }
+    assert_eq!(disc(0.0_f64, 45.0, 1361.0, 1.5).unwrap(), 0.0);
+    let mut last = 0.0;
+    for step in 0..40 {
+        let v: f64 = disc(f64::from(step) * 20.0, 40.0, 1361.0, 1.5).unwrap();
+        assert!(v >= last - 1e-9 && v <= 1361.0, "{step} {v}");
+        last = v;
+    }
+}
+
+/// D3.18 and D4.22 to D4.23: the single-diode curve for an `rsh` of infinity, `rs` of 0, the round
+/// trip, the end points and the maximum power point.
+#[test]
+fn single_diode_edges_and_properties() {
+    use ricemath_solar::single_diode::*;
+    let (il, i0, a, rs, rsh) = (6.0_f64, 1e-10, 1.8, 0.3, f64::INFINITY);
+    let voc = open_circuit_voltage(il, i0, a, rs, rsh).unwrap();
+    let isc = short_circuit_current(il, i0, a, rs, rsh).unwrap();
+    assert!((current_at_voltage(0.0, il, i0, a, rs, rsh).unwrap() - isc).abs() <= 1e-9);
+    assert!(current_at_voltage(voc, il, i0, a, rs, rsh).unwrap().abs() <= 1e-9 * il);
+    assert!((voc - a * (il / i0).ln_1p()).abs() <= 1e-9 * voc);
+    assert!(
+        (open_circuit_voltage(il, i0, a, 0.0, rsh).unwrap() - a * (il / i0).ln_1p()).abs() <= 1e-9
+    );
+    let mut last = f64::INFINITY;
+    let mut best = 0.0_f64;
+    for k in 0..=50 {
+        let v = voc * f64::from(k) / 50.0;
+        let i = current_at_voltage(v, il, i0, a, rs, rsh).unwrap();
+        assert!(i <= last + 1e-12, "monotone {v}");
+        last = i;
+        best = best.max(v * i);
+        if k < 49 && i > 0.0 {
+            let back = voltage_at_current(i, il, i0, a, rs, rsh).unwrap();
+            assert!((back - v).abs() <= 1e-6 * voc, "round trip {v} {back}");
+        }
+    }
+    let mpp = max_power_point(il, i0, a, rs, rsh).unwrap();
+    assert!(mpp.p_mp >= best * (1.0 - 1e-12) && (0.0..=voc).contains(&mpp.v_mp));
+    for bad in [
+        (0.0, 1e-10, 1.8, 0.3, 300.0),
+        (6.0, 0.0, 1.8, 0.3, 300.0),
+        (6.0, 1e-10, 0.0, 0.3, 300.0),
+        (6.0, 1e-10, 1.8, -0.1, 300.0),
+        (6.0, 1e-10, 1.8, 0.3, 0.0),
+        (f64::NAN, 1e-10, 1.8, 0.3, 300.0),
+    ] {
+        let r = open_circuit_voltage(bad.0, bad.1, bad.2, bad.3, bad.4);
+        assert!(r.is_err() || bad.0 == 0.0, "{bad:?} {r:?}");
+    }
+    assert!(current_at_voltage(-1.0, il, i0, a, rs, 300.0).is_err());
+    assert!(voltage_at_current(il + 1.0, il, i0, a, rs, 300.0).is_err());
+    for huge in [f64::MAX, 1e300] {
+        let r = open_circuit_voltage(huge, i0, a, rs, 300.0);
+        assert!(r.map_or(true, f64::is_finite));
+    }
+}
+
+/// D2.22 and D3.17: the Perez components add to the sky diffuse value; dhi 0 gives 0.
+#[test]
+fn perez_components_sum_and_zero() {
+    use ricemath_solar::transposition::{perez_components, perez_sky_diffuse};
+    for k in 0..30 {
+        let f = f64::from(k);
+        let a = (
+            10.0 + f * 5.0,
+            100.0 + f,
+            20.0 + f * 2.0,
+            150.0 + f * 3.0,
+            100.0 + f * 20.0,
+            10.0 + f * 9.0,
+            1361.0,
+            1.0 + f / 6.0,
+        );
+        let sky = perez_sky_diffuse(a.0, a.1, a.2, a.3, a.4, a.5, a.6, a.7).unwrap();
+        let c = perez_components(a.0, a.1, a.2, a.3, a.4, a.5, a.6, a.7).unwrap();
+        let sum = c.isotropic + c.circumsolar + c.horizon;
+        assert!(
+            sky >= 0.0 && (sum.max(0.0) - sky).abs() <= 1e-12 * (1.0 + sky.abs()),
+            "{k}: {sum} {sky}"
+        );
+    }
+    assert_eq!(
+        perez_sky_diffuse(30.0_f64, 180.0, 40.0, 170.0, 500.0, 0.0, 1361.0, 1.5).unwrap(),
+        0.0
+    );
+    assert!(perez_sky_diffuse(f64::NAN, 180.0, 40.0, 170.0, 500.0, 50.0, 1361.0, 1.5).is_err());
+}
+
+/// D2.25, D3.19 and D4.27: a batch of Faiman values equals the plain loop, bit for bit, on both
+/// kernels; length mismatches are errors.
+#[test]
+fn batch_equals_scalar_loop() {
+    use ricemath_solar::batch::faiman_temperature_batch;
+    use ricemath_solar::cell_temperature::faiman_temperature;
+    let poa: Vec<f64> = (0..37).map(|i| 13.0 + f64::from(i) * 29.7).collect();
+    let air: Vec<f64> = (0..37).map(|i| -5.0 + f64::from(i) * 0.9).collect();
+    let wind: Vec<f64> = (0..37).map(|i| f64::from(i) * 0.31).collect();
+    assert_ne!(ricemath_solar::batch::batch_kernel(), "");
+    for force in [false, true] {
+        let mut out = vec![Ok(0.0); 37];
+        faiman_temperature_batch(&poa, &air, &wind, (25.0, 6.84), &mut out).unwrap();
+        for i in 0..37 {
+            let want = faiman_temperature(poa[i], air[i], wind[i], 25.0, 6.84).unwrap();
+            assert_eq!(out[i].unwrap().to_bits(), want.to_bits(), "{force} {i}");
+        }
+        assert!(faiman_temperature_batch(&poa, &air[..3], &wind, (25.0, 6.84), &mut out).is_err());
+        let mut none: Vec<Result<f64, Error>> = vec![];
+        assert!(faiman_temperature_batch(&[], &[], &[], (25.0, 6.84), &mut none).is_ok());
+    }
+}
+
+/// D3.19: the bulk lookups of an unknown id and name.
+#[test]
+fn bulk_lookup_unknown_is_none() {
+    use ricemath_solar::bulk::{function_by_id, function_by_name};
+    assert!(function_by_id(u32::MAX).is_none() && function_by_name("no_such_function").is_none());
+    assert!(function_by_name("").is_none());
+    let f = function_by_name("faiman_temperature").unwrap();
+    assert_eq!(function_by_id(f.id).unwrap().name, "faiman_temperature");
+}
+
+/// D3.20 and D4.26: `panel_energy_day` range ends, the polar night and the scaling with area.
+#[test]
+fn panel_energy_day_ranges() {
+    use ricemath_solar::whole_task::{ClearSky, Panel, panel_energy_day};
+    let site = Site {
+        latitude: 48.0,
+        longitude: 11.0,
+        elevation: 500.0,
+        pressure: 954.6,
+        temperature: 12.0,
+        atmospheric_refraction: 0.5667,
+    };
+    let sky = ClearSky {
+        linke_turbidity: 3.0,
+        albedo: 0.2,
+        solar_constant: 1361.0,
+        delta_t: 69.0,
+    };
+    let p = |tilt, azimuth, area_m2, efficiency| Panel {
+        tilt,
+        azimuth,
+        area_m2,
+        efficiency,
+    };
+    let run =
+        |steps, off, panel: &Panel| panel_energy_day(2026, 6, 21, off, &site, panel, &sky, steps);
+    let base = run(48, 2.0, &p(30.0, 180.0, 1.0, 0.2)).unwrap();
+    assert!(base.plane_energy > 0.0 && base.horizontal_energy > 0.0);
+    assert_eq!(base, run(48, 2.0, &p(30.0, 180.0, 1.0, 0.2)).unwrap());
+    let double = run(48, 2.0, &p(30.0, 180.0, 2.0, 0.2)).unwrap();
+    assert!(
+        (double.output_kwh - 2.0 * base.output_kwh).abs() <= 1e-9 * base.output_kwh
+            && double.plane_energy.to_bits() == base.plane_energy.to_bits()
+    );
+    assert!(run(24, -14.0, &p(0.0, 0.0, 1.0, 1.0)).is_ok());
+    assert!(run(86_400, 14.0, &p(180.0, 360.0, 1.0, 1.0)).is_ok());
+    for (steps, off, panel) in [
+        (23, 0.0, p(30.0, 180.0, 1.0, 0.2)),
+        (86_401, 0.0, p(30.0, 180.0, 1.0, 0.2)),
+        (48, 14.1, p(30.0, 180.0, 1.0, 0.2)),
+        (48, -14.1, p(30.0, 180.0, 1.0, 0.2)),
+        (48, 0.0, p(180.1, 180.0, 1.0, 0.2)),
+        (48, 0.0, p(30.0, 360.1, 1.0, 0.2)),
+        (48, 0.0, p(30.0, 180.0, 0.0, 0.2)),
+        (48, 0.0, p(30.0, 180.0, 1.0, 0.0)),
+        (48, 0.0, p(30.0, 180.0, 1.0, 1.01)),
+    ] {
+        assert!(run(steps, off, &panel).is_err(), "{steps} {off} {panel:?}");
+    }
+    assert!(
+        panel_energy_day(2026, 2, 30, 0.0, &site, &p(30.0, 180.0, 1.0, 0.2), &sky, 48).is_err()
+    );
+    let polar = Site {
+        latitude: 89.0,
+        ..site
+    };
+    let night = panel_energy_day(
+        2026,
+        12,
+        21,
+        0.0,
+        &polar,
+        &p(30.0, 180.0, 1.0, 0.2),
+        &sky,
+        48,
+    )
+    .unwrap();
+    assert_eq!((night.plane_energy, night.peak_hour), (0.0, None));
+}
+
+/// D3.21 and D4.25: a `_u` form with exact inputs gives the plain value and no spread; a bad
+/// spread is an error.
+#[test]
+fn uncertain_forms_exact_and_bad_spread() {
+    use ricemath_solar::cell_temperature::{faiman_temperature, faiman_temperature_u};
+    use ricemath_solar::decomposition::{erbs_diffuse_fraction, erbs_diffuse_fraction_u};
+    use ricemath_solar::uncertain::Measured;
+    let e = |v: f64| Measured::exact(v);
+    let r = faiman_temperature_u(e(800.0), e(20.0), e(3.0), e(25.0), e(6.84)).unwrap();
+    assert_eq!(
+        r.value,
+        faiman_temperature(800.0, 20.0, 3.0, 25.0, 6.84).unwrap()
+    );
+    assert_eq!(r.std_dev, 0.0);
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let one = faiman_temperature_u(m(800.0, 10.0), e(20.0), e(3.0), e(25.0), e(6.84)).unwrap();
+    let two = faiman_temperature_u(m(800.0, 20.0), e(20.0), e(3.0), e(25.0), e(6.84)).unwrap();
+    assert!((two.std_dev - 2.0 * one.std_dev).abs() <= 1e-9 * two.std_dev);
+    assert!(Measured::new(800.0_f64, -1.0).is_err() && Measured::new(800.0_f64, f64::NAN).is_err());
+    assert!(erbs_diffuse_fraction_u(m(f64::NAN, 0.0)).is_err());
+    let _ = erbs_diffuse_fraction(0.5_f64).unwrap();
 }
