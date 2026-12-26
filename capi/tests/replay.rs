@@ -673,7 +673,7 @@ mod tests {
         );
         // Numeric f64 exports plus the exempt ones; f32 exports.
         let counts = (f64_names.len(), f32_names.len());
-        assert_eq!(counts, (72, 61), "{f64_names:?} {f32_names:?}");
+        assert_eq!(counts, (75, 62), "{f64_names:?} {f32_names:?}");
     }
 
     #[test]
