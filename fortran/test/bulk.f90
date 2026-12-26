@@ -15,6 +15,7 @@ program bulk
   call fixture_rows()
   call one_call_and_constant()
   call call_errors()
+  call statistics_and_merge()
   if (failures /= 0) then
     write (*, '(a,i0)') 'bulk failures: ', failures
     error stop 1
@@ -143,6 +144,90 @@ contains
     call rm_solar_bulk_column('ross_temperature', cols, out, codes, status)
     call check(codes(2) == 1 .and. ieee_is_nan(out(2)) .and. codes(3) == 0, 'a failed row is marked')
   end subroutine one_call_and_constant
+
+  ! Given a column with failed rows, when the optional argument stats is used, then the values agree
+  ! with a second pass over the stored results; a merge of two parts equals the joined rows; a call
+  ! with no stats is as before.
+  subroutine statistics_and_merge()
+    integer, parameter :: n = 60, split = 25
+    type(rm_solar_input) :: cols(3), part1(3), part2(3)
+    real(c_double) :: out(n), out_plain(n), o1(split), o2(n - split), lim(2), sum_v, mean, var
+    integer(c_int32_t) :: codes(n), codes_plain(n), c1(split), c2(n - split), status
+    type(rm_solar_statistics) :: st, st_whole, st_a, st_b
+    integer :: i, good, below(2), k
+    real(c_double) :: lo, hi
+
+    allocate (cols(1)%v(n), cols(2)%v(1), cols(3)%v(1))
+    do i = 1, n
+      cols(1)%v(i) = 100.0_c_double + 15.0_c_double * real(i, c_double)
+    end do
+    cols(1)%v(7) = -1.0_c_double
+    cols(1)%v(40) = -2.0_c_double
+    cols(2)%v = 20.0_c_double
+    cols(3)%v = 45.0_c_double
+    lim = [25.0_c_double, 40.0_c_double]
+    call rm_solar_bulk_column('ross_temperature', cols, out_plain, codes_plain, status)
+    call check(status == 0, 'plain call before statistics')
+
+    call rm_solar_stats_setup(st, summary=.true., limits=lim, low=20.0_c_double, high=60.0_c_double, bins=8)
+    call rm_solar_bulk_column('ross_temperature', cols, out, codes, status, stats=st)
+    call check(status == 0, 'a call with stats has status 0')
+    call check(all(out_plain == out .or. (ieee_is_nan(out_plain) .and. ieee_is_nan(out))) .and. &
+      all(codes == codes_plain), 'stats leave the values and codes as they were')
+    good = count(codes == 0)
+    call check(st%summary%count == good .and. st%summary%failed == n - good, 'summary counts rows')
+    sum_v = sum(out, mask=codes == 0)
+    mean = sum_v / real(good, c_double)
+    var = sum((out - mean)**2, mask=codes == 0) / real(good - 1, c_double)
+    call check(abs(st%summary%mean - mean) <= 1.0e-12_c_double * abs(mean), 'summary mean')
+    call check(abs(st%summary%std_dev - sqrt(var)) <= 1.0e-10_c_double * sqrt(var), 'summary std_dev')
+    call check(same(st%summary%min, minval(out, mask=codes == 0)) .and. &
+      same(st%summary%max, maxval(out, mask=codes == 0)), 'summary min and max')
+    call check(st%summary%min_row == minloc(out, 1, mask=codes == 0) - 1 .and. &
+      st%summary%max_row == maxloc(out, 1, mask=codes == 0) - 1, 'rows of min and max')
+    do k = 1, 2
+      below(k) = count(out < lim(k) .and. codes == 0)
+      call check(st%limits(k)%below == below(k) .and. st%limits(k)%at_or_above == good - below(k), &
+        'limit counts')
+    end do
+    lo = 20.0_c_double
+    hi = 60.0_c_double
+    call check(st%hist_below == count(out < lo .and. codes == 0) .and. &
+      st%hist_above == count(out >= hi .and. codes == 0) .and. &
+      sum(st%hist_counts) + st%hist_below + st%hist_above == good, 'histogram counts')
+
+    ! Two parts of the rows, merged, equal the whole.
+    call rm_solar_stats_setup(st_whole, summary=.true., limits=lim, low=lo, high=hi, bins=8)
+    call rm_solar_bulk_column('ross_temperature', cols, out, codes, status, stats=st_whole)
+    do k = 1, 3
+      allocate (part1(k)%v(split), part2(k)%v(n - split))
+    end do
+    part1(1)%v = cols(1)%v(1:split)
+    part2(1)%v = cols(1)%v(split + 1:n)
+    part1(2)%v = 20.0_c_double
+    part2(2)%v = 20.0_c_double
+    part1(3)%v = 45.0_c_double
+    part2(3)%v = 45.0_c_double
+    call rm_solar_stats_setup(st_a, summary=.true., limits=lim, low=lo, high=hi, bins=8)
+    call rm_solar_stats_setup(st_b, summary=.true., limits=lim, low=lo, high=hi, bins=8, &
+      first_row=int(split, c_int64_t))
+    call rm_solar_bulk_column('ross_temperature', part1, o1, c1, status, stats=st_a)
+    call rm_solar_bulk_column('ross_temperature', part2, o2, c2, status, stats=st_b)
+    call rm_solar_stats_merge(st_a, st_b, status)
+    call check(status == 0, 'merge status 0')
+    call check(st_a%summary%count == st_whole%summary%count .and. &
+      st_a%summary%failed == st_whole%summary%failed .and. &
+      st_a%summary%min_row == st_whole%summary%min_row .and. &
+      st_a%summary%max_row == st_whole%summary%max_row, 'merge: counts and rows')
+    call check(same(st_a%summary%min, st_whole%summary%min) .and. same(st_a%summary%max, st_whole%summary%max), &
+      'merge: min and max')
+    call check(abs(st_a%summary%mean - st_whole%summary%mean) <= 1.0e-12_c_double * abs(mean) .and. &
+      abs(st_a%summary%std_dev - st_whole%summary%std_dev) <= 1.0e-10_c_double * sqrt(var), &
+      'merge: mean and std_dev')
+    call check(all(st_a%limits%below == st_whole%limits%below) .and. &
+      all(st_a%hist_counts == st_whole%hist_counts) .and. st_a%hist_below == st_whole%hist_below, &
+      'merge: limits and histogram')
+  end subroutine statistics_and_merge
 
   subroutine call_errors()
     type(rm_solar_input) :: cols(3), one(1)
