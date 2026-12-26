@@ -2,13 +2,12 @@
 //! call, exact inputs, corner and limit warnings, and a check of the gradient against a central
 //! difference of the plain call (a test check only; the library derivative is exact).
 
-
+use ricemath_solar::Float;
 use ricemath_solar::clearsky::{haurwitz_ghi, haurwitz_ghi_propagate, haurwitz_ghi_u};
 use ricemath_solar::decomposition::{
     boland_diffuse_fraction, boland_diffuse_fraction_propagate, boland_diffuse_fraction_u,
 };
 use ricemath_solar::uncertain::{Measured, UncertainError, Warning};
-use ricemath_solar::Float;
 
 #[test]
 fn haurwitz_value_bits_and_exact_input() {
@@ -39,9 +38,11 @@ fn haurwitz_gradient_matches_central_difference_and_corner_warns() {
         (above.value, above.std_dev, above.warning),
         (0.0, 0.0, None)
     );
-    assert!(haurwitz_ghi_u(Measured::new(181.0, 0.5).unwrap())
-        .map(|r| r.value)
-        .is_err());
+    assert!(
+        haurwitz_ghi_u(Measured::new(181.0, 0.5).unwrap())
+            .map(|r| r.value)
+            .is_err()
+    );
     assert!(matches!(
         haurwitz_ghi_u(Measured::new(30.0, 0.5).unwrap().into_bad()),
         Err(UncertainError::InvalidStdDev)

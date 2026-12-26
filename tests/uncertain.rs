@@ -3,7 +3,6 @@
 //! bit equality with the plain call, exact inputs, near-limit warnings, correlation checks and
 //! fixed-seed Monte Carlo runs.
 
-
 use ricemath_solar::cell_temperature as ct;
 use ricemath_solar::position as po;
 use ricemath_solar::uncertain::{
@@ -15,19 +14,12 @@ use ricemath_solar::{
 
 const DATA: &str = include_str!("data/uncertain_reference.tsv");
 
-type PropFn<const N: usize> = fn(
-    &[f64; N],
-    &[f64; N],
-    Option<&[[f64; N]; N]>,
-) -> Result<Propagated<f64, N>, UncertainError>;
+type PropFn<const N: usize> =
+    fn(&[f64; N], &[f64; N], Option<&[[f64; N]; N]>) -> Result<Propagated<f64, N>, UncertainError>;
 type Out = (f64, f64, Vec<f64>);
 type Prop = fn(&[f64; 7], &[f64; 7]) -> (f64, f64, Vec<f64>);
 
-fn run<const N: usize>(
-    f: PropFn<N>,
-    v: &[f64; 7],
-    u: &[f64; 7],
-) -> Out {
+fn run<const N: usize>(f: PropFn<N>, v: &[f64; 7], u: &[f64; 7]) -> Out {
     let vv: [f64; N] = core::array::from_fn(|i| v[i]);
     let uu: [f64; N] = core::array::from_fn(|i| u[i]);
     let r = f(&vv, &uu, None).unwrap();
@@ -159,7 +151,8 @@ fn cells(line: &str, from: usize) -> [f64; 7] {
 }
 
 fn close(a: f64, b: f64, tol: f64) -> bool {
-    (a - b).abs() <= tol * b.abs().max(1e-300) || a.partial_cmp(&b) == Some(core::cmp::Ordering::Equal)
+    (a - b).abs() <= tol * b.abs().max(1e-300)
+        || a.partial_cmp(&b) == Some(core::cmp::Ordering::Equal)
 }
 
 #[test]

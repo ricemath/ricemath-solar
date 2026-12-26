@@ -2,7 +2,6 @@
 //! exact inputs, near-limit warnings, corners and jumps at each seam, and fixed-seed Monte Carlo
 //! runs (one with linked inputs).
 
-
 use ricemath_solar::uncertain::{Measured, Output, OutputP, Uncertain, UncertainError, Warning};
 use ricemath_solar::{clearsky as cs, decomposition as dc};
 
