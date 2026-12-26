@@ -228,7 +228,7 @@ func TestEveryExportReplayedOrPending(t *testing.T) {
 	for name := range replayed {
 		check(t, wrapped[name], "%s is replayed but not wrapped", name)
 	}
-	check(t, len(header) == 69 && len(replayed) == 25 && len(pending) == 42, "header=%d replayed=%d pending=%d", len(header), len(replayed), len(pending))
+	check(t, len(header) == 70 && len(replayed) == 25 && len(pending) == 43, "header=%d replayed=%d pending=%d", len(header), len(replayed), len(pending))
 }
 
 // Both float forms of each wrapped family report typed errors with the same field name.
