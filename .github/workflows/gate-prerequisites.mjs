@@ -80,6 +80,12 @@ function runGate(
   mkdirSync(join(root, "tools"));
   writeFileSync(join(root, "tools/gate.sh"), gate);
   symlinkSync("/usr/bin/dirname", join(bin, "dirname"));
+  symlinkSync("/usr/bin/rm", join(bin, "rm"));
+  mkdirSync(join(root, "tools/ci"));
+  writeFileSync(
+    join(root, "tools/ci/package_test.sh"),
+    readFileSync(resolve(import.meta.dirname, "../../tools/ci/package_test.sh")),
+  );
   const packages = join(root, ".local/share/ricemath-js-tools/node_modules");
   for (const name of ["@types/node", "typescript-eslint"]) {
     if (name !== missingPackage)
