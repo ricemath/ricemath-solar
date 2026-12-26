@@ -2046,11 +2046,7 @@ fn batch_equals_scalar_loop() {
         faiman_temperature_batch(&poa, &air, &wind, (25.0, 6.84), &mut out).unwrap();
         for i in 0..37 {
             let want = faiman_temperature(poa[i], air[i], wind[i], 25.0, 6.84).unwrap();
-            assert_eq!(
-                out[i].unwrap().to_bits(),
-                want.to_bits(),
-                "{force} {i}"
-            );
+            assert_eq!(out[i].unwrap().to_bits(), want.to_bits(), "{force} {i}");
         }
         assert!(faiman_temperature_batch(&poa, &air[..3], &wind, (25.0, 6.84), &mut out).is_err());
         let mut none: Vec<Result<f64, Error>> = vec![];
