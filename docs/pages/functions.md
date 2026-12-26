@@ -2419,7 +2419,7 @@ Read the [guide to bulk data](../guide/bulk-data.md) for examples, status codes 
 
 **In plain words:** Gives the clear-sky energy that one panel receives in one day, in one record. Use it when you want the answer for a whole task and not the small functions one by one.
 
-**More detail:** For each step of the day the call finds the Sun, the clear-sky sunlight, and the parts on the tilted plane (direct, sky diffuse and ground reflected). It adds the steps and gives energies in Wh/m2, the peak, the hours of sun and the output of the panel in kWh. It is a clear sky only: no clouds, no temperature, wiring or inverter loss. A real day gives less. In Rust now; the other languages follow.
+**More detail:** For each step of the day the call finds the Sun, the clear-sky sunlight, and the parts on the tilted plane (direct, sky diffuse and ground reflected), like the [solar irradiance](https://en.wikipedia.org/wiki/Solar_irradiance) of a day. It adds the steps and gives energies in Wh/m2, the peak, the hours of sun and the output of the panel in kWh. It is a clear sky only: no clouds, no temperature, wiring or inverter loss. A real day gives less. In Rust now; the other languages follow.
 
 **How it fits:** It calls [solar_position](#solar_position), [ineichen_perez](#ineichen_perez), [beam_component](#beam_component), [hay_davies_sky_diffuse](#hay_davies_sky_diffuse) and [ground_diffuse](#ground_diffuse). There is no form for uncertain numbers; to see the effect of `linke_turbidity`, call two times with the value plus and minus its standard deviation.
 
