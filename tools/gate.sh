@@ -80,6 +80,10 @@ Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testt
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
+
+step "checked copy of the shared number crate matches vendor/generated/num-core/SNAPSHOT"
+python3 -I tools/check_core_snapshot.py
+python3 -I tools/check_core_snapshot.py --self-test
 export RICEMATH_REPO_TESTS=1
 require_tool eslint
 require_tool prettier
