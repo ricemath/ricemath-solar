@@ -8,6 +8,7 @@ use ricemath_solar::decomposition::{
     boland_diffuse_fraction, boland_diffuse_fraction_propagate, boland_diffuse_fraction_u,
 };
 use ricemath_solar::uncertain::{Measured, UncertainError, Warning};
+use ricemath_solar::Float;
 
 #[test]
 fn haurwitz_value_bits_and_exact_input() {
@@ -17,8 +18,8 @@ fn haurwitz_value_bits_and_exact_input() {
         assert_eq!(r.value.to_bits(), plain.to_bits());
         let e = haurwitz_ghi_u(Measured::exact(z)).unwrap();
         assert_eq!(e.std_dev, 0.0);
-        let f: f32 = haurwitz_ghi(z as f32).unwrap();
-        let rf = haurwitz_ghi_u(Measured::new(z as f32, 0.3).unwrap()).unwrap();
+        let f: f32 = haurwitz_ghi(<f32 as Float>::from_f64(z)).unwrap();
+        let rf = haurwitz_ghi_u(Measured::new(<f32 as Float>::from_f64(z), 0.3).unwrap()).unwrap();
         assert_eq!(rf.value.to_bits(), f.to_bits());
     }
 }
@@ -38,12 +39,9 @@ fn haurwitz_gradient_matches_central_difference_and_corner_warns() {
         (above.value, above.std_dev, above.warning),
         (0.0, 0.0, None)
     );
-    assert_eq!(
-        haurwitz_ghi_u(Measured::new(181.0, 0.5).unwrap())
-            .map(|r| r.value)
-            .is_err(),
-        true
-    );
+    assert!(haurwitz_ghi_u(Measured::new(181.0, 0.5).unwrap())
+        .map(|r| r.value)
+        .is_err());
     assert!(matches!(
         haurwitz_ghi_u(Measured::new(30.0, 0.5).unwrap().into_bad()),
         Err(UncertainError::InvalidStdDev)
