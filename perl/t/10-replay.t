@@ -51,10 +51,11 @@ note(     "Perl replay: $report->{count} rows, $report->{differences} difference
 is( $report->{differences}, 0, 'every R line has equal status, result bits and detail field' );
 
 # Given the file, when counted, then END and the complete function table agree.
-is( $report->{count}, $report->{end},           'R count equals END' );
+is( $report->{count}, $report->{end}, 'R count equals END' );
+
 # The Perez functions have their own tests; the shared fixture files hold no rows for them.
-my %own_tests = map { $_ => 1 } qw(perez_sky_diffuse perez_components);
-my @shared = grep { !$own_tests{$_} } @{ Replay::function_names() };
+my %own_tests = map  { $_ => 1 } qw(perez_sky_diffuse perez_components);
+my @shared    = grep { !$own_tests{$_} } @{ Replay::function_names() };
 is( $report->{seen}, \@shared, 'every function has a line' );
 done_testing;
 1;
