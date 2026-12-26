@@ -757,7 +757,49 @@ def short_circuit_current_f32(il: float, i0: float, a: float, rs: float, rsh: fl
 def max_power_point(il: float, i0: float, a: float, rs: float, rsh: float) -> MaxPowerPoint: ...
 def max_power_point_f32(il: float, i0: float, a: float, rs: float, rsh: float) -> MaxPowerPoint: ...
 def bulk_function_id(name: str) -> int: ...
+class Summary:
+    count: int
+    failed: int
+    mean: float
+    std_dev: float
+    min: float | None
+    min_row: int | None
+    max: float | None
+    max_row: int | None
+
+class Statistics:
+    @property
+    def summary(self) -> Summary | None: ...
+    @property
+    def limits(self) -> list[tuple[float, int, int]] | None: ...
+    @property
+    def histogram(self) -> dict[str, object] | None: ...
+    @property
+    def groups(self) -> list[Summary] | None: ...
+    def merge(self, other: Statistics) -> Statistics: ...
+
 def call_batch(
-    function: str | int, inputs: Sequence[object], outputs: Sequence[object], row_status: object
-) -> None: ...
-def call_array(name: str, inputs: Sequence[object]) -> tuple[tuple[object, ...], object]: ...
+    function: str | int,
+    inputs: Sequence[object],
+    outputs: Sequence[object],
+    row_status: object,
+    *,
+    summary: bool = ...,
+    limits: Sequence[float] | None = ...,
+    histogram: tuple[float, float, int] | None = ...,
+    groups: Sequence[int] | None = ...,
+    first_row: int = ...,
+    statistics: Statistics | None = ...,
+) -> Statistics | None: ...
+def call_array(
+    name: str,
+    inputs: Sequence[object],
+    *,
+    summary: bool = ...,
+    limits: Sequence[float] | None = ...,
+    histogram: tuple[float, float, int] | None = ...,
+    groups: Sequence[int] | None = ...,
+    values: bool = ...,
+    first_row: int = ...,
+    statistics: Statistics | None = ...,
+) -> tuple[object, ...]: ...

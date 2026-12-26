@@ -144,6 +144,48 @@ with ThreadPoolExecutor(max_workers=4) as pool:
 assert [v for part in parts for v in part] == whole
 ```
 
+## Statistics in the same call
+
+With a very large table you often want only an answer about the results, for example the
+smallest, largest and mean cell temperature of a year (8760 hours, or 525600 minutes, for each
+site). The call can give that answer in the same pass, and the result columns need not be stored.
+`call_batch` and `call_array` take these optional keywords; the library does the calculation, never
+a Python loop:
+
+- `summary=True`: count, failed, mean, standard deviation, smallest and largest with their row.
+- `limits=[...]`: the rows below and at or above each limit.
+- `histogram=(low, high, bins)`: the count of each bin, and the rows below and above.
+- `groups=[...]`: a group number for each row; each group has its own summary.
+- `values=False` (`call_array`): statistics only; no result array is made. With `call_batch` give
+  an empty list for the outputs.
+- `first_row=N`: the number of the first row of this call in the whole file. Give the object of the
+  earlier chunk as `statistics=` and the statistics continue over the chunks with whole-file row
+  numbers. `merge` joins the objects of parts that ran in different threads.
+
+The statistics describe the results of the formula, not the uncertainty of the inputs. A failed row
+is counted and left out. A percentile from a histogram is a range between two bin edges. The method
+and its sources are those of the Rust `call_batch_stats` (see the "Sources" line of the function in
+`docs/pages/functions.md`). This example has one failed row. It prints `3 1 0 0`, the count of good
+rows, the failed rows, the row of the largest value and the row of the smallest value of the
+first chunk, then continues over a second chunk:
+
+<!-- example: statistics -->
+```python
+from array import array
+import pyrmathsolar as p
+
+const = [array("d", [20.0]), array("d", [45.0])]
+ghi = array("d", [800.0, -1.0, 400.0])
+status = array("i", [0] * 3)
+s = p.call_batch("ross_temperature", [ghi, *const], [], status, summary=True)
+print(s.summary.count, s.summary.failed, s.summary.max_row, s.summary.min_row - 2)
+assert (s.summary.count, s.summary.failed, s.summary.max_row, s.summary.min_row) == (2, 1, 0, 2)
+more = array("d", [900.0])
+p.call_batch("ross_temperature", [more, *const], [], array("i", [0]),
+             summary=True, first_row=3, statistics=s)
+assert (s.summary.count, s.summary.failed, s.summary.max_row) == (3, 1, 3)
+```
+
 ## NumPy and pandas
 
 `call_array(name, inputs)` takes lists, NumPy arrays and pandas columns and gives
