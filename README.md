@@ -3506,12 +3506,12 @@ Report a problem or ask a question on [the issues page](https://github.com/ricem
 
 R, MATLAB, Go, JavaScript (WebAssembly), Java, C# and Fortran also have a bulk call for a whole column, with the same table, status codes and rule for an input of length 1. Read the [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md) for each language.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
 <!-- bibliography:start -->
 Sources: 39 of 191 public functions show a complete source and method; 152 are in the gap list. See [the bibliography](docs/pages/bibliography.md).
 <!-- bibliography:end -->
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-APACHE), at your option.
 
