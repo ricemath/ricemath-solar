@@ -1333,6 +1333,16 @@ Bulk.Call("ross_temperature", [[800, -1, 400], [20], [45]], output, status);
 // status is {0, 1, 0}; output[1] is NaN
 ```
 
+For statistics of the results, add the optional named parameters `summary`, `limits`, `histogram`, `groups`,
+`groupIds` and `firstRow`. The call then gives a `BulkStats` with the named fields `Summary`, `Limits`,
+`Histogram` and `Groups`, which the C library calculates in the same pass. `Bulk.Merge(first, second)` joins
+the statistics of two parts. A call with none of these parameters is as before. The statistics describe the
+results of the formula, not the uncertainty of the inputs.
+
+```csharp
+var stats = Bulk.Call("ross_temperature", [[800, -1, 400], [20], [45]], output, status, summary: true, limits: [40.0]);
+```
+
 Each row is the plain function of the same name, so its sources are those of that function. The [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md) has the rules for every language.
 
 ## Release notes

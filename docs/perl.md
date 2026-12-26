@@ -3088,6 +3088,10 @@ The validation report of the core compares 2941 double-precision rows and 1994 s
 
 The bulk call (one call for a whole column) is missing in Perl. Rust, C, Python, R, MATLAB, Go, JavaScript, Java, C# and Fortran have it; read the [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md).
 
+### Missing: bulk statistics
+
+The statistics of the bulk call (summary, limits, histogram, groups and merge) are missing in Perl. Rust, C, Python, R, MATLAB, Go, JavaScript, Java, C# and Fortran have them; read the [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md).
+
 ## Release notes
 
 Newest first. These notes list only what a Perl user can see.

@@ -2438,6 +2438,10 @@ Meas  : constant Measured_Result := Unix_To_Julian_Day (Seconds);
 
 The bulk call (one call for a whole column) is missing in Ada. Rust, C, Python, R, MATLAB, Go, JavaScript, Java, C# and Fortran have it; read the [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md).
 
+### Missing: bulk statistics
+
+The statistics of the bulk call (summary, limits, histogram, groups and merge) are missing in Ada. Rust, C, Python, R, MATLAB, Go, JavaScript, Java, C# and Fortran have them; read the [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md).
+
 ## Release notes
 
 - 0.1.1: the first Ada release. It has every public function of the Rust crate except the number operations above.
