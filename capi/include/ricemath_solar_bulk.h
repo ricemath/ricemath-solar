@@ -15,10 +15,29 @@ extern "C" {
  * a row with a code that is not 0 has NaN. A bad length or an unknown function gives kind 1
  * and nothing is written; a null pointer gives kind 3. With rows 0 no array is read.
  * Each row is the plain function, so its sources are those of that function.
+ * rm_solar_bulk_call_stats (and _f32) also fill statistics in the same pass: pass NULL for none
+ * (the status and result bits are those of rm_solar_bulk_call), or a rm_solar_bulk_stats whose
+ * first field `size` is sizeof of the structure (any other size gives kind 1 and nothing is
+ * written). `parts` is a set of bits: 1 summary, 2 limits, 4 histogram, 8 groups. `first_row`
+ * is the number of the first row of the call in the whole table, so a file in chunks keeps its
+ * row numbers; the statistics add up over calls with the same structure. `outputs` may be NULL
+ * (or point to NULL) when only the statistics are wanted. The statistics describe the results of
+ * the formula, not the uncertainty of the inputs. A failed row is counted and left out. A
+ * percentile from a histogram is a range between two bin edges. Method and sources: those of
+ * the Rust call_batch_stats (docs/methods/bulk.md). A zero-filled rm_solar_summary is empty.
+ * rm_solar_bulk_stats_merge adds src to dst; it needs the same parts, limits, bins, edges and
+ * group count, else kind 1 and dst is not changed. Statistics need the std feature.
  */
+typedef struct rm_solar_summary { uint64_t count, failed; double mean, std_dev; uint32_t has_min, has_max; uint64_t min_row; double min; uint64_t max_row; double max; uint64_t state_valid; uint64_t state[12]; } rm_solar_summary;
+typedef struct rm_solar_limit { double limit; uint64_t below, at_or_above; } rm_solar_limit;
+typedef struct rm_solar_histogram { double low, high; uint64_t bins; uint64_t *counts; uint64_t below, above; } rm_solar_histogram;
+typedef struct rm_solar_bulk_stats { uint64_t size, first_row; uint32_t parts, reserved; rm_solar_summary summary; uint64_t limit_count; rm_solar_limit *limits; rm_solar_histogram histogram; uint64_t group_count; rm_solar_summary *groups; uint64_t id_count; const uint32_t *group_ids; } rm_solar_bulk_stats;
 int32_t rm_solar_bulk_function_id(const char *name, uint32_t *out, rm_solar_error_detail *detail);
 int32_t rm_solar_bulk_call(uint32_t function, uint64_t rows, const double *const *inputs, const uint64_t *input_lengths, double *const *outputs, int32_t *row_status, rm_solar_error_detail *detail);
 int32_t rm_solar_bulk_call_f32(uint32_t function, uint64_t rows, const float *const *inputs, const uint64_t *input_lengths, float *const *outputs, int32_t *row_status, rm_solar_error_detail *detail);
+int32_t rm_solar_bulk_call_stats(uint32_t function, uint64_t rows, const double *const *inputs, const uint64_t *input_lengths, double *const *outputs, int32_t *row_status, rm_solar_bulk_stats *stats, rm_solar_error_detail *detail);
+int32_t rm_solar_bulk_call_stats_f32(uint32_t function, uint64_t rows, const float *const *inputs, const uint64_t *input_lengths, float *const *outputs, int32_t *row_status, rm_solar_bulk_stats *stats, rm_solar_error_detail *detail);
+int32_t rm_solar_bulk_stats_merge(rm_solar_bulk_stats *dst, const rm_solar_bulk_stats *src, rm_solar_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
