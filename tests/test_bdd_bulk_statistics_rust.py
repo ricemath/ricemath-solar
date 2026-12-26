@@ -5,8 +5,8 @@ does); test_feature_matches_scenarios keeps the feature file and this module equ
 runs the named Rust test of tests/bulk_statistics_rust.rs offline with cargo.
 """
 
+import asyncio
 import re
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -26,14 +26,23 @@ SCENARIOS = {
 }
 
 
+async def _spawn(args: list[str]) -> tuple[int, str, str]:
+    """Run a program as a child of this test (not a shell); return its status, stdout and stderr."""
+    proc = await asyncio.create_subprocess_exec(
+        *args, cwd=ROOT, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+    )
+    out, err = await asyncio.wait_for(proc.communicate(), 600)
+    return proc.returncode or 0, out.decode(), err.decode()
+
+
 def run_rust_test(name: str) -> str:
     """Run one Rust test of this task offline and return its output; fail if it does not pass."""
     args = ["cargo", "test", "--offline", "--locked", "-j", "2", "--test",
             "bulk_statistics_rust", name, "--", "--exact"]
-    done = subprocess.run(args, cwd=ROOT, capture_output=True, text=True, timeout=600, check=False)
-    assert done.returncode == 0, done.stdout + done.stderr
-    assert f"test {name} ... ok" in done.stdout
-    return done.stdout
+    status, out, err = asyncio.run(_spawn(args))
+    assert status == 0, out + err
+    assert f"test {name} ... ok" in out
+    return out
 
 
 def test_feature_matches_scenarios() -> None:
