@@ -720,7 +720,197 @@ SEXP C_bulk_call(SEXP name, SEXP inputs) {
   return r;
 }
 
+/* ---- Statistics of a bulk call. The library calculates them (rm_solar_bulk_call_stats); this code
+ * only moves the numbers between the C structure and R. Counts are R doubles (exact to 2^53). ---- */
+#define STATS_PARTS_SUMMARY 1U
+#define STATS_PARTS_LIMITS 2U
+#define STATS_PARTS_HISTOGRAM 4U
+
+static SEXP named_list(const char *const *names, int n) {
+  SEXP r = PROTECT(Rf_allocVector(VECSXP, n));
+  SEXP nm = PROTECT(Rf_allocVector(STRSXP, n));
+  for (int i = 0; i < n; i++) SET_STRING_ELT(nm, i, Rf_mkChar(names[i]));
+  Rf_setAttrib(r, R_NamesSymbol, nm);
+  UNPROTECT(2);
+  return r;
+}
+
+static SEXP summary_to_r(const rm_solar_summary *s) {
+  static const char *const names[] = {"count", "failed", "mean", "std_dev", "min_row", "min", "max_row", "max", "state"};
+  SEXP r = PROTECT(named_list(names, 9));
+  SET_VECTOR_ELT(r, 0, Rf_ScalarReal((double)s->count));
+  SET_VECTOR_ELT(r, 1, Rf_ScalarReal((double)s->failed));
+  SET_VECTOR_ELT(r, 2, Rf_ScalarReal(s->mean));
+  SET_VECTOR_ELT(r, 3, Rf_ScalarReal(s->std_dev));
+  SET_VECTOR_ELT(r, 4, Rf_ScalarReal(s->has_min ? (double)s->min_row : NA_REAL));
+  SET_VECTOR_ELT(r, 5, Rf_ScalarReal(s->has_min ? s->min : NA_REAL));
+  SET_VECTOR_ELT(r, 6, Rf_ScalarReal(s->has_max ? (double)s->max_row : NA_REAL));
+  SET_VECTOR_ELT(r, 7, Rf_ScalarReal(s->has_max ? s->max : NA_REAL));
+  SEXP raw = PROTECT(Rf_allocVector(RAWSXP, (R_xlen_t)sizeof *s));
+  memcpy(RAW(raw), s, sizeof *s);
+  SET_VECTOR_ELT(r, 8, raw);
+  UNPROTECT(2);
+  return r;
+}
+
+static SEXP get_field(SEXP list, const char *name) {
+  SEXP nm = Rf_getAttrib(list, R_NamesSymbol);
+  for (R_xlen_t i = 0; i < XLENGTH(list); i++)
+    if (strcmp(CHAR(STRING_ELT(nm, i)), name) == 0) return VECTOR_ELT(list, i);
+  Rf_error("the statistics object has no field %s", name);
+  return R_NilValue;
+}
+
+/* The statistics of the C structure as an R list. */
+static SEXP stats_to_r(const rm_solar_bulk_stats *st) {
+  static const char *const names[] = {"parts", "first_row", "summary", "limits", "histogram"};
+  SEXP r = PROTECT(named_list(names, 5));
+  SET_VECTOR_ELT(r, 0, Rf_ScalarInteger((int)st->parts));
+  SET_VECTOR_ELT(r, 1, Rf_ScalarReal((double)st->first_row));
+  if (st->parts & STATS_PARTS_SUMMARY) SET_VECTOR_ELT(r, 2, summary_to_r(&st->summary));
+  if (st->parts & STATS_PARTS_LIMITS) {
+    static const char *const ln[] = {"limit", "below", "at_or_above"};
+    R_xlen_t n = (R_xlen_t)st->limit_count;
+    SEXP l = PROTECT(named_list(ln, 3));
+    for (int k = 0; k < 3; k++) SET_VECTOR_ELT(l, k, Rf_allocVector(REALSXP, n));
+    for (R_xlen_t i = 0; i < n; i++) {
+      REAL(VECTOR_ELT(l, 0))[i] = st->limits[i].limit;
+      REAL(VECTOR_ELT(l, 1))[i] = (double)st->limits[i].below;
+      REAL(VECTOR_ELT(l, 2))[i] = (double)st->limits[i].at_or_above;
+    }
+    SET_VECTOR_ELT(r, 3, l);
+    UNPROTECT(1);
+  }
+  if (st->parts & STATS_PARTS_HISTOGRAM) {
+    static const char *const hn[] = {"low", "high", "bins", "counts", "below", "above"};
+    const rm_solar_histogram *h = &st->histogram;
+    SEXP l = PROTECT(named_list(hn, 6));
+    SET_VECTOR_ELT(l, 0, Rf_ScalarReal(h->low));
+    SET_VECTOR_ELT(l, 1, Rf_ScalarReal(h->high));
+    SET_VECTOR_ELT(l, 2, Rf_ScalarReal((double)h->bins));
+    SEXP c = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)h->bins));
+    for (R_xlen_t i = 0; i < (R_xlen_t)h->bins; i++) REAL(c)[i] = (double)h->counts[i];
+    SET_VECTOR_ELT(l, 3, c);
+    SET_VECTOR_ELT(l, 4, Rf_ScalarReal((double)h->below));
+    SET_VECTOR_ELT(l, 5, Rf_ScalarReal((double)h->above));
+    SET_VECTOR_ELT(r, 4, l);
+    UNPROTECT(2);
+  }
+  UNPROTECT(1);
+  return r;
+}
+
+/* Fill the C structure from an R list of statistics; the arrays are in R memory. */
+static void stats_from_r(SEXP x, rm_solar_bulk_stats *st) {
+  if (TYPEOF(x) != VECSXP) Rf_error("statistics must be a list made by bulk_call");
+  memset(st, 0, sizeof *st);
+  st->size = sizeof *st;
+  st->parts = (uint32_t)Rf_asInteger(get_field(x, "parts"));
+  st->first_row = (uint64_t)Rf_asReal(get_field(x, "first_row"));
+  if (st->parts & STATS_PARTS_SUMMARY) {
+    SEXP raw = get_field(get_field(x, "summary"), "state");
+    if (TYPEOF(raw) != RAWSXP || (size_t)XLENGTH(raw) != sizeof st->summary) Rf_error("bad summary state");
+    memcpy(&st->summary, RAW(raw), sizeof st->summary);
+  }
+  if (st->parts & STATS_PARTS_LIMITS) {
+    SEXP l = get_field(x, "limits");
+    R_xlen_t n = XLENGTH(get_field(l, "limit"));
+    st->limit_count = (uint64_t)n;
+    st->limits = (rm_solar_limit *)R_alloc((size_t)(n > 0 ? n : 1), sizeof *st->limits);
+    for (R_xlen_t i = 0; i < n; i++) {
+      st->limits[i].limit = REAL(get_field(l, "limit"))[i];
+      st->limits[i].below = (uint64_t)REAL(get_field(l, "below"))[i];
+      st->limits[i].at_or_above = (uint64_t)REAL(get_field(l, "at_or_above"))[i];
+    }
+  }
+  if (st->parts & STATS_PARTS_HISTOGRAM) {
+    SEXP h = get_field(x, "histogram");
+    rm_solar_histogram *o = &st->histogram;
+    o->low = Rf_asReal(get_field(h, "low"));
+    o->high = Rf_asReal(get_field(h, "high"));
+    o->bins = (uint64_t)Rf_asReal(get_field(h, "bins"));
+    o->below = (uint64_t)Rf_asReal(get_field(h, "below"));
+    o->above = (uint64_t)Rf_asReal(get_field(h, "above"));
+    o->counts = (uint64_t *)R_alloc((size_t)(o->bins > 0 ? o->bins : 1), sizeof *o->counts);
+    for (uint64_t i = 0; i < o->bins; i++) o->counts[i] = (uint64_t)REAL(get_field(h, "counts"))[i];
+  }
+}
+
+/* As C_bulk_call, with statistics. limits: numeric vector (or NULL); hist: c(low, high, bins) or NULL;
+ * summary: logical; first_row: number; values: logical (FALSE: no result vector). */
+SEXP C_bulk_call_stats(SEXP name, SEXP inputs, SEXP summary, SEXP limits, SEXP hist, SEXP first_row, SEXP values) {
+  if (TYPEOF(name) != STRSXP || XLENGTH(name) != 1) Rf_error("name must be one string");
+  if (TYPEOF(inputs) != VECSXP || XLENGTH(inputs) > BULK_MAX_INPUTS) Rf_error("inputs must be a list of at most %d vectors", BULK_MAX_INPUTS);
+  R_xlen_t n_in = XLENGTH(inputs), rows = 0;
+  const double *in[BULK_MAX_INPUTS] = {0};
+  uint64_t lengths[BULK_MAX_INPUTS];
+  for (int i = 0; i < BULK_MAX_INPUTS; i++) lengths[i] = 1;
+  for (R_xlen_t i = 0; i < n_in; i++) {
+    SEXP col = VECTOR_ELT(inputs, i);
+    if (TYPEOF(col) != REALSXP) Rf_error("each input must be a numeric (double) vector");
+    in[i] = XLENGTH(col) > 0 ? REAL(col) : NULL;
+    lengths[i] = (uint64_t)XLENGTH(col);
+    if (XLENGTH(col) > rows) rows = XLENGTH(col);
+  }
+  rm_solar_error_detail d;
+  memset(&d, 0, sizeof d);
+  uint32_t id = 0;
+  check(rm_solar_bulk_function_id(CHAR(STRING_ELT(name, 0)), &id, &d), &d);
+  rm_solar_bulk_stats st;
+  memset(&st, 0, sizeof st);
+  st.size = sizeof st;
+  st.first_row = (uint64_t)Rf_asReal(first_row);
+  if (Rf_asLogical(summary) == 1) st.parts |= STATS_PARTS_SUMMARY;
+  if (TYPEOF(limits) == REALSXP && XLENGTH(limits) > 0) {
+    st.parts |= STATS_PARTS_LIMITS;
+    st.limit_count = (uint64_t)XLENGTH(limits);
+    st.limits = (rm_solar_limit *)R_alloc((size_t)XLENGTH(limits), sizeof *st.limits);
+    for (R_xlen_t i = 0; i < XLENGTH(limits); i++) {
+      memset(&st.limits[i], 0, sizeof st.limits[i]);
+      st.limits[i].limit = REAL(limits)[i];
+    }
+  }
+  if (TYPEOF(hist) == REALSXP && XLENGTH(hist) == 3) {
+    st.parts |= STATS_PARTS_HISTOGRAM;
+    st.histogram.low = REAL(hist)[0];
+    st.histogram.high = REAL(hist)[1];
+    st.histogram.bins = (uint64_t)REAL(hist)[2];
+    st.histogram.counts = (uint64_t *)R_alloc((size_t)(st.histogram.bins > 0 ? st.histogram.bins : 1), sizeof(uint64_t));
+    memset(st.histogram.counts, 0, (size_t)(st.histogram.bins > 0 ? st.histogram.bins : 1) * sizeof(uint64_t));
+  }
+  int want = Rf_asLogical(values) == 1;
+  SEXP value = PROTECT(want ? Rf_allocVector(REALSXP, rows) : R_NilValue);
+  SEXP status = PROTECT(Rf_allocVector(INTSXP, rows));
+  double *out = (want && rows > 0) ? REAL(value) : NULL;
+  double *const outs[1] = {out};
+  bulk_calls_made++;
+  check(rm_solar_bulk_call_stats(id, (uint64_t)rows, in, lengths, outs, rows > 0 ? INTEGER(status) : NULL, &st, &d), &d);
+  if (want)
+    for (R_xlen_t i = 0; i < rows; i++)
+      if (INTEGER(status)[i] != 0) REAL(value)[i] = NA_REAL;
+  static const char *const names[] = {"value", "status", "stats"};
+  SEXP r = PROTECT(named_list(names, 3));
+  SET_VECTOR_ELT(r, 0, value);
+  SET_VECTOR_ELT(r, 1, status);
+  SET_VECTOR_ELT(r, 2, stats_to_r(&st));
+  UNPROTECT(3);
+  return r;
+}
+
+/* Add the statistics src to dst in the library (it checks that the two have the same shape). */
+SEXP C_bulk_stats_merge(SEXP dst, SEXP src) {
+  rm_solar_bulk_stats a, b;
+  stats_from_r(dst, &a);
+  stats_from_r(src, &b);
+  rm_solar_error_detail d;
+  memset(&d, 0, sizeof d);
+  check(rm_solar_bulk_stats_merge(&a, &b, &d), &d);
+  return stats_to_r(&a);
+}
+
 static const R_CallMethodDef calls[] = {
+  {"C_bulk_call_stats", (DL_FUNC)&C_bulk_call_stats, 7},
+  {"C_bulk_stats_merge", (DL_FUNC)&C_bulk_stats_merge, 2},
   {"C_bulk_call", (DL_FUNC)&C_bulk_call, 2},
   {"C_bulk_calls_made", (DL_FUNC)&C_bulk_calls_made, 0},
   {"C_propagate", (DL_FUNC)&C_propagate, 6},

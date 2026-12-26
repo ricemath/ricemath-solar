@@ -1254,6 +1254,8 @@ cols(3)%v = [45.0_c_double]
 call rm_solar_bulk_column('ross_temperature', cols, out, codes, status)
 ```
 
+The optional argument `stats` (a `rm_solar_statistics`) asks for statistics of the results; the C library calculates them in the same pass. Call `rm_solar_stats_setup(stats, summary=.true., limits=lim, low=lo, high=hi, bins=8, first_row=0_c_int64_t)` first (every argument but `stats` is optional). After the call, `stats%summary` has `count`, `failed`, `mean`, `std_dev`, `min`, `min_row`, `max` and `max_row`; `stats%limits(k)` has `below` and `at_or_above`; `stats%hist_counts`, `stats%hist_below` and `stats%hist_above` are the histogram. `rm_solar_stats_merge(dst, src, status)` adds the statistics of a second part to the first; the result equals the statistics of the joined rows. A call without `stats` is as before.
+
 Each row is the plain function of the same name, so its sources are those of that function. An input of length 1 is used for every row. A function has at most 8 inputs. The status codes are 0 ok, 1 invalid input, 2 no value. The [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md) has the rules for every language.
 
 ## Release notes

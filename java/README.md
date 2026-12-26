@@ -94,6 +94,15 @@ Julian day: 2451545.0
 INVALID_INPUT: zenith
 ```
 
+## Statistics in a bulk call
+
+Java has no optional parameters, so `Bulk.callStats(name, inputs, out, status, options)` is a second
+method; `Bulk.call` does not change. `options` is a `Bulk.StatsOptions`; `StatsOptions.none()` asks for
+nothing and gives the result of `Bulk.call`. The result is a `Bulk.Stats` with the named fields
+`summary()`, `limits()`, `histogramCounts()` and `groups()`, calculated by the C library in the same pass.
+`Bulk.merge(first, second)` joins the statistics of two parts. The statistics describe the results of the
+formula, not the uncertainty of the inputs.
+
 ## Errors and memory
 
 A failed calculation throws the unchecked `SolarException`.

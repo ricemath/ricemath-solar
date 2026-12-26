@@ -37,6 +37,12 @@ Excel status: both add-ins have a `_U` function beside each in-scope function th
 | `batch::faiman_temperature_batch` | not in scope | batch function (slices) | | |
 | `batch::pvsyst_temperature_batch` | not in scope | batch function (slices) | | |
 | `batch::ross_temperature_batch` | not in scope | batch function (slices) | | |
+| `bulk::function_by_id` | not in scope | table lookup and a loop over rows; it adds no model, and each row uses the plain function | | |
+| `bulk::function_by_name` | not in scope | table lookup and a loop over rows; it adds no model, and each row uses the plain function | | |
+| `bulk::call_batch` | not in scope | table lookup and a loop over rows; it adds no model, and each row uses the plain function | | |
+| `bulk::call_batch_f32` | not in scope | table lookup and a loop over rows; it adds no model, and each row uses the plain function | | |
+| `bulk::call_batch_stats` | not in scope | the statistics describe the results of the formula, not the uncertainty of the inputs | | |
+| `bulk::call_batch_stats_f32` | not in scope | the statistics describe the results of the formula, not the uncertainty of the inputs | | |
 | `cell_temperature::sandia_module_temperature` | in scope | poa_global in [T::ZERO, T::MAX]; wind_speed in [T::ZERO, T::MAX]; temp_air finite; a finite; b finite | none read in src/ (one closed form on the whole domain) | none |
 | `cell_temperature::sandia_cell_temperature` | in scope | poa_global in [T::ZERO, T::MAX]; wind_speed in [T::ZERO, T::MAX]; temp_air finite; a finite; b finite; delta_t finite | none read in src/ (one closed form on the whole domain) | none |
 | `cell_temperature::faiman_temperature` | in scope | poa_global in [T::ZERO, T::MAX]; wind_speed in [T::ZERO, T::MAX]; u1 in [T::ZERO, T::MAX]; temp_air finite | none read in src/ (one closed form on the whole domain) | none |
@@ -95,10 +101,6 @@ Excel status: both add-ins have a `_U` function beside each in-scope function th
 | `single_diode::voltage_at_current` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
 | `single_diode::open_circuit_voltage` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
 | `single_diode::short_circuit_current` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
-| `bulk::call_batch` | not in scope | table lookup and a loop over rows; it adds no model, and each row uses the plain function | | |
-| `bulk::call_batch_f32` | not in scope | table lookup and a loop over rows; it adds no model, and each row uses the plain function | | |
-| `bulk::function_by_id` | not in scope | table lookup and a loop over rows; it adds no model, and each row uses the plain function | | |
-| `bulk::function_by_name` | not in scope | table lookup and a loop over rows; it adds no model, and each row uses the plain function | | |
 | `single_diode::max_power_point` | not in scope | implicit root found by iteration; the first-order rule needs implicit-function derivatives, left to a later task (docs/expansion/single-diode-pv-model.md) | | |
 | `spa_geocentric::spa_geocentric` | in scope | jd in [990_557.5, 3_912_880.5]; delta_t in [-8000.0, 8000.0] | longitude, right ascension and sidereal time wrap (`src/spa_geocentric.rs:limit`); step 360 | jump |
 | `spa_geocentric::spa_geocentric` | in scope | jd in [990_557.5, 3_912_880.5]; delta_t in [-8000.0, 8000.0] | equation of time changes by 1440 minutes beyond +-20 (`src/spa_geocentric.rs:equation_of_time`); step 1440 | jump |
@@ -116,3 +118,4 @@ Excel status: both add-ins have a `_U` function beside each in-scope function th
 | `transposition::king_sky_diffuse` | in scope | see the function doc | result clamped at 0 (`src/transposition.rs:437`) | open: step not yet calculated |
 | `transposition::perez_components` | in scope | dni in [T::ZERO, T::MAX]; dhi in [T::ZERO, T::MAX]; airmass_absolute in [T::ZERO, T::MAX] | dhi == 0 branch; e bin bounds (jump); cos(aoi) clamped at 0; cos(zenith) floor cos 85 deg (`src/transposition.rs:533-552`) | open: step not yet calculated |
 | `transposition::perez_sky_diffuse` | in scope | see the function doc | e bin bounds (jump); sum clamped at 0; dhi == 0 branch (`src/transposition.rs:599-620`) | open: step not yet calculated |
+| `whole_task::panel_energy_day` | not in scope | the result is a record; each part has its own form for uncertain numbers | | |

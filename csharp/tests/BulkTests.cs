@@ -129,6 +129,37 @@ public static class BulkTests
         Check(Throws(() => Bulk.Call("ross_temperature", [[1], [1], [1]], output, new int[2])), "a bad status length did not throw");
     }
 
+    /// <summary>Given a bad row, when the statistics are asked for with named parameters, then the named fields agree with the plain results; two parts merge to the joined rows; no statistics gives null.</summary>
+    public static void Statistics()
+    {
+        double[] ghi = [800, -1, 400, 600];
+        double[][] cols(int from, int to) => [ghi[from..to], [20], [45]];
+        var good = new[] { 800.0, 400.0, 600.0 }.Select(g => Solar.RossTemperature(g, 20, 45)).ToArray();
+        var output = new double[4];
+        var status = new int[4];
+        var hist = new HistogramOptions(0, 100, 4);
+        var st = Bulk.Call("ross_temperature", cols(0, 4), output, status, summary: true, limits: [40.0], histogram: hist, groups: 2, groupIds: [0u, 1u, 0u, 1u])!;
+        Check(st.Summary!.Count == 3 && st.Summary.Failed == 1, "count or failed");
+        Check(Math.Abs(st.Summary.Mean - good.Average()) < 1e-12, "mean");
+        Check(st.Summary.Min == good.Min() && st.Summary.Max == good.Max() && st.Summary.HasMin && st.Summary.HasMax, "min or max");
+        Check(st.Limits[0].Below == (ulong)good.Count(v => v < 40) && st.Limits[0].Below + st.Limits[0].AtOrAbove == 3, "limit");
+        Check(st.Histogram!.Counts.Aggregate(0UL, (a, b) => a + b) + st.Histogram.Below + st.Histogram.Above == 3, "histogram");
+        Check(st.Groups[0].Count + st.Groups[1].Count == 3, "groups");
+        Check(double.IsNaN(output[1]) && output[2] == Solar.RossTemperature(400, 20, 45), "values");
+
+        BulkStats Part(int from, int to) =>
+            Bulk.Call("ross_temperature", cols(from, to), new double[to - from], new int[to - from], summary: true, limits: [40.0], histogram: hist, firstRow: (ulong)from)!;
+        var whole = Part(0, 4);
+        var joined = Bulk.Merge(Part(0, 2), Part(2, 4));
+        Check(joined.Summary!.Count == whole.Summary!.Count && joined.Summary.Failed == whole.Summary.Failed, "merged count");
+        Check(Math.Abs(joined.Summary.Mean - whole.Summary.Mean) < 1e-12 && Math.Abs(joined.Summary.StdDev - whole.Summary.StdDev) < 1e-12, "merged mean");
+        Check(joined.Summary.MinRow == whole.Summary.MinRow && joined.Summary.MaxRow == whole.Summary.MaxRow, "merged rows");
+        Check(joined.Limits[0] == whole.Limits[0] && joined.Histogram!.Counts.SequenceEqual(whole.Histogram!.Counts), "merged limits or histogram");
+
+        Check(Bulk.Call("ross_temperature", cols(0, 4), output, status, summary: false) is null, "no statistics is not null");
+        Check(Throws(() => Bulk.Call("ross_temperature", cols(0, 4), output, status, groups: 2, groupIds: [0u])), "short groupIds did not throw");
+    }
+
     private static bool Throws(Action action)
     {
         try

@@ -2345,6 +2345,14 @@ of that function. The [guide to bulk data](https://github.com/ricemath/ricemath-
 
 Example call: `module.bulk("ross_temperature", [Float64Array.of(800, -1, 400), [20], [45]])`.
 
+For statistics of the results, give an options object as the third argument:
+`module.bulk(name, inputs, {summary, limits, histogram, groups, groupIds, firstRow})`. The result has a
+field `stats` with the named fields `summary`, `limits`, `histogram` and `groups`. The WebAssembly module
+calculates them in the same pass. `module.mergeStats(first, second)` joins the statistics of two parts, and
+`module.freeStats(stats)` frees the module memory of a result. A call with no options object is as before.
+The statistics describe the results of the formula, not the uncertainty of the inputs. Example:
+`module.bulk("ross_temperature", [ghi, [20], [45]], {summary: true, limits: [40]}).stats.summary.mean`.
+
 ## Errors
 
 A failed call throws `SolarError`. It extends `Error`. It has these members:

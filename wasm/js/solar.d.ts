@@ -232,7 +232,33 @@ export interface SolarModule {
   readonly f32: Functions;
   /** One function on a whole column of Float64Array values; an input of length 1 is used for every row. */
   bulk(name: string, inputs: ArrayLike<number>[]): BulkResult;
+  /** The same call with an options object: the module calculates the statistics in the same pass. */
+  bulk(name: string, inputs: ArrayLike<number>[], options: BulkStatsOptions): BulkResult;
+  /** Join the statistics of two parts of a table (the same parts, limits, bins, edges and groups). */
+  mergeStats(first: BulkStats, second: BulkStats): BulkStats;
+  /** Free the module memory of the statistics of a result. */
+  freeStats(stats: BulkStats): void;
 }
-export interface BulkResult { readonly values: Float64Array; readonly status: Int32Array }
+export interface BulkStatsOptions {
+  summary?: boolean;
+  limits?: ArrayLike<number>;
+  histogram?: { low: number; high: number; bins: number };
+  /** The number of groups; `groupIds` has one group number for each row of the call. */
+  groups?: number;
+  groupIds?: ArrayLike<number>;
+  /** The number of the first row of the call in the whole table. */
+  firstRow?: number;
+}
+export interface BulkSummary {
+  count: number; failed: number; mean: number; stdDev: number; hasMin: boolean; hasMax: boolean;
+  minRow: number; min: number; maxRow: number; max: number;
+}
+export interface BulkStats {
+  readonly summary: BulkSummary;
+  readonly limits: { limit: number; below: number; atOrAbove: number }[];
+  readonly histogram: { low: number; high: number; counts: number[]; below: number; above: number };
+  readonly groups: BulkSummary[];
+}
+export interface BulkResult { readonly values: Float64Array; readonly status: Int32Array; readonly stats?: BulkStats }
 /** With no argument, load the `solar.wasm` file packaged next to `solar.js`. */
 export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<SolarModule>;

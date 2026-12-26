@@ -292,8 +292,8 @@ pub fn spa_geocentric_u(
     delta_t: Measured<f64>,
 ) -> Result<GeocentricU, UncertainError> {
     spa_geocentric_with(
-        &[jd.value, delta_t.value],
-        &[jd.std_dev, delta_t.std_dev],
+        &[jd.value(), delta_t.value()],
+        &[jd.std_dev(), delta_t.std_dev()],
         None,
         false,
     )

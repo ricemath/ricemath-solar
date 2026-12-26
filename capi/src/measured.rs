@@ -23,12 +23,12 @@ pub struct Meas<T> {
     pub std_dev: T,
 }
 
-impl<T> From<Meas<T>> for Measured<T> {
+impl<T: Copy> From<Meas<T>> for Measured<T> {
     fn from(m: Meas<T>) -> Self {
-        Self {
-            value: m.value,
-            std_dev: m.std_dev,
-        }
+        // SAFETY: `Meas<T>` and `Measured<T>` are both `repr(C)` with the same two fields of type
+        // `T` in the same order, so they have the same layout. The shared type has no invariant in
+        // its memory: the `_u` function checks the standard deviation, as before.
+        unsafe { core::ptr::read((&raw const m).cast::<Self>()) }
     }
 }
 

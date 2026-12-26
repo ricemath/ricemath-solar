@@ -41,4 +41,48 @@ for (const bad of [() => module.bulk("nope", []), () => module.bulk("julian_day"
   assert.throws(bad, (error) => error instanceof SolarError && error.status === STATUS.BAD_CALL);
 }
 assert.equal(module.bulk("ross_temperature", [[], [], []]).values.length, 0);
+
+// Statistics in the same call: an options object; the named fields agree with the values of the plain call.
+const good = Array.from(values).filter((v) => !Number.isNaN(v));
+const options = {summary: true, limits: [40], histogram: {low: 0, high: 100, bins: 4}, groups: 2, groupIds: [0, 1, 0, 1]};
+counts.clear();
+const withStats = module.bulk("ross_temperature", [ghi, [20], [45]], options);
+assert.equal(counts.get("rm_solar_wasm_bulk_call_stats"), 1);
+assert(values.every((v, r) => Object.is(v, withStats.values[r])));
+assert.deepEqual(Array.from(withStats.status), Array.from(status));
+const sum = withStats.stats.summary;
+assert.equal(sum.count, 3);
+assert.equal(sum.failed, 1);
+assert(Math.abs(sum.mean - good.reduce((a, b) => a + b, 0) / 3) < 1e-12);
+assert.equal(sum.min, Math.min(...good));
+assert.equal(sum.max, Math.max(...good));
+assert.equal(withStats.stats.limits[0].below + withStats.stats.limits[0].atOrAbove, 3);
+assert.equal(withStats.stats.limits[0].below, good.filter((v) => v < 40).length);
+const hist = withStats.stats.histogram;
+assert.equal(hist.counts.reduce((a, b) => a + b, 0) + hist.below + hist.above, 3);
+assert.equal(withStats.stats.groups[0].count + withStats.stats.groups[1].count, 3);
+
+// Merge: two parts give the statistics of the joined rows.
+const part = (from, to) => module.bulk("ross_temperature", [ghi.slice(from, to), [20], [45]],
+  {summary: true, limits: [40], histogram: {low: 0, high: 100, bins: 4}, firstRow: from}).stats;
+const whole = module.bulk("ross_temperature", [ghi, [20], [45]],
+  {summary: true, limits: [40], histogram: {low: 0, high: 100, bins: 4}}).stats;
+const joined = module.mergeStats(part(0, 2), part(2, 4));
+assert.equal(joined.summary.count, whole.summary.count);
+assert.equal(joined.summary.failed, whole.summary.failed);
+assert(Math.abs(joined.summary.mean - whole.summary.mean) < 1e-12);
+assert(Math.abs(joined.summary.stdDev - whole.summary.stdDev) < 1e-12);
+assert.deepEqual([joined.summary.minRow, joined.summary.maxRow], [whole.summary.minRow, whole.summary.maxRow]);
+assert.deepEqual(joined.limits, whole.limits);
+assert.deepEqual(joined.histogram, whole.histogram);
+module.freeStats(joined);
+assert.throws(() => module.mergeStats(part(0, 2), module.bulk("ross_temperature", [ghi, [20], [45]], {summary: true, limits: [1, 2]}).stats),
+  (error) => error instanceof SolarError && error.status === STATUS.BAD_CALL);
+assert.throws(() => module.bulk("ross_temperature", [ghi, [20], [45]], {groups: 2, groupIds: [0, 1]}),
+  (error) => error instanceof SolarError && error.status === STATUS.BAD_CALL);
+
+// An options object that asks for nothing gives the plain result.
+const none = module.bulk("ross_temperature", [ghi, [20], [45]], {});
+assert.equal(none.stats, undefined);
+assert(values.every((v, r) => Object.is(v, none.values[r])));
 console.log("bulk: ok");
