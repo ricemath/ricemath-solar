@@ -1,6 +1,14 @@
 {
   "functions_with_bulk_call": 48,
   "languages": ["rust", "c", "python", "r", "matlab", "go", "javascript", "java", "csharp", "fortran"],
+  "statistics": {
+    "languages": ["rust", "c", "python"],
+    "python_keywords": ["summary", "limits", "histogram", "groups", "values", "first_row", "statistics"],
+    "parts": ["summary", "limits", "histogram", "groups"],
+    "describes": "the results of the formula, not the uncertainty of the inputs",
+    "failed_rows": "counted and left out",
+    "histogram_percentile": "a range between two bin edges"
+  },
   "measurements": [
     {"function": "ross_temperature", "rows": 1000, "python_loop_ns_per_row": 10221.97, "bulk_call_ns_per_row": 39.74, "rust_loop_ns_per_row": 5.25},
     {"function": "ross_temperature", "rows": 100000, "python_loop_ns_per_row": 10211.69, "bulk_call_ns_per_row": 16.69, "rust_loop_ns_per_row": 7.50}

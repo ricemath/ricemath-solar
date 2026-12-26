@@ -17,6 +17,8 @@ project.
 - An input of length 1 is used for every row. All other inputs have one value for each row.
 - A bad row does not stop the call. Its results are `NaN` and its status is not 0.
 - A caller can cut the rows into parts and calculate them on many threads.
+- The same call can fill statistics of the results (Rust, C and Python); see
+  [Statistics in the same call](#statistics-in-the-same-call).
 - NumPy is an optional extra, and only `call_array` needs it. `call_batch` works with `array.array`.
 
 ## Status codes
@@ -189,7 +191,7 @@ assert (s.summary.count, s.summary.failed, s.summary.max_row) == (3, 1, 3)
 ## NumPy and pandas
 
 `call_array(name, inputs)` takes lists, NumPy arrays and pandas columns and gives
-`(results, status)`. Install the extra with `pip install 'pyrmathsolar[numpy]'`. Without NumPy, the
+`(results, status)`; with a statistics keyword it gives `(results, status, statistics)`. Install the extra with `pip install 'pyrmathsolar[numpy]'`. Without NumPy, the
 call gives an `ImportError` that names the extra.
 
 ## Other languages

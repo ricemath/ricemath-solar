@@ -3057,6 +3057,27 @@ NumPy is an optional extra: without it, `call_array` raises an ImportError that 
 `bulk_function_id` finds the id of a function from its name.
 Each row has the bits of the plain call. A bad row gives NaN and a status that is not 0.
 
+### Statistics in the same call
+
+`call_array` and `call_batch` take optional keywords that make statistics of the results in the same
+pass, in the library (never in a Python loop): `summary=True`, `limits=[...]`,
+`histogram=(low, high, bins)`, `groups=` (a group number for each row) and, for `call_array`,
+`values=False` (statistics only; no result array is made). `call_array` then returns
+`(results, status, statistics)`; `call_batch` returns the statistics (with no such keyword, both
+return what they returned before). The object has the fields `summary` (count, failed, mean,
+std_dev, min, min_row, max, max_row), `limits`, `histogram` and `groups`, and the method `merge`
+to join the objects of parts that ran in other threads.
+
+To read a file in chunks, give `first_row=` (the number of the first row of the chunk in the whole
+file) and `statistics=` (the object of the chunk before): the statistics continue, and `min_row`
+and `max_row` are row numbers of the whole file.
+
+The statistics describe the results of the formula, not the uncertainty of the inputs. A failed
+row is counted and left out. A percentile from a histogram is a range between two bin edges. The
+method and sources are those of `call_batch_stats` in the
+[function reference](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/functions.md).
+The [guide](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md) has an example.
+
 ## Release notes
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-solar/blob/main/CHANGELOG.md) has all releases.

@@ -2251,7 +2251,7 @@ Read the [guide to bulk data](../guide/bulk-data.md) for examples, status codes 
 
 **More detail:** Each row has the result of the plain function, and the statistics are made as [running statistics](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance) in one pass. A failed row is counted and left out of every other statistic. The statistics describe the results of the formula, not the uncertainty of the inputs. A percentile from a histogram is a range between two bin edges. A first row number lets a file in chunks keep the row numbers of the whole file, and the same statistics continue over the chunks. Two statistics of the same form from parts of the rows can be merged, so each thread can do a part.
 
-**How it fits:** Use [call_batch](#call_batch) when you need only the results. Use [call_batch_stats_f32](#call_batch_stats_f32) for single precision.
+**How it fits:** Use [call_batch](#call_batch) when you need only the results. Use [call_batch_stats_f32](#call_batch_stats_f32) for single precision. C users call `rm_solar_bulk_call_stats`. Python users give the keywords `summary`, `limits`, `histogram`, `groups`, `values`, `first_row` and `statistics` to `call_array` or `call_batch`; sources are those of this function.
 
 **Inputs:** The number of the function, one array for each input, an optional result array, the status array, the number of the first row, and the statistics to fill (`BulkStatistics`).
 
