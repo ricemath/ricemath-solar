@@ -602,7 +602,8 @@ if ada_have gnatformat; then
 else echo "SKIPPED: gnatformat"; fi
 step "Ada: gnatcheck"
 if ada_have gnatcheck; then
-  gnatcheck -P ada/ricemath_solar.gpr -rules -from=ada/gnatcheck.rules
+  # gnatcheck resolves -from relative to the project folder, so pass the absolute path.
+  gnatcheck -P ada/ricemath_solar.gpr -rules -from="$PWD/ada/gnatcheck.rules" || { echo "gnatcheck failed; findings:"; cat target/ada/lib/gnatcheck.out 2>/dev/null; exit 1; }
 else echo "SKIPPED: gnatcheck"; fi
 step "Ada: gnatprove level 2, silver, on the SPARK units"
 # Bounded strings put the initial units outside SPARK; later rows add SPARK units.

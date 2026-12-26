@@ -12,6 +12,8 @@ is
       Y, M, N0, A : Integer;
       Gregorian   : Boolean;
    begin
+      goto Planted_Label;
+      <<Planted_Label>>
       if Year < -2000 or else Year > 6000 then
          return (False, Invalid ("year", "must be in [-2000, 6000]"));
       elsif Month < 1 or else Month > 12 then
