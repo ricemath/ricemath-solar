@@ -1,6 +1,7 @@
 """Worked examples, bad inputs and absent fields of the whole-task call panel_energy_day."""
 
 import dataclasses
+from typing import cast
 
 import pyrmathsolar as solar
 import pytest
@@ -12,17 +13,16 @@ def day(
     m: int, tilt: float, turbidity: float, steps: int = 1440, **change: object
 ) -> solar.PanelEnergyDay:
     """Call the function for 2026, day 21, with the worked inputs."""
-    args = {
-        "year": 2026,
-        "month": m,
-        "day": 21,
-        "utc_offset_hours": 1.0,
-        "site": SITE,
-        "panel": solar.Panel(tilt, 180.0, 10.0, 0.2),
-        "sky": solar.ClearSky(turbidity, 0.2, 1361.0, 69.2),
-        "steps": steps,
-    }
-    return solar.panel_energy_day(**args | change)
+    return solar.panel_energy_day(
+        year=int(str(change.get("year", 2026))),
+        month=int(str(change.get("month", m))),
+        day=int(str(change.get("day", 21))),
+        utc_offset_hours=float(str(change.get("utc_offset_hours", 1.0))),
+        site=cast("solar.Site", change.get("site", SITE)),
+        panel=cast("solar.Panel", change.get("panel", solar.Panel(tilt, 180.0, 10.0, 0.2))),
+        sky=cast("solar.ClearSky", change.get("sky", solar.ClearSky(turbidity, 0.2, 1361.0, 69.2))),
+        steps=int(str(change.get("steps", steps))),
+    )
 
 
 def close(got: float | None, want: float, rel: float) -> None:
