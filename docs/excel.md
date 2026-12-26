@@ -235,7 +235,7 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 
 ### panel_energy_day
 
-**In plain words:** Estimates the sunlight energy on a panel during one local calendar day and its electrical output.
+**In plain words:** Gives the clear-sky energy that one panel receives in one day, in one record. Use it when you want the answer for a whole task and not the small functions one by one.
 
 **Call:** `=SOLAR.PANEL_ENERGY_DAY(year,month,day,utc_offset_hours,site,panel,sky,steps)`
 
