@@ -18,7 +18,7 @@ import tempfile
 import threading
 from array import array
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any
 
 import pytest
 
@@ -41,16 +41,6 @@ SCENARIOS = [
 ]
 
 
-class Summary(Protocol):
-    """Fields of the statistics object that the checks read."""
-
-    count: int
-    failed: int
-    mean: float
-    min: float | None
-    min_row: int | None
-    max: float | None
-    max_row: int | None
 
 
 NAME = "ross_temperature"
@@ -62,7 +52,7 @@ def column(rows: int, bad: tuple[int, ...] = ()) -> list[float]:
     return [-1.0 if r in bad else 100.0 + (r * 37) % 900 for r in range(rows)]
 
 
-def run_batch(ghi: list[float], **kw: object) -> tuple[array, array, Summary]:
+def run_batch(ghi: list[float], **kw: object) -> tuple[array, array, Any]:
     """Run call_batch on a column; return (results, status, statistics)."""
     out, status = array("d", [0.0] * len(ghi)), array("i", [0] * len(ghi))
     cols = [array("d", ghi), *(array("d", c) for c in CONST)]
@@ -89,7 +79,7 @@ def second_pass(out: array, status: array, first: int = 0) -> dict[str, Any]:
     }
 
 
-def check_summary(s: Summary, ref: dict[str, Any]) -> None:
+def check_summary(s: Any, ref: dict[str, Any]) -> None:
     """Check the summary equals the second pass (mean within 1e-9 relative)."""
     assert (s.count, s.failed) == (ref["count"], ref["failed"])
     if ref["count"]:
