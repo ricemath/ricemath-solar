@@ -232,7 +232,7 @@ pub fn spa_topocentric_u(
         site.temperature,
         site.atmospheric_refraction,
     ];
-    spa_topocentric_with(&all.map(|m| m.value), &all.map(|m| m.std_dev), None, false)
+    spa_topocentric_with(&all.map(|m| m.value()), &all.map(|m| m.std_dev()), None, false)
         .map(TopocentricP::into_outputs)
 }
 

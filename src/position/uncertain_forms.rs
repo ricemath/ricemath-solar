@@ -380,8 +380,8 @@ pub fn analytic_sun_position_u<T: Float>(
     hour_angle: Measured<T>,
 ) -> Result<AnglesU<T>, UncertainError> {
     analytic_with(
-        &[latitude.value, declination.value, hour_angle.value],
-        &[latitude.std_dev, declination.std_dev, hour_angle.std_dev],
+        &[latitude.value(), declination.value(), hour_angle.value()],
+        &[latitude.std_dev(), declination.std_dev(), hour_angle.std_dev()],
         None,
         false,
     )

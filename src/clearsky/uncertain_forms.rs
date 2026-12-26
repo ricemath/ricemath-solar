@@ -136,18 +136,18 @@ pub fn ineichen_perez_u<T: Float>(
 ) -> Result<ComponentsU<T>, UncertainError> {
     ineichen_perez_with(
         &[
-            zenith.value,
-            air_mass.value,
-            linke_turbidity.value,
-            altitude.value,
-            dni_extra.value,
+            zenith.value(),
+            air_mass.value(),
+            linke_turbidity.value(),
+            altitude.value(),
+            dni_extra.value(),
         ],
         &[
-            zenith.std_dev,
-            air_mass.std_dev,
-            linke_turbidity.std_dev,
-            altitude.std_dev,
-            dni_extra.std_dev,
+            zenith.std_dev(),
+            air_mass.std_dev(),
+            linke_turbidity.std_dev(),
+            altitude.std_dev(),
+            dni_extra.std_dev(),
         ],
         None,
         false,
@@ -237,7 +237,7 @@ fn haurwitz_ghi_gradient<T: Float>(values: &[T; 1]) -> [f64; 1] {
 ///
 /// [`haurwitz_ghi`] is the plain call; [`haurwitz_ghi_propagate`] is the other uncertain form.
 pub fn haurwitz_ghi_u<T: Float>(zenith: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    let r = haurwitz_ghi_propagate(&[zenith.value], &[zenith.std_dev], None)?;
+    let r = haurwitz_ghi_propagate(&[zenith.value()], &[zenith.std_dev()], None)?;
     Ok(r.into_uncertain())
 }
 

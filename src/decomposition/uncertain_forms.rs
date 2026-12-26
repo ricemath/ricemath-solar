@@ -207,8 +207,8 @@ pub fn clearness_index_u<T: Float>(
     dni_extra: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     clearness_index_with(
-        &[ghi.value, zenith.value, dni_extra.value],
-        &[ghi.std_dev, zenith.std_dev, dni_extra.std_dev],
+        &[ghi.value(), zenith.value(), dni_extra.value()],
+        &[ghi.std_dev(), zenith.std_dev(), dni_extra.std_dev()],
         None,
         false,
     )
@@ -324,8 +324,8 @@ pub fn erbs_diffuse_fraction_u<T: Float>(
     clearness_index: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     erbs_diffuse_fraction_with(
-        &[clearness_index.value],
-        &[clearness_index.std_dev],
+        &[clearness_index.value()],
+        &[clearness_index.std_dev()],
         None,
         false,
     )
@@ -432,8 +432,8 @@ pub fn orgill_hollands_diffuse_fraction_u<T: Float>(
     clearness_index: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     oh_df_with(
-        &[clearness_index.value],
-        &[clearness_index.std_dev],
+        &[clearness_index.value()],
+        &[clearness_index.std_dev()],
         None,
         false,
     )
@@ -586,8 +586,8 @@ pub fn erbs_u<T: Float>(
     dni_extra: Measured<T>,
 ) -> Result<ComponentsU<T>, UncertainError> {
     erbs_with(
-        &[ghi.value, zenith.value, dni_extra.value],
-        &[ghi.std_dev, zenith.std_dev, dni_extra.std_dev],
+        &[ghi.value(), zenith.value(), dni_extra.value()],
+        &[ghi.std_dev(), zenith.std_dev(), dni_extra.std_dev()],
         None,
         false,
     )
@@ -687,8 +687,8 @@ pub fn orgill_hollands_u<T: Float>(
     dni_extra: Measured<T>,
 ) -> Result<ComponentsU<T>, UncertainError> {
     orgill_hollands_with(
-        &[ghi.value, zenith.value, dni_extra.value],
-        &[ghi.std_dev, zenith.std_dev, dni_extra.std_dev],
+        &[ghi.value(), zenith.value(), dni_extra.value()],
+        &[ghi.std_dev(), zenith.std_dev(), dni_extra.std_dev()],
         None,
         false,
     )
@@ -787,13 +787,13 @@ pub fn boland_u<T: Float>(
     b: Measured<T>,
 ) -> Result<ComponentsU<T>, UncertainError> {
     boland_with(
-        &[ghi.value, zenith.value, dni_extra.value, a.value, b.value],
+        &[ghi.value(), zenith.value(), dni_extra.value(), a.value(), b.value()],
         &[
-            ghi.std_dev,
-            zenith.std_dev,
-            dni_extra.std_dev,
-            a.std_dev,
-            b.std_dev,
+            ghi.std_dev(),
+            zenith.std_dev(),
+            dni_extra.std_dev(),
+            a.std_dev(),
+            b.std_dev(),
         ],
         None,
         false,
@@ -908,8 +908,8 @@ pub fn closure_dni_u<T: Float>(
     zenith: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     closure_dni_with(
-        &[ghi.value, dhi.value, zenith.value],
-        &[ghi.std_dev, dhi.std_dev, zenith.std_dev],
+        &[ghi.value(), dhi.value(), zenith.value()],
+        &[ghi.std_dev(), dhi.std_dev(), zenith.std_dev()],
         None,
         false,
     )
@@ -1020,8 +1020,8 @@ pub fn closure_ghi_u<T: Float>(
     zenith: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     closure_ghi_with(
-        &[dni.value, dhi.value, zenith.value],
-        &[dni.std_dev, dhi.std_dev, zenith.std_dev],
+        &[dni.value(), dhi.value(), zenith.value()],
+        &[dni.std_dev(), dhi.std_dev(), zenith.std_dev()],
         None,
         false,
     )
@@ -1108,8 +1108,8 @@ pub fn boland_diffuse_fraction_u<T: Float>(
     b: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     boland_diffuse_fraction_with(
-        &[clearness_index.value, a.value, b.value],
-        &[clearness_index.std_dev, a.std_dev, b.std_dev],
+        &[clearness_index.value(), a.value(), b.value()],
+        &[clearness_index.std_dev(), a.std_dev(), b.std_dev()],
         None,
         false,
     )
