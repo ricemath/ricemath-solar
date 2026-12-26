@@ -113,18 +113,202 @@ def call_batch(
         raise ValueError(message)
 
 
+class _CSummary(ct.Structure):
+    _fields_ = [
+        ("count", ct.c_uint64), ("failed", ct.c_uint64), ("mean", ct.c_double),
+        ("std_dev", ct.c_double), ("has_min", ct.c_uint32), ("has_max", ct.c_uint32),
+        ("min_row", ct.c_uint64), ("min", ct.c_double), ("max_row", ct.c_uint64),
+        ("max", ct.c_double), ("state_valid", ct.c_uint64), ("state", ct.c_uint64 * 12),
+    ]  # fmt: skip
+
+
+class _CLimit(ct.Structure):
+    _fields_ = [("limit", ct.c_double), ("below", ct.c_uint64), ("at_or_above", ct.c_uint64)]
+
+
+class _CHistogram(ct.Structure):
+    _fields_ = [
+        ("low", ct.c_double), ("high", ct.c_double), ("bins", ct.c_uint64),
+        ("counts", ct.POINTER(ct.c_uint64)), ("below", ct.c_uint64), ("above", ct.c_uint64),
+    ]  # fmt: skip
+
+
+class _CStats(ct.Structure):
+    _fields_ = [
+        ("size", ct.c_uint64), ("first_row", ct.c_uint64), ("parts", ct.c_uint32),
+        ("reserved", ct.c_uint32), ("summary", _CSummary), ("limit_count", ct.c_uint64),
+        ("limits", ct.POINTER(_CLimit)), ("histogram", _CHistogram),
+        ("group_count", ct.c_uint64), ("groups", ct.POINTER(_CSummary)),
+        ("id_count", ct.c_uint64), ("group_ids", ct.POINTER(ct.c_uint32)),
+    ]  # fmt: skip
+
+
+class Summary:
+    """The summary of the good rows: ``count``, ``failed``, ``mean``, ``std_dev``, ``min``,
+    ``min_row``, ``max``, ``max_row``. A failed row is counted and left out. ``min`` and ``max``
+    are None for no good row; ``mean`` is NaN for none, ``std_dev`` is NaN for fewer than 2."""
+
+    __slots__ = ("count", "failed", "max", "max_row", "mean", "min", "min_row", "std_dev")
+
+    def __init__(self, c: _CSummary) -> None:
+        self.count, self.failed = c.count, c.failed
+        self.mean, self.std_dev = c.mean, c.std_dev
+        self.min, self.min_row = (c.min, c.min_row) if c.has_min else (None, None)
+        self.max, self.max_row = (c.max, c.max_row) if c.has_max else (None, None)
+
+    def __repr__(self) -> str:
+        return "Summary(" + ", ".join(f"{n}={getattr(self, n)!r}" for n in self.__slots__) + ")"
+
+
+class Statistics:
+    """The statistics of bulk calls, with named fields and ``merge``.
+
+    ``summary`` (or None), ``limits`` (a list of (limit, below, at_or_above)), ``histogram`` (a
+    dict with low, high, counts, below, above, or None) and ``groups`` (a list of Summary).
+    They describe the results of the formula, not the uncertainty of the inputs. A failed row
+    is counted and left out. A percentile from a histogram is a range between two bin edges.
+    Pass the object as ``statistics=`` to the next call to continue over chunks.
+    """
+
+    def __init__(self, summary: bool, limits: Sequence[float] | None,
+                 histogram: tuple[float, float, int] | None, groups: Sequence[int] | None,
+                 first_row: int) -> None:  # fmt: skip
+        self._lims = (_CLimit * len(limits or ()))(*(_CLimit(float(v)) for v in limits or ()))
+        bins = int(histogram[2]) if histogram else 0
+        self._counts = (ct.c_uint64 * max(bins, 1))()
+        self._ids = (ct.c_uint32 * len(groups or ()))(*(groups or ()))
+        n_groups = (max(groups) + 1) if groups else 0
+        self._gs = (_CSummary * n_groups)()
+        c = _CStats()
+        c.size, c.first_row = ct.sizeof(_CStats), first_row
+        c.parts = (1 if summary else 0) | (2 if limits is not None else 0)
+        c.parts |= (4 if histogram else 0) | (8 if groups is not None else 0)
+        c.limit_count, c.limits = len(self._lims), ct.cast(self._lims, ct.POINTER(_CLimit))
+        if histogram:
+            c.histogram.low, c.histogram.high = float(histogram[0]), float(histogram[1])
+            c.histogram.bins = bins
+            c.histogram.counts = ct.cast(self._counts, ct.POINTER(ct.c_uint64))
+        c.group_count, c.groups = n_groups, ct.cast(self._gs, ct.POINTER(_CSummary))
+        c.id_count, c.group_ids = len(self._ids), ct.cast(self._ids, ct.POINTER(ct.c_uint32))
+        self._c = c
+
+    @property
+    def summary(self) -> Summary | None:
+        return Summary(self._c.summary) if self._c.parts & 1 else None
+
+    @property
+    def limits(self) -> list[tuple[float, int, int]] | None:
+        if not self._c.parts & 2:
+            return None
+        return [(v.limit, v.below, v.at_or_above) for v in self._lims]
+
+    @property
+    def histogram(self) -> dict[str, object] | None:
+        h = self._c.histogram
+        if not self._c.parts & 4:
+            return None
+        counts = [self._counts[i] for i in range(h.bins)]
+        return {"low": h.low, "high": h.high, "counts": counts, "below": h.below, "above": h.above}
+
+    @property
+    def groups(self) -> list[Summary] | None:
+        return [Summary(g) for g in self._gs] if self._c.parts & 8 else None
+
+    def merge(self, other: "Statistics") -> "Statistics":
+        """Add the statistics of ``other`` to this object (same parts, limits, bins, groups)."""
+        result = _library().rm_solar_bulk_stats_merge(
+            ct.byref(self._c), ct.byref(other._c), None  # noqa: SLF001
+        )
+        if result:
+            message = "the statistics do not have the same parts, limits, bins or groups"
+            raise ValueError(message)
+        return self
+
+
+def _wanted(summary: bool, limits: object, histogram: object, groups: object,
+            values: bool, statistics: object, first_row: int) -> bool:  # fmt: skip
+    return bool(
+        summary or limits is not None or histogram is not None or groups is not None
+        or not values or statistics is not None or first_row
+    )  # fmt: skip
+
+
+def _call_stats(
+    function: str | int, inputs: Sequence[object], outputs: Sequence[object],
+    row_status: object, stats: Statistics,
+) -> None:  # fmt: skip
+    lib = _library()
+    status = _view(row_status, _INT32, writable=True)
+    views = [_view(a, ("d", "f"), writable=False) for a in inputs]
+    outs = [_view(a, ("d", "f"), writable=True) for a in outputs]
+    formats = {v.format for v in views} | {v.format for v in outs}
+    if len(formats) > 1:
+        message = "the arrays need one item type: all float64 or all float32"
+        raise TypeError(message)
+    kind = _KINDS[formats.pop() if formats else "d"][0]
+    suffix = "_f32" if kind is ct.c_float else ""
+    holders = [_pointer(v) for v in views]
+    out_holders = [_pointer(v) for v in outs]
+    rows = len(status)
+    lengths = (ct.c_uint64 * len(holders))(*(n for _, n in holders))
+    ins = (ct.c_void_p * len(holders))(*(ct.addressof(h) if h else None for h, _ in holders))
+    outp = (ct.c_void_p * len(out_holders))(
+        *(ct.addressof(h) if h else None for h, _ in out_holders)
+    )
+    codes = (ct.c_int32 * rows).from_buffer(status) if rows else None
+    result = getattr(lib, f"rm_solar_bulk_call_stats{suffix}")(
+        ct.c_uint32(_function_id(function)), ct.c_uint64(rows), ins, lengths,
+        outp if out_holders else None, codes, ct.byref(stats._c), None,  # noqa: SLF001
+    )  # fmt: skip
+    if result:
+        message = f"bulk call failed with status {result}"
+        raise ValueError(message)
+
+
+def call_batch_stats(
+    function: str | int, inputs: Sequence[object], outputs: Sequence[object], row_status: object,
+    *, summary: bool = False, limits: Sequence[float] | None = None,
+    histogram: tuple[float, float, int] | None = None, groups: Sequence[int] | None = None,
+    first_row: int = 0, statistics: Statistics | None = None,
+) -> Statistics:  # fmt: skip
+    """Run ``call_batch`` and calculate the statistics in the same pass in the library.
+
+    ``outputs`` may be empty: only the statistics are wanted. ``first_row`` is the number of the
+    first row in the whole file; ``statistics`` is the object of the earlier chunk, which this
+    call continues. ``groups`` has one group number for each row of the whole file.
+    """
+    stats = statistics or Statistics(summary, limits, histogram, groups, first_row)
+    if statistics is not None:
+        stats._c.first_row = first_row  # noqa: SLF001
+    _call_stats(function, inputs, outputs, row_status, stats)
+    return stats
+
+
 def make_call_array(
     batch: Callable[..., None],
-) -> Callable[..., tuple[tuple[object, ...], object]]:
+) -> Callable[..., tuple[object, ...]]:
     """Make ``call_array`` over a ``call_batch`` of one form (ctypes or compiled)."""
 
-    def call_array(name: str, inputs: Sequence[object]) -> tuple[tuple[object, ...], object]:
+    def call_array(
+        name: str, inputs: Sequence[object], *, summary: bool = False,
+        limits: Sequence[float] | None = None,
+        histogram: tuple[float, float, int] | None = None,
+        groups: Sequence[int] | None = None, values: bool = True, first_row: int = 0,
+        statistics: Statistics | None = None,
+    ) -> tuple[object, ...]:  # fmt: skip
         """Run a function on columns (lists, NumPy arrays, pandas columns).
 
-        Return (results, status).
+        Return (results, status). Needs NumPy (``pip install pyrmathsolar[numpy]``). An input of
+        length 1 is used for every row. A bad row has NaN and a status code that is not 0
+        (1 invalid input, 2 no value).
 
-        Needs NumPy (``pip install pyrmathsolar[numpy]``). An input of length 1 is used for every
-        row. A bad row has NaN and a status code that is not 0 (1 invalid input, 2 no value).
+        Optional keywords ask for statistics of the results in the same pass, in the library:
+        ``summary=True``, ``limits=[...]``, ``histogram=(low, high, bins)``, ``groups=`` (a group
+        number for each row), ``values=False`` (statistics only: ``results`` is ``()``),
+        ``first_row`` (the number of the first row in the whole file) and ``statistics`` (the
+        object of the earlier chunk, to continue). Then the return value is (results, status,
+        statistics). The statistics describe the results of the formula, not the uncertainty of
+        the inputs; a failed row is counted and left out.
         """
         try:
             np = importlib.import_module("numpy")
@@ -135,13 +319,30 @@ def make_call_array(
             np.ascontiguousarray(np.asarray(c, dtype=np.float64)).reshape(-1) for c in inputs
         ]
         rows = max((len(c) for c in columns), default=0)
-        out = np.empty(rows, dtype=np.float64)
         status = np.zeros(rows, dtype=np.int32)
-        batch(name, columns, [out], status)
-        return (out,), status
+        if not _wanted(summary, limits, histogram, groups, values, statistics, first_row):
+            out = np.empty(rows, dtype=np.float64)
+            batch(name, columns, [out], status)
+            return (out,), status
+        out = np.empty(rows, dtype=np.float64) if values else None
+        if groups is not None:
+            groups = [int(g) for g in np.asarray(groups).reshape(-1)]
+        stats = call_batch_stats(
+            name, columns, [out] if values else [], status, summary=summary, limits=limits,
+            histogram=histogram, groups=groups, first_row=first_row, statistics=statistics,
+        )  # fmt: skip
+        return ((out,) if values else ()), status, stats
 
     return call_array
 
 
 call_array = make_call_array(call_batch)
-__all__ = ["bulk_function_id", "call_array", "call_batch", "make_call_array"]
+__all__ = [
+    "Statistics",
+    "Summary",
+    "bulk_function_id",
+    "call_array",
+    "call_batch",
+    "call_batch_stats",
+    "make_call_array",
+]
