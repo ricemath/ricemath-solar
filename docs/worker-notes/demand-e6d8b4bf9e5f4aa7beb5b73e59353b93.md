@@ -1,0 +1,2 @@
+- start: find the test binary with 4 tests (1 failing) related to disc direct normal native ports; fix it.
+- replay.rs in capi passes; now running wasm crate tests (changed in branch)
