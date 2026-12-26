@@ -255,8 +255,8 @@ is
          return
            Value (Real (Disc_Fit (Long_Float (Kt), Long_Float (Airmass))));
       end Disc_Kn;
-      function Disc (Ghi, Zenith, I0_Normal, Airmass_Absolute : Real)
-         return Result
+      function Disc
+        (Ghi, Zenith, I0_Normal, Airmass_Absolute : Real) return Result
       is
          E         : constant Error :=
            Check ("ghi", Ghi, 0.0, Real'Last)

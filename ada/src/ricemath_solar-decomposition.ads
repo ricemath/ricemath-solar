@@ -64,8 +64,8 @@ is
       function Disc_Kn (Kt, Airmass : Real) return Result;
       --  I0n*Kn in W/m2, with kt=min(ghi/(I0n cos z),1); ghi=0 gives 0.
       --  Errors: ghi<0, z outside [0,90), I0n<=0, air mass <=0 (in order).
-      function Disc (Ghi, Zenith, I0_Normal, Airmass_Absolute : Real)
-         return Result;
+      function Disc
+        (Ghi, Zenith, I0_Normal, Airmass_Absolute : Real) return Result;
 
       --  Measured overloads: same names and argument order, Measured
       --  arguments and an optional Correlation (identity by default). The
