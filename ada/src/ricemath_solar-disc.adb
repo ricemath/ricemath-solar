@@ -7,8 +7,8 @@ is
    pragma Suppress (Range_Check);
    pragma Suppress (Overflow_Check); --  Overflow is returned as No_Value.
    package body Generic_Models is
-      package Math is new Ada.Numerics.Generic_Elementary_Functions
-        (Long_Float);
+      package Math is new
+        Ada.Numerics.Generic_Elementary_Functions (Long_Float);
       use Types;
 
       type Coefficients is array (Positive range <>) of Long_Float;
@@ -59,10 +59,14 @@ is
       function To_Real (V : Long_Float) return Result;
       function To_Real (V : Long_Float) return Result is
       begin
-         if V > Long_Float (Real'Last) or else V < -Long_Float (Real'Last)
+         if V > Long_Float (Real'Last)
+           or else V < -Long_Float (Real'Last)
            or else not (V = V)
          then
-            return Value (Real'Last * 2.0);
+            return
+              (False,
+               No_Value_Error
+                 ("the result is not a finite value of the type"));
          end if;
          return Value (Real (V));
       end To_Real;
@@ -77,12 +81,14 @@ is
          Z := Long_Float (Zenith);
          return
            To_Real
-             (1.0 / (Math.Cos (Z * Rad) + 0.15 * (93.885 - Z)**(-1.253)));
+             (1.0
+              / (Math.Cos (Z * Rad) + 0.15 * Math."**" (93.885 - Z, -1.253)));
       end Airmass_Kasten1966;
 
       function Disc_Kn (Kt, Airmass : Real) return Result is
          E : constant Error :=
-           Check_Range ("kt", Kt, 0.0, 1.0) or Positive_Value ("airmass", Airmass);
+           Check_Range ("kt", Kt, 0.0, 1.0)
+           or Positive_Value ("airmass", Airmass);
       begin
          if E.Kind /= No_Error then
             return (False, E);
@@ -110,7 +116,9 @@ is
          if G = 0.0 then
             return Value (0.0);
          end if;
-         Kt := Long_Float'Min (G / (I0 * Math.Cos (Long_Float (Zenith) * Rad)), 1.0);
+         Kt :=
+           Long_Float'Min
+             (G / (I0 * Math.Cos (Long_Float (Zenith) * Rad)), 1.0);
          return To_Real (I0 * Kn_Fit (Kt, Long_Float (Airmass_Absolute)));
       end Disc;
    end Generic_Models;
