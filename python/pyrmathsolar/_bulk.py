@@ -217,9 +217,7 @@ class Statistics:
 
     def merge(self, other: "Statistics") -> "Statistics":
         """Add the statistics of ``other`` to this object (same parts, limits, bins, groups)."""
-        result = _library().rm_solar_bulk_stats_merge(
-            ct.byref(self._c), ct.byref(other._c), None
-        )
+        result = _library().rm_solar_bulk_stats_merge(ct.byref(self._c), ct.byref(other._c), None)
         if result:
             message = "the statistics do not have the same parts, limits, bins or groups"
             raise ValueError(message)
