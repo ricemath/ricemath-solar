@@ -5,3 +5,4 @@ lib builds with shared Measured (field reads auto-fixed). Next: tests/capi/wasm 
 all targets build; next: new test, snapshot checker, gate hook, docs, locks
 new test + checker + gate step + AGENTS done; remaining: run tests/clippy, docs/README/CHANGELOG
 - 2026-12-26T09:53:00Z launcher: no commit for 60 s; 712 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, Cargo.lock, Cargo.toml, README.md, capi/src/measured.rs, docs/guide/numbers-with-an-uncertainty.md, docs/worker-notes/demand-baa00fa2446c4abcab7f9b1b890ad39a.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, src/cell_temperature/uncertain_forms.rs, src/clearsky/uncertain_forms.rs.
+final: tests (workspace --tests) pass, clippy+fmt clean; gate not run
