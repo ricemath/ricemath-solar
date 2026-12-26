@@ -302,6 +302,9 @@ step "each public function that fits the bulk table is in it, and each has a cit
 python3 -I tools/check_bulk_table.py --self-test
 python3 -I tools/check_bulk_table.py
 
+step "each public function shows its sources and method, or is a listed gap (standard-library check)"
+python3 -I tools/bibliography.py --check
+
 step "every public function has Usage, Examples and See also (and Errors) sections"
 python3 -I tools/lint/check_fn_docs.py
 python3 -I tools/lint/check_fn_docs.py --self-test

@@ -1,0 +1,106 @@
+# Works that the functions cite. `checked` says where the publication data were checked.
+# The Crossref check proves the publication data, not that the work was read.
+
+[faiman2008]
+kind = "paper"
+authors = ["Faiman, D."]
+title = "Assessing the outdoor operating temperature of photovoltaic modules"
+year = 2008
+container = "Progress in Photovoltaics: Research and Applications"
+volume = "16"
+issue = "4"
+pages = "307-315"
+doi = "10.1002/pip.813"
+checked = "Crossref register, 2026-12-25"
+
+[king2004]
+kind = "report"
+authors = ["Kratochvil, J.", "Boyson, W.", "King, D."]
+title = "Photovoltaic array performance model."
+year = 2004
+publisher = "Office of Scientific and Technical Information (OSTI)"
+doi = "10.2172/919131"
+checked = "Crossref register, 2026-12-25"
+
+[haurwitz1945]
+kind = "paper"
+authors = ["Haurwitz, B."]
+title = "Insolation in relation to cloudiness and cloud density"
+year = 1945
+container = "Journal of Meteorology"
+volume = "2"
+issue = "3"
+pages = "154-166"
+doi = "10.1175/1520-0469(1945)002<0154:iirtca>2.0.co;2"
+checked = "Crossref register, 2026-12-25"
+
+[ineichen2002]
+kind = "paper"
+authors = ["Ineichen, P.", "Perez, R."]
+title = "A new airmass independent formulation for the Linke turbidity coefficient"
+year = 2002
+container = "Solar Energy"
+volume = "73"
+issue = "3"
+pages = "151-157"
+doi = "10.1016/s0038-092x(02)00045-2"
+checked = "Crossref register, 2026-12-25"
+
+[boland2008]
+kind = "paper"
+authors = ["Boland, J.", "Ridley, B.", "Brown, B."]
+title = "Models of diffuse solar radiation"
+year = 2008
+container = "Renewable Energy"
+volume = "33"
+issue = "4"
+pages = "575-584"
+doi = "10.1016/j.renene.2007.04.012"
+checked = "Crossref register, 2026-12-25"
+
+[erbs1982]
+kind = "paper"
+authors = ["Erbs, D. G.", "Klein, S. A.", "Duffie, J. A."]
+title = "Estimation of the diffuse radiation fraction for hourly, daily and monthly-average global radiation"
+year = 1982
+container = "Solar Energy"
+volume = "28"
+issue = "4"
+pages = "293-302"
+doi = "10.1016/0038-092x(82)90302-4"
+checked = "Crossref register, 2026-12-25"
+
+[orgill1977]
+kind = "paper"
+authors = ["Orgill, J. F.", "Hollands, K. G. T."]
+title = "Correlation equation for hourly diffuse radiation on a horizontal surface"
+year = 1977
+container = "Solar Energy"
+volume = "19"
+issue = "4"
+pages = "357-359"
+doi = "10.1016/0038-092x(77)90006-8"
+checked = "Crossref register, 2026-12-25"
+
+[maxwell1987]
+kind = "report"
+authors = ["Maxwell, E. L."]
+title = "A quasi-physical model for converting hourly global horizontal to direct normal insolation"
+year = 1987
+container = "SERI/TR-215-3087"
+url = "https://docs.nlr.gov/docs/legosti/old/3087.pdf"
+checked = "no"
+
+[disc-request-text]
+kind = "report"
+authors = ["Text of the request that asked for the DISC functions"]
+title = "Statement of the equations of Maxwell (1987) in the request text; not a publication"
+checked = "no"
+
+[nasa-deltat-polynomials]
+kind = "web"
+authors = ["Espenak, F."]
+title = "Polynomial Expressions for Delta T"
+publisher = "NASA Goddard Space Flight Center"
+url = "https://eclipse.gsfc.nasa.gov/SEhelp/deltatpoly2004.html"
+checked = "no; page saved 2026-12-22 as docs/sources/nasa-delta-t-polynomials.html"

@@ -73,6 +73,10 @@ use crate::{Components, Float};
 /// assert_eq!(clearness_index(500.0_f64, 0.0, 1000.0).unwrap(), 0.5);
 /// ```
 ///
+/// # References
+///
+/// Method: `docs/methods/decomposition.md#clearness_index`.
+///
 /// # See also
 ///
 /// [`erbs_diffuse_fraction`] maps the index to a diffuse fraction;
@@ -421,6 +425,10 @@ pub fn orgill_hollands<T: Float>(ghi: T, zenith: T, dni_extra: T) -> Result<Comp
 /// ```
 /// assert_eq!(ricemath_solar::decomposition::closure_dni(500.0, 100.0, 0.0), Ok(400.0));
 /// ```
+/// # References
+///
+/// Method: `docs/methods/decomposition.md#closure_dni`.
+///
 /// # See also
 /// [`closure_ghi`] reconstructs GHI.
 ///
@@ -460,6 +468,10 @@ pub fn closure_dni<T: Float>(ghi: T, dhi: T, zenith: T) -> Result<T, Error> {
 /// ```
 /// assert_eq!(ricemath_solar::decomposition::closure_ghi(400.0, 100.0, 0.0), Ok(500.0));
 /// ```
+/// # References
+///
+/// Method: `docs/methods/decomposition.md#closure_ghi`.
+///
 /// # See also
 /// [`closure_dni`] and [`closure_dhi`] solve for the other components.
 ///
@@ -494,6 +506,10 @@ pub fn closure_ghi<T: Float>(dni: T, dhi: T, zenith: T) -> Result<T, Error> {
 /// ```
 /// assert_eq!(ricemath_solar::decomposition::closure_dhi(500.0, 400.0, 0.0), Ok(100.0));
 /// ```
+/// # References
+///
+/// Method: `docs/methods/decomposition.md#closure_dhi`.
+///
 /// # See also
 /// [`closure_ghi`] reconstructs GHI.
 ///
@@ -535,6 +551,10 @@ pub fn closure_dhi<T: Float>(ghi: T, dni: T, zenith: T) -> Result<T, Error> {
 /// ```
 /// assert_eq!(ricemath_solar::decomposition::clearsky_index(500.0, 1000.0, 2.0), Ok(0.5));
 /// ```
+/// # References
+///
+/// Method: `docs/methods/decomposition.md#clearsky_index`.
+///
 /// # See also
 /// [`clearness_index`] instead normalizes by extraterrestrial irradiance.
 ///
@@ -633,6 +653,11 @@ mod disc_fit {
 /// assert!((am - 1.0).abs() < 0.01);
 /// ```
 ///
+/// # References
+///
+/// Method: `docs/methods/decomposition.md#airmass_kasten1966`.
+/// - Maxwell (1987), A quasi-physical model for converting hourly global horizontal to direct normal insolation; formula; locator: eqs (3-3), (3-8) to (3-17); read: via via disc-request-text.
+///
 /// # See also
 ///
 /// [`disc`] and [`disc_kn`] use this air mass.
@@ -685,6 +710,11 @@ pub fn airmass_kasten1966<T: Float>(zenith: T) -> Result<T, Error> {
 /// assert!(kn > 0.0 && kn < 1.0);
 /// ```
 ///
+/// # References
+///
+/// Method: `docs/methods/decomposition.md#disc_kn`.
+/// - Maxwell (1987), A quasi-physical model for converting hourly global horizontal to direct normal insolation; formula; locator: eqs (3-3), (3-8) to (3-17); read: via via disc-request-text.
+///
 /// # See also
 ///
 /// [`disc`] applies `Kn` to `I0n`; [`clearness_index`] gives a clamped index.
@@ -730,6 +760,11 @@ pub fn disc_kn<T: Float>(kt: T, airmass: T) -> Result<T, Error> {
 /// let dni = disc(600.0_f64, 40.0, 1361.0, 1.3).unwrap();
 /// assert!(dni > 0.0 && dni < 1361.0);
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/decomposition.md#disc`.
+/// - Maxwell (1987), A quasi-physical model for converting hourly global horizontal to direct normal insolation; formula; locator: eqs (3-3), (3-8) to (3-17); read: via via disc-request-text.
 ///
 /// # See also
 ///
