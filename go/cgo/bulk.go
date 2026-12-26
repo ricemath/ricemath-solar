@@ -44,7 +44,7 @@ func BulkCall(name string, inputs [][]float64, out []float64, status []int32) er
 	// The pointer tables are in C memory: cgo does not allow a Go pointer in Go memory that is passed to C.
 	// They live only during the call, and the values of the columns are not copied.
 	size := C.size_t(unsafe.Sizeof(uintptr(0)))
-	table := (*[2 * bulkMaxInputs + 1]*C.double)(C.malloc(size * (2*bulkMaxInputs + 1)))
+	table := (*[2*bulkMaxInputs + 1]*C.double)(C.malloc(size * (2*bulkMaxInputs + 1)))
 	defer C.free(unsafe.Pointer(table))
 	lengths := (*[bulkMaxInputs]C.uint64_t)(C.malloc(8 * bulkMaxInputs))
 	defer C.free(unsafe.Pointer(lengths))
