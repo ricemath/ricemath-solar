@@ -3384,6 +3384,64 @@ Some(3)
 
 - **Method:** Each row uses the plain function of the same name. Sources: a bulk call has no formula of its own; each row is the plain function, so the sources are those of that function (see its own entry and spec/bulk.yaml).
 
+### call_batch_stats
+
+- **In plain words:** Runs one function of the bulk table on many rows (f64) and fills statistics of the results in the same pass. The result column can be left out.
+
+- **Call:** `ricemath_solar::bulk::call_batch_stats`.
+
+```rust
+pub fn call_batch_stats(function: u32, inputs: &[&[f64]], result: Option<&mut [f64]>, row_status: &mut [i32], first_row: u64, stats: &mut BulkStatistics<'_, '_>) -> Result<(), StatsCallError>
+```
+
+- **Inputs:** the number of the function, one array for each input, an optional result array (`None` stores no column), the status array, the number of the first row in the whole table, and the statistics to fill.
+
+- **Result:** `Ok(())`, with one status code for each row, the results if an array is given, and the filled statistics. The statistics describe the results of the formula, not the uncertainty of the inputs; a failed row is counted and left out; a percentile from a histogram is a range between two bin edges.
+
+- **Errors:** `Err(StatsCallError)` for an unknown function, arrays with wrong lengths or a group number out of range; nothing is written then.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::bulk::function_by_name("ross_temperature").map(|f| f.outputs.len()));
+```
+
+The program prints:
+
+```text
+Some(1)
+```
+
+- **Method:** The mean and the sum of squares use a one-value update and a pairwise merge that this repository derives (docs/methods/bulk.md). Sources: Welford 1962 (not read); Chan 1983 (not read).
+
+### call_batch_stats_f32
+
+- **In plain words:** The single precision form of `call_batch_stats`.
+
+- **Call:** `ricemath_solar::bulk::call_batch_stats_f32`.
+
+```rust
+pub fn call_batch_stats_f32(function: u32, inputs: &[&[f32]], result: Option<&mut [f32]>, row_status: &mut [i32], first_row: u64, stats: &mut BulkStatistics<'_, '_>) -> Result<(), StatsCallError>
+```
+
+- **Inputs:** the number of the function, one array for each input, an optional result array (`None` stores no column), the status array, the number of the first row in the whole table, and the statistics to fill.
+
+- **Result:** `Ok(())`, with one status code for each row, the results if an array is given, and the filled statistics. The statistics describe the results of the formula, not the uncertainty of the inputs; a failed row is counted and left out; a percentile from a histogram is a range between two bin edges.
+
+- **Errors:** `Err(StatsCallError)` for an unknown function, arrays with wrong lengths or a group number out of range; nothing is written then.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::bulk::function_by_name("ross_temperature").map(|f| f.inputs.len()));
+```
+
+The program prints:
+
+```text
+Some(3)
+```
+
+- **Method:** Same as `call_batch_stats`.
+
 ### function_by_id
 
 - **In plain words:** Finds a function of the bulk table by its number. Use it to read the input names of a function.
