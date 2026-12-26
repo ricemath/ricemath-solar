@@ -43,6 +43,10 @@ use crate::float::Float;
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
 ///
+/// # References
+///
+/// Method: `docs/methods/geometry.md#cos_angle_of_incidence` (derived in this repository).
+///
 /// # See also
 ///
 /// [`crate::beam_component`] projects DNI and clips back-side illumination;
@@ -160,6 +164,10 @@ pub fn relative_air_mass<T: Float>(zenith: T) -> Result<T, Error> {
 /// use ricemath_solar::absolute_air_mass;
 /// assert_eq!(absolute_air_mass(2.0_f64, 101_325.0).unwrap(), 2.0);
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/geometry.md#absolute_air_mass`.
 ///
 /// # See also
 ///
@@ -307,6 +315,12 @@ fn ideal_angle<T: Float>(solar_zenith: T, solar_azimuth: T, axis_tilt: T, axis_a
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
 ///
+/// # References
+///
+/// Method: `docs/methods/geometry.md#tracker_ideal_rotation` (derived in this repository).
+/// - Marion et al. (2013), Rotation Angle for the Optimum Tracking of One-Axis Trackers; see-also; locator: missing; read: none.
+/// - Anderson et al. (2020), Slope-Aware Backtracking for Single-Axis Trackers; see-also; locator: missing; read: none.
+///
 /// # See also
 ///
 /// [`tracker_rotation`] adds backtracking and the travel limit;
@@ -436,6 +450,10 @@ pub fn tracker_rotation<T: Float>(
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
 ///
+/// # References
+///
+/// Method: `docs/methods/geometry.md#tracker_surface` (derived in this repository).
+///
 /// # See also
 ///
 /// [`tracker_rotation`] supplies the rotation; [`cos_angle_of_incidence`] uses the result.
@@ -496,6 +514,11 @@ pub fn tracker_surface<T: Float>(
 /// assert_eq!(ricemath_solar::geometry::profile_angle(0.0_f64, 0.0, 0.0)?, 90.0);
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+/// # References
+///
+/// Method: `docs/methods/geometry.md#profile_angle` (derived in this repository).
+/// - Passias et al. (1984), Shading effects in rows of solar cell panels; see-also; locator: missing; read: none.
+///
 /// # See also
 /// [`row_shaded_fraction`] uses this angle for beam shading.
 ///

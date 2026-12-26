@@ -511,6 +511,10 @@ pub static FUNCTIONS: &[Function] = &[
 /// assert_eq!(f.id, 1);
 /// ```
 ///
+/// # References
+///
+/// Method: `docs/methods/bulk.md#function_by_id`.
+///
 /// # See also
 ///
 /// [`function_by_name`] finds it by name.
@@ -534,6 +538,10 @@ pub fn function_by_id(id: u32) -> Option<&'static Function> {
 /// let f = ricemath_solar::bulk::function_by_name("faiman_temperature").unwrap();
 /// assert_eq!(f.inputs.len(), 5);
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/bulk.md#function_by_name`.
 ///
 /// # See also
 ///
@@ -650,6 +658,10 @@ fn run<T: Float>(
 /// assert!(out[1].is_nan());
 /// ```
 ///
+/// # References
+///
+/// Method: `docs/methods/bulk.md#call_batch`.
+///
 /// # See also
 ///
 /// [`call_batch_f32`] is the f32 form; [`FUNCTIONS`] is the table.
@@ -694,6 +706,10 @@ pub fn call_batch(
 /// call_batch_f32(id, &[&[800.0], &[20.0], &[45.0]], &mut [&mut out], &mut status).unwrap();
 /// assert_eq!(status, [0]);
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/bulk.md#call_batch_f32`.
 ///
 /// # See also
 ///

@@ -232,6 +232,10 @@ use crate::error::{check_range as input_range, value as finite_value};
 /// ```
 /// assert_eq!(ricemath_solar::position::hour_angle(12.0_f64, 0.0, 0.0), Ok(0.0));
 /// ```
+/// # References
+///
+/// Method: `docs/methods/position.md#hour_angle` (derived in this repository).
+///
 /// # See also
 /// [`analytic_sun_position`] converts hour angle to horizon coordinates.
 ///
@@ -269,6 +273,10 @@ pub fn hour_angle<T: Float>(hours_ut: T, longitude: T, equation_of_time: T) -> R
 /// assert!((z - 40.0).abs() < 1e-12);
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
+/// # References
+///
+/// Method: `docs/methods/position.md#analytic_sun_position` (derived in this repository).
+///
 /// # See also
 /// [`hour_angle`] supplies the hour angle; [`solar_position`] includes SPA corrections.
 ///
@@ -311,6 +319,10 @@ pub fn analytic_sun_position<T: Float>(
 /// ```
 /// assert_eq!(ricemath_solar::position::sunset_hour_angle(0.0_f64, 0.0), Ok(90.0));
 /// ```
+/// # References
+///
+/// Method: `docs/methods/position.md#sunset_hour_angle` (derived in this repository).
+///
 /// # See also
 /// [`daily_extraterrestrial_horizontal`] integrates between sunrise and sunset.
 ///
@@ -353,6 +365,10 @@ pub fn sunset_hour_angle<T: Float>(latitude: T, declination: T) -> Result<T, Err
 /// use ricemath_solar::position::daily_extraterrestrial_horizontal;
 /// assert_eq!(daily_extraterrestrial_horizontal(80.0_f64, -24.0, 1361.0), Ok(0.0));
 /// ```
+/// # References
+///
+/// Method: `docs/methods/position.md#daily_extraterrestrial_horizontal` (derived in this repository).
+///
 /// # See also
 /// [`sunset_hour_angle`] sets the integration limits.
 ///
