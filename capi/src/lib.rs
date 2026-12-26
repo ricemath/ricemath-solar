@@ -465,7 +465,11 @@ pub unsafe extern "C" fn rm_solar_panel_energy_day(
         run(
             || {
                 // SAFETY: caller guarantees readable storage, and run checked for null.
-                let (s, p, k) = unsafe { (*site, *panel, *sky) };
+                let s = unsafe { *site };
+                // SAFETY: as above for `panel`.
+                let p = unsafe { *panel };
+                // SAFETY: as above for `sky`.
+                let k = unsafe { *sky };
                 solar::whole_task::panel_energy_day(
                     year,
                     month,
