@@ -4,7 +4,7 @@ namespace RiceMath.Solar;
 
 /// <summary>Bulk call: one call of the C library runs a function of the table on a whole column.</summary>
 /// <remarks>Each row is the plain function of the same name. Status codes: 0 ok, 1 invalid input, 2 no value, 3 other.</remarks>
-public static class Bulk
+public static partial class Bulk
 {
     private const int MaxInputs = 8;
     private static long callsMade;
@@ -19,7 +19,10 @@ public static class Bulk
     /// <param name="status">Receives one code for each row, as long as <paramref name="output"/>; a bad row has a code that is not 0.</param>
     /// <exception cref="ArgumentException">The name is unknown, or a length is wrong. Nothing is written.</exception>
     /// <exception cref="SolarException">The C library refuses the arguments.</exception>
-    public static void Call(string name, double[][] inputs, double[] output, int[] status)
+    public static void Call(string name, double[][] inputs, double[] output, int[] status) =>
+        Run(name, inputs, output, status, IntPtr.Zero);
+
+    private static void Run(string name, double[][] inputs, double[] output, int[] status, IntPtr stats)
     {
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(inputs);
@@ -62,7 +65,10 @@ public static class Bulk
             handles.Add(result);
             var detail = default(ErrorDetail);
             Interlocked.Increment(ref callsMade);
-            int code = Native.rm_solar_bulk_call(id, (ulong)output.Length, pointers, lengths, [result.AddrOfPinnedObject()], status, ref detail);
+            IntPtr[] outputs = [result.AddrOfPinnedObject()];
+            int code = stats == IntPtr.Zero
+                ? Native.rm_solar_bulk_call(id, (ulong)output.Length, pointers, lengths, outputs, status, ref detail)
+                : Native.rm_solar_bulk_call_stats(id, (ulong)output.Length, pointers, lengths, outputs, status, stats, ref detail);
             if (code != 0)
             {
                 throw new SolarException(code, detail);

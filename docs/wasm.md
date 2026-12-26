@@ -374,3 +374,9 @@ The module exports `rm_solar_wasm_bulk_id`, `rm_solar_wasm_bulk_input_count`,
 `rm_solar_wasm_bulk_status_ptr`. The wrapper writes the columns into the module memory, then crosses the
 boundary one time with `rm_solar_wasm_bulk_call` for the whole column. `wasm/tests/bulk.mjs` checks this
 under Node.
+
+With an options object (`module.bulk(name, inputs, {summary, limits, histogram, groups, groupIds, firstRow})`)
+the module also calculates statistics of the results in the same pass, with the exports
+`rm_solar_wasm_stats_cfg_alloc`, `rm_solar_wasm_bulk_call_stats`, `rm_solar_wasm_stats_wire`,
+`rm_solar_wasm_stats_wire_ptr`, `rm_solar_wasm_stats_merge` and `rm_solar_wasm_stats_free`. The result has
+the field `stats`; `module.mergeStats` joins two parts and `module.freeStats` frees the module memory.

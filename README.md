@@ -3563,7 +3563,7 @@ Report a problem or ask a question on [the issues page](https://github.com/ricem
 
 ### Bulk call in other languages
 
-R, MATLAB, Go, JavaScript (WebAssembly), Java, C# and Fortran also have a bulk call for a whole column, with the same table, status codes and rule for an input of length 1. Read the [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md) for each language.
+R, MATLAB, Go, JavaScript (WebAssembly), Java, C# and Fortran also have a bulk call for a whole column, with the same table, status codes and rule for an input of length 1. Statistics of the results in the same call are done in Rust, C, Python, R, MATLAB, Go, JavaScript, Java, C# and Fortran; Ada, Perl, COBOL and Excel list them as missing. Read the [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md) for each language.
 
 <!-- bibliography:start -->
 Sources: 96 of 191 public functions show a complete source and method; 95 are in the gap list. See [the bibliography](docs/pages/bibliography.md).

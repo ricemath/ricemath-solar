@@ -17,8 +17,8 @@ project.
 - An input of length 1 is used for every row. All other inputs have one value for each row.
 - A bad row does not stop the call. Its results are `NaN` and its status is not 0.
 - A caller can cut the rows into parts and calculate them on many threads.
-- The same call can fill statistics of the results (Rust, C, Python, R, MATLAB, Fortran, Go and Java; the other languages
-  are not done yet); see
+- The same call can fill statistics of the results (Rust, C, Python, R, MATLAB, Fortran, Go, Java, JavaScript and C#; Ada, Perl, COBOL and Excel
+  list the statistics as missing); see
   [Statistics in the same call](#statistics-in-the-same-call).
 - NumPy is an optional extra, and only `call_array` needs it. `call_batch` works with `array.array`.
 
@@ -270,6 +270,19 @@ const {values, status} = module.bulk("ross_temperature", [Float64Array.of(800, -
 // status is Int32Array [0, 1, 0]; values[1] is NaN
 ```
 
+For statistics, give an options object as the third argument:
+`module.bulk(name, inputs, {summary, limits, histogram, groups, groupIds, firstRow})`. A call with no
+options object is as before, and an options object that asks for nothing gives the same result. The result
+has a field `stats` with the named fields `summary`, `limits`, `histogram` and `groups`. The WebAssembly
+module calculates them in the same pass. `module.mergeStats(first, second)` joins the statistics of two parts,
+and `module.freeStats(stats)` frees the module memory of a result. The statistics describe the results of the
+formula only.
+
+```js
+const r = module.bulk("ross_temperature", [ghi, [20], [45]], {summary: true, limits: [40]});
+console.log(r.stats.summary.count, r.stats.summary.mean, r.stats.limits[0].below);
+```
+
 ### Java
 
 `Bulk.call(name, inputs, out, status)` makes one call of the C library for the column.
@@ -301,6 +314,16 @@ long count = st.summary().count();
 var output = new double[3];
 var status = new int[3];
 Bulk.Call("ross_temperature", [[800, -1, 400], [20], [45]], output, status);
+```
+
+The same call has optional named parameters for statistics: `summary`, `limits`, `histogram`, `groups`,
+`groupIds` and `firstRow`. A call with none of them is as before. With one of them, the call gives a
+`BulkStats` with the named fields `Summary`, `Limits`, `Histogram` and `Groups`; the C library calculates them
+in the same pass. `Bulk.Merge(first, second)` joins the statistics of two parts.
+
+```csharp
+var st = Bulk.Call("ross_temperature", [[800, -1, 400], [20], [45]], output, status, summary: true, limits: [40.0]);
+Console.WriteLine($"{st!.Summary!.Count} {st.Summary.Mean} {st.Limits[0].Below}");
 ```
 
 ### Fortran
