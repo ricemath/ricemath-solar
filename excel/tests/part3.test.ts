@@ -140,16 +140,18 @@ await test("Given the DISC reference files, when the Excel wrappers run, then va
   const head = (lines.shift() ?? "").split("\t");
   for (const line of lines) {
     const cell = Object.fromEntries(line.split("\t").map((v, i) => [head[i] ?? "", v]));
-    const name = cell["function"] ?? "";
-    const input = Array.from({ length: count[name] ?? 0 }, (_, i) => Number(cell[`a${String(i + 1)}`]));
+    const name = cell.function ?? "";
+    const input = Array.from({ length: count[name] ?? 0 }, (_, i) =>
+      Number(cell[`a${String(i + 1)}`]),
+    );
     const fn = bound[name];
     assert.ok(fn, name);
-    if (cell["error"] !== "-") {
+    if (cell.error !== "-") {
       assert.throws(() => fn(...input), { code: ExcelErrorCode.NUM }, line);
       errors++;
     } else {
-      const limit = Number(cell["k"]) * 2 ** -52 * Number(cell["scale"]);
-      assert.ok(Math.abs(fn(...input) - Number(cell["o"])) <= limit, line);
+      const limit = Number(cell.k) * 2 ** -52 * Number(cell.scale);
+      assert.ok(Math.abs(fn(...input) - Number(cell.o)) <= limit, line);
       checked++;
     }
   }

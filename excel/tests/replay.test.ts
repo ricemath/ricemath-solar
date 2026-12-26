@@ -95,7 +95,9 @@ await test("Given native results, when bound functions replay, then bits and Exc
   assert.deepEqual(
     [...covered].sort(),
     solar.functionNames
-      .filter((n) => !n.startsWith("perez_") && !["airmass_kasten1966", "disc_kn", "disc"].includes(n))
+      .filter(
+        (n) => !n.startsWith("perez_") && !["airmass_kasten1966", "disc_kn", "disc"].includes(n),
+      )
       .sort(),
   );
   console.log(`Excel replay: ${String(replayed)} f64 rows, ${String(errors)} mapped errors`);
