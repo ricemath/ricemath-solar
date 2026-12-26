@@ -184,10 +184,10 @@ def self_test() -> None:
     sd_page = page.replace("### solar_position", "### current_at_voltage").replace(
         "Tells you where the Sun is.", "Finds the current.")
     assert not page_faults(sd_page, sd)
-    assert any("currentatvoltage" in f for f in page_faults(page, {**canonical, **sd}))
+    assert any("currentatvoltage" in f for f in page_faults(page, canonical | sd))
     assert not page_faults(
         page.replace("## Release notes", "Not in this language: current_at_voltage\n\n## Release notes"),
-        {**canonical, **sd})
+        canonical | sd)
     assert not any("single" in n for n in RUST_ONLY) and "currentatvoltage" not in RUST_ONLY
     for word in BANNED:
         assert any("banned text" in f for f in page_faults(word + "\n" + page, canonical))
