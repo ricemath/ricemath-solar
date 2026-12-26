@@ -3,3 +3,4 @@ Plan: replace local Measured with num_core::measured::Measured (Warning/Uncertai
 - 2026-12-26T09:45:46Z launcher: no commit for 60 s; 278 s elapsed. Files changed so far: Cargo.lock, Cargo.toml, docs/worker-notes/demand-baa00fa2446c4abcab7f9b1b890ad39a.md, python/pyo3/Cargo.toml, src/cell_temperature/uncertain_forms.rs, src/clearsky/uncertain_forms.rs, src/decomposition/uncertain_forms.rs, src/float.rs, src/geometry/uncertain_forms.rs, src/position/uncertain_forms.rs, src/position/uncertain_spa.rs, src/spa_geocentric/uncertain_forms.rs.
 lib builds with shared Measured (field reads auto-fixed). Next: tests/capi/wasm fixes, snapshot checker, gate, docs, tests/shared_measured.rs
 all targets build; next: new test, snapshot checker, gate hook, docs, locks
+new test + checker + gate step + AGENTS done; remaining: run tests/clippy, docs/README/CHANGELOG
