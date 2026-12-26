@@ -1996,7 +1996,7 @@ fn single_diode_edges_and_properties() {
     assert!(voltage_at_current(il + 1.0, il, i0, a, rs, 300.0).is_err());
     for huge in [f64::MAX, 1e300] {
         let r = open_circuit_voltage(huge, i0, a, rs, 300.0);
-        assert!(r.map_or(true, |v| v.is_finite()));
+        assert!(r.map_or(true, f64::is_finite));
     }
 }
 
@@ -2040,14 +2040,14 @@ fn batch_equals_scalar_loop() {
     let poa: Vec<f64> = (0..37).map(|i| 13.0 + f64::from(i) * 29.7).collect();
     let air: Vec<f64> = (0..37).map(|i| -5.0 + f64::from(i) * 0.9).collect();
     let wind: Vec<f64> = (0..37).map(|i| f64::from(i) * 0.31).collect();
-    assert!(!ricemath_solar::batch::batch_kernel().is_empty());
+    assert_ne!(ricemath_solar::batch::batch_kernel(), "");
     for force in [false, true] {
         let mut out = vec![Ok(0.0); 37];
         faiman_temperature_batch(&poa, &air, &wind, (25.0, 6.84), &mut out).unwrap();
         for i in 0..37 {
             let want = faiman_temperature(poa[i], air[i], wind[i], 25.0, 6.84).unwrap();
             assert_eq!(
-                out[i].clone().unwrap().to_bits(),
+                out[i].unwrap().to_bits(),
                 want.to_bits(),
                 "{force} {i}"
             );
@@ -2100,7 +2100,7 @@ fn panel_energy_day_ranges() {
     let double = run(48, 2.0, &p(30.0, 180.0, 2.0, 0.2)).unwrap();
     assert!(
         (double.output_kwh - 2.0 * base.output_kwh).abs() <= 1e-9 * base.output_kwh
-            && double.plane_energy == base.plane_energy
+            && double.plane_energy.to_bits() == base.plane_energy.to_bits()
     );
     assert!(run(24, -14.0, &p(0.0, 0.0, 1.0, 1.0)).is_ok());
     assert!(run(86_400, 14.0, &p(180.0, 360.0, 1.0, 1.0)).is_ok());

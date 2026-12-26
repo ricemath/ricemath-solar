@@ -127,9 +127,7 @@ def fixture_keys() -> dict:
             a = tuple(float(r[f"a{i}"]) for i in range(1, 11) if r[f"a{i}"] != "-")
             if r["function"] == "julian_day":
                 a = (*(float(v) for v in r["variant"].split("/")), *a)
-            keys.setdefault(r["function"], set()).update(
-                {a, tuple(to_f32(v) for v in a)}
-            )
+            keys.setdefault(r["function"], set()).update({a, tuple(to_f32(v) for v in a)})
     return keys
 
 
@@ -153,12 +151,12 @@ def fixture_limits() -> dict:
     return out
 
 
-def m(v: float) -> Any:
+def m(v: float) -> object:
     """Exact mpmath copy of a float input."""
     return mp.mpf(v)
 
 
-def row_shading(name: str, a: list) -> Any:
+def row_shading(name: str, a: list) -> object:
     """Evaluate the closed forms of tools/oracle/gen_row_shading.py (route O, 70 digits)."""
     p, q, r = (m(v) for v in a)
     d = mp.pi / 180
@@ -169,16 +167,14 @@ def row_shading(name: str, a: list) -> Any:
     return max(mp.mpf(0), min(mp.mpf(1), 1 - mp.sin(p * d) / (r * mp.sin((p + q) * d))))
 
 
-def sky_view(a: list) -> Any:
+def sky_view(a: list) -> object:
     """masked_sky_view_factor as in gen_row_shading.py: isotropic factor of tilt + mask."""
     return F.isotropic_sky_diffuse(F.MP, m(a[0]) + m(a[1]), mp.mpf(1))
 
 
 def table_point(rng: object) -> tuple:
     """Draw a strictly rising angle table with falling values in [0, 1] and an aoi."""
-    ang = sorted(
-        rng.choice(np.arange(1, 90), 5, replace=False) + rng.uniform(0, 0.9, 5)
-    )
+    ang = sorted(rng.choice(np.arange(1, 90), 5, replace=False) + rng.uniform(0, 0.9, 5))
     val = sorted(rng.uniform(0.0, 1.0, 5), reverse=True)
     return (rng.uniform(0.0, 100.0), *ang, *val)
 
@@ -220,7 +216,7 @@ def sun_times_point(rng: object) -> tuple:
     )
 
 
-def u(*ranges: tuple) -> Any:
+def u(*ranges: tuple) -> object:
     """Uniform draw in each range."""
     return lambda rng: tuple(rng.uniform(lo, hi) for lo, hi in ranges)
 
@@ -230,7 +226,7 @@ def mpl(a: list) -> list:
     return [m(v) for v in a]
 
 
-def DEC(function: str, variant: str) -> Any:
+def DEC(function: str, variant: str) -> object:
     """Return the gen_decomposition_more.evaluate oracle of one function and result field."""
     return lambda a: DM.evaluate(F.MP, function, variant, mpl(a))
 
@@ -400,11 +396,7 @@ EXTENDED = {
         "sun_times",
         10,
         sun_times_point,
-        lambda v: (
-            lambda a: ST.events(F.MP, list(a))[
-                ["transit", "sunrise", "sunset"].index(v)
-            ]
-        ),
+        lambda v: lambda a: ST.events(F.MP, list(a))[["transit", "sunrise", "sunset"].index(v)],
     ),
     "hour_angle": (
         ["-"],
@@ -418,11 +410,7 @@ EXTENDED = {
         "sun_geometry",
         10,
         u((-60, 60), (-23, 23), (-170, 170)),
-        lambda v: (
-            lambda a: SG.oracle(
-                "analytic_sun_position" if v == "zenith" else "azimuth", *a
-            )
-        ),
+        lambda v: lambda a: SG.oracle("analytic_sun_position" if v == "zenith" else "azimuth", *a),
     ),
     "sunset_hour_angle": (
         ["-"],
@@ -492,9 +480,7 @@ def data_limits(stem: str, name: str) -> tuple:
             if r["function"] != name:
                 continue
             key = tuple(
-                float(r[c])
-                for c in r
-                if c[:1] == "a" and c[1:].isdigit() and r[c] not in ("-", "")
+                float(r[c]) for c in r if c[:1] == "a" and c[1:].isdigit() and r[c] not in ("-", "")
             )
             keys.update({key, tuple(to_f32(v) for v in key)})
             if r.get("error", "-") != "-":
@@ -509,7 +495,7 @@ def data_limits(stem: str, name: str) -> tuple:
     return keys, k64, k32 or k64, small or 1.0
 
 
-def point_scale(f: Any, p: tuple, o: Any) -> float:
+def point_scale(f: object, p: tuple, o: object) -> float:
     """|o| + sum over the inputs of |a_i do/da_i| at 70 digits; 1 for an exact zero."""
     total = abs(o)
     for i, v in enumerate(p):
@@ -553,9 +539,7 @@ def main() -> None:
     """Draw the points and write the tsv."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
-    ap.add_argument(
-        "--new-scope", action="store_true", help="append the rows of SVERIF recheck 4"
-    )
+    ap.add_argument("--new-scope", action="store_true", help="append the rows of SVERIF recheck 4")
     opts = ap.parse_args()
     if opts.new_scope:
         new_scope_main()
@@ -575,9 +559,7 @@ def main() -> None:
         def draw(rng: object, ranges: list = ranges) -> tuple:
             return tuple(rng.uniform(lo, hi) for lo, hi in ranges)
 
-        for p in fresh_inputs(
-            rng, pts, draw, keys.get(name, set()), (SPEC_COUNT, True)
-        ):
+        for p in fresh_inputs(rng, pts, draw, keys.get(name, set()), (SPEC_COUNT, True)):
             o = f(mpl(p))
             x = F.np_textbook(name, *p)
             # Point-specific spec scale: |o| + sum |a_i do/da_i| at 70 digits (1 for an exact zero).
@@ -642,7 +624,7 @@ FLUIDS = "importlib.util.find_spec('fluids') is None"
 X_SPA_MAX = [0.0]
 
 
-def spa_x(route: object) -> Any:
+def spa_x(route: object) -> object:
     """Return the route X (fluids) function of an SPA row, or None when fluids is absent."""
     return route if HAS_FLUIDS else None
 
@@ -657,9 +639,7 @@ def spa_x_value(name: str, field: str, x: dict, o: object) -> float:
     return float(x[field])
 
 
-def fresh_inputs(
-    rng: object, fixed: list, draw: object, keys: set, want: tuple
-) -> list:
+def fresh_inputs(rng: object, fixed: list, draw: object, keys: set, want: tuple) -> list:
     """Return fixed points then draws: `count` inputs in no fixture after either rounding.
 
     `want` is (count, f32): the number of points and whether the inputs are rounded to f32.
@@ -850,9 +830,7 @@ ORIGINAL = {
             erbs_point(0.8005, 20.1, 1380.2),
             (120.5, 87.5, 1361.0),
         ],
-        lambda r: erbs_point(
-            r.uniform(0.01, 0.99), r.uniform(0, 86), r.uniform(1320, 1420)
-        ),
+        lambda r: erbs_point(r.uniform(0.01, 0.99), r.uniform(0, 86), r.uniform(1320, 1420)),
         lambda a: F.erbs(F.MP, *a),
         None,
         None,
@@ -970,11 +948,7 @@ def original_rows(rng: object, keys: dict, limits: dict) -> list:
                 if isinstance(x, dict):
                     xv = spa_x_value(name, field, x, o)
                 else:
-                    xv = (
-                        None
-                        if x is None or abs(float(x) - float(o)) > 1e-6 * scale
-                        else x
-                    )
+                    xv = None if x is None or abs(float(x) - float(o)) > 1e-6 * scale else x
                 rows.append(out_row(name, field, p, (o, xv), (lim, scale)))
     return rows
 
@@ -1003,13 +977,13 @@ def fixture_lines(names: tuple) -> list:
     return out
 
 
-def i_curve(w: Any, c: list) -> Any:
+def i_curve(w: object, c: list) -> object:
     """I(w) = IL - I0 expm1(w/a) - w/Rsh (c = il, i0, a, rs, rsh; rsh 0 means infinite)."""
     il, i0, a, _rs, g = c
     return il - i0 * mp.expm1(w / a) - w * g
 
 
-def bisect(f: Any, lo: Any, hi: Any) -> Any:
+def bisect(f: object, lo: object, hi: object) -> object:
     """Root of an increasing f on [lo, hi] (f(lo) < 0 < f(hi)), 260 steps."""
     for _ in range(260):
         mid = (lo + hi) / 2
@@ -1020,7 +994,7 @@ def bisect(f: Any, lo: Any, hi: Any) -> Any:
     return (lo + hi) / 2
 
 
-def diode(name: str, a: list) -> Any:
+def diode(name: str, a: list) -> object:
     """Route O of the four single-diode functions: bisection on the spec equation at 70 digits."""
     q = [m(v) for v in a]
     if name == "current_at_voltage":
@@ -1041,20 +1015,14 @@ def diode(name: str, a: list) -> Any:
     return diode("voltage_at_current", [0.0, *a])
 
 
-def lambert_current(a: list) -> Any:
+def lambert_current(a: list) -> object:
     """Second method for I(v) with rs > 0 and finite rsh: the Lambert W closed form."""
     v, il, i0, ad, rs, rsh = (m(x) for x in a)
-    arg = (
-        rs
-        * rsh
-        * i0
-        / (ad * (rs + rsh))
-        * mp.exp(rsh * (rs * (il + i0) + v) / (ad * (rs + rsh)))
-    )
+    arg = rs * rsh * i0 / (ad * (rs + rsh)) * mp.exp(rsh * (rs * (il + i0) + v) / (ad * (rs + rsh)))
     return (rsh * (il + i0) - v) / (rs + rsh) - ad / rs * mp.lambertw(arg).real
 
 
-def sd_scale(name: str, p: tuple, o: Any) -> float:
+def sd_scale(name: str, p: tuple, o: object) -> float:
     """|o| + sum |a do/da| over the finite non-zero inputs."""
     total = abs(o)
     for i, v in enumerate(p):
@@ -1067,7 +1035,7 @@ def sd_scale(name: str, p: tuple, o: Any) -> float:
     return max(float(total), 1.0)
 
 
-def rows_delta_t(fresh: Any, add: Any, u: Any) -> None:
+def rows_delta_t(fresh: object, add: object, u: object) -> None:
     """delta_t: both ends, each side of each border, draws."""
     edge = [-1999.9, 5999.9]
     for b in GD.BORDERS:
@@ -1084,7 +1052,7 @@ def rows_delta_t(fresh: Any, add: Any, u: Any) -> None:
         )
 
 
-def rows_airmass(fresh: Any, add: Any, u: Any) -> None:
+def rows_airmass(fresh: object, add: object, u: object) -> None:
     """airmass_kasten1966: range ends, steep end, draws."""
     # airmass_kasten1966: range ends, steep end, draws.
     zf = [(0.0007,), (89.9,), (89.99,), (85.3,), (60.2,)]
@@ -1101,7 +1069,7 @@ def rows_airmass(fresh: Any, add: Any, u: Any) -> None:
         )
 
 
-def rows_disc_kn(fresh: Any, add: Any, u: Any) -> None:
+def rows_disc_kn(fresh: object, add: object, u: object) -> None:
     """disc_kn: kt each side of 0.60 and 1, am each side of 12."""
     # disc_kn: kt each side of 0.60 and of 1, am each side of 12.
     kf = [
@@ -1115,7 +1083,10 @@ def rows_disc_kn(fresh: Any, add: Any, u: Any) -> None:
         (0.7, 20.5),
     ]
     for p in fresh("k", kf, u((0, 1), (0.2, 14)), 30):
-        f = lambda a: GS.evaluate("disc_kn", a, "mp")
+
+        def f(a: list) -> object:
+            return GS.evaluate("disc_kn", a, "mp")
+
         o = f(list(p))
         add(
             "disc_kn",
@@ -1127,7 +1098,7 @@ def rows_disc_kn(fresh: Any, add: Any, u: Any) -> None:
         )
 
 
-def rows_disc(fresh: Any, add: Any, u: Any) -> None:
+def rows_disc(fresh: object, add: object, u: object) -> None:
     """disc: kt capped, am capped, ghi 0."""
     # disc: kt capped, am capped, ghi 0.
     df = [
@@ -1139,22 +1110,23 @@ def rows_disc(fresh: Any, add: Any, u: Any) -> None:
         (5.5, 88.7, 1322.9, 14.7),
     ]
     for p in fresh("k", df, u((0, 1200), (0, 89), (1300, 1420), (1, 15)), 30):
-        f = lambda a: GS.evaluate("disc", a, "mp")
+
+        def f(a: list) -> object:
+            return GS.evaluate("disc", a, "mp")
+
         o = f(list(p))
         add("disc", "-", p, o, GS.evaluate("disc", list(p), "x"), point_scale(f, p, o))
 
 
-def rows_perez(fresh: Any, add: Any, u: Any) -> None:
-    """perez sky diffuse and components."""
+def rows_perez(fresh: object, add: object, u: object) -> None:
+    """Perez sky diffuse and components."""
     # perez: sky diffuse and the three components, dhi 0 edge, draws.
     pf = [
         (35.3, 181.3, 40.1, 175.7, 700.3, 90.1, 1361.3, 1.5),
         (0.0, 0.0, 88.1, 10.2, 5.5, 3.3, 1411.1, 20.5),
         (90.1, 270.3, 20.2, 270.3, 0.5, 400.7, 1361.3, 1.1),
     ]
-    pr = u(
-        (0, 180), (0, 360), (0, 89), (0, 360), (0, 900), (1, 300), (1300, 1420), (1, 10)
-    )
+    pr = u((0, 180), (0, 360), (0, 89), (0, 360), (0, 900), (1, 300), (1300, 1420), (1, 10))
     for p in fresh("k", pf, pr, 36):
         for name, part, field in (
             ("perez_sky_diffuse", "-", "-"),
@@ -1162,15 +1134,15 @@ def rows_perez(fresh: Any, add: Any, u: Any) -> None:
             ("perez_components", "1", "1"),
             ("perez_components", "2", "2"),
         ):
-            if name == "perez_components" and p not in [q for q in pts_cache(p)][:12]:
+            if name == "perez_components" and p not in list(pts_cache(p))[:12]:
                 continue
             o, sc = GP.oracle(name, part, [m(v) for v in p])
             x = GP.mirror(name, part, list(p), np.float64)
             add(name, field, p, o, x, float(max(sc, abs(o), 1)))
 
 
-def rows_diode(fresh: Any, add: Any, u: Any, rng: Any) -> None:
-    """single diode: circuits with rs 0, rsh large, draws."""
+def rows_diode(fresh: object, add: object, u: object, rng: object) -> None:
+    """Single diode: circuits with rs 0, rsh large, draws."""
     # single diode: circuits with rs 0, rsh large, draws; v and i inside the curve.
     cf = [
         (5.9, 1.3e-10, 1.7, 0.31, 310.0),
@@ -1198,24 +1170,21 @@ def rows_diode(fresh: Any, add: Any, u: Any, rng: Any) -> None:
             args = [lead, *c]
             p = tuple(args)
             o = diode(name, args)
-            x = (
-                lambert_current(args)
-                if name == "current_at_voltage" and rs > 0
-                else None
-            )
+            x = lambert_current(args) if name == "current_at_voltage" and rs > 0 else None
             add(name, "-", p, o, x, sd_scale(name, p, o))
 
 
 class Maker:
     """Draws fresh points and appends rows."""
 
-    def __init__(self, rows: list, rng: Any, taken: list) -> None:
+    def __init__(self, rows: list, rng: object, taken: list) -> None:
+        """Keep the output rows, the random source and the fixture lines."""
         self.rows = rows
         self.rng = rng
         self.taken = taken
 
-    def fresh(self, _name: str, fixed: list, draw: Any, count: int) -> list:
-        """Fixed points first, then draws; none that a fixture line holds."""
+    def fresh(self, _name: str, fixed: list, draw: object, count: int) -> list:
+        """Return fixed points first, then draws; none that a fixture line holds."""
         out: list = []
         pend = fixed.copy()
         while len(out) < count:
@@ -1228,12 +1197,15 @@ class Maker:
             out.append(p)
         return out
 
-    def add(
-        self, name: str, field: str, p: tuple, o: Any, x: Any, scale: float
-    ) -> None:
-        """Check the second method against mpmath, then keep the row."""
-        if x is not None and abs(float(x) - float(o)) > 1e-9 * scale:
-            raise SystemExit(f"{name} {p}: second method differs from mpmath")
+    def add(self, name: str, field: str, p: tuple, o: object, *rest: object) -> None:
+        """Check the second method against mpmath, then keep the row.
+
+        rest is the second-method value and the scale.
+        """
+        x, scale = rest
+        if x is not None and abs(float(x) - float(o)) > 1e-9 * float(scale):
+            msg = f"{name} {p}: second method differs from mpmath"
+            raise SystemExit(msg)
         self.rows.append(out_row(name, field, p, (o, x), (NEW_K, scale)))
 
 
@@ -1261,7 +1233,7 @@ def new_scope_rows() -> list:
 
 
 def pts_cache(p: tuple) -> list:
-    """Placeholder that keeps the component rows to the first twelve perez points."""
+    """Keep the component rows to the first twelve perez points."""
     PEREZ_SEEN.setdefault("n", [])
     if p not in PEREZ_SEEN["n"]:
         PEREZ_SEEN["n"].append(p)
@@ -1284,8 +1256,7 @@ def new_scope_main() -> None:
     )
     rows = new_scope_rows()
     lines.append(
-        NEW_MARK
-        + f"{len(rows)} rows; functions added since 2026-12-07; inputs exact f32 values; "
+        NEW_MARK + f"{len(rows)} rows; functions added since 2026-12-07; inputs exact f32 values; "
         "route O mpmath 70 digits (bisection of the spec equation, formulas of tools/oracle); "
         "route X column: numpy or the Lambert W form, '-' when none; k64 = k32 = 256"
     )
