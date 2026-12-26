@@ -33,8 +33,25 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         };
         let result = panel_energy_day(2026, month, 21, 1.0, &site, &panel, &sky, steps)?;
         let args = [
-            2026.0, f64::from(month), 21.0, 1.0, latitude, 11.0, 500.0, 954.6, 12.0,
-            0.5667, tilt, 180.0, 10.0, 0.2, turbidity, 0.2, 1361.0, 69.2, f64::from(steps),
+            2026.0,
+            f64::from(month),
+            21.0,
+            1.0,
+            latitude,
+            11.0,
+            500.0,
+            954.6,
+            12.0,
+            0.5667,
+            tilt,
+            180.0,
+            10.0,
+            0.2,
+            turbidity,
+            0.2,
+            1361.0,
+            69.2,
+            f64::from(steps),
         ];
         let values = [
             result.beam,
