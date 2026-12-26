@@ -139,8 +139,9 @@ REPLAY-ROW.
         STOP RUN
     END-IF
     COMPUTE W-INDEX = FUNCTION NUMVAL(C3)
-*>  Function numbers 57 to 62 are the single-diode functions; single_diode.cob replays them.
-    IF W-INDEX < 57
+*>  Function numbers 55 and 56 are the Perez functions and 57 to 62 the single-diode functions;
+*>  their own tests replay them.
+    IF W-INDEX < 55
         PERFORM REPLAY-KNOWN-ROW
     END-IF.
 
