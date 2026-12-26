@@ -177,6 +177,10 @@ fn main() -> Result<(), Failure> {
     );
     both!("data/iam_more.tsv", "data/iam_more_f32.tsv");
     both!("data/row_shading.tsv", "data/row_shading_f32.tsv");
+    both!(
+        "data/perez_sky_diffuse.tsv",
+        "data/perez_sky_diffuse_f32.tsv"
+    );
     both!("data/single_diode.tsv", "data/single_diode_f32.tsv");
     both!("data/sun_geometry.tsv", "data/sun_geometry_f32.tsv");
     one!(f64, "data/delta_t.tsv");
