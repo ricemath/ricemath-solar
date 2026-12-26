@@ -78,8 +78,10 @@ package body Disc_Tests is
       Assert (Errors > 25, File & ": error rows" & Errors'Image);
    end Replay_File;
 
-   procedure Replay_Float is new Replay_File (Float, "../tests/data/disc_f32.tsv");
-   procedure Replay_Long is new Replay_File (Long_Float, "../tests/data/disc.tsv");
+   procedure Replay_Float is new
+     Replay_File (Float, "../tests/data/disc_f32.tsv");
+   procedure Replay_Long is new
+     Replay_File (Long_Float, "../tests/data/disc.tsv");
 
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
