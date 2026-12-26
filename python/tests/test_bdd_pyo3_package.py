@@ -158,6 +158,12 @@ def test_workspace_excludes_python_pyo3() -> None:
         "+[patch.crates-io]",
         '+ricemath-core = { path = "vendor/generated/num-core" }',
     }
+    # the package include list leaves out the repository tests ("!" lines and their comment)
+    changed = [
+        line
+        for line in changed
+        if not line.startswith(('+    "!/', "+    # Tests that read a file", "+    # compiler stay"))
+    ]
     assert set(changed) <= allowed, changed
     assert manifest["features"] == {"default": ["std"], "std": [], "simd": []}
     metadata = json.loads(
