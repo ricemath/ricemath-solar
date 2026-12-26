@@ -9,6 +9,7 @@
 
 #include "mex.h"
 #include "ricemath_solar.h"
+#include "ricemath_solar_bulk.h"
 #include "ricemath_solar_mex_table.h"
 #include "ricemath_solar_mex_propagate.h"
 
@@ -359,6 +360,88 @@ static void propagate_call(int nrhs, const mxArray *prhs[], int nlhs, mxArray *p
   plhs[0] = r;
 }
 
+#define RM_BULK_MAX_INPUTS 8U
+
+static unsigned long bulk_calls_made = 0UL;
+
+typedef struct {
+  const double *in[RM_BULK_MAX_INPUTS];
+  uint64_t lengths[RM_BULK_MAX_INPUTS];
+  const mwSize *dims;
+  mwSize ndim;
+  size_t rows;
+} rm_bulk_args;
+
+/* Check the input arrays and find the common shape. */
+static void bulk_inputs(int nrhs, const mxArray *prhs[], rm_bulk_args *b)
+{
+  for (size_t k = 0; k < (size_t)nrhs - 2U; k++) {
+    const mxArray *a = prhs[k + 2U];
+    if (!mxIsDouble(a) || mxIsComplex(a) || mxIsSparse(a)) {
+      mexErrMsgIdAndTxt("ricemath:solar:type", "argument %d must be a real double array",
+                        (int)k + 2);
+    }
+    b->lengths[k] = (uint64_t)mxGetNumberOfElements(a);
+    b->in[k] = mxGetNumberOfElements(a) > 0U ? mxGetPr(a) : NULL;
+    if (b->lengths[k] == 1U) {
+      continue;
+    }
+    if (b->dims == NULL) {
+      b->dims = mxGetDimensions(a);
+      b->ndim = mxGetNumberOfDimensions(a);
+      b->rows = mxGetNumberOfElements(a);
+    } else if (mxGetNumberOfDimensions(a) != b->ndim ||
+               memcmp(mxGetDimensions(a), b->dims, (size_t)b->ndim * sizeof *b->dims) != 0) {
+      mexErrMsgIdAndTxt("ricemath:solar:size", "argument %d has a different size", (int)k + 2);
+    }
+  }
+}
+
+/* bulk, name, in1, ...: one call of the C library for the whole column. An input with one element
+ * is used for every row; every other input has the size of the first one that is not scalar.
+ * The results are the values (NaN for a bad row) and the int32 status of each row. */
+static void bulk_command(int nrhs, const mxArray *prhs[], int nlhs, mxArray *plhs[])
+{
+  char name[RM_ID_LEN];
+  if (nrhs < 2 || !mxIsChar(prhs[1]) || mxGetString(prhs[1], name, sizeof name) != 0 ||
+      (size_t)nrhs - 2U > RM_BULK_MAX_INPUTS) {
+    mexErrMsgIdAndTxt("ricemath:solar:nargin", "bulk takes a name and at most 8 inputs");
+  }
+  rm_bulk_args b = {{NULL}, {1U, 1U, 1U, 1U, 1U, 1U, 1U, 1U}, NULL, 2, 1U};
+  bulk_inputs(nrhs, prhs, &b);
+  const mwSize *dims = b.dims;
+  const mwSize ndim = b.ndim;
+  const size_t rows = b.rows;
+  const double *const *in = b.in;
+  const uint64_t *lengths = b.lengths;
+  const mwSize scalar_dims[2] = {1, 1};
+  uint32_t id = 0U;
+  if (rm_solar_bulk_function_id(name, &id, NULL) != 0) {
+    mexErrMsgIdAndTxt("ricemath:solar:unknown", "unknown function %s", name);
+  }
+  mxArray *values = mxCreateNumericArray(ndim, dims != NULL ? dims : scalar_dims, mxDOUBLE_CLASS,
+                                         mxREAL);
+  mxArray *codes = mxCreateNumericArray(ndim, dims != NULL ? dims : scalar_dims, mxINT32_CLASS,
+                                        mxREAL);
+  double *const outputs[1] = {rows > 0U ? mxGetPr(values) : NULL};
+  bulk_calls_made++;
+  const int32_t code = rm_solar_bulk_call(id, (uint64_t)rows, in, lengths, outputs,
+                                          rows > 0U ? (int32_t *)mxGetData(codes) : NULL, NULL);
+  if (code != 0) {
+    mxDestroyArray(values);
+    mxDestroyArray(codes);
+    mexErrMsgIdAndTxt("ricemath:solar:size", "the inputs do not fit the function %s", name);
+    return;
+  }
+  plhs[0] = values;
+  if (nlhs >= 2) {
+    mxDestroyArray(plhs[1]);
+    plhs[1] = codes;
+  } else {
+    mxDestroyArray(codes);
+  }
+}
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
   char name[RM_ID_LEN];
@@ -378,6 +461,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     plhs[0] = mxCreateString(rm_solar_version());
   } else if (strcmp(name, "functions") == 0) {
     functions_command(plhs);
+  } else if (strcmp(name, "bulk") == 0) {
+    bulk_command(nrhs, prhs, nlhs, plhs);
+  } else if (strcmp(name, "bulk_calls") == 0) {
+    plhs[0] = mxCreateDoubleScalar((double)bulk_calls_made);
   } else if (strcmp(name, "propagate_info") == 0) {
     propagate_info(nrhs, prhs, plhs);
   } else if (strcmp(name, "propagate") == 0) {
