@@ -1,6 +1,9 @@
 package solar
 
-import "errors"
+import (
+	"errors"
+	"math"
+)
 
 // Row status codes of a bulk call; they are the codes of the Rust, C and Python bulk calls.
 const (
@@ -70,11 +73,11 @@ func BulkCall(name string, inputs [][]float64, out []float64, status []int32) er
 		case err == nil:
 			out[r], status[r] = v, BulkOK
 		case errors.Is(err, ErrInvalidInput):
-			out[r], status[r] = nan(), BulkInvalidInput
+			out[r], status[r] = math.NaN(), BulkInvalidInput
 		case errors.Is(err, ErrNoValue):
-			out[r], status[r] = nan(), BulkNoValue
+			out[r], status[r] = math.NaN(), BulkNoValue
 		default:
-			out[r], status[r] = nan(), BulkOther
+			out[r], status[r] = math.NaN(), BulkOther
 		}
 	}
 	return nil

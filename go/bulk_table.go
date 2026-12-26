@@ -4,13 +4,25 @@ package solar
 // table. The functions that the Go port does not have (airmass_kasten1966, disc_kn, disc, delta_t,
 // current_at_voltage, voltage_at_current, open_circuit_voltage, short_circuit_current) are not in it.
 var bulkTable = [...]bulkFunction{
-	{"sandia_module_temperature", 5, func(x *[bulkMaxInputs]float64) (float64, error) { return SandiaModuleTemperature(x[0], x[1], x[2], x[3], x[4]) }},
-	{"sandia_cell_temperature", 6, func(x *[bulkMaxInputs]float64) (float64, error) { return SandiaCellTemperature(x[0], x[1], x[2], x[3], x[4], x[5]) }},
-	{"faiman_temperature", 5, func(x *[bulkMaxInputs]float64) (float64, error) { return FaimanTemperature(x[0], x[1], x[2], x[3], x[4]) }},
-	{"pvsyst_temperature", 7, func(x *[bulkMaxInputs]float64) (float64, error) { return PvsystTemperature(x[0], x[1], x[2], x[3], x[4], x[5], x[6]) }},
+	{"sandia_module_temperature", 5, func(x *[bulkMaxInputs]float64) (float64, error) {
+		return SandiaModuleTemperature(x[0], x[1], x[2], x[3], x[4])
+	}},
+	{"sandia_cell_temperature", 6, func(x *[bulkMaxInputs]float64) (float64, error) {
+		return SandiaCellTemperature(x[0], x[1], x[2], x[3], x[4], x[5])
+	}},
+	{"faiman_temperature", 5, func(x *[bulkMaxInputs]float64) (float64, error) {
+		return FaimanTemperature(x[0], x[1], x[2], x[3], x[4])
+	}},
+	{"pvsyst_temperature", 7, func(x *[bulkMaxInputs]float64) (float64, error) {
+		return PvsystTemperature(x[0], x[1], x[2], x[3], x[4], x[5], x[6])
+	}},
 	{"ross_temperature", 3, func(x *[bulkMaxInputs]float64) (float64, error) { return RossTemperature(x[0], x[1], x[2]) }},
-	{"noct_simple_temperature", 5, func(x *[bulkMaxInputs]float64) (float64, error) { return NoctSimpleTemperature(x[0], x[1], x[2], x[3], x[4]) }},
-	{"generic_linear_temperature", 7, func(x *[bulkMaxInputs]float64) (float64, error) { return GenericLinearTemperature(x[0], x[1], x[2], x[3], x[4], x[5], x[6]) }},
+	{"noct_simple_temperature", 5, func(x *[bulkMaxInputs]float64) (float64, error) {
+		return NoctSimpleTemperature(x[0], x[1], x[2], x[3], x[4])
+	}},
+	{"generic_linear_temperature", 7, func(x *[bulkMaxInputs]float64) (float64, error) {
+		return GenericLinearTemperature(x[0], x[1], x[2], x[3], x[4], x[5], x[6])
+	}},
 	{"haurwitz_ghi", 1, func(x *[bulkMaxInputs]float64) (float64, error) { return HaurwitzGhi(x[0]) }},
 	{"clearness_index", 3, func(x *[bulkMaxInputs]float64) (float64, error) { return ClearnessIndex(x[0], x[1], x[2]) }},
 	{"erbs_diffuse_fraction", 1, func(x *[bulkMaxInputs]float64) (float64, error) { return ErbsDiffuseFraction(x[0]) }},
@@ -35,13 +47,23 @@ var bulkTable = [...]bulkFunction{
 	{"schlick_iam", 1, func(x *[bulkMaxInputs]float64) (float64, error) { return SchlickIam(x[0]) }},
 	{"hour_angle", 3, func(x *[bulkMaxInputs]float64) (float64, error) { return HourAngle(x[0], x[1], x[2]) }},
 	{"sunset_hour_angle", 2, func(x *[bulkMaxInputs]float64) (float64, error) { return SunsetHourAngle(x[0], x[1]) }},
-	{"daily_extraterrestrial_horizontal", 3, func(x *[bulkMaxInputs]float64) (float64, error) { return DailyExtraterrestrialHorizontal(x[0], x[1], x[2]) }},
+	{"daily_extraterrestrial_horizontal", 3, func(x *[bulkMaxInputs]float64) (float64, error) {
+		return DailyExtraterrestrialHorizontal(x[0], x[1], x[2])
+	}},
 	{"isotropic_sky_diffuse", 2, func(x *[bulkMaxInputs]float64) (float64, error) { return IsotropicSkyDiffuse(x[0], x[1]) }},
 	{"ground_diffuse", 3, func(x *[bulkMaxInputs]float64) (float64, error) { return GroundDiffuse(x[0], x[1], x[2]) }},
 	{"beam_component", 5, func(x *[bulkMaxInputs]float64) (float64, error) { return BeamComponent(x[0], x[1], x[2], x[3], x[4]) }},
-	{"hay_davies_sky_diffuse", 7, func(x *[bulkMaxInputs]float64) (float64, error) { return HayDaviesSkyDiffuse(x[0], x[1], x[2], x[3], x[4], x[5], x[6]) }},
-	{"reindl_sky_diffuse", 8, func(x *[bulkMaxInputs]float64) (float64, error) { return ReindlSkyDiffuse(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7]) }},
-	{"klucher_sky_diffuse", 6, func(x *[bulkMaxInputs]float64) (float64, error) { return KlucherSkyDiffuse(x[0], x[1], x[2], x[3], x[4], x[5]) }},
+	{"hay_davies_sky_diffuse", 7, func(x *[bulkMaxInputs]float64) (float64, error) {
+		return HayDaviesSkyDiffuse(x[0], x[1], x[2], x[3], x[4], x[5], x[6])
+	}},
+	{"reindl_sky_diffuse", 8, func(x *[bulkMaxInputs]float64) (float64, error) {
+		return ReindlSkyDiffuse(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7])
+	}},
+	{"klucher_sky_diffuse", 6, func(x *[bulkMaxInputs]float64) (float64, error) {
+		return KlucherSkyDiffuse(x[0], x[1], x[2], x[3], x[4], x[5])
+	}},
 	{"king_sky_diffuse", 4, func(x *[bulkMaxInputs]float64) (float64, error) { return KingSkyDiffuse(x[0], x[1], x[2], x[3]) }},
-	{"perez_sky_diffuse", 8, func(x *[bulkMaxInputs]float64) (float64, error) { return PerezSkyDiffuse(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7]) }},
+	{"perez_sky_diffuse", 8, func(x *[bulkMaxInputs]float64) (float64, error) {
+		return PerezSkyDiffuse(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7])
+	}},
 }
