@@ -334,3 +334,387 @@ of = "clearsky_index"
 ["clearsky_index_propagate"]
 kind = "same-as"
 of = "clearsky_index"
+
+# Part 2: geometry
+["cos_angle_of_incidence"]
+kind = "derived"
+method = "docs/methods/geometry.md#cos_angle_of_incidence"
+note = "Dot product of the sun vector and the plane normal; see the method section."
+
+["relative_air_mass"]
+kind = "published"
+method = "docs/methods/geometry.md#relative_air_mass"
+refs = [
+  {work = "kasten1989", locator = "missing", read = "none", role = "formula"},
+  {work = "young1994", locator = "missing", read = "none", role = "see-also"},
+]
+note = "Three fitted constants cannot be derived. Neither work was read."
+
+["absolute_air_mass"]
+kind = "definition"
+method = "docs/methods/geometry.md#absolute_air_mass"
+note = "Scale by the ratio of the pressure to 101325 Pa."
+
+["extraterrestrial_irradiance"]
+kind = "published"
+method = "docs/methods/geometry.md#extraterrestrial_irradiance"
+refs = [
+  {work = "spencer1971", locator = "missing", read = "none", role = "formula"},
+]
+note = "Fitted Fourier coefficients cannot be derived. The work was not read."
+
+["tracker_ideal_rotation"]
+kind = "derived"
+method = "docs/methods/geometry.md#tracker_ideal_rotation"
+refs = [
+  {work = "marion2013", locator = "missing", read = "none", role = "see-also"},
+  {work = "anderson2020", locator = "missing", read = "none", role = "see-also"},
+]
+note = "Vector projection in the tracker frame; the two works are see-also and were not read."
+
+["tracker_rotation"]
+kind = "published"
+method = "docs/methods/geometry.md#tracker_rotation"
+refs = [
+  {work = "marion2013", locator = "missing", read = "none", role = "algorithm"},
+  {work = "anderson2020", locator = "missing", read = "none", role = "see-also"},
+]
+note = "The code has no slope-aware backtracking; Anderson and Mikofski (2020) is see-also only."
+
+["tracker_surface"]
+kind = "derived"
+method = "docs/methods/geometry.md#tracker_surface"
+note = "Rotation of the panel normal about the tracker axis; see the method section."
+
+["profile_angle"]
+kind = "derived"
+method = "docs/methods/geometry.md#profile_angle"
+refs = [
+  {work = "passias1984", locator = "missing", read = "none", role = "see-also"},
+]
+note = "Projection of the sun vector on the plane normal to the rows."
+
+["masking_angle"]
+kind = "textbook"
+method = "docs/methods/geometry.md#masking_angle"
+note = "Row geometry stated in the section; no work is registered and no derivation is written."
+
+["row_shaded_fraction"]
+kind = "published"
+method = "docs/methods/geometry.md#row_shaded_fraction"
+refs = [
+  {work = "passias1984", locator = "missing", read = "none", role = "formula"},
+]
+note = "The work was not read."
+
+["masked_sky_view_factor"]
+kind = "textbook"
+method = "docs/methods/geometry.md#masked_sky_view_factor"
+note = "The step that adds the masking angle to the tilt is stated, not derived or sourced."
+
+"tracker_rotation_u" = {kind = "same-as", of = "tracker_rotation"}
+"tracker_rotation_propagate" = {kind = "same-as", of = "tracker_rotation"}
+"tracker_surface_u" = {kind = "same-as", of = "tracker_surface"}
+"tracker_surface_propagate" = {kind = "same-as", of = "tracker_surface"}
+"cos_angle_of_incidence_u" = {kind = "same-as", of = "cos_angle_of_incidence"}
+"cos_angle_of_incidence_propagate" = {kind = "same-as", of = "cos_angle_of_incidence"}
+"relative_air_mass_u" = {kind = "same-as", of = "relative_air_mass"}
+"relative_air_mass_propagate" = {kind = "same-as", of = "relative_air_mass"}
+"absolute_air_mass_u" = {kind = "same-as", of = "absolute_air_mass"}
+"absolute_air_mass_propagate" = {kind = "same-as", of = "absolute_air_mass"}
+"extraterrestrial_irradiance_u" = {kind = "same-as", of = "extraterrestrial_irradiance"}
+"extraterrestrial_irradiance_propagate" = {kind = "same-as", of = "extraterrestrial_irradiance"}
+"tracker_ideal_rotation_u" = {kind = "same-as", of = "tracker_ideal_rotation"}
+"tracker_ideal_rotation_propagate" = {kind = "same-as", of = "tracker_ideal_rotation"}
+"profile_angle_u" = {kind = "same-as", of = "profile_angle"}
+"profile_angle_propagate" = {kind = "same-as", of = "profile_angle"}
+"masking_angle_u" = {kind = "same-as", of = "masking_angle"}
+"masking_angle_propagate" = {kind = "same-as", of = "masking_angle"}
+"row_shaded_fraction_u" = {kind = "same-as", of = "row_shaded_fraction"}
+"row_shaded_fraction_propagate" = {kind = "same-as", of = "row_shaded_fraction"}
+"masked_sky_view_factor_u" = {kind = "same-as", of = "masked_sky_view_factor"}
+"masked_sky_view_factor_propagate" = {kind = "same-as", of = "masked_sky_view_factor"}
+
+# Part 2: iam
+["ashrae_iam"]
+kind = "published"
+method = "docs/methods/iam.md#ashrae_iam"
+note = "No work for the form is registered; b0 is an empirical constant."
+
+["martin_ruiz_iam"]
+kind = "published"
+method = "docs/methods/iam.md#martin_ruiz_iam"
+refs = [
+  {work = "martin2001", locator = "missing", read = "none", role = "formula"},
+]
+note = "The work was not read."
+
+["physical_iam"]
+kind = "derived"
+method = "docs/methods/iam.md#physical_iam"
+note = "Snell, Fresnel and Beer-Lambert for one interface, normalised to normal incidence; see the method section."
+
+["schlick_iam"]
+kind = "published"
+method = "docs/methods/iam.md#schlick_iam"
+refs = [
+  {work = "schlick1994", locator = "missing", read = "none", role = "formula"},
+]
+note = "The work was not read."
+
+["sapm_iam"]
+kind = "published"
+method = "docs/methods/iam.md#sapm_iam"
+refs = [
+  {work = "king2004", locator = "missing", read = "none", role = "formula"},
+]
+note = "Fitted polynomial coefficients cannot be derived. The work was not read."
+
+["table_iam"]
+kind = "definition"
+method = "docs/methods/iam.md#table_iam"
+note = "Linear interpolation of a user table."
+
+"ashrae_iam_u" = {kind = "same-as", of = "ashrae_iam"}
+"ashrae_iam_propagate" = {kind = "same-as", of = "ashrae_iam"}
+"martin_ruiz_iam_u" = {kind = "same-as", of = "martin_ruiz_iam"}
+"martin_ruiz_iam_propagate" = {kind = "same-as", of = "martin_ruiz_iam"}
+"physical_iam_u" = {kind = "same-as", of = "physical_iam"}
+"physical_iam_propagate" = {kind = "same-as", of = "physical_iam"}
+"schlick_iam_u" = {kind = "same-as", of = "schlick_iam"}
+"schlick_iam_propagate" = {kind = "same-as", of = "schlick_iam"}
+
+# Part 2: position, SPA and time
+["solar_position"]
+kind = "algorithm"
+method = "docs/methods/position.md#solar_position"
+refs = [
+  {work = "reda2004", locator = "missing", read = "none", role = "algorithm"},
+]
+note = "The work was not read."
+
+["sun_rise_transit_set"]
+kind = "algorithm"
+method = "docs/methods/position.md#sun_rise_transit_set"
+refs = [
+  {work = "reda2004", locator = "missing", read = "none", role = "algorithm"},
+]
+note = "The work was not read; the section was written from the code."
+
+["hour_angle"]
+kind = "derived"
+method = "docs/methods/position.md#hour_angle"
+note = "Earth rotation of 15 degrees per hour and the equation of time; see the method section."
+
+["analytic_sun_position"]
+kind = "derived"
+method = "docs/methods/position.md#analytic_sun_position"
+note = "Rotation from equatorial to horizon axes; see the method section."
+
+["sunset_hour_angle"]
+kind = "derived"
+method = "docs/methods/position.md#sunset_hour_angle"
+note = "The zenith equation at 90 degrees; see the method section."
+
+["daily_extraterrestrial_horizontal"]
+kind = "derived"
+method = "docs/methods/position.md#daily_extraterrestrial_horizontal"
+note = "Integral of the horizontal irradiance over the day; see the method section."
+
+["spa_geocentric"]
+kind = "algorithm"
+method = "docs/methods/spa_geocentric.md#spa_geocentric"
+refs = [
+  {work = "reda2004", locator = "missing", read = "none", role = "algorithm"},
+  {work = "reda2004", locator = "missing", read = "none", role = "constants"},
+]
+note = "The work was not read; the term tables were written from memory and checked by values."
+
+["spa_topocentric"]
+kind = "algorithm"
+method = "docs/methods/spa_topocentric.md#spa_topocentric"
+refs = [
+  {work = "reda2004", locator = "missing", read = "none", role = "algorithm"},
+]
+note = "The work was not read."
+
+["julian_day"]
+kind = "algorithm"
+method = "docs/methods/time.md#julian_day"
+refs = [
+  {work = "reda2004", locator = "missing", read = "none", role = "algorithm"},
+]
+note = "The work was not read."
+
+["unix_to_julian_day"]
+kind = "definition"
+method = "docs/methods/time.md#unix_to_julian_day"
+note = "Unix epoch is Julian day 2440587.5; a day has 86400 s."
+
+"solar_position_u" = {kind = "same-as", of = "solar_position"}
+"solar_position_propagate" = {kind = "same-as", of = "solar_position"}
+"sun_rise_transit_set_u" = {kind = "same-as", of = "sun_rise_transit_set"}
+"sun_rise_transit_set_propagate" = {kind = "same-as", of = "sun_rise_transit_set"}
+"analytic_sun_position_u" = {kind = "same-as", of = "analytic_sun_position"}
+"analytic_sun_position_propagate" = {kind = "same-as", of = "analytic_sun_position"}
+"hour_angle_u" = {kind = "same-as", of = "hour_angle"}
+"hour_angle_propagate" = {kind = "same-as", of = "hour_angle"}
+"sunset_hour_angle_u" = {kind = "same-as", of = "sunset_hour_angle"}
+"sunset_hour_angle_propagate" = {kind = "same-as", of = "sunset_hour_angle"}
+"daily_extraterrestrial_horizontal_u" = {kind = "same-as", of = "daily_extraterrestrial_horizontal"}
+"daily_extraterrestrial_horizontal_propagate" = {kind = "same-as", of = "daily_extraterrestrial_horizontal"}
+"spa_geocentric_u" = {kind = "same-as", of = "spa_geocentric"}
+"spa_geocentric_propagate" = {kind = "same-as", of = "spa_geocentric"}
+"spa_topocentric_u" = {kind = "same-as", of = "spa_topocentric"}
+"spa_topocentric_propagate" = {kind = "same-as", of = "spa_topocentric"}
+"unix_to_julian_day_u" = {kind = "same-as", of = "unix_to_julian_day"}
+"unix_to_julian_day_propagate" = {kind = "same-as", of = "unix_to_julian_day"}
+
+# Part 2: transposition
+["isotropic_sky_diffuse"]
+kind = "derived"
+method = "docs/methods/transposition.md#isotropic_sky_diffuse"
+note = "View factor of a tilted plane to an isotropic sky; see the method section."
+
+["ground_diffuse"]
+kind = "derived"
+method = "docs/methods/transposition.md#ground_diffuse"
+note = "Ground view factor times albedo times GHI; see the method section."
+
+["beam_component"]
+kind = "derived"
+method = "docs/methods/transposition.md#beam_component"
+note = "Lambert cosine law; see the method section."
+
+["hay_davies_sky_diffuse"]
+kind = "published"
+method = "docs/methods/transposition.md#hay_davies_sky_diffuse"
+refs = [
+  {work = "hay1980", locator = "missing", read = "none", role = "formula"},
+]
+note = "The work was not read."
+
+["reindl_sky_diffuse"]
+kind = "published"
+method = "docs/methods/transposition.md#reindl_sky_diffuse"
+note = "No work for the Reindl model is registered."
+
+["klucher_sky_diffuse"]
+kind = "published"
+method = "docs/methods/transposition.md#klucher_sky_diffuse"
+note = "No work for the Klucher model is registered."
+
+["king_sky_diffuse"]
+kind = "published"
+method = "docs/methods/transposition.md#king_sky_diffuse"
+note = "No work for the King model is registered; the constants are fitted."
+
+["perez_components"]
+kind = "published"
+method = "docs/methods/transposition.md#perez_components"
+note = "No work for the Perez model is registered; the 48 table values are fitted."
+
+["perez_sky_diffuse"]
+kind = "published"
+method = "docs/methods/transposition.md#perez_sky_diffuse"
+note = "Sum of the parts of perez_components; no work is registered."
+
+"isotropic_sky_diffuse_u" = {kind = "same-as", of = "isotropic_sky_diffuse"}
+"isotropic_sky_diffuse_propagate" = {kind = "same-as", of = "isotropic_sky_diffuse"}
+"ground_diffuse_u" = {kind = "same-as", of = "ground_diffuse"}
+"ground_diffuse_propagate" = {kind = "same-as", of = "ground_diffuse"}
+"beam_component_u" = {kind = "same-as", of = "beam_component"}
+"beam_component_propagate" = {kind = "same-as", of = "beam_component"}
+"hay_davies_sky_diffuse_u" = {kind = "same-as", of = "hay_davies_sky_diffuse"}
+"hay_davies_sky_diffuse_propagate" = {kind = "same-as", of = "hay_davies_sky_diffuse"}
+"reindl_sky_diffuse_u" = {kind = "same-as", of = "reindl_sky_diffuse"}
+"reindl_sky_diffuse_propagate" = {kind = "same-as", of = "reindl_sky_diffuse"}
+"klucher_sky_diffuse_u" = {kind = "same-as", of = "klucher_sky_diffuse"}
+"klucher_sky_diffuse_propagate" = {kind = "same-as", of = "klucher_sky_diffuse"}
+"king_sky_diffuse_u" = {kind = "same-as", of = "king_sky_diffuse"}
+"king_sky_diffuse_propagate" = {kind = "same-as", of = "king_sky_diffuse"}
+"perez_components_u" = {kind = "same-as", of = "perez_components"}
+"perez_components_propagate" = {kind = "same-as", of = "perez_components"}
+"perez_sky_diffuse_u" = {kind = "same-as", of = "perez_sky_diffuse"}
+"perez_sky_diffuse_propagate" = {kind = "same-as", of = "perez_sky_diffuse"}
+
+# Part 2: single diode
+["desoto_parameters"]
+kind = "published"
+method = "docs/methods/single_diode.md#desoto_parameters"
+note = "The De Soto equations came from the request text; no work was read or registered."
+
+["current_at_voltage"]
+kind = "algorithm"
+method = "docs/methods/single_diode.md#current_at_voltage"
+note = "Numerical solution of the single-diode equation; no work is registered."
+
+["voltage_at_current"]
+kind = "algorithm"
+method = "docs/methods/single_diode.md#voltage_at_current"
+note = "Numerical solution of the single-diode equation; no work is registered."
+
+["open_circuit_voltage"]
+kind = "algorithm"
+method = "docs/methods/single_diode.md#open_circuit_voltage"
+note = "Numerical solution of the single-diode equation; no work is registered."
+
+["short_circuit_current"]
+kind = "algorithm"
+method = "docs/methods/single_diode.md#short_circuit_current"
+note = "Numerical solution of the single-diode equation; no work is registered."
+
+["max_power_point"]
+kind = "algorithm"
+method = "docs/methods/single_diode.md#max_power_point"
+note = "Numerical solution of the single-diode equation; no work is registered."
+
+# Part 2: batch, bulk, kernel switch and uncertain helpers
+"faiman_temperature_batch" = {kind = "same-as", of = "faiman_temperature"}
+"pvsyst_temperature_batch" = {kind = "same-as", of = "pvsyst_temperature"}
+"ross_temperature_batch" = {kind = "same-as", of = "ross_temperature"}
+
+["function_by_id"]
+kind = "definition"
+method = "docs/methods/bulk.md#function_by_id"
+note = "A table lookup."
+
+["function_by_name"]
+kind = "definition"
+method = "docs/methods/bulk.md#function_by_name"
+note = "A table lookup."
+
+["call_batch"]
+kind = "definition"
+method = "docs/methods/bulk.md#call_batch"
+note = "A loop over the plain functions."
+
+["call_batch_f32"]
+kind = "definition"
+method = "docs/methods/bulk.md#call_batch_f32"
+note = "A loop over the plain functions."
+
+["force_scalar_kernel"]
+kind = "definition"
+method = "docs/methods/bulk.md#force_scalar_kernel"
+note = "A test switch."
+
+["OutputP::into_output"]
+kind = "definition"
+method = "docs/methods/uncertain.md#outputpinto_output"
+note = "A type conversion."
+
+["ComponentsP::into_components"]
+kind = "definition"
+method = "docs/methods/uncertain.md#componentspinto_components"
+note = "A type conversion."
+
+["AnglesP::into_angles"]
+kind = "definition"
+method = "docs/methods/uncertain.md#anglespinto_angles"
+note = "A type conversion."
+
+["SiteU::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#siteuexact"
+note = "A type conversion."
