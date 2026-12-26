@@ -7,19 +7,18 @@ Each `file <sha256> <path>` line of SNAPSHOT must match a regular file. A missin
 or linked file is an error that names the file. Standard library only.
 """
 import hashlib
-import os
 import shutil
 import sys
 from pathlib import Path
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT = os.path.join(ROOT, "vendor", "generated", "num-core")
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT = ROOT / "vendor" / "generated" / "num-core"
 
 
-def _listed(snap):
+def _listed(snap: Path) -> dict[str, str]:
     """Read the file lines of SNAPSHOT into a path -> sha256 map."""
     listed = {}
-    with open(snap, encoding="utf-8") as fh:
+    with snap.open(encoding="utf-8") as fh:
         for line in fh:
             parts = line.rstrip("\n").split(" ", 2)
             if len(parts) == 3 and parts[0] == "file":
@@ -27,22 +26,22 @@ def _listed(snap):
     return listed
 
 
-def _one(folder, rel, want):
+def _one(folder: Path, rel: str, want: str) -> str | None:
     """Return the error for one listed file, or None."""
-    path = os.path.join(folder, rel)
-    if os.path.islink(path):
+    path = folder / rel
+    if path.is_symlink():
         return f"{rel}: is a link"
-    if not os.path.isfile(path):
+    if not path.is_file():
         return f"{rel}: missing"
-    with open(path, "rb") as fh:
-        got = hashlib.sha256(fh.read()).hexdigest()
+    got = hashlib.sha256(path.read_bytes()).hexdigest()
     return None if got == want else f"{rel}: changed"
 
 
-def check(folder):
+def check(folder: Path) -> list[str]:
     """Return a list of error strings for the folder."""
-    snap = os.path.join(folder, "SNAPSHOT")
-    if not os.path.isfile(snap) or os.path.islink(snap):
+    folder = Path(folder)
+    snap = folder / "SNAPSHOT"
+    if not snap.is_file() or snap.is_symlink():
         return [f"{snap}: SNAPSHOT is missing"]
     listed = _listed(snap)
     errors = [] if listed else ["SNAPSHOT: no file line"]
@@ -53,48 +52,46 @@ def check(folder):
     return errors + _extras(folder, listed)
 
 
-def _extras(folder, listed):
+def _extras(folder: Path, listed: dict[str, str]) -> list[str]:
     """Return errors for links and files that SNAPSHOT does not list."""
     errors = []
-    for base, dirs, files in os.walk(folder):
-        for name in dirs + files:
-            full = os.path.join(base, name)
-            rel = os.path.relpath(full, folder).replace(os.sep, "/")
-            if os.path.islink(full):
-                errors.append(f"{rel}: is a link")
-            elif os.path.isfile(full) and rel != "SNAPSHOT" and rel not in listed:
-                errors.append(f"{rel}: extra file")
+    for full in sorted(folder.rglob("*")):
+        rel = full.relative_to(folder).as_posix()
+        if full.is_symlink():
+            errors.append(f"{rel}: is a link")
+        elif full.is_file() and rel != "SNAPSHOT" and rel not in listed:
+            errors.append(f"{rel}: extra file")
     return errors
 
 
-def self_test():
+def self_test() -> int:
     """Run the checker on copies below target/."""
-    work = os.path.join(ROOT, "target", "check_core_snapshot_selftest")
+    work = ROOT / "target" / "check_core_snapshot_selftest"
     shutil.rmtree(work, ignore_errors=True)
-    Path(work).mkdir(parents=True)
-    try:
-        def fresh(name):
-            dest = os.path.join(work, name)
-            shutil.copytree(DEFAULT, dest)
-            return dest
+    work.mkdir(parents=True)
 
+    def fresh(name: str) -> Path:
+        dest = work / name
+        shutil.copytree(DEFAULT, dest)
+        return dest
+
+    try:
         ok = fresh("ok")
         assert check(ok) == [], check(ok)
         changed = fresh("changed")
-        with open(os.path.join(changed, "src", "lib.rs"), "ab") as fh:
+        with (changed / "src" / "lib.rs").open("ab") as fh:
             fh.write(b" ")
         assert check(changed) == ["src/lib.rs: changed"], check(changed)
         missing = fresh("missing")
-        Path(os.path.join(missing, "src", "rules.rs")).unlink()
+        (missing / "src" / "rules.rs").unlink()
         assert check(missing) == ["src/rules.rs: missing"], check(missing)
         extra = fresh("extra")
-        with open(os.path.join(extra, "src", "new.rs"), "w", encoding="utf-8") as fh:
-            fh.write("x")
+        (extra / "src" / "new.rs").write_text("x", encoding="utf-8")
         assert check(extra) == ["src/new.rs: extra file"], check(extra)
         linked = fresh("linked")
-        target = os.path.join(linked, "src", "rules.rs")
-        Path(target).unlink()
-        os.symlink(os.path.join(linked, "src", "lib.rs"), target)
+        target = linked / "src" / "rules.rs"
+        target.unlink()
+        target.symlink_to(linked / "src" / "lib.rs")
         assert "src/rules.rs: is a link" in check(linked), check(linked)
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -102,10 +99,11 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test or check one folder; return the exit code."""
     if argv[1:] == ["--self-test"]:
         return self_test()
-    folder = argv[1] if len(argv) > 1 else DEFAULT
+    folder = Path(argv[1]) if len(argv) > 1 else DEFAULT
     errors = check(folder)
     for e in errors:
         print(f"check_core_snapshot: {e}", file=sys.stderr)
