@@ -3,7 +3,7 @@
 import ctypes as ct
 import math
 from dataclasses import dataclass
-from typing import Any, cast
+from typing import cast
 
 from . import _errors
 from ._native import LIB, ErrorDetail
