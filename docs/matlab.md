@@ -51,8 +51,7 @@ fprintf("%.2f\n", ricemath.solar.delta_t(2000.0));
 **Call:** `ricemath.solar.panel_energy_day(year, month, day, utc_offset_hours, site, panel, sky, steps)`.
 With two outputs, `[result, err]` returns error details. This function uses double precision.
 
-**In plain words:** Estimates the clear-sky sunlight energy received by a panel during one local
-calendar day and the electricity produced at a fixed efficiency, in one record.
+**In plain words:** Gives the clear-sky energy that one panel receives in one day, in one record. Use it when you want the answer for a whole task and not the small functions one by one.
 
 **Inputs:** `year`, `month` and `day` specify a valid calendar date, with `year` in `[-2000, 6000]`.
 `utc_offset_hours` is local time minus UTC in hours, in `[-14, 14]`.
