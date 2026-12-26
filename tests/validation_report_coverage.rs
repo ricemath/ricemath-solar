@@ -10,7 +10,7 @@ const README: &str = include_str!("../README.md");
 /// Documented functions that have no reference rows, each with the reason.
 /// A name here must not be in the report. A function with an error outside its tolerance
 /// goes here with the words "open fault" and the numbers (there is none now).
-const NOT_IN_REPORT: [(&str, &str); 30] = [
+const NOT_IN_REPORT: [(&str, &str); 32] = [
     (
         "abs",
         "Float method: checked by properties, no reference rows",
@@ -34,6 +34,14 @@ const NOT_IN_REPORT: [(&str, &str); 30] = [
     (
         "call_batch",
         "batch helper: it calls other functions, no reference rows",
+    ),
+    (
+        "call_batch_stats",
+        "batch helper: it calls other functions and gathers statistics, no reference rows",
+    ),
+    (
+        "call_batch_stats_f32",
+        "batch helper: it calls other functions and gathers statistics, no reference rows",
     ),
     (
         "call_batch_f32",

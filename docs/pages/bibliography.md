@@ -18,6 +18,14 @@ Read state: not read: no one has read this work for this library.
 
 Functions: `boland`, `boland_diffuse_fraction`.
 
+## chan1983
+
+Chan, T. F.; Golub, G. H.; LeVeque, R. J. (1983). Algorithms for Computing the Sample Variance: Analysis and Recommendations. The American Statistician 37 3 242-247, doi:10.1080/00031305.1983.10483115.
+
+Read state: not read: no one has read this work for this library.
+
+Functions: `call_batch_stats`.
+
 ## disc-request-text
 
 Text of the request that asked for the DISC functions (n.d.). Statement of the equations of Maxwell (1987) in the request text; not a publication.
@@ -153,6 +161,14 @@ Spencer, J. W. (1971). Fourier series representation of the position of the sun.
 Read state: not read: no one has read this work for this library.
 
 Functions: `extraterrestrial_irradiance`.
+
+## welford1962
+
+Welford, B. P. (1962). Note on a Method for Calculating Corrected Sums of Squares and Products. Technometrics 4 3 419-420, doi:10.1080/00401706.1962.10490022.
+
+Read state: not read: no one has read this work for this library.
+
+Functions: `call_batch_stats`.
 
 ## young1994
 
