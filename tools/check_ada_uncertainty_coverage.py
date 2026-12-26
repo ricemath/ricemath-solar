@@ -19,8 +19,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = "capi/include/ricemath_solar_uncertain.h"
 
 # Function name -> reason it cannot have an Ada Measured form. 'Not written yet' is no reason.
-# Parts 2a and 2b of the Ada work wrote every missing form, so the list is empty.
-EXCEPTIONS: dict[str, str] = {}
+EXCEPTIONS: dict[str, str] = {
+    "airmass_kasten1966": (
+        "Ada has no plain airmass_kasten1966: Relative_Air_Mass is the Kasten-Young 1989 "
+        "formula, a different function, so a Measured form has no plain value to match"
+    ),
+}
 
 NAME_PATTERN = r"rm_solar_([a-z0-9_]+?)(?:_f32)?_(?:u|propagate)\("
 BAD_REASONS = ("not written yet", "not yet written", "todo", "later")

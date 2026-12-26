@@ -1647,6 +1647,14 @@ public final class Solar {
     public static UncertainResult relativeAirMass(Measured zenith) {
         return Seams.run("relativeAirMass", Uncertain::relativeAirMassPropagate, zenith);
     }
+    /** Calls airmassKasten1966 with measured arguments and propagates their standard deviations.
+     * @param zenith measured zenith, value and standard deviation
+     * @return the value of the plain call with its standard deviation, gradient and warnings
+     * @throws SolarException if the native library rejects an input, or if a seam within 2 standard deviations makes the output unavailable
+     */
+    public static UncertainResult airmassKasten1966(Measured zenith) {
+        return Seams.run("airmassKasten1966", Uncertain::airmassKasten1966Propagate, zenith);
+    }
     /** Calls absoluteAirMass with measured arguments and propagates their standard deviations.
      * @param relativeAirMass measured relativeAirMass, value and standard deviation
      * @param pressure measured pressure, value and standard deviation

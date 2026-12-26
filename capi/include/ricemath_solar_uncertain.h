@@ -179,6 +179,10 @@ int32_t rm_solar_analytic_sun_position_propagate(const double *value, const doub
 int32_t rm_solar_tracker_rotation_propagate(const double *value, const double *std_dev, const double *corr, int32_t backtrack, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
 /* 3 inputs, 2 outputs */
 int32_t rm_solar_tracker_surface_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 1 inputs, 1 outputs */
+int32_t rm_solar_airmass_kasten1966_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
+/* 8 inputs, 3 outputs */
+int32_t rm_solar_perez_components_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_solar_error_detail *detail);
 /* measured calls: each real input is an rm_measured, in plain order */
 int32_t rm_solar_cos_angle_of_incidence_u(rm_measured surface_tilt, rm_measured surface_azimuth, rm_measured solar_zenith, rm_measured solar_azimuth, rm_measured_out *out, rm_solar_error_detail *detail);
 int32_t rm_solar_cos_angle_of_incidence_f32_u(rm_measured_f32 surface_tilt, rm_measured_f32 surface_azimuth, rm_measured_f32 solar_zenith, rm_measured_f32 solar_azimuth, rm_measured_out_f32 *out, rm_solar_error_detail *detail);
@@ -277,6 +281,9 @@ int32_t rm_solar_analytic_sun_position_u(rm_measured latitude, rm_measured decli
 int32_t rm_solar_analytic_sun_position_f32_u(rm_measured_f32 latitude, rm_measured_f32 declination, rm_measured_f32 hour_angle, rm_solar_analytic_position_measured_out_f32 *out, rm_solar_error_detail *detail);
 int32_t rm_solar_tracker_surface_u(rm_measured rotation, rm_measured axis_tilt, rm_measured axis_azimuth, rm_solar_surface_orientation_measured_out *out, rm_solar_error_detail *detail);
 int32_t rm_solar_tracker_surface_f32_u(rm_measured_f32 rotation, rm_measured_f32 axis_tilt, rm_measured_f32 axis_azimuth, rm_solar_surface_orientation_measured_out_f32 *out, rm_solar_error_detail *detail);
+int32_t rm_solar_airmass_kasten1966_u(rm_measured zenith, rm_measured_out *out, rm_solar_error_detail *detail);
+int32_t rm_solar_airmass_kasten1966_f32_u(rm_measured_f32 zenith, rm_measured_out_f32 *out, rm_solar_error_detail *detail);
+int32_t rm_solar_perez_components_u(rm_measured surface_tilt, rm_measured surface_azimuth, rm_measured solar_zenith, rm_measured solar_azimuth, rm_measured dni, rm_measured dhi, rm_measured dni_extra, rm_measured airmass_absolute, rm_solar_perez_parts_measured_out *out, rm_solar_error_detail *detail);
 int32_t rm_solar_spa_geocentric_u(rm_measured jd, rm_measured delta_t, rm_solar_geocentric_measured_out *out, rm_solar_error_detail *detail);
 int32_t rm_solar_solar_position_u(rm_measured jd, rm_measured delta_t, const rm_solar_site_measured *site, rm_solar_topocentric_measured_out *out, rm_solar_error_detail *detail);
 int32_t rm_solar_spa_topocentric_u(const rm_solar_geocentric_measured *geocentric, const rm_solar_site_measured *site, rm_solar_topocentric_measured_out *out, rm_solar_error_detail *detail);

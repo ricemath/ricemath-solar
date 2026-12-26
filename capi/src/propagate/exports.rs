@@ -153,3 +153,7 @@ fn topocentric17(
         wide(r.azimuth),
     ])
 }
+#[rustfmt::skip]
+propagate!(rm_solar_airmass_kasten1966_propagate, 1, 1, (), ["zenith"], ["zenith"], |v, s, c| one(solar::decomposition::airmass_kasten1966_propagate(v, s, c)));
+#[rustfmt::skip]
+propagate!(rm_solar_perez_components_propagate, 8, 3, (), ["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth", "dni", "dhi", "dni_extra", "airmass_absolute"], ["surface_tilt", "surface_azimuth", "solar_zenith", "solar_azimuth", "dni", "dhi", "dni_extra", "airmass_absolute"], |v, s, c| solar::transposition::perez_components_propagate(v, s, c).map(|r| [r.isotropic, r.circumsolar, r.horizon]));

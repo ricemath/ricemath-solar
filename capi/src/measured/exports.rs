@@ -1,5 +1,5 @@
 //! The exports of the `_u` and `_f32_u` functions. Each line is read by `tools/gen_capi.py`.
-use super::{AnglesOut, CompOut, MOut, Meas, SurfOut, call_u};
+use super::{AnglesOut, CompOut, MOut, Meas, PerezOut, SurfOut, call_u};
 use crate::RmSolarErrorDetail;
 use ricemath_solar as solar;
 #[rustfmt::skip]
@@ -100,3 +100,7 @@ measured!(rm_solar_tracker_rotation_u, rm_solar_tracker_rotation_f32_u, MOut, so
 measured!(rm_solar_analytic_sun_position_u, rm_solar_analytic_sun_position_f32_u, AnglesOut, solar::position::analytic_sun_position_u, latitude, declination, hour_angle);
 #[rustfmt::skip]
 measured!(rm_solar_tracker_surface_u, rm_solar_tracker_surface_f32_u, SurfOut, solar::geometry::tracker_surface_u, rotation, axis_tilt, axis_azimuth);
+#[rustfmt::skip]
+measured!(rm_solar_airmass_kasten1966_u, rm_solar_airmass_kasten1966_f32_u, MOut, solar::decomposition::airmass_kasten1966_u, zenith);
+#[rustfmt::skip]
+measured!(@f64 rm_solar_perez_components_u, PerezOut, solar::transposition::perez_components_u, surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute);
