@@ -1,2 +1,3 @@
 start: read AGENTS.md, docs/expansion/disc-direct-normal.md; port DISC fns to go, ada, wasm, excel in order; commit after each.
 t10: read Rust disc + go templates; writing go/disc.go + go/disc_test.go next
+t16: go/disc.go + disc_test.go pass; running full go test, then docs, commit; then ada, wasm, excel
