@@ -6,6 +6,8 @@
 //! is the sum over i and j of `g[i] g[j] u[i] u[j] r[i][j]` (`g` the partial derivatives, `u`
 //! the standard deviations, `r` the correlation matrix, the identity when none is given).
 //! Everything is calculated in `f64`; an `f32` result is rounded once at the end.
+//!
+//! The measured type is the shared type [`Measured`] of `ricemath-core`, which the ricemath libraries use in common, so a measured value of one library goes into another with no conversion. Read it with `value()` and `std_dev()`; `Measured::from_fraction` makes an input with no uncertainty.
 
 #![expect(
     clippy::indexing_slicing,
