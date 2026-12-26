@@ -28,10 +28,39 @@ extern "C" {
  * rm_solar_bulk_stats_merge adds src to dst; it needs the same parts, limits, bins, edges and
  * group count, else kind 1 and dst is not changed. Statistics need the std feature.
  */
-typedef struct rm_solar_summary { uint64_t count, failed; double mean, std_dev; uint32_t has_min, has_max; uint64_t min_row; double min; uint64_t max_row; double max; uint64_t state_valid; uint64_t state[12]; } rm_solar_summary;
-typedef struct rm_solar_limit { double limit; uint64_t below, at_or_above; } rm_solar_limit;
-typedef struct rm_solar_histogram { double low, high; uint64_t bins; uint64_t *counts; uint64_t below, above; } rm_solar_histogram;
-typedef struct rm_solar_bulk_stats { uint64_t size, first_row; uint32_t parts, reserved; rm_solar_summary summary; uint64_t limit_count; rm_solar_limit *limits; rm_solar_histogram histogram; uint64_t group_count; rm_solar_summary *groups; uint64_t id_count; const uint32_t *group_ids; } rm_solar_bulk_stats;
+typedef struct rm_solar_summary {
+    uint64_t count, failed;
+    double mean, std_dev;
+    uint32_t has_min, has_max;
+    uint64_t min_row;
+    double min;
+    uint64_t max_row;
+    double max;
+    uint64_t state_valid;
+    uint64_t state[12];
+} rm_solar_summary;
+typedef struct rm_solar_limit {
+    double limit;
+    uint64_t below, at_or_above;
+} rm_solar_limit;
+typedef struct rm_solar_histogram {
+    double low, high;
+    uint64_t bins;
+    uint64_t *counts;
+    uint64_t below, above;
+} rm_solar_histogram;
+typedef struct rm_solar_bulk_stats {
+    uint64_t size, first_row;
+    uint32_t parts, reserved;
+    rm_solar_summary summary;
+    uint64_t limit_count;
+    rm_solar_limit *limits;
+    rm_solar_histogram histogram;
+    uint64_t group_count;
+    rm_solar_summary *groups;
+    uint64_t id_count;
+    const uint32_t *group_ids;
+} rm_solar_bulk_stats;
 int32_t rm_solar_bulk_function_id(const char *name, uint32_t *out, rm_solar_error_detail *detail);
 int32_t rm_solar_bulk_call(uint32_t function, uint64_t rows, const double *const *inputs, const uint64_t *input_lengths, double *const *outputs, int32_t *row_status, rm_solar_error_detail *detail);
 int32_t rm_solar_bulk_call_f32(uint32_t function, uint64_t rows, const float *const *inputs, const uint64_t *input_lengths, float *const *outputs, int32_t *row_status, rm_solar_error_detail *detail);
