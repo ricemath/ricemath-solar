@@ -68,8 +68,8 @@ func refSeamFns() map[string]refProp {
 	return m
 }
 
-// Rows of functions that have no Go uncertain form in this release: delta_t has no plain Go function.
-var refNoGoForm = map[string]bool{"delta_t": true}
+// Rows of functions that have no Go uncertain form in this release: delta_t and airmass_kasten1966 have no plain Go function.
+var refNoGoForm = map[string]bool{"delta_t": true, "airmass_kasten1966": true}
 
 // refAngle picks one output of a two-angle Propagate form as a single result.
 func refAngle(pick int, o [2]OutputP[float64], err error) (Propagated[float64], error) {
@@ -129,8 +129,8 @@ func TestUncertainReferenceFullReplay(t *testing.T) {
 		refCheckRow(t, fn, f)
 		replayed++
 	}
-	if replayed+skipped != 111 || replayed < 90 {
-		t.Errorf("replayed %d and skipped %d rows of 111", replayed, skipped)
+	if replayed+skipped != 113 || replayed < 90 {
+		t.Errorf("replayed %d and skipped %d rows of 113", replayed, skipped)
 	}
 }
 

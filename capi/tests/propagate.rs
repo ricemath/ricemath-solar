@@ -443,6 +443,8 @@ mod tests {
     const SHAPES: &[(&str, usize, usize)] = &[
         ("cos_angle_of_incidence", 4, 1),
         ("relative_air_mass", 1, 1),
+        ("airmass_kasten1966", 1, 1),
+        ("perez_components", 8, 3),
         ("absolute_air_mass", 2, 1),
         ("extraterrestrial_irradiance", 2, 1),
         ("haurwitz_ghi", 1, 1),
@@ -537,6 +539,8 @@ mod tests {
     static EXPORTS: &[(&str, Export)] = &[
         ("cos_angle_of_incidence", c::rm_solar_cos_angle_of_incidence_propagate),
         ("relative_air_mass", c::rm_solar_relative_air_mass_propagate),
+        ("airmass_kasten1966", c::rm_solar_airmass_kasten1966_propagate),
+        ("perez_components", c::rm_solar_perez_components_propagate),
         ("absolute_air_mass", c::rm_solar_absolute_air_mass_propagate),
         ("extraterrestrial_irradiance", c::rm_solar_extraterrestrial_irradiance_propagate),
         ("haurwitz_ghi", c::rm_solar_haurwitz_ghi_propagate),
