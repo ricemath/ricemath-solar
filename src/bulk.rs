@@ -871,6 +871,12 @@ fn run_stats<T: Float>(
 /// assert_eq!((summary.count(), summary.failed()), (1, 1));
 /// ```
 ///
+/// # References
+///
+/// Method: `docs/methods/bulk.md#call_batch_stats` (derived in this repository).
+/// - Welford (1962), Note on a Method for Calculating Corrected Sums of Squares and Products; see-also; locator: missing; read: none.
+/// - Chan et al. (1983), Algorithms for Computing the Sample Variance: Analysis and Recommendations; see-also; locator: missing; read: none.
+///
 /// # See also
 ///
 /// [`call_batch_stats_f32`] is the f32 form; [`call_batch`] has no statistics.

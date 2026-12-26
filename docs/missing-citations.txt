@@ -152,5 +152,3 @@ unix_to_julian_day	next part
 unix_to_julian_day_propagate	next part
 unix_to_julian_day_u	next part
 voltage_at_current	next part
-call_batch_stats	the works were not read and no locator is known; derivation is in ricemath-core
-call_batch_stats_f32	same-as call_batch_stats, which is not complete

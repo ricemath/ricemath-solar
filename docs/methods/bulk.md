@@ -14,4 +14,6 @@
 
 **Valid range and errors.** The statistics describe the results of the formula, not the uncertainty of the inputs. A percentile from a histogram is a range between two bin edges. An error of the call or of a group number is returned before a value is written.
 
-**Source.** The update is the method of Welford (1962) and the merge is the method of Chan, Golub and LeVeque (1983). Neither work was read for this entry (locator missing, read none). The proofs of both formulas are in the comments of `RunningSummary` in the `ricemath-core` crate. The limit counts and the histogram are plain counting.
+**Derivation.** Update: `s' - s = sum of (x_i - m')^2 - sum of (x_i - m)^2` over the old values plus `(x - m')^2`. With `m' = m + d / n'` and the old deviations summing to 0, this is `n * (d / n')^2 + (d - d / n')^2 = d^2 * n / n'`, and `d * (x - m') = d * (d - d / n') = d^2 * n / n'` is the same number. Merge: write each value as its part mean plus a deviation; the cross terms vanish because the deviations of each part sum to 0, and the two part means differ from the common mean by `d * nb / n` and `d * na / n`, which gives `n_a * (d nb / n)^2 + nb * (d na / n)^2 = d^2 * na * nb / n`.
+
+**Source.** This repository derives both formulas above. The update is the method of Welford (1962) and the merge is the method of Chan, Golub and LeVeque (1983); they are named as further reading only, and neither work was read for this entry (locator missing, read none). The limit counts and the histogram are plain counting.
