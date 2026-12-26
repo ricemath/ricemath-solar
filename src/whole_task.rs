@@ -77,7 +77,8 @@ fn days_in_month(year: i32, month: u32) -> u32 {
     }
 }
 
-/// Clear-sky energy of a panel in one day, in one call.
+/// Adds the clear-sky sunlight on a tilted panel over one local day and gives the energies in one
+/// record. Use it to get the answer for a whole day in one call.
 ///
 /// Inputs: `year`, `month` (1 to 12) and `day` of a real calendar date (year in
 /// `[-2000, 6000]`); `utc_offset_hours` (hours, local minus UTC) in `[-14, 14]`; `site` (see
@@ -149,6 +150,9 @@ fn days_in_month(year: i32, month: u32) -> u32 {
 ///
 /// - [`crate::solar_position`], [`crate::ineichen_perez`], [`crate::beam_component`],
 ///   [`crate::hay_davies_sky_diffuse`], [`crate::ground_diffuse`]: the parts of one step.
+///
+/// Optional reading: [solar irradiance](https://en.wikipedia.org/wiki/Solar_irradiance). These
+/// articles explain the ideas; they are not scientific citations for this implementation.
 pub fn panel_energy_day(
     year: i32,
     month: u32,
