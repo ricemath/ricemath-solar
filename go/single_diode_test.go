@@ -65,6 +65,7 @@ func singleDiodeReplay[T Float](t *testing.T, file string) {
 func TestSingleDiodeReplayF64(t *testing.T) {
 	singleDiodeReplay[float64](t, "tests/data/single_diode.tsv")
 }
+
 func TestSingleDiodeReplayF32(t *testing.T) {
 	singleDiodeReplay[float32](t, "tests/data/single_diode_f32.tsv")
 }
