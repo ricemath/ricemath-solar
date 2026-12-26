@@ -51,7 +51,12 @@ for (const line of text.trimEnd().split("\n")) {
   count++;
 }
 assert(end, "END record exists");
-assert.equal(seen.size, module.functionNames.length, "every function has a record");
+// The whole-task function takes sites, panels and skies: no shared fixture row has that shape.
+// wasm/tests/whole_task.mjs and the Rust test in wasm/src/lib.rs check its bits instead.
+const dedicated = new Set(["panel_energy_day"]);
+const names = module.functionNames.filter((name) => !dedicated.has(name));
+assert.equal(seen.size, names.length, "every function has a record");
+for (const name of dedicated) assert(module.functionNames.includes(name), `${name} is exported`);
 assert.equal(differences, 0, "native/wasm differences");
 // Named scalar, record and tuple members must agree with the generic call.
 for (const [member, name] of [["haurwitzGhi", "haurwitz_ghi"], ["erbs", "erbs"], ["trackerSurface", "tracker_surface"]]) {
