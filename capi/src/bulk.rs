@@ -193,9 +193,8 @@ pub(super) type StatsBatch<T> = fn(
 
 /// The state of a summary: the Rust value, copied in bytes. It holds no pointer.
 const STATE_WORDS: usize = 12;
-const _: () = assert!(
-    size_of::<RunningSummary>() <= STATE_WORDS * 8 && align_of::<RunningSummary>() <= 8
-);
+const _: () =
+    assert!(size_of::<RunningSummary>() <= STATE_WORDS * 8 && align_of::<RunningSummary>() <= 8);
 
 /// A summary in C: plain numbers to read, and the state of the Rust value for later calls.
 /// A zero-filled value is an empty summary. Do not edit `state`.
@@ -450,7 +449,10 @@ fn with_stats(
         }
         if parts & PART_HISTOGRAM != 0 {
             // SAFETY: the caller gives `bins` writable counts; null was checked.
-            for (d, c) in unsafe { view_mut(s.histogram.counts, nb) }.iter_mut().zip(&counts) {
+            for (d, c) in unsafe { view_mut(s.histogram.counts, nb) }
+                .iter_mut()
+                .zip(&counts)
+            {
                 *d = d.saturating_add(*c);
             }
             s.histogram.below = s.histogram.below.saturating_add(below);
@@ -492,7 +494,11 @@ pub(super) fn call_stats<T: Copy>(
     let mut out: Option<&mut [T]> = None;
     if rows > 0 {
         if raw.inputs.is_null() {
-            return Err(fault(RM_SOLAR_NULL_POINTER, "inputs", "the pointer is null"));
+            return Err(fault(
+                RM_SOLAR_NULL_POINTER,
+                "inputs",
+                "the pointer is null",
+            ));
         }
         for (k, (slot, name)) in ins.iter_mut().zip(f.inputs).enumerate() {
             *slot = input_slice(raw, k, name, rows)?;
@@ -555,7 +561,9 @@ pub(super) fn merge(dst: *mut RmSolarBulkStats, src: *const RmSolarBulkStats) ->
     }
     let (hd, hs) = (&d.histogram, &s.histogram);
     if d.parts & PART_HISTOGRAM != 0
-        && (nb != mb || hd.low.to_bits() != hs.low.to_bits() || hd.high.to_bits() != hs.high.to_bits())
+        && (nb != mb
+            || hd.low.to_bits() != hs.low.to_bits()
+            || hd.high.to_bits() != hs.high.to_bits())
     {
         return bad("the histograms differ");
     }
@@ -581,7 +589,11 @@ pub(super) fn merge(dst: *mut RmSolarBulkStats, src: *const RmSolarBulkStats) ->
     }
     if d.parts & PART_HISTOGRAM != 0 {
         // SAFETY: both give `bins` counts (checked non-null and equal).
-        for (a, b) in unsafe { view_mut(d.histogram.counts, nb).iter_mut().zip(view(hs.counts, nb)) } {
+        for (a, b) in unsafe {
+            view_mut(d.histogram.counts, nb)
+                .iter_mut()
+                .zip(view(hs.counts, nb))
+        } {
             *a = a.saturating_add(*b);
         }
         d.histogram.below = d.histogram.below.saturating_add(hs.below);
