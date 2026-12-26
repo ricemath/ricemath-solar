@@ -146,10 +146,10 @@ is
       end Horner;
       function Disc_Fit (Kt, Am_In : Long_Float) return Long_Float;
       function Disc_Fit (Kt, Am_In : Long_Float) return Long_Float is
-         Am        : constant Long_Float := Long_Float'Min (Am_In, 12.0);
-         Knc       : constant Long_Float :=
+         Am       : constant Long_Float := Long_Float'Min (Am_In, 12.0);
+         Knc      : constant Long_Float :=
            Horner ([0.000_014, -0.000_653, 0.0121, -0.122, 0.866], Am);
-         A, B, Cc  : Long_Float;
+         A, B, Cc : Long_Float;
       begin
          if Kt <= 0.60 then
             A := Horner ([-2.222, 2.286, -1.56, 0.512], Kt);
@@ -165,12 +165,12 @@ is
       function Airmass_Kasten1966 (Zenith : Real) return Result is
          Z : constant Long_Float := Long_Float (Zenith);
          E : constant Error :=
-           (if Types.Finite (Zenith) and then Zenith >= 0.0
+           (if Types.Finite (Zenith)
+              and then Zenith >= 0.0
               and then Zenith < 90.0
             then Clear
             else
-              Invalid
-                ("zenith", "must be finite and in its stated interval"));
+              Invalid ("zenith", "must be finite and in its stated interval"));
       begin
          if E.Kind /= No_Error then
             return (False, E);
@@ -218,8 +218,7 @@ is
            Long_Float'Min
              (G / (I0 * Wide.Cos (Long_Float (Zenith) * 0.017453292519943295)),
               1.0);
-         return
-           Value (C (I0 * Disc_Fit (Kt, Long_Float (Airmass_Absolute))));
+         return Value (C (I0 * Disc_Fit (Kt, Long_Float (Airmass_Absolute))));
       end Disc;
       function Closure_Dni (Ghi, Dhi, Zenith : Real) return Result is
          E : constant Error :=

@@ -102,8 +102,7 @@ package body Disc_Tests is
       Zero : constant D.Result := D.Disc (0.0, 20.0, 1361.0, 2.0);
    begin
       Assert
-        (not Bad.Ok
-         and then Texts.To_String (Bad.Failure.Name) = "zenith",
+        (not Bad.Ok and then Texts.To_String (Bad.Failure.Name) = "zenith",
          "zenith 90 is an error");
       Assert (not D.Airmass_Kasten1966 (90.0).Ok, "air mass at 90");
       Assert (not D.Disc_Kn (1.1, 2.0).Ok, "kt above 1");
