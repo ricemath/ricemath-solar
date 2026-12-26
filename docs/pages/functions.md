@@ -245,6 +245,8 @@ Module: `delta_t`.
 
 **Method:** Uses the polynomial expressions by year range of Espenak and Meeus (NASA eclipse site).
 
+**Sources:** Espenak n.d. (read directly); method: `docs/methods/delta_t.md#delta_t`.
+
 **Example:** `delta_t(2000.0)` returns 63.86.
 
 ## Sun position from Earth’s centre
@@ -681,6 +683,8 @@ Module: `clearsky`.
 
 **Method:** Uses the Haurwitz clear-sky model.
 
+**Sources:** Haurwitz 1945 (not read); method: `docs/methods/clearsky.md#haurwitz_ghi`.
+
 ### ineichen_perez
 
 **In plain words:** Estimates direct and scattered sunlight under a clear sky. Use it when you know the site height and air clarity.
@@ -702,6 +706,8 @@ Module: `clearsky`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses Ineichen and Perez without the Perez enhancement factor.
+
+**Sources:** Ineichen 2002 (not read); method: `docs/methods/clearsky.md#ineichen_perez`.
 
 ## Split and combine sunlight
 
@@ -727,6 +733,8 @@ Module: `decomposition`.
 
 **Method:** Uses a zenith cosine floor of 0.065 and caps the ratio.
 
+**Sources:** definition; method: `docs/methods/decomposition.md#clearness_index`.
+
 ### erbs_diffuse_fraction
 
 **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Erbs model.
@@ -744,6 +752,8 @@ Module: `decomposition`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the Erbs diffuse-fraction fit.
+
+**Sources:** Erbs 1982 (not read); method: `docs/methods/decomposition.md#erbs_diffuse_fraction`.
 
 ### erbs
 
@@ -765,6 +775,8 @@ Module: `decomposition`.
 
 **Method:** Applies the Erbs diffuse fraction and the 87-degree direct-light cutoff.
 
+**Sources:** Erbs 1982 (not read); method: `docs/methods/decomposition.md#erbs`.
+
 ### boland_diffuse_fraction
 
 **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Boland model.
@@ -784,6 +796,8 @@ Module: `decomposition`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the Boland diffuse-fraction fit.
+
+**Sources:** Boland 2008 (not read); method: `docs/methods/decomposition.md#boland_diffuse_fraction`.
 
 ### boland
 
@@ -807,6 +821,8 @@ Module: `decomposition`.
 
 **Method:** Applies the Boland diffuse fraction and the 87-degree direct-light cutoff.
 
+**Sources:** Boland 2008 (not read); method: `docs/methods/decomposition.md#boland`.
+
 ### orgill_hollands_diffuse_fraction
 
 **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Orgill and Hollands model.
@@ -824,6 +840,8 @@ Module: `decomposition`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the Orgill and Hollands diffuse-fraction fit.
+
+**Sources:** Orgill 1977 (not read); method: `docs/methods/decomposition.md#orgill_hollands_diffuse_fraction`.
 
 ### orgill_hollands
 
@@ -845,6 +863,8 @@ Module: `decomposition`.
 
 **Method:** Applies the Orgill and Hollands diffuse fraction and the 87-degree direct-light cutoff.
 
+**Sources:** Orgill 1977 (not read); method: `docs/methods/decomposition.md#orgill_hollands`.
+
 ### airmass_kasten1966
 
 **In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
@@ -864,6 +884,8 @@ Module: `decomposition`.
 **It fails when:** `zenith` is not finite or is outside [0, 90), or the result is not finite.
 
 **Method:** Computes 1 / (cos z + 0.15 (93.885 - z)^-1.253), z in degrees (Maxwell 1987).
+
+**Sources:** Maxwell 1987 (taken via disc-request-text); method: `docs/methods/decomposition.md#airmass_kasten1966`.
 
 **Example:** `airmass_kasten1966(0.0_f64)` is about 0.9995.
 
@@ -887,6 +909,8 @@ Module: `decomposition`.
 **It fails when:** An input breaks its stated rule, or the result is not finite.
 
 **Method:** Kn = Knc - dKn, equations (3-3) and (3-8) to (3-17) of Maxwell 1987. The first constant of Knc is 0.866: the scanned report prints 0.886, struck out by hand and written as 0.866.
+
+**Sources:** Maxwell 1987 (taken via disc-request-text); method: `docs/methods/decomposition.md#disc_kn`.
 
 **Example:** `disc_kn(0.5_f64, 1.5)` is between 0 and 1.
 
@@ -913,6 +937,8 @@ Module: `decomposition`.
 
 **Method:** In = I0n Kn with Kt = GHI / (I0n cos Z) capped at 1.
 
+**Sources:** Maxwell 1987 (taken via disc-request-text); method: `docs/methods/decomposition.md#disc`.
+
 **Example:** `disc(600.0_f64, 40.0, 1361.0, 1.3)` is between 0 and 1361.
 
 ### closure_dni
@@ -935,6 +961,8 @@ Module: `decomposition`.
 
 **Method:** Solves the horizontal light balance for direct normal light.
 
+**Sources:** definition; method: `docs/methods/decomposition.md#closure_dni`.
+
 ### closure_ghi
 
 **In plain words:** Finds total sunlight on level ground from direct and scattered light. Use it to combine the two measured parts.
@@ -954,6 +982,8 @@ Module: `decomposition`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Adds scattered light to the nonnegative horizontal projection of direct light.
+
+**Sources:** definition; method: `docs/methods/decomposition.md#closure_ghi`.
 
 ### closure_dhi
 
@@ -975,6 +1005,8 @@ Module: `decomposition`.
 
 **Method:** Subtracts the nonnegative horizontal projection of direct light from total light.
 
+**Sources:** definition; method: `docs/methods/decomposition.md#closure_dhi`.
+
 ### clearsky_index
 
 **In plain words:** Compares measured sunlight with a clear-sky estimate. Use it to see how much clouds reduce sunlight.
@@ -994,6 +1026,8 @@ Module: `decomposition`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Divides measured GHI by clear-sky GHI and caps the ratio.
+
+**Sources:** definition; method: `docs/methods/decomposition.md#clearsky_index`.
 
 ## Sunlight on a sloped panel
 
@@ -1353,6 +1387,8 @@ Module: `cell_temperature`.
 
 **Method:** Uses the Sandia module model.
 
+**Sources:** Kratochvil 2004 (not read); method: `docs/methods/cell_temperature.md#sandia_module_temperature`.
+
 ### sandia_cell_temperature
 
 **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
@@ -1376,6 +1412,8 @@ Module: `cell_temperature`.
 
 **Method:** Uses the Sandia module model with the cell temperature offset.
 
+**Sources:** Kratochvil 2004 (not read); method: `docs/methods/cell_temperature.md#sandia_cell_temperature`.
+
 ### faiman_temperature
 
 **In plain words:** Estimates how hot the panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
@@ -1397,6 +1435,8 @@ Module: `cell_temperature`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the Faiman heat-loss model.
+
+**Sources:** Faiman 2008 (not read); method: `docs/methods/cell_temperature.md#faiman_temperature`.
 
 ### pvsyst_temperature
 
@@ -1422,6 +1462,8 @@ Module: `cell_temperature`.
 
 **Method:** Uses the PVsyst heat balance.
 
+**Sources:** derived in this repository; method: `docs/methods/cell_temperature.md#pvsyst_temperature`.
+
 ### ross_temperature
 
 **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
@@ -1441,6 +1483,8 @@ Module: `cell_temperature`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the Ross NOCT model.
+
+**Sources:** derived in this repository; method: `docs/methods/cell_temperature.md#ross_temperature`.
 
 ### desoto_parameters
 
@@ -1681,6 +1725,8 @@ Module: `cell_temperature`.
 
 **Method:** Uses the simple NOCT heat balance.
 
+**Sources:** derived in this repository; method: `docs/methods/cell_temperature.md#noct_simple_temperature`.
+
 ### generic_linear_temperature
 
 **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
@@ -1704,6 +1750,8 @@ Module: `cell_temperature`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the linear absorbed-power heat balance.
+
+**Sources:** derived in this repository; method: `docs/methods/cell_temperature.md#generic_linear_temperature`.
 
 ## Numbers with an uncertainty (position and Sun functions)
 

@@ -15,9 +15,11 @@ formula: "E exp(a + b WS) + Ta (+ E / 1000 dT); Ta + E / (u0 + u1 WS); Ta + E al
 range_note: "poa_global >= 0, temp_air finite, wind_speed >= 0, a, b, delta_t finite, u0 > 0, u1 >= 0, u_c > 0, u_v >= 0, module_efficiency in [0, 1), alpha_absorption in [0, 1]"
 citations:
   - source: "King, D. L., Boyson, W. E. and Kratochvil, J. A., Photovoltaic array performance model, Sandia report SAND2004-3535 (2004) (not on this machine, not read)"
+    work: king2004
     locator: "missing"
     read: none
   - source: "Faiman, D., Assessing the outdoor operating temperature of photovoltaic modules, Progress in Photovoltaics 16 (2008) (not on this machine, not read)"
+    work: faiman2008
     locator: "missing"
     read: none
   - source: "PVsyst user documentation of the thermal model (not read)"
