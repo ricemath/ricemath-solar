@@ -1,8 +1,0 @@
-Plan: replace local Measured with num_core::measured::Measured (Warning/Uncertain/Output differ from shared so stay local); add dep+patch, snapshot checker, tests, docs. Gate not run (too long).
-- 2026-12-26T09:43:36Z launcher: no commit for 74 s; 148 s elapsed. Files changed so far: Cargo.lock, Cargo.toml, docs/worker-notes/demand-baa00fa2446c4abcab7f9b1b890ad39a.md, python/pyo3/Cargo.toml, src/float.rs, src/uncertain.rs.
-- 2026-12-26T09:45:46Z launcher: no commit for 60 s; 278 s elapsed. Files changed so far: Cargo.lock, Cargo.toml, docs/worker-notes/demand-baa00fa2446c4abcab7f9b1b890ad39a.md, python/pyo3/Cargo.toml, src/cell_temperature/uncertain_forms.rs, src/clearsky/uncertain_forms.rs, src/decomposition/uncertain_forms.rs, src/float.rs, src/geometry/uncertain_forms.rs, src/position/uncertain_forms.rs, src/position/uncertain_spa.rs, src/spa_geocentric/uncertain_forms.rs.
-lib builds with shared Measured (field reads auto-fixed). Next: tests/capi/wasm fixes, snapshot checker, gate, docs, tests/shared_measured.rs
-all targets build; next: new test, snapshot checker, gate hook, docs, locks
-new test + checker + gate step + AGENTS done; remaining: run tests/clippy, docs/README/CHANGELOG
-- 2026-12-26T09:53:00Z launcher: no commit for 60 s; 712 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, Cargo.lock, Cargo.toml, README.md, capi/src/measured.rs, docs/guide/numbers-with-an-uncertainty.md, docs/worker-notes/demand-baa00fa2446c4abcab7f9b1b890ad39a.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, src/cell_temperature/uncertain_forms.rs, src/clearsky/uncertain_forms.rs.
-final: tests (workspace --tests) pass, clippy+fmt clean; gate not run
