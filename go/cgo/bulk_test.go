@@ -109,7 +109,7 @@ func TestBulkCallStatsNamedFields(t *testing.T) {
 	if len(st.Limits) != 1 || st.Limits[0].Below != below || st.Limits[0].Below+st.Limits[0].AtOrAbove != good {
 		t.Errorf("limits %+v", st.Limits)
 	}
-	var n uint64 = st.Histogram.Below + st.Histogram.Above
+	n := st.Histogram.Below + st.Histogram.Above
 	for _, c := range st.Histogram.Counts {
 		n += c
 	}
@@ -149,7 +149,7 @@ func TestBulkStatsMerge(t *testing.T) {
 	h := rows / 2
 	part := func(from, to int) *BulkStats {
 		c := [][]float64{cols[0][from:to], {20}, {45}}
-		s, err := BulkCallStats("ross_temperature", c, make([]float64, to-from), make([]int32, to-from), opt(uint64(from)))
+		s, err := BulkCallStats("ross_temperature", c, make([]float64, to-from), make([]int32, to-from), opt(uint64(max(from, 0))))
 		if err != nil {
 			t.Fatal(err)
 		}

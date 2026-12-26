@@ -183,19 +183,7 @@ func BulkCallStats(name string, inputs [][]float64, out []float64, status []int3
 	if opt == nil {
 		opt = &BulkStatsOptions{}
 	}
-	var parts uint32
-	if opt.Summary {
-		parts |= partSummary
-	}
-	if len(opt.Limits) > 0 {
-		parts |= partLimits
-	}
-	if opt.Histogram != nil {
-		parts |= partHistogram
-	}
-	if opt.Groups > 0 {
-		parts |= partGroups
-	}
+	parts := opt.parts()
 	if parts == 0 {
 		if err := BulkCall(name, inputs, out, status); err != nil {
 			return nil, err
@@ -214,11 +202,40 @@ func BulkCallStats(name string, inputs [][]float64, out []float64, status []int3
 	st := newCStats(parts, opt.FirstRow, opt.Limits, opt.Histogram, opt.Groups, opt.GroupIDs)
 	defer st.free()
 	rows := len(out)
+	table, lengths, release := bulkTables(inputs, out)
+	defer release()
+	bulkCalls.Add(1)
+	code := C.rm_solar_bulk_call_stats(id, C.uint64_t(rows), (**C.double)(unsafe.Pointer(&table[0])),
+		(*C.uint64_t)(unsafe.Pointer(lengths)), (**C.double)(unsafe.Pointer(&table[bulkMaxInputs])),
+		(*C.int32_t)(unsafe.Pointer(&status[0])), st.s, nil)
+	if code != C.RM_SOLAR_OK {
+		return nil, errors.New("bulk call: the C library refused the call")
+	}
+	return st.read(), nil
+}
+
+func (o *BulkStatsOptions) parts() uint32 {
+	var parts uint32
+	if o.Summary {
+		parts |= partSummary
+	}
+	if len(o.Limits) > 0 {
+		parts |= partLimits
+	}
+	if o.Histogram != nil {
+		parts |= partHistogram
+	}
+	if o.Groups > 0 {
+		parts |= partGroups
+	}
+	return parts
+}
+
+// bulkTables builds the C pointer tables of a call; release frees them.
+func bulkTables(inputs [][]float64, out []float64) (*[2*bulkMaxInputs + 1]*C.double, *[bulkMaxInputs]C.uint64_t, func()) {
 	size := C.size_t(unsafe.Sizeof(uintptr(0)))
 	table := (*[2*bulkMaxInputs + 1]*C.double)(C.malloc(size * (2*bulkMaxInputs + 1)))
-	defer C.free(unsafe.Pointer(table))
 	lengths := (*[bulkMaxInputs]C.uint64_t)(C.malloc(8 * bulkMaxInputs))
-	defer C.free(unsafe.Pointer(lengths))
 	for i := 0; i < bulkMaxInputs; i++ {
 		table[i], lengths[i] = nil, 1
 	}
@@ -229,14 +246,10 @@ func BulkCallStats(name string, inputs [][]float64, out []float64, status []int3
 		}
 	}
 	table[bulkMaxInputs] = (*C.double)(unsafe.Pointer(&out[0]))
-	bulkCalls.Add(1)
-	code := C.rm_solar_bulk_call_stats(id, C.uint64_t(rows), (**C.double)(unsafe.Pointer(&table[0])),
-		(*C.uint64_t)(unsafe.Pointer(lengths)), (**C.double)(unsafe.Pointer(&table[bulkMaxInputs])),
-		(*C.int32_t)(unsafe.Pointer(&status[0])), st.s, nil)
-	if code != C.RM_SOLAR_OK {
-		return nil, errors.New("bulk call: the C library refused the call")
+	return table, lengths, func() {
+		C.free(unsafe.Pointer(table))
+		C.free(unsafe.Pointer(lengths))
 	}
-	return st.read(), nil
 }
 
 // MergeBulkStats adds src to dst with the C library; the result is the statistics of the joined
