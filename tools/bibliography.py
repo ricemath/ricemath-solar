@@ -56,7 +56,10 @@ def headings(path: pathlib.Path) -> set[str]:
     """The anchors of the headings of a markdown file."""
     if not path.is_file():
         return set()
-    return {slug(m.group(1)) for m in re.finditer(r"^#{1,6}\s+(.*)$", path.read_text("utf-8"), re.M)}
+    return {
+        slug(m.group(1))
+        for m in re.finditer(r"^#{1,6}\s+(.*)$", path.read_text("utf-8"), re.MULTILINE)
+    }
 
 
 def load(root: pathlib.Path):
@@ -75,8 +78,12 @@ def load(root: pathlib.Path):
                     out[key.strip()] = why.strip()
         return out
 
-    return (toml(b / "works.toml"), toml(b / "functions.toml"),
-            names(root / "docs" / "missing-citations.txt"), set(names(b / "first-gaps.txt")))
+    return (
+        toml(b / "works.toml"),
+        toml(b / "functions.toml"),
+        names(root / "docs" / "missing-citations.txt"),
+        set(names(b / "first-gaps.txt")),
+    )
 
 
 def covers(entry_name: str, name: str) -> bool:
@@ -102,7 +109,7 @@ def faults_of(entry: dict, works: dict, root: pathlib.Path, name: str) -> list[s
     method = entry.get("method", "")
     path, _, head = method.partition("#")
     if not path.startswith("docs/methods/") or not head:
-        out.append(f"{name}: write method = \"docs/methods/<module>.md#<heading>\"")
+        out.append(f'{name}: write method = "docs/methods/<module>.md#<heading>"')
     elif head not in headings(root / path):
         out.append(f"{name}: heading #{head} is missing in {path}; write the method section")
     for ref in entry.get("refs", []):
@@ -112,8 +119,13 @@ def faults_of(entry: dict, works: dict, root: pathlib.Path, name: str) -> list[s
         if ref.get("read") not in READS or ref.get("role") not in ROLES:
             out.append(f"{name}: ref of {w} needs read (direct, via, none) and a valid role")
         if ref.get("read") == "via" and ref.get("via") not in works:
-            out.append(f"{name}: ref of {w} has read = via; write via = the key of the work that was read")
-        if ref.get("read") in ("direct", "via") and ref.get("locator", "missing") in ("", "missing"):
+            out.append(
+                f"{name}: ref of {w} has read = via; write via = the key of the work that was read"
+            )
+        if ref.get("read") in ("direct", "via") and ref.get("locator", "missing") in (
+            "",
+            "missing",
+        ):
             out.append(f"{name}: ref of {w} is {ref.get('read')} and needs a locator")
     return out
 
@@ -128,8 +140,12 @@ def complete(name: str, funcs: dict, works: dict, root: pathlib.Path, seen=()) -
         return complete(entry["of"], funcs, works, root, (*seen, name))
     if kind in ("definition", "derived"):
         return True
-    return any(r["role"] != "see-also" and r["read"] in ("direct", "via")
-               and r.get("locator", "missing") not in ("", "missing") for r in entry.get("refs", []))
+    return any(
+        r["role"] != "see-also"
+        and r["read"] in ("direct", "via")
+        and r.get("locator", "missing") not in ("", "missing")
+        for r in entry.get("refs", [])
+    )
 
 
 def spec_faults(root: pathlib.Path, works: dict, funcs: dict) -> list[str]:
@@ -140,11 +156,15 @@ def spec_faults(root: pathlib.Path, works: dict, funcs: dict) -> list[str]:
             best[r.get("work")] = max(best.get(r.get("work"), 0), RANK.get(r.get("read"), 0))
     out = []
     for p in sorted((root / "spec").glob("*.yaml")):
-        for block in re.split(r"^  - source", p.read_text("utf-8"), flags=re.M)[1:]:
-            w = re.search(r"^\s+work:\s*(\S+)", block, re.M)
-            r = re.search(r"^\s+read:\s*(\S+)", block, re.M)
-            if w and (w.group(1) not in works or (r and RANK.get(r.group(1), 0) > best.get(w.group(1), 0))):
-                out.append(f"{p.name}: citation work {w.group(1)} is not in the register or says more than it")
+        for block in re.split(r"^  - source", p.read_text("utf-8"), flags=re.MULTILINE)[1:]:
+            w = re.search(r"^\s+work:\s*(\S+)", block, re.MULTILINE)
+            r = re.search(r"^\s+read:\s*(\S+)", block, re.MULTILINE)
+            if w and (
+                w.group(1) not in works or (r and RANK.get(r.group(1), 0) > best.get(w.group(1), 0))
+            ):
+                out.append(
+                    f"{p.name}: citation work {w.group(1)} is not in the register or says more than it"
+                )
     return out
 
 
@@ -155,7 +175,9 @@ def check(root: pathlib.Path) -> list[str]:
     out = []
     for name in sorted(pub):
         if entry_of(funcs, name) is None and name not in gaps:
-            out.append(f"{name}: no entry; write an entry in functions.toml or a line in missing-citations.txt")
+            out.append(
+                f"{name}: no entry; write an entry in functions.toml or a line in missing-citations.txt"
+            )
     for key, entry in sorted(funcs.items()):
         if not any(covers(key, n) for n in pub):
             out.append(f"{key}: does not exist in src/; remove the entry")
@@ -183,7 +205,15 @@ def cite(w: dict) -> str:
     """One work as plain text."""
     au = "; ".join(w.get("authors", []))
     where = " ".join(str(w[k]) for k in ("container", "volume", "issue", "pages") if k in w)
-    tail = ", ".join(x for x in (where, w.get("publisher", ""), f"doi:{w['doi']}" if "doi" in w else w.get("url", "")) if x)
+    tail = ", ".join(
+        x
+        for x in (
+            where,
+            w.get("publisher", ""),
+            f"doi:{w['doi']}" if "doi" in w else w.get("url", ""),
+        )
+        if x
+    )
     return f"{au} ({w.get('year', 'n.d.')}). {w['title']}." + (f" {tail}." if tail else "")
 
 
@@ -199,12 +229,17 @@ def work_state(key: str, funcs: dict) -> str:
 
 def ref_lines(name: str, entry: dict, works: dict) -> list[str]:
     """The text lines of the `# References` part of a function."""
-    out = [f"Method: `{entry['method']}`" + (" (derived in this repository)." if entry["kind"] == "derived" else ".")]
+    out = [
+        f"Method: `{entry['method']}`"
+        + (" (derived in this repository)." if entry["kind"] == "derived" else ".")
+    ]
     for r in entry.get("refs", []):
         w = works[r["work"]]
         via = f" via {r['via']}" if r["read"] == "via" else ""
         au = w["authors"][0].split(",")[0] + (" et al." if len(w["authors"]) > 1 else "")
-        out.append(f"- {au} ({w.get('year', 'n.d.')}), {w['title']}; {r['role']}; locator: {r['locator']}; read: {r['read']}{via}.")
+        out.append(
+            f"- {au} ({w.get('year', 'n.d.')}), {w['title']}; {r['role']}; locator: {r['locator']}; read: {r['read']}{via}."
+        )
     return out
 
 
@@ -213,21 +248,49 @@ def render(root: pathlib.Path, works: dict, funcs: dict, gaps: dict, pub: dict):
     bib = []
     for k, w in sorted(works.items()):
         typ = {"paper": "article", "book": "book", "report": "techreport"}.get(w["kind"], "misc")
-        fields = {"author": " and ".join(w.get("authors", [])), "title": w["title"], "year": w.get("year"),
-                  "journal": w.get("container") if typ == "article" else None, "volume": w.get("volume"),
-                  "number": w.get("issue"), "pages": w.get("pages"), "publisher": w.get("publisher"),
-                  "doi": w.get("doi"), "url": w.get("url")}
+        fields = {
+            "author": " and ".join(w.get("authors", [])),
+            "title": w["title"],
+            "year": w.get("year"),
+            "journal": w.get("container") if typ == "article" else None,
+            "volume": w.get("volume"),
+            "number": w.get("issue"),
+            "pages": w.get("pages"),
+            "publisher": w.get("publisher"),
+            "doi": w.get("doi"),
+            "url": w.get("url"),
+        }
         body = "".join(f"  {a} = {{{b}}},\n" for a, b in fields.items() if b not in (None, ""))
         bib.append(f"@{typ}{{{k},\n{body}}}\n")
-    page = ["# Bibliography", "", "Generated by `tools/bibliography.py --write`; do not edit by hand.", ""]
+    page = [
+        "# Bibliography",
+        "",
+        "Generated by `tools/bibliography.py --write`; do not edit by hand.",
+        "",
+    ]
     for k, w in sorted(works.items()):
         users = sorted(n for n, e in funcs.items() for r in e.get("refs", []) if r.get("work") == k)
-        page += [f"## {k}", "", cite(w), "", f"Read state: {work_state(k, funcs)}.", "",
-                 "Functions: " + (", ".join(f"`{u}`" for u in users) or "none") + ".", ""]
-    done = [n for n in sorted(pub) if entry_of(funcs, n) is not None and complete(n, funcs, works, root)]
-    line = (f"Sources: {len(done)} of {len(pub)} public functions show a complete source and method; "
-            f"{len(gaps)} are in the gap list. See [the bibliography](docs/pages/bibliography.md).")
-    files = {"docs/bibliography/works.bib": "\n".join(bib), "docs/pages/bibliography.md": "\n".join(page) + "\n"}
+        page += [
+            f"## {k}",
+            "",
+            cite(w),
+            "",
+            f"Read state: {work_state(k, funcs)}.",
+            "",
+            "Functions: " + (", ".join(f"`{u}`" for u in users) or "none") + ".",
+            "",
+        ]
+    done = [
+        n for n in sorted(pub) if entry_of(funcs, n) is not None and complete(n, funcs, works, root)
+    ]
+    line = (
+        f"Sources: {len(done)} of {len(pub)} public functions show a complete source and method; "
+        f"{len(gaps)} are in the gap list. See [the bibliography](docs/pages/bibliography.md)."
+    )
+    files = {
+        "docs/bibliography/works.bib": "\n".join(bib),
+        "docs/pages/bibliography.md": "\n".join(page) + "\n",
+    }
     files["README.md"] = readme_text(root, line)
     files.update(rustdoc_files(root, works, funcs, pub))
     pagefile = root / "docs/pages/functions.md"
@@ -242,7 +305,9 @@ def readme_text(root: pathlib.Path, line: str) -> str:
     text = p.read_text("utf-8") if p.is_file() else ""
     block = f"{BEGIN}\n{line}\n{END}"
     if BEGIN in text:
-        return re.sub(re.escape(BEGIN) + r".*?" + re.escape(END), lambda _: block, text, flags=re.S)
+        return re.sub(
+            re.escape(BEGIN) + r".*?" + re.escape(END), lambda _: block, text, flags=re.DOTALL
+        )
     return text.rstrip("\n") + "\n\n" + block + "\n"
 
 
@@ -254,11 +319,20 @@ def sources_page(text: str, works: dict, funcs: dict) -> str:
         out.append(ln)
         if ln.startswith("### "):
             cur = ln[4:].strip()
-        elif ln.startswith("**Method:**") and cur and entry_of(funcs, cur) and funcs.get(cur, {}).get("kind") != "same-as":
+        elif (
+            ln.startswith("**Method:**")
+            and cur
+            and entry_of(funcs, cur)
+            and funcs.get(cur, {}).get("kind") != "same-as"
+        ):
             e = funcs[cur]
-            refs = "; ".join(f"{works[r['work']]['authors'][0].split(',')[0]} {works[r['work']].get('year', 'n.d.')} ({ {'none': 'not read', 'direct': 'read directly', 'via': 'taken via ' + str(r.get('via'))}[r['read']] })"
-                             for r in e.get("refs", []))
-            refs = refs or ("derived in this repository" if e["kind"] == "derived" else "definition")
+            refs = "; ".join(
+                f"{works[r['work']]['authors'][0].split(',')[0]} {works[r['work']].get('year', 'n.d.')} ({ {'none': 'not read', 'direct': 'read directly', 'via': 'taken via ' + str(r.get('via'))}[r['read']] })"
+                for r in e.get("refs", [])
+            )
+            refs = refs or (
+                "derived in this repository" if e["kind"] == "derived" else "definition"
+            )
             out += ["", f"**Sources:** {refs}; method: `{e['method']}`."]
     return "\n".join(out)
 
@@ -272,7 +346,11 @@ def rustdoc_files(root: pathlib.Path, works: dict, funcs: dict, pub: dict) -> di
         while i < len(lines):
             if lines[i] == "/// # References":
                 j = i + 1
-                while j < len(lines) and lines[j].startswith("///") and not lines[j].startswith("/// # "):
+                while (
+                    j < len(lines)
+                    and lines[j].startswith("///")
+                    and not lines[j].startswith("/// # ")
+                ):
                     j += 1
                 if (j >= len(lines) or not lines[j].startswith("///")) and out and out[-1] == "///":
                     out.pop()
@@ -283,8 +361,12 @@ def rustdoc_files(root: pathlib.Path, works: dict, funcs: dict, pub: dict) -> di
         res = []
         for ln in out:
             m = re.match(r"^pub (?:const )?fn (\w+)", ln)
-            if m and entry_of(funcs, m.group(1)) and funcs[m.group(1)]["kind"] != "same-as" \
-                    and complete(m.group(1), funcs, works, root):
+            if (
+                m
+                and entry_of(funcs, m.group(1))
+                and funcs[m.group(1)]["kind"] != "same-as"
+                and complete(m.group(1), funcs, works, root)
+            ):
                 d = len(res)
                 while d > 0 and res[d - 1].startswith(("#[", "///")):
                     d -= 1
@@ -304,9 +386,11 @@ def rustdoc_files(root: pathlib.Path, works: dict, funcs: dict, pub: dict) -> di
 
 def stale(root, works, funcs, gaps, pub) -> list[str]:
     """Written files that differ from what --write gives."""
-    return [f"{rel}: differs from the generated text; run tools/bibliography.py --write"
-            for rel, text in render(root, works, funcs, gaps, pub).items()
-            if not (root / rel).is_file() or (root / rel).read_text("utf-8") != text]
+    return [
+        f"{rel}: differs from the generated text; run tools/bibliography.py --write"
+        for rel, text in render(root, works, funcs, gaps, pub).items()
+        if not (root / rel).is_file() or (root / rel).read_text("utf-8") != text
+    ]
 
 
 def main() -> int:
