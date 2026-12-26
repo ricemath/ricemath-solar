@@ -41,8 +41,6 @@ SCENARIOS = [
 ]
 
 
-
-
 NAME = "ross_temperature"
 CONST = [[20.0], [45.0]]
 
