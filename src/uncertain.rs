@@ -11,7 +11,7 @@
 
 #![expect(
     clippy::indexing_slicing,
-    reason = "fixed-size arrays indexed by loops bounded by their const length"
+    reason = "stays: about 60 sites index fixed-size arrays by loops bounded by their const length; a checked get would add error paths that never run"
 )]
 
 use crate::{Error, Float};
@@ -402,25 +402,33 @@ impl<const N: usize> core::ops::Sub for Dual<N> {
         }
     }
 }
-#[expect(clippy::suspicious_arithmetic_impl, reason = "the product rule")]
-impl<const N: usize> core::ops::Mul for Dual<N> {
-    type Output = Self;
-    fn mul(self, o: Self) -> Self {
+impl<const N: usize> Dual<N> {
+    /// The product rule.
+    fn product(self, o: Self) -> Self {
         Self {
             v: self.v * o.v,
             g: core::array::from_fn(|i| self.g[i] * o.v + self.v * o.g[i]),
         }
     }
-}
-#[expect(clippy::suspicious_arithmetic_impl, reason = "the quotient rule")]
-impl<const N: usize> core::ops::Div for Dual<N> {
-    type Output = Self;
-    fn div(self, o: Self) -> Self {
+    /// The quotient rule.
+    fn quotient(self, o: Self) -> Self {
         let q = self.v / o.v;
         Self {
             v: q,
             g: core::array::from_fn(|i| (self.g[i] - q * o.g[i]) / o.v),
         }
+    }
+}
+impl<const N: usize> core::ops::Mul for Dual<N> {
+    type Output = Self;
+    fn mul(self, o: Self) -> Self {
+        self.product(o)
+    }
+}
+impl<const N: usize> core::ops::Div for Dual<N> {
+    type Output = Self;
+    fn div(self, o: Self) -> Self {
+        self.quotient(o)
     }
 }
 impl<const N: usize> core::ops::Neg for Dual<N> {
