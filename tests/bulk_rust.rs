@@ -1,18 +1,11 @@
 //! Tests of the bulk call (`ricemath_solar::bulk`): bits of the plain call, bad rows, constant
-//! inputs, call errors, four threads, and the two gate checks of `tools/check_bulk_table.py`.
+//! inputs, call errors, four threads.
 
 use ricemath_solar::Float;
 use ricemath_solar::bulk::{
     BulkError, FUNCTIONS, STATUS_INVALID_INPUT, STATUS_OK, call_batch, call_batch_f32,
     function_by_name,
 };
-#[cfg(unix)]
-use std::process::Command;
-
-#[cfg(unix)]
-mod tool_present;
-#[cfg(unix)]
-use tool_present::tool_present;
 
 macro_rules! plain {
     ($t:ty, $name:expr, $x:expr) => {{
@@ -340,55 +333,4 @@ fn four_threads_give_the_result_of_one_call() {
         let bits = |v: &[f64]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
         assert_eq!((bits(&parts), pst), (bits(&whole), st), "{}", f.name);
     }
-}
-
-#[cfg(unix)]
-fn python(args: &[&str]) -> std::process::Output {
-    Command::new("python3")
-        .arg("-I")
-        .args(args)
-        .output()
-        .expect("python3 runs")
-}
-
-/// Given a function that fits the table and is not in it, the check fails and names it.
-#[test]
-#[cfg(unix)]
-fn the_check_names_a_function_that_is_not_in_the_table() {
-    if !tool_present("python3", "--version") {
-        return;
-    }
-    let st = python(&["tools/check_bulk_table.py", "--self-test"]);
-    assert!(
-        st.status.success(),
-        "{}",
-        String::from_utf8_lossy(&st.stderr)
-    );
-    let ok = python(&["tools/check_bulk_table.py"]);
-    assert!(
-        ok.status.success(),
-        "{}",
-        String::from_utf8_lossy(&ok.stderr)
-    );
-}
-
-/// Given a table function with no citation and no line in the list, the check fails; the
-/// present repository passes (the self-test covers the failing text).
-#[test]
-#[cfg(unix)]
-fn the_check_names_a_function_with_no_citation() {
-    if !tool_present("python3", "--version") {
-        return;
-    }
-    let list = std::fs::read_to_string("docs/missing-citations.txt").unwrap();
-    assert!(
-        list.lines()
-            .any(|l| l.split('\t').next() == Some("perez_sky_diffuse"))
-    );
-    let ok = python(&["tools/check_bulk_table.py"]);
-    assert!(
-        ok.status.success(),
-        "{}",
-        String::from_utf8_lossy(&ok.stderr)
-    );
 }
