@@ -1,5 +1,6 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 with Ricemath_Solar.Dual;
+with Ricemath_Solar.Libm;
 
 package body Ricemath_Solar.Decomposition
   with SPARK_Mode => Off --  Models use floating arithmetic and error strings.
@@ -130,6 +131,96 @@ is
       function Orgill_Hollands
         (Ghi, Zenith, Dni_Extra : Real) return Components_Result
       is (Decompose (Ghi, Zenith, Dni_Extra, Orgill_Model));
+      --  DISC fit: all arithmetic in Long_Float, one rounding at the end.
+      package Wide is new
+        Ada.Numerics.Generic_Elementary_Functions (Long_Float);
+      type Poly is array (Positive range <>) of Long_Float;
+      function Horner (Coef : Poly; X : Long_Float) return Long_Float;
+      function Horner (Coef : Poly; X : Long_Float) return Long_Float is
+         T : Long_Float := 0.0;
+      begin
+         for K of Coef loop
+            T := T * X + K;
+         end loop;
+         return T;
+      end Horner;
+      function Disc_Fit (Kt, Am_In : Long_Float) return Long_Float;
+      function Disc_Fit (Kt, Am_In : Long_Float) return Long_Float is
+         Am        : constant Long_Float := Long_Float'Min (Am_In, 12.0);
+         Knc       : constant Long_Float :=
+           Horner ([0.000_014, -0.000_653, 0.0121, -0.122, 0.866], Am);
+         A, B, Cc  : Long_Float;
+      begin
+         if Kt <= 0.60 then
+            A := Horner ([-2.222, 2.286, -1.56, 0.512], Kt);
+            B := Horner ([0.962, 0.370], Kt);
+            Cc := Horner ([-2.048, 0.932, -0.280], Kt);
+         else
+            A := Horner ([11.56, -27.49, 21.77, -5.743], Kt);
+            B := Horner ([31.90, 66.05, -118.5, 41.40], Kt);
+            Cc := Horner ([73.81, -222.0, 184.2, -47.01], Kt);
+         end if;
+         return Long_Float'Max (Knc - (A + B * Libm.Exp (Cc * Am)), 0.0);
+      end Disc_Fit;
+      function Airmass_Kasten1966 (Zenith : Real) return Result is
+         Z : constant Long_Float := Long_Float (Zenith);
+         E : constant Error :=
+           (if Types.Finite (Zenith) and then Zenith >= 0.0
+              and then Zenith < 90.0
+            then Clear
+            else
+              Invalid
+                ("zenith", "must be finite and in its stated interval"));
+      begin
+         if E.Kind /= No_Error then
+            return (False, E);
+         end if;
+         return
+           Value
+             (C
+                (1.0
+                 / (Wide.Cos (Z * (0.017453292519943295))
+                    + 0.15 * Wide."**" (93.885 - Z, -1.253))));
+      end Airmass_Kasten1966;
+      function Disc_Kn (Kt, Airmass : Real) return Result is
+         E : constant Error :=
+           Check ("kt", Kt, 0.0, 1.0) or Positive_Value ("airmass", Airmass);
+      begin
+         if E.Kind /= No_Error then
+            return (False, E);
+         end if;
+         return Value (C (Disc_Fit (Long_Float (Kt), Long_Float (Airmass))));
+      end Disc_Kn;
+      function Disc
+        (Ghi, Zenith, I0_Normal, Airmass_Absolute : Real) return Result
+      is
+         E  : constant Error :=
+           Check ("ghi", Ghi, 0.0, Real'Last)
+           or (if Types.Finite (Zenith)
+                 and then Zenith >= 0.0
+                 and then Zenith < 90.0
+               then Clear
+               else
+                 Invalid
+                   ("zenith", "must be finite and in its stated interval"))
+           or Positive_Value ("i0_normal", I0_Normal)
+           or Positive_Value ("airmass_absolute", Airmass_Absolute);
+         G  : constant Long_Float := Long_Float (Ghi);
+         I0 : constant Long_Float := Long_Float (I0_Normal);
+         Kt : Long_Float;
+      begin
+         if E.Kind /= No_Error then
+            return (False, E);
+         elsif G = 0.0 then
+            return Value (0.0);
+         end if;
+         Kt :=
+           Long_Float'Min
+             (G / (I0 * Wide.Cos (Long_Float (Zenith) * 0.017453292519943295)),
+              1.0);
+         return
+           Value (C (I0 * Disc_Fit (Kt, Long_Float (Airmass_Absolute))));
+      end Disc;
       function Closure_Dni (Ghi, Dhi, Zenith : Real) return Result is
          E : constant Error :=
            Check ("ghi", Ghi, 0.0, Real'Last)
