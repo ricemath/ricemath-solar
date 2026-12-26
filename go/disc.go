@@ -47,7 +47,7 @@ func AirmassKasten1966[T Float](zenith T) (T, error) {
 		return 0, err
 	}
 	z := float64(zenith)
-	return value(T(1 / (math.Cos(z*math.Pi/180) + float64(0.15*math.Pow(93.885-z, -1.253))))) //nolint:mnd // constants of the report
+	return value(T(1 / (math.Cos(z*(math.Pi/180)) + float64(0.15*math.Pow(93.885-z, -1.253)))))
 }
 
 // DiscKn returns the dimensionless DISC beam transmittance Kn = Knc - dKn, never below 0.
@@ -66,13 +66,13 @@ func DiscKn[T Float](kt, airmass T) (T, error) {
 // The clearness index above 1 is set to 1, and ghi = 0 gives 0.
 // It returns InvalidInputError for the first bad input in argument order and NoValueError for a nonfinite result.
 func Disc[T Float](ghi, zenith, i0Normal, airmassAbsolute T) (T, error) {
-	if err := temperatureChecks(checkRange("ghi", ghi, 0, T(math.MaxFloat64)), checkHalfOpen("zenith", zenith, 0, 90), checkPositive("i0_normal", i0Normal), checkPositive("airmass_absolute", airmassAbsolute)); err != nil {
+	if err := temperatureChecks(checkRange("ghi", ghi, 0, positiveInf[T]()), checkHalfOpen("zenith", zenith, 0, 90), checkPositive("i0_normal", i0Normal), checkPositive("airmass_absolute", airmassAbsolute)); err != nil {
 		return 0, err
 	}
 	if ghi == 0 {
 		return value(T(0))
 	}
 	g, i0 := float64(ghi), float64(i0Normal)
-	kt := math.Min(g/float64(i0*math.Cos(float64(zenith)*math.Pi/180)), 1)
+	kt := math.Min(g/float64(i0*math.Cos(float64(zenith)*(math.Pi/180))), 1)
 	return value(T(float64(i0 * discFit(kt, float64(airmassAbsolute)))))
 }
