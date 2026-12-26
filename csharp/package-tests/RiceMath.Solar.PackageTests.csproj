@@ -13,6 +13,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../tests/Program.cs" />
+    <Compile Include="../tests/BulkTests.cs" />
     <PackageReference Include="RiceMath.Solar" Version="$(PackageVersion)" />
   </ItemGroup>
 </Project>
