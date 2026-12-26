@@ -71,11 +71,16 @@ FUNCTIONS = {
     "reindl_sky_diffuse": (solar.reindl_sky_diffuse, ()),
     "klucher_sky_diffuse": (solar.klucher_sky_diffuse, ()),
     "king_sky_diffuse": (solar.king_sky_diffuse, ()),
+    "airmass_kasten1966": (solar.airmass_kasten1966, ()),
+    "disc_kn": (solar.disc_kn, ()),
+    "disc": (solar.disc, ()),
 }
 ROOT = Path(__file__).resolve().parents[2]
-# The Perez functions have their own replay files (test_perez.py), not the shared fixture rows.
 _LIB = (ROOT / "wasm/src/lib.rs").read_text().split("];", 1)[0]
-NAMES = [n for n in re.findall(r'c"(\w+)"', _LIB) if not n.startswith("perez_")]
+# The index is the function number of the stream. The Perez functions have their own replay files
+# (test_perez.py), not the shared fixture rows.
+NAMES = re.findall(r'c"(\w+)"', _LIB)
+REPLAYED = {n for n in NAMES if not n.startswith("perez_")}
 
 
 def numbers(text: str) -> list[float]:
@@ -213,7 +218,7 @@ def test_every_function_covered() -> None:
     """Given the stream, when counted, then every function is mapped and END agrees."""
     records, end = read_records()
     assert len(records) == end, f"{len(records)} R records != END {end}"
-    assert set(NAMES) == set(FUNCTIONS)
+    assert REPLAYED == set(FUNCTIONS)
     assert {record.name for record in records} == set(FUNCTIONS)
 
 
