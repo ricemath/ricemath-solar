@@ -195,6 +195,15 @@ pages = "577-589"
 doi = "10.1016/j.solener.2003.12.003"
 checked = "Crossref register, 2026-12-25"
 
+[spencer1971]
+kind = "paper"
+authors = ["Spencer, J. W."]
+title = "Fourier series representation of the position of the sun"
+year = 1971
+container = "Search"
+volume = "2"
+checked = "no"
+
 [hay1980]
 kind = "paper"
 authors = ["Hay, J. E.", "Davies, J. A."]
