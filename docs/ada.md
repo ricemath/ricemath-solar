@@ -71,6 +71,32 @@ It is in the package `Ricemath_Solar.Geometry` (`Generic_Models`).
 R : constant Model.Result := Model.Absolute_Air_Mass (Relative_Air_Mass, Pressure);
 ```
 
+### Airmass_Kasten1966
+
+**In plain words:** Estimates how much air the sunlight crosses, with the formula of the DISC report. Use it to get the air mass for the DISC functions.
+
+**Ada call:**
+
+```ada
+function Airmass_Kasten1966 (Zenith : Real) return Result;
+```
+
+It is in the package `Ricemath_Solar.Decomposition` (`Generic_Models`).
+
+**Inputs and units:**
+
+- `zenith`: degrees from vertical; apparent Sun position; at least 0 and below 90.
+
+**Result:** Relative air mass, dimensionless, at least 1. Pass it through `Absolute_Air_Mass` before `Disc`. It differs from `Relative_Air_Mass`. The type is `Result`.
+
+**It fails when:** The zenith is not finite or is outside [0, 90), or the result is not finite. The error is in the field `Failure`.
+
+**Example:**
+
+```ada
+R : constant Model.Result := Model.Airmass_Kasten1966 (Zenith);
+```
+
 ### Analytic_Sun_Position
 
 **In plain words:** Finds a simple Sun direction from its seasonal position and time of day. Use it when you do not need air bending or observer-distance corrections.
@@ -409,6 +435,63 @@ It is in the package `Ricemath_Solar.Position` (`Generic_Models`).
 
 ```ada
 R : constant Model.Result := Model.Daily_Extraterrestrial_Horizontal (Latitude, Declination, Dni_Extra);
+```
+
+### Disc
+
+**In plain words:** Estimates direct sunlight from total sunlight on level ground with the DISC model. Use it to split hourly total sunlight when you want a second model besides Erbs.
+
+**Ada call:**
+
+```ada
+function Disc
+  (Ghi, Zenith, I0_Normal, Airmass_Absolute : Real) return Result;
+```
+
+It is in the package `Ricemath_Solar.Decomposition` (`Generic_Models`).
+
+**Inputs and units:**
+
+- `ghi`: W/m²; all sunlight on a horizontal surface; at least 0. Zero gives zero.
+- `zenith`: degrees from vertical; Sun position; at least 0 and below 90.
+- `i0_normal`: W/m²; sunlight outside the air on a surface facing the Sun; greater than 0.
+- `airmass_absolute`: dimensionless; greater than 0. A value above 12 is set to 12.
+
+**Result:** DNI in W/m², never below 0. A clearness index above 1 is set to 1. The type is `Result`.
+
+**It fails when:** An input breaks its stated rule (checked in the order above), or the result is not finite. The error is in the field `Failure`.
+
+**Example:**
+
+```ada
+R : constant Model.Result := Model.Disc (Ghi, Zenith, I0_Normal, Airmass_Absolute);
+```
+
+### Disc_Kn
+
+**In plain words:** Gives the share of outside-air sunlight that arrives as direct beam, with the DISC model. Use it when you need the transmittance and not the irradiance.
+
+**Ada call:**
+
+```ada
+function Disc_Kn (Kt, Airmass : Real) return Result;
+```
+
+It is in the package `Ricemath_Solar.Decomposition` (`Generic_Models`).
+
+**Inputs and units:**
+
+- `kt`: dimensionless; clearness index; [0, 1].
+- `airmass`: dimensionless; absolute air mass; greater than 0. A value above 12 is set to 12.
+
+**Result:** The beam transmittance Kn, dimensionless, never below 0. The coefficients change at `kt` = 0.60 (`kt` of 0.60 or less uses the low set). The type is `Result`.
+
+**It fails when:** An input breaks its stated rule (`kt` is checked first), or the result is not finite. The error is in the field `Failure`.
+
+**Example:**
+
+```ada
+R : constant Model.Result := Model.Disc_Kn (Kt, Airmass);
 ```
 
 ### Erbs
