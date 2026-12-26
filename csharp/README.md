@@ -1322,6 +1322,19 @@ Use `System.Math` for those operations.
 
 Not in this language: faiman_temperature_batch, pvsyst_temperature_batch, ross_temperature_batch, from_f64, to_f64, abs, min, max, floor, sqrt, powf, exp, exp_m1, ln, ln_1p, sin, cos, tan, asin, acos, atan, atan2, radians, degrees, is_nan, is_finite
 
+## Bulk calls
+
+Use `Bulk.Call(name, inputs, output, status)` for a table with many rows: one call of the C library runs the plain function `name` on every row. `inputs` is a `double[][]`, one array for each input. An array of length 1 is used for every row; any other array has `output.Length` values. `output` and `status` have one element for each row. A bad row has NaN in `output` and a code that is not 0 in `status`: 1 invalid input, 2 no value, 3 other. The other rows are computed. An unknown name or a wrong length throws `ArgumentException`, and nothing is written. `Bulk.CallsMade` counts the C calls (for tests).
+
+```csharp
+var output = new double[3];
+var status = new int[3];
+Bulk.Call("ross_temperature", [[800, -1, 400], [20], [45]], output, status);
+// status is {0, 1, 0}; output[1] is NaN
+```
+
+Each row is the plain function of the same name, so its sources are those of that function. The [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md) has the rules for every language.
+
 ## Release notes
 
 - C# 0.1.2: C library methods, 32-bit overloads, result records and detailed exceptions.
