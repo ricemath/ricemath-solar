@@ -2029,9 +2029,7 @@ length 1 is used for every row. It returns `{values, status}`. A bad row has `Na
 code that is not 0 in `status`. Each row is the plain function of the same name, so its sources are those
 of that function. The [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md) has the rules for every language.
 
-```js
-const {values, status} = module.bulk("ross_temperature", [Float64Array.of(800, -1, 400), [20], [45]]);
-```
+Example call: `module.bulk("ross_temperature", [Float64Array.of(800, -1, 400), [20], [45]])`.
 
 ## Errors
 
