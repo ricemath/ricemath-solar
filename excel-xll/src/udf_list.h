@@ -1,6 +1,9 @@
 /* Shape declarations shared by the XLL and its replay harness. */
 #ifndef XLL_SHAPES
 #define XLL_SHAPES
+#define PARAMS_PD double year, double month, double day, double offset, const XLOPER12 *site, const XLOPER12 *panel, const XLOPER12 *sky, double steps
+#define TYPE_PD "QBBBBQQQB$"
+#define HELP_PD "Clear-sky energy of a panel in one local day. Site: deg, deg, m, hPa, C, deg; panel: deg, deg, m^2, fraction; sky: turbidity, albedo, W/m^2, seconds. Nine cells: five Wh/m^2 energies, peak W/m^2, peak hour (0 absent), sun hours, kWh."
 #define PARAMS_J3 double a, double b, double c
 #define OUT_J3 double
 #define TYPE_J3 "QBBB$"

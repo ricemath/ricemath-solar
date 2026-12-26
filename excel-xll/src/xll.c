@@ -114,7 +114,7 @@ static int32_t position_sun_rise_transit_set(double jd, double dt, const double 
 __declspec(dllexport) XLOPER12 *WINAPI xll_panel_energy_day(PARAMS_PD);
 XLOPER12 *WINAPI xll_panel_energy_day(PARAMS_PD) {
     Slice s = {0}; Slice p = {0}; Slice k = {0};
-    int32_t code = RM_SOLAR_BAD_CALL;
+    int32_t code = RM_SOLAR_UNKNOWN_ERROR;
     rm_solar_panel_energy_day_record out = {0};
     double values[9] = {0};
     if (read_values(site, &s) && s.count == 6 && read_values(panel, &p) && p.count == 4 && read_values(sky, &k) && k.count == 4) {

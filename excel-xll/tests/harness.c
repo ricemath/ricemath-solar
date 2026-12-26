@@ -83,6 +83,7 @@ static int same_bits(double left, double right) {
 #include "docs.h"
 #include "uncertain.h"
 #include "diode.h"
+#include "whole_task.h"
 static void adapter_checks(HMODULE library) {
     typedef XLOPER12 *(WINAPI *Julian)(double, double, double);
     typedef XLOPER12 *(WINAPI *Sapm)(double, const XLOPER12 *);
@@ -125,6 +126,7 @@ int main(int argc, char **argv) {
     check(argc >= 4 && uncertain_replay(library, argv[3]) == 0, "uncertain reference replay");
     check(argc >= 4 && diode_replay(library, argv[3]) == 0, "single-diode reference replay");
     adapter_checks(library);
+    panel_energy_checks(library);
     check(docs_check(library) == 0, "document function list and example");
     XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
     check(equal(manager(&action), "ricemath solar"), "manager name");
