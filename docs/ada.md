@@ -73,7 +73,7 @@ R : constant Model.Result := Model.Absolute_Air_Mass (Relative_Air_Mass, Pressur
 
 ### Airmass_Kasten1966
 
-**In plain words:** Estimates how much air the sunlight crosses, with the formula of the DISC report. Use it to get the air mass for the DISC functions.
+**In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
 
 **Ada call:**
 
@@ -439,7 +439,7 @@ R : constant Model.Result := Model.Daily_Extraterrestrial_Horizontal (Latitude, 
 
 ### Disc
 
-**In plain words:** Estimates direct sunlight from total sunlight on level ground with the DISC model. Use it to split hourly total sunlight when you want a second model besides Erbs.
+**In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
 
 **Ada call:**
 
@@ -469,7 +469,7 @@ R : constant Model.Result := Model.Disc (Ghi, Zenith, I0_Normal, Airmass_Absolut
 
 ### Disc_Kn
 
-**In plain words:** Gives the share of outside-air sunlight that arrives as direct beam, with the DISC model. Use it when you need the transmittance and not the irradiance.
+**In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
 
 **Ada call:**
 
