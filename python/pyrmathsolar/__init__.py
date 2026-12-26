@@ -57,7 +57,7 @@ for _name in FUNCTION_NAMES:
 __all__ += list(FUNCTION_NAMES)
 
 # Whole-task call: one record for a whole task (always the ctypes layer over the C export).
-from ._whole_task import ClearSky, Panel, PanelEnergyDay, panel_energy_day  # noqa: E402
+from ._whole_task import ClearSky, Panel, PanelEnergyDay, panel_energy_day
 
 __all__ += ["ClearSky", "Panel", "PanelEnergyDay", "panel_energy_day"]
 

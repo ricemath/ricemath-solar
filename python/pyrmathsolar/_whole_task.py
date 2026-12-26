@@ -18,25 +18,36 @@ _SITE_FIELDS = (
 
 
 class _CSite(ct.Structure):
-    _fields_ = [(n, ct.c_double) for n in _SITE_FIELDS]  # noqa: RUF012
+    _fields_ = [(n, ct.c_double) for n in _SITE_FIELDS]
 
 
 class _CPanel(ct.Structure):
-    _fields_ = [(n, ct.c_double) for n in ("tilt", "azimuth", "area_m2", "efficiency")]  # noqa: RUF012
+    _fields_ = [(n, ct.c_double) for n in ("tilt", "azimuth", "area_m2", "efficiency")]
 
 
 class _CSky(ct.Structure):
-    _fields_ = [  # noqa: RUF012
-        (n, ct.c_double) for n in ("linke_turbidity", "albedo", "solar_constant", "delta_t")
+    _fields_ = [
+        (n, ct.c_double)
+        for n in ("linke_turbidity", "albedo", "solar_constant", "delta_t")
     ]
 
 
 class _COut(ct.Structure):
-    _fields_ = [  # noqa: RUF012
-        *((n, ct.c_double) for n in (
-            "beam", "sky_diffuse", "ground_reflected", "plane_energy", "horizontal_energy",
-            "peak_irradiance", "peak_hour", "sun_hours", "output_kwh",
-        )),
+    _fields_ = [
+        *(
+            (n, ct.c_double)
+            for n in (
+                "beam",
+                "sky_diffuse",
+                "ground_reflected",
+                "plane_energy",
+                "horizontal_energy",
+                "peak_irradiance",
+                "peak_hour",
+                "sun_hours",
+                "output_kwh",
+            )
+        ),
         ("has_peak_hour", ct.c_int32),
     ]
 
@@ -121,7 +132,7 @@ def _integer(name: str, value: float) -> int:
     return value
 
 
-def panel_energy_day(  # noqa: PLR0913
+def panel_energy_day(
     *,
     year: int,
     month: int,
