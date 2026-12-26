@@ -332,7 +332,7 @@ test("release workflow runs setup, prerequisite tests and the gate", (t) => {
   assert.ifError(pins.error);
   assert.equal(pins.status, 0, pins.stderr);
   assert.match(workflow, /^name: gate$/m);
-  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:$/m);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
   assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24\.04$/m);
   assert.match(workflow, /RUSTUP_TOOLCHAIN: 1\.100\.1/);
