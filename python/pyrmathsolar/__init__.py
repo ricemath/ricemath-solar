@@ -56,6 +56,11 @@ for _name in FUNCTION_NAMES:
     globals()[_name] = getattr(_functions, _name)
 __all__ += list(FUNCTION_NAMES)
 
+# Whole-task call: one record for a whole task (always the ctypes layer over the C export).
+from ._whole_task import ClearSky, Panel, PanelEnergyDay, panel_energy_day  # noqa: E402
+
+__all__ += ["ClearSky", "Panel", "PanelEnergyDay", "panel_energy_day"]
+
 # Bulk calls: the compiled form when the pyo3 module is present, else the ctypes form.
 _plain_batch = getattr(_backend, "call_batch", _bulk.call_batch)
 Statistics = _bulk.Statistics
