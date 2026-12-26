@@ -675,33 +675,6 @@ export const king_sky_diffuse = (
   dhi: number,
 ): number => call(() => engine().f64.kingSkyDiffuse(surface_tilt, solar_zenith, ghi, dhi));
 
-/** Estimate relative air mass with the Kasten 1966 fit used by the DISC model.
- * @customfunction AIRMASS_KASTEN1966
- * @param zenith Zenith in degrees, finite in [0, 90).
- * @returns Relative air mass, dimensionless, at least 1. */
-export const airmass_kasten1966 = (zenith: number): number =>
-  call(() => engine().f64.airmassKasten1966(zenith));
-/** Find the DISC direct beam transmittance Kn.
- * @customfunction DISC_KN
- * @param kt Clearness index, dimensionless, finite in [0, 1].
- * @param airmass Absolute air mass, dimensionless, finite > 0; above 12 it is set to 12.
- * @returns Direct beam transmittance Kn, dimensionless, at least 0. */
-export const disc_kn = (kt: number, airmass: number): number =>
-  call(() => engine().f64.discKn(kt, airmass));
-/** Estimate direct normal irradiance from global horizontal irradiance with the DISC model.
- * @customfunction DISC
- * @param ghi Global horizontal irradiance in W/m², finite >= 0.
- * @param zenith Zenith in degrees, finite in [0, 90).
- * @param i0_normal Extraterrestrial normal irradiance in W/m², finite > 0.
- * @param airmass_absolute Absolute air mass, dimensionless, finite > 0; above 12 it is set to 12.
- * @returns Direct normal irradiance in W/m². */
-export const disc = (
-  ghi: number,
-  zenith: number,
-  i0_normal: number,
-  airmass_absolute: number,
-): number => call(() => engine().f64.disc(ghi, zenith, i0_normal, airmass_absolute));
-
 /**
  * Estimate TT minus UT from a decimal year. Future values are predictions.
  * @customfunction DELTA_T
@@ -786,3 +759,25 @@ export const max_power_point = (...args: Parameters<Functions["maxPowerPoint"]>)
     const { v_mp, i_mp, p_mp, i_sc, v_oc, fill_factor } = engine().f64.maxPowerPoint(...args);
     return [[v_mp, i_mp, p_mp, i_sc, v_oc, fill_factor]];
   });
+/** Calculate the relative air mass of the DISC report (Kasten 1966).
+ * @customfunction AIRMASS_KASTEN1966
+ * @param zenith Apparent zenith angle in degrees, finite and in [0, 90).
+ * @returns Relative air mass, dimensionless, at least 1. */
+export const airmass_kasten1966 = (...args: Parameters<Functions["airmassKasten1966"]>): number =>
+  call(() => engine().f64.airmassKasten1966(...args));
+/** Calculate the DISC direct beam transmittance Kn.
+ * @customfunction DISC_KN
+ * @param kt Clearness index, finite and in [0, 1].
+ * @param airmass Absolute air mass, finite > 0 (above 12 is set to 12).
+ * @returns Kn, dimensionless, at least 0. */
+export const disc_kn = (...args: Parameters<Functions["discKn"]>): number =>
+  call(() => engine().f64.discKn(...args));
+/** Calculate direct normal irradiance from global horizontal irradiance with the DISC model.
+ * @customfunction DISC
+ * @param ghi Global horizontal irradiance in W/m², finite >= 0.
+ * @param zenith Apparent zenith angle in degrees, finite and in [0, 90).
+ * @param i0_normal Extraterrestrial normal irradiance in W/m², finite > 0.
+ * @param airmass_absolute Absolute air mass, finite > 0 (above 12 is set to 12).
+ * @returns Direct normal irradiance in W/m², at least 0. */
+export const disc = (...args: Parameters<Functions["disc"]>): number =>
+  call(() => engine().f64.disc(...args));
