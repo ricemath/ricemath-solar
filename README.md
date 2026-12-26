@@ -3386,7 +3386,7 @@ Some(3)
 
 ### call_batch_stats
 
-- **In plain words:** Runs one function of the bulk table on many rows (f64) and fills statistics of the results in the same pass. The result column can be left out.
+- **In plain words:** Runs one function of the bulk table on many rows (f64) and, in the same pass, makes statistics of the results: count, failed rows, mean, standard deviation, smallest and largest with their row, rows below and above limits, a histogram, and a summary for each group. The result column can be left out, so a very large table needs no storage for it.
 
 - **Call:** `ricemath_solar::bulk::call_batch_stats`.
 
@@ -3415,7 +3415,7 @@ Some(1)
 
 ### call_batch_stats_f32
 
-- **In plain words:** The single precision form of `call_batch_stats`.
+- **In plain words:** The single precision form of [call_batch_stats](#call_batch_stats). Use it when your table is in f32.
 
 - **Call:** `ricemath_solar::bulk::call_batch_stats_f32`.
 
