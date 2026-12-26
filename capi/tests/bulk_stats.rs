@@ -95,7 +95,8 @@ mod tests {
             (sm.count, sm.failed),
             (good.len() as u64, (ROWS - good.len()) as u64)
         );
-        let mean = good.iter().map(|g| g.1).sum::<f64>() / good.len() as f64;
+        let mean =
+            good.iter().map(|g| g.1).sum::<f64>() / f64::from(u32::try_from(good.len()).unwrap());
         assert!((sm.mean - mean).abs() < 1e-9);
         let lo = good
             .iter()
@@ -146,7 +147,7 @@ mod tests {
     fn merge_of_two_structures() {
         let x: Vec<f64> = (0..ROWS).map(ghi).collect();
         let mut whole = zero_stats(1);
-        assert_eq!(run(&x, true, &mut whole).0, 0);
+        assert_eq!(run(&x, true, &raw mut whole).0, 0);
         let (mut a, mut b) = (zero_stats(1), zero_stats(1));
         b.first_row = 50;
         assert_eq!(run(&x[..50], true, &raw mut a).0, 0);
@@ -195,11 +196,11 @@ mod tests {
         let x: Vec<f64> = (0..ROWS).map(ghi).collect();
         let (out, st) = stored(&x);
         let (lo, hi) = (
-            out.iter().cloned().fold(f64::MAX, f64::min),
-            out.iter().cloned().fold(f64::MIN, f64::max),
+            out.iter().copied().fold(f64::MAX, f64::min),
+            out.iter().copied().fold(f64::MIN, f64::max),
         );
         let mut limits = [c::RmSolarLimit {
-            limit: (lo + hi) / 2.0,
+            limit: f64::midpoint(lo, hi),
             below: 0,
             at_or_above: 0,
         }];
