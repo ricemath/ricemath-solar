@@ -73,7 +73,7 @@ c_struct!(RmSolarClearSky, ClearSky, SKY_FIELDS;
 /// is 0 when no step has sun; else `has_peak_hour` is 1.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct RmSolarPanelEnergyDay {
+pub struct RmSolarPanelEnergyDayRecord {
     /// Direct energy on the plane, Wh/m^2.
     pub beam: f64,
     /// Sky diffuse energy on the plane, Wh/m^2.
@@ -95,7 +95,7 @@ pub struct RmSolarPanelEnergyDay {
     /// 1 when `peak_hour` is a value, else 0.
     pub has_peak_hour: i32,
 }
-impl From<PanelEnergyDay> for RmSolarPanelEnergyDay {
+impl From<PanelEnergyDay> for RmSolarPanelEnergyDayRecord {
     fn from(v: PanelEnergyDay) -> Self {
         Self {
             beam: v.beam,
@@ -458,7 +458,7 @@ pub unsafe extern "C" fn rm_solar_panel_energy_day(
     panel: *const RmSolarPanel,
     sky: *const RmSolarClearSky,
     steps: u32,
-    out: *mut RmSolarPanelEnergyDay,
+    out: *mut RmSolarPanelEnergyDayRecord,
     detail: *mut RmSolarErrorDetail,
 ) -> i32 {
     finish(

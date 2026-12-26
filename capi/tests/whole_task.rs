@@ -4,7 +4,7 @@ use ricemath_solar::Site;
 use ricemath_solar::whole_task::{ClearSky, Panel, panel_energy_day};
 use ricemath_solar_capi::{
     RM_SOLAR_NULL_POINTER, RmSolarClearSky, RmSolarErrorDetail, RmSolarPanel,
-    RmSolarPanelEnergyDay, RmSolarSite, rm_solar_error_kind, rm_solar_panel_energy_day,
+    RmSolarPanelEnergyDayRecord, RmSolarSite, rm_solar_error_kind, rm_solar_panel_energy_day,
 };
 
 const SITE: Site = Site {
@@ -67,7 +67,7 @@ fn raw(
     m: u32,
     d: u32,
     (s, p, k): Ptrs,
-    out: *mut RmSolarPanelEnergyDay,
+    out: *mut RmSolarPanelEnergyDayRecord,
     det: *mut RmSolarErrorDetail,
 ) -> i32 {
     // SAFETY: the callers give null or pointers of live, aligned locals.
@@ -78,7 +78,7 @@ fn c_call(
     p: Panel,
     k: ClearSky,
     steps: u32,
-    out: &mut RmSolarPanelEnergyDay,
+    out: &mut RmSolarPanelEnergyDayRecord,
     det: &mut RmSolarErrorDetail,
 ) -> i32 {
     let (s, p, k) = (
@@ -110,7 +110,7 @@ fn worked_examples_and_same_bits_as_rust() {
         ((12, 21), 60.0, 2.5, 1440),
         ((6, 21), 30.0, 3.0, 288),
     ] {
-        let mut out = RmSolarPanelEnergyDay::default();
+        let mut out = RmSolarPanelEnergyDayRecord::default();
         let mut det = detail();
         assert_eq!(
             c_call((m, d), panel(tilt), sky(turb), steps, &mut out, &mut det),
@@ -123,7 +123,7 @@ fn worked_examples_and_same_bits_as_rust() {
         assert_eq!(out.output_kwh.to_bits(), r.output_kwh.to_bits());
         assert_eq!(out.has_peak_hour, 1);
     }
-    let mut out = RmSolarPanelEnergyDay::default();
+    let mut out = RmSolarPanelEnergyDayRecord::default();
     let mut det = detail();
     c_call((6, 21), panel(30.0), sky(3.0), 1440, &mut out, &mut det);
     close(out.beam, 7_152.971, 1e-6);
@@ -137,7 +137,7 @@ fn worked_examples_and_same_bits_as_rust() {
 
 #[test]
 fn absent_peak_hour_is_nan_with_flag_0() {
-    let mut out = RmSolarPanelEnergyDay::default();
+    let mut out = RmSolarPanelEnergyDayRecord::default();
     let mut det = detail();
     let (s, p, k) = (
         RmSolarSite::from(Site {
@@ -162,7 +162,7 @@ fn absent_peak_hour_is_nan_with_flag_0() {
 
 #[test]
 fn bad_input_gives_the_argument_name_and_position() {
-    let mut out = RmSolarPanelEnergyDay::default();
+    let mut out = RmSolarPanelEnergyDayRecord::default();
     let mut det = detail();
     let code = c_call((6, 21), panel(30.0), sky(3.0), 10, &mut out, &mut det);
     assert_eq!(rm_solar_error_kind(code), 1);
@@ -203,7 +203,7 @@ fn null_pointer_gives_kind_3() {
         RmSolarPanel::from(panel(30.0)),
         RmSolarClearSky::from(sky(3.0)),
     );
-    let mut out = RmSolarPanelEnergyDay::default();
+    let mut out = RmSolarPanelEnergyDayRecord::default();
     let mut det = detail();
     let (ps, pp, pk) = (&raw const s, &raw const p, &raw const k);
     let (po, pd) = (&raw mut out, &raw mut det);

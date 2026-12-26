@@ -15,7 +15,7 @@ MEASURED_SPA = ROOT / "capi/src/measured/spa.rs"
 # Exports that only the optional uncertainty header declares.
 OPTIONAL = {"rm_solar_note_text"}
 # Whole-task records (inputs of a day, not measured quantities): no measured twin.
-WHOLE_TASK_TYPES = {"rm_solar_panel", "rm_solar_clear_sky", "rm_solar_panel_energy_day"}
+WHOLE_TASK_TYPES = {"rm_solar_panel", "rm_solar_clear_sky", "rm_solar_panel_energy_day_record"}
 # Exports that only the optional bulk header declares (the plain header does not change).
 BULK_PREFIX = "rm_solar_bulk_"
 FIXED = {"rm_solar_error_kind", "rm_solar_error_kind_name", "rm_solar_version"}
