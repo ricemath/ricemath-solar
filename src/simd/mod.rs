@@ -27,6 +27,10 @@ std::thread_local! { static FORCE_SCALAR: core::cell::Cell<bool> = const { core:
 /// # }
 /// ```
 ///
+/// # References
+///
+/// Method: `docs/methods/bulk.md#force_scalar_kernel`.
+///
 /// # See also
 /// [`crate::batch::batch_kernel`] reports the selected kernel.
 ///

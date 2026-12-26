@@ -14,6 +14,7 @@ argument to `f32` and widens each result.
 | 3 | JavaScript wrapper | done |
 | 4 | Gate step with the types check and the fixture replay | done |
 | 5 | This document in full and the example | done |
+| 6 | Single-diode functions 57 to 62 (`desotoParameters`, `currentAtVoltage`, `voltageAtCurrent`, `openCircuitVoltage`, `shortCircuitCurrent`, `maxPowerPoint`); the replay test `wasm/tests/single_diode.mjs` reads `tests/data/single_diode.tsv` and `single_diode_f32.tsv`. They have no measured form. | done |
 
 ## Tests and proof of equal bits
 
@@ -78,7 +79,7 @@ wrong argument count, an unknown function number, or more than 16777216 values; 
 ### Function numbers
 
 Numbers 0 to 24 are the C exports in the order of `capi/src/lib.rs`; 25 to 53 are the core
-functions with no C export (owner decision 2026-12-03); 54 to 59 are later additions. All numbers below are callable.
+functions with no C export (owner decision 2026-12-03). All numbers below are callable.
 
 | No. | Function | Call | Arguments (in order) | Results |
 | --- | --- | --- | --- | --- |
@@ -139,9 +140,12 @@ functions with no C export (owner decision 2026-12-03); 54 to 59 are later addit
 | 53 | `king_sky_diffuse` | yes | surface_tilt, solar_zenith, ghi, dhi | 1 |
 | 55 | `perez_sky_diffuse` | yes | surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute | 1 |
 | 56 | `perez_components` | yes | surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute | isotropic, circumsolar, horizon |
-| 57 | `airmass_kasten1966` | yes | zenith | 1 |
-| 58 | `disc_kn` | yes | kt, airmass | 1 |
-| 59 | `disc` | yes | ghi, zenith, i0_normal, airmass_absolute | 1 |
+| 57 | `desoto_parameters` | yes | s, t_cell, alpha_sc, a_ref, il_ref, i0_ref, rsh_ref, rs, eg_ref, deg_dt | il, i0, a, rs, rsh |
+| 58 | `current_at_voltage` | yes | v, il, i0, a, rs, rsh | 1 |
+| 59 | `voltage_at_current` | yes | i, il, i0, a, rs, rsh | 1 |
+| 60 | `open_circuit_voltage` | yes | il, i0, a, rs, rsh | 1 |
+| 61 | `short_circuit_current` | yes | il, i0, a, rs, rsh | 1 |
+| 62 | `max_power_point` | yes | il, i0, a, rs, rsh | v_mp, i_mp, p_mp, i_sc, v_oc, fill_factor |
 
 Struct arguments follow core field order. `Site`: latitude, longitude, elevation, pressure, temperature, atmospheric_refraction.
 `Geocentric`: heliocentric_longitude, heliocentric_latitude, radius_vector, nutation_longitude, nutation_obliquity, true_obliquity, apparent_longitude, apparent_sidereal_time, right_ascension, declination, equation_of_time.
@@ -213,9 +217,6 @@ core order. The latter tuple holds zenith and azimuth.
 | `closureGhi` | `closure_ghi` | dni, dhi, zenith |
 | `closureDhi` | `closure_dhi` | ghi, dni, zenith |
 | `clearskyIndex` | `clearsky_index` | ghi, clearsky_ghi, max_index |
-| `airmassKasten1966` | `airmass_kasten1966` | zenith |
-| `discKn` | `disc_kn` | kt, airmass |
-| `disc` | `disc` | ghi, zenith, i0_normal, airmass_absolute |
 | `trackerIdealRotation` | `tracker_ideal_rotation` | solar_zenith, solar_azimuth, axis_tilt, axis_azimuth |
 | `trackerRotation` | `tracker_rotation` | solar_zenith, solar_azimuth, axis_tilt, axis_azimuth, max_angle, gcr, backtrack |
 | `trackerSurface` | `tracker_surface` | rotation, axis_tilt, axis_azimuth |
@@ -237,6 +238,12 @@ core order. The latter tuple holds zenith and azimuth.
 | `kingSkyDiffuse` | `king_sky_diffuse` | surface_tilt, solar_zenith, ghi, dhi |
 | `perezSkyDiffuse` | `perez_sky_diffuse` | surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute |
 | `perezComponents` | `perez_components` | surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, dni, dhi, dni_extra, airmass_absolute |
+| `desotoParameters` | `desoto_parameters` | s, t_cell, alpha_sc, a_ref, il_ref, i0_ref, rsh_ref, rs, eg_ref, deg_dt |
+| `currentAtVoltage` | `current_at_voltage` | v, il, i0, a, rs, rsh |
+| `voltageAtCurrent` | `voltage_at_current` | i, il, i0, a, rs, rsh |
+| `openCircuitVoltage` | `open_circuit_voltage` | il, i0, a, rs, rsh |
+| `shortCircuitCurrent` | `short_circuit_current` | il, i0, a, rs, rsh |
+| `maxPowerPoint` | `max_power_point` | il, i0, a, rs, rsh |
 
 `call(name, args)` takes a module function name and a flat array-like list of numbers in
 ABI order. It returns the same result shape as its named member. Unknown names throw
@@ -367,3 +374,9 @@ The module exports `rm_solar_wasm_bulk_id`, `rm_solar_wasm_bulk_input_count`,
 `rm_solar_wasm_bulk_status_ptr`. The wrapper writes the columns into the module memory, then crosses the
 boundary one time with `rm_solar_wasm_bulk_call` for the whole column. `wasm/tests/bulk.mjs` checks this
 under Node.
+
+With an options object (`module.bulk(name, inputs, {summary, limits, histogram, groups, groupIds, firstRow})`)
+the module also calculates statistics of the results in the same pass, with the exports
+`rm_solar_wasm_stats_cfg_alloc`, `rm_solar_wasm_bulk_call_stats`, `rm_solar_wasm_stats_wire`,
+`rm_solar_wasm_stats_wire_ptr`, `rm_solar_wasm_stats_merge` and `rm_solar_wasm_stats_free`. The result has
+the field `stats`; `module.mergeStats` joins two parts and `module.freeStats` frees the module memory.

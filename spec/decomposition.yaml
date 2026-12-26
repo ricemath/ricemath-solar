@@ -14,6 +14,7 @@ formula: "kt = min(ghi / (dni_extra max(cos z, 0.065)), 1); df = 1 - 0.09 kt (kt
 range_note: "ghi >= 0, zenith in [0, 180], dni_extra > 0, clearness_index in [0, 1]"
 citations:
   - source: "Erbs, D. G., Klein, S. A. and Duffie, J. A., Estimation of the diffuse radiation fraction for hourly, daily and monthly-average global radiation, Solar Energy 28 (1982) (not on this machine, not read)"
+    work: erbs1982
     locator: "missing"
     read: none
   - source: "numpy (BSD-3-Clause), numpy 2.5.5"

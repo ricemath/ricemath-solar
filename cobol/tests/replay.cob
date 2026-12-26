@@ -101,10 +101,9 @@ MAIN-LOGIC.
         MOVE 1 TO RETURN-CODE
         STOP RUN
     END-IF
-    PERFORM VARYING W-K FROM 1 BY 1 UNTIL W-K > RM-NAME-COUNT
-        IF W-SEEN(W-K) = 0 AND RM-NAME(W-K) NOT = "airmass_kasten1966"
-           AND RM-NAME(W-K) NOT = "disc_kn" AND RM-NAME(W-K) NOT = "disc"
-*>          The DISC functions replay tests/data/disc.tsv in disc.cob.
+    *>  The first 55 names have rows in the shared fixtures; the single-diode names have their own replay.
+    PERFORM VARYING W-K FROM 1 BY 1 UNTIL W-K > 55
+        IF W-SEEN(W-K) = 0
             DISPLAY "no row for function " FUNCTION TRIM(RM-NAME(W-K))
             MOVE 1 TO RETURN-CODE
             STOP RUN
@@ -140,6 +139,13 @@ REPLAY-ROW.
         STOP RUN
     END-IF
     COMPUTE W-INDEX = FUNCTION NUMVAL(C3)
+*>  Function numbers 55 and 56 are the Perez functions and 57 to 62 the single-diode functions;
+*>  their own tests replay them.
+    IF W-INDEX < 55
+        PERFORM REPLAY-KNOWN-ROW
+    END-IF.
+
+REPLAY-KNOWN-ROW.
     IF W-INDEX < 0 OR W-INDEX >= RM-NAME-COUNT
         DISPLAY "unknown function number: " C3
         MOVE 1 TO RETURN-CODE

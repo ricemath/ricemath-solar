@@ -220,9 +220,15 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 | `SOLAR.REINDL_SKY_DIFFUSE` | [details](#reindl_sky_diffuse) | Estimates scattered sky light on a sloped panel with extra brightness near the Sun and horizon. |
 | `SOLAR.PEREZ_SKY_DIFFUSE` | [details](#perez_sky_diffuse) | Estimates scattered sky light on a sloped panel with the Perez 1990 model. |
 | `SOLAR.PEREZ_COMPONENTS` | [details](#perez_components) | Gives the even, Sun-side and horizon parts of the Perez sky light. |
+| `SOLAR.DESOTO_PARAMETERS` | [details](#desoto_parameters) | Calculates the five circuit values of a solar module at the sunlight and cell temperature you give. |
+| `SOLAR.CURRENT_AT_VOLTAGE` | [details](#current_at_voltage) | Calculates the current a solar module gives at a terminal voltage. |
+| `SOLAR.VOLTAGE_AT_CURRENT` | [details](#voltage_at_current) | Calculates the voltage a solar module gives at a current. |
+| `SOLAR.OPEN_CIRCUIT_VOLTAGE` | [details](#open_circuit_voltage) | Calculates the voltage of a solar module with no current. |
+| `SOLAR.SHORT_CIRCUIT_CURRENT` | [details](#short_circuit_current) | Calculates the current of a solar module with no voltage. |
+| `SOLAR.MAX_POWER_POINT` | [details](#max_power_point) | Finds the voltage and current where a solar module gives the most power. |
 | `SOLAR.KLUCHER_SKY_DIFFUSE` | [details](#klucher_sky_diffuse) | Estimates scattered sky light on a sloped panel with uneven sky brightness. |
 | `SOLAR.KING_SKY_DIFFUSE` | [details](#king_sky_diffuse) | Estimates scattered sky light on a sloped panel with a correction based on Sun height. |
-| `SOLAR.AIRMASS_KASTEN1966` | [details](#airmass_kasten1966) | Estimates how much air the sunlight crosses compared with a Sun straight overhead. |
+| `SOLAR.AIRMASS_KASTEN1966` | [details](#airmass_kasten1966) | Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model. |
 | `SOLAR.DISC_KN` | [details](#disc_kn) | Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. |
 | `SOLAR.DISC` | [details](#disc) | Splits measured sunlight on level ground into its direct beam part with the DISC model. |
 
@@ -1684,6 +1690,249 @@ The Node acceptance test checks the displayed example and replays every referenc
 
 - **Method:** Uses the King sky-light model.
 
+### `DESOTO_PARAMETERS`
+
+- **In plain words:** Calculates the five circuit values of a solar module at the sunlight and cell temperature you give.
+
+- **Call:** `=SOLAR.DESOTO_PARAMETERS(s, t_cell, alpha_sc, a_ref, il_ref, i0_ref, rsh_ref, rs, eg_ref, deg_dt)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `s` | number | W/m² | effective irradiance | at least 0 |
+  | `t_cell` | number | °C | cell temperature | above -273.15 |
+  | `alpha_sc` | number | A/K | short-circuit current temperature coefficient | any finite value |
+  | `a_ref` | number | V | ideality factor at 25 °C | greater than 0 |
+  | `il_ref` | number | A | photocurrent at 1000 W/m² and 25 °C | at least 0 |
+  | `i0_ref` | number | A | saturation current at reference | greater than 0 |
+  | `rsh_ref` | number | ohm | shunt resistance at reference | greater than 0, infinite allowed |
+  | `rs` | number | ohm | series resistance | at least 0 |
+  | `eg_ref` | number | eV | band gap at 25 °C | greater than 0 |
+  | `deg_dt` | number | 1/K | band gap temperature coefficient | any finite value |
+
+- **Result:** One row: il (A), i0 (A), a (V), rs (ohm) and rsh (ohm; infinite at zero irradiance).
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.DESOTO_PARAMETERS(1000,25,0.003,1.8,6,1E-10,300,0.3,1.121,-0.0002677)
+  -> 6, 1E-10, 1.8, 0.3, 300 (one row)
+  ```
+
+- **Method:** Uses the single-diode model and the De Soto equations.
+
+### `CURRENT_AT_VOLTAGE`
+
+- **In plain words:** Calculates the current a solar module gives at a terminal voltage.
+
+- **Call:** `=SOLAR.CURRENT_AT_VOLTAGE(v, il, i0, a, rs, rsh)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `v` | number | V | terminal voltage | at least 0 |
+  | `il` | number | A | photocurrent | at least 0 |
+  | `i0` | number | A | diode saturation current | greater than 0 |
+  | `a` | number | V | modified ideality factor | greater than 0 |
+  | `rs` | number | ohm | series resistance | at least 0 |
+  | `rsh` | number | ohm | shunt resistance | greater than 0, infinite allowed |
+
+- **Result:** the current in A.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.CURRENT_AT_VOLTAGE(30,6,1E-10,1.8,0.3,300)
+  -> 5.889491625
+  ```
+
+- **Method:** Uses the single-diode model and the De Soto equations.
+
+### `VOLTAGE_AT_CURRENT`
+
+- **In plain words:** Calculates the voltage a solar module gives at a current.
+
+- **Call:** `=SOLAR.VOLTAGE_AT_CURRENT(i, il, i0, a, rs, rsh)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `i` | number | A | current | between 0 and `il` |
+  | `il` | number | A | photocurrent | at least 0 |
+  | `i0` | number | A | diode saturation current | greater than 0 |
+  | `a` | number | V | modified ideality factor | greater than 0 |
+  | `rs` | number | ohm | series resistance | at least 0 |
+  | `rsh` | number | ohm | shunt resistance | greater than 0, infinite allowed |
+
+- **Result:** the voltage in V.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.VOLTAGE_AT_CURRENT(3,6,1E-10,1.8,0.3,300)
+  -> 42.43520728
+  ```
+
+- **Method:** Uses the single-diode model and the De Soto equations.
+
+### `OPEN_CIRCUIT_VOLTAGE`
+
+- **In plain words:** Calculates the voltage of a solar module with no current.
+
+- **Call:** `=SOLAR.OPEN_CIRCUIT_VOLTAGE(il, i0, a, rs, rsh)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `il` | number | A | photocurrent | at least 0 |
+  | `i0` | number | A | diode saturation current | greater than 0 |
+  | `a` | number | V | modified ideality factor | greater than 0 |
+  | `rs` | number | ohm | series resistance | at least 0 |
+  | `rsh` | number | ohm | shunt resistance | greater than 0, infinite allowed |
+
+- **Result:** the voltage in V.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.OPEN_CIRCUIT_VOLTAGE(6,1E-10,1.8,0.3,300)
+  -> 44.62650969
+  ```
+
+- **Method:** Uses the single-diode model and the De Soto equations.
+
+### `SHORT_CIRCUIT_CURRENT`
+
+- **In plain words:** Calculates the current of a solar module with no voltage.
+
+- **Call:** `=SOLAR.SHORT_CIRCUIT_CURRENT(il, i0, a, rs, rsh)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `il` | number | A | photocurrent | at least 0 |
+  | `i0` | number | A | diode saturation current | greater than 0 |
+  | `a` | number | V | modified ideality factor | greater than 0 |
+  | `rs` | number | ohm | series resistance | at least 0 |
+  | `rsh` | number | ohm | shunt resistance | greater than 0, infinite allowed |
+
+- **Result:** the current in A.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.SHORT_CIRCUIT_CURRENT(6,1E-10,1.8,0.3,300)
+  -> 5.994005994
+  ```
+
+- **Method:** Uses the single-diode model and the De Soto equations.
+
+### `MAX_POWER_POINT`
+
+- **In plain words:** Finds the voltage and current where a solar module gives the most power.
+
+- **Call:** `=SOLAR.MAX_POWER_POINT(il, i0, a, rs, rsh)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `il` | number | A | photocurrent | at least 0 |
+  | `i0` | number | A | diode saturation current | greater than 0 |
+  | `a` | number | V | modified ideality factor | greater than 0 |
+  | `rs` | number | ohm | series resistance | at least 0 |
+  | `rsh` | number | ohm | shunt resistance | greater than 0, infinite allowed |
+
+- **Result:** One row: v_mp (V), i_mp (A), p_mp (W), i_sc (A), v_oc (V) and fill_factor (no unit; 0 when i_sc times v_oc is 0).
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.MAX_POWER_POINT(6,1E-10,1.8,0.3,300)
+  -> 37.44784158, 5.594074575, 209.4860185, 5.994005994, 44.62650969, 0.783149993 (one row)
+  ```
+
+- **Method:** Uses the single-diode model and the De Soto equations.
+
+### `AIRMASS_KASTEN1966`
+
+- **In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
+
+- **Call:** `=SOLAR.AIRMASS_KASTEN1966(zenith)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `zenith` | number | degrees | apparent zenith angle of the Sun | at least 0 and below 90 |
+
+- **Result:** the relative air mass, no unit, at least 1.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.AIRMASS_KASTEN1966(60)
+  -> 1.992764346
+  ```
+
+- **Method:** Kasten 1966 formula, as in Maxwell (1987), SERI/TR-215-3087.
+
+### `DISC_KN`
+
+- **In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
+
+- **Call:** `=SOLAR.DISC_KN(kt, airmass)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `kt` | number | no unit | clearness index | 0 to 1 |
+  | `airmass` | number | no unit | absolute air mass | greater than 0 (above 12 is set to 12) |
+
+- **Result:** the direct beam transmittance Kn, no unit, at least 0.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.DISC_KN(0.5,1.5)
+  -> 0.1604753327
+  ```
+
+- **Method:** Kn = Knc - dKn, equations (3-3) and (3-8) to (3-17) of Maxwell (1987). The coefficients change at `kt` 0.60.
+
+### `DISC`
+
+- **In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
+
+- **Call:** `=SOLAR.DISC(ghi, zenith, i0_normal, airmass_absolute)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ghi` | number | W/m² | all sunlight on a horizontal surface | at least 0 |
+  | `zenith` | number | degrees | apparent zenith angle of the Sun | at least 0 and below 90 |
+  | `i0_normal` | number | W/m² | direct sunlight outside the atmosphere on a surface facing the Sun | greater than 0 |
+  | `airmass_absolute` | number | no unit | absolute air mass | greater than 0 (above 12 is set to 12) |
+
+- **Result:** the direct normal irradiance in W/m², at least 0; zero when `ghi` is zero.
+- **Errors:**
+  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
+- **Example:**
+
+  ```text
+  =SOLAR.DISC(600,40,1361,1.3)
+  -> 333.3651227
+  ```
+
+- **Method:** DISC model of Maxwell (1987): direct normal irradiance is i0_normal times Kn, with the clearness index capped at 1.
+
+
 ## Errors
 
 | Failure | Cell | Hover message |
@@ -1713,83 +1962,9 @@ The largest error is in the `worst` value of the [validation report](https://git
 
 Newest first. The Excel add-ins have no registry release. You build them from a checkout.
 
-### `AIRMASS_KASTEN1966`
-
-- **In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
-
-- **Call:** `=SOLAR.AIRMASS_KASTEN1966(zenith)`
-- **Inputs:**
-
-  | Name | Type | Unit | Meaning | Limits |
-  | --- | --- | --- | --- | --- |
-  | `zenith` | number | degrees from vertical | Sun position | [0, 90). |
-
-- **Result:** Relative air mass, no unit, at least 1. In Excel the result is one number.
-- **Errors:**
-  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
-- **Example:**
-
-  ```text
-  =SOLAR.AIRMASS_KASTEN1966(30)
-  -> 1.15360795636
-  ```
-
-- **Method:** Uses the Kasten 1966 fit of the DISC report. Pass the result through `SOLAR.ABSOLUTE_AIR_MASS` before `SOLAR.DISC`.
-
-### `DISC_KN`
-
-- **In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
-
-- **Call:** `=SOLAR.DISC_KN(kt, airmass)`
-- **Inputs:**
-
-  | Name | Type | Unit | Meaning | Limits |
-  | --- | --- | --- | --- | --- |
-  | `kt` | number | no unit | clearness index | [0, 1]. |
-  | `airmass` | number | no unit | absolute air mass | greater than 0; above 12 it is set to 12. |
-
-- **Result:** Direct beam transmittance `Kn`, no unit, at least 0. In Excel the result is one number.
-- **Errors:**
-  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
-- **Example:**
-
-  ```text
-  =SOLAR.DISC_KN(0.5,1.5)
-  -> 0.160475332728
-  ```
-
-- **Method:** Uses the DISC fit of Maxwell 1987. A negative result is set to 0.
-
-### `DISC`
-
-- **In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
-
-- **Call:** `=SOLAR.DISC(ghi, zenith, i0_normal, airmass_absolute)`
-- **Inputs:**
-
-  | Name | Type | Unit | Meaning | Limits |
-  | --- | --- | --- | --- | --- |
-  | `ghi` | number | W/m² | all sunlight on a horizontal surface | at least 0. |
-  | `zenith` | number | degrees from vertical | Sun position | [0, 90). |
-  | `i0_normal` | number | W/m² | direct sunlight outside the atmosphere on a surface facing the Sun | greater than 0. |
-  | `airmass_absolute` | number | no unit | air mass corrected for pressure | greater than 0; above 12 it is set to 12. |
-
-- **Result:** Direct normal irradiance in W/m², at least 0. It is 0 when `ghi` is 0. In Excel the result is one number.
-- **Errors:**
-  - `#NUM!`: an input is outside its limits, or the result has no finite value. The hover message names the input. Change that input to a value in its limits.
-- **Example:**
-
-  ```text
-  =SOLAR.DISC(600,40,1361,1.3)
-  -> 333.365122670
-  ```
-
-- **Method:** Uses the DISC model of Maxwell 1987. The clearness index is set to 1 when it is above 1.
-
 ### Unreleased
 
 - Excel users can build the Office add-in and the XLL add-in from a checkout. See this page and the [XLL page](https://github.com/ricemath/ricemath-solar/blob/main/docs/excel-xll.md).
-- Three functions for direct normal irradiance with the DISC model: `SOLAR.AIRMASS_KASTEN1966`, `SOLAR.DISC_KN` and `SOLAR.DISC`.
 - More functions are available: sunrise and sunset, simple Sun directions, daily sunlight energy, tracker movement, row shade, more models to split sunlight into direct and scattered parts, more models for scattered light on sloped panels, light entry losses and cell temperature.
 
 Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-solar/blob/main/CHANGELOG.md).
@@ -1797,6 +1972,10 @@ Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-solar/blob/mai
 ### Missing: bulk call
 
 The bulk call (one call for a whole column) is missing in Excel. Rust, C, Python, R, MATLAB, Go, JavaScript, Java, C# and Fortran have it; read the [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md).
+
+### Missing: bulk statistics
+
+The statistics of the bulk call (summary, limits, histogram, groups and merge) are missing in Excel. Rust, C, Python, R, MATLAB, Go, JavaScript, Java, C# and Fortran have them; read the [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md).
 
 ## Help
 
@@ -1927,10 +2106,6 @@ Formula | Value | Hover message (errors only)
 =SOLAR.FAIMAN_TEMPERATURE(800,25,2,25,6.84) | 45.6825232678
 =SOLAR.RELATIVE_AIR_MASS(-1) | #NUM! | invalid_input (zenith): must be finite and in its stated interval
 =SOLAR.SAPM_IAM(30,{1,0}) | #VALUE! | bad_call
-=SOLAR.AIRMASS_KASTEN1966(30) | 1.15360795636
-=SOLAR.DISC_KN(0.5,1.5) | 0.160475332728
-=SOLAR.DISC(600,40,1361,1.3) | 333.365122670
-=SOLAR.DISC(600,90,1361,1.3) | #NUM! | invalid_input (zenith): must be below 90 degrees
 ```
 
 The complete source of `excel/examples/example.ts`:
@@ -1966,10 +2141,6 @@ cell("=SOLAR.FAIMAN_TEMPERATURE(800,25,2,25,6.84)", (): number =>
 );
 cell("=SOLAR.RELATIVE_AIR_MASS(-1)", (): number => solar.relative_air_mass(-1));
 cell("=SOLAR.SAPM_IAM(30,{1,0})", (): number => solar.sapm_iam(30, [[1, 0]]));
-cell("=SOLAR.AIRMASS_KASTEN1966(30)", (): number => solar.airmass_kasten1966(30));
-cell("=SOLAR.DISC_KN(0.5,1.5)", (): number => solar.disc_kn(0.5, 1.5));
-cell("=SOLAR.DISC(600,40,1361,1.3)", (): number => solar.disc(600, 40, 1361, 1.3));
-cell("=SOLAR.DISC(600,90,1361,1.3)", (): number => solar.disc(600, 90, 1361, 1.3));
 ```
 
 ---

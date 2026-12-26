@@ -13,9 +13,11 @@ formula: "Haurwitz: 1098 cos z exp(-0.059 / cos z); Ineichen-Perez: the steps of
 range_note: "zenith in [0, 180] (0 at 90 and above), air_mass > 0, linke_turbidity >= 1, altitude in [-1000, 10000] m, dni_extra > 0"
 citations:
   - source: "Haurwitz, B., Insolation in relation to cloudiness and cloud density, Journal of Meteorology 2 (1945) (not on this machine, not read)"
+    work: haurwitz1945
     locator: "missing"
     read: none
   - source: "Ineichen, P. and Perez, R., A new airmass independent formulation for the Linke turbidity coefficient, Solar Energy 73 (2002) (not on this machine, not read)"
+    work: ineichen2002
     locator: "missing"
     read: none
   - source: "numpy (BSD-3-Clause), numpy 2.5.5"

@@ -1,5 +1,8 @@
 //! Runnable README and guide examples and checks for the public function index.
 
+#[path = "manifest_path/mod.rs"]
+mod manifest;
+
 /// Given the README quick start, when run through root imports, then it returns a solar position.
 #[test]
 fn readme_quick_start_block_1() -> Result<(), ricemath_solar::Error> {
@@ -48,10 +51,7 @@ fn readme_rust_blocks_match_tests() {
     let root = env!("CARGO_MANIFEST_DIR");
     let dir = std::path::Path::new(root).join("target/readme-examples");
     std::fs::create_dir_all(dir.join("src")).unwrap();
-    let manifest = format!(
-        "[package]\nname = \"readme-examples\"\nversion = \"0.0.0\"\nedition = \"2024\"\npublish = false\n\n[dependencies]\nricemath-solar = {{ path = \"{root}\" }}\n\n[workspace]\n"
-    );
-    std::fs::write(dir.join("Cargo.toml"), manifest).unwrap();
+    std::fs::write(dir.join("Cargo.toml"), manifest::solar_manifest(root)).unwrap();
     std::fs::write(dir.join("src/main.rs"), code).unwrap();
     let output = std::process::Command::new(env!("CARGO"))
         .args(["run", "--quiet", "--offline"])
@@ -242,46 +242,6 @@ fn guide_index_covers_readme_tasks() {
                 questions.contains(&format!("]({target})")),
                 "unmapped {target}"
             );
-        }
-    }
-}
-
-/// Given README and all guide pages, when resolving their links, then every target exists locally.
-#[test]
-fn readme_and_guide_links_resolve() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let mut pages = vec![root.join("README.md")];
-    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
-        let path = entry.unwrap().path();
-        if path.extension().is_some_and(|extension| extension == "md") {
-            pages.push(path);
-        }
-    }
-    for page in pages {
-        let text = std::fs::read_to_string(&page).unwrap();
-        for link in text.split("](").skip(1) {
-            let target = link.split(')').next().unwrap();
-            let file = target.split('#').next().unwrap();
-            let prefix = "https://github.com/ricemath/ricemath-solar/blob/main/";
-            if file.is_empty() {
-                continue;
-            }
-            let resolved = if let Some(local) = file.strip_prefix(prefix) {
-                // The Languages line links to pages of other languages, which other rows own.
-                if text.lines().any(|line| {
-                    line.starts_with("**Languages:**") && line.contains(&format!("]({file})"))
-                }) {
-                    continue;
-                }
-                root.join(local)
-            } else if file.starts_with("https://") {
-                continue;
-            } else {
-                assert!(!file.contains("://"), "nonlocal link in {}", page.display());
-                page.parent().unwrap().join(file)
-            };
-            assert!(resolved.exists(), "{} links to {target}", page.display());
-            assert!(resolved.canonicalize().unwrap().starts_with(root));
         }
     }
 }

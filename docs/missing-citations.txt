@@ -1,25 +1,97 @@
-# Functions of the bulk table whose spec has no citation with a locator (written by tools/check_bulk_table.py --list-gaps).
-# A line is a function name; a gap is not hidden, and a new locator in the spec removes the line.
-boland_diffuse_fraction
-clearsky_index
-closure_dhi
-closure_dni
-closure_ghi
-current_at_voltage
-daily_extraterrestrial_horizontal
-hour_angle
-king_sky_diffuse
-klucher_sky_diffuse
-masked_sky_view_factor
-masking_angle
-open_circuit_voltage
-orgill_hollands_diffuse_fraction
-perez_sky_diffuse
-profile_angle
-reindl_sky_diffuse
-row_shaded_fraction
-schlick_iam
-short_circuit_current
-sunset_hour_angle
-tracker_ideal_rotation
-voltage_at_current
+# Functions that are not complete: name<TAB>reason. Written for tools/bibliography.py --check and tools/check_bulk_table.py.
+# A gap is not hidden; a new locator or a full derivation removes the line.
+ashrae_iam	no work is registered; b0 is an empirical constant
+ashrae_iam_propagate	same-as ashrae_iam, which is not complete
+ashrae_iam_u	same-as ashrae_iam, which is not complete
+boland	the work was not read and no locator is known; not derived
+boland_diffuse_fraction	the work was not read and no locator is known; not derived
+boland_diffuse_fraction_propagate	same-as boland_diffuse_fraction, which is not complete
+boland_diffuse_fraction_u	same-as boland_diffuse_fraction, which is not complete
+boland_propagate	same-as boland, which is not complete
+boland_u	same-as boland, which is not complete
+current_at_voltage	numerical solution of the single-diode equation; no work is registered
+desoto_parameters	the equations came from the request text; no work was read or registered
+erbs	the work was not read and no locator is known; not derived
+erbs_diffuse_fraction	the work was not read and no locator is known; not derived
+erbs_diffuse_fraction_propagate	same-as erbs_diffuse_fraction, which is not complete
+erbs_diffuse_fraction_u	same-as erbs_diffuse_fraction, which is not complete
+erbs_propagate	same-as erbs, which is not complete
+erbs_u	same-as erbs, which is not complete
+extraterrestrial_irradiance	the work was not read and no locator is known; not derived
+extraterrestrial_irradiance_propagate	same-as extraterrestrial_irradiance, which is not complete
+extraterrestrial_irradiance_u	same-as extraterrestrial_irradiance, which is not complete
+haurwitz_ghi	the work was not read and no locator is known; not derived
+haurwitz_ghi_propagate	same-as haurwitz_ghi, which is not complete
+haurwitz_ghi_u	same-as haurwitz_ghi, which is not complete
+hay_davies_sky_diffuse	the work was not read and no locator is known; not derived
+hay_davies_sky_diffuse_propagate	same-as hay_davies_sky_diffuse, which is not complete
+hay_davies_sky_diffuse_u	same-as hay_davies_sky_diffuse, which is not complete
+ineichen_perez	the work was not read and no locator is known; not derived
+ineichen_perez_propagate	same-as ineichen_perez, which is not complete
+ineichen_perez_u	same-as ineichen_perez, which is not complete
+julian_day	the work was not read and no locator is known; not derived
+king_sky_diffuse	no work is registered for the model; none was read; fitted constants
+king_sky_diffuse_propagate	same-as king_sky_diffuse, which is not complete
+king_sky_diffuse_u	same-as king_sky_diffuse, which is not complete
+klucher_sky_diffuse	no work is registered for the model; none was read
+klucher_sky_diffuse_propagate	same-as klucher_sky_diffuse, which is not complete
+klucher_sky_diffuse_u	same-as klucher_sky_diffuse, which is not complete
+martin_ruiz_iam	the work was not read and no locator is known; not derived
+martin_ruiz_iam_propagate	same-as martin_ruiz_iam, which is not complete
+martin_ruiz_iam_u	same-as martin_ruiz_iam, which is not complete
+masked_sky_view_factor	the step that adds the masking angle to the tilt is stated, not derived; no work is registered
+masked_sky_view_factor_propagate	same-as masked_sky_view_factor, which is not complete
+masked_sky_view_factor_u	same-as masked_sky_view_factor, which is not complete
+masking_angle	no work is registered and the row geometry is stated, not derived
+masking_angle_propagate	same-as masking_angle, which is not complete
+masking_angle_u	same-as masking_angle, which is not complete
+max_power_point	numerical solution of the single-diode equation; no work is registered
+open_circuit_voltage	numerical solution of the single-diode equation; no work is registered
+orgill_hollands	the work was not read and no locator is known; not derived
+orgill_hollands_diffuse_fraction	the work was not read and no locator is known; not derived
+orgill_hollands_diffuse_fraction_propagate	same-as orgill_hollands_diffuse_fraction, which is not complete
+orgill_hollands_diffuse_fraction_u	same-as orgill_hollands_diffuse_fraction, which is not complete
+orgill_hollands_propagate	same-as orgill_hollands, which is not complete
+orgill_hollands_u	same-as orgill_hollands, which is not complete
+perez_components	no work is registered for the model; none was read; fitted table
+perez_components_propagate	same-as perez_components, which is not complete
+perez_components_u	same-as perez_components, which is not complete
+perez_sky_diffuse	no work is registered for the model; none was read; fitted table
+perez_sky_diffuse_propagate	same-as perez_sky_diffuse, which is not complete
+perez_sky_diffuse_u	same-as perez_sky_diffuse, which is not complete
+reindl_sky_diffuse	no work is registered for the model; none was read
+reindl_sky_diffuse_propagate	same-as reindl_sky_diffuse, which is not complete
+reindl_sky_diffuse_u	same-as reindl_sky_diffuse, which is not complete
+relative_air_mass	the work was not read and no locator is known; not derived
+relative_air_mass_propagate	same-as relative_air_mass, which is not complete
+relative_air_mass_u	same-as relative_air_mass, which is not complete
+row_shaded_fraction	the work was not read and no locator is known; not derived
+row_shaded_fraction_propagate	same-as row_shaded_fraction, which is not complete
+row_shaded_fraction_u	same-as row_shaded_fraction, which is not complete
+sandia_cell_temperature	the work was not read and no locator is known; not derived
+sandia_cell_temperature_propagate	same-as sandia_cell_temperature, which is not complete
+sandia_cell_temperature_u	same-as sandia_cell_temperature, which is not complete
+sandia_module_temperature	the work was not read and no locator is known; not derived
+sandia_module_temperature_propagate	same-as sandia_module_temperature, which is not complete
+sandia_module_temperature_u	same-as sandia_module_temperature, which is not complete
+sapm_iam	the work was not read and no locator is known; not derived
+schlick_iam	the work was not read and no locator is known; not derived
+schlick_iam_propagate	same-as schlick_iam, which is not complete
+schlick_iam_u	same-as schlick_iam, which is not complete
+short_circuit_current	numerical solution of the single-diode equation; no work is registered
+solar_position	the work was not read and no locator is known; not derived
+solar_position_propagate	same-as solar_position, which is not complete
+solar_position_u	same-as solar_position, which is not complete
+spa_geocentric	the work was not read and no locator is known; not derived
+spa_geocentric_propagate	same-as spa_geocentric, which is not complete
+spa_geocentric_u	same-as spa_geocentric, which is not complete
+spa_topocentric	the work was not read and no locator is known; not derived
+spa_topocentric_propagate	same-as spa_topocentric, which is not complete
+spa_topocentric_u	same-as spa_topocentric, which is not complete
+sun_rise_transit_set	the work was not read and no locator is known; not derived
+sun_rise_transit_set_propagate	same-as sun_rise_transit_set, which is not complete
+sun_rise_transit_set_u	same-as sun_rise_transit_set, which is not complete
+tracker_rotation	the work was not read and no locator is known; not derived
+tracker_rotation_propagate	same-as tracker_rotation, which is not complete
+tracker_rotation_u	same-as tracker_rotation, which is not complete
+voltage_at_current	numerical solution of the single-diode equation; no work is registered

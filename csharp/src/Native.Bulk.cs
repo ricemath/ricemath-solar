@@ -13,4 +13,12 @@ internal static partial class Native
     [LibraryImport(Library, EntryPoint = "rm_solar_bulk_call")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int rm_solar_bulk_call(uint function, ulong rows, IntPtr[] inputs, ulong[] inputLengths, IntPtr[] outputs, int[] rowStatus, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_solar_bulk_call_stats")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_solar_bulk_call_stats(uint function, ulong rows, IntPtr[] inputs, ulong[] inputLengths, IntPtr[] outputs, int[] rowStatus, IntPtr stats, ref ErrorDetail detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_solar_bulk_stats_merge")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_solar_bulk_stats_merge(IntPtr dst, IntPtr src, ref ErrorDetail detail);
 }

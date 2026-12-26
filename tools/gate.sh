@@ -80,6 +80,10 @@ Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testt
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
+
+step "checked copy of the shared number crate matches vendor/generated/num-core/SNAPSHOT"
+python3 -I tools/check_core_snapshot.py
+python3 -I tools/check_core_snapshot.py --self-test
 export RICEMATH_REPO_TESTS=1
 require_tool eslint
 require_tool prettier
@@ -284,6 +288,9 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 CRATE_PACKAGE
 
+step "crates.io package: unpack it in a new folder and run its tests there (no python3, node or git)"
+"$BASH" tools/ci/package_test.sh
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 # The checker must find hand edits made in a temporary copy (under 1 s).
@@ -297,6 +304,9 @@ python3 -I tools/check_specs.py
 step "each public function that fits the bulk table is in it, and each has a citation or a listed gap"
 python3 -I tools/check_bulk_table.py --self-test
 python3 -I tools/check_bulk_table.py
+
+step "each public function shows its sources and method, or is a listed gap (standard-library check)"
+python3 -I tools/bibliography.py --check
 
 step "every public function has Usage, Examples and See also (and Errors) sections"
 python3 -I tools/lint/check_fn_docs.py
@@ -575,6 +585,10 @@ rm -rf "$tmp"
 
 # Ada (ada/): the build writes only under target/ada. A missing tool prints one SKIPPED line.
 export ADA_OBJ_DIR="$PWD/target/ada"
+# The gnatcheck wrapper folder is not on the default PATH; put it first when it exists.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; fi
+# AUnit is installed as /usr/share/gpr/aunit.gpr.
+export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
 ada_have() { command -v "$1" >/dev/null 2>&1; }
 ada_aunit() {
   mkdir -p target/ada/probe
@@ -591,7 +605,8 @@ if ada_have gnatformat; then
 else echo "SKIPPED: gnatformat"; fi
 step "Ada: gnatcheck"
 if ada_have gnatcheck; then
-  gnatcheck -P ada/ricemath_solar.gpr -rules -from=ada/gnatcheck.rules
+  # gnatcheck resolves -from relative to the project folder, so pass the absolute path.
+  gnatcheck -P ada/ricemath_solar.gpr -rules -from="$PWD/ada/gnatcheck.rules" || { echo "gnatcheck failed; findings:"; cat target/ada/lib/gnatcheck.out 2>/dev/null; exit 1; }
 else echo "SKIPPED: gnatcheck"; fi
 step "Ada: gnatprove level 2, silver, on the SPARK units"
 # Bounded strings put the initial units outside SPARK; later rows add SPARK units.
@@ -600,7 +615,8 @@ if ada_have gnatprove &&
   gnatprove -P ada/ricemath_solar.gpr --level=2 --mode=silver --warnings=error -j2 --subdirs=prove
 else echo "SKIPPED: gnatprove"; fi
 step "Ada: AUnit tests (Float and Long_Float)"
-if ada_have gprbuild && ada_aunit; then
+if ada_have gprbuild; then
+  if ! ada_aunit; then echo "ERROR: AUnit not found (aunit.gpr) for the Ada tests"; exit 1; fi
   gprbuild -j2 -P ada/tests/ricemath_solar_tests.gpr -p -q
   (cd ada && "$ADA_OBJ_DIR/bin/test_runner")
 else echo "SKIPPED: aunit"; fi
@@ -637,6 +653,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_solar_wasm.wasm target/wasm/so
 node wasm/tests/check-types.mjs target/wasm/solar.wasm
 node wasm/tests/uncertain.mjs target/wasm/solar.wasm
 node wasm/tests/perez.mjs target/wasm/solar.wasm
+node wasm/tests/single_diode.mjs target/wasm/solar.wasm
 node wasm/tests/disc.mjs target/wasm/solar.wasm
 node wasm/tests/bulk.mjs target/wasm/solar.wasm
 cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/wasm/fixture_results.tsv

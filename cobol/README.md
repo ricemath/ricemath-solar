@@ -1284,6 +1284,10 @@ its output is in `cobol/examples/uncertain_example.expected`.
 
 The bulk call (one call for a whole column) is missing in COBOL. Rust, C, Python, R, MATLAB, Go, JavaScript, Java, C# and Fortran have it; read the [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md).
 
+### Missing: bulk statistics
+
+The statistics of the bulk call (summary, limits, histogram, groups and merge) are missing in COBOL. Rust, C, Python, R, MATLAB, Go, JavaScript, Java, C# and Fortran have them; read the [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md).
+
 ## Release notes
 
 The first COBOL page. All calls of the C library are tested against the shared reference results:

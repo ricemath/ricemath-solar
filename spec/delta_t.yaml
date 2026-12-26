@@ -10,6 +10,7 @@ formula: "Polynomial by year range (parabola before -500 and from 2150; sixth-de
 range_note: "year finite in [-2000, 6000]; the source gives -1999 to 3000, the parabola extrapolates beyond; ranges are half-open [lo, hi); the Canon lunar-acceleration correction is not applied"
 citations:
   - source: "NASA, Polynomial Expressions for Delta T (Espenak and Meeus), https://eclipse.gsfc.nasa.gov/SEhelp/deltatpoly2004.html, fetched 2026-12-22 (docs/sources/nasa-delta-t-polynomials.html)"
+    work: nasa-deltat-polynomials
     locator: "section: expressions by year range (the page has no equation numbers)"
     read: direct
 validation:

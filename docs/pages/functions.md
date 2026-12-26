@@ -205,6 +205,8 @@ Module: `time`.
 
 **Method:** Uses the Julian calendar before 1582-10-15 and the Gregorian calendar from that date.
 
+**Sources:** Reda 2004 (not read); method: `docs/methods/time.md#julian_day`.
+
 ### unix_to_julian_day
 
 **In plain words:** Turns a computer time stamp into a continuous day count. Use it when your time is in seconds since 1970.
@@ -222,6 +224,8 @@ Module: `time`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Converts Unix seconds to days and adds the epoch offset.
+
+**Sources:** definition; method: `docs/methods/time.md#unix_to_julian_day`.
 
 ## Delta-T by year
 
@@ -244,6 +248,8 @@ Module: `delta_t`.
 **It fails when:** `year` is not finite or is outside its range, or the result is not finite.
 
 **Method:** Uses the polynomial expressions by year range of Espenak and Meeus (NASA eclipse site).
+
+**Sources:** Espenak n.d. (read directly); method: `docs/methods/delta_t.md#delta_t`.
 
 **Example:** `delta_t(2000.0)` returns 63.86.
 
@@ -269,6 +275,8 @@ Module: `spa_geocentric`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the geocentric part of the Reda and Andreas solar position algorithm.
+
+**Sources:** Reda 2004 (not read); Reda 2004 (not read); method: `docs/methods/spa_geocentric.md#spa_geocentric`.
 
 ## Sun position at a site
 
@@ -298,6 +306,8 @@ Module: `spa_topocentric`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Applies SPA parallax and air refraction corrections.
+
+**Sources:** Reda 2004 (not read); method: `docs/methods/spa_topocentric.md#spa_topocentric`.
 
 ## Sun direction and daylight
 
@@ -329,6 +339,8 @@ Module: `position`.
 
 **Method:** Runs both parts of the Reda and Andreas solar position algorithm.
 
+**Sources:** Reda 2004 (not read); method: `docs/methods/position.md#solar_position`.
+
 ### sun_rise_transit_set
 
 **In plain words:** Estimates sunrise, local solar noon and sunset for one day. Use it to find the hours with daylight.
@@ -355,6 +367,8 @@ Module: `position`.
 
 **Method:** Interpolates three SPA days and applies one event correction at a fixed -0.8333 degree horizon.
 
+**Sources:** Reda 2004 (not read); method: `docs/methods/position.md#sun_rise_transit_set`.
+
 ### hour_angle
 
 **In plain words:** Tells you how far the Sun is from local solar noon. Use it before a simple Sun direction calculation.
@@ -374,6 +388,8 @@ Module: `position`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Adjusts UT for longitude and the equation of time.
+
+**Sources:** derived in this repository; method: `docs/methods/position.md#hour_angle`.
 
 ### analytic_sun_position
 
@@ -395,6 +411,8 @@ Module: `position`.
 
 **Method:** Rotates equatorial coordinates into the local sky.
 
+**Sources:** derived in this repository; method: `docs/methods/position.md#analytic_sun_position`.
+
 ### sunset_hour_angle
 
 **In plain words:** Finds how far after solar noon sunset occurs. Use it to estimate day length without air bending.
@@ -413,6 +431,8 @@ Module: `position`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the geometric horizon with polar limits.
+
+**Sources:** derived in this repository; method: `docs/methods/position.md#sunset_hour_angle`.
 
 ### daily_extraterrestrial_horizontal
 
@@ -433,6 +453,8 @@ Module: `position`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Integrates geometric sunlight from sunrise to sunset.
+
+**Sources:** derived in this repository; method: `docs/methods/position.md#daily_extraterrestrial_horizontal`.
 
 ## Panel direction, air and row shade
 
@@ -459,6 +481,8 @@ Module: `geometry`.
 
 **Method:** Takes the dot product of the Sun direction and the surface normal.
 
+**Sources:** derived in this repository; method: `docs/methods/geometry.md#cos_angle_of_incidence`.
+
 ### relative_air_mass
 
 **In plain words:** Estimates how much air sunlight passes through. Use it to estimate how strongly the air weakens sunlight.
@@ -476,6 +500,8 @@ Module: `geometry`.
 **It fails when:** Zenith is not finite or outside [0, 180], or the Sun is below the horizon (zenith greater than 90 degrees).
 
 **Method:** Uses the Kasten and Young model.
+
+**Sources:** Kasten 1989 (not read); Young 1994 (not read); method: `docs/methods/geometry.md#relative_air_mass`.
 
 ### absolute_air_mass
 
@@ -496,6 +522,8 @@ Module: `geometry`.
 
 **Method:** Scales relative air mass by pressure relative to 101325 Pa.
 
+**Sources:** definition; method: `docs/methods/geometry.md#absolute_air_mass`.
+
 ### extraterrestrial_irradiance
 
 **In plain words:** Estimates sunlight power outside the air around Earth for a day of the year. Use it as the starting light level for a sunlight model.
@@ -514,6 +542,8 @@ Module: `geometry`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the Spencer seasonal series.
+
+**Sources:** Spencer 1971 (not read); method: `docs/methods/geometry.md#extraterrestrial_irradiance`.
 
 ### tracker_ideal_rotation
 
@@ -535,6 +565,8 @@ Module: `geometry`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Projects the Sun direction into the tracker frame.
+
+**Sources:** Marion 2013 (not read); Anderson 2020 (not read); method: `docs/methods/geometry.md#tracker_ideal_rotation`.
 
 ### tracker_rotation
 
@@ -560,6 +592,8 @@ Module: `geometry`.
 
 **Method:** Applies optional backtracking to the ideal turn, then limits the movement.
 
+**Sources:** Marion 2013 (not read); Anderson 2020 (not read); method: `docs/methods/geometry.md#tracker_rotation`.
+
 ### tracker_surface
 
 **In plain words:** Tells you the slope and direction of a panel after a tracker turns it. Use these angles to calculate light on the panel.
@@ -579,6 +613,8 @@ Module: `geometry`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Rotates the panel normal around the tracker axis.
+
+**Sources:** derived in this repository; method: `docs/methods/geometry.md#tracker_surface`.
 
 ### profile_angle
 
@@ -600,6 +636,8 @@ Module: `geometry`.
 
 **Method:** Projects the Sun direction onto the vertical plane across the row.
 
+**Sources:** Passias 1984 (not read); method: `docs/methods/geometry.md#profile_angle`.
+
 ### masking_angle
 
 **In plain words:** Finds how high the next row blocks the sky from a point on a panel. Use it to estimate lost sky light.
@@ -619,6 +657,8 @@ Module: `geometry`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the line from the panel point to the neighbouring row edge.
+
+**Sources:** definition; method: `docs/methods/geometry.md#masking_angle`.
 
 ### row_shaded_fraction
 
@@ -640,6 +680,8 @@ Module: `geometry`.
 
 **Method:** Intersects the Sun ray with the next row in a vertical slice.
 
+**Sources:** Passias 1984 (not read); method: `docs/methods/geometry.md#row_shaded_fraction`.
+
 ### masked_sky_view_factor
 
 **In plain words:** Estimates how much sky light remains after another row blocks part of the view. Use it to reduce sky light on a fixed row.
@@ -658,6 +700,8 @@ Module: `geometry`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the cosine half-angle form for the visible sky.
+
+**Sources:** definition; method: `docs/methods/geometry.md#masked_sky_view_factor`.
 
 ## Sunlight under a clear sky
 
@@ -681,6 +725,8 @@ Module: `clearsky`.
 
 **Method:** Uses the Haurwitz clear-sky model.
 
+**Sources:** Haurwitz 1945 (not read); method: `docs/methods/clearsky.md#haurwitz_ghi`.
+
 ### ineichen_perez
 
 **In plain words:** Estimates direct and scattered sunlight under a clear sky. Use it when you know the site height and air clarity.
@@ -702,6 +748,8 @@ Module: `clearsky`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses Ineichen and Perez without the Perez enhancement factor.
+
+**Sources:** Ineichen 2002 (not read); method: `docs/methods/clearsky.md#ineichen_perez`.
 
 ## Split and combine sunlight
 
@@ -727,6 +775,8 @@ Module: `decomposition`.
 
 **Method:** Uses a zenith cosine floor of 0.065 and caps the ratio.
 
+**Sources:** definition; method: `docs/methods/decomposition.md#clearness_index`.
+
 ### erbs_diffuse_fraction
 
 **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Erbs model.
@@ -744,6 +794,8 @@ Module: `decomposition`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the Erbs diffuse-fraction fit.
+
+**Sources:** Erbs 1982 (not read); method: `docs/methods/decomposition.md#erbs_diffuse_fraction`.
 
 ### erbs
 
@@ -765,6 +817,8 @@ Module: `decomposition`.
 
 **Method:** Applies the Erbs diffuse fraction and the 87-degree direct-light cutoff.
 
+**Sources:** Erbs 1982 (not read); method: `docs/methods/decomposition.md#erbs`.
+
 ### boland_diffuse_fraction
 
 **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Boland model.
@@ -784,6 +838,8 @@ Module: `decomposition`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the Boland diffuse-fraction fit.
+
+**Sources:** Boland 2008 (not read); method: `docs/methods/decomposition.md#boland_diffuse_fraction`.
 
 ### boland
 
@@ -807,6 +863,8 @@ Module: `decomposition`.
 
 **Method:** Applies the Boland diffuse fraction and the 87-degree direct-light cutoff.
 
+**Sources:** Boland 2008 (not read); method: `docs/methods/decomposition.md#boland`.
+
 ### orgill_hollands_diffuse_fraction
 
 **In plain words:** Estimates the share of sunlight that comes from the sky rather than straight from the Sun. Use it with an existing clearness index and the Orgill and Hollands model.
@@ -824,6 +882,8 @@ Module: `decomposition`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the Orgill and Hollands diffuse-fraction fit.
+
+**Sources:** Orgill 1977 (not read); method: `docs/methods/decomposition.md#orgill_hollands_diffuse_fraction`.
 
 ### orgill_hollands
 
@@ -845,6 +905,8 @@ Module: `decomposition`.
 
 **Method:** Applies the Orgill and Hollands diffuse fraction and the 87-degree direct-light cutoff.
 
+**Sources:** Orgill 1977 (not read); method: `docs/methods/decomposition.md#orgill_hollands`.
+
 ### airmass_kasten1966
 
 **In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
@@ -863,9 +925,11 @@ Module: `decomposition`.
 
 **Method:** Computes 1 / (cos z + 0.15 (93.885 - z)^-1.253), z in degrees (Maxwell 1987).
 
+**Sources:** Maxwell 1987 (taken via disc-request-text); method: `docs/methods/decomposition.md#airmass_kasten1966`.
+
 **Example:** `airmass_kasten1966(0.0_f64)` is about 0.9995.
 
-**Languages:** Rust, the C library and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. The Go bulk call does not have it yet.
+**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
 
 ### disc_kn
 
@@ -886,9 +950,11 @@ Module: `decomposition`.
 
 **Method:** Kn = Knc - dKn, equations (3-3) and (3-8) to (3-17) of Maxwell 1987. The first constant of Knc is 0.866: the scanned report prints 0.886, struck out by hand and written as 0.866.
 
+**Sources:** Maxwell 1987 (taken via disc-request-text); method: `docs/methods/decomposition.md#disc_kn`.
+
 **Example:** `disc_kn(0.5_f64, 1.5)` is between 0 and 1.
 
-**Languages:** Rust, the C library and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. The Go bulk call does not have it yet.
+**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
 
 ### disc
 
@@ -911,9 +977,11 @@ Module: `decomposition`.
 
 **Method:** In = I0n Kn with Kt = GHI / (I0n cos Z) capped at 1.
 
+**Sources:** Maxwell 1987 (taken via disc-request-text); method: `docs/methods/decomposition.md#disc`.
+
 **Example:** `disc(600.0_f64, 40.0, 1361.0, 1.3)` is between 0 and 1361.
 
-**Languages:** Rust, the C library and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. The Go bulk call does not have it yet.
+**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
 
 ### closure_dni
 
@@ -935,6 +1003,8 @@ Module: `decomposition`.
 
 **Method:** Solves the horizontal light balance for direct normal light.
 
+**Sources:** definition; method: `docs/methods/decomposition.md#closure_dni`.
+
 ### closure_ghi
 
 **In plain words:** Finds total sunlight on level ground from direct and scattered light. Use it to combine the two measured parts.
@@ -954,6 +1024,8 @@ Module: `decomposition`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Adds scattered light to the nonnegative horizontal projection of direct light.
+
+**Sources:** definition; method: `docs/methods/decomposition.md#closure_ghi`.
 
 ### closure_dhi
 
@@ -975,6 +1047,8 @@ Module: `decomposition`.
 
 **Method:** Subtracts the nonnegative horizontal projection of direct light from total light.
 
+**Sources:** definition; method: `docs/methods/decomposition.md#closure_dhi`.
+
 ### clearsky_index
 
 **In plain words:** Compares measured sunlight with a clear-sky estimate. Use it to see how much clouds reduce sunlight.
@@ -994,6 +1068,8 @@ Module: `decomposition`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Divides measured GHI by clear-sky GHI and caps the ratio.
+
+**Sources:** definition; method: `docs/methods/decomposition.md#clearsky_index`.
 
 ## Sunlight on a sloped panel
 
@@ -1018,6 +1094,8 @@ Module: `transposition`.
 
 **Method:** Uses the visible-sky share of a uniformly bright sky.
 
+**Sources:** derived in this repository; method: `docs/methods/transposition.md#isotropic_sky_diffuse`.
+
 ### ground_diffuse
 
 **In plain words:** Estimates light that reflects from the ground onto a panel. Add it to the direct and sky light on the panel.
@@ -1037,6 +1115,8 @@ Module: `transposition`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses ground reflection and the surface view of the ground.
+
+**Sources:** derived in this repository; method: `docs/methods/transposition.md#ground_diffuse`.
 
 ### beam_component
 
@@ -1059,6 +1139,8 @@ Module: `transposition`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Projects direct normal light onto the front of the panel.
+
+**Sources:** derived in this repository; method: `docs/methods/transposition.md#beam_component`.
 
 ### hay_davies_sky_diffuse
 
@@ -1083,6 +1165,8 @@ Module: `transposition`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the Hay and Davies sky-light model.
+
+**Sources:** Hay 1980 (not read); method: `docs/methods/transposition.md#hay_davies_sky_diffuse`.
 
 ### reindl_sky_diffuse
 
@@ -1109,6 +1193,8 @@ Module: `transposition`.
 
 **Method:** Uses the Reindl sky-light model.
 
+**Sources:** definition; method: `docs/methods/transposition.md#reindl_sky_diffuse`.
+
 ### perez_sky_diffuse
 
 **In plain words:** Estimates scattered sky light on a sloped panel with the Perez 1990 model. Use it when you want the model that most solar energy programs use as the standard.
@@ -1133,6 +1219,8 @@ Module: `transposition`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the Perez 1990 sky-light model (Sandia PV Performance Modeling Collaborative page "Perez Sky Diffuse Model").
+
+**Sources:** definition; method: `docs/methods/transposition.md#perez_sky_diffuse`.
 
 **Example:** `perez_sky_diffuse(0.0, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.3)` returns 100.0 (a flat panel sees all of the DHI).
 
@@ -1161,6 +1249,8 @@ Module: `transposition`.
 
 **Method:** Uses the Perez 1990 sky-light model. In the Excel add-in, the function is `SOLAR.PEREZ_COMPONENTS`; it returns the three parts in three cells of one row. It has no uncertain form in the Excel add-in, because the C library has none for this function.
 
+**Sources:** definition; method: `docs/methods/transposition.md#perez_components`.
+
 **Example:** `perez_components(0.0, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.3)` returns parts that add up to 100.0.
 
 ### klucher_sky_diffuse
@@ -1186,6 +1276,8 @@ Module: `transposition`.
 
 **Method:** Uses the Klucher sky-light model.
 
+**Sources:** definition; method: `docs/methods/transposition.md#klucher_sky_diffuse`.
+
 ### king_sky_diffuse
 
 **In plain words:** Estimates scattered sky light on a sloped panel with a correction based on Sun height. Use it as the King alternative to a uniformly bright sky.
@@ -1206,6 +1298,8 @@ Module: `transposition`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the King sky-light model.
+
+**Sources:** definition; method: `docs/methods/transposition.md#king_sky_diffuse`.
 
 ## Light entry losses
 
@@ -1230,6 +1324,8 @@ Module: `iam`.
 
 **Method:** Uses the ASHRAE light-entry fit based on the incidence angle cosine.
 
+**Sources:** definition; method: `docs/methods/iam.md#ashrae_iam`.
+
 ### martin_ruiz_iam
 
 **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Martin and Ruiz model to adjust direct light for this loss.
@@ -1248,6 +1344,8 @@ Module: `iam`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the Martin and Ruiz angle-loss model.
+
+**Sources:** Martin 2001 (not read); method: `docs/methods/iam.md#martin_ruiz_iam`.
 
 ### physical_iam
 
@@ -1270,6 +1368,8 @@ Module: `iam`.
 
 **Method:** Combines Fresnel reflection at glass surfaces with Beer–Lambert absorption within the glass.
 
+**Sources:** derived in this repository; method: `docs/methods/iam.md#physical_iam`.
+
 ### schlick_iam
 
 **In plain words:** Estimates how much light enters a panel when sunlight strikes at an angle. Use the Schlick model to adjust direct light for this loss.
@@ -1287,6 +1387,8 @@ Module: `iam`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the Schlick angle-loss model.
+
+**Sources:** Schlick 1994 (not read); method: `docs/methods/iam.md#schlick_iam`.
 
 ### sapm_iam
 
@@ -1307,6 +1409,8 @@ Module: `iam`.
 
 **Method:** Evaluates the six supplied Sandia coefficients as a polynomial in the incidence angle.
 
+**Sources:** Kratochvil 2004 (not read); method: `docs/methods/iam.md#sapm_iam`.
+
 ### table_iam
 
 **In plain words:** Finds an angle loss factor from your own measurements. Use it when you have a table for the panel instead of model coefficients.
@@ -1326,6 +1430,8 @@ Module: `iam`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses straight-line interpolation between adjacent table points.
+
+**Sources:** definition; method: `docs/methods/iam.md#table_iam`.
 
 ## Panel and cell temperature
 
@@ -1353,6 +1459,8 @@ Module: `cell_temperature`.
 
 **Method:** Uses the Sandia module model.
 
+**Sources:** Kratochvil 2004 (not read); method: `docs/methods/cell_temperature.md#sandia_module_temperature`.
+
 ### sandia_cell_temperature
 
 **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
@@ -1376,6 +1484,8 @@ Module: `cell_temperature`.
 
 **Method:** Uses the Sandia module model with the cell temperature offset.
 
+**Sources:** Kratochvil 2004 (not read); method: `docs/methods/cell_temperature.md#sandia_cell_temperature`.
+
 ### faiman_temperature
 
 **In plain words:** Estimates how hot the panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
@@ -1397,6 +1507,8 @@ Module: `cell_temperature`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the Faiman heat-loss model.
+
+**Sources:** Faiman 2008 (not read); method: `docs/methods/cell_temperature.md#faiman_temperature`.
 
 ### pvsyst_temperature
 
@@ -1422,6 +1534,8 @@ Module: `cell_temperature`.
 
 **Method:** Uses the PVsyst heat balance.
 
+**Sources:** derived in this repository; method: `docs/methods/cell_temperature.md#pvsyst_temperature`.
+
 ### ross_temperature
 
 **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating with a panel temperature rating.
@@ -1441,6 +1555,8 @@ Module: `cell_temperature`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the Ross NOCT model.
+
+**Sources:** derived in this repository; method: `docs/methods/cell_temperature.md#ross_temperature`.
 
 ### desoto_parameters
 
@@ -1469,7 +1585,11 @@ Module: `cell_temperature`.
 
 **Method:** Uses the De Soto five-parameter equations.
 
+**Sources:** definition; method: `docs/methods/single_diode.md#desoto_parameters`.
+
 **Example:** `desoto_parameters(1000.0, 25.0, 0.003, 1.8, 6.0, 1e-10, 300.0, 0.3, 1.121, -0.0002677)` returns `il` 6.0 and `rsh` 300.0.
+
+**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
 
 ### current_at_voltage
 
@@ -1494,7 +1614,11 @@ Module: `cell_temperature`.
 
 **Method:** Solves `I = IL - I0 (exp((V + I Rs)/a) - 1) - (V + I Rs)/Rsh` by its diode voltage.
 
+**Sources:** definition; method: `docs/methods/single_diode.md#current_at_voltage`.
+
 **Example:** `current_at_voltage(0.0, 6.0, 1e-10, 1.8, 0.0, f64::INFINITY)` returns 6.0.
+
+**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
 
 ### voltage_at_current
 
@@ -1519,7 +1643,11 @@ Module: `cell_temperature`.
 
 **Method:** Solves the circuit equation by its diode voltage.
 
+**Sources:** definition; method: `docs/methods/single_diode.md#voltage_at_current`.
+
 **Example:** `voltage_at_current(0.0, 6.0, 1e-10, 1.8, 0.0, f64::INFINITY)` returns about 44.67 (that is `a ln(1 + il/i0)`).
+
+**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
 
 ### open_circuit_voltage
 
@@ -1543,7 +1671,11 @@ Module: `cell_temperature`.
 
 **Method:** Solves `I = 0` for the diode voltage.
 
+**Sources:** definition; method: `docs/methods/single_diode.md#open_circuit_voltage`.
+
 **Example:** `open_circuit_voltage(6.0, 1e-10, 1.8, 0.0, f64::INFINITY)` returns about 44.67.
+
+**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
 
 ### short_circuit_current
 
@@ -1567,7 +1699,11 @@ Module: `cell_temperature`.
 
 **Method:** Solves `V = 0` for the diode voltage.
 
+**Sources:** definition; method: `docs/methods/single_diode.md#short_circuit_current`.
+
 **Example:** `short_circuit_current(6.0, 1e-10, 1.8, 0.0, 300.0)` returns 6.0.
+
+**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
 
 ### max_power_point
 
@@ -1591,7 +1727,11 @@ Module: `cell_temperature`.
 
 **Method:** Solves `I' V + I V' = 0` with a bracketed Newton step.
 
+**Sources:** definition; method: `docs/methods/single_diode.md#max_power_point`.
+
 **Example:** `max_power_point(6.0, 1e-10, 1.8, 0.3, 300.0)` gives a power above 0 and a fill factor between 0.5 and 1.
+
+**Languages:** Rust, C and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. Every language has this function.
 
 ### faiman_temperature_batch
 
@@ -1669,6 +1809,8 @@ Module: `cell_temperature`.
 
 **Method:** Uses the simple NOCT heat balance.
 
+**Sources:** derived in this repository; method: `docs/methods/cell_temperature.md#noct_simple_temperature`.
+
 ### generic_linear_temperature
 
 **In plain words:** Estimates how hot the cells inside a panel will get in sunlight. Use it to account for sunlight heating and wind cooling.
@@ -1692,6 +1834,8 @@ Module: `cell_temperature`.
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
 **Method:** Uses the linear absorbed-power heat balance.
+
+**Sources:** derived in this repository; method: `docs/methods/cell_temperature.md#generic_linear_temperature`.
 
 ## Numbers with an uncertainty (position and Sun functions)
 
@@ -2169,6 +2313,8 @@ Each function below has an uncertain form with the same name (Rust: the `_u` suf
 
 **Method:** Each row uses the plain function of the same name. Sources: a bulk call has no formula of its own; each row is the plain function, so the sources are those of that function (see its own entry and spec/bulk.yaml).
 
+**Sources:** definition; method: `docs/methods/bulk.md#call_batch`.
+
 **Example:** `println!("{:?}", ricemath_solar::bulk::function_by_name("ross_temperature").map(|f| f.id));` prints Some(5).
 
 Read the [guide to bulk data](../guide/bulk-data.md) for examples, status codes and threads.
@@ -2189,6 +2335,48 @@ Read the [guide to bulk data](../guide/bulk-data.md) for examples, status codes 
 
 **Method:** Each row uses the plain function of the same name. Sources: a bulk call has no formula of its own; each row is the plain function, so the sources are those of that function (see its own entry and spec/bulk.yaml).
 
+**Sources:** definition; method: `docs/methods/bulk.md#call_batch_f32`.
+
+**Example:** `println!("{:?}", ricemath_solar::bulk::function_by_name("ross_temperature").map(|f| f.inputs.len()));` prints Some(3).
+
+### call_batch_stats
+
+**In plain words:** Runs one function of the bulk table on many rows (f64) and, in the same pass, makes statistics of the results: count, failed rows, mean, standard deviation, smallest and largest with their row, rows below and above limits, a histogram, and a summary for each group. The result column can be left out, so a very large table needs no storage for it.
+
+**More detail:** Each row has the result of the plain function, and the statistics are made as [running statistics](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance) in one pass. A failed row is counted and left out of every other statistic. The statistics describe the results of the formula, not the uncertainty of the inputs. A percentile from a histogram is a range between two bin edges. A first row number lets a file in chunks keep the row numbers of the whole file, and the same statistics continue over the chunks. Two statistics of the same form from parts of the rows can be merged, so each thread can do a part.
+
+**How it fits:** Use [call_batch](#call_batch) when you need only the results. Use [call_batch_stats_f32](#call_batch_stats_f32) for single precision, and C users call `rm_solar_bulk_call_stats`. Python users give the keywords `summary`, `limits`, `histogram`, `groups`, `values`, `first_row` and `statistics` to `call_array` or `call_batch`; sources are those of this function.
+
+**Inputs:** The number of the function, one array for each input, an optional result array, the status array, the number of the first row, and the statistics to fill (`BulkStatistics`).
+
+**Result:** The status codes, the results if an array is given, and the filled statistics.
+
+**It fails when:** The function is unknown, an array has a wrong length, or a group number is out of range. Nothing is written then.
+
+**Method:** The mean and the sum of squares use a one-value update and a pairwise merge that this repository derives (docs/methods/bulk.md).
+
+**Sources:** Welford 1962 (not read); Chan 1983 (not read); method: `docs/methods/bulk.md#call_batch_stats`.
+
+**C:** `rm_solar_bulk_call_stats` (and `_f32`) is the C form, with a pointer to a `rm_solar_bulk_stats` whose first field is its own size (NULL means no statistics); `rm_solar_bulk_stats_merge` merges two structures. It calls this function, so the method and the Sources are the same. The statistics describe the results of the formula, not the uncertainty of the inputs; a failed row is counted and left out; a percentile from a histogram is a range between two bin edges. See `docs/c-api.md`.
+
+**Example:** `println!("{:?}", ricemath_solar::bulk::function_by_name("ross_temperature").map(|f| f.outputs.len()));` prints Some(1).
+
+### call_batch_stats_f32
+
+**In plain words:** The single precision form of [call_batch_stats](#call_batch_stats). Use it when your table is in f32.
+
+**More detail:** Each result is widened to f64 (exact) for the [running statistics](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance). The rules of the f64 form apply.
+
+**How it fits:** Use [call_batch_stats](#call_batch_stats) for double precision.
+
+**Inputs:** As the f64 form, with f32 arrays.
+
+**Result:** The status codes, the results if an array is given, and the filled statistics.
+
+**It fails when:** As the f64 form.
+
+**Method:** Same as [call_batch_stats](#call_batch_stats).
+
 **Example:** `println!("{:?}", ricemath_solar::bulk::function_by_name("ross_temperature").map(|f| f.inputs.len()));` prints Some(3).
 
 ### function_by_id
@@ -2206,6 +2394,8 @@ Read the [guide to bulk data](../guide/bulk-data.md) for examples, status codes 
 **It fails when:** The function is unknown or an array has a wrong length. A bad row does not fail the call: it has NaN and a code that is not 0.
 
 **Method:** Each row uses the plain function of the same name. Sources: a bulk call has no formula of its own; each row is the plain function, so the sources are those of that function (see its own entry and spec/bulk.yaml).
+
+**Sources:** definition; method: `docs/methods/bulk.md#function_by_id`.
 
 **Example:** `println!("{:?}", ricemath_solar::bulk::function_by_id(1).map(|f| f.id));` prints Some(1).
 
@@ -2225,11 +2415,35 @@ Read the [guide to bulk data](../guide/bulk-data.md) for examples, status codes 
 
 **Method:** Each row uses the plain function of the same name. Sources: a bulk call has no formula of its own; each row is the plain function, so the sources are those of that function (see its own entry and spec/bulk.yaml).
 
+**Sources:** definition; method: `docs/methods/bulk.md#function_by_name`.
+
 **Example:** `println!("{:?}", ricemath_solar::bulk::function_by_name("nothing").map(|f| f.id));` prints None.
+
+## Whole tasks in one call
+
+### panel_energy_day
+
+**In plain words:** Gives the clear-sky energy that one panel receives in one day, in one record. Use it when you want the answer for a whole task and not the small functions one by one.
+
+**More detail:** For each step of the day the call finds the Sun, the clear-sky sunlight, and the parts on the tilted plane (direct, sky diffuse and ground reflected), like the [solar irradiance](https://en.wikipedia.org/wiki/Solar_irradiance) of a day. It adds the steps and gives energies in Wh/m2, the peak, the hours of sun and the output of the panel in kWh. It is a clear sky only: no clouds, no temperature, wiring or inverter loss. A real day gives less. In Rust now; the other languages follow.
+
+**How it fits:** It calls [solar_position](#solar_position), [ineichen_perez](#ineichen_perez), [beam_component](#beam_component), [hay_davies_sky_diffuse](#hay_davies_sky_diffuse) and [ground_diffuse](#ground_diffuse). There is no form for uncertain numbers; to see the effect of `linke_turbidity`, call two times with the value plus and minus its standard deviation.
+
+**Inputs:** The date, the offset from UTC in hours, the site, the panel (tilt, azimuth, area in m2, efficiency), the sky (Linke turbidity, albedo, solar constant in W/m2, delta_t in s) and the number of steps (24 to 86400).
+
+**Result:** `beam`, `sky_diffuse`, `ground_reflected`, `plane_energy`, `horizontal_energy` (Wh/m2), `peak_irradiance` (W/m2), `peak_hour`, `sun_hours` and `output_kwh`.
+
+**It fails when:** An input is outside its range, NaN or infinite; the error names the argument. A polar night is not an error: the energies are 0 and `peak_hour` is None.
+
+**Method:** The parts are the plain functions named above. Sources: those functions (see their entries and spec/whole_task.yaml).
+
+**Sources:** definition; method: `docs/methods/whole_task.md#panel_energy_day`.
+
+**Example:** For latitude 48, longitude 11, 2026-06-21, tilt 30, azimuth 180, Linke turbidity 3 and 1440 steps, `plane_energy` is about 8262.16 Wh/m2 and `output_kwh` is about 16.52 for 10 m2 at 0.2.
 
 **Bulk call in other languages**
 
-R, MATLAB, Go, JavaScript (WebAssembly), Java, C# and Fortran also have a bulk call for a whole column, with the same table, status codes and rule for an input of length 1. Read the [guide to bulk data](../guide/bulk-data.md) for each language.
+R, MATLAB, Go, JavaScript (WebAssembly), Java, C# and Fortran also have a bulk call for a whole column, with the same table, status codes and rule for an input of length 1. Statistics of the results in the same call are done in Rust, C, Python, R, MATLAB, Go, JavaScript, Java, C# and Fortran; Ada, Perl, COBOL and Excel list them as missing. Read the [guide to bulk data](../guide/bulk-data.md) for each language.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

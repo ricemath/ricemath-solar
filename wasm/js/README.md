@@ -91,13 +91,13 @@ Not in this language: abs, acos, asin, atan, atan2, cos, degrees, exp, exp_m1, f
 | Dates and time | [`julianDay`](#julianday), [`unixToJulianDay`](#unixtojulianday) |
 | Sun position | [`spaGeocentric`](#spageocentric), [`spaTopocentric`](#spatopocentric), [`solarPosition`](#solarposition) |
 | Daylight and sun geometry | [`sunRiseTransitSet`](#sunrisetransitset), [`hourAngle`](#hourangle), [`analyticSunPosition`](#analyticsunposition), [`sunsetHourAngle`](#sunsethourangle), [`dailyExtraterrestrialHorizontal`](#dailyextraterrestrialhorizontal) |
-| Air mass and sunlight outside the air | [`relativeAirMass`](#relativeairmass), [`absoluteAirMass`](#absoluteairmass), [`extraterrestrialIrradiance`](#extraterrestrialirradiance) |
-| Air mass and DISC direct normal light | [`airmassKasten1966`](#airmasskasten1966), [`discKn`](#disckn), [`disc`](#disc) |
+| Air mass and sunlight outside the air | [`relativeAirMass`](#relativeairmass), [`absoluteAirMass`](#absoluteairmass), [`extraterrestrialIrradiance`](#extraterrestrialirradiance), [`airmassKasten1966`](#airmasskasten1966), [`discKn`](#disckn), [`disc`](#disc) |
 | Clear-sky sunlight and indices | [`haurwitzGhi`](#haurwitzghi), [`ineichenPerez`](#ineichenperez), [`clearnessIndex`](#clearnessindex), [`clearskyIndex`](#clearskyindex) |
 | Split global light into direct and scattered parts | [`erbs`](#erbs), [`erbsDiffuseFraction`](#erbsdiffusefraction), [`boland`](#boland), [`bolandDiffuseFraction`](#bolanddiffusefraction), [`orgillHollands`](#orgillhollands), [`orgillHollandsDiffuseFraction`](#orgillhollandsdiffusefraction), [`closureDni`](#closuredni), [`closureGhi`](#closureghi), [`closureDhi`](#closuredhi) |
 | Light on a tilted surface | [`cosAngleOfIncidence`](#cosangleofincidence), [`beamComponent`](#beamcomponent), [`isotropicSkyDiffuse`](#isotropicskydiffuse), [`hayDaviesSkyDiffuse`](#haydaviesskydiffuse), [`reindlSkyDiffuse`](#reindlskydiffuse), [`klucherSkyDiffuse`](#klucherskydiffuse), [`kingSkyDiffuse`](#kingskydiffuse), [`groundDiffuse`](#grounddiffuse) |
 | Incidence angle modifier | [`ashraeIam`](#ashraeiam), [`martinRuizIam`](#martinruiziam), [`physicalIam`](#physicaliam), [`schlickIam`](#schlickiam), [`sapmIam`](#sapmiam), [`tableIam`](#tableiam) |
 | Module and cell temperature | [`sandiaModuleTemperature`](#sandiamoduletemperature), [`sandiaCellTemperature`](#sandiacelltemperature), [`faimanTemperature`](#faimantemperature), [`pvsystTemperature`](#pvsysttemperature), [`rossTemperature`](#rosstemperature), [`noctSimpleTemperature`](#noctsimpletemperature), [`genericLinearTemperature`](#genericlineartemperature) |
+| Single-diode module current and voltage | [`desotoParameters`](#desotoparameters), [`currentAtVoltage`](#currentatvoltage), [`voltageAtCurrent`](#voltageatcurrent), [`openCircuitVoltage`](#opencircuitvoltage), [`shortCircuitCurrent`](#shortcircuitcurrent), [`maxPowerPoint`](#maxpowerpoint) |
 | Trackers and row shade | [`trackerIdealRotation`](#trackeridealrotation), [`trackerRotation`](#trackerrotation), [`trackerSurface`](#trackersurface), [`profileAngle`](#profileangle), [`maskingAngle`](#maskingangle), [`rowShadedFraction`](#rowshadedfraction), [`maskedSkyViewFactor`](#maskedskyviewfactor) |
 
 Words used on this page:
@@ -640,6 +640,100 @@ console.log(solar.f64.absoluteAirMass(1.3, 84000));
 ```
 
 **Method:** Scales relative air mass by pressure relative to 101325 Pa.
+
+### `airmassKasten1966`
+
+**In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
+
+**Call:** `solar.f64.airmassKasten1966(zenith)`. TypeScript signature: `airmassKasten1966(zenith: number): number`. Single precision: `solar.f32.airmassKasten1966` takes the same arguments and rounds each one to `f32` first.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `zenith` | number | degrees | apparent zenith angle of the Sun | [0, 90) |
+
+**Result:** The relative air mass, dimensionless, at least 1. Type: `number`.
+
+**Errors:**
+
+- It throws a `SolarError` when an input is outside its limits, or the result has no finite value. The message names the input. Change that input to a value in its limits.
+
+**Example:**
+
+```js
+console.log(solar.f64.airmassKasten1966(60).toFixed(6));
+```
+
+```text
+1.992764
+```
+
+**Method:** Kasten 1966 formula, as in Maxwell (1987), SERI/TR-215-3087.
+
+### `discKn`
+
+**In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
+
+**Call:** `solar.f64.discKn(kt, airmass)`. TypeScript signature: `discKn(kt: number, airmass: number): number`. Single precision: `solar.f32.discKn` takes the same arguments and rounds each one to `f32` first.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `kt` | number | no unit | clearness index | [0, 1] |
+| `airmass` | number | no unit | absolute air mass | above 0 (above 12 is set to 12) |
+
+**Result:** The direct beam transmittance Kn, dimensionless, at least 0. Type: `number`.
+
+**Errors:**
+
+- It throws a `SolarError` when an input is outside its limits, or the result has no finite value. The message names the input. Change that input to a value in its limits.
+
+**Example:**
+
+```js
+console.log(solar.f64.discKn(0.5, 1.5).toFixed(6));
+```
+
+```text
+0.160475
+```
+
+**Method:** Kn = Knc - dKn, equations (3-3) and (3-8) to (3-17) of Maxwell (1987). The coefficients change at `kt` 0.60.
+
+### `disc`
+
+**In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
+
+**Call:** `solar.f64.disc(ghi, zenith, i0_normal, airmass_absolute)`. TypeScript signature: `disc(ghi: number, zenith: number, i0_normal: number, airmass_absolute: number): number`. Single precision: `solar.f32.disc` takes the same arguments and rounds each one to `f32` first.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `ghi` | number | W/m² | all sunlight on a horizontal surface | at least 0 |
+| `zenith` | number | degrees | apparent zenith angle of the Sun | [0, 90) |
+| `i0_normal` | number | W/m² | direct sunlight outside the atmosphere on a surface facing the Sun | above 0 |
+| `airmass_absolute` | number | no unit | absolute air mass | above 0 (above 12 is set to 12) |
+
+**Result:** The direct normal irradiance in W/m², at least 0; zero when `ghi` is zero. Type: `number`.
+
+**Errors:**
+
+- It throws a `SolarError` when an input is outside its limits, or the result has no finite value. The message names the input. Change that input to a value in its limits.
+
+**Example:**
+
+```js
+console.log(solar.f64.disc(600, 40, 1361, 1.3).toFixed(3));
+```
+
+```text
+333.365
+```
+
+**Method:** DISC model of Maxwell (1987): direct normal irradiance is `i0_normal` times Kn, with the clearness index capped at 1.
 
 ### `extraterrestrialIrradiance`
 
@@ -2022,102 +2116,224 @@ console.log(solar.f64.genericLinearTemperature(800, 20, 1, 25, 6.84, 0.15, 0.9))
 
 **Method:** Uses the linear absorbed-power heat balance.
 
-### `airmassKasten1966`
+### `desotoParameters`
 
-**In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
+**In plain words:** Calculates the five circuit values of a solar module at the sunlight and cell temperature you give.
 
-**Call:** `solar.f64.airmassKasten1966(zenith)`. TypeScript signature: `airmassKasten1966(zenith: number): number`. Single precision: `solar.f32.airmassKasten1966` takes the same arguments and rounds each one to `f32` first. The call takes plain numbers; there is no measured form.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `zenith` | number | degrees from vertical | Sun position | [0, 90) |
-
-**Result:** Relative air mass, dimensionless, at least 1. Type: `number`.
-
-**Errors:**
-
-- `invalid_input`: an input breaks a rule in the Inputs table. The `input` member names the field. Give a value inside the limits.
-- `no_value`: the inputs are valid, but the result is not finite. Change the inputs.
-
-**Example:**
-
-```js
-console.log(solar.f64.airmassKasten1966(0));
-```
-
-```text
-0.9994939325912029
-```
-
-**Method:** Computes 1 / (cos z + 0.15 (93.885 - z)^-1.253), z in degrees.
-
-### `discKn`
-
-**In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
-
-**Call:** `solar.f64.discKn(kt, airmass)`. TypeScript signature: `discKn(kt: number, airmass: number): number`. Single precision: `solar.f32.discKn` takes the same arguments and rounds each one to `f32` first. The call takes plain numbers; there is no measured form.
+**Call:** `solar.f64.desotoParameters(s, t_cell, alpha_sc, a_ref, il_ref, i0_ref, rsh_ref, rs, eg_ref, deg_dt)`. TypeScript signature: `desotoParameters(s: number, t_cell: number, alpha_sc: number, a_ref: number, il_ref: number, i0_ref: number, rsh_ref: number, rs: number, eg_ref: number, deg_dt: number): DesotoParameters`. Single precision: `solar.f32.desotoParameters` takes the same arguments. It has no measured form.
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `kt` | number | dimensionless | clearness index GHI / (I0n cos Z) | [0, 1] |
-| `airmass` | number | dimensionless | absolute air mass | greater than 0 (above 12 it is set to 12) |
+| `s` | number | W/m² | effective irradiance | at least 0 |
+| `t_cell` | number | °C | cell temperature | above -273.15 |
+| `alpha_sc` | number | A/K | short-circuit current temperature coefficient | any finite value |
+| `a_ref` | number | V | ideality factor at 25 °C | greater than 0 |
+| `il_ref` | number | A | photocurrent at 1000 W/m² and 25 °C | at least 0 |
+| `i0_ref` | number | A | saturation current at reference | greater than 0 |
+| `rsh_ref` | number | ohm | shunt resistance at reference | greater than 0, infinite allowed |
+| `rs` | number | ohm | series resistance | at least 0 |
+| `eg_ref` | number | eV | band gap at 25 °C | greater than 0 |
+| `deg_dt` | number | 1/K | band gap temperature coefficient | any finite value |
 
-**Result:** Direct beam transmittance `Kn`, dimensionless, at least 0. Type: `number`.
+**Result:** An object with il (A), i0 (A), a (V), rs (ohm) and rsh (ohm; infinite at zero irradiance). Type: `DesotoParameters`.
 
 **Errors:**
 
 - `invalid_input`: an input breaks a rule in the Inputs table. The `input` member names the field. Give a value inside the limits.
-- `no_value`: the inputs are valid, but the result is not finite. Change the inputs.
+- `no_value`: the inputs are valid, but the call cannot give a finite result. Change the inputs.
 
 **Example:**
 
 ```js
-console.log(solar.f64.discKn(0.5, 1.5));
+const p = solar.f64.desotoParameters(1000, 25, 0.003, 1.8, 6, 1e-10, 300, 0.3, 1.121, -0.0002677);
+console.log(p.il, p.i0, p.a, p.rs, p.rsh);
 ```
 
 ```text
-0.1604753327281676
+6 1e-10 1.8 0.3 300
 ```
 
-**Method:** Kn = Knc - dKn, with the coefficient set that changes at kt = 0.60.
+**Method:** Uses the single-diode model and the De Soto equations.
 
-### `disc`
+### `currentAtVoltage`
 
-**In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
+**In plain words:** Calculates the current a solar module gives at a terminal voltage.
 
-**Call:** `solar.f64.disc(ghi, zenith, i0_normal, airmass_absolute)`. TypeScript signature: `disc(ghi: number, zenith: number, i0_normal: number, airmass_absolute: number): number`. Single precision: `solar.f32.disc` takes the same arguments and rounds each one to `f32` first. The call takes plain numbers; there is no measured form.
+**Call:** `solar.f64.currentAtVoltage(v, il, i0, a, rs, rsh)`. TypeScript signature: `currentAtVoltage(v: number, il: number, i0: number, a: number, rs: number, rsh: number): number`. Single precision: `solar.f32.currentAtVoltage` takes the same arguments. It has no measured form.
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `ghi` | number | W/m² | all sunlight on a horizontal surface | at least 0 |
-| `zenith` | number | degrees from vertical | Sun position | [0, 90) |
-| `i0_normal` | number | W/m² | direct sunlight outside the atmosphere on a surface facing the Sun | greater than 0 |
-| `airmass_absolute` | number | dimensionless | absolute air mass | greater than 0 (above 12 it is set to 12) |
+| `v` | number | V | terminal voltage | at least 0 |
+| `il` | number | A | photocurrent | at least 0 |
+| `i0` | number | A | diode saturation current | greater than 0 |
+| `a` | number | V | modified ideality factor | greater than 0 |
+| `rs` | number | ohm | series resistance | at least 0 |
+| `rsh` | number | ohm | shunt resistance | greater than 0, infinite allowed |
 
-**Result:** Direct normal irradiance in W/m², at least 0; zero when `ghi` is zero. Type: `number`.
+**Result:** the current in A. Type: `number`.
 
 **Errors:**
 
 - `invalid_input`: an input breaks a rule in the Inputs table. The `input` member names the field. Give a value inside the limits.
-- `no_value`: the inputs are valid, but the result is not finite. Change the inputs.
+- `no_value`: the inputs are valid, but the call cannot give a finite result. Change the inputs.
 
 **Example:**
 
 ```js
-console.log(solar.f64.disc(600, 40, 1361, 1.3));
+console.log(solar.f64.currentAtVoltage(30, 6, 1e-10, 1.8, 0.3, 300));
 ```
 
 ```text
-333.365122669632
+5.889491625233302
 ```
 
-**Method:** In = I0n Kn with Kt = GHI / (I0n cos Z) capped at 1.
+**Method:** Uses the single-diode model and the De Soto equations.
+
+### `voltageAtCurrent`
+
+**In plain words:** Calculates the voltage a solar module gives at a current.
+
+**Call:** `solar.f64.voltageAtCurrent(i, il, i0, a, rs, rsh)`. TypeScript signature: `voltageAtCurrent(i: number, il: number, i0: number, a: number, rs: number, rsh: number): number`. Single precision: `solar.f32.voltageAtCurrent` takes the same arguments. It has no measured form.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `i` | number | A | current | between 0 and `il` |
+| `il` | number | A | photocurrent | at least 0 |
+| `i0` | number | A | diode saturation current | greater than 0 |
+| `a` | number | V | modified ideality factor | greater than 0 |
+| `rs` | number | ohm | series resistance | at least 0 |
+| `rsh` | number | ohm | shunt resistance | greater than 0, infinite allowed |
+
+**Result:** the voltage in V. Type: `number`.
+
+**Errors:**
+
+- `invalid_input`: an input breaks a rule in the Inputs table. The `input` member names the field. Give a value inside the limits.
+- `no_value`: the inputs are valid, but the call cannot give a finite result. Change the inputs.
+
+**Example:**
+
+```js
+console.log(solar.f64.voltageAtCurrent(3, 6, 1e-10, 1.8, 0.3, 300));
+```
+
+```text
+42.43520728268734
+```
+
+**Method:** Uses the single-diode model and the De Soto equations.
+
+### `openCircuitVoltage`
+
+**In plain words:** Calculates the voltage of a solar module with no current.
+
+**Call:** `solar.f64.openCircuitVoltage(il, i0, a, rs, rsh)`. TypeScript signature: `openCircuitVoltage(il: number, i0: number, a: number, rs: number, rsh: number): number`. Single precision: `solar.f32.openCircuitVoltage` takes the same arguments. It has no measured form.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `il` | number | A | photocurrent | at least 0 |
+| `i0` | number | A | diode saturation current | greater than 0 |
+| `a` | number | V | modified ideality factor | greater than 0 |
+| `rs` | number | ohm | series resistance | at least 0 |
+| `rsh` | number | ohm | shunt resistance | greater than 0, infinite allowed |
+
+**Result:** the voltage in V. Type: `number`.
+
+**Errors:**
+
+- `invalid_input`: an input breaks a rule in the Inputs table. The `input` member names the field. Give a value inside the limits.
+- `no_value`: the inputs are valid, but the call cannot give a finite result. Change the inputs.
+
+**Example:**
+
+```js
+console.log(solar.f64.openCircuitVoltage(6, 1e-10, 1.8, 0.3, 300));
+```
+
+```text
+44.62650969039116
+```
+
+**Method:** Uses the single-diode model and the De Soto equations.
+
+### `shortCircuitCurrent`
+
+**In plain words:** Calculates the current of a solar module with no voltage.
+
+**Call:** `solar.f64.shortCircuitCurrent(il, i0, a, rs, rsh)`. TypeScript signature: `shortCircuitCurrent(il: number, i0: number, a: number, rs: number, rsh: number): number`. Single precision: `solar.f32.shortCircuitCurrent` takes the same arguments. It has no measured form.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `il` | number | A | photocurrent | at least 0 |
+| `i0` | number | A | diode saturation current | greater than 0 |
+| `a` | number | V | modified ideality factor | greater than 0 |
+| `rs` | number | ohm | series resistance | at least 0 |
+| `rsh` | number | ohm | shunt resistance | greater than 0, infinite allowed |
+
+**Result:** the current in A. Type: `number`.
+
+**Errors:**
+
+- `invalid_input`: an input breaks a rule in the Inputs table. The `input` member names the field. Give a value inside the limits.
+- `no_value`: the inputs are valid, but the call cannot give a finite result. Change the inputs.
+
+**Example:**
+
+```js
+console.log(solar.f64.shortCircuitCurrent(6, 1e-10, 1.8, 0.3, 300));
+```
+
+```text
+5.994005993834608
+```
+
+**Method:** Uses the single-diode model and the De Soto equations.
+
+### `maxPowerPoint`
+
+**In plain words:** Finds the voltage and current where a solar module gives the most power.
+
+**Call:** `solar.f64.maxPowerPoint(il, i0, a, rs, rsh)`. TypeScript signature: `maxPowerPoint(il: number, i0: number, a: number, rs: number, rsh: number): MaxPowerPoint`. Single precision: `solar.f32.maxPowerPoint` takes the same arguments. It has no measured form.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `il` | number | A | photocurrent | at least 0 |
+| `i0` | number | A | diode saturation current | greater than 0 |
+| `a` | number | V | modified ideality factor | greater than 0 |
+| `rs` | number | ohm | series resistance | at least 0 |
+| `rsh` | number | ohm | shunt resistance | greater than 0, infinite allowed |
+
+**Result:** An object with v_mp (V), i_mp (A), p_mp (W), i_sc (A), v_oc (V) and fill_factor (no unit; 0 when i_sc times v_oc is 0). Type: `MaxPowerPoint`.
+
+**Errors:**
+
+- `invalid_input`: an input breaks a rule in the Inputs table. The `input` member names the field. Give a value inside the limits.
+- `no_value`: the inputs are valid, but the call cannot give a finite result. Change the inputs.
+
+**Example:**
+
+```js
+const m = solar.f64.maxPowerPoint(6, 1e-10, 1.8, 0.3, 300);
+console.log(m.v_mp, m.p_mp, m.fill_factor);
+```
+
+```text
+37.44784158265114 209.48601848704465 0.7831499930062066
+```
+
+**Method:** Uses the single-diode model and the De Soto equations.
 
 ### Bulk calls
 
@@ -2128,6 +2344,14 @@ code that is not 0 in `status`. Each row is the plain function of the same name,
 of that function. The [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md) has the rules for every language.
 
 Example call: `module.bulk("ross_temperature", [Float64Array.of(800, -1, 400), [20], [45]])`.
+
+For statistics of the results, give an options object as the third argument:
+`module.bulk(name, inputs, {summary, limits, histogram, groups, groupIds, firstRow})`. The result has a
+field `stats` with the named fields `summary`, `limits`, `histogram` and `groups`. The WebAssembly module
+calculates them in the same pass. `module.mergeStats(first, second)` joins the statistics of two parts, and
+`module.freeStats(stats)` frees the module memory of a result. A call with no options object is as before.
+The statistics describe the results of the formula, not the uncertainty of the inputs. Example:
+`module.bulk("ross_temperature", [ghi, [20], [45]], {summary: true, limits: [40]}).stats.summary.mean`.
 
 ## Errors
 

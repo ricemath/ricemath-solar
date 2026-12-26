@@ -2,12 +2,7 @@
 //! call, exact inputs, corner and limit warnings, and a check of the gradient against a central
 //! difference of the plain call (a test check only; the library derivative is exact).
 
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::bool_assert_comparison,
-    reason = "bit equality is the point of these tests"
-)]
-
+use ricemath_solar::Float;
 use ricemath_solar::clearsky::{haurwitz_ghi, haurwitz_ghi_propagate, haurwitz_ghi_u};
 use ricemath_solar::decomposition::{
     boland_diffuse_fraction, boland_diffuse_fraction_propagate, boland_diffuse_fraction_u,
@@ -22,8 +17,8 @@ fn haurwitz_value_bits_and_exact_input() {
         assert_eq!(r.value.to_bits(), plain.to_bits());
         let e = haurwitz_ghi_u(Measured::exact(z)).unwrap();
         assert_eq!(e.std_dev, 0.0);
-        let f: f32 = haurwitz_ghi(z as f32).unwrap();
-        let rf = haurwitz_ghi_u(Measured::new(z as f32, 0.3).unwrap()).unwrap();
+        let f: f32 = haurwitz_ghi(<f32 as Float>::from_f64(z)).unwrap();
+        let rf = haurwitz_ghi_u(Measured::new(<f32 as Float>::from_f64(z), 0.3).unwrap()).unwrap();
         assert_eq!(rf.value.to_bits(), f.to_bits());
     }
 }
@@ -43,11 +38,10 @@ fn haurwitz_gradient_matches_central_difference_and_corner_warns() {
         (above.value, above.std_dev, above.warning),
         (0.0, 0.0, None)
     );
-    assert_eq!(
+    assert!(
         haurwitz_ghi_u(Measured::new(181.0, 0.5).unwrap())
             .map(|r| r.value)
-            .is_err(),
-        true
+            .is_err()
     );
     assert!(matches!(
         haurwitz_ghi_u(Measured::new(30.0, 0.5).unwrap().into_bad()),
@@ -60,10 +54,9 @@ trait Bad {
 }
 impl Bad for Measured<f64> {
     fn into_bad(self) -> Self {
-        Measured {
-            value: self.value,
-            std_dev: f64::NAN,
-        }
+        // SAFETY: `Measured<f64>` is `repr(C)` with two `f64` fields, the layout of `[f64; 2]`.
+        // The shared type has no private invariant in memory; the `_u` function checks the value.
+        unsafe { core::mem::transmute::<[f64; 2], Self>([self.value(), f64::NAN]) }
     }
 }
 

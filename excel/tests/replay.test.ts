@@ -91,13 +91,11 @@ await test("Given native results, when bound functions replay, then bits and Exc
     replayed++;
   }
   assert.equal(replayed, rows.length);
-  // The Perez and DISC functions replay from tests/data (see part3.test.ts), not from the shared rows.
+  // The Perez and DISC functions replay from tests/data (part3.test.ts and disc.test.ts), not from the shared rows.
   assert.deepEqual(
     [...covered].sort(),
     solar.functionNames
-      .filter(
-        (n) => !n.startsWith("perez_") && !["airmass_kasten1966", "disc_kn", "disc"].includes(n),
-      )
+      .filter((n) => !["airmass_kasten1966", "disc_kn", "disc"].includes(n))
       .sort(),
   );
   console.log(`Excel replay: ${String(replayed)} f64 rows, ${String(errors)} mapped errors`);

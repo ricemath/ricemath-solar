@@ -101,9 +101,37 @@ Types: `Site`, `Geocentric`, `Topocentric`, `Components[T]` (the Rust structs of
 | `king_sky_diffuse` | `KingSkyDiffuse` |
 | `perez_sky_diffuse` | `PerezSkyDiffuse` |
 | `perez_components` | `PerezComponents` (returns a `PerezComponentsResult` struct) |
+| `desoto_parameters` | `DesotoParameters` (returns a `DesotoParametersResult` struct with `Il`, `I0`, `A`, `Rs`, `Rsh`) |
+| `current_at_voltage` | `CurrentAtVoltage` |
+| `voltage_at_current` | `VoltageAtCurrent` |
+| `open_circuit_voltage` | `OpenCircuitVoltage` |
+| `short_circuit_current` | `ShortCircuitCurrent` |
+| `max_power_point` | `MaxPowerPoint` (returns a `MaxPowerPointResult` struct with `VMp`, `IMp`, `PMp`, `ISc`, `VOc`, `FillFactor`) |
 | `airmass_kasten1966` | `AirmassKasten1966` |
 | `disc_kn` | `DiscKn` |
 | `disc` | `Disc` |
+
+### Single-diode module functions
+
+The six single-diode functions take the circuit values in A, V and ohm: `DesotoParameters(s, tCell, alphaSc, aRef, ilRef, i0Ref, rshRef, rs, egRef, degDt)` gives the five values of the module at one irradiance (W/m²) and cell temperature (°C). `CurrentAtVoltage(v, il, i0, a, rs, rsh)` and `VoltageAtCurrent(i, il, i0, a, rs, rsh)` give one point of the curve. `OpenCircuitVoltage`, `ShortCircuitCurrent` and `MaxPowerPoint` take `(il, i0, a, rs, rsh)`. `rsh` may be `math.Inf(1)`. An invalid input gives `ErrInvalidInput` with the name of the input; a result that is not finite gives `ErrNoValue`. The tests `TestSingleDiodeReplayF64` and `TestSingleDiodeReplayF32` replay `tests/data/single_diode.tsv` and `single_diode_f32.tsv` with the tolerance of the Rust test.
+
+```go
+p, err := solar.DesotoParameters(1000.0, 25, 0.003, 1.8, 6, 1e-10, 300, 0.3, 1.121, -0.0002677)
+// err is nil; p.Il is 6 and p.Rsh is 300.
+m, err := solar.MaxPowerPoint(p.Il, p.I0, p.A, p.Rs, p.Rsh)
+// err is nil; m.PMp is about 209.5 W and m.FillFactor is about 0.783.
+```
+
+The same circuit gives these values; `TestSingleDiodeExample` checks the call.
+
+### DISC direct normal irradiance
+
+`AirmassKasten1966(zenith)` gives the relative air mass for a zenith angle in degrees (at least 0 and below 90). `DiscKn(kt, airmass)` gives the direct beam transmittance Kn (no unit, at least 0) for a clearness index from 0 to 1 and an absolute air mass above 0 (above 12 is set to 12). `Disc(ghi, zenith, i0Normal, airmassAbsolute)` gives the direct normal irradiance in W/m² from the global horizontal irradiance in W/m² (at least 0), the zenith in degrees, the irradiance outside the air on a surface facing the Sun in W/m² (above 0) and the absolute air mass; it is 0 when `ghi` is 0. An input outside its limits gives `ErrInvalidInput` with the name of the input; a result that is not finite gives `ErrNoValue`. The tests `TestDiscReplayF64` and `TestDiscReplayF32` replay `tests/data/disc.tsv` and `disc_f32.tsv` with the tolerance of the Rust test, and `TestDiscInvalidInput` checks bad inputs. `TestDiscExample` checks the call below.
+
+```go
+dni, err := solar.Disc(600.0, 40, 1361, 1.3)
+// err is nil; dni is about 333.365 W/m².
+```
 
 ## Errors
 
@@ -213,6 +241,15 @@ Choose the pure Go package by default for its complete API, simple builds, and c
 Choose `solarcgo` when the exact Rust results are required for the functions exposed by the C
 library. With `CGO_ENABLED=0`, this subpackage builds its documentation alone and exports no
 wrappers; the pure Go package remains available.
+
+### Statistics in a bulk call
+
+Go has no optional parameters, so `solarcgo.BulkCallStats(name, inputs, out, status, opt)` is a second
+function; `solarcgo.BulkCall` does not change. `opt` is a `*BulkStatsOptions` (`Summary`, `Limits`,
+`Histogram`, `Groups`, `GroupIDs`, `FirstRow`); a nil value or one that asks for nothing gives the result of
+`BulkCall`. The result has the named fields `Summary`, `Limits`, `Histogram` and `Groups`, calculated by the
+C library in the same pass. `solarcgo.MergeBulkStats(dst, src)` joins the statistics of two parts. The
+statistics describe the results of the formula only.
 
 ## Uncertain numbers (smooth functions)
 

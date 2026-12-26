@@ -1,0 +1,27 @@
+# Spec of the whole-task call; checked by tools/check_specs.py.
+name: whole_task
+module: whole_task
+status: implemented
+row: SOLAR-WHOLE-PANEL-ENERGY-DAY-1-RS
+functions: [panel_energy_day]
+signatures: |
+  pub fn panel_energy_day(year: i32, month: u32, day: u32, utc_offset_hours: f64, site: &Site, panel: &Panel, sky: &ClearSky, steps: u32) -> Result<PanelEnergyDay, Error>
+summary: "clear-sky energy of a panel in one day, in one record"
+fixture: none
+formula: "none of its own: a sum over the steps of a day of solar_position, ineichen_perez, beam_component, hay_davies_sky_diffuse and ground_diffuse; the sources are those of these functions"
+range_note: "steps in [24, 86400]; utc_offset_hours in [-14, 14]; a real calendar date; tilt in [0, 180]; azimuth in [0, 360]; area_m2 above 0; efficiency above 0 and at most 1; clear sky only; a polar night gives 0 and peak_hour None; f64 only; no form for uncertain numbers"
+citations:
+  - source: "The plain functions that it calls (their own specs in spec/ have the sources); the call adds no formula"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "each energy field equals the sum of the direct calls of the plain functions, bit for bit"
+    test: tests/whole_task.rs
+  - route: X
+    what: "two worked days (summer, tilt 30; winter, tilt 60) calculated apart from this crate, relative tolerance 1e-6"
+    test: tests/whole_task.rs
+  - route: P
+    what: "each argument with a limit gives an error that names it, for a value outside, NaN and infinity; a polar night is not an error"
+    test: tests/whole_task.rs
+types: [f64]

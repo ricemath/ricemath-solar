@@ -5,6 +5,9 @@
 pub mod propagate;
 use core::cell::RefCell;
 use core::ffi::CStr;
+use ricemath_solar::bulk::{
+    BulkStatistics, Groups, Histogram, LimitCount, RunningSummary, call_batch_stats,
+};
 use ricemath_solar::{
     self as solar, Components, Error, Float, Geocentric, Site, Topocentric, position::SunTimes,
 };
@@ -20,7 +23,7 @@ const BAD_COUNT: &str = "wrong argument count";
 
 /// The names of the functions; the index is the function number. Numbers 0 to 24 are the C
 /// exports in the order of `capi/src/lib.rs`; the rest are the core functions without a C export.
-pub const FUNCTION_NAMES: [&CStr; 60] = [
+pub const FUNCTION_NAMES: [&CStr; 66] = [
     c"julian_day",
     c"unix_to_julian_day",
     c"spa_geocentric",
@@ -78,6 +81,12 @@ pub const FUNCTION_NAMES: [&CStr; 60] = [
     c"delta_t",
     c"perez_sky_diffuse",
     c"perez_components",
+    c"desoto_parameters",
+    c"current_at_voltage",
+    c"voltage_at_current",
+    c"open_circuit_voltage",
+    c"short_circuit_current",
+    c"max_power_point",
     c"airmass_kasten1966",
     c"disc_kn",
     c"disc",
@@ -135,6 +144,39 @@ fn put_perez<T: Float>(
     })
     .map_err(|e| core_fault(&e, names))
 }
+fn put_desoto<T: Float>(
+    r: Result<solar::single_diode::DesotoParameters<T>, Error>,
+    names: &[&str],
+    out: &mut Vec<f64>,
+) -> Result<(), Fault> {
+    r.map(|p| {
+        out.extend([
+            p.il.to_f64(),
+            p.i0.to_f64(),
+            p.a.to_f64(),
+            p.rs.to_f64(),
+            p.rsh.to_f64(),
+        ]);
+    })
+    .map_err(|e| core_fault(&e, names))
+}
+fn put_mpp<T: Float>(
+    r: Result<solar::single_diode::MaxPowerPoint<T>, Error>,
+    names: &[&str],
+    out: &mut Vec<f64>,
+) -> Result<(), Fault> {
+    r.map(|m| {
+        out.extend([
+            m.v_mp.to_f64(),
+            m.i_mp.to_f64(),
+            m.p_mp.to_f64(),
+            m.i_sc.to_f64(),
+            m.v_oc.to_f64(),
+            m.fill_factor.to_f64(),
+        ]);
+    })
+    .map_err(|e| core_fault(&e, names))
+}
 fn put_p<T: Float>(
     r: Result<(T, T), Error>,
     names: &[&str],
@@ -155,6 +197,33 @@ macro_rules! run {
         $(let Some($name) = it.next() else { return Err(bad()) };)+
         $put($core($($name),+), &names, $out)
     }};
+}
+
+fn single_diode<T: Float>(f: u32, a: &[f64], o: &mut Vec<f64>) -> Result<(), Fault> {
+    use solar::single_diode as m;
+    match f {
+        57 => run!(
+            put_desoto,
+            a,
+            o,
+            m::desoto_parameters,
+            s,
+            t_cell,
+            alpha_sc,
+            a_ref,
+            il_ref,
+            i0_ref,
+            rsh_ref,
+            rs,
+            eg_ref,
+            deg_dt
+        ),
+        58 => run!(put, a, o, m::current_at_voltage, v, il, i0, a, rs, rsh),
+        59 => run!(put, a, o, m::voltage_at_current, i, il, i0, a, rs, rsh),
+        60 => run!(put, a, o, m::open_circuit_voltage, il, i0, a, rs, rsh),
+        61 => run!(put, a, o, m::short_circuit_current, il, i0, a, rs, rsh),
+        _ => run!(put_mpp, a, o, m::max_power_point, il, i0, a, rs, rsh),
+    }
 }
 
 fn cell_temperature<T: Float>(f: u32, a: &[f64], o: &mut Vec<f64>) -> Result<(), Fault> {
@@ -273,6 +342,9 @@ fn decomposition<T: Float>(f: u32, a: &[f64], o: &mut Vec<f64>) -> Result<(), Fa
         32 => run!(put, a, o, m::closure_dni, ghi, dhi, zenith),
         33 => run!(put, a, o, m::closure_ghi, dni, dhi, zenith),
         34 => run!(put, a, o, m::closure_dhi, ghi, dni, zenith),
+        63 => run!(put, a, o, m::airmass_kasten1966, zenith),
+        64 => run!(put, a, o, m::disc_kn, kt, airmass),
+        65 => run!(put, a, o, m::disc, ghi, zenith, i0_normal, airmass_absolute),
         _ => run!(put, a, o, m::clearsky_index, ghi, clearsky_ghi, max_index),
     }
 }
@@ -585,30 +657,27 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             dni_extra,
             airmass_absolute
         ),
-        57 => run!(
-            put,
-            args,
-            out,
-            solar::decomposition::airmass_kasten1966,
-            zenith
-        ),
-        58 => run!(put, args, out, solar::decomposition::disc_kn, kt, airmass),
-        59 => run!(
-            put,
-            args,
-            out,
-            solar::decomposition::disc,
-            ghi,
-            zenith,
-            i0_normal,
-            airmass_absolute
-        ),
+        57..=62 => single_diode::<T>(function, args, out),
         21..=27 => cell_temperature::<T>(function, args, out),
         9 | 10 => clearsky::<T>(function, args, out),
-        11..=13 | 28..=35 => decomposition::<T>(function, args, out),
+        11..=13 | 28..=35 | 63..=65 => decomposition::<T>(function, args, out),
         5..=8 | 36..=42 => geometry::<T>(function, args, out),
         _ => Err(Fault::BadCall("unknown function number")),
     }
+}
+
+/// The statistics of one bulk call, kept in the module so that a merge uses the exact state.
+#[derive(Clone)]
+struct StoredStats {
+    parts: u32,
+    summary: RunningSummary,
+    limits: Vec<LimitCount>,
+    counts: Vec<u64>,
+    low: f64,
+    high: f64,
+    below: u64,
+    above: u64,
+    groups: Vec<RunningSummary>,
 }
 
 struct State {
@@ -618,6 +687,9 @@ struct State {
     bulk_in: Vec<f64>,
     bulk_out: Vec<f64>,
     bulk_status: Vec<i32>,
+    stats_cfg: Vec<f64>,
+    stats: Vec<Option<StoredStats>>,
+    stats_wire: Vec<f64>,
 }
 
 const ZERO_DETAIL: RmSolarErrorDetail = RmSolarErrorDetail {
@@ -641,6 +713,9 @@ std::thread_local! {
             bulk_in: Vec::new(),
             bulk_out: Vec::new(),
             bulk_status: Vec::new(),
+            stats_cfg: Vec::new(),
+            stats: Vec::new(),
+            stats_wire: Vec::new(),
         })
     };
 }
@@ -828,6 +903,233 @@ pub extern "C" fn rm_solar_wasm_bulk_status_ptr() -> u32 {
     with_state(|st| address(st.bulk_status.as_ptr())).unwrap_or(0)
 }
 
+fn cfg_at(cfg: &[f64], i: usize) -> f64 {
+    cfg.get(i).copied().unwrap_or(0.0)
+}
+
+/// A whole number below 2^32 from a list value.
+fn whole(x: f64) -> Option<u32> {
+    if !(x >= 0.0 && x.fract() == 0.0 && x < 4_294_967_296.0) {
+        return None;
+    }
+    let mut n = 0_u32;
+    let mut bit = 1_u32 << 31;
+    let mut rest = x;
+    while bit > 0 {
+        if rest >= f64::from(bit) {
+            rest -= f64::from(bit);
+            n |= bit;
+        }
+        bit >>= 1;
+    }
+    Some(n)
+}
+
+/// A count as `f64` (exact up to 2^53).
+fn wf(x: u64) -> f64 {
+    let high = u32::try_from(x >> 32).unwrap_or(u32::MAX);
+    let low = u32::try_from(x & 0xFFFF_FFFF).unwrap_or(u32::MAX);
+    f64::from(high) * 4_294_967_296.0 + f64::from(low)
+}
+
+fn wl(x: usize) -> f64 {
+    wf(u64::try_from(x).unwrap_or(u64::MAX))
+}
+
+/// Make room for the statistics options of the next call: `len` values of `f64`. The host writes
+/// parts, first row, limit count, bins, low, high, group count, id count, the limits, then the
+/// group numbers.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_solar_wasm_stats_cfg_alloc(len: u32) -> u32 {
+    with_state(|st| {
+        st.stats_cfg.clear();
+        st.stats_cfg.resize(len as usize, 0.0);
+        address(st.stats_cfg.as_ptr())
+    })
+    .unwrap_or(0)
+}
+
+fn run_stats_call(st: &mut State, bulk_id: u32) -> Option<StoredStats> {
+    let f = ricemath_solar::bulk::function_by_id(bulk_id)?;
+    let rows = st.bulk_out.len();
+    let n = f.inputs.len();
+    if rows == 0 || st.bulk_in.len() != rows * n || st.bulk_status.len() != rows {
+        return None;
+    }
+    let cfg = &st.stats_cfg;
+    let parts = whole(cfg_at(cfg, 0))?;
+    let first = u64::from(whole(cfg_at(cfg, 1))?);
+    let n_limits = usize::try_from(whole(cfg_at(cfg, 2))?).ok()?;
+    let bins = usize::try_from(whole(cfg_at(cfg, 3))?).ok()?;
+    let n_groups = usize::try_from(whole(cfg_at(cfg, 6))?).ok()?;
+    let n_ids = usize::try_from(whole(cfg_at(cfg, 7))?).ok()?;
+    let limit_values = cfg.get(8..8usize.checked_add(n_limits)?)?;
+    let id_values = cfg.get(8 + n_limits..8usize.checked_add(n_limits)?.checked_add(n_ids)?)?;
+    let mut limits: Vec<LimitCount> = limit_values.iter().map(|&l| LimitCount::new(l)).collect();
+    let ids: Vec<u32> = id_values.iter().map(|&x| whole(x)).collect::<Option<_>>()?;
+    let mut groups = vec![RunningSummary::new(); n_groups];
+    let mut counts = vec![0_u64; bins];
+    let (low, high) = (cfg_at(cfg, 4), cfg_at(cfg, 5));
+    let mut summary = RunningSummary::new();
+    let mut hist = if parts & 4 != 0 {
+        Some(Histogram::new(low, high, &mut counts).ok()?)
+    } else {
+        None
+    };
+    let columns: Vec<&[f64]> = st.bulk_in.chunks_exact(rows).collect();
+    let mut stats = BulkStatistics {
+        summary: (parts & 1 != 0).then_some(&mut summary),
+        limits: if parts & 2 != 0 { &mut limits } else { &mut [] },
+        histogram: hist.as_mut(),
+        groups: (parts & 8 != 0).then_some(Groups {
+            ids: &ids,
+            summaries: &mut groups,
+        }),
+    };
+    call_batch_stats(
+        bulk_id,
+        &columns,
+        Some(st.bulk_out.as_mut_slice()),
+        &mut st.bulk_status,
+        first,
+        &mut stats,
+    )
+    .ok()?;
+    let (below, above) = hist.as_ref().map_or((0, 0), |h| (h.below(), h.above()));
+    Some(StoredStats {
+        parts,
+        summary,
+        limits,
+        counts,
+        low,
+        high,
+        below,
+        above,
+        groups,
+    })
+}
+
+/// Run bulk function `bulk_id` on the rows of `rm_solar_wasm_bulk_alloc` and calculate the
+/// statistics that `rm_solar_wasm_stats_cfg_alloc` describes, in the same pass. Gives the handle
+/// of the statistics (0 or more), or -1 for a call that is refused.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_solar_wasm_bulk_call_stats(bulk_id: u32) -> i32 {
+    with_state(|st| {
+        let stored = run_stats_call(st, bulk_id)?;
+        st.stats.push(Some(stored));
+        i32::try_from(st.stats.len() - 1).ok()
+    })
+    .flatten()
+    .unwrap_or(-1)
+}
+
+fn push_summary(wire: &mut Vec<f64>, s: &RunningSummary) {
+    let min = s.min();
+    let max = s.max();
+    wire.push(wf(s.count()));
+    wire.push(wf(s.failed()));
+    wire.push(s.mean().unwrap_or(f64::NAN));
+    wire.push(s.std_dev().unwrap_or(f64::NAN));
+    wire.push(f64::from(u8::from(min.is_some())));
+    wire.push(f64::from(u8::from(max.is_some())));
+    wire.push(min.map_or(0.0, |m| wf(m.0)));
+    wire.push(min.map_or(f64::NAN, |m| m.1));
+    wire.push(max.map_or(0.0, |m| wf(m.0)));
+    wire.push(max.map_or(f64::NAN, |m| m.1));
+}
+
+/// Write the statistics of `handle` as a list of `f64` and give its length (0 for a bad handle).
+/// Read it at `rm_solar_wasm_stats_wire_ptr`. The list holds the parts, the limit count, the bin
+/// count, the group count, low, high, below, above, then the summary (10 values), each limit
+/// (limit, below, at or above), the bin counts and each group summary (10 values).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_solar_wasm_stats_wire(handle: u32) -> u32 {
+    with_state(|st| {
+        let s = st.stats.get(handle as usize)?.as_ref()?;
+        let w = &mut st.stats_wire;
+        w.clear();
+        w.extend([
+            f64::from(s.parts),
+            wl(s.limits.len()),
+            wl(s.counts.len()),
+            wl(s.groups.len()),
+            s.low,
+            s.high,
+            wf(s.below),
+            wf(s.above),
+        ]);
+        push_summary(w, &s.summary);
+        for l in &s.limits {
+            w.extend([l.limit, wf(l.below), wf(l.at_or_above)]);
+        }
+        w.extend(s.counts.iter().map(|&c| wf(c)));
+        for g in &s.groups {
+            push_summary(w, g);
+        }
+        u32::try_from(w.len()).ok()
+    })
+    .flatten()
+    .unwrap_or(0)
+}
+
+/// The address of the list that `rm_solar_wasm_stats_wire` wrote.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_solar_wasm_stats_wire_ptr() -> u32 {
+    with_state(|st| address(st.stats_wire.as_ptr())).unwrap_or(0)
+}
+
+fn merged(a: &StoredStats, b: &StoredStats) -> Option<StoredStats> {
+    let same = a.parts == b.parts
+        && a.limits.len() == b.limits.len()
+        && a.counts.len() == b.counts.len()
+        && a.groups.len() == b.groups.len()
+        && a.low.to_bits() == b.low.to_bits()
+        && a.high.to_bits() == b.high.to_bits();
+    if !same {
+        return None;
+    }
+    let mut m = a.clone();
+    m.summary.merge(&b.summary);
+    for (x, y) in m.limits.iter_mut().zip(&b.limits) {
+        x.merge(y).ok()?;
+    }
+    for (x, y) in m.counts.iter_mut().zip(&b.counts) {
+        *x = x.checked_add(*y)?;
+    }
+    m.below = m.below.checked_add(b.below)?;
+    m.above = m.above.checked_add(b.above)?;
+    for (x, y) in m.groups.iter_mut().zip(&b.groups) {
+        x.merge(y);
+    }
+    Some(m)
+}
+
+/// Join the statistics of handles `a` and `b` into new statistics. Gives the new handle, or -1
+/// when a handle is bad or the two have other parts, limits, bins, edges or group count.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_solar_wasm_stats_merge(a: u32, b: u32) -> i32 {
+    with_state(|st| {
+        let m = merged(
+            st.stats.get(a as usize)?.as_ref()?,
+            st.stats.get(b as usize)?.as_ref()?,
+        )?;
+        st.stats.push(Some(m));
+        i32::try_from(st.stats.len() - 1).ok()
+    })
+    .flatten()
+    .unwrap_or(-1)
+}
+
+/// Free the statistics of `handle`.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_solar_wasm_stats_free(handle: u32) {
+    with_state(|st| {
+        if let Some(slot) = st.stats.get_mut(handle as usize) {
+            *slot = None;
+        }
+    });
+}
+
 /// The address of the NUL-terminated version of the core library.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_solar_wasm_version() -> u32 {
@@ -932,8 +1234,15 @@ mod tests {
             decomposition::boland,
             [500.0, 40.0, 1360.0, 8.645, 0.613]
         );
+    }
+
+    #[test]
+    fn decomposition_disc_bits() {
         case!(one, decomposition::orgill_hollands_diffuse_fraction, [0.5]);
         case!(comps, decomposition::orgill_hollands, [500.0, 40.0, 1360.0]);
+        case!(one, decomposition::airmass_kasten1966, [40.0]);
+        case!(one, decomposition::disc_kn, [0.5, 1.5]);
+        case!(one, decomposition::disc, [600.0, 40.0, 1361.0, 1.3]);
     }
 
     #[test]
@@ -942,9 +1251,6 @@ mod tests {
         case!(one, decomposition::closure_ghi, [400.0, 100.0, 40.0]);
         case!(one, decomposition::closure_dhi, [500.0, 400.0, 40.0]);
         case!(one, decomposition::clearsky_index, [500.0, 800.0, 2.0]);
-        case!(one, decomposition::airmass_kasten1966, [40.0]);
-        case!(one, decomposition::disc_kn, [0.5, 1.5]);
-        case!(one, decomposition::disc, [600.0, 40.0, 1361.0, 1.3]);
     }
 
     #[test]
@@ -1247,7 +1553,7 @@ mod tests {
     #[test]
     fn wrong_call_gives_100_and_empty_result() {
         assert_eq!(rm_solar_wasm_args(2), rm_solar_wasm_args(2));
-        for function in [6, 0, 57, 1000, u32::MAX] {
+        for function in [6, 0, 66, 1000, u32::MAX] {
             assert_eq!(
                 rm_solar_wasm_call(function),
                 RM_SOLAR_WASM_BAD_CALL,
@@ -1280,12 +1586,15 @@ mod tests {
                 l.starts_with("scalar!(\"")
                     || l.starts_with("components!(\"")
                     || l.starts_with("perez_components!(\"")
+                    || l.starts_with("desoto!(\"")
+                    || l.starts_with("mpp!(\"")
+                    || l.starts_with("\"Single-diode ")
                     || l.starts_with("pub unsafe extern \"C\" fn rm_solar_")
             })
             .count();
-        // 5 exports are not numeric functions; the 3 bulk exports take column pointers and are not in the wasm module.
-        assert_eq!(c_exports - 5 - 3, FUNCTION_NAMES.len());
-        assert_eq!(rm_solar_wasm_function_count(), 60);
+        // 5 exports are not numeric functions; the 3 bulk exports and the 3 bulk statistics exports take column pointers and are not in the wasm module.
+        assert_eq!(c_exports - 5 - 3 - 3, FUNCTION_NAMES.len());
+        assert_eq!(rm_solar_wasm_function_count(), 66);
     }
 
     #[test]

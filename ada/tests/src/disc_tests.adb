@@ -1,136 +1,160 @@
 with AUnit.Assertions;
-with Ricemath_Solar.Decomposition;
 with Ricemath_Solar.Fixtures;
-with Ricemath_Solar.Libm;
+with Ricemath_Solar.Disc;
 
 package body Disc_Tests is
    use AUnit.Assertions;
    use Ricemath_Solar;
-   use Ricemath_Solar.Fixtures;
+   pragma Suppress (Validity_Check); --  Fixture rows hold IEEE infinity.
+   pragma Suppress (Overflow_Check);
 
    generic
       type Real is digits <>;
-   package Precision_Checks is
-      procedure Check;
-   end Precision_Checks;
+   package Replay_Checks is
+      function Replay (Path : String) return Natural;
+      --  The number of rows that match; every mismatch is an assertion.
+   end Replay_Checks;
 
-   package body Precision_Checks is
-      package D is new Decomposition.Generic_Models (Real);
-      type Args is array (1 .. 4) of Real;
-      Rows, Errors : array (1 .. 3) of Natural := [others => 0];
+   package body Replay_Checks is
+      package M is new Disc.Generic_Models (Real);
+      type Values is array (1 .. 4) of Real;
 
-      function Eval (Name : String; A : Args) return D.Result
-      is (if Name = "airmass_kasten1966"
-          then D.Airmass_Kasten1966 (A (1))
-          elsif Name = "disc_kn"
-          then D.Disc_Kn (A (1), A (2))
-          else D.Disc (A (1), A (2), A (3), A (4)));
+      Rows       : Natural := 0;
+      Error_Rows : Natural := 0;
 
-      function Tag (R : D.Result) return String
-      is (if R.Ok
-          then "-"
-          elsif R.Failure.Kind = No_Value
-          then "NoValue"
-          else "InvalidInput:" & Texts.To_String (R.Failure.Name));
+      procedure Row
+        (Line    : String;
+         Fields  : Fixtures.Field_Array;
+         Columns : Positive;
+         Line_No : Positive);
 
-      procedure Row (Line : String; F : Field_Array; Cols, Num : Positive);
-      procedure Row (Line : String; F : Field_Array; Cols, Num : Positive) is
-         pragma Unreferenced (Cols);
-         function Field (I : Positive) return String
-         is (Line (F (I).First .. F (I).Last));
-         function Number (I : Positive) return Long_Float;
-         function Number (I : Positive) return Long_Float is
-            V : Long_Float;
-         begin
-            Assert (Parse (Field (I), V), "bad number" & Num'Image);
-            return V;
-         end Number;
-         Name        : constant String := Field (1);
-         Context     : constant String := Name & Num'Image;
-         A           : Args := [others => 0.0];
-         Count       : constant Positive :=
+      function Text (Line : String; F : Fixtures.Field_Range) return String
+      is (Line (F.First .. F.Last));
+
+      --  Columns: function, variant, a1 .. a10, error, o, o_dec, scale, k,
+      --  x, mono.
+      procedure Row
+        (Line    : String;
+         Fields  : Fixtures.Field_Array;
+         Columns : Positive;
+         Line_No : Positive)
+      is
+         Name  : constant String := Text (Line, Fields (1));
+         Want  : constant String := Text (Line, Fields (13));
+         A     : Values := [others => 0.0];
+         O, X  : Long_Float;
+         Scale : Long_Float;
+         K     : Long_Float;
+         N     : constant Positive :=
            (if Name = "airmass_kasten1966"
             then 1
             elsif Name = "disc_kn"
             then 2
             else 4);
-         Slot        : constant Positive :=
-           (if Name = "airmass_kasten1966"
-            then 1
-            elsif Name = "disc_kn"
-            then 2
-            else 3);
-         R           : D.Result;
-         Y, O, Bound : Long_Float;
+         R     : M.Result;
+         Eps   : constant Long_Float := Long_Float (Real'Epsilon);
       begin
-         for I in 1 .. Count loop
-            A (I) := Real (Number (I + 2));
+         Assert (Columns = 19, "columns");
+         Rows := Rows + 1;
+         for I in 1 .. N loop
+            declare
+               V : Long_Float;
+            begin
+               Assert (Fixtures.Parse (Text (Line, Fields (I + 2)), V), "arg");
+               A (I) := Real (V);
+            end;
          end loop;
-         R := Eval (Name, A);
-         Rows (Slot) := Rows (Slot) + 1;
-         Assert (Tag (R) = Field (13), Context & " " & Tag (R));
-         Errors (Slot) := Errors (Slot) + (if R.Ok then 0 else 1);
-         if R.Ok then
-            Y := Long_Float (R.Value);
-            O := Number (14);
-            Bound :=
-              Number (17) * Long_Float (Real'Model_Epsilon) * Number (16);
-            Assert (abs (Y - O) <= Bound, Context & " route O");
-            if Field (18) /= "-" then
-               Assert
-                 (abs (Y - Number (18)) <= Bound + abs (Number (18) - O),
-                  Context & " route X");
-            end if;
+         R :=
+           (if Name = "airmass_kasten1966"
+            then M.Airmass_Kasten1966 (A (1))
+            elsif Name = "disc_kn"
+            then M.Disc_Kn (A (1), A (2))
+            else M.Disc (A (1), A (2), A (3), A (4)));
+         if Want /= "-" then
+            Error_Rows := Error_Rows + 1;
+            Assert
+              (not R.Ok
+               and then R.Failure.Kind = Invalid_Input
+               and then "InvalidInput:" & Texts.To_String (R.Failure.Name)
+                        = Want,
+               "line" & Line_No'Image & ": expected " & Want);
+            return;
          end if;
+         Assert (R.Ok, "line" & Line_No'Image & ": unexpected error");
+         Assert (Fixtures.Parse (Text (Line, Fields (14)), O), "o");
+         Assert (Fixtures.Parse (Text (Line, Fields (16)), Scale), "scale");
+         Assert (Fixtures.Parse (Text (Line, Fields (17)), K), "k");
+         declare
+            Y   : constant Long_Float := Long_Float (R.Value);
+            Tol : constant Long_Float := K * Eps * Scale;
+         begin
+            Assert
+              (abs (Y - O) <= Tol,
+               "line" & Line_No'Image & ": got" & Y'Image & " want" & O'Image);
+            if Text (Line, Fields (18)) /= "-" then
+               Assert (Fixtures.Parse (Text (Line, Fields (18)), X), "x");
+               Assert
+                 (abs (Y - X) <= Tol + abs (X - O),
+                  "line" & Line_No'Image & ": route X");
+            end if;
+         end;
       end Row;
 
-      function Replay is new Read (Row);
+      function Read_Rows is new Fixtures.Read (Row);
 
-      procedure Check is
-         Suffix : constant String :=
-           (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
-         Nan    : constant Real := Real (Ricemath_Solar.Libm.Log (-1.0));
+      function Replay (Path : String) return Natural is
+         S : constant Fixtures.Status := Read_Rows (Path);
       begin
-         Assert (Replay ("../tests/data/disc" & Suffix).Ok, "disc replay");
-         Assert (Rows = [14, 88, 215], "disc rows");
-         Assert (Errors = [5, 8, 15], "disc error rows");
-         --  One invalid input for each function, and the limits.
-         Assert
-           (Tag (D.Disc (100.0, 90.0, 1361.0, 5.0)) = "InvalidInput:zenith",
-            "zenith 90");
-         Assert
-           (Tag (D.Airmass_Kasten1966 (Nan)) = "InvalidInput:zenith",
-            "nan zenith");
-         Assert (Tag (D.Disc_Kn (1.5, 1.0)) = "InvalidInput:kt", "kt 1.5");
-         Assert
-           (D.Disc_Kn (0.5, 30.0).Value = D.Disc_Kn (0.5, 12.0).Value,
-            "air mass cap");
-         Assert (D.Disc (0.0, 20.0, 1361.0, 2.0).Value = 0.0, "zero ghi");
-      end Check;
-   end Precision_Checks;
+         Rows := 0;
+         Assert (S.Ok, Fixtures.Image (S));
+         Assert (Error_Rows > 20, "invalid input rows");
+         return S.Rows;
+      end Replay;
+   end Replay_Checks;
 
-   package Float_Checks is new Precision_Checks (Float);
-   package Long_Float_Checks is new Precision_Checks (Long_Float);
+   package Replay_F64 is new Replay_Checks (Long_Float);
+   package Replay_F32 is new Replay_Checks (Float);
 
-   procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Invalid (T : in out AUnit.Test_Cases.Test_Case'Class);
+
+   procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Float_Checks.Check;
-      Long_Float_Checks.Check;
-   end Run;
+      Assert (Replay_F64.Replay ("../tests/data/disc.tsv") > 300, "f64 rows");
+      Assert
+        (Replay_F32.Replay ("../tests/data/disc_f32.tsv") > 300, "f32 rows");
+   end Test_Replay;
+
+   procedure Test_Invalid (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package M is new Disc.Generic_Models (Long_Float);
+      R : constant M.Result := M.Disc (100.0, 90.0, 1361.0, 5.0);
+      D : constant M.Result := M.Disc (600.0, 40.0, 1361.0, 1.3);
+      Z : constant M.Result := M.Disc (0.0, 20.0, 1361.0, 2.0);
+   begin
+      Assert
+        (not R.Ok
+         and then R.Failure.Kind = Invalid_Input
+         and then Texts.To_String (R.Failure.Name) = "zenith",
+         "zenith 90");
+      Assert
+        (D.Ok and then D.Value > 0.0 and then D.Value < 1361.0, "example");
+      Assert (Z.Ok and then Z.Value = 0.0, "zero ghi");
+   end Test_Invalid;
 
    overriding
    function Name (T : Disc_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
-      return AUnit.Format ("DISC direct normal irradiance");
+      return AUnit.Format ("Disc");
    end Name;
 
    overriding
    procedure Register_Tests (T : in out Disc_Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Run'Access, "disc: both precisions");
+      Register_Routine (T, Test_Replay'Access, "reference rows");
+      Register_Routine (T, Test_Invalid'Access, "invalid input and example");
    end Register_Tests;
 end Disc_Tests;

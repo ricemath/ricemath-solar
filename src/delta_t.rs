@@ -71,6 +71,11 @@ fn parabola<T: Float>(y: T) -> T {
 /// # Ok::<(), ricemath_solar::Error>(())
 /// ```
 ///
+/// # References
+///
+/// Method: `docs/methods/delta_t.md#delta_t`.
+/// - Espenak (n.d.), Polynomial Expressions for Delta T; formula; locator: section: expressions by year range (the page has no equation numbers); read: direct.
+///
 /// # See also
 ///
 /// [`crate::solar_position`] and [`crate::spa_geocentric()`] take the result as their `delta_t`.

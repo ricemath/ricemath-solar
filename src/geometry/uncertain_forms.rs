@@ -473,20 +473,20 @@ pub fn tracker_rotation_u<T: Float>(
 ) -> Result<Uncertain<T>, UncertainError> {
     rotation_with(
         &[
-            solar_zenith.value,
-            solar_azimuth.value,
-            axis_tilt.value,
-            axis_azimuth.value,
-            max_angle.value,
-            gcr.value,
+            solar_zenith.value(),
+            solar_azimuth.value(),
+            axis_tilt.value(),
+            axis_azimuth.value(),
+            max_angle.value(),
+            gcr.value(),
         ],
         &[
-            solar_zenith.std_dev,
-            solar_azimuth.std_dev,
-            axis_tilt.std_dev,
-            axis_azimuth.std_dev,
-            max_angle.std_dev,
-            gcr.std_dev,
+            solar_zenith.std_dev(),
+            solar_azimuth.std_dev(),
+            axis_tilt.std_dev(),
+            axis_azimuth.std_dev(),
+            max_angle.std_dev(),
+            gcr.std_dev(),
         ],
         None,
         backtrack,
@@ -657,8 +657,12 @@ pub fn tracker_surface_u<T: Float>(
     axis_azimuth: Measured<T>,
 ) -> Result<TrackerSurfaceU<T>, UncertainError> {
     let p = surface_with(
-        &[rotation.value, axis_tilt.value, axis_azimuth.value],
-        &[rotation.std_dev, axis_tilt.std_dev, axis_azimuth.std_dev],
+        &[rotation.value(), axis_tilt.value(), axis_azimuth.value()],
+        &[
+            rotation.std_dev(),
+            axis_tilt.std_dev(),
+            axis_azimuth.std_dev(),
+        ],
         None,
         false,
     )?;

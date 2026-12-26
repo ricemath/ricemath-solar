@@ -14,9 +14,11 @@ formula: "Boland df=1/(1+exp(a(kt-b))); Orgill-Hollands df=1-0.249kt for kt<0.35
 range_note: "kt in [0,1]; ghi >=0; zenith in [0,180] degrees; dni_extra >0; all inputs finite; a,b arbitrary finite fits"
 citations:
   - source: Boland, Ridley and Brown (2008); example fit a=6.63, b=5.38/6.63
+    work: boland2008
     locator: missing
     read: none
   - source: Orgill and Hollands (1977)
+    work: orgill1977
     locator: missing
     read: none
 validation:

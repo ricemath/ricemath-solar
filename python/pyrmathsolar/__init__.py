@@ -2,6 +2,7 @@
 
 # The public names are those of the ctypes layer; the pyo3 module gives each of them.
 import importlib
+from collections.abc import Sequence
 
 from . import _bulk
 from ._names import FUNCTION_NAMES
@@ -56,10 +57,32 @@ for _name in FUNCTION_NAMES:
 __all__ += list(FUNCTION_NAMES)
 
 # Bulk calls: the compiled form when the pyo3 module is present, else the ctypes form.
-call_batch = getattr(_backend, "call_batch", _bulk.call_batch)
+_plain_batch = getattr(_backend, "call_batch", _bulk.call_batch)
+Statistics = _bulk.Statistics
+Summary = _bulk.Summary
+
+
+def call_batch(
+    function: str | int,
+    inputs: Sequence[object],
+    outputs: Sequence[object],
+    row_status: object,
+    **statistics: object,
+) -> object:
+    """Run a function of the table on many rows with one call into the library.
+
+    With no keyword the call returns None. The keywords ``summary``, ``limits``, ``histogram``,
+    ``groups``, ``first_row`` and ``statistics`` ask for statistics in the same pass (the library
+    calculates them); the call then returns a ``Statistics`` object. ``outputs`` may be empty.
+    """
+    if not statistics:
+        return _plain_batch(function, inputs, outputs, row_status)
+    return _bulk.call_batch_stats(function, inputs, outputs, row_status, **statistics)
+
+
 bulk_function_id = getattr(_backend, "bulk_function_id", _bulk.bulk_function_id)
-call_array = _bulk.make_call_array(call_batch)
-__all__ += ["bulk_function_id", "call_array", "call_batch"]
+call_array = _bulk.make_call_array(_plain_batch)
+__all__ += ["Statistics", "Summary", "bulk_function_id", "call_array", "call_batch"]
 DesotoParameters = _functions.DesotoParameters
 MaxPowerPoint = _functions.MaxPowerPoint
 PerezComponents = _functions.PerezComponents

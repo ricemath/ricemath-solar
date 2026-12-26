@@ -3302,6 +3302,7 @@ caller, because they compare their breakpoints in that type. The documentation o
 This section is optional. The calls above do not change. Use an uncertain call when your inputs have a known error. It takes one measured number (value, `std_dev`) for each input, in the same order, and its value equals the plain result.
 
 - Plain: `faiman_temperature(800.0, 25.0, 2.0, 25.0, 6.0)` gives 46.6216.
+- The measured type is shared by the ricemath libraries (`ricemath_core::measured::Measured`); read it with `value()` and `std_dev()`.
 - Uncertain: `faiman_temperature_u(Measured::new(800.0, 5.0)?, Measured::exact(25.0), Measured::exact(2.0), Measured::exact(25.0), Measured::exact(6.0))` gives 46.6216 +/- 0.1351.
 
 Near an input limit you get the result and a `near_limit` warning. At a jump, one output is unavailable, with the reason. Read the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/numbers-with-an-uncertainty.md) for both calls side by side, correlated inputs and the limits of the method.
@@ -3383,6 +3384,64 @@ Some(3)
 
 - **Method:** Each row uses the plain function of the same name. Sources: a bulk call has no formula of its own; each row is the plain function, so the sources are those of that function (see its own entry and spec/bulk.yaml).
 
+### call_batch_stats
+
+- **In plain words:** Runs one function of the bulk table on many rows (f64) and, in the same pass, makes statistics of the results: count, failed rows, mean, standard deviation, smallest and largest with their row, rows below and above limits, a histogram, and a summary for each group. The result column can be left out, so a very large table needs no storage for it.
+
+- **Call:** `ricemath_solar::bulk::call_batch_stats`.
+
+```rust
+pub fn call_batch_stats(function: u32, inputs: &[&[f64]], result: Option<&mut [f64]>, row_status: &mut [i32], first_row: u64, stats: &mut BulkStatistics<'_, '_>) -> Result<(), StatsCallError>
+```
+
+- **Inputs:** the number of the function, one array for each input, an optional result array (`None` stores no column), the status array, the number of the first row in the whole table, and the statistics to fill.
+
+- **Result:** `Ok(())`, with one status code for each row, the results if an array is given, and the filled statistics. The statistics describe the results of the formula, not the uncertainty of the inputs; a failed row is counted and left out; a percentile from a histogram is a range between two bin edges.
+
+- **Errors:** `Err(StatsCallError)` for an unknown function, arrays with wrong lengths or a group number out of range; nothing is written then.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::bulk::function_by_name("ross_temperature").map(|f| f.outputs.len()));
+```
+
+The program prints:
+
+```text
+Some(1)
+```
+
+- **Method:** The mean and the sum of squares use a one-value update and a pairwise merge that this repository derives (docs/methods/bulk.md). Sources: Welford 1962 (not read); Chan 1983 (not read).
+
+### call_batch_stats_f32
+
+- **In plain words:** The single precision form of [call_batch_stats](#call_batch_stats). Use it when your table is in f32.
+
+- **Call:** `ricemath_solar::bulk::call_batch_stats_f32`.
+
+```rust
+pub fn call_batch_stats_f32(function: u32, inputs: &[&[f32]], result: Option<&mut [f32]>, row_status: &mut [i32], first_row: u64, stats: &mut BulkStatistics<'_, '_>) -> Result<(), StatsCallError>
+```
+
+- **Inputs:** the number of the function, one array for each input, an optional result array (`None` stores no column), the status array, the number of the first row in the whole table, and the statistics to fill.
+
+- **Result:** `Ok(())`, with one status code for each row, the results if an array is given, and the filled statistics. The statistics describe the results of the formula, not the uncertainty of the inputs; a failed row is counted and left out; a percentile from a histogram is a range between two bin edges.
+
+- **Errors:** `Err(StatsCallError)` for an unknown function, arrays with wrong lengths or a group number out of range; nothing is written then.
+- **Example:**
+
+```rust
+println!("{:?}", ricemath_solar::bulk::function_by_name("ross_temperature").map(|f| f.inputs.len()));
+```
+
+The program prints:
+
+```text
+Some(3)
+```
+
+- **Method:** Same as `call_batch_stats`.
+
 ### function_by_id
 
 - **In plain words:** Finds a function of the bulk table by its number. Use it to read the input names of a function.
@@ -3440,6 +3499,22 @@ None
 ```
 
 - **Method:** Each row uses the plain function of the same name. Sources: a bulk call has no formula of its own; each row is the plain function, so the sources are those of that function (see its own entry and spec/bulk.yaml).
+
+### panel_energy_day
+
+- **In plain words:** Gives the clear-sky energy that one panel receives in one day, in one record. Use it when you want the answer for a whole task and not the small functions one by one.
+
+- **Call:** `ricemath_solar::whole_task::panel_energy_day` (in Rust now; the other languages follow).
+
+```rust
+pub fn panel_energy_day(year: i32, month: u32, day: u32, utc_offset_hours: f64, site: &Site, panel: &Panel, sky: &ClearSky, steps: u32) -> Result<PanelEnergyDay, Error>
+```
+
+- **Inputs:** the date, the offset from UTC in hours, the site, the panel (tilt, azimuth, area in m2, efficiency), the sky (Linke turbidity, albedo, solar constant in W/m2, delta_t in s) and the number of steps (24 to 86400).
+
+- **Result:** `beam`, `sky_diffuse`, `ground_reflected`, `plane_energy`, `horizontal_energy` (Wh/m2), `peak_irradiance` (W/m2), `peak_hour`, `sun_hours` and `output_kwh`.
+
+- **Errors:** `Err(Error::InvalidInput)` that names the argument. A polar night is not an error: the energies are 0 and `peak_hour` is None.
 
 ## Sources
 
@@ -3504,7 +3579,11 @@ Report a problem or ask a question on [the issues page](https://github.com/ricem
 
 ### Bulk call in other languages
 
-R, MATLAB, Go, JavaScript (WebAssembly), Java, C# and Fortran also have a bulk call for a whole column, with the same table, status codes and rule for an input of length 1. Read the [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md) for each language.
+R, MATLAB, Go, JavaScript (WebAssembly), Java, C# and Fortran also have a bulk call for a whole column, with the same table, status codes and rule for an input of length 1. Statistics of the results in the same call are done in Rust, C, Python, R, MATLAB, Go, JavaScript, Java, C# and Fortran; Ada, Perl, COBOL and Excel list them as missing. Read the [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md) for each language.
+
+<!-- bibliography:start -->
+Sources: 97 of 192 public functions show a complete source and method; 95 are in the gap list. See [the bibliography](docs/pages/bibliography.md).
+<!-- bibliography:end -->
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

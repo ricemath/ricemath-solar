@@ -88,6 +88,11 @@ fn call_batch(
     let id = function_id(function)?;
     let inputs: Vec<Bound<'_, PyAny>> = inputs.extract()?;
     let outputs: Vec<Bound<'_, PyAny>> = outputs.extract()?;
+    // An empty buffer has no data pointer, and the buffer type refuses it: zero rows write nothing.
+    let empty = |a: &Bound<'_, PyAny>| a.len().is_ok_and(|n| n == 0);
+    if empty(row_status) && inputs.iter().chain(&outputs).all(empty) {
+        return Ok(());
+    }
     let status = PyBuffer::<i32>::get(row_status)
         .map_err(|_| PyTypeError::new_err("row_status needs a buffer of 32-bit integers"))?;
     if let Some(b) = buffers::<f64>(&inputs, &outputs) {
