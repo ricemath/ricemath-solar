@@ -4,3 +4,4 @@ t16: go/disc.go + disc_test.go pass; running full go test, then docs, commit; th
 t22: go committed; editing wasm/src/lib.rs (names 63..65), solar.js, solar.d.ts, tests
 t25: wasm/src/lib.rs edited (63-65); next solar.js/.d.ts, fixture_results.rs, tests/disc.mjs, gate.sh line
 t28: wasm js/d.ts/disc.mjs/gate.sh written; next build wasm + cargo test -p wasm, fix coupled harnesses (python names regex in lib.rs, xll replay.h)
+t31: wasm committed; next python/xll/excel harness coupling, excel, ada, docs
