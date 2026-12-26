@@ -380,6 +380,13 @@ step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 step "C library: each in-scope function of docs/uncertainty-scope.md has a _u or _propagate form"
 python3 -I tools/check_uncertain_scope.py
+step "C library: the Rust form check fails when a C call is removed"
+mkdir -p target
+grep -v "rm_solar_airmass_kasten1966" capi/include/ricemath_solar_uncertain.h > target/header_without_call.h || true
+if python3 -I tools/check_uncertain_scope.py target/header_without_call.h 2>/dev/null; then
+  echo "the Rust form check passed with a C call removed" >&2
+  exit 1
+fi
 step "every C uncertainty function has an Ada Measured form or a reasoned exception"
 python3 -I tools/check_ada_uncertainty_coverage.py
 python3 -I tools/check_ada_uncertainty_coverage.py --self-test

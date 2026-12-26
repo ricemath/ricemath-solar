@@ -12,9 +12,10 @@ import (
 // goUncertainExempt lists the functions that have an uncertainty form in the C header and cannot
 // have one in go/, each with its reason. "Not written yet" is not a reason.
 var goUncertainExempt = map[string]string{
-	"delta_t":           "go/ has no plain DeltaT; an uncertain form needs the plain function first, which is a separate port",
-	"solar_position":    "go/ has no plain SolarPosition; an uncertain form needs the plain function first, which is a separate port",
-	"perez_sky_diffuse": "go/ has no plain Perez sky diffuse port yet; an uncertain form needs the plain function first, which is a separate port",
+	"airmass_kasten1966": "go/ has no plain AirmassKasten1966; an uncertain form needs the plain function first, which is a separate port",
+	"delta_t":            "go/ has no plain DeltaT; an uncertain form needs the plain function first, which is a separate port",
+	"solar_position":     "go/ has no plain SolarPosition; an uncertain form needs the plain function first, which is a separate port",
+	"perez_sky_diffuse":  "go/ has no plain Perez sky diffuse port yet; an uncertain form needs the plain function first, which is a separate port",
 }
 
 // cUncertainFunctions returns the base names (without the rm_solar_ prefix, _f32, _u and

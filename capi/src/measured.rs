@@ -56,6 +56,18 @@ pub struct CompOut<T> {
     pub dhi: MOut<T>,
 }
 
+/// The three Perez parts: isotropic, circumsolar and horizon.
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+pub struct PerezOut<T> {
+    /// Isotropic part.
+    pub isotropic: MOut<T>,
+    /// Circumsolar part.
+    pub circumsolar: MOut<T>,
+    /// Horizon-brightening part.
+    pub horizon: MOut<T>,
+}
+
 /// Zenith and azimuth outputs.
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
@@ -130,6 +142,20 @@ impl<T: Float> Packed<T> for ComponentsU<T> {
             ghi: one_out(&self.ghi, flat),
             dni: one_out(&self.dni, flat),
             dhi: one_out(&self.dhi, flat),
+        })
+    }
+}
+
+impl Packed<f64> for solar::transposition::PerezComponentsU {
+    type Out = PerezOut<f64>;
+    fn pack(&self, flat: &[&str]) -> Result<PerezOut<f64>, &'static str> {
+        if let Some(r) = none_available(&[&self.isotropic, &self.circumsolar, &self.horizon]) {
+            return Err(r);
+        }
+        Ok(PerezOut {
+            isotropic: one_out(&self.isotropic, flat),
+            circumsolar: one_out(&self.circumsolar, flat),
+            horizon: one_out(&self.horizon, flat),
         })
     }
 }
