@@ -15,6 +15,8 @@
 
 #define RM_MAX_ARGS 16U
 #define RM_ID_LEN 96U
+#define RM_MAX_LIMITS 64U
+#define RM_MAX_BINS 4096U
 
 /* One call: the inputs, their element counts, the output arrays and the shape. */
 typedef struct rm_call {
@@ -373,13 +375,13 @@ typedef struct {
 } rm_bulk_args;
 
 /* Check the input arrays and find the common shape. */
-static void bulk_inputs(int nrhs, const mxArray *prhs[], rm_bulk_args *b)
+static void bulk_inputs(int nrhs, const mxArray *prhs[], size_t first, rm_bulk_args *b)
 {
-  for (size_t k = 0; k < (size_t)nrhs - 2U; k++) {
-    const mxArray *a = prhs[k + 2U];
+  for (size_t k = 0; k < (size_t)nrhs - first; k++) {
+    const mxArray *a = prhs[k + first];
     if (!mxIsDouble(a) || mxIsComplex(a) || mxIsSparse(a)) {
       mexErrMsgIdAndTxt("ricemath:solar:type", "argument %d must be a real double array",
-                        (int)k + 2);
+                        (int)(k + first));
     }
     b->lengths[k] = (uint64_t)mxGetNumberOfElements(a);
     b->in[k] = mxGetNumberOfElements(a) > 0U ? mxGetPr(a) : NULL;
@@ -392,7 +394,7 @@ static void bulk_inputs(int nrhs, const mxArray *prhs[], rm_bulk_args *b)
       b->rows = mxGetNumberOfElements(a);
     } else if (mxGetNumberOfDimensions(a) != b->ndim ||
                memcmp(mxGetDimensions(a), b->dims, (size_t)b->ndim * sizeof *b->dims) != 0) {
-      mexErrMsgIdAndTxt("ricemath:solar:size", "argument %d has a different size", (int)k + 2);
+      mexErrMsgIdAndTxt("ricemath:solar:size", "argument %d has a different size", (int)(k + first));
     }
   }
 }
@@ -408,7 +410,7 @@ static void bulk_command(int nrhs, const mxArray *prhs[], int nlhs, mxArray *plh
     mexErrMsgIdAndTxt("ricemath:solar:nargin", "bulk takes a name and at most 8 inputs");
   }
   rm_bulk_args b = {{NULL}, {1U, 1U, 1U, 1U, 1U, 1U, 1U, 1U}, NULL, 2, 1U};
-  bulk_inputs(nrhs, prhs, &b);
+  bulk_inputs(nrhs, prhs, 2U, &b);
   const mwSize *dims = b.dims;
   const mwSize ndim = b.ndim;
   const size_t rows = b.rows;
@@ -442,13 +444,275 @@ static void bulk_command(int nrhs, const mxArray *prhs[], int nlhs, mxArray *plh
   }
 }
 
+/* ---- Statistics of a bulk call. The C library calculates them (rm_solar_bulk_call_stats); this
+ * code only moves the numbers between the C structure and MATLAB structs. ---- */
+#define RM_PART_SUMMARY 1U
+#define RM_PART_LIMITS 2U
+#define RM_PART_HISTOGRAM 4U
+
+static mxArray *scalar_u64(uint64_t v) { return mxCreateDoubleScalar((double)v); }
+
+static const mxArray *field_of(const mxArray *s, const char *name)
+{
+  const mxArray *f = mxIsStruct(s) ? mxGetField(s, 0, name) : NULL;
+  if (f == NULL) {
+    mexErrMsgIdAndTxt("ricemath:solar:stats", "the statistics have no field %s", name);
+  }
+  return f;
+}
+
+static double real_of(const mxArray *s, const char *name)
+{
+  const mxArray *f = field_of(s, name);
+  if (!mxIsDouble(f) || mxGetNumberOfElements(f) < 1U) {
+    mexErrMsgIdAndTxt("ricemath:solar:stats", "field %s must be a double", name);
+  }
+  return mxGetPr(f)[0];
+}
+
+static mxArray *summary_to_mx(const rm_solar_summary *s)
+{
+  const char *names[] = {"count", "failed", "mean", "std_dev", "min_row", "min", "max_row", "max",
+                         "state"};
+  mxArray *r = mxCreateStructMatrix(1, 1, 9, names);
+  mxSetField(r, 0, "count", scalar_u64(s->count));
+  mxSetField(r, 0, "failed", scalar_u64(s->failed));
+  mxSetField(r, 0, "mean", mxCreateDoubleScalar(s->mean));
+  mxSetField(r, 0, "std_dev", mxCreateDoubleScalar(s->std_dev));
+  mxSetField(r, 0, "min_row",
+             s->has_min != 0U ? scalar_u64(s->min_row) : mxCreateDoubleScalar(mxGetNaN()));
+  mxSetField(r, 0, "min", mxCreateDoubleScalar(s->has_min != 0U ? s->min : mxGetNaN()));
+  mxSetField(r, 0, "max_row",
+             s->has_max != 0U ? scalar_u64(s->max_row) : mxCreateDoubleScalar(mxGetNaN()));
+  mxSetField(r, 0, "max", mxCreateDoubleScalar(s->has_max != 0U ? s->max : mxGetNaN()));
+  const mwSize dims[2] = {1, (mwSize)sizeof *s};
+  mxArray *raw = mxCreateNumericArray(2, dims, mxUINT8_CLASS, mxREAL);
+  memcpy(mxGetData(raw), s, sizeof *s);
+  mxSetField(r, 0, "state", raw);
+  return r;
+}
+
+static mxArray *column(size_t n)
+{
+  return mxCreateDoubleMatrix((mwSize)n, 1, mxREAL);
+}
+
+static mxArray *limits_to_mx(const rm_solar_bulk_stats *st)
+{
+  const char *names[] = {"limit", "below", "at_or_above"};
+  const size_t n = (size_t)st->limit_count;
+  mxArray *r = mxCreateStructMatrix(1, 1, 3, names);
+  mxArray *a = column(n);
+  mxArray *b = column(n);
+  mxArray *c = column(n);
+  for (size_t i = 0; i < n; i++) {
+    mxGetPr(a)[i] = st->limits[i].limit;
+    mxGetPr(b)[i] = (double)st->limits[i].below;
+    mxGetPr(c)[i] = (double)st->limits[i].at_or_above;
+  }
+  mxSetField(r, 0, "limit", a);
+  mxSetField(r, 0, "below", b);
+  mxSetField(r, 0, "at_or_above", c);
+  return r;
+}
+
+static mxArray *histogram_to_mx(const rm_solar_histogram *h)
+{
+  const char *names[] = {"low", "high", "bins", "counts", "below", "above"};
+  mxArray *r = mxCreateStructMatrix(1, 1, 6, names);
+  mxArray *c = column((size_t)h->bins);
+  for (size_t i = 0; i < (size_t)h->bins; i++) {
+    mxGetPr(c)[i] = (double)h->counts[i];
+  }
+  mxSetField(r, 0, "low", mxCreateDoubleScalar(h->low));
+  mxSetField(r, 0, "high", mxCreateDoubleScalar(h->high));
+  mxSetField(r, 0, "bins", scalar_u64(h->bins));
+  mxSetField(r, 0, "counts", c);
+  mxSetField(r, 0, "below", scalar_u64(h->below));
+  mxSetField(r, 0, "above", scalar_u64(h->above));
+  return r;
+}
+
+static mxArray *stats_to_mx(const rm_solar_bulk_stats *st)
+{
+  const char *names[] = {"parts", "first_row", "summary", "limits", "histogram"};
+  mxArray *r = mxCreateStructMatrix(1, 1, 5, names);
+  mxSetField(r, 0, "parts", mxCreateDoubleScalar((double)st->parts));
+  mxSetField(r, 0, "first_row", scalar_u64(st->first_row));
+  mxSetField(r, 0, "summary",
+             (st->parts & RM_PART_SUMMARY) != 0U ? summary_to_mx(&st->summary)
+                                                 : mxCreateDoubleMatrix(0, 0, mxREAL));
+  mxSetField(r, 0, "limits",
+             (st->parts & RM_PART_LIMITS) != 0U ? limits_to_mx(st)
+                                                : mxCreateDoubleMatrix(0, 0, mxREAL));
+  mxSetField(r, 0, "histogram",
+             (st->parts & RM_PART_HISTOGRAM) != 0U ? histogram_to_mx(&st->histogram)
+                                                   : mxCreateDoubleMatrix(0, 0, mxREAL));
+  return r;
+}
+
+/* The arrays of a structure that stats_from_mx fills. */
+typedef struct {
+  rm_solar_limit limits[RM_MAX_LIMITS];
+  uint64_t counts[RM_MAX_BINS];
+} rm_stats_store;
+
+static void summary_from_mx(const mxArray *s, rm_solar_summary *out)
+{
+  const mxArray *raw = field_of(s, "state");
+  if (!mxIsUint8(raw) || mxGetNumberOfElements(raw) != sizeof *out) {
+    mexErrMsgIdAndTxt("ricemath:solar:stats", "the summary state is not valid");
+  }
+  memcpy(out, mxGetData(raw), sizeof *out);
+}
+
+static void limits_from_mx(const mxArray *l, rm_solar_bulk_stats *st, rm_stats_store *store)
+{
+  const size_t n = mxGetNumberOfElements(field_of(l, "limit"));
+  if (n > RM_MAX_LIMITS) {
+    mexErrMsgIdAndTxt("ricemath:solar:stats", "at most %d limits", (int)RM_MAX_LIMITS);
+  }
+  for (size_t i = 0; i < n; i++) {
+    store->limits[i].limit = mxGetPr(field_of(l, "limit"))[i];
+    store->limits[i].below = (uint64_t)mxGetPr(field_of(l, "below"))[i];
+    store->limits[i].at_or_above = (uint64_t)mxGetPr(field_of(l, "at_or_above"))[i];
+  }
+  st->limit_count = (uint64_t)n;
+  st->limits = store->limits;
+}
+
+static void histogram_from_mx(const mxArray *h, rm_solar_bulk_stats *st, rm_stats_store *store)
+{
+  rm_solar_histogram *o = &st->histogram;
+  o->low = real_of(h, "low");
+  o->high = real_of(h, "high");
+  o->bins = (uint64_t)real_of(h, "bins");
+  o->below = (uint64_t)real_of(h, "below");
+  o->above = (uint64_t)real_of(h, "above");
+  if (o->bins > RM_MAX_BINS || mxGetNumberOfElements(field_of(h, "counts")) != o->bins) {
+    mexErrMsgIdAndTxt("ricemath:solar:stats", "at most %d bins", (int)RM_MAX_BINS);
+  }
+  for (size_t i = 0; i < (size_t)o->bins; i++) {
+    store->counts[i] = (uint64_t)mxGetPr(field_of(h, "counts"))[i];
+  }
+  o->counts = store->counts;
+}
+
+static void stats_from_mx(const mxArray *x, rm_solar_bulk_stats *st, rm_stats_store *store)
+{
+  memset(st, 0, sizeof *st);
+  st->size = sizeof *st;
+  st->parts = (uint32_t)real_of(x, "parts");
+  st->first_row = (uint64_t)real_of(x, "first_row");
+  if ((st->parts & RM_PART_SUMMARY) != 0U) {
+    summary_from_mx(field_of(x, "summary"), &st->summary);
+  }
+  if ((st->parts & RM_PART_LIMITS) != 0U) {
+    limits_from_mx(field_of(x, "limits"), st, store);
+  }
+  if ((st->parts & RM_PART_HISTOGRAM) != 0U) {
+    histogram_from_mx(field_of(x, "histogram"), st, store);
+  }
+}
+
+/* bulk_stats, name, options, in1, ...: as bulk, with statistics. options is a struct with
+ * summary, limits, histogram ([low high bins] or empty), first_row and values. The results are
+ * the values (empty when values is false), the status and the statistics. */
+static void bulk_stats_command(int nrhs, const mxArray *prhs[], int nlhs, mxArray *plhs[])
+{
+  char name[RM_ID_LEN];
+  if (nrhs < 3 || !mxIsChar(prhs[1]) || mxGetString(prhs[1], name, sizeof name) != 0 ||
+      !mxIsStruct(prhs[2]) || (size_t)nrhs - 3U > RM_BULK_MAX_INPUTS || nlhs < 3) {
+    mexErrMsgIdAndTxt("ricemath:solar:nargin", "bulk_stats takes a name, options and inputs");
+  }
+  rm_bulk_args b = {{NULL}, {1U, 1U, 1U, 1U, 1U, 1U, 1U, 1U}, NULL, 2, 1U};
+  bulk_inputs(nrhs, prhs, 3U, &b);
+  uint32_t id = 0U;
+  if (rm_solar_bulk_function_id(name, &id, NULL) != 0) {
+    mexErrMsgIdAndTxt("ricemath:solar:unknown", "unknown function %s", name);
+  }
+  static rm_stats_store store;
+  rm_solar_bulk_stats st;
+  memset(&st, 0, sizeof st);
+  st.size = sizeof st;
+  st.first_row = (uint64_t)real_of(prhs[2], "first_row");
+  const mxArray *lim = field_of(prhs[2], "limits");
+  const mxArray *hist = field_of(prhs[2], "histogram");
+  if (real_of(prhs[2], "summary") != 0.0) {
+    st.parts |= RM_PART_SUMMARY;
+  }
+  if (mxGetNumberOfElements(lim) > 0U) {
+    if (mxGetNumberOfElements(lim) > RM_MAX_LIMITS) {
+      mexErrMsgIdAndTxt("ricemath:solar:stats", "at most %d limits", (int)RM_MAX_LIMITS);
+    }
+    st.parts |= RM_PART_LIMITS;
+    st.limit_count = (uint64_t)mxGetNumberOfElements(lim);
+    st.limits = store.limits;
+    memset(store.limits, 0, sizeof store.limits);
+    for (size_t i = 0; i < mxGetNumberOfElements(lim); i++) {
+      store.limits[i].limit = mxGetPr(lim)[i];
+    }
+  }
+  if (mxGetNumberOfElements(hist) > 0U) {
+    if (mxGetNumberOfElements(hist) != 3U || mxGetPr(hist)[2] > (double)RM_MAX_BINS) {
+      mexErrMsgIdAndTxt("ricemath:solar:stats", "histogram is [low high bins], bins at most %d",
+                        (int)RM_MAX_BINS);
+    }
+    st.parts |= RM_PART_HISTOGRAM;
+    st.histogram.low = mxGetPr(hist)[0];
+    st.histogram.high = mxGetPr(hist)[1];
+    st.histogram.bins = (uint64_t)mxGetPr(hist)[2];
+    memset(store.counts, 0, sizeof store.counts);
+    st.histogram.counts = store.counts;
+  }
+  const mwSize scalar_dims[2] = {1, 1};
+  const int want = real_of(prhs[2], "values") != 0.0;
+  const mwSize *dims = b.dims != NULL ? b.dims : scalar_dims;
+  mxArray *values = want ? mxCreateNumericArray(b.ndim, dims, mxDOUBLE_CLASS, mxREAL)
+                         : mxCreateDoubleMatrix(0, 0, mxREAL);
+  mxArray *codes = mxCreateNumericArray(b.ndim, dims, mxINT32_CLASS, mxREAL);
+  double *const outputs[1] = {(want && b.rows > 0U) ? mxGetPr(values) : NULL};
+  bulk_calls_made++;
+  const int32_t code = rm_solar_bulk_call_stats(id, (uint64_t)b.rows, b.in, b.lengths, outputs,
+                                                b.rows > 0U ? (int32_t *)mxGetData(codes) : NULL,
+                                                &st, NULL);
+  if (code != 0) {
+    mxDestroyArray(values);
+    mxDestroyArray(codes);
+    mexErrMsgIdAndTxt("ricemath:solar:size", "the inputs do not fit the function %s", name);
+    return;
+  }
+  plhs[0] = values;
+  mxDestroyArray(plhs[1]);
+  plhs[1] = codes;
+  plhs[2] = stats_to_mx(&st);
+}
+
+/* bulk_merge, a, b: add the statistics b to a in the C library. */
+static void bulk_merge_command(int nrhs, const mxArray *prhs[], mxArray *plhs[])
+{
+  if (nrhs != 3) {
+    mexErrMsgIdAndTxt("ricemath:solar:nargin", "bulk_merge takes two statistics");
+  }
+  static rm_stats_store store_a;
+  static rm_stats_store store_b;
+  rm_solar_bulk_stats a;
+  rm_solar_bulk_stats b;
+  stats_from_mx(prhs[1], &a, &store_a);
+  stats_from_mx(prhs[2], &b, &store_b);
+  if (rm_solar_bulk_stats_merge(&a, &b, NULL) != 0) {
+    mexErrMsgIdAndTxt("ricemath:solar:stats", "the two statistics do not have the same shape");
+  }
+  plhs[0] = stats_to_mx(&a);
+}
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
   char name[RM_ID_LEN];
-  if (nlhs > 2) {
-    mexErrMsgIdAndTxt("ricemath:solar:nargout", "at most two outputs");
+  if (nlhs > 3) {
+    mexErrMsgIdAndTxt("ricemath:solar:nargout", "at most three outputs");
   }
-  if (nlhs == 2) {
+  if (nlhs >= 2) {
     plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL);
   }
   if (nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof name) != 0) {
@@ -463,6 +727,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     functions_command(plhs);
   } else if (strcmp(name, "bulk") == 0) {
     bulk_command(nrhs, prhs, nlhs, plhs);
+  } else if (strcmp(name, "bulk_stats") == 0) {
+    bulk_stats_command(nrhs, prhs, nlhs, plhs);
+  } else if (strcmp(name, "bulk_merge") == 0) {
+    bulk_merge_command(nrhs, prhs, plhs);
   } else if (strcmp(name, "bulk_calls") == 0) {
     plhs[0] = mxCreateDoubleScalar((double)bulk_calls_made);
   } else if (strcmp(name, "propagate_info") == 0) {
