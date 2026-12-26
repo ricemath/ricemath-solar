@@ -153,12 +153,12 @@ def fixture_limits() -> dict:
     return out
 
 
-def m(v: float) -> object:
+def m(v: float) -> Any:
     """Exact mpmath copy of a float input."""
     return mp.mpf(v)
 
 
-def row_shading(name: str, a: list) -> object:
+def row_shading(name: str, a: list) -> Any:
     """Evaluate the closed forms of tools/oracle/gen_row_shading.py (route O, 70 digits)."""
     p, q, r = (m(v) for v in a)
     d = mp.pi / 180
@@ -169,7 +169,7 @@ def row_shading(name: str, a: list) -> object:
     return max(mp.mpf(0), min(mp.mpf(1), 1 - mp.sin(p * d) / (r * mp.sin((p + q) * d))))
 
 
-def sky_view(a: list) -> object:
+def sky_view(a: list) -> Any:
     """masked_sky_view_factor as in gen_row_shading.py: isotropic factor of tilt + mask."""
     return F.isotropic_sky_diffuse(F.MP, m(a[0]) + m(a[1]), mp.mpf(1))
 
@@ -230,7 +230,7 @@ def mpl(a: list) -> list:
     return [m(v) for v in a]
 
 
-def DEC(function: str, variant: str) -> object:
+def DEC(function: str, variant: str) -> Any:
     """Return the gen_decomposition_more.evaluate oracle of one function and result field."""
     return lambda a: DM.evaluate(F.MP, function, variant, mpl(a))
 
@@ -509,7 +509,7 @@ def data_limits(stem: str, name: str) -> tuple:
     return keys, k64, k32 or k64, small or 1.0
 
 
-def point_scale(f: object, p: tuple, o: object) -> float:
+def point_scale(f: Any, p: tuple, o: Any) -> float:
     """|o| + sum over the inputs of |a_i do/da_i| at 70 digits; 1 for an exact zero."""
     total = abs(o)
     for i, v in enumerate(p):
@@ -642,7 +642,7 @@ FLUIDS = "importlib.util.find_spec('fluids') is None"
 X_SPA_MAX = [0.0]
 
 
-def spa_x(route: object) -> object:
+def spa_x(route: object) -> Any:
     """Return the route X (fluids) function of an SPA row, or None when fluids is absent."""
     return route if HAS_FLUIDS else None
 
@@ -1164,7 +1164,6 @@ def rows_perez(fresh: Any, add: Any, u: Any) -> None:
         ):
             if name == "perez_components" and p not in [q for q in pts_cache(p)][:12]:
                 continue
-            f = lambda a, n=name, pt=part: GP.oracle(n, pt, a)[0]
             o, sc = GP.oracle(name, part, [m(v) for v in p])
             x = GP.mirror(name, part, list(p), np.float64)
             add(name, field, p, o, x, float(max(sc, abs(o), 1)))
