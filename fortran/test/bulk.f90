@@ -166,7 +166,7 @@ contains
     call rm_solar_bulk_column('ross_temperature', one, out, codes, status)
     call check(status == 3, 'a missing input gives status 3')
     call rm_solar_bulk_column('ross_temperature', cols, none, nocodes, status)
-    call check(status == 1, 'a length that is not the rows gives status 1')
+    call check(status == 0, 'zero rows give status 0 and read no array')
   end subroutine call_errors
 
 end program bulk
