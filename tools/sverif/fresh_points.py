@@ -997,14 +997,14 @@ def new_scope_rows() -> list:
     kf = [(0.5999, 3.3), (0.6001, 3.3), (0.9999, 1.7), (1.0, 12.2), (0.31, 11.9), (0.31, 12.1),
           (0.0003, 0.51), (0.7, 20.5)]
     for p in fresh("k", kf, u((0, 1), (0.2, 14)), 30):
-        f = lambda a: GS.evaluate("disc_kn", a, "mp")  # noqa: E731
+        f = lambda a: GS.evaluate("disc_kn", a, "mp")
         o = f(list(p))
         add("disc_kn", "-", p, o, GS.evaluate("disc_kn", list(p), "x"), point_scale(f, p, o))
     # disc: kt capped, am capped, ghi 0.
     df = [(0.0, 50.2, 1361.3, 1.5), (1100.1, 10.3, 1361.3, 1.0123), (900.7, 80.2, 1411.1, 12.4),
           (900.7, 80.2, 1411.1, 11.6), (300.3, 70.1, 1361.7, 3.3), (5.5, 88.7, 1322.9, 14.7)]
     for p in fresh("k", df, u((0, 1200), (0, 89), (1300, 1420), (1, 15)), 30):
-        f = lambda a: GS.evaluate("disc", a, "mp")  # noqa: E731
+        f = lambda a: GS.evaluate("disc", a, "mp")
         o = f(list(p))
         add("disc", "-", p, o, GS.evaluate("disc", list(p), "x"), point_scale(f, p, o))
     # perez: sky diffuse and the three components, dhi 0 edge, draws.
@@ -1017,7 +1017,7 @@ def new_scope_rows() -> list:
                                   ("perez_components", "1", "1"), ("perez_components", "2", "2")):
             if name == "perez_components" and p not in [q for q in pts_cache(p)][:12]:
                 continue
-            f = lambda a, n=name, pt=part: GP.oracle(n, pt, a)[0]  # noqa: E731
+            f = lambda a, n=name, pt=part: GP.oracle(n, pt, a)[0]
             o, sc = GP.oracle(name, part, [m(v) for v in p])
             x = GP.mirror(name, part, list(p), np.float64)
             add(name, field, p, o, x, float(max(sc, abs(o), 1)))
@@ -1025,7 +1025,7 @@ def new_scope_rows() -> list:
     cf = [(5.9, 1.3e-10, 1.7, 0.31, 310.0), (0.5, 1e-7, 0.9, 0.0, 25.0), (9.9, 3e-12, 2.9, 0.97, 9000.0)]
     cr = u((0.5, 10), (1e-12, 1e-7), (0.8, 3), (0, 1), (20, 1e4))
     for c in fresh("k", cf, cr, 20):
-        il, i0, ad, rs, rsh = c
+        il, i0, ad, rs, _rsh = c
         voc = diode("open_circuit_voltage", list(c))
         isc = diode("short_circuit_current", list(c))
         for name, args in (("open_circuit_voltage", list(c)), ("short_circuit_current", list(c))):
