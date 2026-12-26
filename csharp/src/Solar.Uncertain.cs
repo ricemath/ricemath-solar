@@ -15,6 +15,10 @@ public static partial class Solar
     public static UncertainResult RelativeAirMass(Measured zenith) =>
         Seams.Run("RelativeAirMass", Uncertain.RelativeAirMassPropagate, zenith);
 
+    /// <summary>The same as AirmassKasten1966 for measured inputs. The result has the value, the standard deviation and the gradient.</summary>
+    public static UncertainResult AirmassKasten1966(Measured zenith) =>
+        Seams.Run("AirmassKasten1966", Uncertain.AirmassKasten1966Propagate, zenith);
+
     /// <summary>The same as AbsoluteAirMass for measured inputs. The result has the value, the standard deviation and the gradient.</summary>
     public static UncertainResult AbsoluteAirMass(Measured relativeAirMass, Measured pressure) =>
         Seams.Run("AbsoluteAirMass", Uncertain.AbsoluteAirMassPropagate, relativeAirMass, pressure);

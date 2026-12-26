@@ -279,7 +279,8 @@ def propagate(source: str) -> list[str]:
 
 OUT_TYPES = {"MOut": "rm_measured_out", "CompOut": "rm_solar_components_measured_out",
              "AnglesOut": "rm_solar_analytic_position_measured_out",
-             "SurfOut": "rm_solar_surface_orientation_measured_out"}
+             "SurfOut": "rm_solar_surface_orientation_measured_out",
+             "PerezOut": "rm_solar_perez_parts_measured_out"}
 
 
 def measured(source: str, spa_source: str) -> list[str]:

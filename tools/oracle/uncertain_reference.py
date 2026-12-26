@@ -324,6 +324,10 @@ MODELS.update(
             + g * (mpf("0.012") * z - mpf("0.04")) * mp.sin(radians(b) / 2) ** 2
         ),
         "unix_to_julian_day": lambda s: s / 86400 + mpf("2440587.5"),
+        # Kasten 1966 air mass (spec/decomposition.yaml): 1 / (cos z + 0.15 (93.885 - z)^-1.253).
+        "airmass_kasten1966": lambda z: (
+            1 / (cos(radians(z)) + mpf("0.15") * (mpf("93.885") - z) ** mpf("-1.253"))
+        ),
     }
 )
 POINTS.update(
@@ -341,6 +345,7 @@ POINTS.update(
         ],
         "king_sky_diffuse": [["30", "40", "600", "100"], ["60", "70", "300", "150"]],
         "unix_to_julian_day": [["1700000000"], ["0"]],
+        "airmass_kasten1966": [["40"], ["75"]],
     }
 )
 

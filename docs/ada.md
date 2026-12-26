@@ -1931,7 +1931,7 @@ Meas  : constant Temperature.Measured_Result :=
 
 ## Functions with an uncertainty form
 
-These 54 functions have a `Measured` overload with the same name and the same argument order. Each `Measured` is a `Value` and a `Std_Dev`; `M.Exact (X)` is a number with no uncertainty. The last argument `R` is an optional correlation matrix. A result that is `Ok` has the value, the standard deviation, the gradient and the note, as described in the section above. In the examples, each argument of the second call is a `Measured` such as `(800.0, 10.0)`.
+These 55 functions have a `Measured` overload with the same name and the same argument order. Each `Measured` is a `Value` and a `Std_Dev`; `M.Exact (X)` is a number with no uncertainty. The last argument `R` is an optional correlation matrix. A result that is `Ok` has the value, the standard deviation, the gradient and the note, as described in the section above. In the examples, each argument of the second call is a `Measured` such as `(800.0, 10.0)`.
 
 ### Absolute_Air_Mass (uncertainty)
 
@@ -2241,6 +2241,15 @@ Package `Ricemath_Solar.Decomposition`. Plain call, then the call with `Measured
 ```ada
 Plain : constant Result := Orgill_Hollands_Diffuse_Fraction (Clearness_Index);
 Meas  : constant Measured_Result := Orgill_Hollands_Diffuse_Fraction (Clearness_Index);
+```
+
+### Perez_Components (uncertainty)
+
+Package `Ricemath_Solar.Transposition`. Plain call, then the call with `Measured` inputs:
+
+```ada
+Plain : constant Perez_Result := Perez_Components (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth, Dni, Dhi, Dni_Extra, Airmass_Absolute);
+Meas  : constant Perez_Measured_Result := Perez_Components (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth, Dni, Dhi, Dni_Extra, Airmass_Absolute);
 ```
 
 ### Perez_Sky_Diffuse (uncertainty)

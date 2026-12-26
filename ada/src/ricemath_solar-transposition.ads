@@ -125,6 +125,29 @@ is
          Dni, Dhi, Dni_Extra, Airmass_Absolute                      : Measured;
          R                                                          :
            Correlation := M.No_Correlation) return Measured_Result;
+      --  The three Perez parts, each with its own standard deviation,
+      --  gradient and note. The parts are not clamped.
+      type Perez_Measured_Parts is record
+         Isotropic   : M.Output;
+         Circumsolar : M.Output;
+         Horizon     : M.Output;
+      end record;
+
+      type Perez_Measured_Result (Ok : Boolean := False) is record
+         case Ok is
+            when True =>
+               Value : Perez_Measured_Parts;
+
+            when False =>
+               Failure : Error;
+         end case;
+      end record;
+
+      function Perez_Components
+        (Surface_Tilt, Surface_Azimuth, Solar_Zenith, Solar_Azimuth : Measured;
+         Dni, Dhi, Dni_Extra, Airmass_Absolute                      : Measured;
+         R                                                          :
+           Correlation := M.No_Correlation) return Perez_Measured_Result;
       function Beam_Component
         (Surface_Tilt, Surface_Azimuth    : Measured;
          Solar_Zenith, Solar_Azimuth, Dni : Measured;
