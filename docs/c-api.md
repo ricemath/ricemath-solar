@@ -1179,6 +1179,49 @@ code 0 result 0.477471576201
 
 - **Method:** Uses a zenith cosine floor of 0.065 and caps the ratio.
 
+### `panel_energy_day`
+
+- **In plain words:** Gives the clear-sky energy that one panel receives in one day, in one record. Use it when you want the answer for a whole task and not the small functions one by one.
+
+- **Call:**
+
+  ```c
+  int32_t rm_solar_panel_energy_day(int32_t year, uint32_t month, uint32_t day, double utc_offset_hours, const rm_solar_site *site, const rm_solar_panel *panel, const rm_solar_clear_sky *sky, uint32_t steps, rm_solar_panel_energy_day_record *out, rm_solar_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `year`, `month`, `day` | `int32_t`, `uint32_t` | calendar date | day of the calculation | a real date |
+  | `utc_offset_hours` | `double` | hours | local time minus UTC | finite |
+  | `site` | `const rm_solar_site *` | degrees, m, hPa, °C | latitude, longitude, elevation, pressure, temperature, refraction | not null; each field in its range |
+  | `panel` | `const rm_solar_panel *` | degrees, m², ratio | tilt, azimuth, area, efficiency | not null; each field in its range |
+  | `sky` | `const rm_solar_clear_sky *` | W/m², s | Linke turbidity, albedo, solar constant, delta_t | not null; each field in its range |
+  | `steps` | `uint32_t` | count | steps in the day | 24 to 86400 |
+
+- **Result:** `rm_solar_panel_energy_day_record`, written to `out`. The fields `beam`, `sky_diffuse`, `ground_reflected`, `plane_energy` and `horizontal_energy` are in Wh/m², `peak_irradiance` is in W/m², `peak_hour` is the local hour of the peak, `sun_hours` is in hours and `output_kwh` is in kWh. When there is no peak (polar night), `peak_hour` is NaN and `has_peak_hour` is 0; otherwise `has_peak_hour` is 1.
+- **Errors:** the function returns a non-zero code.
+  - Cause: an input breaks its stated rule, or is NaN or infinite. The code has kind 1 (`invalid_input`) or 2 (`no_value`).
+  - Cause: a required pointer (`site`, `panel`, `sky` or `out`) is null. The code has kind 3 (`null_pointer`).
+  - Correct: read `detail->field` and `detail->reason`, then change that input to be inside the limits of the Inputs table. `out` is not written on an error.
+- **Example:** the block is the body of `main`. Add `#include <stdio.h>` and `#include "ricemath_solar.h"` before it.
+
+```c
+rm_solar_site site = {48, 11, 500, 954.6, 12, 0.5667};
+rm_solar_panel panel = {30, 180, 10, 0.2};
+rm_solar_clear_sky sky = {3, 0.2, 1361, 69.2};
+rm_solar_panel_energy_day_record out;
+int32_t code = rm_solar_panel_energy_day(2026, 6, 21, 1, &site, &panel, &sky, 1440, &out, NULL);
+printf("code %d plane %.3f output %.4f\n", (int)code, out.plane_energy, out.output_kwh);
+```
+
+```text
+code 0 plane 8262.164 output 16.5243
+```
+
+- **Method:** The parts are the plain functions of the Rust call of the same name; see `docs/pages/functions.md`.
+
 ### `airmass_kasten1966`
 
 - **In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
