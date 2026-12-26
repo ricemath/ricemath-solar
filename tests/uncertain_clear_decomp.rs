@@ -2,11 +2,6 @@
 //! call, exact inputs, corner and limit warnings, and a check of the gradient against a central
 //! difference of the plain call (a test check only; the library derivative is exact).
 
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::bool_assert_comparison,
-    reason = "bit equality is the point of these tests"
-)]
 
 use ricemath_solar::clearsky::{haurwitz_ghi, haurwitz_ghi_propagate, haurwitz_ghi_u};
 use ricemath_solar::decomposition::{

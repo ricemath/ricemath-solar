@@ -3,13 +3,6 @@
 //! bit equality with the plain call, exact inputs, near-limit warnings, correlation checks and
 //! fixed-seed Monte Carlo runs.
 
-#![expect(
-    clippy::float_cmp,
-    clippy::cast_precision_loss,
-    clippy::type_complexity,
-    clippy::doc_markdown,
-    reason = "test code: reference replay and a sampler"
-)]
 
 use ricemath_solar::cell_temperature as ct;
 use ricemath_solar::position as po;

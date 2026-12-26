@@ -2,10 +2,6 @@
 //! exact inputs, near-limit warnings, corners and jumps at each seam, and fixed-seed Monte Carlo
 //! runs (one with linked inputs).
 
-#![expect(
-    clippy::cast_precision_loss,
-    reason = "test code: a sampler and exact comparisons of bits"
-)]
 
 use ricemath_solar::uncertain::{Measured, Output, OutputP, Uncertain, UncertainError, Warning};
 use ricemath_solar::{clearsky as cs, decomposition as dc};
