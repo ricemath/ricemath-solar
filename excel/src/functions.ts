@@ -759,3 +759,26 @@ export const max_power_point = (...args: Parameters<Functions["maxPowerPoint"]>)
     const { v_mp, i_mp, p_mp, i_sc, v_oc, fill_factor } = engine().f64.maxPowerPoint(...args);
     return [[v_mp, i_mp, p_mp, i_sc, v_oc, fill_factor]];
   });
+/** Calculate the relative air mass of the DISC report (Kasten 1966).
+ * @customfunction AIRMASS_KASTEN1966
+ * @param zenith Apparent zenith angle in degrees, finite and in [0, 90).
+ * @returns Relative air mass, dimensionless, at least 1. */
+export const airmass_kasten1966 = (
+  ...args: Parameters<Functions["airmassKasten1966"]>
+): number => call(() => engine().f64.airmassKasten1966(...args));
+/** Calculate the DISC direct beam transmittance Kn.
+ * @customfunction DISC_KN
+ * @param kt Clearness index, finite and in [0, 1].
+ * @param airmass Absolute air mass, finite > 0 (above 12 is set to 12).
+ * @returns Kn, dimensionless, at least 0. */
+export const disc_kn = (...args: Parameters<Functions["discKn"]>): number =>
+  call(() => engine().f64.discKn(...args));
+/** Calculate direct normal irradiance from global horizontal irradiance with the DISC model.
+ * @customfunction DISC
+ * @param ghi Global horizontal irradiance in W/m², finite >= 0.
+ * @param zenith Apparent zenith angle in degrees, finite and in [0, 90).
+ * @param i0_normal Extraterrestrial normal irradiance in W/m², finite > 0.
+ * @param airmass_absolute Absolute air mass, finite > 0 (above 12 is set to 12).
+ * @returns Direct normal irradiance in W/m², at least 0. */
+export const disc = (...args: Parameters<Functions["disc"]>): number =>
+  call(() => engine().f64.disc(...args));
