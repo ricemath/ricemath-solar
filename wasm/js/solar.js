@@ -287,6 +287,35 @@ export async function load(source) {
     }
     return Object.freeze(functions);
   };
+  /**
+   * Bulk call: one function on a whole column, one boundary crossing for the calculation.
+   * An input of length 1 is used for every row. A bad row has NaN and a status that is not 0.
+   * @param {string} name @param {ArrayLike<number>[]} inputs
+   * @returns {{values: Float64Array, status: Int32Array}}
+   */
+  const bulk = (name, inputs) => {
+    const index = functionNames.indexOf(name);
+    if (index < 0) return badCall(`unknown function: ${name}`);
+    const id = e.rm_solar_wasm_bulk_id(index);
+    if (!id) return badCall(`no bulk call for ${name}`);
+    const count = e.rm_solar_wasm_bulk_input_count(id);
+    if (!Array.isArray(inputs) || inputs.length !== count) return badCall("wrong argument count");
+    const rows = Math.max(...inputs.map((column) => column.length));
+    if (!inputs.every((column) => column.length === rows || column.length === 1)) return badCall("input lengths differ");
+    if (rows === 0) return {values: new Float64Array(0), status: new Int32Array(0)};
+    const ptr = e.rm_solar_wasm_bulk_alloc(id, rows);
+    if (!ptr) return badCall("bulk allocation failed");
+    const block = new Float64Array(e.memory.buffer, ptr, rows * count);
+    inputs.forEach((column, k) => {
+      const part = block.subarray(k * rows, (k + 1) * rows);
+      if (column.length === 1) part.fill(column[0]); else part.set(column);
+    });
+    if (e.rm_solar_wasm_bulk_call(id) !== STATUS.OK) return badCall("bulk call refused");
+    return {
+      values: new Float64Array(new Float64Array(e.memory.buffer, e.rm_solar_wasm_bulk_result_ptr(), rows)),
+      status: new Int32Array(new Int32Array(e.memory.buffer, e.rm_solar_wasm_bulk_status_ptr(), rows)),
+    };
+  };
   return Object.freeze({version: text(e.rm_solar_wasm_version()), exports: e, functionNames,
-    f64: precision(false), f32: precision(true)});
+    f64: precision(false), f32: precision(true), bulk});
 }

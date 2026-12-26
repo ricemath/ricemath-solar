@@ -149,3 +149,82 @@ assert [v for part in parts for v in part] == whole
 `call_array(name, inputs)` takes lists, NumPy arrays and pandas columns and gives
 `(results, status)`. Install the extra with `pip install 'pyrmathsolar[numpy]'`. Without NumPy, the
 call gives an `ImportError` that names the extra.
+
+## Other languages
+
+Each language below makes one call for a whole column. The function table, the status codes and
+the rule for an input of length 1 are the same as in Rust, C and Python. A bad row has `NaN`
+(`NA` in R), and the other rows are computed. Ada, Perl, COBOL and Excel do not have the bulk call
+yet; their pages list it as missing.
+
+### R
+
+`bulk_call(name, inputs)` takes a list of numeric columns and gives a list with `value` and `status`.
+One call goes to the C library.
+
+```r
+r <- bulk_call("ross_temperature", list(c(800, -1, 400), 20, 45))
+# r$status is c(0, 1, 0); r$value[2] is NA
+```
+
+### MATLAB
+
+`ricemath_solar_bulk(name, a1, a2, ...)` gives `[value, status]`. One call goes to the C library.
+
+```matlab
+[v, s] = ricemath_solar_bulk('ross_temperature', [800; -1; 400], 20, 45);
+% s is [0; 1; 0]; v(2) is NaN
+```
+
+### Go
+
+`BulkCall(name, inputs, out, status)` is in the pure Go package (40 of the 48 functions). The
+subpackage `solarcgo` has the same call with all 48 functions and one C call for the column.
+
+```go
+out, status := make([]float64, 3), make([]int32, 3)
+err := solarcgo.BulkCall("ross_temperature", [][]float64{{800, -1, 400}, {20}, {45}}, out, status)
+```
+
+### JavaScript (WebAssembly)
+
+`module.bulk(name, inputs)` takes `Float64Array` columns (or any array of numbers) and gives
+`{values: Float64Array, status: Int32Array}`. The call into the WebAssembly module for the
+calculation is made one time for the whole column. An unknown name, a function without a bulk form
+or a wrong length throws a `SolarError` with the status `BAD_CALL`.
+
+```js
+const {values, status} = module.bulk("ross_temperature", [Float64Array.of(800, -1, 400), [20], [45]]);
+// status is Int32Array [0, 1, 0]; values[1] is NaN
+```
+
+### Java
+
+`Bulk.call(name, inputs, out, status)` makes one call of the C library for the column.
+
+```java
+double[] out = new double[3];
+int[] status = new int[3];
+Bulk.call("ross_temperature", new double[][] {{800, -1, 400}, {20}, {45}}, out, status);
+```
+
+### C#
+
+`Bulk.Call(name, inputs, output, status)` makes one call of the C library for the column.
+
+```csharp
+var output = new double[3];
+var status = new int[3];
+Bulk.Call("ross_temperature", [[800, -1, 400], [20], [45]], output, status);
+```
+
+### Fortran
+
+`rm_solar_bulk_column` of the module `ricemath_solar_bulk` makes one call of the C library.
+
+```fortran
+use ricemath_solar_bulk
+call rm_solar_bulk_column('ross_temperature', cols, out, codes, status)
+```
+
+See the page of each language for the full argument list.

@@ -98,6 +98,16 @@ def code_languages() -> set[str]:
         found.add("c")
     if "def call_batch" in (ROOT / "python/pyrmathsolar/_bulk.py").read_text(encoding="utf-8"):
         found.add("python")
+    files = {
+        "r": "r/R/bulk.R",
+        "matlab": "matlab/src/ricemath_solar_bulk.m",
+        "go": "go/bulk.go",
+        "javascript": "wasm/tests/bulk.mjs",
+        "java": "java/src/main/java/com/ricemath/solar/Bulk.java",
+        "csharp": "csharp/src/Bulk.cs",
+        "fortran": "fortran/src/ricemath_solar_bulk.f90",
+    }
+    found |= {lang for lang, path in files.items() if (ROOT / path).is_file()}
     return found
 
 

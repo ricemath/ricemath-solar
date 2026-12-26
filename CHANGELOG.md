@@ -5,6 +5,7 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 ## Unreleased
 
 - Go, Ada, JavaScript (WebAssembly) and the Excel add-in: the six single-diode functions `desoto_parameters`, `current_at_voltage`, `voltage_at_current`, `open_circuit_voltage`, `short_circuit_current` and `max_power_point`; the tests replay `tests/data/single_diode.tsv` and `single_diode_f32.tsv`. Present results do not change.
+- JavaScript (WebAssembly): bulk call `module.bulk(name, inputs)` with `Float64Array` columns, over the new exports `rm_solar_wasm_bulk_*` (one boundary crossing for a whole column; same table, codes and constant-input rule as Rust, C and Python). Docs: the guide `docs/guide/bulk-data.md` has a section for R, MATLAB, Go, JavaScript, Java, C# and Fortran; `docs/bulk-facts.json` lists these languages. Ada, Perl, COBOL and Excel list the bulk call as missing.
 - C library: `rm_solar_airmass_kasten1966_u`, `rm_solar_airmass_kasten1966_f32_u`, `rm_solar_perez_components_u` and the two `_propagate` calls for `airmass_kasten1966` and `perez_components`. The gate fails when a Rust `_u` or `_propagate` function whose plain function is in the C header has no call in `ricemath_solar_uncertain.h`.
 - Go: `PerezComponentsU` and `PerezComponentsPropagate`. `airmass_kasten1966` stays in the Go list of functions without a plain Go form.
 - R: `airmass_kasten1966` and `perez_components` take classed uncertain arguments. Perl: `perez_components` takes `{ value, std_dev }` records; `airmass_kasten1966` does as well.
