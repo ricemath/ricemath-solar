@@ -7,9 +7,9 @@ function test_replay()
     table = regexp(source, 'FUNCTION_NAMES[^=]*= \[([^]]+)\]', 'tokens', 'once');
     names = regexp(table{1}, 'c"([^"]+)"', 'tokens');
     names = cellfun(@(item) item{1}, names, "UniformOutput", false);
-    % Function numbers 56 to 63 (one-based) are the Perez and single-diode functions:
-    % test_perez and test_single_diode replay them, so these rows only count here.
-    later = '^(perez_|desoto_|current_at_|voltage_at_|open_circuit_|short_circuit_|max_power_)';
+    % Function numbers 56 to 66 (one-based) are the Perez, single-diode and DISC functions:
+    % test_perez and test_single_diode replay them, the DISC ones have no record, so these rows only count here.
+    later = '^(perez_|desoto_|current_at_|voltage_at_|open_circuit_|short_circuit_|max_power_|airmass_kasten1966|disc)';
     shared = find(cellfun(@isempty, regexp(names, later, 'once')));
     assert(isequal(shared(:)', 1:numel(shared)), "shared names come first");
     lines = regexp(strtrim(fileread(path)), "\n", "split");
