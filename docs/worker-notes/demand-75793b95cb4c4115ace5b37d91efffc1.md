@@ -9,3 +9,5 @@ All 67 Excel tests now pass. The shared-page checker requires the canonical plai
 Excel checks and shared-page checks pass. XLL coverage has no exception form and also requires the new C export; adding its worksheet binding and focused harness checks.
 Added the XLL export, registration, documentation, and native-bit/error harness checks. Cross-compiling under the gate warning flags before Wine execution.
 The XLL compiles with all gate warning flags; shared page coverage passes for both Excel add-ins. Running the full XLL harness under Wine and both C analyzers.
+XLL harness passed: 67 UDFs, 0 failures; replay had 0 differences. Clang-tidy and cppcheck exited 0. Wasm whole-task tests and MATLAB generator check also pass.
+Updated release notes and removed the stale Rust-only claim from the function catalog. Final verification covers Excel, XLL, Rust/C whole-task tests, wasm whole-task tests, and page checks; the full gate is intentionally not run here.
