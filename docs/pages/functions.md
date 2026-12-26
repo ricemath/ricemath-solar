@@ -865,6 +865,8 @@ Module: `decomposition`.
 
 **Example:** `airmass_kasten1966(0.0_f64)` is about 0.9995.
 
+**Languages:** Rust, the C library and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. The Go bulk call does not have it yet.
+
 ### disc_kn
 
 **In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
@@ -885,6 +887,8 @@ Module: `decomposition`.
 **Method:** Kn = Knc - dKn, equations (3-3) and (3-8) to (3-17) of Maxwell 1987. The first constant of Knc is 0.866: the scanned report prints 0.886, struck out by hand and written as 0.866.
 
 **Example:** `disc_kn(0.5_f64, 1.5)` is between 0 and 1.
+
+**Languages:** Rust, the C library and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. The Go bulk call does not have it yet.
 
 ### disc
 
@@ -908,6 +912,8 @@ Module: `decomposition`.
 **Method:** In = I0n Kn with Kt = GHI / (I0n cos Z) capped at 1.
 
 **Example:** `disc(600.0_f64, 40.0, 1361.0, 1.3)` is between 0 and 1361.
+
+**Languages:** Rust, the C library and the languages over it, Go, Ada, JavaScript (WebAssembly) and the Excel add-in. The Go bulk call does not have it yet.
 
 ### closure_dni
 

@@ -20,6 +20,7 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 - Go: `U` and `Propagate` forms for `BolandDiffuseFraction`, `MaskingAngle`, `UnixToJulianDay`, `TrackerIdealRotation`, `AnalyticSunPosition` and `TrackerSurface`, and a coverage test that compares the C header with go/. Plain calls do not change. `SpaGeocentric` and `SunRiseTransitSet` still lack a form.
 - Python: workflow jobs `sdist` (source package, installs with no built C library) and `freethreaded` (wheels for Python 3.14t); feature `free-threaded` of the pyo3 module; both build `extra-` artifacts that `publish` does not take.
 - Excel XLL: `SOLAR.PEREZ_COMPONENTS` (three cells in one row); the replay test covers it. Its `_U` form is not offered: the C header has none.
+- Go, Ada, WebAssembly and JavaScript, and the Excel add-in: `airmass_kasten1966`, `disc_kn` and `disc` (DISC direct normal irradiance, Maxwell 1987). The Go bulk call does not have them yet.
 - Rust: DISC decomposition `disc`, `disc_kn` and `airmass_kasten1966` (Maxwell 1987) in `decomposition`. Present results do not change.
 - Rust: `transposition::perez_sky_diffuse` and `perez_components` (Perez 1990 sky diffuse model, eight clearness bins).
 - Go, Ada, WebAssembly and JavaScript, and the Excel add-in: `perez_sky_diffuse` and `perez_components` (Perez 1990 sky diffuse model).
