@@ -36,15 +36,15 @@ package body Single_Diode_Tests is
          Columns : Positive;
          Line_No : Positive)
       is
-         Name  : constant String := Text (Line, Fields (1));
-         Field : constant String := Text (Line, Fields (16));
-         Want  : constant String := Text (Line, Fields (12));
-         A     : Values := [others => 0.0];
+         Name         : constant String := Text (Line, Fields (1));
+         Field        : constant String := Text (Line, Fields (16));
+         Want         : constant String := Text (Line, Fields (12));
+         A            : Values := [others => 0.0];
          O, Tol, X, Y : Long_Float;
-         E     : Error;
-         Got   : Real := 0.0;
-         Ok    : Boolean := True;
-         N     : constant Positive :=
+         E            : Error;
+         Got          : Real := 0.0;
+         Ok           : Boolean := True;
+         N            : constant Positive :=
            (if Name = "desoto_parameters"
             then 10
             elsif Name in "current_at_voltage" | "voltage_at_current"
@@ -65,8 +65,16 @@ package body Single_Diode_Tests is
             declare
                R : constant M.Desoto_Result :=
                  M.Desoto_Parameters
-                   (A (1), A (2), A (3), A (4), A (5), A (6), A (7), A (8),
-                    A (9), A (10));
+                   (A (1),
+                    A (2),
+                    A (3),
+                    A (4),
+                    A (5),
+                    A (6),
+                    A (7),
+                    A (8),
+                    A (9),
+                    A (10));
             begin
                Ok := R.Ok;
                if Ok then
@@ -135,7 +143,8 @@ package body Single_Diode_Tests is
          end if;
          if Want /= "-" then
             Assert
-              (not Ok and then E.Kind = Invalid_Input
+              (not Ok
+               and then E.Kind = Invalid_Input
                and then "InvalidInput:" & Texts.To_String (E.Name) = Want,
                "line" & Line_No'Image & ": expected " & Want);
             return;
@@ -190,7 +199,15 @@ package body Single_Diode_Tests is
         M.Current_At_Voltage (-1.0, 6.0, 1.0E-10, 1.8, 0.3, 300.0);
       P : constant M.Desoto_Result :=
         M.Desoto_Parameters
-          (1000.0, 25.0, 0.003, 1.8, 6.0, 1.0E-10, 300.0, 0.3, 1.121,
+          (1000.0,
+           25.0,
+           0.003,
+           1.8,
+           6.0,
+           1.0E-10,
+           300.0,
+           0.3,
+           1.121,
            -0.0002677);
    begin
       Assert

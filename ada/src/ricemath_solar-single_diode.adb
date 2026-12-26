@@ -10,10 +10,10 @@ is
       package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
       use Types;
 
-      S_Ref  : constant Real := 1000.0;
-      T_Ref  : constant Real := 25.0;
-      Kelvin : constant Real := Real (Long_Float'(273.15));
-      K_Ev   : constant Real :=
+      S_Ref     : constant Real := 1000.0;
+      T_Ref     : constant Real := 25.0;
+      Kelvin    : constant Real := Real (Long_Float'(273.15));
+      K_Ev      : constant Real :=
         Real (Long_Float'(1.380_649E-23 / 1.602_176_634E-19));
       Max_Steps : constant := 500;
 
@@ -53,8 +53,7 @@ is
       function Shunt (Name : String; Rsh : Real) return Error
       is (if Rsh > 0.0
           then Clear
-          else
-            Invalid (Name, "must be greater than 0 (infinite is allowed)"));
+          else Invalid (Name, "must be greater than 0 (infinite is allowed)"));
 
       function Circuit_Check (Il, I0, A, Rs, Rsh : Real) return Error
       is (Check_Range ("il", Il, 0.0, Real'Last)
@@ -94,13 +93,13 @@ is
       function Solve (Lo_In, Hi_In : Real) return Real;
 
       function Solve (Lo_In, Hi_In : Real) return Real is
-         Lo           : Real := Lo_In;
-         Hi           : Real := Hi_In;
-         W            : Real := Hi_In;
-         Width_Before : Real := Hi_In - Lo_In;
+         Lo                       : Real := Lo_In;
+         Hi                       : Real := Hi_In;
+         W                        : Real := Hi_In;
+         Width_Before             : Real := Hi_In - Lo_In;
          Width, Mid, Newton, Next : Real;
-         P            : Pair;
-         Ok           : Boolean;
+         P                        : Pair;
+         Ok                       : Boolean;
       begin
          if Is_Nan (Hi) or else Hi <= Lo then
             return Lo;
@@ -125,14 +124,13 @@ is
               Finite (Newton)
               and then Newton > Lo
               and then Newton < Hi
-              and then not
-                (Step mod 2 = 1 and then Width > Width_Before * 0.5);
+              and then not (Step mod 2 = 1
+                            and then Width > Width_Before * 0.5);
             if Step mod 2 = 1 then
                Width_Before := Width;
             end if;
             Next := (if Ok then Newton else Mid);
-            if Ok and then abs (Next - W) <= Real'Epsilon * 2.0 * abs Next
-            then
+            if Ok and then abs (Next - W) <= Real'Epsilon * 2.0 * abs Next then
                return Next;
             end if;
             W := Next;
@@ -165,10 +163,18 @@ is
       is (False, E);
 
       function Desoto_Parameters
-        (S, T_Cell, Alpha_Sc, A_Ref, Il_Ref, I0_Ref, Rsh_Ref, Rs, Eg_Ref,
+        (S,
+         T_Cell,
+         Alpha_Sc,
+         A_Ref,
+         Il_Ref,
+         I0_Ref,
+         Rsh_Ref,
+         Rs,
+         Eg_Ref,
          Deg_Dt : Real) return Desoto_Result
       is
-         E : constant Error :=
+         E                                         : constant Error :=
            Check_Range ("s", S, 0.0, Real'Last)
            or Check_Range ("t_cell", T_Cell, -Kelvin + 1.0E-6, Real'Last)
            or Check_Finite ("alpha_sc", Alpha_Sc)
@@ -180,7 +186,7 @@ is
            or Positive_Value ("eg_ref", Eg_Ref)
            or Check_Finite ("deg_dt", Deg_Dt);
          Dt, T_K, T_Ref_K, Il, Eg, Ratio, Expo, I0 : Real;
-         Out_Value : Desoto_Values;
+         Out_Value                                 : Desoto_Values;
       begin
          if E.Kind /= No_Error then
             return (False, E);
@@ -210,8 +216,7 @@ is
          return (True, Out_Value);
       end Desoto_Parameters;
 
-      function Current_At_Voltage
-        (V, Il, I0, A, Rs, Rsh : Real) return Result
+      function Current_At_Voltage (V, Il, I0, A, Rs, Rsh : Real) return Result
       is
          E : constant Error :=
            Check_Range ("v", V, 0.0, Real'Last)
@@ -230,8 +235,7 @@ is
          end;
       end Current_At_Voltage;
 
-      function Voltage_At_Current
-        (I, Il, I0, A, Rs, Rsh : Real) return Result
+      function Voltage_At_Current (I, Il, I0, A, Rs, Rsh : Real) return Result
       is
          E : constant Error :=
            Circuit_Check (Il, I0, A, Rs, Rsh) or Check_Range ("i", I, 0.0, Il);
@@ -260,8 +264,7 @@ is
          return Value (W_Oc (Make (Il, I0, A, Rs, Rsh)));
       end Open_Circuit_Voltage;
 
-      function Short_Circuit_Current
-        (Il, I0, A, Rs, Rsh : Real) return Result
+      function Short_Circuit_Current (Il, I0, A, Rs, Rsh : Real) return Result
       is
          E : constant Error := Circuit_Check (Il, I0, A, Rs, Rsh);
       begin
@@ -300,9 +303,9 @@ is
                   -(D2i * V + 2.0 * Di * Dv - I * D2i * C.Rs));
             end F;
             function S is new Solve (F);
-            W_Mp : constant Real := S (W_Short, W_Open);
-            R    : Max_Power_Values;
-            Denom : Real;
+            W_Mp    : constant Real := S (W_Short, W_Open);
+            R       : Max_Power_Values;
+            Denom   : Real;
          begin
             R.I_Mp := Cur (C, W_Mp);
             R.V_Mp := Volt (C, W_Mp);
@@ -311,9 +314,12 @@ is
             R.P_Mp := R.I_Mp * R.V_Mp;
             Denom := R.I_Sc * R.V_Oc;
             R.Fill_Factor := (if Denom > 0.0 then R.P_Mp / Denom else 0.0);
-            if not (Finite (R.V_Mp) and then Finite (R.I_Mp)
-                    and then Finite (R.P_Mp) and then Finite (R.I_Sc)
-                    and then Finite (R.V_Oc) and then Finite (R.Fill_Factor))
+            if not (Finite (R.V_Mp)
+                    and then Finite (R.I_Mp)
+                    and then Finite (R.P_Mp)
+                    and then Finite (R.I_Sc)
+                    and then Finite (R.V_Oc)
+                    and then Finite (R.Fill_Factor))
             then
                return (False, No_Finite);
             end if;

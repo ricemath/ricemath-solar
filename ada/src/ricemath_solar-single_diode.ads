@@ -56,25 +56,30 @@ is
       --  Errors: s, t_cell (above -273.15), alpha_sc, a_ref, il_ref, i0_ref,
       --  rsh_ref, rs, eg_ref, deg_dt; No_Value if IL < 0.
       function Desoto_Parameters
-        (S, T_Cell, Alpha_Sc, A_Ref, Il_Ref, I0_Ref, Rsh_Ref, Rs, Eg_Ref,
+        (S,
+         T_Cell,
+         Alpha_Sc,
+         A_Ref,
+         Il_Ref,
+         I0_Ref,
+         Rsh_Ref,
+         Rs,
+         Eg_Ref,
          Deg_Dt : Real) return Desoto_Result;
 
       --  Module current in A at V (V, at least 0). Errors: v, il, i0, a, rs,
       --  rsh.
-      function Current_At_Voltage
-        (V, Il, I0, A, Rs, Rsh : Real) return Result;
+      function Current_At_Voltage (V, Il, I0, A, Rs, Rsh : Real) return Result;
 
       --  Module voltage in V at I (A, in [0, il]). Errors: il, i0, a, rs,
       --  rsh, then i.
-      function Voltage_At_Current
-        (I, Il, I0, A, Rs, Rsh : Real) return Result;
+      function Voltage_At_Current (I, Il, I0, A, Rs, Rsh : Real) return Result;
 
       --  Voltage at zero current, V. Errors: il, i0, a, rs, rsh.
       function Open_Circuit_Voltage (Il, I0, A, Rs, Rsh : Real) return Result;
 
       --  Current at zero voltage, A. Errors: il, i0, a, rs, rsh.
-      function Short_Circuit_Current
-        (Il, I0, A, Rs, Rsh : Real) return Result;
+      function Short_Circuit_Current (Il, I0, A, Rs, Rsh : Real) return Result;
 
       --  Maximum power point with the end points. Errors: il, i0, a, rs, rsh.
       function Max_Power_Point
