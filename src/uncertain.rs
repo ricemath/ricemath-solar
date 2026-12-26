@@ -15,69 +15,16 @@
 use crate::{Error, Float};
 use core::fmt;
 
-/// A measured number: a value and its standard deviation (same unit as the value).
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Measured<T> {
-    /// The nominal value.
-    pub value: T,
-    /// The standard deviation; 0 is an exact input.
-    pub std_dev: T,
-}
+pub use num_core::Fraction;
+pub use num_core::measured::Measured;
 
-impl<T: Float> Measured<T> {
-    /// Calculate a measured number from a value and a standard deviation. Use it for an
-    /// input that has an uncertainty.
-    ///
-    /// # Usage
-    ///
-    /// Give the value and its standard deviation in the unit of the value.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`UncertainError::InvalidStdDev`] when `std_dev` is negative, infinite or NaN.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_solar::uncertain::Measured;
-    /// let m = Measured::new(25.0_f64, 0.5)?;
-    /// assert_eq!(m.std_dev, 0.5);
-    /// assert!(Measured::new(1.0_f64, -1.0).is_err());
-    /// # Ok::<(), ricemath_solar::uncertain::UncertainError>(())
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// [`Measured::exact`] for an input with no uncertainty.
-    pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
-        if std_dev.is_finite() && std_dev >= T::ZERO {
-            Ok(Self { value, std_dev })
-        } else {
-            Err(UncertainError::InvalidStdDev)
-        }
-    }
-
-    /// Pass an exact input (standard deviation 0). Use it for an input with no uncertainty.
-    ///
-    /// # Usage
-    ///
-    /// Give the value only; the standard deviation is 0.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_solar::uncertain::Measured;
-    /// assert_eq!(Measured::exact(3.0_f64).std_dev, 0.0);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// [`Measured::new`] for an input with an uncertainty.
-    #[must_use]
-    pub fn exact(value: T) -> Self {
-        Self {
-            value,
-            std_dev: T::ZERO,
+impl From<num_core::measured::UncertainError> for UncertainError {
+    fn from(e: num_core::measured::UncertainError) -> Self {
+        use num_core::measured::UncertainError as Shared;
+        match e {
+            Shared::BadCorrelation { .. } => Self::InvalidCorrelation,
+            Shared::Unavailable(u) => Self::Unavailable { reason: u.reason },
+            _ => Self::InvalidStdDev,
         }
     }
 }
