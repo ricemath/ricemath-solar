@@ -90,6 +90,19 @@ require_tool prettier
 [ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required JavaScript package @types/node is not installed"
 [ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required JavaScript package typescript-eslint is not installed"
 
+step "third-party NOTICE: the licence texts of the compiled-in crates are current"
+python3 -I tools/third_party_notices.py --check
+
+step "NOTICE copies: go/ and python/ equal the root NOTICE"
+# python3 instead of cmp: the gate runs with only its declared tools on PATH
+python3 -I -c '
+import pathlib, sys
+root = pathlib.Path("NOTICE").read_bytes()
+for copy in ("go/NOTICE", "python/NOTICE"):
+    if pathlib.Path(copy).read_bytes() != root:
+        sys.exit(f"gate: ERROR: {copy} differs from NOTICE")
+'
+
 step "user pages: shared text and public function coverage"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py

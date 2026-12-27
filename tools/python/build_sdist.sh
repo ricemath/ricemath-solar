@@ -10,13 +10,13 @@ mkdir -p "$out"
 out_abs="$(cd "$out" && pwd)"
 saved="$(mktemp -d)"
 restore() {
-  for f in LICENSE-MIT LICENSE-APACHE; do
+  for f in LICENSE-MIT LICENSE-APACHE NOTICE; do
     if [ -f "$saved/$f" ]; then mv -f "$saved/$f" "python/$f"; fi
   done
   rmdir "$saved" 2>/dev/null || true
 }
 trap restore EXIT
-for f in LICENSE-MIT LICENSE-APACHE; do
+for f in LICENSE-MIT LICENSE-APACHE NOTICE; do
   mv "python/$f" "$saved/$f"
   ln -s "../$f" "python/$f"
 done

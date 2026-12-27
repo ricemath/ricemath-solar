@@ -193,6 +193,14 @@ def test_crate_manifest_is_correct() -> None:
     assert manifest["workspace"]["lints"] == root["workspace"]["lints"]
 
 
+def test_source_package_links_root_notice_for_maturin() -> None:
+    """Given the source build script, when it stages licences, then NOTICE has one source."""
+    script = (ROOT / "tools" / "python" / "build_sdist.sh").read_text(encoding="utf-8")
+    assert "for f in LICENSE-MIT LICENSE-APACHE NOTICE; do" in script
+    assert 'ln -s "../$f" "python/$f"' in script
+    assert 'if [ -f "$saved/$f" ]; then mv -f "$saved/$f" "python/$f"; fi' in script
+
+
 def test_error_classes_match_the_ctypes_layer(native: ModuleType) -> None:
     """Given the ctypes classes, when compared with the native ones, then they are equal."""
     for name in CLASSES:

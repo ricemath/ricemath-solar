@@ -223,6 +223,47 @@ with tempfile.TemporaryDirectory(prefix='c-release-check-') as directory:
     Ok(())
 }
 
+/// Given the staged C package files, when archived, then NOTICE matches the root NOTICE bytes.
+#[test]
+fn c_archive_notice_matches_root_notice() -> std::io::Result<()> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let workflow = read(".github/workflows/c-release.yml")?;
+    let script: String = workflow
+        .split_once("          python - <<'PY'\n")
+        .and_then(|(_, body)| body.split_once("\n          PY"))
+        .ok_or_else(|| std::io::Error::other("archive script missing"))?
+        .0
+        .lines()
+        .map(|line| line.strip_prefix("          ").unwrap_or(line))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let output = std::process::Command::new("python3")
+        .args([
+            "-I",
+            "-c",
+            concat!(
+                "import os, pathlib, tarfile, tempfile, zipfile\n",
+                "script=os.environ['PACK_SCRIPT']\n",
+                "notice=pathlib.Path(os.environ['ROOT_NOTICE']).read_bytes()\n",
+                "with tempfile.TemporaryDirectory() as d:\n",
+                " os.chdir(d); pathlib.Path('dist').mkdir(); p=pathlib.Path('pkg')\n",
+                " for n in ['include/ricemath_solar.h','include/ricemath_solar_uncertain.h','lib/shared','lib/static','LICENSE-MIT','LICENSE-APACHE','NOTICE']:\n",
+                "  q=p/n; q.parent.mkdir(parents=True,exist_ok=True); q.write_bytes(notice if n=='NOTICE' else n.encode())\n",
+                " os.environ.update(PACKAGE='pkg',RUNNER_OS='Linux'); exec(script)\n",
+                " with tarfile.open('dist/pkg.tar.gz') as a: assert a.extractfile('pkg/NOTICE').read()==notice\n",
+            ),
+        ])
+        .env("PACK_SCRIPT", script)
+        .env("ROOT_NOTICE", root.join("NOTICE"))
+        .output()?;
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    Ok(())
+}
+
 /// Given the workflow, when read, then it has 10 matrix entries, the level flags without fma,
 /// the replay, the cpu check and the archive count 10.
 #[test]

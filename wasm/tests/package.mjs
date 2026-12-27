@@ -42,6 +42,19 @@ test("build-npm.sh output is in wasm/js", () => {
   }
 });
 
+test("npm package licence files and NOTICE match the root files", async () => {
+  const extract = join(work, "licence-extract");
+  await mkdir(extract);
+  run("tar", ["-xzf", join(work, packed.filename), "-C", extract], work);
+  for (const file of ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]) {
+    assert.deepEqual(
+      await readFile(join(extract, "package", file)),
+      await readFile(join(root, file)),
+      `${file} in npm package matches the root file`,
+    );
+  }
+});
+
 test("package.json is publishable and matches the root crate version", async () => {
   assert.equal("private" in manifest, false);
   const cargo = await readFile(join(root, "Cargo.toml"), "utf8");
