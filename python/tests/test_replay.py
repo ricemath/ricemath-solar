@@ -82,7 +82,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # The index is the function number of the stream, so the list keeps every name.
 # The Perez functions have their own replay files (test_perez.py), not the shared fixture rows.
 # The DISC functions have their own replay file (test_disc.py), not the shared fixture rows.
-OWN_REPLAY = {"airmass_kasten1966", "disc_kn", "disc"}
+OWN_REPLAY = {"airmass_kasten1966", "disc_kn", "disc", "panel_energy_day"}
 _LIB = (ROOT / "wasm/src/lib.rs").read_text().split("];", 1)[0]
 NAMES = re.findall(r'c"(\w+)"', _LIB)
 

@@ -51,9 +51,11 @@ for (const line of text.trimEnd().split("\n")) {
   count++;
 }
 assert(end, "END record exists");
-// The DISC functions have their own replay (disc.mjs), not the shared fixture rows.
-const ownReplay = new Set(["airmass_kasten1966", "disc_kn", "disc"]);
-assert.equal(seen.size, module.functionNames.filter((n) => !ownReplay.has(n)).length, "every function has a record");
+// The DISC functions and the whole-task function have their own tests (disc.mjs, whole_task.mjs).
+const dedicated = new Set(["airmass_kasten1966", "disc_kn", "disc", "panel_energy_day"]);
+const names = module.functionNames.filter((name) => !dedicated.has(name));
+assert.equal(seen.size, names.length, "every function has a record");
+for (const name of dedicated) assert(module.functionNames.includes(name), `${name} is exported`);
 assert.equal(differences, 0, "native/wasm differences");
 // Named scalar, record and tuple members must agree with the generic call.
 for (const [member, name] of [["haurwitzGhi", "haurwitz_ghi"], ["erbs", "erbs"], ["trackerSurface", "tracker_surface"]]) {

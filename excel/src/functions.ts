@@ -416,6 +416,52 @@ function rangeRecord<K extends string>(range: number[][], keys: readonly K[]): R
     );
   return Object.fromEntries(keys.map((key, i) => [key, values[i]])) as Record<K, number>;
 }
+/** Estimate clear-sky panel energy over one local calendar day.
+ * @customfunction PANEL_ENERGY_DAY
+ * @param year Calendar year in the SPA range.
+ * @param month Calendar month in [1, 12].
+ * @param day Valid day of the calendar month.
+ * @param utc_offset_hours Local time minus UTC in hours, finite in [-14, 14].
+ * @param site Six cells: latitude and longitude in degrees, elevation in m, pressure in hPa, temperature in °C, atmospheric_refraction in degrees.
+ * @param panel Four cells: tilt and azimuth in degrees, area_m2 in m², efficiency as a fraction.
+ * @param sky Four cells: linke_turbidity, albedo, solar_constant in W/m², delta_t in seconds.
+ * @param steps Integer integration count in [24, 86400].
+ * @returns One row: beam, sky_diffuse, ground_reflected, plane_energy, horizontal_energy in Wh/m², peak_irradiance in W/m², peak_hour in local hours (0 if absent), sun_hours in h, output_kwh in kWh. */
+export const panel_energy_day = (
+  year: number,
+  month: number,
+  day: number,
+  utc_offset_hours: number,
+  site: number[][],
+  panel: number[][],
+  sky: number[][],
+  steps: number,
+): number[][] =>
+  call(() => {
+    const result = engine().f64.panelEnergyDay({
+      year,
+      month,
+      day,
+      utc_offset_hours,
+      site: rangeRecord(site, siteKeys),
+      panel: rangeRecord(panel, ["tilt", "azimuth", "area_m2", "efficiency"]),
+      sky: rangeRecord(sky, ["linke_turbidity", "albedo", "solar_constant", "delta_t"]),
+      steps,
+    });
+    return [
+      [
+        result.beam,
+        result.sky_diffuse,
+        result.ground_reflected,
+        result.plane_energy,
+        result.horizontal_energy,
+        result.peak_irradiance,
+        result.peak_hour ?? 0,
+        result.sun_hours,
+        result.output_kwh,
+      ],
+    ];
+  });
 /** Calculate the shaded fraction of a row.
  * @customfunction ROW_SHADED_FRACTION
  * @param profile_angle Profile angle in degrees, finite in [0, 180].

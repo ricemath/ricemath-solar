@@ -804,3 +804,41 @@ def call_array(
     first_row: int = ...,
     statistics: Statistics | None = ...,
 ) -> tuple[object, ...]: ...
+
+@dataclass(frozen=True)
+class Panel:
+    tilt: float
+    azimuth: float
+    area_m2: float
+    efficiency: float
+
+@dataclass(frozen=True)
+class ClearSky:
+    linke_turbidity: float
+    albedo: float
+    solar_constant: float
+    delta_t: float
+
+@dataclass(frozen=True)
+class PanelEnergyDay:
+    beam: float
+    sky_diffuse: float
+    ground_reflected: float
+    plane_energy: float
+    horizontal_energy: float
+    peak_irradiance: float
+    peak_hour: float | None
+    sun_hours: float
+    output_kwh: float
+
+def panel_energy_day(
+    *,
+    year: int,
+    month: int,
+    day: int,
+    utc_offset_hours: float,
+    site: Site,
+    panel: Panel,
+    sky: ClearSky,
+    steps: int,
+) -> PanelEnergyDay: ...

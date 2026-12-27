@@ -14,6 +14,8 @@ MEASURED = ROOT / "capi/src/measured/exports.rs"
 MEASURED_SPA = ROOT / "capi/src/measured/spa.rs"
 # Exports that only the optional uncertainty header declares.
 OPTIONAL = {"rm_solar_note_text"}
+# Whole-task records (inputs of a day, not measured quantities): no measured twin.
+WHOLE_TASK_TYPES = {"rm_solar_panel", "rm_solar_clear_sky", "rm_solar_panel_energy_day_record"}
 # Exports that only the optional bulk header declares (the plain header does not change).
 BULK_PREFIX = "rm_solar_bulk_"
 FIXED = {"rm_solar_error_kind", "rm_solar_error_kind_name", "rm_solar_version"}
@@ -119,6 +121,18 @@ def required_match(pattern: str, text: str) -> re.Match[str]:
     return match
 
 
+def export_module(name: str) -> str:
+    """Name the header group of one explicit export."""
+    if name in FIXED:
+        return "status and version"
+    special = {"rm_solar_solar_position": "position", "rm_solar_panel_energy_day": "whole task"}
+    if name in special:
+        return special[name]
+    if "_bulk_" in name:
+        return "bulk"
+    return "time" if "julian_day" in name else "spa"
+
+
 def exports(source: str) -> list[str]:
     """Translate explicit exports and macro invocations, preserving their source order."""
     out, group = [], ""
@@ -130,13 +144,7 @@ def exports(source: str) -> list[str]:
                 name = m[1].strip()
                 if name in OPTIONAL or name.startswith(BULK_PREFIX):
                     continue
-                module = "time" if "julian_day" in name else "spa"
-                if "_bulk_" in name:
-                    module = "bulk"
-                if name in FIXED:
-                    module = "status and version"
-                elif name == "rm_solar_solar_position":
-                    module = "position"
+                module = export_module(name)
                 lines = [function(name, m[2], m[3].strip())]
             else:
                 parts = required_match(
@@ -367,7 +375,7 @@ def uncertain(plain: str, exports_source: str, measured_source: str = "",
     for m in re.finditer(r"^typedef struct (\w+) \{ (.*?) \} \1;$", plain, re.MULTILINE):
         base, body = m[1], m[2]
         fields = re.findall(r"(double|float) (\w+);", body)
-        if base.endswith("_error_detail") or not fields:
+        if base.endswith("_error_detail") or not fields or base in WHOLE_TASK_TYPES:
             continue
         f32 = base.endswith("_f32")
         stem = base[:-4] if f32 else base

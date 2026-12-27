@@ -220,6 +220,72 @@ public final class Solar {
             return new Topocentric(out.get(JAVA_DOUBLE, 0), out.get(JAVA_DOUBLE, 8), out.get(JAVA_DOUBLE, 16), out.get(JAVA_DOUBLE, 24), out.get(JAVA_DOUBLE, 32), out.get(JAVA_DOUBLE, 40), out.get(JAVA_DOUBLE, 48));
         }
     }
+    /** A flat or tilted panel: tilt and azimuth in degrees, area in m^2, efficiency as a fraction.
+     * @param tilt tilt from horizontal in degrees
+     * @param azimuth azimuth in degrees
+     * @param areaM2 area in m^2
+     * @param efficiency efficiency as a fraction
+     */
+    public record Panel(double tilt, double azimuth, double areaM2, double efficiency) {}
+    /** The clear sky of a day: Linke turbidity, albedo (fraction), solar constant (W/m^2), delta t (s).
+     * @param linkeTurbidity Linke turbidity, dimensionless
+     * @param albedo ground albedo as a fraction
+     * @param solarConstant solar constant in W/m^2
+     * @param deltaT delta t in seconds
+     */
+    public record ClearSky(double linkeTurbidity, double albedo, double solarConstant, double deltaT) {}
+    /** The energy of a panel in one day: energies in Wh/m^2, peak irradiance in W/m^2, output in kWh.
+     * peakHour is null when no step has sun.
+     * @param beam beam energy on the plane in Wh/m^2
+     * @param skyDiffuse sky-diffuse energy on the plane in Wh/m^2
+     * @param groundReflected ground-reflected energy on the plane in Wh/m^2
+     * @param planeEnergy total energy on the plane in Wh/m^2
+     * @param horizontalEnergy energy on a horizontal plane in Wh/m^2
+     * @param peakIrradiance peak plane irradiance in W/m^2
+     * @param peakHour local hour of the peak, or null when no step has sun
+     * @param sunHours hours with the sun above the horizon
+     * @param outputKwh electrical output in kWh
+     */
+    public record PanelEnergyDay(double beam, double skyDiffuse, double groundReflected, double planeEnergy, double horizontalEnergy, double peakIrradiance, Double peakHour, double sunHours, double outputKwh) {}
+    /** Calls rm_solar_panel_energy_day: the clear-sky energy of a panel in one local day, in one record.
+     * @param year year; see the user page for units and ranges
+     * @param month month; see the user page for units and ranges
+     * @param day day; see the user page for units and ranges
+     * @param utcOffsetHours local time minus UTC in hours
+     * @param site site; see the user page for units and ranges
+     * @param panel panel; see the user page for units and ranges
+     * @param sky clear sky; see the user page for units and ranges
+     * @param steps steps in the day, 24 to 86400
+     *
+     * @return the calculated record, copied into Java memory
+     * @throws SolarException if the native library rejects an input or cannot produce a value
+     */
+    public static PanelEnergyDay panelEnergyDay(int year, int month, int day, double utcOffsetHours, Site site, Panel panel, ClearSky sky, int steps) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment siteNative = arena.allocate(48, 8);
+            siteNative.set(JAVA_DOUBLE, 0, site.latitude());
+            siteNative.set(JAVA_DOUBLE, 8, site.longitude());
+            siteNative.set(JAVA_DOUBLE, 16, site.elevation());
+            siteNative.set(JAVA_DOUBLE, 24, site.pressure());
+            siteNative.set(JAVA_DOUBLE, 32, site.temperature());
+            siteNative.set(JAVA_DOUBLE, 40, site.atmosphericRefraction());
+            MemorySegment panelNative = arena.allocate(32, 8);
+            panelNative.set(JAVA_DOUBLE, 0, panel.tilt());
+            panelNative.set(JAVA_DOUBLE, 8, panel.azimuth());
+            panelNative.set(JAVA_DOUBLE, 16, panel.areaM2());
+            panelNative.set(JAVA_DOUBLE, 24, panel.efficiency());
+            MemorySegment skyNative = arena.allocate(32, 8);
+            skyNative.set(JAVA_DOUBLE, 0, sky.linkeTurbidity());
+            skyNative.set(JAVA_DOUBLE, 8, sky.albedo());
+            skyNative.set(JAVA_DOUBLE, 16, sky.solarConstant());
+            skyNative.set(JAVA_DOUBLE, 24, sky.deltaT());
+            MemorySegment out = arena.allocate(80, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            Native.check(Native.call("rm_solar_panel_energy_day", year, month, day, utcOffsetHours, siteNative, panelNative, skyNative, steps, out, detail), detail);
+            Double peak = out.get(java.lang.foreign.ValueLayout.JAVA_INT, 72) != 0 ? out.get(JAVA_DOUBLE, 48) : null;
+            return new PanelEnergyDay(out.get(JAVA_DOUBLE, 0), out.get(JAVA_DOUBLE, 8), out.get(JAVA_DOUBLE, 16), out.get(JAVA_DOUBLE, 24), out.get(JAVA_DOUBLE, 32), out.get(JAVA_DOUBLE, 40), peak, out.get(JAVA_DOUBLE, 56), out.get(JAVA_DOUBLE, 64));
+        }
+    }
     /** Calls rm_solar_cos_angle_of_incidence.
      * @param surfaceTilt surface tilt; see the user page for units and ranges
      * @param surfaceAzimuth surface azimuth; see the user page for units and ranges

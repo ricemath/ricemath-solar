@@ -91,11 +91,11 @@ await test("Given native results, when bound functions replay, then bits and Exc
     replayed++;
   }
   assert.equal(replayed, rows.length);
-  // The Perez and DISC functions replay from tests/data (part3.test.ts and disc.test.ts), not from the shared rows.
+  // DISC replays from tests/data; panel energy compares native records in whole_task.test.ts.
   assert.deepEqual(
     [...covered].sort(),
     solar.functionNames
-      .filter((n) => !["airmass_kasten1966", "disc_kn", "disc"].includes(n))
+      .filter((n) => !["airmass_kasten1966", "disc_kn", "disc", "panel_energy_day"].includes(n))
       .sort(),
   );
   console.log(`Excel replay: ${String(replayed)} f64 rows, ${String(errors)} mapped errors`);

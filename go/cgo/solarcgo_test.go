@@ -168,6 +168,8 @@ var pendingExpansion = []string{
 	"open_circuit_voltage", "short_circuit_current", "max_power_point",
 	"airmass_kasten1966", "disc_kn", "disc",
 	"version",
+	// panel_energy_day: "It gives a record of several results; the single functions that it joins are in this language."
+	"panel_energy_day",
 }
 
 // statusHelpers decode every status; each error row of TestFixtureAgreement goes through them.
@@ -226,7 +228,7 @@ func TestEveryExportReplayedOrPending(t *testing.T) {
 	for name := range replayed {
 		check(t, wrapped[name], "%s is replayed but not wrapped", name)
 	}
-	check(t, len(header) == 69 && len(replayed) == 25 && len(pending) == 42, "header=%d replayed=%d pending=%d", len(header), len(replayed), len(pending))
+	check(t, len(header) == 70 && len(replayed) == 25 && len(pending) == 43, "header=%d replayed=%d pending=%d", len(header), len(replayed), len(pending))
 }
 
 // Both float forms of each wrapped family report typed errors with the same field name.

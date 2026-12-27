@@ -7,11 +7,11 @@ function test_replay()
     table = regexp(source, 'FUNCTION_NAMES[^=]*= \[([^]]+)\]', 'tokens', 'once');
     names = regexp(table{1}, 'c"([^"]+)"', 'tokens');
     names = cellfun(@(item) item{1}, names, "UniformOutput", false);
-    % Function numbers 56 to 66 (one-based) are the Perez, single-diode and DISC
-    % functions: test_perez and test_single_diode replay them, the DISC ones have no
-    % record, so these rows only count here.
+    % Function numbers 56 to 67 (one-based) follow the shared replay prefix.
+    % Perez, single-diode and panel_energy_day have dedicated tests; DISC has no
+    % records here. Keep their function numbers and count any rows without replaying them.
     later = ['^(perez_|desoto_|current_at_|voltage_at_|open_circuit_|short_circuit_|', ...
-             'max_power_|airmass_kasten1966|disc)'];
+             'max_power_|airmass_kasten1966|disc|panel_energy_day)'];
     shared = find(cellfun(@isempty, regexp(names, later, 'once')));
     assert(isequal(shared(:)', 1:numel(shared)), "shared names come first");
     lines = regexp(strtrim(fileread(path)), "\n", "split");
@@ -54,12 +54,12 @@ function test_replay()
     fprintf("Octave replay: %d rows, %d functions, %d differences\n", ...
             count, sum(seen), differences);
     assert(ended, "missing END");
-    % The WebAssembly module that writes the records lacks the DISC, single-diode
-    % and Perez functions: the DISC ones have no record, test_perez replays the
-    % Perez ones, single-diode has its own test.
+    % DISC has no records here; Perez, single-diode and panel_energy_day have
+    % dedicated tests that check their results outside this shared prefix.
     disc_only = {"airmass_kasten1966"; "disc"; "disc_kn"; "desoto_parameters"; ...
                  "current_at_voltage"; "voltage_at_current"; ...
-                 "open_circuit_voltage"; "short_circuit_current"; "max_power_point"};
+                 "open_circuit_voltage"; "short_circuit_current"; "max_power_point"; ...
+                 "panel_energy_day"};
     bound = sort(ricemath_solar_call("functions"));
     bound = bound(~ismember(bound, disc_only));
     bound = bound(cellfun(@isempty, regexp(bound, '^perez_', 'once')));
