@@ -20,7 +20,6 @@ LIB="$PWD/target/release/libricemath_solar_capi.so"
 [ -f "$LIB" ] || fail "the C library was not built: $LIB"
 
 OUT=target/kotlin
-rm -rf "$OUT"
 mkdir -p "$OUT/java" "$OUT/classes"
 # The replay data: the command that the Java step of tools/gate.sh runs, with its output here.
 cargo run --offline --locked --quiet -p ricemath-solar-wasm --example fixture_results > "$OUT/fixture_results.tsv"
