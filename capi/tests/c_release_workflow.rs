@@ -308,3 +308,57 @@ fn page_lists_normal_archive_before_levels() -> std::io::Result<()> {
     assert!(page.contains("/lib64/ld-linux-x86-64.so.2 --help"));
     Ok(())
 }
+
+fn public_headers() -> std::io::Result<Vec<String>> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("capi/include");
+    let mut names = Vec::new();
+    for entry in std::fs::read_dir(dir)? {
+        let name = entry?.file_name().to_string_lossy().into_owned();
+        if Path::new(&name)
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("h"))
+        {
+            names.push(name);
+        }
+    }
+    names.sort();
+    Ok(names)
+}
+
+/// True when the staging step copies every header of capi/include/ and the archive check
+/// compares each one with the listing of the archive.
+fn stages_every_header(workflow: &str) -> bool {
+    workflow.contains("cp capi/include/*.h \"$package/include/\"")
+        && workflow.contains("for header in capi/include/*.h; do")
+        && workflow.contains("is missing from")
+}
+
+/// Given the workflow and capi/include/, when checked, then every public header is staged and
+/// checked, including `ricemath_solar_bulk.h`.
+#[test]
+fn archive_carries_every_public_header() -> std::io::Result<()> {
+    let workflow = read(".github/workflows/c-release.yml")?;
+    let headers = public_headers()?;
+    assert!(headers.iter().any(|name| name == "ricemath_solar_bulk.h"));
+    assert!(stages_every_header(&workflow));
+    Ok(())
+}
+
+/// Given copies of the workflow that name only some headers, when checked, then they fail.
+#[test]
+fn check_rejects_a_workflow_that_leaves_a_header_out() -> std::io::Result<()> {
+    let workflow = read(".github/workflows/c-release.yml")?;
+    let named = workflow.replace(
+        "cp capi/include/*.h \"$package/include/\"",
+        "cp capi/include/ricemath_solar.h capi/include/ricemath_solar_uncertain.h \"$package/include/\"",
+    );
+    assert!(!stages_every_header(&named));
+    let unchecked = workflow.replace(
+        "for header in capi/include/*.h; do",
+        "for header in capi/include/ricemath_solar.h; do",
+    );
+    assert!(!stages_every_header(&unchecked));
+    Ok(())
+}

@@ -94,7 +94,8 @@ A program stops on a processor below the level of its archive.
 If the release text says `built and not run` for a level, the archive was built but not run on a runner.
 
 Each archive has one folder named `ricemath-solar-capi-<version>-<target>`.
-It contains `include/ricemath_solar.h`, `include/ricemath_solar_uncertain.h` and a `lib/` folder.
+It contains `include/ricemath_solar.h`, `include/ricemath_solar_bulk.h`, `include/ricemath_solar_uncertain.h` and a `lib/` folder.
+The `include/` folder holds every public header of the library.
 It also contains `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
 On Windows, `.dll.lib` is the import library for the DLL.
 The separate `.lib` file is the static library.

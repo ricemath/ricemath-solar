@@ -4,6 +4,7 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 
 ## Unreleased
 
+- C archives: every public header of `capi/include/` is in each archive (`ricemath_solar_bulk.h` was missing). The release workflow compiles each header alone and all together in C99 and C++11, and checks that each header is in the archive list. Test: `capi/tests/c_release_workflow.rs`.
 - Packages: NOTICE now holds the licence texts of the crates that the compiled packages contain (`tools/third_party_notices.py`, checked by the gate). The wheel carries LICENSE-MIT, LICENSE-APACHE and NOTICE. NOTICE gives libm as MIT only.
 - C, WebAssembly, Python, Java, MATLAB and both Excel add-ins: `panel_energy_day` returns the clear-sky energy of a panel for one local day. Excel returns nine cells; an absent peak hour is 0. There is no measured form. Excel tests compare every result with native Rust or C bits, including polar night.
 - Go, Ada, JavaScript (WebAssembly) and the Excel add-in: `airmass_kasten1966`, `disc_kn` and `disc` (DISC model, Maxwell 1987), with pages and tests that replay the reference files.
