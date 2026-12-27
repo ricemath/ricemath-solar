@@ -2054,7 +2054,7 @@ Do these steps by hand on your computer:
 
 ### Lint and tests
 
-Install the JavaScript tools on the host, outside the repository, when needed (owner step):
+Install the JavaScript tools on the host, outside the repository, when needed:
 
 ```sh
 npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
