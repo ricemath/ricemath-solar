@@ -2,3 +2,4 @@
 - Done: Makevars static link, new test file, README wording. Next: run R test + gate.
 - R test: example 12 (uncertain S3 block) fails 'non-numeric argument'. Investigating.
 - R page test passes (after per-expr eval + S3 registration). Next: commit.
+- Final: static link + README example test verified (R suite passes). Committing.
