@@ -198,7 +198,7 @@ def test_source_package_links_root_notice_for_maturin() -> None:
     script = (ROOT / "tools" / "python" / "build_sdist.sh").read_text(encoding="utf-8")
     assert "for f in LICENSE-MIT LICENSE-APACHE NOTICE; do" in script
     assert 'ln -s "../$f" "python/$f"' in script
-    assert "if [ -f \"$saved/$f\" ]; then mv -f \"$saved/$f\" \"python/$f\"; fi" in script
+    assert 'if [ -f "$saved/$f" ]; then mv -f "$saved/$f" "python/$f"; fi' in script
 
 
 def test_error_classes_match_the_ctypes_layer(native: ModuleType) -> None:
