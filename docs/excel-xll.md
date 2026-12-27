@@ -4,16 +4,38 @@ A native add-in (`ricemath_solar.xll`) that gives every function of the C librar
 function `SOLAR.<ID>`. It calls the C library `capi/` (see [c-api.md](c-api.md)), so each result has the
 bits of the Rust result.
 
-## Status
-
-- 64-bit Excel for Windows only. The build refuses a 32-bit target.
-- The XLL is not signed and not published. Nothing here uploads it to a store or a registry.
-
 ## Which route
 
 - The Office.js add-in ([excel.md](excel.md)) works where Office.js exists: Excel on the web, on Mac and on Windows.
 - The XLL works in Windows desktop Excel only. It needs no web server and is faster on large sheets.
 - Both routes use the same names `SOLAR.<ID>`. Load only one of them in a workbook session.
+
+## Install
+
+The add-in works with 64-bit Excel for Windows only. The build refuses a 32-bit target.
+The XLL is not signed and not published. Nothing here uploads it to a store or a registry.
+
+### Build
+
+Build the XLL as below. It needs mingw-w64, the Rust `x86_64-pc-windows-gnu` target and wine. The commands are:
+
+```sh
+cargo build --release --target x86_64-pc-windows-gnu -p ricemath-solar-capi
+tools/gate.sh
+```
+
+The output is `target/xll/ricemath_solar.xll`. The build has no signing step and no certificate placeholder.
+
+### Unblock and install
+
+Do these steps by hand on your computer. No script installs the add-in.
+
+1. Copy `ricemath_solar.xll` to a trusted folder (a folder in Excel's trusted locations).
+2. The add-in is never code-signed. If the file came from a download, right-click it, choose
+   Properties, tick Unblock, and choose OK. Without this step Excel may refuse to load the file.
+3. In Excel choose File > Options > Add-ins. In Manage choose Excel Add-ins, then Go, then Browse, and pick the file.
+4. Windows SmartScreen or Excel may warn that the publisher is unknown, because the add-in is unsigned. This is
+   expected. Continue only for a file that you built yourself.
 
 ## Functions
 
@@ -126,48 +148,11 @@ The fourth cell is about 8262.164 Wh/m² and the ninth about 16.52433 kWh.
 
 The C error codes and kinds are listed in [c-api.md](c-api.md).
 
-## Build
-
-The gate builds the XLL (`tools/gate.sh`, steps "XLL: capi static library (windows-gnu)" and "XLL: cross build
-with -Werror"). It needs mingw-w64, the Rust `x86_64-pc-windows-gnu` target and wine. The commands are:
-
-```sh
-cargo build --release --target x86_64-pc-windows-gnu -p ricemath-solar-capi
-tools/gate.sh
-```
-
-The output is `target/xll/ricemath_solar.xll`. The build has no signing step and no certificate placeholder.
-
-## Install and unblock
-
-These are owner steps; no script installs the add-in.
-
-1. Copy `ricemath_solar.xll` to a trusted folder (a folder in Excel's trusted locations).
-2. The add-in is never signed (owner decision D55). If the file came from a download, right-click it, choose
-   Properties, tick Unblock, and choose OK. Without this step Excel may refuse to load the file.
-3. In Excel choose File > Options > Add-ins. In Manage choose Excel Add-ins, then Go, then Browse, and pick the file.
-4. Windows SmartScreen or Excel may warn that the publisher is unknown, because the add-in is unsigned. This is
-   expected. Continue only for a file that you built yourself.
-
 ## The declarations
 
 The XLL uses its own declarations of the Excel C API interface facts (`excel-xll/src/xll_abi.h`), written from the
 public reference text. No Microsoft SDK file is in the tree or fetched at build time, so there is no SDK licence
 to carry. Static size checks pin the layout: `XLOPER12` is 32 bytes and `xltype` is at offset 24 on 64-bit Windows.
-
-## Lint and tests
-
-- gcc flags: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -fanalyzer` and more
-  (the full list is `XLL_FLAGS` in `tools/gate.sh`).
-- `clang-tidy` with `excel-xll/.clang-tidy` and `cppcheck` run on the XLL and the harness.
-- The harness `excel-xll/tests/harness.c` runs under wine. It registers every UDF, replays every f64 fixture row
-  against the exported functions, and checks this document (`excel-xll/tests/docs.c`).
-- The wine prefix is `target/xll/wine`. The gate sets `WINEDLLOVERRIDES="mscoree,mshtml="` so wine does not ask to
-  install Mono or Gecko.
-- The harness exits with 1 if the function list or the example below differs from the XLL, and prints the first
-  differing line.
-- Exception syntax: a check that the tools flag falsely has `// NOLINT(<check>): <reason>` or
-  `// cppcheck-suppress <id>`; each has a reason on the same line.
 
 ## Delta-T by year
 
@@ -208,3 +193,21 @@ In the XLL an error cell holds no text, so a refused call shows `#NUM!` (bad inp
 
 
 `SOLAR.PEREZ_COMPONENTS` returns three values (isotropic, circumsolar, horizon) in three cells of one row. It has no `_U` form here: the C header has no uncertain function for `perez_components`, so there is nothing to call.
+
+## Technical notes
+
+These notes are for people who maintain the add-in.
+
+### Lint and tests
+
+- gcc flags: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -fanalyzer` and more
+  (the full list is `XLL_FLAGS` in `tools/gate.sh`).
+- `clang-tidy` with `excel-xll/.clang-tidy` and `cppcheck` run on the XLL and the harness.
+- The harness `excel-xll/tests/harness.c` runs under wine. It registers every UDF, replays every f64 fixture row
+  against the exported functions, and checks this document (`excel-xll/tests/docs.c`).
+- The wine prefix is `target/xll/wine`. The gate sets `WINEDLLOVERRIDES="mscoree,mshtml="` so wine does not ask to
+  install Mono or Gecko.
+- The harness exits with 1 if the function list or the example below differs from the XLL, and prints the first
+  differing line.
+- Exception syntax: a check that the tools flag falsely has `// NOLINT(<check>): <reason>` or
+  `// cppcheck-suppress <id>`; each has a reason on the same line.

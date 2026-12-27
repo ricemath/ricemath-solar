@@ -2023,7 +2023,7 @@ A negative, infinite or NaN standard deviation gives an error.
 
 In the add-in, a refused call shows the error that the add-in uses for bad input (`#NUM!`), with the reason in the error text where Excel can show it. Each `_U` function has the same name as the plain function with `_U` at the end: for example `SOLAR.ERBS_U` and `SOLAR.TRACKER_ROTATION_U` (the `backtrack` argument has no standard deviation). They are listed in `functions.json`.
 
-These functions have no `_U` form because they take a range, or because Excel has no function for them: `SOLAR.SOLAR_POSITION`, `SOLAR.SUN_RISE_TRANSIT_SET`, `SOLAR.SPA_TOPOCENTRIC`, `SOLAR.SAPM_IAM`, `SOLAR.TABLE_IAM` and `SOLAR.JULIAN_DAY`; the batch and array functions of the library; the integer calendar function `JULIAN_DAY`. The range functions can be given a `_U` form in a later row.
+These functions have no `_U` form because they take a range, or because Excel has no function for them: `SOLAR.SOLAR_POSITION`, `SOLAR.SUN_RISE_TRANSIT_SET`, `SOLAR.SPA_TOPOCENTRIC`, `SOLAR.SAPM_IAM`, `SOLAR.TABLE_IAM` and `SOLAR.JULIAN_DAY`; the batch and array functions of the library; the integer calendar function `JULIAN_DAY`. The range functions have no `_U` form yet.
 
 ## Technical notes
 
@@ -2043,9 +2043,9 @@ The manifest requests CustomFunctionsRuntime 1.1, SharedRuntime 1.1 and a long-l
 Wrappers call Rust `f64` through the wasm ABI. Rust checks inputs and uses `libm`, preserving
 result bits in JavaScript; worksheet formatting can show fewer digits.
 
-### Build and sideload (owner steps)
+### Build and sideload
 
-Owner steps (not run by the gate):
+Do these steps by hand on your computer:
 
 1. Use Node 22 or later with TypeScript stripping support, Rust, the
    `wasm32-unknown-unknown` target, and the host tools below. From the repository root,
@@ -2076,13 +2076,13 @@ Owner steps (not run by the gate):
    Insert > Add-ins > Upload My Add-in and select
    `target/excel/dist/excel/manifest.xml`. Tenant policy and host UI can restrict upload.
    Enter a formula from the example after the runtime loads.
-5. Online `office-addin-manifest validate target/excel/dist/excel/manifest.xml` is an owner
-   check requiring a separately installed validator and network access. The gate only
+5. Online `office-addin-manifest validate target/excel/dist/excel/manifest.xml` is a check that
+   you can run. It requires a separately installed validator and network access. The gate only
    checks the manifest offline; it performs no sideload or publication.
 
 ### Lint and tests
 
-Install the JavaScript tools on the host, outside the repository, when needed (owner step):
+Install the JavaScript tools on the host, outside the repository, when needed:
 
 ```sh
 npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node

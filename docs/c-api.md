@@ -28,8 +28,8 @@ Use a prebuilt archive or build it from a checkout.
 You need:
 
 - a Rust toolchain, version 1.85 or newer (`cargo`);
-- a C compiler for C99 (the gate of this repository uses `cc`);
-- a Linux computer. The gate builds and tests the library on Linux.
+- a C compiler for C99 (for example `cc`);
+- a Linux computer. The library is built and tested on Linux.
 
 Build the library:
 
@@ -172,8 +172,8 @@ Output:
 code 2 kind no_value field  reason the zenith angle is above 90 degrees
 ```
 
-The program `capi/examples/example.c` shows more calls. The gate builds it with the static and the shared
-library and compares its output with the block below.
+The program `capi/examples/example.c` shows more calls. Build it with the static and the shared
+library; its output is the block below.
 
 <!-- expected output of capi/examples/example.c -->
 ```text

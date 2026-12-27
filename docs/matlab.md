@@ -15,8 +15,8 @@ The MATLAB and Octave package is `ricemath.solar`. Octave also names its binary 
 
 This package is in this repository only. No package registry has it. Build it from a checkout.
 
-- Octave 8 or newer on Linux. The gate builds and tests it there.
-- MATLAB: build the MEX file with your own C compiler. The gate has no MATLAB licence and does not run MATLAB.
+- Octave 8 or newer on Linux. It is built and tested there.
+- MATLAB: build the MEX file with your own C compiler.
 - You need Rust and Cargo, a C compiler, Python 3 and tar.
 
 Import line: in Octave, run `pkg load ricemath-solar` after you install the archive. In a checkout, run `addpath` for the folders as shown below. In MATLAB and Octave, call each function as `ricemath.solar.<name>(...)`.
@@ -133,14 +133,14 @@ addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
         fullfile(pwd, 'target/matlab'));
 ```
 
-Adapt library names for other platforms. The gate has no MATLAB licence and does not run MATLAB; compilation and `checkcode` remain an owner step (D54). The
+Adapt library names for other platforms. Compilation and `checkcode` are steps that you run by hand in MATLAB. The
 Octave package builder is not a MATLAB installer.
 
 ### Differences between MATLAB and Octave
 
 - Octave builds an installable package archive with `build_pkg`. MATLAB uses `addpath` only.
 - Octave builds the MEX file with `mkoctfile --mex`. MATLAB builds it with `mex`.
-- The gate runs every test in Octave. The gate does not run MATLAB.
+- Every test runs in Octave.
 - Error structs and error identifiers are the same in both.
 
 ## Quick start
