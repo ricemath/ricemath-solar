@@ -1,2 +1,3 @@
 - Plan: static-link r/src/Makevars (lib..._capi.a + -ldl -lpthread -lm); add r/tests/testthat test running README examples in order in new env; run gate.
 - Done: Makevars static link, new test file, README wording. Next: run R test + gate.
+- R test: example 12 (uncertain S3 block) fails 'non-numeric argument'. Investigating.
