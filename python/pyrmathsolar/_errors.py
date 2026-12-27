@@ -48,10 +48,10 @@ class SolarError(Exception):
     def __init__(self, status: int, detail: _ErrorDetail) -> None:
         """Copy details so no native storage is shared between calls."""
         self.status = status
-        self.kind = ErrorKind(status & 255)
+        setattr(self, "kind", ErrorKind(status & 255))
         self.kind_name = LIB.rm_solar_error_kind_name(status).decode()
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
-        self.position = (status >> 8) - 1 if status >= 256 else None
+        setattr(self, "position", (status >> 8) - 1 if status >= 256 else None)
         self.expected = detail.expected if detail.set & 1 else None
         self.found = detail.found if detail.set & 2 else None
         self.index = detail.index if detail.set & 4 else None
