@@ -227,7 +227,6 @@ with tempfile.TemporaryDirectory(prefix='c-release-check-') as directory:
 #[test]
 fn c_archive_notice_matches_root_notice() -> std::io::Result<()> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    let notice = std::fs::read(root.join("NOTICE"))?;
     let workflow = read(".github/workflows/c-release.yml")?;
     let script: String = workflow
         .split_once("          python - <<'PY'\n")
