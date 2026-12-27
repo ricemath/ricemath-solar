@@ -40,5 +40,9 @@ test_that("the examples of the R page run in order", {
       NULL
     }, error = function(e) conditionMessage(e))
     expect_null(err, info = paste("example", k, "stopped:", code))
+    # S3 methods an example defines are dispatched from the package namespace, so register them there.
+    for (nm in grep("^(Ops|Math|Summary|print|format)\\.[A-Za-z_]+$", ls(env, all.names = TRUE), value = TRUE)) {
+      registerS3method(sub("\\..*$", "", nm), sub("^[^.]*\\.", "", nm), get(nm, envir = env), envir = env)
+    }
   }
 })
