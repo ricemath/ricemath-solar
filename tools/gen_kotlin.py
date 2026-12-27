@@ -10,6 +10,7 @@ import re
 import sys
 import types
 from dataclasses import dataclass
+from itertools import chain
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 JAVA = ROOT / "java/src/main/java/com/ricemath/solar"
@@ -166,7 +167,7 @@ def build_model() -> Model:
     keys = {(m.owner, m.name, kind_of(m)) for m in methods if m.owner != "Bulk"}
     tags: dict[tuple[str, str, str], list[str]] = {}
     missing = []
-    bulk_c = {c for cs in BULK_TAGS.values() for c in cs}
+    bulk_c = set(chain.from_iterable(BULK_TAGS.values()))
     for name in header_names():
         if name in bulk_c:
             owner_key = next(("Bulk", j, "plain") for j, cs in BULK_TAGS.items() if name in cs)
@@ -217,8 +218,10 @@ def function_source(method: Method, model: Model) -> list[str]:
     ret = kotlin_type(method.ret)
     suffix = "" if ret == "Unit" else f": {ret}"
     lines = kdoc(method.doc, tags)
-    lines.append(f"fun {kotlin_name(method)}({param_text(method)}){suffix} =")
-    lines.append(f"    Java{method.owner}.{method.name}({args})")
+    lines.extend((
+        f"fun {kotlin_name(method)}({param_text(method)}){suffix} =",
+        f"    Java{method.owner}.{method.name}({args})",
+    ))
     return lines
 
 
