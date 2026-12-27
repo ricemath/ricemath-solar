@@ -1,0 +1,1 @@
+- Plan: static-link r/src/Makevars (lib..._capi.a + -ldl -lpthread -lm); add r/tests/testthat test running README examples in order in new env; run gate.
