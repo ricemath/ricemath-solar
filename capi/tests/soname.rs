@@ -17,7 +17,9 @@ fn shared_library() -> PathBuf {
     exe.ancestors()
         .map(|dir| dir.join("libricemath_solar_capi.so"))
         .find(|lib| lib.is_file())
-        .expect("libricemath_solar_capi.so: run `cargo build --offline -p ricemath-solar-capi` first")
+        .expect(
+            "libricemath_solar_capi.so: run `cargo build --offline -p ricemath-solar-capi` first",
+        )
 }
 
 #[test]
@@ -55,12 +57,11 @@ fn linked_program_needs_only_the_short_name() {
         .expect("run cc");
     assert!(status.success(), "link failed");
     let dynamic = run(Command::new("readelf").arg("-d").arg(&exe));
-    let needed: Vec<&str> = dynamic
-        .lines()
-        .filter(|l| l.contains("(NEEDED)"))
-        .collect();
+    let needed: Vec<&str> = dynamic.lines().filter(|l| l.contains("(NEEDED)")).collect();
     assert!(
-        needed.iter().any(|l| l.contains("[libricemath_solar_capi.so]")),
+        needed
+            .iter()
+            .any(|l| l.contains("[libricemath_solar_capi.so]")),
         "NEEDED: {needed:?}"
     );
     assert!(
