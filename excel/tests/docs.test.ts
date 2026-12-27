@@ -90,12 +90,7 @@ await test("Given the guide, when checked, then required sections and owner side
   for (const section of ["Install", "Quick start", "Functions", "Errors", "Technical notes"]) {
     assert.ok(doc.includes(`\n## ${section}\n`), `Missing ${section} section`);
   }
-  for (const section of [
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
-  ]) {
+  for (const section of ["How it works", "Build and sideload", "Lint and tests", "Example"]) {
     assert.ok(doc.includes(`\n### ${section}\n`), `Missing ${section} section`);
   }
   assert.doesNotMatch(doc, /\bTODO\b/);
