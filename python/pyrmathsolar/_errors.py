@@ -1,8 +1,22 @@
 """Exceptions with the status and caller-owned C error details."""
 
 from enum import IntEnum
+from typing import Protocol
 
 from ._native import LIB, ErrorDetail
+
+
+class _ErrorDetail(Protocol):
+    """C error detail fields consumed by the Python exception layer."""
+
+    set: int
+    field: bytes
+    reason: bytes
+    expected: int
+    found: int
+    index: int
+    expected_value: float
+    found_value: float
 
 
 class ErrorKind(IntEnum):
@@ -19,7 +33,19 @@ class ErrorKind(IntEnum):
 class SolarError(Exception):
     """A failed C call, with absent numeric details represented by None."""
 
-    def __init__(self, status: int, detail: ErrorDetail) -> None:
+    status: int
+    kind: ErrorKind
+    kind_name: str
+    name: str
+    reason: str
+    position: int | None
+    expected: int | None
+    found: int | None
+    index: int | None
+    expected_value: float | None
+    found_value: float | None
+
+    def __init__(self, status: int, detail: _ErrorDetail) -> None:
         """Copy details so no native storage is shared between calls."""
         self.status = status
         self.kind = ErrorKind(status & 255)
