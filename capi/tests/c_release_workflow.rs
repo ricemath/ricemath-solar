@@ -316,7 +316,10 @@ fn public_headers() -> std::io::Result<Vec<String>> {
     let mut names = Vec::new();
     for entry in std::fs::read_dir(dir)? {
         let name = entry?.file_name().to_string_lossy().into_owned();
-        if name.ends_with(".h") {
+        if Path::new(&name)
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("h"))
+        {
             names.push(name);
         }
     }
@@ -333,7 +336,7 @@ fn stages_every_header(workflow: &str) -> bool {
 }
 
 /// Given the workflow and capi/include/, when checked, then every public header is staged and
-/// checked, including ricemath_solar_bulk.h.
+/// checked, including `ricemath_solar_bulk.h`.
 #[test]
 fn archive_carries_every_public_header() -> std::io::Result<()> {
     let workflow = read(".github/workflows/c-release.yml")?;
