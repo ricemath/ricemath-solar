@@ -654,6 +654,7 @@ node wasm/tests/check-types.mjs target/wasm/solar.wasm
 node wasm/tests/uncertain.mjs target/wasm/solar.wasm
 node wasm/tests/perez.mjs target/wasm/solar.wasm
 node wasm/tests/single_diode.mjs target/wasm/solar.wasm
+node wasm/tests/whole_task.mjs target/wasm/solar.wasm
 node wasm/tests/disc.mjs target/wasm/solar.wasm
 node wasm/tests/bulk.mjs target/wasm/solar.wasm
 cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/wasm/fixture_results.tsv
@@ -805,6 +806,7 @@ cargo build --offline --locked $J --release -p ricemath-solar-capi
 mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_solar_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_solar_mex.mex
 cargo run --offline --locked $J --quiet -p ricemath-solar-wasm --example fixture_results > target/matlab/fixture_results.tsv
+cargo run --offline --locked $J --quiet --example panel_energy_day_records > target/matlab/panel_energy_day_results.tsv
 # Octave writes test output under a temporary directory outside the checkout (test_pkg refuses
 # an output path inside the checkout), and a failing packaging test fails the gate on its own.
 matlab_tmp=$(mktemp -d "${RUNNER_TEMP:-/tmp}/ricemath-solar-matlab.XXXXXX")

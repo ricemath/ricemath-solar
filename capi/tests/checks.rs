@@ -277,8 +277,9 @@ mod tests {
             .filter(|l| l.contains("_propagate(") || l.contains("_u("))
             .count();
         assert!(propagate > 0);
+        // 1 whole-task declaration (rm_solar_panel_energy_day) is checked by tests/whole_task.rs.
         // 12 single-diode declarations (6 double, 6 float) are checked by tests/single_diode.rs.
-        assert_eq!(table.len() + 69 + 12, declarations.len() - 4 - propagate);
+        assert_eq!(table.len() + 70 + 12, declarations.len() - 4 - propagate);
         assert!(
             optional
                 .lines()

@@ -111,6 +111,10 @@ for parameter ranges and model units. `__version__` is the string from `rm_solar
 | `NoValueError` | `rm_solar_error_detail` | Kind 2; also ArithmeticError |
 | `NullPointerError` | `rm_solar_error_detail` | Kind 3 |
 | `PanicError` | `rm_solar_error_detail` | Kind 4 |
+| `ClearSky` | `rm_solar_clear_sky` | Frozen dataclass: `linke_turbidity, albedo, solar_constant, delta_t` |
+| `Panel` | `rm_solar_panel` | Frozen dataclass: `tilt, azimuth, area_m2, efficiency` |
+| `PanelEnergyDay` | `rm_solar_panel_energy_day_record` | Frozen dataclass: the day record of `panel_energy_day`; an absent field is `None` |
+| `panel_energy_day` | `rm_solar_panel_energy_day` | Clear-sky energy of a panel in one day, one call; see python/tests/test_whole_task.py |
 | `Site` | `rm_solar_site` | Frozen dataclass: `latitude, longitude, elevation, pressure, temperature, atmospheric_refraction` |
 | `SolarError` | `rm_solar_error_detail` | Base exception for nonzero C status |
 | `SunTimes` | `rm_solar_sun_times` | Frozen dataclass: `transit, sunrise, sunset` |

@@ -43,6 +43,13 @@ PIC = {
 }
 
 
+def item_count(name: str) -> int:
+    """Count the 8-byte (or 4-byte) items of a record; trailing int32_t flags share one item per two."""
+    kinds = [c for c, _f, _s in STRUCTS[name]]
+    flags = kinds.count("int32_t")
+    return len(kinds) - flags + (flags + 1) // 2
+
+
 def record(name: str) -> tuple[list[str], str]:
     """Return the lines of one record for a C struct."""
     prefix = "RM-ERROR-DETAIL" if name == "rm_solar_error_detail" else cname(name)
@@ -54,11 +61,21 @@ def record(name: str) -> tuple[list[str], str]:
         else:
             lines.append(f"    05 {fname} {PIC[ctype]}.")
     kinds = {c for c, _f, _s in STRUCTS[name]}
+    items = item_count(name)
     if kinds <= {"double"} or kinds <= {"float"}:
         width = 8 if "double" in kinds else 4
         lines.extend((
             f"01 {prefix}-BYTES REDEFINES {prefix}.",
-            f"    05 {prefix}-B PIC X({width}) OCCURS {len(STRUCTS[name])}.",
+            f"    05 {prefix}-B PIC X({width}) OCCURS {items}.",
+        ))
+    elif kinds == {"double", "int32_t"}:
+        # C pads the trailing int32_t flags to a multiple of 8 bytes, so the record gets the same padding.
+        flags = sum(1 for c, _f, _s in STRUCTS[name] if c == "int32_t")
+        if flags % 2:
+            lines.append(f"    05 {prefix}-PAD PIC X(4).")
+        lines.extend((
+            f"01 {prefix}-BYTES REDEFINES {prefix}.",
+            f"    05 {prefix}-B PIC X(8) OCCURS {items}.",
         ))
     return lines, prefix
 
@@ -107,14 +124,14 @@ def _out_param(ctype: str, call: list[str]) -> list[str]:
         return ["O-FB" if ctype == "float" else "O-DB"]
     pre = record(ctype)[1]
     call.append(f"BY REFERENCE {pre}")
-    return [f"{pre}-B({i})" for i in range(1, len(STRUCTS[ctype]) + 1)]
+    return [f"{pre}-B({i})" for i in range(1, item_count(ctype) + 1)]
 
 
 def _struct_in(ctype: str, k: int, out: list[str], call: list[str]) -> int:
     """Add a struct input argument; return the new argument counter."""
     pre = record(ctype)[1]
     base = k
-    for _ in STRUCTS[ctype]:
+    for _ in range(item_count(ctype)):
         k += 1
         out.append(f"MOVE L-ARG-B({k}) TO {pre}-B({k - base})")
     call.append(f"BY REFERENCE {pre}")

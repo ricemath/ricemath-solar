@@ -9,7 +9,7 @@ namespace RiceMath.Solar.Tests;
 public static class Program
 {
     // Functions of the header that have no C# method. Each needs a reason in csharp/README.md.
-    private static readonly string[] Exceptions = [];
+    private static readonly string[] Exceptions = ["rm_solar_panel_energy_day"];
 
     public static int Main(string[] args)
     {

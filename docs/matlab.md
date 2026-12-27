@@ -46,6 +46,53 @@ fprintf("%.2f\n", ricemath.solar.delta_t(2000.0));
 63.86
 ```
 
+### panel_energy_day
+
+**Call:** `ricemath.solar.panel_energy_day(year, month, day, utc_offset_hours, site, panel, sky, steps)`.
+With two outputs, `[result, err]` returns error details. This function uses double precision.
+
+**In plain words:** Gives the clear-sky energy that one panel receives in one day, in one record. Use it when you want the answer for a whole task and not the small functions one by one.
+
+**Inputs:** `year`, `month` and `day` specify a valid calendar date, with `year` in `[-2000, 6000]`.
+`utc_offset_hours` is local time minus UTC in hours, in `[-14, 14]`.
+`site` is `[latitude, longitude, elevation, pressure, temperature, atmospheric_refraction]`:
+angles in degrees, elevation in metres, pressure in hPa and temperature in degrees Celsius.
+`panel` is `[tilt, azimuth, area_m2, efficiency]`: tilt in `[0, 180]` degrees, azimuth eastward
+from north in `[0, 360]` degrees, positive area in square metres, and efficiency in `(0, 1]`.
+`sky` is `[linke_turbidity, albedo, solar_constant, delta_t]`: turbidity at least 1, albedo
+in `[0, 1]`, positive solar constant in W/m², and TT minus UT1 in seconds.
+`steps` is an integer in `[24, 86400]` that sets the number of equal intervals during the day.
+All inputs must be finite and the site must satisfy the Sun position input limits.
+
+**Result:** A struct with `beam`, `sky_diffuse`, `ground_reflected`, `plane_energy` and
+`horizontal_energy` in Wh/m²; `peak_irradiance` in W/m²; `peak_hour` in local hours;
+`sun_hours` in hours; and `output_kwh` in kWh. `has_peak_hour` is 1 when a peak exists.
+During polar night it is 0 and `peak_hour` is NaN. The three panel components sum to
+`plane_energy`. Electricity is `plane_energy * area_m2 * efficiency / 1000`.
+
+**It fails when:** A date is invalid, an input is outside its range, or an input is NaN or
+infinite. A plain call raises `ricemath:solar:invalid_input`; with two outputs the result
+is empty and `err.field` names the argument, for example `utc_offset_hours`.
+
+**Method:** Samples the Sun position at each interval midpoint, combines Ineichen-Perez clear
+sky with Hay-Davies transposition, and sums power times interval duration. Night samples
+contribute zero. It assumes constant efficiency and clear sky; it does not predict clouds,
+shade, temperature losses or inverter losses. There is no measured form. To see the effect
+of the least known input, call twice with `linke_turbidity` plus and minus its standard
+deviation, keeping both values at least 1.
+
+```matlab
+site = [48, 11, 500, 954.6, 12, 0.5667];
+panel = [30, 180, 10, 0.2];
+sky = [3, 0.2, 1361, 69.2];
+energy = ricemath.solar.panel_energy_day(2026, 6, 21, 1, site, panel, sky, 1440);
+fprintf('plane_energy %.1f Wh/m2; output %.2f kWh\n', energy.plane_energy, energy.output_kwh);
+```
+
+```text
+plane_energy 8262.2 Wh/m2; output 16.52 kWh
+```
+
 ### Build with Octave
 
 Use Octave 8 or newer, its development tools (`mkoctfile`), a C compiler, Rust/Cargo, Python 3 and tar. From the repository root on Linux, build as the gate

@@ -655,6 +655,8 @@ mod tests {
             "bulk_call_stats",
             "bulk_stats",
             "bulk_stats_merge",
+            // A record result with no fixture rows; capi/tests/whole_task.rs covers it.
+            "panel_energy_day",
         ];
         let missing_f64: Vec<_> = (f64_names.iter())
             .filter(|n| !exempt.contains(n) && !have_f64.contains(*n))
@@ -673,7 +675,7 @@ mod tests {
         );
         // Numeric f64 exports plus the exempt ones; f32 exports.
         let counts = (f64_names.len(), f32_names.len());
-        assert_eq!(counts, (75, 62), "{f64_names:?} {f32_names:?}");
+        assert_eq!(counts, (76, 62), "{f64_names:?} {f32_names:?}");
     }
 
     #[test]

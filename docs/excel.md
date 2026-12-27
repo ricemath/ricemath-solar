@@ -231,6 +231,34 @@ Each example is two lines: the formula, then `->` and the cell values at 12 sign
 | `SOLAR.AIRMASS_KASTEN1966` | [details](#airmass_kasten1966) | Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model. |
 | `SOLAR.DISC_KN` | [details](#disc_kn) | Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. |
 | `SOLAR.DISC` | [details](#disc) | Splits measured sunlight on level ground into its direct beam part with the DISC model. |
+| `SOLAR.PANEL_ENERGY_DAY` | [details](#panel_energy_day) | Gives clear-sky panel energy for one local day in one row. |
+
+### panel_energy_day
+
+**In plain words:** Gives the clear-sky energy that one panel receives in one day, in one record. Use it when you want the answer for a whole task and not the small functions one by one.
+
+**Call:** `=SOLAR.PANEL_ENERGY_DAY(year,month,day,utc_offset_hours,site,panel,sky,steps)`
+
+**Inputs:** `year`, `month` and `day` give a valid calendar date in the SPA range, years -2000 through 6000. `utc_offset_hours` is local time minus UTC, in [-14, 14]. Ranges are read row by row:
+
+- `site`: six cells, latitude and longitude in degrees, elevation in metres, pressure in hPa, temperature in °C, atmospheric refraction in degrees.
+- `panel`: four cells, tilt and azimuth in degrees, area in m², efficiency as a fraction greater than 0 and at most 1.
+- `sky`: four cells, Linke turbidity (at least 1), albedo in [0, 1], positive solar constant in W/m², delta_t in seconds.
+- `steps`: integer in [24, 86400]. Use 1440 for one-minute steps.
+
+**Result:** One row of nine cells, in this order: beam, sky diffuse, ground reflected, total plane energy, horizontal energy (all Wh/m²), peak irradiance (W/m²), peak local hour, sun hours (h), electrical output (kWh). With no sunlight, peak hour is 0 and sun hours is 0. The 0 sentinel also permits a real peak at hour 0; sun hours distinguishes polar night.
+
+**It fails when:** An input is nonfinite or outside its limits (`#NUM!`, with the argument name), or a range has the wrong cell count (`#VALUE!`).
+
+**Example:** A south-facing 10 m² panel near Munich, at 20% efficiency:
+
+```text
+=SOLAR.PANEL_ENERGY_DAY(2026,6,21,1,{48,11,500,954.6,12,0.5667},{30,180,10,0.2},{3,0.2,1361,69.2},1440)
+```
+
+The fourth cell is about 8262.164 Wh/m² and the ninth about 16.52433 kWh.
+
+**Method:** Calls the Rust whole-day calculation: solar position, clear sky, Hay-Davies sky light, beam and ground reflection, summed at the middle of each step. It models clear sky throughout the day. There is no measured form. To inspect the effect of uncertain turbidity, call twice with Linke turbidity plus and minus its standard deviation.
 
 ### delta_t
 

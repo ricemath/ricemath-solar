@@ -30,6 +30,10 @@ const fields = {
   perezComponents: ["isotropic", "circumsolar", "horizon"],
   desotoParameters: ["il", "i0", "a", "rs", "rsh"],
   maxPowerPoint: ["v_mp", "i_mp", "p_mp", "i_sc", "v_oc", "fill_factor"],
+  panel: ["tilt", "azimuth", "area_m2", "efficiency"],
+  clearSky: ["linke_turbidity", "albedo", "solar_constant", "delta_t"],
+  panelEnergyDay: ["beam", "sky_diffuse", "ground_reflected", "plane_energy", "horizontal_energy",
+    "peak_irradiance", "peak_hour", "sun_hours", "output_kwh"],
 };
 
 // Member, module function name, positional argument names, optional result record.
@@ -288,6 +292,32 @@ export async function load(source) {
         return call(name, flat);
       };
     }
+    /**
+     * Clear-sky energy of a panel in one day, in one record. One object with named inputs.
+     * An absent peak_hour (no sun all day) is null. There is no measured form.
+     * @param {Record<string, unknown>} input
+     */
+    functions.panelEnergyDay = (input) => {
+      if (!input || typeof input !== "object" || Array.isArray(input)) return badCall("expected an input object");
+      /** @param {string} key @returns {Record<string, number>} */
+      const part = (key) => {
+        const value = input[key];
+        if (!value || typeof value !== "object" || Array.isArray(value)) return badCall(`expected ${key} object`);
+        return /** @type {Record<string, number>} */ (value);
+      };
+      const site = part("site"), panel = part("panel"), sky = part("sky");
+      /** @type {number[]} */
+      const flat = [];
+      for (const key of ["year", "month", "day", "utc_offset_hours"]) flat.push(/** @type {number} */ (input[key]));
+      for (const field of fields.site) flat.push(site[field]);
+      for (const field of fields.panel) flat.push(panel[field]);
+      for (const field of fields.clearSky) flat.push(sky[field]);
+      flat.push(/** @type {number} */ (input.steps));
+      if (flat.some((v) => typeof v !== "number")) return badCall("expected numeric inputs");
+      const values = /** @type {readonly number[]} */ (call("panel_energy_day", flat));
+      return Object.freeze(Object.fromEntries(fields.panelEnergyDay.map((key, i) =>
+        [key, Number.isNaN(values[i]) ? null : values[i]])));
+    };
     return Object.freeze(functions);
   };
   /**

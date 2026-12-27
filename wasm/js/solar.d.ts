@@ -14,6 +14,11 @@ export interface PerezComponents { readonly isotropic: number; readonly circumso
 export interface DesotoParameters { readonly il: number; readonly i0: number; readonly a: number; readonly rs: number; readonly rsh: number }
 export interface MaxPowerPoint { readonly v_mp: number; readonly i_mp: number; readonly p_mp: number; readonly i_sc: number; readonly v_oc: number; readonly fill_factor: number }
 export interface SunTimes { readonly transit: number; readonly sunrise: number; readonly sunset: number }
+export interface Panel { readonly tilt: number; readonly azimuth: number; readonly area_m2: number; readonly efficiency: number }
+export interface ClearSky { readonly linke_turbidity: number; readonly albedo: number; readonly solar_constant: number; readonly delta_t: number }
+export interface PanelEnergyDayInput { readonly year: number; readonly month: number; readonly day: number; readonly utc_offset_hours: number; readonly site: Site; readonly panel: Panel; readonly sky: ClearSky; readonly steps: number }
+/** Energies in Wh/m2, peak_irradiance in W/m2, sun_hours in hours, output_kwh in kWh; peak_hour is null when no step has sun. */
+export interface PanelEnergyDay { readonly beam: number; readonly sky_diffuse: number; readonly ground_reflected: number; readonly plane_energy: number; readonly horizontal_energy: number; readonly peak_irradiance: number; readonly peak_hour: number | null; readonly sun_hours: number; readonly output_kwh: number }
 export interface Measure { readonly value: number; readonly stdDev: number }
 export type Measurable = number | Measure;
 export interface Warning { readonly kind: "near_limit"; readonly input: string }
@@ -143,6 +148,7 @@ export interface Functions {
   airmassKasten1966(zenith: number): number;
   discKn(kt: number, airmass: number): number;
   disc(ghi: number, zenith: number, i0_normal: number, airmass_absolute: number): number;
+  panelEnergyDay(input: PanelEnergyDayInput): PanelEnergyDay;
 }
 /**
  * These plain overloads repeat the ones above and merge in last. A type that takes the parameters of one
@@ -229,6 +235,7 @@ export interface PlainFunctions {
   airmassKasten1966(zenith: number): number;
   discKn(kt: number, airmass: number): number;
   disc(ghi: number, zenith: number, i0_normal: number, airmass_absolute: number): number;
+  panelEnergyDay(input: PanelEnergyDayInput): PanelEnergyDay;
 }
 export interface SolarModule {
   readonly version: string;

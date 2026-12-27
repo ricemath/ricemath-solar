@@ -15,7 +15,10 @@ const names = [
   ...solar.functionNames.slice(14, 21),
   ...solar.functionNames.slice(41),
 ].filter(
-  (name) => !name.startsWith("perez_") && !["airmass_kasten1966", "disc_kn", "disc"].includes(name),
+  // Panel energy uses native Rust records in whole_task.test.ts instead of shared fixture rows.
+  (name) =>
+    !name.startsWith("perez_") &&
+    !["airmass_kasten1966", "disc_kn", "disc", "panel_energy_day"].includes(name),
 );
 const rows = results(path);
 const bindings = new Map<string, (...args: never[]) => unknown>(Object.entries(functions));

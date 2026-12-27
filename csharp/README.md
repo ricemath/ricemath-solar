@@ -83,6 +83,10 @@ Module Example
 End Module
 ```
 
+## C functions without a C# method
+
+`rm_solar_panel_energy_day` has no C# method. It gives a record of several results; the single functions that it joins are in this language.
+
 ## Errors
 
 A failed call throws `SolarException`. A status code never reaches you as a number.

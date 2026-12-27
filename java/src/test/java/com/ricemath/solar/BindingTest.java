@@ -45,6 +45,19 @@ public final class BindingTest {
         check(count > 100, "header coverage is empty");
         System.out.println("coverage: " + count + " C functions");
     }
+    static void panelEnergyDay() {
+        var site = new Solar.Site(48, 11, 500, 954.6, 12, 0.5667);
+        var day = Solar.panelEnergyDay(2026, 6, 21, 1.0, site, new Solar.Panel(30, 180, 10, 0.2), new Solar.ClearSky(3, 0.2, 1361, 69.2), 1440);
+        check(Math.abs(day.planeEnergy() - 8262.164) <= 6e-4 + 8262.164e-6, "plane energy " + day.planeEnergy());
+        check(Math.abs(day.outputKwh() - 16.52433) <= 6e-4 + 16.52433e-6, "output " + day.outputKwh());
+        check(day.peakHour() != null && Math.abs(day.peakHour() - 12.2917) < 1e-3, "peak hour");
+        try {
+            Solar.panelEnergyDay(2026, 6, 21, 1.0, site, new Solar.Panel(30, 180, 10, 0.2), new Solar.ClearSky(3, 0.2, 1361, 69.2), 10);
+            check(false, "steps 10 must fail");
+        } catch (SolarException e) {
+            check(e.getMessage().contains("steps"), "error names steps: " + e.getMessage());
+        }
+    }
     static double[] numbers(String bits) {
         if (bits.equals("-")) return new double[0];
         return Arrays.stream(bits.split(",")).mapToDouble(s ->
@@ -252,7 +265,7 @@ public final class BindingTest {
     }
     /** Run all acceptance checks. @param args unused @throws Exception on failure */
     public static void main(String[] args) throws Exception {
-        coverage(); replay(); deltaT(); disc(); arraysAndErrors(); threads();
+        coverage(); panelEnergyDay(); replay(); deltaT(); disc(); arraysAndErrors(); threads();
         check(!Solar.version().isBlank(), "native version");
         check(Solar.errorKind(257) == SolarException.Kind.INVALID_INPUT, "status kind");
         check(Solar.errorKindName(257).equals("invalid_input"), "native error name");
