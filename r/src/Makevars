@@ -1,5 +1,6 @@
 # Set RICEMATH_SOLAR_LIB_DIR to the folder of libricemath_solar_capi when you build outside the checkout.
+# The package links the static library, so the installed package does not need the build folder.
 RICEMATH_SOLAR_INCLUDE ?= ../../capi/include
 RICEMATH_SOLAR_LIB_DIR ?= ../../target/release
 PKG_CPPFLAGS = -I$(RICEMATH_SOLAR_INCLUDE)
-PKG_LIBS = -L$(RICEMATH_SOLAR_LIB_DIR) -lricemath_solar_capi -Wl,-rpath,$(RICEMATH_SOLAR_LIB_DIR)
+PKG_LIBS = $(RICEMATH_SOLAR_LIB_DIR)/libricemath_solar_capi.a -ldl -lpthread -lm
