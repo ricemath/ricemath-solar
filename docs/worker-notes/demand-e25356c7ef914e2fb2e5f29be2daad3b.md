@@ -1,0 +1,3 @@
+- Plan: replace ci.yml gate job with image container + digest, fetch-depth 0, safe.directory; gate-setup.sh keeps only cargo fetch; apply to other gate jobs; update gate-prerequisites.mjs tests.
+- Steps: read workflows, edit, run node --test, run tools/gate.sh, commit.
+- ci.yml and gate-setup.sh rewritten to the proven files; next: update gate-prerequisites.mjs (lines ~337-362, 530-594).
