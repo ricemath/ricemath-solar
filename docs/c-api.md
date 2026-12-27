@@ -53,6 +53,8 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_solar_capi -lm
 LD_LIBRARY_PATH=target/release ./a.out
 ```
 
+The shared library names itself by its file name (SONAME `libricemath_solar_capi.so` on Linux, install name `@rpath/libricemath_solar_capi.dylib` on macOS). A program finds it through the rpath it was linked with or a standard folder, not through the build folder.
+
 Include line in your code:
 
 ```c
