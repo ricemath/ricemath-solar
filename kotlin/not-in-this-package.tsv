@@ -1,0 +1,78 @@
+absolute_air_mass_f32_u	The Java package has no float form with a standard deviation.
+airmass_kasten1966_f32_u	The Java package has no float form with a standard deviation.
+analytic_sun_position_f32_u	The Java package has no float form with a standard deviation.
+analytic_sun_position_propagate	The Java package has no Propagate call for several outputs.
+analytic_sun_position_u	The Java package has no standard deviation form for several outputs.
+ashrae_iam_f32_u	The Java package has no float form with a standard deviation.
+beam_component_f32_u	The Java package has no float form with a standard deviation.
+boland_diffuse_fraction_f32_u	The Java package has no float form with a standard deviation.
+boland_f32_u	The Java package has no float form with a standard deviation.
+boland_propagate	The Java package has no Propagate call for several outputs.
+boland_u	The Java package has no standard deviation form for several outputs.
+bulk_call_f32	The Java package has bulk calls for double only.
+bulk_call_stats_f32	The Java package has bulk calls for double only.
+clearness_index_f32_u	The Java package has no float form with a standard deviation.
+clearsky_index_f32_u	The Java package has no float form with a standard deviation.
+closure_dhi_f32_u	The Java package has no float form with a standard deviation.
+closure_dni_f32_u	The Java package has no float form with a standard deviation.
+closure_ghi_f32_u	The Java package has no float form with a standard deviation.
+cos_angle_of_incidence_f32_u	The Java package has no float form with a standard deviation.
+daily_extraterrestrial_horizontal_f32_u	The Java package has no float form with a standard deviation.
+delta_t_f32_u	The Java package has no float form with a standard deviation.
+erbs_diffuse_fraction_f32_u	The Java package has no float form with a standard deviation.
+erbs_f32_u	The Java package has no float form with a standard deviation.
+erbs_propagate	The Java package has no Propagate call for several outputs.
+erbs_u	The Java package has no standard deviation form for several outputs.
+extraterrestrial_irradiance_f32_u	The Java package has no float form with a standard deviation.
+faiman_temperature_f32_u	The Java package has no float form with a standard deviation.
+generic_linear_temperature_f32_u	The Java package has no float form with a standard deviation.
+ground_diffuse_f32_u	The Java package has no float form with a standard deviation.
+haurwitz_ghi_f32_u	The Java package has no float form with a standard deviation.
+hay_davies_sky_diffuse_f32_u	The Java package has no float form with a standard deviation.
+hour_angle_f32_u	The Java package has no float form with a standard deviation.
+ineichen_perez_f32_u	The Java package has no float form with a standard deviation.
+ineichen_perez_propagate	The Java package has no Propagate call for several outputs.
+ineichen_perez_u	The Java package has no standard deviation form for several outputs.
+isotropic_sky_diffuse_f32_u	The Java package has no float form with a standard deviation.
+king_sky_diffuse_f32_u	The Java package has no float form with a standard deviation.
+klucher_sky_diffuse_f32_u	The Java package has no float form with a standard deviation.
+martin_ruiz_iam_f32_u	The Java package has no float form with a standard deviation.
+masked_sky_view_factor_f32_u	The Java package has no float form with a standard deviation.
+masking_angle_f32_u	The Java package has no float form with a standard deviation.
+noct_simple_temperature_f32_u	The Java package has no float form with a standard deviation.
+note_text	The text is in UncertainResult, field unavailableReason.
+orgill_hollands_diffuse_fraction_f32_u	The Java package has no float form with a standard deviation.
+orgill_hollands_f32_u	The Java package has no float form with a standard deviation.
+orgill_hollands_propagate	The Java package has no Propagate call for several outputs.
+orgill_hollands_u	The Java package has no standard deviation form for several outputs.
+perez_components_propagate	The Java package has no Propagate call for several outputs.
+perez_components_u	The Java package has no standard deviation form for several outputs.
+perez_sky_diffuse_f32_u	The Java package has no float form with a standard deviation.
+perez_sky_diffuse_propagate	The Java package has no Propagate call for several outputs.
+perez_sky_diffuse_u	The Java package has no standard deviation form for several outputs.
+physical_iam_f32_u	The Java package has no float form with a standard deviation.
+profile_angle_f32_u	The Java package has no float form with a standard deviation.
+pvsyst_temperature_f32_u	The Java package has no float form with a standard deviation.
+reindl_sky_diffuse_f32_u	The Java package has no float form with a standard deviation.
+relative_air_mass_f32_u	The Java package has no float form with a standard deviation.
+ross_temperature_f32_u	The Java package has no float form with a standard deviation.
+row_shaded_fraction_f32_u	The Java package has no float form with a standard deviation.
+sandia_cell_temperature_f32_u	The Java package has no float form with a standard deviation.
+sandia_module_temperature_f32_u	The Java package has no float form with a standard deviation.
+schlick_iam_f32_u	The Java package has no float form with a standard deviation.
+solar_position_propagate	The Java package has no Propagate call for several outputs.
+solar_position_u	The Java package has no standard deviation form for several outputs.
+spa_geocentric_propagate	The Java package has no Propagate call for several outputs.
+spa_geocentric_u	The Java package has no standard deviation form for several outputs.
+spa_topocentric_propagate	The Java package has no Propagate call for several outputs.
+spa_topocentric_u	The Java package has no standard deviation form for several outputs.
+sun_rise_transit_set_propagate	The Java package has no Propagate call for several outputs.
+sun_rise_transit_set_u	The Java package has no standard deviation form for several outputs.
+sunset_hour_angle_f32_u	The Java package has no float form with a standard deviation.
+tracker_ideal_rotation_f32_u	The Java package has no float form with a standard deviation.
+tracker_rotation_f32_u	The Java package has no float form with a standard deviation.
+tracker_rotation_propagate	The Java package has no Propagate call for several outputs.
+tracker_rotation_u	The Java package has no standard deviation form for several outputs.
+tracker_surface_f32_u	The Java package has no float form with a standard deviation.
+tracker_surface_propagate	The Java package has no Propagate call for several outputs.
+tracker_surface_u	The Java package has no standard deviation form for several outputs.

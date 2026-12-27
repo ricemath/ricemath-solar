@@ -8,6 +8,7 @@ import importlib
 import pathlib
 import re
 import sys
+import types
 from dataclasses import dataclass
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -34,10 +35,11 @@ BULK_TAGS = {
     "merge": ["bulk_stats_merge"],
 }
 REASONS = {
-    "propagate": "The Java package has no Propagate call for this function.",
+    "propagate": "The Java package has no Propagate call for several outputs.",
     "f32u": "The Java package has no float form with a standard deviation.",
     "bulk_f32": "The Java package has bulk calls for double only.",
     "note_text": "The text is in UncertainResult, field unavailableReason.",
+    "measured": "The Java package has no standard deviation form for several outputs.",
     "other": "The Java package has no method for this function.",
 }
 
@@ -99,7 +101,7 @@ def kdoc(doc: str, tags: list[str], indent: str = "") -> list[str]:
     """Return KDoc lines made from a Javadoc comment and the C function tags."""
     body = re.sub(r"^/\*\*|\*/$", "", doc.strip()).replace("/*", "/ *")
     body = re.sub(r"\{@(?:link|code)\s+#?([^}]+)\}", r"`\1`", body)
-    lines = [re.sub(r"^\s*\* ?", "", ln).rstrip() for ln in body.splitlines()]
+    lines = [re.sub(r"^\s*(?:\* ?)?", "", ln).rstrip() for ln in body.splitlines()]
     lines = [ln for ln in lines if ln.strip() or ln]
     while lines and not lines[0].strip():
         lines.pop(0)
@@ -159,7 +161,8 @@ def build_model() -> Model:
     """Match the C names of the headers with the Java methods."""
     methods = []
     for owner in ("Solar", "Uncertain", "Bulk"):
-        methods += [m for m in parse_methods(owner) if m.name not in ("callsMade",)]
+        methods += [m for m in parse_methods(owner) if m.name != "callsMade"
+                    and (owner != "Bulk" or m.name in BULK_NAMES)]
     keys = {(m.owner, m.name, kind_of(m)) for m in methods if m.owner != "Bulk"}
     tags: dict[tuple[str, str, str], list[str]] = {}
     missing = []
@@ -227,7 +230,7 @@ def nested_types(owner: str) -> list[str]:
 def types_source() -> str:
     """Return the type aliases file."""
     lines = [HEADER.rstrip("\n"), "", "package com.ricemath.solar.kotlin", "",
-             "// The results are the records of the Java package; these names are the same types.", ""]
+             "// The results are the records of the Java package; these names are its types.", ""]
     seen: set[str] = set()
     pairs = [("Solar", n) for n in nested_types("Solar")]
     pairs += [("Bulk", n) for n in nested_types("Bulk")]
@@ -244,7 +247,7 @@ def types_source() -> str:
     return "\n".join(lines)
 
 
-STATS_OPTIONS = '''
+STATS_OPTIONS = """
 /**
  * Makes the statistics options with named arguments; with no argument it asks for none.
  *
@@ -269,12 +272,12 @@ fun statsOptions(
 ): StatsOptions =
     StatsOptions(summary, limits, histogramLow, histogramHigh, histogramBins, groups, groupIds,
         firstRow)
-'''
+"""
 
-BULK_CALLS_MADE = '''
+BULK_CALLS_MADE = """
 /** Returns the number of calls of the bulk C function since the program started (for tests). */
 fun bulkCallsMade(): Long = JavaBulk.callsMade()
-'''
+"""
 
 
 def file_source(owner: str, model: Model) -> str:
@@ -284,7 +287,7 @@ def file_source(owner: str, model: Model) -> str:
                "Bulk": "import com.ricemath.solar.Bulk as JavaBulk"}
     lines = [HEADER.rstrip("\n"), "", "package com.ricemath.solar.kotlin", "", imports[owner], ""]
     for method in (m for m in model.methods if m.owner == owner):
-        lines += function_source(method, model) + [""]
+        lines += [*function_source(method, model), ""]
     text = "\n".join(lines)
     if owner == "Bulk":
         text += STATS_OPTIONS + BULK_CALLS_MADE
@@ -296,13 +299,13 @@ def tsv_source(model: Model) -> str:
     return "".join(f"{name}\t{reason}\n" for name, reason in model.missing)
 
 
-def load_checker() -> object:
+def load_checker() -> types.ModuleType:
     """Load the page checker module for its parsing functions."""
     sys.path.insert(0, str(ROOT / "tools"))
     return importlib.import_module("check_pages")
 
 
-def catalog_entries(checker: object) -> dict[str, str]:
+def catalog_entries(checker: types.ModuleType) -> dict[str, str]:
     """Read the body of each function section of the shared catalog."""
     text = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
     return {checker.normal(n): b for n, b in checker.sections(text)}
@@ -347,7 +350,9 @@ def forms_text(kinds: set[str], name: str) -> str:
     return ", ".join(words)
 
 
-def solar_rows(model: Model, entries: dict[str, str], checker: object) -> list[tuple[str, str]]:
+def solar_rows(
+    model: Model, entries: dict[str, str], checker: types.ModuleType,
+) -> list[tuple[str, str]]:
     """Return the table lines and the section text of the Solar functions."""
     groups: dict[str, list[Method]] = {}
     for method in model.methods:
@@ -368,7 +373,7 @@ def solar_rows(model: Model, entries: dict[str, str], checker: object) -> list[t
     return rows
 
 
-def section_text(name: str, group: list[Method], body: str, checker: object) -> str:
+def section_text(name: str, group: list[Method], body: str, checker: types.ModuleType) -> str:
     """Return the page section of one function."""
     plain = checker.plain(body) if body else ""
     out = [f"### {name}", ""]
@@ -385,11 +390,11 @@ def bulk_rows(model: Model) -> list[str]:
         if method.owner == "Bulk":
             about = short(re.sub(r"[/*{}@]|\n", " ", method.doc.replace("/**", "")))
             rows.append(f"| `{kotlin_name(method)}` | {about} |")
-    rows.append("| `bulkCallsMade` | Returns the number of bulk C calls since the program started. |")
+    rows.append("| `bulkCallsMade` | Returns the number of bulk C calls so far. |")
     return rows
 
 
-def omitted_names(model: Model, entries: dict[str, str], checker: object) -> list[str]:
+def omitted_names(model: Model, checker: types.ModuleType) -> list[str]:
     """Return the Rust function names that this package does not have."""
     have = {checker.normal(m.name) for m in model.methods}
     return sorted(n for n in checker.public_names(ROOT) if checker.normal(n) not in have)
@@ -400,16 +405,16 @@ def page_block(model: Model) -> str:
     checker = load_checker()
     entries = catalog_entries(checker)
     rows = solar_rows(model, entries, checker)
-    lines = [BEGIN, "", "## Function table", "",
-             "Each name is a function of the package `com.ricemath.solar.kotlin`. "
+    intro = ("Each name is a function of the package `com.ricemath.solar.kotlin`. "
              "The `Float` form takes `Float` inputs and gives a `Float` result. "
-             "The `Measured` form takes a value and a standard deviation for each input.", "",
+             "The `Measured` form takes a value and a standard deviation for each input.")
+    lines = [BEGIN, "", "## Function table", "", intro, "",
              "| Function | Inputs | Result | Forms |", "| --- | --- | --- | --- |"]
     lines += [line for line, _ in rows]
     lines += ["", "## Bulk calls", "", "| Function | What it does |", "| --- | --- |"]
-    lines += bulk_rows(model) + ["", "## Functions", ""]
+    lines += [*bulk_rows(model), "", "## Functions", ""]
     lines += [section for _, section in rows]
-    gaps = omitted_names(model, entries, checker)
+    gaps = omitted_names(model, checker)
     if gaps:
         lines += [f"Not in this language: {', '.join(gaps)}", ""]
     lines += ["## C functions that this package does not call", "",
