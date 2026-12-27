@@ -73,8 +73,7 @@ def licence_text(folder: Path) -> str:
     if not files:
         message = f"third_party_notices: {folder.name} has no licence file; add its text by hand"
         raise SystemExit(message)
-    chosen = [p for p in files if "MIT" in p.name.upper()] or files
-    return "\n\n".join(p.read_text(encoding="utf-8").strip() for p in chosen)
+    return "\n\n".join(p.read_text(encoding="utf-8").strip() for p in files)
 
 
 def notice() -> str:
