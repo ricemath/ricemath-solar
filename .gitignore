@@ -16,3 +16,7 @@ __pycache__/
 /python/NOTICE
 /wasm/js/*.tgz
 /python/*.egg-info/
+swift/.build/
+kotlin/build/
+vb/**/bin/
+vb/**/obj/

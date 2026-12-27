@@ -13,15 +13,15 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Perl", "docs/perl.md"),
         ("Java", "java/README.md"),
         ("Ada", "docs/ada.md"),
-        ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
+        ("Kotlin", "kotlin/README.md"),
         ("Fortran", "fortran/README.md"),
         ("COBOL", "cobol/README.md"),
         ("MATLAB and Octave", "docs/matlab.md"),
         ("C# and .NET", "csharp/README.md"),
         ("Excel", "docs/excel.md"),
-        ("PHP (under construction)", "docs/pages/under-construction.md#php"),
-        ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
-        ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
+        ("PHP", "php/README.md"),
+        ("Swift", "swift/README.md"),
+        ("Visual Basic", "vb/README.md"),
     )
 )
 FOOTER = (
@@ -48,6 +48,7 @@ GO_PENDING = {
     "shortcircuitcurrent", "maxpowerpoint",
 }
 PLACEHOLDERS = ("under-construction.md", "numbers-with-an-uncertainty.md")
+IN_PREPARATION = "<!-- package: in preparation -->"
 FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 
@@ -151,7 +152,8 @@ def check(root: pathlib.Path) -> list[str]:
     canonical = {normal(n): entries.get(normal(n), "") for n in public_names(root)}
     paths = {root / p for p in ("README.md", "python/README.md", "wasm/js/README.md",
                                "go/README.md", "r/README.md", "java/README.md", "csharp/README.md",
-                               "cobol/README.md")}
+                               "cobol/README.md", "kotlin/README.md", "php/README.md",
+                               "swift/README.md", "vb/README.md")}
     paths.update((root / "docs").glob("*.md"))
     paths.update((root / "docs/pages").glob("*.md"))
     paths.add(root / "docs/guide/numbers-with-an-uncertainty.md")
@@ -163,7 +165,8 @@ def check(root: pathlib.Path) -> list[str]:
         if page == path or "<!-- user-page -->" in content.splitlines():
             faults.extend(f"{page.relative_to(root)}: {fault}" for fault in page_faults(
                 content, canonical, catalog=page == path,
-                placeholder=page.name in PLACEHOLDERS,
+                placeholder=(page.name in PLACEHOLDERS
+                             or IN_PREPARATION in content.splitlines()),
                 pending=pending_for(page, path, root)))
     return faults
 
@@ -212,11 +215,11 @@ def self_test() -> None:
     intro = catalog.split("## In plain words\n", 1)[1].split("## Words to know", 1)[0]
     assert 3 <= len(re.findall(r"[.!?](?:\s|$)", intro)) <= 8
     assert "For example" in intro
-    pending = (ROOT / "docs/pages/under-construction.md").read_text(encoding="utf-8")
-    for anchor in ("kotlin", "php", "swift", "vb"):
-        section = pending.split(f'<a id="{anchor}"></a>', 1)[1].split("<a id=", 1)[0]
-        assert "Under construction" in section
-        assert not re.search(r"\b20\d{2}-\d{2}-\d{2}\b", section)
+    # A language page in preparation needs no functions; without the marker it does.
+    prep = f"# Kotlin\n{LANGUAGES}\n\n{IN_PREPARATION}\n\n## Release notes\n\n{FOOTER}"
+    assert not page_faults(prep, canonical, placeholder=IN_PREPARATION in prep.splitlines())
+    done = prep.replace(IN_PREPARATION + "\n\n", "")
+    assert page_faults(done, canonical, placeholder=IN_PREPARATION in done.splitlines())
     releases = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     for release in ("Rust 0.1.0 — 2026-12-08", "Rust 0.1.1 — 2026-12-08",
                     "Rust 0.1.2 and Python 0.1.2 — 2026-12-14",
