@@ -11,13 +11,13 @@ fn run(cmd: &mut Command) -> String {
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
-/// The shared library next to this test binary: target/<profile>/libricemath_solar_capi.so.
+/// The shared library in the target folder that holds this test binary (target/<profile>/).
 fn shared_library() -> PathBuf {
     let exe = std::env::current_exe().expect("test binary");
-    let profile_dir = exe.parent().and_then(|p| p.parent()).expect("profile folder");
-    let lib = profile_dir.join("libricemath_solar_capi.so");
-    assert!(lib.is_file(), "missing {}", lib.display());
-    lib
+    exe.ancestors()
+        .map(|dir| dir.join("libricemath_solar_capi.so"))
+        .find(|lib| lib.is_file())
+        .expect("libricemath_solar_capi.so: run `cargo build --offline -p ricemath-solar-capi` first")
 }
 
 #[test]
