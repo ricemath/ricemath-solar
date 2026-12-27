@@ -94,8 +94,14 @@ step "third-party NOTICE: the licence texts of the compiled-in crates are curren
 python3 -I tools/third_party_notices.py --check
 
 step "NOTICE copies: go/ and python/ equal the root NOTICE"
-cmp NOTICE go/NOTICE
-cmp NOTICE python/NOTICE
+# python3 instead of cmp: the gate runs with only its declared tools on PATH
+python3 -I -c '
+import pathlib, sys
+root = pathlib.Path("NOTICE").read_bytes()
+for copy in ("go/NOTICE", "python/NOTICE"):
+    if pathlib.Path(copy).read_bytes() != root:
+        sys.exit(f"gate: ERROR: {copy} differs from NOTICE")
+'
 
 step "user pages: shared text and public function coverage"
 python3 -I tools/check_pages.py --self-test
