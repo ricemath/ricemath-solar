@@ -198,7 +198,7 @@ private fun replayUncertain() {
 private fun replay() {
     val results = System.getenv("RICEMATH_SOLAR_RESULTS") ?: throw AssertionError("RICEMATH_SOLAR_RESULTS names no replay file")
     val covered = replayStream(results)
-    val names = solarClass.methods.filter { m -> m.parameterTypes.none { isMeasured(it) } }.map { it.name }.toSortedSet()
+    val names = solarClass.declaredMethods.filter { m -> m.parameterTypes.none { isMeasured(it) } }.map { it.name }.toSortedSet()
     for (name in names) {
         if (name !in covered) println("no replay data: $name (the replay data of the Java tests has no row for it)")
     }
