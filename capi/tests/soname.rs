@@ -1,0 +1,77 @@
+//! Given a Linux build of the C library, when it is read and linked by a program, then its SONAME is
+//! lib<name>.so and the program records only that short name, not the full path of the file.
+#![cfg(all(test, target_os = "linux"))]
+
+use std::path::PathBuf;
+use std::process::Command;
+
+fn run(cmd: &mut Command) -> Result<String, String> {
+    let out = cmd.output().map_err(|e| format!("run tool: {e}"))?;
+    if !out.status.success() {
+        return Err(format!("tool failed: {cmd:?}"));
+    }
+    Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+/// The shared library in the target folder that holds this test binary (target/<profile>/).
+fn shared_library() -> Result<PathBuf, String> {
+    let exe = std::env::current_exe().map_err(|e| format!("test binary: {e}"))?;
+    exe.ancestors()
+        .map(|dir| dir.join("libricemath_solar_capi.so"))
+        .find(|lib| lib.is_file())
+        .ok_or_else(|| {
+            "libricemath_solar_capi.so: run `cargo build --offline -p ricemath-solar-capi` first"
+                .to_string()
+        })
+}
+
+#[test]
+fn shared_library_has_short_soname() {
+    let lib = shared_library().unwrap_or_else(|e| panic!("{e}"));
+    let dynamic =
+        run(Command::new("readelf").arg("-d").arg(&lib)).unwrap_or_else(|e| panic!("{e}"));
+    let soname = dynamic
+        .lines()
+        .find(|l| l.contains("Library soname:"))
+        .unwrap_or_else(|| panic!("no SONAME entry in {dynamic}"));
+    assert!(
+        soname.contains("[libricemath_solar_capi.so]"),
+        "SONAME is {soname}"
+    );
+}
+
+#[test]
+fn linked_program_needs_only_the_short_name() {
+    let lib = shared_library().unwrap_or_else(|e| panic!("{e}"));
+    let dir = std::env::temp_dir().join(format!("soname-test-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("temp folder: {e}"));
+    let src = dir.join("main.c");
+    std::fs::write(
+        &src,
+        "extern const char *rm_solar_version(void);\nint main(void) { return rm_solar_version() == 0; }\n",
+    )
+    .unwrap_or_else(|e| panic!("write source: {e}"));
+    let exe = dir.join("prog");
+    let status = Command::new("cc")
+        .arg(&src)
+        .arg(&lib)
+        .arg("-o")
+        .arg(&exe)
+        .status()
+        .unwrap_or_else(|e| panic!("run cc: {e}"));
+    assert!(status.success(), "link failed");
+    let dynamic =
+        run(Command::new("readelf").arg("-d").arg(&exe)).unwrap_or_else(|e| panic!("{e}"));
+    let needed: Vec<&str> = dynamic.lines().filter(|l| l.contains("(NEEDED)")).collect();
+    assert!(
+        needed
+            .iter()
+            .any(|l| l.contains("[libricemath_solar_capi.so]")),
+        "NEEDED: {needed:?}"
+    );
+    assert!(
+        !needed.iter().any(|l| l.contains('/')),
+        "a full path is recorded: {needed:?}"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
