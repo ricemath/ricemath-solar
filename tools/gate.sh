@@ -786,9 +786,13 @@ step "R: build and test the package in r/ against the C library"
 r_lib="$PWD/target/r-lib"
 rm -rf "$r_lib" r/src/*.o r/src/*.so
 mkdir -p "$r_lib"
-RICEMATH_SOLAR_INCLUDE="$PWD/capi/include" RICEMATH_SOLAR_LIB_DIR="$PWD/target/release" \
-  R CMD INSTALL --no-docs -l "$r_lib" r
-rm -f r/src/*.o r/src/*.so
+# Run the shell blocks of the Install section of r/README.md exactly as written
+# (without git clone and cd), with neither variable set by the gate, into $r_lib.
+r_cmds="$(mktemp)"
+awk '/^## Install/{s=1} /^## Quick start/{s=0} s && /^```sh$/{f=1; next} f && /^```$/{f=0; next} f' r/README.md \
+  | grep -Ev '^(git clone|cd )' > "$r_cmds"
+(env -u RICEMATH_SOLAR_INCLUDE -u RICEMATH_SOLAR_LIB_DIR R_LIBS="$r_lib" bash -e "$r_cmds")
+rm -f "$r_cmds" r/src/*.o r/src/*.so
 (cd r/tests && R_LIBS="$r_lib" RICEMATH_SOLAR_FIXTURES="$PWD/../../tests/fixtures/values.tsv" \
   Rscript -e 'library(testthat); library(ricemathsolar); res <- as.data.frame(test_dir("testthat", reporter = "summary", stop_on_failure = TRUE))')
 
