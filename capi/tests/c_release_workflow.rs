@@ -242,15 +242,17 @@ fn c_archive_notice_matches_root_notice() -> std::io::Result<()> {
         .args([
             "-I",
             "-c",
-            "import os, pathlib, tarfile, tempfile, zipfile\n"
-            "script=os.environ['PACK_SCRIPT']\n"
-            "notice=pathlib.Path(os.environ['ROOT_NOTICE']).read_bytes()\n"
-            "with tempfile.TemporaryDirectory() as d:\n"
-            " os.chdir(d); pathlib.Path('dist').mkdir(); p=pathlib.Path('pkg')\n"
-            " for n in ['include/ricemath_solar.h','include/ricemath_solar_uncertain.h','lib/shared','lib/static','LICENSE-MIT','LICENSE-APACHE','NOTICE']:\n"
-            "  q=p/n; q.parent.mkdir(parents=True,exist_ok=True); q.write_bytes(notice if n=='NOTICE' else n.encode())\n"
-            " os.environ.update(PACKAGE='pkg',RUNNER_OS='Linux'); exec(script)\n"
-            " with tarfile.open('dist/pkg.tar.gz') as a: assert a.extractfile('pkg/NOTICE').read()==notice\n",
+            concat!(
+                "import os, pathlib, tarfile, tempfile, zipfile\n",
+                "script=os.environ['PACK_SCRIPT']\n",
+                "notice=pathlib.Path(os.environ['ROOT_NOTICE']).read_bytes()\n",
+                "with tempfile.TemporaryDirectory() as d:\n",
+                " os.chdir(d); pathlib.Path('dist').mkdir(); p=pathlib.Path('pkg')\n",
+                " for n in ['include/ricemath_solar.h','include/ricemath_solar_uncertain.h','lib/shared','lib/static','LICENSE-MIT','LICENSE-APACHE','NOTICE']:\n",
+                "  q=p/n; q.parent.mkdir(parents=True,exist_ok=True); q.write_bytes(notice if n=='NOTICE' else n.encode())\n",
+                " os.environ.update(PACKAGE='pkg',RUNNER_OS='Linux'); exec(script)\n",
+                " with tarfile.open('dist/pkg.tar.gz') as a: assert a.extractfile('pkg/NOTICE').read()==notice\n",
+            ),
         ])
         .env("PACK_SCRIPT", script)
         .env("ROOT_NOTICE", root.join("NOTICE"))
