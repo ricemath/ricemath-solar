@@ -680,6 +680,9 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SOLAR_LIB="$PWD/target/rele
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" python3 -m pytest -q -p no:cacheprovider tests/test_bdd_bulk_bindings.py
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" python3 -m pytest -q -p no:cacheprovider tests/test_bdd_bulk_docs.py
 python3 -I tools/gen_python_uncertain_stubs.py --check
+step "Python: public types are complete (pyright)"
+require_tool pyright
+PYTHONPATH=python pyright --verifytypes pyrmathsolar --ignoreexternal
 
 step "Python version equals the crate version"
 bash tools/python/version_check.sh
