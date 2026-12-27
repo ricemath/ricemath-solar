@@ -15,10 +15,17 @@ For example, you can compare a flat panel with one that slopes toward the south.
 You need R 4.0 or later, a C compiler, and the C library `libricemath_solar_capi`. The package links its static file, `libricemath_solar_capi.a`.
 
 1. Get the C library from [GitHub Releases](https://github.com/ricemath/ricemath-solar/releases), or build it from a checkout of the source with `cargo build --release -p ricemath-solar-capi`.
-2. Install the package from the source folder `r`. Set `RICEMATH_SOLAR_INCLUDE` to the folder with `ricemath_solar.h`. Set `RICEMATH_SOLAR_LIB_DIR` to the folder with the library file:
+2. Install the package from the source folder `r`. In a checkout of the source, run these commands from the root folder. Build the C library first, then install. No variable is needed here:
 
 ```sh
-RICEMATH_SOLAR_INCLUDE=capi/include RICEMATH_SOLAR_LIB_DIR=target/release R CMD INSTALL r
+cargo build --release -p ricemath-solar-capi
+R CMD INSTALL r
+```
+
+For a C library in another folder, set `RICEMATH_SOLAR_INCLUDE` to the folder with `ricemath_solar.h` and `RICEMATH_SOLAR_LIB_DIR` to the folder with the library file. Use full paths, because R compiles in the folder `r/src`:
+
+```sh
+RICEMATH_SOLAR_INCLUDE="$PWD/capi/include" RICEMATH_SOLAR_LIB_DIR="$PWD/target/release" R CMD INSTALL r
 ```
 
 3. Load the package:
