@@ -135,6 +135,9 @@ export interface Functions {
   kingSkyDiffuse(surface_tilt: number, solar_zenith: number, ghi: number, dhi: number): number;
   kingSkyDiffuse(surface_tilt: Measurable, solar_zenith: Measurable, ghi: Measurable, dhi: Measurable): MeasuredOutput;
   perezSkyDiffuse(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, dhi: number, dni_extra: number, airmass_absolute: number): number;
+  airmassKasten1966(zenith: number): number;
+  discKn(kt: number, airmass: number): number;
+  disc(ghi: number, zenith: number, i0_normal: number, airmass_absolute: number): number;
   perezComponents(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, dhi: number, dni_extra: number, airmass_absolute: number): PerezComponents;
   desotoParameters(s: number, t_cell: number, alpha_sc: number, a_ref: number, il_ref: number, i0_ref: number, rsh_ref: number, rs: number, eg_ref: number, deg_dt: number): DesotoParameters;
   currentAtVoltage(v: number, il: number, i0: number, a: number, rs: number, rsh: number): number;
@@ -219,6 +222,9 @@ export interface PlainFunctions {
   klucherSkyDiffuse(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, ghi: number, dhi: number): number;
   kingSkyDiffuse(surface_tilt: number, solar_zenith: number, ghi: number, dhi: number): number;
   perezSkyDiffuse(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, dhi: number, dni_extra: number, airmass_absolute: number): number;
+  airmassKasten1966(zenith: number): number;
+  discKn(kt: number, airmass: number): number;
+  disc(ghi: number, zenith: number, i0_normal: number, airmass_absolute: number): number;
   perezComponents(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, dhi: number, dni_extra: number, airmass_absolute: number): PerezComponents;
   desotoParameters(s: number, t_cell: number, alpha_sc: number, a_ref: number, il_ref: number, i0_ref: number, rsh_ref: number, rs: number, eg_ref: number, deg_dt: number): DesotoParameters;
   currentAtVoltage(v: number, il: number, i0: number, a: number, rs: number, rsh: number): number;

@@ -39,10 +39,13 @@ GO_NAMES = {"position": "solarposition"}
 # Functions that only the Rust crate has so far; other language pages list them when ported.
 RUST_ONLY = {
     "deltat", "disc", "disckn", "airmasskasten1966", "perezcomponents", "perezskydiffuse",
-    "desotoparameters", "currentatvoltage", "voltageatcurrent", "opencircuitvoltage",
-    "shortcircuitcurrent", "maxpowerpoint",
     "callbatch", "callbatchf32", "callbatchstats", "callbatchstatsf32", "functionbyid",
     "functionbyname", "panelenergyday",
+}
+# The Go page has no sections for the single-diode functions yet; every other page has them.
+GO_PENDING = {
+    "desotoparameters", "currentatvoltage", "voltageatcurrent", "opencircuitvoltage",
+    "shortcircuitcurrent", "maxpowerpoint",
 }
 PLACEHOLDERS = ("under-construction.md", "numbers-with-an-uncertainty.md")
 FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
@@ -82,7 +85,8 @@ def plain(body: str) -> str:
 
 
 def page_faults(text: str, canonical: dict[str, str], *, catalog: bool = False,
-                placeholder: bool = False, rust: bool = True) -> list[str]:
+                placeholder: bool = False,
+                pending: frozenset | set = frozenset()) -> list[str]:
     """Return observable faults for one marked page."""
     faults = []
     if LANGUAGES not in text.splitlines():
@@ -97,11 +101,11 @@ def page_faults(text: str, canonical: dict[str, str], *, catalog: bool = False,
     faults.extend(f"banned text: {word}" for word in BANNED if word.casefold() in front.casefold())
     if placeholder:
         return faults
-    return faults + coverage_faults(front, canonical, catalog=catalog, rust=rust)
+    return faults + coverage_faults(front, canonical, catalog=catalog, pending=pending)
 
 
 def coverage_faults(front: str, canonical: dict[str, str], *, catalog: bool,
-                    rust: bool = True) -> list[str]:
+                    pending: frozenset | set = frozenset()) -> list[str]:
     """Check function sections and explicit omissions against the shared text."""
     faults = []
     omitted = set()
@@ -124,12 +128,17 @@ def coverage_faults(front: str, canonical: dict[str, str], *, catalog: bool,
         if catalog:
             faults.extend(f"{name}: missing {field}" for field in FIELDS
                           if f"**{field}:**" not in body)
-    pending = set() if rust else RUST_ONLY
     faults.extend(f"missing function: {n}"
                   for n in sorted(canonical.keys() - seen - omitted - pending))
     if catalog and omitted:
         faults.append("catalog cannot omit functions")
     return faults
+
+
+def pending_for(page: pathlib.Path, path: pathlib.Path, root: pathlib.Path) -> set:
+    """Functions a page may leave out for now."""
+    pending = set() if page in (path, root / "README.md") else RUST_ONLY.copy()
+    return pending | (GO_PENDING.copy() if page == root / "go/README.md" else set())
 
 
 def check(root: pathlib.Path) -> list[str]:
@@ -155,7 +164,7 @@ def check(root: pathlib.Path) -> list[str]:
             faults.extend(f"{page.relative_to(root)}: {fault}" for fault in page_faults(
                 content, canonical, catalog=page == path,
                 placeholder=page.name in PLACEHOLDERS,
-                rust=page in (path, root / "README.md")))
+                pending=pending_for(page, path, root)))
     return faults
 
 
@@ -174,6 +183,18 @@ def self_test() -> None:
         (page + "\n## Technical notes\nx\n## Later\n", "last section"),
     ):
         assert any(fault in f for f in page_faults(changed, canonical)), fault
+    # A page naming none of the single-diode functions fails; a section or omission line fixes it.
+    sd = {"currentatvoltage": "Finds the current."}
+    sd_page = page.replace("### solar_position", "### current_at_voltage").replace(
+        "Tells you where the Sun is.", "Finds the current.")
+    assert not page_faults(sd_page, sd)
+    assert any("currentatvoltage" in f for f in page_faults(page, canonical | sd))
+    assert not page_faults(
+        page.replace("## Release notes",
+                     "Not in this language: current_at_voltage\n\n## Release notes"),
+        canonical | sd)
+    assert not any("single" in n for n in RUST_ONLY)
+    assert "currentatvoltage" not in RUST_ONLY
     for word in BANNED:
         assert any("banned text" in f for f in page_faults(word + "\n" + page, canonical))
         allowed = page.replace(FOOTER, f"## Technical notes\n{word}\n\n{FOOTER}")

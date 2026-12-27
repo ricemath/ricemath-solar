@@ -53,6 +53,20 @@ is
       function Clearsky_Index
         (Ghi, Clearsky_Ghi, Max_Index : Real) return Result;
 
+      --  DISC model (Maxwell 1987, SERI/TR-215-3087). All three compute in
+      --  Long_Float and round once to Real.
+      --  1/(cos z+0.15*(93.885-z)^-1.253), dimensionless, at least 1.
+      --  Errors: z not finite or outside [0,90); common errors.
+      function Airmass_Kasten1966 (Zenith : Real) return Result;
+      --  Kn=max(Knc-dKn,0), dimensionless; air mass above 12 is set to 12.
+      --  The low coefficient set holds for kt<=0.60.
+      --  Errors: kt outside [0,1], air mass <=0; common errors.
+      function Disc_Kn (Kt, Airmass : Real) return Result;
+      --  I0n*Kn in W/m2, with kt=min(ghi/(I0n cos z),1); ghi=0 gives 0.
+      --  Errors: ghi<0, z outside [0,90), I0n<=0, air mass <=0 (in order).
+      function Disc
+        (Ghi, Zenith, I0_Normal, Airmass_Absolute : Real) return Result;
+
       --  Measured overloads: same names and argument order, Measured
       --  arguments and an optional Correlation (identity by default). The
       --  nominal value is the plain result. A branch or clamp is a corner: a

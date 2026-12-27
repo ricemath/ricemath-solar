@@ -196,6 +196,9 @@ Angles are in degrees, irradiance is in W/m², temperature is in °C, wind speed
 | [`KingSkyDiffuse`](#kingskydiffuse) | `king_sky_diffuse` | Estimates scattered sky light on a sloped panel with a correction based on Sun height. |
 | [`PerezSkyDiffuse`](#perezskydiffuse) | `perez_sky_diffuse` | Estimates scattered sky light on a sloped panel with the Perez 1990 model. |
 | [`PerezComponents`](#perezcomponents) | `perez_components` | Gives the isotropic, circumsolar and horizon parts of the Perez sky light. |
+| [`AirmassKasten1966`](#airmasskasten1966) | `airmass_kasten1966` | Estimates how much air the sunlight crosses compared with a Sun straight overhead. |
+| [`DiscKn`](#disckn) | `disc_kn` | Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. |
+| [`Disc`](#disc) | `disc` | Splits measured sunlight on level ground into its direct beam part with the DISC model. |
 
 The batch functions are in the Rust library only.
 
@@ -2893,6 +2896,145 @@ The exported types hold inputs, results and error details:
   ```text
   49.24136054 60.70906419 9.985138444
   ```
+
+### `AirmassKasten1966`
+
+- **In plain words:** Estimates how much air the sunlight crosses compared with a Sun straight overhead. Use it as the air mass input of the DISC model.
+
+- **Call:**
+
+  ```go
+  func AirmassKasten1966[T Float](zenith T) (T, error)
+  ```
+
+  Use `float64` arguments for double precision, or `float32` arguments for single precision. All floating-point arguments must have the same type, and the result has that type.
+
+- **Inputs:**
+
+  `T` means `float32` or `float64`.
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `zenith` | `T` | degrees from vertical | Sun position | [0, 90) |
+
+- **Result:** Go return type `(T, error)`. Relative air mass, dimensionless, at least 1.
+
+- **Errors:** The zenith is not finite or is outside [0, 90), or the result is not finite.
+  - An input breaks its rule: the function returns a `*solar.InvalidInputError`. Test it with `errors.Is(err, solar.ErrInvalidInput)`. The `Name` field is the input to correct, and `Reason` tells the rule.
+  - A calculated result is not finite: the function returns a `*solar.NoValueError`. Test it with `errors.Is(err, solar.ErrNoValue)`. Change the inputs so that the result stays in the range of the type.
+
+- **Example:**
+
+  ```go
+  v, err := solar.AirmassKasten1966(0.0)
+  if err != nil {
+  	fmt.Println("error:", err)
+  	return
+  }
+  fmt.Printf("%.10g\n", v)
+  ```
+
+  Printed result:
+
+  ```text
+  0.9994939326
+  ```
+
+- **Method:** Computes 1 / (cos z + 0.15 (93.885 - z)^-1.253) in float64 and rounds once to `T`.
+
+### `DiscKn`
+
+- **In plain words:** Gives the share of outside-air direct sunlight that reaches the ground in the DISC model. Use it when you already have the clearness index and the air mass.
+
+- **Call:**
+
+  ```go
+  func DiscKn[T Float](kt, airmass T) (T, error)
+  ```
+
+  Use `float64` arguments for double precision, or `float32` arguments for single precision. All floating-point arguments must have the same type, and the result has that type.
+
+- **Inputs:**
+
+  `T` means `float32` or `float64`.
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `kt` | `T` | dimensionless | clearness index GHI / (I0n cos Z) | [0, 1] |
+  | `airmass` | `T` | dimensionless | absolute air mass | greater than 0 (above 12 it is set to 12) |
+
+- **Result:** Go return type `(T, error)`. Direct beam transmittance `Kn`, dimensionless, at least 0.
+
+- **Errors:** An input breaks its stated rule, or the result is not finite.
+  - An input breaks its rule: the function returns a `*solar.InvalidInputError`. Test it with `errors.Is(err, solar.ErrInvalidInput)`. The `Name` field is the input to correct, and `Reason` tells the rule.
+  - A calculated result is not finite: the function returns a `*solar.NoValueError`. Test it with `errors.Is(err, solar.ErrNoValue)`. Change the inputs so that the result stays in the range of the type.
+
+- **Example:**
+
+  ```go
+  v, err := solar.DiscKn(0.5, 1.5)
+  if err != nil {
+  	fmt.Println("error:", err)
+  	return
+  }
+  fmt.Printf("%.10g\n", v)
+  ```
+
+  Printed result:
+
+  ```text
+  0.1604753327
+  ```
+
+- **Method:** Kn = Knc - dKn, with the coefficient set that changes at kt = 0.60 (kt <= 0.60 uses the low set).
+
+### `Disc`
+
+- **In plain words:** Splits measured sunlight on level ground into its direct beam part with the DISC model. Use it with hourly data when you want direct normal irradiance.
+
+- **Call:**
+
+  ```go
+  func Disc[T Float](ghi, zenith, i0Normal, airmassAbsolute T) (T, error)
+  ```
+
+  Use `float64` arguments for double precision, or `float32` arguments for single precision. All floating-point arguments must have the same type, and the result has that type.
+
+- **Inputs:**
+
+  `T` means `float32` or `float64`.
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ghi` | `T` | W/m² | all sunlight on a horizontal surface | at least 0 |
+  | `zenith` | `T` | degrees from vertical | Sun position | [0, 90) |
+  | `i0Normal` | `T` | W/m² | direct sunlight outside the atmosphere on a surface facing the Sun | greater than 0 |
+  | `airmassAbsolute` | `T` | dimensionless | absolute air mass | greater than 0 (above 12 it is set to 12) |
+
+- **Result:** Go return type `(T, error)`. Direct normal irradiance in W/m², at least 0; zero when `ghi` is zero.
+
+- **Errors:** An input breaks its stated rule, or the result is not finite.
+  - An input breaks its rule: the function returns a `*solar.InvalidInputError`. Test it with `errors.Is(err, solar.ErrInvalidInput)`. The `Name` field is the input to correct, and `Reason` tells the rule.
+  - A calculated result is not finite: the function returns a `*solar.NoValueError`. Test it with `errors.Is(err, solar.ErrNoValue)`. Change the inputs so that the result stays in the range of the type.
+
+- **Example:**
+
+  ```go
+  v, err := solar.Disc(600.0, 40.0, 1361.0, 1.3)
+  if err != nil {
+  	fmt.Println("error:", err)
+  	return
+  }
+  fmt.Printf("%.10g\n", v)
+  ```
+
+  Printed result:
+
+  ```text
+  333.3651227
+  ```
+
+- **Method:** In = I0n Kn with Kt = GHI / (I0n cos Z) capped at 1.
 
 ## Errors
 

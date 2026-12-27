@@ -2118,8 +2118,8 @@ Run this example from the repository root with the wasm module as its first argu
 node --experimental-strip-types excel/examples/example.ts target/wasm/solar.wasm
 ```
 
-It prints five successful worksheet formulas from different modules at 12 significant
-digits and two error cells with their hover messages. The array constant `{1,0}` intentionally
+It prints eight successful worksheet formulas from different modules at 12 significant
+digits and three error cells with their hover messages. The array constant `{1,0}` intentionally
 has too few SAPM coefficients. Formula separators shown here use the English Excel locale.
 `excel/tests/docs.test.ts` checks output with line diagnostics, source equality, every
 generated id, required sections and the README link.
@@ -2134,6 +2134,10 @@ Formula | Value | Hover message (errors only)
 =SOLAR.FAIMAN_TEMPERATURE(800,25,2,25,6.84) | 45.6825232678
 =SOLAR.RELATIVE_AIR_MASS(-1) | #NUM! | invalid_input (zenith): must be finite and in its stated interval
 =SOLAR.SAPM_IAM(30,{1,0}) | #VALUE! | bad_call
+=SOLAR.AIRMASS_KASTEN1966(30) | 1.15360795636
+=SOLAR.DISC_KN(0.5,1.5) | 0.160475332728
+=SOLAR.DISC(600,40,1361,1.3) | 333.365122670
+=SOLAR.DISC(600,90,1361,1.3) | #NUM! | invalid_input (zenith): must be below 90 degrees
 ```
 
 The complete source of `excel/examples/example.ts`:
@@ -2169,6 +2173,10 @@ cell("=SOLAR.FAIMAN_TEMPERATURE(800,25,2,25,6.84)", (): number =>
 );
 cell("=SOLAR.RELATIVE_AIR_MASS(-1)", (): number => solar.relative_air_mass(-1));
 cell("=SOLAR.SAPM_IAM(30,{1,0})", (): number => solar.sapm_iam(30, [[1, 0]]));
+cell("=SOLAR.AIRMASS_KASTEN1966(30)", (): number => solar.airmass_kasten1966(30));
+cell("=SOLAR.DISC_KN(0.5,1.5)", (): number => solar.disc_kn(0.5, 1.5));
+cell("=SOLAR.DISC(600,40,1361,1.3)", (): number => solar.disc(600, 40, 1361, 1.3));
+cell("=SOLAR.DISC(600,90,1361,1.3)", (): number => solar.disc(600, 90, 1361, 1.3));
 ```
 
 ---
