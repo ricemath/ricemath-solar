@@ -245,6 +245,10 @@ jobs:
             esac
             grep -q "include/$LIB_HEADER" listing.txt
             grep -q "include/$LIB_HEADER_UNCERTAIN" listing.txt
+            # Every public header of capi/include/ must be in the archive list.
+            for header in capi/include/*.h; do
+              grep -q "include/$(basename "$header")" listing.txt || { echo "ERROR: $(basename "$header") is missing from $f" >&2; exit 1; }
+            done
             grep -q "LICENSE" listing.txt
             grep -q "lib/" listing.txt
             rm -f listing.txt
