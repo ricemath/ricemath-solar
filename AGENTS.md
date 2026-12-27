@@ -133,3 +133,7 @@ SIMD exception: feature `simd` permits documented intrinsics only in `src/simd/`
 - Write order: null checks, conversions, core call, outputs on success, `detail`, return. `finish` writes the whole struct once and never reads it.
 - The code gives the C argument; `field` gives the core name (for example `latitude`). Numbers are valid only if their bit in `set` is set.
 - The library stores no error state between calls: no `thread_local`, no `static mut`, no lock.
+
+## Kotlin, PHP, Swift and Visual Basic folders
+
+- Each of `kotlin/`, `php/`, `swift/` and `vb/` has its package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.
