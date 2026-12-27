@@ -345,18 +345,13 @@ test("release workflow runs setup, prerequisite tests and the gate", (t) => {
     /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:$/m,
   );
   assert.match(workflow, /^permissions:\n  contents: read$/m);
-  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24\.04$/m);
-  assert.match(workflow, /RUSTUP_TOOLCHAIN: 1\.100\.1/);
-  assert.match(
-    workflow,
-    /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/,
-  );
-  assert.match(workflow, /rustup default 1\.100\.1/);
-  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24\.04\n/m);
+  assert.doesNotMatch(workflow, /rustup|setup-node|setup-go|apt-get/);
   const commands = [...workflow.matchAll(/^      - run: (.+)$/gm)].map(
     (m) => m[1],
   );
   assert.deepEqual(commands, [
+    'git config --global --add safe.directory "$GITHUB_WORKSPACE"',
     "bash .github/workflows/gate-setup.sh",
     "node --test .github/workflows/gate-prerequisites.mjs",
     "nice -n 10 tools/gate.sh",
@@ -528,69 +523,45 @@ test("runner setup has valid Bash syntax", () => {
 });
 
 const setup = readFileSync(join(import.meta.dirname, "gate-setup.sh"), "utf8");
-const imageTools = new Set([
-  "c++",
-  "cargo",
-  "cc",
-  "g++",
-  "gcc",
-  "go",
-  "node",
-  "perl",
-  "podchecker",
-  "prove",
-  "python3",
-  "rustup",
-  "tsc",
-]);
-const installedBy = {
-  "aarch64-linux-gnu-gcc": "gcc-aarch64-linux-gnu",
-  "qemu-aarch64": "qemu-user",
-  "clang-tidy": "clang-tidy",
-  cobc: "gnucobol",
-  cppcheck: "cppcheck",
-  fpm: "fpm-0.10.1",
-  gfortran: "gfortran",
-  gofumpt: "gofumpt@v",
-  goimports: "goimports@v",
-  "golangci-lint": "golangci-lint/v2/cmd/golangci-lint@v",
-  mh_lint: "miss_hit==",
-  mh_metric: "miss_hit==",
-  mh_style: "miss_hit==",
-  mkoctfile: "octave-dev",
-  octave: "octave",
-  perlcritic: "libperl-critic-perl",
-  perltidy: "perltidy",
-  R: "r-base",
-  Rscript: "r-base",
-  testthat: "r-cran-testthat",
-  ruff: "ruff==",
-  staticcheck: "staticcheck@v",
-  wine: "wine",
-  "x86_64-w64-mingw32-gcc": "gcc-mingw-w64-x86-64",
-  maturin: "maturin==",
-  venv: "python3-venv",
-  pytest: "pytest==",
-};
-
-for (const [name, marker] of Object.entries(installedBy)) {
-  test(`setup installs ${name}`, () => {
-    assert.ok(setup.includes(marker), `gate-setup.sh does not install ${name}`);
-  });
-}
-test("every tool of the gate is installed or in the runner image", () => {
-  for (const name of tools)
-    assert.ok(
-      imageTools.has(name) || name in installedBy,
-      `no setup for ${name}`,
-    );
+const ci = readFileSync(join(import.meta.dirname, "ci.yml"), "utf8");
+const installers = [
+  /\bapt(?:-get)?\s+(?:-\S+\s+)*install\b/,
+  /\bnpm\s+install\b/,
+  /\bpip3?\s+install\b/,
+  /\bgo\s+install\b/,
+  /\brustup\b/,
+  /\bcurl\b/,
+  /\bwget\b/,
+  /\bsudo\b/,
+];
+test("gate-setup.sh installs no tool", () => {
+  for (const pattern of installers)
+    assert.doesNotMatch(setup, pattern, `gate-setup.sh matches ${pattern}`);
 });
-test("setup fetches every Cargo.lock of the repository", () => {
-  for (const manifest of ["capi/Cargo.toml", "python/pyo3/Cargo.toml"])
-    assert.ok(
-      setup.includes(`cargo fetch --locked --manifest-path ${manifest}`),
-      `gate-setup.sh does not fetch ${manifest}`,
-    );
+test("gate job uses the shared gate image by its sha256 digest", () => {
+  assert.match(
+    ci,
+    /^    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046$/m,
+  );
+});
+test("gate job checkout has fetch-depth 0", () => {
+  assert.match(
+    ci,
+    /^      - uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n        with:\n          fetch-depth: 0$/m,
+  );
+});
+test("gate job marks the workspace as a safe directory", () => {
+  assert.match(
+    ci,
+    /^      - run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"$/m,
+  );
+});
+test("setup fetches every tracked Cargo.lock", () => {
+  assert.match(setup, /git ls-files '\*Cargo\.lock'/);
+  assert.match(
+    setup,
+    /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/,
+  );
 });
 
 test("release files allow explicitly empty CFF owner fields", (t) => {
