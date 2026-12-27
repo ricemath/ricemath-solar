@@ -3,3 +3,4 @@
 - ci.yml and gate-setup.sh rewritten to the proven files; next: update gate-prerequisites.mjs (lines ~337-362, 530-594).
 - mjs edited; running node --test then gate
 - 2026-12-27T19:37:30Z launcher: no commit for 60 s; 125 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-e25356c7ef914e2fb2e5f29be2daad3b.md.
+- 2026-12-27T19:38:31Z launcher: no commit for 60 s; 186 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-e25356c7ef914e2fb2e5f29be2daad3b.md.
