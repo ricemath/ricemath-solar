@@ -35,14 +35,17 @@ test_that("the examples of the R page run in order", {
   env <- new.env(parent = globalenv())
   for (k in seq_along(examples)) {
     code <- paste(examples[[k]], collapse = "\n")
-    err <- tryCatch({
-      eval(parse(text = code), envir = env)
-      NULL
-    }, error = function(e) conditionMessage(e))
-    expect_null(err, info = paste("example", k, "stopped:", code))
-    # S3 methods an example defines are dispatched from the package namespace, so register them there.
-    for (nm in grep("^(Ops|Math|Summary|print|format)\\.[A-Za-z_]+$", ls(env, all.names = TRUE), value = TRUE)) {
-      registerS3method(sub("\\..*$", "", nm), sub("^[^.]*\\.", "", nm), get(nm, envir = env), envir = env)
+    exprs <- parse(text = code)
+    for (e in exprs) {
+      err <- tryCatch({
+        eval(e, envir = env)
+        NULL
+      }, error = function(e) conditionMessage(e))
+      expect_null(err, info = paste("example", k, "stopped:", deparse(e)[1]))
+      # S3 methods an example defines are dispatched from the package namespace, so register them there.
+      for (nm in grep("^(Ops|Math|Summary|print|format)\\.[A-Za-z_]+$", ls(env, all.names = TRUE), value = TRUE)) {
+        registerS3method(sub("\\..*$", "", nm), sub("^[^.]*\\.", "", nm), get(nm, envir = env), envir = env)
+      }
     }
   }
 })
