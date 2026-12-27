@@ -90,6 +90,13 @@ require_tool prettier
 [ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required JavaScript package @types/node is not installed"
 [ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required JavaScript package typescript-eslint is not installed"
 
+step "third-party NOTICE: the licence texts of the compiled-in crates are current"
+python3 -I tools/third_party_notices.py --check
+
+step "NOTICE copies: go/ and python/ equal the root NOTICE"
+cmp NOTICE go/NOTICE
+cmp NOTICE python/NOTICE
+
 step "user pages: shared text and public function coverage"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py

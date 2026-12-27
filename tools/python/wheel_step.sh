@@ -31,6 +31,11 @@ wheels=(target/wheels/pyrmathsolar-0.1.2-cp311-abi3-*.whl)
 shopt -u nullglob
 [ "${#wheels[@]}" -eq 1 ] || fail "expected one pyrmathsolar-0.1.2-cp311-abi3-*.whl, found ${#wheels[@]}"
 wheel="$PWD/${wheels[0]}"
+# The wheel carries the licence files and NOTICE, each equal to the root file.
+for name in LICENSE-MIT LICENSE-APACHE NOTICE; do
+  unzip -p "$wheel" "pyrmathsolar-0.1.2.dist-info/licenses/$name" | cmp -s - "$name" \
+    || fail "wheel file $name is missing or differs from the root $name"
+done
 
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$wheel"
