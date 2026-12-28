@@ -452,7 +452,10 @@ def make_test_calls(plan: Plan, types: Types) -> None:
         t += case_decls(p)
     t.extend(
         (
-            "    found = .true.; st = 0; pst = 0; ov = 0; os = 0; pv = 0; gr = 0; on = 0; outs = ''",
+            (
+                "    found = .true.; st = 0; pst = 0; ov = 0; os = 0; "
+                "pv = 0; gr = 0; on = 0; outs = ''"
+            ),
             "    select case (name)",
         )
     )
