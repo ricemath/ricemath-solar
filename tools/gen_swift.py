@@ -11,6 +11,9 @@ import sys
 import types
 from dataclasses import dataclass
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from gen_kotlin import camel, replace_block, table_result
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 INCLUDE = ROOT / "capi/include"
 OUT = ROOT / "swift/Sources/RiceMathSolar"
@@ -28,7 +31,6 @@ FIXED_ARRAYS = {("sapm_iam", "b"): 6}
 BOOL_PARAMS = {"backtrack"}
 BULK_PREFIX = "bulk_"
 NO_DETAIL = {"error_kind", "error_kind_name", "version", "note_text"}
-PLAIN_ONLY_REASON = "The bulk calls are written by hand in Bulk.swift."
 
 
 @dataclass(frozen=True)
@@ -48,12 +50,6 @@ class Func:
     params: tuple[Param, ...]
     n_in: int
     n_out: int
-
-
-def camel(snake: str) -> str:
-    """Return the lower camel case spelling of a snake case name."""
-    head, *tail = snake.split("_")
-    return head + "".join(part[:1].upper() + part[1:] for part in tail)
 
 
 def upper_camel(snake: str) -> str:
@@ -135,8 +131,7 @@ def struct_source(cname: str, fields: list[tuple[str, str]]) -> list[str]:
     args = ", ".join(f"{swift_ident(n)}: {swift_type(t)}" for t, n in fields)
     lines.append(f"    public init({args}) {{")
     lines += [f"        self.{swift_ident(n)} = {swift_ident(n)}" for _, n in fields]
-    lines.append("    }")
-    lines.append(f"    init(_ c: {cname}) {{")
+    lines.extend(("    }", f"    init(_ c: {cname}) {{"))
     for ctype, fname in fields:
         conv = f"{swift_type(ctype)}(c.{fname})"
         lines.append(f"        self.{swift_ident(fname)} = {conv}")
@@ -511,24 +506,11 @@ def load_checker() -> types.ModuleType:
     return importlib.import_module("check_pages")
 
 
-def short(text: str) -> str:
-    """Return the first sentence of a text, without a pipe."""
-    first = re.split(r"(?<=[a-z0-9)`])\.(?:\s|$)", text.strip(), maxsplit=1)[0]
-    return first.replace("|", "/").replace("\n", " ").strip()
-
-
 def table_inputs(body: str) -> str:
     """Return the inputs of a catalog entry with their units."""
-    items = []
-    for name, text in re.findall(r"^- `(\w+)`: (.*)$", body, re.MULTILINE):
-        items.append(f"`{camel(name)}` ({text.split(';')[0].strip()})")
+    found = re.findall(r"^- `(\w+)`: (.*)$", body, re.MULTILINE)
+    items = [f"`{camel(n)}` ({t.split(';')[0].strip()})" for n, t in found]
     return ", ".join(items) if items else "none"
-
-
-def table_result(body: str) -> str:
-    """Return the result text of a catalog entry."""
-    found = re.search(r"^\*\*Result:\*\* (.*)$", body, re.MULTILINE)
-    return short(found[1]) if found else "see the function"
 
 
 def forms_text(name: str, forms: set[str]) -> str:
@@ -597,13 +579,6 @@ def page_block() -> str:
     return "\n".join(lines)
 
 
-def replace_block(page: str, block: str) -> str:
-    """Return the page with the generated block replaced."""
-    start = page.index(BEGIN)
-    end = page.index(END) + len(END)
-    return page[:start] + block + page[end:]
-
-
 def outputs() -> dict[pathlib.Path, str]:
     """Return the text of each file that the generator owns."""
     plain, measured, propagate = split_functions()
@@ -622,22 +597,28 @@ def outputs() -> dict[pathlib.Path, str]:
     return files
 
 
+def differing(files: dict[pathlib.Path, str]) -> list[pathlib.Path]:
+    """Return the paths whose text is not the text of the files."""
+    return [
+        path for path, text in files.items()
+        if (path.read_text(encoding="utf-8") if path.is_file() else None) != text
+    ]
+
+
 def main() -> int:
     """Write the files, or with --check compare them."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail when a file differs")
-    args = parser.parse_args()
-    bad = 0
-    for path, text in outputs().items():
-        have = path.read_text(encoding="utf-8") if path.is_file() else None
-        if args.check:
-            if have != text:
-                print(f"gen_swift: {path.relative_to(ROOT)} differs; run tools/gen_swift.py")
-                bad = 1
-        elif have != text:
+    check = parser.parse_args().check
+    files = outputs()
+    stale = differing(files)
+    for path in stale:
+        if check:
+            print(f"gen_swift: {path.relative_to(ROOT)} differs; run tools/gen_swift.py")
+        else:
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
-    return bad
+            path.write_text(files[path], encoding="utf-8")
+    return 1 if (check and stale) else 0
 
 
 if __name__ == "__main__":

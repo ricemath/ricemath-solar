@@ -1,0 +1,1 @@
+- fixed post-check: reuse gen_kotlin camel/short/table_result/replace_block, new main, drop unused const
