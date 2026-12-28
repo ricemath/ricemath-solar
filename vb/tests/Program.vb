@@ -190,7 +190,6 @@ Module Program
         Check(code.Success AndAlso output.Success, "page has no example or output")
         Dim file As String = System.IO.File.ReadAllText("vb/example/Program.vb").Replace(vbCrLf, vbLf)
         Check(file.Trim() = code.Groups(1).Value.Trim(), "vb/example/Program.vb is not the example of the page")
-        Dim exe As String = Path.Combine(AppContext.BaseDirectory, "..", "Example", "Example.dll")
         Dim expected As String = output.Groups(1).Value.Trim().Replace(vbCrLf, vbLf)
         Dim given As String = Environment.GetEnvironmentVariable("RICEMATH_SOLAR_PAGE_OUTPUT")
         Check(given IsNot Nothing, "RICEMATH_SOLAR_PAGE_OUTPUT is not set")
