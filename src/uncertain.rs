@@ -230,20 +230,7 @@ pub(crate) fn assemble<T: Float, const N: usize>(
             *derivative = 0.0;
         }
     }
-    let mut var = 0.0_f64;
-    for (i, (gi, ui)) in g.iter().zip(&u).enumerate() {
-        for (j, (gj, uj)) in g.iter().zip(&u).enumerate() {
-            let c = match &r {
-                Some(m) => *m
-                    .get(i)
-                    .and_then(|row| row.get(j))
-                    .ok_or(UncertainError::InvalidCorrelation)?,
-                None if i == j => 1.0,
-                None => 0.0,
-            };
-            var += gi * gj * ui * uj * c;
-        }
-    }
+    let var = variance(&g, &u, &r);
     let sd = if var > 0.0 { var.sqrt() } else { 0.0 };
     if !sd.is_finite() {
         return Err(UncertainError::Unavailable { reason: "std_dev" });
@@ -464,20 +451,14 @@ pub(crate) type CorrMatrix<const N: usize> = Option<[[f64; N]; N]>;
 
 fn variance<const N: usize>(g: &[f64; N], u: &[f64; N], r: &CorrMatrix<N>) -> f64 {
     let mut var = 0.0_f64;
-    for (i, ((gi, ui), row)) in g
-        .iter()
-        .zip(u)
-        .zip(r.as_ref().unwrap_or(&[[0.0; N]; N]))
-        .enumerate()
-    {
-        for (j, ((gj, uj), entry)) in g.iter().zip(u).zip(row).enumerate() {
-            let c = if r.is_some() {
-                *entry
-            } else if i == j {
-                1.0
-            } else {
-                0.0
-            };
+    let mut rows = r.iter().flatten();
+    for (i, (gi, ui)) in g.iter().zip(u).enumerate() {
+        let mut entries = rows.next().into_iter().flatten();
+        for (j, (gj, uj)) in g.iter().zip(u).enumerate() {
+            let c = entries
+                .next()
+                .copied()
+                .unwrap_or(if i == j { 1.0 } else { 0.0 });
             var += gi * gj * ui * uj * c;
         }
     }
