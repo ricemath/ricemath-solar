@@ -1,0 +1,13 @@
+{
+    "name": "ricemath/solar",
+    "description": "Solar position, air mass, sky light on a panel, cell temperature and panel power for PHP, over the RiceMath Solar C library with FFI.",
+    "type": "library",
+    "license": "MIT OR Apache-2.0",
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "files": ["src/autoload.php"]
+    }
+}
