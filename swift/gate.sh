@@ -33,7 +33,7 @@ import sys
 
 out = pathlib.Path(sys.argv[1])
 page = pathlib.Path("swift/README.md").read_text(encoding="utf-8")
-code = re.search(r"```swift\n(.*?)```", page, re.DOTALL)
+code = re.search(r"## Complete example.*?```swift\n(.*?)```", page, re.DOTALL)
 text = re.search(r"The output is:\n\n```text\n(.*?)```", page, re.DOTALL)
 if not code or not text:
     sys.exit("swift/gate.sh: the page has no example or no output block")

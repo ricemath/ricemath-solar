@@ -1,4 +1,4 @@
-"""Write the Swift wrapper files, the function table of the page and the list of unwrapped functions.
+"""Write the Swift wrapper files, the function table of the page and the unwrapped function list.
 
 The C headers in capi/include are the input. Run it without an option to write the files, or with
 --check to fail when a file differs from what it would write. It uses the standard library only.
@@ -409,10 +409,10 @@ def propagate_source(func: Func) -> list[str]:
     extra_arg = "".join(f"({swift_ident(p.name)} ? 1 : 0), " for p in extra)
     n_in, n_out = func.n_in, func.n_out
     arguments = f"value: [Double], stdDev: [Double], corr: [Double]? = nil, {extra_decl}"
-    lines = [
+    return [
         f"/// Calls `rm_solar_{func.name}`: {n_in} inputs, {n_out} outputs.",
-        f"public func {name}Propagate({arguments}wantGradient: Bool = false) throws"
-        " -> PropagateResult {",
+        (f"public func {name}Propagate({arguments}wantGradient: Bool = false) throws"
+         " -> PropagateResult {"),
         f"    try checkPropagate(value, stdDev, corr, inputs: {n_in})",
         f"    var outValue = [Double](repeating: 0, count: {n_out})",
         f"    var outStd = [Double](repeating: 0, count: {n_out})",
@@ -428,7 +428,6 @@ def propagate_source(func: Func) -> list[str]:
         "        gradient: wantGradient ? grad : nil)",
         "}",
     ]
-    return lines
 
 
 CHECK_PROPAGATE = """
@@ -450,8 +449,8 @@ func checkPropagate(_ value: [Double], _ stdDev: [Double], _ corr: [Double]?,
 def dispatch_source(funcs: list[Func]) -> list[str]:
     """Return the Swift lines of the call by C name for the propagate functions."""
     lines = [
-        "/// Calls a propagate function by the C name of the plain function (for example"
-        " `ross_temperature`).",
+        ("/// Calls a propagate function by the C name of the plain function (for example"
+         " `ross_temperature`)."),
         "public func propagateByName(_ name: String, value: [Double], stdDev: [Double],",
         "                            corr: [Double]? = nil, backtrack: Bool = false,",
         "                            wantGradient: Bool = false) throws -> PropagateResult {",
@@ -465,7 +464,7 @@ def dispatch_source(funcs: list[Func]) -> list[str]:
             f"        return try {camel(base)}Propagate(value: value, stdDev: stdDev, corr: corr,",
             f"            {extra}wantGradient: wantGradient)",
         ]
-    lines += ['    default:', '        throw SolarError(field: "name", reason: "unknown function")',
+    lines += ["    default:", '        throw SolarError(field: "name", reason: "unknown function")',
               "    }", "}"]
     return lines
 
@@ -576,9 +575,9 @@ def page_block() -> str:
     """Return the generated part of the page."""
     checker = load_checker()
     lines = [BEGIN, "", "## Function table", "",
-             "Each name is a function of the module `RiceMathSolar`. The `Float` form takes `Float`"
-             " inputs and gives a `Float` result. The `Measured` form takes a value and a standard"
-             " deviation for each input.", "",
+             ("Each name is a function of the module `RiceMathSolar`. The `Float` form takes"
+              " `Float` inputs and gives a `Float` result. The `Measured` form takes a value and a"
+              " standard deviation for each input."), "",
              "| Function | Inputs | Result | Forms |", "| --- | --- | --- | --- |"]
     lines += function_rows(checker)
     lines += ["", "## Bulk calls", "", "| Function | What it does |", "| --- | --- |"]

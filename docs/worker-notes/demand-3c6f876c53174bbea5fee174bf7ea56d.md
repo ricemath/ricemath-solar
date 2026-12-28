@@ -5,3 +5,4 @@ t14: started cargo build in bg; writing gen_swift.py
 t16: wrote tools/gen_swift.py; next Package.swift, modulemap, Bulk.swift, build
 t19: wrote Bulk.swift; building
 t24: tests written, running swift test
+t29: gate.sh+page written; running ruff, gate
