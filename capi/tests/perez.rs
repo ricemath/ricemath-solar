@@ -174,27 +174,27 @@ mod tests {
         os: [f64; 3],
         r: &[&str; 15],
     ) {
-            let parts = [u.isotropic, u.circumsolar, u.horizon];
-            let plain_parts = [p.isotropic, p.circumsolar, p.horizon];
-            for (i, o) in parts.iter().enumerate() {
-                if o.note == 2 {
-                    // Unavailable at a seam: no value (NaN) and note 2.
-                    assert!(o.value.is_nan() && o.std_dev.is_nan(), "{r:?} part {i}");
-                    continue;
-                }
-                assert_eq!(
-                    o.value.to_bits(),
-                    plain_parts[i].to_bits(),
-                    "{r:?} part {i}"
-                );
-                if ov[i].is_nan() {
-                    // The strict propagate form has no value at a seam; the _u form still has one.
-                    continue;
-                }
-                assert_eq!(ov[i].to_bits(), plain_parts[i].to_bits(), "{r:?} part {i}");
-                let tol = 1e-9 * os[i].abs().max(1.0);
-                assert!((o.std_dev - os[i]).abs() <= tol, "{r:?} part {i} std_dev");
+        let parts = [u.isotropic, u.circumsolar, u.horizon];
+        let plain_parts = [p.isotropic, p.circumsolar, p.horizon];
+        for (i, o) in parts.iter().enumerate() {
+            if o.note == 2 {
+                // Unavailable at a seam: no value (NaN) and note 2.
+                assert!(o.value.is_nan() && o.std_dev.is_nan(), "{r:?} part {i}");
+                continue;
             }
+            assert_eq!(
+                o.value.to_bits(),
+                plain_parts[i].to_bits(),
+                "{r:?} part {i}"
+            );
+            if ov[i].is_nan() {
+                // The strict propagate form has no value at a seam; the _u form still has one.
+                continue;
+            }
+            assert_eq!(ov[i].to_bits(), plain_parts[i].to_bits(), "{r:?} part {i}");
+            let tol = 1e-9 * os[i].abs().max(1.0);
+            assert!((o.std_dev - os[i]).abs() <= tol, "{r:?} part {i} std_dev");
+        }
     }
 
     #[test]
