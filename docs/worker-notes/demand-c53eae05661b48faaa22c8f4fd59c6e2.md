@@ -8,3 +8,4 @@ Both targeted C files compile with every v1 warning flag and -fanalyzer. Go test
 C checks pass. Python 3.14 tokenization required adjusting the string-splitting approach; no invalid source was written. Continuing focused Go and generator checks.
 Go tests pass; Go lint exposed two enlarged tests, now split at existing assertions. Python commands now use asyncio's explicit argument-vector API; validating its capture, errors and timeout behavior next. Added types at all listed JS statistics sites.
 All eight Python files pass Ruff without their six baseline rows. Fixture integrity passes; baseline.txt is unchanged because it contained no listed sites. Running workspace Clippy, Go lint and tests, then checking generator and command behavior.
+Workspace Clippy and all focused Go checks pass (golangci-lint: 0 issues). Checking the COBOL --check and Fortran Rust tests and minimizing formatting churn while preserving all string values.
