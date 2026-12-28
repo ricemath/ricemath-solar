@@ -4,6 +4,7 @@ Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature
 
 ## Unreleased
 
+- R: the install section of `r/README.md` works as written. The build command of the C library comes first, then `R CMD INSTALL r` with no variable in a checkout; a folder elsewhere sets the two variables with full paths. The gate installs with those commands into a temporary library, with neither variable set.
 - Pages: Kotlin, PHP, Swift and Visual Basic have a page that says the package is in preparation; the Languages line links to them.
 - C library: the shared library names itself by its file name (SONAME on Linux, install name on macOS), so a program that links with it still starts when the library is installed in another folder. Test: `capi/tests/soname.rs`.
 - C archives: every public header of `capi/include/` is in each archive (`ricemath_solar_bulk.h` was missing). The release workflow compiles each header alone and all together in C99 and C++11, and checks that each header is in the archive list. Test: `capi/tests/c_release_workflow.rs`.
