@@ -30,9 +30,9 @@ fn call64(a: &[f64], part: &str) -> (i32, f64) {
     let mut d = detail();
     let mut y = [0.0_f64; 1];
     let mut p = Parts::<f64>::default();
-    // SAFETY: all pointers refer to live, aligned locals that do not overlap.
-    let code = unsafe {
-        if part == "-" {
+    let code = if part == "-" {
+        // SAFETY: all pointers refer to live, aligned locals that do not overlap.
+        unsafe {
             c::rm_solar_perez_sky_diffuse(
                 a[0],
                 a[1],
@@ -45,7 +45,10 @@ fn call64(a: &[f64], part: &str) -> (i32, f64) {
                 y.as_mut_ptr(),
                 &raw mut d,
             )
-        } else {
+        }
+    } else {
+        // SAFETY: all pointers refer to live, aligned locals that do not overlap.
+        unsafe {
             c::rm_solar_perez_components(
                 a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], &raw mut p, &raw mut d,
             )
@@ -64,9 +67,9 @@ fn call32(a: &[f32], part: &str) -> (i32, f64) {
     let mut d = detail();
     let mut y = [0.0_f32; 1];
     let mut p = Parts::<f32>::default();
-    // SAFETY: all pointers refer to live, aligned locals that do not overlap.
-    let code = unsafe {
-        if part == "-" {
+    let code = if part == "-" {
+        // SAFETY: all pointers refer to live, aligned locals that do not overlap.
+        unsafe {
             c::rm_solar_perez_sky_diffuse_f32(
                 a[0],
                 a[1],
@@ -79,7 +82,10 @@ fn call32(a: &[f32], part: &str) -> (i32, f64) {
                 y.as_mut_ptr(),
                 &raw mut d,
             )
-        } else {
+        }
+    } else {
+        // SAFETY: all pointers refer to live, aligned locals that do not overlap.
+        unsafe {
             c::rm_solar_perez_components_f32(
                 a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], &raw mut p, &raw mut d,
             )
@@ -99,7 +105,10 @@ fn replay(data: &str, eps: f64, single: bool) -> (usize, usize) {
     for r in rows(data) {
         let a: Vec<f64> = r[1..=8].iter().map(|s| s.parse().unwrap()).collect();
         let (code, y) = if single {
-            let b: Vec<f32> = a.iter().map(|v| *v as f32).collect();
+            let b: Vec<f32> = a
+                .iter()
+                .map(|v| <f32 as ricemath_solar::Float>::from_f64(*v))
+                .collect();
             call32(&b, r[9])
         } else {
             call64(&a, r[9])
@@ -166,11 +175,14 @@ fn replay_perez_components_u_and_propagate_rows() {
         let mut u = core::mem::MaybeUninit::<PerezOut<f64>>::uninit();
         let (mut ov, mut os, mut on) = ([0.0_f64; 3], [0.0_f64; 3], [0_i32; 3]);
         // SAFETY: all pointers refer to live, aligned locals that do not overlap.
-        let (plain, code, pcode) = unsafe {
-            let plain = c::rm_solar_perez_components(
+        let plain = unsafe {
+            c::rm_solar_perez_components(
                 a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], &raw mut p, &raw mut d,
-            );
-            let code = c::measured::exports::rm_solar_perez_components_u(
+            )
+        };
+        // SAFETY: all pointers refer to live, aligned locals that do not overlap.
+        let code = unsafe {
+            c::measured::exports::rm_solar_perez_components_u(
                 m[0],
                 m[1],
                 m[2],
@@ -181,8 +193,11 @@ fn replay_perez_components_u_and_propagate_rows() {
                 m[7],
                 u.as_mut_ptr(),
                 &raw mut d,
-            );
-            let pcode = c::propagate::exports::rm_solar_perez_components_propagate(
+            )
+        };
+        // SAFETY: all pointers refer to live, aligned locals that do not overlap.
+        let pcode = unsafe {
+            c::propagate::exports::rm_solar_perez_components_propagate(
                 a.as_ptr(),
                 s.as_ptr(),
                 core::ptr::null(),
@@ -191,8 +206,7 @@ fn replay_perez_components_u_and_propagate_rows() {
                 on.as_mut_ptr(),
                 core::ptr::null_mut(),
                 &raw mut d,
-            );
-            (plain, code, pcode)
+            )
         };
         assert_eq!(plain, 0, "{r:?}");
         assert_eq!(code, pcode, "{r:?}: _u and _propagate agree on the status");
