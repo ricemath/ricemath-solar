@@ -34,6 +34,13 @@ foreach ($classes as $class) {
     }
 }
 
+// Given a batch function of the Rust crate, when the page maps it to a bulk call, then the function exists.
+preg_match_all("~`Bulk::call\\('(\\w+)'~", $page, $batch);
+check($batch[1] !== [], 'the page maps no batch function to a bulk call');
+foreach ($batch[1] as $name) {
+    check(Bulk::functionId($name) >= 0, "no bulk function $name");
+}
+
 // Given the example of the page, when it runs, then its output is the output of the page.
 check(preg_match('~## Complete example.*?```php\n(.*?)```.*?The output is:\s*```text\n(.*?)```~s', $page, $match) === 1, 'no example and output on the page');
 $folder = repoRoot() . '/target/php';

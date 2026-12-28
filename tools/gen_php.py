@@ -378,7 +378,8 @@ def table_inputs(body: str, names: list[str]) -> str:
     """Return the inputs of a catalog entry with their units."""
     items = []
     for name, text in re.findall(r"^- `(\w+)`: (.*)$", body, re.MULTILINE):
-        items.append(f"`${camel(name)}` ({text.split(';')[0].strip()})")
+        unit = text.split(";")[0].strip().rstrip(":")
+        items.append(f"`${camel(name)}` ({unit})")
     return ", ".join(items) if items else ", ".join(f"`${n}`" for n in names) or "none"
 
 
@@ -417,7 +418,7 @@ def forms_text(group: Group) -> str:
     words = {"plain": "", "f32": " (single precision)",
              "measured": " (value and standard deviation)",
              "f32_measured": " (single precision, value and standard deviation)",
-             "propagate": " (arrays, several results)"}
+             "propagate": " (arrays)"}
     return ", ".join(f"`{php_name(f.name)}`{words[form_of(f.name)]}" for f in group.funcs)
 
 
@@ -460,6 +461,26 @@ def bulk_rows(funcs: list[Func]) -> list[str]:
     return rows
 
 
+def batch_rows() -> list[str]:
+    """Return the table lines of the batch functions of the Rust crate."""
+    names: set[str] = set()
+    for path in sorted((ROOT / "src").glob("*.rs")):
+        names.update(re.findall(r"^pub fn (\w+_batch\w*)", path.read_text(encoding="utf-8"),
+                                re.MULTILINE))
+    fixed = {
+        "call_batch": "Bulk::call", "call_batch_f32": "Bulk::callF32",
+        "call_batch_stats": "Bulk::callStats", "call_batch_stats_f32": "Bulk::callStatsF32",
+    }
+    rows = []
+    for name in sorted(names):
+        if name in fixed:
+            rows.append(f"| `{name}` | `{fixed[name]}` |")
+        else:
+            rows.append(f"| `{name}` | `Bulk::call('{name.removesuffix('_batch')}', $inputs, $rows)` |")
+    rows.append("| `function_by_id`, `function_by_name` | `Bulk::functionId` |")
+    return rows
+
+
 def page_block(funcs: list[Func], signatures: dict[str, str]) -> str:
     """Return the generated part of the page."""
     checker = load_checker()
@@ -481,7 +502,9 @@ def page_block(funcs: list[Func], signatures: dict[str, str]) -> str:
         sections.append(group_section(group, body, checker, signatures))
     lines += rows
     lines += ["", "## Bulk and batch calls", "", "| Method | C function |", "| --- | --- |"]
-    lines += [*bulk_rows(funcs), "", "## Functions", ""]
+    lines += [*bulk_rows(funcs), "", "These batch functions of the Rust crate are done by the bulk calls:",
+              "", "| Rust function | PHP |", "| --- | --- |", *batch_rows(), "",
+              "## Functions", ""]
     lines += sections
     have = {checker.normal(g.key) for g in groups}
     gaps = sorted(n for n in checker.public_names(ROOT) if checker.normal(n) not in have)
