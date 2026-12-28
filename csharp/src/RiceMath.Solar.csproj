@@ -10,7 +10,8 @@
     <PackageId>RiceMath.Solar</PackageId>
     <Version>0.1.2</Version>
     <Description>Solar position and irradiance calculations over the RiceMath C library.</Description>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
+    <PackageTags>solar;sun-position;irradiance;photovoltaic;ricemath;native</PackageTags>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <RepositoryUrl>https://github.com/ricemath/ricemath-solar</RepositoryUrl>
@@ -18,11 +19,11 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
-    <!-- Folder that holds runtimes/<rid>/native/ files; the gate and nuget.yml set it. -->
-    <NativeStage></NativeStage>
+    <!-- Folder that holds <rid>/native/<file> for each platform; csharp/pack.sh sets it. -->
+    <NativeDir></NativeDir>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
-    <None Include="$(NativeStage)/runtimes/**" Pack="true" PackagePath="runtimes/" Condition="'$(NativeStage)' != ''" />
+    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes/" Visible="false" Condition="'$(NativeDir)' != ''" />
   </ItemGroup>
 </Project>
