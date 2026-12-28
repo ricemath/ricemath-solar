@@ -11,6 +11,9 @@ import sys
 import types
 from dataclasses import dataclass
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from gen_kotlin import camel, replace_block, table_result
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADERS = ("ricemath_solar.h", "ricemath_solar_bulk.h", "ricemath_solar_uncertain.h")
 SRC = ROOT / "php/src"
@@ -61,12 +64,6 @@ class Struct:
     name: str
     text: str
     fields: tuple[Param, ...]
-
-
-def camel(snake: str) -> str:
-    """Return the lower camel case spelling of a snake case name."""
-    head, *tail = snake.split("_")
-    return head + "".join(part[:1].upper() + part[1:] for part in tail)
 
 
 def upper_camel(snake: str) -> str:
@@ -368,12 +365,6 @@ def load_checker() -> types.ModuleType:
     return importlib.import_module("check_pages")
 
 
-def short(text: str) -> str:
-    """Return the first sentence of a text, without a pipe."""
-    first = re.split(r"(?<=[a-z0-9)`])\.(?:\s|$)", text.strip(), maxsplit=1)[0]
-    return first.replace("|", "/").replace("\n", " ").strip()
-
-
 def table_inputs(body: str, names: list[str]) -> str:
     """Return the inputs of a catalog entry with their units."""
     items = []
@@ -381,12 +372,6 @@ def table_inputs(body: str, names: list[str]) -> str:
         unit = text.split(";")[0].strip().rstrip(":")
         items.append(f"`${camel(name)}` ({unit})")
     return ", ".join(items) if items else ", ".join(f"`${n}`" for n in names) or "none"
-
-
-def table_result(body: str) -> str:
-    """Return the result text of a catalog entry."""
-    found = re.search(r"^\*\*Result:\*\* (.*)$", body, re.MULTILINE)
-    return short(found[1]) if found else "see the function"
 
 
 @dataclass
@@ -514,13 +499,6 @@ def page_block(funcs: list[Func], signatures: dict[str, str]) -> str:
     return "\n".join([*lines, END])
 
 
-def replace_block(page: str, block: str) -> str:
-    """Return the page with the generated block replaced."""
-    start = page.index(BEGIN)
-    end = page.index(END) + len(END)
-    return page[:start] + block + page[end:]
-
-
 def gaps_source(funcs: list[Func]) -> str:
     """Return the list of C functions that have no PHP call."""
     lines = []
@@ -553,18 +531,15 @@ def main() -> int:
     """Write the files, or with --check compare them."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail when a file differs")
-    args = parser.parse_args()
-    bad = 0
-    for path, text in outputs().items():
-        have = path.read_text(encoding="utf-8") if path.is_file() else None
-        if args.check:
-            if have != text:
-                print(f"gen_php: {path.relative_to(ROOT)} differs; run tools/gen_php.py")
-                bad = 1
-        elif have != text:
+    check = parser.parse_args().check
+    stale = [p for p, t in outputs().items() if not p.is_file() or p.read_text("utf-8") != t]
+    for path in stale:
+        if check:
+            print(f"gen_php: {path.relative_to(ROOT)} differs; run tools/gen_php.py")
+        else:
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
-    return bad
+            path.write_text(outputs()[path], encoding="utf-8")
+    return 1 if (check and stale) else 0
 
 
 if __name__ == "__main__":
