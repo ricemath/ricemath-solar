@@ -190,6 +190,10 @@ fn solve<T: Float>(lo: T, hi: T, f: impl Fn(T) -> (T, T)) -> T {
     w
 }
 
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the public De Soto signature has ten inputs; grouping them would change the public API"
+)]
 /// Calculate the five single-diode circuit values of a module at one irradiance and cell
 /// temperature from its reference values (De Soto model). Use it before the circuit functions.
 ///
@@ -230,10 +234,6 @@ fn solve<T: Float>(lo: T, hi: T, f: impl Fn(T) -> (T, T)) -> T {
 ///
 /// Optional reading: [single-diode model](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell). These
 /// articles explain the ideas; they are not scientific citations for this implementation.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the public De Soto signature has ten inputs; grouping them would change the public API"
-)]
 pub fn desoto_parameters<T: Float>(
     s: T,
     t_cell: T,
