@@ -9,11 +9,6 @@
 //!
 //! The measured type is the shared type [`Measured`] of `ricemath-core`, which the ricemath libraries use in common, so a measured value of one library goes into another with no conversion. Read it with `value()` and `std_dev()`; `Measured::from_fraction` makes an input with no uncertainty.
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "stays: about 60 sites index fixed-size arrays by loops bounded by their const length; a checked get would add error paths that never run"
-)]
-
 use crate::{Error, Float};
 use core::fmt;
 
@@ -156,34 +151,37 @@ fn check_std_dev<T: Float>(std_devs: &[T]) -> Result<(), UncertainError> {
 fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     const TOL: f64 = 1e-12;
     let bad = UncertainError::InvalidCorrelation;
-    for i in 0..N {
-        if (r[i][i] - 1.0).abs() > 0.0 {
+    for (i, row) in r.iter().enumerate() {
+        if (*row.get(i).ok_or(bad)? - 1.0).abs() > 0.0 {
             return Err(bad);
         }
-        for j in 0..i {
-            if (r[i][j] - r[j][i]).abs() > TOL || !r[i][j].is_finite() {
+        for (j, entry) in row.iter().enumerate().take(i) {
+            let transpose = r.get(j).and_then(|row| row.get(i)).ok_or(bad)?;
+            if (*entry - *transpose).abs() > TOL || !entry.is_finite() {
                 return Err(bad);
             }
         }
     }
     let mut l = [[0.0_f64; N]; N];
-    for j in 0..N {
-        let mut d = r[j][j];
-        for x in l[j].iter().take(j) {
+    for (j, row) in r.iter().enumerate() {
+        let (before, rest) = l.split_at_mut(j);
+        let (pivot_row, after) = rest.split_first_mut().ok_or(bad)?;
+        let mut d = *row.get(j).ok_or(bad)?;
+        for x in pivot_row.iter().take(j) {
             d -= x * x;
         }
         if d < -TOL {
             return Err(bad);
         }
         let piv = if d > TOL { d.sqrt() } else { 0.0 };
-        l[j][j] = piv;
-        for i in (j + 1)..N {
-            let mut s = r[i][j];
-            for (a, b) in l[i].iter().zip(l[j].iter()).take(j) {
+        *pivot_row.get_mut(j).ok_or(bad)? = piv;
+        for (other, source) in after.iter_mut().zip(r.iter().skip(before.len() + 1)) {
+            let mut s = *source.get(j).ok_or(bad)?;
+            for (a, b) in other.iter().zip(pivot_row.iter()).take(j) {
                 s -= a * b;
             }
             if piv > 0.0 {
-                l[i][j] = s / piv;
+                *other.get_mut(j).ok_or(bad)? = s / piv;
             } else if s.abs() > TOL {
                 return Err(bad);
             }
@@ -215,62 +213,44 @@ pub(crate) fn assemble<T: Float, const N: usize>(
     check_std_dev(std_devs)?;
     let r = match corr {
         Some(m) => {
-            let mut c = [[0.0_f64; N]; N];
-            for i in 0..N {
-                for j in 0..N {
-                    c[i][j] = m[i][j].to_f64();
-                }
-            }
+            let c = m.map(|row| row.map(Float::to_f64));
             check_correlation(&c)?;
             Some(c)
         }
         None => None,
     };
     let value = plain?;
-    let u: [f64; N] = core::array::from_fn(|i| std_devs[i].to_f64());
+    let u: [f64; N] = std_devs.map(Float::to_f64);
     let mut g = gradient;
-    for i in 0..N {
-        if !g[i].is_finite() {
-            if strict || u[i] > 0.0 {
-                return Err(UncertainError::Unavailable {
-                    reason: spec.names[i],
-                });
+    for ((derivative, uncertainty), name) in g.iter_mut().zip(&u).zip(spec.names) {
+        if !derivative.is_finite() {
+            if strict || *uncertainty > 0.0 {
+                return Err(UncertainError::Unavailable { reason: name });
             }
-            g[i] = 0.0;
+            *derivative = 0.0;
         }
     }
-    let mut var = 0.0_f64;
-    for i in 0..N {
-        for j in 0..N {
-            let c = match &r {
-                Some(m) => m[i][j],
-                None if i == j => 1.0,
-                None => 0.0,
-            };
-            var += g[i] * g[j] * u[i] * u[j] * c;
-        }
-    }
+    let var = variance(&g, &u, &r);
     let sd = if var > 0.0 { var.sqrt() } else { 0.0 };
     if !sd.is_finite() {
         return Err(UncertainError::Unavailable { reason: "std_dev" });
     }
     let mut warning = None;
-    for i in 0..N {
-        let v = values[i].to_f64();
-        let (lo, hi) = spec.ranges[i];
-        let low = lo.is_some_and(|lo| v - 2.0 * u[i] < lo);
-        let high = hi.is_some_and(|hi| v + 2.0 * u[i] > hi);
-        if u[i] > 0.0 && (low || high) {
-            warning = Some(Warning::NearLimit {
-                input: spec.names[i],
-            });
+    for (((value, uncertainty), (lo, hi)), name) in
+        values.iter().zip(&u).zip(spec.ranges).zip(spec.names)
+    {
+        let v = value.to_f64();
+        let low = lo.is_some_and(|lo| v - 2.0 * uncertainty < lo);
+        let high = hi.is_some_and(|hi| v + 2.0 * uncertainty > hi);
+        if *uncertainty > 0.0 && (low || high) {
+            warning = Some(Warning::NearLimit { input: name });
             break;
         }
     }
     Ok(Propagated {
         value,
         std_dev: T::from_f64(sd),
-        gradient: core::array::from_fn(|i| T::from_f64(g[i])),
+        gradient: g.map(T::from_f64),
         warning,
     })
 }
@@ -297,14 +277,13 @@ impl<const N: usize> Dual<N> {
         Self { v, g: [0.0; N] }
     }
     pub(crate) fn var(v: f64, i: usize) -> Self {
-        let mut g = [0.0; N];
-        g[i] = 1.0;
+        let g = core::array::from_fn(|index| if index == i { 1.0 } else { 0.0 });
         Self { v, g }
     }
     fn lift(self, v: f64, d: f64) -> Self {
         Self {
             v,
-            g: core::array::from_fn(|i| d * self.g[i]),
+            g: self.g.map(|derivative| d * derivative),
         }
     }
     pub(crate) fn exp(self) -> Self {
@@ -371,7 +350,7 @@ impl<const N: usize> Dual<N> {
         let r2 = x.v * x.v + self.v * self.v;
         Self {
             v: Float::atan2(self.v, x.v),
-            g: core::array::from_fn(|i| (x.v * self.g[i] - self.v * x.g[i]) / r2),
+            g: zip_gradients(self.g, x.g, |a, b| (x.v * a - self.v * b) / r2),
         }
     }
     /// Cosine of an angle in degrees.
@@ -384,12 +363,24 @@ impl<const N: usize> Dual<N> {
     }
 }
 
+fn zip_gradients<const N: usize>(
+    a: [f64; N],
+    b: [f64; N],
+    f: impl Fn(f64, f64) -> f64,
+) -> [f64; N] {
+    let mut out = [0.0; N];
+    for ((entry, left), right) in out.iter_mut().zip(a).zip(b) {
+        *entry = f(left, right);
+    }
+    out
+}
+
 impl<const N: usize> core::ops::Add for Dual<N> {
     type Output = Self;
     fn add(self, o: Self) -> Self {
         Self {
             v: self.v + o.v,
-            g: core::array::from_fn(|i| self.g[i] + o.g[i]),
+            g: zip_gradients(self.g, o.g, |a, b| a + b),
         }
     }
 }
@@ -398,7 +389,7 @@ impl<const N: usize> core::ops::Sub for Dual<N> {
     fn sub(self, o: Self) -> Self {
         Self {
             v: self.v - o.v,
-            g: core::array::from_fn(|i| self.g[i] - o.g[i]),
+            g: zip_gradients(self.g, o.g, |a, b| a - b),
         }
     }
 }
@@ -407,7 +398,7 @@ impl<const N: usize> Dual<N> {
     fn product(self, o: Self) -> Self {
         Self {
             v: self.v * o.v,
-            g: core::array::from_fn(|i| self.g[i] * o.v + self.v * o.g[i]),
+            g: zip_gradients(self.g, o.g, |a, b| a * o.v + self.v * b),
         }
     }
     /// The quotient rule.
@@ -415,7 +406,7 @@ impl<const N: usize> Dual<N> {
         let q = self.v / o.v;
         Self {
             v: q,
-            g: core::array::from_fn(|i| (self.g[i] - q * o.g[i]) / o.v),
+            g: zip_gradients(self.g, o.g, |a, b| (a - q * b) / o.v),
         }
     }
 }
@@ -460,14 +451,15 @@ pub(crate) type CorrMatrix<const N: usize> = Option<[[f64; N]; N]>;
 
 fn variance<const N: usize>(g: &[f64; N], u: &[f64; N], r: &CorrMatrix<N>) -> f64 {
     let mut var = 0.0_f64;
-    for i in 0..N {
-        for j in 0..N {
-            let c = match r {
-                Some(m) => m[i][j],
-                None if i == j => 1.0,
-                None => 0.0,
-            };
-            var += g[i] * g[j] * u[i] * u[j] * c;
+    let mut rows = r.iter().flatten();
+    for (i, (gi, ui)) in g.iter().zip(u).enumerate() {
+        let mut entries = rows.next().into_iter().flatten();
+        for (j, (gj, uj)) in g.iter().zip(u).enumerate() {
+            let c = entries
+                .next()
+                .copied()
+                .unwrap_or(if i == j { 1.0 } else { 0.0 });
+            var += gi * gj * ui * uj * c;
         }
     }
     if var > 0.0 { var } else { 0.0 }
@@ -481,12 +473,7 @@ fn corr_matrix<T: Float, const N: usize>(
     check_std_dev(std_devs)?;
     match corr {
         Some(m) => {
-            let mut c = [[0.0_f64; N]; N];
-            for i in 0..N {
-                for j in 0..N {
-                    c[i][j] = m[i][j].to_f64();
-                }
-            }
+            let c = m.map(|row| row.map(Float::to_f64));
             check_correlation(&c)?;
             Ok(Some(c))
         }
@@ -500,6 +487,28 @@ struct Resolved<const N: usize, const M: usize> {
     gradient: [Option<[f64; N]>; M],
     reason: [&'static str; M],
     warn: Option<&'static str>,
+}
+
+/// Moves to a seam along its deciding gradient with eight Newton steps.
+fn seam_point<const N: usize, const M: usize, const K: usize>(
+    x: &[f64; N],
+    k: usize,
+    eval: &impl Fn(&[f64; N], u32) -> Model<N, M, K>,
+) -> [f64; N] {
+    let mut xs = *x;
+    for _ in 0..8 {
+        let Some(dk) = eval(&xs, 0).dec.get(k).copied() else {
+            break;
+        };
+        let n2: f64 = dk.g.iter().map(|a| a * a).sum();
+        if n2 <= 0.0 || dk.v == 0.0 {
+            break;
+        }
+        for (value, derivative) in xs.iter_mut().zip(dk.g) {
+            *value -= dk.v / n2 * derivative;
+        }
+    }
+    xs
 }
 
 /// Finds the seams within 2 standard deviations of the deciding quantity, calculates the step
@@ -519,33 +528,23 @@ where
     let mut mask = 0_u32;
     let mut step = [[0.0_f64; K]; M];
     let mut warn = None;
-    for k in 0..K {
-        let d = base.dec[k];
+    for (k, (d, seam)) in base.dec.iter().zip(seams).enumerate() {
         let sd = variance(&d.g, u, r).sqrt();
         if !(sd > 0.0 && d.v.abs() <= 2.0 * sd) {
             continue;
         }
         mask |= 1 << k;
         if warn.is_none() {
-            warn = Some(seams[k].input);
+            warn = Some(seam.input);
         }
-        // Move to the seam along the gradient of the deciding quantity (Newton steps).
-        let mut xs = *x;
-        for _ in 0..8 {
-            let dk = eval(&xs, 0).dec[k];
-            let n2: f64 = dk.g.iter().map(|a| a * a).sum();
-            if n2 <= 0.0 || dk.v == 0.0 {
-                break;
-            }
-            for i in 0..N {
-                xs[i] -= dk.v / n2 * dk.g[i];
-            }
-        }
+        let xs = seam_point(x, k, eval);
         let a = eval(&xs, 0).out;
         let b = eval(&xs, 1 << k).out;
-        for m in 0..M {
-            let s = (a[m].v - b[m].v).abs();
-            step[m][k] = if s.is_finite() { s } else { f64::INFINITY };
+        for ((steps, left), right) in step.iter_mut().zip(a).zip(b) {
+            let s = (left.v - right.v).abs();
+            if let Some(entry) = steps.get_mut(k) {
+                *entry = if s.is_finite() { s } else { f64::INFINITY };
+            }
         }
     }
     let mut best_sd = [0.0_f64; M];
@@ -553,11 +552,11 @@ where
     let mut sub = mask;
     loop {
         let out = eval(x, sub).out;
-        for m in 0..M {
-            let sd = variance(&out[m].g, u, r).sqrt();
-            if sd >= best_sd[m] {
-                best_sd[m] = sd;
-                best_g[m] = out[m].g;
+        for ((output, sd_max), gradient) in out.iter().zip(&mut best_sd).zip(&mut best_g) {
+            let sd = variance(&output.g, u, r).sqrt();
+            if sd >= *sd_max {
+                *sd_max = sd;
+                *gradient = output.g;
             }
         }
         if sub == 0 {
@@ -567,22 +566,29 @@ where
     }
     let mut gradient = [None; M];
     let mut reason = [""; M];
-    for m in 0..M {
-        let s = step[m].iter().fold(0.0_f64, |a, b| a.max(*b));
-        let uu = best_sd[m];
+    for (((((gradient, reason), steps), uu), best), output) in gradient
+        .iter_mut()
+        .zip(&mut reason)
+        .zip(step)
+        .zip(best_sd)
+        .zip(best_g)
+        .zip(base.out)
+    {
+        let s = steps.iter().fold(0.0_f64, |a, b| a.max(*b));
         if mask == 0 {
-            gradient[m] = Some(base.out[m].g);
+            *gradient = Some(output.g);
         } else if s <= 0.01 * uu {
             let scale = if uu > 0.0 { (uu + s) / uu } else { 1.0 };
-            gradient[m] = Some(core::array::from_fn(|i| best_g[m][i] * scale));
+            *gradient = Some(best.map(|derivative| derivative * scale));
         } else {
-            let mut worst = 0;
-            for k in 0..K {
-                if step[m][k] > step[m][worst] {
-                    worst = k;
+            let mut worst = steps.first().copied().unwrap_or(0.0);
+            *reason = seams.first().map_or("", |seam| seam.reason);
+            for (step, seam) in steps.iter().zip(seams) {
+                if *step > worst {
+                    worst = *step;
+                    *reason = seam.reason;
                 }
             }
-            reason[m] = seams[worst].reason;
         }
     }
     Resolved {
@@ -651,41 +657,46 @@ where
 {
     let r = corr_matrix(call.std_devs, call.corr)?;
     let vals = plain?;
-    let x: [f64; N] = core::array::from_fn(|i| call.values[i].to_f64());
-    let u: [f64; N] = core::array::from_fn(|i| call.std_devs[i].to_f64());
+    let x: [f64; N] = call.values.map(Float::to_f64);
+    let u: [f64; N] = call.std_devs.map(Float::to_f64);
     let res = resolve(&x, &u, &r, seams, &eval);
     let mut first = None;
     let mut any = false;
-    let out = core::array::from_fn(|m| match res.gradient[m] {
-        None => {
-            first.get_or_insert(res.reason[m]);
-            OutputP::Unavailable {
-                reason: res.reason[m],
-            }
-        }
-        Some(g) => match assemble(
-            spec,
-            Ok(vals[m]),
-            call.values,
-            call.std_devs,
-            call.corr,
-            g,
-            call.strict,
-        ) {
-            Ok(mut p) => {
-                if p.warning.is_none() {
-                    p.warning = res.warn.map(|input| Warning::NearLimit { input });
-                }
-                any = true;
-                OutputP::Available(p)
-            }
-            Err(UncertainError::Unavailable { reason }) => {
+    let mut out = [OutputP::Unavailable {
+        reason: "no output",
+    }; M];
+    for (((output, gradient), reason), value) in
+        out.iter_mut().zip(res.gradient).zip(res.reason).zip(vals)
+    {
+        *output = match gradient {
+            None => {
                 first.get_or_insert(reason);
                 OutputP::Unavailable { reason }
             }
-            Err(_) => OutputP::Unavailable { reason: "std_dev" },
-        },
-    });
+            Some(g) => match assemble(
+                spec,
+                Ok(value),
+                call.values,
+                call.std_devs,
+                call.corr,
+                g,
+                call.strict,
+            ) {
+                Ok(mut p) => {
+                    if p.warning.is_none() {
+                        p.warning = res.warn.map(|input| Warning::NearLimit { input });
+                    }
+                    any = true;
+                    OutputP::Available(p)
+                }
+                Err(UncertainError::Unavailable { reason }) => {
+                    first.get_or_insert(reason);
+                    OutputP::Unavailable { reason }
+                }
+                Err(_) => OutputP::Unavailable { reason: "std_dev" },
+            },
+        };
+    }
     if any {
         Ok(out)
     } else {

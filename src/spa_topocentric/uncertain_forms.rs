@@ -3,11 +3,6 @@
 //!
 //! The hour-angle wrap, the refraction switch and the azimuth wrap are the seams.
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "arrays of fixed length indexed by bounded loops; the model is one block"
-)]
-
 use crate::position::{SiteU, TopocentricP, TopocentricU};
 use crate::spa_geocentric::wrap;
 use crate::spa_topocentric::spa_topocentric;
@@ -166,10 +161,15 @@ fn spa_topocentric_with(
         ],
     };
     multi(&spec, plain, &call, &seams, |x: &[f64; 10], sel| {
-        let d = |i: usize| Dual::<10>::var(x[i], i);
+        let mut index = 0;
+        let d = x.map(|value| {
+            let dual = Dual::<10>::var(value, index);
+            index += 1;
+            dual
+        });
         let (out, dec) = topocentric_dual(
-            [d(0), d(1), d(2), d(3)],
-            [d(4), d(5), d(6), d(7), d(8), d(9)],
+            [d[0], d[1], d[2], d[3]],
+            [d[4], d[5], d[6], d[7], d[8], d[9]],
             sel,
             0,
         );

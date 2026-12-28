@@ -190,6 +190,10 @@ fn solve<T: Float>(lo: T, hi: T, f: impl Fn(T) -> (T, T)) -> T {
     w
 }
 
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the public De Soto signature has ten inputs; grouping them would change the public API"
+)]
 /// Calculate the five single-diode circuit values of a module at one irradiance and cell
 /// temperature from its reference values (De Soto model). Use it before the circuit functions.
 ///
@@ -230,14 +234,13 @@ fn solve<T: Float>(lo: T, hi: T, f: impl Fn(T) -> (T, T)) -> T {
 ///
 /// Optional reading: [single-diode model](https://en.wikipedia.org/wiki/Solar_cell#Equivalent_circuit_of_a_solar_cell). These
 /// articles explain the ideas; they are not scientific citations for this implementation.
-#[expect(clippy::too_many_arguments, clippy::similar_names, reason = "De Soto")]
 pub fn desoto_parameters<T: Float>(
     s: T,
     t_cell: T,
     alpha_sc: T,
     a_ref: T,
     il_ref: T,
-    i0_ref: T,
+    saturation_ref: T,
     rsh_ref: T,
     rs: T,
     eg_ref: T,
@@ -248,7 +251,7 @@ pub fn desoto_parameters<T: Float>(
     check_finite("alpha_sc", alpha_sc)?;
     check_positive("a_ref", a_ref)?;
     check_range("il_ref", il_ref, T::ZERO, T::MAX)?;
-    check_positive("i0_ref", i0_ref)?;
+    check_positive("i0_ref", saturation_ref)?;
     check_shunt("rsh_ref", rsh_ref)?;
     check_range("rs", rs, T::ZERO, T::MAX)?;
     check_positive("eg_ref", eg_ref)?;
@@ -265,7 +268,7 @@ pub fn desoto_parameters<T: Float>(
     let eg = eg_ref * (T::ONE + deg_dt * dt);
     let ratio = t_k / t_ref_k;
     let expo = (eg_ref / t_ref_k - eg / t_k) / T::from_f64(K_EV);
-    let i0 = i0_ref * ratio * ratio * ratio * expo.exp();
+    let i0 = saturation_ref * ratio * ratio * ratio * expo.exp();
     let rsh = if s == T::ZERO {
         T::MAX + T::MAX
     } else {

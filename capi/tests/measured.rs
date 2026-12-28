@@ -126,14 +126,10 @@ mod tests {
             std_dev: s[i],
         }
     }
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "the f32 export takes f32 inputs"
-    )]
     fn m32(v: &[f64], s: &[f64], i: usize) -> Meas<f32> {
         Meas {
-            value: v[i] as f32,
-            std_dev: s[i] as f32,
+            value: <f32 as ricemath_solar::Float>::from_f64(v[i]),
+            std_dev: <f32 as ricemath_solar::Float>::from_f64(s[i]),
         }
     }
 
@@ -170,8 +166,7 @@ mod tests {
                     // SAFETY: as above.
                     let mut o: <kinds::$kind as Kind>::P32 = unsafe { core::mem::zeroed() };
                     // SAFETY: as above.
-                    #[expect(clippy::cast_possible_truncation, reason = "the f32 export takes f32")]
-                    let code = unsafe { c::$p32($(v[$i] as f32,)+ $($x,)? &raw mut o, ptr::null_mut()) };
+                    let code = unsafe { c::$p32($(<f32 as ricemath_solar::Float>::from_f64(v[$i]),)+ $($x,)? &raw mut o, ptr::null_mut()) };
                     (code, o.flat())
                 },
                 symbols: [stringify!($u), stringify!($f)],

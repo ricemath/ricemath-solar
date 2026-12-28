@@ -3,12 +3,6 @@
 //! Both run the algorithm of the plain function on numbers with derivatives. The angle wraps, the
 //! refraction switch and the limits of the sunrise equation are the seams.
 
-#![expect(
-    clippy::indexing_slicing,
-    clippy::too_many_lines,
-    reason = "arrays of fixed length indexed by bounded loops; the model of each function is one block"
-)]
-
 use super::{SunTimes, solar_position, sun_rise_transit_set};
 use crate::spa_geocentric::{GEO_SEAMS, geo_seams, geocentric_dual};
 use crate::spa_topocentric::topocentric_dual;
@@ -201,12 +195,17 @@ fn solar_position_with(
         &call,
         &seams,
         |x: &[f64; 8], sel| {
-            let d = |i: usize| Dual::<8>::var(x[i], i);
-            let geo = geocentric_dual(d(0), d(1), sel, 0);
+            let mut index = 0;
+            let d = x.map(|value| {
+                let dual = Dual::<8>::var(value, index);
+                index += 1;
+                dual
+            });
+            let geo = geocentric_dual(d[0], d[1], sel, 0);
             let c = Dual::<8>::c;
             let (out, topo_dec) = topocentric_dual(
                 [geo.out[8], geo.out[9], geo.out[2], geo.out[7]],
-                [d(2), d(3), d(4), d(5), d(6), d(7)],
+                [d[2], d[3], d[4], d[5], d[6], d[7]],
                 sel,
                 GEO_SEAMS,
             );
@@ -316,6 +315,75 @@ fn signed<const N: usize>(a: Dual<N>) -> Dual<N> {
     a - Dual::c(360.0 * crate::float::Float::floor((a.v + 180.0) / 360.0))
 }
 
+fn sun_times_model(x: &[f64; 8], sel: u32) -> Model<8, 3, 5> {
+    let mut index = 0;
+    let d = x.map(|value| {
+        let dual = Dual::<8>::var(value, index);
+        index += 1;
+        dual
+    });
+    let c = Dual::<8>::c;
+    let (jd, dt, lat, lon) = (d[0], d[1], d[2], d[3]);
+    // The wraps of the geocentric angles cancel in this function: sel is 0 for them.
+    let midnight = geocentric_dual(jd, dt, 0, 0).out;
+    let previous = geocentric_dual(jd - c(1.0), c(0.0), 0, 0).out;
+    let current = geocentric_dual(jd, c(0.0), 0, 0).out;
+    let next = geocentric_dual(jd + c(1.0), c(0.0), 0, 0).out;
+    let phi = lat.rad();
+    let delta = current[9].rad();
+    let horizon = -0.8333_f64;
+    let arg = (c(crate::float::Float::sin(
+        horizon * (core::f64::consts::PI / 180.0),
+    )) - phi.sin() * delta.sin())
+        / (phi.cos() * delta.cos());
+    let hi = c(1.0) - arg;
+    let lo = arg + c(1.0);
+    let h0 = if !pick(hi.v >= 0.0, sel, 3) {
+        c(0.0)
+    } else if !pick(lo.v >= 0.0, sel, 4) {
+        c(180.0)
+    } else {
+        arg.acos().deg()
+    };
+    let m0 = (current[8] - lon - midnight[7]).scale(1.0 / 360.0);
+    let raw = [m0, m0 - h0.scale(1.0 / 360.0), m0 + h0.scale(1.0 / 360.0)];
+    let mut out = [c(0.0); 3];
+    let mut dec = [c(0.0); 5];
+    for (index, ((r, output), decision)) in raw.iter().zip(&mut out).zip(dec.iter_mut()).enumerate()
+    {
+        let kn = crate::float::Float::floor(r.v + 0.5);
+        let dk = *r - c(kn);
+        let turns = if pick(dk.v >= 0.0, sel, index) {
+            kn
+        } else {
+            kn - 1.0
+        };
+        let m = *r - c(turns);
+        *decision = dk;
+        let nu = midnight[7] + m.scale(360.985_647);
+        let n = m + dt.scale(1.0 / 86_400.0);
+        let interpolate = |previous, current, next| {
+            let a = signed(current - previous);
+            let b = signed(next - current);
+            current + (n * (a + b + n * (b - a))).scale(0.5)
+        };
+        let alpha = interpolate(previous[8], current[8], next[8]);
+        let dd = interpolate(previous[9], current[9], next[9]).rad();
+        let h = signed(nu + lon - alpha);
+        *output = m + if index == 0 {
+            -h.scale(1.0 / 360.0)
+        } else {
+            let altitude = (phi.sin() * dd.sin() + phi.cos() * dd.cos() * h.rad().cos())
+                .asin()
+                .deg();
+            (altitude - c(horizon)) / (c(360.0) * dd.cos() * phi.cos() * h.rad().sin())
+        };
+    }
+    dec[3] = hi;
+    dec[4] = lo;
+    Model { out, dec }
+}
+
 fn sun_times_with(
     values: &[f64; 8],
     std_devs: &[f64; 8],
@@ -346,68 +414,7 @@ fn sun_times_with(
         plain,
         &call,
         &seams,
-        |x: &[f64; 8], sel| {
-            let d = |i: usize| Dual::<8>::var(x[i], i);
-            let c = Dual::<8>::c;
-            let (jd, dt, lat, lon) = (d(0), d(1), d(2), d(3));
-            // The wraps of the geocentric angles cancel in this function: sel is 0 for them.
-            let midnight = geocentric_dual(jd, dt, 0, 0).out;
-            let previous = geocentric_dual(jd - c(1.0), c(0.0), 0, 0).out;
-            let current = geocentric_dual(jd, c(0.0), 0, 0).out;
-            let next = geocentric_dual(jd + c(1.0), c(0.0), 0, 0).out;
-            let phi = lat.rad();
-            let delta = current[9].rad();
-            let horizon = -0.8333_f64;
-            let arg = (c(crate::float::Float::sin(
-                horizon * (core::f64::consts::PI / 180.0),
-            )) - phi.sin() * delta.sin())
-                / (phi.cos() * delta.cos());
-            let hi = c(1.0) - arg;
-            let lo = arg + c(1.0);
-            let h0 = if !pick(hi.v >= 0.0, sel, 3) {
-                c(0.0)
-            } else if !pick(lo.v >= 0.0, sel, 4) {
-                c(180.0)
-            } else {
-                arg.acos().deg()
-            };
-            let m0 = (current[8] - lon - midnight[7]).scale(1.0 / 360.0);
-            let raw = [m0, m0 - h0.scale(1.0 / 360.0), m0 + h0.scale(1.0 / 360.0)];
-            let mut out = [c(0.0); 3];
-            let mut dec = [c(0.0); 5];
-            for (index, r) in raw.iter().enumerate() {
-                let kn = crate::float::Float::floor(r.v + 0.5);
-                let dk = *r - c(kn);
-                let turns = if pick(dk.v >= 0.0, sel, index) {
-                    kn
-                } else {
-                    kn - 1.0
-                };
-                let m = *r - c(turns);
-                dec[index] = dk;
-                let nu = midnight[7] + m.scale(360.985_647);
-                let n = m + dt.scale(1.0 / 86_400.0);
-                let interpolate = |f: usize| {
-                    let a = signed(current[f] - previous[f]);
-                    let b = signed(next[f] - current[f]);
-                    current[f] + (n * (a + b + n * (b - a))).scale(0.5)
-                };
-                let alpha = interpolate(8);
-                let dd = interpolate(9).rad();
-                let h = signed(nu + lon - alpha);
-                out[index] = m + if index == 0 {
-                    -h.scale(1.0 / 360.0)
-                } else {
-                    let altitude = (phi.sin() * dd.sin() + phi.cos() * dd.cos() * h.rad().cos())
-                        .asin()
-                        .deg();
-                    (altitude - c(horizon)) / (c(360.0) * dd.cos() * phi.cos() * h.rad().sin())
-                };
-            }
-            dec[3] = hi;
-            dec[4] = lo;
-            Model { out, dec }
-        },
+        sun_times_model,
     )
     .map(SunTimesP::from_array)
 }

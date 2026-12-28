@@ -599,10 +599,22 @@ output_structs!(
     ]
 );
 
-#[expect(
-    clippy::too_many_lines,
-    reason = "one table of eight inputs and six outputs"
-)]
+const PEREZ_COMPONENT_SEAMS: [Seam; 13] = [
+    CLAMP_HI,
+    CLAMP_LO,
+    AOI_FLOOR,
+    DHI_ZERO,
+    BIN_JUMP,
+    BIN_JUMP,
+    BIN_JUMP,
+    BIN_JUMP,
+    BIN_JUMP,
+    BIN_JUMP,
+    BIN_JUMP,
+    F1_FLOOR,
+    HORIZON_FLOOR,
+];
+
 fn perez_components_with(
     values: &[f64; 8],
     std_devs: &[f64; 8],
@@ -615,84 +627,75 @@ fn perez_components_with(
         corr,
         strict,
     };
-    let seams = [
-        CLAMP_HI,
-        CLAMP_LO,
-        AOI_FLOOR,
-        DHI_ZERO,
-        BIN_JUMP,
-        BIN_JUMP,
-        BIN_JUMP,
-        BIN_JUMP,
-        BIN_JUMP,
-        BIN_JUMP,
-        BIN_JUMP,
-        F1_FLOOR,
-        HORIZON_FLOOR,
-    ];
     let plain = perez_components(
         values[0], values[1], values[2], values[3], values[4], values[5], values[6], values[7],
     )
     .map(|p| [p.isotropic, p.circumsolar, p.horizon]);
-    multi(&PEREZ_SPEC, plain, &call, &seams, |x: &[f64; 8], sel| {
-        let (c, [d0, d1]) = cos_aoi(x, sel, 0);
-        let a = floor0(c, sel, 2);
-        let zr = Dual::var(x[2], 2).rad();
-        let (dni, dhi) = (Dual::var(x[4], 4), Dual::var(x[5], 5));
-        let kz3 = (zr * zr * zr).scale(1.041);
-        let on = pick(x[5] > 0.0, sel, 3);
-        let e = if on {
-            ((dhi + dni) / dhi + kz3) / (Dual::c(1.0) + kz3)
-        } else {
-            Dual::c(1.0)
-        };
-        let bin = super::PEREZ_BINS
-            .iter()
-            .enumerate()
-            .filter(|(i, bound)| pick(e.v >= **bound, sel, 4 + *i))
-            .count();
-        let bins = super::PEREZ_BINS.map(|bound| e - Dual::c(bound));
-        let k = super::perez_row(bin);
-        let d = dhi * Dual::var(x[7], 7) / Dual::var(x[6], 6);
-        let f1_raw = Dual::c(k[0]) + d.scale(k[1]) + zr.scale(k[2]);
-        let f1 = if pick(f1_raw.v >= 0.0, sel, 11) {
-            f1_raw
-        } else {
-            Dual::c(0.0)
-        };
-        let f2 = Dual::c(k[3]) + d.scale(k[4]) + zr.scale(k[5]);
-        let floor85 = Dual::<0>::c(85.0).rad().cos().v;
-        let cz = zr.cos();
-        let b = if pick(cz.v >= floor85, sel, 12) {
-            cz
-        } else {
-            Dual::c(floor85)
-        };
-        let (_, hc) = half(x[0], 0);
-        let tilt_sin = Dual::var(x[0], 0).rad().sin();
-        Model {
-            out: [
-                dhi * (Dual::c(1.0) - f1) * hc * hc,
-                dhi * f1 * a / b,
-                dhi * f2 * tilt_sin,
-            ],
-            dec: [
-                d0,
-                d1,
-                c,
-                dhi,
-                bins[0],
-                bins[1],
-                bins[2],
-                bins[3],
-                bins[4],
-                bins[5],
-                bins[6],
-                f1_raw,
-                cz - Dual::c(floor85),
-            ],
-        }
-    })
+    multi(
+        &PEREZ_SPEC,
+        plain,
+        &call,
+        &PEREZ_COMPONENT_SEAMS,
+        |x: &[f64; 8], sel| {
+            let (c, [d0, d1]) = cos_aoi(x, sel, 0);
+            let a = floor0(c, sel, 2);
+            let zr = Dual::var(x[2], 2).rad();
+            let (dni, dhi) = (Dual::var(x[4], 4), Dual::var(x[5], 5));
+            let kz3 = (zr * zr * zr).scale(1.041);
+            let on = pick(x[5] > 0.0, sel, 3);
+            let e = if on {
+                ((dhi + dni) / dhi + kz3) / (Dual::c(1.0) + kz3)
+            } else {
+                Dual::c(1.0)
+            };
+            let bin = super::PEREZ_BINS
+                .iter()
+                .enumerate()
+                .filter(|(i, bound)| pick(e.v >= **bound, sel, 4 + *i))
+                .count();
+            let bins = super::PEREZ_BINS.map(|bound| e - Dual::c(bound));
+            let k = super::perez_row(bin);
+            let d = dhi * Dual::var(x[7], 7) / Dual::var(x[6], 6);
+            let f1_raw = Dual::c(k[0]) + d.scale(k[1]) + zr.scale(k[2]);
+            let f1 = if pick(f1_raw.v >= 0.0, sel, 11) {
+                f1_raw
+            } else {
+                Dual::c(0.0)
+            };
+            let f2 = Dual::c(k[3]) + d.scale(k[4]) + zr.scale(k[5]);
+            let floor85 = Dual::<0>::c(85.0).rad().cos().v;
+            let cz = zr.cos();
+            let b = if pick(cz.v >= floor85, sel, 12) {
+                cz
+            } else {
+                Dual::c(floor85)
+            };
+            let (_, hc) = half(x[0], 0);
+            let tilt_sin = Dual::var(x[0], 0).rad().sin();
+            Model {
+                out: [
+                    dhi * (Dual::c(1.0) - f1) * hc * hc,
+                    dhi * f1 * a / b,
+                    dhi * f2 * tilt_sin,
+                ],
+                dec: [
+                    d0,
+                    d1,
+                    c,
+                    dhi,
+                    bins[0],
+                    bins[1],
+                    bins[2],
+                    bins[3],
+                    bins[4],
+                    bins[5],
+                    bins[6],
+                    f1_raw,
+                    cz - Dual::c(floor85),
+                ],
+            }
+        },
+    )
     .map(PerezComponentsP::from_array)
 }
 
