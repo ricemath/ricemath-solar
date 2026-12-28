@@ -1,0 +1,7 @@
+module CRiceMathSolar [system] {
+    header "../../../capi/include/ricemath_solar.h"
+    header "../../../capi/include/ricemath_solar_bulk.h"
+    header "../../../capi/include/ricemath_solar_uncertain.h"
+    link "ricemath_solar_capi"
+    export *
+}
