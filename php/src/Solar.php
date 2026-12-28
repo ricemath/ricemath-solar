@@ -2011,7 +2011,7 @@ final class Solar
     }
 
     /** Call the C function `rm_solar_tracker_rotation_propagate`. */
-    public static function trackerRotationPropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false, int $backtrack): PropagateResult
+    public static function trackerRotationPropagate(array $values, array $stdDevs, int $backtrack, ?array $corr = null, bool $gradient = false): PropagateResult
     {
         return Propagate::call('rm_solar_tracker_rotation_propagate', 6, 1, $values, $stdDevs, $corr, $gradient, [$backtrack]);
     }

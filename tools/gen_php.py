@@ -288,8 +288,9 @@ def propagate_method(func: Func, by_name: dict[str, Func]) -> tuple[str, list[st
     plain = by_name[base_name(func.name)]
     reals = [p for p in plain.params if p.ctype == "double"]
     extras = [p for p in plain.params if p.ctype in ("int32_t", "uint32_t")]
-    params = ["array $values", "array $stdDevs", "?array $corr = null", "bool $gradient = false"]
+    params = ["array $values", "array $stdDevs"]
     params += [f"int ${camel(p.name)}" for p in extras]
+    params += ["?array $corr = null", "bool $gradient = false"]
     extra = ", ".join(f"${camel(p.name)}" for p in extras)
     signature = f"({', '.join(params)}): PropagateResult"
     body = [f"return Propagate::call('{PREFIX}{func.name}', {len(reals)}, "

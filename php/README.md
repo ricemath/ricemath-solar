@@ -938,7 +938,7 @@ Calls:
 ```php
 Solar::trackerRotation(float $solarZenith, float $solarAzimuth, float $axisTilt, float $axisAzimuth, float $maxAngle, float $gcr, int $backtrack): float
 Solar::trackerRotationF32(float $solarZenith, float $solarAzimuth, float $axisTilt, float $axisAzimuth, float $maxAngle, float $gcr, int $backtrack): float
-Solar::trackerRotationPropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false, int $backtrack): PropagateResult
+Solar::trackerRotationPropagate(array $values, array $stdDevs, int $backtrack, ?array $corr = null, bool $gradient = false): PropagateResult
 Solar::trackerRotationMeasured(Measured $solarZenith, Measured $solarAzimuth, Measured $axisTilt, Measured $axisAzimuth, Measured $maxAngle, Measured $gcr, int $backtrack): MeasuredOut
 Solar::trackerRotationF32Measured(Measured $solarZenith, Measured $solarAzimuth, Measured $axisTilt, Measured $axisAzimuth, Measured $maxAngle, Measured $gcr, int $backtrack): MeasuredOut
 ```
