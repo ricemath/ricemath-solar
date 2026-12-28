@@ -508,6 +508,28 @@ struct Resolved<const N: usize, const M: usize> {
     warn: Option<&'static str>,
 }
 
+/// Moves to a seam along its deciding gradient with eight Newton steps.
+fn seam_point<const N: usize, const M: usize, const K: usize>(
+    x: &[f64; N],
+    k: usize,
+    eval: &impl Fn(&[f64; N], u32) -> Model<N, M, K>,
+) -> [f64; N] {
+    let mut xs = *x;
+    for _ in 0..8 {
+        let Some(dk) = eval(&xs, 0).dec.get(k).copied() else {
+            break;
+        };
+        let n2: f64 = dk.g.iter().map(|a| a * a).sum();
+        if n2 <= 0.0 || dk.v == 0.0 {
+            break;
+        }
+        for (value, derivative) in xs.iter_mut().zip(dk.g) {
+            *value -= dk.v / n2 * derivative;
+        }
+    }
+    xs
+}
+
 /// Finds the seams within 2 standard deviations of the deciding quantity, calculates the step
 /// of each output across each seam at run time and the standard deviation of every combination
 /// of sides, and decides corner (step at most 1 % of `u`) or jump for each output.
@@ -534,20 +556,7 @@ where
         if warn.is_none() {
             warn = Some(seam.input);
         }
-        // Move to the seam along the gradient of the deciding quantity (Newton steps).
-        let mut xs = *x;
-        for _ in 0..8 {
-            let Some(dk) = eval(&xs, 0).dec.get(k).copied() else {
-                break;
-            };
-            let n2: f64 = dk.g.iter().map(|a| a * a).sum();
-            if n2 <= 0.0 || dk.v == 0.0 {
-                break;
-            }
-            for (value, derivative) in xs.iter_mut().zip(dk.g) {
-                *value -= dk.v / n2 * derivative;
-            }
-        }
+        let xs = seam_point(x, k, eval);
         let a = eval(&xs, 0).out;
         let b = eval(&xs, 1 << k).out;
         for ((steps, left), right) in step.iter_mut().zip(a).zip(b) {

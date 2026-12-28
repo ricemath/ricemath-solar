@@ -240,7 +240,7 @@ pub fn desoto_parameters<T: Float>(
     alpha_sc: T,
     a_ref: T,
     il_ref: T,
-    i0_ref: T,
+    saturation_ref: T,
     rsh_ref: T,
     rs: T,
     eg_ref: T,
@@ -251,7 +251,7 @@ pub fn desoto_parameters<T: Float>(
     check_finite("alpha_sc", alpha_sc)?;
     check_positive("a_ref", a_ref)?;
     check_range("il_ref", il_ref, T::ZERO, T::MAX)?;
-    check_positive("i0_ref", i0_ref)?;
+    check_positive("i0_ref", saturation_ref)?;
     check_shunt("rsh_ref", rsh_ref)?;
     check_range("rs", rs, T::ZERO, T::MAX)?;
     check_positive("eg_ref", eg_ref)?;
@@ -268,7 +268,7 @@ pub fn desoto_parameters<T: Float>(
     let eg = eg_ref * (T::ONE + deg_dt * dt);
     let ratio = t_k / t_ref_k;
     let expo = (eg_ref / t_ref_k - eg / t_k) / T::from_f64(K_EV);
-    let i0 = i0_ref * ratio * ratio * ratio * expo.exp();
+    let i0 = saturation_ref * ratio * ratio * ratio * expo.exp();
     let rsh = if s == T::ZERO {
         T::MAX + T::MAX
     } else {
