@@ -3,10 +3,6 @@
 //!
 //! The hour-angle wrap, the refraction switch and the azimuth wrap are the seams.
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "arrays of fixed length indexed by bounded loops; the model is one block"
-)]
 
 use crate::position::{SiteU, TopocentricP, TopocentricU};
 use crate::spa_geocentric::wrap;

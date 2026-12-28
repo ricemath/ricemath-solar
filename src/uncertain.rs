@@ -9,10 +9,6 @@
 //!
 //! The measured type is the shared type [`Measured`] of `ricemath-core`, which the ricemath libraries use in common, so a measured value of one library goes into another with no conversion. Read it with `value()` and `std_dev()`; `Measured::from_fraction` makes an input with no uncertainty.
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "stays: about 60 sites index fixed-size arrays by loops bounded by their const length; a checked get would add error paths that never run"
-)]
 
 use crate::{Error, Float};
 use core::fmt;

@@ -599,10 +599,6 @@ output_structs!(
     ]
 );
 
-#[expect(
-    clippy::too_many_lines,
-    reason = "one table of eight inputs and six outputs"
-)]
 fn perez_components_with(
     values: &[f64; 8],
     std_devs: &[f64; 8],

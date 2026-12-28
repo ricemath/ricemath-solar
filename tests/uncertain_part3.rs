@@ -2,11 +2,6 @@
 //! call, exact inputs, near-limit warnings, corners checked against a fixed-seed Monte Carlo run,
 //! jumps, no-slope points and correlation. The reference replay is in `tests/uncertain.rs`.
 
-#![expect(
-    clippy::cast_precision_loss,
-    clippy::many_single_char_names,
-    reason = "test code: bit equality and a sampler"
-)]
 
 use ricemath_solar::time::{unix_to_julian_day, unix_to_julian_day_u};
 use ricemath_solar::transposition as tp;
