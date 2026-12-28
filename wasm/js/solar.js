@@ -1,5 +1,8 @@
 /** @typedef {Readonly<Record<string, number>>} RecordResult */
-/** @typedef {number | readonly number[] | RecordResult} Result */
+/** @typedef {import("./solar.js").MeasuredOutput} MeasuredOutput */
+/** @typedef {import("./solar.js").BulkStats & {readonly handle: number}} OwnedStats */
+/** @typedef {import("./solar.js").BulkStatsOptions} StatsOptions */
+/** @typedef {number | readonly number[] | RecordResult | MeasuredOutput | readonly MeasuredOutput[] | Readonly<Record<string, MeasuredOutput>> | Readonly<Record<string, number | null>>} Result */
 /** @typedef {number | boolean | readonly number[] | RecordResult} Argument */
 /** @typedef {((...args: Argument[]) => Result)} Member */
 /** @typedef {Record<string, Member> & {call: (name: string, args: ArrayLike<number>) => Result}} Functions */
@@ -243,6 +246,7 @@ export async function load(source) {
       }
       const n = values.length;
       const flatValues = Array.from(new Float64Array(e.memory.buffer, e.rm_solar_wasm_result_ptr(), e.rm_solar_wasm_result_len()));
+      /** @type {MeasuredOutput[]} */
       const outputs = [];
       for (let at = 0; at + 3 + n <= flatValues.length; at += 3 + n) {
         const note = flatValues[at + 2];
@@ -251,6 +255,7 @@ export async function load(source) {
             unavailable: "a jump of the result lies within two standard deviations of an input"}));
           continue;
         }
+        /** @type {import("./solar.js").Warning[]} */
         const warnings = [];
         if ((note & 255) === 1) {
           const input = names[(note >> 8) - 1] ?? "";
@@ -327,12 +332,14 @@ export async function load(source) {
    * @returns {{values: Float64Array, status: Int32Array}}
    */
   const SUMMARY = 10;
+  /** @param {Float64Array} w @param {number} at @returns {import("./solar.js").BulkSummary} */
   const summaryOf = (w, at) => {
     const hasMin = w[at + 4] === 1, hasMax = w[at + 5] === 1;
     return {count: w[at], failed: w[at + 1], mean: w[at + 2], stdDev: w[at + 3], hasMin, hasMax,
       minRow: w[at + 6], min: w[at + 7], maxRow: w[at + 8], max: w[at + 9]};
   };
   // Read the statistics of a handle; the handle stays inside the module so that a merge is exact.
+  /** @param {number} handle @returns {OwnedStats} */
   const statsOf = (handle) => {
     const length = e.rm_solar_wasm_stats_wire(handle);
     const w = new Float64Array(new Float64Array(e.memory.buffer, e.rm_solar_wasm_stats_wire_ptr(), length));
@@ -346,14 +353,17 @@ export async function load(source) {
     for (let k = 0; k < nGroups; k++, at += SUMMARY) groups.push(summaryOf(w, at));
     const result = {summary, limits, histogram: {low, high, counts, below, above}, groups};
     Object.defineProperty(result, "handle", {value: handle});
-    return result;
+    return /** @type {OwnedStats} */ (result);
   };
+  /** @param {OwnedStats} stats */
   const freeStats = (stats) => { e.rm_solar_wasm_stats_free(stats.handle); };
+  /** @param {OwnedStats} first @param {OwnedStats} second @returns {OwnedStats} */
   const mergeStats = (first, second) => {
     const handle = e.rm_solar_wasm_stats_merge(first?.handle ?? -1, second?.handle ?? -1);
     if (handle < 0) return badCall("statistics cannot be merged: other parts, limits, bins, edges or groups");
     return statsOf(handle);
   };
+  /** @param {StatsOptions} options @param {number} rows @returns {number[] | null} */
   const statsConfig = (options, rows) => {
     const limits = Array.from(options.limits ?? []);
     const ids = Array.from(options.groupIds ?? []);
@@ -365,6 +375,7 @@ export async function load(source) {
     return [parts, options.firstRow ?? 0, limits.length, h?.bins ?? 0, h?.low ?? 0, h?.high ?? 0, groups,
       ids.length, ...limits, ...ids];
   };
+  /** @param {string} name @param {ArrayLike<number>[]} inputs @param {StatsOptions} [options] */
   const bulk = (name, inputs, options) => {
     const index = functionNames.indexOf(name);
     if (index < 0) return badCall(`unknown function: ${name}`);

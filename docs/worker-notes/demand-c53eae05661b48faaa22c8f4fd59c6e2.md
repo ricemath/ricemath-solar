@@ -6,3 +6,4 @@ Initial checks: Ruff reproduces 171 findings; tsc passes on the base. Rust basel
 Added C forward declarations and matched the COBOL generator; annotated the Fortran generator and formatted Python. Ruff is down to 56 findings, mostly long generated strings and subprocess paths. Next: Go error checks and JSDoc.
 Both targeted C files compile with every v1 warning flag and -fanalyzer. Go tests are running from go/. Long Python strings are split with an AST equality check to preserve their values.
 C checks pass. Python 3.14 tokenization required adjusting the string-splitting approach; no invalid source was written. Continuing focused Go and generator checks.
+Go tests pass; Go lint exposed two enlarged tests, now split at existing assertions. Python commands now use asyncio's explicit argument-vector API; validating its capture, errors and timeout behavior next. Added types at all listed JS statistics sites.

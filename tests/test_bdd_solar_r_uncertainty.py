@@ -22,28 +22,25 @@ async def run_command(
     *,
     env: dict[str, str] | None = None,
     cwd: str | Path | None = None,
-    capture_output: bool = False,
-    text: bool = False,
     check: bool = False,
-    timeout: float | None = None,
-) -> subprocess.CompletedProcess:
+    deadline: float | None = None,
+) -> subprocess.CompletedProcess[str]:
     """Run an explicit argument vector without a shell and collect its result."""
     process = await asyncio.create_subprocess_exec(
         *args,
         env=env,
         cwd=cwd,
-        stdout=asyncio.subprocess.PIPE if capture_output else None,
-        stderr=asyncio.subprocess.PIPE if capture_output else None,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
     )
     try:
-        stdout, stderr = await asyncio.wait_for(process.communicate(), timeout)
+        stdout, stderr = await asyncio.wait_for(process.communicate(), deadline)
     except TimeoutError as error:
         process.kill()
         stdout, stderr = await process.communicate()
-        raise subprocess.TimeoutExpired(args, timeout, stdout, stderr) from error
-    if text:
-        stdout = stdout.decode(locale.getpreferredencoding(False)) if stdout is not None else None
-        stderr = stderr.decode(locale.getpreferredencoding(False)) if stderr is not None else None
+        raise subprocess.TimeoutExpired(args, deadline, stdout, stderr) from error
+    stdout = stdout.decode(locale.getencoding()).replace("\r\n", "\n").replace("\r", "\n")
+    stderr = stderr.decode(locale.getencoding()).replace("\r\n", "\n").replace("\r", "\n")
     result = subprocess.CompletedProcess(args, process.returncode, stdout, stderr)
     if check:
         result.check_returncode()
@@ -86,7 +83,6 @@ def r_report() -> str:
                 ],
                 check=True,
                 env=env,
-                capture_output=True,
             )
         )
         code = (
@@ -102,9 +98,7 @@ def r_report() -> str:
                 cwd=ROOT,
                 env=env | {"R_LIBS": tmp},
                 check=True,
-                capture_output=True,
-                text=True,
-                timeout=300,
+                deadline=300,
             )
         )
     return out.stdout

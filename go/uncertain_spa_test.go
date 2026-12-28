@@ -105,6 +105,11 @@ func TestSunRiseTransitSetUncertain(t *testing.T) {
 	if err != nil || us.Transit.Err != nil {
 		t.Fatalf("U: %v", err)
 	}
+}
+
+func TestSunRiseTransitSetUncertainNearLimit(t *testing.T) {
+	v := []float64{2458849.5, 69, 39.74, -105.18, 1830, 820, 11, 0.5667}
+	u := []float64{0, 1, 0.01, 0.01, 10, 5, 1, 0.1}
 	// Near-limit case: polar latitude gives an error or unavailable output, never a silent number.
 	v[2] = 89.9
 	if p, err := SunRiseTransitSetPropagate(v, u, nil); err == nil && p.Sunrise.Err == nil {
