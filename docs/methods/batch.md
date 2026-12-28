@@ -2,15 +2,11 @@
 
 ## batch_kernel
 
-**What it calculates.** The name of the processor kernel that the batch functions use now: `"avx2"`, `"neon"` or `"scalar"`. It is a helper, not a physical model.
+**What it calculates.** The name of the processor kernel that the batch functions use now: always `"scalar"`. It is a helper, not a physical model.
 
 **Equation.** None. The result is a text label.
 
-**Steps the code does.**
-
-1. With the feature `simd`, ask `crate::simd::available()` whether a vector kernel can run on this processor.
-2. If it can, return `"neon"` on `aarch64` and `"avx2"` on the other targets that have a vector kernel.
-3. In all other cases (no `simd` feature, no vector support, or the scalar kernel forced for tests), return `"scalar"`.
+**Steps the code does.** Return `"scalar"`. No vector kernel runs: none was faster than the scalar loop (see `docs/benchmarks.md`).
 
 **Valid range and errors.** It takes no input and cannot fail.
 

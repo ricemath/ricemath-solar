@@ -56,7 +56,7 @@ These are helpers of this library. No publication gives them, and no physical re
 
 **Equation.** None.
 
-**Steps the code does.** Store the argument in a thread-local flag. `crate::simd::available()` reads it: when it is true, no vector kernel runs. It exists only with the feature `std`, and it is hidden from the documentation.
+**Steps the code does.** Store the argument in a thread-local flag. No vector kernel exists now, so the flag changes no result. It exists only with the feature `std`, and it is hidden from the documentation.
 
 **Valid range and errors.** It cannot fail. Each lane of a vector kernel has the bits of the scalar function, so no result changes.
 

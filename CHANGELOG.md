@@ -1,6 +1,6 @@
 # Release notes
 
-Optional `simd` uses AVX2 when available and NEON on ARM64 for batch temperature arithmetic. Scalar bits and errors are preserved.
+Optional `simd` no longer runs AVX2 or NEON kernels: they were slower than the scalar loop in all measured rows. The batch functions use the scalar kernel; scalar bits and errors are preserved.
 
 ## Unreleased
 
