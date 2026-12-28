@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>RiceMath.Solar.Vb.Tests</RootNamespace>
+    <AssemblyName>RiceMath.Solar.Vb.Tests</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../csharp/src/RiceMath.Solar.csproj" />
+  </ItemGroup>
+</Project>
