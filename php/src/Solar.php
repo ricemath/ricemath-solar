@@ -888,13 +888,13 @@ final class Solar
     /** Call the C function `rm_solar_error_kind_name`. */
     public static function errorKindName(int $code): string
     {
-        return \FFI::string(Library::ffi()->rm_solar_error_kind_name($code));
+        return Library::ffi()->rm_solar_error_kind_name($code);
     }
 
     /** Call the C function `rm_solar_version`. */
     public static function version(): string
     {
-        return \FFI::string(Library::ffi()->rm_solar_version());
+        return Library::ffi()->rm_solar_version();
     }
 
     /** Call the C function `rm_solar_ross_temperature`. */
@@ -1701,7 +1701,7 @@ final class Solar
     /** Call the C function `rm_solar_note_text`. */
     public static function noteText(int $note): string
     {
-        return \FFI::string(Library::ffi()->rm_solar_note_text($note));
+        return Library::ffi()->rm_solar_note_text($note);
     }
 
     /** Call the C function `rm_solar_cos_angle_of_incidence_propagate`. */

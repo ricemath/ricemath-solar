@@ -324,7 +324,7 @@ def direct_method(func: Func) -> tuple[str, list[str]]:
     params = ", ".join(p.php_param for p in pieces if p.php_param)
     call = f"Library::ffi()->{PREFIX}{func.name}({', '.join(p.arg for p in pieces)})"
     if "char" in func.ret:
-        return f"({params}): string", [f"return \\FFI::string({call});"]
+        return f"({params}): string", [f"return {call};"]
     return f"({params}): int", [f"return {call};"]
 
 
