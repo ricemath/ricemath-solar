@@ -4,3 +4,5 @@ Fix the code rather than weaken lint configuration; shrink only matching baselin
 Run focused language checks and gate steps; the full gate is reserved for the factory.
 Initial checks: Ruff reproduces 171 findings; tsc passes on the base. Rust baseline has no targeted entries. Starting source edits and checking generated text preservation.
 Added C forward declarations and matched the COBOL generator; annotated the Fortran generator and formatted Python. Ruff is down to 56 findings, mostly long generated strings and subprocess paths. Next: Go error checks and JSDoc.
+Both targeted C files compile with every v1 warning flag and -fanalyzer. Go tests are running from go/. Long Python strings are split with an AST equality check to preserve their values.
+C checks pass. Python 3.14 tokenization required adjusting the string-splitting approach; no invalid source was written. Continuing focused Go and generator checks.
