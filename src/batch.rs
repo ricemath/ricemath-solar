@@ -16,13 +16,6 @@ use crate::float::Float;
 pub use crate::simd::force_scalar_kernel;
 pub use kernel::batch_kernel;
 
-#[derive(Clone, Copy)]
-pub(crate) enum Thermal<T> {
-    Faiman(T, T),
-    Pvsyst([T; 4]),
-    Ross(T),
-}
-
 /// Why a batch function did not run.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
@@ -112,7 +105,6 @@ pub fn faiman_temperature_batch<T: Float>(
         temp_air,
         wind_speed,
         out,
-        Thermal::Faiman(u0, u1),
         |p, t, w| faiman_temperature(p, t, w, u0, u1),
     );
     Ok(())
@@ -170,7 +162,6 @@ pub fn pvsyst_temperature_batch<T: Float>(
         temp_air,
         wind_speed,
         out,
-        Thermal::Pvsyst(params),
         |p, t, w| pvsyst_temperature(p, t, w, u_c, u_v, efficiency, alpha),
     );
     Ok(())
@@ -224,7 +215,6 @@ pub fn ross_temperature_batch<T: Float>(
         temp_air,
         poa_global,
         out,
-        Thermal::Ross(noct),
         |p, t, _| ross_temperature(p, t, noct),
     );
     Ok(())
