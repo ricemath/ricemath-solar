@@ -59,11 +59,8 @@ def csharp() -> None:
             )
     for name, args, kind in FUNCTIONS:
         for sfx, cs in (("", "double"), ("_f32", "float")):
-            out = {
-                "scalar": cs,
-                "desoto": "DesotoParameters" + ("F32" if sfx else ""),
-                "mpp": "MaxPowerPoint" + ("F32" if sfx else ""),
-            }[kind]
+            out = {"scalar": cs, "desoto": "DesotoParameters" + ("F32" if sfx else ""),
+                   "mpp": "MaxPowerPoint" + ("F32" if sfx else "")}[kind]
             native.append(
                 f'    [LibraryImport(Library, EntryPoint = "rm_solar_{name}{sfx}")]\n'
                 f"    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]\n"

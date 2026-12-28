@@ -108,9 +108,8 @@ def test_complete_scoped_coverage() -> None:
     scoped = set(re.findall(r"rm_solar_(\w+)_propagate", header))
     r_code = (ROOT / "r/R/functions.R").read_text()
     c_code = (ROOT / "r/src/ricemathsolar.c").read_text()
-    missing = [
-        n for n in sorted(scoped) if n != "delta_t" and f'.uncertain_call("{n}"' not in r_code
-    ]
+    missing = [n for n in sorted(scoped)
+               if n != "delta_t" and f'.uncertain_call("{n}"' not in r_code]
     assert not missing, missing
     assert all(f"rm_solar_{n}_propagate" in c_code for n in scoped if n != "delta_t")
     assert "delta_t" not in re.findall(

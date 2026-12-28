@@ -62,11 +62,9 @@ def r_report() -> str:
     """Install the package in a temporary folder and run the R scenarios once."""
     if not (LIB_DIR / "libricemath_solar_capi.so").exists():
         pytest.skip("the C library is not built")
-    env = os.environ | {
-        "RICEMATH_SOLAR_INCLUDE": str(ROOT / "capi/include"),
-        "RICEMATH_SOLAR_LIB_DIR": str(LIB_DIR),
-        "LD_LIBRARY_PATH": str(LIB_DIR),
-    }
+    env = os.environ | {"RICEMATH_SOLAR_INCLUDE": str(ROOT / "capi/include"),
+                        "RICEMATH_SOLAR_LIB_DIR": str(LIB_DIR),
+                        "LD_LIBRARY_PATH": str(LIB_DIR)}
     with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as src:
         # build from a copy so the checkout gets no object files
         shutil.copytree(ROOT / "r", src, dirs_exist_ok=True)
