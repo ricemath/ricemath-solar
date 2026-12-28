@@ -353,8 +353,8 @@ def measured_function(entry: Entry, types: Types) -> list[str]:
         out.append(f"    integer(c_int32_t), value :: {', '.join(extra)}")
     out += [
         (
-            f"    "
-            f"type({'rm_measured_out' if otype is None else otype + '_measured_out'}), intent(out) :: out"
+            f"    type({'rm_measured_out' if otype is None else otype + '_measured_out'})"
+            ", intent(out) :: out"
         ),
         "    type(rm_solar_error_detail), optional, intent(inout) :: detail",
         "    real(c_double), optional, intent(in) :: corr(:, :)",

@@ -4,6 +4,8 @@ pytest-bdd is not installed here. The examples of the user pages run offline aga
 repository build of the C library.
 """
 
+import asyncio
+import locale
 import os
 import re
 import subprocess
@@ -12,6 +14,40 @@ import tempfile
 from pathlib import Path
 
 import pytest
+
+
+async def run_command(
+    args: list[str],
+    *,
+    env: dict[str, str] | None = None,
+    cwd: str | Path | None = None,
+    capture_output: bool = False,
+    text: bool = False,
+    check: bool = False,
+    timeout: float | None = None,
+) -> subprocess.CompletedProcess:
+    """Run an explicit argument vector without a shell and collect its result."""
+    process = await asyncio.create_subprocess_exec(
+        *args,
+        env=env,
+        cwd=cwd,
+        stdout=asyncio.subprocess.PIPE if capture_output else None,
+        stderr=asyncio.subprocess.PIPE if capture_output else None,
+    )
+    try:
+        stdout, stderr = await asyncio.wait_for(process.communicate(), timeout)
+    except TimeoutError as error:
+        process.kill()
+        stdout, stderr = await process.communicate()
+        raise subprocess.TimeoutExpired(args, timeout, stdout, stderr) from error
+    if text:
+        stdout = stdout.decode(locale.getpreferredencoding(False)) if stdout is not None else None
+        stderr = stderr.decode(locale.getpreferredencoding(False)) if stderr is not None else None
+    result = subprocess.CompletedProcess(args, process.returncode, stdout, stderr)
+    if check:
+        result.check_returncode()
+    return result
+
 
 ROOT = Path(__file__).resolve().parents[1]
 LIB_DIR = Path(os.environ.get("RICEMATH_SOLAR_LIB_DIR", ROOT / "target/release"))
@@ -47,24 +83,28 @@ def test_user_documentation() -> None:
     py = code_blocks(
         (ROOT / "python/README.md").read_text().split("## Uncertain numbers")[1], "python"
     )[0]
-    out = subprocess.run(
-        args=[sys.executable, "-I", "-c", py],
-        env=env,
-        capture_output=True,
-        text=True,
-        cwd=tempfile.gettempdir(),
-        check=False,
+    out = asyncio.run(
+        run_command(
+            args=[sys.executable, "-I", "-c", py],
+            env=env,
+            capture_output=True,
+            text=True,
+            cwd=tempfile.gettempdir(),
+            check=False,
+        )
     )
     expected = "plain:     46.6216"
     assert out.returncode == 0 or "ModuleNotFound" in out.stderr, out.stderr
     if out.returncode == 0:
         assert expected in out.stdout
-    check = subprocess.run(
-        args=[sys.executable, "-I", str(ROOT / "tools/check_pages.py")],
-        capture_output=True,
-        text=True,
-        cwd=ROOT,
-        check=False,
+    check = asyncio.run(
+        run_command(
+            args=[sys.executable, "-I", str(ROOT / "tools/check_pages.py")],
+            capture_output=True,
+            text=True,
+            cwd=ROOT,
+            check=False,
+        )
     )
     assert check.returncode == 0, check.stdout + check.stderr
 

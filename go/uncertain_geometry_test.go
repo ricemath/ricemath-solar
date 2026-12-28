@@ -42,6 +42,9 @@ func TestUncertainGeometryValueBits(t *testing.T) {
 	if err != nil || !bitsEq(ru.Value, r) {
 		t.Fatalf("ideal %v %v", ru, err)
 	}
+}
+
+func TestUncertainGeometryAngleValueBits(t *testing.T) {
 	z, a, callErr5 := AnalyticSunPosition(40.0, 10.0, 30.0)
 	if callErr5 != nil {
 		t.Fatal(callErr5)

@@ -5,6 +5,8 @@ into a temporary library against target/release, then r/tests/testthat/test-unce
 The test names are the scenario names of the R file. Needs Rscript, testthat and the C library.
 """
 
+import asyncio
+import locale
 import os
 import shutil
 import subprocess
@@ -13,6 +15,40 @@ import tempfile
 from pathlib import Path
 
 import pytest
+
+
+async def run_command(
+    args: list[str],
+    *,
+    env: dict[str, str] | None = None,
+    cwd: str | Path | None = None,
+    capture_output: bool = False,
+    text: bool = False,
+    check: bool = False,
+    timeout: float | None = None,
+) -> subprocess.CompletedProcess:
+    """Run an explicit argument vector without a shell and collect its result."""
+    process = await asyncio.create_subprocess_exec(
+        *args,
+        env=env,
+        cwd=cwd,
+        stdout=asyncio.subprocess.PIPE if capture_output else None,
+        stderr=asyncio.subprocess.PIPE if capture_output else None,
+    )
+    try:
+        stdout, stderr = await asyncio.wait_for(process.communicate(), timeout)
+    except TimeoutError as error:
+        process.kill()
+        stdout, stderr = await process.communicate()
+        raise subprocess.TimeoutExpired(args, timeout, stdout, stderr) from error
+    if text:
+        stdout = stdout.decode(locale.getpreferredencoding(False)) if stdout is not None else None
+        stderr = stderr.decode(locale.getpreferredencoding(False)) if stderr is not None else None
+    result = subprocess.CompletedProcess(args, process.returncode, stdout, stderr)
+    if check:
+        result.check_returncode()
+    return result
+
 
 ROOT = Path(__file__).resolve().parents[1]
 LIB_DIR = Path(os.environ.get("RICEMATH_SOLAR_LIB_DIR", ROOT / "target/release"))
@@ -37,19 +73,21 @@ def r_report() -> str:
     with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as src:
         # build from a copy so the checkout gets no object files
         shutil.copytree(ROOT / "r", src, dirs_exist_ok=True)
-        subprocess.run(
-            args=[
-                shutil.which("R") or sys.exit("R is required"),
-                "CMD",
-                "INSTALL",
-                "--no-docs",
-                "-l",
-                tmp,
-                src,
-            ],
-            check=True,
-            env=env,
-            capture_output=True,
+        asyncio.run(
+            run_command(
+                args=[
+                    shutil.which("R") or sys.exit("R is required"),
+                    "CMD",
+                    "INSTALL",
+                    "--no-docs",
+                    "-l",
+                    tmp,
+                    src,
+                ],
+                check=True,
+                env=env,
+                capture_output=True,
+            )
         )
         code = (
             "library(testthat); library(ricemathsolar);"
@@ -58,14 +96,16 @@ def r_report() -> str:
             "reporter='silent'));"
             "cat(sprintf('%s|%d|%d', res$test, res$failed, res$error), sep='\\n')"
         )
-        out = subprocess.run(
-            args=[shutil.which("Rscript") or sys.exit("Rscript is required"), "-e", code],
-            cwd=ROOT,
-            env=env | {"R_LIBS": tmp},
-            check=True,
-            capture_output=True,
-            text=True,
-            timeout=300,
+        out = asyncio.run(
+            run_command(
+                args=[shutil.which("Rscript") or sys.exit("Rscript is required"), "-e", code],
+                cwd=ROOT,
+                env=env | {"R_LIBS": tmp},
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=300,
+            )
         )
     return out.stdout
 

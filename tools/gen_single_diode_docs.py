@@ -1,11 +1,48 @@
 """Add the single-diode sections to docs/perl.md from docs/pages/functions.md (run once)."""
 
+import asyncio
+import locale
 import os
 import pathlib
 import re
 import shutil
 import subprocess
 import sys
+from pathlib import Path
+
+
+async def run_command(
+    args: list[str],
+    *,
+    env: dict[str, str] | None = None,
+    cwd: str | Path | None = None,
+    capture_output: bool = False,
+    text: bool = False,
+    check: bool = False,
+    timeout: float | None = None,
+) -> subprocess.CompletedProcess:
+    """Run an explicit argument vector without a shell and collect its result."""
+    process = await asyncio.create_subprocess_exec(
+        *args,
+        env=env,
+        cwd=cwd,
+        stdout=asyncio.subprocess.PIPE if capture_output else None,
+        stderr=asyncio.subprocess.PIPE if capture_output else None,
+    )
+    try:
+        stdout, stderr = await asyncio.wait_for(process.communicate(), timeout)
+    except TimeoutError as error:
+        process.kill()
+        stdout, stderr = await process.communicate()
+        raise subprocess.TimeoutExpired(args, timeout, stdout, stderr) from error
+    if text:
+        stdout = stdout.decode(locale.getpreferredencoding(False)) if stdout is not None else None
+        stderr = stderr.decode(locale.getpreferredencoding(False)) if stderr is not None else None
+    result = subprocess.CompletedProcess(args, process.returncode, stdout, stderr)
+    if check:
+        result.check_returncode()
+    return result
+
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EXAMPLES = {
@@ -38,16 +75,18 @@ def catalog() -> dict[str, dict[str, str]]:
 
 def run(code: str) -> str:
     """Run a Perl example and return its output."""
-    done = subprocess.run(
-        args=[
-            shutil.which("perl") or sys.exit("perl is required"),
-            f"-I{ROOT}/perl/lib",
-            "-e",
-            code,
-        ],
-        capture_output=True,
-        text=True,
-        check=True,
+    done = asyncio.run(
+        run_command(
+            args=[
+                shutil.which("perl") or sys.exit("perl is required"),
+                f"-I{ROOT}/perl/lib",
+                "-e",
+                code,
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
     )
     return done.stdout
 
@@ -134,12 +173,14 @@ def py_section(name: str, fields: dict[str, str]) -> str:
     ret = "MaxPowerPoint" if name == "max_power_point" else "DesotoParameters" if keys else "float"
     show = "".join(f"print(result.{k})\n" for k in keys) if keys else "print(result)\n"
     code = f"import pyrmathsolar as solar\n\nresult = solar.{name}({args})\n{show}"
-    done = subprocess.run(
-        args=[sys.executable, "-c", code],
-        capture_output=True,
-        text=True,
-        check=True,
-        env=os.environ | {"PYTHONPATH": str(ROOT / "python")},
+    done = asyncio.run(
+        run_command(
+            args=[sys.executable, "-c", code],
+            capture_output=True,
+            text=True,
+            check=True,
+            env=os.environ | {"PYTHONPATH": str(ROOT / "python")},
+        )
     )
     result = fields["Result"]
     return (

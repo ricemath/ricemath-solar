@@ -1,10 +1,47 @@
 """Add the single-diode sections to docs/c-api.md; example output comes from a real run."""
 
+import asyncio
+import locale
 import pathlib
 import shutil
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
+
+
+async def run_command(
+    args: list[str],
+    *,
+    env: dict[str, str] | None = None,
+    cwd: str | Path | None = None,
+    capture_output: bool = False,
+    text: bool = False,
+    check: bool = False,
+    timeout: float | None = None,
+) -> subprocess.CompletedProcess:
+    """Run an explicit argument vector without a shell and collect its result."""
+    process = await asyncio.create_subprocess_exec(
+        *args,
+        env=env,
+        cwd=cwd,
+        stdout=asyncio.subprocess.PIPE if capture_output else None,
+        stderr=asyncio.subprocess.PIPE if capture_output else None,
+    )
+    try:
+        stdout, stderr = await asyncio.wait_for(process.communicate(), timeout)
+    except TimeoutError as error:
+        process.kill()
+        stdout, stderr = await process.communicate()
+        raise subprocess.TimeoutExpired(args, timeout, stdout, stderr) from error
+    if text:
+        stdout = stdout.decode(locale.getpreferredencoding(False)) if stdout is not None else None
+        stderr = stderr.decode(locale.getpreferredencoding(False)) if stderr is not None else None
+    result = subprocess.CompletedProcess(args, process.returncode, stdout, stderr)
+    if check:
+        result.check_returncode()
+    return result
+
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 LIB = ROOT / "target/debug/libricemath_solar_capi.a"
@@ -145,24 +182,26 @@ def run(setup: str, show: str) -> str:
             f"{{\n{setup}\n{show}\nreturn 0;\n}}\n"
         )
         exe = pathlib.Path(d, "e")
-        subprocess.run(
-            args=[
-                shutil.which("cc") or sys.exit("cc is required"),
-                "-std=c99",
-                "-I",
-                str(ROOT / "capi/include"),
-                str(src),
-                str(LIB),
-                "-ldl",
-                "-lpthread",
-                "-lm",
-                "-o",
-                str(exe),
-            ],
-            check=True,
+        asyncio.run(
+            run_command(
+                args=[
+                    shutil.which("cc") or sys.exit("cc is required"),
+                    "-std=c99",
+                    "-I",
+                    str(ROOT / "capi/include"),
+                    str(src),
+                    str(LIB),
+                    "-ldl",
+                    "-lpthread",
+                    "-lm",
+                    "-o",
+                    str(exe),
+                ],
+                check=True,
+            )
         )
-        return subprocess.run(
-            args=[str(exe)], capture_output=True, text=True, check=True
+        return asyncio.run(
+            run_command(args=[str(exe)], capture_output=True, text=True, check=True)
         ).stdout.strip()
 
 
