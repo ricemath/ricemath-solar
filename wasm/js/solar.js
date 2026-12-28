@@ -300,9 +300,10 @@ export async function load(source) {
     /**
      * Clear-sky energy of a panel in one day, in one record. One object with named inputs.
      * An absent peak_hour (no sun all day) is null. There is no measured form.
-     * @param {Record<string, unknown>} input
+     * @param {Argument} argument
      */
-    functions.panelEnergyDay = (input) => {
+    functions.panelEnergyDay = (argument) => {
+      const input = /** @type {Record<string, unknown>} */ (argument);
       if (!input || typeof input !== "object" || Array.isArray(input)) return badCall("expected an input object");
       /** @param {string} key @returns {Record<string, number>} */
       const part = (key) => {

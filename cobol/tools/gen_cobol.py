@@ -260,7 +260,6 @@ def shim_source() -> str:
         out.extend(
             (
                 f"{ret} {shim_name(cfun)}({', '.join(decl)});",
-                "",
                 f"{ret} {shim_name(cfun)}({', '.join(decl)})",
                 f"{{\n    return {cfun}({', '.join(call)});\n}}\n",
             )
