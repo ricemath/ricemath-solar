@@ -162,10 +162,15 @@ fn spa_topocentric_with(
         ],
     };
     multi(&spec, plain, &call, &seams, |x: &[f64; 10], sel| {
-        let d = |i: usize| Dual::<10>::var(x[i], i);
+        let mut index = 0;
+            let d = x.map(|value| {
+                let dual = Dual::<10>::var(value, index);
+                index += 1;
+                dual
+            });
         let (out, dec) = topocentric_dual(
-            [d(0), d(1), d(2), d(3)],
-            [d(4), d(5), d(6), d(7), d(8), d(9)],
+            [d[0], d[1], d[2], d[3]],
+            [d[4], d[5], d[6], d[7], d[8], d[9]],
             sel,
             0,
         );

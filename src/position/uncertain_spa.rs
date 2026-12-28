@@ -196,12 +196,17 @@ fn solar_position_with(
         &call,
         &seams,
         |x: &[f64; 8], sel| {
-            let d = |i: usize| Dual::<8>::var(x[i], i);
-            let geo = geocentric_dual(d(0), d(1), sel, 0);
+            let mut index = 0;
+            let d = x.map(|value| {
+                let dual = Dual::<8>::var(value, index);
+                index += 1;
+                dual
+            });
+            let geo = geocentric_dual(d[0], d[1], sel, 0);
             let c = Dual::<8>::c;
             let (out, topo_dec) = topocentric_dual(
                 [geo.out[8], geo.out[9], geo.out[2], geo.out[7]],
-                [d(2), d(3), d(4), d(5), d(6), d(7)],
+                [d[2], d[3], d[4], d[5], d[6], d[7]],
                 sel,
                 GEO_SEAMS,
             );
@@ -342,9 +347,14 @@ fn sun_times_with(
         &call,
         &seams,
         |x: &[f64; 8], sel| {
-            let d = |i: usize| Dual::<8>::var(x[i], i);
+            let mut index = 0;
+            let d = x.map(|value| {
+                let dual = Dual::<8>::var(value, index);
+                index += 1;
+                dual
+            });
             let c = Dual::<8>::c;
-            let (jd, dt, lat, lon) = (d(0), d(1), d(2), d(3));
+            let (jd, dt, lat, lon) = (d[0], d[1], d[2], d[3]);
             // The wraps of the geocentric angles cancel in this function: sel is 0 for them.
             let midnight = geocentric_dual(jd, dt, 0, 0).out;
             let previous = geocentric_dual(jd - c(1.0), c(0.0), 0, 0).out;

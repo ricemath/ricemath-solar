@@ -22,7 +22,11 @@ impl Normal {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        (self.0 >> 11) as f64 / (1_u64 << 53) as f64
+        let bits = self.0 >> 11;
+        let high = u32::try_from(bits >> 32).unwrap();
+        let low = u32::try_from(bits & u64::from(u32::MAX)).unwrap();
+        let integer = f64::from(high) * (f64::from(u32::MAX) + 1.0) + f64::from(low);
+        integer / (f64::from(1_u32 << 26) * f64::from(1_u32 << 27))
     }
     fn next(&mut self) -> f64 {
         let (a, b) = (self.uniform().max(1e-300), self.uniform());
