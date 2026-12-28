@@ -54,13 +54,13 @@ function arguments(ReflectionMethod $method, array $flat): array
         } elseif ($type === 'int') {
             $args[] = (int) $flat[$offset++];
         } elseif ($type === 'array') {
-            $length = $method->getName() === 'sapmIam' || str_starts_with($method->getName(), 'sapmIam')
+            $length = str_starts_with($method->getName(), 'sapmIam')
                 ? count($flat) - 1
                 : intdiv(count($flat) - 1, 2);
             $args[] = array_slice($flat, $offset, $length);
             $offset += $length;
         } else {
-            $class = 'RiceMath\\Solar\\' . $type;
+            $class = $type;
             $count = (new ReflectionClass($class))->getConstructor()->getNumberOfParameters();
             $args[] = new $class(...array_slice($flat, $offset, $count));
             $offset += $count;
