@@ -7,7 +7,7 @@ Each value is the best of seven runs.
 - Scalar kernel: the batch function with the scalar kernel.
 - Simd kernel: the batch function with the SIMD kernel (feature `simd`).
 
-Processor family: Intel Xeon E5 v4, x86-64 with AVX2 (the kernel was `avx2`).
+Processor family: Intel Xeon E5 v4, x86-64 with AVX2.
 Compiler: rustc 1.100.1 (20ddd0171 2026-11-25), release profile.
 
 To repeat the measurement:
@@ -16,27 +16,47 @@ To repeat the measurement:
 cargo bench --features simd --bench batch
 ```
 
+Before the change (the AVX2 kernel ran; best of seven runs):
+
 | function | elements | scalar loop (ns) | scalar kernel (ns) | simd kernel (ns) |
 |---|---|---|---|---|
-| faiman_temperature | 64 | 15.75 | 16.12 | 32.72 |
-| pvsyst_temperature | 64 | 14.17 | 22.31 | 48.86 |
-| ross_temperature | 64 | 6.87 | 8.90 | 23.70 |
-| faiman_temperature | 1000 | 11.88 | 14.04 | 22.28 |
-| pvsyst_temperature | 1000 | 9.92 | 22.58 | 43.05 |
-| ross_temperature | 1000 | 8.51 | 9.77 | 16.15 |
-| faiman_temperature | 100000 | 10.28 | 16.01 | 24.61 |
-| pvsyst_temperature | 100000 | 9.86 | 22.32 | 39.75 |
-| ross_temperature | 100000 | 4.52 | 5.59 | 17.06 |
+| faiman_temperature | 64 | 9.57 | 10.62 | 14.33 |
+| pvsyst_temperature | 64 | 10.90 | 27.39 | 43.46 |
+| ross_temperature | 64 | 7.21 | 7.32 | 19.88 |
+| faiman_temperature | 1000 | 11.79 | 7.71 | 20.32 |
+| pvsyst_temperature | 1000 | 7.28 | 14.19 | 26.76 |
+| ross_temperature | 1000 | 5.60 | 4.68 | 12.19 |
+| faiman_temperature | 100000 | 6.25 | 12.75 | 17.64 |
+| pvsyst_temperature | 100000 | 9.69 | 22.69 | 35.07 |
+| ross_temperature | 100000 | 6.43 | 7.04 | 17.95 |
+
+After the change (no AVX2 or NEON path; the last two columns run the same scalar kernel, so their
+difference is noise of the shared machine):
+
+| function | elements | scalar loop (ns) | scalar kernel (ns) | simd kernel (ns) |
+|---|---|---|---|---|
+| faiman_temperature | 64 | 12.27 | 10.77 | 11.57 |
+| pvsyst_temperature | 64 | 7.23 | 11.45 | 12.43 |
+| ross_temperature | 64 | 5.59 | 5.48 | 3.91 |
+| faiman_temperature | 1000 | 7.76 | 9.60 | 8.07 |
+| pvsyst_temperature | 1000 | 7.25 | 7.95 | 8.80 |
+| ross_temperature | 1000 | 4.98 | 3.60 | 3.69 |
+| faiman_temperature | 100000 | 7.90 | 9.56 | 10.22 |
+| pvsyst_temperature | 100000 | 10.48 | 10.57 | 10.68 |
+| ross_temperature | 100000 | 5.38 | 5.49 | 5.91 |
 
 ## Result
 
-The gain is smaller than expected. There is no gain. The SIMD kernel is slower than the scalar
-loop for all three functions and all three sizes.
-The reason: each lane must give the same bits and the same error as the scalar function.
-So the batch function runs the scalar function on each lane and also runs the vector kernel.
-The vector work is extra work.
-The feature `simd` is off by default. Use it only if your own measurement shows a gain.
-The ARM64 (NEON) kernel was not measured here.
+No kernel uses AVX2 or NEON now. The SIMD kernel was slower than the scalar loop in 9 of 9 rows.
+The cause: each lane must give the bits and the error of the scalar function, so the batch
+function ran the scalar function on every lane and then also ran the vector kernel. The
+arithmetic of one element is only a few operations, so the vector work was extra work and could
+not win. Before each vector call, the scalar lanes were also converted through `f64` and copied
+into arrays. A vector kernel can win only if it checks the lanes itself and skips the scalar
+function; the checks of the three scalar functions are not worth that duplicate code here.
+Each kernel was measured at 64, 1000 and 100000 elements; none was faster at 1000 elements,
+so the batch functions use the scalar kernel. The public functions and the feature `simd` stay;
+`batch_kernel` returns `"scalar"`. The ARM64 (NEON) kernel had the same design and is removed too.
 
 ## Plain calls (head before uncertain numbers)
 
