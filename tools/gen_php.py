@@ -170,7 +170,8 @@ def wrapped_structs(structs: list[Struct]) -> list[Struct]:
     seen: set[str] = set()
     out = []
     for struct in structs:
-        if struct.name in NOT_WRAPPED or any("*" in f.ctype or "[" in f.name for f in struct.fields):
+        odd = any("*" in f.ctype or "[" in f.name for f in struct.fields)
+        if struct.name in NOT_WRAPPED or odd:
             continue
         name = class_name(struct.name)
         if name not in seen:
@@ -293,8 +294,8 @@ def propagate_method(func: Func, by_name: dict[str, Func]) -> tuple[str, list[st
     params += ["?array $corr = null", "bool $gradient = false"]
     extra = ", ".join(f"${camel(p.name)}" for p in extras)
     signature = f"({', '.join(params)}): PropagateResult"
-    body = [f"return Propagate::call('{PREFIX}{func.name}', {len(reals)}, "
-            f"{outputs_of(func, by_name)}, $values, $stdDevs, $corr, $gradient, [{extra}]);"]
+    call = f"Propagate::call('{PREFIX}{func.name}', {len(reals)}, {outputs_of(func, by_name)}"
+    body = [f"return {call}, $values, $stdDevs, $corr, $gradient, [{extra}]);"]
     return signature, body
 
 
