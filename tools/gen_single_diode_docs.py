@@ -1,45 +1,17 @@
 """Add the single-diode sections to docs/perl.md from docs/pages/functions.md (run once)."""
 
 import asyncio
-import locale
 import os
 import pathlib
 import re
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
 
-async def run_command(
-    args: list[str],
-    *,
-    env: dict[str, str] | None = None,
-    cwd: str | Path | None = None,
-    check: bool = False,
-    deadline: float | None = None,
-) -> subprocess.CompletedProcess[str]:
-    """Run an explicit argument vector without a shell and collect its result."""
-    process = await asyncio.create_subprocess_exec(
-        *args,
-        env=env,
-        cwd=cwd,
-        stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.PIPE,
-    )
-    try:
-        stdout, stderr = await asyncio.wait_for(process.communicate(), deadline)
-    except TimeoutError as error:
-        process.kill()
-        stdout, stderr = await process.communicate()
-        raise subprocess.TimeoutExpired(args, deadline, stdout, stderr) from error
-    encoding = "utf-8" if sys.flags.utf8_mode else locale.getencoding()
-    stdout = stdout.decode(encoding).replace("\r\n", "\n").replace("\r", "\n")
-    stderr = stderr.decode(encoding).replace("\r\n", "\n").replace("\r", "\n")
-    result = subprocess.CompletedProcess(args, process.returncode, stdout, stderr)
-    if check:
-        result.check_returncode()
-    return result
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from tools.command import run_command
 
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent

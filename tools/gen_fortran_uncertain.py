@@ -281,11 +281,11 @@ def c_interface(entry: Entry) -> list[str]:
     ]
     if extra:
         out.append(f"      integer(c_int32_t), value :: {', '.join(extra)}")
-    out.append(
+    out.extend((
         "      integer(c_int32_t), intent(out) :: out_note(*); "
-        "type(rm_solar_error_detail), optional, intent(inout) :: detail"
-    )
-    out.append(f"    end function c_{name}")
+        "type(rm_solar_error_detail), optional, intent(inout) :: detail",
+        f"    end function c_{name}",
+    ))
     return out
 
 
@@ -446,10 +446,10 @@ def make_test_calls(plan: Plan, types: Types) -> None:
     t = CALLS_HEAD.split("\n")
     for p in plan:
         t += case_decls(p)
-    t.append(
-        "    found = .true.; st = 0; pst = 0; ov = 0; os = 0; pv = 0; gr = 0; on = 0; outs = ''"
-    )
-    t.append("    select case (name)")
+    t.extend((
+        "    found = .true.; st = 0; pst = 0; ov = 0; os = 0; pv = 0; gr = 0; on = 0; outs = ''",
+        "    select case (name)",
+    ))
     for p in plan:
         t += case_branch(p, types)
     t += [
