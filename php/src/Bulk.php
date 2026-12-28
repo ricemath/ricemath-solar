@@ -191,12 +191,13 @@ final class Bulk
         $detail = $f->new('rm_solar_error_detail');
         $keep = [];
         $stats = $options === null ? null : self::optionsToC($f, $options, $rows, $keep);
+        $single = $type === 'float';
         if ($stats === null) {
-            $code = $f->{'rm_solar_bulk_call' . ($type === 'float' ? '_f32' : '')}(
-                $id, $rows, $pointers, $lengths, $outs, $status, \FFI::addr($detail),
-            );
+            $call = $single ? 'rm_solar_bulk_call_f32' : 'rm_solar_bulk_call';
+            $code = $f->$call($id, $rows, $pointers, $lengths, $outs, $status, \FFI::addr($detail));
         } else {
-            $code = $f->{'rm_solar_bulk_call_stats' . ($type === 'float' ? '_f32' : '')}(
+            $call = $single ? 'rm_solar_bulk_call_stats_f32' : 'rm_solar_bulk_call_stats';
+            $code = $f->$call(
                 $id, $rows, $pointers, $lengths, $outs, $status, \FFI::addr($stats), \FFI::addr($detail),
             );
         }
