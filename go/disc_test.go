@@ -41,13 +41,25 @@ func TestDiscInvalidInput(t *testing.T) {
 }
 
 func TestDiscLimits(t *testing.T) {
-	a, _ := DiscKn(0.5, 30.0)
-	b, _ := DiscKn(0.5, 12.0)
+	a, callErr1 := DiscKn(0.5, 30.0)
+	if callErr1 != nil {
+		t.Fatal(callErr1)
+	}
+	b, callErr2 := DiscKn(0.5, 12.0)
+	if callErr2 != nil {
+		t.Fatal(callErr2)
+	}
 	if a != b {
 		t.Errorf("air mass cap: %g %g", a, b)
 	}
-	x, _ := Disc(5000.0, 20, 1361, 2)
-	y, _ := Disc(1361*math.Cos(20*math.Pi/180), 20, 1361, 2)
+	x, callErr3 := Disc(5000.0, 20, 1361, 2)
+	if callErr3 != nil {
+		t.Fatal(callErr3)
+	}
+	y, callErr4 := Disc(1361*math.Cos(20*math.Pi/180), 20, 1361, 2)
+	if callErr4 != nil {
+		t.Fatal(callErr4)
+	}
 	if x != y {
 		t.Errorf("kt cap: %g %g", x, y)
 	}
@@ -55,8 +67,14 @@ func TestDiscLimits(t *testing.T) {
 		t.Errorf("zero ghi: %g %v", z, err)
 	}
 	for _, am := range []float64{1, 2, 5, 12} {
-		lo, _ := DiscKn(0.60, am)
-		hi, _ := DiscKn(0.6000001, am)
+		lo, callErr5 := DiscKn(0.60, am)
+		if callErr5 != nil {
+			t.Fatal(callErr5)
+		}
+		hi, callErr6 := DiscKn(0.6000001, am)
+		if callErr6 != nil {
+			t.Fatal(callErr6)
+		}
 		if math.Abs(lo-hi) >= 0.02 {
 			t.Errorf("step at am %g: %g %g", am, lo, hi)
 		}

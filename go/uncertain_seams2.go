@@ -38,7 +38,7 @@ func dmax0(a dual, sel uint32, k int) dual {
 }
 
 // cosAoiDual is the clamped cosine of the incidence angle; its decisions are 0 and 1.
-func cosAoiDual(tilt, saz, zen, az dual, sel uint32) (dual, [2]dual) {
+func cosAoiDual(tilt, saz, zen, az dual, sel uint32) (value dual, decisions [2]dual) {
 	n := len(tilt.g)
 	v := tilt.cosDeg().mul(zen.cosDeg()).add(tilt.sinDeg().mul(zen.sinDeg()).mul(az.sub(saz).cosDeg()))
 	one := cn(n, 1)

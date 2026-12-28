@@ -28,7 +28,10 @@ func TestSpaTopocentricUncertainBitsAndGradient(t *testing.T) {
 		vp[k] += h
 		vm[k] -= h
 		call := func(x []float64) Topocentric {
-			o, _ := SpaTopocentric(&Geocentric{RightAscension: x[0], Declination: x[1], RadiusVector: x[2], ApparentSiderealTime: x[3]}, &Site{x[4], x[5], x[6], x[7], x[8], x[9]})
+			o, callErr1 := SpaTopocentric(&Geocentric{RightAscension: x[0], Declination: x[1], RadiusVector: x[2], ApparentSiderealTime: x[3]}, &Site{x[4], x[5], x[6], x[7], x[8], x[9]})
+			if callErr1 != nil {
+				t.Fatal(callErr1)
+			}
 			return o
 		}
 		fd := (call(vp).Zenith - call(vm).Zenith) / (2 * h)

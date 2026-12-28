@@ -34,7 +34,7 @@ func hourAngleModel(x []float64, sel uint32) seamModel {
 }
 
 // sunsetDual is the sunset hour angle in degrees; its decisions start at k0.
-func sunsetDual(p, d dual, sel uint32, k0 int) (dual, [2]dual) {
+func sunsetDual(p, d dual, sel uint32, k0 int) (value dual, decisions [2]dual) {
 	n := len(p.g)
 	a, b := p.sin().mul(d.sin()), p.cos().mul(d.cos())
 	dec := [2]dual{b.sub(a), b.add(a)}

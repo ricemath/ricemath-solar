@@ -99,7 +99,10 @@ func TestSeam2FunctionsMatchPlainAndFiniteDifference(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", c.name, err)
 		}
-		plain, _ := c.plain(c.x)
+		plain, callErr1 := c.plain(c.x)
+		if callErr1 != nil {
+			t.Fatal(callErr1)
+		}
 		if math.Float64bits(p.Value) != math.Float64bits(plain) || p.Warning != nil {
 			t.Fatalf("%s: value %v plain %v warning %v", c.name, p.Value, plain, p.Warning)
 		}
@@ -109,8 +112,14 @@ func TestSeam2FunctionsMatchPlainAndFiniteDifference(t *testing.T) {
 			dn := append([]float64(nil), c.x...)
 			up[i] += h
 			dn[i] -= h
-			a, _ := c.plain(up)
-			b, _ := c.plain(dn)
+			a, callErr2 := c.plain(up)
+			if callErr2 != nil {
+				t.Fatal(callErr2)
+			}
+			b, callErr3 := c.plain(dn)
+			if callErr3 != nil {
+				t.Fatal(callErr3)
+			}
 			fd := (a - b) / (2 * h)
 			if math.Abs(fd-p.Gradient[i]) > 1e-5*math.Max(1, math.Abs(fd)) {
 				t.Fatalf("%s: gradient[%d] %v vs %v", c.name, i, p.Gradient[i], fd)
@@ -165,7 +174,10 @@ func TestSeam2ClampJumpIsUnavailable(t *testing.T) {
 	if err != nil || p.Warning == nil || p.Warning.Kind != "near_limit" {
 		t.Fatalf("%v %v", p, err)
 	}
-	plain, _ := ClosureGhi(700.0, 100.0, 90.0)
+	plain, callErr4 := ClosureGhi(700.0, 100.0, 90.0)
+	if callErr4 != nil {
+		t.Fatal(callErr4)
+	}
 	if math.Float64bits(p.Value) != math.Float64bits(plain) {
 		t.Fatalf("bits %v %v", p.Value, plain)
 	}

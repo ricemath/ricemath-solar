@@ -5,16 +5,27 @@ into a temporary library against target/release, then r/tests/testthat/test-unce
 The test names are the scenario names of the R file. Needs Rscript, testthat and the C library.
 """
 
+import asyncio
 import os
-import subprocess
+import shutil
+import sys
 import tempfile
 from pathlib import Path
 
 import pytest
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from tools.command import run_command
+
 ROOT = Path(__file__).resolve().parents[1]
 LIB_DIR = Path(os.environ.get("RICEMATH_SOLAR_LIB_DIR", ROOT / "target/release"))
-SCENARIOS = ["Plain R compatibility", "R scalar propagation", "R correlation across calls", "R diagnostics"]
+SCENARIOS = [
+    "Plain R compatibility",
+    "R scalar propagation",
+    "R correlation across calls",
+    "R diagnostics",
+]
 
 
 @pytest.fixture(scope="module")
@@ -27,16 +38,38 @@ def r_report() -> str:
                         "LD_LIBRARY_PATH": str(LIB_DIR)}
     with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as src:
         # build from a copy so the checkout gets no object files
-        subprocess.run(["cp", "-r", str(ROOT / "r") + "/.", src], check=True)
-        subprocess.run(["R", "CMD", "INSTALL", "--no-docs", "-l", tmp, src], check=True,
-                       env=env, capture_output=True)
+        shutil.copytree(ROOT / "r", src, symlinks=True, dirs_exist_ok=True)
+        asyncio.run(
+            run_command(
+                args=[
+                    shutil.which("R") or sys.exit("R is required"),
+                    "CMD",
+                    "INSTALL",
+                    "--no-docs",
+                    "-l",
+                    tmp,
+                    src,
+                ],
+                check=True,
+                env=env,
+            )
+        )
         code = (
             "library(testthat); library(ricemathsolar);"
-            "res <- as.data.frame(test_file('r/tests/testthat/test-uncertain.R', reporter='silent'));"
+            "res <- "
+            "as.data.frame(test_file('r/tests/testthat/test-uncertain.R', "
+            "reporter='silent'));"
             "cat(sprintf('%s|%d|%d', res$test, res$failed, res$error), sep='\\n')"
         )
-        out = subprocess.run(["Rscript", "-e", code], cwd=ROOT, env=env | {"R_LIBS": tmp},
-                             check=True, capture_output=True, text=True, timeout=300)
+        out = asyncio.run(
+            run_command(
+                args=[shutil.which("Rscript") or sys.exit("Rscript is required"), "-e", code],
+                cwd=ROOT,
+                env=env | {"R_LIBS": tmp},
+                check=True,
+                deadline=300,
+            )
+        )
     return out.stdout
 
 

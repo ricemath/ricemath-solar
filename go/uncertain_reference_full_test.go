@@ -72,7 +72,7 @@ func refSeamFns() map[string]refProp {
 var refNoGoForm = map[string]bool{"delta_t": true, "airmass_kasten1966": true}
 
 // refAngle picks one output of a two-angle Propagate form as a single result.
-func refAngle(pick int, o [2]OutputP[float64], err error) (Propagated[float64], error) {
+func refAngle(pick int, o *[2]OutputP[float64], err error) (Propagated[float64], error) {
 	if err != nil {
 		return Propagated[float64]{}, err
 	}
@@ -96,14 +96,14 @@ func refNewFns(m map[string]refProp) {
 		i := i
 		m["analytic_sun_position."+n] = func(v, u []float64) (Propagated[float64], error) {
 			a, err := AnalyticSunPositionPropagate(v, u, nil)
-			return refAngle(i, [2]OutputP[float64]{a.Zenith, a.Azimuth}, err)
+			return refAngle(i, &[2]OutputP[float64]{a.Zenith, a.Azimuth}, err)
 		}
 	}
 	for i, n := range []string{"tilt", "azimuth"} {
 		i := i
 		m["tracker_surface."+n] = func(v, u []float64) (Propagated[float64], error) {
 			a, err := TrackerSurfacePropagate(v, u, nil)
-			return refAngle(i, [2]OutputP[float64]{a.SurfaceTilt, a.SurfaceAzimuth}, err)
+			return refAngle(i, &[2]OutputP[float64]{a.SurfaceTilt, a.SurfaceAzimuth}, err)
 		}
 	}
 }

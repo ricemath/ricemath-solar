@@ -56,8 +56,14 @@ func TestUncertainGradientsMatchFiniteDifferences(t *testing.T) {
 			hi, lo := append([]float64(nil), c.at...), append([]float64(nil), c.at...)
 			hi[i] += h
 			lo[i] -= h
-			a, _ := c.plain(hi)
-			b, _ := c.plain(lo)
+			a, callErr1 := c.plain(hi)
+			if callErr1 != nil {
+				t.Fatal(callErr1)
+			}
+			b, callErr2 := c.plain(lo)
+			if callErr2 != nil {
+				t.Fatal(callErr2)
+			}
 			fd := (a - b) / (2 * h)
 			if math.Abs(fd-g[i]) > 1e-5*math.Max(1, math.Abs(g[i])) {
 				t.Errorf("%s input %s: gradient %v, difference %v", c.name, c.spec.names[i], g[i], fd)
@@ -83,7 +89,10 @@ func TestUncertainCorrelation(t *testing.T) {
 		t.Fatalf("independent %v want %v", ind.StdDev, math.Sqrt(want))
 	}
 	id := [][]float64{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}
-	same, _ := RossTemperaturePropagate(v, s, id)
+	same, callErr3 := RossTemperaturePropagate(v, s, id)
+	if callErr3 != nil {
+		t.Fatal(callErr3)
+	}
 	if same.StdDev != ind.StdDev {
 		t.Fatalf("identity %v vs %v", same.StdDev, ind.StdDev)
 	}
@@ -143,10 +152,10 @@ func TestUncertainRangeWarnings(t *testing.T) {
 	if err != nil || r.Warning == nil || r.Warning.Input != "poa_global" || !strings.Contains(r.String(), "near_limit: poa_global") {
 		t.Fatalf("%v %v", r, err)
 	}
-	if r2, _ := RossTemperatureU(m(0, 0), m(25, 0), m(25, 5)); r2.Warning == nil || r2.Warning.Input != "noct" {
+	if r2, callErr4 := RossTemperatureU(m(0, 0), m(25, 0), m(25, 5)); callErr4 != nil || r2.Warning == nil || r2.Warning.Input != "noct" {
 		t.Fatalf("noct warning %v", r2)
 	}
-	if r3, _ := RossTemperatureU(m(100, 1), m(25, 0), m(45, 1)); r3.Warning != nil {
+	if r3, callErr5 := RossTemperatureU(m(100, 1), m(25, 0), m(45, 1)); callErr5 != nil || r3.Warning != nil {
 		t.Fatalf("unexpected warning %v", r3)
 	}
 	_, err = RossTemperatureU(m(-1, 0.5), m(25, 0), m(45, 0))
@@ -163,7 +172,10 @@ func TestUncertainRangeWarnings(t *testing.T) {
 
 func TestUncertainFloat32(t *testing.T) {
 	r, err := AbsoluteAirMassU(Measured[float32]{1.5, 0.1}, Measured[float32]{90000, 100})
-	plain, _ := AbsoluteAirMass[float32](1.5, 90000)
+	plain, callErr6 := AbsoluteAirMass[float32](1.5, 90000)
+	if callErr6 != nil {
+		t.Fatal(callErr6)
+	}
 	if err != nil || r.Value != plain || r.StdDev <= 0 {
 		t.Fatalf("%v %v", r, err)
 	}

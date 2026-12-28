@@ -7,7 +7,10 @@ import (
 )
 
 func TestSeamValueBitsAndFiniteDifference(t *testing.T) {
-	plain, _ := SchlickIam(40.0)
+	plain, callErr1 := SchlickIam(40.0)
+	if callErr1 != nil {
+		t.Fatal(callErr1)
+	}
 	u, err := SchlickIamU(Measured[float64]{Value: 40, StdDev: 1})
 	if err != nil || math.Float64bits(u.Value) != math.Float64bits(plain) || u.StdDev <= 0 || u.Warning != nil {
 		t.Fatalf("schlick %v %v", u, err)
@@ -17,8 +20,14 @@ func TestSeamValueBitsAndFiniteDifference(t *testing.T) {
 		t.Fatal(err)
 	}
 	h := 1e-5
-	a, _ := ClearnessIndex(500+h, 30, 1361.0)
-	b, _ := ClearnessIndex(500-h, 30, 1361.0)
+	a, callErr2 := ClearnessIndex(500+h, 30, 1361.0)
+	if callErr2 != nil {
+		t.Fatal(callErr2)
+	}
+	b, callErr3 := ClearnessIndex(500-h, 30, 1361.0)
+	if callErr3 != nil {
+		t.Fatal(callErr3)
+	}
 	if fd := (a - b) / (2 * h); math.Abs(fd-p.Gradient[0]) > 1e-6*math.Abs(fd) {
 		t.Fatalf("gradient %v vs %v", p.Gradient[0], fd)
 	}
@@ -34,7 +43,10 @@ func TestSeamCornerScalesWinningSide(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	plain, _ := ErbsDiffuseFraction(0.22)
+	plain, callErr4 := ErbsDiffuseFraction(0.22)
+	if callErr4 != nil {
+		t.Fatal(callErr4)
+	}
 	if math.Float64bits(p.Value) != math.Float64bits(plain) || p.Warning == nil || p.Warning.Kind != "near_limit" {
 		t.Fatalf("%v", p)
 	}
@@ -42,7 +54,10 @@ func TestSeamCornerScalesWinningSide(t *testing.T) {
 	if p.StdDev < 0.0360 || p.StdDev > 0.0366 || p.Gradient[0] > -0.12 {
 		t.Fatalf("sd %v grad %v", p.StdDev, p.Gradient)
 	}
-	q, _ := ErbsDiffuseFractionPropagate([]float64{0.5}, []float64{0.01}, nil)
+	q, callErr5 := ErbsDiffuseFractionPropagate([]float64{0.5}, []float64{0.01}, nil)
+	if callErr5 != nil {
+		t.Fatal(callErr5)
+	}
 	if q.Warning != nil {
 		t.Fatal("unexpected warning")
 	}
