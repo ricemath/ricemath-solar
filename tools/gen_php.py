@@ -84,7 +84,7 @@ def clean(text: str) -> str:
 
 def split_param(text: str) -> Param:
     """Split a C parameter or field into its type and its name."""
-    match = re.match(r"^(.*?)(\w+)$", text.strip())
+    match = re.match(r"^(.*?)(\w+(?:\[\d+\])?)$", text.strip())
     if match is None:
         message = f"cannot read the C parameter: {text}"
         raise SystemExit(message)

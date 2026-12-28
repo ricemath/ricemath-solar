@@ -80,9 +80,6 @@ final class Propagate
             throw SolarException::fromDetail($code, $detail);
         }
         $rows = [];
-        for ($i = 0; $i < $outputs; $i++) {
-            $values[$i] = $outValue[$i];
-        }
         $result = ['values' => [], 'stdDevs' => [], 'notes' => []];
         for ($i = 0; $i < $outputs; $i++) {
             $result['values'][] = $outValue[$i];
