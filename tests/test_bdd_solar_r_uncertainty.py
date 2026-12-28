@@ -68,7 +68,7 @@ def r_report() -> str:
                         "LD_LIBRARY_PATH": str(LIB_DIR)}
     with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as src:
         # build from a copy so the checkout gets no object files
-        shutil.copytree(ROOT / "r", src, dirs_exist_ok=True)
+        shutil.copytree(ROOT / "r", src, symlinks=True, dirs_exist_ok=True)
         asyncio.run(
             run_command(
                 args=[
