@@ -3,6 +3,7 @@
 Use: python3 -I cobol/tools/gen_cobol.py [--check]
 The input is the C header and the list of function names in wasm/src/lib.rs.
 """
+
 import importlib
 import pathlib
 import re
@@ -64,19 +65,23 @@ def record(name: str) -> tuple[list[str], str]:
     items = item_count(name)
     if kinds <= {"double"} or kinds <= {"float"}:
         width = 8 if "double" in kinds else 4
-        lines.extend((
-            f"01 {prefix}-BYTES REDEFINES {prefix}.",
-            f"    05 {prefix}-B PIC X({width}) OCCURS {items}.",
-        ))
+        lines.extend(
+            (
+                f"01 {prefix}-BYTES REDEFINES {prefix}.",
+                f"    05 {prefix}-B PIC X({width}) OCCURS {items}.",
+            )
+        )
     elif kinds == {"double", "int32_t"}:
         # C pads the trailing int32_t flags to a multiple of 8 bytes, so the record gets the same padding.
         flags = sum(1 for c, _f, _s in STRUCTS[name] if c == "int32_t")
         if flags % 2:
             lines.append(f"    05 {prefix}-PAD PIC X(4).")
-        lines.extend((
-            f"01 {prefix}-BYTES REDEFINES {prefix}.",
-            f"    05 {prefix}-B PIC X(8) OCCURS {items}.",
-        ))
+        lines.extend(
+            (
+                f"01 {prefix}-BYTES REDEFINES {prefix}.",
+                f"    05 {prefix}-B PIC X(8) OCCURS {items}.",
+            )
+        )
     return lines, prefix
 
 
@@ -88,8 +93,10 @@ def copybooks() -> tuple[str, str]:
     ]
     for name, value in re.findall(r"#define (RM_SOLAR_\w+) (\d+)U?\n", HEADER):
         consts.append(f"78 {cname(name).replace('RM-SOLAR-', 'RM-')} VALUE {value}.")
-    recs = ["*> Records for the C structs of ricemath_solar.h (generated).",
-            "*> Fields are COMP-2 (double) or COMP-1 (float) with no padding, as in C."]
+    recs = [
+        "*> Records for the C structs of ricemath_solar.h (generated).",
+        "*> Fields are COMP-2 (double) or COMP-1 (float) with no padding, as in C.",
+    ]
     for name in STRUCTS:
         recs.extend(record(name)[0])
     return "\n".join(consts) + "\n", "\n".join(recs) + "\n"
@@ -114,7 +121,9 @@ def function_names() -> list[str]:
     block = LIB.split("pub const FUNCTION_NAMES", 1)[1].split("];", 1)[0]
     # The Perez and DISC functions have their own replay files, not the shared fixture rows.
     own = {"airmass_kasten1966", "disc_kn", "disc"}
-    return [n for n in re.findall(r'c"(\w+)"', block) if not n.startswith("perez_") and n not in own]
+    return [
+        n for n in re.findall(r'c"(\w+)"', block) if not n.startswith("perez_") and n not in own
+    ]
 
 
 def _out_param(ctype: str, call: list[str]) -> list[str]:
@@ -149,10 +158,12 @@ def _array_in(pname: str, *, f32: bool, out: list[str], call: list[str]) -> None
     src = "angles" if pname == "angles" else "values"
     arr = ("A" if pname == "angles" else "B") + ("-F" if f32 else "-D")
     off = "1" if src == "angles" else "W-M + 1"
-    out.extend((
-        "COMPUTE W-M = (L-NARGS - 1) / 2",
-        "PERFORM VARYING W-J FROM 1 BY 1 UNTIL W-J > W-M",
-    ))
+    out.extend(
+        (
+            "COMPUTE W-M = (L-NARGS - 1) / 2",
+            "PERFORM VARYING W-J FROM 1 BY 1 UNTIL W-J > W-M",
+        )
+    )
     srcb = "L-ARGF-B" if f32 else "L-ARG-B"
     out.extend((f"   MOVE {srcb}(W-J + {off}) TO {arr}-B(W-J)", "END-PERFORM"))
     call.append(f"BY REFERENCE {arr}-TABLE")
@@ -216,26 +227,38 @@ def shim_name(cfun: str) -> str:
 
 
 def shim_params(cfun: str) -> bool:
-    """True when the f32 function has a float input passed by value."""
+    """Return whether the f32 function has a float input passed by value."""
     return any(c == "float" and not ptr and n != "out" for c, ptr, _k, n in prototypes()[cfun][1])
 
 
 def shim_source() -> str:
     """Write the C file with one wrapper per f32 function that has a float input by value."""
-    out = ["/* Wrappers for the f32 calls: each float input is read through a pointer (generated). */",
-           "/* GnuCOBOL passes BY VALUE floats as doubles, which the C float parameter cannot read. */",
-           '#include "ricemath_solar.h"', ""]
+    out = [
+        "/* Wrappers for the f32 calls: each float input is read through a pointer (generated). */",
+        "/* GnuCOBOL passes BY VALUE floats as doubles, which the C float parameter cannot read. */",
+        '#include "ricemath_solar.h"',
+        "",
+    ]
     for cfun, (ret, params) in prototypes().items():
         if not cfun.endswith("_f32") or not shim_params(cfun):
             continue
         decl, call = [], []
         for ctype, ptr, const, pname in params:
             scalar = ctype == "float" and not ptr
-            decl.append(f"const float *{pname}" if scalar else
-                        f"{'const ' if const else ''}{ctype} {'*' if ptr else ''}{pname}")
+            decl.append(
+                f"const float *{pname}"
+                if scalar
+                else f"{'const ' if const else ''}{ctype} {'*' if ptr else ''}{pname}"
+            )
             call.append(f"*{pname}" if scalar else pname)
-        out.extend((f"{ret} {shim_name(cfun)}({', '.join(decl)})",
-                    f"{{\n    return {cfun}({', '.join(call)});\n}}\n"))
+        out.extend(
+            (
+                f"{ret} {shim_name(cfun)}({', '.join(decl)});",
+                "",
+                f"{ret} {shim_name(cfun)}({', '.join(decl)})",
+                f"{{\n    return {cfun}({', '.join(call)});\n}}\n",
+            )
+        )
     return "\n".join(out)
 
 
@@ -324,11 +347,16 @@ MAIN-LOGIC.
 def names_copybook() -> str:
     """Return the copybook that maps a function number to its name."""
     names = function_names()
-    lines = ["*> Function numbers of the fixture result rows (generated).",
-             f"78 RM-NAME-COUNT VALUE {len(names)}.", "01 RM-NAME-VALUES."]
+    lines = [
+        "*> Function numbers of the fixture result rows (generated).",
+        f"78 RM-NAME-COUNT VALUE {len(names)}.",
+        "01 RM-NAME-VALUES.",
+    ]
     lines += [f'    05 FILLER PIC X(40) VALUE "{n}".' for n in names]
-    lines += ["01 RM-NAME-TABLE REDEFINES RM-NAME-VALUES.",
-              f"    05 RM-NAME PIC X(40) OCCURS {len(names)}."]
+    lines += [
+        "01 RM-NAME-TABLE REDEFINES RM-NAME-VALUES.",
+        f"    05 RM-NAME PIC X(40) OCCURS {len(names)}.",
+    ]
     return "\n".join(lines) + "\n"
 
 

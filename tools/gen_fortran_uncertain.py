@@ -1,13 +1,20 @@
-"""Makes fortran/src/ricemath_solar_uncertain.f90: the measured types and the same-name
-generic interfaces of the Fortran binding.
+"""Make the measured types and generic interfaces of the Fortran binding.
+
+Write fortran/src/ricemath_solar_uncertain.f90.
 
 The plain module (fortran/src/ricemath_solar.f90) and the C header
 capi/include/ricemath_solar_uncertain.h are the only inputs. One function is made for every
 _propagate function of the header. Run: python3 -I tools/gen_fortran_uncertain.py
 """
+
 import re
 import sys
 from pathlib import Path
+
+Types = dict[str, list[str]]
+Inputs = list[tuple[str, str | None]]
+Entry = tuple[str, Inputs, list[str], str | None, list[str], int, int]
+Plan = list[Entry]
 
 ROOT = Path(__file__).resolve().parent.parent
 PLAIN = ROOT / "fortran/src/ricemath_solar.f90"
@@ -152,44 +159,51 @@ contains
     type(rm_solar_error_detail) :: detail"""
 
 
-def wrap(lines):
-    """Breaks lines longer than 110 characters with a Fortran continuation."""
+def wrap(lines: list[str]) -> list[str]:
+    """Break lines longer than 110 characters with a Fortran continuation."""
     out = []
-    for line in lines:
+    for original in lines:
+        line = original
         while len(line) > 110:
             cut = line.rfind(", ", 0, 108)
-            out.append(line[:cut + 1] + " &")
-            line = "      " + line[cut + 2:]
+            out.append(line[: cut + 1] + " &")
+            line = "      " + line[cut + 2 :]
         out.append(line)
     return out
 
 
-def parse_types(text):
+def parse_types(text: str) -> Types:
+    """Read the fields of every public C-compatible derived type."""
     types = {}
     for m in re.finditer(r"type, bind\(C\), public :: (\w+)\n(.*?)end type", text, re.DOTALL):
         types[m.group(1)] = re.findall(r"::\s*(\w+)\s*$", m.group(2), re.MULTILINE)
     return types
 
 
-def parse_functions(text):
+def parse_functions(text: str) -> dict[str, tuple[list[str], dict[str, str]]]:
+    """Read argument order and declarations of the plain functions."""
     funcs = {}
     for m in re.finditer(r"function (rm_solar_\w+)\( &\n(.*?)end function \1", text, re.DOTALL):
         name, body = m.group(1), m.group(2)
         order = [re.sub(r"[ &,]", "", x) for x in body.split(") &")[0].split("\n")]
-        decl = {d.group(2): d.group(1)
-                for d in re.finditer(r"^\s*(.*?)\s*::\s*(\w+)\s*$", body, re.MULTILINE)}
+        decl = {
+            d.group(2): d.group(1)
+            for d in re.finditer(r"^\s*(.*?)\s*::\s*(\w+)\s*$", body, re.MULTILINE)
+        }
         funcs[name] = ([a for a in order if a], decl)
     return funcs
 
 
-def type_of(decl):
-    """The derived type name in a declaration, or None for a plain double."""
+def type_of(decl: str) -> str | None:
+    """Return the derived type name, or None for a plain double."""
     m = re.search(r"type\((\w+)\)", decl)
     return m.group(1) if m else None
 
 
-def classify(name, order, decl, types):
-    """Splits the plain arguments into measured inputs, integer extras and the output type."""
+def classify(
+    _name: str, order: list[str], decl: dict[str, str], types: Types
+) -> tuple[Inputs, list[str], str | None, list[str], int]:
+    """Split the plain arguments into measured inputs, integer extras and the output type."""
     ins, extra, outs = [], [], ""
     for a in order:
         d = decl[a]
@@ -207,21 +221,27 @@ def classify(name, order, decl, types):
     return ins, extra, otype, ofields, flat_in
 
 
-def make_plan(plain, header):
+def make_plan(plain: str, header: str) -> tuple[Plan, Types]:
+    """Match the plain functions to the propagation header."""
     types = parse_types(plain)
     funcs = parse_functions(plain)
-    props = re.findall(r"/\* (\d+) inputs, (\d+) outputs \*/\nint32_t (rm_solar_\w+)_propagate\(", header)
+    props = re.findall(
+        r"/\* (\d+) inputs, (\d+) outputs \*/\nint32_t (rm_solar_\w+)_propagate\(", header
+    )
     plan = []
     for nin, nout, name in props:
         order, decl = funcs[name]
         ins, extra, otype, ofields, flat_in = classify(name, order, decl, types)
         if flat_in != int(nin) or len(ofields) != int(nout):
-            sys.exit(f"{name}: header says {nin}/{nout}, plain module gives {flat_in}/{len(ofields)}")
+            sys.exit(
+                f"{name}: header says {nin}/{nout}, plain module gives {flat_in}/{len(ofields)}"
+            )
         plan.append((name, ins, extra, otype, ofields, int(nin), int(nout)))
     return plan, types
 
 
-def type_decls(plan, types):
+def type_decls(plan: Plan, types: Types) -> list[str]:
+    """Build the measured input and output type declarations."""
     used_in = {t for _, ins, *_ in plan for _, t in ins if t}
     used_out = {p[3] for p in plan if p[3]}
     out = []
@@ -236,94 +256,119 @@ def type_decls(plan, types):
     return out
 
 
-def c_interface(entry):
+def c_interface(entry: Entry) -> list[str]:
+    """Build a propagation function interface."""
     name, _, extra = entry[0], entry[1], entry[2]
     ex = "".join(e + ", " for e in extra)
-    out = [f"    function c_{name}(value, std_dev, corr, {ex}out_value, out_std_dev, out_note, out_grad, detail) &",
-           f"        bind(C, name=\"{name}_propagate\") result(status)",
-           "      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)",
-           "      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)"]
+    out = [
+        f"    function c_{name}(value, std_dev, corr, {ex}out_value, out_std_dev, out_note, out_grad, detail) &",
+        f'        bind(C, name="{name}_propagate") result(status)',
+        "      import; integer(c_int32_t) :: status; real(c_double), intent(in) :: value(*), std_dev(*)",
+        "      type(c_ptr), value :: corr, out_grad; real(c_double), intent(out) :: out_value(*), out_std_dev(*)",
+    ]
     if extra:
         out.append(f"      integer(c_int32_t), value :: {', '.join(extra)}")
-    out.append("      integer(c_int32_t), intent(out) :: out_note(*); "
-               "type(rm_solar_error_detail), optional, intent(inout) :: detail")
+    out.append(
+        "      integer(c_int32_t), intent(out) :: out_note(*); "
+        "type(rm_solar_error_detail), optional, intent(inout) :: detail"
+    )
     out.append(f"    end function c_{name}")
     return out
 
 
-def generics(plan):
+def generics(plan: Plan) -> list[str]:
+    """Build generic interfaces pairing plain and measured procedures."""
     out = []
     for p in plan:
         name = p[0]
-        out += [f"  interface {name}", f"    procedure :: {name}",
-                f"    module procedure {name}_measured", f"  end interface {name}",
-                f"  public :: {name}"]
+        out += [
+            f"  interface {name}",
+            f"    procedure :: {name}",
+            f"    module procedure {name}_measured",
+            f"  end interface {name}",
+            f"  public :: {name}",
+        ]
     return out
 
 
-def flat_fields(ins, types):
-    """The value and std_dev expressions of every flat input."""
+def flat_fields(ins: Inputs, types: Types) -> tuple[list[str], list[str]]:
+    """Return the value and std_dev expressions of every flat input."""
     vs, ss = [], []
     for a, t in ins:
-        for f in ([None] if t is None else types[t]):
+        for f in [None] if t is None else types[t]:
             base = a if f is None else f"{a}%{f}"
             vs.append(f"{base}%value")
             ss.append(f"{base}%std_dev")
     return vs, ss
 
 
-def measured_function(entry, types):
+def measured_function(entry: Entry, types: Types) -> list[str]:
+    """Build a measured procedure for one propagation function."""
     name, ins, extra, otype, ofields, nin, nout = entry
     args = [a for a, _ in ins] + extra + ["out", "detail", "corr", "grad"]
-    out = [f"  function {name}_measured({', '.join(args)}) result(status)",
-           "    integer(c_int32_t) :: status"]
+    out = [
+        f"  function {name}_measured({', '.join(args)}) result(status)",
+        "    integer(c_int32_t) :: status",
+    ]
     groups = {}
     for a, t in ins:
         groups.setdefault("rm_measured" if t is None else t + "_measured", []).append(a)
     out += [f"    type({ty}), intent(in) :: {', '.join(ns)}" for ty, ns in groups.items()]
     if extra:
         out.append(f"    integer(c_int32_t), value :: {', '.join(extra)}")
-    out += [f"    type({'rm_measured_out' if otype is None else otype + '_measured_out'}), intent(out) :: out",
-            "    type(rm_solar_error_detail), optional, intent(inout) :: detail",
-            "    real(c_double), optional, intent(in) :: corr(:, :)",
-            "    real(c_double), optional, intent(out) :: grad(:, :)",
-            f"    real(c_double) :: v({nin}), s({nin}), ov({nout}), os({nout})",
-            f"    real(c_double), target :: cf({nin * nin}), g({nin * nout})",
-            f"    integer(c_int32_t) :: on({nout})",
-            "    type(c_ptr) :: pc, pg"]
+    out += [
+        f"    type({'rm_measured_out' if otype is None else otype + '_measured_out'}), intent(out) :: out",
+        "    type(rm_solar_error_detail), optional, intent(inout) :: detail",
+        "    real(c_double), optional, intent(in) :: corr(:, :)",
+        "    real(c_double), optional, intent(out) :: grad(:, :)",
+        f"    real(c_double) :: v({nin}), s({nin}), ov({nout}), os({nout})",
+        f"    real(c_double), target :: cf({nin * nin}), g({nin * nout})",
+        f"    integer(c_int32_t) :: on({nout})",
+        "    type(c_ptr) :: pc, pg",
+    ]
     vs, ss = flat_fields(ins, types)
-    out += [f"    v = [{', '.join(vs)}]", f"    s = [{', '.join(ss)}]",
-            "    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT",
-            f"    if (.not. shapes_ok({nin}, {nout}, corr, grad)) return",
-            f"    if (present(corr)) then; call load_corr(corr, {nin}, cf); pc = c_loc(cf); end if",
-            "    if (present(grad)) pg = c_loc(g)",
-            f"    status = c_{name}(v, s, pc, {''.join(e + ', ' for e in extra)}ov, os, on, pg, detail)",
-            "    if (status /= RM_SOLAR_OK) return"]
+    out += [
+        f"    v = [{', '.join(vs)}]",
+        f"    s = [{', '.join(ss)}]",
+        "    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT",
+        f"    if (.not. shapes_ok({nin}, {nout}, corr, grad)) return",
+        f"    if (present(corr)) then; call load_corr(corr, {nin}, cf); pc = c_loc(cf); end if",
+        "    if (present(grad)) pg = c_loc(g)",
+        f"    status = c_{name}(v, s, pc, {''.join(e + ', ' for e in extra)}ov, os, on, pg, detail)",
+        "    if (status /= RM_SOLAR_OK) return",
+    ]
     if otype is None:
         out.append("    out = rm_measured_out(ov(1), os(1), on(1))")
     else:
-        out += [f"    out%{f} = rm_measured_out(ov({k}), os({k}), on({k}))" for k, f in enumerate(ofields, 1)]
-    out += [f"    if (present(grad)) call store_grad(g, {nout}, {nin}, grad)",
-            f"  end function {name}_measured", ""]
+        out += [
+            f"    out%{f} = rm_measured_out(ov({k}), os({k}), on({k}))"
+            for k, f in enumerate(ofields, 1)
+        ]
+    out += [
+        f"    if (present(grad)) call store_grad(g, {nout}, {nin}, grad)",
+        f"  end function {name}_measured",
+        "",
+    ]
     return out
 
 
-def build_module(plan, types):
+def build_module(plan: Plan, types: Types) -> list[str]:
+    """Assemble the measured module in declaration order."""
     out = HEAD.split("\n") + type_decls(plan, types) + IFACE_TOP.split("\n")
     for p in plan:
         out += c_interface(p)
-    out += ["  end interface", ""] + generics(plan) + [""]
+    out += ["  end interface", "", *generics(plan), ""]
     out.append("  private :: c_note_text, shapes_ok, load_corr, store_grad")
     out += [f"  private :: c_{p[0]}" for p in plan]
-    out += [""] + HELPERS.split("\n")
+    out += ["", *HELPERS.split("\n")]
     for p in plan:
         out += measured_function(p, types)
     out.append("end module ricemath_solar_uncertain")
     return out
 
 
-def case_args(ins, types):
-    """The measured and the plain argument texts of one test case."""
+def case_args(ins: Inputs, types: Types) -> tuple[list[str], list[str]]:
+    """Return the measured and plain argument texts of one test case."""
     k = 0
     margs, pargs = [], []
     for _, ty in ins:
@@ -340,47 +385,62 @@ def case_args(ins, types):
     return margs, pargs
 
 
-def case_branch(entry, types):
+def case_branch(entry: Entry, types: Types) -> list[str]:
+    """Build the test dispatch branch for one function."""
     name, ins, extra, otype, _, nin, nout = entry
-    short = name[len("rm_solar_"):]
+    short = name[len("rm_solar_") :]
     margs, pargs = case_args(ins, types)
     ex = "".join(", 1_c_int32_t" for _ in extra)
     call = f"{name}({', '.join(margs)}{ex}, o_{short}, detail"
-    t = [f"    case ('{short}')", f"      nout = {nout}",
-         f"      if (use_corr) then; st = {call}, corr=corr(1:{nin}, 1:{nin}), grad=gr(1:{nout}, 1:{nin}))",
-         f"      else; st = {call}, grad=gr(1:{nout}, 1:{nin})); end if",
-         f"      pst = {name}({', '.join(pargs)}{ex}, p_{short}, detail)"]
+    t = [
+        f"    case ('{short}')",
+        f"      nout = {nout}",
+        f"      if (use_corr) then; st = {call}, corr=corr(1:{nin}, 1:{nin}), grad=gr(1:{nout}, 1:{nin}))",
+        f"      else; st = {call}, grad=gr(1:{nout}, 1:{nin})); end if",
+        f"      pst = {name}({', '.join(pargs)}{ex}, p_{short}, detail)",
+    ]
     if otype is None:
         t.append(f"      call put(1, o_{short}, ov, os, on); pv(1) = p_{short}; outs(1) = ''")
     else:
-        t += [f"      call put({i}, o_{short}%{f}, ov, os, on); pv({i}) = p_{short}%{f}; outs({i}) = '{f}'"
-              for i, f in enumerate(types[otype], 1)]
+        t += [
+            f"      call put({i}, o_{short}%{f}, ov, os, on); pv({i}) = p_{short}%{f}; outs({i}) = '{f}'"
+            for i, f in enumerate(types[otype], 1)
+        ]
     return t
 
 
-def case_decls(entry):
+def case_decls(entry: Entry) -> list[str]:
+    """Build the output declarations for one test case."""
     name, otype = entry[0], entry[3]
-    short = name[len("rm_solar_"):]
+    short = name[len("rm_solar_") :]
     if otype is None:
         return [f"    type(rm_measured_out) :: o_{short}", f"    real(c_double) :: p_{short}"]
     return [f"    type({otype}_measured_out) :: o_{short}", f"    type({otype}) :: p_{short}"]
 
 
-def make_test_calls(plan, types):
-    """Makes fortran/test/uncertain_calls.f90: run_case calls one generic and the plain call."""
+def make_test_calls(plan: Plan, types: Types) -> None:
+    """Make fortran/test/uncertain_calls.f90: run_case calls one generic and the plain call."""
     t = CALLS_HEAD.split("\n")
     for p in plan:
         t += case_decls(p)
-    t.append("    found = .true.; st = 0; pst = 0; ov = 0; os = 0; pv = 0; gr = 0; on = 0; outs = ''")
+    t.append(
+        "    found = .true.; st = 0; pst = 0; ov = 0; os = 0; pv = 0; gr = 0; on = 0; outs = ''"
+    )
     t.append("    select case (name)")
     for p in plan:
         t += case_branch(p, types)
-    t += ["    case default", "      found = .false.", "    end select",
-          "  end subroutine run_case", "end module uncertain_calls"]
+    t += [
+        "    case default",
+        "      found = .false.",
+        "    end select",
+        "  end subroutine run_case",
+        "end module uncertain_calls",
+    ]
     CALLS.write_text("\n".join(wrap(t)) + "\n")
 
 
-def main():
+def main() -> None:
+    """Write the measured module and its test calls."""
     plan, types = make_plan(PLAIN.read_text(), HEADER.read_text())
     OUT.write_text("\n".join(wrap(build_module(plan, types))) + "\n")
     make_test_calls(plan, types)

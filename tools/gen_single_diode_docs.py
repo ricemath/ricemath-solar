@@ -3,12 +3,16 @@
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EXAMPLES = {
-    "desoto_parameters": ("1000, 25, 0.003, 1.8, 6, 1e-10, 300, 0.3, 1.121, -0.0002677", ("il", "rsh")),
+    "desoto_parameters": (
+        "1000, 25, 0.003, 1.8, 6, 1e-10, 300, 0.3, 1.121, -0.0002677",
+        ("il", "rsh"),
+    ),
     "current_at_voltage": ("30, 6, 1e-10, 1.8, 0.3, 300", None),
     "voltage_at_current": ("3, 6, 1e-10, 1.8, 0.3, 300", None),
     "open_circuit_voltage": ("6, 1e-10, 1.8, 0.3, 300", None),
@@ -34,7 +38,17 @@ def catalog() -> dict[str, dict[str, str]]:
 
 def run(code: str) -> str:
     """Run a Perl example and return its output."""
-    done = subprocess.run(["perl", f"-I{ROOT}/perl/lib", "-e", code], capture_output=True, text=True, check=True)
+    done = subprocess.run(
+        args=[
+            shutil.which("perl") or sys.exit("perl is required"),
+            f"-I{ROOT}/perl/lib",
+            "-e",
+            code,
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
     return done.stdout
 
 
@@ -51,7 +65,9 @@ def section(name: str, fields: dict[str, str]) -> str:
             parts = [q.strip() for q in rest.split(";")]
             parts += ["no limit"] * (3 - len(parts))
             inputs.append((n, *parts[:3]))
-    table = "".join(f"| `{n}` | Number | {u} | {m} | {lim.rstrip('.')}. |\n" for n, u, m, lim in inputs)
+    table = "".join(
+        f"| `{n}` | Number | {u} | {m} | {lim.rstrip('.')}. |\n" for n, u, m, lim in inputs
+    )
     names = ", ".join("$" + n for n, *_ in inputs)
     mod = "Math::RiceMath::Solar"
     if keys:
@@ -106,8 +122,10 @@ def py_section(name: str, fields: dict[str, str]) -> str:
     show = "".join(f"print(result.{k})\n" for k in keys) if keys else "print(result)\n"
     code = f"import pyrmathsolar as solar\n\nresult = solar.{name}({args})\n{show}"
     done = subprocess.run(
-        [sys.executable, "-c", code],
-        capture_output=True, text=True, check=True,
+        args=[sys.executable, "-c", code],
+        capture_output=True,
+        text=True,
+        check=True,
         env=os.environ | {"PYTHONPATH": str(ROOT / "python")},
     )
     result = fields["Result"]
@@ -143,7 +161,10 @@ def python() -> None:
     text = doc.read_text(encoding="utf-8")
     anchor = "| `haurwitz_ghi_f32` | `rm_solar_haurwitz_ghi_f32` | `(zenith) → float` |\n"
     sig = {
-        "desoto_parameters": ("(s, t_cell, alpha_sc, a_ref, il_ref, i0_ref, rsh_ref, rs, eg_ref, deg_dt)", "DesotoParameters"),
+        "desoto_parameters": (
+            "(s, t_cell, alpha_sc, a_ref, il_ref, i0_ref, rsh_ref, rs, eg_ref, deg_dt)",
+            "DesotoParameters",
+        ),
         "current_at_voltage": ("(v, il, i0, a, rs, rsh)", "float"),
         "voltage_at_current": ("(i, il, i0, a, rs, rsh)", "float"),
         "open_circuit_voltage": ("(il, i0, a, rs, rsh)", "float"),

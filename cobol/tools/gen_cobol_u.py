@@ -2,6 +2,7 @@
 
 Used by gen_cobol.py. Each _propagate function of the C header gets one ENTRY whose name ends in -U.
 """
+
 import pathlib
 import re
 
@@ -75,7 +76,9 @@ def entry_name(name: str) -> str:
     """Return the COBOL entry name of a -U call."""
     text = "RM-" + name.upper().replace("_", "-") + "-U"
     if len(text) > 31:  # COBOL entry names have at most 31 characters
-        text = text.replace("EXTRATERRESTRIAL", "EXTRATERR").replace("DIFFUSE-FRACTION", "DIFF-FRAC")
+        text = text.replace("EXTRATERRESTRIAL", "EXTRATERR").replace(
+            "DIFFUSE-FRACTION", "DIFF-FRAC"
+        )
     return text
 
 
@@ -89,13 +92,25 @@ def copybook() -> str:
         "*> Arrays: CORR is n by n, row-major; pass BY VALUE 0 for the identity.",
         "*> GRAD is outputs by inputs, row-major; pass BY VALUE 0 when it is not wanted.",
     ]
-    for tag, size, pic in (("VALUE", 32, "COMP-2"), ("STD-DEV", 32, "COMP-2"), ("CORR", 1024, "COMP-2"),
-                           ("OUT-VALUE", 32, "COMP-2"), ("OUT-STD-DEV", 32, "COMP-2"),
-                           ("OUT-NOTE", 32, "PIC S9(9) COMP-5"), ("GRAD", 1024, "COMP-2")):
+    for tag, size, pic in (
+        ("VALUE", 32, "COMP-2"),
+        ("STD-DEV", 32, "COMP-2"),
+        ("CORR", 1024, "COMP-2"),
+        ("OUT-VALUE", 32, "COMP-2"),
+        ("OUT-STD-DEV", 32, "COMP-2"),
+        ("OUT-NOTE", 32, "PIC S9(9) COMP-5"),
+        ("GRAD", 1024, "COMP-2"),
+    ):
         lines.extend((f"01 RM-U-{tag}.", f"    05 RM-U-{tag}-ITEM {pic} OCCURS {size}."))
-    lines.extend(("01 RM-U-STATUS PIC S9(9) COMP-5.", "01 RM-U-FIELD PIC X(32).",
-                  "01 RM-U-NOTE PIC S9(9) COMP-5.", "01 RM-U-TEXT PIC X(160).",
-                  "*> The entries, in the order of the header:"))
+    lines.extend(
+        (
+            "01 RM-U-STATUS PIC S9(9) COMP-5.",
+            "01 RM-U-FIELD PIC X(32).",
+            "01 RM-U-NOTE PIC S9(9) COMP-5.",
+            "01 RM-U-TEXT PIC X(160).",
+            "*> The entries, in the order of the header:",
+        )
+    )
     lines.extend(f"*>   {entry_name(n)}" for n, _b in propagate_names())
     lines.append("*>   RM-NOTE-TEXT-U (note in, text out)")
     return "\n".join(lines) + "\n"
@@ -106,8 +121,10 @@ def program() -> str:
     parts = [HEAD]
     for name, backtrack in propagate_names():
         bt = "L-BACKTRACK " if backtrack else ""
-        using = (f"L-VALUE L-STD-DEV L-CORR {bt}L-OUT-VALUE L-OUT-STD-DEV L-OUT-NOTE "
-                 "L-GRAD L-STATUS L-FIELD")
+        using = (
+            f"L-VALUE L-STD-DEV L-CORR {bt}L-OUT-VALUE L-OUT-STD-DEV L-OUT-NOTE "
+            "L-GRAD L-STATUS L-FIELD"
+        )
         bt_arg = "        BY VALUE L-BACKTRACK\n" if backtrack else ""
         parts.append(f"""    ENTRY "{entry_name(name)}" USING {using}
     SET W-CORR TO ADDRESS OF L-CORR

@@ -1,6 +1,7 @@
 """Add the single-diode sections to docs/c-api.md; example output comes from a real run."""
 
 import pathlib
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -16,36 +17,70 @@ CIRC = [
     ("rsh", "ohm", "shunt resistance", "greater than 0, infinity allowed"),
 ]
 SPECS = [
-    ("desoto_parameters", "Calculates the five circuit values of a solar module at the sunlight and cell temperature you give.",
-     [("s", "W/m²", "effective irradiance", "at least 0"), ("t_cell", "°C", "cell temperature", "above -273.15"),
-      ("alpha_sc", "A/K", "short-circuit current temperature coefficient", "any finite value"),
-      ("a_ref", "V", "ideality factor at 25 °C", "greater than 0"), ("il_ref", "A", "photocurrent at 1000 W/m² and 25 °C", "at least 0"),
-      ("i0_ref", "A", "saturation current at reference", "greater than 0"), ("rsh_ref", "ohm", "shunt resistance at reference", "greater than 0, infinity allowed"),
-      ("rs", "ohm", "series resistance", "at least 0"), ("eg_ref", "eV", "band gap at 25 °C", "greater than 0"),
-      ("deg_dt", "1/K", "band gap temperature coefficient", "any finite value")],
-     "`rm_solar_desoto`, written to `out`. Fields: `il` (A), `i0` (A), `a` (V), `rs` (ohm), `rsh` (ohm).",
-     "rm_solar_desoto r; int32_t code = rm_solar_desoto_parameters(1000, 25, 0.003, 1.8, 6, 1e-10, 300, 0.3, 1.121, -0.0002677, &r, NULL);",
-     'printf("code %d il %.12g rsh %.12g\\n", (int)code, r.il, r.rsh);'),
-    ("current_at_voltage", "Calculates the current a solar module gives at a terminal voltage.",
-     [("v", "V", "terminal voltage", "at least 0")] + CIRC, "`double`, written to `out`. Current in A.",
-     "double result = 0; int32_t code = rm_solar_current_at_voltage(30, 6, 1e-10, 1.8, 0.3, 300, &result, NULL);",
-     'printf("code %d result %.12g\\n", (int)code, result);'),
-    ("voltage_at_current", "Calculates the voltage a solar module gives at a current.",
-     [("i", "A", "current", "from 0 to `il`")] + CIRC, "`double`, written to `out`. Voltage in V.",
-     "double result = 0; int32_t code = rm_solar_voltage_at_current(3, 6, 1e-10, 1.8, 0.3, 300, &result, NULL);",
-     'printf("code %d result %.12g\\n", (int)code, result);'),
-    ("open_circuit_voltage", "Calculates the voltage of a solar module with no current.", CIRC,
-     "`double`, written to `out`. Voltage in V.",
-     "double result = 0; int32_t code = rm_solar_open_circuit_voltage(6, 1e-10, 1.8, 0.3, 300, &result, NULL);",
-     'printf("code %d result %.12g\\n", (int)code, result);'),
-    ("short_circuit_current", "Calculates the current of a solar module with no voltage.", CIRC,
-     "`double`, written to `out`. Current in A.",
-     "double result = 0; int32_t code = rm_solar_short_circuit_current(6, 1e-10, 1.8, 0.3, 300, &result, NULL);",
-     'printf("code %d result %.12g\\n", (int)code, result);'),
-    ("max_power_point", "Finds the voltage and current where a solar module gives the most power.", CIRC,
-     "`rm_solar_max_power`, written to `out`. Fields: `v_mp` (V), `i_mp` (A), `p_mp` (W), `i_sc` (A), `v_oc` (V), `fill_factor` (no unit).",
-     "rm_solar_max_power r; int32_t code = rm_solar_max_power_point(6, 1e-10, 1.8, 0.3, 300, &r, NULL);",
-     'printf("code %d v_mp %.12g i_mp %.12g p_mp %.12g\\n", (int)code, r.v_mp, r.i_mp, r.p_mp);'),
+    (
+        "desoto_parameters",
+        "Calculates the five circuit values of a solar module at the sunlight and cell temperature you give.",
+        [
+            ("s", "W/m²", "effective irradiance", "at least 0"),
+            ("t_cell", "°C", "cell temperature", "above -273.15"),
+            (
+                "alpha_sc",
+                "A/K",
+                "short-circuit current temperature coefficient",
+                "any finite value",
+            ),
+            ("a_ref", "V", "ideality factor at 25 °C", "greater than 0"),
+            ("il_ref", "A", "photocurrent at 1000 W/m² and 25 °C", "at least 0"),
+            ("i0_ref", "A", "saturation current at reference", "greater than 0"),
+            ("rsh_ref", "ohm", "shunt resistance at reference", "greater than 0, infinity allowed"),
+            ("rs", "ohm", "series resistance", "at least 0"),
+            ("eg_ref", "eV", "band gap at 25 °C", "greater than 0"),
+            ("deg_dt", "1/K", "band gap temperature coefficient", "any finite value"),
+        ],
+        "`rm_solar_desoto`, written to `out`. Fields: `il` (A), `i0` (A), `a` (V), `rs` (ohm), `rsh` (ohm).",
+        "rm_solar_desoto r; int32_t code = rm_solar_desoto_parameters(1000, 25, 0.003, 1.8, 6, 1e-10, 300, 0.3, 1.121, -0.0002677, &r, NULL);",
+        'printf("code %d il %.12g rsh %.12g\\n", (int)code, r.il, r.rsh);',
+    ),
+    (
+        "current_at_voltage",
+        "Calculates the current a solar module gives at a terminal voltage.",
+        [("v", "V", "terminal voltage", "at least 0"), *CIRC],
+        "`double`, written to `out`. Current in A.",
+        "double result = 0; int32_t code = rm_solar_current_at_voltage(30, 6, 1e-10, 1.8, 0.3, 300, &result, NULL);",
+        'printf("code %d result %.12g\\n", (int)code, result);',
+    ),
+    (
+        "voltage_at_current",
+        "Calculates the voltage a solar module gives at a current.",
+        [("i", "A", "current", "from 0 to `il`"), *CIRC],
+        "`double`, written to `out`. Voltage in V.",
+        "double result = 0; int32_t code = rm_solar_voltage_at_current(3, 6, 1e-10, 1.8, 0.3, 300, &result, NULL);",
+        'printf("code %d result %.12g\\n", (int)code, result);',
+    ),
+    (
+        "open_circuit_voltage",
+        "Calculates the voltage of a solar module with no current.",
+        CIRC,
+        "`double`, written to `out`. Voltage in V.",
+        "double result = 0; int32_t code = rm_solar_open_circuit_voltage(6, 1e-10, 1.8, 0.3, 300, &result, NULL);",
+        'printf("code %d result %.12g\\n", (int)code, result);',
+    ),
+    (
+        "short_circuit_current",
+        "Calculates the current of a solar module with no voltage.",
+        CIRC,
+        "`double`, written to `out`. Current in A.",
+        "double result = 0; int32_t code = rm_solar_short_circuit_current(6, 1e-10, 1.8, 0.3, 300, &result, NULL);",
+        'printf("code %d result %.12g\\n", (int)code, result);',
+    ),
+    (
+        "max_power_point",
+        "Finds the voltage and current where a solar module gives the most power.",
+        CIRC,
+        "`rm_solar_max_power`, written to `out`. Fields: `v_mp` (V), `i_mp` (A), `p_mp` (W), `i_sc` (A), `v_oc` (V), `fill_factor` (no unit).",
+        "rm_solar_max_power r; int32_t code = rm_solar_max_power_point(6, 1e-10, 1.8, 0.3, 300, &r, NULL);",
+        'printf("code %d v_mp %.12g i_mp %.12g p_mp %.12g\\n", (int)code, r.v_mp, r.i_mp, r.p_mp);',
+    ),
 ]
 
 
@@ -61,10 +96,29 @@ def run(setup: str, show: str) -> str:
     """Build and run an example, and return its output."""
     with tempfile.TemporaryDirectory() as d:
         src = pathlib.Path(d, "e.c")
-        src.write_text(f'#include <stdio.h>\n#include "ricemath_solar.h"\nint main(void) {{\n{setup}\n{show}\nreturn 0;\n}}\n')
+        src.write_text(
+            f'#include <stdio.h>\n#include "ricemath_solar.h"\nint main(void) {{\n{setup}\n{show}\nreturn 0;\n}}\n'
+        )
         exe = pathlib.Path(d, "e")
-        subprocess.run(["cc", "-std=c99", "-I", str(ROOT / "capi/include"), str(src), str(LIB), "-ldl", "-lpthread", "-lm", "-o", str(exe)], check=True)
-        return subprocess.run([str(exe)], capture_output=True, text=True, check=True).stdout.strip()
+        subprocess.run(
+            args=[
+                shutil.which("cc") or sys.exit("cc is required"),
+                "-std=c99",
+                "-I",
+                str(ROOT / "capi/include"),
+                str(src),
+                str(LIB),
+                "-ldl",
+                "-lpthread",
+                "-lm",
+                "-o",
+                str(exe),
+            ],
+            check=True,
+        )
+        return subprocess.run(
+            args=[str(exe)], capture_output=True, text=True, check=True
+        ).stdout.strip()
 
 
 def section(spec: tuple) -> str:
@@ -78,7 +132,7 @@ def section(spec: tuple) -> str:
         f"- **Single precision:** `rm_solar_{name}_f32` has the same arguments, with `float` in place of `double`. Only the number type changes.\n"
         f"- **Inputs:**\n\n  | Name | C type | Unit | Meaning | Limits |\n  |---|---|---|---|---|\n{table}\n"
         f"- **Result:** {result}\n{ERR}"
-        "- **Example:** the block is the body of `main`. Add `#include <stdio.h>` and `#include \"ricemath_solar.h\"` before it.\n\n"
+        '- **Example:** the block is the body of `main`. Add `#include <stdio.h>` and `#include "ricemath_solar.h"` before it.\n\n'
         f"```c\n{body}```\n\n```text\n{out}\n```\n\n- **Method:** Solves the single-diode circuit equation.\n\n"
     )
 

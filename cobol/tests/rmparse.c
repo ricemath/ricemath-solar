@@ -2,6 +2,8 @@
 #include <stdlib.h>
 
 /* The text ends with a space or a NUL. GnuCOBOL NUMVAL-F truncates, which moves an input by one ulp. */
+int rmparse_double(const char *text, double *out);
+
 int rmparse_double(const char *text, double *out)
 {
     *out = strtod(text, NULL);
