@@ -204,7 +204,7 @@ Each name is a static method of the class `RiceMath\Solar\Solar`. A name that en
 | `tableIam` | `$aoi` (degrees from the surface normal), `$angles` (degrees), `$values` (dimensionless) | IAM, dimensionless; uses the first or last value outside the table angle span, including beyond 90 degrees | `tableIam`, `tableIamF32` (single precision) |
 | `noteText` | none | see the section of the function | `noteText` |
 
-## Bulk and batch calls
+## Table of the bulk calls
 
 | Method | C function |
 | --- | --- |

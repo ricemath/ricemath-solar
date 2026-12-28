@@ -476,7 +476,8 @@ def batch_rows() -> list[str]:
         if name in fixed:
             rows.append(f"| `{name}` | `{fixed[name]}` |")
         else:
-            rows.append(f"| `{name}` | `Bulk::call('{name.removesuffix('_batch')}', $inputs, $rows)` |")
+            plain = name.removesuffix("_batch")
+            rows.append(f"| `{name}` | `Bulk::call('{plain}', $inputs, $rows)` |")
     rows.append("| `function_by_id`, `function_by_name` | `Bulk::functionId` |")
     return rows
 
@@ -501,10 +502,10 @@ def page_block(funcs: list[Func], signatures: dict[str, str]) -> str:
         rows.append(group_row(group, body))
         sections.append(group_section(group, body, checker, signatures))
     lines += rows
-    lines += ["", "## Bulk and batch calls", "", "| Method | C function |", "| --- | --- |"]
-    lines += [*bulk_rows(funcs), "", "These batch functions of the Rust crate are done by the bulk calls:",
-              "", "| Rust function | PHP |", "| --- | --- |", *batch_rows(), "",
-              "## Functions", ""]
+    lines += ["", "## Table of the bulk calls", "", "| Method | C function |", "| --- | --- |"]
+    note = "These batch functions of the Rust crate are done by the bulk calls:"
+    lines += [*bulk_rows(funcs), "", note, "", "| Rust function | PHP |", "| --- | --- |"]
+    lines += [*batch_rows(), "", "## Functions", ""]
     lines += sections
     have = {checker.normal(g.key) for g in groups}
     gaps = sorted(n for n in checker.public_names(ROOT) if checker.normal(n) not in have)
