@@ -6,7 +6,7 @@
 //! Public signatures:
 //!
 //! ```text
-//! pub fn desoto_parameters<T: Float>(s: T, t_cell: T, alpha_sc: T, a_ref: T, il_ref: T, i0_ref: T, rsh_ref: T, rs: T, eg_ref: T, deg_dt: T) -> Result<DesotoParameters<T>, Error>
+//! pub fn desoto_parameters<T: Float>(s: T, t_cell: T, alpha_sc: T, a_ref: T, il_ref: T, saturation_ref: T, rsh_ref: T, rs: T, eg_ref: T, deg_dt: T) -> Result<DesotoParameters<T>, Error>
 //! pub fn current_at_voltage<T: Float>(v: T, il: T, i0: T, a: T, rs: T, rsh: T) -> Result<T, Error>
 //! pub fn voltage_at_current<T: Float>(i: T, il: T, i0: T, a: T, rs: T, rsh: T) -> Result<T, Error>
 //! pub fn open_circuit_voltage<T: Float>(il: T, i0: T, a: T, rs: T, rsh: T) -> Result<T, Error>

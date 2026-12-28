@@ -2,7 +2,6 @@
 //! with the plain call, exact inputs, near-limit warnings, seams (corner and jump), correlation
 //! checks and fixed-seed Monte Carlo runs. The reference replay is in `tests/uncertain.rs`.
 
-
 use ricemath_solar::uncertain::{Measured, Output, OutputP, UncertainError, Warning};
 use ricemath_solar::{decomposition as dc, delta_t as dt, geometry as gm, iam as im};
 

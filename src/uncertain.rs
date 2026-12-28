@@ -9,7 +9,6 @@
 //!
 //! The measured type is the shared type [`Measured`] of `ricemath-core`, which the ricemath libraries use in common, so a measured value of one library goes into another with no conversion. Read it with `value()` and `std_dev()`; `Measured::from_fraction` makes an input with no uncertainty.
 
-
 use crate::{Error, Float};
 use core::fmt;
 
@@ -235,7 +234,10 @@ pub(crate) fn assemble<T: Float, const N: usize>(
     for (i, (gi, ui)) in g.iter().zip(&u).enumerate() {
         for (j, (gj, uj)) in g.iter().zip(&u).enumerate() {
             let c = match &r {
-                Some(m) => *m.get(i).and_then(|row| row.get(j)).ok_or(UncertainError::InvalidCorrelation)?,
+                Some(m) => *m
+                    .get(i)
+                    .and_then(|row| row.get(j))
+                    .ok_or(UncertainError::InvalidCorrelation)?,
                 None if i == j => 1.0,
                 None => 0.0,
             };
@@ -247,7 +249,9 @@ pub(crate) fn assemble<T: Float, const N: usize>(
         return Err(UncertainError::Unavailable { reason: "std_dev" });
     }
     let mut warning = None;
-    for (((value, uncertainty), (lo, hi)), name) in values.iter().zip(&u).zip(spec.ranges).zip(spec.names) {
+    for (((value, uncertainty), (lo, hi)), name) in
+        values.iter().zip(&u).zip(spec.ranges).zip(spec.names)
+    {
         let v = value.to_f64();
         let low = lo.is_some_and(|lo| v - 2.0 * uncertainty < lo);
         let high = hi.is_some_and(|hi| v + 2.0 * uncertainty > hi);
@@ -460,9 +464,20 @@ pub(crate) type CorrMatrix<const N: usize> = Option<[[f64; N]; N]>;
 
 fn variance<const N: usize>(g: &[f64; N], u: &[f64; N], r: &CorrMatrix<N>) -> f64 {
     let mut var = 0.0_f64;
-    for (i, ((gi, ui), row)) in g.iter().zip(u).zip(r.as_ref().unwrap_or(&[[0.0; N]; N])).enumerate() {
+    for (i, ((gi, ui), row)) in g
+        .iter()
+        .zip(u)
+        .zip(r.as_ref().unwrap_or(&[[0.0; N]; N]))
+        .enumerate()
+    {
         for (j, ((gj, uj), entry)) in g.iter().zip(u).zip(row).enumerate() {
-            let c = if r.is_some() { *entry } else if i == j { 1.0 } else { 0.0 };
+            let c = if r.is_some() {
+                *entry
+            } else if i == j {
+                1.0
+            } else {
+                0.0
+            };
             var += gi * gj * ui * uj * c;
         }
     }
@@ -510,33 +525,36 @@ where
     let mut mask = 0_u32;
     let mut step = [[0.0_f64; K]; M];
     let mut warn = None;
-    for k in 0..K {
-        let d = base.dec[k];
+    for (k, (d, seam)) in base.dec.iter().zip(seams).enumerate() {
         let sd = variance(&d.g, u, r).sqrt();
         if !(sd > 0.0 && d.v.abs() <= 2.0 * sd) {
             continue;
         }
         mask |= 1 << k;
         if warn.is_none() {
-            warn = Some(seams[k].input);
+            warn = Some(seam.input);
         }
         // Move to the seam along the gradient of the deciding quantity (Newton steps).
         let mut xs = *x;
         for _ in 0..8 {
-            let dk = eval(&xs, 0).dec[k];
+            let Some(dk) = eval(&xs, 0).dec.get(k).copied() else {
+                break;
+            };
             let n2: f64 = dk.g.iter().map(|a| a * a).sum();
             if n2 <= 0.0 || dk.v == 0.0 {
                 break;
             }
-            for i in 0..N {
-                xs[i] -= dk.v / n2 * dk.g[i];
+            for (value, derivative) in xs.iter_mut().zip(dk.g) {
+                *value -= dk.v / n2 * derivative;
             }
         }
         let a = eval(&xs, 0).out;
         let b = eval(&xs, 1 << k).out;
-        for m in 0..M {
-            let s = (a[m].v - b[m].v).abs();
-            step[m][k] = if s.is_finite() { s } else { f64::INFINITY };
+        for ((steps, left), right) in step.iter_mut().zip(a).zip(b) {
+            let s = (left.v - right.v).abs();
+            if let Some(entry) = steps.get_mut(k) {
+                *entry = if s.is_finite() { s } else { f64::INFINITY };
+            }
         }
     }
     let mut best_sd = [0.0_f64; M];
@@ -544,11 +562,11 @@ where
     let mut sub = mask;
     loop {
         let out = eval(x, sub).out;
-        for m in 0..M {
-            let sd = variance(&out[m].g, u, r).sqrt();
-            if sd >= best_sd[m] {
-                best_sd[m] = sd;
-                best_g[m] = out[m].g;
+        for ((output, sd_max), gradient) in out.iter().zip(&mut best_sd).zip(&mut best_g) {
+            let sd = variance(&output.g, u, r).sqrt();
+            if sd >= *sd_max {
+                *sd_max = sd;
+                *gradient = output.g;
             }
         }
         if sub == 0 {
@@ -558,22 +576,29 @@ where
     }
     let mut gradient = [None; M];
     let mut reason = [""; M];
-    for m in 0..M {
-        let s = step[m].iter().fold(0.0_f64, |a, b| a.max(*b));
-        let uu = best_sd[m];
+    for (((((gradient, reason), steps), uu), best), output) in gradient
+        .iter_mut()
+        .zip(&mut reason)
+        .zip(step)
+        .zip(best_sd)
+        .zip(best_g)
+        .zip(base.out)
+    {
+        let s = steps.iter().fold(0.0_f64, |a, b| a.max(*b));
         if mask == 0 {
-            gradient[m] = Some(base.out[m].g);
+            *gradient = Some(output.g);
         } else if s <= 0.01 * uu {
             let scale = if uu > 0.0 { (uu + s) / uu } else { 1.0 };
-            gradient[m] = Some(core::array::from_fn(|i| best_g[m][i] * scale));
+            *gradient = Some(best.map(|derivative| derivative * scale));
         } else {
-            let mut worst = 0;
-            for k in 0..K {
-                if step[m][k] > step[m][worst] {
-                    worst = k;
+            let mut worst = steps.first().copied().unwrap_or(0.0);
+            *reason = seams.first().map_or("", |seam| seam.reason);
+            for (step, seam) in steps.iter().zip(seams) {
+                if *step > worst {
+                    worst = *step;
+                    *reason = seam.reason;
                 }
             }
-            reason[m] = seams[worst].reason;
         }
     }
     Resolved {
@@ -642,41 +667,46 @@ where
 {
     let r = corr_matrix(call.std_devs, call.corr)?;
     let vals = plain?;
-    let x: [f64; N] = core::array::from_fn(|i| call.values[i].to_f64());
-    let u: [f64; N] = core::array::from_fn(|i| call.std_devs[i].to_f64());
+    let x: [f64; N] = call.values.map(Float::to_f64);
+    let u: [f64; N] = call.std_devs.map(Float::to_f64);
     let res = resolve(&x, &u, &r, seams, &eval);
     let mut first = None;
     let mut any = false;
-    let out = core::array::from_fn(|m| match res.gradient[m] {
-        None => {
-            first.get_or_insert(res.reason[m]);
-            OutputP::Unavailable {
-                reason: res.reason[m],
-            }
-        }
-        Some(g) => match assemble(
-            spec,
-            Ok(vals[m]),
-            call.values,
-            call.std_devs,
-            call.corr,
-            g,
-            call.strict,
-        ) {
-            Ok(mut p) => {
-                if p.warning.is_none() {
-                    p.warning = res.warn.map(|input| Warning::NearLimit { input });
-                }
-                any = true;
-                OutputP::Available(p)
-            }
-            Err(UncertainError::Unavailable { reason }) => {
+    let mut out = [OutputP::Unavailable {
+        reason: "no output",
+    }; M];
+    for (((output, gradient), reason), value) in
+        out.iter_mut().zip(res.gradient).zip(res.reason).zip(vals)
+    {
+        *output = match gradient {
+            None => {
                 first.get_or_insert(reason);
                 OutputP::Unavailable { reason }
             }
-            Err(_) => OutputP::Unavailable { reason: "std_dev" },
-        },
-    });
+            Some(g) => match assemble(
+                spec,
+                Ok(value),
+                call.values,
+                call.std_devs,
+                call.corr,
+                g,
+                call.strict,
+            ) {
+                Ok(mut p) => {
+                    if p.warning.is_none() {
+                        p.warning = res.warn.map(|input| Warning::NearLimit { input });
+                    }
+                    any = true;
+                    OutputP::Available(p)
+                }
+                Err(UncertainError::Unavailable { reason }) => {
+                    first.get_or_insert(reason);
+                    OutputP::Unavailable { reason }
+                }
+                Err(_) => OutputP::Unavailable { reason: "std_dev" },
+            },
+        };
+    }
     if any {
         Ok(out)
     } else {
