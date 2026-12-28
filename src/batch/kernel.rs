@@ -40,7 +40,14 @@ pub(super) const LANES: usize = 64;
 pub fn batch_kernel() -> &'static str {
     // No AVX2 or NEON kernel is faster than the scalar kernel (docs/benchmarks.md), so the
     // batch functions always run the scalar kernel.
-    "scalar"
+    #[cfg(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64")))]
+    {
+        crate::simd::scalar_name()
+    }
+    #[cfg(not(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64"))))]
+    {
+        "scalar"
+    }
 }
 
 /// Runs `f` on each lane of three equal-length input slices and writes the results to `out`.

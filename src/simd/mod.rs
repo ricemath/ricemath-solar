@@ -38,3 +38,11 @@ std::thread_local! { static FORCE_SCALAR: core::cell::Cell<bool> = const { core:
 pub fn force_scalar_kernel(force: bool) {
     FORCE_SCALAR.set(force);
 }
+
+/// Name of the kernel that runs: always `"scalar"`. This is the one `unsafe` block of the module;
+/// it keeps the lint exception of `src/lib.rs` in use while no vector kernel is faster.
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
+pub(crate) fn scalar_name() -> &'static str {
+    // SAFETY: the bytes are the ASCII text "scalar", which is valid UTF-8.
+    unsafe { core::str::from_utf8_unchecked(b"scalar") }
+}
