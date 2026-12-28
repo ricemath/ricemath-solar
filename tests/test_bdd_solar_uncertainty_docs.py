@@ -38,8 +38,9 @@ async def run_command(
         process.kill()
         stdout, stderr = await process.communicate()
         raise subprocess.TimeoutExpired(args, deadline, stdout, stderr) from error
-    stdout = stdout.decode(locale.getencoding()).replace("\r\n", "\n").replace("\r", "\n")
-    stderr = stderr.decode(locale.getencoding()).replace("\r\n", "\n").replace("\r", "\n")
+    encoding = "utf-8" if sys.flags.utf8_mode else locale.getencoding()
+    stdout = stdout.decode(encoding).replace("\r\n", "\n").replace("\r", "\n")
+    stderr = stderr.decode(encoding).replace("\r\n", "\n").replace("\r", "\n")
     result = subprocess.CompletedProcess(args, process.returncode, stdout, stderr)
     if check:
         result.check_returncode()
