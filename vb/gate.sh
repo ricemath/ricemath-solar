@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Visual Basic gate: build the example and the tests over the C# assembly, run both, check the page.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "${BASH_SOURCE[0]%/*}/.."
 
 command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
 fail() { echo "vb/gate.sh: $*" >&2; exit 1; }
