@@ -20,8 +20,14 @@ func TestSpaGeocentricUncertainBitsAndGradient(t *testing.T) {
 	}
 	// The gradient agrees with a central difference.
 	h := 1e-4
-	hi, _ := SpaGeocentric(jd+h, dt)
-	lo, _ := SpaGeocentric(jd-h, dt)
+	hi, callErr1 := SpaGeocentric(jd+h, dt)
+	if callErr1 != nil {
+		t.Fatal(callErr1)
+	}
+	lo, callErr2 := SpaGeocentric(jd-h, dt)
+	if callErr2 != nil {
+		t.Fatal(callErr2)
+	}
 	fd := (hi.Declination - lo.Declination) / (2 * h)
 	if math.Abs(fd-r.Declination.Gradient[0]) > 1e-6*math.Max(1, math.Abs(fd)) {
 		t.Fatalf("gradient %v, finite difference %v", r.Declination.Gradient[0], fd)
@@ -73,8 +79,14 @@ func TestSunRiseTransitSetUncertain(t *testing.T) {
 	vm := append([]float64(nil), v...)
 	vp[2] += h
 	vm[2] -= h
-	a, _ := SunRiseTransitSet(vp[0], vp[1], &Site{vp[2], vp[3], vp[4], vp[5], vp[6], vp[7]})
-	b, _ := SunRiseTransitSet(vm[0], vm[1], &Site{vm[2], vm[3], vm[4], vm[5], vm[6], vm[7]})
+	a, callErr3 := SunRiseTransitSet(vp[0], vp[1], &Site{vp[2], vp[3], vp[4], vp[5], vp[6], vp[7]})
+	if callErr3 != nil {
+		t.Fatal(callErr3)
+	}
+	b, callErr4 := SunRiseTransitSet(vm[0], vm[1], &Site{vm[2], vm[3], vm[4], vm[5], vm[6], vm[7]})
+	if callErr4 != nil {
+		t.Fatal(callErr4)
+	}
 	fd := (a.Sunrise - b.Sunrise) / (2 * h)
 	if math.Abs(fd-r.Sunrise.Gradient[2]) > 1e-4*math.Max(1, math.Abs(fd)) {
 		t.Fatalf("gradient %v, finite difference %v", r.Sunrise.Gradient[2], fd)

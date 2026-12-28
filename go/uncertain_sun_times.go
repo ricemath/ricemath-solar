@@ -97,14 +97,14 @@ func sunTimesModel(x []float64, sel uint32) seamModel {
 		}
 		m := r.sub(c(turns))
 		dec[index] = dk
-		out[index] = sunTimeAt(index, m, dt, lat, lon, midnight[7], previous, current, next)
+		out[index] = sunTimeAt(index, m, dt, lat, lon, midnight[7], &previous, &current, &next)
 	}
 	dec[3], dec[4] = hi, lo
 	return seamModel{out: out, dec: dec}
 }
 
 // sunTimeAt is the interpolated transit, rise or set time (index 0, 1, 2) for the day fraction m.
-func sunTimeAt(index int, m, dt, lat, lon, nu0 dual, previous, current, next [11]dual) dual {
+func sunTimeAt(index int, m, dt, lat, lon, nu0 dual, previous, current, next *[11]dual) dual {
 	n := len(m.g)
 	c := func(v float64) dual { return cn(n, v) }
 	phi := lat.rad()

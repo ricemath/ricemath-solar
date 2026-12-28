@@ -214,7 +214,7 @@ var pendingGo = []string{
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	// A function written by a macro of the uncertain forms is named on a line of the macro call.
-	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)|^    ([a-z_]+_(?:u|propagate)),$`)
+	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)|^ {4}([a-z_]+_(?:u|propagate)),$`)
 	for _, module := range strings.Fields("cell_temperature clearsky decomposition geometry iam position spa_geocentric spa_topocentric time transposition") {
 		data, e := fs.ReadFile(repoDir(t, "src"), module+".rs")
 		geometryCheck(t, e == nil, e)

@@ -91,7 +91,10 @@ func TestBulkCallBadRow(t *testing.T) {
 	if err := BulkCall("ross_temperature", [][]float64{ghi, {20}, {45}}, out, status); err != nil {
 		t.Fatal(err)
 	}
-	want, _ := RossTemperature(400.0, 20.0, 45.0)
+	want, callErr1 := RossTemperature(400.0, 20.0, 45.0)
+	if callErr1 != nil {
+		t.Fatal(callErr1)
+	}
 	if status[0] != 0 || status[1] != BulkInvalidInput || status[2] != 0 || !math.IsNaN(out[1]) || out[2] != want {
 		t.Errorf("status %v out %v", status, out)
 	}

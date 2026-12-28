@@ -171,7 +171,7 @@ func seamSteps(x []float64, q int, eval seamEval, m int, step [][]float64) {
 
 // bestSides tries every side combination of the nearby seams and keeps, for each output, the
 // complete gradient with the largest standard deviation.
-func bestSides(x, u []float64, r [][]float64, mask uint32, eval seamEval, m int) ([]float64, [][]float64) {
+func bestSides(x, u []float64, r [][]float64, mask uint32, eval seamEval, m int) (standardDevs []float64, gradients [][]float64) {
 	bestSd := make([]float64, m)
 	bestG := make([][]float64, m)
 	for sub := mask; ; sub = (sub - 1) & mask {
@@ -294,7 +294,10 @@ func seamMulti[T Float](sp spec, plain func() ([]T, error), values, stdDevs []T,
 	}
 	var r [][]float64
 	if corr != nil {
-		r, _ = toMatrix(corr, len(values))
+		r, err = toMatrix(corr, len(values))
+		if err != nil {
+			return nil, err
+		}
 	}
 	x, u := f64s(values), f64s(stdDevs)
 	res := resolve(x, u, r, seams, eval, m)

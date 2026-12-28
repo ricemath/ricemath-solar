@@ -10,32 +10,50 @@ func bitsEq(a, b float64) bool { return math.Float64bits(a) == math.Float64bits(
 
 // The value of every new U form has the bits of the plain call.
 func TestUncertainGeometryValueBits(t *testing.T) {
-	b, _ := BolandDiffuseFraction(0.5, 7.0, 0.4)
+	b, callErr1 := BolandDiffuseFraction(0.5, 7.0, 0.4)
+	if callErr1 != nil {
+		t.Fatal(callErr1)
+	}
 	bu, err := BolandDiffuseFractionU(Measured[float64]{0.5, 0.02}, Exact(7.0), Exact(0.4))
 	if err != nil || !bitsEq(bu.Value, b) {
 		t.Fatalf("boland %v %v", bu, err)
 	}
-	m, _ := MaskingAngle(30.0, 0.4, 0.5)
+	m, callErr2 := MaskingAngle(30.0, 0.4, 0.5)
+	if callErr2 != nil {
+		t.Fatal(callErr2)
+	}
 	mu, err := MaskingAngleU(Measured[float64]{30, 0.5}, Measured[float64]{0.4, 0.02}, Exact(0.5))
 	if err != nil || !bitsEq(mu.Value, m) {
 		t.Fatalf("masking %v %v", mu, err)
 	}
-	j, _ := UnixToJulianDay(1.7e9)
+	j, callErr3 := UnixToJulianDay(1.7e9)
+	if callErr3 != nil {
+		t.Fatal(callErr3)
+	}
 	ju, err := UnixToJulianDayU(Measured[float64]{1.7e9, 30})
 	if err != nil || !bitsEq(ju.Value, j) || math.Abs(ju.StdDev-30.0/86400) > 1e-15 {
 		t.Fatalf("unix %v %v", ju, err)
 	}
-	r, _ := TrackerIdealRotation(40.0, 100.0, 10.0, 180.0)
+	r, callErr4 := TrackerIdealRotation(40.0, 100.0, 10.0, 180.0)
+	if callErr4 != nil {
+		t.Fatal(callErr4)
+	}
 	ru, err := TrackerIdealRotationU(Measured[float64]{40, 0.5}, Measured[float64]{100, 1}, Measured[float64]{10, 0.5}, Measured[float64]{180, 1})
 	if err != nil || !bitsEq(ru.Value, r) {
 		t.Fatalf("ideal %v %v", ru, err)
 	}
-	z, a, _ := AnalyticSunPosition(40.0, 10.0, 30.0)
+	z, a, callErr5 := AnalyticSunPosition(40.0, 10.0, 30.0)
+	if callErr5 != nil {
+		t.Fatal(callErr5)
+	}
 	au, err := AnalyticSunPositionU(Measured[float64]{40, 0.1}, Measured[float64]{10, 0.1}, Measured[float64]{30, 0.5})
 	if err != nil || au.Zenith.Err != nil || au.Azimuth.Err != nil || !bitsEq(au.Zenith.Value, z) || !bitsEq(au.Azimuth.Value, a) {
 		t.Fatalf("analytic %v %v", au, err)
 	}
-	tl, ta, _ := TrackerSurface(30.0, 5.0, 170.0)
+	tl, ta, callErr6 := TrackerSurface(30.0, 5.0, 170.0)
+	if callErr6 != nil {
+		t.Fatal(callErr6)
+	}
 	su, err := TrackerSurfaceU(Measured[float64]{30, 1}, Exact(5.0), Exact(170.0))
 	if err != nil || !bitsEq(su.SurfaceTilt.Value, tl) || !bitsEq(su.SurfaceAzimuth.Value, ta) {
 		t.Fatalf("surface %v %v", su, err)
@@ -60,7 +78,10 @@ func TestUncertainGeometryCorrelated(t *testing.T) {
 	if math.Abs(p.StdDev-math.Sqrt(want)) > 1e-12 {
 		t.Fatalf("std_dev %v want %v", p.StdDev, math.Sqrt(want))
 	}
-	q, _ := MaskingAnglePropagate(v, u, nil)
+	q, callErr7 := MaskingAnglePropagate(v, u, nil)
+	if callErr7 != nil {
+		t.Fatal(callErr7)
+	}
 	if bitsEq(q.StdDev, p.StdDev) {
 		t.Fatal("the correlation must change the std_dev")
 	}
@@ -69,8 +90,14 @@ func TestUncertainGeometryCorrelated(t *testing.T) {
 		up, dn := append([]float64(nil), v...), append([]float64(nil), v...)
 		up[i] += h
 		dn[i] -= h
-		a, _ := MaskingAngle(up[0], up[1], up[2])
-		b, _ := MaskingAngle(dn[0], dn[1], dn[2])
+		a, callErr8 := MaskingAngle(up[0], up[1], up[2])
+		if callErr8 != nil {
+			t.Fatal(callErr8)
+		}
+		b, callErr9 := MaskingAngle(dn[0], dn[1], dn[2])
+		if callErr9 != nil {
+			t.Fatal(callErr9)
+		}
 		if fd := (a - b) / (2 * h); math.Abs(fd-g[i]) > 1e-6*math.Max(1, math.Abs(fd)) {
 			t.Fatalf("gradient[%d] %v vs %v", i, g[i], fd)
 		}
@@ -108,7 +135,10 @@ func TestUncertainGeometryNearLimit(t *testing.T) {
 	if p.Warning == nil || p.Warning.Kind != "near_limit" || p.Warning.Input != "gcr" {
 		t.Fatalf("warning %v", p.Warning)
 	}
-	q, _ := MaskingAnglePropagate([]float64{30, 0.4, 0.5}, []float64{0.5, 0.02, 0.05}, nil)
+	q, callErr10 := MaskingAnglePropagate([]float64{30, 0.4, 0.5}, []float64{0.5, 0.02, 0.05}, nil)
+	if callErr10 != nil {
+		t.Fatal(callErr10)
+	}
 	if q.Warning != nil {
 		t.Fatalf("warning %v", q.Warning)
 	}

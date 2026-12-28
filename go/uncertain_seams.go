@@ -142,7 +142,7 @@ func IneichenPerezU[T Float](zenith, airMass, linkeTurbidity, altitude, dniExtra
 
 // ---- decomposition
 
-func ktDual(ghi, zen, ex dual, sel uint32, k0 int) (dual, [2]dual) {
+func ktDual(ghi, zen, ex dual, sel uint32, k0 int) (value dual, decisions [2]dual) {
 	n := len(ghi.g)
 	cz := zen.cosDeg()
 	floor := cn(n, 0.065)
@@ -159,7 +159,7 @@ func ktDual(ghi, zen, ex dual, sel uint32, k0 int) (dual, [2]dual) {
 	return kt, [2]dual{cz.sub(floor), one.sub(ratio)}
 }
 
-func erbsDfDual(kt dual, sel uint32, k0 int) (dual, [2]dual) {
+func erbsDfDual(kt dual, sel uint32, k0 int) (value dual, decisions [2]dual) {
 	n := len(kt.g)
 	var df dual
 	switch {
@@ -177,7 +177,7 @@ func erbsDfDual(kt dual, sel uint32, k0 int) (dual, [2]dual) {
 	return df, [2]dual{cn(n, 0.22).sub(kt), cn(n, 0.8).sub(kt)}
 }
 
-func ohDfDual(kt dual, sel uint32, k0 int) (dual, [2]dual) {
+func ohDfDual(kt dual, sel uint32, k0 int) (value dual, decisions [2]dual) {
 	n := len(kt.g)
 	var df dual
 	switch {
