@@ -74,18 +74,31 @@ def section(name: str, fields: dict[str, str]) -> str:
         show = "".join(f'printf "{k}: %.6f\\n", $result->{{{k}}};\n' for k in keys)
     else:
         show = 'printf "result: %.6f\\n", $result;\n'
-    code = f"use 5.020;\nuse strict;\nuse warnings;\nuse {mod} ();\n\nmy $result = {mod}::{name}({args});\n{show}"
+    code = (
+        f"use 5.020;\nuse strict;\nuse warnings;\nuse {mod} ();\n\nmy "
+        f"$result = {mod}::{name}({args});\n{show}"
+    )
     out = run(code)
     result = re.sub(r"`(\w+)` \(([^)]*)\)", r"`\1` (\2)", fields["Result"])
     return (
-        f"### `{name}`\n\n- **In plain words:** {fields['In plain words']}\n\n- **Call:**\n\n  ```perl\n"
+        f"### `{name}`\n\n- **In plain words:** "
+        f"{fields['In plain words']}\n\n- **Call:**\n\n  ```perl\n"
         f"  my $result = {mod}::{name}( {names} );\n  ```\n\n"
-        f"  `{name}_f32` takes the same arguments, rounds them to single precision and returns single-precision numbers.\n"
-        f"- **Inputs:** Perl numbers, in this order. Use `9**9**9` for an infinite shunt resistance.\n\n"
-        f"| Name | Type | Unit | Meaning | Limits |\n|---|---|---|---|---|\n{table}\n"
-        f"- **Result:** {result} A record result is a hash reference with those keys.\n"
-        f"- **Errors:** {fields['It fails when']} Perl throws an `InvalidInput` error object for a bad input. Its `field` method names the input to correct. Perl throws a `NoValue` error object when the inputs are valid but no finite result exists. See Errors for the full class names.\n"
-        f"- **Example:**\n\n```perl\n{code}```\n\n```text\n{out}```\n\n- **Method:** {fields['Method']}\n\n"
+        f"  `{name}_f32` takes the same arguments, rounds them to single "
+        f"precision and returns single-precision numbers.\n"
+        f"- **Inputs:** Perl numbers, in this order. Use `9**9**9` for an "
+        f"infinite shunt resistance.\n\n"
+        f"| Name | Type | Unit | Meaning | Limits "
+        f"|\n|---|---|---|---|---|\n{table}\n"
+        f"- **Result:** {result} A record result is a hash reference with "
+        f"those keys.\n"
+        f"- **Errors:** {fields['It fails when']} Perl throws an "
+        f"`InvalidInput` error object for a bad input. Its `field` method "
+        f"names the input to correct. Perl throws a `NoValue` error object "
+        f"when the inputs are valid but no finite result exists. See "
+        f"Errors for the full class names.\n"
+        f"- **Example:**\n\n```perl\n{code}```\n\n```text\n{out}```\n\n- "
+        f"**Method:** {fields['Method']}\n\n"
     )
 
 
@@ -132,13 +145,17 @@ def py_section(name: str, fields: dict[str, str]) -> str:
     return (
         f"### `{name}`\n\n**In plain words:** {fields['In plain words']}\n\n"
         f"**Call:** `def {name}({call}) -> {ret}: ...`\n\n"
-        f"**32-bit form:** `{name}_f32` takes the same arguments. It gives a 32-bit result as a Python `float`.\n\n"
-        f"**Inputs:**\n\n| Name | Type | Unit | Meaning | Limits |\n|---|---|---|---|---|\n{rows}\n"
+        f"**32-bit form:** `{name}_f32` takes the same arguments. It gives "
+        f"a 32-bit result as a Python `float`.\n\n"
+        f"**Inputs:**\n\n| Name | Type | Unit | Meaning | Limits "
+        f"|\n|---|---|---|---|---|\n{rows}\n"
         f"**Result:** `{ret}`. {result}\n\n"
         "**Errors:**\n\n"
-        "- `InvalidInputError` (also a `ValueError`): an input is NaN, infinite or outside its limits. "
+        "- `InvalidInputError` (also a `ValueError`): an input is NaN, "
+        "infinite or outside its limits. "
         "Read `error.name` to find the input, then correct it.\n"
-        "- `NoValueError` (also an `ArithmeticError`): the inputs are valid, but the result is not a finite number. "
+        "- `NoValueError` (also an `ArithmeticError`): the inputs are "
+        "valid, but the result is not a finite number. "
         "Change the inputs.\n\n"
         f"**Example:**\n\n```python\n{code}```\n\nOutput:\n\n```text\n{done.stdout}```\n\n"
         f"**Method:** {fields['Method']}\n\n"

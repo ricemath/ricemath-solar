@@ -73,17 +73,20 @@ def csharp() -> None:
             )
             call = ", ".join(camel(a) for a in args)
             solar.append(
-                f"    /// <summary>Calls the C function rm_solar_{name}{sfx}. The user page gives inputs, units and result.</summary>\n"
+                f"    /// <summary>Calls the C function rm_solar_{name}{sfx}. The "
+                f"user page gives inputs, units and result.</summary>\n"
                 f"    public static {out} {pascal(name)}("
                 + ", ".join(f"{cs} {camel(a)}" for a in args)
                 + ")\n"
                 "    {\n        var detail = default(ErrorDetail);\n"
-                f"        int status = Native.rm_solar_{name}{sfx}({call}, out {out} result, ref detail);\n"
-                "        if (status != 0)\n        {\n            throw new SolarException(status, in detail);\n        }\n\n"
+                f"        int status = Native.rm_solar_{name}{sfx}({call}, out "
+                f"{out} result, ref detail);\n"
+                "        if (status != 0)\n        "
+                "{\n            throw new SolarException(status, in detail);\n        }\n\n"
                 "        return result;\n    }\n"
             )
     base = ROOT / "csharp/src"
-    for file, text, tail in (
+    for file, text, _tail in (
         ("Native.cs", "\n".join(native), True),
         ("Solar.cs", "\n".join(solar), True),
     ):
@@ -110,7 +113,8 @@ def java() -> None:
             f = ", ".join(f"{jt} {camel(x)}" for x in FIELDS[kind])
             doc = "".join(f"     * @param {camel(x)} {x}\n" for x in FIELDS[kind])
             records.append(
-                f"    /** Value copied from the native rm_solar_{ctype}{sfx}.\n{doc}     */\n"
+                f"    /** Value copied from the native "
+                f"rm_solar_{ctype}{sfx}.\n{doc}     */\n"
                 f"    public record {cname}{'F32' if sfx else ''}({f}) {{}}\n"
             )
     for name, args, kind in FUNCTIONS:
@@ -123,14 +127,16 @@ def java() -> None:
             head = (
                 f"    /** Calls rm_solar_{name}{sfx}.\n{doc}     *\n"
                 "     * @return the calculated value, copied into Java memory\n"
-                "     * @throws SolarException if the native library rejects an input or cannot produce a value\n     */\n"
+                "     * @throws SolarException if the native library rejects an "
+                "input or cannot produce a value\n     */\n"
             )
             call = ", ".join(camel(a) for a in args)
             if kind == "scalar":
                 conv = "doubleValue" if not sfx else "floatValue"
                 body = (
                     f"    public static {jt} {camel(name)}({params}) {{\n"
-                    f'        return Native.scalar("rm_solar_{name}{sfx}", {"true" if sfx else "false"}, {call}).{conv}();\n    }}\n'
+                    f'        return Native.scalar("rm_solar_{name}{sfx}", '
+                    f"{'true' if sfx else 'false'}, {call}).{conv}();\n    }}\n"
                 )
             else:
                 n = len(FIELDS[kind])
@@ -145,7 +151,8 @@ def java() -> None:
                     "        try (Arena arena = Arena.ofConfined()) {\n"
                     f"            MemorySegment out = arena.allocate({n * width}, {width});\n"
                     "            MemorySegment detail = arena.allocate(208, 8);\n"
-                    f'            Native.check(Native.call("rm_solar_{name}{sfx}", {call}, out, detail), detail);\n'
+                    f'            Native.check(Native.call("rm_solar_{name}{sfx}", '
+                    f"{call}, out, detail), detail);\n"
                     f"            return new {rec}({reads});\n        }}\n    }}\n"
                 )
             methods.append(head + body)
