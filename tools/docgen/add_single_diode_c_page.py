@@ -28,8 +28,10 @@ CIRC = [
 SPECS = [
     (
         "desoto_parameters",
-        "Calculates the five circuit values of a solar module at the "
-        "sunlight and cell temperature you give.",
+        (
+            "Calculates the five circuit values of a solar module at the "
+            "sunlight and cell temperature you give."
+        ),
         [
             ("s", "W/m²", "effective irradiance", "at least 0"),
             ("t_cell", "°C", "cell temperature", "above -273.15"),
@@ -47,11 +49,15 @@ SPECS = [
             ("eg_ref", "eV", "band gap at 25 °C", "greater than 0"),
             ("deg_dt", "1/K", "band gap temperature coefficient", "any finite value"),
         ],
-        "`rm_solar_desoto`, written to `out`. Fields: `il` (A), `i0` (A), "
-        "`a` (V), `rs` (ohm), `rsh` (ohm).",
-        "rm_solar_desoto r; int32_t code = "
-        "rm_solar_desoto_parameters(1000, 25, 0.003, 1.8, 6, 1e-10, 300, "
-        "0.3, 1.121, -0.0002677, &r, NULL);",
+        (
+            "`rm_solar_desoto`, written to `out`. Fields: `il` (A), `i0` (A), "
+            "`a` (V), `rs` (ohm), `rsh` (ohm)."
+        ),
+        (
+            "rm_solar_desoto r; int32_t code = "
+            "rm_solar_desoto_parameters(1000, 25, 0.003, 1.8, 6, 1e-10, 300, "
+            "0.3, 1.121, -0.0002677, &r, NULL);"
+        ),
         'printf("code %d il %.12g rsh %.12g\\n", (int)code, r.il, r.rsh);',
     ),
     (
@@ -59,9 +65,11 @@ SPECS = [
         "Calculates the current a solar module gives at a terminal voltage.",
         [("v", "V", "terminal voltage", "at least 0"), *CIRC],
         "`double`, written to `out`. Current in A.",
-        "double result = 0; int32_t code = "
-        "rm_solar_current_at_voltage(30, 6, 1e-10, 1.8, 0.3, 300, "
-        "&result, NULL);",
+        (
+            "double result = 0; int32_t code = "
+            "rm_solar_current_at_voltage(30, 6, 1e-10, 1.8, 0.3, 300, "
+            "&result, NULL);"
+        ),
         'printf("code %d result %.12g\\n", (int)code, result);',
     ),
     (
@@ -69,8 +77,10 @@ SPECS = [
         "Calculates the voltage a solar module gives at a current.",
         [("i", "A", "current", "from 0 to `il`"), *CIRC],
         "`double`, written to `out`. Voltage in V.",
-        "double result = 0; int32_t code = rm_solar_voltage_at_current(3, "
-        "6, 1e-10, 1.8, 0.3, 300, &result, NULL);",
+        (
+            "double result = 0; int32_t code = rm_solar_voltage_at_current(3, "
+            "6, 1e-10, 1.8, 0.3, 300, &result, NULL);"
+        ),
         'printf("code %d result %.12g\\n", (int)code, result);',
     ),
     (
@@ -78,9 +88,11 @@ SPECS = [
         "Calculates the voltage of a solar module with no current.",
         CIRC,
         "`double`, written to `out`. Voltage in V.",
-        "double result = 0; int32_t code = "
-        "rm_solar_open_circuit_voltage(6, 1e-10, 1.8, 0.3, 300, &result, "
-        "NULL);",
+        (
+            "double result = 0; int32_t code = "
+            "rm_solar_open_circuit_voltage(6, 1e-10, 1.8, 0.3, 300, &result, "
+            "NULL);"
+        ),
         'printf("code %d result %.12g\\n", (int)code, result);',
     ),
     (
@@ -88,21 +100,30 @@ SPECS = [
         "Calculates the current of a solar module with no voltage.",
         CIRC,
         "`double`, written to `out`. Current in A.",
-        "double result = 0; int32_t code = "
-        "rm_solar_short_circuit_current(6, 1e-10, 1.8, 0.3, 300, &result, "
-        "NULL);",
+        (
+            "double result = 0; int32_t code = "
+            "rm_solar_short_circuit_current(6, 1e-10, 1.8, 0.3, 300, &result, "
+            "NULL);"
+        ),
         'printf("code %d result %.12g\\n", (int)code, result);',
     ),
     (
         "max_power_point",
         "Finds the voltage and current where a solar module gives the most power.",
         CIRC,
-        "`rm_solar_max_power`, written to `out`. Fields: `v_mp` (V), "
-        "`i_mp` (A), `p_mp` (W), `i_sc` (A), `v_oc` (V), `fill_factor` "
-        "(no unit).",
-        "rm_solar_max_power r; int32_t code = rm_solar_max_power_point(6, "
-        "1e-10, 1.8, 0.3, 300, &r, NULL);",
-        'printf("code %d v_mp %.12g i_mp %.12g p_mp %.12g\\n", (int)code, r.v_mp, r.i_mp, r.p_mp);',
+        (
+            "`rm_solar_max_power`, written to `out`. Fields: `v_mp` (V), "
+            "`i_mp` (A), `p_mp` (W), `i_sc` (A), `v_oc` (V), `fill_factor` "
+            "(no unit)."
+        ),
+        (
+            "rm_solar_max_power r; int32_t code = rm_solar_max_power_point(6, "
+            "1e-10, 1.8, 0.3, 300, &r, NULL);"
+        ),
+        (
+            'printf("code %d v_mp %.12g i_mp %.12g p_mp %.12g\\n", (int)code, '
+            "r.v_mp, r.i_mp, r.p_mp);"
+        ),
     ),
 ]
 

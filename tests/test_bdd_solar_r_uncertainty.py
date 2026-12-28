@@ -53,7 +53,9 @@ def r_report() -> str:
         )
         code = (
             "library(testthat); library(ricemathsolar);"
-            "res <- as.data.frame(test_file('r/tests/testthat/test-uncertain.R', reporter='silent'));"
+            "res <- "
+            "as.data.frame(test_file('r/tests/testthat/test-uncertain.R', "
+            "reporter='silent'));"
             "cat(sprintf('%s|%d|%d', res$test, res$failed, res$error), sep='\\n')"
         )
         out = subprocess.run(

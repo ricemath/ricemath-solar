@@ -45,7 +45,7 @@ PIC = {
 
 
 def item_count(name: str) -> int:
-    """Count the 8-byte (or 4-byte) items of a record; trailing int32_t flags share one item per two."""
+    """Count 8-byte (or 4-byte) items; two trailing int32_t flags share one item."""
     kinds = [c for c, _f, _s in STRUCTS[name]]
     flags = kinds.count("int32_t")
     return len(kinds) - flags + (flags + 1) // 2
@@ -72,7 +72,7 @@ def record(name: str) -> tuple[list[str], str]:
             )
         )
     elif kinds == {"double", "int32_t"}:
-        # C pads the trailing int32_t flags to a multiple of 8 bytes, so the record gets the same padding.
+        # Pad trailing int32_t flags to a multiple of 8 bytes, matching C.
         flags = sum(1 for c, _f, _s in STRUCTS[name] if c == "int32_t")
         if flags % 2:
             lines.append(f"    05 {prefix}-PAD PIC X(4).")
@@ -234,8 +234,14 @@ def shim_params(cfun: str) -> bool:
 def shim_source() -> str:
     """Write the C file with one wrapper per f32 function that has a float input by value."""
     out = [
-        "/* Wrappers for the f32 calls: each float input is read through a pointer (generated). */",
-        "/* GnuCOBOL passes BY VALUE floats as doubles, which the C float parameter cannot read. */",
+        (
+            "/* Wrappers for the f32 calls: each float input is read through "
+            "a pointer (generated). */"
+        ),
+        (
+            "/* GnuCOBOL passes BY VALUE floats as doubles, which the C float "
+            "parameter cannot read. */"
+        ),
         '#include "ricemath_solar.h"',
         "",
     ]

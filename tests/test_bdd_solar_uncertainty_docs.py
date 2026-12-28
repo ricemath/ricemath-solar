@@ -70,7 +70,7 @@ def test_user_documentation() -> None:
 
 
 def test_complete_scoped_coverage() -> None:
-    """Given the header and the R package, when compared, then every function has an uncertain path."""
+    """Given the header and R package, when compared, then each function has an uncertain path."""
     header = (ROOT / "capi/include/ricemath_solar_uncertain.h").read_text()
     scoped = set(re.findall(r"rm_solar_(\w+)_propagate", header))
     r_code = (ROOT / "r/R/functions.R").read_text()

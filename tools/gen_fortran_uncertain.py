@@ -287,8 +287,10 @@ def c_interface(entry: Entry) -> list[str]:
     name, _, extra = entry[0], entry[1], entry[2]
     ex = "".join(e + ", " for e in extra)
     out = [
-        f"    function c_{name}(value, std_dev, corr, {ex}out_value, "
-        f"out_std_dev, out_note, out_grad, detail) &",
+        (
+            f"    function c_{name}(value, std_dev, corr, {ex}out_value, "
+            f"out_std_dev, out_note, out_grad, detail) &"
+        ),
         f'        bind(C, name="{name}_propagate") result(status)',
         (
             "      import; integer(c_int32_t) :: status; real(c_double), "
@@ -350,8 +352,10 @@ def measured_function(entry: Entry, types: Types) -> list[str]:
     if extra:
         out.append(f"    integer(c_int32_t), value :: {', '.join(extra)}")
     out += [
-        f"    "
-        f"type({'rm_measured_out' if otype is None else otype + '_measured_out'}), intent(out) :: out",
+        (
+            f"    "
+            f"type({'rm_measured_out' if otype is None else otype + '_measured_out'}), intent(out) :: out"
+        ),
         "    type(rm_solar_error_detail), optional, intent(inout) :: detail",
         "    real(c_double), optional, intent(in) :: corr(:, :)",
         "    real(c_double), optional, intent(out) :: grad(:, :)",
@@ -366,10 +370,12 @@ def measured_function(entry: Entry, types: Types) -> list[str]:
         f"    s = [{', '.join(ss)}]",
         "    pc = c_null_ptr; pg = c_null_ptr; status = RM_SOLAR_INVALID_INPUT",
         f"    if (.not. shapes_ok({nin}, {nout}, corr, grad)) return",
-        f"    if (present(corr)) then; call load_corr(corr, {nin}, cf); pc = c_loc(cf); end if",
+        (f"    if (present(corr)) then; call load_corr(corr, {nin}, cf); pc = c_loc(cf); end if"),
         "    if (present(grad)) pg = c_loc(g)",
-        f"    status = c_{name}(v, s, pc, "
-        f"{''.join(e + ', ' for e in extra)}ov, os, on, pg, detail)",
+        (
+            f"    status = c_{name}(v, s, pc, "
+            f"{''.join(e + ', ' for e in extra)}ov, os, on, pg, detail)"
+        ),
         "    if (status /= RM_SOLAR_OK) return",
     ]
     if otype is None:
@@ -430,8 +436,10 @@ def case_branch(entry: Entry, types: Types) -> list[str]:
     t = [
         f"    case ('{short}')",
         f"      nout = {nout}",
-        f"      if (use_corr) then; st = {call}, corr=corr(1:{nin}, "
-        f"1:{nin}), grad=gr(1:{nout}, 1:{nin}))",
+        (
+            f"      if (use_corr) then; st = {call}, corr=corr(1:{nin}, "
+            f"1:{nin}), grad=gr(1:{nout}, 1:{nin}))"
+        ),
         f"      else; st = {call}, grad=gr(1:{nout}, 1:{nin})); end if",
         f"      pst = {name}({', '.join(pargs)}{ex}, p_{short}, detail)",
     ]
