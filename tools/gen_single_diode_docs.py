@@ -8,11 +8,9 @@ import shutil
 import sys
 from pathlib import Path
 
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from tools.command import run_command
-
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EXAMPLES = {

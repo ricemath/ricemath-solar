@@ -7,11 +7,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from tools.command import run_command
-
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 LIB = ROOT / "target/debug/libricemath_solar_capi.a"

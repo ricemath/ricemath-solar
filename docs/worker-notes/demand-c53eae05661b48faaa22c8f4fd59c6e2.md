@@ -1,3 +1,4 @@
 I will fix the author post-check findings while preserving subprocess behavior and generated output.
 I will reuse the existing command helper rather than retaining duplicate implementations.
 I will run focused type, lint, and behavior checks; the full gate is excluded by the session budget.
+Moved the four duplicate command helpers into tools/command.py; corrected optional-value narrowing and removed unsupported keywords. Initial lint found import spacing and string grouping, now corrected; focused lint/type and subprocess behavior checks are next.

@@ -38,4 +38,3 @@ async def run_command(
     if check:
         result.check_returncode()
     return result
-
