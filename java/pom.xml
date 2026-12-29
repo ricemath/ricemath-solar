@@ -6,7 +6,7 @@
 
   <groupId>com.ricemath</groupId>
   <artifactId>ricemath-solar</artifactId>
-  <version>0.1.2</version>
+  <version>0.2.0-preview.1</version>
   <packaging>jar</packaging>
 
   <name>RiceMath Solar</name>
@@ -90,6 +90,14 @@
         <!-- The workflow stages one library per platform here: native/linux-x86_64/ and so on. -->
         <directory>${project.basedir}/target/native-staging</directory>
       </resource>
+      <resource>
+        <directory>${project.basedir}/..</directory>
+        <targetPath>META-INF</targetPath>
+        <includes>
+          <include>LICENSE-MIT</include>
+          <include>LICENSE-APACHE</include>
+        </includes>
+      </resource>
     </resources>
     <plugins>
       <plugin>
@@ -100,6 +108,8 @@
           <execution>
             <id>attach-sources</id>
             <goals><goal>jar-no-fork</goal></goals>
+            <!-- The native libraries are in the main jar only. -->
+            <configuration><excludeResources>true</excludeResources></configuration>
           </execution>
         </executions>
       </plugin>
