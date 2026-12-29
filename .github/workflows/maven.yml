@@ -153,7 +153,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/jdk"
           curl -fsSL -o "$RUNNER_TEMP/jdk.pkg" "https://api.adoptium.net/v3/binary/latest/22/ga/${{ matrix.jdk }}/jdk/hotspot/normal/eclipse"
           if [[ "$RUNNER_OS" == Windows ]]; then
-            unzip -q "$RUNNER_TEMP/jdk.pkg" -d "$RUNNER_TEMP/jdk"
+            7z x -y -bso0 -o"$RUNNER_TEMP/jdk" "$RUNNER_TEMP/jdk.pkg"
           else
             tar -xzf "$RUNNER_TEMP/jdk.pkg" -C "$RUNNER_TEMP/jdk"
           fi
