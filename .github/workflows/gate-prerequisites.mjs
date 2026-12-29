@@ -150,6 +150,25 @@ for (const name of targets) {
     );
   });
 }
+test("missing gprbuild fails the Ada gate prerequisite", (t) => {
+  const start = gate.indexOf('step "Ada: build with warnings as errors (ada/)"');
+  const end = gate.indexOf('step "Fortran:', start);
+  assert.ok(start >= 0 && end > start, "Ada gate section must be present");
+  const root = sandbox(t);
+  const bin = join(root, "bin");
+  mkdirSync(bin);
+  const script = `set -euo pipefail\nstep() { :; }\n${gate.slice(start, end)}`;
+  const result = spawnSync("/bin/bash", ["-c", script], {
+    cwd: resolve(import.meta.dirname, "../.."),
+    env: { HOME: root, PATH: bin },
+    encoding: "utf8",
+    timeout: 5000,
+  });
+  assert.ifError(result.error);
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout + result.stderr, /gprbuild/);
+  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED/);
+});
 test("rustup failure is diagnosed", (t) => {
   assertFailure(
     runGate(t, { rustupFails: true }),
