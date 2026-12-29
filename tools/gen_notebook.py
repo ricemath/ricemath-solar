@@ -52,13 +52,15 @@ def run(source: str, namespace: dict) -> tuple[str, str | None]:
     tree = ast.parse("\n".join(lines))
     last = None
     if tree.body and isinstance(tree.body[-1], ast.Expr):
-        last = ast.Expression(tree.body.pop().value)
+        tail = tree.body.pop()
+        if isinstance(tail, ast.Expr):
+            last = ast.Expression(tail.value)
     out = io.StringIO()
     value = None
     with contextlib.redirect_stdout(out):
         exec(compile(tree, "<cell>", "exec"), namespace)  # noqa: S102
         if last is not None:
-            value = eval(compile(last, "<cell>", "eval"), namespace)  # noqa: S307
+            value = eval(compile(last, "<cell>", "eval"), namespace)
     return out.getvalue(), None if value is None else repr(value)
 
 
