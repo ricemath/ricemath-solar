@@ -142,6 +142,8 @@ jobs:
       run:
         shell: bash
     steps:
+      # The replay reads the C header and the reference values of the repository.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: java-jar
@@ -163,9 +165,10 @@ jobs:
           unset RICEMATH_SOLAR_LIB
           sep=':'
           if [[ "$RUNNER_OS" == Windows ]]; then sep=';'; fi
-          jar=$(ls artifact/ricemath-solar-*.jar | grep -v -e sources -e javadoc | head -n 1)
+          jar=$(find artifact -name 'ricemath-solar-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar')
+          test -f "$jar"
           mkdir -p target/java
-          RICEMATH_SOLAR_RESULTS="$PWD/artifact/replay/fixture_results.tsv" java --enable-native-access=ALL-UNNAMED \
+          RICEMATH_SOLAR_RESULTS="artifact/replay/fixture_results.tsv" java --enable-native-access=ALL-UNNAMED \
             -cp "$jar${sep}artifact/replay/classes" com.ricemath.solar.BindingTest
 
   maven-package:
