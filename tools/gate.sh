@@ -578,7 +578,7 @@ ada_aunit() {
 step "Ada: build with warnings as errors (ada/)"
 if ada_have gprbuild; then
   gprbuild -j2 -P ada/ricemath_solar.gpr -p -q
-else echo "gate: ERROR: required tool gprbuild is not installed (the Ada package must be built with gprbuild)" >&2; exit 1; fi
+else echo "gate: ERROR: required tool gprbuild is not installed; install gprbuild to build the Ada package" >&2; exit 1; fi
 step "Ada: gnatformat --check"
 if ada_have gnatformat; then
   gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/src/*.ads ada/tests/src/*.adb
@@ -599,7 +599,7 @@ if ada_have gprbuild; then
   if ! ada_aunit; then echo "ERROR: AUnit not found (aunit.gpr) for the Ada tests"; exit 1; fi
   gprbuild -j2 -P ada/tests/ricemath_solar_tests.gpr -p -q
   (cd ada && "$ADA_OBJ_DIR/bin/test_runner")
-else echo "gate: ERROR: required tool gprbuild is not installed (the Ada package tests must be built with gprbuild)" >&2; exit 1; fi
+else echo "gate: ERROR: required tool gprbuild is not installed; install gprbuild to build the Ada package tests" >&2; exit 1; fi
 step "Ada: the build left no file under ada/"
 test -z "$(git ls-files --others --exclude-standard -- ada)"
 
