@@ -38,6 +38,8 @@ import pyrmathsolar as solar
 Read the [install guide](https://github.com/ricemath/ricemath-solar/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-solar/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-solar/blob/main/docs/python-notes.md).
 Details of the package are in the [Python document](https://github.com/ricemath/ricemath-solar/blob/main/docs/python.md).
 
+Try it in a notebook: [first steps on Colab](https://colab.research.google.com/github/ricemath/ricemath-solar/blob/main/notebooks/first_steps.ipynb).
+
 ## Quick start
 
 This program finds the Sun position for one time and one site.

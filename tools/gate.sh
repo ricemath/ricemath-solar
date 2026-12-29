@@ -659,6 +659,10 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SOLAR_LIB="$PWD/target/rele
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" python3 -m pytest -q -p no:cacheprovider tests/test_bdd_solar_python_uncertainty.py
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" python3 -m pytest -q -p no:cacheprovider tests/test_bdd_bulk_bindings.py
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" python3 -m pytest -q -p no:cacheprovider tests/test_bdd_bulk_docs.py
+step "Notebook: notebooks/first_steps.ipynb is made from its text and its outputs agree with the package"
+python3 -I tools/check_notebook.py --self-test
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" python3 tools/gen_notebook.py --check
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SOLAR_LIB="$PWD/target/release/libricemath_solar_capi.so" python3 tools/check_notebook.py
 python3 -I tools/gen_python_uncertain_stubs.py --check
 step "Python: public types are complete (pyright)"
 require_tool pyright
