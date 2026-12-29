@@ -39,7 +39,8 @@ def parse(text: str) -> list[tuple[str, str]]:
         else:
             prose.append(line)
     if code is not None:
-        raise SystemExit("first_steps.md: a python block is not closed")
+        msg = "first_steps.md: a python block is not closed"
+        raise SystemExit(msg)
     body = "\n".join(prose).strip("\n")
     if body.strip():
         blocks.append(("markdown", body))
@@ -50,26 +51,28 @@ def run(source: str, namespace: dict) -> tuple[str, str | None]:
     """Run one cell; return the printed text and the repr of the last expression (or None)."""
     lines = [line for line in source.splitlines() if not line.startswith("%")]
     tree = ast.parse("\n".join(lines))
-    last = None
-    if tree.body and isinstance(tree.body[-1], ast.Expr):
+    has_value = bool(tree.body) and isinstance(tree.body[-1], ast.Expr)
+    if has_value:
         tail = tree.body.pop()
-        if isinstance(tail, ast.Expr):
-            last = ast.Expression(tail.value)
+        target = ast.Name(id="__value__", ctx=ast.Store())
+        tree.body.append(ast.fix_missing_locations(ast.copy_location(
+            ast.Assign(targets=[target], value=tail.value), tail)))
     out = io.StringIO()
-    value = None
+    namespace.pop("__value__", None)
     with contextlib.redirect_stdout(out):
         exec(compile(tree, "<cell>", "exec"), namespace)  # noqa: S102
-        if last is not None:
-            value = eval(compile(last, "<cell>", "eval"), namespace)
+    value = namespace.pop("__value__", None) if has_value else None
     return out.getvalue(), None if value is None else repr(value)
 
 
 def lines_of(text: str) -> list[str]:
+    """Split text into notebook source lines that keep their newline."""
     parts = text.split("\n")
     return [p + "\n" for p in parts[:-1]] + ([parts[-1]] if parts[-1] else [])
 
 
 def build() -> bytes:
+    """Run the cells and return the notebook bytes."""
     os.environ["MPLBACKEND"] = "Agg"
     namespace: dict = {"__name__": "__notebook__"}
     cells = []
@@ -104,10 +107,11 @@ def build() -> bytes:
 
 
 def main() -> int:
+    """Write the notebook, or with --check compare it with the file."""
     data = build()
     if "--check" in sys.argv[1:]:
         if not TARGET.is_file() or TARGET.read_bytes() != data:
-            sys.stderr.write("notebooks/first_steps.ipynb is out of date: run tools/gen_notebook.py\n")
+            sys.stderr.write("notebooks/first_steps.ipynb is old: run tools/gen_notebook.py\n")
             return 1
         return 0
     TARGET.write_bytes(data)
