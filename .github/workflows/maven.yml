@@ -110,6 +110,7 @@ jobs:
         run: |
           mkdir -p replay/classes
           javac --release 22 -d replay/classes java/src/main/java/com/ricemath/solar/*.java java/src/test/java/com/ricemath/solar/*.java
+          cargo fetch --locked
           cargo run --offline --locked --quiet -p ricemath-solar-wasm --example fixture_results > replay/fixture_results.tsv
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
