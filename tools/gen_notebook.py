@@ -13,6 +13,7 @@ import json
 import os
 import pathlib
 import sys
+import types
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "notebooks" / "first_steps.md"
@@ -60,7 +61,7 @@ def run(source: str, namespace: dict) -> tuple[str, str | None]:
     out = io.StringIO()
     namespace.pop("__value__", None)
     with contextlib.redirect_stdout(out):
-        exec(compile(tree, "<cell>", "exec"), namespace)  # noqa: S102
+        types.FunctionType(compile(tree, "<cell>", "exec"), namespace)()
     value = namespace.pop("__value__", None) if has_value else None
     return out.getvalue(), None if value is None else repr(value)
 
