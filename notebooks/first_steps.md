@@ -136,9 +136,8 @@ flat = solar.beam_component(0.0, 180.0, 30.0, 180.0, 800.0) + solar.isotropic_sk
 print("answer", round(flat, 6))
 ```
 
-A picture is optional. The next cell draws one only when matplotlib is there. It prints nothing.
-
 ```python
+# A picture is optional: this cell draws one only when matplotlib is there. It prints nothing.
 try:
     import matplotlib.pyplot as plt
 
