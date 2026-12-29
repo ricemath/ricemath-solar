@@ -1,2 +1,0 @@
-- Plan: make missing gprbuild an error in tools/gate.sh; update gate-prerequisites.mjs; add test with PATH lacking gprbuild; restore CHANGELOG.md to base (out of scope).
-- Found gate.sh and gate-prerequisites.mjs already changed (gprbuild errors); node --test 93/93 pass; CHANGELOG restored to base (out of scope). Committing.
