@@ -14,7 +14,11 @@ fn checker_self_test_passes() {
         .current_dir(root())
         .output();
     if let Ok(out) = out {
-        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
     }
 }
 
