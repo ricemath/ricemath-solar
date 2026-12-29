@@ -4,6 +4,8 @@ Optional `simd` no longer runs AVX2 or NEON kernels: they were slower than the s
 
 ## Unreleased
 
+- Gate: the Ada package build and AUnit test steps fail with a `gprbuild` install instruction when `gprbuild` is missing, so the Ada tests cannot be silently skipped. The test runner output reports the AUnit test count.
+
 - R: the install section of `r/README.md` works as written. The build command of the C library comes first, then `R CMD INSTALL r` with no variable in a checkout; a folder elsewhere sets the two variables with full paths. The gate installs with those commands into a temporary library, with neither variable set.
 - Pages: Kotlin, PHP, Swift and Visual Basic have a page that says the package is in preparation; the Languages line links to them.
 - C library: the shared library names itself by its file name (SONAME on Linux, install name on macOS), so a program that links with it still starts when the library is installed in another folder. Test: `capi/tests/soname.rs`.
