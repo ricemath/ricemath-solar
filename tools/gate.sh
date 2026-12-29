@@ -563,7 +563,7 @@ tar -xf "$tmp/go.tar" -C "$tmp"
   test "$(go list -m)" = ricemath.com/solar && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
 
-# Ada (ada/): the build writes only under target/ada. A missing tool prints one SKIPPED line.
+# Ada (ada/): the build writes only under target/ada.
 export ADA_OBJ_DIR="$PWD/target/ada"
 # The gnatcheck wrapper folder is not on the default PATH; put it first when it exists.
 if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; fi
@@ -578,7 +578,7 @@ ada_aunit() {
 step "Ada: build with warnings as errors (ada/)"
 if ada_have gprbuild; then
   gprbuild -j2 -P ada/ricemath_solar.gpr -p -q
-else echo "SKIPPED: gprbuild"; fi
+else echo "gate: ERROR: required tool gprbuild is not installed (the Ada package must be built with gprbuild)" >&2; exit 1; fi
 step "Ada: gnatformat --check"
 if ada_have gnatformat; then
   gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/src/*.ads ada/tests/src/*.adb
@@ -599,7 +599,7 @@ if ada_have gprbuild; then
   if ! ada_aunit; then echo "ERROR: AUnit not found (aunit.gpr) for the Ada tests"; exit 1; fi
   gprbuild -j2 -P ada/tests/ricemath_solar_tests.gpr -p -q
   (cd ada && "$ADA_OBJ_DIR/bin/test_runner")
-else echo "SKIPPED: aunit"; fi
+else echo "gate: ERROR: required tool gprbuild is not installed (the Ada package tests must be built with gprbuild)" >&2; exit 1; fi
 step "Ada: the build left no file under ada/"
 test -z "$(git ls-files --others --exclude-standard -- ada)"
 

@@ -150,6 +150,11 @@ for (const name of targets) {
     );
   });
 }
+test("missing gprbuild fails the Ada gate prerequisite", (t) => {
+  const result = runGate(t, { missingTool: "gprbuild" });
+  assertFailure(result, "required tool gprbuild is not installed");
+  assert.match(result.stderr, /Ada package must be built with gprbuild/);
+});
 test("rustup failure is diagnosed", (t) => {
   assertFailure(
     runGate(t, { rustupFails: true }),
