@@ -124,3 +124,4 @@ Sun position and time use `f64`. The other functions accept `f32` or `f64`.
 Errors identify invalid inputs or a result that has no finite value.
 The library can run without the Rust standard library. It allocates no memory.
 - Go uncertainty (smooth functions): core types, cell temperature and five smooth functions in go/. See docs/go.md.
+- Review gate: `tools/gate.sh` with SKYBUILD_REVIEW_BASE runs only the steps of the languages that the change touches (tools/gate_scope.py). The merge gate runs every step.
