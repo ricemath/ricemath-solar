@@ -9,6 +9,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | fluids (`fluids.optional.spa`) | 1.3.1 | MIT | documentation | route X values of the solar position functions: called, source not read |
 | Reda, I. and Andreas, A., Solar position algorithm for solar radiation applications, Solar Energy 76 (2004) | as published | paper (cite, no text copied) | text | the SPA; named by the plan row BUILD-4; not read for the seed (`read: none`), not on the machine of the seed session |
 | The papers of the other models (Haurwitz; Ineichen and Perez; Erbs, Klein and Duffie; Hay and Davies; Kasten and Young; Spencer; Martin and Ruiz; King, Boyson and Kratochvil; Faiman; the PVsyst documentation) | as published | papers (cite, no text copied) | text | cited in `spec/*.yaml` with `read: none`; not read for the seed |
+<!-- parts -->
 
 The Rust code is written new from the mathematical relations. No upstream code is ported. The SPA periodic
 term tables (`tools/oracle/spa_terms.py`, written into `src/generated/spa_terms.rs` by the generator) were

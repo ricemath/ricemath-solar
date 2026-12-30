@@ -4,6 +4,7 @@ Optional `simd` no longer runs AVX2 or NEON kernels: they were slower than the s
 
 ## Unreleased
 
+<!-- parts -->
 - CI: the GitHub check runs with corrected tool versions.
 
 - Python: `notebooks/first_steps.ipynb`, a first-steps notebook made by `tools/gen_notebook.py` from `notebooks/first_steps.md`, with its outputs stored. `tools/check_notebook.py` runs it against the package and compares each stored output and five anchor values with the fixtures. The gate runs both. The Colab link in `python/README.md` was not opened.
