@@ -3,8 +3,8 @@
 Reads docs/bibliography/works.toml, docs/bibliography/functions.toml, docs/missing-citations.txt,
 docs/bibliography/first-gaps.txt, docs/methods/*.md and the public functions of src/.
 --check fails with the name and what to write. --write makes works.bib, docs/pages/bibliography.md,
-the `# References` part of the rustdoc, the Sources lines of docs/pages/functions.md and one
-README line.
+the `# References` part of the rustdoc and the Sources lines of docs/pages/functions.md.
+works.bib and docs/pages/bibliography.md are not in git: --check writes them and does not compare.
 Option --root DIR works on another tree (used by the tests). Option --list-public prints the
 names.
 """
@@ -24,7 +24,7 @@ KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constan
 READS = {"direct", "via", "none"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 RANK = {"none": 0, "via": 1, "direct": 2}
-BEGIN, END = "<!-- bibliography:start -->", "<!-- bibliography:end -->"
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 
 
 def public_names(root: pathlib.Path) -> dict[str, str]:
@@ -216,6 +216,10 @@ def check(root: pathlib.Path) -> list[str]:
     out += gap_faults(gaps, first, pub)
     out += spec_faults(root, works, funcs)
     if not out:
+        for rel, text in render(root, works, funcs, gaps, pub).items():
+            if rel in MADE:
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text(text, encoding="utf-8")
         out += stale(root, works, funcs, gaps, pub)
     return out
 
@@ -300,35 +304,15 @@ def render(root: pathlib.Path, works: dict, funcs: dict, gaps: dict, pub: dict) 
             "Functions: " + (", ".join(f"`{u}`" for u in users) or "none") + ".",
             "",
         ]
-    done = [
-        n for n in sorted(pub) if entry_of(funcs, n) is not None and complete(n, funcs, works, root)
-    ]
-    line = (
-        f"Sources: {len(done)} of {len(pub)} public functions show a complete source and method; "
-        f"{len(gaps)} are in the gap list. See [the bibliography](docs/pages/bibliography.md)."
-    )
     files = {
         "docs/bibliography/works.bib": "\n".join(bib),
         "docs/pages/bibliography.md": "\n".join(page) + "\n",
     }
-    files["README.md"] = readme_text(root, line)
     files.update(rustdoc_files(root, works, funcs, pub))
     pagefile = root / "docs/pages/functions.md"
     if pagefile.is_file():
         files["docs/pages/functions.md"] = sources_page(pagefile.read_text("utf-8"), works, funcs)
     return files
-
-
-def readme_text(root: pathlib.Path, line: str) -> str:
-    """README text with the generated line between its markers."""
-    p = root / "README.md"
-    text = p.read_text("utf-8") if p.is_file() else ""
-    block = f"{BEGIN}\n{line}\n{END}"
-    if BEGIN in text:
-        return re.sub(
-            re.escape(BEGIN) + r".*?" + re.escape(END), lambda _: block, text, flags=re.DOTALL
-        )
-    return text.rstrip("\n") + "\n\n" + block + "\n"
 
 
 READ_WORDS = {"none": "not read", "direct": "read directly"}
@@ -424,7 +408,7 @@ def stale(root: pathlib.Path, works: dict, funcs: dict, gaps: dict, pub: dict) -
     return [
         f"{rel}: differs from the generated text; run tools/bibliography.py --write"
         for rel, text in render(root, works, funcs, gaps, pub).items()
-        if not (root / rel).is_file() or (root / rel).read_text("utf-8") != text
+        if rel not in MADE and (not (root / rel).is_file() or (root / rel).read_text("utf-8") != text)
     ]
 
 
