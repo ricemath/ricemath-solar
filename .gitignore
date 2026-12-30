@@ -12,8 +12,6 @@ __pycache__/
 /wasm/js/LICENSE-MIT
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
-# Copied from NOTICE by the wheel step; never committed.
-/python/NOTICE
 /wasm/js/*.tgz
 /python/*.egg-info/
 swift/.build/
