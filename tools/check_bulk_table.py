@@ -9,6 +9,7 @@ Option --self-test runs both checks on small texts. Option --list-gaps prints th
 
 import pathlib
 import re
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -68,19 +69,29 @@ def no_citation(
     return sorted(table_names(bulk) - cited(specs) - allowed)
 
 
+def joined(name: str) -> str:
+    """Text of a joined file: the file, or the text that tools/parts.py makes (a fresh clone)."""
+    path = ROOT / name
+    if path.is_file():
+        return path.read_text(encoding="utf-8")
+    shown = subprocess.run(
+        [sys.executable, "-I", "tools/parts.py", "--show", name],
+        cwd=ROOT, capture_output=True, text=True, check=False,
+    )
+    return shown.stdout if shown.returncode == 0 else ""
+
+
 def load() -> tuple[dict[str, str], str, dict[str, str], str]:
     """Read the files of the repository."""
     srcs = {str(p): p.read_text(encoding="utf-8") for p in (ROOT / "src").glob("*.rs")}
     bulk = (ROOT / "src" / "bulk.rs").read_text(encoding="utf-8")
     specs = {str(p): p.read_text(encoding="utf-8") for p in (ROOT / "spec").glob("*.yaml")}
-    path = ROOT / "docs" / "missing-citations.txt"
-    return srcs, bulk, specs, path.read_text(encoding="utf-8") if path.is_file() else ""
+    return srcs, bulk, specs, joined("docs/missing-citations.txt")
 
 
 def register_text() -> str:
     """Text of docs/bibliography/functions.toml, or an empty text."""
-    path = ROOT / "docs" / "bibliography" / "functions.toml"
-    return path.read_text(encoding="utf-8") if path.is_file() else ""
+    return joined("docs/bibliography/functions.toml")
 
 
 def self_test() -> None:

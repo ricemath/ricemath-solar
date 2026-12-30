@@ -3,6 +3,17 @@
 mod tool_present;
 use tool_present::tool_present;
 
+/// Text of a joined file, made at run time by `tools/parts.py --show` (a fresh clone has no joined file).
+fn joined(name: &str) -> String {
+    let out = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("python3 runs tools/parts.py");
+    assert!(out.status.success(), "parts.py --show {name} failed");
+    String::from_utf8(out.stdout).unwrap()
+}
+
 const PAGE: &str = include_str!("../docs/pages/functions.md");
 
 /// Given the reading links, when checked offline against the supplied title
@@ -29,7 +40,7 @@ fn overview_reading_links() {
         assert!(PAGE.contains(&format!("https://en.wikipedia.org/wiki/{final_title}")));
     }
     assert!(PAGE.contains("optional reading aids, not scientific citations"));
-    let citations = include_str!("../PROVENANCE.md");
+    let citations = joined("PROVENANCE.md");
     assert!(!citations.contains("wikipedia.org"));
 }
 
