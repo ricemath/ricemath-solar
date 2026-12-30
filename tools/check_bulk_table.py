@@ -7,6 +7,7 @@
 Option --self-test runs both checks on small texts. Option --list-gaps prints the present gaps.
 """
 
+import asyncio
 import pathlib
 import re
 import sys
@@ -68,19 +69,36 @@ def no_citation(
     return sorted(table_names(bulk) - cited(specs) - allowed)
 
 
+def joined(name: str) -> str:
+    """Text of a joined file: the file, or the text that tools/parts.py makes (a fresh clone)."""
+    path = ROOT / name
+    if path.is_file():
+        return path.read_text(encoding="utf-8")
+    code, out = asyncio.run(show(name))
+    return out if code == 0 else ""
+
+
+async def show(name: str) -> tuple[int, str]:
+    """Run tools/parts.py --show NAME; return its exit code and its text."""
+    task = await asyncio.create_subprocess_exec(
+        sys.executable, "-I", "tools/parts.py", "--show", name,
+        cwd=ROOT, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+    )  # fmt: skip
+    out, _ = await task.communicate()
+    return task.returncode or 0, out.decode()
+
+
 def load() -> tuple[dict[str, str], str, dict[str, str], str]:
     """Read the files of the repository."""
     srcs = {str(p): p.read_text(encoding="utf-8") for p in (ROOT / "src").glob("*.rs")}
     bulk = (ROOT / "src" / "bulk.rs").read_text(encoding="utf-8")
     specs = {str(p): p.read_text(encoding="utf-8") for p in (ROOT / "spec").glob("*.yaml")}
-    path = ROOT / "docs" / "missing-citations.txt"
-    return srcs, bulk, specs, path.read_text(encoding="utf-8") if path.is_file() else ""
+    return srcs, bulk, specs, joined("docs/missing-citations.txt")
 
 
 def register_text() -> str:
     """Text of docs/bibliography/functions.toml, or an empty text."""
-    path = ROOT / "docs" / "bibliography" / "functions.toml"
-    return path.read_text(encoding="utf-8") if path.is_file() else ""
+    return joined("docs/bibliography/functions.toml")
 
 
 def self_test() -> None:

@@ -3,6 +3,17 @@
 mod tool_present;
 use tool_present::tool_present;
 
+/// Text of a joined file, made at run time by `tools/parts.py --show` (a fresh clone has no joined file).
+fn joined(name: &str) -> String {
+    let out = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("python3 runs tools/parts.py");
+    assert!(out.status.success(), "parts.py --show {name} failed");
+    String::from_utf8(out.stdout).unwrap()
+}
+
 const PAGE: &str = include_str!("../docs/pages/functions.md");
 
 fn sections() -> Vec<(&'static str, &'static str)> {
@@ -164,7 +175,7 @@ fn function_reading_links() {
             assert!(url.starts_with("en.wikipedia.org/wiki/"));
         }
     }
-    assert!(!include_str!("../PROVENANCE.md").contains("wikipedia.org"));
+    assert!(!joined("PROVENANCE.md").contains("wikipedia.org"));
 }
 
 #[test]

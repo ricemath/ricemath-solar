@@ -234,8 +234,21 @@ fn missing_heading_fails() {
 fn generated_file_that_differs_fails() {
     fails_with(
         "stale",
-        |r| put(r, "docs/bibliography/works.bib", "changed\n"),
+        |r| put(r, "src/lib.rs", "pub fn alpha(x: f64) -> f64 {\n    x\n}\n"),
         false,
-        "works.bib: differs",
+        "src/lib.rs: differs",
     );
+}
+
+#[test]
+fn made_files_are_written_and_not_compared() {
+    if !python_present() {
+        return;
+    }
+    let root = sample("made");
+    put(&root, "docs/bibliography/works.bib", "changed\n");
+    let (ok, err) = tool(&root, "--check");
+    assert!(ok, "{err}");
+    let text = fs::read_to_string(root.join("docs/bibliography/works.bib")).unwrap();
+    assert_ne!(text, "changed\n");
 }
