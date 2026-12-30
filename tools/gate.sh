@@ -113,6 +113,9 @@ python3 -I -c '
 import pathlib, sys
 root = pathlib.Path("NOTICE").read_bytes()
 for copy in ("go/NOTICE", "python/NOTICE"):
+    # python/NOTICE is made by the wheel step and is not in git: compare it only when it exists
+    if not pathlib.Path(copy).is_file() and copy == "python/NOTICE":
+        continue
     if pathlib.Path(copy).read_bytes() != root:
         sys.exit(f"gate: ERROR: {copy} differs from NOTICE")
 '
