@@ -216,11 +216,11 @@ def check(root: pathlib.Path) -> list[str]:
     out += gap_faults(gaps, first, pub)
     out += spec_faults(root, works, funcs)
     if not out:
-        for rel, text in render(root, works, funcs, gaps, pub).items():
+        for rel, text in render(root, works, funcs, pub).items():
             if rel in MADE:
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
                 (root / rel).write_text(text, encoding="utf-8")
-        out += stale(root, works, funcs, gaps, pub)
+        out += stale(root, works, funcs, pub)
     return out
 
 
@@ -267,7 +267,7 @@ def ref_lines(entry: dict, works: dict) -> list[str]:
     return out
 
 
-def render(root: pathlib.Path, works: dict, funcs: dict, gaps: dict, pub: dict) -> dict[str, str]:
+def render(root: pathlib.Path, works: dict, funcs: dict, pub: dict) -> dict[str, str]:
     """Return {relative path: new text} for the generated files."""
     bib = []
     for k, w in sorted(works.items()):
@@ -403,12 +403,13 @@ def rustdoc_files(root: pathlib.Path, works: dict, funcs: dict, pub: dict) -> di
     return files
 
 
-def stale(root: pathlib.Path, works: dict, funcs: dict, gaps: dict, pub: dict) -> list[str]:
+def stale(root: pathlib.Path, works: dict, funcs: dict, pub: dict) -> list[str]:
     """Written files that differ from what --write gives."""
     return [
         f"{rel}: differs from the generated text; run tools/bibliography.py --write"
-        for rel, text in render(root, works, funcs, gaps, pub).items()
-        if rel not in MADE and (not (root / rel).is_file() or (root / rel).read_text("utf-8") != text)
+        for rel, text in render(root, works, funcs, pub).items()
+        if rel not in MADE
+        and (not (root / rel).is_file() or (root / rel).read_text("utf-8") != text)
     ]
 
 
@@ -425,8 +426,8 @@ def main() -> int:
         print("\n".join(sorted(public_names(root))))
         return 0
     if a.write:
-        works, funcs, gaps, _ = load(root)
-        for rel, text in render(root, works, funcs, gaps, public_names(root)).items():
+        works, funcs, _, _ = load(root)
+        for rel, text in render(root, works, funcs, public_names(root)).items():
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             (root / rel).write_text(text, encoding="utf-8")
         return 0

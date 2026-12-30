@@ -7,9 +7,9 @@
 Option --self-test runs both checks on small texts. Option --list-gaps prints the present gaps.
 """
 
+import asyncio
 import pathlib
 import re
-import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -74,11 +74,18 @@ def joined(name: str) -> str:
     path = ROOT / name
     if path.is_file():
         return path.read_text(encoding="utf-8")
-    shown = subprocess.run(
-        [sys.executable, "-I", "tools/parts.py", "--show", name],
-        cwd=ROOT, capture_output=True, text=True, check=False,
-    )
-    return shown.stdout if shown.returncode == 0 else ""
+    code, out = asyncio.run(show(name))
+    return out if code == 0 else ""
+
+
+async def show(name: str) -> tuple[int, str]:
+    """Run tools/parts.py --show NAME; return its exit code and its text."""
+    task = await asyncio.create_subprocess_exec(
+        sys.executable, "-I", "tools/parts.py", "--show", name,
+        cwd=ROOT, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+    )  # fmt: skip
+    out, _ = await task.communicate()
+    return task.returncode or 0, out.decode()
 
 
 def load() -> tuple[dict[str, str], str, dict[str, str], str]:
