@@ -1,0 +1,1 @@
+- Split language coverage gaps into one file per language, preserving all 1013 entries and allowing independent completion changes to merge without a conflict.

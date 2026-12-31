@@ -1,0 +1,12 @@
+# Functions of the C header that this language does not have yet. Write them; add no line.
+airmass_kasten1966_f32_u
+airmass_kasten1966_propagate
+airmass_kasten1966_u
+call
+call_f32
+call_stats
+call_stats_f32
+delta_t_f32
+function_id
+panel_energy_day
+stats_merge
