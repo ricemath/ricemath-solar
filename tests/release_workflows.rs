@@ -39,9 +39,15 @@ fn steps(text: &str) -> Vec<Step> {
         }
         if line.starts_with("  ") && !line.starts_with("   ") && line.trim_end().ends_with(':') {
             job = line.trim().trim_end_matches(':').to_string();
-            out.push(Step { job: job.clone(), text: String::new() });
+            out.push(Step {
+                job: job.clone(),
+                text: String::new(),
+            });
         } else if line.starts_with("      - ") {
-            out.push(Step { job: job.clone(), text: format!("{line}\n") });
+            out.push(Step {
+                job: job.clone(),
+                text: format!("{line}\n"),
+            });
         } else if let Some(last) = out.last_mut() {
             last.text.push_str(line);
             last.text.push('\n');
@@ -75,7 +81,11 @@ fn check_installed(file: &str, text: &str, word: &str, installs: &dyn Fn(&str) -
         let ok = all[..i]
             .iter()
             .any(|s| s.job == step.job && installs(&code(s)));
-        assert!(ok, "{file}: job `{}` calls `{word}` with no earlier install step", step.job);
+        assert!(
+            ok,
+            "{file}: job `{}` calls `{word}` with no earlier install step",
+            step.job
+        );
     }
 }
 
@@ -102,7 +112,8 @@ fn every_lib_name_that_is_used_is_defined() {
         for lib in lib_names(&text) {
             let def = format!("  {lib}:");
             assert!(
-                text.lines().any(|l| l.starts_with(&def) || l.trim_start().starts_with(&format!("{lib}:"))),
+                text.lines()
+                    .any(|l| l.starts_with(&def) || l.trim_start().starts_with(&format!("{lib}:"))),
                 "{name}: the name {lib} is used and not defined"
             );
         }
@@ -120,7 +131,9 @@ fn programs_are_installed_before_use() {
         let name = path.file_name().unwrap().to_string_lossy().to_string();
         let text = read(&dir, &name);
         let cpanm_install = |c: &str| {
-            c.contains("install -y cpanminus") && c.contains("PERL5LIB=") && c.contains("GITHUB_ENV")
+            c.contains("install -y cpanminus")
+                && c.contains("PERL5LIB=")
+                && c.contains("GITHUB_ENV")
         };
         check_installed(&name, &text, "cpanm", &cpanm_install);
         check_installed(&name, &text, "pytest", &|c: &str| {
@@ -137,8 +150,14 @@ fn programs_are_installed_before_use() {
 fn maven_uses_setup_java_only() {
     let Some(dir) = workflow_dir() else { return };
     let text = read(&dir, "maven.yml");
-    assert!(!text.contains("JAVA_HOME_"), "maven.yml names a JAVA_HOME with an architecture");
-    assert!(!text.contains("JAVA_HOME*"), "maven.yml searches over JAVA_HOME*");
+    assert!(
+        !text.contains("JAVA_HOME_"),
+        "maven.yml names a JAVA_HOME with an architecture"
+    );
+    assert!(
+        !text.contains("JAVA_HOME*"),
+        "maven.yml searches over JAVA_HOME*"
+    );
     assert!(text.contains("distribution: temurin") && text.contains("java-version: '25'"));
 }
 
@@ -186,6 +205,12 @@ fn cpan_tag_step_compares_the_version_with_v_on_both_sides() {
     let Some(dir) = workflow_dir() else { return };
     let script = tag_step_script(&dir);
     assert!(run_tag_step(&script, "v0.2.0", "a"), "tag v0.2.0 must pass");
-    assert!(run_tag_step(&script, "perl-v0.2.0", "b"), "tag perl-v0.2.0 must pass");
-    assert!(!run_tag_step(&script, "v0.2.1", "c"), "tag v0.2.1 must fail");
+    assert!(
+        run_tag_step(&script, "perl-v0.2.0", "b"),
+        "tag perl-v0.2.0 must pass"
+    );
+    assert!(
+        !run_tag_step(&script, "v0.2.1", "c"),
+        "tag v0.2.1 must fail"
+    );
 }
