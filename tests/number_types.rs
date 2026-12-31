@@ -15,26 +15,22 @@ fn exact_types_work_from_a_dependent_crate() {
             let bundled = root.join("vendor/generated/num-core");
             bundled.is_dir().then_some(bundled)
         });
-    let mut manifest = format!(
-        "[package]\nname = \\\"number-types-consumer\\\"\nversion = \\\"0.0.0\\\"\nedition = \\\"2024\\\"\n[dependencies]\nricemath-solar = {{ path = {:?} }}\n",
-        root
+    let patch = core.map_or_else(String::new, |core| {
+        format!("[patch.crates-io]\nricemath-core = {{ path = {core:?} }}\n")
+    });
+    let manifest = format!(
+        "[package]\nname = \"number-types-consumer\"\nversion = \"0.0.0\"\nedition = \"2024\"\n[dependencies]\nricemath-solar = {{ path = {root:?} }}\n{patch}",
     );
-    if let Some(core) = core {
-        manifest.push_str(&format!(
-            "[patch.crates-io]\nricemath-core = {{ path = {:?} }}\n",
-            core
-        ));
-    }
     fs::write(scratch.join("Cargo.toml"), manifest).unwrap();
     fs::write(
         scratch.join("src/main.rs"),
-        r#"
+        r"
 use ricemath_solar::{ExactNumber, Fraction};
 fn main() {
     assert_eq!(9_007_199_254_740_993_i64.to_f64(), None);
     assert_eq!((1_i64, 3_i64).to_fraction(), Fraction::new(1, 3));
 }
-"#,
+",
     )
     .unwrap();
     let output = Command::new("cargo")
