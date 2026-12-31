@@ -37,7 +37,8 @@ BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
 REGISTRY_ABSENCE = re.compile(
     r"\b(?:not\s+(?:yet\s+)?(?:on|in)|no\s+(?:package\s+)?registry\s+has|"
     r"has\s+no\s+(?:package[- ]registry\s+)?release|no\s+release\s+in\s+"
-    r"(?:a\s+)?package[- ]registry)\b.{0,100}\b(?:NuGet|Maven\s+Central|npm|CPAN|PyPI|crates\.io)\b|"
+    r"(?:a\s+)?package[- ]registry)\b.{0,100}\b"
+    r"(?:NuGet|Maven\s+Central|npm|CPAN|PyPI|crates\.io)\b|"
     r"\b(?:NuGet|Maven\s+Central|npm|CPAN|PyPI|crates\.io)\b.{0,100}\b"
     r"(?:not\s+(?:yet\s+)?(?:on|in)|has\s+no\s+release)\b",
     re.IGNORECASE,
@@ -109,8 +110,8 @@ def page_faults(text: str, canonical: dict[str, str], *, catalog: bool = False,
         # Platform tables can state which rows lack ready packages; keep those rows intact.
         if line.lstrip().startswith("|"):
             continue
-        for match in REGISTRY_ABSENCE.finditer(line):
-            faults.append(f"registry absence claim: {match.group(0).strip()}")
+        faults.extend(f"registry absence claim: {match.group(0).strip()}"
+                      for match in REGISTRY_ABSENCE.finditer(line))
     if marker and re.search(r"^## ", notes, re.MULTILINE):
         faults.append("Technical notes must be the last section")
     faults.extend(f"banned text: {word}" for word in BANNED if word.casefold() in front.casefold())
@@ -119,12 +120,10 @@ def page_faults(text: str, canonical: dict[str, str], *, catalog: bool = False,
     return faults + coverage_faults(front, canonical, catalog=catalog, pending=pending)
 
 
-def named_page_faults(text: str, page_name: str, canonical: dict[str, str], *,
-                      catalog: bool = False, placeholder: bool = False,
-                      pending: frozenset | set = frozenset()) -> list[str]:
+def named_page_faults(text: str, page_name: str, canonical: dict[str, str], **options) -> list[str]:
     """Add the user-page path to each fault so failures identify the page to fix."""
     return [f"{page_name}: {fault}" for fault in page_faults(
-        text, canonical, catalog=catalog, placeholder=placeholder, pending=pending)]
+        text, canonical, **options)]
 
 
 def coverage_faults(front: str, canonical: dict[str, str], *, catalog: bool,
@@ -231,7 +230,8 @@ def self_test() -> None:
     assert page_faults(page.replace(body, ""), canonical)
     assert page_faults(page + "\n### solar_position\n" + body, canonical)
     assert page_faults(page, canonical, catalog=True)
-    absence = page.replace("## Release notes", "The package is not on NuGet yet.\n\n## Release notes")
+    absence = page.replace(
+        "## Release notes", "The package is not on NuGet yet.\n\n## Release notes")
     assert any("csharp/README.md: registry absence claim" in fault and "NuGet" in fault
                for fault in named_page_faults(absence, "csharp/README.md", canonical))
     assert not page_faults(f"{LANGUAGES}\n{FOOTER}", canonical, placeholder=True)
