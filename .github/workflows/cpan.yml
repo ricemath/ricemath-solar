@@ -18,6 +18,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the C library
         run: cargo build --locked --release -p ricemath-solar-capi
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install Perl test dependencies
         run: cpanm --notest FFI::Platypus Test2::V0
       - name: Build the CPAN tarball
@@ -64,24 +69,30 @@ jobs:
           set -euo pipefail
           tag="${GITHUB_REF_NAME}"
           ver="${tag#perl-}"
-          ver="${ver#v}"
-          tarball="$(ls dist/Math-RiceMath-Solar-*.tar.gz)"
+          tarball="$(find dist -name 'Math-RiceMath-Solar-*.tar.gz' | head -n 1)"
           file_ver="$(basename "$tarball" .tar.gz)"
           file_ver="${file_ver#Math-RiceMath-Solar-}"
+          ver="${ver#v}"
+          file_ver="${file_ver#v}"
           if [ "$ver" != "$file_ver" ]; then
             echo "tag version $ver does not match tarball version $file_ver" >&2
             exit 1
           fi
           echo "ver=$ver" >> "$GITHUB_ENV"
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install CPAN::Uploader
         run: cpanm --notest CPAN::Uploader
       - name: Check MetaCPAN and upload to CPAN
         run: |
           set -euo pipefail
-          url="https://fastapi.metacpan.org/v1/release/Math-RiceMath-Solar-${ver}"
+          url="https://fastapi.metacpan.org/v1/release/Math-RiceMath-Solar-v${ver}"
           code="$(curl -s -o /dev/null -w '%{http_code}' "$url" || true)"
           if [ "$code" = "200" ]; then
-            echo "Math-RiceMath-Solar-${ver} is already on MetaCPAN. Skipping upload."
+            echo "Math-RiceMath-Solar-v${ver} is already on MetaCPAN. Skipping upload."
             exit 0
           fi
           cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" dist/Math-RiceMath-Solar-*.tar.gz
