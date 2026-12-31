@@ -102,6 +102,19 @@ check-row.
         by reference RM-BULK saved-bulk RM-ERROR-DETAIL returning w-status
     end-call
     if w-status = 0 or RM-BULK-COUNT not = 2 perform fail-check end-if
+    *> A failed row is counted and leaves the valid summary unchanged.
+    move 1 to RM-BULK-PARTS
+    move 9000 to zenith
+    call "rm_solar_bulk_call_stats" using
+        by value w-function-id w-count
+        by reference input-pointers by value 0
+        by reference output-pointers row-w-status RM-BULK RM-ERROR-DETAIL
+        returning w-status
+    end-call
+    if w-status not = 0 or row-w-status not = 1
+        or RM-BULK-COUNT not = 2 or RM-BULK-FAILED not = 1
+        or RM-BULK-MEAN not = scalar-result perform fail-check
+    end-if
     move z"unknown" to function-name
     call "rm_solar_bulk_function_id" using
         by reference function-name w-function-id RM-ERROR-DETAIL
