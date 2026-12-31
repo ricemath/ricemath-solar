@@ -14,7 +14,7 @@ import re
 import sys
 import typing
 from array import array
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
 from types import ModuleType
 
@@ -78,12 +78,14 @@ def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return {f.name: simple(getattr(value, f.name)) for f in dataclasses.fields(value)}
-    if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in value._asdict().items()}
+    asdict = getattr(value, "_asdict", None)
+    if asdict is not None:
+        return {k: simple(v) for k, v in asdict().items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
-    if hasattr(value, "tolist"):
-        return simple(value.tolist())
+    tolist = getattr(value, "tolist", None)
+    if tolist is not None:
+        return simple(tolist())
     return value if isinstance(value, bool | int | float | str | None) else str(value)
 
 
@@ -112,11 +114,13 @@ def run(function: Function, entry: Entry) -> object:
     }
     values = {k: build(records.get(k, kinds.get(k)), v) for k, v in arguments.items()}
     if entry["function"] in ("call_array", "call_batch"):
-        values.update(values.pop("options" if entry["function"] == "call_array" else "statistics"))
+        options = values.pop("options" if entry["function"] == "call_array" else "statistics")
+        values.update(typing.cast("Mapping[str, object]", options))
     if entry["function"] == "call_batch":
         for key in ("inputs", "outputs"):
-            values[key] = [array("d", column) for column in values[key]]
-        values["row_status"] = array("i", values["row_status"])
+            columns = typing.cast("Iterable[Iterable[float]]", values[key])
+            values[key] = [array("d", column) for column in columns]
+        values["row_status"] = array("i", typing.cast("Iterable[int]", values["row_status"]))
     return simple(function(**values))
 
 
