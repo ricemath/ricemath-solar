@@ -67,7 +67,7 @@ Read the [Go reference](https://pkg.go.dev/ricemath.com/solar) and the
 
 ### Ada
 
-The Ada port is not on the Alire index yet. Use a copy of this repository. Read the
+Use Alire to add the Ada package from a source checkout. Read the
 [Ada page](https://github.com/ricemath/ricemath-solar/blob/main/docs/ada.md).
 
 ## Quick start

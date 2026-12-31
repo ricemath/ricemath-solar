@@ -8,7 +8,23 @@ It needs no JNI code or third-party Java package.
 
 ## Install
 
-The package is not on Maven Central yet. Until then, build it from the source. Download or clone the [Java source](https://github.com/ricemath/ricemath-solar/tree/main/java).
+Install the package with Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-solar</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Or install it with Gradle:
+
+```groovy
+implementation("com.ricemath:ricemath-solar:0.1.2")
+```
+
+If the registry does not have this version, build it from the source. Download or clone the [Java source](https://github.com/ricemath/ricemath-solar/tree/main/java).
 Build the C library and Java classes from the repository root:
 
 ```sh
@@ -25,23 +41,7 @@ and `ricemath_solar_capi.dll` on Windows.
 The Java and C libraries must have matching versions and the same machine architecture.
 Run Java with `--enable-native-access=ALL-UNNAMED`.
 
-When the package is on Maven Central, this command installs it. The jar will hold the C library for each platform:
-
-Maven:
-
-```xml
-<dependency>
-  <groupId>com.ricemath</groupId>
-  <artifactId>ricemath-solar</artifactId>
-  <version>0.1.2</version>
-</dependency>
-```
-
-Gradle (Groovy or Kotlin script):
-
-```
-implementation("com.ricemath:ricemath-solar:0.1.2")
-```
+The jar holds the C library for each supported platform:
 
 Platforms in the jar (folder `native/<os>-<arch>/`):
 

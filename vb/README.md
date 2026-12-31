@@ -8,7 +8,13 @@ VBA in Office is not covered. For Excel, use the page [Excel](https://github.com
 
 ## Install
 
-The package is not on NuGet. Build it from the source. Run these steps from the repository root:
+Install the C# package used by Visual Basic:
+
+```sh
+dotnet add package RiceMath.Solar --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source. Run these steps from the repository root:
 
 ```sh
 cargo build --release -p ricemath-solar-capi
@@ -438,7 +444,7 @@ Not in this language: faiman_temperature_batch, pvsyst_temperature_batch, ross_t
 
 ## Release notes
 
-No release yet.
+Release notes are listed in the repository changelog.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

@@ -8,7 +8,13 @@ It calls the RiceMath Solar C library through `LibraryImport`.
 
 ## Install
 
-The package is not on NuGet yet. Until then, build it from the [C# source](https://github.com/ricemath/ricemath-solar/tree/main/csharp). Run these steps from the repository root:
+Install the package:
+
+```sh
+dotnet add package RiceMath.Solar --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source. Use the [C# source](https://github.com/ricemath/ricemath-solar/tree/main/csharp). Run these steps from the repository root:
 
 ```sh
 cargo build --release -p ricemath-solar-capi
@@ -25,12 +31,6 @@ The loader uses the file named by `RICEMATH_SOLAR_LIB` first.
 Then it uses the library of the package in `runtimes/<platform>/native/` next to your program.
 Then it uses the system search path.
 If none works, the error message names `RICEMATH_SOLAR_LIB` and the expected file name.
-
-When the package is on NuGet, this command installs it:
-
-```sh
-dotnet add package RiceMath.Solar
-```
 
 The package will have the C library in `runtimes/<platform>/native/` for these platforms:
 linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.

@@ -8,7 +8,7 @@ The library has no dependency. An error is a value, not an exception.
 
 ## Install
 
-The Ada library is not on the Alire index yet. Use a copy of this repository.
+Install the Ada package from a source checkout with Alire:
 
 With [Alire](https://alire.ada.dev/), make a copy of the repository. In your crate, run this command. The crate name is the name in `ada/alire.toml`. Replace `<path of the copy>` with the path of your copy:
 
