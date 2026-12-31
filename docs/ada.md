@@ -2518,6 +2518,12 @@ Meas  : constant Measured_Result := Unix_To_Julian_Day (Seconds);
 
 <!-- ada-uncertain-functions end -->
 
+### panel_energy_day
+
+`Ricemath_Solar.Whole_Task.Panel_Energy_Day` takes year, month, day, UTC offset hours, `Long_Float_Types.Site`, `Panel`, `Clear_Sky` and steps. It returns a `Day_Result`, with `Failure` on invalid input. Use years [-2000, 6000], a real day of the month, offset [-14, 14], and steps [24, 86400]. Panel tilt is [0, 180] degrees, azimuth [0, 360], area is positive m² and efficiency is (0, 1]. Sky inputs are turbidity (at least 1), albedo [0, 1], positive solar constant W/m² and delta T seconds.
+
+The `Day_Record` contains beam, sky diffuse, ground reflected, plane and horizontal energies in Wh/m², peak irradiance in W/m², local peak hour, sun hours and output kWh. Polar night gives zero energy and `Has_Peak_Hour = False`. It composes the solar position, air mass, Ineichen-Perez, Hay-Davies, beam and ground models at step midpoints.
+
 ### Missing: bulk call
 
 The bulk call (one call for a whole column) is missing in Ada. Rust, C, Python, R, MATLAB, Go, JavaScript, Java, C# and Fortran have it; read the [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md).

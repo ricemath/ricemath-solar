@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Runtime.CompilerServices;
 
 namespace RiceMath.Solar;
 
@@ -25,6 +26,7 @@ public readonly record struct PanelEnergyDayResult(double Beam, double SkyDiffus
 internal static partial class Native
 {
     [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int rm_solar_panel_energy_day(int year, uint month, uint day, double utcOffsetHours,
         in Site site, in Panel panel, in ClearSky sky, uint steps, out DayRecord result, ref ErrorDetail detail);
 }

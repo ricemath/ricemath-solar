@@ -10,20 +10,25 @@ package body Ricemath_Solar.Whole_Task is
    package C is new Clearsky.Generic_Models (Long_Float);
    package T is new Transposition.Generic_Models (Long_Float);
 
-   function Panel_Energy_Day
+   function Check_Inputs
      (Year             : Integer;
       Month, Day       : Natural;
       Utc_Offset_Hours : Long_Float;
-      Where            : Site;
       Surface          : Panel;
       Sky              : Clear_Sky;
-      Steps            : Natural) return Day_Result
+      Steps            : Natural) return Error;
+
+   function Check_Inputs
+     (Year             : Integer;
+      Month, Day       : Natural;
+      Utc_Offset_Hours : Long_Float;
+      Surface          : Panel;
+      Sky              : Clear_Sky;
+      Steps            : Natural) return Error
    is
-      E                       : Error :=
+      E    : Error :=
         Check_Range ("utc_offset_hours", Utc_Offset_Hours, -14.0, 14.0);
-      Days                    : Natural := 31;
-      R                       : Day_Record;
-      Jd, Start, Extra, Hours : Long_Float;
+      Days : Natural := 31;
    begin
       if Steps not in 24 .. 86_400 then
          E := E or Invalid ("steps", "must be in [24, 86400]");
@@ -61,15 +66,47 @@ package body Ricemath_Solar.Whole_Task is
       if Day not in 1 .. Days then
          E := E or Invalid ("day", "must be a day of the month");
       end if;
+      return E;
+   end Check_Inputs;
+
+   function Panel_Energy_Day
+     (Year             : Integer;
+      Month, Day       : Natural;
+      Utc_Offset_Hours : Long_Float;
+      Where            : Site;
+      Surface          : Panel;
+      Sky              : Clear_Sky;
+      Steps            : Natural) return Day_Result
+   is
+      E                       : constant Error :=
+        Check_Inputs (Year, Month, Day, Utc_Offset_Hours, Surface, Sky, Steps);
+      R                       : Day_Record;
+      Jd, Start, Extra, Hours : Long_Float;
+   begin
       if E.Kind /= No_Error then
          return (Ok => False, Failure => E);
       end if;
-      Jd := Time.Julian_Day (Year, Month, Long_Float (Day)).Value;
+      declare
+         Date : constant Result :=
+           Time.Julian_Day (Year, Month, Long_Float (Day));
+      begin
+         if not Date.Ok then
+            return (Ok => False, Failure => Date.Failure);
+         end if;
+         Jd := Date.Value;
+      end;
       Start := Jd - Utc_Offset_Hours / 24.0;
-      Extra :=
-        G.Extraterrestrial_Irradiance
-          (Jd - Time.Julian_Day (Year, 1, 1.0).Value + 1.0, Sky.Solar_Constant)
-          .Value;
+      declare
+         E0 : constant G.Result :=
+           G.Extraterrestrial_Irradiance
+             (Jd - Time.Julian_Day (Year, 1, 1.0).Value + 1.0,
+              Sky.Solar_Constant);
+      begin
+         if not E0.Ok then
+            return (Ok => False, Failure => E0.Failure);
+         end if;
+         Extra := E0.Value;
+      end;
       Hours := 24.0 / Long_Float (Steps);
       for K in 0 .. Steps - 1 loop
          declare
