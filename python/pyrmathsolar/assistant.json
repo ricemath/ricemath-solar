@@ -146,7 +146,7 @@
  {
   "function": "closure_dhi",
   "summary": "Scattered horizontal sunlight from total horizontal and direct normal sunlight",
-  "other_names": ["DHI from GHI and DNI", "diffuse horizontal closure"],
+  "other_names": ["DHI from GHI and DNI", "diffuse horizontal closure", "scattered horizontal light after subtracting direct sunlight", "diffuse remainder from global and beam"],
   "group": "decomposition",
   "whole_task": false,
   "inputs": [{"name": "ghi", "unit": "W/m²", "meaning": "all sunlight on a horizontal surface"}, {"name": "dni", "unit": "W/m²", "meaning": "direct sunlight on a surface facing the Sun"}, {"name": "zenith", "unit": "degrees from vertical", "meaning": "Sun position"}],
@@ -170,7 +170,7 @@
  {
   "function": "closure_ghi",
   "summary": "Total horizontal sunlight from direct normal and scattered horizontal sunlight",
-  "other_names": ["GHI from DNI and DHI", "global horizontal closure"],
+  "other_names": ["GHI from DNI and DHI", "global horizontal closure", "total horizontal sunlight from direct normal and scattered measurements", "horizontal sum of beam and diffuse"],
   "group": "decomposition",
   "whole_task": false,
   "inputs": [{"name": "dni", "unit": "W/m²", "meaning": "direct sunlight on a surface facing the Sun"}, {"name": "dhi", "unit": "W/m²", "meaning": "scattered sunlight on a horizontal surface"}, {"name": "zenith", "unit": "degrees from vertical", "meaning": "Sun position"}],
@@ -401,7 +401,7 @@
   "other_names": ["calendar day count", "astronomical date", "SOLAR.JULIAN_DAY"],
   "group": "time",
   "whole_task": false,
-  "inputs": [{"name": "year", "unit": "year number", "meaning": "calendar year"}, {"name": "month", "unit": "month number", "meaning": "January is 1"}, {"name": "day", "unit": "days", "meaning": "day of month with a fraction for time"}],
+  "inputs": [{"name": "year", "unit": "1", "meaning": "calendar year"}, {"name": "month", "unit": "1", "meaning": "January is 1"}, {"name": "day", "unit": "days", "meaning": "day of month with a fraction for time"}],
   "outputs": [{"name": "result", "unit": "day", "meaning": "Julian day in days. Year 0 means 1 BCE. Days after the end of a month roll into the next month."}],
   "forms": [],
   "example": {"arguments": {"year": 2003, "month": 10, "day": 17.5}, "result": 2452930.0},
@@ -534,7 +534,7 @@
   "group": "energy",
   "whole_task": true,
   "inputs": [{"name": "year", "unit": "1", "meaning": "Calendar year"}, {"name": "month", "unit": "1", "meaning": "Calendar month, January is 1"}, {"name": "day", "unit": "day", "meaning": "Day of month"}, {"name": "utc_offset_hours", "unit": "h", "meaning": "Local time minus UTC"}, {"name": "site", "unit": "per field", "meaning": "Site: latitude degrees north, longitude degrees east, elevation m, pressure hPa, temperature °C, atmospheric_refraction degrees"}, {"name": "panel", "unit": "per field", "meaning": "Panel: tilt and azimuth degrees, area_m2 m², efficiency fraction"}, {"name": "sky", "unit": "per field", "meaning": "ClearSky: linke_turbidity and albedo dimensionless, solar_constant W/m², delta_t s"}, {"name": "steps", "unit": "1", "meaning": "Number of integration steps in the day"}],
-  "outputs": [{"name": "beam", "unit": "Wh/m²", "meaning": "beam"}, {"name": "sky_diffuse", "unit": "Wh/m²", "meaning": "sky diffuse"}, {"name": "ground_reflected", "unit": "Wh/m²", "meaning": "ground reflected"}, {"name": "plane_energy", "unit": "Wh/m²", "meaning": "plane energy"}, {"name": "horizontal_energy", "unit": "Wh/m²", "meaning": "horizontal energy"}, {"name": "peak_irradiance", "unit": "W/m²", "meaning": "peak irradiance"}, {"name": "peak_hour", "unit": "h", "meaning": "peak hour"}, {"name": "sun_hours", "unit": "h", "meaning": "sun hours"}, {"name": "output_kwh", "unit": "kWh", "meaning": "output kwh"}],
+  "outputs": [{"name": "beam", "unit": "Wh/m²", "meaning": "beam"}, {"name": "sky_diffuse", "unit": "Wh/m²", "meaning": "sky diffuse"}, {"name": "ground_reflected", "unit": "Wh/m²", "meaning": "ground reflected"}, {"name": "plane_energy", "unit": "Wh/m²", "meaning": "plane energy"}, {"name": "horizontal_energy", "unit": "Wh/m²", "meaning": "horizontal energy"}, {"name": "peak_irradiance", "unit": "W/m²", "meaning": "peak irradiance"}, {"name": "peak_hour", "unit": "h", "meaning": "Local hour at the midpoint of the peak step, or null if no step has sun"}, {"name": "sun_hours", "unit": "h", "meaning": "sun hours"}, {"name": "output_kwh", "unit": "kWh", "meaning": "output kwh"}],
   "forms": [],
   "example": {"arguments": {"year": 2026, "month": 6, "day": 21, "utc_offset_hours": 1.0, "site": {"latitude": 48.0, "longitude": 11.0, "elevation": 500.0, "pressure": 954.6, "temperature": 12.0, "atmospheric_refraction": 0.5667}, "panel": {"tilt": 30.0, "azimuth": 180.0, "area_m2": 10.0, "efficiency": 0.2}, "sky": {"linke_turbidity": 3.0, "albedo": 0.2, "solar_constant": 1361.0, "delta_t": 69.2}, "steps": 1440}, "result": {"beam": 7152.971222715466, "sky_diffuse": 996.253420927765, "ground_reflected": 112.93936753678601, "plane_energy": 8262.164011180017, "horizontal_energy": 8429.909156439622, "peak_irradiance": 1028.0986414998142, "peak_hour": 12.291666666666668, "sun_hours": 15.966666666666667, "output_kwh": 16.524328022360034}},
   "source": "definition"
@@ -677,7 +677,7 @@
   "other_names": ["Sandia incidence modifier", "SAPM angular polynomial"],
   "group": "optics",
   "whole_task": false,
-  "inputs": [{"name": "aoi", "unit": "degrees from the surface normal", "meaning": "light entry angle"}, {"name": "b", "unit": "six coefficients, all finite", "meaning": "coefficient i has units degrees raised to -i"}],
+  "inputs": [{"name": "aoi", "unit": "degrees from the surface normal", "meaning": "light entry angle"}, {"name": "b", "unit": "degrees^-i for coefficient i", "meaning": "coefficient i has units degrees raised to -i"}],
   "outputs": [{"name": "result", "unit": "1", "meaning": "IAM, dimensionless; zero at AOI at least 90 degrees."}],
   "forms": ["sapm_iam_f32"],
   "example": {"arguments": {"aoi": 40.0, "b": [1.0, -0.002438, 0.0003103, -1.246e-05, 2.112e-07, -1.359e-09]}, "result": 1.0030304},
@@ -750,7 +750,7 @@
   "group": "position",
   "whole_task": true,
   "inputs": [{"name": "jd_0h_ut", "unit": "UT days", "meaning": "Julian day at midnight, ending in .5"}, {"name": "delta_t", "unit": "seconds", "meaning": "TT minus UT"}, {"name": "site", "unit": "see fields", "meaning": "Site, the observer location and air conditions"}],
-  "outputs": [{"name": "transit", "unit": "day", "meaning": "transit"}, {"name": "sunrise", "unit": "day", "meaning": "sunrise"}, {"name": "sunset", "unit": "day", "meaning": "sunset"}],
+  "outputs": [{"name": "transit", "unit": "day", "meaning": "transit; UT day fraction relative to the supplied midnight, may cross midnight"}, {"name": "sunrise", "unit": "day", "meaning": "sunrise; UT day fraction relative to the supplied midnight, may cross midnight"}, {"name": "sunset", "unit": "day", "meaning": "sunset; UT day fraction relative to the supplied midnight, may cross midnight"}],
   "forms": [],
   "example": {"arguments": {"jd_0h_ut": 2452930.5, "delta_t": 67.0, "site": {"latitude": 39.742476, "longitude": -105.1786, "elevation": 0.0, "pressure": 820.0, "temperature": 0.0, "atmospheric_refraction": 0.0}}, "result": {"transit": 0.781864343622486, "sunrise": 0.551233070446639, "sunset": 0.013098560341372238}},
   "source": "reda2004"
