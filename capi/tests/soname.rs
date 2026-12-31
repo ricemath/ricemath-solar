@@ -61,9 +61,8 @@ fn shared_library() -> Option<PathBuf> {
 }
 
 fn target_differs_from_host() -> bool {
-    std::env::var("CARGO_BUILD_TARGET").is_ok_and(|target| {
-        !target.starts_with(&format!("{}-", std::env::consts::ARCH))
-    })
+    std::env::var("CARGO_BUILD_TARGET")
+        .is_ok_and(|target| !target.starts_with(&format!("{}-", std::env::consts::ARCH)))
 }
 
 fn library_or_skip() -> Result<Option<PathBuf>, String> {
@@ -73,13 +72,17 @@ fn library_or_skip() -> Result<Option<PathBuf>, String> {
             eprintln!("SKIP: shared C library unavailable for this musl or emulated test target");
             Ok(None)
         }
-        None => Err("libricemath_solar_capi.so: build the C library before running this test".into()),
+        None => {
+            Err("libricemath_solar_capi.so: build the C library before running this test".into())
+        }
     }
 }
 
 #[test]
 fn shared_library_has_short_soname() -> Result<(), String> {
-    let Some(lib) = library_or_skip()? else { return Ok(()) };
+    let Some(lib) = library_or_skip()? else {
+        return Ok(());
+    };
     let dynamic = run(Command::new("readelf").arg("-d").arg(&lib))?;
     let soname = dynamic
         .lines()
@@ -94,7 +97,9 @@ fn shared_library_has_short_soname() -> Result<(), String> {
 
 #[test]
 fn linked_program_needs_only_the_short_name() -> Result<(), String> {
-    let Some(lib) = library_or_skip()? else { return Ok(()) };
+    let Some(lib) = library_or_skip()? else {
+        return Ok(());
+    };
     let dir = std::env::temp_dir().join(format!("soname-test-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("temp folder: {e}"));
     let src = dir.join("main.c");
