@@ -15,7 +15,7 @@ package body Whole_Task_Tests is
    procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Args    : GNAT.OS_Lib.Argument_List :=
-        (new String'("-n"),
+        [new String'("-n"),
          new String'("10"),
          new String'("cargo"),
          new String'("run"),
@@ -25,13 +25,15 @@ package body Whole_Task_Tests is
          new String'("2"),
          new String'("--quiet"),
          new String'("--example"),
-         new String'("panel_energy_day_records"));
+         new String'("panel_energy_day_records")];
       Success : Boolean;
       Code    : Integer;
       File    : Ada.Text_IO.File_Type;
       Rows    : Natural := 0;
       type Numbers is array (Positive range <>) of Long_Float;
       A       : Numbers (1 .. 29);
+      function Decode (Text : String) return Long_Float;
+
       function Decode (Text : String) return Long_Float is
          Bits     : constant Interfaces.Unsigned_64 :=
            Interfaces.Unsigned_64'Value ("16#" & Text & "#");
@@ -95,7 +97,7 @@ package body Whole_Task_Tests is
                Assert (not Bad.Ok, "invalid month");
                declare
                   Got : constant Numbers :=
-                    (R.Value.Beam,
+                    [R.Value.Beam,
                      R.Value.Sky_Diffuse,
                      R.Value.Ground_Reflected,
                      R.Value.Plane_Energy,
@@ -103,7 +105,7 @@ package body Whole_Task_Tests is
                      R.Value.Peak_Irradiance,
                      R.Value.Peak_Hour,
                      R.Value.Sun_Hours,
-                     R.Value.Output_Kwh);
+                     R.Value.Output_Kwh];
                begin
                   for I in Got'Range loop
                      Assert
@@ -138,6 +140,6 @@ package body Whole_Task_Tests is
       Register_Routine
         (T,
          Replay'Access,
-         "Given native days, When integrated, Then records and polar night match");
+         "Given native days, When integrated, Then records match");
    end Register_Tests;
 end Whole_Task_Tests;
