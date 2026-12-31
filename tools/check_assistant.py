@@ -67,7 +67,7 @@ def public(package: ModuleType) -> dict[str, Function]:
 
 def build(kind: object, value: object) -> object:
     """Make the argument: an object of names is a record of the package."""
-    if isinstance(value, dict) and isinstance(kind, type):
+    if isinstance(value, dict) and isinstance(kind, type) and kind is not object:
         return kind(**value)
     if isinstance(value, list) and typing.get_args(kind):
         return [build(typing.get_args(kind)[0], x) for x in value]
