@@ -16,10 +16,16 @@ fn run(cmd: &mut Command) -> Result<String, String> {
 /// Find the shared library in Cargo's target folder, including cross-target layouts.
 fn shared_library() -> Result<Option<PathBuf>, String> {
     let file = "libricemath_solar_capi.so";
-    let target = std::env::var_os("CARGO_TARGET_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target"));
-    let roots = [target.clone(), PathBuf::from("target")];
+    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let mut roots = vec![PathBuf::from("target")];
+    if let Some(target) = std::env::var_os("CARGO_TARGET_DIR") {
+        roots.push(PathBuf::from(target));
+    }
+    roots.push(manifest.join("target"));
+    if let Some(parent) = manifest.parent() {
+        roots.push(parent.join("target"));
+    }
+    roots.dedup();
     for root in roots {
         let direct = root.join("release").join(file);
         if direct.is_file() {
