@@ -32,7 +32,7 @@ if [ ! -x "$py" ]; then py="$work/venv/Scripts/python.exe"; fi
 if "$py" -c 'import maturin' >/dev/null 2>&1; then
   "$py" -m pip install -q --no-deps --no-build-isolation "$archive"
 else
-  command -v maturin >/dev/null 2>&1 || fail "neither the Python module maturin nor the program maturin exists"
+  command -v maturin >/dev/null 2>&1 || { echo "MISSING TOOL: maturin" >&2; exit 1; }
   mkdir "$work/unpacked" "$work/wheels"
   tar -xzf "$archive" -C "$work/unpacked"
   (cd "$work/unpacked"/pyrmathsolar-* && maturin build --release --offline --out "$work/wheels" --interpreter "$py")

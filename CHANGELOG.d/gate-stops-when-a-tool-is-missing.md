@@ -1,0 +1,1 @@
+- Fail the gate before its checks when prerequisites are absent, reporting all missing tools, targets and modules together; require tools in the standalone language checks instead of skipping them.

@@ -7,8 +7,10 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
-command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing; the wheel step does not skip"
-python3 -c 'import venv, pytest' >/dev/null 2>&1 || fail "required Python modules venv and pytest are missing"
+command -v maturin >/dev/null 2>&1 || { echo "MISSING TOOL: maturin" >&2; exit 1; }
+for module in venv pytest pip; do
+  python3 -c "import $module" >/dev/null 2>&1 || { echo "MISSING TOOL: Python module $module" >&2; exit 1; }
+done
 
 rm -rf target/wheels target/wheel-venv
 mkdir -p target/python target/wheels
