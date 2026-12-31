@@ -177,6 +177,7 @@ mod tests {
         assert_eq!(real(u32::MAX, "x"), Ok(4_294_967_295.0));
         assert_eq!(real(0, "x").map(f64::to_bits), Ok(0));
         assert_eq!(real((1, 0), "x"), Err(refused("x")));
+        assert_eq!(ratio((1, 3), "x"), ratio(Fraction::new(1, 3).unwrap(), "x"));
     }
 
     #[test]
