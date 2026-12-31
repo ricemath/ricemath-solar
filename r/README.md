@@ -930,6 +930,14 @@ The R package has no 32-bit form of this function: the R numeric type is 64-bit,
 
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
+### panel_energy_day
+
+Call `panel_energy_day(year, month, day, utc_offset_hours, site, panel, sky, steps)`. `site` is the six numbers of a site, `panel` is `c(tilt, azimuth, area_m2, efficiency)` and `sky` is `c(linke_turbidity, albedo, solar_constant, delta_t)`. `steps` is in [24, 86400].
+
+**Result:** a named vector: beam, sky_diffuse, ground_reflected, plane_energy and horizontal_energy in Wh/m^2, peak_irradiance in W/m^2, peak_hour (`NA` when the day has no peak hour), sun_hours, output_kwh in kWh and has_peak_hour.
+
+**It fails when:** An input breaks its stated rule. The test is in `r/tests/testthat/test-calls.R`.
+
 ### sun_rise_transit_set
 
 **In plain words:** Estimates sunrise, local solar noon and sunset for one day. Use it to find the hours with daylight.

@@ -35,7 +35,6 @@ masking_angle_f32_u
 noct_simple_temperature_f32_u
 orgill_hollands_diffuse_fraction_f32_u
 orgill_hollands_f32_u
-panel_energy_day
 perez_sky_diffuse_f32_u
 physical_iam_f32_u
 profile_angle_f32_u
