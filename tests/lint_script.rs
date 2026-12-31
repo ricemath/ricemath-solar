@@ -117,8 +117,11 @@ fn finding_exits_one_and_names_the_language() {
 fn missing_tool_fails() {
     let Some(text) = script() else { return };
     let dir = repository("missing", &text);
-    fs::remove_file(dir.join("bin/gofmt")).unwrap();
-    let (code, out) = lint(&dir, &["go"], false);
+    // No false gnatcheck is in the small PATH, so the Ada function needs a tool that is not installed.
+    fs::create_dir_all(dir.join("ada")).unwrap();
+    fs::write(dir.join("ada/x.gpr"), "project X is end X;\n").unwrap();
+    run(&dir, "git", &["add", "-A"]);
+    let (code, out) = lint(&dir, &["ada"], false);
     assert_eq!(code, 1, "{out}");
-    assert!(out.contains("lint: go has findings"), "{out}");
+    assert!(out.contains("lint: ada has findings"), "{out}");
 }
