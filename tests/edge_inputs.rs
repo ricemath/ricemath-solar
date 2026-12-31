@@ -198,39 +198,25 @@ fn position_and_time_functions() {
 
 #[test]
 fn spa_topocentric_geocentric_fields() {
+    // The topocentric part reads only these four fields of the geocentric value; the others are not used.
     let g = spa_geocentric(2_451_545.0, 64.0).unwrap();
-    let f = [
-        g.heliocentric_longitude,
-        g.heliocentric_latitude,
-        g.radius_vector,
-        g.nutation_longitude,
-        g.nutation_obliquity,
-        g.true_obliquity,
-        g.apparent_longitude,
-        g.apparent_sidereal_time,
-        g.right_ascension,
-        g.declination,
-        g.equation_of_time,
-    ];
     let here = site([40.0, -105.0, 1830.0, 840.0, 11.0, 0.5667]);
-    sweep("spa_topocentric", f, |f| {
-        spa_topocentric(
-            &Geocentric {
-                heliocentric_longitude: f[0],
-                heliocentric_latitude: f[1],
-                radius_vector: f[2],
-                nutation_longitude: f[3],
-                nutation_obliquity: f[4],
-                true_obliquity: f[5],
-                apparent_longitude: f[6],
-                apparent_sidereal_time: f[7],
-                right_ascension: f[8],
-                declination: f[9],
-                equation_of_time: f[10],
-            },
-            &here,
-        )
-    });
+    sweep(
+        "spa_topocentric",
+        [g.right_ascension, g.declination, g.radius_vector, g.apparent_sidereal_time],
+        |f| {
+            spa_topocentric(
+                &Geocentric {
+                    right_ascension: f[0],
+                    declination: f[1],
+                    radius_vector: f[2],
+                    apparent_sidereal_time: f[3],
+                    ..g
+                },
+                &here,
+            )
+        },
+    );
 }
 
 #[test]
@@ -243,7 +229,7 @@ fn panel_energy_day_special_numbers() {
                 &site([a, b, c, p, t, r]),
                 &Panel { tilt, azimuth: az, area_m2: area, efficiency: eff },
                 &ClearSky { linke_turbidity: lt, albedo: al, solar_constant: sc, delta_t: dt },
-                4,
+                24,
             );
     }
 }
@@ -253,8 +239,7 @@ fn whole_number_arguments() {
     let good = site([40.0, -105.0, 1830.0, 840.0, 11.0, 0.5667]);
     let panel = Panel { tilt: 30.0, azimuth: 180.0, area_m2: 1.6, efficiency: 0.2 };
     let sky = ClearSky { linke_turbidity: 3.0, albedo: 0.2, solar_constant: 1361.0, delta_t: 69.0 };
-    println!("{:?}", panel_energy_day(2020, 6, 15, -7.0, &good, &panel, &sky, 4));
-    assert!(panel_energy_day(2020, 6, 15, -7.0, &good, &panel, &sky, 4).is_ok());
+    assert!(panel_energy_day(2020, 6, 15, -7.0, &good, &panel, &sky, 24).is_ok());
     assert!(julian_day(2020, 6, 15.5).is_ok());
     let years = [0, -1, i32::MIN, i32::MAX, 2020];
     let small = [0_u32, 1, 6, 12, 13, 31, 32, u32::MAX];
@@ -267,7 +252,7 @@ fn whole_number_arguments() {
             for d in small {
                 for s in small {
                     run("panel_energy_day", &[f64::from(y), f64::from(m), f64::from(d), f64::from(s)], || {
-                        panel_energy_day(y, m, d, -7.0, &good, &panel, &sky, s.min(3))
+                        panel_energy_day(y, m, d, -7.0, &good, &panel, &sky, s)
                     });
                 }
                 run("panel_energy_day", &[f64::from(y), f64::from(m), f64::from(d)], || {
@@ -276,9 +261,9 @@ fn whole_number_arguments() {
             }
         }
     }
-    for steps in [0_u32, 1, u32::MAX] {
+    for steps in [0_u32, 1, 23, 24, 86_400, 86_401, u32::MAX] {
         run("panel_energy_day", &[f64::from(steps)], || {
-            panel_energy_day(2020, 6, 15, -7.0, &good, &panel, &sky, steps.min(1_000))
+            panel_energy_day(2020, 6, 15, -7.0, &good, &panel, &sky, steps)
         });
     }
 }
