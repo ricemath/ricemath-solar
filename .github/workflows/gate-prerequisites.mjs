@@ -495,7 +495,7 @@ test("release.yml publishes from a v tag by trusted publishing only", (t) => {
   assert.equal(
     (publish.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? [])
       .length,
-    2,
+    3,
   );
   assert.match(check, /cargo test --workspace --locked --release/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
