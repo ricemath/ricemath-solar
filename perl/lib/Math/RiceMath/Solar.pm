@@ -181,19 +181,6 @@ This document describes version v0.1.1 of Math::RiceMath::Solar.
     # Panel temperature from the Faiman model.
     printf "Faiman temperature: %.6f C\n", faiman_temperature( 800, 20, 2, 25, 6.84 );
 
-    panel_energy_day(year, month, day, utc_offset_hours, site, panel, sky, steps)
-
-=head1 BULK STATISTICS
-
-Call C<function_id(name)> to resolve a scalar bulk function. C<call_stats(name,
-inputs, first_row)> takes an array of input arrays (one value broadcasts), and
-returns a hash with C<values>, C<status>, and C<stats>. The optional first row
-number defaults to zero. Statistics describe successful results, excluding failed
-rows. C<stats> retains native merge state and has C<count>, C<failed>, C<mean>,
-C<std_dev>, C<min>, C<max>, C<min_row>, and C<max_row> accessors. This interface
-requests summary statistics. C<stats_merge(destination, source)> adds summaries
-and returns the destination. Both functions call the native C statistics API.
-
 =head1 DESCRIPTION
 
 This library helps you estimate sunlight on a solar panel.
@@ -3245,6 +3232,21 @@ Call C<Math::RiceMath::Solar::delta_t_f32($year)> to round the input and
 compute in single precision. Units, range, errors and result are those of C<delta_t>.
 This function is called by its full name.
 
+
+=head2 panel_energy_day
+
+    panel_energy_day(year, month, day, utc_offset_hours, site, panel, sky, steps)
+
+=head2 Native bulk summaries
+
+Call C<function_id(name)> to resolve a scalar bulk function. C<call_stats(name,
+inputs, first_row)> takes an array of input arrays (one value broadcasts), and
+returns a hash with C<values>, C<status>, and C<stats>. The optional first row
+number defaults to zero. Statistics describe successful results, excluding failed
+rows. C<stats> retains native merge state and has C<count>, C<failed>, C<mean>,
+C<std_dev>, C<min>, C<max>, C<min_row>, and C<max_row> accessors. This interface
+requests summary statistics. C<stats_merge(destination, source)> adds summaries
+and returns the destination. Both functions call the native C statistics API.
 
 =head1 ERRORS
 
