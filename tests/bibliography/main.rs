@@ -8,6 +8,10 @@ const WORKS: &str = "[w1]\nkind = \"paper\"\nauthors = [\"Aa, B.\"]\ntitle = \"T
 const FUNCS: &str = "[\"alpha\"]\nkind = \"published\"\nmethod = \"docs/methods/m.md#alpha\"\nrefs = [{work = \"w1\", locator = \"eq. 1\", read = \"direct\", role = \"formula\"}]\n";
 
 fn python_present() -> bool {
+    if !Path::new(env!("CARGO_MANIFEST_DIR")).join("tools").is_dir() {
+        eprintln!("tools/ is absent from this unpacked crate; bibliography checks are unavailable");
+        return false;
+    }
     Command::new("python3").arg("--version").output().is_ok()
 }
 
