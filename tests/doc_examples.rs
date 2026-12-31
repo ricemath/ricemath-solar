@@ -82,6 +82,7 @@ fn readme_indexes_every_root_function() {
         let declaration = export.split(';').next().unwrap();
         if declaration.starts_with("error::")
             || declaration.starts_with("float::")
+            || declaration.starts_with("number::")
             || declaration.starts_with("types::")
         {
             continue;
