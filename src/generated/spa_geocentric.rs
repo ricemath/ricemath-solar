@@ -2,7 +2,7 @@
 //! The `_f32` and `_ratio` forms of the module `spa_geocentric`.
 
 use super::{Geocentric};
-use crate::{Error, ExactNumber, number};
+use crate::{Error};
 
 /// [`spa_geocentric`](super::spa_geocentric) with `f32` numbers. It calculates in `f64` and rounds the result one time.
 /// The numbers in the result stay `f64`.
@@ -14,17 +14,6 @@ pub fn spa_geocentric_f32(jd: f32, delta_t: f32) -> Result<Geocentric, Error> {
     Ok(value)
 }
 
-/// [`spa_geocentric`](super::spa_geocentric) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn spa_geocentric_ratio(
-    jd: impl ExactNumber,
-    delta_t: impl ExactNumber,
-) -> Result<Geocentric, Error> {
-    super::spa_geocentric(number::real(jd, "jd")?, number::real(delta_t, "delta_t")?)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -33,8 +22,5 @@ mod tests {
     fn spa_geocentric_forms() {
         let single = spa_geocentric_f32(number::rounded(2_451_545.0), number::rounded(64.0));
         assert_eq!(single, super::super::spa_geocentric(f64::from(number::rounded(2_451_545.0)), f64::from(number::rounded(64.0))));
-        assert_eq!(spa_geocentric_ratio(2_451_545_i64, 64_i64), super::super::spa_geocentric(2_451_545.0, 64.0));
-        let big = spa_geocentric_ratio(9_007_199_254_740_993_i64, 64_i64);
-        assert_eq!(big.err(), Some(number::refused("jd")));
     }
 }

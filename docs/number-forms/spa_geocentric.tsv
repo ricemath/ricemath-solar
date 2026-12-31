@@ -1,2 +1,2 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-spa_geocentric	yes	rounded	yes	rounded	yes		2_451_545.0, 64.0	
+spa_geocentric	yes	rounded	yes	-	-		2_451_545.0, 64.0	ratio: generated test calls private number::refused; integer: same as ratio

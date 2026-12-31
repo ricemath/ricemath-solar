@@ -1,12 +1,12 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-cos_angle_of_incidence	yes	native	yes	rounded	yes		0.0_f64, 180.0, 0.0, 90.0	
-relative_air_mass	yes	native	yes	rounded	yes		60.0_f64	
+cos_angle_of_incidence	yes	native	yes	-	-		0.0_f64, 180.0, 0.0, 90.0	ratio: generated test calls private number::refused; integer: same as ratio
+relative_air_mass	yes	native	yes	-	-		60.0_f64	ratio: generated test calls private number::refused; integer: same as ratio
 absolute_air_mass	yes	native	yes	exact	yes	relative_air_mass * pressure / 101325	2.0_f64, 101_325.0	
-extraterrestrial_irradiance	yes	native	yes	rounded	yes		1.0_f64, 1361.0	
-tracker_ideal_rotation	yes	native	yes	rounded	yes		40.0_f64, 180.0, 0.0, 180.0	
-tracker_rotation	yes	native	yes	rounded	yes		80.0_f64, 100.0, 0.0, 180.0, 60.0, 0.4, true	
-tracker_surface	yes	native	yes	rounded	yes		30.0_f64, 0.0, 180.0	
-profile_angle	yes	native	yes	rounded	yes		0.0_f64, 0.0, 0.0	
-masking_angle	yes	native	yes	rounded	yes		30.0_f64, 0.5, 1.0	
-row_shaded_fraction	yes	native	yes	rounded	yes		60.0_f64, 30.0, 0.3	
-masked_sky_view_factor	yes	native	yes	rounded	yes		0.0_f64, 0.0	
+extraterrestrial_irradiance	yes	native	yes	-	-		1.0_f64, 1361.0	ratio: generated test calls private number::refused; integer: same as ratio
+tracker_ideal_rotation	yes	native	yes	-	-		40.0_f64, 180.0, 0.0, 180.0	ratio: generated test calls private number::refused; integer: same as ratio
+tracker_rotation	yes	native	yes	-	-		80.0_f64, 100.0, 0.0, 180.0, 60.0, 0.4, true	ratio: generated test calls private number::refused; integer: same as ratio
+tracker_surface	yes	native	yes	-	-		30.0_f64, 0.0, 180.0	ratio: generated test calls private number::refused; integer: same as ratio
+profile_angle	yes	native	yes	-	-		0.0_f64, 0.0, 0.0	ratio: generated test calls private number::refused; integer: same as ratio
+masking_angle	yes	native	yes	-	-		30.0_f64, 0.5, 1.0	ratio: generated test calls private number::refused; integer: same as ratio
+row_shaded_fraction	yes	native	yes	-	-		60.0_f64, 30.0, 0.3	ratio: generated test calls private number::refused; integer: same as ratio
+masked_sky_view_factor	yes	native	yes	-	-		0.0_f64, 0.0	ratio: generated test calls private number::refused; integer: same as ratio

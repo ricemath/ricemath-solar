@@ -2,7 +2,7 @@
 //! The `_f32` and `_ratio` forms of the module `position`.
 
 use super::{Site, SunTimes, Topocentric};
-use crate::{Error, ExactNumber, number};
+use crate::{Error};
 
 /// [`solar_position`](super::solar_position) with `f32` numbers. It calculates in `f64` and rounds the result one time.
 /// The numbers in the result stay `f64`.
@@ -12,18 +12,6 @@ use crate::{Error, ExactNumber, number};
 pub fn solar_position_f32(jd: f32, delta_t: f32, site: &Site) -> Result<Topocentric, Error> {
     let value = super::solar_position(f64::from(jd), f64::from(delta_t), site)?;
     Ok(value)
-}
-
-/// [`solar_position`](super::solar_position) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn solar_position_ratio(
-    jd: impl ExactNumber,
-    delta_t: impl ExactNumber,
-    site: &Site,
-) -> Result<Topocentric, Error> {
-    super::solar_position(number::real(jd, "jd")?, number::real(delta_t, "delta_t")?, site)
 }
 
 /// [`sun_rise_transit_set`](super::sun_rise_transit_set) with `f32` numbers. It calculates in `f64` and rounds the result one time.
@@ -40,65 +28,6 @@ pub fn sun_rise_transit_set_f32(
     Ok(value)
 }
 
-/// [`sun_rise_transit_set`](super::sun_rise_transit_set) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn sun_rise_transit_set_ratio(
-    jd_0h_ut: impl ExactNumber,
-    delta_t: impl ExactNumber,
-    site: &Site,
-) -> Result<SunTimes, Error> {
-    super::sun_rise_transit_set(number::real(jd_0h_ut, "jd_0h_ut")?, number::real(delta_t, "delta_t")?, site)
-}
-
-/// [`hour_angle`](super::hour_angle) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn hour_angle_ratio(
-    hours_ut: impl ExactNumber,
-    longitude: impl ExactNumber,
-    equation_of_time: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::hour_angle(number::real(hours_ut, "hours_ut")?, number::real(longitude, "longitude")?, number::real(equation_of_time, "equation_of_time")?)
-}
-
-/// [`analytic_sun_position`](super::analytic_sun_position) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn analytic_sun_position_ratio(
-    latitude: impl ExactNumber,
-    declination: impl ExactNumber,
-    hour_angle: impl ExactNumber,
-) -> Result<(f64, f64), Error> {
-    super::analytic_sun_position(number::real(latitude, "latitude")?, number::real(declination, "declination")?, number::real(hour_angle, "hour_angle")?)
-}
-
-/// [`sunset_hour_angle`](super::sunset_hour_angle) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn sunset_hour_angle_ratio(
-    latitude: impl ExactNumber,
-    declination: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::sunset_hour_angle(number::real(latitude, "latitude")?, number::real(declination, "declination")?)
-}
-
-/// [`daily_extraterrestrial_horizontal`](super::daily_extraterrestrial_horizontal) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn daily_extraterrestrial_horizontal_ratio(
-    latitude: impl ExactNumber,
-    declination: impl ExactNumber,
-    dni_extra: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::daily_extraterrestrial_horizontal(number::real(latitude, "latitude")?, number::real(declination, "declination")?, number::real(dni_extra, "dni_extra")?)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -107,45 +36,11 @@ mod tests {
     fn solar_position_forms() {
         let single = solar_position_f32(number::rounded(2_451_545.0), number::rounded(64.0), &Site { latitude: 40.0, longitude: 0.0, elevation: 0.0, pressure: 1013.25, temperature: 15.0, atmospheric_refraction: 0.5667 });
         assert_eq!(single, super::super::solar_position(f64::from(number::rounded(2_451_545.0)), f64::from(number::rounded(64.0)), &Site { latitude: 40.0, longitude: 0.0, elevation: 0.0, pressure: 1013.25, temperature: 15.0, atmospheric_refraction: 0.5667 }));
-        assert_eq!(solar_position_ratio(2_451_545_i64, 64_i64, &Site { latitude: 40.0, longitude: 0.0, elevation: 0.0, pressure: 1013.25, temperature: 15.0, atmospheric_refraction: 0.5667 }), super::super::solar_position(2_451_545.0, 64.0, &Site { latitude: 40.0, longitude: 0.0, elevation: 0.0, pressure: 1013.25, temperature: 15.0, atmospheric_refraction: 0.5667 }));
-        let big = solar_position_ratio(9_007_199_254_740_993_i64, 64_i64, &Site { latitude: 40.0, longitude: 0.0, elevation: 0.0, pressure: 1013.25, temperature: 15.0, atmospheric_refraction: 0.5667 });
-        assert_eq!(big.err(), Some(number::refused("jd")));
     }
 
     #[test]
     fn sun_rise_transit_set_forms() {
         let single = sun_rise_transit_set_f32(number::rounded(2_451_544.5), number::rounded(64.0), &Site { latitude: 40.0, longitude: 0.0, elevation: 0.0, pressure: 1013.25, temperature: 15.0, atmospheric_refraction: 0.5667 });
         assert_eq!(single, super::super::sun_rise_transit_set(f64::from(number::rounded(2_451_544.5)), f64::from(number::rounded(64.0)), &Site { latitude: 40.0, longitude: 0.0, elevation: 0.0, pressure: 1013.25, temperature: 15.0, atmospheric_refraction: 0.5667 }));
-        assert_eq!(sun_rise_transit_set_ratio((4_903_089, 2), 64_i64, &Site { latitude: 40.0, longitude: 0.0, elevation: 0.0, pressure: 1013.25, temperature: 15.0, atmospheric_refraction: 0.5667 }), super::super::sun_rise_transit_set(2_451_544.5, 64.0, &Site { latitude: 40.0, longitude: 0.0, elevation: 0.0, pressure: 1013.25, temperature: 15.0, atmospheric_refraction: 0.5667 }));
-        let big = sun_rise_transit_set_ratio(9_007_199_254_740_993_i64, 64_i64, &Site { latitude: 40.0, longitude: 0.0, elevation: 0.0, pressure: 1013.25, temperature: 15.0, atmospheric_refraction: 0.5667 });
-        assert_eq!(big.err(), Some(number::refused("jd_0h_ut")));
-    }
-
-    #[test]
-    fn hour_angle_forms() {
-        assert_eq!(hour_angle_ratio(12_i64, 0_i64, 0_i64), super::super::hour_angle(12.0, 0.0, 0.0));
-        let big = hour_angle_ratio(9_007_199_254_740_993_i64, 0_i64, 0_i64);
-        assert_eq!(big.err(), Some(number::refused("hours_ut")));
-    }
-
-    #[test]
-    fn analytic_sun_position_forms() {
-        assert_eq!(analytic_sun_position_ratio(40_i64, 0_i64, 0_i64), super::super::analytic_sun_position(40.0, 0.0, 0.0));
-        let big = analytic_sun_position_ratio(9_007_199_254_740_993_i64, 0_i64, 0_i64);
-        assert_eq!(big.err(), Some(number::refused("latitude")));
-    }
-
-    #[test]
-    fn sunset_hour_angle_forms() {
-        assert_eq!(sunset_hour_angle_ratio(0_i64, 0_i64), super::super::sunset_hour_angle(0.0, 0.0));
-        let big = sunset_hour_angle_ratio(9_007_199_254_740_993_i64, 0_i64);
-        assert_eq!(big.err(), Some(number::refused("latitude")));
-    }
-
-    #[test]
-    fn daily_extraterrestrial_horizontal_forms() {
-        assert_eq!(daily_extraterrestrial_horizontal_ratio(80_i64, -24_i64, 1_361_i64), super::super::daily_extraterrestrial_horizontal(80.0, -24.0, 1_361.0));
-        let big = daily_extraterrestrial_horizontal_ratio(9_007_199_254_740_993_i64, -24_i64, 1_361_i64);
-        assert_eq!(big.err(), Some(number::refused("latitude")));
     }
 }

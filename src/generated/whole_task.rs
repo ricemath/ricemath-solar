@@ -2,7 +2,7 @@
 //! The `_f32` and `_ratio` forms of the module `whole_task`.
 
 use super::{ClearSky, Panel, PanelEnergyDay, Site};
-use crate::{Error, ExactNumber, number};
+use crate::{Error};
 
 /// [`panel_energy_day`](super::panel_energy_day) with `f32` numbers. It calculates in `f64` and rounds the result one time.
 /// The numbers in the result stay `f64`.
@@ -23,23 +23,6 @@ pub fn panel_energy_day_f32(
     Ok(value)
 }
 
-/// [`panel_energy_day`](super::panel_energy_day) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn panel_energy_day_ratio(
-    year: i32,
-    month: u32,
-    day: u32,
-    utc_offset_hours: impl ExactNumber,
-    site: &Site,
-    panel: &Panel,
-    sky: &ClearSky,
-    steps: u32,
-) -> Result<PanelEnergyDay, Error> {
-    super::panel_energy_day(year, month, day, number::real(utc_offset_hours, "utc_offset_hours")?, site, panel, sky, steps)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -48,8 +31,5 @@ mod tests {
     fn panel_energy_day_forms() {
         let single = panel_energy_day_f32(2_026, 6, 21, number::rounded(1.0), &Site { latitude: 48.0, longitude: 11.0, elevation: 500.0, pressure: 954.6, temperature: 12.0, atmospheric_refraction: 0.5667 }, &Panel { tilt: 30.0, azimuth: 180.0, area_m2: 10.0, efficiency: 0.2 }, &ClearSky { linke_turbidity: 3.0, albedo: 0.2, solar_constant: 1361.0, delta_t: 69.2 }, 24);
         assert_eq!(single, super::super::panel_energy_day(2_026, 6, 21, f64::from(number::rounded(1.0)), &Site { latitude: 48.0, longitude: 11.0, elevation: 500.0, pressure: 954.6, temperature: 12.0, atmospheric_refraction: 0.5667 }, &Panel { tilt: 30.0, azimuth: 180.0, area_m2: 10.0, efficiency: 0.2 }, &ClearSky { linke_turbidity: 3.0, albedo: 0.2, solar_constant: 1361.0, delta_t: 69.2 }, 24));
-        assert_eq!(panel_energy_day_ratio(2_026, 6, 21, 1_i64, &Site { latitude: 48.0, longitude: 11.0, elevation: 500.0, pressure: 954.6, temperature: 12.0, atmospheric_refraction: 0.5667 }, &Panel { tilt: 30.0, azimuth: 180.0, area_m2: 10.0, efficiency: 0.2 }, &ClearSky { linke_turbidity: 3.0, albedo: 0.2, solar_constant: 1361.0, delta_t: 69.2 }, 24), super::super::panel_energy_day(2_026, 6, 21, 1.0, &Site { latitude: 48.0, longitude: 11.0, elevation: 500.0, pressure: 954.6, temperature: 12.0, atmospheric_refraction: 0.5667 }, &Panel { tilt: 30.0, azimuth: 180.0, area_m2: 10.0, efficiency: 0.2 }, &ClearSky { linke_turbidity: 3.0, albedo: 0.2, solar_constant: 1361.0, delta_t: 69.2 }, 24));
-        let big = panel_energy_day_ratio(2_026, 6, 21, 9_007_199_254_740_993_i64, &Site { latitude: 48.0, longitude: 11.0, elevation: 500.0, pressure: 954.6, temperature: 12.0, atmospheric_refraction: 0.5667 }, &Panel { tilt: 30.0, azimuth: 180.0, area_m2: 10.0, efficiency: 0.2 }, &ClearSky { linke_turbidity: 3.0, albedo: 0.2, solar_constant: 1361.0, delta_t: 69.2 }, 24);
-        assert_eq!(big.err(), Some(number::refused("utc_offset_hours")));
     }
 }

@@ -1,10 +1,10 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-isotropic_sky_diffuse	yes	native	yes	rounded	yes		90.0_f64, 120.0	
-ground_diffuse	yes	native	yes	rounded	yes		90.0_f64, 800.0, 0.25	
-beam_component	yes	native	yes	rounded	yes		30.0_f64, 180.0, 30.0, 180.0, 800.0	
-hay_davies_sky_diffuse	yes	native	yes	rounded	yes		30.0_f64, 180.0, 40.0, 180.0, 0.0, 120.0, 1361.0	
-reindl_sky_diffuse	yes	native	yes	rounded	yes		30.0_f64, 180.0, 40.0, 180.0, 0.0, 120.0, 120.0, 1361.0	
-klucher_sky_diffuse	yes	native	yes	rounded	yes		0.0_f64, 180.0, 40.0, 180.0, 120.0, 120.0	
-king_sky_diffuse	yes	native	yes	rounded	yes		0.0_f64, 40.0, 900.0, 120.0	
-perez_components	yes	native	yes	rounded	yes		30.0_f64, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.3	
-perez_sky_diffuse	yes	native	yes	rounded	yes		0.0_f64, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.3	
+isotropic_sky_diffuse	yes	native	yes	-	-		90.0_f64, 120.0	ratio: generated test calls private number::refused; integer: same as ratio
+ground_diffuse	yes	native	yes	-	-		90.0_f64, 800.0, 0.25	ratio: generated test calls private number::refused; integer: same as ratio
+beam_component	yes	native	yes	-	-		30.0_f64, 180.0, 30.0, 180.0, 800.0	ratio: generated test calls private number::refused; integer: same as ratio
+hay_davies_sky_diffuse	yes	native	yes	-	-		30.0_f64, 180.0, 40.0, 180.0, 0.0, 120.0, 1361.0	ratio: generated test calls private number::refused; integer: same as ratio
+reindl_sky_diffuse	yes	native	yes	-	-		30.0_f64, 180.0, 40.0, 180.0, 0.0, 120.0, 120.0, 1361.0	ratio: generated test calls private number::refused; integer: same as ratio
+klucher_sky_diffuse	yes	native	yes	-	-		0.0_f64, 180.0, 40.0, 180.0, 120.0, 120.0	ratio: generated test calls private number::refused; integer: same as ratio
+king_sky_diffuse	yes	native	yes	-	-		0.0_f64, 40.0, 900.0, 120.0	ratio: generated test calls private number::refused; integer: same as ratio
+perez_components	yes	native	yes	-	-		30.0_f64, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.3	ratio: generated test calls private number::refused; integer: same as ratio
+perez_sky_diffuse	yes	native	yes	-	-		0.0_f64, 180.0, 40.0, 180.0, 800.0, 100.0, 1361.0, 1.3	ratio: generated test calls private number::refused; integer: same as ratio

@@ -1,3 +1,3 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-haurwitz_ghi	yes	native	yes	rounded	yes		90.0_f64	
-ineichen_perez	yes	native	yes	rounded	yes		90.0_f64, 1.0, 3.0, 0.0, 1361.0	
+haurwitz_ghi	yes	native	yes	-	-		90.0_f64	ratio: generated test calls private number::refused; integer: same as ratio
+ineichen_perez	yes	native	yes	-	-		90.0_f64, 1.0, 3.0, 0.0, 1361.0	ratio: generated test calls private number::refused; integer: same as ratio

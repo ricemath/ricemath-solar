@@ -12,14 +12,6 @@ pub fn julian_day_f32(year: i32, month: u32, day: f32) -> Result<f32, Error> {
     number::single(value)
 }
 
-/// [`julian_day`](super::julian_day) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn julian_day_ratio(year: i32, month: u32, day: impl ExactNumber) -> Result<f64, Error> {
-    super::julian_day(year, month, number::real(day, "day")?)
-}
-
 /// [`unix_to_julian_day`](super::unix_to_julian_day) with `f32` numbers. It calculates in `f64` and rounds the result one time.
 ///
 /// # Errors
@@ -57,9 +49,6 @@ mod tests {
     fn julian_day_forms() {
         let single = julian_day_f32(2_000, 1, number::rounded(1.5));
         assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::julian_day(2_000, 1, f64::from(number::rounded(1.5))).unwrap()).to_bits());
-        assert_eq!(julian_day_ratio(2_000, 1, (3, 2)), super::super::julian_day(2_000, 1, 1.5));
-        let big = julian_day_ratio(2_000, 1, 9_007_199_254_740_993_i64);
-        assert_eq!(big.err(), Some(number::refused("day")));
     }
 
     #[test]

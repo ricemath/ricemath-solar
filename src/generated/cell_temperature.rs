@@ -3,35 +3,6 @@
 
 use crate::{Error, ExactNumber, Fraction, number};
 
-/// [`sandia_module_temperature`](super::sandia_module_temperature) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn sandia_module_temperature_ratio(
-    poa_global: impl ExactNumber,
-    temp_air: impl ExactNumber,
-    wind_speed: impl ExactNumber,
-    a: impl ExactNumber,
-    b: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::sandia_module_temperature(number::real(poa_global, "poa_global")?, number::real(temp_air, "temp_air")?, number::real(wind_speed, "wind_speed")?, number::real(a, "a")?, number::real(b, "b")?)
-}
-
-/// [`sandia_cell_temperature`](super::sandia_cell_temperature) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn sandia_cell_temperature_ratio(
-    poa_global: impl ExactNumber,
-    temp_air: impl ExactNumber,
-    wind_speed: impl ExactNumber,
-    a: impl ExactNumber,
-    b: impl ExactNumber,
-    delta_t: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::sandia_cell_temperature(number::real(poa_global, "poa_global")?, number::real(temp_air, "temp_air")?, number::real(wind_speed, "wind_speed")?, number::real(a, "a")?, number::real(b, "b")?, number::real(delta_t, "delta_t")?)
-}
-
 /// [`faiman_temperature`](super::faiman_temperature) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
@@ -193,20 +164,6 @@ pub fn generic_linear_temperature_ratio(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn sandia_module_temperature_forms() {
-        assert_eq!(sandia_module_temperature_ratio(0_i64, 25_i64, 2_i64, (-89, 25), (-3, 40)), super::super::sandia_module_temperature(0.0, 25.0, 2.0, -3.56, -0.075));
-        let big = sandia_module_temperature_ratio(9_007_199_254_740_993_i64, 25_i64, 2_i64, (-89, 25), (-3, 40));
-        assert_eq!(big.err(), Some(number::refused("poa_global")));
-    }
-
-    #[test]
-    fn sandia_cell_temperature_forms() {
-        assert_eq!(sandia_cell_temperature_ratio(0_i64, 25_i64, 2_i64, (-89, 25), (-3, 40), 3_i64), super::super::sandia_cell_temperature(0.0, 25.0, 2.0, -3.56, -0.075, 3.0));
-        let big = sandia_cell_temperature_ratio(9_007_199_254_740_993_i64, 25_i64, 2_i64, (-89, 25), (-3, 40), 3_i64);
-        assert_eq!(big.err(), Some(number::refused("poa_global")));
-    }
 
     #[test]
     fn faiman_temperature_forms() {
