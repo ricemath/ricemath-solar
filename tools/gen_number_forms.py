@@ -760,7 +760,10 @@ def main() -> None:
     elif args == ["--join"]:
         JOINED.write_text(
             joined(
-                sorted(p.relative_to(LISTS).with_suffix("").as_posix() for p in LISTS.rglob("*.tsv"))
+                sorted(
+                    p.relative_to(LISTS).with_suffix("").as_posix()
+                    for p in LISTS.rglob("*.tsv")
+                )
             ),
             encoding="utf-8",
         )
