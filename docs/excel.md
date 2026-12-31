@@ -15,7 +15,7 @@ There are two add-ins. Both give the same formulas.
 - The **XLL add-in** is a native file for Excel on 64-bit Windows. It needs no web server. Read the [XLL page](https://github.com/ricemath/ricemath-solar/blob/main/docs/excel-xll.md) for its steps.
 
 Choose the XLL add-in for Windows desktop Excel with large sheets. Choose the Office add-in for any other Excel. Load only one of them in a workbook session.
-Neither add-in is in a store or a package registry. You build it from a checkout of the repository.
+Build either add-in from a checkout of the repository.
 
 ## Install
 

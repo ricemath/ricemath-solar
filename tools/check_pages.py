@@ -119,6 +119,14 @@ def page_faults(text: str, canonical: dict[str, str], *, catalog: bool = False,
     return faults + coverage_faults(front, canonical, catalog=catalog, pending=pending)
 
 
+def named_page_faults(text: str, page_name: str, canonical: dict[str, str], *,
+                      catalog: bool = False, placeholder: bool = False,
+                      pending: frozenset | set = frozenset()) -> list[str]:
+    """Add the user-page path to each fault so failures identify the page to fix."""
+    return [f"{page_name}: {fault}" for fault in page_faults(
+        text, canonical, catalog=catalog, placeholder=placeholder, pending=pending)]
+
+
 def coverage_faults(front: str, canonical: dict[str, str], *, catalog: bool,
                     pending: frozenset | set = frozenset()) -> list[str]:
     """Check function sections and explicit omissions against the shared text."""
@@ -177,8 +185,8 @@ def check(root: pathlib.Path) -> list[str]:
             continue
         content = page.read_text(encoding="utf-8")
         if page == path or "<!-- user-page -->" in content.splitlines():
-            faults.extend(f"{page.relative_to(root)}: {fault}" for fault in page_faults(
-                content, canonical, catalog=page == path,
+            faults.extend(named_page_faults(
+                content, str(page.relative_to(root)), canonical, catalog=page == path,
                 placeholder=(page.name in PLACEHOLDERS
                              or IN_PREPARATION in content.splitlines()),
                 pending=pending_for(page, path, root)))
@@ -224,8 +232,8 @@ def self_test() -> None:
     assert page_faults(page + "\n### solar_position\n" + body, canonical)
     assert page_faults(page, canonical, catalog=True)
     absence = page.replace("## Release notes", "The package is not on NuGet yet.\n\n## Release notes")
-    assert any("registry absence claim" in fault and "NuGet" in fault
-               for fault in page_faults(absence, canonical))
+    assert any("csharp/README.md: registry absence claim" in fault and "NuGet" in fault
+               for fault in named_page_faults(absence, "csharp/README.md", canonical))
     assert not page_faults(f"{LANGUAGES}\n{FOOTER}", canonical, placeholder=True)
     catalog = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
     assert catalog.startswith("# ricemath-solar\n" + LANGUAGES)
