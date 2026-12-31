@@ -4,6 +4,7 @@ Usage: PYTHONPATH=python check_assistant.py PACKAGE [--write | --self-test]
 PACKAGE is the Python package. --write puts the results of the examples and the copy into it.
 """
 
+import collections.abc
 import copy
 import dataclasses
 import importlib
@@ -14,7 +15,6 @@ import re
 import sys
 import typing
 from array import array
-from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
 from types import ModuleType
 
@@ -44,7 +44,7 @@ COMMON = frozenset(
 SUMMARY, FIRST, WORD_START, PHRASE = 100, 3, 4, 20.0
 OTHER_NAMES, QUESTION_COUNT = range(2, 9), range(20, 51)
 Entry = dict[str, typing.Any]
-Function = Callable[..., object]
+Function = collections.abc.Callable[..., object]
 
 
 def words(value: object) -> list[str]:
@@ -115,12 +115,16 @@ def run(function: Function, entry: Entry) -> object:
     values = {k: build(records.get(k, kinds.get(k)), v) for k, v in arguments.items()}
     if entry["function"] in ("call_array", "call_batch"):
         options = values.pop("options" if entry["function"] == "call_array" else "statistics")
-        values.update(typing.cast("Mapping[str, object]", options))
+        values.update(typing.cast("collections.abc.Mapping[str, object]", options))
     if entry["function"] == "call_batch":
         for key in ("inputs", "outputs"):
-            columns = typing.cast("Iterable[Iterable[float]]", values[key])
+            columns = typing.cast(
+                "collections.abc.Iterable[collections.abc.Iterable[float]]", values[key]
+            )
             values[key] = [array("d", column) for column in columns]
-        values["row_status"] = array("i", typing.cast("Iterable[int]", values["row_status"]))
+        values["row_status"] = array(
+            "i", typing.cast("collections.abc.Iterable[int]", values["row_status"])
+        )
     return simple(function(**values))
 
 
