@@ -4,34 +4,16 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.local/opt/gnatcheck/gate-bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
-# A review names the base commit of the change: the steps of the languages that the change does not
-# touch are left out first. When a step of this shorter gate fails, the whole gate decides.
-if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
-  mkdir -p target
-  if python3 -I tools/gate_scope.py target/gate-scoped.sh; then
-    SCOPED=$(cat target/gate-scoped.sh)
-    if env -u SKYBUILD_REVIEW_BASE bash -c "$SCOPED" "$PWD/tools/gate.sh"; then exit 0; fi
-    printf '\n== A step of the shorter gate failed: the whole gate runs now\n'
-  fi
-  unset SKYBUILD_REVIEW_BASE
-fi
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
-require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
-require_target() {
-  case "$installed_targets" in
-    *"
-$1
-"*) ;;
-    *) fail "required Rust target $1 is not installed (rustup target add $1)" ;;
-  esac
-}
+missing_tool() { printf 'MISSING TOOL: %s\n' "$*" >&2; exit 1; }
+require_tool() { command -v "$1" >/dev/null 2>&1 || missing_tool "$1"; }
 list_installed_targets() {
   local extra=()
   if [ "$#" -ne 0 ]; then extra=(--toolchain "$1"); fi
@@ -49,48 +31,111 @@ $target
   done
 }
 
-for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
-  mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
-  prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
-  require_tool "$tool"
-done
-installed_targets=$(list_installed_targets) || fail "cannot list installed Rust targets"
-installed_targets="
-$installed_targets
-"
-if ! targets_cover "$installed_targets"; then
-  # The toolchain file can select a channel install that omits a target the
-  # same compiler already has under its versioned toolchain name.
-  chosen=""
-  while IFS= read -r row; do
-    name=${row%% *}
-    case "$name" in
-      stable-*|beta-*|nightly-*|[0-9]*) ;;
-      *) continue ;;
-    esac
-    alt=$(list_installed_targets "$name" 2>/dev/null) || continue
-    alt="
-$alt
-"
-    targets_cover "$alt" || continue
-    comps=$(rustup component list --installed --toolchain "$name" 2>/dev/null) || continue
-    case "$comps" in *rustfmt*) ;; *) continue ;; esac
-    case "$comps" in *clippy*) ;; *) continue ;; esac
-    chosen=$name
-    installed_targets=$alt
-    break
-  done < <(rustup toolchain list 2>/dev/null || true)
-  if [ -n "$chosen" ]; then export RUSTUP_TOOLCHAIN=$chosen; fi
+# Collect every missing executable before any build, generator or review step runs.
+# Modules and targets are probed only when their host program is present.
+require_tools() {
+  local tool target module package chosen name row alt comps installed_targets
+  local missing=()
+  for tool in "$@"; do
+    command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
+  done
+  if command -v rustup >/dev/null 2>&1; then
+    installed_targets=$(list_installed_targets) || missing+=("rustup target list --installed")
+    installed_targets="
+    $installed_targets
+    "
+    if ! targets_cover "$installed_targets"; then
+      # The toolchain file can select a channel install that omits a target the
+      # same compiler already has under its versioned toolchain name.
+      chosen=""
+      while IFS= read -r row; do
+        name=${row%% *}
+        case "$name" in
+          stable-*|beta-*|nightly-*|[0-9]*) ;;
+          *) continue ;;
+        esac
+        alt=$(list_installed_targets "$name" 2>/dev/null) || continue
+        alt="
+    $alt
+    "
+        targets_cover "$alt" || continue
+        comps=$(rustup component list --installed --toolchain "$name" 2>/dev/null) || continue
+        case "$comps" in *rustfmt*) ;; *) continue ;; esac
+        case "$comps" in *clippy*) ;; *) continue ;; esac
+        chosen=$name
+        installed_targets=$alt
+        break
+      done < <(rustup toolchain list 2>/dev/null || true)
+      if [ -n "$chosen" ]; then export RUSTUP_TOOLCHAIN=$chosen; fi
+    fi
+    for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+      case "$installed_targets" in
+        *"
+$target
+"*) ;;
+        *) missing+=("Rust target $target") ;;
+      esac
+    done
+  fi
+  if command -v cargo >/dev/null 2>&1; then
+    for tool in fmt clippy; do
+      cargo "$tool" --version >/dev/null 2>&1 || missing+=("Rust component $tool")
+    done
+  fi
+  if command -v perl >/dev/null 2>&1; then
+    for module in FFI::Platypus Test2::V0; do
+      perl -M"$module" -e1 >/dev/null 2>&1 || missing+=("Perl module $module")
+    done
+  fi
+  if command -v python3 >/dev/null 2>&1; then
+    for module in pytest venv pip; do
+      python3 -c "import $module" >/dev/null 2>&1 || missing+=("Python module $module")
+    done
+  fi
+  if command -v Rscript >/dev/null 2>&1; then
+    for package in testthat codetools; do
+      Rscript -e "library($package)" >/dev/null 2>&1 || missing+=("R package $package")
+    done
+  fi
+  for package in @types/node typescript-eslint; do
+    [ -d "$JS_TOOLS/node_modules/$package" ] || missing+=("JavaScript package $package")
+  done
+  if command -v php >/dev/null 2>&1; then
+    php -r 'exit(extension_loaded("ffi") ? 0 : 1);' >/dev/null 2>&1 || missing+=("PHP extension ffi")
+  fi
+  if command -v gprls >/dev/null 2>&1; then
+    # Resolve the same project as the test build without making probe files.
+    gprls -P ada/tests/ricemath_solar_tests.gpr >/dev/null 2>&1 || missing+=("Ada project aunit")
+  fi
+  if [ "${#missing[@]}" -ne 0 ]; then
+    printf 'MISSING TOOL: %s\n' "${missing[@]}" >&2
+    exit 1
+  fi
+}
+export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
+# No SPARK unit means there is no proof command to run.
+proof_tools=()
+if grep -Eq 'SPARK_Mode[[:space:]]*(=>[[:space:]]*On|\([[:space:]]*On[[:space:]]*\))' ada/src/*.ad[bs]; then
+  proof_tools=(gnatprove)
 fi
-for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
-  require_target "$target"
-done
-perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
-perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
-Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
-python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
-cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
-cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
+require_tools aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofmt gofumpt goimports golangci-lint \
+  mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
+  prove python3 R Rscript ruff rustup rustc staticcheck tsc wine x86_64-w64-mingw32-gcc \
+  eslint prettier java javac javadoc jar dotnet pyright maturin gprbuild gprls gnatformat gnatcheck \
+  kotlinc php swift bash sh git dirname readlink find sort grep sed awk cat cmp diff cp mv ln \
+  mkdir mktemp tar gzip unzip env nice make tee touch cut rmdir rm tail ld as ar "${proof_tools[@]}"
+
+# A review names the base commit of the change: the steps of the languages that the change does not
+# touch are left out first. When a step of this shorter gate fails, the whole gate decides.
+if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
+  mkdir -p target
+  if python3 -I tools/gate_scope.py target/gate-scoped.sh; then
+    SCOPED=$(cat target/gate-scoped.sh)
+    if env -u SKYBUILD_REVIEW_BASE bash -c "$SCOPED" "$PWD/tools/gate.sh"; then exit 0; fi
+    printf '\n== A step of the shorter gate failed: the whole gate runs now\n'
+  fi
+  unset SKYBUILD_REVIEW_BASE
+fi
 
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
@@ -99,10 +144,6 @@ step "checked copy of the shared number crate matches vendor/generated/num-core/
 python3 -I tools/check_core_snapshot.py
 python3 -I tools/check_core_snapshot.py --self-test
 export RICEMATH_REPO_TESTS=1
-require_tool eslint
-require_tool prettier
-[ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required JavaScript package @types/node is not installed"
-[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required JavaScript package typescript-eslint is not installed"
 
 step "third-party NOTICE: the licence texts of the compiled-in crates are current"
 python3 -I tools/third_party_notices.py --check
@@ -350,7 +391,7 @@ python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files (gcc, clang-tidy and cppcheck steps)"
+if [ -z "$C_FILES" ]; then echo "No C files (gcc, clang-tidy and cppcheck steps)"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -362,12 +403,12 @@ else
 fi
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
-if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
+if [ -z "$JS_FILES" ]; then echo "No JavaScript files"
 else
   for f in $JS_FILES; do node --check "$f"; done
 fi
 if [ -z "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then
-  echo "SKIPPED: no wasm/js JavaScript files for TypeScript checking"
+  echo "No wasm/js JavaScript files for TypeScript checking"
 else
   tsc -p tools/lint/tsconfig.lint.json
 fi
@@ -579,41 +620,26 @@ rm -rf "$tmp"
 
 # Ada (ada/): the build writes only under target/ada.
 export ADA_OBJ_DIR="$PWD/target/ada"
-# The gnatcheck wrapper folder is not on the default PATH; put it first when it exists.
-if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; fi
-# AUnit is installed as /usr/share/gpr/aunit.gpr.
-export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
-ada_have() { command -v "$1" >/dev/null 2>&1; }
-ada_aunit() {
-  mkdir -p target/ada/probe
-  printf 'with "aunit"; project Probe is for Source_Dirs use (); for Object_Dir use "."; end Probe;\n' > target/ada/probe/probe.gpr
-  gprls -P target/ada/probe/probe.gpr >/dev/null 2>&1
-}
 step "Ada: build with warnings as errors (ada/)"
-if ada_have gprbuild; then
-  gprbuild -j2 -P ada/ricemath_solar.gpr -p -q
-else echo "gate: ERROR: required tool gprbuild is not installed; install gprbuild to build the Ada package" >&2; exit 1; fi
+require_tool gprbuild
+gprbuild -j2 -P ada/ricemath_solar.gpr -p -q
 step "Ada: gnatformat --check"
-if ada_have gnatformat; then
-  gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/src/*.ads ada/tests/src/*.adb
-else echo "SKIPPED: gnatformat"; fi
+require_tool gnatformat
+gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/src/*.ads ada/tests/src/*.adb
 step "Ada: gnatcheck"
-if ada_have gnatcheck; then
-  # gnatcheck resolves -from relative to the project folder, so pass the absolute path.
-  gnatcheck -P ada/ricemath_solar.gpr -rules -from="$PWD/ada/gnatcheck.rules" || { echo "gnatcheck failed; findings:"; cat target/ada/lib/gnatcheck.out 2>/dev/null; exit 1; }
-else echo "SKIPPED: gnatcheck"; fi
+require_tool gnatcheck
+# gnatcheck resolves -from relative to the project folder, so pass the absolute path.
+gnatcheck -P ada/ricemath_solar.gpr -rules -from="$PWD/ada/gnatcheck.rules"
 step "Ada: gnatprove level 2, silver, on the SPARK units"
 # Bounded strings put the initial units outside SPARK; later rows add SPARK units.
-if ada_have gnatprove &&
-  grep -Eq 'SPARK_Mode[[:space:]]*(=>[[:space:]]*On|\([[:space:]]*On[[:space:]]*\))' ada/src/*.ad[bs]; then
+if grep -Eq 'SPARK_Mode[[:space:]]*(=>[[:space:]]*On|\([[:space:]]*On[[:space:]]*\))' ada/src/*.ad[bs]; then
+  require_tool gnatprove
   gnatprove -P ada/ricemath_solar.gpr --level=2 --mode=silver --warnings=error -j2 --subdirs=prove
-else echo "SKIPPED: gnatprove"; fi
+else echo "Ada: no SPARK units to prove"; fi
 step "Ada: AUnit tests (Float and Long_Float)"
-if ada_have gprbuild; then
-  if ! ada_aunit; then echo "ERROR: AUnit not found (aunit.gpr) for the Ada tests"; exit 1; fi
-  gprbuild -j2 -P ada/tests/ricemath_solar_tests.gpr -p -q
-  (cd ada && "$ADA_OBJ_DIR/bin/test_runner")
-else echo "gate: ERROR: required tool gprbuild is not installed; install gprbuild to build the Ada package tests" >&2; exit 1; fi
+gprls -P ada/tests/ricemath_solar_tests.gpr >/dev/null 2>&1 || missing_tool "Ada project aunit"
+gprbuild -j2 -P ada/tests/ricemath_solar_tests.gpr -p -q
+(cd ada && "$ADA_OBJ_DIR/bin/test_runner")
 step "Ada: the build left no file under ada/"
 test -z "$(git ls-files --others --exclude-standard -- ada)"
 
@@ -824,7 +850,7 @@ rm -rf -- "$matlab_tmp"
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs functions-json --check
-else echo "SKIPPED: excel/tools/addin.mjs is not present"; fi
+else echo "Absent: excel/tools/addin.mjs is not present"; fi
 step "Excel: tsc --strict --noEmit"
 tsc -p excel/tsconfig.json --noEmit
 tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
@@ -845,13 +871,13 @@ prettier --config excel/package.json --check excel
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
   node excel/tools/addin.mjs check-manifest
-else echo "SKIPPED: excel/manifest.xml is not present"; fi
+else echo "Absent: excel/manifest.xml is not present"; fi
 step "Excel: custom functions under Node over the wasm module"
 RICEMATH_SOLAR_WASM="$PWD/target/wasm/solar.wasm" RICEMATH_SOLAR_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs build target/excel/dist
-else echo "SKIPPED: excel/tools/addin.mjs is not present"; fi
+else echo "Absent: excel/tools/addin.mjs is not present"; fi
 
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
