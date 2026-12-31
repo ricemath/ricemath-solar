@@ -1,1 +1,0 @@
-- cargo fmt applied to tests/lint_script.rs (lint finding fix).
