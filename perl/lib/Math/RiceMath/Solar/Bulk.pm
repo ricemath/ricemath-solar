@@ -2,8 +2,8 @@ package Math::RiceMath::Solar::Bulk;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
-use Scalar::Util qw(blessed);
+use Carp                  qw(croak);
+use Scalar::Util          qw(blessed);
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::Solar::FFI;
 
@@ -19,8 +19,10 @@ sub register {
 
 sub native {
     my ( $name, $types ) = @_;
-    return $calls{$name} //= Math::RiceMath::Solar::FFI::platypus()
-        ->function( "rm_solar_bulk_$name" => [ @{$types}, "record(${prefix}Detail)*" ] => 'sint32' );
+    return $calls{$name}
+        //= Math::RiceMath::Solar::FFI::platypus()
+        ->function(
+        "rm_solar_bulk_$name" => [ @{$types}, "record(${prefix}Detail)*" ] => 'sint32' );
 }
 
 sub check {
@@ -32,15 +34,16 @@ sub check {
 sub function_id {
     my ($name) = @_;
     croak 'Expected a function name without a null byte' if !defined $name || $name =~ /\0/xms;
-    my $out = 0;
+    my $out    = 0;
     my $detail = "${prefix}Detail"->new;
-    check( native( 'function_id', [ 'string', 'uint32*' ] )->call( $name, \$out, $detail ), $detail );
+    check( native( 'function_id', [ 'string', 'uint32*' ] )->call( $name, \$out, $detail ),
+        $detail );
     return $out;
 }
 
 sub pointer {
-    my ($buffer) = \$_[0];
-    my ($address) = scalar_to_buffer(${$buffer});
+    my ($buffer)  = \$_[0];
+    my ($address) = scalar_to_buffer( ${$buffer} );
     return $address;
 }
 
@@ -69,24 +72,36 @@ sub call_stats {
     $first_row //= 0;
     croak 'Expected a nonnegative integer first row'
         if $first_row !~ /\A\d+\z/xms;
+
     # Keep each backing scalar alive until the native call has returned.
-    my @buffers = map { pack 'd*', @{$_} } @{$inputs};
-    my @pointers = map { pointer($_) } @buffers;
-    my $input_table = pack 'J*', @pointers;
+    my @buffers      = map { pack 'd*', @{$_} } @{$inputs};
+    my @pointers     = map { pointer($_) } @buffers;
+    my $input_table  = pack 'J*', @pointers;
     my $length_table = pack 'Q*', @lengths;
-    my $values = pack 'd*', (0) x $rows;
-    my $statuses = pack 'l*', (0) x $rows;
+    my $values       = pack 'd*', (0) x $rows;
+    my $statuses     = pack 'l*', (0) x $rows;
     my $output_table = pack 'J', pointer($values);
-    my $stats = "${prefix}BulkStats"->new;
+    my $stats        = "${prefix}BulkStats"->new;
     $stats->size( length ${$stats} );
     $stats->parts(1);
     $stats->first_row($first_row);
     my $detail = "${prefix}Detail"->new;
-    my $call = native( 'call_stats', [qw(uint32 uint64 opaque opaque opaque opaque),
-        "record(${prefix}BulkStats)*" ] );
-    check( $call->call( $id, $rows, pointer($input_table), pointer($length_table),
-        pointer($output_table), pointer($statuses), $stats, $detail ), $detail );
-    return { values => [ unpack 'd*', $values ], status => [ unpack 'l*', $statuses ], stats => $stats };
+    my $call   = native( 'call_stats',
+        [ qw(uint32 uint64 opaque opaque opaque opaque), "record(${prefix}BulkStats)*" ] );
+    check(
+        $call->call(
+            $id,                    $rows,
+            pointer($input_table),  pointer($length_table),
+            pointer($output_table), pointer($statuses),
+            $stats,                 $detail
+        ),
+        $detail
+    );
+    return {
+        values => [ unpack 'd*', $values ],
+        status => [ unpack 'l*', $statuses ],
+        stats  => $stats
+    };
 }
 
 sub stats_merge {
@@ -94,7 +109,7 @@ sub stats_merge {
     my ( $destination, $source ) = map { stats_record($_) } @args;
     croak 'Expected two summaries' if @_ != 2;
     my $detail = "${prefix}Detail"->new;
-    my $call = native( 'stats_merge', [ ("record(${prefix}BulkStats)*") x 2 ] );
+    my $call   = native( 'stats_merge', [ ("record(${prefix}BulkStats)*") x 2 ] );
     check( $call->call( $destination, $source, $detail ), $detail );
     return $destination;
 }
