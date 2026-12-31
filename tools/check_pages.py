@@ -120,12 +120,11 @@ def page_faults(text: str, canonical: dict[str, str], *, catalog: bool = False,
     return faults + coverage_faults(front, canonical, catalog=catalog, pending=pending)
 
 
-def named_page_faults(text: str, page_name: str, canonical: dict[str, str], *,
-                      catalog: bool = False, placeholder: bool = False,
-                      pending: frozenset | set = frozenset()) -> list[str]:
+def named_page_faults(text: str, page_name: str, canonical: dict[str, str],
+                      options: dict | None = None) -> list[str]:
     """Add the user-page path to each fault so failures identify the page to fix."""
     return [f"{page_name}: {fault}" for fault in page_faults(
-        text, canonical, catalog=catalog, placeholder=placeholder, pending=pending)]
+        text, canonical, **(options or {}))]
 
 
 def coverage_faults(front: str, canonical: dict[str, str], *, catalog: bool,
@@ -187,10 +186,12 @@ def check(root: pathlib.Path) -> list[str]:
         content = page.read_text(encoding="utf-8")
         if page == path or "<!-- user-page -->" in content.splitlines():
             faults.extend(named_page_faults(
-                content, str(page.relative_to(root)), canonical, catalog=page == path,
-                placeholder=(page.name in PLACEHOLDERS
-                             or IN_PREPARATION in content.splitlines()),
-                pending=pending_for(page, path, root)))
+                content, str(page.relative_to(root)), canonical, {
+                    "catalog": page == path,
+                    "placeholder": (page.name in PLACEHOLDERS
+                                    or IN_PREPARATION in content.splitlines()),
+                    "pending": pending_for(page, path, root),
+                }))
     return faults
 
 
