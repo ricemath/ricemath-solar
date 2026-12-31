@@ -14,7 +14,7 @@ fn run(cmd: &mut Command) -> Result<String, String> {
 }
 
 /// Find the shared library in Cargo's target folder, including cross-target layouts.
-fn shared_library() -> Result<Option<PathBuf>, String> {
+fn shared_library() -> Option<PathBuf> {
     let file = "libricemath_solar_capi.so";
     let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let mut roots = Vec::new();
@@ -30,63 +30,50 @@ fn shared_library() -> Result<Option<PathBuf>, String> {
     for root in roots {
         let direct = root.join("release").join(file);
         if direct.is_file() {
-            return Ok(Some(direct));
+            return Some(direct);
         }
         if let Ok(entries) = std::fs::read_dir(&root) {
             for entry in entries.flatten() {
                 let candidate = entry.path().join("release").join(file);
                 if candidate.is_file() {
-                    return Ok(Some(candidate));
+                    return Some(candidate);
                 }
             }
         }
         let direct = root.join(file);
         if direct.is_file() {
-            return Ok(Some(direct));
+            return Some(direct);
         }
         if let Ok(entries) = std::fs::read_dir(&root) {
             for entry in entries.flatten() {
                 let candidate = entry.path().join(file);
                 if candidate.is_file() {
-                    return Ok(Some(candidate));
+                    return Some(candidate);
                 }
             }
         }
     }
     let fallback = PathBuf::from("release").join(file);
     if fallback.is_file() {
-        return Ok(Some(fallback));
+        return Some(fallback);
     }
-    Ok(None)
+    None
 }
 
 fn target_differs_from_host() -> bool {
-    let host = Command::new("uname").arg("-m").output();
-    let Ok(host) = host else { return false };
-    let host = String::from_utf8_lossy(&host.stdout);
-    let host_arch = match host.trim() {
-        "x86_64" | "amd64" => "x86_64",
-        "aarch64" | "arm64" => "aarch64",
-        "i686" | "i386" => "x86",
-        "armv7l" => "arm",
-        _ => return false,
-    };
-    host_arch != std::env::consts::ARCH
+    option_env!("CARGO_BUILD_TARGET").is_some_and(|target| {
+        !target.starts_with(std::env::consts::ARCH)
+    })
 }
 
 fn library_or_skip() -> Option<PathBuf> {
     match shared_library() {
-        Ok(Some(path)) => Some(path),
-        Ok(None) if cfg!(target_env = "musl") || target_differs_from_host() => {
-            println!(
-                "shared C library unavailable for this musl or emulated test target; skipping SONAME inspection"
-            );
+        Some(path) => Some(path),
+        None if cfg!(target_env = "musl") || target_differs_from_host() => {
+            eprintln!("SKIP: shared C library unavailable for this musl or emulated test target");
             None
         }
-        Ok(None) => {
-            panic!("libricemath_solar_capi.so: build the C library before running this test")
-        }
-        Err(error) => panic!("{error}"),
+        None => panic!("libricemath_solar_capi.so: build the C library before running this test"),
     }
 }
 
