@@ -113,23 +113,22 @@ pub use clearsky::{haurwitz_ghi, ineichen_perez};
 
 pub use decomposition::{clearness_index, erbs, erbs_diffuse_fraction};
 
+pub use geometry::absolute_air_mass_ratio;
 pub use geometry::{
     absolute_air_mass, cos_angle_of_incidence, extraterrestrial_irradiance, relative_air_mass,
 };
-pub use geometry::{absolute_air_mass_ratio};
 pub use iam::{ashrae_iam, martin_ruiz_iam, physical_iam};
 
 pub use position::solar_position;
-pub use position::{solar_position_f32};
+pub use position::solar_position_f32;
 pub use spa_geocentric::spa_geocentric;
-pub use spa_geocentric::{spa_geocentric_f32};
+pub use spa_geocentric::spa_geocentric_f32;
 pub use spa_topocentric::spa_topocentric;
 pub use time::{julian_day, unix_to_julian_day};
 pub use time::{julian_day_f32, unix_to_julian_day_f32, unix_to_julian_day_ratio};
 pub use transposition::{
     beam_component, ground_diffuse, hay_davies_sky_diffuse, isotropic_sky_diffuse,
 };
-
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

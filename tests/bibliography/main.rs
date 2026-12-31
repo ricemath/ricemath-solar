@@ -256,3 +256,22 @@ fn made_files_are_written_and_not_compared() {
     let text = fs::read_to_string(root.join("docs/bibliography/works.bib")).unwrap();
     assert_ne!(text, "changed\n");
 }
+
+#[test]
+fn generated_forms_inherit_citations_but_handwritten_forms_need_entries() {
+    if !python_present() {
+        return;
+    }
+    let root = sample("generated-forms");
+    put(
+        &root,
+        "src/generated/forms.rs",
+        "pub fn alpha_ratio() {}\npub fn alpha_f32() {}\n",
+    );
+    let (ok, err) = tool(&root, "--check");
+    assert!(ok, "generated forms inherit citations: {err}");
+    put(&root, "src/manual.rs", "pub fn beta_ratio() {}\n");
+    let (ok, err) = tool(&root, "--check");
+    assert!(!ok, "handwritten forms still need citations");
+    assert!(err.contains("beta_ratio: no entry"), "{err}");
+}

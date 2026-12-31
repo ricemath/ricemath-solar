@@ -795,8 +795,3 @@ pub fn disc<T: Float>(ghi: T, zenith: T, i0_normal: T, airmass_absolute: T) -> R
         i0 * disc_fit::kn(kt, airmass_absolute.to_f64()),
     ))
 }
-
-#[rustfmt::skip]
-#[path = "generated/decomposition.rs"]
-mod forms;
-pub use forms::*;

@@ -515,8 +515,3 @@ pub fn max_power_point<T: Float>(
         fill_factor: value(fill_factor)?,
     })
 }
-
-#[rustfmt::skip]
-#[path = "generated/single_diode.rs"]
-mod forms;
-pub use forms::*;

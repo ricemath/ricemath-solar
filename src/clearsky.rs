@@ -203,8 +203,3 @@ mod uncertain_forms;
 pub use uncertain_forms::{
     haurwitz_ghi_propagate, haurwitz_ghi_u, ineichen_perez_propagate, ineichen_perez_u,
 };
-
-#[rustfmt::skip]
-#[path = "generated/clearsky.rs"]
-mod forms;
-pub use forms::*;
