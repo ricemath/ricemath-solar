@@ -18,10 +18,10 @@ if ( -d "$Bin/../../tests/data" ) {
         or croak "Cannot read closure grid: $!";
     my @rows = map { [ split /\t/xms, $_ ] } grep {/\Aclosure_ghi\t/xms} <$input>;
     close $input or croak "Cannot close grid: $!";
-    my @inputs = map {
-        my $k = $_;
-        [ map { $_->[$k] } @rows ]
-    } 1 .. 3;
+    my @inputs;
+    for my $k ( 1 .. 3 ) {
+        push @inputs, [ map { $_->[$k] } @rows ];
+    }
     my $result = Math::RiceMath::Solar::call_stats( 'closure_ghi', \@inputs, 100 );
     for my $i ( 0 .. $#rows ) {
         my $row = $rows[$i];

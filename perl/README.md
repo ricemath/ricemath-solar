@@ -37,7 +37,7 @@ Licence: MIT OR Apache-2.0.
 
 ## Daily panel energy and bulk summaries
 
-`panel_energy_day(year, month, day, utc_offset_hours, site, panel, sky, steps)`
+`panel_energy_day` takes `(year, month, day, utc_offset_hours, site, panel, sky, steps)`
 returns a hash with `beam`, `sky_diffuse`, `ground_reflected`, `plane_energy`,
 `horizontal_energy`, `peak_irradiance`, `peak_hour`, `sun_hours`, `output_kwh`,
 and `has_peak_hour`. Call it with the full `Math::RiceMath::Solar::` prefix.

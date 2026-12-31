@@ -42,7 +42,7 @@ sub function_id {
 }
 
 sub pointer {
-    my ($buffer)  = \$_[0];
+    my ($buffer) = @_;
     my ($address) = scalar_to_buffer( ${$buffer} );
     return $address;
 }
@@ -75,12 +75,12 @@ sub call_stats {
 
     # Keep each backing scalar alive until the native call has returned.
     my @buffers      = map { pack 'd*', @{$_} } @{$inputs};
-    my @pointers     = map { pointer(\$_) } @buffers;
+    my @pointers     = map { pointer( \$_ ) } @buffers;
     my $input_table  = pack 'J*', @pointers;
     my $length_table = pack 'Q*', @lengths;
     my $values       = pack 'd*', (0) x $rows;
     my $statuses     = pack 'l*', (0) x $rows;
-    my $output_table = pack 'J', pointer(\$values);
+    my $output_table = pack 'J', pointer( \$values );
     my $stats        = "${prefix}BulkStats"->new;
     $stats->size( length ${$stats} );
     $stats->parts(1);
@@ -90,10 +90,10 @@ sub call_stats {
         [ qw(uint32 uint64 opaque opaque opaque opaque), "record(${prefix}BulkStats)*" ] );
     check(
         $call->call(
-            $id,                    $rows,
-            pointer(\$input_table),  pointer(\$length_table),
-            pointer(\$output_table), pointer(\$statuses),
-            $stats,                 $detail
+            $id,                       $rows,
+            pointer( \$input_table ),  pointer( \$length_table ),
+            pointer( \$output_table ), pointer( \$statuses ),
+            $stats,                    $detail
         ),
         $detail
     );

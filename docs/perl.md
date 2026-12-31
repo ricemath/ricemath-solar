@@ -3306,16 +3306,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Daily panel energy and bulk summaries
 
-`panel_energy_day(year, month, day, utc_offset_hours, site, panel, sky, steps)`
+`panel_energy_day` takes `(year, month, day, utc_offset_hours, site, panel, sky, steps)`
 returns a hash with `beam`, `sky_diffuse`, `ground_reflected`, `plane_energy`,
 `horizontal_energy`, `peak_irradiance`, `peak_hour`, `sun_hours`, `output_kwh`,
 and `has_peak_hour`. Call it with the full `Math::RiceMath::Solar::` prefix.
@@ -3335,3 +3328,11 @@ when `has_min` or `has_max` is set. `stats_merge(destination, source)` adds
 summaries in place through C and returns the destination. The native state
 must remain intact for a subsequent merge. This wrapper requests summary
 statistics; it has no histogram, limit, or group options.
+
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
