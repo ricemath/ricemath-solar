@@ -117,6 +117,7 @@ def test_workspace_excludes_python_pyo3() -> None:
     """Given the root Cargo.toml, when compared with the base, then only the exclude is new."""
     manifest = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
     assert manifest["workspace"]["exclude"] == ["python/pyo3"]
+    assert manifest["dependencies"]["libm"] == "=0.2.16"
     git = shutil.which("git")
     assert git is not None
     # The base: the parent of the commit that added the exclude line (a local branch name can be
@@ -160,6 +161,9 @@ def test_workspace_excludes_python_pyo3() -> None:
         '+num_core = { package = "ricemath-core", version = "0.1.3" }',
         "+[patch.crates-io]",
         '+ricemath-core = { path = "vendor/generated/num-core" }',
+        # The exact libm pin preserves the result bits across builds.
+        '-libm = "0.2"',
+        '+libm = "=0.2.16"',
     }
     # the package include list leaves out the repository tests ("!" lines and their comment)
     changed = [line for line in changed if not line.startswith(PACKAGE_LEFT_OUT)]

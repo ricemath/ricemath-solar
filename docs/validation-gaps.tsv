@@ -1,0 +1,20 @@
+# function<TAB>reason: a plain function that is not in docs/validation-report.json. The reason is a fact.
+batch_kernel	gives a text
+bulk_call	C name of call_batch: exact table call, compared bit for bit with the plain function in tests/batch.rs
+bulk_call_stats	C name of call_batch_stats: counters of rows, no values to compare with an oracle
+bulk_function_id	C name of function_by_id: gives a table entry
+bulk_stats_merge	merges counters of rows: exact whole numbers
+call_batch	runs the plain functions row by row: the results are compared bit for bit with the plain function in tests/properties.rs
+call_batch_stats	counters of rows: exact whole numbers
+error_kind	gives a whole number code of an error
+error_kind_name	gives a text
+exact	a method that builds a value with no uncertainty: no numbers to compare
+force_scalar_kernel	switches the kernel: no numbers
+function_by_id	gives a table entry
+function_by_name	gives a table entry
+into_angles	a method that moves a value: no numbers to compare
+into_components	a method that moves a value: no numbers to compare
+into_output	a method that moves a value: no numbers to compare
+note_text	gives a text
+panel_energy_day	sum of the plain functions over a day: compared in tests/properties.rs by scale law, no oracle
+version	gives a text

@@ -90,3 +90,30 @@ fn a_new_function_is_allowed() {
     let pinned = current.join("\n");
     assert_eq!(differences(&pinned, &extended), Vec::<String>::new());
 }
+
+// not here: batch_kernel: gives a text with no numbers
+// not here: force_scalar_kernel: switches the kernel; it has no numbers to pin
+// not here: exact: a method of a value type; it has no numbers to pin
+// not here: into_angles: a method of a value type; it has no numbers to pin
+// not here: into_components: a method of a value type; it has no numbers to pin
+// not here: into_output: a method of a value type; it has no numbers to pin
+// not here: note_text: gives a text
+// not here: bulk_call: the C form of call_batch, whose signature is pinned in tests/data/plain_api.txt
+// not here: bulk_call_stats: the C form of call_batch_stats, whose signature is pinned in tests/data/plain_api.txt
+// not here: bulk_function_id: the C form of function_by_id, whose signature is pinned in tests/data/plain_api.txt
+// not here: bulk_stats_merge: merges the counters of the statistics; it has no numbers to pin
+
+/// The version of libm is exact, so each build gives the same bits. All ricemath libraries use this one
+/// version: another one makes two libraries unusable together.
+#[test]
+fn libm_version_is_exact() {
+    let text = std::fs::read_to_string(plain_api::root().join("Cargo.toml")).expect("Cargo.toml");
+    let line = text
+        .lines()
+        .find(|l| l.trim_start().starts_with("libm"))
+        .expect("libm line");
+    assert!(
+        line.contains("\"=0.2.16\""),
+        "libm is not pinned to =0.2.16: {line}"
+    );
+}
