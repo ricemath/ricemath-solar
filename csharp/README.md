@@ -85,7 +85,13 @@ End Module
 
 ## C functions without a C# method
 
-`rm_solar_panel_energy_day` has no C# method. It gives a record of several results; the single functions that it joins are in this language.
+### PanelEnergyDay
+
+`Solar.PanelEnergyDay(year, month, day, utcOffsetHours, site, panel, sky, steps)` calls `rm_solar_panel_energy_day`.
+`Panel` contains tilt and azimuth in degrees, area in m² and efficiency in (0, 1]. `ClearSky` contains Linke turbidity (at least 1), albedo in [0, 1], solar constant in W/m² and delta T in seconds.
+Use a real date in years [-2000, 6000], UTC offset in [-14, 14] hours and steps in [24, 86400].
+The `PanelEnergyDayResult` gives beam, sky diffuse, ground reflected, plane and horizontal energies in Wh/m², peak irradiance in W/m², nullable local peak hour, sun hours and panel output in kWh. Polar night gives zero energies and a null peak hour. Invalid inputs throw `SolarException` with the C error details.
+
 
 ## Errors
 
