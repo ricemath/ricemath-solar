@@ -13,6 +13,7 @@ import math
 import re
 import sys
 import typing
+from array import array
 from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
@@ -110,6 +111,12 @@ def run(function: Function, entry: Entry) -> object:
         "sky": package.ClearSky,
     }
     values = {k: build(records.get(k, kinds.get(k)), v) for k, v in arguments.items()}
+    if entry["function"] in ("call_array", "call_batch"):
+        values.update(values.pop("options" if entry["function"] == "call_array" else "statistics"))
+    if entry["function"] == "call_batch":
+        for key in ("inputs", "outputs"):
+            values[key] = [array("d", column) for column in values[key]]
+        values["row_status"] = array("i", values["row_status"])
     return simple(function(**values))
 
 
@@ -216,7 +223,21 @@ def main() -> None:
     if mode == "--write":
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
-        text = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+        # Keep nested records together so both copies remain easy to review within the row budget.
+        header = {key: value for key, value in data.items() if key != "functions"}
+        text = json.dumps(header, ensure_ascii=False)[:-1] + ', "functions": [\n'
+        text += (
+            ",\n".join(
+                " {\n"
+                + ",\n".join(
+                    "  " + json.dumps(k) + ": " + json.dumps(v, ensure_ascii=False)
+                    for k, v in entry.items()
+                )
+                + "\n }"
+                for entry in data["functions"]
+            )
+            + "\n]}\n"
+        )
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)
