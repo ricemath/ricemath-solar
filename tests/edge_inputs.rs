@@ -3,7 +3,7 @@
 
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
-use ricemath_solar::bulk::{FUNCTIONS, call_batch, call_batch_stats, function_by_id, function_by_name};
+use ricemath_solar::bulk::{FUNCTIONS, call_batch, function_by_id, function_by_name};
 use ricemath_solar::cell_temperature::*;
 use ricemath_solar::clearsky::*;
 use ricemath_solar::decomposition::*;
@@ -314,7 +314,6 @@ fn bulk_calls_with_special_numbers() {
         let mut status = [0_i32; 2];
         let none: [&[f64]; 0] = [];
         assert!(call_batch(f.id, &none, &mut [], &mut status).is_err(), "bulk {}", f.name);
-        let _ = call_batch_stats;
     }
 }
 
