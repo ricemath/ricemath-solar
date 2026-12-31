@@ -1288,18 +1288,18 @@ Find a function number with a zero-terminated name:
 
 ```cobol
 CALL "rm_solar_bulk_function_id" USING
-    BY REFERENCE function-name function-id RM-ERROR-DETAIL
-    RETURNING code
+    BY REFERENCE function-name w-function-id RM-ERROR-DETAIL
+    RETURNING w-status
 END-CALL
 CALL "rm_solar_bulk_call_stats" USING
-    BY VALUE function-id BY VALUE AS BINARY-LONG-LONG UNSIGNED rows
+    BY VALUE w-function-id BY VALUE AS BINARY-LONG-LONG UNSIGNED rows
     BY REFERENCE input-pointers BY VALUE 0
     BY REFERENCE output-pointers row-codes RM-BULK RM-ERROR-DETAIL
-    RETURNING code
+    RETURNING w-status
 END-CALL
 CALL "rm_solar_bulk_stats_merge" USING
     BY REFERENCE RM-BULK source-stats RM-ERROR-DETAIL
-    RETURNING code
+    RETURNING w-status
 END-CALL
 ```
 
