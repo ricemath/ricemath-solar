@@ -61,40 +61,40 @@ fn shared_library() -> Option<PathBuf> {
 }
 
 fn target_differs_from_host() -> bool {
-    option_env!("CARGO_BUILD_TARGET").is_some_and(|target| {
-        !target.starts_with(std::env::consts::ARCH)
+    std::env::var("CARGO_BUILD_TARGET").is_ok_and(|target| {
+        !target.starts_with(&format!("{}-", std::env::consts::ARCH))
     })
 }
 
-fn library_or_skip() -> Option<PathBuf> {
+fn library_or_skip() -> Result<Option<PathBuf>, String> {
     match shared_library() {
-        Some(path) => Some(path),
+        Some(path) => Ok(Some(path)),
         None if cfg!(target_env = "musl") || target_differs_from_host() => {
             eprintln!("SKIP: shared C library unavailable for this musl or emulated test target");
-            None
+            Ok(None)
         }
-        None => panic!("libricemath_solar_capi.so: build the C library before running this test"),
+        None => Err("libricemath_solar_capi.so: build the C library before running this test".into()),
     }
 }
 
 #[test]
-fn shared_library_has_short_soname() {
-    let Some(lib) = library_or_skip() else { return };
-    let dynamic =
-        run(Command::new("readelf").arg("-d").arg(&lib)).unwrap_or_else(|e| panic!("{e}"));
+fn shared_library_has_short_soname() -> Result<(), String> {
+    let Some(lib) = library_or_skip()? else { return Ok(()) };
+    let dynamic = run(Command::new("readelf").arg("-d").arg(&lib))?;
     let soname = dynamic
         .lines()
         .find(|l| l.contains("Library soname:"))
-        .unwrap_or_else(|| panic!("no SONAME entry in {dynamic}"));
+        .ok_or_else(|| format!("no SONAME entry in {dynamic}"))?;
     assert!(
         soname.contains("[libricemath_solar_capi.so]"),
         "SONAME is {soname}"
     );
+    Ok(())
 }
 
 #[test]
-fn linked_program_needs_only_the_short_name() {
-    let Some(lib) = library_or_skip() else { return };
+fn linked_program_needs_only_the_short_name() -> Result<(), String> {
+    let Some(lib) = library_or_skip()? else { return Ok(()) };
     let dir = std::env::temp_dir().join(format!("soname-test-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("temp folder: {e}"));
     let src = dir.join("main.c");
@@ -126,4 +126,5 @@ fn linked_program_needs_only_the_short_name() {
         "a full path is recorded: {needed:?}"
     );
     let _ = std::fs::remove_dir_all(&dir);
+    Ok(())
 }

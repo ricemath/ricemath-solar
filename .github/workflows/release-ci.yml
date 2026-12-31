@@ -162,5 +162,5 @@ jobs:
           mkdir -p "$pkg/vendor/generated"
           cp -R vendor/generated/num-core "$pkg/vendor/generated/num-core"
           cd "$pkg"
-          CROSS_CONFIG="$GITHUB_WORKSPACE/.github/cross.toml" cross test --release --target ${{ matrix.target }} --config "$LIB_CORE_PATCH"
+          CARGO_BUILD_TARGET=${{ matrix.target }} CROSS_CONFIG="$GITHUB_WORKSPACE/.github/cross.toml" cross test --release --target ${{ matrix.target }} --config "$LIB_CORE_PATCH"
 
