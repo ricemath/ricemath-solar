@@ -58,7 +58,9 @@ fn plain_functions() -> BTreeSet<String> {
 }
 
 fn missing(text: &str) -> Vec<String> {
-    let there: BTreeSet<&str> = words(text).collect();
+    // A C name `rm_solar_NAME` counts as the name `NAME`: the pins hold the declarations of the C header.
+    let text = text.replace(PREFIX, " ");
+    let there: BTreeSet<&str> = words(&text).collect();
     plain_functions()
         .into_iter()
         .filter(|name| !there.contains(name.as_str()))

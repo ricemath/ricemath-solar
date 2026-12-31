@@ -4,6 +4,15 @@ sig batch::BatchError | pub enum BatchError { LengthMismatch { name: &'static st
 sig batch::faiman_temperature_batch | pub fn faiman_temperature_batch<T: Float>( poa_global: &[T], temp_air: &[T], wind_speed: &[T], (u0, u1): (T, T), out: &mut [Result<T, Error>], ) -> Result<(), BatchError>
 sig batch::pvsyst_temperature_batch | pub fn pvsyst_temperature_batch<T: Float>( poa_global: &[T], temp_air: &[T], wind_speed: &[T], params: [T; 4], out: &mut [Result<T, Error>], ) -> Result<(), BatchError>
 sig batch::ross_temperature_batch | pub fn ross_temperature_batch<T: Float>( poa_global: &[T], temp_air: &[T], noct: T, out: &mut [Result<T, Error>], ) -> Result<(), BatchError>
+sig bulk::Function | pub struct Function { pub id: u32, pub name: &'static str, pub inputs: &'static [&'static str], pub outputs: &'static [&'static str], f64_fn: fn(&[f64; MAX_ARGS]) -> Result<f64, Error>, f32_fn: fn(&[f32; MAX_ARGS]) -> Result<f32, Error>, }
+sig bulk::BulkError | pub enum BulkError { UnknownFunction(u32), InputCount { expected: usize, found: usize, }, OutputCount { expected: usize, found: usize, }, LengthMismatch { rows: usize, found: usize, }, }
+sig bulk::function_by_id | pub fn function_by_id(id: u32) -> Option<&'static Function>
+sig bulk::function_by_name | pub fn function_by_name(name: &str) -> Option<&'static Function>
+sig bulk::call_batch | pub fn call_batch( function: u32, inputs: &[&[f64]], outputs: &mut [&mut [f64]], row_status: &mut [i32], ) -> Result<(), BulkError>
+sig bulk::call_batch_f32 | pub fn call_batch_f32( function: u32, inputs: &[&[f32]], outputs: &mut [&mut [f32]], row_status: &mut [i32], ) -> Result<(), BulkError>
+sig bulk::StatsCallError | pub enum StatsCallError { Call(BulkError), Statistics(StatisticsError), }
+sig bulk::call_batch_stats | pub fn call_batch_stats( function: u32, inputs: &[&[f64]], result: Option<&mut [f64]>, row_status: &mut [i32], first_row: u64, stats: &mut BulkStatistics<'_, '_>, ) -> Result<(), StatsCallError>
+sig bulk::call_batch_stats_f32 | pub fn call_batch_stats_f32( function: u32, inputs: &[&[f32]], result: Option<&mut [f32]>, row_status: &mut [i32], first_row: u64, stats: &mut BulkStatistics<'_, '_>, ) -> Result<(), StatsCallError>
 sig cell_temperature::sandia_module_temperature | pub fn sandia_module_temperature<T: Float>( poa_global: T, temp_air: T, wind_speed: T, a: T, b: T, ) -> Result<T, Error>
 sig cell_temperature::sandia_cell_temperature | pub fn sandia_cell_temperature<T: Float>( poa_global: T, temp_air: T, wind_speed: T, a: T, b: T, delta_t: T, ) -> Result<T, Error>
 sig cell_temperature::faiman_temperature | pub fn faiman_temperature<T: Float>( poa_global: T, temp_air: T, wind_speed: T, u0: T, u1: T, ) -> Result<T, Error>
@@ -24,6 +33,9 @@ sig decomposition::closure_dni | pub fn closure_dni<T: Float>(ghi: T, dhi: T, ze
 sig decomposition::closure_ghi | pub fn closure_ghi<T: Float>(dni: T, dhi: T, zenith: T) -> Result<T, Error>
 sig decomposition::closure_dhi | pub fn closure_dhi<T: Float>(ghi: T, dni: T, zenith: T) -> Result<T, Error>
 sig decomposition::clearsky_index | pub fn clearsky_index<T: Float>(ghi: T, clearsky_ghi: T, max_index: T) -> Result<T, Error>
+sig decomposition::airmass_kasten1966 | pub fn airmass_kasten1966<T: Float>(zenith: T) -> Result<T, Error>
+sig decomposition::disc_kn | pub fn disc_kn<T: Float>(kt: T, airmass: T) -> Result<T, Error>
+sig decomposition::disc | pub fn disc<T: Float>(ghi: T, zenith: T, i0_normal: T, airmass_absolute: T) -> Result<T, Error>
 sig delta_t::delta_t | pub fn delta_t<T: Float>(year: T) -> Result<T, Error>
 sig error::Error | pub enum Error { InvalidInput { name: &'static str, reason: &'static str, }, NoValue { reason: &'static str, }, }
 sig geometry::cos_angle_of_incidence | pub fn cos_angle_of_incidence<T: Float>( surface_tilt: T, surface_azimuth: T, solar_zenith: T, solar_azimuth: T, ) -> Result<T, Error>
@@ -50,6 +62,14 @@ sig position::hour_angle | pub fn hour_angle<T: Float>(hours_ut: T, longitude: T
 sig position::analytic_sun_position | pub fn analytic_sun_position<T: Float>( latitude: T, declination: T, hour_angle: T, ) -> Result<(T, T), Error>
 sig position::sunset_hour_angle | pub fn sunset_hour_angle<T: Float>(latitude: T, declination: T) -> Result<T, Error>
 sig position::daily_extraterrestrial_horizontal | pub fn daily_extraterrestrial_horizontal<T: Float>( latitude: T, declination: T, dni_extra: T, ) -> Result<T, Error>
+sig single_diode::DesotoParameters | pub struct DesotoParameters<T> { pub il: T, pub i0: T, pub a: T, pub rs: T, pub rsh: T, }
+sig single_diode::MaxPowerPoint | pub struct MaxPowerPoint<T> { pub v_mp: T, pub i_mp: T, pub p_mp: T, pub i_sc: T, pub v_oc: T, pub fill_factor: T, }
+sig single_diode::desoto_parameters | pub fn desoto_parameters<T: Float>( s: T, t_cell: T, alpha_sc: T, a_ref: T, il_ref: T, saturation_ref: T, rsh_ref: T, rs: T, eg_ref: T, deg_dt: T, ) -> Result<DesotoParameters<T>, Error>
+sig single_diode::current_at_voltage | pub fn current_at_voltage<T: Float>(v: T, il: T, i0: T, a: T, rs: T, rsh: T) -> Result<T, Error>
+sig single_diode::voltage_at_current | pub fn voltage_at_current<T: Float>(i: T, il: T, i0: T, a: T, rs: T, rsh: T) -> Result<T, Error>
+sig single_diode::open_circuit_voltage | pub fn open_circuit_voltage<T: Float>(il: T, i0: T, a: T, rs: T, rsh: T) -> Result<T, Error>
+sig single_diode::short_circuit_current | pub fn short_circuit_current<T: Float>(il: T, i0: T, a: T, rs: T, rsh: T) -> Result<T, Error>
+sig single_diode::max_power_point | pub fn max_power_point<T: Float>( il: T, i0: T, a: T, rs: T, rsh: T, ) -> Result<MaxPowerPoint<T>, Error>
 sig spa_geocentric::spa_geocentric | pub fn spa_geocentric(jd: f64, delta_t: f64) -> Result<Geocentric, Error>
 sig spa_topocentric::spa_topocentric | pub fn spa_topocentric(geocentric: &Geocentric, site: &Site) -> Result<Topocentric, Error>
 sig time::julian_day | pub fn julian_day(year: i32, month: u32, day: f64) -> Result<f64, Error>
@@ -61,18 +81,42 @@ sig transposition::hay_davies_sky_diffuse | pub fn hay_davies_sky_diffuse<T: Flo
 sig transposition::reindl_sky_diffuse | pub fn reindl_sky_diffuse<T: Float>( surface_tilt: T, surface_azimuth: T, solar_zenith: T, solar_azimuth: T, dni: T, ghi: T, dhi: T, dni_extra: T, ) -> Result<T, Error>
 sig transposition::klucher_sky_diffuse | pub fn klucher_sky_diffuse<T: Float>( surface_tilt: T, surface_azimuth: T, solar_zenith: T, solar_azimuth: T, ghi: T, dhi: T, ) -> Result<T, Error>
 sig transposition::king_sky_diffuse | pub fn king_sky_diffuse<T: Float>( surface_tilt: T, solar_zenith: T, ghi: T, dhi: T, ) -> Result<T, Error>
+sig transposition::PerezComponents | pub struct PerezComponents<T> { pub isotropic: T, pub circumsolar: T, pub horizon: T, }
+sig transposition::perez_components | pub fn perez_components<T: Float>( surface_tilt: T, surface_azimuth: T, solar_zenith: T, solar_azimuth: T, dni: T, dhi: T, dni_extra: T, airmass_absolute: T, ) -> Result<PerezComponents<T>, Error>
+sig transposition::perez_sky_diffuse | pub fn perez_sky_diffuse<T: Float>( surface_tilt: T, surface_azimuth: T, solar_zenith: T, solar_azimuth: T, dni: T, dhi: T, dni_extra: T, airmass_absolute: T, ) -> Result<T, Error>
 sig types::Site | pub struct Site { pub latitude: f64, pub longitude: f64, pub elevation: f64, pub pressure: f64, pub temperature: f64, pub atmospheric_refraction: f64, }
 sig types::Geocentric | pub struct Geocentric { pub heliocentric_longitude: f64, pub heliocentric_latitude: f64, pub radius_vector: f64, pub nutation_longitude: f64, pub nutation_obliquity: f64, pub true_obliquity: f64, pub apparent_longitude: f64, pub apparent_sidereal_time: f64, pub right_ascension: f64, pub declination: f64, pub equation_of_time: f64, }
 sig types::Topocentric | pub struct Topocentric { pub hour_angle: f64, pub right_ascension: f64, pub declination: f64, pub elevation_uncorrected: f64, pub elevation: f64, pub zenith: f64, pub azimuth: f64, }
 sig types::Components | pub struct Components<T> { pub ghi: T, pub dni: T, pub dhi: T, }
+sig uncertain::Warning | pub enum Warning { NearLimit { input: &'static str, }, }
+sig uncertain::Uncertain | pub struct Uncertain<T> { pub value: T, pub std_dev: T, pub warning: Option<Warning>, }
+sig uncertain::Output | pub enum Output<T> { Available(Uncertain<T>), Unavailable { reason: &'static str, }, }
+sig uncertain::UncertainError | pub enum UncertainError { Plain(Error), InvalidStdDev, InvalidCorrelation, Unavailable { reason: &'static str, }, }
+sig uncertain::Propagated | pub struct Propagated<T, const N: usize> { pub value: T, pub std_dev: T, pub gradient: [T; N], pub warning: Option<Warning>, }
+sig uncertain::OutputP | pub enum OutputP<T, const N: usize> { Available(Propagated<T, N>), Unavailable { reason: &'static str, }, }
+sig uncertain::ComponentsU | pub struct ComponentsU<T> { pub ghi: Output<T>, pub dni: Output<T>, pub dhi: Output<T>, }
+sig uncertain::ComponentsP | pub struct ComponentsP<T, const N: usize> { pub ghi: OutputP<T, N>, pub dni: OutputP<T, N>, pub dhi: OutputP<T, N>, }
+sig whole_task::Panel | pub struct Panel { pub tilt: f64, pub azimuth: f64, pub area_m2: f64, pub efficiency: f64, }
+sig whole_task::ClearSky | pub struct ClearSky { pub linke_turbidity: f64, pub albedo: f64, pub solar_constant: f64, pub delta_t: f64, }
+sig whole_task::PanelEnergyDay | pub struct PanelEnergyDay { pub beam: f64, pub sky_diffuse: f64, pub ground_reflected: f64, pub plane_energy: f64, pub horizontal_energy: f64, pub peak_irradiance: f64, pub peak_hour: Option<f64>, pub sun_hours: f64, pub output_kwh: f64, }
+sig whole_task::panel_energy_day | pub fn panel_energy_day( year: i32, month: u32, day: u32, utc_offset_hours: f64, site: &Site, panel: &Panel, sky: &ClearSky, steps: u32, ) -> Result<PanelEnergyDay, Error>
 capi rm_solar_site | typedef struct rm_solar_site { double latitude; double longitude; double elevation; double pressure; double temperature; double atmospheric_refraction; } rm_solar_site;
+capi rm_solar_panel | typedef struct rm_solar_panel { double tilt; double azimuth; double area_m2; double efficiency; } rm_solar_panel;
+capi rm_solar_clear_sky | typedef struct rm_solar_clear_sky { double linke_turbidity; double albedo; double solar_constant; double delta_t; } rm_solar_clear_sky;
+capi rm_solar_panel_energy_day_record | typedef struct rm_solar_panel_energy_day_record { double beam; double sky_diffuse; double ground_reflected; double plane_energy; double horizontal_energy; double peak_irradiance; double peak_hour; double sun_hours; double output_kwh; int32_t has_peak_hour; } rm_solar_panel_energy_day_record;
 capi rm_solar_geocentric | typedef struct rm_solar_geocentric { double heliocentric_longitude; double heliocentric_latitude; double radius_vector; double nutation_longitude; double nutation_obliquity; double true_obliquity; double apparent_longitude; double apparent_sidereal_time; double right_ascension; double declination; double equation_of_time; } rm_solar_geocentric;
 capi rm_solar_topocentric | typedef struct rm_solar_topocentric { double hour_angle; double right_ascension; double declination; double elevation_uncorrected; double elevation; double zenith; double azimuth; } rm_solar_topocentric;
 capi rm_solar_components | typedef struct rm_solar_components { double ghi; double dni; double dhi; } rm_solar_components;
 capi rm_solar_components_f32 | typedef struct rm_solar_components_f32 { float ghi; float dni; float dhi; } rm_solar_components_f32;
+capi rm_solar_desoto | typedef struct rm_solar_desoto { double il; double i0; double a; double rs; double rsh; } rm_solar_desoto;
+capi rm_solar_desoto_f32 | typedef struct rm_solar_desoto_f32 { float il; float i0; float a; float rs; float rsh; } rm_solar_desoto_f32;
+capi rm_solar_max_power | typedef struct rm_solar_max_power { double v_mp; double i_mp; double p_mp; double i_sc; double v_oc; double fill_factor; } rm_solar_max_power;
+capi rm_solar_max_power_f32 | typedef struct rm_solar_max_power_f32 { float v_mp; float i_mp; float p_mp; float i_sc; float v_oc; float fill_factor; } rm_solar_max_power_f32;
 capi rm_solar_error_detail | typedef struct rm_solar_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_solar_error_detail;
 capi rm_solar_surface_orientation | typedef struct rm_solar_surface_orientation { double surface_tilt; double surface_azimuth; } rm_solar_surface_orientation;
 capi rm_solar_surface_orientation_f32 | typedef struct rm_solar_surface_orientation_f32 { float surface_tilt; float surface_azimuth; } rm_solar_surface_orientation_f32;
+capi rm_solar_perez_parts | typedef struct rm_solar_perez_parts { double isotropic; double circumsolar; double horizon; } rm_solar_perez_parts;
+capi rm_solar_perez_parts_f32 | typedef struct rm_solar_perez_parts_f32 { float isotropic; float circumsolar; float horizon; } rm_solar_perez_parts_f32;
 capi rm_solar_sun_times | typedef struct rm_solar_sun_times { double transit; double sunrise; double sunset; } rm_solar_sun_times;
 capi rm_solar_analytic_position | typedef struct rm_solar_analytic_position { double zenith; double azimuth; } rm_solar_analytic_position;
 capi rm_solar_analytic_position_f32 | typedef struct rm_solar_analytic_position_f32 { float zenith; float azimuth; } rm_solar_analytic_position_f32;
@@ -81,6 +125,7 @@ capi rm_solar_unix_to_julian_day | int32_t rm_solar_unix_to_julian_day(double se
 capi rm_solar_spa_geocentric | int32_t rm_solar_spa_geocentric(double jd, double delta_t, rm_solar_geocentric *out, rm_solar_error_detail *detail);
 capi rm_solar_spa_topocentric | int32_t rm_solar_spa_topocentric(const rm_solar_geocentric *geocentric, const rm_solar_site *site, rm_solar_topocentric *out, rm_solar_error_detail *detail);
 capi rm_solar_solar_position | int32_t rm_solar_solar_position(double jd, double delta_t, const rm_solar_site *site, rm_solar_topocentric *out, rm_solar_error_detail *detail);
+capi rm_solar_panel_energy_day | int32_t rm_solar_panel_energy_day(int32_t year, uint32_t month, uint32_t day, double utc_offset_hours, const rm_solar_site *site, const rm_solar_panel *panel, const rm_solar_clear_sky *sky, uint32_t steps, rm_solar_panel_energy_day_record *out, rm_solar_error_detail *detail);
 capi rm_solar_cos_angle_of_incidence | int32_t rm_solar_cos_angle_of_incidence(double surface_tilt, double surface_azimuth, double solar_zenith, double solar_azimuth, double *out, rm_solar_error_detail *detail);
 capi rm_solar_cos_angle_of_incidence_f32 | int32_t rm_solar_cos_angle_of_incidence_f32(float surface_tilt, float surface_azimuth, float solar_zenith, float solar_azimuth, float *out, rm_solar_error_detail *detail);
 capi rm_solar_relative_air_mass | int32_t rm_solar_relative_air_mass(double zenith, double *out, rm_solar_error_detail *detail);
@@ -95,6 +140,12 @@ capi rm_solar_ineichen_perez | int32_t rm_solar_ineichen_perez(double zenith, do
 capi rm_solar_ineichen_perez_f32 | int32_t rm_solar_ineichen_perez_f32(float zenith, float air_mass, float linke_turbidity, float altitude, float dni_extra, rm_solar_components_f32 *out, rm_solar_error_detail *detail);
 capi rm_solar_clearness_index | int32_t rm_solar_clearness_index(double ghi, double zenith, double dni_extra, double *out, rm_solar_error_detail *detail);
 capi rm_solar_clearness_index_f32 | int32_t rm_solar_clearness_index_f32(float ghi, float zenith, float dni_extra, float *out, rm_solar_error_detail *detail);
+capi rm_solar_airmass_kasten1966 | int32_t rm_solar_airmass_kasten1966(double zenith, double *out, rm_solar_error_detail *detail);
+capi rm_solar_airmass_kasten1966_f32 | int32_t rm_solar_airmass_kasten1966_f32(float zenith, float *out, rm_solar_error_detail *detail);
+capi rm_solar_disc_kn | int32_t rm_solar_disc_kn(double kt, double airmass, double *out, rm_solar_error_detail *detail);
+capi rm_solar_disc_kn_f32 | int32_t rm_solar_disc_kn_f32(float kt, float airmass, float *out, rm_solar_error_detail *detail);
+capi rm_solar_disc | int32_t rm_solar_disc(double ghi, double zenith, double i0_normal, double airmass_absolute, double *out, rm_solar_error_detail *detail);
+capi rm_solar_disc_f32 | int32_t rm_solar_disc_f32(float ghi, float zenith, float i0_normal, float airmass_absolute, float *out, rm_solar_error_detail *detail);
 capi rm_solar_erbs_diffuse_fraction | int32_t rm_solar_erbs_diffuse_fraction(double clearness_index, double *out, rm_solar_error_detail *detail);
 capi rm_solar_erbs_diffuse_fraction_f32 | int32_t rm_solar_erbs_diffuse_fraction_f32(float clearness_index, float *out, rm_solar_error_detail *detail);
 capi rm_solar_erbs | int32_t rm_solar_erbs(double ghi, double zenith, double dni_extra, rm_solar_components *out, rm_solar_error_detail *detail);
@@ -123,6 +174,18 @@ capi rm_solar_pvsyst_temperature | int32_t rm_solar_pvsyst_temperature(double po
 capi rm_solar_pvsyst_temperature_f32 | int32_t rm_solar_pvsyst_temperature_f32(float poa_global, float temp_air, float wind_speed, float u_c, float u_v, float module_efficiency, float alpha_absorption, float *out, rm_solar_error_detail *detail);
 capi rm_solar_delta_t | int32_t rm_solar_delta_t(double year, double *out, rm_solar_error_detail *detail);
 capi rm_solar_delta_t_f32 | int32_t rm_solar_delta_t_f32(float year, float *out, rm_solar_error_detail *detail);
+capi rm_solar_desoto_parameters | int32_t rm_solar_desoto_parameters(double s, double t_cell, double alpha_sc, double a_ref, double il_ref, double i0_ref, double rsh_ref, double rs, double eg_ref, double deg_dt, rm_solar_desoto *out, rm_solar_error_detail *detail);
+capi rm_solar_desoto_parameters_f32 | int32_t rm_solar_desoto_parameters_f32(float s, float t_cell, float alpha_sc, float a_ref, float il_ref, float i0_ref, float rsh_ref, float rs, float eg_ref, float deg_dt, rm_solar_desoto_f32 *out, rm_solar_error_detail *detail);
+capi rm_solar_current_at_voltage | int32_t rm_solar_current_at_voltage(double v, double il, double i0, double a, double rs, double rsh, double *out, rm_solar_error_detail *detail);
+capi rm_solar_current_at_voltage_f32 | int32_t rm_solar_current_at_voltage_f32(float v, float il, float i0, float a, float rs, float rsh, float *out, rm_solar_error_detail *detail);
+capi rm_solar_voltage_at_current | int32_t rm_solar_voltage_at_current(double i, double il, double i0, double a, double rs, double rsh, double *out, rm_solar_error_detail *detail);
+capi rm_solar_voltage_at_current_f32 | int32_t rm_solar_voltage_at_current_f32(float i, float il, float i0, float a, float rs, float rsh, float *out, rm_solar_error_detail *detail);
+capi rm_solar_open_circuit_voltage | int32_t rm_solar_open_circuit_voltage(double il, double i0, double a, double rs, double rsh, double *out, rm_solar_error_detail *detail);
+capi rm_solar_open_circuit_voltage_f32 | int32_t rm_solar_open_circuit_voltage_f32(float il, float i0, float a, float rs, float rsh, float *out, rm_solar_error_detail *detail);
+capi rm_solar_short_circuit_current | int32_t rm_solar_short_circuit_current(double il, double i0, double a, double rs, double rsh, double *out, rm_solar_error_detail *detail);
+capi rm_solar_short_circuit_current_f32 | int32_t rm_solar_short_circuit_current_f32(float il, float i0, float a, float rs, float rsh, float *out, rm_solar_error_detail *detail);
+capi rm_solar_max_power_point | int32_t rm_solar_max_power_point(double il, double i0, double a, double rs, double rsh, rm_solar_max_power *out, rm_solar_error_detail *detail);
+capi rm_solar_max_power_point_f32 | int32_t rm_solar_max_power_point_f32(float il, float i0, float a, float rs, float rsh, rm_solar_max_power_f32 *out, rm_solar_error_detail *detail);
 capi rm_solar_error_kind | int32_t rm_solar_error_kind(int32_t code);
 capi rm_solar_error_kind_name | const char *rm_solar_error_kind_name(int32_t code);
 capi rm_solar_version | const char *rm_solar_version(void);
@@ -172,6 +235,10 @@ capi rm_solar_daily_extraterrestrial_horizontal | int32_t rm_solar_daily_extrate
 capi rm_solar_daily_extraterrestrial_horizontal_f32 | int32_t rm_solar_daily_extraterrestrial_horizontal_f32(float latitude, float declination, float dni_extra, float *out, rm_solar_error_detail *detail);
 capi rm_solar_reindl_sky_diffuse | int32_t rm_solar_reindl_sky_diffuse(double surface_tilt, double surface_azimuth, double solar_zenith, double solar_azimuth, double dni, double ghi, double dhi, double dni_extra, double *out, rm_solar_error_detail *detail);
 capi rm_solar_reindl_sky_diffuse_f32 | int32_t rm_solar_reindl_sky_diffuse_f32(float surface_tilt, float surface_azimuth, float solar_zenith, float solar_azimuth, float dni, float ghi, float dhi, float dni_extra, float *out, rm_solar_error_detail *detail);
+capi rm_solar_perez_sky_diffuse | int32_t rm_solar_perez_sky_diffuse(double surface_tilt, double surface_azimuth, double solar_zenith, double solar_azimuth, double dni, double dhi, double dni_extra, double airmass_absolute, double *out, rm_solar_error_detail *detail);
+capi rm_solar_perez_sky_diffuse_f32 | int32_t rm_solar_perez_sky_diffuse_f32(float surface_tilt, float surface_azimuth, float solar_zenith, float solar_azimuth, float dni, float dhi, float dni_extra, float airmass_absolute, float *out, rm_solar_error_detail *detail);
+capi rm_solar_perez_components | int32_t rm_solar_perez_components(double surface_tilt, double surface_azimuth, double solar_zenith, double solar_azimuth, double dni, double dhi, double dni_extra, double airmass_absolute, rm_solar_perez_parts *out, rm_solar_error_detail *detail);
+capi rm_solar_perez_components_f32 | int32_t rm_solar_perez_components_f32(float surface_tilt, float surface_azimuth, float solar_zenith, float solar_azimuth, float dni, float dhi, float dni_extra, float airmass_absolute, rm_solar_perez_parts_f32 *out, rm_solar_error_detail *detail);
 capi rm_solar_klucher_sky_diffuse | int32_t rm_solar_klucher_sky_diffuse(double surface_tilt, double surface_azimuth, double solar_zenith, double solar_azimuth, double ghi, double dhi, double *out, rm_solar_error_detail *detail);
 capi rm_solar_klucher_sky_diffuse_f32 | int32_t rm_solar_klucher_sky_diffuse_f32(float surface_tilt, float surface_azimuth, float solar_zenith, float solar_azimuth, float ghi, float dhi, float *out, rm_solar_error_detail *detail);
 capi rm_solar_king_sky_diffuse | int32_t rm_solar_king_sky_diffuse(double surface_tilt, double solar_zenith, double ghi, double dhi, double *out, rm_solar_error_detail *detail);
