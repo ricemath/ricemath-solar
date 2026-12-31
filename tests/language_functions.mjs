@@ -24,6 +24,9 @@ const bad = (...args) => {
 };
 put('capi/include/ricemath_solar.h', 'int rm_solar_alpha(void);\nint rm_solar_beta(void);\n');
 put('go/api.go', 'func Alpha() {}\n');
+mkdirSync(join(root, 'go/tests'));
+put('go/tests/helper.go', 'func Beta() {}\n');
+put('go/beta_test.go', 'func Beta() {}\n');
 assert.match(bad(), /go: beta is absent/);
 assert.match(good('--self-test'), /languages: good/);
 good('--write');
@@ -57,4 +60,17 @@ assert.match(mismatch, /rm_solar_extra is in the library and not in the header/)
 put('symbols.c', 'int rm_solar_alpha(void) { return 0; }\nint rm_solar_beta(void) { return 0; }\n');
 compile();
 good('--exports', library);
+
+// A broken missing-function diagnostic must make the self-test name the victim.
+const selfTest = spawnSync('python3', ['-I', '-c', `
+import runpy
+import sys
+module = runpy.run_path(sys.argv[1])
+self_test = module["self_test"]
+self_test.__globals__["check"] = lambda lost, rows, gaps: []
+assert self_test(["alpha"], {"go": {"alpha"}}) == [
+    "self-test: go: the absent function alpha was not found"
+]
+`, join(root, 'tools/check_language_functions.py')], { encoding: 'utf8' });
+assert.equal(selfTest.status, 0, selfTest.stderr);
 console.log('language functions: CLI regression tests passed');
