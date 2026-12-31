@@ -9,6 +9,7 @@ use Exporter qw(import);
 our $VERSION = 'v0.1.2';
 use Math::RiceMath::Solar::FFI;
 use Math::RiceMath::Solar::Measured;
+use Math::RiceMath::Solar::Bulk;
 our @EXPORT_OK;
 my @table = map { [ split /\s+/xms, $_ ] } split /\n/xms, <<'FUNCTIONS';
 cos_angle_of_incidence rm_solar_cos_angle_of_incidence surface_tilt surface_azimuth solar_zenith solar_azimuth
@@ -83,6 +84,7 @@ disc_kn rm_solar_disc_kn kt airmass
 disc rm_solar_disc ghi zenith i0_normal airmass_absolute
 perez_sky_diffuse rm_solar_perez_sky_diffuse surface_tilt surface_azimuth solar_zenith solar_azimuth dni dhi dni_extra airmass_absolute
 PART3
+Math::RiceMath::Solar::Bulk::register( $_->[0], scalar( @{$_} ) - 2 ) for @table, @part3;
 my %twin = map { $_ => 1 } qw(analytic_sun_position sapm_iam table_iam
     desoto_parameters current_at_voltage voltage_at_current open_circuit_voltage
     short_circuit_current max_power_point perez_components);
@@ -124,6 +126,10 @@ for my $name ( Math::RiceMath::Solar::FFI::special_names() ) {
         );
     }
 }
+
+sub function_id { return Math::RiceMath::Solar::Bulk::function_id(@_) }
+sub call_stats { return Math::RiceMath::Solar::Bulk::call_stats(@_) }
+sub stats_merge { return Math::RiceMath::Solar::Bulk::stats_merge(@_) }
 
 my ( $delta_t, $delta_t_f32 );
 
@@ -174,6 +180,19 @@ This document describes version v0.1.1 of Math::RiceMath::Solar.
 
     # Panel temperature from the Faiman model.
     printf "Faiman temperature: %.6f C\n", faiman_temperature( 800, 20, 2, 25, 6.84 );
+
+    panel_energy_day(year, month, day, utc_offset_hours, site, panel, sky, steps)
+
+=head1 BULK STATISTICS
+
+Call C<function_id(name)> to resolve a scalar bulk function. C<call_stats(name,
+inputs, first_row)> takes an array of input arrays (one value broadcasts), and
+returns a hash with C<values>, C<status>, and C<stats>. The optional first row
+number defaults to zero. Statistics describe successful results, excluding failed
+rows. C<stats> retains native merge state and has C<count>, C<failed>, C<mean>,
+C<std_dev>, C<min>, C<max>, C<min_row>, and C<max_row> accessors. This interface
+requests summary statistics. C<stats_merge(destination, source)> adds summaries
+and returns the destination. Both functions call the native C statistics API.
 
 =head1 DESCRIPTION
 

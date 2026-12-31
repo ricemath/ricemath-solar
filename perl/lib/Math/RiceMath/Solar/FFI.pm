@@ -102,12 +102,44 @@ package Math::RiceMath::Solar::FFI::MaxPowerF32 {
     FFI::Platypus::Record::record_layout_1( map { ( 'float', $_ ) }
             qw(v_mp i_mp p_mp i_sc v_oc fill_factor) );
 }
+package Math::RiceMath::Solar::FFI::Panel {
+    FFI::Platypus::Record::record_layout_1( map { ( 'double', $_ ) }
+            qw(tilt azimuth area_m2 efficiency) );
+}
+
+package Math::RiceMath::Solar::FFI::ClearSky {
+    FFI::Platypus::Record::record_layout_1( map { ( 'double', $_ ) }
+            qw(linke_turbidity albedo solar_constant delta_t) );
+}
+
+package Math::RiceMath::Solar::FFI::PanelEnergy {
+    FFI::Platypus::Record::record_layout_1(
+        ( map { ( 'double', $_ ) } qw(beam sky_diffuse ground_reflected plane_energy
+                horizontal_energy peak_irradiance peak_hour sun_hours output_kwh) ),
+        sint32 => 'has_peak_hour'
+    );
+}
+
+package Math::RiceMath::Solar::FFI::BulkStats {
+    # The summary is inline in rm_solar_bulk_stats; retain its state for C merges.
+    FFI::Platypus::Record::record_layout_1(
+        uint64 => 'size', uint64 => 'first_row', uint32 => 'parts', uint32 => 'reserved',
+        uint64 => 'count', uint64 => 'failed', double => 'mean', double => 'std_dev',
+        uint32 => 'has_min', uint32 => 'has_max', uint64 => 'min_row', double => 'min',
+        uint64 => 'max_row', double => 'max', uint64 => 'state_valid', 'uint64[12]' => 'state',
+        uint64 => 'limit_count', opaque => 'limits', double => 'low', double => 'high',
+        uint64 => 'bins', opaque => 'counts', uint64 => 'below', uint64 => 'above',
+        uint64 => 'group_count', opaque => 'groups', uint64 => 'id_count', opaque => 'group_ids'
+    );
+}
+
 ## use critic (Modules::ProhibitMultiplePackages)
 my $ffi;
 my $prefix = 'Math::RiceMath::Solar::FFI::';
 
 # Name => [ argument kinds, result record class or empty ]. T is double or float.
 my %special = (
+    panel_energy_day => [ [qw(int32 uint32 uint32 T Site Panel ClearSky uint32)], 'PanelEnergy' ],
     julian_day            => [ [qw(int32 uint32 T)],      q{} ],
     unix_to_julian_day    => [ [qw(T)],                   q{} ],
     spa_geocentric        => [ [qw(T T)],                 'Geocentric' ],
@@ -126,6 +158,8 @@ my %special = (
     perez_components      => [ [qw(T T T T T T T T)],     'PerezParts' ],
 );
 my %fields = (
+    PanelEnergy => [qw(beam sky_diffuse ground_reflected plane_energy horizontal_energy
+        peak_irradiance peak_hour sun_hours output_kwh has_peak_hour)],
     PerezParts  => [qw(isotropic circumsolar horizon)],
     Topocentric =>
         [qw(hour_angle right_ascension declination elevation_uncorrected elevation zenith azimuth)],
