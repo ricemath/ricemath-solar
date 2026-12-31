@@ -65,21 +65,24 @@ mod tests {
 
     #[test]
     fn faiman_temperature_batch_forms() {
-        assert_eq!(faiman_temperature_batch_ratio(&[1_000_i64], &[25_i64], &[0_i64], (25.0, 6.84), &mut out, &mut [0.0; 64]), super::super::faiman_temperature_batch(&[1_000.0], &[25.0], &[0.0], (25.0, 6.84), &mut out));
+        let mut out = [Ok(0.0); 64];
+        assert_eq!(faiman_temperature_batch_ratio(&[1_000_i64], &[25_i64], &[0_i64], (25.0, 6.84), &mut out, &mut [0.0; 64]), Ok(super::super::faiman_temperature_batch(&[1_000.0], &[25.0], &[0.0], (25.0, 6.84), &mut out)));
         let big = faiman_temperature_batch_ratio(&[9_007_199_254_740_993_i64], &[25_i64], &[0_i64], (25.0, 6.84), &mut out, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("poa_global")));
     }
 
     #[test]
     fn pvsyst_temperature_batch_forms() {
-        assert_eq!(pvsyst_temperature_batch_ratio(&[0_i64], &[25_i64], &[2_i64], [29.0, 0.0, 0.1, 0.9], &mut out, &mut [0.0; 64]), super::super::pvsyst_temperature_batch(&[0.0], &[25.0], &[2.0], [29.0, 0.0, 0.1, 0.9], &mut out));
+        let mut out = [Ok(0.0); 64];
+        assert_eq!(pvsyst_temperature_batch_ratio(&[0_i64], &[25_i64], &[2_i64], [29.0, 0.0, 0.1, 0.9], &mut out, &mut [0.0; 64]), Ok(super::super::pvsyst_temperature_batch(&[0.0], &[25.0], &[2.0], [29.0, 0.0, 0.1, 0.9], &mut out)));
         let big = pvsyst_temperature_batch_ratio(&[9_007_199_254_740_993_i64], &[25_i64], &[2_i64], [29.0, 0.0, 0.1, 0.9], &mut out, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("poa_global")));
     }
 
     #[test]
     fn ross_temperature_batch_forms() {
-        assert_eq!(ross_temperature_batch_ratio(&[800_i64], &[25_i64], 45_i64, &mut out, &mut [0.0; 64]), super::super::ross_temperature_batch(&[800.0], &[25.0], 45.0, &mut out));
+        let mut out = [Ok(0.0); 64];
+        assert_eq!(ross_temperature_batch_ratio(&[800_i64], &[25_i64], 45_i64, &mut out, &mut [0.0; 64]), Ok(super::super::ross_temperature_batch(&[800.0], &[25.0], 45.0, &mut out)));
         let big = ross_temperature_batch_ratio(&[9_007_199_254_740_993_i64], &[25_i64], 45_i64, &mut out, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("poa_global")));
     }
