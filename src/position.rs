@@ -404,8 +404,3 @@ pub use uncertain_spa::{
     SiteU, SunTimesP, SunTimesU, TopocentricP, TopocentricU, solar_position_propagate,
     solar_position_u, sun_rise_transit_set_propagate, sun_rise_transit_set_u,
 };
-
-#[rustfmt::skip]
-#[path = "generated/position.rs"]
-mod forms;
-pub use forms::*;

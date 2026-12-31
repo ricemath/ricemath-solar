@@ -252,11 +252,6 @@ pub fn spa_geocentric(jd: f64, delta_t: f64) -> Result<Geocentric, Error> {
 #[path = "generated/spa_terms.rs"]
 mod spa_terms;
 
-#[rustfmt::skip]
-#[path = "generated/spa_geocentric.rs"]
-mod forms;
-pub use forms::*;
-
 #[cfg(test)]
 mod tests {
     use super::equation_of_time;
