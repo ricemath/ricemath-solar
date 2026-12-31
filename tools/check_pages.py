@@ -105,8 +105,12 @@ def page_faults(text: str, canonical: dict[str, str], *, catalog: bool = False,
     if not catalog and not placeholder and "## Release notes" not in text.splitlines():
         faults.append("missing Release notes section")
     front, marker, notes = text.partition("\n## Technical notes\n")
-    for match in REGISTRY_ABSENCE.finditer(text):
-        faults.append(f"registry absence claim: {match.group(0).strip()}")
+    for line in text.splitlines():
+        # Platform tables can state which rows lack ready packages; keep those rows intact.
+        if line.lstrip().startswith("|"):
+            continue
+        for match in REGISTRY_ABSENCE.finditer(line):
+            faults.append(f"registry absence claim: {match.group(0).strip()}")
     if marker and re.search(r"^## ", notes, re.MULTILINE):
         faults.append("Technical notes must be the last section")
     faults.extend(f"banned text: {word}" for word in BANNED if word.casefold() in front.casefold())
