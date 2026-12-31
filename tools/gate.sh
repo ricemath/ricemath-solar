@@ -79,7 +79,7 @@ $target
   fi
   if command -v cargo >/dev/null 2>&1; then
     for tool in fmt clippy; do
-      cargo "$tool" --version >/dev/null 2>&1 || missing+=("Rust component $tool")
+      cargo "$tool" --version >/dev/null 2>&1 || missing+=("Rust component ${tool/fmt/rustfmt}")
     done
   fi
   if command -v perl >/dev/null 2>&1; then
@@ -123,7 +123,7 @@ require_tools aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cobc cp
   prove python3 R Rscript ruff rustup rustc staticcheck tsc wine x86_64-w64-mingw32-gcc \
   eslint prettier java javac javadoc jar dotnet pyright maturin gprbuild gprls gnatformat gnatcheck \
   kotlinc php swift bash sh git dirname readlink find sort grep sed awk cat cmp diff cp mv ln \
-  mkdir mktemp tar gzip unzip env nice make tee touch cut rmdir rm tail ld as ar basename pkg-config "${proof_tools[@]}"
+  mkdir mktemp tar gzip unzip env nice make tee touch cut rmdir rm tail ld as ar basename pkg-config head uname "${proof_tools[@]}"
 
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.

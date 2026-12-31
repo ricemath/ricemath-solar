@@ -9,8 +9,8 @@ R3 no allow lint attribute (also in cfg_attr) in .rs files; each expect attribut
    no ruff suppression comment in .py files.
 R4 per file, the lint names in expect attributes plus each NOLINT, NOLINTNEXTLINE,
    cppcheck-suppress and Go nolint marker equal the counts of tools/lint/baseline.txt.
-R5 tools/lint/ruff-baseline.toml holds only `extend` and `[lint.extend-per-file-ignores]`; when
-   ruff is on PATH, its (file, code) pairs over tools/ and tests/ equal the findings of ruff.
+R5 tools/lint/ruff-baseline.toml holds only `extend` and `[lint.extend-per-file-ignores]`;
+   ruff must be on PATH; its (file, code) pairs over tools/ and tests/ equal its findings.
 R6 --self-test: a copy of the repository passes, and fails after each injected fault.
 Prints `check_lints: <path>: <fault>` per fault and exits 1; else prints the count of baseline
 exceptions.

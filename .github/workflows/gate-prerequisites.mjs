@@ -172,7 +172,7 @@ for (const [tool, args, message] of [
   ["perl", "-MTest2::V0 -e1", "Perl module Test2::V0"],
   ["python3", "-c import pytest", "Python module pytest"],
   ["Rscript", "-e library(testthat)", "R package testthat"],
-  ["cargo", "fmt --version", "Rust component fmt"],
+  ["cargo", "fmt --version", "Rust component rustfmt"],
   ["cargo", "clippy --version", "Rust component clippy"],
   ["python3", "-c import venv", "Python module venv"],
   ["python3", "-c import pip", "Python module pip"],
@@ -267,6 +267,29 @@ test("called gate scripts contain no missing-tool skips and have valid Bash synt
       assert.equal(result.status, 0, result.stderr);
     }
   }
+});
+
+test("lint checker reports a missing ruff instead of passing", (t) => {
+  const root = sandbox(t);
+  const python = spawnSync(
+    "python3",
+    ["-c", "import sys; print(sys.executable)"],
+    { encoding: "utf8" },
+  );
+  assert.equal(python.status, 0, python.stderr);
+  const result = spawnSync(
+    python.stdout.trim(),
+    ["-I", "tools/lint/check_lints.py"],
+    {
+      cwd: repository,
+      env: { HOME: root, PATH: root },
+      encoding: "utf8",
+      timeout: 5000,
+    },
+  );
+  assert.ifError(result.error);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout + result.stderr, /MISSING TOOL: ruff/);
 });
 
 function checkWorkflow(t, contents) {
