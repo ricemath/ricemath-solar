@@ -384,7 +384,7 @@ fn root_functions() -> Vec<String> {
     let mut names = Vec::new();
     for export in root.split("pub use ").skip(1) {
         let declaration = export.split(';').next().unwrap();
-        if ["error::", "float::", "types::"]
+        if ["error::", "float::", "number::", "types::"]
             .iter()
             .any(|prefix| declaration.starts_with(prefix))
         {
