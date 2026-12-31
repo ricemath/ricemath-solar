@@ -35,14 +35,39 @@ test_that("bad input gives an R error and R keeps running", {
   expect_equal(haurwitz_ghi(30), 888.271335, tolerance = 1e-8)
 })
 
-test_that("panel_energy_day gives one record for a clear day", {
-  day <- panel_energy_day(2026, 6, 21, 1, c(48, 11, 500, 954.6, 12, 0.5667),
-                          c(30, 180, 10, 0.2), c(3, 0.2, 1361, 69.2), 1440)
-  expect_named(day, c("beam", "sky_diffuse", "ground_reflected", "plane_energy", "horizontal_energy",
-                      "peak_irradiance", "peak_hour", "sun_hours", "output_kwh", "has_peak_hour"))
-  expect_equal(day[["plane_energy"]], day[["beam"]] + day[["sky_diffuse"]] + day[["ground_reflected"]], tolerance = 1e-9)
-  expect_equal(round(day[["plane_energy"]], 1), 8262.2)
-  expect_equal(round(day[["output_kwh"]], 2), 16.52)
-  expect_error(panel_energy_day(2026, 6, 21, 1, c(48, 11, 500, 954.6, 12, 0.5667),
-                                c(30, 180, 10, 0.2), c(3, 0.2, 1361, 69.2), 1))
+test_that("panel_energy_day transports every field of native records", {
+  manifest <- testthat::test_path("..", "..", "..", "Cargo.toml")
+  skip_if_not(file.exists(manifest), "transport records require a repository checkout")
+  records <- system2("nice", c("-n", "10", "cargo", "run", "--offline", "--locked", "-j", "2", "--quiet",
+                               "--manifest-path", shQuote(manifest), "--example", "panel_energy_day_records"), stdout = TRUE)
+  expect_null(attr(records, "status"))
+  expect_length(records, 4)
+  fields <- c("beam", "sky_diffuse", "ground_reflected", "plane_energy", "horizontal_energy",
+              "peak_irradiance", "peak_hour", "sun_hours", "output_kwh", "has_peak_hour")
+  for (line in records) {
+    words <- strsplit(trimws(line), " +")[[1]]
+    bytes <- as.raw(strtoi(substring(paste0(words, collapse = ""),
+                                     seq(1, 29 * 16, 2), seq(2, 29 * 16, 2)), 16))
+    v <- readBin(bytes, "double", n = 29, size = 8, endian = "big")
+    day <- panel_energy_day(v[1], v[2], v[3], v[4], v[5:10], v[11:14], v[15:18], v[19])
+    expect_named(day, fields)
+    expected <- v[20:29]
+    if (expected[10] == 0) {
+      expect_true(is.na(day[["peak_hour"]]))
+      expected[7] <- NA_real_
+    }
+    expect_identical(unname(day), expected)
+  }
+})
+
+test_that("panel_energy_day rejects malformed dates and integer inputs", {
+  site <- c(48, 11, 500, 954.6, 12, 0.5667)
+  panel <- c(30, 180, 10, 0.2)
+  sky <- c(3, 0.2, 1361, 69.2)
+  for (steps in c(1, 24.5, NaN, Inf, -1, 2^32)) {
+    expect_error(panel_energy_day(2026, 6, 21, 1, site, panel, sky, steps), "steps")
+  }
+  expect_error(panel_energy_day(2026, 2, 30, 1, site, panel, sky, 24), "day")
+  expect_error(panel_energy_day(2026.5, 6, 21, 1, site, panel, sky, 24), "year")
+  expect_error(panel_energy_day(2026, 6, 21, 1, c(1, 2), panel, sky, 24), "numeric vector")
 })

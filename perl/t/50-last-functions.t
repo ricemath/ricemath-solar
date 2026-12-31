@@ -35,11 +35,11 @@ if ( -d "$Bin/../../tests/data" ) {
             ok( $result->{values}[$i] != $result->{values}[$i], "grid row $i is NaN" );
         }
     }
-    my @left   = map { [ @{$_}[ 0 .. 2 ] ] } @inputs;
-    my @right  = map { [ @{$_}[ 3 .. $#rows ] ] } @inputs;
-    my $a      = Math::RiceMath::Solar::call_stats( 'closure_ghi', \@left,  100 );
-    my $b      = Math::RiceMath::Solar::call_stats( 'closure_ghi', \@right, 103 );
-    my $merged = Math::RiceMath::Solar::stats_merge( $a->{stats}, $b->{stats} );
+    my @first_chunk  = map { [ @{$_}[ 0 .. 2 ] ] } @inputs;
+    my @second_chunk = map { [ @{$_}[ 3 .. $#rows ] ] } @inputs;
+    my $a            = Math::RiceMath::Solar::call_stats( 'closure_ghi', \@first_chunk,  100 );
+    my $b            = Math::RiceMath::Solar::call_stats( 'closure_ghi', \@second_chunk, 103 );
+    my $merged       = Math::RiceMath::Solar::stats_merge( $a->{stats}, $b->{stats} );
     for my $field (qw(count failed min max min_row max_row)) {
         is( $merged->$field(), $result->{stats}->$field(), "merged $field" );
     }
@@ -74,10 +74,12 @@ if ( -e "$Bin/../../Cargo.toml" ) {
         '--quiet', '--manifest-path', "$Bin/../../Cargo.toml", '--example',
         'panel_energy_day_records'
         or croak "Cannot run panel record generator: $!";
+    my @records = <$records>;
+    ok( close $records, 'native record generator succeeds' );
     my @fields = qw(beam sky_diffuse ground_reflected plane_energy horizontal_energy
         peak_irradiance peak_hour sun_hours output_kwh has_peak_hour);
     my $count = 0;
-    while ( my $line = <$records> ) {
+    for my $line (@records) {
         my @hex  = split /\s+/xms, $line;
         my @v    = map { unpack 'd>', pack 'H*', $_ } @hex;
         my $site = {
@@ -100,7 +102,6 @@ if ( -e "$Bin/../../Cargo.toml" ) {
         }
         $count++;
     }
-    ok( close $records, 'native record generator succeeds' );
     is( $count, 4, 'summer, winter, coarse steps, polar night' );
 }
 my $site = {
