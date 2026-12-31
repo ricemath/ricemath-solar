@@ -6,7 +6,7 @@ set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.local/opt/gnatcheck/gate-bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
-cd "$(dirname "$0")/.."
+cd "${BASH_SOURCE[0]%/*}/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
@@ -42,8 +42,8 @@ require_tools() {
   if command -v rustup >/dev/null 2>&1; then
     installed_targets=$(list_installed_targets) || missing+=("rustup target list --installed")
     installed_targets="
-    $installed_targets
-    "
+$installed_targets
+"
     if ! targets_cover "$installed_targets"; then
       # The toolchain file can select a channel install that omits a target the
       # same compiler already has under its versioned toolchain name.
@@ -56,8 +56,8 @@ require_tools() {
         esac
         alt=$(list_installed_targets "$name" 2>/dev/null) || continue
         alt="
-    $alt
-    "
+$alt
+"
         targets_cover "$alt" || continue
         comps=$(rustup component list --installed --toolchain "$name" 2>/dev/null) || continue
         case "$comps" in *rustfmt*) ;; *) continue ;; esac

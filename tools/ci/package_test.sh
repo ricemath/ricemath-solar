@@ -21,7 +21,7 @@ pkg="${dirs[0]}"
 mkdir -p "$pkg/$core"
 cp -R "$core/." "$pkg/$core/"
 for tool in cargo rustc cc gcc ld as ar; do
-  found=$(command -v "$tool") || { echo "package test: $tool not found" >&2; exit 1; }
+  found=$(command -v "$tool") || { echo "MISSING TOOL: $tool" >&2; exit 1; }
   ln -s "$found" "$bin/$tool"
 done
 cd "$pkg"

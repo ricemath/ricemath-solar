@@ -264,7 +264,7 @@ def r5(root: pathlib.Path) -> list[str]:
     want = {(f, c) for f, codes in lint.get("extend-per-file-ignores", {}).items() for c in codes}
     ruff = shutil.which("ruff")
     if ruff is None:
-        return []
+        return ["MISSING TOOL: ruff"]
     py = [str(p.relative_to(root)) for p in files(root, (".py",))
           if p.relative_to(root).parts[0] in ("tools", "tests")]
     stdout = asyncio.run(_ruff_json(ruff, root, py))
