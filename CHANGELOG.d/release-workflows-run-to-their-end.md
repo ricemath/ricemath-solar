@@ -1,0 +1,1 @@
+- Release workflows: cpan installs cpanm and sets PERL5LIB, the tag check keeps the v on both sides, maven uses setup-java (Temurin 25), c-release defines LIB_WASM_PACKAGE and LIB_REPLAY_EXAMPLE. No other fault found in release.yml, npm.yml, wheels.yml, nuget.yml. New test tests/release_workflows.rs.

@@ -12,6 +12,8 @@ permissions:
 env:
   LIB_CAPI_PACKAGE: ricemath-solar-capi
   LIB_CAPI_FILE: ricemath_solar_capi
+  LIB_WASM_PACKAGE: ricemath-solar-wasm
+  LIB_REPLAY_EXAMPLE: fixture_results
   LIB_HEADER: ricemath_solar.h
   LIB_HEADER_UNCERTAIN: ricemath_solar_uncertain.h
   CARGO_BUILD_JOBS: '2'

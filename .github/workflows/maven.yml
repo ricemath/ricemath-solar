@@ -93,13 +93,11 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: java/target/native-staging/native
-      - name: Install JDK 22
-        run: |
-          mkdir -p "$RUNNER_TEMP/jdk"
-          curl -fsSL -o "$RUNNER_TEMP/jdk.tgz" "https://api.adoptium.net/v3/binary/latest/22/ga/linux/x64/jdk/hotspot/normal/eclipse"
-          tar -xzf "$RUNNER_TEMP/jdk.tgz" -C "$RUNNER_TEMP/jdk" --strip-components=1
-          echo "JAVA_HOME=$RUNNER_TEMP/jdk" >> "$GITHUB_ENV"
-          echo "$RUNNER_TEMP/jdk/bin" >> "$GITHUB_PATH"
+      - name: Set up Java
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Check that the jar folder holds all five platforms
         run: |
           for platform in linux-x86_64 linux-aarch64 macos-x86_64 macos-aarch64 windows-x86_64; do
@@ -146,18 +144,11 @@ jobs:
         with:
           name: java-jar
           path: artifact
-      - name: Install JDK 22
-        run: |
-          mkdir -p "$RUNNER_TEMP/jdk"
-          curl -fsSL -o "$RUNNER_TEMP/jdk.pkg" "https://api.adoptium.net/v3/binary/latest/22/ga/${{ matrix.jdk }}/jdk/hotspot/normal/eclipse"
-          if [[ "$RUNNER_OS" == Windows ]]; then
-            unzip -q "$RUNNER_TEMP/jdk.pkg" -d "$RUNNER_TEMP/jdk"
-          else
-            tar -xzf "$RUNNER_TEMP/jdk.pkg" -C "$RUNNER_TEMP/jdk"
-          fi
-          home=$(dirname "$(dirname "$(find "$RUNNER_TEMP/jdk" -name 'javac*' -path '*bin*' | head -n 1)")")
-          echo "JAVA_HOME=$home" >> "$GITHUB_ENV"
-          echo "$home/bin" >> "$GITHUB_PATH"
+      - name: Set up Java
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Replay from the jar
         run: |
           unset RICEMATH_SOLAR_LIB
@@ -206,14 +197,12 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: java/target/native-staging/native
-      - name: Install JDK 22
+      - name: Set up Java
         if: env.SKIP != 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/jdk"
-          curl -fsSL -o "$RUNNER_TEMP/jdk.tgz" "https://api.adoptium.net/v3/binary/latest/22/ga/linux/x64/jdk/hotspot/normal/eclipse"
-          tar -xzf "$RUNNER_TEMP/jdk.tgz" -C "$RUNNER_TEMP/jdk" --strip-components=1
-          echo "JAVA_HOME=$RUNNER_TEMP/jdk" >> "$GITHUB_ENV"
-          echo "$RUNNER_TEMP/jdk/bin" >> "$GITHUB_PATH"
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Sign and deploy to Maven Central
         if: env.SKIP != 'true'
         env:
