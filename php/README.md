@@ -1157,7 +1157,7 @@ Not in this language: abs, acos, asin, atan, atan2, call_batch, call_batch_f32, 
 
 ## Release notes
 
-No release yet.
+Release notes are listed in the repository changelog.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
