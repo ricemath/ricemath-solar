@@ -104,8 +104,8 @@ $target
     php -r 'exit(extension_loaded("ffi") ? 0 : 1);' >/dev/null 2>&1 || missing+=("PHP extension ffi")
   fi
   if command -v gprls >/dev/null 2>&1; then
-    # Resolve the same project as the test build without making probe files.
-    gprls -P ada/tests/ricemath_solar_tests.gpr >/dev/null 2>&1 || missing+=("Ada project aunit")
+    # Resolve AUnit without depending on generated test build directories.
+    gprls -P aunit >/dev/null 2>&1 || missing+=("Ada project aunit")
   fi
   if [ "${#missing[@]}" -ne 0 ]; then
     printf 'MISSING TOOL: %s\n' "${missing[@]}" >&2
@@ -123,7 +123,7 @@ require_tools aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cobc cp
   prove python3 R Rscript ruff rustup rustc staticcheck tsc wine x86_64-w64-mingw32-gcc \
   eslint prettier java javac javadoc jar dotnet pyright maturin gprbuild gprls gnatformat gnatcheck \
   kotlinc php swift bash sh git dirname readlink find sort grep sed awk cat cmp diff cp mv ln \
-  mkdir mktemp tar gzip unzip env nice make tee touch cut rmdir rm tail ld as ar "${proof_tools[@]}"
+  mkdir mktemp tar gzip unzip env nice make tee touch cut rmdir rm tail ld as ar basename pkg-config "${proof_tools[@]}"
 
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
@@ -637,7 +637,7 @@ if grep -Eq 'SPARK_Mode[[:space:]]*(=>[[:space:]]*On|\([[:space:]]*On[[:space:]]
   gnatprove -P ada/ricemath_solar.gpr --level=2 --mode=silver --warnings=error -j2 --subdirs=prove
 else echo "Ada: no SPARK units to prove"; fi
 step "Ada: AUnit tests (Float and Long_Float)"
-gprls -P ada/tests/ricemath_solar_tests.gpr >/dev/null 2>&1 || missing_tool "Ada project aunit"
+gprls -P aunit >/dev/null 2>&1 || missing_tool "Ada project aunit"
 gprbuild -j2 -P ada/tests/ricemath_solar_tests.gpr -p -q
 (cd ada && "$ADA_OBJ_DIR/bin/test_runner")
 step "Ada: the build left no file under ada/"
