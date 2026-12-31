@@ -34,3 +34,8 @@ diff -u cobol/examples/uncertain_example.expected "$out/uexample.out"
 # shellcheck disable=SC2086
 cobc -x $flags -o "$out/ureference" cobol/tests/uncertain_reference.cob cobol/src/rmsolar_u.cob "$lib" $ldf
 "$out/ureference" tests/data/uncertain_reference.tsv
+
+# Bulk calls and running statistics use the C layout from RMSOLAR-BULK.
+# shellcheck disable=SC2086
+cobc -x $flags -o "$out/bulk" cobol/tests/bulk.cob "$lib" $ldf
+"$out/bulk"

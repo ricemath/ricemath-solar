@@ -23,7 +23,7 @@ public static class DayTests
         foreach (string line in records.Trim().Split('\n'))
         {
             double[] a = line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
-                .Select(s => double.Parse(s, CultureInfo.InvariantCulture)).ToArray();
+                .Select(s => BitConverter.UInt64BitsToDouble(ulong.Parse(s, NumberStyles.HexNumber, CultureInfo.InvariantCulture))).ToArray();
             var site = new Site(a[4], a[5], a[6], a[7], a[8], a[9]);
             var panel = new Panel(a[10], a[11], a[12], a[13]);
             var sky = new ClearSky(a[14], a[15], a[16], a[17]);

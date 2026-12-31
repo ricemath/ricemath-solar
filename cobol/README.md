@@ -1280,13 +1280,30 @@ standard deviation are NaN). Get the text with `CALL "RM-NOTE-TEXT-U" USING RM-U
 The program `cobol/examples/uncertain_example.cob` shows the note text and the status;
 its output is in `cobol/examples/uncertain_example.expected`.
 
-### Missing: bulk call
+### Bulk calls and statistics
 
-The bulk call (one call for a whole column) is missing in COBOL. Rust, C, Python, R, MATLAB, Go, JavaScript, Java, C# and Fortran have it; read the [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md).
+`COPY RMSOLAR-BULK` declares the 64-bit C statistics record. Initialize it, set `RM-BULK-SIZE` to `LENGTH OF RM-BULK` (296 on this ABI), and set `RM-BULK-PARTS` to the desired bits: 1 summary, 2 limits, 4 histogram, 8 groups. Pointer fields must reference live caller-owned arrays for each selected part. A zero-filled summary is empty.
 
-### Missing: bulk statistics
+Find a function number with a zero-terminated name:
 
-The statistics of the bulk call (summary, limits, histogram, groups and merge) are missing in COBOL. Rust, C, Python, R, MATLAB, Go, JavaScript, Java, C# and Fortran have them; read the [guide to bulk data](https://github.com/ricemath/ricemath-solar/blob/main/docs/guide/bulk-data.md).
+```cobol
+CALL "rm_solar_bulk_function_id" USING
+    BY REFERENCE function-name function-id RM-ERROR-DETAIL
+    RETURNING code
+END-CALL
+CALL "rm_solar_bulk_call_stats" USING
+    BY VALUE function-id BY VALUE AS BINARY-LONG-LONG UNSIGNED rows
+    BY REFERENCE input-pointers BY VALUE 0
+    BY REFERENCE output-pointers row-codes RM-BULK RM-ERROR-DETAIL
+    RETURNING code
+END-CALL
+CALL "rm_solar_bulk_stats_merge" USING
+    BY REFERENCE RM-BULK source-stats RM-ERROR-DETAIL
+    RETURNING code
+END-CALL
+```
+
+`input-pointers` contains one pointer per argument; `output-pointers` contains one result pointer. A null lengths pointer uses `rows` elements per input; otherwise each length is `rows` or 1 for broadcast. Row codes are 0 success, 1 invalid input, 2 no value, 3 other. Failed rows produce NaN and are excluded from statistics. Set `RM-BULK-FIRST-ROW` for each chunk. Merge requires identical parts, limits, histogram edges and group counts; an incompatible merge fails without changing the destination. Function lookup rejects unknown names. The statistics describe formula results, not input uncertainty. See `cobol/tests/bulk.cob` for a complete call example.
 
 ## Release notes
 

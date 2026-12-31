@@ -3,6 +3,7 @@ with Ricemath_Solar.Geometry;
 with Ricemath_Solar.Clearsky;
 with Ricemath_Solar.Transposition;
 with Ricemath_Solar.Position;
+with Ricemath_Solar.Spa_Topocentric;
 
 package body Ricemath_Solar.Whole_Task is
    package G is new Geometry.Generic_Models (Long_Float);
@@ -74,7 +75,7 @@ package body Ricemath_Solar.Whole_Task is
          declare
             Fraction : constant Long_Float :=
               (Long_Float (K) + 0.5) / Long_Float (Steps);
-            P        : constant Position.Topocentric_Result :=
+            P        : constant Spa_Topocentric.Topocentric_Result :=
               Position.Solar_Position (Start + Fraction, Sky.Delta_T, Where);
          begin
             if not P.Ok then
