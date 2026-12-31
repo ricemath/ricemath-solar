@@ -31,10 +31,15 @@ fn installed_resource_equals_documented_catalogue() {
     python(&[
         "-c",
         r#"import importlib.resources
+import os
+import sys
 from pathlib import Path
 import pyrmathsolar
 resource = importlib.resources.files("pyrmathsolar").joinpath("assistant.json")
 assert resource.read_bytes() == Path("docs/assistant/functions.json").read_bytes()
+if os.environ.get("ASSISTANT_EXPECT_WHEEL"):
+    assert Path(pyrmathsolar.__file__).is_relative_to(Path(sys.prefix))
+    assert pyrmathsolar._backend is not None
 print("assistant resource equals documentation:", resource)
 "#,
     ]);

@@ -752,7 +752,7 @@
   "inputs": [{"name": "jd_0h_ut", "unit": "UT days", "meaning": "Julian day at midnight, ending in .5"}, {"name": "delta_t", "unit": "seconds", "meaning": "TT minus UT"}, {"name": "site", "unit": "see fields", "meaning": "Site, the observer location and air conditions"}],
   "outputs": [{"name": "transit", "unit": "day", "meaning": "transit; UT day fraction relative to the supplied midnight, may cross midnight"}, {"name": "sunrise", "unit": "day", "meaning": "sunrise; UT day fraction relative to the supplied midnight, may cross midnight"}, {"name": "sunset", "unit": "day", "meaning": "sunset; UT day fraction relative to the supplied midnight, may cross midnight"}],
   "forms": [],
-  "example": {"arguments": {"jd_0h_ut": 2452930.5, "delta_t": 67.0, "site": {"latitude": 39.742476, "longitude": -105.1786, "elevation": 0.0, "pressure": 820.0, "temperature": 0.0, "atmospheric_refraction": 0.0}}, "result": {"transit": 0.781864343622486, "sunrise": 0.551233070446639, "sunset": 0.013098560341372238}},
+  "example": {"arguments": {"jd_0h_ut": 2452929.5, "delta_t": 67.0, "site": {"latitude": 39.742476, "longitude": -105.1786, "elevation": 0.0, "pressure": 820.0, "temperature": 0.0, "atmospheric_refraction": 0.0}}, "result": {"transit": 0.7820018762263464, "sunrise": 0.5505030334595941, "sunset": 0.014110847366029347}},
   "source": "reda2004"
  },
  {
