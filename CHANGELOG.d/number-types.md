@@ -1,0 +1,1 @@
+- Rust: public `ExactNumber` and `Fraction` types accept exact integer and ratio inputs for the generated number forms.
