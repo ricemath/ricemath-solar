@@ -17,10 +17,11 @@ fn run(cmd: &mut Command) -> Result<String, String> {
 fn shared_library() -> Result<Option<PathBuf>, String> {
     let file = "libricemath_solar_capi.so";
     let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let mut roots = vec![PathBuf::from("target")];
+    let mut roots = Vec::new();
     if let Some(target) = std::env::var_os("CARGO_TARGET_DIR") {
         roots.push(PathBuf::from(target));
     }
+    roots.push(PathBuf::from("target"));
     roots.push(manifest.join("target"));
     if let Some(parent) = manifest.parent() {
         roots.push(parent.join("target"));
@@ -42,6 +43,14 @@ fn shared_library() -> Result<Option<PathBuf>, String> {
         let direct = root.join(file);
         if direct.is_file() {
             return Ok(Some(direct));
+        }
+        if let Ok(entries) = std::fs::read_dir(&root) {
+            for entry in entries.flatten() {
+                let candidate = entry.path().join(file);
+                if candidate.is_file() {
+                    return Ok(Some(candidate));
+                }
+            }
         }
     }
     let fallback = PathBuf::from("release").join(file);
