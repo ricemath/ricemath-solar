@@ -1,0 +1,1 @@
+- Docs: `docs/pages/examples.md` has three worked examples (Sun position, clear-sky irradiance, angle-of-incidence factor) with Rust and Python code and printed results. Test: `tests/worked_examples.rs` runs the Rust blocks and compares each printed result.

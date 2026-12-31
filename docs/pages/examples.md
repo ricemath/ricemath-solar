@@ -28,7 +28,7 @@ fn main() -> Result<(), Error> {
 from pyrmathsolar import Site, julian_day, solar_position
 
 site = Site(latitude=39.742476, longitude=-105.1786, pressure=820.0)
-jd = julian_day(2026, 6, 21, 0.75)
+jd = julian_day(2026, 6, 21.75)
 sun = solar_position(jd, 67.0, site)
 print(f"zenith {sun.zenith:.4f} degrees")
 print(f"azimuth {sun.azimuth:.4f} degrees")
@@ -37,11 +37,11 @@ print(f"azimuth {sun.azimuth:.4f} degrees")
 The program prints:
 
 ```text
-zenith 16.1262 degrees
-azimuth 301.0483 degrees
+zenith 20.9862 degrees
+azimuth 136.3080 degrees
 ```
 
-The zenith angle is the angle from straight up. A zenith of 16 degrees means the Sun is high, so a panel that faces the Sun gets strong light at this hour.
+The zenith angle is the angle from straight up. A zenith of 21 degrees means the Sun is high, and the azimuth of 136 degrees (measured from north) means it is in the southeast. A panel that faces the Sun gets strong light at this hour.
 
 ## Estimate the clear-sky global horizontal irradiance when the zenith angle is 30 degrees
 
@@ -67,14 +67,14 @@ print(f"clear-sky GHI {ghi:.2f} W/m2")
 The program prints:
 
 ```text
-clear-sky GHI 842.20 W/m2
+clear-sky GHI 888.27 W/m2
 ```
 
-This value is the most light that a flat panel can get from the sky at this angle on a clear day. A cloudy day gives less.
+This value is the clear-sky irradiance at this angle from the Haurwitz model. A cloudy day gives less light on the same flat surface.
 
 ## Find the angle-of-incidence factor for a panel at 60 degrees
 
-The light hits the panel at 60 degrees from the normal. The ASHRAE model gives a factor between 0 and 1. The factor is 1 when the light is straight on. The constant b0 is 0.05, which is the usual value for glass.
+The light hits the panel at 60 degrees from the normal. The ASHRAE model gives a factor between 0 and 1. The factor is 1 when the light is straight on. The constant b0 is 0.05.
 
 ```rust
 use ricemath_solar::{Error, ashrae_iam};
@@ -96,7 +96,7 @@ print(f"IAM factor {factor:.4f}")
 The program prints:
 
 ```text
-IAM factor 0.9
+IAM factor 0.9500
 ```
 
-The factor is the share of the light that gets through the glass at this angle. A factor of 0.9 means that the panel keeps 90 percent of the light that it would keep at normal incidence.
+The factor is the share of the light that gets through the glass at this angle. A factor of 0.95 means that the panel keeps 95 percent of the light that it would keep at normal incidence.
