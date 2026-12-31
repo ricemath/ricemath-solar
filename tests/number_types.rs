@@ -1,7 +1,7 @@
+//! Compile a downstream crate against the public exact input types.
+
 use std::fs;
 use std::process::Command;
-
-use ricemath_solar::{ExactNumber, Fraction};
 
 #[test]
 fn exact_types_work_from_a_dependent_crate() {
