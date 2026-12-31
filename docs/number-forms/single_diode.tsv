@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+desoto_parameters	yes	native	-	rounded	yes		1000.0_f64, 25.0, 0.003, 1.8, 6.0, 1e-10, 300.0, 0.3, 1.121, -0.0002677	?
+current_at_voltage	yes	native	-	rounded	yes		?	?
+voltage_at_current	yes	native	-	rounded	yes		?	?
+open_circuit_voltage	yes	native	-	rounded	yes		?	?
+short_circuit_current	yes	native	-	rounded	yes		6.0_f64, 1e-10, 1.8, 0.0, 300.0	?
+max_power_point	yes	native	-	rounded	yes		6.0_f64, 1e-10, 1.8, 0.3, 300.0	?

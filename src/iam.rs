@@ -455,3 +455,8 @@ pub use uncertain_forms::{
     ashrae_iam_propagate, ashrae_iam_u, martin_ruiz_iam_propagate, martin_ruiz_iam_u,
     physical_iam_propagate, physical_iam_u, schlick_iam_propagate, schlick_iam_u,
 };
+
+#[rustfmt::skip]
+#[path = "generated/iam.rs"]
+mod forms;
+pub use forms::*;

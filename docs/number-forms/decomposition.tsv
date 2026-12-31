@@ -1,0 +1,15 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+clearness_index	yes	native	yes	rounded	yes		500.0_f64, 0.0, 1000.0	
+erbs_diffuse_fraction	yes	native	yes	rounded	yes		?	
+erbs	yes	native	yes	rounded	yes		500.0_f64, 89.0, 1361.0	
+boland_diffuse_fraction	yes	native	yes	rounded	yes		0.5_f64, 6.63, 0.5	
+boland	yes	native	yes	rounded	yes		?	
+orgill_hollands_diffuse_fraction	yes	native	yes	rounded	yes		0.0_f64	
+orgill_hollands	yes	native	yes	rounded	yes		500.0_f64, 89.0, 1361.0	
+closure_dni	yes	native	yes	rounded	yes		500.0, 100.0, 0.0	
+closure_ghi	yes	native	yes	rounded	yes		400.0, 100.0, 0.0	
+closure_dhi	yes	native	yes	rounded	yes		500.0, 400.0, 0.0	
+clearsky_index	yes	native	yes	rounded	yes		500.0, 1000.0, 2.0	
+airmass_kasten1966	yes	native	yes	rounded	yes		0.0_f64	
+disc_kn	yes	native	-	rounded	yes		0.5_f64, 1.5	?
+disc	yes	native	-	rounded	yes		600.0_f64, 40.0, 1361.0, 1.3	?

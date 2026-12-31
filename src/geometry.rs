@@ -676,6 +676,11 @@ pub use uncertain_forms::{
     tracker_rotation_u, tracker_surface_propagate, tracker_surface_u,
 };
 
+#[rustfmt::skip]
+#[path = "generated/geometry.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{

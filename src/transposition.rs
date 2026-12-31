@@ -641,3 +641,8 @@ pub use uncertain_forms::{
     perez_sky_diffuse_propagate, perez_sky_diffuse_u, reindl_sky_diffuse_propagate,
     reindl_sky_diffuse_u,
 };
+
+#[rustfmt::skip]
+#[path = "generated/transposition.rs"]
+mod forms;
+pub use forms::*;

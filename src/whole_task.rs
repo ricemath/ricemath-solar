@@ -237,3 +237,8 @@ pub fn panel_energy_day(
         output_kwh: plane_energy * panel.area_m2 * panel.efficiency / 1000.0,
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/whole_task.rs"]
+mod forms;
+pub use forms::*;

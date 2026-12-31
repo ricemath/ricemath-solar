@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+sandia_module_temperature	yes	native	yes	rounded	yes		0.0_f64, 25.0, 2.0, -3.56, -0.075	
+sandia_cell_temperature	yes	native	yes	rounded	yes		0.0_f64, 25.0, 2.0, -3.56, -0.075, 3.0	
+faiman_temperature	yes	native	yes	rounded	yes		1000.0_f64, 25.0, 0.0, 25.0, 6.84	
+pvsyst_temperature	yes	native	yes	rounded	yes		0.0_f64, 25.0, 2.0, 29.0, 0.0, 0.1, 0.9	
+ross_temperature	yes	native	yes	rounded	yes		800.0_f64, 25.0, 45.0	
+noct_simple_temperature	yes	native	yes	rounded	yes		800.0_f64, 25.0, 45.0, 0.0, 1.0	
+generic_linear_temperature	yes	native	yes	rounded	yes		800.0_f64, 25.0, 0.0, 20.0, 0.0, 0.1, 0.6	

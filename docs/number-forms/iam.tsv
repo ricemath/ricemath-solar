@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+ashrae_iam	yes	native	yes	rounded	yes		0.0_f64, 0.05	
+martin_ruiz_iam	yes	native	yes	rounded	yes		0.0_f64, 0.16	
+physical_iam	yes	native	yes	rounded	yes		0.0_f64, 1.526, 4.0, 0.002	
+schlick_iam	yes	native	yes	rounded	yes		0.0_f64	
+sapm_iam	yes	native	-	rounded	yes		?	?
+table_iam	yes	native	-	rounded	yes		?	?
