@@ -62,6 +62,7 @@
 \alias{reindl_sky_diffuse}
 \alias{klucher_sky_diffuse}
 \alias{king_sky_diffuse}
+\alias{panel_energy_day}
 \alias{sun_rise_transit_set}
 \alias{analytic_sun_position}
 \alias{sapm_iam}
@@ -132,6 +133,7 @@ reindl_sky_diffuse(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, d
 klucher_sky_diffuse(surface_tilt, surface_azimuth, solar_zenith, solar_azimuth, ghi, dhi)
 king_sky_diffuse(surface_tilt, solar_zenith, ghi, dhi)
 sun_rise_transit_set(jd_0h_ut, delta_t, site)
+panel_energy_day(year, month, day, utc_offset_hours, site, panel, sky, steps)
 analytic_sun_position(latitude, declination, hour_angle)
 sapm_iam(aoi, b)
 table_iam(aoi, angles, values)
