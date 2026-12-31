@@ -147,7 +147,7 @@ fn geometry_and_iam_functions() {
         martin_ruiz_iam(a = 30.0, r = 0.16) => martin_ruiz_iam(a, r);
         physical_iam(a = 30.0, n = 1.526, k = 4.0, l = 0.002) => physical_iam(a, n, k, l);
         schlick_iam(a = 30.0) => schlick_iam(a);
-        sapm_iam(a = 30.0, b0 = 1.0, b1 = -0.002438, b2 = 0.0003103, b3 = -1.246e-5, b4 = 2.11e-7, b5 = -1.36e-9)
+        sapm_iam(a = 30.0, b0 = 1.0, b1 = -0.002_438, b2 = 0.000_310_3, b3 = -1.246e-5, b4 = 2.11e-7, b5 = -1.36e-9)
             => sapm_iam(a, &[b0, b1, b2, b3, b4, b5]);
         table_iam(a = 30.0, x0 = 0.0, x1 = 45.0, x2 = 90.0, y0 = 1.0, y1 = 0.9, y2 = 0.5)
             => table_iam(a, &[x0, x1, x2], &[y0, y1, y2]);
@@ -181,7 +181,7 @@ fn single_diode_functions() {
         open_circuit_voltage(il = 5.0, i0 = 1.0e-9, a = 1.5, rs = 0.3, rsh = 500.0) => open_circuit_voltage(il, i0, a, rs, rsh);
         short_circuit_current(il = 5.0, i0 = 1.0e-9, a = 1.5, rs = 0.3, rsh = 500.0) => short_circuit_current(il, i0, a, rs, rsh);
         max_power_point(il = 5.0, i0 = 1.0e-9, a = 1.5, rs = 0.3, rsh = 500.0) => max_power_point(il, i0, a, rs, rsh);
-        desoto_parameters(s = 1000.0, t = 25.0, al = 0.005, a = 1.5, il = 5.0, i0 = 1.0e-9, rsh = 500.0, rs = 0.3, eg = 1.121, de = -0.0002677)
+        desoto_parameters(s = 1000.0, t = 25.0, al = 0.005, a = 1.5, il = 5.0, i0 = 1.0e-9, rsh = 500.0, rs = 0.3, eg = 1.121, de = -0.000_267_7)
             => desoto_parameters(s, t, al, a, il, i0, rsh, rs, eg, de);
     }
 }

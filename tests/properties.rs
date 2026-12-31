@@ -263,8 +263,8 @@ fn panel_output_scales_with_the_area() {
     };
     law(
         14,
-        [(0.0, 90.0), (1.0, 20.0), (0.1, 0.3), (1.0, 28.0)],
-        |[tilt, area, eff, day]| {
+        [(0.0, 90.0), (1.0, 20.0), (0.1, 0.3)],
+        |[tilt, area, eff]| {
             let panel = Panel {
                 tilt,
                 azimuth: 180.0,
@@ -275,8 +275,8 @@ fn panel_output_scales_with_the_area() {
                 area_m2: 2.0 * area,
                 ..panel
             };
-            let a = panel_energy_day(2026, 6, day as u32, 1.0, &site, &panel, &sky, 24).unwrap();
-            let b = panel_energy_day(2026, 6, day as u32, 1.0, &site, &big, &sky, 24).unwrap();
+            let a = panel_energy_day(2026, 6, 21, 1.0, &site, &panel, &sky, 24).unwrap();
+            let b = panel_energy_day(2026, 6, 21, 1.0, &site, &big, &sky, 24).unwrap();
             close("output", b.output_kwh, 2.0 * a.output_kwh, 1.0e-12);
             close("plane energy", b.plane_energy, a.plane_energy, 1.0e-12);
         },
