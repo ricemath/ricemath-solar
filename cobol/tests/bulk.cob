@@ -13,6 +13,7 @@ fd ref-file.
 01 ref-line pic x(800).
 
 working-storage section.
+01 w-count binary-long-long unsigned value 1.
 01 w-eof binary-char value 0.
 01 w-rows binary-long value 0.
 01 w-fields.
@@ -66,7 +67,7 @@ check-row.
     move length of RM-BULK to RM-BULK-SIZE
     move 1 to RM-BULK-PARTS
     if length of RM-BULK not = 296
-        display "FAIL: bulk ABI size" move 1 to return-w-status goback
+        display "FAIL: bulk ABI size" move 1 to return-code goback
     end-if
     set input-pointer to address of zenith
     set output-pointer to address of bulk-result
@@ -80,7 +81,7 @@ check-row.
     end-call
     if w-status not = 0 perform fail-check end-if
     call "rm_solar_bulk_call_stats" using
-        by value w-function-id by value as binary-long-long unsigned 1
+        by value w-function-id by value w-count
         by reference input-pointers by value 0
         by reference output-pointers row-w-status RM-BULK RM-ERROR-DETAIL
         returning w-status
@@ -107,10 +108,8 @@ check-row.
         returning w-status
     end-call
     if w-status = 0 perform fail-check end-if
-    display "COBOL bulk statistics: good"
-    move 0 to return-w-status
-    goback.
+    continue.
 fail-check.
     display "FAIL: bulk status " w-status
-    move 1 to return-w-status
+    move 1 to return-code
     stop run.

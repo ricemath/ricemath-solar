@@ -1292,7 +1292,7 @@ CALL "rm_solar_bulk_function_id" USING
     RETURNING w-status
 END-CALL
 CALL "rm_solar_bulk_call_stats" USING
-    BY VALUE w-function-id BY VALUE AS BINARY-LONG-LONG UNSIGNED rows
+    BY VALUE w-function-id BY VALUE rows
     BY REFERENCE input-pointers BY VALUE 0
     BY REFERENCE output-pointers row-codes RM-BULK RM-ERROR-DETAIL
     RETURNING w-status
@@ -1303,7 +1303,7 @@ CALL "rm_solar_bulk_stats_merge" USING
 END-CALL
 ```
 
-`input-pointers` contains one pointer per argument; `output-pointers` contains one result pointer. A null lengths pointer uses `rows` elements per input; otherwise each length is `rows` or 1 for broadcast. Row codes are 0 success, 1 invalid input, 2 no value, 3 other. Failed rows produce NaN and are excluded from statistics. Set `RM-BULK-FIRST-ROW` for each chunk. Merge requires identical parts, limits, histogram edges and group counts; an incompatible merge fails without changing the destination. Function lookup rejects unknown names. The statistics describe formula results, not input uncertainty. See `cobol/tests/bulk.cob` for a complete call example.
+`rows` is an unsigned BINARY-LONG-LONG. `input-pointers` contains one pointer per argument; `output-pointers` contains one result pointer. A null lengths pointer uses `rows` elements per input; otherwise each length is `rows` or 1 for broadcast. Row codes are 0 success, 1 invalid input, 2 no value, 3 other. Failed rows produce NaN and are excluded from statistics. Set `RM-BULK-FIRST-ROW` for each chunk. Merge requires identical parts, limits, histogram edges and group counts; an incompatible merge fails without changing the destination. Function lookup rejects unknown names. The statistics describe formula results, not input uncertainty. See `cobol/tests/bulk.cob` for a complete call example.
 
 ## Release notes
 
