@@ -1,0 +1,1 @@
+- Repository basics: `tools/check_basics.py` checks files, versions, workflows, links, words and the crate package; the gate runs it. The releases write a parts list (SBOM) and a build proof for the crate file and the C archives; the C archives carry a pkg-config file. Fortran and R versions are 0.1.2.
