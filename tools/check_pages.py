@@ -120,10 +120,12 @@ def page_faults(text: str, canonical: dict[str, str], *, catalog: bool = False,
     return faults + coverage_faults(front, canonical, catalog=catalog, pending=pending)
 
 
-def named_page_faults(text: str, page_name: str, canonical: dict[str, str], **options) -> list[str]:
+def named_page_faults(text: str, page_name: str, canonical: dict[str, str], *,
+                      catalog: bool = False, placeholder: bool = False,
+                      pending: frozenset | set = frozenset()) -> list[str]:
     """Add the user-page path to each fault so failures identify the page to fix."""
     return [f"{page_name}: {fault}" for fault in page_faults(
-        text, canonical, **options)]
+        text, canonical, catalog=catalog, placeholder=placeholder, pending=pending)]
 
 
 def coverage_faults(front: str, canonical: dict[str, str], *, catalog: bool,
