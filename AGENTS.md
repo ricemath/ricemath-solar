@@ -134,6 +134,14 @@ SIMD exception: feature `simd` permits documented intrinsics only in `src/simd/`
 - The code gives the C argument; `field` gives the core name (for example `latitude`). Numbers are valid only if their bit in `set` is set.
 - The library stores no error state between calls: no `thread_local`, no `static mut`, no lock.
 
+## Number forms
+
+Each public function with real numbers has the forms `name` (`f64`), `name_f32`, `name_u` (measured numbers) and `name_ratio`
+(integers of 32 and 64 bits and exact ratios). `tools/gen_number_forms.py --write MODULE` writes `name_f32` and `name_ratio` to
+src/generated/ and the list to docs/number-forms/MODULE.tsv. Edit only the columns formula, example and reason of that list. Never
+edit a generated file. When you change a public function, run `--write` for its module, then `--join` when
+docs/number-forms.tsv exists.
+
 ## Kotlin, PHP, Swift and Visual Basic folders
 
 - Each of `kotlin/`, `php/`, `swift/` and `vb/` has its package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.
