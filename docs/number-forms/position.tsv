@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-solar_position	yes	rounded	yes	rounded	yes		?	
-sun_rise_transit_set	yes	rounded	yes	rounded	yes		?	
+solar_position	yes	rounded	yes	rounded	yes		2_451_545.0, 64.0, &Site { latitude: 40.0, longitude: 0.0, elevation: 0.0, pressure: 1013.25, temperature: 15.0, atmospheric_refraction: 0.5667 }	
+sun_rise_transit_set	yes	rounded	yes	rounded	yes		2_451_544.5, 64.0, &Site { latitude: 40.0, longitude: 0.0, elevation: 0.0, pressure: 1013.25, temperature: 15.0, atmospheric_refraction: 0.5667 }	
 hour_angle	yes	native	yes	rounded	yes		12.0_f64, 0.0, 0.0	
 analytic_sun_position	yes	native	yes	rounded	yes		40.0_f64, 0.0, 0.0	
 sunset_hour_angle	yes	native	yes	rounded	yes		0.0_f64, 0.0	

@@ -1,2 +1,2 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-spa_topocentric	-	-	yes	-	-			no real number
+spa_topocentric	-	-	yes	-	-			f32: inputs and result are SPA records in f64; ratio: no scalar real parameter; integer: no scalar real parameter

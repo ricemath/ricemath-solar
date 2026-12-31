@@ -108,6 +108,27 @@ mod tests {
     }
 
     #[test]
+    fn current_at_voltage_forms() {
+        assert_eq!(current_at_voltage_ratio(0_i64, 6_i64, (1, 10_000_000_000), (9, 5), (3, 10), 300_i64), super::super::current_at_voltage(0.0, 6.0, 1.0e-10, 1.8, 0.3, 300.0));
+        let big = current_at_voltage_ratio(9_007_199_254_740_993_i64, 6_i64, (1, 10_000_000_000), (9, 5), (3, 10), 300_i64);
+        assert_eq!(big.err(), Some(number::refused("v")));
+    }
+
+    #[test]
+    fn voltage_at_current_forms() {
+        assert_eq!(voltage_at_current_ratio(0_i64, 6_i64, (1, 10_000_000_000), (9, 5), (3, 10), 300_i64), super::super::voltage_at_current(0.0, 6.0, 1.0e-10, 1.8, 0.3, 300.0));
+        let big = voltage_at_current_ratio(9_007_199_254_740_993_i64, 6_i64, (1, 10_000_000_000), (9, 5), (3, 10), 300_i64);
+        assert_eq!(big.err(), Some(number::refused("i")));
+    }
+
+    #[test]
+    fn open_circuit_voltage_forms() {
+        assert_eq!(open_circuit_voltage_ratio(6_i64, (1, 10_000_000_000), (9, 5), (3, 10), 300_i64), super::super::open_circuit_voltage(6.0, 1.0e-10, 1.8, 0.3, 300.0));
+        let big = open_circuit_voltage_ratio(9_007_199_254_740_993_i64, (1, 10_000_000_000), (9, 5), (3, 10), 300_i64);
+        assert_eq!(big.err(), Some(number::refused("il")));
+    }
+
+    #[test]
     fn short_circuit_current_forms() {
         assert_eq!(short_circuit_current_ratio(6_i64, (1, 10_000_000_000), (9, 5), 0_i64, 300_i64), super::super::short_circuit_current(6.0, 1.0e-10, 1.8, 0.0, 300.0));
         let big = short_circuit_current_ratio(9_007_199_254_740_993_i64, (1, 10_000_000_000), (9, 5), 0_i64, 300_i64);

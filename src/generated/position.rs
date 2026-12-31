@@ -104,6 +104,24 @@ mod tests {
     use super::*;
 
     #[test]
+    fn solar_position_forms() {
+        let single = solar_position_f32(number::rounded(2_451_545.0), number::rounded(64.0), &Site { latitude: 40.0, longitude: 0.0, elevation: 0.0, pressure: 1013.25, temperature: 15.0, atmospheric_refraction: 0.5667 });
+        assert_eq!(single, super::super::solar_position(f64::from(number::rounded(2_451_545.0)), f64::from(number::rounded(64.0)), &Site { latitude: 40.0, longitude: 0.0, elevation: 0.0, pressure: 1013.25, temperature: 15.0, atmospheric_refraction: 0.5667 }));
+        assert_eq!(solar_position_ratio(2_451_545_i64, 64_i64, &Site { latitude: 40.0, longitude: 0.0, elevation: 0.0, pressure: 1013.25, temperature: 15.0, atmospheric_refraction: 0.5667 }), super::super::solar_position(2_451_545.0, 64.0, &Site { latitude: 40.0, longitude: 0.0, elevation: 0.0, pressure: 1013.25, temperature: 15.0, atmospheric_refraction: 0.5667 }));
+        let big = solar_position_ratio(9_007_199_254_740_993_i64, 64_i64, &Site { latitude: 40.0, longitude: 0.0, elevation: 0.0, pressure: 1013.25, temperature: 15.0, atmospheric_refraction: 0.5667 });
+        assert_eq!(big.err(), Some(number::refused("jd")));
+    }
+
+    #[test]
+    fn sun_rise_transit_set_forms() {
+        let single = sun_rise_transit_set_f32(number::rounded(2_451_544.5), number::rounded(64.0), &Site { latitude: 40.0, longitude: 0.0, elevation: 0.0, pressure: 1013.25, temperature: 15.0, atmospheric_refraction: 0.5667 });
+        assert_eq!(single, super::super::sun_rise_transit_set(f64::from(number::rounded(2_451_544.5)), f64::from(number::rounded(64.0)), &Site { latitude: 40.0, longitude: 0.0, elevation: 0.0, pressure: 1013.25, temperature: 15.0, atmospheric_refraction: 0.5667 }));
+        assert_eq!(sun_rise_transit_set_ratio((4_903_089, 2), 64_i64, &Site { latitude: 40.0, longitude: 0.0, elevation: 0.0, pressure: 1013.25, temperature: 15.0, atmospheric_refraction: 0.5667 }), super::super::sun_rise_transit_set(2_451_544.5, 64.0, &Site { latitude: 40.0, longitude: 0.0, elevation: 0.0, pressure: 1013.25, temperature: 15.0, atmospheric_refraction: 0.5667 }));
+        let big = sun_rise_transit_set_ratio(9_007_199_254_740_993_i64, 64_i64, &Site { latitude: 40.0, longitude: 0.0, elevation: 0.0, pressure: 1013.25, temperature: 15.0, atmospheric_refraction: 0.5667 });
+        assert_eq!(big.err(), Some(number::refused("jd_0h_ut")));
+    }
+
+    #[test]
     fn hour_angle_forms() {
         assert_eq!(hour_angle_ratio(12_i64, 0_i64, 0_i64), super::super::hour_angle(12.0, 0.0, 0.0));
         let big = hour_angle_ratio(9_007_199_254_740_993_i64, 0_i64, 0_i64);

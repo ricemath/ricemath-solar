@@ -44,4 +44,12 @@ pub fn panel_energy_day_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn panel_energy_day_forms() {
+        let single = panel_energy_day_f32(2_026, 6, 21, number::rounded(1.0), &Site { latitude: 48.0, longitude: 11.0, elevation: 500.0, pressure: 954.6, temperature: 12.0, atmospheric_refraction: 0.5667 }, &Panel { tilt: 30.0, azimuth: 180.0, area_m2: 10.0, efficiency: 0.2 }, &ClearSky { linke_turbidity: 3.0, albedo: 0.2, solar_constant: 1361.0, delta_t: 69.2 }, 24);
+        assert_eq!(single, super::super::panel_energy_day(2_026, 6, 21, f64::from(number::rounded(1.0)), &Site { latitude: 48.0, longitude: 11.0, elevation: 500.0, pressure: 954.6, temperature: 12.0, atmospheric_refraction: 0.5667 }, &Panel { tilt: 30.0, azimuth: 180.0, area_m2: 10.0, efficiency: 0.2 }, &ClearSky { linke_turbidity: 3.0, albedo: 0.2, solar_constant: 1361.0, delta_t: 69.2 }, 24));
+        assert_eq!(panel_energy_day_ratio(2_026, 6, 21, 1_i64, &Site { latitude: 48.0, longitude: 11.0, elevation: 500.0, pressure: 954.6, temperature: 12.0, atmospheric_refraction: 0.5667 }, &Panel { tilt: 30.0, azimuth: 180.0, area_m2: 10.0, efficiency: 0.2 }, &ClearSky { linke_turbidity: 3.0, albedo: 0.2, solar_constant: 1361.0, delta_t: 69.2 }, 24), super::super::panel_energy_day(2_026, 6, 21, 1.0, &Site { latitude: 48.0, longitude: 11.0, elevation: 500.0, pressure: 954.6, temperature: 12.0, atmospheric_refraction: 0.5667 }, &Panel { tilt: 30.0, azimuth: 180.0, area_m2: 10.0, efficiency: 0.2 }, &ClearSky { linke_turbidity: 3.0, albedo: 0.2, solar_constant: 1361.0, delta_t: 69.2 }, 24));
+        let big = panel_energy_day_ratio(2_026, 6, 21, 9_007_199_254_740_993_i64, &Site { latitude: 48.0, longitude: 11.0, elevation: 500.0, pressure: 954.6, temperature: 12.0, atmospheric_refraction: 0.5667 }, &Panel { tilt: 30.0, azimuth: 180.0, area_m2: 10.0, efficiency: 0.2 }, &ClearSky { linke_turbidity: 3.0, albedo: 0.2, solar_constant: 1361.0, delta_t: 69.2 }, 24);
+        assert_eq!(big.err(), Some(number::refused("utc_offset_hours")));
+    }
 }

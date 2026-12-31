@@ -190,6 +190,13 @@ mod tests {
     }
 
     #[test]
+    fn perez_components_forms() {
+        assert_eq!(perez_components_ratio(30_i64, 180_i64, 40_i64, 180_i64, 800_i64, 100_i64, 1_361_i64, (13, 10)), super::super::perez_components(30.0, 180.0, 40.0, 180.0, 800.0, 100.0, 1_361.0, 1.3));
+        let big = perez_components_ratio(9_007_199_254_740_993_i64, 180_i64, 40_i64, 180_i64, 800_i64, 100_i64, 1_361_i64, (13, 10));
+        assert_eq!(big.err(), Some(number::refused("surface_tilt")));
+    }
+
+    #[test]
     fn perez_sky_diffuse_forms() {
         assert_eq!(perez_sky_diffuse_ratio(0_i64, 180_i64, 40_i64, 180_i64, 800_i64, 100_i64, 1_361_i64, (13, 10)), super::super::perez_sky_diffuse(0.0, 180.0, 40.0, 180.0, 800.0, 100.0, 1_361.0, 1.3));
         let big = perez_sky_diffuse_ratio(9_007_199_254_740_993_i64, 180_i64, 40_i64, 180_i64, 800_i64, 100_i64, 1_361_i64, (13, 10));

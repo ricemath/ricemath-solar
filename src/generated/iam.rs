@@ -95,4 +95,18 @@ mod tests {
         let big = schlick_iam_ratio(9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("aoi")));
     }
+
+    #[test]
+    fn sapm_iam_forms() {
+        assert_eq!(sapm_iam_ratio(30_i64, &[1.0, 0.0, 0.0, 0.0, 0.0, 0.0]), super::super::sapm_iam(30.0, &[1.0, 0.0, 0.0, 0.0, 0.0, 0.0]));
+        let big = sapm_iam_ratio(9_007_199_254_740_993_i64, &[1.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
+        assert_eq!(big.err(), Some(number::refused("aoi")));
+    }
+
+    #[test]
+    fn table_iam_forms() {
+        assert_eq!(table_iam_ratio(30_i64, &[0_i64, 60_i64, 90_i64], &[(1, 1), (4, 5), (0, 1)], &mut [0.0; 64]), super::super::table_iam(30.0, &[0.0, 60.0, 90.0], &[1.0, 0.8, 0.0]));
+        let big = table_iam_ratio(9_007_199_254_740_993_i64, &[0_i64, 60_i64, 90_i64], &[(1, 1), (4, 5), (0, 1)], &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("aoi")));
+    }
 }

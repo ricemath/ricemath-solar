@@ -3,5 +3,5 @@ ashrae_iam	yes	native	yes	rounded	yes		0.0_f64, 0.05
 martin_ruiz_iam	yes	native	yes	rounded	yes		0.0_f64, 0.16	
 physical_iam	yes	native	yes	rounded	yes		0.0_f64, 1.526, 4.0, 0.002	
 schlick_iam	yes	native	yes	rounded	yes		0.0_f64	
-sapm_iam	yes	native	-	rounded	yes		?	?
-table_iam	yes	native	-	rounded	yes		?	?
+sapm_iam	yes	native	-	rounded	yes		30.0_f64, &[1.0, 0.0, 0.0, 0.0, 0.0, 0.0]	uncertain: to do
+table_iam	yes	native	-	rounded	yes		30.0_f64, &[0.0, 60.0, 90.0], &[1.0, 0.8, 0.0]	uncertain: to do

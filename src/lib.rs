@@ -108,19 +108,28 @@ pub use types::{Components, Geocentric, Site, Topocentric};
 pub use cell_temperature::{
     faiman_temperature, pvsyst_temperature, sandia_cell_temperature, sandia_module_temperature,
 };
+pub use cell_temperature::{faiman_temperature_ratio, pvsyst_temperature_ratio, sandia_cell_temperature_ratio, sandia_module_temperature_ratio};
 pub use clearsky::{haurwitz_ghi, ineichen_perez};
+pub use clearsky::{haurwitz_ghi_ratio, ineichen_perez_ratio};
 pub use decomposition::{clearness_index, erbs, erbs_diffuse_fraction};
+pub use decomposition::{clearness_index_ratio, erbs_ratio, erbs_diffuse_fraction_ratio};
 pub use geometry::{
     absolute_air_mass, cos_angle_of_incidence, extraterrestrial_irradiance, relative_air_mass,
 };
+pub use geometry::{absolute_air_mass_ratio, cos_angle_of_incidence_ratio, extraterrestrial_irradiance_ratio, relative_air_mass_ratio};
 pub use iam::{ashrae_iam, martin_ruiz_iam, physical_iam};
+pub use iam::{ashrae_iam_ratio, martin_ruiz_iam_ratio, physical_iam_ratio};
 pub use position::solar_position;
+pub use position::{solar_position_f32, solar_position_ratio};
 pub use spa_geocentric::spa_geocentric;
+pub use spa_geocentric::{spa_geocentric_f32, spa_geocentric_ratio};
 pub use spa_topocentric::spa_topocentric;
 pub use time::{julian_day, unix_to_julian_day};
+pub use time::{julian_day_f32, julian_day_ratio, unix_to_julian_day_f32, unix_to_julian_day_ratio};
 pub use transposition::{
     beam_component, ground_diffuse, hay_davies_sky_diffuse, isotropic_sky_diffuse,
 };
+pub use transposition::{beam_component_ratio, ground_diffuse_ratio, hay_davies_sky_diffuse_ratio, isotropic_sky_diffuse_ratio};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

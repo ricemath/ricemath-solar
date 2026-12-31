@@ -31,6 +31,9 @@ def public_names(root: pathlib.Path) -> dict[str, str]:
     """Map each public function name (`name` or `Type::method`) to its file."""
     found: dict[str, str] = {}
     for path in sorted((root / "src").rglob("*.rs")):
+        # Generated number forms inherit the citations of their plain functions.
+        if "generated" in path.relative_to(root / "src").parts:
+            continue
         rel = path.relative_to(root).as_posix()
         owner = None
         for line in path.read_text(encoding="utf-8").splitlines():

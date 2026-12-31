@@ -173,6 +173,13 @@ mod tests {
     }
 
     #[test]
+    fn erbs_diffuse_fraction_forms() {
+        assert_eq!(erbs_diffuse_fraction_ratio((1, 2)), super::super::erbs_diffuse_fraction(0.5));
+        let big = erbs_diffuse_fraction_ratio(9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("clearness_index")));
+    }
+
+    #[test]
     fn erbs_forms() {
         assert_eq!(erbs_ratio(500_i64, 89_i64, 1_361_i64), super::super::erbs(500.0, 89.0, 1_361.0));
         let big = erbs_ratio(9_007_199_254_740_993_i64, 89_i64, 1_361_i64);
@@ -184,6 +191,13 @@ mod tests {
         assert_eq!(boland_diffuse_fraction_ratio((1, 2), (663, 100), (1, 2)), super::super::boland_diffuse_fraction(0.5, 6.63, 0.5));
         let big = boland_diffuse_fraction_ratio(9_007_199_254_740_993_i64, (663, 100), (1, 2));
         assert_eq!(big.err(), Some(number::refused("clearness_index")));
+    }
+
+    #[test]
+    fn boland_forms() {
+        assert_eq!(boland_ratio(500_i64, 40_i64, 1_361_i64, (663, 100), (1, 2)), super::super::boland(500.0, 40.0, 1_361.0, 6.63, 0.5));
+        let big = boland_ratio(9_007_199_254_740_993_i64, 40_i64, 1_361_i64, (663, 100), (1, 2));
+        assert_eq!(big.err(), Some(number::refused("ghi")));
     }
 
     #[test]
