@@ -1,0 +1,1 @@
+- Check language function names against all C headers, document confirmed aliases, retain a shrinking gap baseline, and compare the headers with compiled C exports in the gate.
