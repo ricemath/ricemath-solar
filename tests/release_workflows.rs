@@ -215,6 +215,19 @@ fn cpan_tag_step_compares_the_version_with_v_on_both_sides() {
     );
 }
 
+fn has_fetch_before_offline_cargo(text: &str) -> bool {
+    let all = steps(text);
+    all.iter().enumerate().all(|(i, step)| {
+        let command = code(step);
+        !command.contains("cargo ")
+            || !command.contains("--offline")
+            || all[..i].iter().any(|earlier| {
+                earlier.job == step.job
+                    && code(earlier).contains("cargo fetch")
+                    && code(earlier).contains("--locked")
+            })
+    })
+}
 
 #[test]
 fn offline_cargo_calls_have_an_earlier_locked_fetch_in_the_same_job() {
@@ -225,23 +238,10 @@ fn offline_cargo_calls_have_an_earlier_locked_fetch_in_the_same_job() {
             continue;
         }
         let name = path.file_name().unwrap().to_string_lossy().to_string();
-        let all = steps(&read(&dir, &name));
-        for (i, step) in all.iter().enumerate() {
-            let command = code(step);
-            if !command.contains("cargo ") || !command.contains("--offline") {
-                continue;
-            }
-            let fetched = all[..i].iter().any(|earlier| {
-                earlier.job == step.job
-                    && code(earlier).contains("cargo fetch")
-                    && code(earlier).contains("--locked")
-            });
-            assert!(
-                fetched,
-                "{name}: job `{}` runs offline cargo without an earlier `cargo fetch --locked` step",
-                step.job
-            );
-        }
+        assert!(
+            has_fetch_before_offline_cargo(&read(&dir, &name)),
+            "{name}: offline cargo call has no earlier locked fetch in its job"
+        );
     }
 }
 
@@ -271,4 +271,10 @@ fn nuget_pack_job_fetches_dependencies_before_packing() {
         }),
         "NuGet pack job needs an earlier locked dependency fetch"
     );
+}
+
+#[test]
+fn offline_cargo_check_rejects_a_job_without_prior_fetch() {
+    let workflow = "jobs:\n  package:\n    steps:\n      - run: cargo build --offline --locked\n";
+    assert!(!has_fetch_before_offline_cargo(workflow));
 }
