@@ -39,8 +39,8 @@ sub function_id {
 }
 
 sub pointer {
-    my ($buffer) = @_;
-    my ($address) = scalar_to_buffer($buffer);
+    my ($buffer) = \$_[0];
+    my ($address) = scalar_to_buffer(${$buffer});
     return $address;
 }
 
