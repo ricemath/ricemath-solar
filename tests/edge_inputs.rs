@@ -73,7 +73,16 @@ macro_rules! sweeps {
     };
 }
 
-fn site([latitude, longitude, elevation, pressure, temperature, atmospheric_refraction]: [f64; 6]) -> Site {
+fn site(
+    [
+        latitude,
+        longitude,
+        elevation,
+        pressure,
+        temperature,
+        atmospheric_refraction,
+    ]: [f64; 6],
+) -> Site {
     Site {
         latitude,
         longitude,
@@ -203,7 +212,12 @@ fn spa_topocentric_geocentric_fields() {
     let here = site([40.0, -105.0, 1830.0, 840.0, 11.0, 0.5667]);
     sweep(
         "spa_topocentric",
-        [g.right_ascension, g.declination, g.radius_vector, g.apparent_sidereal_time],
+        [
+            g.right_ascension,
+            g.declination,
+            g.radius_vector,
+            g.apparent_sidereal_time,
+        ],
         |f| {
             spa_topocentric(
                 &Geocentric {
@@ -237,27 +251,52 @@ fn panel_energy_day_special_numbers() {
 #[test]
 fn whole_number_arguments() {
     let good = site([40.0, -105.0, 1830.0, 840.0, 11.0, 0.5667]);
-    let panel = Panel { tilt: 30.0, azimuth: 180.0, area_m2: 1.6, efficiency: 0.2 };
-    let sky = ClearSky { linke_turbidity: 3.0, albedo: 0.2, solar_constant: 1361.0, delta_t: 69.0 };
+    let panel = Panel {
+        tilt: 30.0,
+        azimuth: 180.0,
+        area_m2: 1.6,
+        efficiency: 0.2,
+    };
+    let sky = ClearSky {
+        linke_turbidity: 3.0,
+        albedo: 0.2,
+        solar_constant: 1361.0,
+        delta_t: 69.0,
+    };
     assert!(panel_energy_day(2020, 6, 15, -7.0, &good, &panel, &sky, 24).is_ok());
     assert!(julian_day(2020, 6, 15.5).is_ok());
     let years = [0, -1, i32::MIN, i32::MAX, 2020];
     let small = [0_u32, 1, 6, 12, 13, 31, 32, u32::MAX];
-    let days = [0.0, 15.5, 31.0, 32.0, -1.0, f64::NAN, f64::INFINITY, f64::MAX];
+    let days = [
+        0.0,
+        15.5,
+        31.0,
+        32.0,
+        -1.0,
+        f64::NAN,
+        f64::INFINITY,
+        f64::MAX,
+    ];
     for y in years {
         for m in small {
             for d in days {
-                run("julian_day", &[f64::from(y), f64::from(m), d], || julian_day(y, m, d));
+                run("julian_day", &[f64::from(y), f64::from(m), d], || {
+                    julian_day(y, m, d)
+                });
             }
             for d in small {
                 for s in small {
-                    run("panel_energy_day", &[f64::from(y), f64::from(m), f64::from(d), f64::from(s)], || {
-                        panel_energy_day(y, m, d, -7.0, &good, &panel, &sky, s)
-                    });
+                    run(
+                        "panel_energy_day",
+                        &[f64::from(y), f64::from(m), f64::from(d), f64::from(s)],
+                        || panel_energy_day(y, m, d, -7.0, &good, &panel, &sky, s),
+                    );
                 }
-                run("panel_energy_day", &[f64::from(y), f64::from(m), f64::from(d)], || {
-                    panel_energy_day(y, m, d, -7.0, &good, &panel, &sky, 0)
-                });
+                run(
+                    "panel_energy_day",
+                    &[f64::from(y), f64::from(m), f64::from(d)],
+                    || panel_energy_day(y, m, d, -7.0, &good, &panel, &sky, 0),
+                );
             }
         }
     }
@@ -272,8 +311,12 @@ fn whole_number_arguments() {
 fn wrong_lengths_and_empty_lists() {
     run("table_iam", &[], || table_iam(30.0, &[], &[]));
     run("table_iam", &[], || table_iam(30.0, &[0.0, 90.0], &[1.0]));
-    run("table_iam", &[], || table_iam(30.0, &[0.0], &[1.0, 2.0, 3.0]));
-    run("table_iam", &[], || table_iam(30.0, &[90.0, 0.0], &[1.0, 0.5]));
+    run("table_iam", &[], || {
+        table_iam(30.0, &[0.0], &[1.0, 2.0, 3.0])
+    });
+    run("table_iam", &[], || {
+        table_iam(30.0, &[90.0, 0.0], &[1.0, 0.5])
+    });
     assert!(table_iam(30.0, &[], &[]).is_err());
     assert!(table_iam(30.0, &[0.0, 90.0], &[1.0]).is_err());
     let mut status = [0_i32; 0];
@@ -290,21 +333,30 @@ fn bulk_calls_with_special_numbers() {
         let inputs = f.inputs.len();
         for shift in 0..SPECIAL.len() {
             let columns: Vec<Vec<f64>> = (0..inputs)
-                .map(|k| (0..SPECIAL.len()).map(|r| SPECIAL[(r + shift * (k % 2)) % SPECIAL.len()]).collect())
+                .map(|k| {
+                    (0..SPECIAL.len())
+                        .map(|r| SPECIAL[(r + shift * (k % 2)) % SPECIAL.len()])
+                        .collect()
+                })
                 .collect();
             let refs: Vec<&[f64]> = columns.iter().map(Vec::as_slice).collect();
             let mut out: Vec<Vec<f64>> = vec![vec![0.0; SPECIAL.len()]; f.outputs.len()];
             let mut mut_refs: Vec<&mut [f64]> = out.iter_mut().map(Vec::as_mut_slice).collect();
             let mut status = vec![0_i32; SPECIAL.len()];
             let name = f.name;
-            let result = catch_unwind(AssertUnwindSafe(|| call_batch(f.id, &refs, &mut mut_refs, &mut status)));
+            let result = catch_unwind(AssertUnwindSafe(|| {
+                call_batch(f.id, &refs, &mut mut_refs, &mut status)
+            }));
             assert!(result.is_ok(), "panic in bulk {name}");
             drop(mut_refs);
             if result.unwrap().is_ok() {
                 for (row, code) in status.iter().enumerate() {
                     if *code == 0 {
                         for column in &out {
-                            assert!(!column[row].is_nan(), "bulk {name} row {row}: NaN with no error");
+                            assert!(
+                                !column[row].is_nan(),
+                                "bulk {name} row {row}: NaN with no error"
+                            );
                         }
                     }
                 }
@@ -313,7 +365,11 @@ fn bulk_calls_with_special_numbers() {
         // Wrong numbers of columns and rows.
         let mut status = [0_i32; 2];
         let none: [&[f64]; 0] = [];
-        assert!(call_batch(f.id, &none, &mut [], &mut status).is_err(), "bulk {}", f.name);
+        assert!(
+            call_batch(f.id, &none, &mut [], &mut status).is_err(),
+            "bulk {}",
+            f.name
+        );
     }
 }
 
