@@ -19,10 +19,12 @@ const gate = readFileSync(
   resolve(import.meta.dirname, "../../tools/gate.sh"),
   "utf8",
 );
-const tools = gate.match(/^require_tools ([\s\S]*?)\n\n/m)[1]
+const tools = gate
+  .match(/^require_tools ([\s\S]*?)\n\n/m)[1]
   .replace(/\\\n/g, " ")
   .replace(/"\$\{proof_tools\[@\]\}"/, "")
-  .trim().split(/\s+/);
+  .trim()
+  .split(/\s+/);
 const targets = [
   "aarch64-unknown-linux-gnu",
   "thumbv7em-none-eabihf",
@@ -38,7 +40,15 @@ function sandbox(t) {
 
 function runGate(
   t,
-  { missingTool, missingTarget, missingPackage, rustupFails, failure, spark = false, wrapper = false } = {},
+  {
+    missingTool,
+    missingTarget,
+    missingPackage,
+    rustupFails,
+    failure,
+    spark = false,
+    wrapper = false,
+  } = {},
 ) {
   const root = sandbox(t);
   const bin = join(root, "bin");
@@ -46,7 +56,10 @@ function runGate(
   mkdirSync(join(root, "tools"));
   writeFileSync(join(root, "tools/gate.sh"), gate);
   mkdirSync(join(root, "ada/src"), { recursive: true });
-  writeFileSync(join(root, "ada/src/probe.ads"), spark ? "with SPARK_Mode => On\n" : "-- no SPARK units\n");
+  writeFileSync(
+    join(root, "ada/src/probe.ads"),
+    spark ? "with SPARK_Mode => On\n" : "-- no SPARK units\n",
+  );
   mkdirSync(join(root, "tools/ci"));
   writeFileSync(
     join(root, "tools/ci/package_test.sh"),
@@ -81,9 +94,12 @@ exit 73`;
     if (name === failure?.tool) {
       body = `if [ "$*" = '${failure.args}' ]; then exit 9; fi\n${body}`;
     }
-    const location = wrapper && name === "gnatcheck"
-      ? join(root, ".local/opt/gnatcheck/gate-bin", name) : join(bin, name);
-    if (wrapper && name === "gnatcheck") mkdirSync(join(location, ".."), { recursive: true });
+    const location =
+      wrapper && name === "gnatcheck"
+        ? join(root, ".local/opt/gnatcheck/gate-bin", name)
+        : join(bin, name);
+    if (wrapper && name === "gnatcheck")
+      mkdirSync(join(location, ".."), { recursive: true });
     writeFileSync(location, `#!/bin/sh\n${body}\n`);
     chmodSync(location, 0o755);
   }
@@ -116,22 +132,18 @@ test("all missing tools are reported before the first gate step", (t) => {
 
 for (const name of tools) {
   test(`missing tool ${name} fails before cargo`, (t) => {
-    assertFailure(
-      runGate(t, { missingTool: name }),
-      name,
-    );
+    assertFailure(runGate(t, { missingTool: name }), name);
   });
 }
 for (const name of targets) {
   test(`missing target ${name} fails before cargo`, (t) => {
-    assertFailure(
-      runGate(t, { missingTarget: name }),
-      `Rust target ${name}`,
-    );
+    assertFailure(runGate(t, { missingTarget: name }), `Rust target ${name}`);
   });
 }
 test("missing gprbuild fails the Ada gate prerequisite", (t) => {
-  const start = gate.indexOf('step "Ada: build with warnings as errors (ada/)"');
+  const start = gate.indexOf(
+    'step "Ada: build with warnings as errors (ada/)"',
+  );
   const end = gate.indexOf('step "Fortran:', start);
   assert.ok(start >= 0 && end > start, "Ada gate section must be present");
   const root = sandbox(t);
@@ -156,24 +168,12 @@ test("rustup failure is diagnosed", (t) => {
   );
 });
 for (const [tool, args, message] of [
-  [
-    "perl",
-    "-MFFI::Platypus -e1",
-    "Perl module FFI::Platypus",
-  ],
+  ["perl", "-MFFI::Platypus -e1", "Perl module FFI::Platypus"],
   ["perl", "-MTest2::V0 -e1", "Perl module Test2::V0"],
   ["python3", "-c import pytest", "Python module pytest"],
   ["Rscript", "-e library(testthat)", "R package testthat"],
-  [
-    "cargo",
-    "fmt --version",
-    "Rust component fmt",
-  ],
-  [
-    "cargo",
-    "clippy --version",
-    "Rust component clippy",
-  ],
+  ["cargo", "fmt --version", "Rust component fmt"],
+  ["cargo", "clippy --version", "Rust component clippy"],
   ["python3", "-c import venv", "Python module venv"],
   ["python3", "-c import pip", "Python module pip"],
   ["Rscript", "-e library(codetools)", "R package codetools"],
@@ -215,26 +215,36 @@ test("gnatcheck in its wrapper folder satisfies the preflight", (t) => {
 });
 
 test("SPARK units require gnatprove", (t) => {
-  assertFailure(runGate(t, { spark: true, missingTool: "gnatprove" }), "gnatprove");
+  assertFailure(
+    runGate(t, { spark: true, missingTool: "gnatprove" }),
+    "gnatprove",
+  );
 });
 
 test("Python modules maturin and build are not prerequisites", (t) => {
   for (const module of ["maturin", "build"]) {
-    const result = runGate(t, { failure: { tool: "python3", args: `-c import ${module}` } });
+    const result = runGate(t, {
+      failure: { tool: "python3", args: `-c import ${module}` },
+    });
     assert.equal(result.status, 73, result.stdout + result.stderr);
   }
 });
 
 for (const [path, name] of [
-  ["kotlin/gate.sh", "kotlinc"], ["php/gate.sh", "php"],
-  ["swift/gate.sh", "swift"], ["vb/gate.sh", "dotnet"],
-  ["csharp/pack.sh", "dotnet"], ["tools/python/wheel_step.sh", "maturin"],
+  ["kotlin/gate.sh", "kotlinc"],
+  ["php/gate.sh", "php"],
+  ["swift/gate.sh", "swift"],
+  ["vb/gate.sh", "dotnet"],
+  ["csharp/pack.sh", "dotnet"],
+  ["tools/python/wheel_step.sh", "maturin"],
 ]) {
   test(`${path} fails when ${name} is absent`, (t) => {
     const root = sandbox(t);
     symlinkSync("/usr/bin/dirname", join(root, "dirname"));
     const result = spawnSync("/bin/bash", [join(repository, path)], {
-      env: { HOME: root, PATH: root }, encoding: "utf8", timeout: 5000,
+      env: { HOME: root, PATH: root },
+      encoding: "utf8",
+      timeout: 5000,
     });
     assertFailure(result, name);
   });
@@ -243,12 +253,17 @@ for (const [path, name] of [
 test("called gate scripts contain no missing-tool skips and have valid Bash syntax", () => {
   const paths = ["tools", "kotlin", "php", "swift", "vb", "csharp", "cobol"];
   for (const folder of paths) {
-    for (const entry of readdirSync(join(repository, folder), { recursive: true })) {
+    for (const entry of readdirSync(join(repository, folder), {
+      recursive: true,
+    })) {
       if (!entry.endsWith(".sh")) continue;
       const path = join(repository, folder, entry);
       const text = readFileSync(path, "utf8");
       assert.doesNotMatch(text, /SKIPPED/, path);
-      const result = spawnSync("/bin/bash", ["-n", path], { encoding: "utf8", timeout: 5000 });
+      const result = spawnSync("/bin/bash", ["-n", path], {
+        encoding: "utf8",
+        timeout: 5000,
+      });
       assert.equal(result.status, 0, result.stderr);
     }
   }
@@ -301,7 +316,10 @@ for (const [name, contents, status] of [
 test("tool and target skips are absent from the gate body", () => {
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|\bxll_ready\b|perl_tests_ready/);
   assert.doesNotMatch(gate, /SKIPPED/);
-  assert.equal((gate.match(/^  rustup target list --installed/gm) ?? []).length, 1);
+  assert.equal(
+    (gate.match(/^  rustup target list --installed/gm) ?? []).length,
+    1,
+  );
 });
 
 function checkRelease(t, mutate = () => {}) {
