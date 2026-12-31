@@ -214,3 +214,67 @@ fn cpan_tag_step_compares_the_version_with_v_on_both_sides() {
         "tag v0.2.1 must fail"
     );
 }
+
+fn has_fetch_before_offline_cargo(text: &str) -> bool {
+    let all = steps(text);
+    all.iter().enumerate().all(|(i, step)| {
+        let command = code(step);
+        !command.contains("cargo ")
+            || !command.contains("--offline")
+            || all[..i].iter().any(|earlier| {
+                earlier.job == step.job
+                    && code(earlier).contains("cargo fetch")
+                    && code(earlier).contains("--locked")
+            })
+    })
+}
+
+#[test]
+fn offline_cargo_calls_have_an_earlier_locked_fetch_in_the_same_job() {
+    let Some(dir) = workflow_dir() else { return };
+    for entry in std::fs::read_dir(&dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|e| e != "yml") {
+            continue;
+        }
+        let name = path.file_name().unwrap().to_string_lossy().to_string();
+        assert!(
+            has_fetch_before_offline_cargo(&read(&dir, &name)),
+            "{name}: offline cargo call has no earlier locked fetch in its job"
+        );
+    }
+}
+
+#[test]
+fn nuget_pack_job_fetches_dependencies_before_packing() {
+    let Some(dir) = workflow_dir() else { return };
+    let all = steps(&read(&dir, "nuget.yml"));
+    let pack = all
+        .iter()
+        .position(|step| code(step).contains("csharp/pack.sh"))
+        .expect("NuGet pack step");
+    let step = &all[pack];
+    let prior = &all[..pack];
+    assert!(
+        prior.iter().any(|earlier| {
+            earlier.job == step.job
+                && code(earlier).contains("dtolnay/rust-toolchain@")
+                && code(earlier).contains("1.100.1")
+        }),
+        "NuGet pack job needs the pinned Rust toolchain"
+    );
+    assert!(
+        prior.iter().any(|earlier| {
+            earlier.job == step.job
+                && code(earlier).contains("cargo fetch")
+                && code(earlier).contains("--locked")
+        }),
+        "NuGet pack job needs an earlier locked dependency fetch"
+    );
+}
+
+#[test]
+fn offline_cargo_check_rejects_a_job_without_prior_fetch() {
+    let workflow = "jobs:\n  package:\n    steps:\n      - run: cargo build --offline --locked\n";
+    assert!(!has_fetch_before_offline_cargo(workflow));
+}
