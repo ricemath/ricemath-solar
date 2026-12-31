@@ -1,0 +1,47 @@
+How much electricity could my panel produce on a cloudless day?	panel_energy_day
+Where will the sun be at my location this afternoon?	solar_position
+When are dawn and dusk at my site?	sun_rise_transit_set
+What continuous day count represents this calendar date?	julian_day
+How do I convert an epoch timestamp to an astronomical date?	unix_to_julian_day
+What clock correction relates terrestrial time to Earth rotation?	delta_t
+What direction is the sun viewed from the centre of Earth?	spa_geocentric
+How do I reuse Earth centred sun coordinates for another observer?	spa_topocentric
+How far has the sun turned since local noon?	hour_angle
+What is the sun direction from latitude and declination?	analytic_sun_position
+What angle marks the end of daylight at this latitude?	sunset_hour_angle
+How much daily energy reaches a horizontal plane above the atmosphere?	daily_extraterrestrial_horizontal
+How much longer is the sunlight path through air near the horizon?	relative_air_mass
+How do I correct optical air mass for local pressure?	absolute_air_mass
+What is the sunlight power above the atmosphere on this day of the year?	extraterrestrial_irradiance
+What is total horizontal sunlight under a cloudless sky from sun angle alone?	haurwitz_ghi
+What direct and scattered sunlight should I expect for this air clarity and height?	ineichen_perez
+How can I split global sunlight into beam and diffuse parts?	erbs
+How much direct normal sunlight can I estimate from a global measurement and air mass?	disc
+What is the scattered fraction from a smooth logistic fit?	boland_diffuse_fraction
+What is the cloudiness ratio of measured sunlight to a clear sky model?	clearsky_index
+How do I recover direct normal sunlight from total and scattered horizontal measurements?	closure_dni
+What total horizontal sunlight corresponds to direct normal and scattered measurements?	closure_ghi
+How much scattered horizontal light remains after subtracting direct sunlight?	closure_dhi
+How much sunlight reflects off the ground onto my tilted panel?	ground_diffuse
+How much direct light reaches a panel facing this direction?	beam_component
+How much uniform sky diffuse irradiance reaches a sloped panel?	isotropic_sky_diffuse
+How much scattered light reaches a panel when the sky is bright around the sun?	hay_davies_sky_diffuse
+What are the uniform near sun and horizon parts of scattered sky light?	perez_components
+How should a tracker turn to avoid shading adjacent rows?	tracker_rotation
+Which part of my panel row lies in shadow?	row_shaded_fraction
+What fraction of the sky remains visible behind nearby rows?	masked_sky_view_factor
+What direction does my panel face after the tracker turns?	tracker_surface
+How high is the next row above a point on my panel?	masking_angle
+How much light enters through glass of this thickness and refractive index?	physical_iam
+How do I interpolate measured angular transmission factors?	table_iam
+What is the light entry factor with a single reflection loss coefficient?	ashrae_iam
+How hot will a wind cooled panel get under sunlight?	faiman_temperature
+How do I estimate panel back surface temperature with an exponential fit?	sandia_module_temperature
+What cell temperature follows from the nominal operating rating?	ross_temperature
+What voltage and current give maximum electrical power?	max_power_point
+How much current flows at this terminal voltage?	current_at_voltage
+What is panel voltage when no current flows?	open_circuit_voltage
+How do I adjust a photovoltaic circuit for cell temperature and irradiance?	desoto_parameters
+How can I calculate solar results for whole columns of lists?	call_array
+How can I write table results and row errors into supplied buffers?	call_batch
+Where can I find the numeric table identifier of a solar formula?	bulk_function_id
