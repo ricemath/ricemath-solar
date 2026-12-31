@@ -94,7 +94,7 @@ function runGate(
       mkdirSync(join(packages, name), { recursive: true });
   }
   for (const name of [...tools, "eslint", "prettier"]) {
-    if (name === missingTool) continue;
+    if ([missingTool].flat().includes(name)) continue;
     let body = "exit 0";
     if (name === "cargo") {
       body = `case "$*" in
@@ -133,6 +133,15 @@ function assertFailure(result, message) {
     /SKIPPED|GATE GREEN|unexpected cargo invocation/,
   );
 }
+
+test("all missing tools are reported before the first gate step", (t) => {
+  const result = runGate(t, { missingTool: ["gcc", "node", "perl"] });
+  assert.ifError(result.error);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  for (const name of ["gcc", "node", "perl"])
+    assert.ok(result.stderr.includes(`MISSING TOOL: ${name}`), result.stderr);
+  assert.doesNotMatch(result.stdout, /== /);
+});
 
 for (const name of [...tools, "eslint", "prettier"]) {
   test(`missing tool ${name} fails before cargo`, (t) => {
