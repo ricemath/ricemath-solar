@@ -22,8 +22,7 @@ A call with a note returns status 0. No status number and no error number change
 
 ## Install
 
-The C library is in this repository. It is not in a package registry.
-Use a prebuilt archive or build it from a checkout.
+Install a prebuilt archive from GitHub Releases, or build the C library from a checkout.
 
 You need:
 
@@ -3069,7 +3068,7 @@ Newest first. The full list is in
 
 ### Unreleased
 
-- The C library builds from a checkout, as a static and a shared library. It has no registry release.
+- The C library builds from a checkout as a static and a shared library.
 - More functions are available: sunrise and sunset, simple Sun directions, daily sunlight energy,
   tracker movement and shade between panel rows.
 - More models split sunlight into direct and scattered parts. Helpers combine measured parts or

@@ -3096,7 +3096,7 @@ The statistics of the bulk call (summary, limits, histogram, groups and merge) a
 
 Newest first. These notes list only what a Perl user can see.
 
-- **Unreleased:** Perl users can build `Math::RiceMath::Solar` from a checkout. It has no package-registry release. It gives the Sun position, sunrise and sunset, clear-sky, split and combine, sloped panel, light entry loss and panel temperature functions that this page lists.
+- **Unreleased:** Perl users can build `Math::RiceMath::Solar` from a checkout. It gives the Sun position, sunrise and sunset, clear-sky, split and combine, sloped panel, light entry loss and panel temperature functions that this page lists.
 
 The full list of changes is in the [CHANGELOG](https://github.com/ricemath/ricemath-solar/blob/main/CHANGELOG.md).
 

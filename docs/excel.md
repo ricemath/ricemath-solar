@@ -1988,7 +1988,7 @@ The largest error is in the `worst` value of the [validation report](https://git
 
 ## Release notes
 
-Newest first. The Excel add-ins have no registry release. You build them from a checkout.
+Newest first. Build the Excel add-ins from a checkout.
 
 ### Unreleased
 

@@ -13,7 +13,7 @@ The MATLAB and Octave package is `ricemath.solar`. Octave also names its binary 
 
 ## Install
 
-This package is in this repository only. No package registry has it. Build it from a checkout.
+Build the MATLAB and Octave functions from a checkout of the repository.
 
 - Octave 8 or newer on Linux. It is built and tested there.
 - MATLAB: build the MEX file with your own C compiler.
@@ -2625,7 +2625,7 @@ Newest first. This list shows only what a MATLAB or Octave user can see. The [fu
 
 ### Unreleased
 
-- You can build the MATLAB and Octave functions from a checkout. They have no release in a package registry.
+- The MATLAB and Octave functions build from a checkout.
 - More models are available: sunrise and sunset, simple Sun directions, daily sunlight energy, tracker movement, shade between rows, sunlight splitting, scattered light on sloped panels, light entry losses and cell temperature.
 
 ## Help
