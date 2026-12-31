@@ -120,9 +120,7 @@ pub use geometry::{
 pub use iam::{ashrae_iam, martin_ruiz_iam, physical_iam};
 
 pub use position::solar_position;
-pub use position::solar_position_f32;
 pub use spa_geocentric::spa_geocentric;
-pub use spa_geocentric::spa_geocentric_f32;
 pub use spa_topocentric::spa_topocentric;
 pub use time::{julian_day, unix_to_julian_day};
 pub use time::{julian_day_f32, unix_to_julian_day_f32, unix_to_julian_day_ratio};
