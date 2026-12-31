@@ -10,6 +10,8 @@
 //! of Sandia, Faiman and `PVsyst`, with more models of each kind reached by module path. Every
 //! function returns a value or an [`Error`].
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! Angles are in degrees. Irradiance has the unit of the inputs (W/m^2 for the clear-sky
 //! models). The solar position functions take and give `f64` only (design point C2 of
 //! `PLAN.md`); the other functions are generic over the sealed trait [`Float`].
@@ -77,6 +79,7 @@ mod simd;
 
 mod error;
 mod float;
+mod number;
 mod types;
 
 pub mod batch;
@@ -98,6 +101,7 @@ pub mod whole_task;
 
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 pub use types::{Components, Geocentric, Site, Topocentric};
 
 // Root-level re-exports of the functions (design point C5).

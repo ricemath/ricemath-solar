@@ -82,6 +82,7 @@ fn readme_indexes_every_root_function() {
         let declaration = export.split(';').next().unwrap();
         if declaration.starts_with("error::")
             || declaration.starts_with("float::")
+            || declaration.starts_with("number::")
             || declaration.starts_with("types::")
         {
             continue;
@@ -384,7 +385,7 @@ fn root_functions() -> Vec<String> {
     let mut names = Vec::new();
     for export in root.split("pub use ").skip(1) {
         let declaration = export.split(';').next().unwrap();
-        if ["error::", "float::", "types::"]
+        if ["error::", "float::", "number::", "types::"]
             .iter()
             .any(|prefix| declaration.starts_with(prefix))
         {

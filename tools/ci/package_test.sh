@@ -27,6 +27,7 @@ done
 cd "$pkg"
 out=$(env -i HOME="$HOME" PATH="$bin" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" \
   CARGO_TARGET_DIR="$root/target/package-test" \
+  RICEMATH_CORE_DIR="$pkg/$core" \
   cargo test --offline --config "$patch" 2>&1) || { printf '%s\n' "$out" | tail -60; echo "package test: failed" >&2; exit 1; }
 printf '%s\n' "$out" | tail -5
 passed=$(printf '%s\n' "$out" | awk '/^test result: ok\./ {n += $4} END {print n + 0}')
