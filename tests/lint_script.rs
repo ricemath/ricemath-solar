@@ -47,13 +47,21 @@ fn repository(name: &str, script: &str) -> PathBuf {
     run(&dir, "git", &["add", "-A"]);
     run(&dir, "git", &["commit", "-q", "-m", "first"]);
     // No shared branch exists in a new repository: make one at the head.
-    run(&dir, "git", &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    run(
+        &dir,
+        "git",
+        &["update-ref", "refs/remotes/origin/main", "HEAD"],
+    );
     // A false linter folder: every tool the script calls is this one script.
     let bin = dir.join("bin");
     fs::create_dir_all(&bin).unwrap();
     for tool in ["cc", "c++", "gofmt", "go", "golangci-lint"] {
         let path = bin.join(tool);
-        fs::write(&path, "#!/bin/sh\n[ -e \"$FALSE_LINT_FAIL\" ] && exit 1\nexit 0\n").unwrap();
+        fs::write(
+            &path,
+            "#!/bin/sh\n[ -e \"$FALSE_LINT_FAIL\" ] && exit 1\nexit 0\n",
+        )
+        .unwrap();
         fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).unwrap();
     }
     dir
