@@ -17,7 +17,12 @@ fn examples(page: &str) -> Vec<(String, String)> {
         let Some((_, printed)) = rest.split_once("The program prints:\n\n```text\n") else {
             continue;
         };
-        let expected = printed.split("```").next().unwrap_or("").trim_end().to_string();
+        let expected = printed
+            .split("```")
+            .next()
+            .unwrap_or("")
+            .trim_end()
+            .to_string();
         out.push((body.to_string(), expected));
     }
     out
@@ -47,7 +52,13 @@ fn worked_examples_rust_blocks_print_the_shown_result() {
     }
     for (n, (_, expected)) in list.iter().enumerate() {
         let output = std::process::Command::new(env!("CARGO"))
-            .args(["run", "--quiet", "--offline", "--bin", &format!("example_{n}")])
+            .args([
+                "run",
+                "--quiet",
+                "--offline",
+                "--bin",
+                &format!("example_{n}"),
+            ])
             .current_dir(&dir)
             .env("CARGO_TARGET_DIR", dir.join("out"))
             .output()
