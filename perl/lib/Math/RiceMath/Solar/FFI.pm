@@ -6,7 +6,8 @@ use FFI::Platypus 2.00;
 use FFI::Platypus::Record;
 use File::Basename qw(dirname);
 use File::Spec;
-use Carp qw(croak);
+use Carp         qw(croak);
+use Scalar::Util qw(looks_like_number);
 use Math::RiceMath::Solar::Error;
 ## no critic (Modules::ProhibitMultiplePackages) -- ABI record classes share the internal loader.
 package Math::RiceMath::Solar::FFI::Detail {
@@ -318,6 +319,27 @@ sub argument_values {
     return "$prefix$kind"->new( %{$value} );
 }
 
+sub panel_integers {
+    my @values = @_;
+    for my $rule (
+        [ 0, 'year',  -2000, 6000 ],
+        [ 1, 'month',  1,    12 ],
+        [ 2, 'day',    1,    31 ],
+        [ 7, 'steps',  24,   86400 ]
+        )
+    {
+        my ( $index, $field, $low, $high ) = @{$rule};
+        my $value = $values[$index];
+        croak "$field must be an integer in range"
+            if !defined $value
+            || ref $value
+            || !looks_like_number($value)
+            || !( $value >= $low && $value <= $high )
+            || $value != int $value;
+    }
+    return;
+}
+
 sub binding_special {
     my ( $name,  $single ) = @_;
     my ( $kinds, $class )  = @{ $special{$name} };
@@ -332,6 +354,7 @@ sub binding_special {
             'sint32' );
     return sub {
         croak 'Expected ' . scalar( @{$kinds} ) . ' arguments' if @_ != @{$kinds};
+        panel_integers(@_)                                     if $name eq 'panel_energy_day';
         my $detail = "${prefix}Detail"->new;
         my $result = $layout ? $layout->new : 0;
         my @c_args = map { argument_values( $kinds->[$_], $_[$_] ) } 0 .. $#{$kinds};

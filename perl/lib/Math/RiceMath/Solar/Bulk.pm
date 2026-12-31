@@ -70,8 +70,12 @@ sub call_stats {
     croak 'Input lengths must be the row count or one'
         if grep { $_ != $rows && $_ != 1 } @lengths;
     $first_row //= 0;
+    $first_row =~ s/\A0+(?=\d)//xms if !ref $first_row;
     croak 'Expected a nonnegative integer first row'
-        if $first_row !~ /\A\d+\z/xms;
+        if ref $first_row
+        || $first_row !~ /\A\d+\z/xms
+        || length($first_row) > 20
+        || ( length($first_row) == 20 && $first_row gt '18446744073709551615' );
 
     # Keep each backing scalar alive until the native call has returned.
     my @buffers      = map { pack 'd*', @{$_} } @{$inputs};

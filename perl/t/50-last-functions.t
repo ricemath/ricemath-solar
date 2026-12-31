@@ -116,5 +116,19 @@ my $panel = { tilt            => 30, azimuth => 180, area_m2        => 10,   eff
 my $sky   = { linke_turbidity => 3,  albedo  => 0.2, solar_constant => 1361, delta_t    => 69.2 };
 like( dies { Math::RiceMath::Solar::panel_energy_day( 2026, 2, 30, 1, $site, $panel, $sky, 24 ) },
     qr/day/xms, 'invalid date reaches native detail' );
+for my $steps ( 24.5, 'NaN', 'Inf', -1, 2**32 ) {
+    like(
+        dies {
+            Math::RiceMath::Solar::panel_energy_day( 2026, 6, 21, 1, $site, $panel, $sky, $steps )
+        },
+        qr/steps/xms,
+        'integer steps checked before FFI conversion'
+    );
+}
+like(
+    dies { Math::RiceMath::Solar::call_stats( 'haurwitz_ghi', [ [30] ], '18446744073709551616' ) },
+    qr/first[ ]row/xms,
+    'row offset cannot wrap uint64'
+);
 done_testing;
 1;
