@@ -26,8 +26,8 @@ pip install pyrmathsolar
 | Platform | Package | State |
 | --- | --- | --- |
 | Linux, macOS and Windows (CPython 3.11 or later) | wheels | on PyPI |
-| Other platforms with Rust (for example FreeBSD, riscv64, ppc64le) | source package | not on PyPI yet |
-| Free-threaded Python 3.14t | wheels | built by the workflow, not on PyPI yet |
+| Other platforms with Rust (for example FreeBSD, riscv64, ppc64le) | source package | build from source |
+| Free-threaded Python 3.14t | wheels | use the source package |
 
 Import the package like this:
 

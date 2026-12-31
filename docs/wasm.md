@@ -1,6 +1,6 @@
 # WebAssembly module and JavaScript wrapper
 
-The workspace member `wasm/` (crate `ricemath-solar-wasm`, not published) builds a WebAssembly
+The workspace member `wasm/` (crate `ricemath-solar-wasm`) builds a WebAssembly
 module with a plain C ABI: no wasm-bindgen and no import. It uses the code and detail record of
 the C library `capi/`. All argument and result values are `f64`; the `f32` call rounds each
 argument to `f32` and widens each result.
