@@ -60,7 +60,8 @@ fn code(step: &Step) -> String {
 }
 
 fn uses_word(text: &str, word: &str) -> bool {
-    text.split(|c: char| !(c.is_alphanumeric() || c == '_' || c == '-'))
+    // A path such as `java/pom.xml` is one token and is not a call of `java`.
+    text.split(|c: char| c.is_whitespace() || "\"'`$(){};|&".contains(c))
         .any(|w| w == word)
 }
 
