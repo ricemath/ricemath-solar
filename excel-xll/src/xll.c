@@ -166,6 +166,12 @@ static XLOPER12 *finish_measured(int32_t code, const double *value, const double
     result.val.array.rows = (int32_t)rows; result.val.array.columns = 3; return &result;
 }
 #include "udf_uncertain.h"
+__declspec(dllexport) XLOPER12 *WINAPI xll_version(void);
+XLOPER12 *WINAPI xll_version(void) {
+    static _Thread_local XCHAR text[256];
+    string(&result, text, rm_solar_version());
+    return &result;
+}
 static int register_udf(XLOPER12 *module, const char *proc, const char *type, const char *name, const char *help) {
     const char *texts[] = {proc, type, name, "", "", "ricemath solar", "", "", help};
     XCHAR buffers[9][256];
@@ -187,6 +193,7 @@ int WINAPI xlAutoOpen(void) {
     XLOPER12 module = {0};
     if (Excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int success = 1;
+    success &= register_udf(&module, "xll_version", "Q$", "SOLAR.VERSION", "C library version text");
     success &= register_udf(&module, "xll_panel_energy_day", TYPE_PD, "SOLAR.PANEL_ENERGY_DAY", HELP_PD);
 #define UDF(fn, id, shape, help) success &= register_udf(&module, "xll_" #fn, TYPE_##shape, "SOLAR." #id, help);
 #include "udf_list.h"

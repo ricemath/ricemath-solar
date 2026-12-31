@@ -58,6 +58,7 @@ Enum arguments are numbers: `backtrack` is 0 (off) or 1 (on).
 | `SOLAR.AIRMASS_KASTEN1966` | zenith (deg, 0 up to but not 90) | `rm_solar_airmass_kasten1966` |
 | `SOLAR.DISC_KN` | kt (-, 0 to 1); airmass (-, above 12 is set to 12) | `rm_solar_disc_kn` |
 | `SOLAR.DISC` | ghi (W/m^2); zenith (deg); i0_normal (W/m^2); airmass_absolute (-) | `rm_solar_disc` |
+| `SOLAR.VERSION` | no inputs | C library version text |
 | `SOLAR.PANEL_ENERGY_DAY` | year; month; day; UTC offset (h); site (6 cells); panel (4 cells); sky (4 cells); steps | `rm_solar_panel_energy_day` |
 | `SOLAR.EXTRATERRESTRIAL_IRRADIANCE` | day_of_year (day); solar_constant (W/m^2) | `rm_solar_extraterrestrial_irradiance` |
 | `SOLAR.HAURWITZ_GHI` | zenith (deg) | `rm_solar_haurwitz_ghi` |

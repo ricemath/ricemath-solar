@@ -22,7 +22,6 @@ boland_f32
 boland_f32_u
 boland_propagate
 call_f32
-call_stats
 call_stats_f32
 clearness_index_f32
 clearness_index_f32_u
@@ -64,7 +63,6 @@ extraterrestrial_irradiance_propagate
 faiman_temperature_f32
 faiman_temperature_f32_u
 faiman_temperature_propagate
-function_id
 generic_linear_temperature_f32
 generic_linear_temperature_f32_u
 generic_linear_temperature_propagate
@@ -156,7 +154,6 @@ solar_position_u
 spa_geocentric_propagate
 spa_topocentric_propagate
 spa_topocentric_u
-stats_merge
 sun_rise_transit_set_propagate
 sun_rise_transit_set_u
 sunset_hour_angle_f32
