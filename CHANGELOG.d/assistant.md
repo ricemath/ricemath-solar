@@ -1,0 +1,1 @@
+- Describe every plain Python function for assistants, with units, examples, alternative search terms and questions. Ship the catalogue in the Python wheel and check its coverage, examples, search results and installed resource in the gate.

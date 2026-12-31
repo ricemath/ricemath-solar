@@ -48,3 +48,4 @@ module-name = "pyrmathsolar._native_pyo3"
 python-source = "."
 features = ["pyo3/extension-module"]
 locked = true
+include = [{ path = "pyrmathsolar/assistant.json", format = ["sdist", "wheel"] }]
