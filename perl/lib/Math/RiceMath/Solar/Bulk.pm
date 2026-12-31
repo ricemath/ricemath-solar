@@ -38,6 +38,12 @@ sub function_id {
     return $out;
 }
 
+sub pointer {
+    my ($buffer) = @_;
+    my ($address) = scalar_to_buffer($buffer);
+    return $address;
+}
+
 sub stats_record {
     my ($value) = @_;
     croak 'Expected native summary statistics'
@@ -65,12 +71,12 @@ sub call_stats {
         if $first_row !~ /\A\d+\z/xms;
     # Keep each backing scalar alive until the native call has returned.
     my @buffers = map { pack 'd*', @{$_} } @{$inputs};
-    my @pointers = map { scalar scalar_to_buffer($_) } @buffers;
+    my @pointers = map { pointer($_) } @buffers;
     my $input_table = pack 'J*', @pointers;
     my $length_table = pack 'Q*', @lengths;
     my $values = pack 'd*', (0) x $rows;
     my $statuses = pack 'l*', (0) x $rows;
-    my $output_table = pack 'J', scalar scalar_to_buffer($values);
+    my $output_table = pack 'J', pointer($values);
     my $stats = "${prefix}BulkStats"->new;
     $stats->size( length ${$stats} );
     $stats->parts(1);
@@ -78,13 +84,14 @@ sub call_stats {
     my $detail = "${prefix}Detail"->new;
     my $call = native( 'call_stats', [qw(uint32 uint64 opaque opaque opaque opaque),
         "record(${prefix}BulkStats)*" ] );
-    check( $call->call( $id, $rows, scalar scalar_to_buffer($input_table), scalar scalar_to_buffer($length_table),
-        scalar scalar_to_buffer($output_table), scalar scalar_to_buffer($statuses), $stats, $detail ), $detail );
+    check( $call->call( $id, $rows, pointer($input_table), pointer($length_table),
+        pointer($output_table), pointer($statuses), $stats, $detail ), $detail );
     return { values => [ unpack 'd*', $values ], status => [ unpack 'l*', $statuses ], stats => $stats };
 }
 
 sub stats_merge {
-    my ( $destination, $source ) = map { stats_record($_) } @_;
+    my @args = @_;
+    my ( $destination, $source ) = map { stats_record($_) } @args;
     croak 'Expected two summaries' if @_ != 2;
     my $detail = "${prefix}Detail"->new;
     my $call = native( 'stats_merge', [ ("record(${prefix}BulkStats)*") x 2 ] );

@@ -127,9 +127,9 @@ for my $name ( Math::RiceMath::Solar::FFI::special_names() ) {
     }
 }
 
-sub function_id { return Math::RiceMath::Solar::Bulk::function_id(@_) }
-sub call_stats { return Math::RiceMath::Solar::Bulk::call_stats(@_) }
-sub stats_merge { return Math::RiceMath::Solar::Bulk::stats_merge(@_) }
+sub function_id { my @args = @_; return Math::RiceMath::Solar::Bulk::function_id(@args) }
+sub call_stats { my @args = @_; return Math::RiceMath::Solar::Bulk::call_stats(@args) }
+sub stats_merge { my @args = @_; return Math::RiceMath::Solar::Bulk::stats_merge(@args) }
 
 my ( $delta_t, $delta_t_f32 );
 
