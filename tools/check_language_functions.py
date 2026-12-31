@@ -8,6 +8,7 @@ This list only becomes shorter: --write takes lines away, and makes the file whe
 --exports compares the header with the names in the compiled C library.
 """
 
+import asyncio
 import re
 import subprocess
 import sys
@@ -168,11 +169,16 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
     return out
 
 
-def exports(root: Path, library: str) -> list[str]:
+async def exports(root: Path, library: str) -> list[str]:
     """Compare the names in the header with the names in the compiled library."""
     command = ["nm", "--dynamic", "--defined-only", "--format=posix", library]
-    done = subprocess.run(command, capture_output=True, text=True, check=True)  # noqa: S603
-    there = {x.split()[0] for x in done.stdout.splitlines() if x.startswith("rm_")}
+    process = await asyncio.create_subprocess_exec(
+        *command, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+    )
+    stdout, stderr = await process.communicate()
+    if process.returncode:
+        raise subprocess.CalledProcessError(process.returncode, command, stdout, stderr)
+    there = {x.split()[0] for x in stdout.decode().splitlines() if x.startswith("rm_")}
     want = c_names(root)
     out = [f"{n} is in the header and not in the library" for n in sorted(want - there)]
     return out + [f"{n} is in the library and not in the header" for n in sorted(there - want)]
@@ -186,7 +192,7 @@ def main() -> None:
     have = {x: names(ROOT, x) for x in LANGUAGES if (ROOT / x).is_dir()}
     mode = sys.argv[1] if sys.argv[1:] else ""
     if mode == "--exports":
-        errors = exports(ROOT, sys.argv[2])
+        errors = asyncio.run(exports(ROOT, sys.argv[2]))
     elif mode == "--self-test":
         errors = self_test(all_names, have)
     else:
