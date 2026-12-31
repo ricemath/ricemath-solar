@@ -15,7 +15,6 @@ fn run(cmd: &mut Command) -> Result<String, String> {
 
 /// Find the shared library in Cargo's target folder, including cross-target layouts.
 fn shared_library() -> Result<Option<PathBuf>, String> {
-    let exe = std::env::current_exe().map_err(|e| format!("test binary: {e}"))?;
     let file = "libricemath_solar_capi.so";
     let target = std::env::var_os("CARGO_TARGET_DIR")
         .map(PathBuf::from)
