@@ -1,6 +1,12 @@
 # Language function coverage
 
-Each language offers solar calculations using its own names and number types. The table explains names that differ from the C interface. The remaining gaps are in `tools/language_gaps.txt`; the gate rejects new gaps and entries for functions that have since been added. The check reads source names, so the replay tests of each language still check the calculations. In this table, C names omit the common header prefix (including `solar_bulk` for bulk calls).
+Each language offers solar calculations using its own names and number types. The table explains names that differ from the C interface. The remaining gaps are in `tools/language_gaps/LANGUAGE.txt`; the gate rejects new gaps and entries for functions that have since been added. The check reads source names, so the replay tests of each language still check the calculations. In this table, C names omit the common header prefix (including `solar_bulk` for bulk calls).
+
+`tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
+`python3 -I tools/check_language_functions.py --write`. After a merge conflict in
+`tools/language_gaps.txt` or in this folder: take the version of the base (when the base does not have
+the file, `git rm` it), then run the same command. Never join both sides: this brings back lines of
+finished functions.
 
 | language | function | reason |
 |---|---|---|

@@ -1,7 +1,7 @@
 // Exercise the checker through its CLI with isolated source and header trees.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -31,20 +31,23 @@ put('go/beta_test.go', 'func Beta() {}\n');
 assert.match(bad(), /go: beta is absent/);
 assert.match(good('--self-test'), /languages: good/);
 good('--write');
-// Given two languages lack beta, writing creates one sorted file for each language.
+// Given two languages lack beta, when writing, then each has its own file.
 const gapPath = language => join(root, 'tools/language_gaps', `${language}.txt`);
 const header = '# Functions of the C header that this language does not have yet. Write them; add no line.\n';
 assert.equal(readFileSync(gapPath('go'), 'utf8'), header + 'beta\n');
 assert.equal(readFileSync(gapPath('java'), 'utf8'), header + 'beta\n');
-// Given an unchanged language file, writing preserves its bytes and metadata.
+// Given an unchanged language, when writing, then its bytes and metadata stay the same.
 const javaBytes = readFileSync(gapPath('java'));
+const javaTime = statSync(gapPath('java'), { bigint: true }).mtimeNs;
 
 put('go/api.go', 'func Alpha() {}\nfunc Beta() {}\n');
 assert.match(bad(), /go: beta is there: run --write/);
 good('--write');
 assert.equal(existsSync(gapPath('go')), false);
 assert.deepEqual(readFileSync(gapPath('java')), javaBytes);
-// Given an empty list after completion, --write never restores a regressed function.
+assert.equal(statSync(gapPath('java'), { bigint: true }).mtimeNs, javaTime);
+// Given a completed function, when it regresses, then --write does not restore its gap.
+assert.equal(existsSync(gapPath('go')), false);
 
 put('go/api.go', 'func Alpha() {}\n');
 assert.match(bad('--write'), /go: beta is absent/);
@@ -58,7 +61,7 @@ put('java/Api.java', 'void alpha() {}\nvoid beta() {}\n');
 assert.match(bad(), /java: beta is there: run --write/);
 put('docs/language-coverage.md', '');
 good('--write');
-// Given an unknown language filename or the obsolete registry, both modes fail.
+// Given an invalid registry filename, when checking or writing, then an error names it.
 for (const filename of ['unknown.txt', 'go.md']) {
   put(`tools/language_gaps/${filename}`, header + 'beta\n');
   assert.match(bad(), /unknown language gap file/);
@@ -88,6 +91,70 @@ assert.match(mismatch, /rm_solar_extra is in the library and not in the header/)
 put('symbols.c', 'int rm_solar_alpha(void) { return 0; }\nint rm_solar_beta(void) { return 0; }\n');
 compile();
 good('--exports', library);
+
+// Given shared gaps, when each language finishes beta, then their commits merge cleanly.
+const gitVersion = spawnSync('git', ['--version'], { encoding: 'utf8' });
+if (gitVersion.error?.code === 'ENOENT') {
+  console.log('language functions: git merge test skipped (git absent)');
+} else {
+  assert.equal(gitVersion.status, 0, gitVersion.stderr);
+  const gitRoot = mkdtempSync(join(tmpdir(), 'solar-gap-merge-'));
+  const git = (...args) => {
+    const result = spawnSync('git', [
+      '-c', 'user.name=Gap Test', '-c', 'user.email=gap@example.invalid',
+      '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...args,
+    ], {
+      cwd: gitRoot, encoding: 'utf8',
+      env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' },
+    });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    return result.stdout.trim();
+  };
+  for (const dir of ['tools', 'capi/include', 'go', 'java']) {
+    mkdirSync(join(gitRoot, dir), { recursive: true });
+  }
+  copyFileSync(resolve('tools/check_language_functions.py'), join(gitRoot, 'tools/check_language_functions.py'));
+  const mergePut = (path, text) => writeFileSync(join(gitRoot, path), text);
+  const mergeWrite = () => {
+    const result = spawnSync('python3', ['-I', join(gitRoot, 'tools/check_language_functions.py'), '--write'], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+  };
+  mergePut('capi/include/ricemath_solar.h', 'int rm_solar_gamma(void);\nint rm_solar_beta(void);\nint rm_solar_alpha(void);\n');
+  mergePut('go/api.go', 'func Alpha() {}\n');
+  mergePut('java/Api.java', 'void alpha() {}\n');
+  mergeWrite();
+  assert.equal(readFileSync(join(gitRoot, 'tools/language_gaps/go.txt'), 'utf8'), header + 'beta\ngamma\n');
+  git('init', '-q');
+  git('add', '.');
+  git('commit', '-qm', 'Initial test tree');
+  const initial = git('rev-parse', 'HEAD');
+  git('checkout', '-qb', 'one');
+  mergePut('go/api.go', 'func Alpha() {}\nfunc Beta() {}\n');
+  mergeWrite();
+  assert.equal(readFileSync(join(gitRoot, 'tools/language_gaps/go.txt'), 'utf8'), header + 'gamma\n');
+  assert.equal(readFileSync(join(gitRoot, 'tools/language_gaps/java.txt'), 'utf8'), header + 'beta\ngamma\n');
+  git('add', '.');
+  git('commit', '-qm', 'Complete first language');
+  git('checkout', '-qb', 'two', initial);
+  mergePut('java/Api.java', 'void alpha() {}\nvoid beta() {}\n');
+  mergeWrite();
+  git('add', '.');
+  git('commit', '-qm', 'Complete second language');
+  git('merge', '--no-edit', 'one');
+  for (const language of ['go', 'java']) {
+    assert.equal(readFileSync(join(gitRoot, 'tools/language_gaps', `${language}.txt`), 'utf8'), header + 'gamma\n');
+  }
+  // Given a new header function, when writing an existing registry, then no gap is added.
+  mergePut('capi/include/ricemath_solar.h', readFileSync(join(gitRoot, 'capi/include/ricemath_solar.h'), 'utf8') + 'int rm_solar_delta(void);\n');
+  const result = spawnSync('python3', ['-I', join(gitRoot, 'tools/check_language_functions.py'), '--write'], { encoding: 'utf8' });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /go: delta is absent/);
+  assert.match(result.stderr, /java: delta is absent/);
+  for (const language of ['go', 'java']) {
+    assert.equal(readFileSync(join(gitRoot, 'tools/language_gaps', `${language}.txt`), 'utf8'), header + 'gamma\n');
+  }
+  console.log('language functions: independent language commits merged without conflict');
+}
 
 // A broken missing-function diagnostic must make the self-test name the victim.
 const selfTest = spawnSync('python3', ['-I', '-c', `
