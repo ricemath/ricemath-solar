@@ -26,6 +26,7 @@ include = [
     "!/tests/validation_report_coverage.rs", "!/tests/uncertainty_scope_doc.rs",
     "!/tests/plain_api_unchanged.rs", "!/tests/plain_api_write.rs", "!/tests/plain_api/**",
     "!/tests/support/**", "!/tests/test_bdd_*.py", "!/tests/features/**",
+    "!/tests/bibliography/**", "!/tests/doc_examples.rs", "!/tests/notebook_check.rs",
 ]
 
 [lib]
