@@ -34,6 +34,14 @@ FOOTER = (
 )
 BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap")
+REGISTRY_ABSENCE = re.compile(
+    r"\b(?:not\s+(?:yet\s+)?(?:on|in)|no\s+(?:package\s+)?registry\s+has|"
+    r"has\s+no\s+(?:package[- ]registry\s+)?release|no\s+release\s+in\s+"
+    r"(?:a\s+)?package[- ]registry)\b.{0,100}\b(?:NuGet|Maven\s+Central|npm|CPAN|PyPI|crates\.io)\b|"
+    r"\b(?:NuGet|Maven\s+Central|npm|CPAN|PyPI|crates\.io)\b.{0,100}\b"
+    r"(?:not\s+(?:yet\s+)?(?:on|in)|has\s+no\s+release)\b",
+    re.IGNORECASE,
+)
 # The Go function Position is the port of solar_position.
 GO_NAMES = {"position": "solarposition"}
 # Functions that only the Rust crate has so far; other language pages list them when ported.
@@ -97,6 +105,8 @@ def page_faults(text: str, canonical: dict[str, str], *, catalog: bool = False,
     if not catalog and not placeholder and "## Release notes" not in text.splitlines():
         faults.append("missing Release notes section")
     front, marker, notes = text.partition("\n## Technical notes\n")
+    for match in REGISTRY_ABSENCE.finditer(text):
+        faults.append(f"registry absence claim: {match.group(0).strip()}")
     if marker and re.search(r"^## ", notes, re.MULTILINE):
         faults.append("Technical notes must be the last section")
     faults.extend(f"banned text: {word}" for word in BANNED if word.casefold() in front.casefold())
@@ -209,6 +219,9 @@ def self_test() -> None:
     assert page_faults(page.replace(body, ""), canonical)
     assert page_faults(page + "\n### solar_position\n" + body, canonical)
     assert page_faults(page, canonical, catalog=True)
+    absence = page.replace("## Release notes", "The package is not on NuGet yet.\n\n## Release notes")
+    assert any("registry absence claim" in fault and "NuGet" in fault
+               for fault in page_faults(absence, canonical))
     assert not page_faults(f"{LANGUAGES}\n{FOOTER}", canonical, placeholder=True)
     catalog = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
     assert catalog.startswith("# ricemath-solar\n" + LANGUAGES)
