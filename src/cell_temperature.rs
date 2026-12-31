@@ -478,3 +478,8 @@ pub use uncertain_forms::{
     ross_temperature_u, sandia_cell_temperature_propagate, sandia_cell_temperature_u,
     sandia_module_temperature_propagate, sandia_module_temperature_u,
 };
+
+#[rustfmt::skip]
+#[path = "generated/cell_temperature.rs"]
+mod forms;
+pub use forms::*;

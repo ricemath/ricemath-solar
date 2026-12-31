@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+ashrae_iam	yes	native	yes	-	-		0.0_f64, 0.05	ratio: generated test calls private number::refused; integer: same as ratio
+martin_ruiz_iam	yes	native	yes	-	-		0.0_f64, 0.16	ratio: generated test calls private number::refused; integer: same as ratio
+physical_iam	yes	native	yes	-	-		0.0_f64, 1.526, 4.0, 0.002	ratio: generated test calls private number::refused; integer: same as ratio
+schlick_iam	yes	native	yes	-	-		0.0_f64	ratio: generated test calls private number::refused; integer: same as ratio
+sapm_iam	yes	native	-	-	-		30.0_f64, &[1.0, 0.0, 0.0, 0.0, 0.0, 0.0]	uncertain: to do; ratio: generated test calls private number::refused; integer: same as ratio
+table_iam	yes	native	-	-	-		30.0_f64, &[0.0, 60.0, 90.0], &[1.0, 0.8, 0.0]	uncertain: to do; ratio: generated test calls private number::refused; integer: same as ratio
