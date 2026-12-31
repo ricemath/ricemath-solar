@@ -21,6 +21,8 @@ For example, you can compare a flat panel with one that slopes toward the south.
 
 Perl users can install the module with `cpanm Math::RiceMath::Solar`. See [docs/perl.md](https://github.com/ricemath/ricemath-solar/blob/main/docs/perl.md).
 
+See [worked examples](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/examples.md) for Rust and Python code with printed results.
+
 Run this command in your project:
 
 ```sh
