@@ -1,0 +1,228 @@
+# Functions of the C header that a language does not have yet. Write them; add no line.
+absolute_air_mass_f32: ada cobol excel excel-xll matlab r wasm
+absolute_air_mass_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+absolute_air_mass_propagate: ada excel matlab perl
+absolute_air_mass_u: ada cobol csharp java matlab perl r wasm
+airmass_kasten1966_f32: ada cobol excel excel-xll go matlab r wasm
+airmass_kasten1966_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+airmass_kasten1966_propagate: ada excel excel-xll go matlab perl wasm
+airmass_kasten1966_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+analytic_sun_position_f32: ada cobol excel excel-xll go matlab r wasm
+analytic_sun_position_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+analytic_sun_position_propagate: ada csharp excel java matlab perl
+analytic_sun_position_u: ada cobol csharp java matlab perl r wasm
+ashrae_iam_f32: ada cobol excel excel-xll matlab r wasm
+ashrae_iam_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ashrae_iam_propagate: ada excel matlab perl
+ashrae_iam_u: ada cobol csharp java matlab perl r wasm
+beam_component_f32: ada cobol excel excel-xll matlab r wasm
+beam_component_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+beam_component_propagate: ada excel matlab perl
+beam_component_u: ada cobol csharp java matlab perl r wasm
+boland_diffuse_fraction_f32: ada cobol excel excel-xll go matlab r wasm
+boland_diffuse_fraction_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+boland_diffuse_fraction_propagate: ada excel matlab perl
+boland_diffuse_fraction_u: ada cobol csharp java matlab perl r wasm
+boland_f32: ada cobol excel excel-xll go matlab r wasm
+boland_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+boland_propagate: ada csharp excel java matlab perl
+boland_u: ada cobol csharp java matlab perl r wasm
+call: ada
+call_f32: ada cobol csharp excel excel-xll fortran go java matlab perl python r
+call_stats: ada cobol excel excel-xll perl
+call_stats_f32: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
+clearness_index_f32: ada cobol excel excel-xll matlab r wasm
+clearness_index_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+clearness_index_propagate: ada excel matlab perl
+clearness_index_u: ada cobol csharp java matlab perl r wasm
+clearsky_index_f32: ada cobol excel excel-xll go matlab r wasm
+clearsky_index_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+clearsky_index_propagate: ada excel matlab perl
+clearsky_index_u: ada cobol csharp java matlab perl r wasm
+closure_dhi_f32: ada cobol excel excel-xll go matlab r wasm
+closure_dhi_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+closure_dhi_propagate: ada excel matlab perl
+closure_dhi_u: ada cobol csharp java matlab perl r wasm
+closure_dni_f32: ada cobol excel excel-xll go matlab r wasm
+closure_dni_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+closure_dni_propagate: ada excel matlab perl
+closure_dni_u: ada cobol csharp java matlab perl r wasm
+closure_ghi_f32: ada cobol excel excel-xll go matlab r wasm
+closure_ghi_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+closure_ghi_propagate: ada excel matlab perl
+closure_ghi_u: ada cobol csharp java matlab perl r wasm
+cos_angle_of_incidence_f32: ada cobol excel excel-xll matlab r wasm
+cos_angle_of_incidence_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+cos_angle_of_incidence_propagate: ada excel matlab perl
+cos_angle_of_incidence_u: ada cobol csharp java matlab perl r wasm
+current_at_voltage_f32: ada cobol excel excel-xll go matlab r wasm
+daily_extraterrestrial_horizontal_f32: ada cobol excel excel-xll go matlab r wasm
+daily_extraterrestrial_horizontal_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+daily_extraterrestrial_horizontal_propagate: ada excel matlab perl
+daily_extraterrestrial_horizontal_u: ada cobol csharp java matlab perl r wasm
+delta_t_f32: ada cobol excel excel-xll go matlab r wasm
+delta_t_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+delta_t_propagate: ada excel go matlab perl
+delta_t_u: ada cobol csharp go java matlab perl r wasm
+desoto_parameters_f32: ada cobol excel excel-xll go matlab r wasm
+disc_f32: ada excel excel-xll go matlab r wasm
+disc_kn_f32: ada cobol excel excel-xll go matlab r wasm
+erbs_diffuse_fraction_f32: ada cobol excel excel-xll matlab r wasm
+erbs_diffuse_fraction_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+erbs_diffuse_fraction_propagate: ada excel matlab perl
+erbs_diffuse_fraction_u: ada cobol csharp java matlab perl r wasm
+erbs_f32: ada cobol excel excel-xll matlab r
+erbs_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+erbs_propagate: ada csharp excel java matlab perl
+erbs_u: ada cobol csharp java matlab perl r wasm
+extraterrestrial_irradiance_f32: ada cobol excel excel-xll matlab r wasm
+extraterrestrial_irradiance_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+extraterrestrial_irradiance_propagate: ada excel matlab perl
+extraterrestrial_irradiance_u: ada cobol csharp java matlab perl r wasm
+faiman_temperature_f32: ada cobol excel excel-xll matlab r wasm
+faiman_temperature_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+faiman_temperature_propagate: ada excel matlab perl
+faiman_temperature_u: ada cobol csharp java matlab perl r wasm
+function_id: ada cobol excel excel-xll perl wasm
+generic_linear_temperature_f32: ada cobol excel excel-xll go matlab r wasm
+generic_linear_temperature_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+generic_linear_temperature_propagate: ada excel matlab perl
+generic_linear_temperature_u: ada cobol csharp java matlab perl r wasm
+ground_diffuse_f32: ada cobol excel excel-xll matlab r wasm
+ground_diffuse_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ground_diffuse_propagate: ada excel matlab perl
+ground_diffuse_u: ada cobol csharp java matlab perl r wasm
+haurwitz_ghi_f32: ada excel excel-xll matlab r wasm
+haurwitz_ghi_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+haurwitz_ghi_propagate: ada excel matlab perl
+haurwitz_ghi_u: ada cobol csharp java matlab perl r wasm
+hay_davies_sky_diffuse_f32: ada cobol excel excel-xll matlab r wasm
+hay_davies_sky_diffuse_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+hay_davies_sky_diffuse_propagate: ada excel matlab perl
+hay_davies_sky_diffuse_u: ada cobol csharp java matlab perl r wasm
+hour_angle_f32: ada cobol excel excel-xll go matlab r wasm
+hour_angle_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+hour_angle_propagate: ada excel matlab perl
+hour_angle_u: ada cobol csharp java matlab perl r wasm
+ineichen_perez_f32: ada cobol excel excel-xll matlab r wasm
+ineichen_perez_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ineichen_perez_propagate: ada csharp excel java matlab perl
+ineichen_perez_u: ada cobol csharp java matlab perl r wasm
+isotropic_sky_diffuse_f32: ada cobol excel excel-xll matlab r wasm
+isotropic_sky_diffuse_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+isotropic_sky_diffuse_propagate: ada excel matlab perl
+isotropic_sky_diffuse_u: ada cobol csharp java matlab perl r wasm
+king_sky_diffuse_f32: ada cobol excel excel-xll go matlab r wasm
+king_sky_diffuse_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+king_sky_diffuse_propagate: ada excel matlab perl
+king_sky_diffuse_u: ada cobol csharp java matlab perl r wasm
+klucher_sky_diffuse_f32: ada cobol excel excel-xll go matlab r wasm
+klucher_sky_diffuse_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+klucher_sky_diffuse_propagate: ada excel matlab perl
+klucher_sky_diffuse_u: ada cobol csharp java matlab perl r wasm
+martin_ruiz_iam_f32: ada cobol excel excel-xll matlab r wasm
+martin_ruiz_iam_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+martin_ruiz_iam_propagate: ada excel matlab perl
+martin_ruiz_iam_u: ada cobol csharp java matlab perl r wasm
+masked_sky_view_factor_f32: ada cobol excel excel-xll go matlab r wasm
+masked_sky_view_factor_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+masked_sky_view_factor_propagate: ada excel matlab perl
+masked_sky_view_factor_u: ada cobol csharp java matlab perl r wasm
+masking_angle_f32: ada cobol excel excel-xll go matlab r wasm
+masking_angle_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+masking_angle_propagate: ada excel matlab perl
+masking_angle_u: ada cobol csharp java matlab perl r wasm
+max_power_point_f32: ada cobol excel excel-xll go matlab r wasm
+noct_simple_temperature_f32: ada cobol excel excel-xll go matlab r wasm
+noct_simple_temperature_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+noct_simple_temperature_propagate: ada excel matlab perl
+noct_simple_temperature_u: ada cobol csharp java matlab perl r wasm
+open_circuit_voltage_f32: ada cobol excel excel-xll go matlab r wasm
+orgill_hollands_diffuse_fraction_f32: ada cobol excel excel-xll go matlab r wasm
+orgill_hollands_diffuse_fraction_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+orgill_hollands_diffuse_fraction_propagate: ada excel matlab perl
+orgill_hollands_diffuse_fraction_u: ada cobol csharp java matlab perl r wasm
+orgill_hollands_f32: ada cobol excel excel-xll go matlab r wasm
+orgill_hollands_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+orgill_hollands_propagate: ada csharp excel java matlab perl
+orgill_hollands_u: ada cobol csharp java matlab perl r wasm
+panel_energy_day: ada csharp fortran go perl r
+perez_components_f32: ada cobol excel excel-xll go matlab r wasm
+perez_components_propagate: ada csharp excel excel-xll java matlab perl wasm
+perez_components_u: ada cobol csharp excel excel-xll java matlab perl r wasm
+perez_sky_diffuse_f32: ada cobol excel excel-xll go matlab r wasm
+perez_sky_diffuse_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+perez_sky_diffuse_propagate: ada csharp excel excel-xll go java matlab perl wasm
+perez_sky_diffuse_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+physical_iam_f32: ada cobol excel excel-xll matlab r wasm
+physical_iam_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+physical_iam_propagate: ada excel matlab perl
+physical_iam_u: ada cobol csharp java matlab perl r wasm
+profile_angle_f32: ada cobol excel excel-xll go matlab r wasm
+profile_angle_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+profile_angle_propagate: ada excel matlab perl
+profile_angle_u: ada cobol csharp java matlab perl r wasm
+pvsyst_temperature_f32: ada cobol excel excel-xll matlab r wasm
+pvsyst_temperature_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+pvsyst_temperature_propagate: ada excel matlab perl
+pvsyst_temperature_u: ada cobol csharp java matlab perl r wasm
+reindl_sky_diffuse_f32: ada cobol excel excel-xll go matlab r wasm
+reindl_sky_diffuse_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+reindl_sky_diffuse_propagate: ada excel matlab perl
+reindl_sky_diffuse_u: ada cobol csharp java matlab perl r wasm
+relative_air_mass_f32: ada cobol excel excel-xll matlab r wasm
+relative_air_mass_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+relative_air_mass_propagate: ada excel matlab perl
+relative_air_mass_u: ada cobol csharp java matlab perl r wasm
+ross_temperature_f32: ada cobol excel excel-xll go matlab r wasm
+ross_temperature_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ross_temperature_propagate: ada excel matlab perl
+ross_temperature_u: ada cobol csharp java matlab perl r wasm
+row_shaded_fraction_f32: ada cobol excel excel-xll go matlab r wasm
+row_shaded_fraction_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+row_shaded_fraction_propagate: ada excel matlab perl
+row_shaded_fraction_u: ada cobol csharp java matlab perl r wasm
+sandia_cell_temperature_f32: ada cobol excel excel-xll matlab r wasm
+sandia_cell_temperature_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+sandia_cell_temperature_propagate: ada excel matlab perl
+sandia_cell_temperature_u: ada cobol csharp java matlab perl r wasm
+sandia_module_temperature_f32: ada cobol excel excel-xll matlab r wasm
+sandia_module_temperature_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+sandia_module_temperature_propagate: ada excel matlab perl
+sandia_module_temperature_u: ada cobol csharp java matlab perl r wasm
+sapm_iam_f32: ada cobol excel excel-xll go matlab r wasm
+schlick_iam_f32: ada cobol excel excel-xll go matlab r wasm
+schlick_iam_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+schlick_iam_propagate: ada excel matlab perl
+schlick_iam_u: ada cobol csharp java matlab perl r wasm
+short_circuit_current_f32: ada cobol excel excel-xll go matlab r wasm
+solar_position_propagate: ada csharp excel excel-xll go java matlab perl
+solar_position_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
+spa_geocentric_propagate: ada csharp excel java matlab perl
+spa_geocentric_u: ada cobol csharp java matlab perl r wasm
+spa_topocentric_propagate: ada csharp excel excel-xll java matlab perl r wasm
+spa_topocentric_u: ada cobol csharp excel excel-xll java matlab perl r wasm
+stats_merge: ada cobol excel excel-xll perl
+sun_rise_transit_set_propagate: ada csharp excel excel-xll java matlab perl
+sun_rise_transit_set_u: ada cobol csharp excel excel-xll java matlab perl r wasm
+sunset_hour_angle_f32: ada cobol excel excel-xll go matlab r wasm
+sunset_hour_angle_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+sunset_hour_angle_propagate: ada excel matlab perl
+sunset_hour_angle_u: ada cobol csharp java matlab perl r wasm
+table_iam_f32: ada cobol excel excel-xll go matlab r wasm
+tracker_ideal_rotation_f32: ada cobol excel excel-xll go matlab r wasm
+tracker_ideal_rotation_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+tracker_ideal_rotation_propagate: ada excel matlab perl
+tracker_ideal_rotation_u: ada cobol csharp java matlab perl r wasm
+tracker_rotation_f32: ada cobol excel excel-xll go matlab r wasm
+tracker_rotation_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+tracker_rotation_propagate: ada csharp excel java matlab perl
+tracker_rotation_u: ada cobol csharp java matlab perl r wasm
+tracker_surface_f32: ada cobol excel excel-xll go matlab r wasm
+tracker_surface_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+tracker_surface_propagate: ada csharp excel java matlab perl
+tracker_surface_u: ada cobol csharp java matlab perl r wasm
+unix_to_julian_day_propagate: ada excel matlab perl
+unix_to_julian_day_u: ada cobol csharp java matlab perl r wasm
+version: excel-xll
+voltage_at_current_f32: ada cobol excel excel-xll go matlab r wasm
