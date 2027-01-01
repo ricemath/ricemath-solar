@@ -35,4 +35,3 @@ The [C omissions](../docs/c-number-form-omissions.md) name the batch forms witho
 converting their lists needs caller workspace. Existing C array functions keep their native
 `float` forms. No library allocation is needed. The batch rows are the only rounded ratio
 rows in the present index, and have no C ratio form.
-

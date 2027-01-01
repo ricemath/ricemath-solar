@@ -30,7 +30,11 @@ def rows() -> list[dict[str, str]]:
 def formatted(text: str) -> str:
     """Use the workspace formatter for reproducible Rust output."""
     text = re.sub(r"(?<![\w.])(\d{5,})(?![a-zA-Z0-9.])", lambda m: f"{int(m[1]):_}", text)
-    text = text.replace("0.0002677", "0.000_267_7")
+    text = re.sub(
+        r"(?<![\w.])(\d+)\.(\d{5,})(?![a-zA-Z0-9.])",
+        lambda m: m[1] + "." + "_".join(m[2][i : i + 3] for i in range(0, len(m[2]), 3)),
+        text,
+    )
     result = subprocess.run(
         ["/usr/bin/env", "rustfmt", "--edition", "2024", "--emit", "stdout"],
         input=text,
