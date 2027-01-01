@@ -127,7 +127,9 @@ def fixture_keys() -> dict:
             a = tuple(float(r[f"a{i}"]) for i in range(1, 11) if r[f"a{i}"] != "-")
             if r["function"] == "julian_day":
                 a = (*(float(v) for v in r["variant"].split("/")), *a)
-            keys.setdefault(r["function"], set()).update({a, tuple(to_f32(v) for v in a)})
+            keys.setdefault(r["function"], set()).update(
+                {a, tuple(to_f32(v) for v in a)}
+            )
     return keys
 
 
@@ -174,7 +176,9 @@ def sky_view(a: list) -> object:
 
 def table_point(rng: object) -> tuple:
     """Draw a strictly rising angle table with falling values in [0, 1] and an aoi."""
-    ang = sorted(rng.choice(np.arange(1, 90), 5, replace=False) + rng.uniform(0, 0.9, 5))
+    ang = sorted(
+        rng.choice(np.arange(1, 90), 5, replace=False) + rng.uniform(0, 0.9, 5)
+    )
     val = sorted(rng.uniform(0.0, 1.0, 5), reverse=True)
     return (rng.uniform(0.0, 100.0), *ang, *val)
 
@@ -396,7 +400,11 @@ EXTENDED = {
         "sun_times",
         10,
         sun_times_point,
-        lambda v: lambda a: ST.events(F.MP, list(a))[["transit", "sunrise", "sunset"].index(v)],
+        lambda v: (
+            lambda a: ST.events(F.MP, list(a))[
+                ["transit", "sunrise", "sunset"].index(v)
+            ]
+        ),
     ),
     "hour_angle": (
         ["-"],
@@ -410,7 +418,11 @@ EXTENDED = {
         "sun_geometry",
         10,
         u((-60, 60), (-23, 23), (-170, 170)),
-        lambda v: lambda a: SG.oracle("analytic_sun_position" if v == "zenith" else "azimuth", *a),
+        lambda v: (
+            lambda a: SG.oracle(
+                "analytic_sun_position" if v == "zenith" else "azimuth", *a
+            )
+        ),
     ),
     "sunset_hour_angle": (
         ["-"],
@@ -480,7 +492,9 @@ def data_limits(stem: str, name: str) -> tuple:
             if r["function"] != name:
                 continue
             key = tuple(
-                float(r[c]) for c in r if c[:1] == "a" and c[1:].isdigit() and r[c] not in ("-", "")
+                float(r[c])
+                for c in r
+                if c[:1] == "a" and c[1:].isdigit() and r[c] not in ("-", "")
             )
             keys.update({key, tuple(to_f32(v) for v in key)})
             if r.get("error", "-") != "-":
@@ -539,8 +553,12 @@ def main() -> None:
     """Draw the points and write the tsv."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
-    ap.add_argument("--new-scope", action="store_true", help="append the rows of SVERIF recheck 4")
-    ap.add_argument("--repairs", action="store_true", help="write focused F6 repair points")
+    ap.add_argument(
+        "--new-scope", action="store_true", help="append the rows of SVERIF recheck 4"
+    )
+    ap.add_argument(
+        "--repairs", action="store_true", help="write focused F6 repair points"
+    )
     opts = ap.parse_args()
     if opts.repairs:
         repair_main()
@@ -563,7 +581,9 @@ def main() -> None:
         def draw(rng: object, ranges: list = ranges) -> tuple:
             return tuple(rng.uniform(lo, hi) for lo, hi in ranges)
 
-        for p in fresh_inputs(rng, pts, draw, keys.get(name, set()), (SPEC_COUNT, True)):
+        for p in fresh_inputs(
+            rng, pts, draw, keys.get(name, set()), (SPEC_COUNT, True)
+        ):
             o = f(mpl(p))
             x = F.np_textbook(name, *p)
             # Point-specific spec scale: |o| + sum |a_i do/da_i| at 70 digits (1 for an exact zero).
@@ -643,7 +663,9 @@ def spa_x_value(name: str, field: str, x: dict, o: object) -> float:
     return float(x[field])
 
 
-def fresh_inputs(rng: object, fixed: list, draw: object, keys: set, want: tuple) -> list:
+def fresh_inputs(
+    rng: object, fixed: list, draw: object, keys: set, want: tuple
+) -> list:
     """Return fixed points then draws: `count` inputs in no fixture after either rounding.
 
     `want` is (count, f32): the number of points and whether the inputs are rounded to f32.
@@ -834,7 +856,9 @@ ORIGINAL = {
             erbs_point(0.8005, 20.1, 1380.2),
             (120.5, 87.5, 1361.0),
         ],
-        lambda r: erbs_point(r.uniform(0.01, 0.99), r.uniform(0, 86), r.uniform(1320, 1420)),
+        lambda r: erbs_point(
+            r.uniform(0.01, 0.99), r.uniform(0, 86), r.uniform(1320, 1420)
+        ),
         lambda a: F.erbs(F.MP, *a),
         None,
         None,
@@ -952,7 +976,11 @@ def original_rows(rng: object, keys: dict, limits: dict) -> list:
                 if isinstance(x, dict):
                     xv = spa_x_value(name, field, x, o)
                 else:
-                    xv = None if x is None or abs(float(x) - float(o)) > 1e-6 * scale else x
+                    xv = (
+                        None
+                        if x is None or abs(float(x) - float(o)) > 1e-6 * scale
+                        else x
+                    )
                 rows.append(out_row(name, field, p, (o, xv), (lim, scale)))
     return rows
 
@@ -1022,7 +1050,13 @@ def diode(name: str, a: list) -> object:
 def lambert_current(a: list) -> object:
     """Second method for I(v) with rs > 0 and finite rsh: the Lambert W closed form."""
     v, il, i0, ad, rs, rsh = (m(x) for x in a)
-    arg = rs * rsh * i0 / (ad * (rs + rsh)) * mp.exp(rsh * (rs * (il + i0) + v) / (ad * (rs + rsh)))
+    arg = (
+        rs
+        * rsh
+        * i0
+        / (ad * (rs + rsh))
+        * mp.exp(rsh * (rs * (il + i0) + v) / (ad * (rs + rsh)))
+    )
     return (rsh * (il + i0) - v) / (rs + rsh) - ad / rs * mp.lambertw(arg).real
 
 
@@ -1130,7 +1164,9 @@ def rows_perez(fresh: object, add: object, u: object) -> None:
         (0.0, 0.0, 88.1, 10.2, 5.5, 3.3, 1411.1, 20.5),
         (90.1, 270.3, 20.2, 270.3, 0.5, 400.7, 1361.3, 1.1),
     ]
-    pr = u((0, 180), (0, 360), (0, 89), (0, 360), (0, 900), (1, 300), (1300, 1420), (1, 10))
+    pr = u(
+        (0, 180), (0, 360), (0, 89), (0, 360), (0, 900), (1, 300), (1300, 1420), (1, 10)
+    )
     for p in fresh("k", pf, pr, 36):
         for name, part, field in (
             ("perez_sky_diffuse", "-", "-"),
@@ -1174,7 +1210,11 @@ def rows_diode(fresh: object, add: object, u: object, rng: object) -> None:
             args = [lead, *c]
             p = tuple(args)
             o = diode(name, args)
-            x = lambert_current(args) if name == "current_at_voltage" and rs > 0 else None
+            x = (
+                lambert_current(args)
+                if name == "current_at_voltage" and rs > 0
+                else None
+            )
             add(name, "-", p, o, x, sd_scale(name, p, o))
 
 
@@ -1260,7 +1300,8 @@ def new_scope_main() -> None:
     )
     rows = new_scope_rows()
     lines.append(
-        NEW_MARK + f"{len(rows)} rows; functions added since 2026-12-07; inputs exact f32 values; "
+        NEW_MARK
+        + f"{len(rows)} rows; functions added since 2026-12-07; inputs exact f32 values; "
         "route O mpmath 70 digits (bisection of the spec equation, formulas of tools/oracle); "
         "route X column: numpy or the Lambert W form, '-' when none; k64 = k32 = 256"
     )
@@ -1269,48 +1310,85 @@ def new_scope_main() -> None:
     print(f"{len(rows)} new rows")
 
 
-def repair_main() -> None:
-    """Write independent F6 points without changing historical verification rows."""
+def repair_desoto(mk: object) -> None:
+    """Fresh De Soto values and conditioning scales from the independent oracle."""
     sd = importlib.import_module("gen_single_diode")
-    mp.mp.dps = 70
-    rng = np.random.default_rng(20261231)
-    rows = []
-    taken = fixture_lines(("desoto_parameters", "pvsyst_temperature", "ross_temperature"))
-    mk = Maker(rows, rng, taken)
-    draw = u((1, 1400), (-35, 85), (0.001, 0.006), (1, 3), (3, 10),
-             (1e-12, 1e-8), (100, 900), (0, 0.8), (1, 1.2), (-0.0003, -0.0002))
+    draw = u(
+        (1, 1400),
+        (-35, 85),
+        (0.001, 0.006),
+        (1, 3),
+        (3, 10),
+        (1e-12, 1e-8),
+        (100, 900),
+        (0, 0.8),
+        (1, 1.2),
+        (-0.0003, -0.0002),
+    )
     for p in mk.fresh("desoto_parameters", [], draw, 16):
         for i, field in enumerate(sd.NAMES):
-            f = lambda a, i=i: sd.desoto(a)[i]
+
+            def f(a: list, i: int = i) -> object:
+                return sd.desoto(a)[i]
+
             o = f(list(p))
             mk.add("desoto_parameters", field, p, o, None, point_scale(f, p, o))
+
+
+def repair_batches(mk: object) -> None:
+    """Fresh batch temperature expectations, with all arithmetic at 70 digits."""
     for name, draw in (
         ("pvsyst_temperature_batch", u((0, 1300), (-20, 45), (0, 12))),
         ("ross_temperature_batch", u((0, 1300), (-20, 45))),
     ):
-        for p in mk.fresh(name, [], draw, 16):
+        for raw in mk.fresh(name, [], draw, 16):
             if name.startswith("pvsyst"):
-                p += (29.0, 0.5, 0.125, 0.875)
-                f = lambda a: F.pvsyst_temperature(F.Backend("mp"), *map(m, a))
+                p = raw + (29.0, 0.5, 0.125, 0.875)
+
+                def f(a: list) -> object:
+                    return F.pvsyst_temperature(F.Backend("mp"), *map(m, a))
             else:
-                p += (44.5,)
-                f = lambda a: CT.calc("ross_temperature", a)
+                p = raw + (44.5,)
+
+                def f(a: list) -> object:
+                    return CT.calc("ross_temperature", list(map(m, a)))
+
             o = f(list(p))
             mk.add(name, "-", p, o, None, point_scale(f, p, o))
+
+
+def repair_uncertainty(mk: object) -> None:
+    """Fresh mpmath derivatives and independent root-sum-square spreads."""
     for name, draw, count in (
         ("faiman_temperature", u((200, 1100), (-10, 40), (1, 8), (20, 35), (4, 8)), 5),
         ("haurwitz_ghi", u((10, 75)), 1),
     ):
         for p in mk.fresh(name, [], draw, 8):
-            f = lambda a, name=name: getattr(F, name)(F.Backend("mp"), *map(m, a))
-            grad = [mp.diff(lambda t, i=i: f([t if j == i else v for j, v in enumerate(p)]), m(p[i]))
-                    for i in range(count)]
+
+            def f(a: list, name: str = name) -> object:
+                return getattr(F, name)(F.Backend("mp"), *[mp.mpf(v) for v in a])
+
+            grad = [
+                mp.diff(
+                    lambda t, i=i, p=p, f=f: f(
+                        [t if j == i else v for j, v in enumerate(p)]
+                    ),
+                    m(p[i]),
+                )
+                for i in range(count)
+            ]
             # Small positive spreads, shared with the Rust replay. First-order smooth domain.
             spreads = [mp.mpf("0.001") * max(abs(m(v)), 1) for v in p]
-            sd_value = mp.sqrt(sum((g * s) ** 2 for g, s in zip(grad, spreads, strict=True)))
+            sd_value = mp.sqrt(
+                sum((g * s) ** 2 for g, s in zip(grad, spreads, strict=True))
+            )
             mk.add(name + "_u", "std_dev", p, sd_value, None, abs(float(sd_value)))
             for i, g in enumerate(grad):
                 mk.add(name + "_gradient", str(i), p, g, None, max(abs(float(g)), 1))
+
+
+def repair_perez(mk: object) -> None:
+    """Each epsilon bin is sampled on both sides with its independent isotropic term."""
     # Each epsilon bin is sampled on both sides, away from rounding ambiguity.
     z, dhi = 40.0, 113.0
     zrad = z * np.pi / 180
@@ -1321,13 +1399,39 @@ def repair_main() -> None:
             for name, field in (("perez_sky_diffuse", "-"), ("perez_components", "0")):
                 o, scale = GP.oracle(name, field, list(map(m, p)))
                 mk.add(name, field, p, o, None, float(max(scale, abs(o), 1)))
+
+
+def repair_main() -> None:
+    """Write independent F6 points without changing historical verification rows."""
+    mp.mp.dps = 70
+    rows: list = []
+    names = ("desoto_parameters", "pvsyst_temperature", "ross_temperature")
+    mk = Maker(rows, np.random.default_rng(20261231), fixture_lines(names))
+    for make in (repair_desoto, repair_batches, repair_uncertainty, repair_perez):
+        make(mk)
     out = ROOT / "tests/sverif/generated/repair_points.tsv"
-    header = (f"# generator: tools/sverif/fresh_points.py --repairs; mpmath {mp.__version__}; "
-              f"numpy {np.__version__}; 70 digits; seed 20261231; "
-              "k=256 from new-scope bound; derivative/std_dev replay uses relative 1e-9\n")
-    columns = ["function", "field", *[f"a{i}" for i in range(1, 12)], "o", "x", "k64", "k32", "scale"]
-    out.write_text(header + "\t".join(columns) + "\n" +
-                   "\n".join("\t".join(map(str, r)) for r in rows) + "\n")
+    header = (
+        f"# generator: tools/sverif/fresh_points.py --repairs; mpmath {mp.__version__}; "
+        f"numpy {np.__version__}; 70 digits; seed 20261231; "
+        "k=256 from new-scope bound; derivative/std_dev replay uses relative 1e-9\n"
+    )
+    columns = [
+        "function",
+        "field",
+        *[f"a{i}" for i in range(1, 12)],
+        "o",
+        "x",
+        "k64",
+        "k32",
+        "scale",
+    ]
+    out.write_text(
+        header
+        + "\t".join(columns)
+        + "\n"
+        + "\n".join("\t".join(map(str, r)) for r in rows)
+        + "\n"
+    )
     print(f"{len(rows)} repair rows")
 
 
