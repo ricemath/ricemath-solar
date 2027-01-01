@@ -307,8 +307,8 @@ relative 1e-9; small spreads (0.001 times each input magnitude, with floor 1) st
 The independent isotropic Perez expression supplies both its coefficient scaling and sky-view factor.
 The generator records its dependency versions and 70-digit precision; input draws are seeded.
 
-The two `repaired_*_match*` tests fail with exit 101 if their generated repair evidence is absent,
-and pass with it restored. Numerical corruption is checked separately. No library result changed.
+The two numerical/uncertainty repair replay tests fail with exit 101 if their generated repair evidence is absent,
+and pass with it restored. The replay compares the library with the independently generated values. No library result changed.
 No finding test remains ignored. New tests execute in less than five seconds each on this run.
 
 The validation report is a replay of numerical fixture families, not an inventory of every public

@@ -2296,30 +2296,39 @@ fn repaired_uncertainty_matches_mpmath_and_u_forms() {
 fn repair_points_are_fresh_and_complete() {
     let repairs = common::Table::read_file("../sverif/generated/repair_points.tsv");
     let mut counts = std::collections::BTreeMap::new();
+    let mut originals = std::collections::BTreeMap::<String, Vec<Vec<f64>>>::new();
+    for folder in ["tests/data", "tests/fixtures"] {
+        for path in std::fs::read_dir(folder).unwrap() {
+            let path = path.unwrap().path();
+            if path.extension().is_none_or(|e| e != "tsv") {
+                continue;
+            }
+            let text = std::fs::read_to_string(path).unwrap();
+            for line in text.lines().filter(|l| !l.starts_with('#')) {
+                let cells: Vec<_> = line.split('\t').collect();
+                let name = cells[0].split('.').next().unwrap().to_owned();
+                let args = cells
+                    .iter()
+                    .skip(1)
+                    .take_while(|v| v.parse::<f64>().is_ok())
+                    .map(|v| v.parse::<f64>().unwrap())
+                    .collect();
+                originals.entry(name).or_default().push(args);
+            }
+        }
+    }
     for row in &repairs.rows {
         *counts.entry(row[0].as_str()).or_insert(0) += 1;
         let args = fresh_args(&repairs, row);
-        for folder in ["tests/data", "tests/fixtures"] {
-            for path in std::fs::read_dir(folder).unwrap() {
-                let path = path.unwrap().path();
-                if path.extension().is_none_or(|e| e != "tsv") {
-                    continue;
-                }
-                let text = std::fs::read_to_string(path).unwrap();
-                for line in text.lines().filter(|l| !l.starts_with('#')) {
-                    let cells: Vec<_> = line.split('\t').collect();
-                    let base = row[0].trim_end_matches("_batch");
-                    if cells[0].split('.').next() != Some(base) {
-                        continue;
-                    }
-                    let old: Vec<f64> = cells
-                        .iter()
-                        .skip(1)
-                        .take(args.len())
-                        .filter_map(|v| v.parse().ok())
-                        .collect();
-                    assert_ne!(args, old, "{} reused a fixture input", row[0]);
-                }
+        let base = row[0].trim_end_matches("_batch");
+        if let Some(old) = originals.get(base) {
+            for input in old {
+                assert_ne!(
+                    Some(args.as_slice()),
+                    input.get(..args.len()),
+                    "{} reused a fixture input",
+                    row[0]
+                );
             }
         }
     }
@@ -2336,4 +2345,41 @@ fn repair_points_are_fresh_and_complete() {
     ] {
         assert_eq!(counts.get(name), Some(&count), "{name}");
     }
+}
+
+/// D2.29: cross terms use mpmath slopes, independently of the library gradient.
+#[test]
+fn repaired_correlation_uses_mpmath_cross_terms() {
+    use ricemath_solar::cell_temperature::faiman_temperature_propagate;
+    let table = common::Table::read_file("../sverif/generated/repair_points.tsv");
+    let mut checked = 0;
+    for row in table.rows.iter().filter(|r| r[0] == "faiman_temperature_u") {
+        let v: [f64; 5] = fresh_args(&table, row).try_into().unwrap();
+        let s = v.map(|v| 0.001 * v.abs().max(1.0));
+        let g: [f64; 5] = core::array::from_fn(|i| {
+            let field = i.to_string();
+            let r = table
+                .rows
+                .iter()
+                .find(|r| {
+                    r[0] == "faiman_temperature_gradient"
+                        && r[1] == field
+                        && fresh_args(&table, r) == v
+                })
+                .unwrap();
+            common::num(&r[table.col("o")])
+        });
+        let mut corr = core::array::from_fn::<_, 5, _>(|i| {
+            core::array::from_fn::<_, 5, _>(|j| if i == j { 1.0 } else { 0.0 })
+        });
+        corr[0][1] = 0.4;
+        corr[1][0] = 0.4;
+        let variance = g.iter().zip(s).map(|(g, s)| (g * s).powi(2)).sum::<f64>()
+            + 2.0 * corr[0][1] * s[0] * s[1] * g[0] * g[1];
+        let want = variance.sqrt();
+        let got = faiman_temperature_propagate(&v, &s, Some(&corr)).unwrap();
+        assert!((got.std_dev - want).abs() <= 1e-9 * want);
+        checked += 1;
+    }
+    assert_eq!(checked, 8);
 }
