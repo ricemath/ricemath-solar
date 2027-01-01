@@ -2156,3 +2156,256 @@ fn uncertain_forms_exact_and_bad_spread() {
     assert!(erbs_diffuse_fraction_u(m(f64::NAN, 0.0)).is_err());
     let _ = erbs_diffuse_fraction(0.5_f64).unwrap();
 }
+
+/// F6: independent repair points, generated at 70 digits without the crate.
+#[test]
+fn repaired_desoto_batch_and_perez_match_mpmath() {
+    repair_values::<f64>();
+    repair_values::<f32>();
+}
+
+fn repair_values<T: ricemath_solar::Float>() {
+    use ricemath_solar::{batch, single_diode as sd};
+    let table = common::Table::read_file("../sverif/generated/repair_points.tsv");
+    let mut checked = 0;
+    for row in &table.rows {
+        let name = row[0].as_str();
+        if name.ends_with("_u") || name.ends_with("_gradient") {
+            continue;
+        }
+        let a: Vec<T> = fresh_args(&table, row)
+            .into_iter()
+            .map(T::from_f64)
+            .collect();
+        let field = row[table.col("field")].as_str();
+        let got = match name {
+            "desoto_parameters" => {
+                let p = sd::desoto_parameters(
+                    a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9],
+                )
+                .unwrap();
+                match field {
+                    "il" => p.il,
+                    "i0" => p.i0,
+                    "a" => p.a,
+                    "rs" => p.rs,
+                    "rsh" => p.rsh,
+                    _ => panic!("unexpected field {field}"),
+                }
+                .to_f64()
+            }
+            "pvsyst_temperature_batch" => {
+                let mut out = [Ok(T::ZERO)];
+                batch::pvsyst_temperature_batch(
+                    &a[..1],
+                    &a[1..2],
+                    &a[2..3],
+                    [a[3], a[4], a[5], a[6]],
+                    &mut out,
+                )
+                .unwrap();
+                out[0].unwrap().to_f64()
+            }
+            "ross_temperature_batch" => {
+                let mut out = [Ok(T::ZERO)];
+                batch::ross_temperature_batch(&a[..1], &a[1..2], a[2], &mut out).unwrap();
+                out[0].unwrap().to_f64()
+            }
+            _ => new_scope_eval(name, field, &a).unwrap(),
+        };
+        let want = common::num(&row[table.col("o")]);
+        let bound = 256.0 * T::EPSILON.to_f64() * common::num(&row[table.col("scale")]);
+        assert!(
+            (got - want).abs() <= bound,
+            "{name}.{field}: {got} vs {want}, bound {bound}"
+        );
+        checked += 1;
+    }
+    assert_eq!(checked, 140);
+}
+
+/// D2.28/D2.29: two independent families, mpmath gradients, spreads and correlation.
+#[test]
+fn repaired_uncertainty_matches_mpmath_and_u_forms() {
+    use ricemath_solar::uncertain::Measured;
+    use ricemath_solar::{cell_temperature as ct, clearsky as cs};
+    let table = common::Table::read_file("../sverif/generated/repair_points.tsv");
+    let mut checked = 0;
+    for row in &table.rows {
+        let name = row[0].as_str();
+        if !name.ends_with("_u") && !name.ends_with("_gradient") {
+            continue;
+        }
+        let a = fresh_args(&table, row);
+        let spreads: Vec<f64> = a.iter().map(|v| 0.001 * v.abs().max(1.0)).collect();
+        let (u, p, zero, scaled, plain) = if name.starts_with("faiman") {
+            let v: [f64; 5] = a.try_into().unwrap();
+            let s: [f64; 5] = spreads.try_into().unwrap();
+            let m = core::array::from_fn::<_, 5, _>(|i| Measured::new(v[i], s[i]).unwrap());
+            (
+                ct::faiman_temperature_u(m[0], m[1], m[2], m[3], m[4]).unwrap(),
+                ct::faiman_temperature_propagate(&v, &s, None).unwrap(),
+                ct::faiman_temperature_propagate(&v, &[0.0; 5], None).unwrap(),
+                ct::faiman_temperature_propagate(&v, &s.map(|s| 3.0 * s), None).unwrap(),
+                ct::faiman_temperature(v[0], v[1], v[2], v[3], v[4]).unwrap(),
+            )
+        } else {
+            // Pad the single derivative so both families have the same comparison type.
+            let s = spreads[0];
+            let expand = |p: ricemath_solar::uncertain::Propagated<f64, 1>| {
+                ricemath_solar::uncertain::Propagated {
+                    value: p.value,
+                    std_dev: p.std_dev,
+                    warning: p.warning,
+                    gradient: [p.gradient[0], 0.0, 0.0, 0.0, 0.0],
+                }
+            };
+            (
+                cs::haurwitz_ghi_u(Measured::new(a[0], s).unwrap()).unwrap(),
+                expand(cs::haurwitz_ghi_propagate(&[a[0]], &[s], None).unwrap()),
+                expand(cs::haurwitz_ghi_propagate(&[a[0]], &[0.0], None).unwrap()),
+                expand(cs::haurwitz_ghi_propagate(&[a[0]], &[3.0 * s], None).unwrap()),
+                cs::haurwitz_ghi(a[0]).unwrap(),
+            )
+        };
+        assert_eq!(u.value.to_bits(), plain.to_bits());
+        assert_eq!(u.value.to_bits(), p.value.to_bits());
+        assert_eq!(u.std_dev.to_bits(), p.std_dev.to_bits());
+        assert_eq!(u.warning, p.warning);
+        assert_eq!(zero.value.to_bits(), plain.to_bits());
+        assert_eq!(zero.std_dev, 0.0);
+        assert!((scaled.std_dev - 3.0 * p.std_dev).abs() <= 1e-12 * p.std_dev);
+        let want = common::num(&row[table.col("o")]);
+        let got = if name.ends_with("_u") {
+            u.std_dev
+        } else {
+            p.gradient[row[table.col("field")].parse::<usize>().unwrap()]
+        };
+        // Same relative bound as tests/uncertain.rs's mpmath replay, away from seams.
+        assert!(
+            (got - want).abs() <= 1e-9 * want.abs(),
+            "{name}: {got} vs {want}"
+        );
+        checked += 1;
+    }
+    assert_eq!(checked, 64);
+}
+
+/// F6: fresh inputs and field counts cannot silently shrink or reuse baseline fixture inputs.
+#[test]
+fn repair_points_are_fresh_and_complete() {
+    let repairs = common::Table::read_file("../sverif/generated/repair_points.tsv");
+    let mut counts = std::collections::BTreeMap::new();
+    let mut originals = std::collections::BTreeMap::<String, Vec<Vec<f64>>>::new();
+    for folder in ["tests/data", "tests/fixtures"] {
+        for path in std::fs::read_dir(folder).unwrap() {
+            let path = path.unwrap().path();
+            if path.extension().is_none_or(|e| e != "tsv") {
+                continue;
+            }
+            let text = std::fs::read_to_string(path).unwrap();
+            for line in text.lines().filter(|l| !l.starts_with('#')) {
+                let cells: Vec<_> = line.split('\t').collect();
+                let name = cells[0].split('.').next().unwrap().to_owned();
+                let args = cells
+                    .iter()
+                    .skip(1)
+                    .take_while(|v| v.parse::<f64>().is_ok())
+                    .map(|v| v.parse::<f64>().unwrap())
+                    .collect();
+                originals.entry(name).or_default().push(args);
+            }
+        }
+    }
+    for row in &repairs.rows {
+        *counts.entry(row[0].as_str()).or_insert(0) += 1;
+        let args = fresh_args(&repairs, row);
+        let base = row[0].trim_end_matches("_batch");
+        if let Some(old) = originals.get(base) {
+            for input in old {
+                assert_ne!(
+                    Some(args.as_slice()),
+                    input.get(..args.len()),
+                    "{} reused a fixture input",
+                    row[0]
+                );
+            }
+        }
+    }
+    for (name, count) in [
+        ("desoto_parameters", 80),
+        ("pvsyst_temperature_batch", 16),
+        ("ross_temperature_batch", 16),
+        ("faiman_temperature_u", 8),
+        ("haurwitz_ghi_u", 8),
+        ("faiman_temperature_gradient", 40),
+        ("haurwitz_ghi_gradient", 8),
+        ("perez_sky_diffuse", 14),
+        ("perez_components", 14),
+    ] {
+        assert_eq!(counts.get(name), Some(&count), "{name}");
+    }
+}
+
+/// D2.29: cross terms use mpmath slopes, independently of the library gradient.
+#[test]
+fn repaired_correlation_uses_mpmath_cross_terms() {
+    use ricemath_solar::cell_temperature::faiman_temperature_propagate;
+    let table = common::Table::read_file("../sverif/generated/repair_points.tsv");
+    let mut checked = 0;
+    for row in table.rows.iter().filter(|r| r[0] == "faiman_temperature_u") {
+        let v: [f64; 5] = fresh_args(&table, row).try_into().unwrap();
+        let s = v.map(|v| 0.001 * v.abs().max(1.0));
+        let g: [f64; 5] = core::array::from_fn(|i| {
+            let field = i.to_string();
+            let r = table
+                .rows
+                .iter()
+                .find(|r| {
+                    r[0] == "faiman_temperature_gradient"
+                        && r[1] == field
+                        && fresh_args(&table, r) == v
+                })
+                .unwrap();
+            common::num(&r[table.col("o")])
+        });
+        let mut corr = core::array::from_fn::<_, 5, _>(|i| {
+            core::array::from_fn::<_, 5, _>(|j| if i == j { 1.0 } else { 0.0 })
+        });
+        corr[0][1] = 0.4;
+        corr[1][0] = 0.4;
+        let variance = g.iter().zip(s).map(|(g, s)| (g * s).powi(2)).sum::<f64>()
+            + 2.0 * corr[0][1] * s[0] * s[1] * g[0] * g[1];
+        let want = variance.sqrt();
+        let got = faiman_temperature_propagate(&v, &s, Some(&corr)).unwrap();
+        assert!((got.std_dev - want).abs() <= 1e-9 * want);
+        checked += 1;
+    }
+    assert_eq!(checked, 8);
+}
+
+/// Each formerly skipped F6 statement now has proof or a precise remaining limit.
+#[test]
+fn open_findings_have_repair_evidence_or_a_named_limit() {
+    let report = include_str!("../docs/sverif/report.md");
+    let followups = include_str!("../docs/sverif/followups.md");
+    for id in [
+        "D1.28", "D2.24", "D2.25", "D2.26", "D2.27", "D2.28", "D2.29", "D3.17", "D3.19", "D3.21",
+        "D3.22", "D4.24", "D4.25", "D4.27", "D5.14", "D5.15", "D6.10", "D6.11",
+    ] {
+        let prefix = format!("| {id} |");
+        let row = report.lines().find(|l| l.starts_with(&prefix)).unwrap();
+        assert!(!row.contains("SKIPPED"), "{id} still has no disposition");
+        assert!(
+            row.contains("Repair evidence:"),
+            "{id} lacks current evidence"
+        );
+        let followup = followups.lines().find(|l| l.starts_with(&prefix)).unwrap();
+        assert!(
+            followup.contains("repaired") || followup.contains("cannot be closed"),
+            "{id}"
+        );
+    }
+    assert!(followups.contains("fluids") && followups.contains("source paper example"));
+    assert!(followups.contains("No finding test is ignored"));
+}
