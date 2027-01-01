@@ -210,9 +210,9 @@ func validateInputs[T Float](sp spec, values, stdDevs []T, corr [][]T) error {
 	return nil
 }
 
-// covarianceSum is the sum over i and j of g[i] g[j] u[i] u[j] r[i][j]; nil r is the identity.
-// A term with a zero deviation or a zero correlation is skipped, so inf * 0 never appears.
-// When the plain sum is not finite it is redone by scaledCovarianceSum.
+// covarianceSum is the standard deviation of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j];
+// nil r is the identity. A term with a zero deviation or a zero correlation is skipped, so inf * 0
+// never appears. When the plain sum is not finite it is redone by scaledCovarianceSum.
 func covarianceSum[T Float](g, u []float64, corr [][]T) float64 {
 	variance := 0.0
 	for i := range g {
@@ -227,11 +227,14 @@ func covarianceSum[T Float](g, u []float64, corr [][]T) float64 {
 	if math.IsNaN(variance) || math.IsInf(variance, 0) {
 		return scaledCovarianceSum(g, u, corr)
 	}
-	return variance
+	if variance > 0 {
+		return math.Sqrt(variance)
+	}
+	return 0
 }
 
-// scaledCovarianceSum is covarianceSum with every term divided by m, the largest |g[i] u[i]|:
-// m * sqrt(max(0, sum)). It returns +Inf when m or the sum is not finite, so that the caller
+// scaledCovarianceSum is the standard deviation with every term divided by m, the largest
+// |g[i] u[i]|: m * sqrt(max(0, sum)). It returns +Inf when m or the sum is not finite, so that the caller
 // reports "not available" and a NaN never reaches a comparison.
 func scaledCovarianceSum[T Float](g, u []float64, corr [][]T) float64 {
 	m := 0.0
@@ -307,10 +310,7 @@ func assemble[T Float](sp spec, plain func() (T, error), values, stdDevs []T, co
 			g[i] = 0
 		}
 	}
-	sd := 0.0
-	if variance := covarianceSum(g, u, corr); variance > 0 {
-		sd = math.Sqrt(variance)
-	}
+	sd := covarianceSum(g, u, corr)
 	if !finite64(sd) {
 		return Propagated[T]{}, &UnavailableError{Reason: "std_dev"}
 	}

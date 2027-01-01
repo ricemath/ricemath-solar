@@ -116,10 +116,7 @@ type seam struct{ input, reason string }
 type seamEval func(x []float64, sel uint32) seamModel
 
 func variance(g, u []float64, r [][]float64) float64 {
-	if v := covarianceSum(g, u, r); v > 0 {
-		return v
-	}
-	return 0
+	return covarianceSum(g, u, r)
 }
 
 type resolved struct {
@@ -164,7 +161,7 @@ func bestSides(x, u []float64, r [][]float64, mask uint32, eval seamEval, m int)
 	for sub := mask; ; sub = (sub - 1) & mask {
 		out := eval(x, sub).out
 		for o := 0; o < m; o++ {
-			sd := math.Sqrt(variance(out[o].g, u, r))
+			sd := variance(out[o].g, u, r)
 			if sd >= bestSd[o] {
 				bestSd[o], bestG[o] = sd, out[o].g
 			}
@@ -222,7 +219,7 @@ func resolve(x, u []float64, r [][]float64, seams []seam, eval seamEval, m int) 
 	warn := ""
 	for q := 0; q < k; q++ {
 		d := base.dec[q]
-		sd := math.Sqrt(variance(d.g, u, r))
+		sd := variance(d.g, u, r)
 		if !(sd > 0 && math.Abs(d.v) <= 2*sd) {
 			continue
 		}

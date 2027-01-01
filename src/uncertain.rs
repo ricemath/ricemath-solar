@@ -854,7 +854,7 @@ mod variance_overflow_tests {
 
     #[test]
     fn an_ordinary_case_is_unchanged() {
-        // Given slopes [2, 3], deviations [0.5, 0.25] and no correlation, when the variance is taken, then its root is 1.5625 under the square root.
-        assert_eq!(std_dev_of(&[2.0, 3.0], &[0.5, 0.25], &None), 1.5625_f64.sqrt());
+        // Given slopes [2, 3], deviations [0.5, 0.25] and no correlation, when the standard deviation is taken, then it is 1.25.
+        assert_eq!(std_dev_of(&[2.0, 3.0], &[0.5, 0.25], &None), 1.25);
     }
 }
