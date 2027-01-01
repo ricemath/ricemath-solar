@@ -97,6 +97,10 @@ pub mod spa_topocentric;
 pub mod time;
 pub mod transposition;
 pub mod uncertain;
+mod numeric_slope;
+mod uncertain_rest_hand;
+#[path = "generated/uncertain_rest.rs"]
+pub mod uncertain_rest;
 pub mod whole_task;
 
 pub use error::Error;
