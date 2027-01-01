@@ -109,7 +109,7 @@ fn faiman_temperature_ratio_example() {
 fn faiman_temperature_i64_example() {
     let expected: RmRatio = {
         let value = ricemath_solar::cell_temperature::faiman_temperature_ratio(
-            1000_i64, 25_i64, 0_i64, 25_i64, 6_i64,
+            1000_i64, 25_i64, 0_i64, 25_i64, 7_i64,
         )
         .unwrap();
         RmRatio {
@@ -120,7 +120,7 @@ fn faiman_temperature_i64_example() {
     let mut out: RmRatio = RmRatio::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
-        rm_solar_faiman_temperature_i64(1000, 25, 0, 25, 6, &raw mut out, core::ptr::null_mut())
+        rm_solar_faiman_temperature_i64(1000, 25, 0, 25, 7, &raw mut out, core::ptr::null_mut())
     };
     assert_eq!(code, 0);
     assert_eq!(out, expected);
@@ -192,7 +192,7 @@ fn pvsyst_temperature_ratio_example() {
 fn pvsyst_temperature_i64_example() {
     let expected: RmRatio = {
         let value = ricemath_solar::cell_temperature::pvsyst_temperature_ratio(
-            0_i64, 25_i64, 2_i64, 29_i64, 0_i64, 0_i64, 0_i64,
+            0_i64, 25_i64, 2_i64, 29_i64, 0_i64, 0_i64, 1_i64,
         )
         .unwrap();
         RmRatio {
@@ -203,7 +203,7 @@ fn pvsyst_temperature_i64_example() {
     let mut out: RmRatio = RmRatio::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
-        rm_solar_pvsyst_temperature_i64(0, 25, 2, 29, 0, 0, 0, &raw mut out, core::ptr::null_mut())
+        rm_solar_pvsyst_temperature_i64(0, 25, 2, 29, 0, 0, 1, &raw mut out, core::ptr::null_mut())
     };
     assert_eq!(code, 0);
     assert_eq!(out, expected);
@@ -413,7 +413,7 @@ fn generic_linear_temperature_ratio_example() {
 fn generic_linear_temperature_i64_example() {
     let expected: RmRatio = {
         let value = ricemath_solar::cell_temperature::generic_linear_temperature_ratio(
-            800_i64, 25_i64, 0_i64, 20_i64, 0_i64, 0_i64, 0_i64,
+            800_i64, 25_i64, 0_i64, 20_i64, 0_i64, 0_i64, 1_i64,
         )
         .unwrap();
         RmRatio {
@@ -431,7 +431,7 @@ fn generic_linear_temperature_i64_example() {
             20,
             0,
             0,
-            0,
+            1,
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -722,7 +722,7 @@ fn absolute_air_mass_f32_example() {
 fn absolute_air_mass_ratio_example() {
     let expected: RmRatio = {
         let value =
-            ricemath_solar::geometry::absolute_air_mass_ratio((2_i64, 1_i64), (101325_i64, 1_i64))
+            ricemath_solar::geometry::absolute_air_mass_ratio((2_i64, 1_i64), (101_325_i64, 1_i64))
                 .unwrap();
         RmRatio {
             num: i64::try_from(value.numer()).unwrap(),
@@ -749,7 +749,7 @@ fn absolute_air_mass_ratio_example() {
 #[test]
 fn absolute_air_mass_i64_example() {
     let expected: RmRatio = {
-        let value = ricemath_solar::geometry::absolute_air_mass_ratio(2_i64, 101325_i64).unwrap();
+        let value = ricemath_solar::geometry::absolute_air_mass_ratio(2_i64, 101_325_i64).unwrap();
         RmRatio {
             num: i64::try_from(value.numer()).unwrap(),
             den: i64::try_from(value.denom()).unwrap(),
@@ -1208,7 +1208,8 @@ fn unix_to_julian_day_f32_example() {
 #[test]
 fn unix_to_julian_day_ratio_example() {
     let expected: RmRatio = {
-        let value = ricemath_solar::time::unix_to_julian_day_ratio((946728000_i64, 1_i64)).unwrap();
+        let value =
+            ricemath_solar::time::unix_to_julian_day_ratio((946_728_000_i64, 1_i64)).unwrap();
         RmRatio {
             num: i64::try_from(value.numer()).unwrap(),
             den: i64::try_from(value.denom()).unwrap(),
@@ -1233,7 +1234,7 @@ fn unix_to_julian_day_ratio_example() {
 #[test]
 fn unix_to_julian_day_i64_example() {
     let expected: RmRatio = {
-        let value = ricemath_solar::time::unix_to_julian_day_ratio(946728000_i64).unwrap();
+        let value = ricemath_solar::time::unix_to_julian_day_ratio(946_728_000_i64).unwrap();
         RmRatio {
             num: i64::try_from(value.numer()).unwrap(),
             den: i64::try_from(value.denom()).unwrap(),

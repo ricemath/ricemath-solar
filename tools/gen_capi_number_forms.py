@@ -29,7 +29,7 @@ def rows() -> list[dict[str, str]]:
 
 def formatted(text: str) -> str:
     """Use the workspace formatter for reproducible Rust output."""
-    text = re.sub(r"(?<![\w.])(\d{5,})(?![\w.])", lambda m: f"{int(m[1]):_}", text)
+    text = re.sub(r"(?<![\w.])(\d{5,})(?![a-zA-Z0-9.])", lambda m: f"{int(m[1]):_}", text)
     text = text.replace("0.0002677", "0.000_267_7")
     result = subprocess.run(
         ["/usr/bin/env", "rustfmt", "--edition", "2024", "--emit", "stdout"],
@@ -97,7 +97,9 @@ def example_test(row: dict[str, str], form: str, header: str) -> str:
             number = forms.number(arg)
             if number is None:
                 raise ValueError(arg)
-            num, den = (int(number), 1) if form == "i64" else (number.numerator, number.denominator)
+            num, den = (
+                (round(number), 1) if form == "i64" else (number.numerator, number.denominator)
+            )
             args.append(str(num) if form == "i64" else f"RmRatio {{ num: {num}, den: {den} }}")
             core_args.append(f"{num}_i64" if form == "i64" else f"({num}_i64, {den}_i64)")
     cname = f"rm_solar_{name}_{form}"
