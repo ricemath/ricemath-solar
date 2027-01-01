@@ -251,3 +251,113 @@ fn exact_inputs_seams_limits_and_f32() {
     );
     assert!(r.std_dev > 0.0);
 }
+
+fn plain_panel_values(
+    date: (i32, u32, u32, u32),
+    x: &[f64; 15],
+) -> Result<[f64; 7], ricemath_solar::Error> {
+    let (year, month, day, steps) = date;
+    let [
+        utc_offset_hours,
+        latitude,
+        longitude,
+        elevation,
+        pressure,
+        temperature,
+        atmospheric_refraction,
+        tilt,
+        azimuth,
+        area_m2,
+        efficiency,
+        linke_turbidity,
+        albedo,
+        solar_constant,
+        delta_t,
+    ] = x;
+    {
+        ricemath_solar::whole_task::panel_energy_day(
+            year,
+            month,
+            day,
+            *utc_offset_hours,
+            &ricemath_solar::Site {
+                latitude: *latitude,
+                longitude: *longitude,
+                elevation: *elevation,
+                pressure: *pressure,
+                temperature: *temperature,
+                atmospheric_refraction: *atmospheric_refraction,
+            },
+            &ricemath_solar::whole_task::Panel {
+                tilt: *tilt,
+                azimuth: *azimuth,
+                area_m2: *area_m2,
+                efficiency: *efficiency,
+            },
+            &ricemath_solar::whole_task::ClearSky {
+                linke_turbidity: *linke_turbidity,
+                albedo: *albedo,
+                solar_constant: *solar_constant,
+                delta_t: *delta_t,
+            },
+            steps,
+        )
+        .map(|r| {
+            [
+                r.beam,
+                r.sky_diffuse,
+                r.ground_reflected,
+                r.plane_energy,
+                r.horizontal_energy,
+                r.peak_irradiance,
+                r.output_kwh,
+            ]
+        })
+    }
+}
+
+#[test]
+fn panel_energy_day_u_agrees_with_monte_carlo_for_all_fields() {
+    let x = [
+        1.0, 48.0, 11.0, 500.0, 954.6, 12.0, 0.5667, 30.0, 180.0, 10.0, 0.2, 3.0, 0.2, 1361.0, 69.0,
+    ];
+    let u = x.map(|v: f64| 0.001 * v.abs());
+    let [
+        offset,
+        latitude,
+        longitude,
+        elevation,
+        pressure,
+        temperature,
+        refraction,
+        tilt,
+        azimuth,
+        area,
+        efficiency,
+        turbidity,
+        albedo,
+        solar_constant,
+        delta_t,
+    ] = core::array::from_fn(|i| m(x[i], u[i]));
+    let site = [
+        latitude,
+        longitude,
+        elevation,
+        pressure,
+        temperature,
+        refraction,
+    ];
+    let panel = [tilt, azimuth, area, efficiency];
+    let sky = [turbidity, albedo, solar_constant, delta_t];
+    let r = ricemath_solar::uncertain_rest::panel_energy_day_u(
+        2026, 6, 21, offset, &site, &panel, &sky, 24,
+    )
+    .unwrap();
+    check(
+        "panel all fields",
+        x,
+        u,
+        |x| plain_panel_values((2026, 6, 21, 24), x).unwrap(),
+        r.map(|r| (r.value, r.std_dev)),
+    );
+}
