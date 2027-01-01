@@ -90,6 +90,7 @@ pub mod decomposition;
 pub mod delta_t;
 pub mod geometry;
 pub mod iam;
+mod numeric_slope;
 pub mod position;
 pub mod single_diode;
 pub mod spa_geocentric;
@@ -97,10 +98,9 @@ pub mod spa_topocentric;
 pub mod time;
 pub mod transposition;
 pub mod uncertain;
-mod numeric_slope;
-mod uncertain_rest_hand;
 #[path = "generated/uncertain_rest.rs"]
 pub mod uncertain_rest;
+mod uncertain_rest_hand;
 pub mod whole_task;
 
 pub use error::Error;
