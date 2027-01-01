@@ -499,7 +499,7 @@ def tsv_source() -> str:
 # The C functions that the package leaves out: none today.
 EXTRA_REASONS: dict[str, str] = {
     f.name: "the forms of this language come with its own task" for f in read_functions()
-    if f.name.endswith(("_ratio", "_i64")) or f.name in ('julian_day_f32', 'unix_to_julian_day_f32')
+    if f.name.endswith(("_ratio", "_i64")) or f.name in ("julian_day_f32", "unix_to_julian_day_f32")
 }
 
 

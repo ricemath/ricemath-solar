@@ -501,7 +501,7 @@ def page_block(funcs: list[Func], signatures: dict[str, str]) -> str:
 
 def deferred_form(name: str) -> bool:
     """Leave the new C forms to the PHP number-form task."""
-    return name.endswith(("_ratio", "_i64")) or name in ('julian_day_f32', 'unix_to_julian_day_f32')
+    return name.endswith(("_ratio", "_i64")) or name in ("julian_day_f32", "unix_to_julian_day_f32")
 
 
 def gaps_source(funcs: list[Func]) -> str:
