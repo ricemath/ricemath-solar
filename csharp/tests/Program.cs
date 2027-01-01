@@ -77,6 +77,14 @@ public static class Program
                 continue;
             }
 
+            // The forms of this language come with its own task.
+            if (symbol.EndsWith("_ratio", StringComparison.Ordinal) ||
+                symbol.EndsWith("_i64", StringComparison.Ordinal) ||
+                symbol is "rm_solar_julian_day_f32" or "rm_solar_unix_to_julian_day_f32")
+            {
+                continue;
+            }
+
             bool single = symbol.EndsWith("_f32", StringComparison.Ordinal);
             string name = Pascal(symbol[9..].Replace("_f32", string.Empty, StringComparison.Ordinal));
             bool found = typeof(Solar).GetMethods(BindingFlags.Public | BindingFlags.Static)

@@ -184,6 +184,8 @@ def build_model() -> Model:
 
 def reason_for(name: str, kind: str) -> str:
     """Return the reason that a C function has no Kotlin call."""
+    if name.endswith(("_ratio", "_i64")) or name in ('julian_day_f32', 'unix_to_julian_day_f32'):
+        return "the forms of this language come with its own task"
     if name.startswith("bulk_"):
         return REASONS["bulk_f32"]
     if name == "note_text":

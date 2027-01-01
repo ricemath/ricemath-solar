@@ -27,7 +27,7 @@ SCALARS = {
 }
 HAND_WRITTEN = {"bulk_function_id", "bulk_call", "bulk_call_f32", "bulk_call_stats",
                 "bulk_call_stats_f32", "bulk_stats_merge"}
-NOT_WRAPPED = {"rm_solar_error_detail", "rm_solar_summary", "rm_solar_limit",
+NOT_WRAPPED = {"rm_ratio", "rm_solar_error_detail", "rm_solar_summary", "rm_solar_limit",
                "rm_solar_histogram", "rm_solar_bulk_stats"}
 PHP_HEAD = (
     "<?php\n"
@@ -348,7 +348,7 @@ def solar_source(funcs: list[Func]) -> tuple[str, dict[str, str]]:
              "final class Solar", "{"]
     signatures: dict[str, str] = {}
     for func in funcs:
-        if func.name in HAND_WRITTEN:
+        if func.name in HAND_WRITTEN or deferred_form(func.name):
             continue
         method, signature = method_lines(func, by_name)
         if php_name(func.name) in signatures:
@@ -391,7 +391,7 @@ def groups_of(funcs: list[Func]) -> list[Group]:
     """Group the wrapped functions by plain function."""
     groups: dict[str, Group] = {}
     for func in funcs:
-        if func.name in HAND_WRITTEN:
+        if func.name in HAND_WRITTEN or deferred_form(func.name):
             continue
         key = base_name(func.name)
         groups.setdefault(key, Group(key, [])).funcs.append(func)
@@ -499,10 +499,18 @@ def page_block(funcs: list[Func], signatures: dict[str, str]) -> str:
     return "\n".join([*lines, END])
 
 
+def deferred_form(name: str) -> bool:
+    """Leave the new C forms to the PHP number-form task."""
+    return name.endswith(("_ratio", "_i64")) or name in ('julian_day_f32', 'unix_to_julian_day_f32')
+
+
 def gaps_source(funcs: list[Func]) -> str:
     """Return the list of C functions that have no PHP call."""
     lines = []
     for func in funcs:
+        if deferred_form(func.name):
+            lines.append(f"{func.name}\tthe forms of this language come with its own task\n")
+            continue
         out = func.params[-2:-1]
         bad = func.params and func.params[-1].name == "detail" and out and (
             out[0].name != "out" and not func.name.endswith("_propagate")

@@ -99,7 +99,7 @@ def read_structs() -> list[tuple[str, list[tuple[str, str]]]]:
     for path in sorted(INCLUDE.glob("*.h")):
         for line in path.read_text(encoding="utf-8").splitlines():
             match = pattern.match(line)
-            if not match or "[" in match[2] or match[1] == "rm_solar_error_detail":
+            if not match or "[" in match[2] or match[1] in ("rm_solar_error_detail", "rm_ratio"):
                 continue
             fields = []
             for item in filter(None, (p.strip() for p in match[2].split(";"))):
@@ -479,7 +479,7 @@ def split_functions() -> tuple[list[Func], list[Func], list[Func]]:
     """Return the plain, the measured and the propagate functions with a status number."""
     plain, measured, propagate = [], [], []
     for func in read_functions():
-        if func.name in NO_DETAIL or func.name.startswith(BULK_PREFIX):
+        if func.name in NO_DETAIL or func.name.startswith(BULK_PREFIX) or func.name in EXTRA_REASONS:
             continue
         form = classify(func)[1]
         if form == "propagate":
@@ -497,7 +497,10 @@ def tsv_source() -> str:
 
 
 # The C functions that the package leaves out: none today.
-EXTRA_REASONS: dict[str, str] = {}
+EXTRA_REASONS: dict[str, str] = {
+    f.name: "the forms of this language come with its own task" for f in read_functions()
+    if f.name.endswith(("_ratio", "_i64")) or f.name in ('julian_day_f32', 'unix_to_julian_day_f32')
+}
 
 
 def load_checker() -> types.ModuleType:

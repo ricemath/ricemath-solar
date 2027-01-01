@@ -936,7 +936,7 @@ fn sapm_iam_f32_example() {
     let code = unsafe {
         rm_solar_sapm_iam_f32(
             30.0,
-            &[1.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+            (&[1.0, 0.0, 0.0, 0.0, 0.0, 0.0]).as_ptr(),
             &mut out,
             core::ptr::null_mut(),
         )

@@ -985,6 +985,8 @@ Not in this language: abs, acos, asin, atan, atan2, call_batch, call_batch_f32, 
 | C function | Reason |
 | --- | --- |
 | `rm_solar_absolute_air_mass_f32_u` | The Java package has no float form with a standard deviation. |
+| `rm_solar_absolute_air_mass_i64` | the forms of this language come with its own task |
+| `rm_solar_absolute_air_mass_ratio` | the forms of this language come with its own task |
 | `rm_solar_airmass_kasten1966_f32_u` | The Java package has no float form with a standard deviation. |
 | `rm_solar_analytic_sun_position_f32_u` | The Java package has no float form with a standard deviation. |
 | `rm_solar_analytic_sun_position_propagate` | The Java package has no Propagate call for several outputs. |
@@ -1011,7 +1013,11 @@ Not in this language: abs, acos, asin, atan, atan2, call_batch, call_batch_f32, 
 | `rm_solar_erbs_u` | The Java package has no standard deviation form for several outputs. |
 | `rm_solar_extraterrestrial_irradiance_f32_u` | The Java package has no float form with a standard deviation. |
 | `rm_solar_faiman_temperature_f32_u` | The Java package has no float form with a standard deviation. |
+| `rm_solar_faiman_temperature_i64` | the forms of this language come with its own task |
+| `rm_solar_faiman_temperature_ratio` | the forms of this language come with its own task |
 | `rm_solar_generic_linear_temperature_f32_u` | The Java package has no float form with a standard deviation. |
+| `rm_solar_generic_linear_temperature_i64` | the forms of this language come with its own task |
+| `rm_solar_generic_linear_temperature_ratio` | the forms of this language come with its own task |
 | `rm_solar_ground_diffuse_f32_u` | The Java package has no float form with a standard deviation. |
 | `rm_solar_haurwitz_ghi_f32_u` | The Java package has no float form with a standard deviation. |
 | `rm_solar_hay_davies_sky_diffuse_f32_u` | The Java package has no float form with a standard deviation. |
@@ -1020,12 +1026,15 @@ Not in this language: abs, acos, asin, atan, atan2, call_batch, call_batch_f32, 
 | `rm_solar_ineichen_perez_propagate` | The Java package has no Propagate call for several outputs. |
 | `rm_solar_ineichen_perez_u` | The Java package has no standard deviation form for several outputs. |
 | `rm_solar_isotropic_sky_diffuse_f32_u` | The Java package has no float form with a standard deviation. |
+| `rm_solar_julian_day_f32` | the forms of this language come with its own task |
 | `rm_solar_king_sky_diffuse_f32_u` | The Java package has no float form with a standard deviation. |
 | `rm_solar_klucher_sky_diffuse_f32_u` | The Java package has no float form with a standard deviation. |
 | `rm_solar_martin_ruiz_iam_f32_u` | The Java package has no float form with a standard deviation. |
 | `rm_solar_masked_sky_view_factor_f32_u` | The Java package has no float form with a standard deviation. |
 | `rm_solar_masking_angle_f32_u` | The Java package has no float form with a standard deviation. |
 | `rm_solar_noct_simple_temperature_f32_u` | The Java package has no float form with a standard deviation. |
+| `rm_solar_noct_simple_temperature_i64` | the forms of this language come with its own task |
+| `rm_solar_noct_simple_temperature_ratio` | the forms of this language come with its own task |
 | `rm_solar_note_text` | The text is in UncertainResult, field unavailableReason. |
 | `rm_solar_orgill_hollands_diffuse_fraction_f32_u` | The Java package has no float form with a standard deviation. |
 | `rm_solar_orgill_hollands_f32_u` | The Java package has no float form with a standard deviation. |
@@ -1039,9 +1048,13 @@ Not in this language: abs, acos, asin, atan, atan2, call_batch, call_batch_f32, 
 | `rm_solar_physical_iam_f32_u` | The Java package has no float form with a standard deviation. |
 | `rm_solar_profile_angle_f32_u` | The Java package has no float form with a standard deviation. |
 | `rm_solar_pvsyst_temperature_f32_u` | The Java package has no float form with a standard deviation. |
+| `rm_solar_pvsyst_temperature_i64` | the forms of this language come with its own task |
+| `rm_solar_pvsyst_temperature_ratio` | the forms of this language come with its own task |
 | `rm_solar_reindl_sky_diffuse_f32_u` | The Java package has no float form with a standard deviation. |
 | `rm_solar_relative_air_mass_f32_u` | The Java package has no float form with a standard deviation. |
 | `rm_solar_ross_temperature_f32_u` | The Java package has no float form with a standard deviation. |
+| `rm_solar_ross_temperature_i64` | the forms of this language come with its own task |
+| `rm_solar_ross_temperature_ratio` | the forms of this language come with its own task |
 | `rm_solar_row_shaded_fraction_f32_u` | The Java package has no float form with a standard deviation. |
 | `rm_solar_sandia_cell_temperature_f32_u` | The Java package has no float form with a standard deviation. |
 | `rm_solar_sandia_module_temperature_f32_u` | The Java package has no float form with a standard deviation. |
@@ -1062,6 +1075,9 @@ Not in this language: abs, acos, asin, atan, atan2, call_batch, call_batch_f32, 
 | `rm_solar_tracker_surface_f32_u` | The Java package has no float form with a standard deviation. |
 | `rm_solar_tracker_surface_propagate` | The Java package has no Propagate call for several outputs. |
 | `rm_solar_tracker_surface_u` | The Java package has no standard deviation form for several outputs. |
+| `rm_solar_unix_to_julian_day_f32` | the forms of this language come with its own task |
+| `rm_solar_unix_to_julian_day_i64` | the forms of this language come with its own task |
+| `rm_solar_unix_to_julian_day_ratio` | the forms of this language come with its own task |
 
 <!-- functions:end -->
 

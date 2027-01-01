@@ -79,7 +79,7 @@ def example_test(row: dict[str, str], form: str, header: str) -> str:
     for param, arg in zip(fun.params, example, strict=True):
         if form == "f32":
             core_args.append(arg.replace("_f64", "") + ("_f32" if param.kind == "real" else ""))
-            if param.kind == "list":
+            if arg.startswith("&["):
                 args.append(f"({arg}).as_ptr()")
                 if name == "table_iam":
                     args.append(str(len(forms.items_of(arg))))

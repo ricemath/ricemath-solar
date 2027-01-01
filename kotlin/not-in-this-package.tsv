@@ -1,4 +1,6 @@
 absolute_air_mass_f32_u	The Java package has no float form with a standard deviation.
+absolute_air_mass_i64	the forms of this language come with its own task
+absolute_air_mass_ratio	the forms of this language come with its own task
 airmass_kasten1966_f32_u	The Java package has no float form with a standard deviation.
 analytic_sun_position_f32_u	The Java package has no float form with a standard deviation.
 analytic_sun_position_propagate	The Java package has no Propagate call for several outputs.
@@ -25,7 +27,11 @@ erbs_propagate	The Java package has no Propagate call for several outputs.
 erbs_u	The Java package has no standard deviation form for several outputs.
 extraterrestrial_irradiance_f32_u	The Java package has no float form with a standard deviation.
 faiman_temperature_f32_u	The Java package has no float form with a standard deviation.
+faiman_temperature_i64	the forms of this language come with its own task
+faiman_temperature_ratio	the forms of this language come with its own task
 generic_linear_temperature_f32_u	The Java package has no float form with a standard deviation.
+generic_linear_temperature_i64	the forms of this language come with its own task
+generic_linear_temperature_ratio	the forms of this language come with its own task
 ground_diffuse_f32_u	The Java package has no float form with a standard deviation.
 haurwitz_ghi_f32_u	The Java package has no float form with a standard deviation.
 hay_davies_sky_diffuse_f32_u	The Java package has no float form with a standard deviation.
@@ -34,12 +40,15 @@ ineichen_perez_f32_u	The Java package has no float form with a standard deviatio
 ineichen_perez_propagate	The Java package has no Propagate call for several outputs.
 ineichen_perez_u	The Java package has no standard deviation form for several outputs.
 isotropic_sky_diffuse_f32_u	The Java package has no float form with a standard deviation.
+julian_day_f32	the forms of this language come with its own task
 king_sky_diffuse_f32_u	The Java package has no float form with a standard deviation.
 klucher_sky_diffuse_f32_u	The Java package has no float form with a standard deviation.
 martin_ruiz_iam_f32_u	The Java package has no float form with a standard deviation.
 masked_sky_view_factor_f32_u	The Java package has no float form with a standard deviation.
 masking_angle_f32_u	The Java package has no float form with a standard deviation.
 noct_simple_temperature_f32_u	The Java package has no float form with a standard deviation.
+noct_simple_temperature_i64	the forms of this language come with its own task
+noct_simple_temperature_ratio	the forms of this language come with its own task
 note_text	The text is in UncertainResult, field unavailableReason.
 orgill_hollands_diffuse_fraction_f32_u	The Java package has no float form with a standard deviation.
 orgill_hollands_f32_u	The Java package has no float form with a standard deviation.
@@ -53,9 +62,13 @@ perez_sky_diffuse_u	The Java package has no standard deviation form for several 
 physical_iam_f32_u	The Java package has no float form with a standard deviation.
 profile_angle_f32_u	The Java package has no float form with a standard deviation.
 pvsyst_temperature_f32_u	The Java package has no float form with a standard deviation.
+pvsyst_temperature_i64	the forms of this language come with its own task
+pvsyst_temperature_ratio	the forms of this language come with its own task
 reindl_sky_diffuse_f32_u	The Java package has no float form with a standard deviation.
 relative_air_mass_f32_u	The Java package has no float form with a standard deviation.
 ross_temperature_f32_u	The Java package has no float form with a standard deviation.
+ross_temperature_i64	the forms of this language come with its own task
+ross_temperature_ratio	the forms of this language come with its own task
 row_shaded_fraction_f32_u	The Java package has no float form with a standard deviation.
 sandia_cell_temperature_f32_u	The Java package has no float form with a standard deviation.
 sandia_module_temperature_f32_u	The Java package has no float form with a standard deviation.
@@ -76,3 +89,6 @@ tracker_rotation_u	The Java package has no standard deviation form for several o
 tracker_surface_f32_u	The Java package has no float form with a standard deviation.
 tracker_surface_propagate	The Java package has no Propagate call for several outputs.
 tracker_surface_u	The Java package has no standard deviation form for several outputs.
+unix_to_julian_day_f32	the forms of this language come with its own task
+unix_to_julian_day_i64	the forms of this language come with its own task
+unix_to_julian_day_ratio	the forms of this language come with its own task
