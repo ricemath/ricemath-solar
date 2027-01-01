@@ -3,7 +3,7 @@
 The list docs/number-forms.tsv decides which forms exist: a function whose `ratio` column is
 `exact` gets `NAME_ratio` and `NAME_i64`, the C exports of the same names. Rounded forms
 (the batch functions) need a list held by the library, so the Python package does not have them.
-Run `python3 -I tools/gen_python_number_forms.py` to write, `--check` to test that the file is current.
+Run `python3 -I tools/gen_python_number_forms.py` to write; `--check` tests that it is current.
 """
 
 import csv
@@ -32,9 +32,10 @@ def parameters(name: str) -> list[str]:
     text = HEADER.read_text(encoding="utf-8")
     found = re.search(rf"rm_solar_{name}_ratio\(([^)]*)\)", text)
     if found is None:
-        raise SystemExit(f"{name}: no _ratio function in the C header")
+        message = f"{name}: no _ratio function in the C header"
+        raise SystemExit(message)
     parts = [p.strip() for p in found[1].split(",")]
-    return [p.split()[-1] for p in parts if p.startswith("rm_ratio ") and "*" not in p]
+    return [p.rsplit(maxsplit=1)[-1] for p in parts if p.startswith("rm_ratio ") and "*" not in p]
 
 
 def build() -> str:
@@ -61,16 +62,14 @@ def build() -> str:
                 ),
             )
         )
-    allnames = "".join(
-        f'    "{n}_{f}",\n' for n in sorted(names) for f in ("i64", "ratio")
-    )
+    allnames = "".join(f'    "{n}_{f}",\n' for n in sorted(names) for f in ("i64", "ratio"))
     lines.append(f"\n\n__all__ = [\n{allnames}]\n")
     return "".join(lines)
 
 
 def stubs(current: str) -> str:
     """Return the stub file with the generated re-export block at its end."""
-    head = current.split(MARK)[0].rstrip("\n") + "\n\n"
+    head = current.split(MARK, maxsplit=1)[0].rstrip("\n") + "\n\n"
     block = ""
     for name in sorted(exact_rows()):
         params = parameters(name)
@@ -98,9 +97,7 @@ def main() -> int:
         ok = TARGET.is_file() and TARGET.read_text(encoding="utf-8") == text
         ok = ok and STUBS.read_text(encoding="utf-8") == pyi
         print(
-            "python number forms current"
-            if ok
-            else "stale: run tools/gen_python_number_forms.py"
+            "python number forms current" if ok else "stale: run tools/gen_python_number_forms.py"
         )
         return 0 if ok else 1
     TARGET.write_text(text, encoding="utf-8")
