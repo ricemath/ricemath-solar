@@ -60,7 +60,7 @@ impl ExactNumber for (i64, i64) {
     }
 }
 
-fn refused(input: &'static str) -> Error {
+pub(crate) fn refused(input: &'static str) -> Error {
     Error::InvalidInput {
         name: input,
         reason: "must be an integer that `f64` holds, or a ratio with a denominator other than 0",
