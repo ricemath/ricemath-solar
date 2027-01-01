@@ -28,11 +28,17 @@ fn results<T: Float, const M: usize>(
 /// The plain calendar errors, or no derivative at the reform seam.
 ///
 /// # Usage
+/// Pass measured inputs in the same units as the plain function.
+///
+/// # Examples
 /// ```
 /// use ricemath_solar::{uncertain::Measured, uncertain_rest::julian_day_u};
 /// let r = julian_day_u(2026, 6, Measured::new(12.5, 0.02).unwrap()).unwrap();
 /// assert_eq!(r.std_dev, 0.02);
 /// ```
+///
+/// # See also
+/// [`crate::uncertain_rest`]: scalar forms using the same independent-input rule.
 pub fn julian_day_u(
     year: i32,
     month: u32,
@@ -69,19 +75,25 @@ pub fn julian_day_u(
 /// Plain SAPM errors or no single finite slope.
 ///
 /// # Usage
+/// Pass measured inputs in the same units as the plain function.
+///
+/// # Examples
 /// ```
 /// use ricemath_solar::{uncertain::Measured, uncertain_rest::sapm_iam_u};
 /// let m = |v, s| Measured::new(v, s).unwrap();
 /// let r = sapm_iam_u(m(30.0_f64, 0.06), &[m(1.0, 0.002), m(-0.001, 0.000002), m(0.0, 0.0), m(0.0, 0.0), m(0.0, 0.0), m(0.0, 0.0)]).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+/// [`crate::uncertain_rest`]: scalar forms using the same independent-input rule.
 pub fn sapm_iam_u<T: Float>(
     aoi: Measured<T>,
     b: &[Measured<T>; 6],
 ) -> Result<Uncertain<T>, UncertainError> {
     let [b0, b1, b2, b3, b4, b5] = *b;
     let inputs = [aoi, b0, b1, b2, b3, b4, b5];
-    let value = crate::iam::sapm_iam(aoi.value(), &b.map(Measured::value))?;
+    let value = crate::iam::sapm_iam(aoi.value(), &b.map(|m| m.value()))?;
     let ([s], warning) = std_devs(
         |[a, b0, b1, b2, b3, b4, b5]| {
             crate::iam::sapm_iam(*a, &[*b0, *b1, *b2, *b3, *b4, *b5])
@@ -108,12 +120,18 @@ pub fn sapm_iam_u<T: Float>(
 /// Plain function errors or no single finite slope for an uncertain input.
 ///
 /// # Usage
+/// Pass measured inputs in the same units as the plain function.
+///
+/// # Examples
 /// ```
 /// use ricemath_solar::{uncertain::Measured, uncertain_rest::desoto_parameters_u};
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
 /// let r = desoto_parameters_u(m(800.0, 1.6), m(35.0, 0.07), m(0.003, 0.000006), m(1.8, 0.0036), m(6.0, 0.012), m(1e-10, 2e-13), m(300.0, 0.6), m(0.3, 0.0006), m(1.121, 0.002), m(-0.0002677, 0.0000005)).unwrap();
 /// assert!(r[0].std_dev >= 0.0);
 /// ```
+///
+/// # See also
+/// [`crate::uncertain_rest`]: scalar forms using the same independent-input rule.
 pub fn desoto_parameters_u<T: Float>(
     s: Measured<T>,
     t_cell: Measured<T>,
@@ -183,12 +201,18 @@ pub fn desoto_parameters_u<T: Float>(
 /// Plain function errors or no single finite slope for an uncertain input.
 ///
 /// # Usage
+/// Pass measured inputs in the same units as the plain function.
+///
+/// # Examples
 /// ```
 /// use ricemath_solar::{uncertain::Measured, uncertain_rest::max_power_point_u};
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
 /// let r = max_power_point_u(m(6.0, 0.012), m(1e-10, 2e-13), m(1.8, 0.0036), m(0.3, 0.0006), m(300.0, 0.6)).unwrap();
 /// assert!(r[0].std_dev >= 0.0);
 /// ```
+///
+/// # See also
+/// [`crate::uncertain_rest`]: scalar forms using the same independent-input rule.
 pub fn max_power_point_u<T: Float>(
     il: Measured<T>,
     i0: Measured<T>,
@@ -243,6 +267,9 @@ pub fn max_power_point_u<T: Float>(
 /// Plain daily-energy errors or no single finite slope for an uncertain input.
 ///
 /// # Usage
+/// Pass measured inputs in the same units as the plain function.
+///
+/// # Examples
 /// ```
 /// use ricemath_solar::{uncertain::Measured, uncertain_rest::panel_energy_day_u};
 /// let exact = |v| Measured::new(v, 0.0).unwrap();
@@ -252,6 +279,9 @@ pub fn max_power_point_u<T: Float>(
 /// let r = panel_energy_day_u(2026, 6, 21, exact(1.0), &site, &panel, &sky, 24).unwrap();
 /// assert_eq!(r[6].std_dev, 0.0);
 /// ```
+///
+/// # See also
+/// [`crate::uncertain_rest`]: scalar forms using the same independent-input rule.
 pub fn panel_energy_day_u(
     year: i32,
     month: u32,
@@ -345,7 +375,7 @@ pub fn panel_energy_day_u(
             ]
         })
     };
-    let x = inputs.map(Measured::value);
+    let x = inputs.map(|m| m.value());
     let plain = evaluate(&x)?;
     let (spread, warning) = std_devs(
         |x| evaluate(x).ok(),
@@ -367,7 +397,7 @@ pub fn panel_energy_day_u(
             "delta_t",
         ],
         &x,
-        &inputs.map(Measured::std_dev),
+        &inputs.map(|m| m.std_dev()),
     )?;
     Ok(results(plain, spread, warning))
 }

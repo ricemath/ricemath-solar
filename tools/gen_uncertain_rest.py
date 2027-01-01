@@ -1,4 +1,3 @@
-# ruff: noqa: E501  the templates hold long lines of Rust text
 """Write checked central-difference uncertainty forms and fixed-seed Monte Carlo tests.
 
 Usage: python3 -I tools/gen_uncertain_rest.py [--check]
@@ -174,7 +173,7 @@ def main() -> int:
     }
     stale = []
     for path, body in text.items():
-        final = subprocess.run(["rustfmt", "--edition", "2024", "--emit", "stdout"], input=body, capture_output=True, text=True, check=True).stdout  # noqa: S607
+        final = subprocess.run(["rustfmt", "--edition", "2024", "--emit", "stdout"], input=body, capture_output=True, text=True, check=True).stdout
         if path.exists() and path.read_text() == final:
             continue
         stale.append(path)
