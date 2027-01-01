@@ -17,6 +17,7 @@ import csv
 import datetime as dt
 import importlib
 import importlib.util
+import platform
 import sys
 import types
 from contextlib import suppress
@@ -1366,7 +1367,8 @@ def repair_main() -> None:
         make(mk)
     out = ROOT / "tests/sverif/generated/repair_points.tsv"
     header = (
-        f"# generator: tools/sverif/fresh_points.py --repairs; mpmath {mp.__version__}; "
+        f"# generator: tools/sverif/fresh_points.py --repairs v1; "
+        f"date 2026-12-31; Python {platform.python_version()}; mpmath {mp.__version__}; "
         f"numpy {np.__version__}; 70 digits; seed 20261231; "
         "k=256 from new-scope bound; derivative/std_dev replay uses relative 1e-9\n"
     )

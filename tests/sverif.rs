@@ -2383,3 +2383,29 @@ fn repaired_correlation_uses_mpmath_cross_terms() {
     }
     assert_eq!(checked, 8);
 }
+
+/// Each formerly skipped F6 statement now has proof or a precise remaining limit.
+#[test]
+fn open_findings_have_repair_evidence_or_a_named_limit() {
+    let report = include_str!("../docs/sverif/report.md");
+    let followups = include_str!("../docs/sverif/followups.md");
+    for id in [
+        "D1.28", "D2.24", "D2.25", "D2.26", "D2.27", "D2.28", "D2.29", "D3.17", "D3.19", "D3.21",
+        "D3.22", "D4.24", "D4.25", "D4.27", "D5.14", "D5.15", "D6.10", "D6.11",
+    ] {
+        let prefix = format!("| {id} |");
+        let row = report.lines().find(|l| l.starts_with(&prefix)).unwrap();
+        assert!(!row.contains("SKIPPED"), "{id} still has no disposition");
+        assert!(
+            row.contains("Repair evidence:"),
+            "{id} lacks current evidence"
+        );
+        let followup = followups.lines().find(|l| l.starts_with(&prefix)).unwrap();
+        assert!(
+            followup.contains("repaired") || followup.contains("cannot be closed"),
+            "{id}"
+        );
+    }
+    assert!(followups.contains("fluids") && followups.contains("source paper example"));
+    assert!(followups.contains("No finding test is ignored"));
+}
