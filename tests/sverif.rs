@@ -2409,3 +2409,43 @@ fn open_findings_have_repair_evidence_or_a_named_limit() {
     assert!(followups.contains("fluids") && followups.contains("source paper example"));
     assert!(followups.contains("No finding test is ignored"));
 }
+
+/// Given the final recheck, its grade is the lowest open grade and every gap has an owner.
+#[test]
+fn final_recheck_grade_matches_open_findings() {
+    let report = include_str!("../docs/sverif/report.md");
+    let recheck = report.split("## Recheck 5 (2027-01-01)").nth(1).unwrap();
+    let mut open_statements = String::new();
+    let mut lowest = "A";
+    let grades = ["A", "B", "C", "D", "F"];
+    let mut findings = 0;
+    for row in recheck.lines().filter(|line| line.starts_with("| F")) {
+        let fields: Vec<_> = row.split('|').map(str::trim).collect();
+        assert_eq!(fields.len(), 7);
+        assert!(!fields[5].is_empty(), "finding needs evidence");
+        if fields[3].starts_with("open") {
+            let rank = grades.iter().position(|grade| *grade == fields[2]).unwrap();
+            let previous = grades.iter().position(|grade| *grade == lowest).unwrap();
+            lowest = grades[rank.max(previous)];
+            open_statements.push_str(fields[4]);
+        } else {
+            assert_eq!(fields[3], "closed");
+        }
+        findings += 1;
+    }
+    assert!(findings >= 6, "every historical finding needs a disposition");
+    for row in report.lines().filter(|line| line.starts_with("| D")) {
+        let fields: Vec<_> = row.split('|').map(str::trim).collect();
+        if ["no", "SKIPPED"].contains(&fields[2]) {
+            assert!(
+                open_statements.split_whitespace().any(|id| id == fields[1]),
+                "{} has no open finding",
+                fields[1]
+            );
+        }
+    }
+    let footer: Vec<_> = report.lines().last().unwrap().split_whitespace().collect();
+    assert_eq!(footer[1], lowest);
+    assert_eq!(footer[2], "2027-01-01");
+    assert_eq!(footer[3], "a3a96592ade14800cf9dde514976ed71d30dc753");
+}
