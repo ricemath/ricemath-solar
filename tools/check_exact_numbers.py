@@ -69,11 +69,10 @@ def hide_noncode(text: str) -> tuple[str, dict[int, str]]:
     return "".join(chunks), comments
 
 
-def decimal_literals(code: str) -> list[str]:
+def decimal_literals(code: str, previous: str) -> tuple[list[str], str]:
     """Read decimal number tokens, distinguishing tuple indices and integer syntax."""
     literals: list[str] = []
     pos = 0
-    previous = ""
     while pos < len(code):
         if code[pos].isspace():
             pos += 1
@@ -83,8 +82,8 @@ def decimal_literals(code: str) -> list[str]:
         if match:
             literal = match[0]
             if previous != "." and not literal.startswith(("0x", "0o", "0b")):
-                value = re.sub(r"_?f(?:32|64)$", "", literal)
-                if any(char in value for char in ".eE") or value != literal:
+                value = re.sub(r"_?(?:f(?:32|64)|[ui](?:[0-9]+|size))$", "", literal)
+                if any(char in value for char in ".eE") or literal.endswith(("f32", "f64")):
                     literals.append(literal)
         else:
             match = TOKEN.match(code, pos)
@@ -93,7 +92,7 @@ def decimal_literals(code: str) -> list[str]:
             continue
         previous = match[0]
         pos = match.end()
-    return literals
+    return literals, previous
 
 
 def is_exact(literal: str) -> bool:
@@ -123,15 +122,17 @@ def check_text(text: str, name: str) -> list[str]:
     code, comments = hide_noncode(text)
     errors: list[str] = []
     active: set[str] = set()
+    previous = ""
     for line, content in enumerate(code.splitlines(), 1):
         if content.strip() == "#[cfg(test)]":
             break
         marked, malformed = line_mark(comments.get(line, ""), active)
         if malformed:
             errors.append(f"{name}:{line}: mark requires text after the colon")
+        literals, previous = decimal_literals(content, previous)
         errors.extend(
             f"{name}:{line}: literal {literal} is not exact; use a fraction or mark"
-            for literal in decimal_literals(content)
+            for literal in literals
             if not marked and not is_exact(literal)
         )
     return errors
@@ -147,11 +148,19 @@ def self_test() -> None:
         "1e-18; // exact-ok: stop limit",
         "// exact-ok-begin: formula 4/405\n0.3\n// exact-ok-end",
         "7 + 0xFF + 0b1 + 0o7 + 1_000",
+        "1usize + 2_isize + 3u128 + 4_i64 + 0xFF_u8 + 0b1u32 + 0o7usize",
+        "pair.\n0 + pair.1.\n0; 1..2.5; 1..=2.5",
         "pair.0 + pair.1.0; 1..2; 1.max(2); 3u8",
         '"0.1"; // 0.1\n/* 0.1 /* 0.1 */ 0.1 */ r#"0.3"#',
         "3f64 + 2_f32 + 1_000.5",
         "#[cfg(test)]\n0.3",
         "fn f<'a>(x: &'a f64) {}",
+        "'0'; '\\x30'; '\\u{0030}'; b'0'; '\\''; '\"'",
+        'r###"0.1 " 0.2"###; br#"0.3"#; cr"0.7"',
+        '"escaped \\" 0.1"; b"0.2"; c"0.3"',
+        'r#"\n#[cfg(test)]\n"#; 1.0 / 3.0',
+        "/* #[cfg(test)] /* 0.1 */ */ 0.5",
+        "0.0009765625 + 125e-3 + 1_000.125_f64 + 0.0e-100",
     )
     for source in passing:
         assert not check_text(source, "case.rs"), source
@@ -167,6 +176,14 @@ def self_test() -> None:
         "0.1; // cited:",
         "0.1; // exact-ok:",
         "// cited-begin:",
+        "// exact-ok-begin:   ",
+        "// cited:   ",
+        "// exact-ok:",
+        '0.1; "// cited: hidden"',
+        "0.1; /* // cited: hidden */",
+        'r#"\n#[cfg(test)]\n"#; 0.1',
+        "/* #[cfg(test)] */ 0.1",
+        "// exact-ok-begin: formula 4/405\n0.3\n// exact-ok-end\n0.1",
         "// cited-end\n0.1",
         "0.1; // note: cited: x",
     )
