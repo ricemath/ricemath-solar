@@ -10,8 +10,11 @@ const camel = name => name.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
 for (const cells of rows) {
   const row = Object.fromEntries(keys.map((key, i) => [key, cells[i]]));
   for (const [column, suffix] of [["f32", "F32"], ["ratio", "Ratio"]]) {
-    if (row[column] === "-") continue;
     const member = camel(row.function) + suffix;
+    if (row[column] === "-") {
+      assert.equal(member in solar.f64, false, member + " is absent as registered");
+      continue;
+    }
     assert.equal(typeof solar.f64[member] === "function" || page.includes(`\`${row.function}\``), true, member);
   }
 }
@@ -24,7 +27,6 @@ for (const invalid of [{num: 1n, den: 0n}, 1n << 63n, -(1n << 63n) - 1n, 1, {num
 // Given a single-precision form, when an argument overflows, then it reports an error.
 assert.throws(() => solar.f64.absoluteAirMassF32(1e40, 101325), SolarError);
 assert.equal(solar.f64.absoluteAirMassF32(2, 101325), 2);
-console.log("number forms: coverage, exact large integers, invalid ratios, f32 overflow passed");
 
 assert.deepEqual(solar.f64.absoluteAirMassRatio({num: -3n, den: -2n}, 101325n), {num: 3n, den: 2n});
 assert.deepEqual(solar.f64.rossTemperatureRatio(0n, 0n, 45n), {num: 0n, den: 1n});
@@ -42,3 +44,4 @@ const {asNumber} = await import("data:text/javascript;base64," + Buffer.from(run
 assert.throws(() => asNumber({num: 9007199254740993n, den: 1n}, false), /losing integer precision/);
 assert.throws(() => asNumber({num: 1n, den: 9007199254740993n}, false), /losing integer precision/);
 assert.equal(asNumber({num: 1n, den: 2n}, false), 0.5);
+console.log("number forms: coverage, exact large integers, invalid ratios, f32 overflow passed");
