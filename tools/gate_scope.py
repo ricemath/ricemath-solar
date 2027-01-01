@@ -55,6 +55,10 @@ CORE = re.compile(
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+# Pages and text files that no language step reads: the checks that read them still run.
+TEXT = re.compile(r"(AGENTS\.md|README\.md|docs/.+\.(md|txt))")
+PARTS = ("tools/gate.d/", "tools/language_gaps/", "tools/lint/")
+CORE_KEY = "core"  # a change in tests/ keeps the Rust steps
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
@@ -64,6 +68,10 @@ def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
     if name.startswith(NEUTRAL):
         return ""
+    if name.startswith("tests/") and not name.startswith("tests/features/"):
+        return "-"
+    if name.startswith(PARTS):
+        return part_owner(name)
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -71,7 +79,20 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
+    if TEXT.fullmatch(name):
+        return "-text"
     return None
+
+
+def part_owner(name: str) -> str | None:
+    """Return the language that the file name of a gate part names; None when it names none."""
+    base = name.rsplit("/", 1)[1].split(".")[0]
+    for lang, (_, _, stems) in LANGUAGES.items():
+        if base in stems:
+            return lang
+    tokens = set(re.split(r"[-_]", re.sub(r"^\d+[-_]", "", base)))
+    found = {lang for lang, (_, _, stems) in LANGUAGES.items() if tokens & set(stems)}
+    return found.pop() if len(found) == 1 else None
 
 
 def kept(changed: list[str]) -> set[str] | None:
@@ -79,7 +100,9 @@ def kept(changed: list[str]) -> set[str] | None:
     owners = [owner(name) for name in changed]
     if None in owners or not any(owners):
         return None
-    langs = {str(x) for x in owners if x}
+    langs = {str(x) for x in owners if x and x not in ("-", "-text")}
+    if "-" in owners:
+        langs.add(CORE_KEY)
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
@@ -160,7 +183,8 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (language(title) not in {None, *langs} or (CORE.match(title) and CORE_KEY not in langs)
+            or TOGETHER.search(title))
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -211,6 +235,22 @@ def self_test() -> int:
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["tests/a.rs"], {CORE_KEY}),
+            (["tests/a.rs", "src/lib.rs"], None),
+            (["capi/x.h"], None),
+            (["tests/a.rs", "php/x.php"], {CORE_KEY, "php"}),
+            (["php/x.php"], {"php"}),
+            (["kotlin/x.kt"], {"kotlin", "java"}),
+            (["README.md"], set()),
+            (["AGENTS.md", "docs/x.md"], set()),
+            (["docs/x.md", "perl/a.pm"], {"perl"}),
+            (["tools/gate.d/30-php.sh"], {"php"}),
+            (["tools/gate.d/13-language-functions.sh"], None),
+            (["tools/language_gaps/go.txt"], {"go"}),
+            (["tools/language_gaps/excel-xll.txt"], {"xll", "excel", "wasm"}),
+            (["tools/lint/check_lints.py"], None),
+            (["tools/unknown.py"], None),
+            (["weird.bin"], None),
         )
         if kept(files) != want
     ]
