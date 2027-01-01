@@ -2206,3 +2206,61 @@ fn repair_values<T: ricemath_solar::Float>() {
     }
     assert_eq!(checked, 140);
 }
+
+/// D2.28/D2.29: two independent families, mpmath gradients, spreads and correlation.
+#[test]
+fn repaired_uncertainty_matches_mpmath_and_u_forms() {
+    use ricemath_solar::{cell_temperature as ct, clearsky as cs};
+    use ricemath_solar::uncertain::Measured;
+    let table = common::Table::read_file("../sverif/generated/repair_points.tsv");
+    let mut checked = 0;
+    for row in &table.rows {
+        let name = row[0].as_str();
+        if !name.ends_with("_u") && !name.ends_with("_gradient") {
+            continue;
+        }
+        let a = fresh_args(&table, row);
+        let spreads: Vec<f64> = a.iter().map(|v| 0.001 * v.abs().max(1.0)).collect();
+        let (u, p, zero, scaled, plain) = if name.starts_with("faiman") {
+            let v: [f64; 5] = a.try_into().unwrap();
+            let s: [f64; 5] = spreads.try_into().unwrap();
+            let m = core::array::from_fn::<_, 5, _>(|i| Measured::new(v[i], s[i]).unwrap());
+            (ct::faiman_temperature_u(m[0], m[1], m[2], m[3], m[4]).unwrap(),
+             ct::faiman_temperature_propagate(&v, &s, None).unwrap(),
+             ct::faiman_temperature_propagate(&v, &[0.0; 5], None).unwrap(),
+             ct::faiman_temperature_propagate(&v, &s.map(|s| 3.0 * s), None).unwrap(),
+             ct::faiman_temperature(v[0], v[1], v[2], v[3], v[4]).unwrap())
+        } else {
+            // Pad the single derivative so both families have the same comparison type.
+            let s = spreads[0];
+            let expand = |p: ricemath_solar::uncertain::Propagated<f64, 1>| {
+                ricemath_solar::uncertain::Propagated {
+                    value: p.value, std_dev: p.std_dev, warning: p.warning,
+                    gradient: [p.gradient[0], 0.0, 0.0, 0.0, 0.0],
+                }
+            };
+            (cs::haurwitz_ghi_u(Measured::new(a[0], s).unwrap()).unwrap(),
+             expand(cs::haurwitz_ghi_propagate(&[a[0]], &[s], None).unwrap()),
+             expand(cs::haurwitz_ghi_propagate(&[a[0]], &[0.0], None).unwrap()),
+             expand(cs::haurwitz_ghi_propagate(&[a[0]], &[3.0 * s], None).unwrap()),
+             cs::haurwitz_ghi(a[0]).unwrap())
+        };
+        assert_eq!(u.value.to_bits(), plain.to_bits());
+        assert_eq!(u.value.to_bits(), p.value.to_bits());
+        assert_eq!(u.std_dev.to_bits(), p.std_dev.to_bits());
+        assert_eq!(u.warning, p.warning);
+        assert_eq!(zero.value.to_bits(), plain.to_bits());
+        assert_eq!(zero.std_dev, 0.0);
+        assert!((scaled.std_dev - 3.0 * p.std_dev).abs() <= 1e-12 * p.std_dev);
+        let want = common::num(&row[table.col("o")]);
+        let got = if name.ends_with("_u") {
+            u.std_dev
+        } else {
+            p.gradient[row[table.col("field")].parse::<usize>().unwrap()]
+        };
+        // Same relative bound as tests/uncertain.rs's mpmath replay, away from seams.
+        assert!((got - want).abs() <= 1e-9 * want.abs(), "{name}: {got} vs {want}");
+        checked += 1;
+    }
+    assert_eq!(checked, 64);
+}
