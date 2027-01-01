@@ -140,6 +140,33 @@ module ricemath_solar
     real(c_double) :: sunset
   end type rm_solar_sun_times
 
+  type, bind(C), public :: rm_solar_panel
+    real(c_double) :: tilt
+    real(c_double) :: azimuth
+    real(c_double) :: area_m2
+    real(c_double) :: efficiency
+  end type rm_solar_panel
+
+  type, bind(C), public :: rm_solar_clear_sky
+    real(c_double) :: linke_turbidity
+    real(c_double) :: albedo
+    real(c_double) :: solar_constant
+    real(c_double) :: delta_t
+  end type rm_solar_clear_sky
+
+  type, bind(C), public :: rm_solar_panel_energy_day_record
+    real(c_double) :: beam
+    real(c_double) :: sky_diffuse
+    real(c_double) :: ground_reflected
+    real(c_double) :: plane_energy
+    real(c_double) :: horizontal_energy
+    real(c_double) :: peak_irradiance
+    real(c_double) :: peak_hour
+    real(c_double) :: sun_hours
+    real(c_double) :: output_kwh
+    integer(c_int32_t) :: has_peak_hour
+  end type rm_solar_panel_energy_day_record
+
   type, bind(C), public :: rm_solar_analytic_position
     real(c_double) :: zenith
     real(c_double) :: azimuth
@@ -1891,6 +1918,31 @@ module ricemath_solar
       type(rm_solar_sun_times), intent(out) :: out
       type(rm_solar_error_detail), optional, intent(inout) :: detail
     end function rm_solar_sun_rise_transit_set
+    function rm_solar_panel_energy_day( &
+      year, &
+      month, &
+      day, &
+      utc_offset_hours, &
+      site, &
+      panel, &
+      sky, &
+      steps, &
+      out, &
+      detail) &
+      bind(C, name="rm_solar_panel_energy_day") result(status)
+      import
+      integer(c_int32_t) :: status
+      integer(c_int32_t), value :: year
+      integer(c_int32_t), value :: month
+      integer(c_int32_t), value :: day
+      real(c_double), value :: utc_offset_hours
+      type(rm_solar_site), intent(in) :: site
+      type(rm_solar_panel), intent(in) :: panel
+      type(rm_solar_clear_sky), intent(in) :: sky
+      integer(c_int32_t), value :: steps
+      type(rm_solar_panel_energy_day_record), intent(out) :: out
+      type(rm_solar_error_detail), optional, intent(inout) :: detail
+    end function rm_solar_panel_energy_day
     function rm_solar_analytic_sun_position( &
       latitude, &
       declination, &
@@ -2307,6 +2359,7 @@ module ricemath_solar
   public :: rm_solar_perez_sky_diffuse, rm_solar_perez_sky_diffuse_f32, rm_solar_perez_components
   public :: rm_solar_perez_components_f32
   public :: rm_solar_king_sky_diffuse, rm_solar_king_sky_diffuse_f32, rm_solar_sun_rise_transit_set
+  public :: rm_solar_panel_energy_day
   public :: rm_solar_analytic_sun_position, rm_solar_sapm_iam, rm_solar_table_iam
   public :: rm_solar_analytic_sun_position_f32, rm_solar_sapm_iam_f32, rm_solar_table_iam_f32
 

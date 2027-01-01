@@ -2441,11 +2441,13 @@ Read the [guide to bulk data](../guide/bulk-data.md) for examples, status codes 
 
 **Sources:** definition; method: `docs/methods/whole_task.md#panel_energy_day`.
 
+**Language bindings:** Fortran uses `rm_solar_panel_energy_day`; R and Perl use `panel_energy_day`. Perl returns a hash; R returns a named numeric vector. Both expose `has_peak_hour` to identify polar night. Go exposes the component calculations separately (see docs/language-coverage.md).
+
 **Example:** For latitude 48, longitude 11, 2026-06-21, tilt 30, azimuth 180, Linke turbidity 3 and 1440 steps, `plane_energy` is about 8262.16 Wh/m2 and `output_kwh` is about 16.52 for 10 m2 at 0.2.
 
 **Bulk call in other languages**
 
-R, MATLAB, Go, JavaScript (WebAssembly), Java, C# and Fortran also have a bulk call for a whole column, with the same table, status codes and rule for an input of length 1. Statistics of the results in the same call are done in Rust, C, Python, R, MATLAB, Go, JavaScript, Java, C# and Fortran; Ada, Perl, COBOL and Excel list them as missing. Read the [guide to bulk data](../guide/bulk-data.md) for each language.
+R, MATLAB, Go, JavaScript (WebAssembly), Java, C# and Fortran also have a bulk call for a whole column, with the same table, status codes and rule for an input of length 1. Statistics of the results in the same call are done in Rust, C, Perl, Python, R, MATLAB, Go, JavaScript, Java, C# and Fortran; Ada, Perl, COBOL and Excel list them as missing. Read the [guide to bulk data](../guide/bulk-data.md) for each language.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

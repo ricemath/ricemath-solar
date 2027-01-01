@@ -1,0 +1,12 @@
+#set crate ricemath_solar
+#set real Float
+#set error crate::uncertain::UncertainError
+decomposition::disc_kn	0.55; 1.5	0.001; 0.003
+decomposition::disc	600.0; 40.0; 1361.0; 1.3	1.2; 0.08; 2.7; 0.0026
+single_diode::current_at_voltage	20.0; 6.0; 1e-10; 1.8; 0.3; 300.0	0.04; 0.012; 2e-13; 0.0036; 0.0006; 0.6
+single_diode::voltage_at_current	4.0; 6.0; 1e-10; 1.8; 0.3; 300.0	0.008; 0.012; 2e-13; 0.0036; 0.0006; 0.6
+single_diode::open_circuit_voltage	6.0; 1e-10; 1.8; 0.3; 300.0	0.012; 2e-13; 0.0036; 0.0006; 0.6
+single_diode::short_circuit_current	6.0; 1e-10; 1.8; 0.3; 300.0	0.012; 2e-13; 0.0036; 0.0006; 0.6
+# julian_day uses the analytic unit day derivative in uncertain_rest_hand.
+# sapm_iam, desoto_parameters, max_power_point and panel_energy_day have fixed-size adapters there.
+# table_iam: uncertain: list input, use Monte Carlo of the caller.
