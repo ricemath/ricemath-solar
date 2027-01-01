@@ -2419,7 +2419,10 @@ fn final_recheck_grade_matches_open_findings() {
     let mut lowest = "A";
     let grades = ["A", "B", "C", "D", "F"];
     let mut findings = 0;
-    for row in recheck.lines().filter(|line| line.starts_with("| F")) {
+    for row in recheck
+        .lines()
+        .filter(|line| line.starts_with("| F") && !line.starts_with("| Finding "))
+    {
         let fields: Vec<_> = row.split('|').map(str::trim).collect();
         assert_eq!(fields.len(), 7);
         assert!(!fields[5].is_empty(), "finding needs evidence");

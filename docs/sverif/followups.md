@@ -31,7 +31,7 @@ Perl could not load FFI::Platypus and ran zero subtests. COBOL passed 89 rows bu
 Fortran passed 113 rows, but its generated test dispatcher has SPA arms indexing up to 17 into size-8 arrays; these arms are outside that replay.
 C, Python, R and MATLAB focused checks passed. Preserve that evidence while filling the missing runtime and export coverage.
 Repair generated dispatch through its generator, never by editing the generated file. Environment provisioning belongs to the factory; do not add dependencies or weaken checks here.
-Files it may change: perl/t/30-measured.t, cobol/tests/uncertain_reference.cob, fortran/test/uncertain.f90, fortran/tools/gen_fortran.py, docs/sverif/report.md, docs/sverif/followups.md.
+Files it may change: perl/t/30-measured.t, cobol/tests/uncertain_reference.cob, fortran/test/uncertain.f90, tools/, docs/sverif/report.md, docs/sverif/followups.md.
 CRITERIA:
 1. Given a provisioned Perl runtime, when perl/t/30-measured.t runs, then it executes assertions and verifies nominal value and propagated spread against independent reference data.
 2. Given each exported COBOL uncertainty function and a supported independent reference row, when cobol/tests/uncertain_reference.cob runs, then no supported row is silently skipped and values/spreads meet the reference bounds.
