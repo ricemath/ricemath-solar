@@ -32,9 +32,9 @@ fn results<T: Float, const M: usize>(
 ///
 /// # Examples
 /// ```
-/// use `ricemath_solar`::{uncertain::Measured, `uncertain_rest`::`julian_day_u`};
+/// use ricemath_solar::{uncertain::Measured, uncertain_rest::julian_day_u};
 /// let r = julian_day_u(2026, 6, Measured::new(12.5, 0.02).unwrap()).unwrap();
-/// `assert_eq`!(r.`std_dev`, 0.02);
+/// assert_eq!(r.std_dev, 0.02);
 /// ```
 ///
 /// # References
@@ -87,10 +87,10 @@ pub fn julian_day_u(
 ///
 /// # Examples
 /// ```
-/// use `ricemath_solar`::{uncertain::Measured, `uncertain_rest`::`sapm_iam_u`};
+/// use ricemath_solar::{uncertain::Measured, uncertain_rest::sapm_iam_u};
 /// let m = |v, s| Measured::new(v, s).unwrap();
 /// let r = sapm_iam_u(m(30.0_f64, 0.06), &[m(1.0, 0.002), m(-0.001, 0.000002), m(0.0, 0.0), m(0.0, 0.0), m(0.0, 0.0), m(0.0, 0.0)]).unwrap();
-/// assert!(r.`std_dev` > 0.0);
+/// assert!(r.std_dev > 0.0);
 /// ```
 ///
 /// # References
@@ -136,10 +136,10 @@ pub fn sapm_iam_u<T: Float>(
 ///
 /// # Examples
 /// ```
-/// use `ricemath_solar`::{uncertain::Measured, `uncertain_rest`::`desoto_parameters_u`};
+/// use ricemath_solar::{uncertain::Measured, uncertain_rest::desoto_parameters_u};
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
 /// let r = desoto_parameters_u([m(800.0, 1.6), m(35.0, 0.07), m(0.003, 0.000006), m(1.8, 0.0036), m(6.0, 0.012), m(1e-10, 2e-13), m(300.0, 0.6), m(0.3, 0.0006), m(1.121, 0.002), m(-0.0002677, 0.0000005)]).unwrap();
-/// assert!(r[0].`std_dev` >= 0.0);
+/// assert!(r[0].std_dev >= 0.0);
 /// ```
 ///
 /// # References
@@ -238,10 +238,10 @@ pub fn desoto_parameters_u<T: Float>(
 ///
 /// # Examples
 /// ```
-/// use `ricemath_solar`::{uncertain::Measured, `uncertain_rest`::`max_power_point_u`};
+/// use ricemath_solar::{uncertain::Measured, uncertain_rest::max_power_point_u};
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
 /// let r = max_power_point_u(m(6.0, 0.012), m(1e-10, 2e-13), m(1.8, 0.0036), m(0.3, 0.0006), m(300.0, 0.6)).unwrap();
-/// assert!(r[0].`std_dev` >= 0.0);
+/// assert!(r[0].std_dev >= 0.0);
 /// ```
 ///
 /// # References
@@ -308,13 +308,13 @@ pub fn max_power_point_u<T: Float>(
 ///
 /// # Examples
 /// ```
-/// use `ricemath_solar`::{uncertain::Measured, `uncertain_rest`::`panel_energy_day_u`};
+/// use ricemath_solar::{uncertain::Measured, uncertain_rest::panel_energy_day_u};
 /// let exact = |v| Measured::new(v, 0.0).unwrap();
 /// let site = [48.0, 11.0, 500.0, 954.6, 12.0, 0.5667].map(exact);
 /// let panel = [30.0, 180.0, 10.0, 0.2].map(exact);
 /// let sky = [3.0, 0.2, 1361.0, 69.0].map(exact);
 /// let r = panel_energy_day_u(2026, 6, 21, exact(1.0), &site, &panel, &sky, 24).unwrap();
-/// `assert_eq`!(r[6].`std_dev`, 0.0);
+/// assert_eq!(r[6].std_dev, 0.0);
 /// ```
 ///
 /// # References

@@ -98,7 +98,6 @@ pub mod spa_topocentric;
 pub mod time;
 pub mod transposition;
 pub mod uncertain;
-#[path = "generated/uncertain_rest.rs"]
 pub mod uncertain_rest;
 mod uncertain_rest_hand;
 pub mod whole_task;
@@ -142,8 +141,3 @@ mod tests {
         assert_eq!(super::VERSION, env!("CARGO_PKG_VERSION"));
     }
 }
-
-pub use uncertain_rest::{
-    current_at_voltage_u, disc_kn_u, disc_u, open_circuit_voltage_u, short_circuit_current_u,
-    voltage_at_current_u,
-};

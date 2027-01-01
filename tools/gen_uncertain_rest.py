@@ -5,10 +5,10 @@ Usage: python3 -I tools/gen_uncertain_rest.py [--check]
 The list tools/uncertain_rest.tsv supplies function, arguments and standard deviations.
 """
 
+import asyncio
 import pathlib
 import re
 import shutil
-import subprocess
 import sys
 from typing import Any
 
@@ -172,6 +172,24 @@ fn {s["name"]}_u_agrees_with_monte_carlo() {{
 """
 
 
+async def formatted(rustfmt: str, body: str) -> str:
+    """Format generated Rust with the resolved formatter executable."""
+    proc = await asyncio.create_subprocess_exec(
+        rustfmt,
+        "--edition",
+        "2024",
+        "--emit",
+        "stdout",
+        stdin=asyncio.subprocess.PIPE,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    stdout, stderr = await proc.communicate(body.encode())
+    if proc.returncode:
+        raise SystemExit(stderr.decode())
+    return stdout.decode()
+
+
 def main() -> int:
     """Write or check both files after rustfmt."""
     conf, src, tests = {"real": "Float", "error": "crate::uncertain::UncertainError"}, [], []
@@ -204,13 +222,7 @@ def main() -> int:
         raise SystemExit(msg)
     stale = []
     for path, body in text.items():
-        final = subprocess.run(
-            [rustfmt, "--edition", "2024", "--emit", "stdout"],
-            input=body,
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout
+        final = asyncio.run(formatted(rustfmt, body))
         if path.exists() and path.read_text() == final:
             continue
         stale.append(path)
