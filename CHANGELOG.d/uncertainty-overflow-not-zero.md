@@ -1,0 +1,1 @@
+- Uncertainty: an overflowing variance sum gives the true standard deviation (or an unavailable error), never 0; a zero-deviation or zero-correlation term is skipped.
