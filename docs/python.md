@@ -268,7 +268,6 @@ for parameter ranges and model units. `__version__` is the string from `rm_solar
 | `Statistics` | `rm_solar_bulk_call_stats`, `rm_solar_bulk_stats_merge` | object with named fields and `merge`; returned when a statistics keyword is given |
 | `Summary` | `rm_solar_bulk_call_stats`, `rm_solar_bulk_stats_merge` | count, failed rows, smallest and largest with their row, mean, standard deviation |
 | `sun_rise_transit_set` | `rm_solar_sun_rise_transit_set` | `(jd_0h_ut, delta_t, site) → SunTimes` |
-
 | `absolute_air_mass_ratio` | `rm_solar_absolute_air_mass_ratio` | `(relative_air_mass, pressure) → Fraction` |
 | `absolute_air_mass_i64` | `rm_solar_absolute_air_mass_i64` | `(relative_air_mass, pressure) → Fraction` |
 | `faiman_temperature_ratio` | `rm_solar_faiman_temperature_ratio` | `(poa_global, temp_air, wind_speed, u0, u1) → Fraction` |
