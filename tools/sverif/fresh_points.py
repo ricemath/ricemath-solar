@@ -1000,7 +1000,7 @@ def fixture_lines(names: tuple) -> list:
         for path in sorted((ROOT / "tests" / folder).glob("*.tsv")):
             for line in path.read_text().splitlines():
                 tok = line.split("\t")
-                if tok[0] in names:
+                if tok[0].split(".")[0] in names:
                     vals = set()
                     for t in tok[1:]:
                         with suppress(ValueError):

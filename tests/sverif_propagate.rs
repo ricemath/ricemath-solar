@@ -1,4 +1,4 @@
-//! Independent check (finding F6, D3.17, D3.19): the `_propagate` form with no correlation gives
+//! Independent check (finding F6, D2.28, D2.29): the `_propagate` form with no correlation gives
 //! the value and the `std_dev` of the `_u` form, and the `std_dev` of the Ross form equals the
 //! root sum of squares of the derivatives of its defining formula, written here from the formula
 //! and not taken from the crate gradient.
@@ -55,7 +55,7 @@ fn ross_std_dev_matches_derivative_of_formula() {
 /// D1.28: conversions preserve nominal values, spreads, warnings and unavailable reasons.
 #[test]
 fn uncertain_conversions_preserve_all_payload_fields() {
-    use ricemath_solar::position::{AnglesP, SiteU, SunTimesP, TopocentricP};
+    use ricemath_solar::position::AnglesP;
     use ricemath_solar::uncertain::{ComponentsP, Output, OutputP, Propagated, Uncertain, Warning};
     let warning = Some(Warning::NearLimit { input: "zenith" });
     let available = |value: f64| {
@@ -98,6 +98,29 @@ fn uncertain_conversions_preserve_all_payload_fields() {
         (c.ghi, c.dni, c.dhi),
         (expected(2.0), unavailable.into_output(), expected(3.0))
     );
+}
+
+#[test]
+fn multi_output_conversions_preserve_fields() {
+    use ricemath_solar::position::{SunTimesP, TopocentricP};
+    use ricemath_solar::uncertain::{Output, OutputP, Propagated, Uncertain, Warning};
+    let warning = Some(Warning::NearLimit { input: "zenith" });
+    let available = |value: f64| {
+        OutputP::Available(Propagated {
+            value,
+            std_dev: value / 10.0,
+            gradient: [1.0, 2.0, 3.0],
+            warning,
+        })
+    };
+    let unavailable = OutputP::<f64, 3>::Unavailable { reason: "seam" };
+    let expected = |value: f64| {
+        Output::Available(Uncertain {
+            value,
+            std_dev: value / 10.0,
+            warning,
+        })
+    };
     let t = TopocentricP {
         hour_angle: available(1.0),
         right_ascension: available(2.0),
@@ -138,6 +161,11 @@ fn uncertain_conversions_preserve_all_payload_fields() {
         [s.transit, s.sunrise, s.sunset],
         [expected(7.0), unavailable.into_output(), expected(8.0)]
     );
+}
+
+#[test]
+fn exact_site_preserves_all_fields() {
+    use ricemath_solar::position::SiteU;
     let site = ricemath_solar::Site {
         latitude: 47.0,
         longitude: -120.0,
