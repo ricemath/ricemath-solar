@@ -25,3 +25,12 @@ for (const invalid of [{num: 1n, den: 0n}, 1n << 63n, -(1n << 63n) - 1n, 1, {num
 assert.throws(() => solar.f64.absoluteAirMassF32(1e40, 101325), SolarError);
 assert.equal(solar.f64.absoluteAirMassF32(2, 101325), 2);
 console.log("number forms: coverage, exact large integers, invalid ratios, f32 overflow passed");
+
+assert.deepEqual(solar.f64.absoluteAirMassRatio({num: -3n, den: -2n}, 101325n), {num: 3n, den: 2n});
+assert.deepEqual(solar.f64.absoluteAirMassRatio(0n, 101325n), {num: 0n, den: 1n});
+assert.deepEqual(solar.f64.absoluteAirMassRatio((1n << 63n) - 1n, 101325n), {num: (1n << 63n) - 1n, den: 1n});
+assert.throws(() => solar.f64.absoluteAirMassRatio(-1n, 101325n), SolarError);
+assert.throws(() => solar.f64.absoluteAirMassRatio(1n), SolarError);
+assert.throws(() => solar.f64.absoluteAirMassF32(1), SolarError);
+assert.throws(() => solar.f64.absoluteAirMassF32(NaN, 101325), SolarError);
+assert.throws(() => solar.f64.absoluteAirMassF32(Infinity, 101325), SolarError);

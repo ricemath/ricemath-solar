@@ -53,6 +53,23 @@ def example_args(fun: forms.Function, example: str) -> tuple[list[str], list[str
     return js_args, ratio_args
 
 
+def exact_example(row: dict[str, str], fun: forms.Function) -> str:
+    """Evaluate the register formula independently with Python rational arithmetic."""
+    values = {
+        p.name: forms.number(arg)
+        for p, arg in zip(fun.params, forms.split_top(row["example"]), strict=True)
+    }
+    formula = re.sub(
+        r"[a-zA-Z_]\w*",
+        lambda m: f"({values[m[0]].numerator}/{values[m[0]].denominator})",
+        row["formula"],
+    )
+    value = forms.number(formula)
+    if value is None:
+        raise ValueError(formula)
+    return f"{{num: {value.numerator}n, den: {value.denominator}n}}"
+
+
 def generate() -> dict[str, str]:
     """Build all outputs; '-' entries never create a form."""
     source = (ROOT / "wasm/js/solar.js").read_text(encoding="utf-8")
@@ -93,8 +110,10 @@ def generate() -> dict[str, str]:
             arguments = ", ".join(p + ": RatioInput" for p in params)
             result = "Ratio" if ratio == "exact" else "number"
             types.append(f"  {member}Ratio({arguments}): {result};")
+            expected = exact_example(row, fun) if ratio == "exact" else "null"
             examples.append(
-                f'checkRatio("{member}", [{", ".join(ratio_args)}], [{", ".join(js_args)}]);'
+                f'checkRatio("{member}", [{", ".join(ratio_args)}], '
+                f"[{', '.join(js_args)}], {expected});"
             )
     runtime = (ROOT / "tools/templates/wasm-number-forms.js").read_text(encoding="utf-8")
     runtime = runtime.replace(

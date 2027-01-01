@@ -11,8 +11,11 @@ export function checkF32(member, args) {
   const expected = rounded(solar.f32[member](...args.map(rounded)));
   for (const api of [solar.f64, solar.f32]) assert.deepEqual(api[member + "F32"](...args), expected, member);
 }
-export function checkRatio(member, args, plain) {
+export function checkRatio(member, args, plain, exact) {
   const actual = solar.f64[member + "Ratio"](...args);
+  assert.deepEqual(actual, exact, member + " exact ratio");
+  const mixed = args.map(value => value.den === 1n ? value.num : value);
+  assert.deepEqual(solar.f64[member + "Ratio"](...mixed), exact, member + " mixed integers");
   assert.equal(typeof actual.num, "bigint", member);
   assert.equal(typeof actual.den, "bigint", member);
   assert(actual.den > 0n, member);
