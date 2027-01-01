@@ -1,6 +1,7 @@
 """The ratio and integer forms: each form of the list, the limits, and the coverage of the list."""
 
 import csv
+import math
 from fractions import Fraction
 from pathlib import Path
 
@@ -87,6 +88,6 @@ def test_value_above_the_range_of_f32() -> None:
         return
     assert (
         result in (float("inf"), float("-inf"))
-        or result != result
+        or math.isnan(result)
         or abs(result) > 3.4e38
     )
