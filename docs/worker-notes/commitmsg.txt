@@ -1,0 +1,3 @@
+SOLAR-SVERIF-FIX-OPEN-FINDINGS: fix fmt and float_cmp lint in sverif_propagate test
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
