@@ -2290,3 +2290,50 @@ fn repaired_uncertainty_matches_mpmath_and_u_forms() {
     }
     assert_eq!(checked, 64);
 }
+
+/// F6: fresh inputs and field counts cannot silently shrink or reuse baseline fixture inputs.
+#[test]
+fn repair_points_are_fresh_and_complete() {
+    let repairs = common::Table::read_file("../sverif/generated/repair_points.tsv");
+    let mut counts = std::collections::BTreeMap::new();
+    for row in &repairs.rows {
+        *counts.entry(row[0].as_str()).or_insert(0) += 1;
+        let args = fresh_args(&repairs, row);
+        for folder in ["tests/data", "tests/fixtures"] {
+            for path in std::fs::read_dir(folder).unwrap() {
+                let path = path.unwrap().path();
+                if path.extension().is_none_or(|e| e != "tsv") {
+                    continue;
+                }
+                let text = std::fs::read_to_string(path).unwrap();
+                for line in text.lines().filter(|l| !l.starts_with('#')) {
+                    let cells: Vec<_> = line.split('\t').collect();
+                    let base = row[0].trim_end_matches("_batch");
+                    if cells[0].split('.').next() != Some(base) {
+                        continue;
+                    }
+                    let old: Vec<f64> = cells
+                        .iter()
+                        .skip(1)
+                        .take(args.len())
+                        .filter_map(|v| v.parse().ok())
+                        .collect();
+                    assert_ne!(args, old, "{} reused a fixture input", row[0]);
+                }
+            }
+        }
+    }
+    for (name, count) in [
+        ("desoto_parameters", 80),
+        ("pvsyst_temperature_batch", 16),
+        ("ross_temperature_batch", 16),
+        ("faiman_temperature_u", 8),
+        ("haurwitz_ghi_u", 8),
+        ("faiman_temperature_gradient", 40),
+        ("haurwitz_ghi_gradient", 8),
+        ("perez_sky_diffuse", 14),
+        ("perez_components", 14),
+    ] {
+        assert_eq!(counts.get(name), Some(&count), "{name}");
+    }
+}
