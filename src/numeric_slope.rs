@@ -1,6 +1,5 @@
 //! Checked central differences for first-order uncertainty propagation.
 
-#[cfg(not(feature = "std"))]
 use crate::Float;
 use crate::uncertain::{UncertainError, Warning};
 
@@ -13,7 +12,7 @@ const NO_SLOPE: UncertainError = UncertainError::Unavailable {
 };
 
 fn noise(h: f64, values: [f64; 3]) -> f64 {
-    let largest = values.iter().fold(0.0_f64, |a, v| a.max(v.abs()));
+    let largest = values.iter().fold(0.0_f64, |a, v| a.max(Float::abs(*v)));
     256.0 * f64::EPSILON * largest / h
 }
 
@@ -104,7 +103,6 @@ pub(crate) fn std_devs<const N: usize, const M: usize>(
 #[cfg(test)]
 mod tests {
     use super::slope;
-    #[cfg(not(feature = "std"))]
     use crate::Float;
     #[test]
     fn smooth_functions_have_the_analytic_slope() {
@@ -126,7 +124,7 @@ mod tests {
     #[test]
     fn an_edge_of_the_domain_uses_one_side() {
         let s = slope(&|x| (x >= 0.0).then(|| libm::sin(x)), 0.0, 0.1).unwrap();
-        assert!((s - 1.0).abs() < 1e-7);
+        assert!(Float::abs(s - 1.0) < 1e-7);
         let s = slope(&|x| (x <= 2.0).then_some(x * x), 2.0, 0.1).unwrap();
         assert!((s - 4.0).abs() < 1e-7);
     }

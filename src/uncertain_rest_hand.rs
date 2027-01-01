@@ -175,18 +175,6 @@ pub fn desoto_parameters_u<T: Float>(
         eg_ref.value(),
         deg_dt.value(),
     )?;
-    let inputs = [
-        s,
-        t_cell,
-        alpha_sc,
-        a_ref,
-        il_ref,
-        saturation_ref,
-        rsh_ref,
-        rs,
-        eg_ref,
-        deg_dt,
-    ];
     let (spread, warning) = std_devs(
         |[
             s,
