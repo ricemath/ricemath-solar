@@ -3025,6 +3025,12 @@ rm_solar_absolute_air_mass_f32(2, 101325, &single, NULL); /* 2 */
 rm_solar_absolute_air_mass_ratio((rm_ratio){2, 1}, (rm_ratio){101325, 1},
                                 &ratio, NULL); /* 2/1 */
 rm_solar_absolute_air_mass_i64(2, 101325, &ratio, NULL); /* 2/1 */
+printf("f32 %.0f ratio %lld/%lld\n", (double)single,
+       (long long)ratio.num, (long long)ratio.den);
+```
+
+```text
+f32 2 ratio 2/1
 ```
 
 The [shared index](number-forms.tsv) decides which forms exist: `-` means no form.

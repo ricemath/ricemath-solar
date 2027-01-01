@@ -27,6 +27,9 @@ def structs() -> dict[str, list[tuple[str, str, str]]]:
     """Read the typedef structs in header order: name -> [(type, field, size)]."""
     found = {}
     for name, body in re.findall(r"typedef struct (\w+) \{(.*?)\} \w+;", HEADER):
+        # The forms of this language come with its own task.
+        if name == "rm_ratio":
+            continue
         fields = []
         for ctype, field, size in re.findall(r"(\w+) (\w+)(?:\[(\d+)\])?;", body):
             fields.append((ctype, field, size))
@@ -107,6 +110,11 @@ def prototypes() -> dict[str, tuple[str, list[tuple[str, bool, bool, str]]]]:
     result = {}
     pattern = r"^(\S[^(\n]*?)\s*\*?(rm_solar_\w+)\(([^)]*)\);$"
     for ret, name, args in re.findall(pattern, HEADER, re.MULTILINE):
+        # The forms of this language come with its own task.
+        if name.endswith(("_ratio", "_i64")) or name in (
+            "rm_solar_julian_day_f32", "rm_solar_unix_to_julian_day_f32",
+        ):
+            continue
         params = []
         if args.strip() != "void":
             for arg in args.split(","):
