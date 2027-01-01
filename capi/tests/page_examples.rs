@@ -129,6 +129,10 @@ mod tests {
                 .split('(')
                 .next()
                 .unwrap_or_default();
+            // Generated forms share the Number types section and per-index tests.
+            if include_str!("../src/number_forms.rs").contains(&format!("fn rm_solar_{name}(")) {
+                continue;
+            }
             if name == "error_kind" {
                 continue;
             }

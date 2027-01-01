@@ -95,6 +95,9 @@ def parse(
         if not match or match.group(1).endswith("_f32"):
             continue
         name = match.group(1).removeprefix("rm_solar_")
+        if name.endswith(("_ratio", "_i64")):
+            skipped.append((name, "the forms of this language come with its own task"))
+            continue
         params = [p.strip() for p in match.group(2).split(",")]
         if params[-1] != "rm_solar_error_detail *detail":
             if name not in ("error_kind", "error_kind_name", "version"):
@@ -115,7 +118,8 @@ def parse(
                 tuple(p[-1].lstrip("*") for p in ins),
                 tuple(p[0] for p in ins),
                 params[-2],
-                f"rm_solar_{name}_f32(" in text,
+                (f"rm_solar_{name}_f32(" in text
+                 and name not in ("julian_day", "unix_to_julian_day")),
                 slices,
             )
         )

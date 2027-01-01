@@ -1,0 +1,1 @@
+- Generate C float, exact ratio and integer forms from the shared number-form index, with checked 64-bit ratio results and per-form example coverage.

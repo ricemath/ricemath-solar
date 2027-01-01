@@ -62,10 +62,21 @@ end
 %! end
 
 %!test
-%! % All mathematical C exports must be bound; status helpers serve the gateway.
+%! % Given deferred C number forms, only ratio and integer forms with a plain export may be skipped.
 %! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
 %! assert(status, 0);
-%! assert(skipped, '');
+%! header = fileread('capi/include/ricemath_solar.h');
+%! lines = strsplit(strtrim(skipped), '\n');
+%! for index = 1:numel(lines)
+%!     if isempty(lines{index})
+%!         continue
+%!     end
+%!     token = regexp(lines{index}, ...
+%!                    '^(\w+)_(ratio|i64): the forms of this language come with its own task$', ...
+%!                    'tokens', 'once');
+%!     assert(~isempty(token), ['unexpected skipped export: ', lines{index}]);
+%!     assert(~isempty(strfind(header, [' rm_solar_', token{1}, '('])));
+%! end
 
 %!test
 %! % No mathematical export required by these bindings is missing from the C header.
@@ -75,7 +86,7 @@ end
 %! header = fileread('capi/include/ricemath_solar.h');
 %! tokens = regexp(header, 'int32_t rm_solar_(\w+)\([^\n]+error_detail \*detail\);', 'tokens');
 %! exports = cellfun(@(token) token{1}, tokens, 'UniformOutput', false);
-%! exports = exports(cellfun(@(name) isempty(regexp(name, '_f32$', 'once')), exports));
+%! exports = exports(cellfun(@(name) isempty(regexp(name, '_(f32|ratio|i64)$', 'once')), exports));
 %! missing = setdiff(exports, bound);
 %! assert(isequal(missing, cell(1, 0)));
 

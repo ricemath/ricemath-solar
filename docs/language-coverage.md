@@ -809,3 +809,52 @@ finished functions.
 | wasm | `tracker_surface_f32` | the name is solar.f32.trackerSurface (wasm/js/solar.js precision dispatch). |
 | wasm | `tracker_surface_u` | the name is solar.f64.trackerSurface with measured inputs; the result includes a gradient (wasm/src/propagate.rs). |
 | wasm | `voltage_at_current_f32` | the name is solar.f32.voltageAtCurrent (wasm/js/solar.js precision dispatch). |
+
+| wasm | `*_ratio` | the forms of this language come with its own task |
+| wasm | `*_i64` | the forms of this language come with its own task |
+| wasm | `julian_day_f32` | the forms of this language come with its own task |
+| wasm | `unix_to_julian_day_f32` | the forms of this language come with its own task |
+| go | `*_ratio` | the forms of this language come with its own task |
+| go | `*_i64` | the forms of this language come with its own task |
+| go | `julian_day_f32` | the forms of this language come with its own task |
+| go | `unix_to_julian_day_f32` | the forms of this language come with its own task |
+| ada | `*_ratio` | the forms of this language come with its own task |
+| ada | `*_i64` | the forms of this language come with its own task |
+| ada | `julian_day_f32` | the forms of this language come with its own task |
+| ada | `unix_to_julian_day_f32` | the forms of this language come with its own task |
+| r | `*_ratio` | the forms of this language come with its own task |
+| r | `*_i64` | the forms of this language come with its own task |
+| r | `julian_day_f32` | the forms of this language come with its own task |
+| r | `unix_to_julian_day_f32` | the forms of this language come with its own task |
+| java | `*_ratio` | the forms of this language come with its own task |
+| java | `*_i64` | the forms of this language come with its own task |
+| java | `julian_day_f32` | the forms of this language come with its own task |
+| java | `unix_to_julian_day_f32` | the forms of this language come with its own task |
+| csharp | `*_ratio` | the forms of this language come with its own task |
+| csharp | `*_i64` | the forms of this language come with its own task |
+| csharp | `julian_day_f32` | the forms of this language come with its own task |
+| csharp | `unix_to_julian_day_f32` | the forms of this language come with its own task |
+| fortran | `*_ratio` | the forms of this language come with its own task |
+| fortran | `*_i64` | the forms of this language come with its own task |
+| fortran | `julian_day_f32` | the forms of this language come with its own task |
+| fortran | `unix_to_julian_day_f32` | the forms of this language come with its own task |
+| cobol | `*_ratio` | the forms of this language come with its own task |
+| cobol | `*_i64` | the forms of this language come with its own task |
+| cobol | `julian_day_f32` | the forms of this language come with its own task |
+| cobol | `unix_to_julian_day_f32` | the forms of this language come with its own task |
+| perl | `*_ratio` | the forms of this language come with its own task |
+| perl | `*_i64` | the forms of this language come with its own task |
+| perl | `julian_day_f32` | the forms of this language come with its own task |
+| perl | `unix_to_julian_day_f32` | the forms of this language come with its own task |
+| matlab | `*_ratio` | the forms of this language come with its own task |
+| matlab | `*_i64` | the forms of this language come with its own task |
+| matlab | `julian_day_f32` | the forms of this language come with its own task |
+| matlab | `unix_to_julian_day_f32` | the forms of this language come with its own task |
+| excel | `*_ratio` | the forms of this language come with its own task |
+| excel | `*_i64` | the forms of this language come with its own task |
+| excel | `julian_day_f32` | the forms of this language come with its own task |
+| excel | `unix_to_julian_day_f32` | the forms of this language come with its own task |
+| excel-xll | `*_ratio` | the forms of this language come with its own task |
+| excel-xll | `*_i64` | the forms of this language come with its own task |
+| excel-xll | `julian_day_f32` | the forms of this language come with its own task |
+| excel-xll | `unix_to_julian_day_f32` | the forms of this language come with its own task |

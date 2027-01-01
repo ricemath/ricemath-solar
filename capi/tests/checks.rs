@@ -212,6 +212,17 @@ mod tests {
             let s = site(&a[4..]); let (cg, cs) = (c::RmSolarGeocentric::from(g), c::RmSolarSite::from(s));
         } solar::spa_topocentric(&g, &s), ["geocentric", "site"], rm_solar_spa_topocentric(&raw const cg, &raw const cs);
     }
+    fn generated_form(line: &str) -> bool {
+        let name = line
+            .split("rm_solar_")
+            .nth(1)
+            .unwrap_or_default()
+            .split('(')
+            .next()
+            .unwrap_or_default();
+        include_str!("../src/number_forms.rs").contains(&format!("fn rm_solar_{name}("))
+    }
+
     #[test]
     fn invalid_values_and_null_pointers() {
         let (mut calls, mut table) = generic_checks();
@@ -269,6 +280,8 @@ mod tests {
             .lines()
             .chain(optional.lines())
             .filter(is_declaration)
+            // Generated forms have their own per-index example and edge tests.
+            .filter(|line| !generated_form(line))
             .collect();
         // The optional header adds one declaration: rm_solar_note_text. The 6 DISC exports have no rows in values.tsv; tests/replay.rs replays tests/data/disc*.tsv for them.
         // The propagate and measured declarations are checked by tests/propagate.rs and tests/measured.rs.

@@ -199,6 +199,25 @@ int32_t rm_solar_table_iam(double aoi, const double *angles, uint32_t angles_len
 int32_t rm_solar_analytic_sun_position_f32(float latitude, float declination, float hour_angle, rm_solar_analytic_position_f32 *out, rm_solar_error_detail *detail);
 int32_t rm_solar_sapm_iam_f32(float aoi, const float *b, float *out, rm_solar_error_detail *detail);
 int32_t rm_solar_table_iam_f32(float aoi, const float *angles, uint32_t angles_len, const float *values, uint32_t values_len, float *out, rm_solar_error_detail *detail);
+typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;
+/* spa */
+int32_t rm_solar_faiman_temperature_ratio(rm_ratio poa_global, rm_ratio temp_air, rm_ratio wind_speed, rm_ratio u0, rm_ratio u1, rm_ratio *out, rm_solar_error_detail *detail);
+int32_t rm_solar_faiman_temperature_i64(int64_t poa_global, int64_t temp_air, int64_t wind_speed, int64_t u0, int64_t u1, rm_ratio *out, rm_solar_error_detail *detail);
+int32_t rm_solar_pvsyst_temperature_ratio(rm_ratio poa_global, rm_ratio temp_air, rm_ratio wind_speed, rm_ratio u_c, rm_ratio u_v, rm_ratio module_efficiency, rm_ratio alpha_absorption, rm_ratio *out, rm_solar_error_detail *detail);
+int32_t rm_solar_pvsyst_temperature_i64(int64_t poa_global, int64_t temp_air, int64_t wind_speed, int64_t u_c, int64_t u_v, int64_t module_efficiency, int64_t alpha_absorption, rm_ratio *out, rm_solar_error_detail *detail);
+int32_t rm_solar_ross_temperature_ratio(rm_ratio poa_global, rm_ratio temp_air, rm_ratio noct, rm_ratio *out, rm_solar_error_detail *detail);
+int32_t rm_solar_ross_temperature_i64(int64_t poa_global, int64_t temp_air, int64_t noct, rm_ratio *out, rm_solar_error_detail *detail);
+int32_t rm_solar_noct_simple_temperature_ratio(rm_ratio poa_global, rm_ratio temp_air, rm_ratio noct, rm_ratio module_efficiency, rm_ratio transmittance_absorptance, rm_ratio *out, rm_solar_error_detail *detail);
+int32_t rm_solar_noct_simple_temperature_i64(int64_t poa_global, int64_t temp_air, int64_t noct, int64_t module_efficiency, int64_t transmittance_absorptance, rm_ratio *out, rm_solar_error_detail *detail);
+int32_t rm_solar_generic_linear_temperature_ratio(rm_ratio poa_global, rm_ratio temp_air, rm_ratio wind_speed, rm_ratio u_const, rm_ratio du_wind, rm_ratio module_efficiency, rm_ratio absorptance, rm_ratio *out, rm_solar_error_detail *detail);
+int32_t rm_solar_generic_linear_temperature_i64(int64_t poa_global, int64_t temp_air, int64_t wind_speed, int64_t u_const, int64_t du_wind, int64_t module_efficiency, int64_t absorptance, rm_ratio *out, rm_solar_error_detail *detail);
+int32_t rm_solar_absolute_air_mass_ratio(rm_ratio relative_air_mass, rm_ratio pressure, rm_ratio *out, rm_solar_error_detail *detail);
+int32_t rm_solar_absolute_air_mass_i64(int64_t relative_air_mass, int64_t pressure, rm_ratio *out, rm_solar_error_detail *detail);
+/* time */
+int32_t rm_solar_julian_day_f32(int32_t year, uint32_t month, float day, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_unix_to_julian_day_f32(float seconds, float *out, rm_solar_error_detail *detail);
+int32_t rm_solar_unix_to_julian_day_ratio(rm_ratio seconds, rm_ratio *out, rm_solar_error_detail *detail);
+int32_t rm_solar_unix_to_julian_day_i64(int64_t seconds, rm_ratio *out, rm_solar_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
