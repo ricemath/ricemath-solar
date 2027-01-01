@@ -152,7 +152,7 @@ def fixture_limits() -> dict:
     return out
 
 
-def m(v: float) -> object:
+def m(v: float) -> Any:
     """Exact mpmath copy of a float input."""
     return mp.mpf(v)
 
@@ -1270,9 +1270,9 @@ def new_scope_main() -> None:
     print(f"{len(rows)} new rows")
 
 
-def repair_desoto(mk: object) -> None:
+def repair_desoto(mk: Maker) -> None:
     """Fresh De Soto values and conditioning scales from the independent oracle."""
-    sd = importlib.import_module("gen_single_diode")
+    sd: Any = importlib.import_module("gen_single_diode")
     # That generator sets 60 digits at import; this independent replay promises 70.
     mp.mp.dps = 70
     sd.K_EV = mp.mpf("1.380649e-23") / mp.mpf("1.602176634e-19")
@@ -1298,7 +1298,7 @@ def repair_desoto(mk: object) -> None:
             mk.add("desoto_parameters", field, p, o, None, point_scale(f, p, o))
 
 
-def repair_batches(mk: object) -> None:
+def repair_batches(mk: Maker) -> None:
     """Fresh batch temperature expectations, with all arithmetic at 70 digits."""
     for name, draw in (
         ("pvsyst_temperature_batch", u((0, 1300), (-20, 45), (0, 12))),
@@ -1320,7 +1320,7 @@ def repair_batches(mk: object) -> None:
             mk.add(name, "-", p, o, None, point_scale(f, p, o))
 
 
-def repair_uncertainty(mk: object) -> None:
+def repair_uncertainty(mk: Maker) -> None:
     """Fresh mpmath derivatives and independent root-sum-square spreads."""
     for name, draw, count in (
         ("faiman_temperature", u((200, 1100), (-10, 40), (1, 8), (20, 35), (4, 8)), 5),
@@ -1346,7 +1346,7 @@ def repair_uncertainty(mk: object) -> None:
                 mk.add(name + "_gradient", str(i), p, g, None, max(abs(float(g)), 1))
 
 
-def repair_perez(mk: object) -> None:
+def repair_perez(mk: Maker) -> None:
     """Each epsilon bin is sampled on both sides with its independent isotropic term."""
     # Each epsilon bin is sampled on both sides, away from rounding ambiguity.
     z, dhi = 40.0, 113.0
