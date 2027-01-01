@@ -1273,6 +1273,9 @@ def new_scope_main() -> None:
 def repair_desoto(mk: object) -> None:
     """Fresh De Soto values and conditioning scales from the independent oracle."""
     sd = importlib.import_module("gen_single_diode")
+    # That generator sets 60 digits at import; this independent replay promises 70.
+    mp.mp.dps = 70
+    sd.K_EV = mp.mpf("1.380649e-23") / mp.mpf("1.602176634e-19")
     draw = u(
         (1, 1400),
         (-35, 85),
