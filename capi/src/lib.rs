@@ -2,6 +2,8 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 mod bulk;
+mod number_forms;
+pub use number_forms::*;
 pub use bulk::{RmSolarBulkStats, RmSolarHistogram, RmSolarLimit, RmSolarSummary};
 pub mod measured;
 pub mod propagate;
