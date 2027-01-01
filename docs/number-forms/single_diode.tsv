@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-desoto_parameters	yes	native	-	-	-		1000.0_f64, 25.0, 0.003, 1.8, 6.0, 1e-10, 300.0, 0.3, 1.121, -0.0002677	uncertain: to do; ratio: generated test calls private number::refused; integer: same as ratio
-current_at_voltage	yes	native	-	-	-		0.0_f64, 6.0, 1e-10, 1.8, 0.3, 300.0	uncertain: to do; ratio: generated test calls private number::refused; integer: same as ratio
-voltage_at_current	yes	native	-	-	-		0.0_f64, 6.0, 1e-10, 1.8, 0.3, 300.0	uncertain: to do; ratio: generated test calls private number::refused; integer: same as ratio
-open_circuit_voltage	yes	native	-	-	-		6.0_f64, 1e-10, 1.8, 0.3, 300.0	uncertain: to do; ratio: generated test calls private number::refused; integer: same as ratio
-short_circuit_current	yes	native	-	-	-		6.0_f64, 1e-10, 1.8, 0.0, 300.0	uncertain: to do; ratio: generated test calls private number::refused; integer: same as ratio
-max_power_point	yes	native	-	-	-		6.0_f64, 1e-10, 1.8, 0.3, 300.0	uncertain: to do; ratio: generated test calls private number::refused; integer: same as ratio
+desoto_parameters	yes	native	yes	-	-		1000.0_f64, 25.0, 0.003, 1.8, 6.0, 1e-10, 300.0, 0.3, 1.121, -0.0002677	ratio: generated test calls private number::refused; integer: same as ratio
+current_at_voltage	yes	native	yes	-	-		0.0_f64, 6.0, 1e-10, 1.8, 0.3, 300.0	ratio: generated test calls private number::refused; integer: same as ratio
+voltage_at_current	yes	native	yes	-	-		0.0_f64, 6.0, 1e-10, 1.8, 0.3, 300.0	ratio: generated test calls private number::refused; integer: same as ratio
+open_circuit_voltage	yes	native	yes	-	-		6.0_f64, 1e-10, 1.8, 0.3, 300.0	ratio: generated test calls private number::refused; integer: same as ratio
+short_circuit_current	yes	native	yes	-	-		6.0_f64, 1e-10, 1.8, 0.0, 300.0	ratio: generated test calls private number::refused; integer: same as ratio
+max_power_point	yes	native	yes	-	-		6.0_f64, 1e-10, 1.8, 0.3, 300.0	ratio: generated test calls private number::refused; integer: same as ratio

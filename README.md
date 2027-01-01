@@ -3587,6 +3587,25 @@ R, MATLAB, Go, JavaScript (WebAssembly), Java, C# and Fortran also have a bulk c
 
 The [bibliography](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/bibliography.md) names the source of each function.
 
+The remaining independent-input uncertainty forms are in `uncertain_rest`:
+
+| Function | Output units |
+|---|---|
+| `disc_kn_u` | Same as `disc_kn` |
+| `disc_u` | Same as `disc` |
+| `current_at_voltage_u` | Same as `current_at_voltage` |
+| `voltage_at_current_u` | Same as `voltage_at_current` |
+| `open_circuit_voltage_u` | Same as `open_circuit_voltage` |
+| `short_circuit_current_u` | Same as `short_circuit_current` |
+| `julian_day_u` | Same as `julian_day` |
+| `sapm_iam_u` | Same as `sapm_iam` |
+| `desoto_parameters_u` | Same as `desoto_parameters` |
+| `max_power_point_u` | Same as `max_power_point` |
+| `panel_energy_day_u` | Same as `panel_energy_day` |
+
+See [the propagation method](docs/methods/uncertain-rest.md) and the rustdoc examples.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
