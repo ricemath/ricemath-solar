@@ -1,0 +1,1 @@
+- Independently reran SVERIF repair evidence and binding checks, retained grade B with explicit source, runtime coverage and documentation limits, and added a report-grade consistency test.
