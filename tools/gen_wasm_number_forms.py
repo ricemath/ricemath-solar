@@ -10,6 +10,10 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from gen_number_forms import Function
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -34,7 +38,7 @@ def expression(node: ast.expr, names: list[str]) -> str:
     raise ValueError(ast.dump(node))
 
 
-def example_args(fun: forms.Function, example: str) -> tuple[list[str], list[str]]:
+def example_args(fun: Function, example: str) -> tuple[list[str], list[str]]:
     """Translate the register example to JavaScript and exact ratio arguments."""
     args = forms.split_top(example)
     js_args, ratio_args = [], []
@@ -53,7 +57,7 @@ def example_args(fun: forms.Function, example: str) -> tuple[list[str], list[str
     return js_args, ratio_args
 
 
-def exact_example(row: dict[str, str], fun: forms.Function) -> str:
+def exact_example(row: dict[str, str], fun: Function) -> str:
     """Evaluate the register formula independently with Python rational arithmetic."""
     values = {
         p.name: forms.number(arg)
@@ -81,7 +85,7 @@ def generate() -> dict[str, str]:
         rows = list(csv.DictReader(stream, delimiter="\t"))
     for row in rows:
         name = row["function"]
-        if row["f32"] == "-" and row["ratio"] == "-":
+        if row["f32"] == row["ratio"] == "-":
             continue
         if name not in reverse:
             omitted.append(name)
