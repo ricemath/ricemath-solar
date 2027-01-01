@@ -152,7 +152,7 @@ def fixture_limits() -> dict:
     return out
 
 
-def m(v: float) -> Any:
+def m(v: float) -> object:
     """Exact mpmath copy of a float input."""
     return mp.mpf(v)
 
@@ -1339,7 +1339,7 @@ def repair_uncertainty(mk: Maker) -> None:
                 for i in range(count)
             ]
             # Small positive spreads, shared with the Rust replay. First-order smooth domain.
-            spreads = [mp.mpf("0.001") * max(abs(m(v)), 1) for v in p]
+            spreads = [mp.mpf("0.001") * max(abs(mp.mpf(v)), 1) for v in p]
             sd_value = mp.sqrt(sum((g * s) ** 2 for g, s in zip(grad, spreads, strict=True)))
             mk.add(name + "_u", "std_dev", p, sd_value, None, abs(float(sd_value)))
             for i, g in enumerate(grad):
