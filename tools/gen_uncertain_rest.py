@@ -7,6 +7,7 @@ The list tools/uncertain_rest.tsv supplies function, arguments and standard devi
 
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 from typing import Any
@@ -197,10 +198,14 @@ def main() -> int:
         + TEST_HEAD.replace("CRATE", conf["crate"])
         + "".join(tests),
     }
+    rustfmt = shutil.which("rustfmt")
+    if rustfmt is None:
+        msg = "rustfmt is required"
+        raise SystemExit(msg)
     stale = []
     for path, body in text.items():
         final = subprocess.run(
-            ["rustfmt", "--edition", "2024", "--emit", "stdout"],  # noqa: S607
+            [rustfmt, "--edition", "2024", "--emit", "stdout"],
             input=body,
             capture_output=True,
             text=True,

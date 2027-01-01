@@ -74,9 +74,9 @@ fn sapm_iam_u_agrees_with_monte_carlo() {
         1.0,
         -0.001,
         -0.00001,
-        0.0000001,
-        -0.000000001,
-        0.00000000001,
+        0.000_000_1,
+        -0.000_000_001,
+        0.000_000_000_01,
     ];
     let u = x.map(|v: f64| 0.002 * v.abs());
     let [a, b0, b1, b2, b3, b4, b5] = core::array::from_fn(|i| m(x[i], u[i]));
@@ -95,13 +95,22 @@ fn sapm_iam_u_agrees_with_monte_carlo() {
 #[test]
 fn desoto_parameters_u_agrees_with_monte_carlo() {
     let x = [
-        800.0, 35.0, 0.003, 1.8, 6.0, 1e-10, 300.0, 0.3, 1.121, -0.0002677,
+        800.0,
+        35.0,
+        0.003,
+        1.8,
+        6.0,
+        1e-10,
+        300.0,
+        0.3,
+        1.121,
+        -0.000_267_7,
     ];
     let u = x.map(|v: f64| 0.002 * v.abs());
     let [s, t, alpha, a, il, i0, rsh, rs, eg, deg] = core::array::from_fn(|i| m(x[i], u[i]));
-    let r = ricemath_solar::uncertain_rest::desoto_parameters_u(
+    let r = ricemath_solar::uncertain_rest::desoto_parameters_u([
         s, t, alpha, a, il, i0, rsh, rs, eg, deg,
-    )
+    ])
     .unwrap();
     check(
         "desoto",
