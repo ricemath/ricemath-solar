@@ -95,6 +95,12 @@ are sequences. `tracker_rotation` takes a boolean `backtrack`.
 
 Unsuffixed numeric functions use f64. Each listed `_f32` function converts inputs to f32
 and returns its f32 result as a Python float, including fields of result dataclasses.
+The `_ratio` forms accept integers and `fractions.Fraction` values and return a `Fraction`.
+A float argument selects the plain function and returns a float; an integer that cannot be
+represented exactly as a float raises `ValueError`. The `_i64` forms accept only signed
+64-bit integers and return a `Fraction`. Both forms refuse `bool`. See
+[Number types](../python/README.md#number-types) for examples and unavailable forms.
+
 Angles are degrees, irradiance W/m², temperature °C, wind speed m/s; pressure is Pa for
 `absolute_air_mass` and mbar for `Site`. Sun times are UT day fractions and daily
 extraterrestrial horizontal irradiation is Wh/m². See [C API](c-api.md) and [specs](../spec/)
@@ -262,6 +268,21 @@ for parameter ranges and model units. `__version__` is the string from `rm_solar
 | `Statistics` | `rm_solar_bulk_call_stats`, `rm_solar_bulk_stats_merge` | object with named fields and `merge`; returned when a statistics keyword is given |
 | `Summary` | `rm_solar_bulk_call_stats`, `rm_solar_bulk_stats_merge` | count, failed rows, smallest and largest with their row, mean, standard deviation |
 | `sun_rise_transit_set` | `rm_solar_sun_rise_transit_set` | `(jd_0h_ut, delta_t, site) → SunTimes` |
+
+| `absolute_air_mass_ratio` | `rm_solar_absolute_air_mass_ratio` | `(relative_air_mass, pressure) → Fraction` |
+| `absolute_air_mass_i64` | `rm_solar_absolute_air_mass_i64` | `(relative_air_mass, pressure) → Fraction` |
+| `faiman_temperature_ratio` | `rm_solar_faiman_temperature_ratio` | `(poa_global, temp_air, wind_speed, u0, u1) → Fraction` |
+| `faiman_temperature_i64` | `rm_solar_faiman_temperature_i64` | `(poa_global, temp_air, wind_speed, u0, u1) → Fraction` |
+| `generic_linear_temperature_ratio` | `rm_solar_generic_linear_temperature_ratio` | `(poa_global, temp_air, wind_speed, u_const, du_wind, module_efficiency, absorptance) → Fraction` |
+| `generic_linear_temperature_i64` | `rm_solar_generic_linear_temperature_i64` | `(poa_global, temp_air, wind_speed, u_const, du_wind, module_efficiency, absorptance) → Fraction` |
+| `noct_simple_temperature_ratio` | `rm_solar_noct_simple_temperature_ratio` | `(poa_global, temp_air, noct) → Fraction` |
+| `noct_simple_temperature_i64` | `rm_solar_noct_simple_temperature_i64` | `(poa_global, temp_air, noct) → Fraction` |
+| `pvsyst_temperature_ratio` | `rm_solar_pvsyst_temperature_ratio` | `(poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption) → Fraction` |
+| `pvsyst_temperature_i64` | `rm_solar_pvsyst_temperature_i64` | `(poa_global, temp_air, wind_speed, u_c, u_v, module_efficiency, alpha_absorption) → Fraction` |
+| `ross_temperature_ratio` | `rm_solar_ross_temperature_ratio` | `(poa_global, temp_air, noct) → Fraction` |
+| `ross_temperature_i64` | `rm_solar_ross_temperature_i64` | `(poa_global, temp_air, noct) → Fraction` |
+| `unix_to_julian_day_ratio` | `rm_solar_unix_to_julian_day_ratio` | `(seconds) → Fraction` |
+| `unix_to_julian_day_i64` | `rm_solar_unix_to_julian_day_i64` | `(seconds) → Fraction` |
 
 All dataclass fields are Python floats. `Site` is the input to the position calls;
 `Geocentric` is both a result and the input to `spa_topocentric`. Other dataclasses
