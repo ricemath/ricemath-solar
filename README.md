@@ -216,6 +216,8 @@ The guides map common questions to functions and runnable examples. Start with [
 | [`short_circuit_current`](#short_circuit_current) | `single_diode::` | Calculates the current of a solar module with no voltage. |
 | [`max_power_point`](#max_power_point) | `single_diode::` | Finds the voltage and current where a solar module gives the most power. |
 
+**Number types.** Each function `name` takes `f64`. The form `name_f32` takes `f32` and rounds one time. The form `name_u` takes measured numbers, each a value with its standard deviation. The form `name_ratio` takes integers and exact ratios. The ratio result is exact when the formula uses only `+ - * /` and whole powers. A 64-bit integer that `f64` cannot hold, above 2^53, is an error. Example of `name_f32`: `unix_to_julian_day_f32(946728000.0)` gives `2451545.0`. Example of `name_ratio`: `unix_to_julian_day_ratio(946_728_000)` gives the exact value `2451545`. Example of `name_u`: `faiman_temperature_u(Measured::new(800.0, 5.0)?, Measured::exact(25.0), Measured::exact(2.0), Measured::exact(25.0), Measured::exact(6.0))` gives 46.6216 +/- 0.1351. The list of every form, with its formula and reason, is in `docs/number-forms.tsv`.
+
 ### Reach the other functions by module path
 
 | Module | Functions reached by module path only |

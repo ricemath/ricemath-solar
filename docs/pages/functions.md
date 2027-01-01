@@ -181,6 +181,8 @@ These English Wikipedia articles are optional reading aids, not scientific citat
 - **Temperature:** Estimate heating by sunlight and cooling by wind; read about [heat transfer](https://en.wikipedia.org/wiki/Heat_transfer).
 - **Number operations:** Work with approximate computer numbers; read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
 
+**Number types.** Each function `name` takes `f64`. The form `name_f32` takes `f32` and rounds one time. The form `name_u` takes measured numbers, each a value with its standard deviation. The form `name_ratio` takes integers and exact ratios. The ratio result is exact when the formula uses only `+ - * /` and whole powers. A 64-bit integer that `f64` cannot hold, above 2^53, is an error. Example of `name_f32`: `unix_to_julian_day_f32(946728000.0)` gives `2451545.0`. Example of `name_ratio`: `unix_to_julian_day_ratio(946_728_000)` gives the exact value `2451545`. Example of `name_u`: `faiman_temperature_u(Measured::new(800.0, 5.0)?, Measured::exact(25.0), Measured::exact(2.0), Measured::exact(25.0), Measured::exact(6.0))` gives 46.6216 +/- 0.1351. The list of every form, with its formula and reason, is in `docs/number-forms.tsv`.
+
 ## Dates and time
 
 Module: `time`.

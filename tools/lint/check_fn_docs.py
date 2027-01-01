@@ -60,6 +60,9 @@ def main() -> int:
         return self_test()
     failed = False
     for path in sorted((ROOT / "src").rglob("*.rs")):
+        # Generated number forms inherit the documentation of the plain functions.
+        if "generated" in path.relative_to(ROOT / "src").parts:
+            continue
         for line, name, missing in check_text(path.read_text(encoding="utf-8")):
             print(f"{path.relative_to(ROOT)}:{line}: pub fn {name} lacks # " + ", # ".join(missing))
             failed = True

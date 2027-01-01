@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+sandia_module_temperature	yes	native	yes	-	-		0.0_f64, 25.0, 2.0, -3.56, -0.075	ratio: generated test calls private number::refused; integer: same as ratio
+sandia_cell_temperature	yes	native	yes	-	-		0.0_f64, 25.0, 2.0, -3.56, -0.075, 3.0	ratio: generated test calls private number::refused; integer: same as ratio
+faiman_temperature	yes	native	yes	exact	yes	temp_air + poa_global / (u0 + u1 * wind_speed)	1000.0_f64, 25.0, 0.0, 25.0, 6.84	
+pvsyst_temperature	yes	native	yes	exact	yes	temp_air + poa_global * alpha_absorption * (1 - module_efficiency) / (u_c + u_v * wind_speed)	0.0_f64, 25.0, 2.0, 29.0, 0.0, 0.1, 0.9	
+ross_temperature	yes	native	yes	exact	yes	temp_air + (noct - 20) / 800 * poa_global	800.0_f64, 25.0, 45.0	
+noct_simple_temperature	yes	native	yes	exact	yes	temp_air + poa_global / 800 * (noct - 20) * (1 - module_efficiency / transmittance_absorptance)	800.0_f64, 25.0, 45.0, 0.0, 1.0	
+generic_linear_temperature	yes	native	yes	exact	yes	temp_air + poa_global * (absorptance - module_efficiency) / (u_const + du_wind * wind_speed)	800.0_f64, 25.0, 0.0, 20.0, 0.0, 0.1, 0.6	
