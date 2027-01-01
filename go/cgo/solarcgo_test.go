@@ -188,11 +188,42 @@ func exportFamilies(t *testing.T, path, pattern string) map[string]bool {
 	return families
 }
 
-// Each C export is replayed through cgo, is a status helper, or is named as pending expansion.
+// The forms of this language come with its own task. Only a form whose plain
+// C function exists can be deferred; orphan exports must still fail coverage.
+func deferredNumberForms(exports map[string]bool) map[string]bool {
+	deferred := map[string]bool{}
+	for name := range exports {
+		for _, suffix := range []string{"_ratio", "_i64"} {
+			if base, ok := strings.CutSuffix(name, suffix); ok && exports[base] {
+				deferred[name] = true
+			}
+		}
+	}
+	return deferred
+}
+
+// Given C forms, defer them only when the corresponding plain C function exists.
+func TestDeferredNumberFormsRequirePlainExport(t *testing.T) {
+	exports := map[string]bool{
+		"absolute_air_mass":       true,
+		"absolute_air_mass_ratio": true,
+		"absolute_air_mass_i64":   true,
+		"orphan_ratio":            true,
+		"orphan_i64":              true,
+		"unrelated":               true,
+	}
+	want := map[string]bool{"absolute_air_mass_ratio": true, "absolute_air_mass_i64": true}
+	if got := deferredNumberForms(exports); !reflect.DeepEqual(got, want) {
+		t.Errorf("deferred forms = %v, want %v", got, want)
+	}
+}
+
+// Each C export is replayed, is a status helper, or is explicitly deferred.
 func TestEveryExportReplayedOrPending(t *testing.T) {
 	header := exportFamilies(t, repoPath(t, "capi/include/ricemath_solar.h"), `\brm_solar_([a-z0-9_]+)\(`)
 	// A binding names a C function as C.rm_solar_x(...) or as C.model(C.rm_solar_x).
 	wrapped := exportFamilies(t, "solarcgo.go", `\bC\.rm_solar_([a-z0-9_]+)[()]`)
+	forms := deferredNumberForms(header)
 	replayed, pending, helper := map[string]bool{}, map[string]bool{}, map[string]bool{}
 	for _, f := range agreements {
 		replayed[f.name] = true
@@ -206,14 +237,14 @@ func TestEveryExportReplayedOrPending(t *testing.T) {
 	}
 	for name := range header {
 		n := 0
-		for _, in := range []map[string]bool{replayed, pending, helper} {
+		for _, in := range []map[string]bool{replayed, pending, helper, forms} {
 			if in[name] {
 				n++
 			}
 		}
-		check(t, n == 1, "C export %s: replayed=%v pending=%v helper=%v", name, replayed[name], pending[name], helper[name])
+		check(t, n == 1, "C export %s: replayed=%v pending=%v helper=%v deferredForm=%v", name, replayed[name], pending[name], helper[name], forms[name])
 	}
-	for _, set := range []map[string]bool{replayed, pending, helper} {
+	for _, set := range []map[string]bool{replayed, pending, helper, forms} {
 		for name := range set {
 			check(t, header[name], "%s is not a C export", name)
 		}
@@ -228,7 +259,7 @@ func TestEveryExportReplayedOrPending(t *testing.T) {
 	for name := range replayed {
 		check(t, wrapped[name], "%s is replayed but not wrapped", name)
 	}
-	check(t, len(header) == 70 && len(replayed) == 25 && len(pending) == 43, "header=%d replayed=%d pending=%d", len(header), len(replayed), len(pending))
+	check(t, len(header)-len(forms) == 70 && len(replayed) == 25 && len(pending) == 43, "header=%d replayed=%d pending=%d deferredForms=%d", len(header), len(replayed), len(pending), len(forms))
 }
 
 // Both float forms of each wrapped family report typed errors with the same field name.
