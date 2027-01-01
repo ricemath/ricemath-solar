@@ -1,0 +1,55 @@
+["disc_kn_u"]
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#disc_kn_u"
+note = "Independent-input first-order propagation; the underlying model is documented separately."
+
+["disc_u"]
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#disc_u"
+note = "Independent-input first-order propagation; the underlying model is documented separately."
+
+["current_at_voltage_u"]
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#current_at_voltage_u"
+note = "Independent-input first-order propagation; the underlying model is documented separately."
+
+["voltage_at_current_u"]
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#voltage_at_current_u"
+note = "Independent-input first-order propagation; the underlying model is documented separately."
+
+["open_circuit_voltage_u"]
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#open_circuit_voltage_u"
+note = "Independent-input first-order propagation; the underlying model is documented separately."
+
+["short_circuit_current_u"]
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#short_circuit_current_u"
+note = "Independent-input first-order propagation; the underlying model is documented separately."
+
+["julian_day_u"]
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#julian_day_u"
+note = "Independent-input first-order propagation; the underlying model is documented separately."
+
+["sapm_iam_u"]
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#sapm_iam_u"
+note = "Independent-input first-order propagation; the underlying model is documented separately."
+
+["desoto_parameters_u"]
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#desoto_parameters_u"
+note = "Independent-input first-order propagation; the underlying model is documented separately."
+
+["max_power_point_u"]
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#max_power_point_u"
+note = "Independent-input first-order propagation; the underlying model is documented separately."
+
+["panel_energy_day_u"]
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#panel_energy_day_u"
+note = "Independent-input first-order propagation; the underlying model is documented separately."
+

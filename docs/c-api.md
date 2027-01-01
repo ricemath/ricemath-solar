@@ -3213,3 +3213,17 @@ For people who build or change the C library.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Remaining Rust measured adapters
+
+`disc_kn_u`: not exported, the C form comes with its own task.
+`disc_u`: not exported, the C form comes with its own task.
+`current_at_voltage_u`: not exported, the C form comes with its own task.
+`voltage_at_current_u`: not exported, the C form comes with its own task.
+`open_circuit_voltage_u`: not exported, the C form comes with its own task.
+`short_circuit_current_u`: not exported, the C form comes with its own task.
+`julian_day_u`: not exported, the C form comes with its own task.
+`sapm_iam_u`: not exported, the C form comes with its own task.
+`desoto_parameters_u`: not exported, the C form comes with its own task.
+`max_power_point_u`: not exported, the C form comes with its own task.
+`panel_energy_day_u`: not exported, the C form comes with its own task.
