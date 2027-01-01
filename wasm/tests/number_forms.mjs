@@ -27,10 +27,18 @@ assert.equal(solar.f64.absoluteAirMassF32(2, 101325), 2);
 console.log("number forms: coverage, exact large integers, invalid ratios, f32 overflow passed");
 
 assert.deepEqual(solar.f64.absoluteAirMassRatio({num: -3n, den: -2n}, 101325n), {num: 3n, den: 2n});
-assert.deepEqual(solar.f64.absoluteAirMassRatio(0n, 101325n), {num: 0n, den: 1n});
+assert.deepEqual(solar.f64.rossTemperatureRatio(0n, 0n, 45n), {num: 0n, den: 1n});
 assert.deepEqual(solar.f64.absoluteAirMassRatio((1n << 63n) - 1n, 101325n), {num: (1n << 63n) - 1n, den: 1n});
 assert.throws(() => solar.f64.absoluteAirMassRatio(-1n, 101325n), SolarError);
 assert.throws(() => solar.f64.absoluteAirMassRatio(1n), SolarError);
 assert.throws(() => solar.f64.absoluteAirMassF32(1), SolarError);
 assert.throws(() => solar.f64.absoluteAirMassF32(NaN, 101325), SolarError);
 assert.throws(() => solar.f64.absoluteAirMassF32(Infinity, 101325), SolarError);
+
+// The register currently exposes rounded ratios only on excluded batches. Exercise
+// their shared conversion guard directly so a future rounded binding cannot lose a bit.
+const runtime = readFileSync("wasm/js/number-forms.js", "utf8");
+const {asNumber} = await import("data:text/javascript;base64," + Buffer.from(runtime + "\nexport {asNumber};").toString("base64"));
+assert.throws(() => asNumber({num: 9007199254740993n, den: 1n}, false), /losing integer precision/);
+assert.throws(() => asNumber({num: 1n, den: 9007199254740993n}, false), /losing integer precision/);
+assert.equal(asNumber({num: 1n, den: 2n}, false), 0.5);

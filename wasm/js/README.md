@@ -2422,6 +2422,9 @@ A panic in the module traps as a `WebAssembly.RuntimeError`. The module cannot r
 ## Number types
 
 The plain methods take JavaScript `number` values (double precision).
+Angles are in degrees unless stated otherwise. Arrays contain numbers, and
+record results are frozen objects with the field names in `solar.d.ts`.
+Use one module instance per thread; a call accepts at most 16,777,216 values.
 Append `F32` to round inputs and outputs to single precision, or append `Ratio`
 to supply signed 64-bit integers as `bigint` or fractions as `{ num, den }` with
 `bigint` parts. Integers and fractions can be mixed in one call. A denominator
