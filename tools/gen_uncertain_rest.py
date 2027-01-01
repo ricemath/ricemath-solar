@@ -69,9 +69,15 @@ def wrapper(s: dict[str, Any], conf: dict[str, str], values: list[str], sds: lis
     call = f"{path}({plain})" + ("?" if s["fallible"] else "")
     back = (lambda e: f"T::from_f64({e})") if s["generic"] else (lambda e: e)
     if s["count"]:
-        end = f"    Ok(core::array::from_fn(|i| Uncertain {{ value: plain_result[i], std_dev: {back('spread[i]')}, warning }}))\n"
+        end = (
+            "    Ok(core::array::from_fn(|i| Uncertain { value: plain_result[i], "
+            f"std_dev: {back('spread[i]')}, warning }}))\n"
+        )
     else:
-        end = f"    let [d] = spread;\n    Ok(Uncertain {{ value: plain_result, std_dev: {back('d')}, warning }})\n"
+        end = (
+            "    let [d] = spread;\n"
+            f"    Ok(Uncertain {{ value: plain_result, std_dev: {back('d')}, warning }})\n"
+        )
     example = ", ".join(f"m({v}, {d})" if d != "-" else v for v, d in zip(values, sds, strict=True))
     generic = f"<T: {conf['real']}>" if s["generic"] else ""
     first = "r[0]" if s["count"] else "r"
@@ -129,7 +135,10 @@ impl Random {
     }
 }
 /// Compare 4000 samples with the first-order result, within five percent.
-fn check<const N: usize, const M: usize>(name: &str, x: [f64; N], u: [f64; N], f: impl Fn(&[f64; N]) -> [f64; M], got: [(f64, f64); M]) {
+fn check<const N: usize, const M: usize>(
+    name: &str, x: [f64; N], u: [f64; N],
+    f: impl Fn(&[f64; N]) -> [f64; M], got: [(f64, f64); M]
+) {
     let mut random = Random(20_261_226);
     let centre = f(&x);
     let (mut sum, mut square) = ([0.0; M], [0.0; M]);
@@ -168,12 +177,16 @@ def test(s: dict[str, Any], conf: dict[str, str], values: list[str], sds: list[s
         + ").unwrap()"
     )
     got = "r.map(|r| (r.value, r.std_dev))" if s["count"] else "[(r.value, r.std_dev)]"
+    input_names = ", ".join(names[i] for i in real)
+    input_values = ", ".join(values[i] for i in real)
+    input_sds = ", ".join("0.0" if sds[i] == "-" else sds[i] for i in real)
+    result = call if s["count"] else "[" + call + "]"
     return f"""
 #[test]
 fn {s["name"]}_u_agrees_with_monte_carlo() {{
     let r = {form};
-    let f = |[{", ".join(names[i] for i in real)}]: &[f64; {len(real)}]| {call if s["count"] else "[" + call + "]"};
-    check("{s["name"]}", [{", ".join(values[i] for i in real)}], [{", ".join("0.0" if sds[i] == "-" else sds[i] for i in real)}], f, {got});
+    let f = |[{input_names}]: &[f64; {len(real)}]| {result};
+    check("{s["name"]}", [{input_values}], [{input_sds}], f, {got});
 }}
 """
 
@@ -216,7 +229,9 @@ def main() -> int:
     text = {
         ROOT / "src/generated/uncertain_rest.rs": HEAD
         + "//! Forms with uncertainty generated from the plain functions.\n"
-        + f"use crate::{conf['real']};\nuse crate::numeric_slope::std_devs;\nuse {conf['error']};\n{uses}use crate::uncertain::{{Measured, Uncertain}};\npub use crate::uncertain_rest_hand::*;\n"
+        + f"use crate::{conf['real']};\nuse crate::numeric_slope::std_devs;\n"
+        + f"use {conf['error']};\n{uses}use crate::uncertain::{{Measured, Uncertain}};\n"
+        + "pub use crate::uncertain_rest_hand::*;\n"
         + "".join(src),
         ROOT / "tests/uncertain_rest.rs": HEAD
         + TEST_HEAD.replace("CRATE", conf["crate"])
