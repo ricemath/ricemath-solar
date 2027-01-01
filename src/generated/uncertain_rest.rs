@@ -19,6 +19,10 @@ pub use crate::uncertain_rest_hand::*;
 /// # Usage
 /// Pass measured inputs with independent standard deviations.
 ///
+/// # References
+///
+/// Method: `docs/methods/uncertain-rest.md#disc_kn_u` (derived in this repository).
+///
 /// # Examples
 /// ```
 /// use ricemath_solar::uncertain::Measured;
@@ -26,10 +30,6 @@ pub use crate::uncertain_rest_hand::*;
 /// let r = ricemath_solar::uncertain_rest::disc_kn_u(m(0.55, 0.001), m(1.5, 0.003)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
-/// # References
-///
-/// Method: `docs/methods/uncertain-rest.md#disc_kn_u` (derived in this repository).
 pub fn disc_kn_u<T: Float>(
     kt: Measured<T>,
     airmass: Measured<T>,
@@ -66,6 +66,10 @@ pub fn disc_kn_u<T: Float>(
 /// # Usage
 /// Pass measured inputs with independent standard deviations.
 ///
+/// # References
+///
+/// Method: `docs/methods/uncertain-rest.md#disc_u` (derived in this repository).
+///
 /// # Examples
 /// ```
 /// use ricemath_solar::uncertain::Measured;
@@ -73,10 +77,6 @@ pub fn disc_kn_u<T: Float>(
 /// let r = ricemath_solar::uncertain_rest::disc_u(m(600.0, 1.2), m(40.0, 0.08), m(1361.0, 2.7), m(1.3, 0.0026)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
-/// # References
-///
-/// Method: `docs/methods/uncertain-rest.md#disc_u` (derived in this repository).
 pub fn disc_u<T: Float>(
     ghi: Measured<T>,
     zenith: Measured<T>,
@@ -130,6 +130,10 @@ pub fn disc_u<T: Float>(
 /// # Usage
 /// Pass measured inputs with independent standard deviations.
 ///
+/// # References
+///
+/// Method: `docs/methods/uncertain-rest.md#current_at_voltage_u` (derived in this repository).
+///
 /// # Examples
 /// ```
 /// use ricemath_solar::uncertain::Measured;
@@ -137,10 +141,6 @@ pub fn disc_u<T: Float>(
 /// let r = ricemath_solar::uncertain_rest::current_at_voltage_u(m(20.0, 0.04), m(6.0, 0.012), m(1e-10, 2e-13), m(1.8, 0.0036), m(0.3, 0.0006), m(300.0, 0.6)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
-/// # References
-///
-/// Method: `docs/methods/uncertain-rest.md#current_at_voltage_u` (derived in this repository).
 pub fn current_at_voltage_u<T: Float>(
     v: Measured<T>,
     il: Measured<T>,
@@ -202,6 +202,10 @@ pub fn current_at_voltage_u<T: Float>(
 /// # Usage
 /// Pass measured inputs with independent standard deviations.
 ///
+/// # References
+///
+/// Method: `docs/methods/uncertain-rest.md#voltage_at_current_u` (derived in this repository).
+///
 /// # Examples
 /// ```
 /// use ricemath_solar::uncertain::Measured;
@@ -209,10 +213,6 @@ pub fn current_at_voltage_u<T: Float>(
 /// let r = ricemath_solar::uncertain_rest::voltage_at_current_u(m(4.0, 0.008), m(6.0, 0.012), m(1e-10, 2e-13), m(1.8, 0.0036), m(0.3, 0.0006), m(300.0, 0.6)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
-/// # References
-///
-/// Method: `docs/methods/uncertain-rest.md#voltage_at_current_u` (derived in this repository).
 pub fn voltage_at_current_u<T: Float>(
     i: Measured<T>,
     il: Measured<T>,
@@ -274,6 +274,10 @@ pub fn voltage_at_current_u<T: Float>(
 /// # Usage
 /// Pass measured inputs with independent standard deviations.
 ///
+/// # References
+///
+/// Method: `docs/methods/uncertain-rest.md#open_circuit_voltage_u` (derived in this repository).
+///
 /// # Examples
 /// ```
 /// use ricemath_solar::uncertain::Measured;
@@ -281,10 +285,6 @@ pub fn voltage_at_current_u<T: Float>(
 /// let r = ricemath_solar::uncertain_rest::open_circuit_voltage_u(m(6.0, 0.012), m(1e-10, 2e-13), m(1.8, 0.0036), m(0.3, 0.0006), m(300.0, 0.6)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
-/// # References
-///
-/// Method: `docs/methods/uncertain-rest.md#open_circuit_voltage_u` (derived in this repository).
 pub fn open_circuit_voltage_u<T: Float>(
     il: Measured<T>,
     i0: Measured<T>,
@@ -342,6 +342,10 @@ pub fn open_circuit_voltage_u<T: Float>(
 /// # Usage
 /// Pass measured inputs with independent standard deviations.
 ///
+/// # References
+///
+/// Method: `docs/methods/uncertain-rest.md#short_circuit_current_u` (derived in this repository).
+///
 /// # Examples
 /// ```
 /// use ricemath_solar::uncertain::Measured;
@@ -349,10 +353,6 @@ pub fn open_circuit_voltage_u<T: Float>(
 /// let r = ricemath_solar::uncertain_rest::short_circuit_current_u(m(6.0, 0.012), m(1e-10, 2e-13), m(1.8, 0.0036), m(0.3, 0.0006), m(300.0, 0.6)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
-///
-/// # References
-///
-/// Method: `docs/methods/uncertain-rest.md#short_circuit_current_u` (derived in this repository).
 pub fn short_circuit_current_u<T: Float>(
     il: Measured<T>,
     i0: Measured<T>,
