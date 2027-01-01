@@ -1343,15 +1343,15 @@ def repair_batches(mk: object) -> None:
     ):
         for raw in mk.fresh(name, [], draw, 16):
             if name.startswith("pvsyst"):
-                p = raw + (29.0, 0.5, 0.125, 0.875)
+                p = (*raw, 29.0, 0.5, 0.125, 0.875)
 
                 def f(a: list) -> object:
-                    return F.pvsyst_temperature(F.Backend("mp"), *map(m, a))
+                    return F.pvsyst_temperature(F.Backend("mp"), *[mp.mpf(v) for v in a])
             else:
-                p = raw + (44.5,)
+                p = (*raw, 44.5)
 
                 def f(a: list) -> object:
-                    return CT.calc("ross_temperature", list(map(m, a)))
+                    return CT.calc("ross_temperature", [mp.mpf(v) for v in a])
 
             o = f(list(p))
             mk.add(name, "-", p, o, None, point_scale(f, p, o))
