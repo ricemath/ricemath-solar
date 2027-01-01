@@ -83,9 +83,11 @@ Module Example
 End Module
 ```
 
-## C functions without a C# method
+## Daily panel energy
 
 ### PanelEnergyDay
+
+**In plain words:** Gives the clear-sky energy that one panel receives in one day, in one record. Use it when you want the answer for a whole task and not the small functions one by one.
 
 `Solar.PanelEnergyDay(year, month, day, utcOffsetHours, site, panel, sky, steps)` calls `rm_solar_panel_energy_day`.
 `Panel` contains tilt and azimuth in degrees, area in m² and efficiency in (0, 1]. `ClearSky` contains Linke turbidity (at least 1), albedo in [0, 1], solar constant in W/m² and delta T in seconds.

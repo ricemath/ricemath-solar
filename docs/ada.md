@@ -2520,6 +2520,8 @@ Meas  : constant Measured_Result := Unix_To_Julian_Day (Seconds);
 
 ### panel_energy_day
 
+**In plain words:** Gives the clear-sky energy that one panel receives in one day, in one record. Use it when you want the answer for a whole task and not the small functions one by one.
+
 `Ricemath_Solar.Whole_Task.Panel_Energy_Day` takes year, month, day, UTC offset hours, `Long_Float_Types.Site`, `Panel`, `Clear_Sky` and steps. It returns a `Day_Result`, with `Failure` on invalid input. Use years [-2000, 6000], a real day of the month, offset [-14, 14], and steps [24, 86400]. Panel tilt is [0, 180] degrees, azimuth [0, 360], area is positive m² and efficiency is (0, 1]. Sky inputs are turbidity (at least 1), albedo [0, 1], positive solar constant W/m² and delta T seconds.
 
 The `Day_Record` contains beam, sky diffuse, ground reflected, plane and horizontal energies in Wh/m², peak irradiance in W/m², local peak hour, sun hours and output kWh. Polar night gives zero energy and `Has_Peak_Hour = False`. It composes the solar position, air mass, Ineichen-Perez, Hay-Davies, beam and ground models at step midpoints.
