@@ -1,0 +1,1 @@
+- Add the shared plain-language description to the Ada and C# daily panel energy documentation.
