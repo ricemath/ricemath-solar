@@ -156,6 +156,11 @@ pub fn unix_to_julian_day(seconds: f64) -> Result<f64, Error> {
 mod uncertain_forms;
 pub use uncertain_forms::{unix_to_julian_day_propagate, unix_to_julian_day_u};
 
+#[rustfmt::skip]
+#[path = "generated/time.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{julian_day, unix_to_julian_day};

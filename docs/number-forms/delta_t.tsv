@@ -1,0 +1,2 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+delta_t	yes	native	yes	-	-		2024.5	ratio: generated test calls private number::refused; integer: same as ratio

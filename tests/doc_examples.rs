@@ -73,6 +73,22 @@ fn readme_rust_blocks_match_tests() {
     }
 }
 
+/// Generated forms follow the documentation of their plain functions.
+fn generated_number_forms() -> Vec<String> {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated");
+    std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .filter_map(|entry| std::fs::read_to_string(entry.ok()?.path()).ok())
+        .flat_map(|text| {
+            text.lines()
+                .filter_map(|line| line.strip_prefix("pub fn "))
+                .map(|rest| rest.split('(').next().unwrap().trim().to_string())
+                .collect::<Vec<_>>()
+        })
+        .collect()
+}
+
 /// Given root function re-exports, when reading the README index, then every function has a row.
 #[test]
 fn readme_indexes_every_root_function() {
@@ -90,7 +106,7 @@ fn readme_indexes_every_root_function() {
         let (_, names) = declaration.split_once("::").unwrap();
         for name in names.trim_matches(['{', '}']).split(',') {
             let name = name.trim();
-            if !name.is_empty() {
+            if !name.is_empty() && !generated_number_forms().iter().any(|form| form == name) {
                 assert!(
                     readme.contains(&format!("| [`{name}`](#{name}) |")),
                     "missing {name}"
@@ -394,7 +410,7 @@ fn root_functions() -> Vec<String> {
         let (_, list) = declaration.split_once("::").unwrap();
         for name in list.trim_matches(['{', '}']).split(',') {
             let name = name.trim();
-            if !name.is_empty() {
+            if !name.is_empty() && !generated_number_forms().iter().any(|form| form == name) {
                 names.push(name.to_string());
             }
         }
