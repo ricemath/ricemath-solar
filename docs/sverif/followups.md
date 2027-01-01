@@ -26,3 +26,7 @@ CRITERIA:
 3. Given the `_propagate` forms with no correlation, when they run, then value and `std_dev` equal those of the `_u` form.
 4. Given the report, when it is read, then D2.24 to D2.29, D3.17, D3.19, D3.21 and D3.22 are each yes or no with evidence, or SKIPPED with a reason that names a missing source.
 5. Given the change, when tools/gate.sh runs, then it ends GATE GREEN, each new test runs in under 5 seconds, with no whole-board read and no Petri change.
+
+STATUS (task SOLAR-SVERIF-FIX-OPEN-FINDINGS, offline run)
+F4 (D1.14, D2.17): cannot be closed in this repository now. `python3 -c "import fluids"` fails with ModuleNotFoundError in this environment, so no index of `fluids.optional.spa` can be read, and no owner-supplied copy of the paper of Reda and Andreas (2004) is in the repository. The rows stay SKIPPED with the unavailable-source reason. No locator was written. The owner must supply the paper or permit a fluids install in the oracle environment.
+F6 (D1.28, D2.24 to D2.29, D3.17, D3.19, D3.21, D3.22, D4.24, D4.25, D4.27, D5.14, D5.15, D6.10, D6.11): not repaired. The fresh points for `desoto_parameters` and the batch temperature functions, the mpmath derivative checks of the `_u` forms, and the epsilon bin tests need a long oracle run that did not fit in this session. The rows stay SKIPPED. No `#[ignore]` test exists to remove (the only two in tests/ are network and write helpers, not findings).
