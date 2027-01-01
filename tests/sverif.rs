@@ -2433,7 +2433,10 @@ fn final_recheck_grade_matches_open_findings() {
         }
         findings += 1;
     }
-    assert!(findings >= 6, "every historical finding needs a disposition");
+    assert!(
+        findings >= 6,
+        "every historical finding needs a disposition"
+    );
     for row in report.lines().filter(|line| line.starts_with("| D")) {
         let fields: Vec<_> = row.split('|').map(str::trim).collect();
         if ["no", "SKIPPED"].contains(&fields[2]) {
