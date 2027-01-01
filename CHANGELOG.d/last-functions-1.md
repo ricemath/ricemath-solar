@@ -1,1 +1,1 @@
-- Close sixteen named language coverage gaps: add daily panel energy in Ada and C#, document the native Ada and spreadsheet bulk ABI boundaries, expose COBOL bulk statistics calls and add SOLAR.VERSION to the XLL. Replay daily records and COBOL generated delta-T inputs, and check all sixteen names in the language coverage lists.
+- Include the daily panel energy replay in the C# package test build, so the package runs the same daily result checks as the source binding.
