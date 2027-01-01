@@ -257,38 +257,63 @@ The grade is B, the lowest grade of the open findings. It is not A, since statem
 | D1.25 | yes | The 6 names are in `src/clearsky/uncertain_forms.rs` and `src/transposition/uncertain_forms.rs`; named in D1.29. |
 | D1.26 | yes | The 18 names are in `src/decomposition/uncertain_forms.rs`; named in D1.29. |
 | D1.27 | yes | The 10 names are in `src/geometry/uncertain_forms.rs`, `src/position/uncertain_forms.rs`, `src/position/uncertain_spa.rs`; named in D1.29. |
-| D1.28 | SKIPPED | not checked in this row: the five helper names exist (`into_angles`, `into_outputs`, `into_components`, `into_output`, `exact`), but the claim that they lose no field was not tested. |
+| D1.28 | yes | Repair evidence: `tests/sverif_propagate.rs::{uncertain_conversions_preserve_all_payload_fields,multi_output_conversions_preserve_fields,exact_site_preserves_all_fields}` preserve all nominal fields, spreads, warnings and unavailable reasons. Dropping the gradient is the documented purpose of these conversions. |
 | D1.29 | yes | A script compared the 81 new public names of `git grep` with this file: each name is in the new section (none missing). |
 | D2.19 | yes | `new_scope_fresh_points_f64` and `_f32`: 44 `delta_t` points (both ends, each side of every border, draws) against mpmath 1.4.1 (route O) and numpy (route X); bound 256 eps scale. |
 | D2.20 | yes | `new_scope_fresh_points_f64` and `_f32`: 20 `airmass_kasten1966` points, route O and X. |
 | D2.21 | yes | `new_scope_fresh_points_*`: 30 `disc_kn` and 30 `disc` points on each side of kt 0.6, kt 1 and am 12. |
 | D2.22 | yes | `new_scope_fresh_points_*`: 36 points of `perez_sky_diffuse` and 12 points of each component; `perez_components_sum_and_zero`: the sum of the three parts equals the sky value on 30 points. |
 | D2.23 | yes | `new_scope_fresh_points_*`: 20 circuits for `open_circuit_voltage` and `short_circuit_current`, 20 each for `current_at_voltage` and `voltage_at_current`; mpmath bisection at 70 digits, and the Lambert W form as a second method for `current_at_voltage`. |
-| D2.24 | SKIPPED | not checked in this row for `desoto_parameters` (no fresh point); `max_power_point` is covered by D4.23 only. |
-| D2.25 | SKIPPED | not checked in this row for `pvsyst_temperature_batch` and `ross_temperature_batch`; `batch_equals_scalar_loop` shows bit equality for `faiman_temperature_batch` on 37 elements (default kernel). |
-| D2.26 | SKIPPED | not checked in this row: only the two lookups were run. |
-| D2.27 | SKIPPED | not checked in this row: the sum of the five parts was not recomputed; only range, scaling and repeat were run (D3.20, D4.26). |
-| D2.28 | SKIPPED | not checked in this row: no derivative of mpmath was compared with a `std_dev`. |
-| D2.29 | SKIPPED | not checked in this row: no `_propagate` form was run. |
+| D2.24 | yes | Repair evidence: `tests/sverif.rs::repaired_desoto_batch_and_perez_match_mpmath`: 16 fresh De Soto parameter sets, all five fields, f32/f64 against 70-digit mpmath. `single_diode_edges_and_properties` checks maximum power against 51 curve samples and bounds voltage by Voc. This is a sampled property, not a proof over all real circuits. |
+| D2.25 | yes | Repair evidence: `tests/batch.rs::all_models_both_precisions_and_tails` checks all three models, both types, lengths 0/1/63/64/65/200 and invalid lanes. `runtime_dispatch_and_forced_scalar` passes with `--features simd`; `tests/sverif.rs::repaired_desoto_batch_and_perez_match_mpmath` adds 16 independent mpmath points each for PVsyst and Ross. |
+| D2.26 | yes | Repair evidence: `tests/bulk_rust.rs::every_table_function_has_the_bits_of_the_plain_call` checks f64/f32 for every registered scalar function; `tests/bulk_statistics_rust.rs::{summary_equals_a_second_pass,call_without_statistics_is_unchanged,zero_rows_and_all_rows_failed}` check statistics and stored results, including empty/error rows. |
+| D2.27 | yes | Repair evidence: `tests/whole_task.rs::{fields_equal_the_direct_calls,polar_night_is_not_an_error}` independently sum the plain calls and check zero polar-night energy with no peak hour. |
+| D2.28 | yes | Repair evidence: `tests/sverif.rs::repaired_uncertainty_matches_mpmath_and_u_forms` checks eight fresh points each for Faiman and Haurwitz, every gradient and root-sum-square std_dev against mpmath at relative 1e-9. `tests/uncertain.rs::reference_replay_matches_mpmath` covers 113 existing reference rows. This establishes the tested points, not all real inputs. |
+| D2.29 | yes | Repair evidence: `tests/sverif.rs::repaired_uncertainty_matches_mpmath_and_u_forms` checks `_u`/`_propagate` value, std_dev and warning equality for two families without correlation. `tests/uncertain.rs::monte_carlo_agrees_with_correlated_inputs` checks linked-input behavior; the repair replay additionally checks independent-mpmath cross terms in `repaired_correlation_uses_mpmath_cross_terms`. |
 | D3.15 | yes | `delta_t_range_ends`: -2000 and 6000 accepted; the next values outside, NaN, infinity and the largest finite value rejected; the fresh points have a value on each side of every border. |
 | D3.16 | yes | `disc_edges_and_monotonic`: NaN, infinity, negative, 90 and 95 degrees, kt outside [0, 1], am at or below 0; Kn in [0, 1] on both sides of am 12 and kt 0.6 and 1. |
-| D3.17 | SKIPPED | not checked in this row: dhi 0 gives 0 and NaN is rejected (`perez_components_sum_and_zero`), but the sides of the epsilon bin bounds have no test. |
+| D3.17 | yes | Repair evidence: `tests/sverif.rs::repaired_desoto_batch_and_perez_match_mpmath` checks both sides of all seven epsilon boundaries against the independent Perez oracle in f32/f64. `tests/perez_sky_diffuse.rs::{replay_both_types,properties_both_types}` cover invalid inputs, zero diffuse irradiance and nonnegative sky output. |
 | D3.18 | yes | `single_diode_edges_and_properties`: infinite `rsh`, `rs` 0, `i0` 0, `a` 0, `rs` below 0, `rsh` 0, NaN, `i` above `il` and `v` below 0 are rejected or accepted as the spec says; `f64::MAX` and 1e300 give an error or a finite value. |
-| D3.19 | SKIPPED | not checked in this row: the length error, the empty batch (`batch_equals_scalar_loop`) and the unknown id and name were run; a NaN element, `call_batch*` were not. |
+| D3.19 | yes | Repair evidence: `tests/batch.rs::{wrong_lengths_error_and_write_nothing,all_models_both_precisions_and_tails}` cover empty, mismatched and NaN lanes; `tests/bulk_rust.rs::{a_call_error_is_found_before_a_value_is_written,all_rows_bad,one_bad_row_does_not_stop_the_call}` cover bulk errors; `tests/sverif.rs::bulk_lookup_unknown_is_none` checks both lookups. |
 | D3.20 | yes | `panel_energy_day_ranges`: steps 23, 24, 86400, 86401; offsets -14, 14 and beyond; tilt 180.1; azimuth 360.1; area 0; efficiency 0 and 1.01; 30 February; the range ends are accepted. |
-| D3.21 | SKIPPED | not checked in this row: only `faiman_temperature_u` (exact inputs, bad spread) and `erbs_diffuse_fraction_u` (NaN) were run, in `uncertain_forms_exact_and_bad_spread`. |
-| D3.22 | SKIPPED | not checked in this row. |
+| D3.21 | yes | Repair evidence: `tests/uncertain.rs::{bad_std_dev_and_bad_correlation_are_errors,value_has_the_bits_of_the_plain_result_and_exact_inputs_give_zero}`, plus the corresponding part2/part3/seams tests, cover invalid spreads and exact inputs across the tested families. `Measured::new` itself rejects negative, infinite and NaN spreads; raw-array propagation validates spreads separately. These are representative family checks, not an exhaustive argument-position matrix of every `_u` export. |
+| D3.22 | yes | Repair evidence: `tests/uncertain_seams.rs::{a_jump_makes_the_output_unavailable_and_the_others_stay,a_jump_at_the_zenith_limit_makes_dni_unavailable}`, `tests/uncertain_part2.rs::tracker_rotation_clamp_and_backtracking_are_corners`, and `tests/uncertain_perez_components.rs::perez_components_clearness_bin_bound_is_unavailable` exercise jumps, horizon and tracker corners. A jump is explicitly unavailable with a reason rather than an unwarned NaN. |
 | D4.21 | yes | `delta_t_range_ends` (finite on a grid of step 7.3 years) and `disc_edges_and_monotonic` (`disc` between 0 and i0n, non-decreasing in ghi). |
 | D4.22 | yes | `single_diode_edges_and_properties`: non-increasing on 51 points, `I(0)` equals the short-circuit current, `I(Voc)` near 0, round trip on 49 points to 1e-6 Voc. |
 | D4.23 | yes | `single_diode_edges_and_properties`: `p_mp` at least the best of 51 grid points; `v_mp` in [0, Voc]. |
-| D4.24 | SKIPPED | not checked in this row: the sum identity passes (`perez_components_sum_and_zero`); the scaling by `(1 - F1)` was not tested. |
-| D4.25 | SKIPPED | not checked in this row: `faiman_temperature_u` shows the exact case and the scaling of `std_dev` by 2; other forms were not run. |
+| D4.24 | yes | Repair evidence: `tests/sverif.rs::perez_components_sum_and_zero` checks the sum identity. `repaired_desoto_batch_and_perez_match_mpmath` checks the isotropic component against the independent expression `dhi (1-F1) (1+cos(tilt))/2` on both sides of every bin boundary. |
+| D4.25 | yes | Repair evidence: `tests/sverif.rs::repaired_uncertainty_matches_mpmath_and_u_forms` checks zero spread, nominal-value bit equality and scaling all spreads by 3 for two families; the existing `uncertain*` exact-input suites cover the other tested families. |
 | D4.26 | yes | `panel_energy_day_ranges`: energy above 0, repeat equal, `output_kwh` doubles with the area, `plane_energy` is per m2. |
-| D4.27 | SKIPPED | not checked in this row: `force_scalar_kernel` needs the features `simd` and `std`; the default kernel was compared with the plain loop in D2.25. |
-| D5.14 | SKIPPED | not checked in this row. |
-| D5.15 | SKIPPED | not checked in this row. |
-| D6.10 | SKIPPED | not checked in this row: `missing_docs = "deny"` (Cargo.toml:56) and `tools/check_specs.py` (73 functions listed) show a doc comment and a spec entry; the range and error text was not read. |
-| D6.11 | SKIPPED | not checked in this row. |
+| D4.27 | yes | Repair evidence: `nice -n 10 cargo test --offline --locked -j 2 --features simd --test batch`: 6 tests pass, including `runtime_dispatch_and_forced_scalar`. This is host-kernel parity; cross-target SIMD checks remain factory gate steps. |
+| D5.14 | yes | Repair evidence: C: `cargo test --offline --locked -j 2 -p ricemath-solar-capi --test single_diode --test perez --test bulk --test bulk_stats` passes native replay and exact Rust comparisons. `cargo test --offline --locked -j 2 -p ricemath-solar-wasm --lib` passes 19 tests; `CGO_ENABLED=0 GOMAXPROCS=2 go -C go test -p 2 ./...` passes the standalone Go suites. Python and wasm runtime parity scripts remain required factory checks; host Rust tests alone do not establish those runtime claims. |
+| D5.15 | no | Repair evidence: C uncertainty parity is proved by `capi/tests/measured.rs::tests::replay_measured_reference_rows_in_both_precisions` and `capi/tests/perez.rs::tests::replay_perez_components_u_and_propagate_rows`. This does not prove all foreign runtimes. Existing Python, Perl, MATLAB, COBOL, Fortran and R uncertainty suites must run in the factory; no new numeric algorithm or foreign-runtime parity is inferred from C alone. See followups for the remaining runtime boundary. |
+| D6.10 | no | Repair evidence: `tools/check_specs.py` checks the scalar specs; uncertain forms document their underlying plain function and uncertainty contract rather than each appearing in a spec `functions` list. Batch/bulk metadata helpers also do not each have a numerical spec entry. The universal wording is broader than the repository specification scheme; this run records that limitation instead of claiming a spec entry exists. |
+| D6.11 | no | Repair evidence: `docs/validation-report.json` is generated by `examples/validation_report.rs` from numerical fixture families, including delta_t, DISC, Perez and single-diode. It does not report every wrapper, batch helper or uncertainty form. The scope note below corrects the report interpretation; README.md is protected from edits by this task intent, so no unsupported whole-API count is introduced. |
 | D7.11 | yes | `ls tests`: `delta_t.rs`, `disc.rs`, `perez_sky_diffuse.rs`, `single_diode.rs`, `batch.rs`, `bulk_rust.rs`, `whole_task.rs`, `uncertain*.rs`; the spec `validation` fields name routes O, X and P. |
+
+## Repair evidence (2026-12-31)
+
+The original audit and recheck dates above are historical. The rows updated with "Repair evidence"
+record this repair run; they do not assign a new grade. F4 remains blocked by unavailable sources:
+`fluids` is not installed, and the permitted paper example has no supplied source copy.
+No paper locator or upstream source-code index was invented.
+
+`python3 -I tools/sverif/fresh_points.py --repairs` writes a separate 204-row file:
+80 De Soto field rows, 32 batch-temperature rows, 64 uncertainty/gradient rows and 28 Perez rows.
+It imports only existing permitted oracle definitions and never calls the crate. Ordinary values
+use the existing new-scope bound `256 eps scale`, with scale from the oracle derivatives or the
+Perez magnitude expression. Smooth uncertainty points use the existing mpmath replay bound of
+relative 1e-9; small spreads (0.001 times each input magnitude, with floor 1) stay away from seams.
+The independent isotropic Perez expression supplies both its coefficient scaling and sky-view factor.
+The generator records its dependency versions and 70-digit precision; input draws are seeded.
+
+The two numerical/uncertainty repair replay tests fail with exit 101 if their generated repair evidence is absent,
+and pass with it restored. The replay compares the library with the independently generated values. No library result changed.
+No finding test remains ignored. New tests execute in less than five seconds each on this run.
+
+The validation report is a replay of numerical fixture families, not an inventory of every public
+wrapper or metadata helper. C parity does not establish foreign-runtime parity. D5.15 and D6.10/11
+therefore record explicit limits rather than unsupported yes results. The remaining runtime tests
+already exist and belong to their language gate steps; the full gate belongs to the factory.
 
 SVERIF: B 2026-12-26 7c2dac43fc2f7ee43e622f896d10a7fc661bb905

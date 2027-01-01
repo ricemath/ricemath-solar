@@ -32,7 +32,7 @@ def public_names(root: pathlib.Path) -> dict[str, str]:
     found: dict[str, str] = {}
     for path in sorted((root / "src").rglob("*.rs")):
         # Generated number forms inherit the citations of their plain functions.
-        if "generated" in path.relative_to(root / "src").parts:
+        if "generated" in path.relative_to(root / "src").parts and path.name != "uncertain_rest.rs":
             continue
         rel = path.relative_to(root).as_posix()
         owner = None

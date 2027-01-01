@@ -1,0 +1,1 @@
+- Complete Perl daily panel energy, native bulk lookup, summary calls and merges; replay all panel result fields in Fortran, Perl and R, and reject fractional or non-finite calendar and step inputs before integer conversion.

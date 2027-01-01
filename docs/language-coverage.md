@@ -323,6 +323,7 @@ finished functions.
 | go | `orgill_hollands_diffuse_fraction_f32_u` | the name is OrgillHollandsDiffuseFractionU[float32]; the function uses the Float type parameter (go/uncertain_seams.go). |
 | go | `orgill_hollands_f32` | the name is OrgillHollands[float32]; the function uses the Float type parameter (go/decomposition.go). |
 | go | `orgill_hollands_f32_u` | the name is OrgillHollandsU[float32]; the function uses the Float type parameter (go/uncertain_seams.go). |
+| go | `panel_energy_day` | It gives a record of several results; the single functions that it joins are in this language (go/cgo/solarcgo_test.go lists the function with this reason). |
 | go | `perez_components_f32` | the name is PerezComponents[float32]; the function uses the Float type parameter (go/perez.go). |
 | go | `perez_sky_diffuse_f32` | the name is PerezSkyDiffuse[float32]; the function uses the Float type parameter (go/perez.go). |
 | go | `physical_iam_f32_u` | the name is PhysicalIamU[float32]; the function uses the Float type parameter (go/uncertain_seams.go). |

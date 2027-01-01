@@ -1,0 +1,3 @@
+- Add 204 independent SVERIF repair rows for De Soto parameters, batch temperatures, uncertainty derivatives and Perez bin edges, with focused Rust regressions and conversion checks.
+- Correct the verification evidence and document the unavailable SPA sources and the limits of native-only binding/spec coverage; no library numerical result changes.
+- Repair the fresh-point generator's retained typing findings without changing any of its 204 generated repair rows; focused verification and conversion tests pass.

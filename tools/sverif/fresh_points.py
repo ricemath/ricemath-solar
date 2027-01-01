@@ -17,6 +17,7 @@ import csv
 import datetime as dt
 import importlib
 import importlib.util
+import platform
 import sys
 import types
 from contextlib import suppress
@@ -540,7 +541,11 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
     ap.add_argument("--new-scope", action="store_true", help="append the rows of SVERIF recheck 4")
+    ap.add_argument("--repairs", action="store_true", help="write focused F6 repair points")
     opts = ap.parse_args()
+    if opts.repairs:
+        repair_main()
+        return
     if opts.new_scope:
         new_scope_main()
         return
@@ -968,7 +973,7 @@ def fixture_lines(names: tuple) -> list:
         for path in sorted((ROOT / "tests" / folder).glob("*.tsv")):
             for line in path.read_text().splitlines():
                 tok = line.split("\t")
-                if tok[0] in names:
+                if tok[0].split(".")[0] in names:
                     vals = set()
                     for t in tok[1:]:
                         with suppress(ValueError):
@@ -1263,6 +1268,127 @@ def new_scope_main() -> None:
     body = ["\t".join(map(str, r)) for r in rows]
     out.write_text("\n".join(lines + body) + "\n")
     print(f"{len(rows)} new rows")
+
+
+def repair_desoto(mk: Maker) -> None:
+    """Fresh De Soto values and conditioning scales from the independent oracle."""
+    sd: Any = importlib.import_module("gen_single_diode")
+    # That generator sets 60 digits at import; this independent replay promises 70.
+    mp.mp.dps = 70
+    sd.K_EV = mp.mpf("1.380649e-23") / mp.mpf("1.602176634e-19")
+    draw = u(
+        (1, 1400),
+        (-35, 85),
+        (0.001, 0.006),
+        (1, 3),
+        (3, 10),
+        (1e-12, 1e-8),
+        (100, 900),
+        (0, 0.8),
+        (1, 1.2),
+        (-0.0003, -0.0002),
+    )
+    for p in mk.fresh("desoto_parameters", [], draw, 16):
+        for i, field in enumerate(sd.NAMES):
+
+            def f(a: list, i: int = i) -> object:
+                return sd.desoto(a)[i]
+
+            o = f(list(p))
+            mk.add("desoto_parameters", field, p, o, None, point_scale(f, p, o))
+
+
+def repair_batches(mk: Maker) -> None:
+    """Fresh batch temperature expectations, with all arithmetic at 70 digits."""
+    for name, draw in (
+        ("pvsyst_temperature_batch", u((0, 1300), (-20, 45), (0, 12))),
+        ("ross_temperature_batch", u((0, 1300), (-20, 45))),
+    ):
+        for raw in mk.fresh(name, [], draw, 16):
+            if name.startswith("pvsyst"):
+                p = (*raw, 29.0, 0.5, 0.125, 0.875)
+
+                def f(a: list) -> object:
+                    return F.pvsyst_temperature(F.Backend("mp"), *[mp.mpf(v) for v in a])
+            else:
+                p = (*raw, 44.5)
+
+                def f(a: list) -> object:
+                    return CT.calc("ross_temperature", [mp.mpf(v) for v in a])
+
+            o = f(list(p))
+            mk.add(name, "-", p, o, None, point_scale(f, p, o))
+
+
+def repair_uncertainty(mk: Maker) -> None:
+    """Fresh mpmath derivatives and independent root-sum-square spreads."""
+    for name, draw, count in (
+        ("faiman_temperature", u((200, 1100), (-10, 40), (1, 8), (20, 35), (4, 8)), 5),
+        ("haurwitz_ghi", u((10, 75)), 1),
+    ):
+        for p in mk.fresh(name, [], draw, 8):
+
+            def f(a: list, name: str = name) -> object:
+                return getattr(F, name)(F.Backend("mp"), *[mp.mpf(v) for v in a])
+
+            grad = [
+                mp.diff(
+                    lambda t, i=i, p=p, f=f: f([t if j == i else v for j, v in enumerate(p)]),
+                    m(p[i]),
+                )
+                for i in range(count)
+            ]
+            # Small positive spreads, shared with the Rust replay. First-order smooth domain.
+            spreads = [mp.mpf("0.001") * max(abs(mp.mpf(v)), 1) for v in p]
+            sd_value = mp.sqrt(sum((g * s) ** 2 for g, s in zip(grad, spreads, strict=True)))
+            mk.add(name + "_u", "std_dev", p, sd_value, None, abs(float(sd_value)))
+            for i, g in enumerate(grad):
+                mk.add(name + "_gradient", str(i), p, g, None, max(abs(float(g)), 1))
+
+
+def repair_perez(mk: Maker) -> None:
+    """Each epsilon bin is sampled on both sides with its independent isotropic term."""
+    # Each epsilon bin is sampled on both sides, away from rounding ambiguity.
+    z, dhi = 40.0, 113.0
+    zrad = z * np.pi / 180
+    for edge in (1.065, 1.23, 1.5, 1.95, 2.8, 4.5, 6.2):
+        for offset in (-1e-5, 1e-5):
+            dni = (edge + offset - 1) * (1 + 1.041 * zrad**3) * dhi
+            p = tuple(to_f32(v) for v in (33.5, 178.5, z, 167.5, dni, dhi, 1361.5, 1.5))
+            for name, field in (("perez_sky_diffuse", "-"), ("perez_components", "0")):
+                o, scale = GP.oracle(name, field, list(map(m, p)))
+                mk.add(name, field, p, o, None, float(max(scale, abs(o), 1)))
+
+
+def repair_main() -> None:
+    """Write independent F6 points without changing historical verification rows."""
+    mp.mp.dps = 70
+    rows: list = []
+    names = ("desoto_parameters", "pvsyst_temperature", "ross_temperature")
+    mk = Maker(rows, np.random.default_rng(20261231), fixture_lines(names))
+    for make in (repair_desoto, repair_batches, repair_uncertainty, repair_perez):
+        make(mk)
+    out = ROOT / "tests/sverif/generated/repair_points.tsv"
+    header = (
+        f"# generator: tools/sverif/fresh_points.py --repairs v1; "
+        f"date 2026-12-31; Python {platform.python_version()}; mpmath {mp.__version__}; "
+        f"numpy {np.__version__}; 70 digits; seed 20261231; "
+        "k=256 from new-scope bound; derivative/std_dev replay uses relative 1e-9\n"
+    )
+    columns = [
+        "function",
+        "field",
+        *[f"a{i}" for i in range(1, 12)],
+        "o",
+        "x",
+        "k64",
+        "k32",
+        "scale",
+    ]
+    out.write_text(
+        header + "\t".join(columns) + "\n" + "\n".join("\t".join(map(str, r)) for r in rows) + "\n"
+    )
+    print(f"{len(rows)} repair rows")
 
 
 main()

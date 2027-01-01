@@ -118,4 +118,9 @@ Excel status: both add-ins have a `_U` function beside each in-scope function th
 | `transposition::king_sky_diffuse` | in scope | see the function doc | result clamped at 0 (`src/transposition.rs:437`) | open: step not yet calculated |
 | `transposition::perez_components` | in scope | dni in [T::ZERO, T::MAX]; dhi in [T::ZERO, T::MAX]; airmass_absolute in [T::ZERO, T::MAX] | dhi == 0 branch; e bin bounds (jump); cos(aoi) clamped at 0; cos(zenith) floor cos 85 deg (`src/transposition.rs:533-552`) | open: step not yet calculated |
 | `transposition::perez_sky_diffuse` | in scope | see the function doc | e bin bounds (jump); sum clamped at 0; dhi == 0 branch (`src/transposition.rs:599-620`) | open: step not yet calculated |
+| `uncertain_rest_hand::julian_day_u` | not in scope | Rust measured adapter; C ABI is a separate binding task | | |
+| `uncertain_rest_hand::sapm_iam_u` | not in scope | Rust measured adapter; C ABI is a separate binding task | | |
+| `uncertain_rest_hand::desoto_parameters_u` | not in scope | Rust measured adapter; C ABI is a separate binding task | | |
+| `uncertain_rest_hand::max_power_point_u` | not in scope | Rust measured adapter; C ABI is a separate binding task | | |
+| `uncertain_rest_hand::panel_energy_day_u` | not in scope | Rust measured adapter; C ABI is a separate binding task | | |
 | `whole_task::panel_energy_day` | not in scope | the result is a record; each part has its own form for uncertain numbers | | |

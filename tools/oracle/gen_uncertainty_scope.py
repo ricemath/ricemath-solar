@@ -259,6 +259,12 @@ BULK_STATS = (
     "the statistics describe the results of the formula, not the uncertainty of the inputs"
 )
 OUT = {
+    "julian_day_u": "Rust measured adapter; C ABI is a separate binding task",
+    "sapm_iam_u": "Rust measured adapter; C ABI is a separate binding task",
+    "desoto_parameters_u": "Rust measured adapter; C ABI is a separate binding task",
+    "max_power_point_u": "Rust measured adapter; C ABI is a separate binding task",
+    "panel_energy_day_u": "Rust measured adapter; C ABI is a separate binding task",
+
     "desoto_parameters": IMPLICIT_ROOT,
     "current_at_voltage": IMPLICIT_ROOT,
     "voltage_at_current": IMPLICIT_ROOT,

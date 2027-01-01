@@ -75,7 +75,6 @@ orgill_hollands_diffuse_fraction_f32
 orgill_hollands_diffuse_fraction_f32_u
 orgill_hollands_f32
 orgill_hollands_f32_u
-panel_energy_day
 perez_components_f32
 perez_sky_diffuse_f32
 perez_sky_diffuse_f32_u

@@ -7,7 +7,6 @@ beam_component_f32_u
 boland_diffuse_fraction_f32_u
 boland_f32_u
 call_f32
-call_stats
 call_stats_f32
 clearness_index_f32_u
 clearsky_index_f32_u
@@ -21,7 +20,6 @@ erbs_diffuse_fraction_f32_u
 erbs_f32_u
 extraterrestrial_irradiance_f32_u
 faiman_temperature_f32_u
-function_id
 generic_linear_temperature_f32_u
 ground_diffuse_f32_u
 haurwitz_ghi_f32_u
@@ -37,7 +35,6 @@ masking_angle_f32_u
 noct_simple_temperature_f32_u
 orgill_hollands_diffuse_fraction_f32_u
 orgill_hollands_f32_u
-panel_energy_day
 perez_sky_diffuse_f32_u
 physical_iam_f32_u
 profile_angle_f32_u
@@ -51,7 +48,6 @@ sandia_module_temperature_f32_u
 schlick_iam_f32_u
 spa_topocentric_propagate
 spa_topocentric_u
-stats_merge
 sunset_hour_angle_f32_u
 tracker_ideal_rotation_f32_u
 tracker_rotation_f32_u

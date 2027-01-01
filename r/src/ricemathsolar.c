@@ -546,6 +546,29 @@ SEXP C_sun_rise_transit_set(SEXP jd_0h_ut, SEXP delta_t, SEXP site) {
   return named((const double *)&o, names, 3);
 }
 
+/* Check before converting to C integers, including NaN, infinity and fractions. */
+static double panel_integer(SEXP x, const char *name, double low, double high) {
+  double value = num(x, name);
+  if (!R_FINITE(value) || value < low || value > high || value != (double)(int32_t)value)
+    Rf_error("%s must be an integer in range", name);
+  return value;
+}
+
+SEXP C_panel_energy_day(SEXP year, SEXP month, SEXP day, SEXP utc_offset_hours, SEXP site, SEXP panel, SEXP sky, SEXP steps) {
+  rm_solar_error_detail d;
+  memset(&d, 0, sizeof d);
+  rm_solar_panel_energy_day_record o;
+  memset(&o, 0, sizeof o);
+  check(rm_solar_panel_energy_day((int32_t)panel_integer(year, "year", -2000, 6000), (uint32_t)panel_integer(month, "month", 1, 12), (uint32_t)panel_integer(day, "day", 1, 31), num(utc_offset_hours, "utc_offset_hours"),
+        (const rm_solar_site *)vec(site, 6, "site"), (const rm_solar_panel *)vec(panel, 4, "panel"), (const rm_solar_clear_sky *)vec(sky, 4, "sky"),
+        (uint32_t)panel_integer(steps, "steps", 24, 86400), &o, &d), &d);
+  /* has_peak_hour is an int32 after the nine doubles; peak_hour is NA when it is 0. */
+  double v[10] = {o.beam, o.sky_diffuse, o.ground_reflected, o.plane_energy, o.horizontal_energy, o.peak_irradiance,
+                  o.has_peak_hour ? o.peak_hour : NA_REAL, o.sun_hours, o.output_kwh, (double)o.has_peak_hour};
+  static const char *const names[] = {"beam", "sky_diffuse", "ground_reflected", "plane_energy", "horizontal_energy", "peak_irradiance", "peak_hour", "sun_hours", "output_kwh", "has_peak_hour"};
+  return named(v, names, 10);
+}
+
 SEXP C_analytic_sun_position(SEXP latitude, SEXP declination, SEXP hour_angle) {
   rm_solar_error_detail d;
   memset(&d, 0, sizeof d);
@@ -977,6 +1000,7 @@ static const R_CallMethodDef calls[] = {
   {"C_klucher_sky_diffuse", (DL_FUNC)&C_klucher_sky_diffuse, 6},
   {"C_king_sky_diffuse", (DL_FUNC)&C_king_sky_diffuse, 4},
   {"C_sun_rise_transit_set", (DL_FUNC)&C_sun_rise_transit_set, 3},
+  {"C_panel_energy_day", (DL_FUNC)&C_panel_energy_day, 8},
   {"C_analytic_sun_position", (DL_FUNC)&C_analytic_sun_position, 3},
   {"C_sapm_iam", (DL_FUNC)&C_sapm_iam, 2},
   {"C_table_iam", (DL_FUNC)&C_table_iam, 3},
