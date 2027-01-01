@@ -1,4 +1,3 @@
-# ruff: noqa: E501  the templates hold long lines of Rust text
 """Write checked central-difference uncertainty forms and fixed-seed Monte Carlo tests.
 
 Usage: python3 -I tools/gen_uncertain_rest.py [--check]
