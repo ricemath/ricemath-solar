@@ -1,33 +1,3 @@
-["disc_kn_u"]
-kind = "derived"
-method = "docs/methods/uncertain-rest.md#disc_kn_u"
-note = "Independent-input first-order propagation; the underlying model is documented separately."
-
-["disc_u"]
-kind = "derived"
-method = "docs/methods/uncertain-rest.md#disc_u"
-note = "Independent-input first-order propagation; the underlying model is documented separately."
-
-["current_at_voltage_u"]
-kind = "derived"
-method = "docs/methods/uncertain-rest.md#current_at_voltage_u"
-note = "Independent-input first-order propagation; the underlying model is documented separately."
-
-["voltage_at_current_u"]
-kind = "derived"
-method = "docs/methods/uncertain-rest.md#voltage_at_current_u"
-note = "Independent-input first-order propagation; the underlying model is documented separately."
-
-["open_circuit_voltage_u"]
-kind = "derived"
-method = "docs/methods/uncertain-rest.md#open_circuit_voltage_u"
-note = "Independent-input first-order propagation; the underlying model is documented separately."
-
-["short_circuit_current_u"]
-kind = "derived"
-method = "docs/methods/uncertain-rest.md#short_circuit_current_u"
-note = "Independent-input first-order propagation; the underlying model is documented separately."
-
 ["julian_day_u"]
 kind = "derived"
 method = "docs/methods/uncertain-rest.md#julian_day_u"
