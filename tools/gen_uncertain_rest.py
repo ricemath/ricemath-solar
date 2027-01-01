@@ -90,10 +90,6 @@ def wrapper(s: dict[str, Any], conf: dict[str, str], values: list[str], sds: lis
 /// # Usage
 /// Pass measured inputs with independent standard deviations.
 ///
-/// # References
-///
-/// Method: `docs/methods/uncertain-rest.md#{s["name"]}_u` (derived in this repository).
-///
 /// # Examples
 /// ```
 /// use {conf["crate"]}::uncertain::Measured;
@@ -101,6 +97,10 @@ def wrapper(s: dict[str, Any], conf: dict[str, str], values: list[str], sds: lis
 /// let r = {conf["crate"]}::uncertain_rest::{s["name"]}_u({example}).unwrap();
 /// assert!({first}.std_dev >= 0.0);
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/uncertain-rest.md#{s["name"]}_u` (derived in this repository).
 pub fn {s["name"]}_u{generic}({args}) -> Result<{out_type}, UncertainError> {{
     let plain_result = {call};
     let (spread, warning) = std_devs(
