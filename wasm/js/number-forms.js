@@ -130,11 +130,11 @@ export function installNumberForms(target, plain, single, badCall) {
       if (args.length !== form.count) return badCall("wrong argument count");
       return fround(single[member](...args.map(fround)));
     };
-    if (form.ratio) target[member + "Ratio"] = (...args) => {
+    if (form.ratio !== "-") target[member + "Ratio"] = (...args) => {
       if (args.length !== form.count) return badCall("wrong argument count");
       const values = args.map(inputRatio);
-      plain[member](...values.map(value => asNumber(value, form.ratio === "exact")));
-      return form.calculate(values);
+      const result = plain[member](...values.map(value => asNumber(value, form.ratio === "exact")));
+      return form.ratio === "exact" ? form.calculate(values) : result;
     };
   }
 }

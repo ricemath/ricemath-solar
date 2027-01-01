@@ -76,6 +76,40 @@ try {
 }
 ```
 
+## Number types
+
+The plain methods take JavaScript `number` values (double precision).
+Append `F32` to round inputs and outputs to single precision, or append `Ratio`
+to supply signed 64-bit integers as `bigint` or fractions as `{ num, den }` with
+`bigint` parts. Integers and fractions can be mixed in one call. A denominator
+must be nonzero. Out-of-range parts throw `SolarError`.
+
+```js
+console.log(solar.f64.absoluteAirMass(2, 101325)); // 2
+console.log(solar.f64.absoluteAirMassF32(2, 101325)); // 2
+console.log(solar.f64.absoluteAirMassRatio(2n, 101325n)); // { num: 2n, den: 1n }
+console.log(solar.f64.absoluteAirMassRatio({num: 3n, den: 2n}, 101325n)); // { num: 3n, den: 2n }
+```
+
+Exact results are reduced fractions with a positive denominator. Intermediate
+arithmetic uses `bigint`, so even `2n ** 53n + 1n` keeps every bit. Exact outputs
+can exceed 64 bits. Both precision objects expose the same suffix methods;
+`Ratio` always uses exact arithmetic. A value beyond the finite single-precision
+range throws `SolarError` in an `F32` method.
+
+The shared [number-form register](https://github.com/ricemath/ricemath-solar/blob/main/docs/number-forms.tsv)
+decides which suffixes exist. A dash means that form is unavailable: in
+particular, SPA and structured day-energy inputs have no suffix forms, and
+transcendental models generally have no ratio form. The register gives each
+reason. The only rounded ratio entries are `faiman_temperature_batch`,
+`pvsyst_temperature_batch`, and `ross_temperature_batch`: the present binding
+has no typed batch entry point and their borrowed input/output slices need
+caller workspace. They therefore have neither suffix here. See the generated
+[number-form exclusions](./number-form-exclusions.md). A rounded ratio interface
+must reject integer parts above `2^53` rather than lose their low bits; no such
+rounded interface is exposed here. Existing array inputs of `sapmIamF32` and
+`tableIamF32` are rounded element by element in JavaScript.
+
 ## Functions
 
 `load` returns `version`, `exports`, `functionNames`, `f64` and `f32`. Both `f64` and `f32` have the same functions. The `f32` object rounds each argument to single precision (`f32`, a 32-bit number) first. Every section below shows `solar.f64`. Each example assumes `const solar = await load();` before it.

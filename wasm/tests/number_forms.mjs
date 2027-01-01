@@ -5,7 +5,7 @@ import {load, SolarError} from "../js/solar.js";
 const solar = await load(readFileSync(process.argv[2] ?? "target/wasm/solar.wasm"));
 const rows = readFileSync("docs/number-forms.tsv", "utf8").trim().split("\n").map(line => line.split("\t"));
 const keys = rows.shift();
-const page = readFileSync("wasm/js/README.md", "utf8");
+const page = readFileSync("wasm/js/number-form-exclusions.md", "utf8");
 const camel = name => name.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
 for (const cells of rows) {
   const row = Object.fromEntries(keys.map((key, i) => [key, cells[i]]));
