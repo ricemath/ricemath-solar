@@ -2156,3 +2156,53 @@ fn uncertain_forms_exact_and_bad_spread() {
     assert!(erbs_diffuse_fraction_u(m(f64::NAN, 0.0)).is_err());
     let _ = erbs_diffuse_fraction(0.5_f64).unwrap();
 }
+
+/// F6: independent repair points, generated at 70 digits without the crate.
+#[test]
+fn repaired_desoto_batch_and_perez_match_mpmath() {
+    repair_values::<f64>();
+    repair_values::<f32>();
+}
+
+fn repair_values<T: ricemath_solar::Float>() {
+    use ricemath_solar::{batch, single_diode as sd};
+    let table = common::Table::read_file("../sverif/generated/repair_points.tsv");
+    let mut checked = 0;
+    for row in &table.rows {
+        let name = row[0].as_str();
+        if name.ends_with("_u") || name.ends_with("_gradient") {
+            continue;
+        }
+        let a: Vec<T> = fresh_args(&table, row).into_iter().map(T::from_f64).collect();
+        let field = row[table.col("field")].as_str();
+        let got = match name {
+            "desoto_parameters" => {
+                let p = sd::desoto_parameters(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9]).unwrap();
+                match field {
+                    "il" => p.il,
+                    "i0" => p.i0,
+                    "a" => p.a,
+                    "rs" => p.rs,
+                    "rsh" => p.rsh,
+                    _ => panic!("unexpected field {field}"),
+                }.to_f64()
+            }
+            "pvsyst_temperature_batch" => {
+                let mut out = [Ok(T::ZERO)];
+                batch::pvsyst_temperature_batch(&a[..1], &a[1..2], &a[2..3], [a[3], a[4], a[5], a[6]], &mut out).unwrap();
+                out[0].unwrap().to_f64()
+            }
+            "ross_temperature_batch" => {
+                let mut out = [Ok(T::ZERO)];
+                batch::ross_temperature_batch(&a[..1], &a[1..2], a[2], &mut out).unwrap();
+                out[0].unwrap().to_f64()
+            }
+            _ => new_scope_eval(name, field, &a).unwrap(),
+        };
+        let want = common::num(&row[table.col("o")]);
+        let bound = 256.0 * T::EPSILON.to_f64() * common::num(&row[table.col("scale")]);
+        assert!((got - want).abs() <= bound, "{name}.{field}: {got} vs {want}, bound {bound}");
+        checked += 1;
+    }
+    assert_eq!(checked, 140);
+}
