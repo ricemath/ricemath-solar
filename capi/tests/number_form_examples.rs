@@ -8,7 +8,7 @@ fn sandia_module_temperature_f32_example() {
         0.0_f32, 25.0_f32, 2.0_f32, -3.56_f32, -0.075_f32,
     )
     .unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_sandia_module_temperature_f32(
@@ -31,7 +31,7 @@ fn sandia_cell_temperature_f32_example() {
         0.0_f32, 25.0_f32, 2.0_f32, -3.56_f32, -0.075_f32, 3.0_f32,
     )
     .unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_sandia_cell_temperature_f32(
@@ -55,7 +55,7 @@ fn faiman_temperature_f32_example() {
         1000.0_f32, 25.0_f32, 0.0_f32, 25.0_f32, 6.84_f32,
     )
     .unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_faiman_temperature_f32(
@@ -88,7 +88,7 @@ fn faiman_temperature_ratio_example() {
             den: i64::try_from(value.denom()).unwrap(),
         }
     };
-    let mut out: RmRatio = Default::default();
+    let mut out: RmRatio = RmRatio::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_faiman_temperature_ratio(
@@ -117,7 +117,7 @@ fn faiman_temperature_i64_example() {
             den: i64::try_from(value.denom()).unwrap(),
         }
     };
-    let mut out: RmRatio = Default::default();
+    let mut out: RmRatio = RmRatio::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_faiman_temperature_i64(1000, 25, 0, 25, 6, &raw mut out, core::ptr::null_mut())
@@ -132,7 +132,7 @@ fn pvsyst_temperature_f32_example() {
         0.0_f32, 25.0_f32, 2.0_f32, 29.0_f32, 0.0_f32, 0.1_f32, 0.9_f32,
     )
     .unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_pvsyst_temperature_f32(
@@ -169,7 +169,7 @@ fn pvsyst_temperature_ratio_example() {
             den: i64::try_from(value.denom()).unwrap(),
         }
     };
-    let mut out: RmRatio = Default::default();
+    let mut out: RmRatio = RmRatio::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_pvsyst_temperature_ratio(
@@ -200,7 +200,7 @@ fn pvsyst_temperature_i64_example() {
             den: i64::try_from(value.denom()).unwrap(),
         }
     };
-    let mut out: RmRatio = Default::default();
+    let mut out: RmRatio = RmRatio::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_pvsyst_temperature_i64(0, 25, 2, 29, 0, 0, 0, &raw mut out, core::ptr::null_mut())
@@ -213,7 +213,7 @@ fn pvsyst_temperature_i64_example() {
 fn ross_temperature_f32_example() {
     let expected: f32 =
         ricemath_solar::cell_temperature::ross_temperature(800.0_f32, 25.0_f32, 45.0_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_ross_temperature_f32(800.0, 25.0, 45.0, &raw mut out, core::ptr::null_mut())
@@ -236,7 +236,7 @@ fn ross_temperature_ratio_example() {
             den: i64::try_from(value.denom()).unwrap(),
         }
     };
-    let mut out: RmRatio = Default::default();
+    let mut out: RmRatio = RmRatio::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_ross_temperature_ratio(
@@ -262,7 +262,7 @@ fn ross_temperature_i64_example() {
             den: i64::try_from(value.denom()).unwrap(),
         }
     };
-    let mut out: RmRatio = Default::default();
+    let mut out: RmRatio = RmRatio::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code =
         unsafe { rm_solar_ross_temperature_i64(800, 25, 45, &raw mut out, core::ptr::null_mut()) };
@@ -276,7 +276,7 @@ fn noct_simple_temperature_f32_example() {
         800.0_f32, 25.0_f32, 45.0_f32, 0.0_f32, 1.0_f32,
     )
     .unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_noct_simple_temperature_f32(
@@ -309,7 +309,7 @@ fn noct_simple_temperature_ratio_example() {
             den: i64::try_from(value.denom()).unwrap(),
         }
     };
-    let mut out: RmRatio = Default::default();
+    let mut out: RmRatio = RmRatio::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_noct_simple_temperature_ratio(
@@ -338,7 +338,7 @@ fn noct_simple_temperature_i64_example() {
             den: i64::try_from(value.denom()).unwrap(),
         }
     };
-    let mut out: RmRatio = Default::default();
+    let mut out: RmRatio = RmRatio::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_noct_simple_temperature_i64(800, 25, 45, 0, 1, &raw mut out, core::ptr::null_mut())
@@ -353,7 +353,7 @@ fn generic_linear_temperature_f32_example() {
         800.0_f32, 25.0_f32, 0.0_f32, 20.0_f32, 0.0_f32, 0.1_f32, 0.6_f32,
     )
     .unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_generic_linear_temperature_f32(
@@ -390,7 +390,7 @@ fn generic_linear_temperature_ratio_example() {
             den: i64::try_from(value.denom()).unwrap(),
         }
     };
-    let mut out: RmRatio = Default::default();
+    let mut out: RmRatio = RmRatio::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_generic_linear_temperature_ratio(
@@ -421,7 +421,7 @@ fn generic_linear_temperature_i64_example() {
             den: i64::try_from(value.denom()).unwrap(),
         }
     };
-    let mut out: RmRatio = Default::default();
+    let mut out: RmRatio = RmRatio::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_generic_linear_temperature_i64(
@@ -443,7 +443,7 @@ fn generic_linear_temperature_i64_example() {
 #[test]
 fn haurwitz_ghi_f32_example() {
     let expected: f32 = ricemath_solar::clearsky::haurwitz_ghi(90.0_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe { rm_solar_haurwitz_ghi_f32(90.0, &raw mut out, core::ptr::null_mut()) };
     assert_eq!(code, 0);
@@ -456,7 +456,7 @@ fn ineichen_perez_f32_example() {
         ricemath_solar::clearsky::ineichen_perez(90.0_f32, 1.0_f32, 3.0_f32, 0.0_f32, 1361.0_f32)
             .unwrap()
             .into();
-    let mut out: RmSolarComponents<f32> = Default::default();
+    let mut out: RmSolarComponents<f32> = RmSolarComponents::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_ineichen_perez_f32(
@@ -477,7 +477,7 @@ fn ineichen_perez_f32_example() {
 fn clearness_index_f32_example() {
     let expected: f32 =
         ricemath_solar::decomposition::clearness_index(500.0_f32, 0.0_f32, 1000.0_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_clearness_index_f32(500.0, 0.0, 1000.0, &raw mut out, core::ptr::null_mut())
@@ -489,7 +489,7 @@ fn clearness_index_f32_example() {
 #[test]
 fn erbs_diffuse_fraction_f32_example() {
     let expected: f32 = ricemath_solar::decomposition::erbs_diffuse_fraction(0.5_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code =
         unsafe { rm_solar_erbs_diffuse_fraction_f32(0.5, &raw mut out, core::ptr::null_mut()) };
@@ -503,7 +503,7 @@ fn erbs_f32_example() {
         ricemath_solar::decomposition::erbs(500.0_f32, 89.0_f32, 1361.0_f32)
             .unwrap()
             .into();
-    let mut out: RmSolarComponents<f32> = Default::default();
+    let mut out: RmSolarComponents<f32> = RmSolarComponents::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code =
         unsafe { rm_solar_erbs_f32(500.0, 89.0, 1361.0, &raw mut out, core::ptr::null_mut()) };
@@ -515,7 +515,7 @@ fn erbs_f32_example() {
 fn boland_diffuse_fraction_f32_example() {
     let expected: f32 =
         ricemath_solar::decomposition::boland_diffuse_fraction(0.5_f32, 6.63_f32, 0.5_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_boland_diffuse_fraction_f32(0.5, 6.63, 0.5, &raw mut out, core::ptr::null_mut())
@@ -530,7 +530,7 @@ fn boland_f32_example() {
         ricemath_solar::decomposition::boland(500.0_f32, 40.0_f32, 1361.0_f32, 6.63_f32, 0.5_f32)
             .unwrap()
             .into();
-    let mut out: RmSolarComponents<f32> = Default::default();
+    let mut out: RmSolarComponents<f32> = RmSolarComponents::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_boland_f32(
@@ -551,7 +551,7 @@ fn boland_f32_example() {
 fn orgill_hollands_diffuse_fraction_f32_example() {
     let expected: f32 =
         ricemath_solar::decomposition::orgill_hollands_diffuse_fraction(0.0_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_orgill_hollands_diffuse_fraction_f32(0.0, &raw mut out, core::ptr::null_mut())
@@ -566,7 +566,7 @@ fn orgill_hollands_f32_example() {
         ricemath_solar::decomposition::orgill_hollands(500.0_f32, 89.0_f32, 1361.0_f32)
             .unwrap()
             .into();
-    let mut out: RmSolarComponents<f32> = Default::default();
+    let mut out: RmSolarComponents<f32> = RmSolarComponents::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_orgill_hollands_f32(500.0, 89.0, 1361.0, &raw mut out, core::ptr::null_mut())
@@ -579,7 +579,7 @@ fn orgill_hollands_f32_example() {
 fn closure_dni_f32_example() {
     let expected: f32 =
         ricemath_solar::decomposition::closure_dni(500.0_f32, 100.0_f32, 0.0_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code =
         unsafe { rm_solar_closure_dni_f32(500.0, 100.0, 0.0, &raw mut out, core::ptr::null_mut()) };
@@ -591,7 +591,7 @@ fn closure_dni_f32_example() {
 fn closure_ghi_f32_example() {
     let expected: f32 =
         ricemath_solar::decomposition::closure_ghi(400.0_f32, 100.0_f32, 0.0_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code =
         unsafe { rm_solar_closure_ghi_f32(400.0, 100.0, 0.0, &raw mut out, core::ptr::null_mut()) };
@@ -603,7 +603,7 @@ fn closure_ghi_f32_example() {
 fn closure_dhi_f32_example() {
     let expected: f32 =
         ricemath_solar::decomposition::closure_dhi(500.0_f32, 400.0_f32, 0.0_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code =
         unsafe { rm_solar_closure_dhi_f32(500.0, 400.0, 0.0, &raw mut out, core::ptr::null_mut()) };
@@ -615,7 +615,7 @@ fn closure_dhi_f32_example() {
 fn clearsky_index_f32_example() {
     let expected: f32 =
         ricemath_solar::decomposition::clearsky_index(500.0_f32, 1000.0_f32, 2.0_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_clearsky_index_f32(500.0, 1000.0, 2.0, &raw mut out, core::ptr::null_mut())
@@ -627,7 +627,7 @@ fn clearsky_index_f32_example() {
 #[test]
 fn airmass_kasten1966_f32_example() {
     let expected: f32 = ricemath_solar::decomposition::airmass_kasten1966(0.0_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe { rm_solar_airmass_kasten1966_f32(0.0, &raw mut out, core::ptr::null_mut()) };
     assert_eq!(code, 0);
@@ -637,7 +637,7 @@ fn airmass_kasten1966_f32_example() {
 #[test]
 fn disc_kn_f32_example() {
     let expected: f32 = ricemath_solar::decomposition::disc_kn(0.5_f32, 1.5_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe { rm_solar_disc_kn_f32(0.5, 1.5, &raw mut out, core::ptr::null_mut()) };
     assert_eq!(code, 0);
@@ -648,7 +648,7 @@ fn disc_kn_f32_example() {
 fn disc_f32_example() {
     let expected: f32 =
         ricemath_solar::decomposition::disc(600.0_f32, 40.0_f32, 1361.0_f32, 1.3_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_disc_f32(
@@ -667,7 +667,7 @@ fn disc_f32_example() {
 #[test]
 fn delta_t_f32_example() {
     let expected: f32 = ricemath_solar::delta_t::delta_t(2024.5_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe { rm_solar_delta_t_f32(2024.5, &raw mut out, core::ptr::null_mut()) };
     assert_eq!(code, 0);
@@ -679,7 +679,7 @@ fn cos_angle_of_incidence_f32_example() {
     let expected: f32 =
         ricemath_solar::geometry::cos_angle_of_incidence(0.0_f32, 180.0_f32, 0.0_f32, 90.0_f32)
             .unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_cos_angle_of_incidence_f32(
@@ -698,7 +698,7 @@ fn cos_angle_of_incidence_f32_example() {
 #[test]
 fn relative_air_mass_f32_example() {
     let expected: f32 = ricemath_solar::geometry::relative_air_mass(60.0_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe { rm_solar_relative_air_mass_f32(60.0, &raw mut out, core::ptr::null_mut()) };
     assert_eq!(code, 0);
@@ -709,7 +709,7 @@ fn relative_air_mass_f32_example() {
 fn absolute_air_mass_f32_example() {
     let expected: f32 =
         ricemath_solar::geometry::absolute_air_mass(2.0_f32, 101_325.0_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_absolute_air_mass_f32(2.0, 101_325.0, &raw mut out, core::ptr::null_mut())
@@ -729,13 +729,13 @@ fn absolute_air_mass_ratio_example() {
             den: i64::try_from(value.denom()).unwrap(),
         }
     };
-    let mut out: RmRatio = Default::default();
+    let mut out: RmRatio = RmRatio::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_absolute_air_mass_ratio(
             RmRatio { num: 2, den: 1 },
             RmRatio {
-                num: 101325,
+                num: 101_325,
                 den: 1,
             },
             &raw mut out,
@@ -755,10 +755,10 @@ fn absolute_air_mass_i64_example() {
             den: i64::try_from(value.denom()).unwrap(),
         }
     };
-    let mut out: RmRatio = Default::default();
+    let mut out: RmRatio = RmRatio::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code =
-        unsafe { rm_solar_absolute_air_mass_i64(2, 101325, &raw mut out, core::ptr::null_mut()) };
+        unsafe { rm_solar_absolute_air_mass_i64(2, 101_325, &raw mut out, core::ptr::null_mut()) };
     assert_eq!(code, 0);
     assert_eq!(out, expected);
 }
@@ -767,7 +767,7 @@ fn absolute_air_mass_i64_example() {
 fn extraterrestrial_irradiance_f32_example() {
     let expected: f32 =
         ricemath_solar::geometry::extraterrestrial_irradiance(1.0_f32, 1361.0_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_extraterrestrial_irradiance_f32(1.0, 1361.0, &raw mut out, core::ptr::null_mut())
@@ -781,7 +781,7 @@ fn tracker_ideal_rotation_f32_example() {
     let expected: f32 =
         ricemath_solar::geometry::tracker_ideal_rotation(40.0_f32, 180.0_f32, 0.0_f32, 180.0_f32)
             .unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_tracker_ideal_rotation_f32(
@@ -803,7 +803,7 @@ fn tracker_rotation_f32_example() {
         80.0_f32, 100.0_f32, 0.0_f32, 180.0_f32, 60.0_f32, 0.4_f32, true,
     )
     .unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_tracker_rotation_f32(
@@ -828,7 +828,7 @@ fn tracker_surface_f32_example() {
         ricemath_solar::geometry::tracker_surface(30.0_f32, 0.0_f32, 180.0_f32)
             .unwrap()
             .into();
-    let mut out: RmSolarSurfaceOrientationF32 = Default::default();
+    let mut out: RmSolarSurfaceOrientationF32 = RmSolarSurfaceOrientationF32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_tracker_surface_f32(30.0, 0.0, 180.0, &raw mut out, core::ptr::null_mut())
@@ -840,7 +840,7 @@ fn tracker_surface_f32_example() {
 #[test]
 fn profile_angle_f32_example() {
     let expected: f32 = ricemath_solar::geometry::profile_angle(0.0_f32, 0.0_f32, 0.0_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code =
         unsafe { rm_solar_profile_angle_f32(0.0, 0.0, 0.0, &raw mut out, core::ptr::null_mut()) };
@@ -852,7 +852,7 @@ fn profile_angle_f32_example() {
 fn masking_angle_f32_example() {
     let expected: f32 =
         ricemath_solar::geometry::masking_angle(30.0_f32, 0.5_f32, 1.0_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code =
         unsafe { rm_solar_masking_angle_f32(30.0, 0.5, 1.0, &raw mut out, core::ptr::null_mut()) };
@@ -864,7 +864,7 @@ fn masking_angle_f32_example() {
 fn row_shaded_fraction_f32_example() {
     let expected: f32 =
         ricemath_solar::geometry::row_shaded_fraction(60.0_f32, 30.0_f32, 0.3_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_row_shaded_fraction_f32(60.0, 30.0, 0.3, &raw mut out, core::ptr::null_mut())
@@ -876,7 +876,7 @@ fn row_shaded_fraction_f32_example() {
 #[test]
 fn masked_sky_view_factor_f32_example() {
     let expected: f32 = ricemath_solar::geometry::masked_sky_view_factor(0.0_f32, 0.0_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_masked_sky_view_factor_f32(0.0, 0.0, &raw mut out, core::ptr::null_mut())
@@ -888,7 +888,7 @@ fn masked_sky_view_factor_f32_example() {
 #[test]
 fn ashrae_iam_f32_example() {
     let expected: f32 = ricemath_solar::iam::ashrae_iam(0.0_f32, 0.05_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe { rm_solar_ashrae_iam_f32(0.0, 0.05, &raw mut out, core::ptr::null_mut()) };
     assert_eq!(code, 0);
@@ -898,7 +898,7 @@ fn ashrae_iam_f32_example() {
 #[test]
 fn martin_ruiz_iam_f32_example() {
     let expected: f32 = ricemath_solar::iam::martin_ruiz_iam(0.0_f32, 0.16_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code =
         unsafe { rm_solar_martin_ruiz_iam_f32(0.0, 0.16, &raw mut out, core::ptr::null_mut()) };
@@ -910,7 +910,7 @@ fn martin_ruiz_iam_f32_example() {
 fn physical_iam_f32_example() {
     let expected: f32 =
         ricemath_solar::iam::physical_iam(0.0_f32, 1.526_f32, 4.0_f32, 0.002_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_physical_iam_f32(0.0, 1.526, 4.0, 0.002, &raw mut out, core::ptr::null_mut())
@@ -922,7 +922,7 @@ fn physical_iam_f32_example() {
 #[test]
 fn schlick_iam_f32_example() {
     let expected: f32 = ricemath_solar::iam::schlick_iam(0.0_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe { rm_solar_schlick_iam_f32(0.0, &raw mut out, core::ptr::null_mut()) };
     assert_eq!(code, 0);
@@ -933,12 +933,12 @@ fn schlick_iam_f32_example() {
 fn sapm_iam_f32_example() {
     let expected: f32 =
         ricemath_solar::iam::sapm_iam(30.0_f32, &[1.0, 0.0, 0.0, 0.0, 0.0, 0.0]).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_sapm_iam_f32(
             30.0,
-            (&[1.0, 0.0, 0.0, 0.0, 0.0, 0.0]).as_ptr(),
+            ([1.0, 0.0, 0.0, 0.0, 0.0, 0.0]).as_ptr(),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -951,14 +951,14 @@ fn sapm_iam_f32_example() {
 fn table_iam_f32_example() {
     let expected: f32 =
         ricemath_solar::iam::table_iam(30.0_f32, &[0.0, 60.0, 90.0], &[1.0, 0.8, 0.0]).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_table_iam_f32(
             30.0,
-            (&[0.0, 60.0, 90.0]).as_ptr(),
+            ([0.0, 60.0, 90.0]).as_ptr(),
             3,
-            (&[1.0, 0.8, 0.0]).as_ptr(),
+            ([1.0, 0.8, 0.0]).as_ptr(),
             3,
             &raw mut out,
             core::ptr::null_mut(),
@@ -971,7 +971,7 @@ fn table_iam_f32_example() {
 #[test]
 fn hour_angle_f32_example() {
     let expected: f32 = ricemath_solar::position::hour_angle(12.0_f32, 0.0_f32, 0.0_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code =
         unsafe { rm_solar_hour_angle_f32(12.0, 0.0, 0.0, &raw mut out, core::ptr::null_mut()) };
@@ -985,7 +985,7 @@ fn analytic_sun_position_f32_example() {
         ricemath_solar::position::analytic_sun_position(40.0_f32, 0.0_f32, 0.0_f32)
             .unwrap()
             .into();
-    let mut out: RmSolarAnalyticPositionF32 = Default::default();
+    let mut out: RmSolarAnalyticPositionF32 = RmSolarAnalyticPositionF32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_analytic_sun_position_f32(40.0, 0.0, 0.0, &raw mut out, core::ptr::null_mut())
@@ -997,7 +997,7 @@ fn analytic_sun_position_f32_example() {
 #[test]
 fn sunset_hour_angle_f32_example() {
     let expected: f32 = ricemath_solar::position::sunset_hour_angle(0.0_f32, 0.0_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code =
         unsafe { rm_solar_sunset_hour_angle_f32(0.0, 0.0, &raw mut out, core::ptr::null_mut()) };
@@ -1011,7 +1011,7 @@ fn daily_extraterrestrial_horizontal_f32_example() {
         80.0_f32, -24.0_f32, 1361.0_f32,
     )
     .unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_daily_extraterrestrial_horizontal_f32(
@@ -1038,11 +1038,11 @@ fn desoto_parameters_f32_example() {
         300.0_f32,
         0.3_f32,
         1.121_f32,
-        -0.0002677_f32,
+        -0.000_267_7_f32,
     )
     .unwrap()
     .into();
-    let mut out: RmSolarDesoto<f32> = Default::default();
+    let mut out: RmSolarDesoto<f32> = RmSolarDesoto::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_desoto_parameters_f32(
@@ -1055,7 +1055,7 @@ fn desoto_parameters_f32_example() {
             300.0,
             0.3,
             1.121,
-            -0.0002677,
+            -0.000_267_7,
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -1070,7 +1070,7 @@ fn current_at_voltage_f32_example() {
         0.0_f32, 6.0_f32, 1e-10_f32, 1.8_f32, 0.3_f32, 300.0_f32,
     )
     .unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_current_at_voltage_f32(
@@ -1094,7 +1094,7 @@ fn voltage_at_current_f32_example() {
         0.0_f32, 6.0_f32, 1e-10_f32, 1.8_f32, 0.3_f32, 300.0_f32,
     )
     .unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_voltage_at_current_f32(
@@ -1118,7 +1118,7 @@ fn open_circuit_voltage_f32_example() {
         6.0_f32, 1e-10_f32, 1.8_f32, 0.3_f32, 300.0_f32,
     )
     .unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_open_circuit_voltage_f32(
@@ -1141,7 +1141,7 @@ fn short_circuit_current_f32_example() {
         6.0_f32, 1e-10_f32, 1.8_f32, 0.0_f32, 300.0_f32,
     )
     .unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_short_circuit_current_f32(
@@ -1165,7 +1165,7 @@ fn max_power_point_f32_example() {
     )
     .unwrap()
     .into();
-    let mut out: RmSolarMaxPower<f32> = Default::default();
+    let mut out: RmSolarMaxPower<f32> = RmSolarMaxPower::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_max_power_point_f32(
@@ -1185,7 +1185,7 @@ fn max_power_point_f32_example() {
 #[test]
 fn julian_day_f32_example() {
     let expected: f32 = ricemath_solar::time::julian_day_f32(2000, 1, 1.5_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code =
         unsafe { rm_solar_julian_day_f32(2000, 1, 1.5, &raw mut out, core::ptr::null_mut()) };
@@ -1196,7 +1196,7 @@ fn julian_day_f32_example() {
 #[test]
 fn unix_to_julian_day_f32_example() {
     let expected: f32 = ricemath_solar::time::unix_to_julian_day_f32(946_728_000.0_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_unix_to_julian_day_f32(946_728_000.0, &raw mut out, core::ptr::null_mut())
@@ -1214,12 +1214,12 @@ fn unix_to_julian_day_ratio_example() {
             den: i64::try_from(value.denom()).unwrap(),
         }
     };
-    let mut out: RmRatio = Default::default();
+    let mut out: RmRatio = RmRatio::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_unix_to_julian_day_ratio(
             RmRatio {
-                num: 946728000,
+                num: 946_728_000,
                 den: 1,
             },
             &raw mut out,
@@ -1239,10 +1239,11 @@ fn unix_to_julian_day_i64_example() {
             den: i64::try_from(value.denom()).unwrap(),
         }
     };
-    let mut out: RmRatio = Default::default();
+    let mut out: RmRatio = RmRatio::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
-    let code =
-        unsafe { rm_solar_unix_to_julian_day_i64(946728000, &raw mut out, core::ptr::null_mut()) };
+    let code = unsafe {
+        rm_solar_unix_to_julian_day_i64(946_728_000, &raw mut out, core::ptr::null_mut())
+    };
     assert_eq!(code, 0);
     assert_eq!(out, expected);
 }
@@ -1251,7 +1252,7 @@ fn unix_to_julian_day_i64_example() {
 fn isotropic_sky_diffuse_f32_example() {
     let expected: f32 =
         ricemath_solar::transposition::isotropic_sky_diffuse(90.0_f32, 120.0_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_isotropic_sky_diffuse_f32(90.0, 120.0, &raw mut out, core::ptr::null_mut())
@@ -1264,7 +1265,7 @@ fn isotropic_sky_diffuse_f32_example() {
 fn ground_diffuse_f32_example() {
     let expected: f32 =
         ricemath_solar::transposition::ground_diffuse(90.0_f32, 800.0_f32, 0.25_f32).unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_ground_diffuse_f32(90.0, 800.0, 0.25, &raw mut out, core::ptr::null_mut())
@@ -1279,7 +1280,7 @@ fn beam_component_f32_example() {
         30.0_f32, 180.0_f32, 30.0_f32, 180.0_f32, 800.0_f32,
     )
     .unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_beam_component_f32(
@@ -1302,7 +1303,7 @@ fn hay_davies_sky_diffuse_f32_example() {
         30.0_f32, 180.0_f32, 40.0_f32, 180.0_f32, 0.0_f32, 120.0_f32, 1361.0_f32,
     )
     .unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_hay_davies_sky_diffuse_f32(
@@ -1327,7 +1328,7 @@ fn reindl_sky_diffuse_f32_example() {
         30.0_f32, 180.0_f32, 40.0_f32, 180.0_f32, 0.0_f32, 120.0_f32, 120.0_f32, 1361.0_f32,
     )
     .unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_reindl_sky_diffuse_f32(
@@ -1353,7 +1354,7 @@ fn klucher_sky_diffuse_f32_example() {
         0.0_f32, 180.0_f32, 40.0_f32, 180.0_f32, 120.0_f32, 120.0_f32,
     )
     .unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_klucher_sky_diffuse_f32(
@@ -1376,7 +1377,7 @@ fn king_sky_diffuse_f32_example() {
     let expected: f32 =
         ricemath_solar::transposition::king_sky_diffuse(0.0_f32, 40.0_f32, 900.0_f32, 120.0_f32)
             .unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_king_sky_diffuse_f32(0.0, 40.0, 900.0, 120.0, &raw mut out, core::ptr::null_mut())
@@ -1392,7 +1393,7 @@ fn perez_components_f32_example() {
     )
     .unwrap()
     .into();
-    let mut out: RmSolarPerezParts<f32> = Default::default();
+    let mut out: RmSolarPerezParts<f32> = RmSolarPerezParts::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_perez_components_f32(
@@ -1418,7 +1419,7 @@ fn perez_sky_diffuse_f32_example() {
         0.0_f32, 180.0_f32, 40.0_f32, 180.0_f32, 800.0_f32, 100.0_f32, 1361.0_f32, 1.3_f32,
     )
     .unwrap();
-    let mut out: f32 = Default::default();
+    let mut out: f32 = f32::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {
         rm_solar_perez_sky_diffuse_f32(

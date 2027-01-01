@@ -29,6 +29,8 @@ def rows() -> list[dict[str, str]]:
 
 def formatted(text: str) -> str:
     """Use the workspace formatter for reproducible Rust output."""
+    text = re.sub(r"(?<![\w.])(\d{5,})(?![\w.])", lambda m: f"{int(m[1]):_}", text)
+    text = text.replace("0.0002677", "0.000_267_7")
     result = subprocess.run(
         ["/usr/bin/env", "rustfmt", "--edition", "2024", "--emit", "stdout"],
         input=text,
@@ -86,7 +88,7 @@ def example_test(row: dict[str, str], form: str, header: str) -> str:
         if form == "f32":
             core_args.append(arg.replace("_f64", "") + ("_f32" if param.kind == "real" else ""))
             if arg.startswith("&["):
-                args.append(f"({arg}).as_ptr()")
+                args.append(f"({arg.removeprefix('&')}).as_ptr()")
                 if name == "table_iam":
                     args.append(str(len(forms.items_of(arg))))
             else:
@@ -119,7 +121,7 @@ def example_test(row: dict[str, str], form: str, header: str) -> str:
     return f"""#[test]
 fn {name}_{form}_example() {{
     let expected: {rust_type} = {expected}{conversion};
-    let mut out: {rust_type} = Default::default();
+    let mut out: {rust_type} = {rust_type.split("<")[0]}::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {{ {cname}({", ".join(args)}, &raw mut out, core::ptr::null_mut()) }};
     assert_eq!(code, 0);

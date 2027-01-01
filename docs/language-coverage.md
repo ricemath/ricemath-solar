@@ -813,10 +813,6 @@ finished functions.
 | wasm | `*_i64` | the forms of this language come with its own task |
 | wasm | `julian_day_f32` | the forms of this language come with its own task |
 | wasm | `unix_to_julian_day_f32` | the forms of this language come with its own task |
-| python | `*_ratio` | the forms of this language come with its own task |
-| python | `*_i64` | the forms of this language come with its own task |
-| python | `julian_day_f32` | the forms of this language come with its own task |
-| python | `unix_to_julian_day_f32` | the forms of this language come with its own task |
 | go | `*_ratio` | the forms of this language come with its own task |
 | go | `*_i64` | the forms of this language come with its own task |
 | go | `julian_day_f32` | the forms of this language come with its own task |

@@ -269,6 +269,13 @@ mod tests {
             .lines()
             .chain(optional.lines())
             .filter(is_declaration)
+            // Generated forms have their own per-index example and edge tests.
+            .filter(|line| {
+                let generated = include_str!("../src/number_forms.rs");
+                let name = line.split("rm_solar_").nth(1).unwrap_or_default()
+                    .split('(').next().unwrap_or_default();
+                !generated.contains(&format!("fn rm_solar_{name}("))
+            })
             .collect();
         // The optional header adds one declaration: rm_solar_note_text. The 6 DISC exports have no rows in values.tsv; tests/replay.rs replays tests/data/disc*.tsv for them.
         // The propagate and measured declarations are checked by tests/propagate.rs and tests/measured.rs.
