@@ -932,6 +932,8 @@ The R package has no 32-bit form of this function: the R numeric type is 64-bit,
 
 ### panel_energy_day
 
+**In plain words:** Gives the clear-sky energy that one panel receives in one day, in one record. Use it when you want the answer for a whole task and not the small functions one by one.
+
 Call `panel_energy_day(year, month, day, utc_offset_hours, site, panel, sky, steps)`. `site` is the six numbers of a site, `panel` is `c(tilt, azimuth, area_m2, efficiency)` and `sky` is `c(linke_turbidity, albedo, solar_constant, delta_t)`. `steps` is in [24, 86400].
 
 **Result:** a named vector: beam, sky_diffuse, ground_reflected, plane_energy and horizontal_energy in Wh/m^2, peak_irradiance in W/m^2, peak_hour (`NA` when the day has no peak hour), sun_hours, output_kwh in kWh and has_peak_hour.
