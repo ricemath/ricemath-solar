@@ -3042,7 +3042,7 @@ None None
 - It returns its f32 result as a Python `float`.
 - These functions have no `_f32` form: `julian_day`, `unix_to_julian_day`,
   `solar_position`, `spa_geocentric`, `spa_topocentric` and `sun_rise_transit_set`.
-- Six functions with an exact result have a `_ratio` form and an `_i64` form: `faiman_temperature`,
+- Seven functions with an exact result have a `_ratio` form and an `_i64` form: `faiman_temperature`,
   `pvsyst_temperature`, `ross_temperature`, `noct_simple_temperature`, `generic_linear_temperature`,
   `absolute_air_mass` and `unix_to_julian_day` (the `_ratio` and `_i64` functions use the C exports of the same names).
 - `NAME_ratio` takes `int` and `fractions.Fraction` (each part in 64 bits) and returns a `Fraction`.
@@ -3069,9 +3069,9 @@ print(solar.ross_temperature_ratio(800, 25, 45.0))
 Output:
 
 ```text
-OUT1
-OUT2
-OUT3
+50
+125/3
+50.0
 ```
 
 ### Uncertain numbers
