@@ -2,7 +2,7 @@
 
 Audit date: 2026-12-06, recheck 1 on 2026-12-07. Base of recheck 1: `e7e1f9c3260c913f2dfd368b28f6acf37acdecc4`. Grade: **B** (F2, F3, F4; F1 closed; F5 closed by fix r2-2). Current independent recheck 5 (2027-01-01): grade **B**; the final section records current findings. Earlier sections retain historical evidence.
 This checks the statements in `dod.md`; a passing gate alone does not establish every statement.
-The base contains 19 specs and 54 functions, rather than the 29 specs named in parts of the checklist.
+The original audit base contained 19 specs and 54 functions, rather than the 29 specs named in parts of the checklist; current counts are reported in recheck 5.
 `yes` means the cited evidence supports the statement; `no` identifies a counterexample or a missing required test; `SKIPPED` means the stated check lacks evidence. Every current SKIPPED item belongs to the source limit F4; current no rows belong to F6.
 
 Evidence commands use offline, locked cargo with `nice -n 10` and `-j 2`. Protected implementation paths are unchanged.
@@ -319,7 +319,10 @@ already exist and belong to their language gate steps; the full gate belongs to 
 
 ## Recheck 5 (2027-01-01)
 
-Reviewed base: `a3a96592ade14800cf9dde514976ed71d30dc753`. This independent recheck reruns
+Assigned base: `a3a96592ade14800cf9dde514976ed71d30dc753`. The reviewed checkout began at
+`f1ec0158684f522cafc800203e3b24caa76e44c4`, including the launcher-supplied repair merge.
+The footer identifies the assigned base; command results apply to this checkout with those repairs.
+This independent recheck reruns
 repair evidence; the word repaired in earlier sections is not used as proof. Historical
 findings above retain their original commands and dates; this section gives their current status.
 No implementation, protected oracle, fixture, task plan or gate condition is changed.
@@ -350,6 +353,8 @@ Focused command results (all cargo commands used `nice -n 10`, `--offline --lock
 - COBOL focused replay built with `cobc -x -free -I cobol/copy -I capi/include -static -o target/sverif/ureference cobol/tests/uncertain_reference.cob cobol/src/rmsolar_u.cob target/release/libricemath_solar_capi.a -ldl -lpthread -lm`. `target/sverif/ureference tests/data/uncertain_reference.tsv`: exit 0, `rows +0000000089 bad +0000000000 skipped +0000000024`. The skips prevent all-row closure.
 - Fortran focused replay built with `gfortran -Wall -Wextra -std=f2018 -J target/sverif/fortran -I target/sverif/fortran fortran/src/ricemath_solar.f90 fortran/src/ricemath_solar_uncertain.f90 fortran/test/uncertain_calls.f90 fortran/test/uncertain.f90 target/release/libricemath_solar_capi.a -ldl -lpthread -lm -o target/sverif/fortran/uncertain`. With `RICEMATH_SOLAR_UNCERTAIN_REFERENCE=tests/data/uncertain_reference.tsv`, the binary reports 113 reference rows passed. Compiler warnings point to `fortran/test/uncertain_calls.f90` SPA arms indexing 9 through 17 in arrays of size 8; those arms are outside this reference replay. This is a test-coverage limit, not a demonstrated core numerical failure.
 - MATLAB gateway built with `CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_solar_capi.a -ldl -lpthread -lm -o target/sverif/ricemath_solar_mex.mex`. `octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src','matlab/generated','target/sverif','matlab/tests'); [n,nmax]=test('matlab/tests/test_measured.m'); assert(n==nmax);"`: exit 0, 8/8 passed, with the expected near-limit warning.
+- Python bulk binding check (`python3 -m pytest -q -rs -p no:cacheprovider tests/test_bdd_bulk_bindings.py` with the same library environment): 8 passed, 1 skipped because pandas is not installed; the optional pandas path is not claimed as tested.
+- Regenerated validation JSON (`cargo run --quiet --example validation_report -- target/sverif/validation-report.json`) compares byte-for-byte equal with docs/validation-report.json.
 
 `mw-test` was tried first with the selected Rust paths. It selected 0 files and passed
 unsupported `--collect-only` to cargo (exit 1). The explicit focused cargo commands above

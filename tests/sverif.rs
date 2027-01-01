@@ -2431,6 +2431,7 @@ fn final_recheck_grade_matches_open_findings() {
             let previous = grades.iter().position(|grade| *grade == lowest).unwrap();
             lowest = grades[rank.max(previous)];
             open_statements.push_str(fields[4]);
+            open_statements.push(' ');
         } else {
             assert_eq!(fields[3], "closed");
         }
