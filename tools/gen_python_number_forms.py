@@ -45,20 +45,25 @@ def build() -> str:
     ]
     for name in names:
         params = parameters(name)
-        typed = ", ".join(f"{p}: int | Fraction | float" for p in params)
-        ints = ", ".join(f"{p}: int" for p in params)
-        args = ", ".join(params)
+        typed = "".join(f"    {p}: int | Fraction | float,\n" for p in params)
+        ints = "".join(f"    {p}: int,\n" for p in params)
+        if len(params) == 1:
+            args = f"({params[0]},)"
+        else:
+            args = "(\n" + "".join(f"{' ' * 12}{p},\n" for p in params) + " " * 8 + ")"
         lines.append(
-            f"\ndef {name}_ratio({typed}) -> Fraction | float:\n"
+            f"\n\ndef {name}_ratio(\n{typed}) -> Fraction | float:\n"
             f'    """Exact form of `{name}`; a float argument selects the plain form."""\n'
-            f'    return call_ratio("{name}", ({args},))\n\n'
-            f"\ndef {name}_i64({ints}) -> Fraction:\n"
-            f'    """Integer form of `{name}`: each argument is an int of 64 bits."""\n'
-            f'    return call_i64("{name}", ({args},))\n\n'
+            f'    return call_ratio(\n        "{name}",\n        {args},\n    )\n'
         )
-    allnames = ", ".join(f'"{n}_ratio", "{n}_i64"' for n in names)
-    lines.append(f"\n__all__ = [{allnames}]\n")
-    return "".join(lines).replace("\n\n\n\n", "\n\n\n")
+        lines.append(
+            f"\n\ndef {name}_i64(\n{ints}) -> Fraction:\n"
+            f'    """Integer form of `{name}`: each argument is an int of 64 bits."""\n'
+            f'    return call_i64(\n        "{name}",\n        {args},\n    )\n'
+        )
+    allnames = "".join(f'    "{n}_{f}",\n' for n in sorted(names) for f in ("i64", "ratio"))
+    lines.append(f"\n\n__all__ = [\n{allnames}]\n")
+    return "".join(lines)
 
 
 def main() -> int:
@@ -66,7 +71,11 @@ def main() -> int:
     text = build()
     if "--check" in sys.argv:
         ok = TARGET.is_file() and TARGET.read_text(encoding="utf-8") == text
-        print("python number forms current" if ok else "stale: run tools/gen_python_number_forms.py")
+        print(
+            "python number forms current"
+            if ok
+            else "stale: run tools/gen_python_number_forms.py"
+        )
         return 0 if ok else 1
     TARGET.write_text(text, encoding="utf-8")
     return 0

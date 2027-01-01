@@ -41,6 +41,15 @@ def _ratio_arg(value: object) -> _Ratio:
     return _Ratio(value.numerator, value.denominator)
 
 
+def _export(name: str, form: str, count: int) -> object:
+    """Return the C export with its argument types (the table of prototypes has no ratios)."""
+    function = getattr(LIB, f"rm_solar_{name}_{form}")
+    kind = _Ratio if form == "ratio" else ct.c_int64
+    function.argtypes = [kind] * count + [ct.POINTER(_Ratio), ct.POINTER(ErrorDetail)]
+    function.restype = ct.c_int32
+    return function
+
+
 def _run(function: object, arguments: list) -> Fraction:
     out, detail = _Ratio(), ErrorDetail()
     check(function(*arguments, ct.byref(out), ct.byref(detail)), detail)  # type: ignore[operator]
@@ -54,7 +63,7 @@ def call_ratio(name: str, values: tuple) -> Fraction | float:
         from . import _functions  # the plain form keeps its bits
 
         return getattr(_functions, name)(*(_as_float(v) for v in values))
-    return _run(getattr(LIB, f"rm_solar_{name}_ratio"), [_ratio_arg(v) for v in values])
+    return _run(_export(name, "ratio", len(values)), [_ratio_arg(v) for v in values])
 
 
 def call_i64(name: str, values: tuple) -> Fraction:
@@ -65,4 +74,4 @@ def call_i64(name: str, values: tuple) -> Fraction:
             raise TypeError(f"expected int, got {type(value).__name__}")
         if not -_INT64 <= value < _INT64:
             raise ValueError(f"{value} does not fit 64 bits")
-    return _run(getattr(LIB, f"rm_solar_{name}_i64"), list(values))
+    return _run(_export(name, "i64", len(values)), list(values))
