@@ -24,6 +24,7 @@
 #define UDF(fn, id, shape, help) {"xll_" #fn, "SOLAR." #id, TYPE_##shape, help, 0},
 typedef struct { const char *proc; const char *name; const char *type; const char *help; unsigned seen; } Row;
 static Row rows[] = {
+    {"xll_version", "SOLAR.VERSION", "Q$", "C library version text", 0},
     {"xll_panel_energy_day", "SOLAR.PANEL_ENERGY_DAY", TYPE_PD, HELP_PD, 0},
 #include "udf_list.h"
 };
@@ -119,12 +120,16 @@ int main(int argc, char **argv) {
     check(open != NULL && close != NULL && manager != NULL, "lifecycle exports");
     if (open == NULL || close == NULL || manager == NULL) { (void)FreeLibrary(library); return 2; }
     check(open() == 1 && freed == 1, "open and free module name");
-    check(sizeof(rows) / sizeof(rows[0]) == 67, "all 67 C exports have UDF rows");
+    check(sizeof(rows) / sizeof(rows[0]) == 68, "all 68 worksheet exports have UDF rows");
     for (size_t index = 0; index < sizeof(rows) / sizeof(rows[0]); ++index) { check(rows[index].seen == 1, "each UDF registered once"); }
     check(argc >= 4 && replay(library, argv[2], argv[3]) == 0, "fixture replay and C export coverage");
     for (size_t index = 0; index < sizeof(urows) / sizeof(urows[0]); ++index) { check(urows[index].seen == 1, "each _U UDF registered once"); }
     check(argc >= 4 && uncertain_replay(library, argv[3]) == 0, "uncertain reference replay");
     check(argc >= 4 && diode_replay(library, argv[3]) == 0, "single-diode reference replay");
+    typedef XLOPER12 *(WINAPI *Version)(void);
+    Version version; LOAD(version, library, "xll_version");
+    check(version != NULL, "version export");
+    if (version != NULL) { check(equal(version(), rm_solar_version()), "version text matches C library"); }
     adapter_checks(library);
     panel_energy_checks(library);
     check(docs_check(library) == 0, "document function list and example");

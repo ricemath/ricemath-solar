@@ -35,6 +35,8 @@ finished functions.
 | ada | `boland_f32_u` | the name is Boland, the Measured overload; its result includes the gradient (ada/src/ricemath_solar-decomposition.ads). |
 | ada | `boland_propagate` | the name is Boland, the Measured overload; its result includes the gradient (ada/src/ricemath_solar-decomposition.ads). |
 | ada | `boland_u` | the name is Boland, the Measured overload; its result includes the gradient (ada/src/ricemath_solar-decomposition.ads). |
+| ada | `call` | The native Ada API uses statically instantiated Generic_Models and typed Result records, not the C runtime function table. The numeric C dispatch ABI requires linking the C library, which this Ada project does not link; call the typed model in an Ada array loop. |
+| ada | `call_stats` | The C entry point consumes its runtime function identifier and a pointer-backed mutable rm_solar_bulk_stats record. Native Ada uses typed generic models without C registry linkage or the C statistics state ABI; compute statistics over the typed results. |
 | ada | `clearness_index_f32` | the name is Clearness_Index in Generic_Models instantiated with Float (ada/src/ricemath_solar-decomposition.ads). |
 | ada | `clearness_index_f32_u` | the name is Clearness_Index, the Measured overload; its result includes the gradient (ada/src/ricemath_solar-decomposition.ads). |
 | ada | `clearness_index_propagate` | the name is Clearness_Index, the Measured overload; its result includes the gradient (ada/src/ricemath_solar-decomposition.ads). |
@@ -86,6 +88,7 @@ finished functions.
 | ada | `faiman_temperature_f32_u` | the name is Faiman_Temperature, the Measured overload; its result includes the gradient (ada/src/ricemath_solar-cell_temperature.ads). |
 | ada | `faiman_temperature_propagate` | the name is Faiman_Temperature, the Measured overload; its result includes the gradient (ada/src/ricemath_solar-cell_temperature.ads). |
 | ada | `faiman_temperature_u` | the name is Faiman_Temperature, the Measured overload; its result includes the gradient (ada/src/ricemath_solar-cell_temperature.ads). |
+| ada | `function_id` | The numeric identifiers belong to the C runtime dispatch table. Native Ada Generic_Models instances have typed subprograms and no shared C registry or C library linkage; select the subprogram by its Ada name. |
 | ada | `generic_linear_temperature_f32` | the name is Generic_Linear_Temperature in Generic_Models instantiated with Float (ada/src/ricemath_solar-cell_temperature.ads). |
 | ada | `generic_linear_temperature_f32_u` | the name is Generic_Linear_Temperature, the Measured overload; its result includes the gradient (ada/src/ricemath_solar-cell_temperature.ads). |
 | ada | `generic_linear_temperature_propagate` | the name is Generic_Linear_Temperature, the Measured overload; its result includes the gradient (ada/src/ricemath_solar-cell_temperature.ads). |
@@ -203,6 +206,7 @@ finished functions.
 | ada | `spa_geocentric_u` | the name is Spa_Geocentric, the Measured overload; its result includes the gradient (ada/src/ricemath_solar-spa_geocentric.ads). |
 | ada | `spa_topocentric_propagate` | the name is Spa_Topocentric, the Measured overload; its result includes the gradient (ada/src/ricemath_solar-spa_topocentric.ads). |
 | ada | `spa_topocentric_u` | the name is Spa_Topocentric, the Measured overload; its result includes the gradient (ada/src/ricemath_solar-spa_topocentric.ads). |
+| ada | `stats_merge` | The C merge consumes opaque running-summary state in rm_solar_bulk_stats, produced by C bulk calls. Native Ada models do not link that C state ABI; an Ada result record cannot be passed as a C running summary. |
 | ada | `sun_rise_transit_set_propagate` | the name is Sun_Rise_Transit_Set, the Measured overload; its result includes the gradient (ada/src/ricemath_solar-position.ads). |
 | ada | `sun_rise_transit_set_u` | the name is Sun_Rise_Transit_Set, the Measured overload; its result includes the gradient (ada/src/ricemath_solar-position.ads). |
 | ada | `sunset_hour_angle_f32` | the name is Sunset_Hour_Angle in Generic_Models instantiated with Float (ada/src/ricemath_solar-position.ads). |
@@ -267,6 +271,12 @@ finished functions.
 | csharp | `sunset_hour_angle_u` | the name is SunsetHourAngle, the Measured overload; the result includes a gradient (csharp/src/Solar.Uncertain.cs). |
 | csharp | `tracker_ideal_rotation_u` | the name is TrackerIdealRotation, the Measured overload; the result includes a gradient (csharp/src/Solar.Uncertain.cs). |
 | csharp | `unix_to_julian_day_u` | the name is UnixToJulianDay, the Measured overload; the result includes a gradient (csharp/src/Solar.Uncertain.cs). |
+| excel | `call_stats` | The C call takes pointer arrays and a mutable rm_solar_bulk_stats record, including pointers to histogram bins and groups. Office.js custom functions exchange cell values and rectangular arrays, which cannot carry C pointers or a mutable native statistics record. |
+| excel | `function_id` | C bulk function identifiers identify the native C runtime dispatch table. Office.js calls the WebAssembly named methods, whose dispatch identifiers are a separate ABI; a C identifier cannot select a worksheet function. |
+| excel | `stats_merge` | The C merge requires mutable pointer-backed statistics records and their opaque running-summary state. Worksheet values do not carry native pointers or mutable accumulator ownership; cell summaries alone cannot reconstruct that state. |
+| excel-xll | `call_stats` | The C call requires pointer arrays and a mutable rm_solar_bulk_stats record containing histogram and group pointers. XLOPER12 worksheet arguments contain values or cell ranges, with no ownership contract for a persistent native accumulator. |
+| excel-xll | `function_id` | The C identifier selects a native bulk dispatch entry. This XLL registers named, typed worksheet functions rather than a generic bulk dispatcher; a numeric C identifier is not a callable Excel function reference. |
+| excel-xll | `stats_merge` | The C merge mutates a pointer-backed statistics record containing opaque running-summary state. XLOPER12 worksheet values have no native accumulator ownership or pointer representation; displayed summary cells are insufficient merge state. |
 | go | `absolute_air_mass_f32_u` | the name is AbsoluteAirMassU[float32]; the function uses the Float type parameter (go/uncertain_smooth.go). |
 | go | `airmass_kasten1966_f32` | the name is AirmassKasten1966[float32]; the function uses the Float type parameter (go/disc.go). |
 | go | `analytic_sun_position_f32` | the name is AnalyticSunPosition[float32]; the function uses the Float type parameter (go/position.go). |
