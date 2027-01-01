@@ -338,6 +338,7 @@ pub fn sapm_iam<T: Float>(aoi: T, b: &[T; 6]) -> Result<T, Error> {
     let v = v * aoi + b2;
     let v = v * aoi + b1;
     let v = v * aoi + b0;
+    // No NaN here: the inputs are finite and the polynomial has only products and sums, so max sees no NaN.
     value(v.max(T::ZERO))
 }
 

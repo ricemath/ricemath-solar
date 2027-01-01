@@ -116,23 +116,7 @@ type seam struct{ input, reason string }
 type seamEval func(x []float64, sel uint32) seamModel
 
 func variance(g, u []float64, r [][]float64) float64 {
-	v := 0.0
-	for i := range g {
-		for j := range g {
-			c := 0.0
-			switch {
-			case r != nil:
-				c = r[i][j]
-			case i == j:
-				c = 1
-			}
-			v += g[i] * g[j] * u[i] * u[j] * c
-		}
-	}
-	if v > 0 {
-		return v
-	}
-	return 0
+	return covarianceSum(g, u, r)
 }
 
 type resolved struct {
@@ -177,7 +161,11 @@ func bestSides(x, u []float64, r [][]float64, mask uint32, eval seamEval, m int)
 	for sub := mask; ; sub = (sub - 1) & mask {
 		out := eval(x, sub).out
 		for o := 0; o < m; o++ {
-			sd := math.Sqrt(variance(out[o].g, u, r))
+			sd := variance(out[o].g, u, r)
+			if !allFinite(out[o].g) {
+				// An infinite gradient is not a candidate; it counts as 0, as a NaN sum did before.
+				sd = 0
+			}
 			if sd >= bestSd[o] {
 				bestSd[o], bestG[o] = sd, out[o].g
 			}
@@ -235,7 +223,7 @@ func resolve(x, u []float64, r [][]float64, seams []seam, eval seamEval, m int) 
 	warn := ""
 	for q := 0; q < k; q++ {
 		d := base.dec[q]
-		sd := math.Sqrt(variance(d.g, u, r))
+		sd := variance(d.g, u, r)
 		if !(sd > 0 && math.Abs(d.v) <= 2*sd) {
 			continue
 		}
@@ -369,4 +357,14 @@ func seamP[T Float](sp spec, plain func(v []T) (T, error), seams []seam, eval se
 		return Propagated[T]{}, &ShapeError{"values", len(sp.names), len(values)}
 	}
 	return seamSingle(sp, func() (T, error) { return plain(values) }, values, stdDevs, corr, seams, eval, true)
+}
+
+// allFinite reports whether every entry of g is finite.
+func allFinite(g []float64) bool {
+	for _, x := range g {
+		if !finite64(x) {
+			return false
+		}
+	}
+	return true
 }

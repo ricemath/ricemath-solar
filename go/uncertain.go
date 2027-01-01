@@ -210,22 +210,74 @@ func validateInputs[T Float](sp spec, values, stdDevs []T, corr [][]T) error {
 	return nil
 }
 
-// covarianceSum is the sum over i and j of g[i] g[j] u[i] u[j] r[i][j]; nil r is the identity.
+// covarianceSum is the standard deviation of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j];
+// nil r is the identity. A term with a zero deviation or a zero correlation is skipped, so inf * 0
+// never appears. When the plain sum is not finite it is redone by scaledCovarianceSum.
 func covarianceSum[T Float](g, u []float64, corr [][]T) float64 {
 	variance := 0.0
 	for i := range g {
 		for j := range g {
-			c := 0.0
-			switch {
-			case corr != nil:
-				c = float64(corr[i][j])
-			case i == j:
-				c = 1
+			c := correlationAt(corr, i, j)
+			if u[i] == 0 || u[j] == 0 || c == 0 {
+				continue
 			}
 			variance += g[i] * g[j] * u[i] * u[j] * c
 		}
 	}
-	return variance
+	if math.IsNaN(variance) || math.IsInf(variance, 0) {
+		return scaledCovarianceSum(g, u, corr)
+	}
+	if variance > 0 {
+		return math.Sqrt(variance)
+	}
+	return 0
+}
+
+// scaledCovarianceSum is the standard deviation with every term divided by m, the largest
+// |g[i] u[i]|: m * sqrt(max(0, sum)). It returns +Inf when m or the sum is not finite, so that the caller
+// reports "not available" and a NaN never reaches a comparison.
+func scaledCovarianceSum[T Float](g, u []float64, corr [][]T) float64 {
+	m := 0.0
+	for i := range g {
+		if u[i] != 0 {
+			m = math.Max(m, math.Abs(g[i]*u[i]))
+		}
+	}
+	if math.IsInf(m, 0) || math.IsNaN(m) {
+		return math.Inf(1)
+	}
+	if m == 0 {
+		return 0
+	}
+	sum := 0.0
+	for i := range g {
+		for j := range g {
+			c := correlationAt(corr, i, j)
+			if u[i] == 0 || u[j] == 0 || c == 0 {
+				continue
+			}
+			sum += (g[i] * u[i] / m) * (g[j] * u[j] / m) * c
+		}
+	}
+	if math.IsNaN(sum) {
+		return math.Inf(1)
+	}
+	result := m * math.Sqrt(math.Max(0, sum))
+	if math.IsInf(result, 0) || math.IsNaN(result) {
+		return math.Inf(1)
+	}
+	return result
+}
+
+// correlationAt is r[i][j] when a matrix is given, and the identity otherwise.
+func correlationAt[T Float](corr [][]T, i, j int) float64 {
+	switch {
+	case corr != nil:
+		return float64(corr[i][j])
+	case i == j:
+		return 1
+	}
+	return 0
 }
 
 func nearLimit[T Float](sp spec, values []T, u []float64) *Warning {
@@ -258,10 +310,7 @@ func assemble[T Float](sp spec, plain func() (T, error), values, stdDevs []T, co
 			g[i] = 0
 		}
 	}
-	sd := 0.0
-	if variance := covarianceSum(g, u, corr); variance > 0 {
-		sd = math.Sqrt(variance)
-	}
+	sd := covarianceSum(g, u, corr)
 	if !finite64(sd) {
 		return Propagated[T]{}, &UnavailableError{Reason: "std_dev"}
 	}
