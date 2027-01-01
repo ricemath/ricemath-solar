@@ -13,7 +13,8 @@ README = (PYTHON / "README.md").read_text(encoding="utf-8")
 
 
 EXAMPLE = re.compile(
-    r"```python\n((?:(?!```).)*)```\n\nOutput:\n\n```text\n((?:(?!```).)*)```", re.DOTALL
+    r"```python\n((?:(?!```).)*)```\n\nOutput:\n\n```text\n((?:(?!```).)*)```",
+    re.DOTALL,
 )
 
 
@@ -83,6 +84,8 @@ def test_every_function_is_named() -> None:
     """Given the exports, when compared, then the README names each function without _f32."""
     named = set(re.findall(r"`([a-z_0-9]+)`", README))
     functions = {
-        name for name in vars(solar)["__all__"] if name.islower() and not name.endswith("_f32")
+        name
+        for name in vars(solar)["__all__"]
+        if name.islower() and not name.endswith(("_f32", "_ratio", "_i64"))
     }
     assert functions <= named, functions - named

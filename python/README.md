@@ -3042,7 +3042,37 @@ None None
 - It returns its f32 result as a Python `float`.
 - These functions have no `_f32` form: `julian_day`, `unix_to_julian_day`,
   `solar_position`, `spa_geocentric`, `spa_topocentric` and `sun_rise_transit_set`.
+- Seven functions with an exact result have a `_ratio` form and an `_i64` form: `faiman_temperature`,
+  `pvsyst_temperature`, `ross_temperature`, `noct_simple_temperature`, `generic_linear_temperature`,
+  `absolute_air_mass` and `unix_to_julian_day` (the `_ratio` and `_i64` functions use the C exports of the same names).
+- `NAME_ratio` takes `int` and `fractions.Fraction` (each part in 64 bits) and returns a `Fraction`.
+  `NAME_i64` takes `int` only and returns a `Fraction`. `bool` is refused with `TypeError`.
+- A `float` among the arguments of `NAME_ratio` selects the plain function, with the same bits as before.
+  An `int` that a float cannot hold (above 2^53) is then a `ValueError`.
+- The `_f32` forms keep their names. The batch functions `faiman_temperature_batch`,
+  `pvsyst_temperature_batch` and `ross_temperature_batch` have no ratio or integer form here: their
+  outputs are lists, and the C binding has no entry point that converts a borrowed list without
+  workspace that the library would allocate.
+- `call_batch` and `call_batch_stats` have no ratio or integer form: they need nested borrowed buffers.
 - `__version__` gives the version string.
+
+```python
+from fractions import Fraction
+
+import pyrmathsolar as solar
+
+print(solar.ross_temperature_i64(800, 25, 45))
+print(solar.ross_temperature_ratio(Fraction(1600, 3), 25, 45))
+print(solar.ross_temperature_ratio(800, 25, 45.0))
+```
+
+Output:
+
+```text
+50
+125/3
+50.0
+```
 
 ### Uncertain numbers
 
