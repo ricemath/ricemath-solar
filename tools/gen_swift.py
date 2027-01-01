@@ -479,7 +479,8 @@ def split_functions() -> tuple[list[Func], list[Func], list[Func]]:
     """Return the plain, the measured and the propagate functions with a status number."""
     plain, measured, propagate = [], [], []
     for func in read_functions():
-        if func.name in NO_DETAIL or func.name.startswith(BULK_PREFIX) or func.name in EXTRA_REASONS:
+        if (func.name in NO_DETAIL or func.name.startswith(BULK_PREFIX)
+                or func.name in EXTRA_REASONS):
             continue
         form = classify(func)[1]
         if form == "propagate":

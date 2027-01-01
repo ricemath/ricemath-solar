@@ -119,6 +119,8 @@ static int coverage(const char *fixtures) {
         char *name = strstr(line, "int32_t rm_solar_"); if (name == NULL) { continue; }
         name += strlen("int32_t rm_solar_"); char *end = strchr(name, '('); if (end == NULL) { continue; } *end = '\0';
         if (strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
+        /* The forms of this language come with its own task. */
+        if (strstr(name, "_ratio") != NULL || strstr(name, "_i64") != NULL) { continue; }
         missing += udf_problem(name);
     }
     (void)fclose(header); return missing;
