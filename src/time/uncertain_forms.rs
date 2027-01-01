@@ -1,5 +1,5 @@
 //! The uncertain forms (`_u` and `_propagate`) of `unix_to_julian_day`. `julian_day` takes an
-//! integer year and month: it is an exact calendar function and is not in scope.
+//! integer year and month; its measured fractional-day form is in `crate::uncertain_rest`.
 
 use super::unix_to_julian_day;
 use crate::Float;
