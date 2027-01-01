@@ -1,9 +1,9 @@
 # SVERIF report
 
-Audit date: 2026-12-06, recheck 1 on 2026-12-07. Base of recheck 1: `e7e1f9c3260c913f2dfd368b28f6acf37acdecc4`. Grade: **B** (F2, F3, F4; F1 closed; F5 closed by fix r2-2). After recheck 3 (2026-12-07): grade **B**, only F4 open (see the last section).
+Audit date: 2026-12-06, recheck 1 on 2026-12-07. Base of recheck 1: `e7e1f9c3260c913f2dfd368b28f6acf37acdecc4`. Grade: **B** (F2, F3, F4; F1 closed; F5 closed by fix r2-2). Current independent recheck 5 (2027-01-01): grade **B**; the final section records current findings. Earlier sections retain historical evidence.
 This checks the statements in `dod.md`; a passing gate alone does not establish every statement.
 The base contains 19 specs and 54 functions, rather than the 29 specs named in parts of the checklist.
-`yes` means the cited evidence supports the statement; `no` identifies a counterexample or a missing required test; `SKIPPED` means the stated check lacks evidence. Every SKIPPED item belongs to F4.
+`yes` means the cited evidence supports the statement; `no` identifies a counterexample or a missing required test; `SKIPPED` means the stated check lacks evidence. Every current SKIPPED item belongs to the source limit F4; current no rows belong to F6.
 
 Evidence commands use offline, locked cargo with `nice -n 10` and `-j 2`. Protected implementation paths are unchanged.
 
@@ -111,7 +111,7 @@ Evidence commands use offline, locked cargo with `nice -n 10` and `-j 2`. Protec
 | D7.10 | yes | Gate includes cargo test --no-default-features; internal tests use core/Float, with std-only display test explicitly feature-gated. |
 
 
-## Findings and reproducible evidence
+## Historical findings and reproducible evidence
 
 **F1 — C, closed in recheck 1 — D4.17: tracker azimuth excludes its own endpoint.** The public doc of `geometry::tracker_surface` promises `[0, 360)`. Input `(rotation=0, axis_tilt=30, axis_azimuth=180)` must therefore have azimuth below 360; the mathematical normal points north (0 degrees). The actual f64 azimuth is 360. This uses a documented range/property, not a typed numerical reference fixture. `tests/sverif.rs::tracker_surface_azimuth_is_below_360` reproduces it and is ignored with the F1 reason. No implementation fix is made here.
 
@@ -316,4 +316,26 @@ wrapper or metadata helper. C parity does not establish foreign-runtime parity. 
 therefore record explicit limits rather than unsupported yes results. The remaining runtime tests
 already exist and belong to their language gate steps; the full gate belongs to the factory.
 
-SVERIF: B 2026-12-26 7c2dac43fc2f7ee43e622f896d10a7fc661bb905
+
+## Recheck 5 (2027-01-01)
+
+Reviewed base: `a3a96592ade14800cf9dde514976ed71d30dc753`. This independent recheck reruns
+repair evidence; the word repaired in earlier sections is not used as proof. Historical
+findings above retain their original commands and dates; this section gives their current status.
+No implementation, protected oracle, fixture, task plan or gate condition is changed.
+
+| Finding | Grade | Status | Statements | Evidence |
+|---|---|---|---|---|
+| F1 | A | closed | D4.17 | `cargo test --offline --locked -j 2 --test sverif`: `tracker_surface_azimuth_is_below_360` passes without ignore. |
+| F2 | A | closed | D2.6 D3.2 D3.3 D3.8 D4.15 D7.1 D7.5 D7.7 | The focused sverif suite reruns fresh points, range ends, special values, properties and `geocentric_rotation_mutant_is_killed`; fixture MANIFEST and self-test checks rerun separately. This does not claim a new mutation campaign. |
+| F3 | A | closed | D1.10 D2.18 D5.13 D6.1 D6.2 D6.5 D6.8 D7.8 | Documentation checks and existing sverif f32 comparisons rerun; historical closure concerned documentation contracts, not permission to skip the current factory gate. |
+| F4 | B | open source limit | D1.14 D2.17 | `python3 -I -c "import importlib.util as u; print(u.find_spec('fluids'))"` gives `None`; supplied source inventory contains no SPA paper or permitted upstream public index. No source-code inspection or paper locator is substituted. |
+| F5 | A | closed | D4.7 | `cargo test --offline --locked -j 2 --test sverif`: `original_properties_both_types` and `extended_properties_both_types` pass with the corrected Erbs interval. |
+| F6 | B | open | D5.15 D6.10 D6.11 | Numerical repair and conversion tests pass; remaining binding/specification/documentation limits are stated individually below and in followups. |
+
+The lowest open grade is B (F4 and F6). No sampled numerical disagreement was found.
+A source limit retains its grade; lack of a permitted local source does not count as closure.
+The full gate is reserved for the factory by the session instruction and was not invoked here.
+No current `GATE GREEN` result is claimed by this recheck.
+
+SVERIF: B 2027-01-01 a3a96592ade14800cf9dde514976ed71d30dc753
