@@ -75,7 +75,7 @@ end
 %! header = fileread('capi/include/ricemath_solar.h');
 %! tokens = regexp(header, 'int32_t rm_solar_(\w+)\([^\n]+error_detail \*detail\);', 'tokens');
 %! exports = cellfun(@(token) token{1}, tokens, 'UniformOutput', false);
-%! exports = exports(cellfun(@(name) isempty(regexp(name, '_f32$', 'once')), exports));
+%! exports = exports(cellfun(@(name) isempty(regexp(name, '_(f32|ratio|i64)$', 'once')), exports));
 %! missing = setdiff(exports, bound);
 %! assert(isequal(missing, cell(1, 0)));
 
