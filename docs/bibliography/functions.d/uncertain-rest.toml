@@ -53,4 +53,3 @@ note = "Independent-input propagation; the underlying model remains separately d
 kind = "derived"
 method = "docs/methods/uncertain-rest.md#short_circuit_current_u"
 note = "Independent-input propagation; the underlying model remains separately documented."
-
