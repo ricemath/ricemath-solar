@@ -4,7 +4,7 @@
 import importlib
 from collections.abc import Sequence
 
-from . import _bulk
+from . import _bulk, _forms
 from ._names import FUNCTION_NAMES
 from ._whole_task import ClearSky, Panel, PanelEnergyDay, panel_energy_day
 
@@ -108,8 +108,6 @@ UncertainTopocentric = _RECORDS["UncertainTopocentric"]
 UncertainTrackerSurface = _RECORDS["UncertainTrackerSurface"]
 
 # Ratio and integer forms (generated): exact results as fractions.Fraction.
-from . import _forms
-
 for _name in _forms.__all__:
     globals()[_name] = getattr(_forms, _name)
 __all__ += _forms.__all__

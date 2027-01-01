@@ -46,24 +46,17 @@ def build() -> str:
         "from ._forms_core import call_i64, call_ratio\n",
     ]
     for name in names:
-        params = parameters(name)
-        typed = "".join(f"    {p}: Fraction | float,\n" for p in params)
-        ints = "".join(f"    {p}: int,\n" for p in params)
-        if len(params) == 1:
-            args = f"({params[0]},)"
-        else:
-            args = "(\n" + "".join(f"{' ' * 12}{p},\n" for p in params) + " " * 8 + ")"
         lines.extend(
             (
                 (
-                    f"\n\ndef {name}_ratio(\n{typed}) -> Fraction | float:\n"
+                    f"\n\ndef {name}_ratio(*values: Fraction | float) -> Fraction | float:\n"
                     f'    """Exact form of `{name}`; a float argument selects the plain form."""\n'
-                    f'    return call_ratio(\n        "{name}",\n        {args},\n    )\n'
+                    f'    return call_ratio("{name}", values)\n'
                 ),
                 (
-                    f"\n\ndef {name}_i64(\n{ints}) -> Fraction:\n"
+                    f"\n\ndef {name}_i64(*values: int) -> Fraction:\n"
                     f'    """Integer form of `{name}`: each argument is an int of 64 bits."""\n'
-                    f'    return call_i64(\n        "{name}",\n        {args},\n    )\n'
+                    f'    return call_i64("{name}", values)\n'
                 ),
             )
         )
@@ -77,8 +70,13 @@ def build() -> str:
 def stubs(current: str) -> str:
     """Return the stub file with the generated re-export block at its end."""
     head = current.split(MARK)[0].rstrip("\n") + "\n\n"
-    names = [f"{n}_{f}" for n in sorted(exact_rows()) for f in ("i64", "ratio")]
-    block = "".join(f"from ._forms import {n} as {n}\n" for n in names)
+    block = ""
+    for name in sorted(exact_rows()):
+        params = parameters(name)
+        typed = ", ".join(f"{p}: Fraction | float" for p in params)
+        ints = ", ".join(f"{p}: int" for p in params)
+        block += f"def {name}_i64({ints}) -> Fraction: ...\n"
+        block += f"def {name}_ratio({typed}) -> Fraction | float: ...\n"
     return head + MARK + block
 
 

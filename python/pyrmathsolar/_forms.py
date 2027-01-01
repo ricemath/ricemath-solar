@@ -6,260 +6,74 @@ from fractions import Fraction
 from ._forms_core import call_i64, call_ratio
 
 
-def faiman_temperature_ratio(
-    poa_global: Fraction | float,
-    temp_air: Fraction | float,
-    wind_speed: Fraction | float,
-    u0: Fraction | float,
-    u1: Fraction | float,
-) -> Fraction | float:
+def faiman_temperature_ratio(*values: Fraction | float) -> Fraction | float:
     """Exact form of `faiman_temperature`; a float argument selects the plain form."""
-    return call_ratio(
-        "faiman_temperature",
-        (
-            poa_global,
-            temp_air,
-            wind_speed,
-            u0,
-            u1,
-        ),
-    )
+    return call_ratio("faiman_temperature", values)
 
 
-def faiman_temperature_i64(
-    poa_global: int,
-    temp_air: int,
-    wind_speed: int,
-    u0: int,
-    u1: int,
-) -> Fraction:
+def faiman_temperature_i64(*values: int) -> Fraction:
     """Integer form of `faiman_temperature`: each argument is an int of 64 bits."""
-    return call_i64(
-        "faiman_temperature",
-        (
-            poa_global,
-            temp_air,
-            wind_speed,
-            u0,
-            u1,
-        ),
-    )
+    return call_i64("faiman_temperature", values)
 
 
-def pvsyst_temperature_ratio(
-    poa_global: Fraction | float,
-    temp_air: Fraction | float,
-    wind_speed: Fraction | float,
-    u_c: Fraction | float,
-    u_v: Fraction | float,
-    module_efficiency: Fraction | float,
-    alpha_absorption: Fraction | float,
-) -> Fraction | float:
+def pvsyst_temperature_ratio(*values: Fraction | float) -> Fraction | float:
     """Exact form of `pvsyst_temperature`; a float argument selects the plain form."""
-    return call_ratio(
-        "pvsyst_temperature",
-        (
-            poa_global,
-            temp_air,
-            wind_speed,
-            u_c,
-            u_v,
-            module_efficiency,
-            alpha_absorption,
-        ),
-    )
+    return call_ratio("pvsyst_temperature", values)
 
 
-def pvsyst_temperature_i64(
-    poa_global: int,
-    temp_air: int,
-    wind_speed: int,
-    u_c: int,
-    u_v: int,
-    module_efficiency: int,
-    alpha_absorption: int,
-) -> Fraction:
+def pvsyst_temperature_i64(*values: int) -> Fraction:
     """Integer form of `pvsyst_temperature`: each argument is an int of 64 bits."""
-    return call_i64(
-        "pvsyst_temperature",
-        (
-            poa_global,
-            temp_air,
-            wind_speed,
-            u_c,
-            u_v,
-            module_efficiency,
-            alpha_absorption,
-        ),
-    )
+    return call_i64("pvsyst_temperature", values)
 
 
-def ross_temperature_ratio(
-    poa_global: Fraction | float,
-    temp_air: Fraction | float,
-    noct: Fraction | float,
-) -> Fraction | float:
+def ross_temperature_ratio(*values: Fraction | float) -> Fraction | float:
     """Exact form of `ross_temperature`; a float argument selects the plain form."""
-    return call_ratio(
-        "ross_temperature",
-        (
-            poa_global,
-            temp_air,
-            noct,
-        ),
-    )
+    return call_ratio("ross_temperature", values)
 
 
-def ross_temperature_i64(
-    poa_global: int,
-    temp_air: int,
-    noct: int,
-) -> Fraction:
+def ross_temperature_i64(*values: int) -> Fraction:
     """Integer form of `ross_temperature`: each argument is an int of 64 bits."""
-    return call_i64(
-        "ross_temperature",
-        (
-            poa_global,
-            temp_air,
-            noct,
-        ),
-    )
+    return call_i64("ross_temperature", values)
 
 
-def noct_simple_temperature_ratio(
-    poa_global: Fraction | float,
-    temp_air: Fraction | float,
-    noct: Fraction | float,
-    module_efficiency: Fraction | float,
-    transmittance_absorptance: Fraction | float,
-) -> Fraction | float:
+def noct_simple_temperature_ratio(*values: Fraction | float) -> Fraction | float:
     """Exact form of `noct_simple_temperature`; a float argument selects the plain form."""
-    return call_ratio(
-        "noct_simple_temperature",
-        (
-            poa_global,
-            temp_air,
-            noct,
-            module_efficiency,
-            transmittance_absorptance,
-        ),
-    )
+    return call_ratio("noct_simple_temperature", values)
 
 
-def noct_simple_temperature_i64(
-    poa_global: int,
-    temp_air: int,
-    noct: int,
-    module_efficiency: int,
-    transmittance_absorptance: int,
-) -> Fraction:
+def noct_simple_temperature_i64(*values: int) -> Fraction:
     """Integer form of `noct_simple_temperature`: each argument is an int of 64 bits."""
-    return call_i64(
-        "noct_simple_temperature",
-        (
-            poa_global,
-            temp_air,
-            noct,
-            module_efficiency,
-            transmittance_absorptance,
-        ),
-    )
+    return call_i64("noct_simple_temperature", values)
 
 
-def generic_linear_temperature_ratio(
-    poa_global: Fraction | float,
-    temp_air: Fraction | float,
-    wind_speed: Fraction | float,
-    u_const: Fraction | float,
-    du_wind: Fraction | float,
-    module_efficiency: Fraction | float,
-    absorptance: Fraction | float,
-) -> Fraction | float:
+def generic_linear_temperature_ratio(*values: Fraction | float) -> Fraction | float:
     """Exact form of `generic_linear_temperature`; a float argument selects the plain form."""
-    return call_ratio(
-        "generic_linear_temperature",
-        (
-            poa_global,
-            temp_air,
-            wind_speed,
-            u_const,
-            du_wind,
-            module_efficiency,
-            absorptance,
-        ),
-    )
+    return call_ratio("generic_linear_temperature", values)
 
 
-def generic_linear_temperature_i64(
-    poa_global: int,
-    temp_air: int,
-    wind_speed: int,
-    u_const: int,
-    du_wind: int,
-    module_efficiency: int,
-    absorptance: int,
-) -> Fraction:
+def generic_linear_temperature_i64(*values: int) -> Fraction:
     """Integer form of `generic_linear_temperature`: each argument is an int of 64 bits."""
-    return call_i64(
-        "generic_linear_temperature",
-        (
-            poa_global,
-            temp_air,
-            wind_speed,
-            u_const,
-            du_wind,
-            module_efficiency,
-            absorptance,
-        ),
-    )
+    return call_i64("generic_linear_temperature", values)
 
 
-def absolute_air_mass_ratio(
-    relative_air_mass: Fraction | float,
-    pressure: Fraction | float,
-) -> Fraction | float:
+def absolute_air_mass_ratio(*values: Fraction | float) -> Fraction | float:
     """Exact form of `absolute_air_mass`; a float argument selects the plain form."""
-    return call_ratio(
-        "absolute_air_mass",
-        (
-            relative_air_mass,
-            pressure,
-        ),
-    )
+    return call_ratio("absolute_air_mass", values)
 
 
-def absolute_air_mass_i64(
-    relative_air_mass: int,
-    pressure: int,
-) -> Fraction:
+def absolute_air_mass_i64(*values: int) -> Fraction:
     """Integer form of `absolute_air_mass`: each argument is an int of 64 bits."""
-    return call_i64(
-        "absolute_air_mass",
-        (
-            relative_air_mass,
-            pressure,
-        ),
-    )
+    return call_i64("absolute_air_mass", values)
 
 
-def unix_to_julian_day_ratio(
-    seconds: Fraction | float,
-) -> Fraction | float:
+def unix_to_julian_day_ratio(*values: Fraction | float) -> Fraction | float:
     """Exact form of `unix_to_julian_day`; a float argument selects the plain form."""
-    return call_ratio(
-        "unix_to_julian_day",
-        (seconds,),
-    )
+    return call_ratio("unix_to_julian_day", values)
 
 
-def unix_to_julian_day_i64(
-    seconds: int,
-) -> Fraction:
+def unix_to_julian_day_i64(*values: int) -> Fraction:
     """Integer form of `unix_to_julian_day`: each argument is an int of 64 bits."""
-    return call_i64(
-        "unix_to_julian_day",
-        (seconds,),
-    )
+    return call_i64("unix_to_julian_day", values)
 
 
 __all__ = [
