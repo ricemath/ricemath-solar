@@ -449,6 +449,11 @@ pub(crate) struct Seam {
 
 pub(crate) type CorrMatrix<const N: usize> = Option<[[f64; N]; N]>;
 
+/// The variance `sum g_i g_j u_i u_j r_ij`. A term with a zero deviation or a zero correlation
+/// adds nothing and is skipped, so `inf * 0` never appears. When the plain sum is not finite,
+/// the sum is redone with every term divided by `m`, the largest `|g_i u_i|`, and the result is
+/// `m * sqrt(sum)`. Returns infinity when that is not finite either, so the caller reports
+/// "not available" and a NaN never reaches `max`.
 fn variance<const N: usize>(g: &[f64; N], u: &[f64; N], r: &CorrMatrix<N>) -> f64 {
     let mut var = 0.0_f64;
     let mut rows = r.iter().flatten();
@@ -459,10 +464,58 @@ fn variance<const N: usize>(g: &[f64; N], u: &[f64; N], r: &CorrMatrix<N>) -> f6
                 .next()
                 .copied()
                 .unwrap_or(if i == j { 1.0 } else { 0.0 });
+            if *ui == 0.0 || *uj == 0.0 || c == 0.0 {
+                continue;
+            }
             var += gi * gj * ui * uj * c;
         }
     }
-    if var > 0.0 { var } else { 0.0 }
+    if var.is_finite() {
+        return if var > 0.0 { var } else { 0.0 };
+    }
+    scaled_variance(g, u, r)
+}
+
+/// The variance sum with each term scaled by `1 / m`, where `m` is the largest `|g_i u_i|`
+/// over the inputs with a nonzero deviation: `m * sqrt(max(0, sum))`. Infinity when `m` is
+/// not finite or the sum is NaN.
+fn scaled_variance<const N: usize>(g: &[f64; N], u: &[f64; N], r: &CorrMatrix<N>) -> f64 {
+    let mut m = 0.0_f64;
+    for (gi, ui) in g.iter().zip(u) {
+        if *ui != 0.0 {
+            m = m.max((gi * ui).abs());
+        }
+    }
+    if !m.is_finite() {
+        return f64::INFINITY;
+    }
+    if m == 0.0 {
+        return 0.0;
+    }
+    let mut sum = 0.0_f64;
+    let mut rows = r.iter().flatten();
+    for (i, (gi, ui)) in g.iter().zip(u).enumerate() {
+        let mut entries = rows.next().into_iter().flatten();
+        for (j, (gj, uj)) in g.iter().zip(u).enumerate() {
+            let c = entries
+                .next()
+                .copied()
+                .unwrap_or(if i == j { 1.0 } else { 0.0 });
+            if *ui == 0.0 || *uj == 0.0 || c == 0.0 {
+                continue;
+            }
+            sum += (gi * ui / m) * (gj * uj / m) * c;
+        }
+    }
+    if sum.is_nan() {
+        return f64::INFINITY;
+    }
+    let result = m * sum.max(0.0).sqrt();
+    if result.is_finite() {
+        result
+    } else {
+        f64::INFINITY
+    }
 }
 
 /// Checks the standard deviations and the matrix; gives the matrix in `f64`.

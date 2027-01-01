@@ -116,20 +116,7 @@ type seam struct{ input, reason string }
 type seamEval func(x []float64, sel uint32) seamModel
 
 func variance(g, u []float64, r [][]float64) float64 {
-	v := 0.0
-	for i := range g {
-		for j := range g {
-			c := 0.0
-			switch {
-			case r != nil:
-				c = r[i][j]
-			case i == j:
-				c = 1
-			}
-			v += g[i] * g[j] * u[i] * u[j] * c
-		}
-	}
-	if v > 0 {
+	if v := covarianceSum(g, u, r); v > 0 {
 		return v
 	}
 	return 0
