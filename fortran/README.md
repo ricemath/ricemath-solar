@@ -149,6 +149,18 @@ Fortran name: `rm_solar_solar_position`. The `_f32` version takes and gives `rea
 
 **It fails when:** An input breaks its stated rule, or a calculated result is not finite.
 
+### panel_energy_day
+
+Fortran name: `rm_solar_panel_energy_day`. It has no `_f32` version.
+
+**In plain words:** Gives the clear-sky energy that a tilted panel receives in one local day, in one record.
+
+**Inputs:** `year`, `month` and `day` (a real calendar date); `utc_offset_hours` in [-14, 14]; `site` (`rm_solar_site`); `panel` (`rm_solar_panel`: tilt and azimuth in degrees, `area_m2`, `efficiency`); `sky` (`rm_solar_clear_sky`: `linke_turbidity` at least 1, `albedo`, `solar_constant`, `delta_t`); `steps` in [24, 86400].
+
+**Result:** `rm_solar_panel_energy_day_record`: beam, sky_diffuse, ground_reflected, plane_energy and horizontal_energy in Wh/m^2, peak_irradiance in W/m^2, peak_hour, sun_hours, output_kwh in kWh and has_peak_hour (0 when the day has no peak hour).
+
+**It fails when:** An input breaks its stated rule, or a calculated result is not finite. The test is `fortran/test/panel_energy_day.f90`.
+
 ### sun_rise_transit_set
 
 Fortran name: `rm_solar_sun_rise_transit_set`. The `_f32` version takes and gives `real(c_float)`.

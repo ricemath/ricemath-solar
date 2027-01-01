@@ -3104,6 +3104,37 @@ The full list of changes is in the [CHANGELOG](https://github.com/ricemath/ricem
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-solar/issues).
 
+## Daily panel energy and bulk summaries
+
+`panel_energy_day` takes `(year, month, day, utc_offset_hours, site, panel, sky, steps)`
+returns a hash with `beam`, `sky_diffuse`, `ground_reflected`, `plane_energy`,
+`horizontal_energy`, `peak_irradiance`, `peak_hour`, `sun_hours`, `output_kwh`,
+and `has_peak_hour`. Call it with the full `Math::RiceMath::Solar::` prefix.
+The site hash has the six fields used by `solar_position`. The panel hash has
+`tilt`, `azimuth`, `area_m2`, and `efficiency`. The sky hash has
+`linke_turbidity`, `albedo`, `solar_constant`, and `delta_t`.
+Dates must be valid; steps must be 24 to 86400. Energy is in Wh/m2;
+output is in kWh. During polar night, `has_peak_hour` is zero and `peak_hour` is NaN.
+
+`function_id(name)` resolves a scalar function through the C bulk table.
+`call_stats(name, inputs, first_row)` returns `values`, `status`, and a native
+`stats` summary. Inputs are arrays; a length of one broadcasts. The optional
+first row defaults to zero. Failed rows have NaN values and nonzero status;
+statistics exclude them. The summary exposes `count`, `failed`, `mean`,
+`std_dev`, `min`, `max`, `min_row`, and `max_row` methods; read extrema only
+when `has_min` or `has_max` is set. `stats_merge(destination, source)` adds
+summaries in place through C and returns the destination. The native state
+must remain intact for a subsequent merge. This wrapper requests summary
+statistics; it has no histogram, limit, or group options.
+
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
+
 ## Technical notes
 
 ### Why this route
@@ -3284,13 +3315,6 @@ distribution to a temporary directory outside the checkout, checks the manifest,
 runs `perl Makefile.PL`, `make distcheck`, and `make dist`, and checks for a
 nonempty tarball. It skips with a reason when make is missing. Temporary build
 products are cleaned automatically. These tests run in under one minute.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

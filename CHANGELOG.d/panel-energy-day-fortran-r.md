@@ -1,0 +1,1 @@
+- Fortran and R: add `panel_energy_day` (record of the clear-sky energy of one day), with a test each. Go: `docs/language-coverage.md` gives the reason. The language lists lose the name.

@@ -230,3 +230,5 @@ voltage_at_current <- function(i, il, i0, a, rs, rsh) .Call(C_voltage_at_current
 open_circuit_voltage <- function(il, i0, a, rs, rsh) .Call(C_open_circuit_voltage, il, i0, a, rs, rsh)
 short_circuit_current <- function(il, i0, a, rs, rsh) .Call(C_short_circuit_current, il, i0, a, rs, rsh)
 max_power_point <- function(il, i0, a, rs, rsh) .Call(C_max_power_point, il, i0, a, rs, rsh)
+
+panel_energy_day <- function(year, month, day, utc_offset_hours, site, panel, sky, steps) .Call(C_panel_energy_day, year, month, day, utc_offset_hours, site, panel, sky, steps)
