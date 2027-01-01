@@ -60,7 +60,7 @@ test("package.json is publishable and matches the root crate version", async () 
   const cargo = await readFile(join(root, "Cargo.toml"), "utf8");
   assert.equal(manifest.version, /^version = "([^"]+)"$/mu.exec(cargo)?.[1]);
   assert.deepEqual([...manifest.files].sort(),
-    ["LICENSE-APACHE", "LICENSE-MIT", "NOTICE", "README.md", "solar.d.ts", "solar.js", "solar.wasm"]);
+    ["LICENSE-APACHE", "LICENSE-MIT", "NOTICE", "README.md", "number-form-exclusions.md", "number-forms.d.ts", "number-forms.js", "solar.d.ts", "solar.js", "solar.wasm"]);
 });
 
 // Given the root Cargo.toml, when package.json is read, then repository, homepage, bugs and keywords name the

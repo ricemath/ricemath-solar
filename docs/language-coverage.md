@@ -737,93 +737,31 @@ finished functions.
 | r | `tracker_rotation_u` | the name is tracker_rotation with measured inputs; uncertainty uses the C propagation call (r/R/uncertain.R). |
 | r | `tracker_surface_u` | the name is tracker_surface with measured inputs; uncertainty uses the C propagation call (r/R/uncertain.R). |
 | r | `unix_to_julian_day_u` | the name is unix_to_julian_day with measured inputs; uncertainty uses the C propagation call (r/R/uncertain.R). |
-| wasm | `absolute_air_mass_f32` | the name is solar.f32.absoluteAirMass (wasm/js/solar.js precision dispatch). |
-| wasm | `airmass_kasten1966_f32` | the name is solar.f32.airmassKasten1966 (wasm/js/solar.js precision dispatch). |
-| wasm | `analytic_sun_position_f32` | the name is solar.f32.analyticSunPosition (wasm/js/solar.js precision dispatch). |
-| wasm | `ashrae_iam_f32` | the name is solar.f32.ashraeIam (wasm/js/solar.js precision dispatch). |
 | wasm | `ashrae_iam_u` | the name is solar.f64.ashraeIam with measured inputs; the result includes a gradient (wasm/src/propagate.rs). |
-| wasm | `beam_component_f32` | the name is solar.f32.beamComponent (wasm/js/solar.js precision dispatch). |
 | wasm | `beam_component_u` | the name is solar.f64.beamComponent with measured inputs; the result includes a gradient (wasm/src/propagate.rs). |
-| wasm | `boland_diffuse_fraction_f32` | the name is solar.f32.bolandDiffuseFraction (wasm/js/solar.js precision dispatch). |
-| wasm | `boland_f32` | the name is solar.f32.boland (wasm/js/solar.js precision dispatch). |
 | wasm | `boland_u` | the name is solar.f64.boland with measured inputs; the result includes a gradient (wasm/src/propagate.rs). |
-| wasm | `clearness_index_f32` | the name is solar.f32.clearnessIndex (wasm/js/solar.js precision dispatch). |
 | wasm | `clearness_index_u` | the name is solar.f64.clearnessIndex with measured inputs; the result includes a gradient (wasm/src/propagate.rs). |
-| wasm | `clearsky_index_f32` | the name is solar.f32.clearskyIndex (wasm/js/solar.js precision dispatch). |
 | wasm | `clearsky_index_u` | the name is solar.f64.clearskyIndex with measured inputs; the result includes a gradient (wasm/src/propagate.rs). |
-| wasm | `closure_dhi_f32` | the name is solar.f32.closureDhi (wasm/js/solar.js precision dispatch). |
 | wasm | `closure_dhi_u` | the name is solar.f64.closureDhi with measured inputs; the result includes a gradient (wasm/src/propagate.rs). |
-| wasm | `closure_dni_f32` | the name is solar.f32.closureDni (wasm/js/solar.js precision dispatch). |
 | wasm | `closure_dni_u` | the name is solar.f64.closureDni with measured inputs; the result includes a gradient (wasm/src/propagate.rs). |
-| wasm | `closure_ghi_f32` | the name is solar.f32.closureGhi (wasm/js/solar.js precision dispatch). |
 | wasm | `closure_ghi_u` | the name is solar.f64.closureGhi with measured inputs; the result includes a gradient (wasm/src/propagate.rs). |
-| wasm | `cos_angle_of_incidence_f32` | the name is solar.f32.cosAngleOfIncidence (wasm/js/solar.js precision dispatch). |
-| wasm | `current_at_voltage_f32` | the name is solar.f32.currentAtVoltage (wasm/js/solar.js precision dispatch). |
-| wasm | `daily_extraterrestrial_horizontal_f32` | the name is solar.f32.dailyExtraterrestrialHorizontal (wasm/js/solar.js precision dispatch). |
-| wasm | `delta_t_f32` | the name is solar.f32.deltaT (wasm/js/solar.js precision dispatch). |
 | wasm | `delta_t_u` | the name is solar.f64.deltaT with measured inputs; the result includes a gradient (wasm/src/propagate.rs). |
-| wasm | `desoto_parameters_f32` | the name is solar.f32.desotoParameters (wasm/js/solar.js precision dispatch). |
-| wasm | `disc_f32` | the name is solar.f32.disc (wasm/js/solar.js precision dispatch). |
-| wasm | `disc_kn_f32` | the name is solar.f32.discKn (wasm/js/solar.js precision dispatch). |
-| wasm | `erbs_diffuse_fraction_f32` | the name is solar.f32.erbsDiffuseFraction (wasm/js/solar.js precision dispatch). |
 | wasm | `erbs_u` | the name is solar.f64.erbs with measured inputs; the result includes a gradient (wasm/src/propagate.rs). |
-| wasm | `extraterrestrial_irradiance_f32` | the name is solar.f32.extraterrestrialIrradiance (wasm/js/solar.js precision dispatch). |
-| wasm | `faiman_temperature_f32` | the name is solar.f32.faimanTemperature (wasm/js/solar.js precision dispatch). |
-| wasm | `generic_linear_temperature_f32` | the name is solar.f32.genericLinearTemperature (wasm/js/solar.js precision dispatch). |
-| wasm | `ground_diffuse_f32` | the name is solar.f32.groundDiffuse (wasm/js/solar.js precision dispatch). |
 | wasm | `ground_diffuse_u` | the name is solar.f64.groundDiffuse with measured inputs; the result includes a gradient (wasm/src/propagate.rs). |
-| wasm | `haurwitz_ghi_f32` | the name is solar.f32.haurwitzGhi (wasm/js/solar.js precision dispatch). |
 | wasm | `haurwitz_ghi_u` | the name is solar.f64.haurwitzGhi with measured inputs; the result includes a gradient (wasm/src/propagate.rs). |
-| wasm | `hay_davies_sky_diffuse_f32` | the name is solar.f32.hayDaviesSkyDiffuse (wasm/js/solar.js precision dispatch). |
-| wasm | `hour_angle_f32` | the name is solar.f32.hourAngle (wasm/js/solar.js precision dispatch). |
 | wasm | `hour_angle_u` | the name is solar.f64.hourAngle with measured inputs; the result includes a gradient (wasm/src/propagate.rs). |
-| wasm | `ineichen_perez_f32` | the name is solar.f32.ineichenPerez (wasm/js/solar.js precision dispatch). |
 | wasm | `ineichen_perez_u` | the name is solar.f64.ineichenPerez with measured inputs; the result includes a gradient (wasm/src/propagate.rs). |
-| wasm | `isotropic_sky_diffuse_f32` | the name is solar.f32.isotropicSkyDiffuse (wasm/js/solar.js precision dispatch). |
-| wasm | `king_sky_diffuse_f32` | the name is solar.f32.kingSkyDiffuse (wasm/js/solar.js precision dispatch). |
-| wasm | `klucher_sky_diffuse_f32` | the name is solar.f32.klucherSkyDiffuse (wasm/js/solar.js precision dispatch). |
-| wasm | `martin_ruiz_iam_f32` | the name is solar.f32.martinRuizIam (wasm/js/solar.js precision dispatch). |
 | wasm | `martin_ruiz_iam_u` | the name is solar.f64.martinRuizIam with measured inputs; the result includes a gradient (wasm/src/propagate.rs). |
-| wasm | `masked_sky_view_factor_f32` | the name is solar.f32.maskedSkyViewFactor (wasm/js/solar.js precision dispatch). |
-| wasm | `masking_angle_f32` | the name is solar.f32.maskingAngle (wasm/js/solar.js precision dispatch). |
 | wasm | `masking_angle_u` | the name is solar.f64.maskingAngle with measured inputs; the result includes a gradient (wasm/src/propagate.rs). |
-| wasm | `max_power_point_f32` | the name is solar.f32.maxPowerPoint (wasm/js/solar.js precision dispatch). |
-| wasm | `noct_simple_temperature_f32` | the name is solar.f32.noctSimpleTemperature (wasm/js/solar.js precision dispatch). |
-| wasm | `open_circuit_voltage_f32` | the name is solar.f32.openCircuitVoltage (wasm/js/solar.js precision dispatch). |
-| wasm | `orgill_hollands_diffuse_fraction_f32` | the name is solar.f32.orgillHollandsDiffuseFraction (wasm/js/solar.js precision dispatch). |
-| wasm | `orgill_hollands_f32` | the name is solar.f32.orgillHollands (wasm/js/solar.js precision dispatch). |
 | wasm | `orgill_hollands_u` | the name is solar.f64.orgillHollands with measured inputs; the result includes a gradient (wasm/src/propagate.rs). |
-| wasm | `perez_components_f32` | the name is solar.f32.perezComponents (wasm/js/solar.js precision dispatch). |
-| wasm | `perez_sky_diffuse_f32` | the name is solar.f32.perezSkyDiffuse (wasm/js/solar.js precision dispatch). |
-| wasm | `physical_iam_f32` | the name is solar.f32.physicalIam (wasm/js/solar.js precision dispatch). |
 | wasm | `physical_iam_u` | the name is solar.f64.physicalIam with measured inputs; the result includes a gradient (wasm/src/propagate.rs). |
-| wasm | `profile_angle_f32` | the name is solar.f32.profileAngle (wasm/js/solar.js precision dispatch). |
 | wasm | `profile_angle_u` | the name is solar.f64.profileAngle with measured inputs; the result includes a gradient (wasm/src/propagate.rs). |
-| wasm | `pvsyst_temperature_f32` | the name is solar.f32.pvsystTemperature (wasm/js/solar.js precision dispatch). |
-| wasm | `reindl_sky_diffuse_f32` | the name is solar.f32.reindlSkyDiffuse (wasm/js/solar.js precision dispatch). |
-| wasm | `relative_air_mass_f32` | the name is solar.f32.relativeAirMass (wasm/js/solar.js precision dispatch). |
-| wasm | `ross_temperature_f32` | the name is solar.f32.rossTemperature (wasm/js/solar.js precision dispatch). |
-| wasm | `row_shaded_fraction_f32` | the name is solar.f32.rowShadedFraction (wasm/js/solar.js precision dispatch). |
-| wasm | `sandia_cell_temperature_f32` | the name is solar.f32.sandiaCellTemperature (wasm/js/solar.js precision dispatch). |
-| wasm | `sandia_module_temperature_f32` | the name is solar.f32.sandiaModuleTemperature (wasm/js/solar.js precision dispatch). |
-| wasm | `sapm_iam_f32` | the name is solar.f32.sapmIam (wasm/js/solar.js precision dispatch). |
-| wasm | `schlick_iam_f32` | the name is solar.f32.schlickIam (wasm/js/solar.js precision dispatch). |
 | wasm | `schlick_iam_u` | the name is solar.f64.schlickIam with measured inputs; the result includes a gradient (wasm/src/propagate.rs). |
-| wasm | `short_circuit_current_f32` | the name is solar.f32.shortCircuitCurrent (wasm/js/solar.js precision dispatch). |
 | wasm | `solar_position_u` | the name is solar.f64.solarPosition with measured inputs; the result includes a gradient (wasm/src/propagate.rs). |
 | wasm | `spa_geocentric_u` | the name is solar.f64.spaGeocentric with measured inputs; the result includes a gradient (wasm/src/propagate.rs). |
-| wasm | `sunset_hour_angle_f32` | the name is solar.f32.sunsetHourAngle (wasm/js/solar.js precision dispatch). |
-| wasm | `table_iam_f32` | the name is solar.f32.tableIam (wasm/js/solar.js precision dispatch). |
-| wasm | `tracker_ideal_rotation_f32` | the name is solar.f32.trackerIdealRotation (wasm/js/solar.js precision dispatch). |
-| wasm | `tracker_rotation_f32` | the name is solar.f32.trackerRotation (wasm/js/solar.js precision dispatch). |
-| wasm | `tracker_surface_f32` | the name is solar.f32.trackerSurface (wasm/js/solar.js precision dispatch). |
 | wasm | `tracker_surface_u` | the name is solar.f64.trackerSurface with measured inputs; the result includes a gradient (wasm/src/propagate.rs). |
-| wasm | `voltage_at_current_f32` | the name is solar.f32.voltageAtCurrent (wasm/js/solar.js precision dispatch). |
 
-| wasm | `*_ratio` | the forms of this language come with its own task |
-| wasm | `*_i64` | the forms of this language come with its own task |
-| wasm | `julian_day_f32` | the forms of this language come with its own task |
-| wasm | `unix_to_julian_day_f32` | the forms of this language come with its own task |
+| wasm | `*_i64` | integer inputs use the Ratio suffix with bigint values; JavaScript has no separate i64 scalar type. |
 | go | `*_ratio` | the forms of this language come with its own task |
 | go | `*_i64` | the forms of this language come with its own task |
 | go | `julian_day_f32` | the forms of this language come with its own task |

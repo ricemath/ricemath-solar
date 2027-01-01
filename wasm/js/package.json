@@ -6,7 +6,7 @@
   "main": "./solar.js",
   "types": "./solar.d.ts",
   "exports": {".": {"types": "./solar.d.ts", "default": "./solar.js"}},
-  "files": ["solar.js", "solar.d.ts", "solar.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "files": ["number-forms.js", "number-forms.d.ts", "number-form-exclusions.md", "solar.js", "solar.d.ts", "solar.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
   "publishConfig": {"access": "public"},
   "repository": {"type": "git", "url": "git+https://github.com/ricemath/ricemath-solar.git", "directory": "wasm/js"},
   "homepage": "https://github.com/ricemath/ricemath-solar/blob/HEAD/docs/wasm.md",
