@@ -162,6 +162,10 @@ func bestSides(x, u []float64, r [][]float64, mask uint32, eval seamEval, m int)
 		out := eval(x, sub).out
 		for o := 0; o < m; o++ {
 			sd := variance(out[o].g, u, r)
+			if !allFinite(out[o].g) {
+				// An infinite gradient is not a candidate; it counts as 0, as a NaN sum did before.
+				sd = 0
+			}
 			if sd >= bestSd[o] {
 				bestSd[o], bestG[o] = sd, out[o].g
 			}
@@ -353,4 +357,14 @@ func seamP[T Float](sp spec, plain func(v []T) (T, error), seams []seam, eval se
 		return Propagated[T]{}, &ShapeError{"values", len(sp.names), len(values)}
 	}
 	return seamSingle(sp, func() (T, error) { return plain(values) }, values, stdDevs, corr, seams, eval, true)
+}
+
+// allFinite reports whether every entry of g is finite.
+func allFinite(g []float64) bool {
+	for _, x := range g {
+		if !finite64(x) {
+			return false
+		}
+	}
+	return true
 }
