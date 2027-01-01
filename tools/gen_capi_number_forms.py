@@ -78,7 +78,7 @@ def example_test(row: dict[str, str], form: str, header: str) -> str:
     args, core_args = [], []
     for param, arg in zip(fun.params, example, strict=True):
         if form == "f32":
-            core_args.append(literal(arg, param.type))
+            core_args.append(arg.replace("_f64", "") + ("_f32" if param.kind == "real" else ""))
             if param.kind == "list":
                 args.append(f"({arg}).as_ptr()")
                 if name == "table_iam":
@@ -104,7 +104,7 @@ def example_test(row: dict[str, str], form: str, header: str) -> str:
     return f'''#[test]
 fn {name}_{form}_example() {{
     let expected: {rust_type} = ({expected}).into();
-    let mut out = {rust_type}::default();
+    let mut out: {rust_type} = Default::default();
     // SAFETY: list examples live through the call; output is writable and details are optional.
     let code = unsafe {{ {cname}({', '.join(args)}, &mut out, core::ptr::null_mut()) }};
     assert_eq!(code, 0);
