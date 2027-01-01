@@ -53,15 +53,19 @@ def build() -> str:
             args = f"({params[0]},)"
         else:
             args = "(\n" + "".join(f"{' ' * 12}{p},\n" for p in params) + " " * 8 + ")"
-        lines.append(
-            f"\n\ndef {name}_ratio(\n{typed}) -> Fraction | float:\n"
-            f'    """Exact form of `{name}`; a float argument selects the plain form."""\n'
-            f'    return call_ratio(\n        "{name}",\n        {args},\n    )\n'
-        )
-        lines.append(
-            f"\n\ndef {name}_i64(\n{ints}) -> Fraction:\n"
-            f'    """Integer form of `{name}`: each argument is an int of 64 bits."""\n'
-            f'    return call_i64(\n        "{name}",\n        {args},\n    )\n'
+        lines.extend(
+            (
+                (
+                    f"\n\ndef {name}_ratio(\n{typed}) -> Fraction | float:\n"
+                    f'    """Exact form of `{name}`; a float argument selects the plain form."""\n'
+                    f'    return call_ratio(\n        "{name}",\n        {args},\n    )\n'
+                ),
+                (
+                    f"\n\ndef {name}_i64(\n{ints}) -> Fraction:\n"
+                    f'    """Integer form of `{name}`: each argument is an int of 64 bits."""\n'
+                    f'    return call_i64(\n        "{name}",\n        {args},\n    )\n'
+                ),
+            )
         )
     allnames = "".join(
         f'    "{n}_{f}",\n' for n in sorted(names) for f in ("i64", "ratio")

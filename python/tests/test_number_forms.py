@@ -3,6 +3,7 @@
 import csv
 import math
 from fractions import Fraction
+from operator import itemgetter
 from pathlib import Path
 
 import pyrmathsolar as solar
@@ -38,7 +39,7 @@ def test_coverage_of_the_list() -> None:
             )
 
 
-@pytest.mark.parametrize("row", EXACT, ids=lambda r: r["function"])
+@pytest.mark.parametrize("row", EXACT, ids=itemgetter("function"))
 def test_each_form_against_the_plain_function(row: dict[str, str]) -> None:
     name = row["function"]
     values = example(row)
