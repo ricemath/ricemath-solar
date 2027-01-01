@@ -230,8 +230,7 @@ pub(crate) fn assemble<T: Float, const N: usize>(
             *derivative = 0.0;
         }
     }
-    let var = variance(&g, &u, &r);
-    let sd = if var > 0.0 { var.sqrt() } else { 0.0 };
+    let sd = std_dev_of(&g, &u, &r);
     if !sd.is_finite() {
         return Err(UncertainError::Unavailable { reason: "std_dev" });
     }
@@ -449,7 +448,12 @@ pub(crate) struct Seam {
 
 pub(crate) type CorrMatrix<const N: usize> = Option<[[f64; N]; N]>;
 
-fn variance<const N: usize>(g: &[f64; N], u: &[f64; N], r: &CorrMatrix<N>) -> f64 {
+/// The standard deviation of `sum g_i g_j u_i u_j r_ij`. A term with a zero deviation or a zero
+/// correlation adds nothing and is skipped, so `inf * 0` never appears. When the plain sum is not
+/// finite, the sum is redone with every term divided by `m`, the largest `|g_i u_i|`, and the
+/// result is `m * sqrt(sum)`. Returns infinity when that is not finite either, so the caller
+/// reports "not available" and a NaN never reaches `max`.
+fn std_dev_of<const N: usize>(g: &[f64; N], u: &[f64; N], r: &CorrMatrix<N>) -> f64 {
     let mut var = 0.0_f64;
     let mut rows = r.iter().flatten();
     for (i, (gi, ui)) in g.iter().zip(u).enumerate() {
@@ -459,10 +463,58 @@ fn variance<const N: usize>(g: &[f64; N], u: &[f64; N], r: &CorrMatrix<N>) -> f6
                 .next()
                 .copied()
                 .unwrap_or(if i == j { 1.0 } else { 0.0 });
+            if *ui == 0.0 || *uj == 0.0 || c == 0.0 {
+                continue;
+            }
             var += gi * gj * ui * uj * c;
         }
     }
-    if var > 0.0 { var } else { 0.0 }
+    if var.is_finite() {
+        return if var > 0.0 { var.sqrt() } else { 0.0 };
+    }
+    scaled_std_dev(g, u, r)
+}
+
+/// The variance sum with each term scaled by `1 / m`, where `m` is the largest `|g_i u_i|`
+/// over the inputs with a nonzero deviation: `m * sqrt(max(0, sum))`. Infinity when `m` is
+/// not finite or the sum is NaN.
+fn scaled_std_dev<const N: usize>(g: &[f64; N], u: &[f64; N], r: &CorrMatrix<N>) -> f64 {
+    let mut m = 0.0_f64;
+    for (gi, ui) in g.iter().zip(u) {
+        if *ui != 0.0 {
+            m = m.max((gi * ui).abs());
+        }
+    }
+    if !m.is_finite() {
+        return f64::INFINITY;
+    }
+    if m == 0.0 {
+        return 0.0;
+    }
+    let mut sum = 0.0_f64;
+    let mut rows = r.iter().flatten();
+    for (i, (gi, ui)) in g.iter().zip(u).enumerate() {
+        let mut entries = rows.next().into_iter().flatten();
+        for (j, (gj, uj)) in g.iter().zip(u).enumerate() {
+            let c = entries
+                .next()
+                .copied()
+                .unwrap_or(if i == j { 1.0 } else { 0.0 });
+            if *ui == 0.0 || *uj == 0.0 || c == 0.0 {
+                continue;
+            }
+            sum += (gi * ui / m) * (gj * uj / m) * c;
+        }
+    }
+    if sum.is_nan() {
+        return f64::INFINITY;
+    }
+    let result = m * sum.max(0.0).sqrt();
+    if result.is_finite() {
+        result
+    } else {
+        f64::INFINITY
+    }
 }
 
 /// Checks the standard deviations and the matrix; gives the matrix in `f64`.
@@ -529,7 +581,7 @@ where
     let mut step = [[0.0_f64; K]; M];
     let mut warn = None;
     for (k, (d, seam)) in base.dec.iter().zip(seams).enumerate() {
-        let sd = variance(&d.g, u, r).sqrt();
+        let sd = std_dev_of(&d.g, u, r);
         if !(sd > 0.0 && d.v.abs() <= 2.0 * sd) {
             continue;
         }
@@ -553,7 +605,7 @@ where
     loop {
         let out = eval(x, sub).out;
         for ((output, sd_max), gradient) in out.iter().zip(&mut best_sd).zip(&mut best_g) {
-            let sd = variance(&output.g, u, r).sqrt();
+            let sd = std_dev_of(&output.g, u, r);
             if sd >= *sd_max {
                 *sd_max = sd;
                 *gradient = output.g;
@@ -778,5 +830,31 @@ impl<T, const N: usize> ComponentsP<T, N> {
             dni: self.dni.into_output(),
             dhi: self.dhi.into_output(),
         }
+    }
+}
+
+#[cfg(test)]
+mod variance_overflow_tests {
+    use super::std_dev_of;
+
+    #[test]
+    fn a_huge_slope_with_zero_deviation_gives_the_other_term() {
+        // Given slopes [1e200, 1], deviations [0, 1] and no correlation, when the standard deviation is taken, then it is 1 (no inf * 0 term).
+        let sd = std_dev_of(&[1e200, 1.0], &[0.0, 1.0], &None);
+        assert_eq!(sd, 1.0);
+    }
+
+    #[test]
+    fn two_huge_slopes_with_negative_correlation_give_the_true_value() {
+        // Given slopes [1e200, 1e200], deviations [1, 1] and correlation -0.5, when the standard deviation is taken, then it is 1e200, never 0.
+        let r = Some([[1.0, -0.5], [-0.5, 1.0]]);
+        let sd = std_dev_of(&[1e200, 1e200], &[1.0, 1.0], &r);
+        assert!((sd / 1e200 - 1.0).abs() < 1e-12, "sd = {sd}");
+    }
+
+    #[test]
+    fn an_ordinary_case_is_unchanged() {
+        // Given slopes [2, 3], deviations [0.5, 0.25] and no correlation, when the standard deviation is taken, then it is 1.25.
+        assert_eq!(std_dev_of(&[2.0, 3.0], &[0.5, 0.25], &None), 1.25);
     }
 }

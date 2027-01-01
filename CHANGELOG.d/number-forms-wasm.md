@@ -1,0 +1,1 @@
+- Generate JavaScript F32 and Ratio suffix methods, TypeScript declarations, and example tests from the shared number-form register. Preserve exact bigint arithmetic and signed-64 input checks, document batch limits, and include generated modules in the npm package.

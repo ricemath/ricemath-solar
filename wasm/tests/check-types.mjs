@@ -10,9 +10,10 @@ const names = (text) => Array.from(text.matchAll(/^export\s+(?:async\s+)?(?:cons
 assert.deepEqual(names(source), Object.keys(js).sort(), "JavaScript value exports");
 assert.deepEqual(names(declarations), Object.keys(js).sort(), "declared value exports");
 const module = await js.load(await readFile(process.argv[2] ?? "target/wasm/solar.wasm"));
-const functions = declarations.match(/export interface Functions \{([^}]+)\}/u);
+const functions = declarations.match(/export interface Functions extends NumberForms \{([^}]+)\}/u);
 assert(functions, "Functions interface exists");
-const members = Array.from(new Set(Array.from(functions[1].matchAll(/^\s+(\w+)\(/gmu), (m) => m[1]))).sort();
+const formDeclarations = await readFile(new URL("../js/number-forms.d.ts", import.meta.url), "utf8");
+const members = Array.from(new Set(Array.from((functions[1] + formDeclarations).matchAll(/^\s+(\w+)\(/gmu), (m) => m[1]))).sort();
 assert.deepEqual(members, Object.keys(module.f64).sort(), "Functions members");
 assert.deepEqual(members, Object.keys(module.f32).sort(), "f32 members");
 const pkg = JSON.parse(await readFile(new URL("../js/package.json", import.meta.url), "utf8"));

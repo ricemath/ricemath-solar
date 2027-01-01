@@ -86,6 +86,7 @@ function runProgram(program) {
   const dir = mkdtempSync(join(tmpdir(), "ricemath-solar-readme-"));
   try {
     copyFileSync(join(root, "wasm", "js", "solar.js"), join(dir, "solar.js"));
+    copyFileSync(join(root, "wasm", "js", "number-forms.js"), join(dir, "number-forms.js"));
     copyFileSync(wasm, join(dir, "solar.wasm"));
     writeFileSync(join(dir, "example.mjs"), program);
     return execFileSync(process.execPath, [join(dir, "example.mjs")], {cwd: dir, encoding: "utf8"}).trimEnd().split("\n");
@@ -119,4 +120,11 @@ test("every function example prints the text block after it", () => {
   const program = ['import {load} from "./solar.js";', "const solar = await load();"]
     .concat(examples.map((e) => `{\n${e.code}\n}`)).join("\n");
   assert.deepEqual(runProgram(program), examples.flatMap((e) => e.expected));
+});
+
+// Given the number type examples, when run, then their printed outputs match.
+test("Number types examples", () => {
+  const {code, expected} = quickStart("## Number types");
+  const setup = 'import {load} from "./solar.js";\nconst solar = await load();\n';
+  assert.deepEqual(runProgram(setup + code.join("\n")), expected);
 });

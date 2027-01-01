@@ -19,6 +19,10 @@ const bindings = new Map<string, (...args: never[]) => number | number[][]>(
 function checkBindings(available: typeof bindings): void {
   const source = new Map(Object.entries(solar.f64));
   source.delete("call");
+  // Excel cells have doubles; suffix number forms require a separate custom-function API.
+  for (const member of source.keys()) {
+    if (/F32$|Ratio$/.test(member)) source.delete(member);
+  }
   for (const member of source.keys()) {
     const name = member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`);
     assert.ok(available.has(name), `Missing custom function for ${member}`);
