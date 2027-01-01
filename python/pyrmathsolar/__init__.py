@@ -106,3 +106,10 @@ UncertainGeocentric = _RECORDS["UncertainGeocentric"]
 UncertainSunTimes = _RECORDS["UncertainSunTimes"]
 UncertainTopocentric = _RECORDS["UncertainTopocentric"]
 UncertainTrackerSurface = _RECORDS["UncertainTrackerSurface"]
+
+# Ratio and integer forms (generated): exact results as fractions.Fraction.
+from . import _forms  # noqa: E402
+
+for _name in _forms.__all__:
+    globals()[_name] = getattr(_forms, _name)
+__all__ += _forms.__all__

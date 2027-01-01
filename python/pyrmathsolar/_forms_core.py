@@ -4,7 +4,7 @@ import ctypes as ct
 from fractions import Fraction
 
 from ._errors import check
-from ._native import LIB, ErrorDetail
+from ._native import ErrorDetail
 
 _INT64 = 1 << 63
 _EXACT_FLOAT = 1 << 53
@@ -43,6 +43,8 @@ def _ratio_arg(value: object) -> _Ratio:
 
 def _export(name: str, form: str, count: int) -> object:
     """Return the C export with its argument types (the table of prototypes has no ratios)."""
+    from ._native import LIB  # the library loads on the first call
+
     function = getattr(LIB, f"rm_solar_{name}_{form}")
     kind = _Ratio if form == "ratio" else ct.c_int64
     function.argtypes = [kind] * count + [ct.POINTER(_Ratio), ct.POINTER(ErrorDetail)]
