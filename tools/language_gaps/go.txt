@@ -8,7 +8,6 @@ delta_t_f32
 delta_t_f32_u
 delta_t_propagate
 delta_t_u
-panel_energy_day
 perez_sky_diffuse_f32_u
 perez_sky_diffuse_propagate
 perez_sky_diffuse_u

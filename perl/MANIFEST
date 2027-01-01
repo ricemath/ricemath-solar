@@ -24,3 +24,5 @@ LICENSE
 README.md
 t/01-smoke.t
 t/40-single-diode.t
+lib/Math/RiceMath/Solar/Bulk.pm
+t/50-last-functions.t

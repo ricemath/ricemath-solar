@@ -109,9 +109,8 @@ fn days_in_month(year: i32, month: u32) -> u32 {
 ///
 /// # Uncertainty
 ///
-/// There is no `_u` form: the result is a sum over a day of terms with the same inputs. To see
-/// the effect of the least known input, `linke_turbidity`, call two times, with the value plus
-/// and minus its standard deviation.
+/// [`crate::uncertain_rest::panel_energy_day_u`] propagates independent measured fields
+/// through the whole day. Peak hour and sun hours are discrete step selections.
 ///
 /// # Usage
 ///
