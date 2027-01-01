@@ -360,6 +360,15 @@ Focused command results (all cargo commands used `nice -n 10`, `--offline --lock
 unsupported `--collect-only` to cargo (exit 1). The explicit focused cargo commands above
 were used instead. No whole-suite or whole-gate command was run.
 
+Final verification after the report and follow-up rewrite:
+`nice -n 10 cargo test --offline --locked -j 2 --test sverif`: 48 passed, 0 failed,
+0 ignored, 4.64 s. This includes `final_recheck_grade_matches_open_findings`, which
+requires every current no/SKIPPED statement to belong to an open finding and compares
+the footer with the lowest open grade. It failed against the previous report before
+this rewrite. `nice -n 10 cargo clippy --offline --locked -j 2 --test sverif -- -D warnings`
+and `nice -n 10 cargo fmt --all -- --check` exit 0. `git diff --check` against the
+assigned base is clean. No library implementation was changed.
+
 The lowest open grade is B (F4 and F6). No sampled numerical disagreement was found.
 A source limit retains its grade; lack of a permitted local source does not count as closure.
 The full gate is reserved for the factory by the session instruction and was not invoked here.
