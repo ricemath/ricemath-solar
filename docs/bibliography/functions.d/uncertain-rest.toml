@@ -23,3 +23,34 @@ kind = "derived"
 method = "docs/methods/uncertain-rest.md#panel_energy_day_u"
 note = "Independent-input first-order propagation; the underlying model is documented separately."
 
+
+["disc_kn_u"]
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#disc_kn_u"
+note = "Independent-input propagation; the underlying model remains separately documented."
+
+["disc_u"]
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#disc_u"
+note = "Independent-input propagation; the underlying model remains separately documented."
+
+["current_at_voltage_u"]
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#current_at_voltage_u"
+note = "Independent-input propagation; the underlying model remains separately documented."
+
+["voltage_at_current_u"]
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#voltage_at_current_u"
+note = "Independent-input propagation; the underlying model remains separately documented."
+
+["open_circuit_voltage_u"]
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#open_circuit_voltage_u"
+note = "Independent-input propagation; the underlying model remains separately documented."
+
+["short_circuit_current_u"]
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#short_circuit_current_u"
+note = "Independent-input propagation; the underlying model remains separately documented."
+

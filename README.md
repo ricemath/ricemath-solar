@@ -3587,13 +3587,6 @@ R, MATLAB, Go, JavaScript (WebAssembly), Java, C# and Fortran also have a bulk c
 
 The [bibliography](https://github.com/ricemath/ricemath-solar/blob/main/docs/pages/bibliography.md) names the source of each function.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 The remaining independent-input uncertainty forms are in `uncertain_rest`:
 
 | Function | Output units |
@@ -3611,3 +3604,11 @@ The remaining independent-input uncertainty forms are in `uncertain_rest`:
 | `panel_energy_day_u` | Same as `panel_energy_day` |
 
 See [the propagation method](docs/methods/uncertain-rest.md) and the rustdoc examples.
+
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-solar/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

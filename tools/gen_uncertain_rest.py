@@ -88,6 +88,13 @@ def wrapper(s: dict[str, Any], conf: dict[str, str], values: list[str], sds: lis
 /// Those of the plain function, or no single finite slope at an uncertain input.
 ///
 /// # Usage
+/// Pass measured inputs with independent standard deviations.
+///
+/// # References
+///
+/// Method: `docs/methods/uncertain-rest.md#{s["name"]}_u` (derived in this repository).
+///
+/// # Examples
 /// ```
 /// use {conf["crate"]}::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
