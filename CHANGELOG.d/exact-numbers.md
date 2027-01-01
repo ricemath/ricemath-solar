@@ -1,0 +1,2 @@
+- Add the exact-number gate check and in-memory Rust literal self-tests; scope all 16 passing hand-written Rust files without changing existing arithmetic.
+- Document exact arithmetic, citation and exception marks, and the 400 refused literals in 20 files deferred from the initial scope.
