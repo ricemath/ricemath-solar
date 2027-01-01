@@ -1,7 +1,8 @@
 """The ratio and integer forms: each form of the list, the limits, and the coverage of the list."""
 
-import csv
+import importlib
 import math
+import sys
 from fractions import Fraction
 from operator import itemgetter
 from pathlib import Path
@@ -13,11 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 README = (ROOT / "python/README.md").read_text(encoding="utf-8")
 
 
-def rows() -> list[dict[str, str]]:
-    """Return the rows of the list of number forms."""
-    with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8") as stream:
-        return list(csv.DictReader(stream, delimiter="\t"))
-
+sys.path.insert(0, str(ROOT / "tools"))
+rows = importlib.import_module("gen_capi_number_forms").rows
 
 EXACT = [r for r in rows() if r["ratio"] == "exact"]
 
