@@ -1,3 +1,5 @@
+import type {NumberForms} from "./number-forms.js";
+export type {Ratio, RatioInput} from "./number-forms.js";
 export const STATUS: Readonly<{OK: 0; INVALID_INPUT: 1; NO_VALUE: 2; NULL_POINTER: 3; PANIC: 4; UNKNOWN_ERROR: 5; BAD_CALL: 100}>;
 export class SolarError extends Error {
   constructor(status: number, code: string, input?: string, reason?: string);
@@ -26,7 +28,7 @@ export interface MeasuredOutput { readonly value: number | null; readonly stdDev
 export type MeasuredRecord<K extends string> = { readonly [P in K]: MeasuredOutput };
 export type MeasurableSite = { readonly [P in keyof Site]: Measurable };
 export type Result = number | readonly number[] | Geocentric | Topocentric | Components | PerezComponents | DesotoParameters | MaxPowerPoint | SunTimes;
-export interface Functions {
+export interface Functions extends NumberForms {
   call(name: string, args: ArrayLike<number>): Result;
   deltaT(year: number): number;
   deltaT(year: Measurable): MeasuredOutput;
@@ -155,7 +157,7 @@ export interface Functions {
  * function (Parameters<...>) reads the last overload and so sees the plain signature. Calls still
  * resolve to the plain overload first.
  */
-export interface Functions {
+export interface Functions extends NumberForms {
   beamComponent(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number): number;
   hayDaviesSkyDiffuse(surface_tilt: number, surface_azimuth: number, solar_zenith: number, solar_azimuth: number, dni: number, dhi: number, dni_extra: number): number;
   analyticSunPosition(latitude: number, declination: number, hour_angle: number): readonly [number, number];

@@ -57,7 +57,7 @@ def generate() -> dict[str, str]:
         if signature is None:
             raise ValueError(member)
         ratio = row["ratio"]
-        calculation = expression(ast.parse(row["formula"], mode="eval").body, params) if ratio == "exact" else "null"
+        calculation = expression(ast.parse(row["formula"], mode="eval").body, params) if ratio == "exact" else "(void v, null)"
         output.append(
             f'  {member}: {{count: {len(params)}, f32: {str(row["f32"] != "-").lower()}, '
             f'ratio: "{ratio}", calculate: (/** @type {{Ratio[]}} */ v) => {calculation}}},'

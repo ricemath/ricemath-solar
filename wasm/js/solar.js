@@ -1,3 +1,4 @@
+import {installNumberForms} from "./number-forms.js";
 /** @typedef {Readonly<Record<string, number>>} RecordResult */
 /** @typedef {import("./solar.js").MeasuredOutput} MeasuredOutput */
 /** @typedef {import("./solar.js").BulkStats & {readonly handle: number}} OwnedStats */
@@ -324,7 +325,7 @@ export async function load(source) {
       return Object.freeze(Object.fromEntries(fields.panelEnergyDay.map((key, i) =>
         [key, Number.isNaN(values[i]) ? null : values[i]])));
     };
-    return Object.freeze(functions);
+    return functions;
   };
   /**
    * Bulk call: one function on a whole column, one boundary crossing for the calculation.
@@ -412,6 +413,9 @@ export async function load(source) {
       status: new Int32Array(new Int32Array(e.memory.buffer, e.rm_solar_wasm_bulk_status_ptr(), rows)),
     };
   };
+  const f64 = precision(false), f32 = precision(true);
+  installNumberForms(f64, f64, f32, badCall);
+  installNumberForms(f32, f64, f32, badCall);
   return Object.freeze({version: text(e.rm_solar_wasm_version()), exports: e, functionNames,
-    f64: precision(false), f32: precision(true), bulk, mergeStats, freeStats});
+    f64: Object.freeze(f64), f32: Object.freeze(f32), bulk, mergeStats, freeStats});
 }
