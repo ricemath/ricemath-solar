@@ -1690,10 +1690,7 @@ mod tests {
             })
             .count();
         // 5 exports are not numeric functions; the 3 bulk exports and the 3 bulk statistics exports take column pointers and are not in the wasm module.
-        // The forms of this language come with its own task.
-        let new_forms = include_str!("../../capi/src/number_forms.rs")
-            .lines().filter(|line| line.starts_with("pub unsafe extern "C" fn rm_solar_")).count();
-        assert_eq!(c_exports - new_forms - 5 - 3 - 3, FUNCTION_NAMES.len());
+        assert_eq!(c_exports - 5 - 3 - 3, FUNCTION_NAMES.len());
         assert_eq!(rm_solar_wasm_function_count(), 67);
     }
 
