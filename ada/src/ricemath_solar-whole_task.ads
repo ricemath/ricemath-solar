@@ -1,6 +1,8 @@
 --  Daily clear-sky integration, composed from the public solar models.
 
-package Ricemath_Solar.Whole_Task is
+package Ricemath_Solar.Whole_Task
+  with SPARK_Mode => Off --  Models use floating arithmetic and error strings.
+is
    use Long_Float_Types;
 
    type Panel is record

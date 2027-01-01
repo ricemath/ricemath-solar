@@ -5,7 +5,9 @@ with Ricemath_Solar.Transposition;
 with Ricemath_Solar.Position;
 with Ricemath_Solar.Spa_Topocentric;
 
-package body Ricemath_Solar.Whole_Task is
+package body Ricemath_Solar.Whole_Task
+  with SPARK_Mode => Off --  Models use floating arithmetic and error strings.
+is
    package G is new Geometry.Generic_Models (Long_Float);
    package C is new Clearsky.Generic_Models (Long_Float);
    package T is new Transposition.Generic_Models (Long_Float);
